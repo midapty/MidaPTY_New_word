@@ -1,0 +1,32 @@
+{
+ "nota": "Hallazgos de la revisión manual del 2026-11-26: las 1.042 imágenes en hojas de contacto y textos de las fichas. Son observaciones de criterio; el número de foto es su orden en la galería del producto.",
+ "hallazgos": [
+  {"productos": [11046], "severidad": "Error", "tipo": "Foto en negro", "detalle": "La foto 2 es un cuadro completamente negro."},
+  {"productos": [7895], "severidad": "Advertencia", "tipo": "Nombre equivocado", "detalle": "El nombre dice «CREATININA»; el empaque de las fotos dice «Creatine» (creatina). Son sustancias distintas."},
+  {"productos": [5811], "severidad": "Advertencia", "tipo": "Nombre no coincide con foto y descripción", "detalle": "El nombre dice «aceite de maca»; la descripción y la foto 3 dicen «aceite de argán»."},
+  {"productos": [11809], "severidad": "Advertencia", "tipo": "Color de la variante no coincide con la foto", "detalle": "Las variantes dicen «Azul estamp Santa» y la foto 5 rotula esa prenda «Verde turquesa»."},
+  {"productos": [8466], "severidad": "Advertencia", "tipo": "Código distinto en la foto", "detalle": "El nombre dice GMB-130 y las fotos muestran «Geemy modelo GM-3130»."},
+  {"productos": [7889], "severidad": "Advertencia", "tipo": "Código distinto en la foto", "detalle": "El nombre dice BOX51228 y la foto 1 dice «MJBOX50228»."},
+  {"productos": [7889, 7890, 7891], "severidad": "Advertencia", "tipo": "Tres bóxers comparten referencia y fotos", "detalle": "Largo, semilargo y corto citan la referencia 51228 en la descripción y repiten fotos; el comprador no distingue el largo."},
+  {"productos": [6201, 6987], "severidad": "Advertencia", "tipo": "Mismas fotos con precios distintos", "detalle": "Las cápsulas de placenta aparecen dos veces: 6201 cuesta 7 y se sugiere 19; 6987 cuesta 9 y se sugiere 14."},
+  {"productos": [5193], "severidad": "Advertencia", "tipo": "Fotos con bebés en cinturón térmico", "detalle": "Las fotos 9 y 10 muestran bebés. Confirmar con el fabricante que es apto antes de publicarlas."},
+  {"productos": [7889], "severidad": "Info", "tipo": "Foto repetida", "detalle": "Las fotos 6 y 10 son iguales."},
+  {"productos": [7891], "severidad": "Info", "tipo": "Foto repetida", "detalle": "Las fotos 5 y 7 son iguales."},
+  {"productos": [9642], "severidad": "Info", "tipo": "Foto repetida", "detalle": "Las fotos 1 y 3 son iguales."},
+  {"productos": [9857], "severidad": "Info", "tipo": "Foto repetida", "detalle": "Las fotos 4 y 5 son iguales."},
+  {"productos": [9141], "severidad": "Info", "tipo": "Foto repetida", "detalle": "Las fotos 4 y 5 son casi iguales."},
+  {"productos": [5667, 6115, 7648, 10129, 11045], "severidad": "Info", "tipo": "Foto repetida", "detalle": "La galería incluye dos veces el mismo archivo."},
+  {"productos": [8699], "severidad": "Info", "tipo": "Foto repetida", "detalle": "La galería repite archivos: 4 referencias sobran."},
+  {"productos": [12101], "severidad": "Advertencia", "tipo": "Afirmación de salud a revisar", "detalle": "Parches presentados para pérdida de peso y «GLP-1», con imagen de antes y después."},
+  {"productos": [7642], "severidad": "Advertencia", "tipo": "Afirmación de salud a revisar", "detalle": "Promete adelgazamiento y reducción de grasa abdominal."},
+  {"productos": [7900], "severidad": "Advertencia", "tipo": "Afirmación de salud a revisar", "detalle": "Se anuncia como supresor del apetito que «modula GLP-1»."},
+  {"productos": [7896], "severidad": "Advertencia", "tipo": "Afirmación de salud a revisar", "detalle": "Se describe como «potente antiinflamatorio» para las defensas."},
+  {"productos": [7897], "severidad": "Advertencia", "tipo": "Afirmación de salud a revisar", "detalle": "Se llama «Botox» siendo un suplemento de colágeno que se toma."},
+  {"productos": [12104], "severidad": "Advertencia", "tipo": "Afirmación de salud a revisar", "detalle": "Una foto dice que ayuda a prevenir enfermedades respiratorias."},
+  {"productos": [5984], "severidad": "Advertencia", "tipo": "Afirmación de salud a revisar", "detalle": "Un masajeador de rostro anuncia que quema grasa."},
+  {"productos": [6101], "severidad": "Advertencia", "tipo": "Afirmación de salud a revisar", "detalle": "Asegura «sin efectos secundarios»."},
+  {"productos": [5861, 5862, 8958], "severidad": "Advertencia", "tipo": "Afirmación de salud a revisar", "detalle": "Dice que el producto «cura» el cabello o la piel."},
+  {"productos": [10128, 10129], "severidad": "Advertencia", "tipo": "Afirmación de salud a revisar", "detalle": "Medias presentadas contra várices, fascitis o artritis."},
+  {"productos": [6096, 6103, 8574], "severidad": "Info", "tipo": "Fotos de antes y después", "detalle": "Comparativas de piel: confirmar su origen y permiso de uso."}
+ ]
+}
