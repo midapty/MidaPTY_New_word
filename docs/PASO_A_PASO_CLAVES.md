@@ -107,10 +107,16 @@ los valores se pegan en el panel de Cloudflare de cada Worker (Settings › Vari
 | Forma de pago | Qué cuenta necesita | Claves (solo nombres) | Dónde se pegan | Estado |
 |---|---|---|---|---|
 | **Pago contra entrega** | Ninguna cuenta de pagos: cobra la persona que entrega | Ninguna | — | Construida; reglas y preguntas en [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md) (pregunta 16) |
-| **Transferencia bancaria** | Una cuenta bancaria de Tommalo | Ninguna en el sistema: **los datos de la cuenta no se escriben en el código**; se mandan por WhatsApp al cliente | Los dice la persona al equipo que atiende | Lista |
-| **Yappy (manual)** | El número o comercio de Yappy de Tommalo | Ninguna en el sistema: igual que la transferencia, por WhatsApp | Los dice la persona al equipo | Lista |
+| **Transferencia bancaria** | Una cuenta bancaria de Tommalo | Ninguna en el sistema: **los datos de la cuenta no se escriben en el código**; se mandan por WhatsApp al cliente | Los dice la persona al equipo que atiende | Construida y **encendida de fábrica**; **apagarla en Odoo (Proveedores de pago) hasta que exista la cuenta** (ver abajo) |
+| **Yappy (manual)** | El número o comercio de Yappy de Tommalo | Ninguna en el sistema: igual que la transferencia, por WhatsApp | Los dice la persona al equipo | Construida y **encendida de fábrica**; igual que la transferencia |
 | **Yappy directo (botón)** | Cuenta de **Yappy Comercial** con el botón de pagos aprobado ([YAPPY.md](YAPPY.md)) | `YAPPY_ID_COMERCIO`, `YAPPY_CLAVE_SECRETA`, `YAPPY_DOMINIO` (variable) y `YAPPY_ENTORNO` (variable: `prueba` o `produccion`) | Cloudflare › Worker `tommalo` (y `tommalo-staging`) › Variables and Secrets | Construido y **apagado** hasta tener la cuenta |
 | **Tarjeta (Tilopay)** | Cuenta de **Tilopay** (primero la de pruebas de desarrollador) ([TILOPAY.md](TILOPAY.md)) | `TILOPAY_API_KEY`, `TILOPAY_API_USER`, `TILOPAY_API_PASSWORD` y `TILOPAY_ENTORNO` (variable) | Cloudflare › Worker `tommalo` (y `tommalo-staging`) › Variables and Secrets | Construido y **apagado** hasta tener la cuenta |
+
+**Importante:** la transferencia y el Yappy manual salen **encendidas** al instalar (solo dicen «te escribimos por WhatsApp con los
+datos»). Mientras no existan la cuenta bancaria ni el Yappy de Tommalo, **hay que apagarlas** en Odoo (*Sitio web › Configuración
+› Proveedores de pago*) para que un cliente no pague a una cuenta que no existe; Tilopay y Yappy directo ya salen apagados.
+(Dejarlas apagadas de fábrica requiere cambiar el arranque de la imagen y su prueba del CI: queda como decisión, en
+[LISTO_PARA_PRODUCCION.md](LISTO_PARA_PRODUCCION.md).)
 
 **No se agregan proveedores de pago nuevos.** Un proveedor útil en Panamá que se podría **proponer** (no está construido, no
 se agrega sin tu «sí»): **PagueloFacil** (tarjetas y Yappy con comercio panameño). Solo es una propuesta.

@@ -47,7 +47,9 @@ documento con el detalle. **Nada de esto se ha hecho todavía: no hay despliegue
    llenar `CANONICAL_HOST`, `YAPPY_URL_BASE` y `TIENDA_AVISO_URL` de staging.
 7. **Desplegar a staging** (flujo del repositorio), probar de punta a punta: tienda, pago, contra entrega, entrega, factura,
    respaldo y **simulacro de restauración** ([OPERACION.md](OPERACION.md), `scripts/simulacro_restauracion.sh`).
-8. **Encender las formas de pago** que tengan cuenta, una por una, en modo de prueba primero (Tilopay y Yappy en «prueba»).
+8. **Apagar la transferencia y el Yappy manual hasta que existan sus cuentas** (hoy salen encendidas de fábrica; si se prefiere, dejarlas apagadas de
+   fábrica cambiando `docker/negocio.env`, el arranque y la prueba de identidad del CI). **Encender las formas de pago** que tengan
+   cuenta, una por una, en modo de prueba primero (Tilopay y Yappy en «prueba»).
 9. **Desplegar a producción** con el «sí» de la persona, vigilar la salud (`/salud`) y dejar el plan para volver atrás
    ([VERSIONES_ESTABLES.md](VERSIONES_ESTABLES.md)).
 10. **Después de abrir:** poner al día `ESTADO.md`, la Guía y los textos; revisar la primera semana de ventas y de cobros en efectivo.
