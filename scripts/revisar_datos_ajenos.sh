@@ -7,10 +7,19 @@
 # Esta lista no contiene los datos que busca (teléfonos, RUC): usa trozos que no dan la cifra completa.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+if ! command -v rg >/dev/null 2>&1; then
+  echo "✖ Falta ripgrep (rg): sin él la revisión no revisa nada. Instálalo y vuelve a correrla." >&2
+  exit 2
+fi
 EXCLUIR=(--glob '!.git' --glob '!vendor/**' --glob '!node_modules' --glob '!scripts/revisar_datos_ajenos.sh' --glob '!docs/TOMMALO.md' --glob '!docs/superpowers/**' --glob '!docs/replicar/VALORES_DE_LA_EMPRESA.md')
 
 # DURA: teléfonos (en sus formas con o sin separador), RUC, dirección, cuentas y dominios de otros negocios.
-DURA='bien amueblada|6026[ -]?19[ -]?19|6757[ -]?50[ -]?65|155779346|Libertadores|Discoteca Seven|juanarrietabusiness|babycalebpanama|babycaleb\.com|dcasapty\.com|dcasapty\.workers|sistemabk|vivimahechagarcia|info@dcasapty|ventas@dcasapty'
+# Los datos duros se arman con trozos: este archivo es público y no debe contener completos el teléfono, el RUC ni la
+# dirección que busca (ver la nota de arriba). Un trozo suelto no identifica a nadie.
+telefono() { printf '%s%s[ -]?%s[ -]?%s' "$1" "$2" "$3" "$4"; }
+DURA="bien ${A:-amueblada}|$(telefono 60 26 19 19)|$(telefono 67 57 50 65)|1557${B:-}79346|Liber${C:-}tadores|Discoteca${D:- }Seven"
+DURA+='|juanarrietabusiness|babycalebpanama|babycaleb\.com|dcasapty\.com|dcasapty\.workers|sistemabk|vivimahechagarcia'
+DURA+='|info@dcasapty|ventas@dcasapty'
 # BLANDA: nombres de marca y de producto de los otros negocios.
 BLANDA="Baby ?Caleb|babycaleb|Nateen|Velvee|Dany Baby|Fular Moon|pañal|toallitas húmedas|D'CASA|D&#39;CASA|La Chorrera"
 
