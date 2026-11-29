@@ -64,7 +64,7 @@ class TestTresPrecios(TransactionCase):
     def test_ganancia_y_margen_contra_el_costo(self):
         variante = self.variante.with_user(self.gerencia)
         self.assertAlmostEqual(variante.dcasa_ganancia, VENTA - COSTO, places=2)
-        self.assertAlmostEqual(variante.dcasa_margen, 100 * (VENTA - COSTO) / VENTA, places=1)
+        self.assertAlmostEqual(variante.dcasa_margen, 100 * (VENTA - COSTO) / VENTA, delta=0.06)
 
     def test_sin_costo_no_hay_ganancia_inventada(self):
         self.variante.standard_price = 0

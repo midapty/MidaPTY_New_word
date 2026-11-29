@@ -38,6 +38,19 @@ class ProductTemplate(models.Model):
             if len(plantilla.product_variant_ids) == 1:
                 plantilla.product_variant_ids.dcasa_precio_revendedor = plantilla.dcasa_precio_revendedor
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        """El precio para revendedores de un producto nuevo se pone en su variante cuando ya existe (como Odoo con el
+        costo): el inverso de arriba corre antes de que haya variantes."""
+        if any('dcasa_precio_revendedor' in vals for vals in vals_list) and not _puede_cambiar_precios(self.env):
+            raise AccessError(self.env._('Solo Gerencia cambia los precios y los costos de los productos.'))
+        precios = [vals.pop('dcasa_precio_revendedor', None) for vals in vals_list]
+        plantillas = super().create(vals_list)
+        for plantilla, precio in zip(plantillas, precios, strict=True):
+            if precio:
+                plantilla.product_variant_ids[:1].dcasa_precio_revendedor = precio
+        return plantillas
+
     def write(self, vals):
         if CAMPOS_SOLO_GERENCIA.intersection(vals) and not _puede_cambiar_precios(self.env):
             raise AccessError(self.env._('Solo Gerencia cambia los precios y los costos de los productos.'))

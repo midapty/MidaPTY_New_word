@@ -101,14 +101,34 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
   5. Si **no se entrega**, se anula y las existencias vuelven.
   6. Las **comisiones y los puntos** se dan solo cuando el cobro está registrado.
   7. **Tope de monto** configurable: hoy **vacío** (sin tope; no inventamos cifras).
+- **Quién entrega y cobra (respondido 2026-11-29):** **repartidores propios y externos**, y la posibilidad de **integrar las APIs
+  de empresas de mensajería** (Servientrega, DHL y otras). Cada entrega lleva un **transportista** que asigna el equipo
+  (repartidor propio, repartidor externo o empresa de mensajería), con **control del efectivo** (cuánto debía cobrar, cobrado,
+  entregado a la empresa, pendiente y diferencia). **No se decide todavía el vehículo ni el punto de salida.**
 - **Preguntas para el cliente:**
-  - ¿**Quién entrega y quién cobra**: mensajero propio de Tommalo o una empresa de entrega?
   - ¿**Cómo rinde el efectivo** quien cobra (cada día, por transferencia, en la bodega)?
   - ¿**Qué pasa con un rechazo** (el cliente no abre, no tiene el dinero o no lo quiere)? ¿Se cobra el envío?
   - ¿**Hasta cuánto dinero** se acepta pagar al recibir (tope) y en **qué zonas**?
   - ¿Se pide un **adelanto** (por ejemplo, el envío por Yappy) para evitar pedidos que no se reciben?
 
-## 17. Formas de pago: qué cuenta falta para encender cada una
+## 17. Empresas de mensajería con API (Servientrega, DHL y otras) — solo un punto de extensión, sin conectores
+- **Qué hay hoy:** Odoo 19 Community **no trae** conectores de mensajería para estas empresas (en `vendor/odoo/addons` solo
+  están `delivery`, `delivery_mondialrelay`, `delivery_stock_picking_batch` y `stock_delivery`; DHL, UPS y FedEx no están).
+  El sistema deja un **punto de extensión** documentado para conectarlas más adelante; **no se construye ningún conector
+  todavía**. Mientras tanto la guía o el número de rastreo de una empresa externa se escribe a mano.
+- **Nada confirmado:** no sabemos si la API de **Servientrega Panamá** existe ni cómo funciona. La API de **DHL Express** exige
+  una cuenta de cliente activa y **no confirmamos** que ofrezca contra entrega.
+- **Qué pedir a cada empresa (una por una):**
+  1. **Contrato o cuenta** de cliente (¿se puede abrir para una tienda en línea de Panamá? ¿costo o mínimo mensual?).
+  2. **Documentación de la API** (en español o inglés) y qué permite: cotizar, crear la guía, rastrear, imprimir la etiqueta.
+  3. **Credenciales de prueba** (ambiente de pruebas; solo los **nombres** de las claves van al sistema, nunca por chat).
+  4. **¿Ofrece contra entrega?** (cobrar al recibir en nombre de Tommalo), en qué zonas y con qué tope.
+  5. **Cómo liquida el efectivo**: cada cuánto, por transferencia a qué cuenta, qué descuenta (comisión) y cómo se reporta.
+  6. Qué pasa con un **rechazo** o devolución (¿se cobra el envío?) y los **plazos** de entrega por zona.
+- **Propuesta:** empezar con repartidores propios y externos (sin API) y conectar una empresa solo cuando tenga contrato y
+  documentación.
+
+## 18. Formas de pago: qué cuenta falta para encender cada una
 - **Hoy:** el sistema trae **todas listas**; se encienden cuando existan las cuentas. Qué necesita cada una (solo nombres de
   claves) está en [PASO_A_PASO_CLAVES.md](PASO_A_PASO_CLAVES.md#formas-de-pago-qué-cuenta-y-qué-claves-necesita-cada-una-solo-nombres).
 - **Qué se necesita decidir/entregar:** una **cuenta bancaria** (transferencia), el **Yappy** de la tienda, una cuenta de
