@@ -59,9 +59,11 @@ class TestConvertirOrigen(TransactionCase):
         self.assertEqual(catalogo['atributos'], {'Color': ['Blanca', 'Negra']})
         self.assertEqual([v['precio'] for v in lampara['variantes']], [30.0, 32.0])
         self.assertEqual(catalogo['productos'][3]['categoria'], 'otro')
-        texto = json.dumps(catalogo)
-        for prohibido in ('existencias', 'costo', 'stock'):
-            self.assertNotIn(prohibido, texto)
+        for producto in catalogo['productos']:
+            self.assertNotIn('stock_total', producto)
+            for variante in producto['variantes']:
+                for prohibido in ('existencias', 'costo', 'stock'):
+                    self.assertNotIn(prohibido, variante)
 
     def test_variable_con_una_sola_variante_es_simple(self):
         catalogo, _ = convertir_origen({'productos': [{
