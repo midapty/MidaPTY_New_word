@@ -174,7 +174,8 @@ class Website(models.Model):
             return transferencia
         yappy = Method.search([('code', '=', 'yappy')], limit=1) or transferencia.copy({
             'name': 'Yappy', 'code': 'yappy', 'sequence': transferencia.sequence - 1, 'provider_ids': [(5, 0, 0)]})
-        yappy.active = True
+        if not yappy.active and proveedor.state != 'disabled':
+            yappy.active = True   # con el proveedor apagado Odoo no deja activar el método
         return yappy
 
     @api.model
