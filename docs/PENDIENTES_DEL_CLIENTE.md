@@ -90,12 +90,28 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
 - **Hoy:** `standard-1` (la de la plantilla, unos 28-31 USD al mes si está encendida siempre). Se cambia con una línea.
 - **Recomendamos:** empezar así y revisar la factura el primer mes.
 
-## 16. ¿Se ofrece «pago al recibir» (pago contra entrega)?
-- **Hoy:** **no existe pago contra entrega** (el código lo dice a propósito) y, como Tommalo no tiene tienda física, también
-  está apagado «Pago en la tienda». Quedan transferencia, Yappy y tarjeta.
-- **Por qué importa:** en Panamá muchos compradores quieren pagar al recibir; no ofrecerlo puede bajar las ventas. Pero cobrar
-  al recibir exige que alguien lleve el efectivo, aumenta los pedidos que no se reciben, y toca la contabilidad.
-- **Qué se necesita decidir:** ¿se quiere?, ¿en qué zonas?, ¿quién cobra (mensajero propio o empresa de entrega)?, ¿con
-  adelanto o sin él?
-- **Recomendamos:** empezar la etapa 1 con transferencia, Yappy y tarjeta, y decidir esto con las primeras ventas. **No se
-  construye hasta que la persona decida.**
+## 16. Pago contra entrega (pago al recibir) — CONSTRUIDO, falta confirmar las reglas
+- **Decisión de la persona dueña (2026-11-29):** «Si pueden pasar contra entrega estupendo… entre más formas posible mejor».
+  Está construido y se puede apagar. Diseño: [pago-contra-entrega-diseno](superpowers/specs/2026-11-29-pago-contra-entrega-diseno.md).
+- **Reglas propuestas (confirmar con el cliente; se cambian sin programar):**
+  1. Solo en **entrega a domicilio** y con la **ubicación** del cliente pedida, como hoy.
+  2. El pedido **aparta las existencias** y queda **«por confirmar»** hasta que el equipo lo confirma, antes de despachar.
+  3. **Nunca se marca pagado solo**: lo registra una persona cuando cobra.
+  4. El comprobante y la página del chofer dicen **cuánto cobrar**.
+  5. Si **no se entrega**, se anula y las existencias vuelven.
+  6. Las **comisiones y los puntos** se dan solo cuando el cobro está registrado.
+  7. **Tope de monto** configurable: hoy **vacío** (sin tope; no inventamos cifras).
+- **Preguntas para el cliente:**
+  - ¿**Quién entrega y quién cobra**: mensajero propio de Tommalo o una empresa de entrega?
+  - ¿**Cómo rinde el efectivo** quien cobra (cada día, por transferencia, en la bodega)?
+  - ¿**Qué pasa con un rechazo** (el cliente no abre, no tiene el dinero o no lo quiere)? ¿Se cobra el envío?
+  - ¿**Hasta cuánto dinero** se acepta pagar al recibir (tope) y en **qué zonas**?
+  - ¿Se pide un **adelanto** (por ejemplo, el envío por Yappy) para evitar pedidos que no se reciben?
+
+## 17. Formas de pago: qué cuenta falta para encender cada una
+- **Hoy:** el sistema trae **todas listas**; se encienden cuando existan las cuentas. Qué necesita cada una (solo nombres de
+  claves) está en [PASO_A_PASO_CLAVES.md](PASO_A_PASO_CLAVES.md#formas-de-pago-qué-cuenta-y-qué-claves-necesita-cada-una-solo-nombres).
+- **Qué se necesita decidir/entregar:** una **cuenta bancaria** (transferencia), el **Yappy** de la tienda, una cuenta de
+  **Yappy Comercial** (botón) y una de **Tilopay** (tarjeta). Mientras tanto, la persona elige cuáles encender.
+- **Propuesta (no construida, solo si el cliente quiere):** **PagueloFacil** como alternativa panameña para tarjeta y Yappy.
+  No se agrega ningún proveedor sin su «sí».

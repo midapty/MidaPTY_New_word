@@ -98,6 +98,23 @@ otras cinco distintas para producción:
    `https://tommalo.<subdominio>.workers.dev` hasta el día del dominio.
 5. Avisar a Claude «ya están». Claude revisa que estén los nombres (sin ver los valores) y lanza el despliegue a staging.
 
+## Formas de pago: qué cuenta y qué claves necesita cada una (solo nombres)
+
+Todas las formas de pago quedan **construidas y listas**; cada una **se enciende cuando existan las cuentas del cliente**
+(en Odoo: *Sitio web › Configuración › Proveedores de pago*, o con Gerencia). Aquí solo van los **nombres** de las claves:
+los valores se pegan en el panel de Cloudflare de cada Worker (Settings › Variables and Secrets), **nunca en el chat**.
+
+| Forma de pago | Qué cuenta necesita | Claves (solo nombres) | Dónde se pegan | Estado |
+|---|---|---|---|---|
+| **Pago contra entrega** | Ninguna cuenta de pagos: cobra la persona que entrega | Ninguna | — | Construida; reglas y preguntas en [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md) (pregunta 16) |
+| **Transferencia bancaria** | Una cuenta bancaria de Tommalo | Ninguna en el sistema: **los datos de la cuenta no se escriben en el código**; se mandan por WhatsApp al cliente | Los dice la persona al equipo que atiende | Lista |
+| **Yappy (manual)** | El número o comercio de Yappy de Tommalo | Ninguna en el sistema: igual que la transferencia, por WhatsApp | Los dice la persona al equipo | Lista |
+| **Yappy directo (botón)** | Cuenta de **Yappy Comercial** con el botón de pagos aprobado ([YAPPY.md](YAPPY.md)) | `YAPPY_ID_COMERCIO`, `YAPPY_CLAVE_SECRETA`, `YAPPY_DOMINIO` (variable) y `YAPPY_ENTORNO` (variable: `prueba` o `produccion`) | Cloudflare › Worker `tommalo` (y `tommalo-staging`) › Variables and Secrets | Construido y **apagado** hasta tener la cuenta |
+| **Tarjeta (Tilopay)** | Cuenta de **Tilopay** (primero la de pruebas de desarrollador) ([TILOPAY.md](TILOPAY.md)) | `TILOPAY_API_KEY`, `TILOPAY_API_USER`, `TILOPAY_API_PASSWORD` y `TILOPAY_ENTORNO` (variable) | Cloudflare › Worker `tommalo` (y `tommalo-staging`) › Variables and Secrets | Construido y **apagado** hasta tener la cuenta |
+
+**No se agregan proveedores de pago nuevos.** Un proveedor útil en Panamá que se podría **proponer** (no está construido, no
+se agrega sin tu «sí»): **PagueloFacil** (tarjetas y Yappy con comercio panameño). Solo es una propuesta.
+
 ## Lo que viene después (no hace falta ahora)
 
 - **La IA del bot de clientes (Juan):** en el panel de Cloudflare › Workers & Pages › `tommalo-chatbot` (y `-staging`) ›
