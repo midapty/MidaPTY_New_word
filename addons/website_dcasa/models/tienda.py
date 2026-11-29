@@ -49,7 +49,15 @@ ENTREGAS_ANTES = {}
 # pruebas), todo como siempre.
 PARAMETRO_SIN_TIENDA = 'website_dcasa.sin_tienda_fisica'
 PAGO_EN_TIENDA = 'delivery.payment_provider_cod'
+# Pagos que solo dicen «te escribimos por WhatsApp con los datos»: sin cuenta propia hasta que el cliente la entregue.
+PAGOS_MANUALES = ('Transferencia bancaria', 'Yappy')
+PARAMETRO_PAGOS_MANUALES = 'website_dcasa.pagos_manuales_apagados'
 RETIRO_EN_TIENDA = 'Retiro en tienda'
+
+
+def pagos_manuales_apagados(env):
+    """¿Quedaron apagados la transferencia y el Yappy manual hasta que existan las cuentas? (DCASA_PAGOS_MANUALES=0)"""
+    return env['ir.config_parameter'].sudo().get_param(PARAMETRO_PAGOS_MANUALES) == '1'
 
 
 def sin_tienda_fisica(env):
@@ -114,6 +122,10 @@ class Website(models.Model):
                     'name': nombre, 'payment_method_ids': [(6, 0, transferencia.payment_method_ids.ids)]})
             if sin_tienda and xmlid == PAGO_EN_TIENDA:
                 proveedor.write({'state': 'disabled', 'is_published': False})
+            elif pagos_manuales_apagados(self.env) and nombre in PAGOS_MANUALES:
+                # Apagados hasta que existan las cuentas: Gerencia los enciende y una migración no los vuelve a tocar.
+                if nuevo:
+                    proveedor.write({'state': 'disabled', 'is_published': False})
             elif nuevo or not contra_entrega:
                 # El pago contra entrega nace encendido y publicado; después Gerencia lo apaga y una migración o
                 # una actualización no lo vuelve a encender (reversible).
@@ -188,6 +200,22 @@ class Website(models.Model):
                 'allow_cash_on_delivery': True, 'dcasa_por_cotizar': por_cotizar,
             })
             _nombrar(carrier, nombre)
+
+    @api.model
+    def _dcasa_aplicar_pagos_manuales_apagados(self):
+        """Apaga la transferencia y el Yappy manual UNA sola vez (``PARAMETRO_PAGOS_MANUALES``); si ya se hizo, no toca
+        nada (lo que Gerencia haya vuelto a encender se respeta). Devuelve lo que apagó, para el registro."""
+        parametros = self.env['ir.config_parameter'].sudo()
+        if parametros.get_param(PARAMETRO_PAGOS_MANUALES) == '1':
+            return []
+        parametros.set_param(PARAMETRO_PAGOS_MANUALES, '1')
+        Provider = self.env['payment.provider'].sudo().with_context(active_test=False)
+        apagados = []
+        for nombre in PAGOS_MANUALES:
+            for proveedor in Provider.search([('code', '=', 'custom'), ('name', '=', nombre)]):
+                proveedor.write({'state': 'disabled', 'is_published': False})
+                apagados.append(proveedor.name)
+        return apagados
 
     @api.model
     def _dcasa_aplicar_sin_tienda_fisica(self):

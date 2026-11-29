@@ -100,7 +100,7 @@ ODOO_PID=""
 # sobre el entorno: Cloudflare puede encender una imagen nueva con las variables del arranque anterior, y así fue como
 # staging (20a754a, 2026-11-25) arrancó sin ellas y siguió con ITBMS y con pago y retiro en la tienda. Sin el archivo
 # (p. ej. corriendo el guion fuera de la imagen) quedan las del entorno, como antes.
-NEGOCIO_NOMBRES=" DCASA_COBRA_ITBMS DCASA_TIENDA_FISICA DCASA_CONOCIMIENTO_INICIAL "
+NEGOCIO_NOMBRES=" DCASA_COBRA_ITBMS DCASA_TIENDA_FISICA DCASA_CONOCIMIENTO_INICIAL DCASA_PAGOS_MANUALES "
 negocio_archivo=""
 for f in "${DCASA_NEGOCIO_ENV:-}" /usr/local/lib/dcasa/negocio.env "$(dirname "$(readlink -f "$0")")/negocio.env"; do
   if [[ -n "$f" && -r "$f" ]]; then negocio_archivo="$f"; break; fi
@@ -533,6 +533,26 @@ PY
     set_param website_dcasa.sin_tienda_fisica_version "$APP_VERSION"
   else
     echo "⚠ No se pudo quitar el pago y el retiro en tienda: Odoo arranca igual y se reintenta en el próximo arranque." >&2
+  fi
+fi
+
+# --- 2c'. Pagos manuales apagados hasta que existan las cuentas (Tommalo) --------------------
+# DCASA_PAGOS_MANUALES=0 (docker/negocio.env): «Transferencia bancaria» y «Yappy» (los que solo dicen «te escribimos por
+# WhatsApp con los datos») salen APAGADOS la primera vez, para que nadie pague a una cuenta que no existe
+# (addons/website_dcasa/models/tienda.py: _dcasa_aplicar_pagos_manuales_apagados). Es UNA sola vez: cuando Gerencia los
+# enciende en Odoo, ni una actualización ni un arranque los vuelven a apagar. Sin la variable (o "1") no se toca nada.
+if [[ "${DCASA_PAGOS_MANUALES:-1}" == "0" ]] && [[ "${NO_BAJAR:-0}" != "1" ]] \
+  && [[ "$(sql "SELECT state FROM ir_module_module WHERE name = 'website_dcasa'")" == "installed" ]] \
+  && [[ -z "$(sql "SELECT value FROM ir_config_parameter WHERE key = 'website_dcasa.pagos_manuales_apagados'")" ]]; then
+  echo "▶ Pagos manuales apagados hasta que existan las cuentas: transferencia y Yappy"
+  if odoo_shell DCASA_PAGOS_MANUALES_OK <<'PY'; then
+print(f"· Apagados: {', '.join(env['website']._dcasa_aplicar_pagos_manuales_apagados()) or 'nada'}")
+env.cr.commit()
+print('DCASA_PAGOS_MANUALES_OK')
+PY
+    :
+  else
+    echo "⚠ No se pudo apagar la transferencia y el Yappy: Odoo arranca igual y se reintenta en el próximo arranque." >&2
   fi
 fi
 

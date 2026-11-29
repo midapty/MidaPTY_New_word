@@ -152,6 +152,44 @@ class TestTiendaConfigurada(TransactionCase):
 
 
 @tagged('post_install', '-at_install')
+class TestPagosManualesApagados(TransactionCase):
+    """Tommalo (DCASA_PAGOS_MANUALES=0): la transferencia y el Yappy manual salen apagados la primera vez, hasta que
+    existan las cuentas, y una vez que Gerencia los enciende nadie los vuelve a apagar."""
+
+    def _manuales(self):
+        return self.env['payment.provider'].sudo().with_context(active_test=False).search(
+            [('code', '=', 'custom'), ('name', 'in', ('Transferencia bancaria', 'Yappy'))])
+
+    def test_sin_la_variable_nada_cambia(self):
+        self.env['ir.config_parameter'].sudo().search([('key', '=', 'website_dcasa.pagos_manuales_apagados')]).unlink()
+        self.env['website']._dcasa_pagos()
+        self.assertEqual(set(self._manuales().mapped('state')), {'enabled'})
+
+    def test_se_apagan_una_sola_vez_y_gerencia_los_enciende(self):
+        sitio = self.env['website']
+        self.env['ir.config_parameter'].sudo().search([('key', '=', 'website_dcasa.pagos_manuales_apagados')]).unlink()
+        self.assertEqual(sorted(sitio._dcasa_aplicar_pagos_manuales_apagados()), ['Transferencia bancaria', 'Yappy'])
+        self.assertEqual(set(self._manuales().mapped('state')), {'disabled'})
+        self.assertFalse(any(self._manuales().mapped('is_published')))
+        # Gerencia enciende la transferencia cuando ya tiene su cuenta: ni el arranque ni una migración la apagan
+        transferencia = self._manuales().filtered(lambda p: p.name == 'Transferencia bancaria')
+        transferencia.write({'state': 'enabled', 'is_published': True})
+        self.assertEqual(sitio._dcasa_aplicar_pagos_manuales_apagados(), [])
+        sitio._dcasa_pagos()
+        self.assertEqual(transferencia.state, 'enabled')
+        self.assertTrue(transferencia.is_published)
+        yappy = self._manuales().filtered(lambda p: p.name == 'Yappy')
+        self.assertEqual(yappy.state, 'disabled', 'el Yappy sigue apagado')
+
+    def test_el_contra_entrega_y_las_pasarelas_no_se_tocan(self):
+        antes = self.env['payment.provider'].sudo().search([('dcasa_contra_entrega', '=', True)]).mapped('state')
+        self.env['ir.config_parameter'].sudo().search([('key', '=', 'website_dcasa.pagos_manuales_apagados')]).unlink()
+        self.env['website']._dcasa_aplicar_pagos_manuales_apagados()
+        despues = self.env['payment.provider'].sudo().search([('dcasa_contra_entrega', '=', True)]).mapped('state')
+        self.assertEqual(despues, antes)
+
+
+@tagged('post_install', '-at_install')
 class TestCheckoutEnLaWeb(HttpCase):
 
     def test_ficha_con_whatsapp_primero(self):
