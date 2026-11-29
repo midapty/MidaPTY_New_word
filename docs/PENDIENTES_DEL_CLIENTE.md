@@ -3,11 +3,13 @@
 Escrito en palabras sencillas. Cada punto dice **qué se necesita**, **por qué importa** y **qué recomendamos**. Mientras no
 haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. Las preguntas más importantes van primero.
 
-## 1. ¿Tommalo es el proveedor, o compra a otro proveedor?
-- **Por qué importa:** en Dropi aparece un «costo proveedor». Si Tommalo es el mismo proveedor, ese costo no es su costo
-  real, y las ganancias y los reportes saldrían mal.
-- **Recomendamos:** que el cliente diga cuál es su costo real de cada producto (o un porcentaje). Hasta entonces el
-  costo queda vacío en el sistema.
+## 1. ¿Tommalo es el proveedor, o compra a otro proveedor? — CONTESTADA (2026-11-29)
+- **Respuesta de la persona dueña:** Tommalo **es proveedor en Panamá**: compra en China, trae la mercadería a Panamá y la
+  vende como proveedor. Además quiere llevar al cliente final igual que D'CASA (ver [PLAN_TRES_ETAPAS.md](PLAN_TRES_ETAPAS.md)).
+- **Qué cambia:** el «costo proveedor» que trae Dropi **no es el costo de Tommalo**: es el precio al que Dropi le vende a un
+  revendedor. Por eso el cargador del catálogo **no copia ningún costo** y el costo queda **vacío** hasta tener el costo
+  puesto en Panamá (lo que cuesta cada producto ya traído: compra, flete, aduana, etc.).
+- **Falta:** que la persona entregue ese costo puesto en Panamá (por producto, o un porcentaje) cuando quiera ver ganancias.
 
 ## 2. ¿El precio al público es el «precio sugerido» de Dropi?
 - **Por qué importa:** el catálogo trae precio sugerido de 8 a 94 USD. Si no es el que se va a cobrar, hay que decir cuál.
@@ -64,8 +66,11 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
 ## 12. Catálogo
 - **Qué se necesita:** la decisión de la pregunta 7 y luego dar el «sí» para subirlo.
 - **Estado:** 183 productos, 598 variantes, 13 428 unidades y 992 imágenes ya preparados en la computadora del cliente
-  (módulo `dcasa_catalogo_tommalo`). 40 productos están incompletos y 70 descripciones traen correos que hay que quitar.
-  No se sube todavía.
+  (módulo `dcasa_catalogo_tommalo`). 40 productos están incompletos y 70 descripciones traen correos. No se sube todavía.
+- **Cargador listo (2026-11-29):** `addons/dcasa_catalogo/origen.py` lee el JSON de origen, quita los correos de las
+  descripciones, ordena en Belleza/Hogar/Salud/Otro y deja todo **sin publicar, sin existencias y sin costo**. Probado solo
+  con datos de ejemplo inventados. Falta el archivo real y que la persona confirme que el **precio público es el
+  sugerido** (pregunta 2). Los productos sin categoría quedan en «Otro» y los que no traen precio no se crean.
 
 ## 13. Programas de puntos y de vendedores
 - **Qué se necesita:** si Tommalo quiere programa de puntos («Socios») o de vendedores, y sus cifras.
@@ -79,3 +84,13 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
 ## 15. Tamaño de la caja del servidor
 - **Hoy:** `standard-1` (la de la plantilla, unos 28-31 USD al mes si está encendida siempre). Se cambia con una línea.
 - **Recomendamos:** empezar así y revisar la factura el primer mes.
+
+## 16. ¿Se ofrece «pago al recibir» (pago contra entrega)?
+- **Hoy:** **no existe pago contra entrega** (el código lo dice a propósito) y, como Tommalo no tiene tienda física, también
+  está apagado «Pago en la tienda». Quedan transferencia, Yappy y tarjeta.
+- **Por qué importa:** en Panamá muchos compradores quieren pagar al recibir; no ofrecerlo puede bajar las ventas. Pero cobrar
+  al recibir exige que alguien lleve el efectivo, aumenta los pedidos que no se reciben, y toca la contabilidad.
+- **Qué se necesita decidir:** ¿se quiere?, ¿en qué zonas?, ¿quién cobra (mensajero propio o empresa de entrega)?, ¿con
+  adelanto o sin él?
+- **Recomendamos:** empezar la etapa 1 con transferencia, Yappy y tarjeta, y decidir esto con las primeras ventas. **No se
+  construye hasta que la persona decida.**

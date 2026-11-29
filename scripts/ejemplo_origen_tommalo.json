@@ -1,0 +1,25 @@
+{
+  "fuente": "EJEMPLO inventado con el formato del catálogo de origen (no es el catálogo de Tommalo)",
+  "productos": [
+    {"producto_id": "9001", "sku": "EJ-CREMA", "nombre": "Crema de ejemplo (de prueba)", "tipo": "SIMPLE",
+     "descripcion_html": "<p>Producto de EJEMPLO. Escribe a <a href=\"mailto:alguien@ejemplo.test\">alguien@ejemplo.test</a> o a otro@ejemplo.test.</p>",
+     "categoria": "Belleza", "precio_sugerido": 12.5, "stock_total": 40, "costo_proveedor": 3.0,
+     "imagenes": ["ej-crema-1.jpg", "ej-crema-2.jpg"], "variantes": []},
+    {"producto_id": "9002", "sku": "EJ-LAMPARA", "nombre": "Lámpara de ejemplo (de prueba)", "tipo": "VARIABLE",
+     "descripcion_html": "<p>Producto de EJEMPLO. No existe.</p>", "categoria": "Hogar", "precio_sugerido": 30.0,
+     "stock_total": 9, "imagenes": ["ej-lampara.jpg"],
+     "variantes": [
+       {"variante_id": "9002-1", "sku": "EJ-LAMPARA-B", "atributos": {"Color": "Blanca"}, "precio_sugerido": 30.0, "stock": 4},
+       {"variante_id": "9002-2", "sku": "EJ-LAMPARA-N", "atributos": {"Color": "Negra"}, "precio_sugerido": 32.0, "stock": 5,
+        "imagen": "ej-lampara-negra.jpg"}]},
+    {"producto_id": "9003", "sku": "EJ-VITAMINAS", "nombre": "Vitaminas de ejemplo (de prueba)", "tipo": "SIMPLE",
+     "descripcion_html": null, "categoria": "Salud", "precio_sugerido": 15.0, "stock_total": 3,
+     "imagenes": ["https://ejemplo.test/no-se-descarga.jpg"], "variantes": []},
+    {"producto_id": "9004", "sku": "EJ-SIN-CATEGORIA", "nombre": "Artículo sin categoría de ejemplo (de prueba)",
+     "tipo": "SIMPLE", "descripcion_html": "<p>Sin categoría.</p>", "categoria": "", "precio_sugerido": 8.0,
+     "stock_total": 0, "imagenes": [], "variantes": []},
+    {"producto_id": "9005", "sku": "EJ-SIN-PRECIO", "nombre": "Artículo sin precio de ejemplo (de prueba)",
+     "tipo": "SIMPLE", "descripcion_html": null, "categoria": "Hogar", "precio_sugerido": null, "stock_total": 5,
+     "imagenes": [], "variantes": []}
+  ]
+}

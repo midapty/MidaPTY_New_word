@@ -214,7 +214,9 @@ def _crear_producto(env, item, atributos, impuesto, ubicacion, motivo):
         'website_sequence': item['orden'] * 10,
         'is_published': False,  # sin foto todavía: se publica desde Odoo cuando la tenga
     })
-    if item.get('descripcion'):
+    if item.get('descripcion_html'):
+        vals['description_ecommerce'] = item['descripcion_html']  # ya limpia (origen.limpiar_descripcion)
+    elif item.get('descripcion'):
         vals['description_ecommerce'] = f"<p>{escape(item['descripcion'])}</p>"
     nombre_atributo = item.get('atributo')
     if nombre_atributo:

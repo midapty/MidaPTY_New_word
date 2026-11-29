@@ -19,6 +19,32 @@ pasa a privado ([PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md)).
 - **Cargador de ejemplo:** `scripts/cargar_catalogo_ejemplo.py` (datos inventados y marcados «de prueba»; nunca
   usar en producción). Ver «Cómo se carga».
 
+## Cargador del catálogo del proveedor (formato de origen)
+
+`addons/dcasa_catalogo/origen.py` (y `scripts/cargar_catalogo_origen.py`) leen el **JSON de origen** del proveedor:
+`productos[]` con `producto_id, sku, nombre, tipo (SIMPLE|VARIABLE), descripcion_html, categoria, precio_sugerido,
+stock_total, imagenes, variantes`, y lo traducen al formato interno de abajo antes de cargar. Reglas (las dijo la persona):
+
+- Entran **sin publicar**, **sin existencias** (`stock_total` se ignora; se cuenta en Odoo) y **sin costo** (ningún campo de
+  costo se copia: el «costo proveedor» de Dropi no es el costo de Tommalo).
+- El precio es `precio_sugerido` (la persona confirma si es el público, [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md)
+  pregunta 2). Sin precio, el producto **no se crea** y queda en el resumen.
+- A las descripciones se les quitan los correos y los enlaces `mailto:`, y el HTML se limpia.
+- Categorías: Belleza, Hogar, Salud y Otro; sin categoría o desconocida queda en Otro y se anota.
+- Las fotos se leen de una **carpeta local** (`imagenes` son nombres de archivo; la primera es la principal); una dirección
+  web no se descarga y queda como pendiente. Tener foto **no publica**.
+- Es idempotente (usa `cargar_catalogo`: lo que ya existe no se toca).
+
+**Supuesto a confirmar con el archivo real:** las variantes no estaban descritas; se espera en cada una `sku` (o
+`variante_id`), `precio_sugerido`, `imagen` y su opción como `atributos` (`{"Color": "Rojo"}`) o como `nombre`. Con
+varias opciones por variante se juntan en un solo atributo «Opción» («Rojo / S»).
+
+Ensayo con datos **inventados** (nunca el catálogo real, que no va en este repositorio):
+
+```bash
+CATALOGO_ORIGEN=scripts/ejemplo_origen_tommalo.json odoo-bin shell -d <base_de_pruebas> --addons-path=... < scripts/cargar_catalogo_origen.py
+```
+
 ## Formato de `catalogo.json`
 
 `{"fuente": "...", "atributos": {"Nombre": ["valor", ...]}, "productos": [{"clave", "nombre", "categoria" (belleza,
