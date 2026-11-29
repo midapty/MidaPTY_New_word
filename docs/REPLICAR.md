@@ -17,6 +17,39 @@ Antes de empezar conviene leer [ARQUITECTURA.md](ARQUITECTURA.md) (las piezas), 
 cada módulo) y [CONTEXTO_AGENTICO.md](CONTEXTO_AGENTICO.md) (lo que ya falló y por qué; las trampas que pegan en una
 instalación nueva están resumidas en el §10).
 
+## Usar Tommalo como molde (2026-11-29)
+
+Este repositorio (Tommalo) **ya está limpio de datos de otros negocios**, por eso es el mejor molde para una empresa nueva
+(mejor que partir de D'CASA o Baby Caleb). Lo que sigue es lo corto; el resto de esta guía explica cada pieza con más detalle
+(sus tablas hablan de D'CASA porque se escribieron antes: **manda el código**).
+
+1. **Clonar con Odoo** (el submódulo `vendor/odoo` queda fijado a un commit y es grande, por eso en superficial):
+
+   ```bash
+   git clone --recurse-submodules --shallow-submodules https://github.com/<cuenta>/<repositorio>.git
+   # o, si ya está clonado sin Odoo:
+   git submodule update --init --depth 1
+   ```
+
+   Si el repositorio es privado, hace falta tener acceso (usuario con permiso o llave). Sin el submódulo no hay Odoo.
+2. **Sin historial de otro negocio:** el primer commit es limpio. Si haces un molde nuevo, copia el código sin `.git`, crea tu
+   propio repositorio y registra el submódulo con el mismo commit: `git update-index --add --cacheinfo 160000,<sha>,vendor/odoo`.
+3. **Qué cambiar para otra empresa** (la lista corta; todo lo no decidido queda vacío o en `PENDIENTE`):
+   - Nombre y marca: [MARCA_TOMMALO.md](MARCA_TOMMALO.md), `addons/dcasa_base/data/res_company_data.xml`,
+     `addons/website_dcasa/static/src/scss/primary_variables.scss` (los valores de marca viven en un solo lugar).
+   - Identidad del negocio en la imagen: `docker/negocio.env` (`DCASA_COBRA_ITBMS`, `DCASA_TIENDA_FISICA`,
+     `DCASA_CONOCIMIENTO_INICIAL`).
+   - Nombres de Cloudflare: `edge/wrangler.jsonc`, `juan/wrangler.jsonc`, `puente-wa/wrangler.jsonc` (Workers, buckets, subdominio).
+   - Textos legales y del sitio, datos de la empresa (se escriben en Odoo: Ajustes › Empresas), catálogo
+     ([CATALOGO.md](CATALOGO.md)), envíos ([ENVIOS_PARA_EL_FINAL.md](ENVIOS_PARA_EL_FINAL.md)), formas de pago
+     ([PASO_A_PASO_CLAVES.md](PASO_A_PASO_CLAVES.md)), programa de puntos y de vendedores (cifras: `null`/`PENDIENTE`).
+4. **Antes de cada subida:** `scripts/revisar_datos_ajenos.sh` (busca datos de otros negocios, incluidas imágenes heredadas)
+   y, antes de dar nada por bueno, `scripts/test.sh`, `ruff check addons scripts` y `npm test && npm run typecheck` en
+   `edge/`, `juan/` y `puente-wa/`.
+5. **Qué decidió el negocio de ejemplo y qué falta:** [TOMMALO.md](TOMMALO.md), [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md),
+   [LISTO_PARA_PRODUCCION.md](LISTO_PARA_PRODUCCION.md). Para pasar el repositorio a la cuenta de otra persona:
+   [TRASPASO.md](TRASPASO.md).
+
 ## Resumen para la dueña
 
 - **Qué es.** El mismo sistema que usa D'CASA (ventas, inventario, facturas, contabilidad, nómina, el sitio con su

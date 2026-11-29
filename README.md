@@ -1,7 +1,8 @@
 # Tommalo — ERP + sitio web (Odoo 19 en Cloudflare)
 
-> **Estado: base preparada, sin desplegar.** Este repositorio es la base del sistema de Tommalo. No se despliega hasta que
-> el cliente tenga su cuenta de Cloudflare pagada. Antes de tocar nada, lee [`CLAUDE.md`](CLAUDE.md) y
+> **Estado: base preparada, sin desplegar.** Este repositorio (privado) es la base del sistema de Tommalo. No se despliega
+> hasta que el cliente tenga su cuenta de Cloudflare pagada; cuando decida, se **traspasa a su cuenta**
+> ([docs/TRASPASO.md](docs/TRASPASO.md)). Lo que falta, en orden: [docs/LISTO_PARA_PRODUCCION.md](docs/LISTO_PARA_PRODUCCION.md). Antes de tocar nada, lee [`CLAUDE.md`](CLAUDE.md) y
 > [docs/TOMMALO.md](docs/TOMMALO.md). Lo que falta que decida el cliente: [docs/PENDIENTES_DEL_CLIENTE.md](docs/PENDIENTES_DEL_CLIENTE.md).
 
 ## Qué es
