@@ -408,3 +408,31 @@ kilómetros y la provincia de un lugar solo los cambian Gerencia y los administr
   choferes; los precios salen cuando la tarifa esté aprobada.
 - ~~**Juan:** que cotice cuando la tarifa esté aprobada~~: hecho (2026-11-12, arriba). Falta saber de la contadora si el
   envío lleva ITBMS (hoy `DCASA-ENTREGA` no lo lleva).
+
+
+## Transportistas, efectivo y conexión por API (2026-11-29)
+
+Pedido de la persona dueña: «repartidores propios y externos, así como la posibilidad de integrar APIs de Servientrega y
+DHL entre otros». Código: `addons/website_dcasa/models/transportista.py` y `addons/dcasa_ubicacion/models/repartidor.py`.
+
+* **Transportista** (*Ventas › Hoy › Transportistas y efectivo*): repartidor propio, repartidor externo o empresa de
+  mensajería (nombre, celular, activo). No se decide vehículo ni punto de salida. El equipo lo asigna en cada entrega de
+  salida (campo «Transportista»); para una empresa se escribe la **guía o número de rastreo a mano**.
+* **Efectivo (solo pedidos contra entrega).** Por entrega y por transportista: *debía cobrar* = total del pedido;
+  *cobrado*; *diferencia* = debía − cobrado; *entregado a la empresa*; *pendiente de rendir* = cobrado − entregado. Lo
+  anotan **Caja o Gerencia** (pestaña «Efectivo» de la entrega › «Registrar efectivo»); la vendedora y el cliente no.
+  El libro (`dcasa.efectivo.movimiento`) **no se edita ni se borra**: se corrige con un asiento contrario y su motivo, una
+  sola vez por movimiento. No se puede entregar más de lo cobrado. El filtro «Pendiente de rendir» está en la lista.
+  **Anotar el efectivo no marca nada como pagado**: sigue mandando la factura pagada (puntos y comisiones).
+* **Enlace del repartidor** (`/repartidor/<secreto>`, el secreto lo ve y lo cambia Caja en el transportista): muestra solo
+  SUS entregas ya confirmadas y por llevar, con nombre de pila, teléfono, zona, dirección, cómo reconocer el sitio, guía y
+  «Cobrar al entregar: $X», más el enlace de la página del motorizado de esa entrega. Nunca productos, precios, costos ni
+  el precio para revendedores. Secreto malo, cambiado o de un transportista archivado: 404.
+* **Integraciones con API: no hay ninguna.** Odoo 19 Community trae solo `delivery`, `delivery_mondialrelay`,
+  `delivery_stock_picking_batch` y `stock_delivery` (no hay conectores de DHL, UPS ni FedEx). No está confirmada la API de
+  Servientrega Panamá. DHL Express exige una cuenta de cliente activa y no está confirmado que cobre contra entrega.
+  Punto de extensión para un módulo futuro: agregar su opción al campo `proveedor_api` del transportista
+  (`selection_add`) y sobreescribir, según `self.proveedor_api`, `dcasa.transportista._api_crear_guia(entrega)` →
+  `{'guia', 'rastreo_url'}`, `_api_rastrear(entrega)` → `{'estado', 'detalle'}` y
+  `_api_leer_liquidacion(desde, hasta)` → lista de `{'guia', 'cobrado', 'liquidado'}`. Hoy los tres avisan que no hay
+  conector. Los ganchos solo LEEN o crean la guía: lo que entra al libro del efectivo lo anota siempre una persona.

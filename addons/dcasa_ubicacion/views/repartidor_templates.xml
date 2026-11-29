@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La página del repartidor (models/repartidor.py): solo sus entregas y lo mínimo del cliente. -->
+    <template id="repartidor_pagina" name="Repartidor: mis entregas">&lt;!DOCTYPE html&gt;
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="robots" content="noindex, nofollow"/>
+    <title>Mis entregas · <t t-esc="empresa"/></title>
+    <style t-att-nonce="nonce">
+        body { font-family: system-ui, sans-serif; margin: 0; background: #fafafa; color: #262626; }
+        main { max-width: 560px; margin: 0 auto; padding: 16px; }
+        .tarjeta { background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 14px; margin: 12px 0; }
+        .cobrar { font-weight: 700; font-size: 1.1em; }
+        a.boton { display: inline-block; padding: 10px 14px; border: 1px solid #262626; border-radius: 8px;
+                  color: #262626; text-decoration: none; margin: 6px 6px 0 0; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Mis entregas</h1>
+        <p><t t-esc="repartidor"/> · <t t-esc="empresa"/></p>
+        <p t-if="not entregas">No tienes entregas por llevar ahora.</p>
+        <div class="tarjeta" t-foreach="entregas" t-as="e">
+            <b>Pedido <t t-esc="e['pedido']"/></b>
+            <div t-if="e['nombre']">Recibe: <t t-esc="e['nombre']"/></div>
+            <div t-if="e['zona']">Zona: <t t-esc="e['zona']"/></div>
+            <div t-if="e['direccion']">Dirección: <t t-esc="e['direccion']"/></div>
+            <div t-if="e['referencia']">Cómo reconocer el sitio: <t t-esc="e['referencia']"/></div>
+            <div t-if="e['guia']">Guía: <t t-esc="e['guia']"/></div>
+            <div class="cobrar" t-if="e['cobrar']"><t t-esc="e['cobrar']"/></div>
+            <a class="boton" t-if="e['telefono_tel']" t-att-href="'tel:' + e['telefono_tel']">Llamar</a>
+            <a class="boton" t-if="e['pagina']" t-att-href="e['pagina']">Ruta y detalles</a>
+        </div>
+    </main>
+</body>
+</html>
+    </template>
+</odoo>

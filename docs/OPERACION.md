@@ -1242,12 +1242,41 @@ Juan, «Pasar a otra si no contesta») y avisa a Gerencia por Telegram. Detalle 
 clientes: en «Reparto» sale «Sin actividad» hasta que use el sistema.
 
 
+## Pago contra entrega (pedido de la persona dueña, 2026-11-29)
+
+«Si pueden pasar contra entrega estupendo… entre más formas posible mejor». Diseño y reglas (reversibles, pendientes de
+confirmar con el cliente): [pago-contra-entrega-diseno](superpowers/specs/2026-11-29-pago-contra-entrega-diseno.md).
+Código: `addons/website_dcasa/models/contra_entrega.py`.
+
+* **Cuándo se ofrece.** Solo con **entrega a domicilio** (nunca con «Retiro en tienda»), con la **ubicación** de entrega
+  que la tienda ya exige (el punto en el mapa o la dirección escrita, y las indicaciones para el motorizado) y con un
+  total mayor que cero y por debajo del **tope** (*Ajustes › Sitio web › Pago contra entrega*; **vacío o 0 = sin tope**:
+  el monto lo decide Tommalo). Se enciende o se apaga como cualquier proveedor (*Sitio web › Pagos › Proveedores de
+  pago › Pago contra entrega*); una actualización no lo vuelve a encender si lo apagaste.
+* **Qué pasa al elegirlo.** El pedido se confirma solo y **aparta las existencias**, pero queda **«por confirmar»** y la
+  entrega **no se puede validar** (ni en Inventario ni en Bodega) hasta que alguien del equipo hable con el cliente (y
+  cotice el envío si falta) y pulse **«Confirmar contra entrega»** en el pedido; quedan quién y cuándo. La lista está en
+  *Ventas › Hoy › Contra entrega por confirmar* (también el filtro del mismo nombre en Pedidos).
+* **Nunca se marca pagado solo.** Quien entrega cobra; después una persona del equipo **registra el cobro** (factura
+  pagada). De ahí cuelgan los puntos de Socios y las comisiones, como siempre: sin cobro registrado no hay ninguno.
+  Ningún cliente (portal, `/payment/status`, Juan) puede dar por hecho ese pago.
+* **«Cobrar al entregar: $X»** = total del pedido (productos, envío e ITBMS) menos lo ya cobrado. Sale en el pedido, en
+  la nota de entrega, en el comprobante y la página del motorizado (QR) y en la confirmación del pedido del cliente,
+  solo si el pedido es contra entrega. Se calcula del pedido: si el equipo cotiza el envío, el monto cambia solo.
+* **«No se entregó».** Botón en el pedido: cancela la entrega (las existencias vuelven), el pedido y el pago pendiente, y
+  deja una nota. Si la entrega ya salió no se anula: se hace una **devolución**; con factura o cobro, primero la nota
+  de crédito.
+* **No vence como apartado.** El barrido nocturno no toca estos pedidos.
+* **Lo que no está decidido** (PENDIENTE, lo decide Tommalo; ver [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md)):
+  quién entrega y cobra, cómo rinde el efectivo, qué pasa con un rechazo, el tope, las zonas y si pide adelanto.
+
 ## Apartados: cuánto duran y qué pasa si el cliente no llega (decisión de la dueña, 2026-10-09 y 2026-10-10)
 
 Un «apartado» es un **pedido** de Odoo (no una factura: la factura nace al cobrar o entregar). Hay dos formas:
 
-* **De la tienda web.** Con «Pago al recibir o en la tienda» el pedido se confirma solo y reserva el inventario; con
-  transferencia o Yappy queda como cotización enviada. En cuanto queda por cobrar recibe una fecha:
+* **De la tienda web.** Con «Pago en la tienda» el pedido se confirma solo y reserva el inventario; con
+  transferencia o Yappy queda como cotización enviada. (El **pago contra entrega** no es un apartado: ver la sección
+  siguiente; nunca vence ni se anula solo.) En cuanto queda por cobrar recibe una fecha:
   **hoy + 7 días** (*Ajustes › Sitio web › Apartados de la tienda*; **0 = nunca vence**).
 * **A mano** (WhatsApp, mostrador). La vendedora pulsa **«Apartar»** en el pedido (enviado o confirmado) y cuenta los
   mismos días. Un pedido hecho a mano **sin** ese botón es una venta normal y no vence nunca. Si ella confirma un

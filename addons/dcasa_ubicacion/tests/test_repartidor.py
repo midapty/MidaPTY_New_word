@@ -1,0 +1,66 @@
+"""La página del repartidor (``/repartidor/<secreto>``): cada enlace ve SUS entregas y nada más."""
+from odoo.addons.website_dcasa.tests import test_contra_entrega as base
+from odoo.tests import HttpCase, tagged
+
+
+@tagged('post_install', '-at_install')
+class TestRepartidor(base.ContraEntregaComun, HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.preparar()
+        Transportista = cls.env['dcasa.transportista']
+        cls.uno = Transportista.create({'name': 'Repartidor Uno', 'tipo': 'externo'})
+        cls.dos = Transportista.create({'name': 'Repartidor Dos', 'tipo': 'externo'})
+
+    def asignar(self, transportista, confirmar=True):
+        orden = self.pedido_confirmado()
+        self.salida(orden).dcasa_transportista_id = transportista
+        if confirmar:
+            orden.with_user(self.equipo).action_dcasa_confirmar_contra_entrega()
+        self.env.flush_all()
+        return orden
+
+    def abrir(self, transportista):
+        return self.url_open(f'/repartidor/{transportista.sudo().token}')
+
+    def test_cada_enlace_ve_solo_sus_entregas_y_lo_minimo(self):
+        mia = self.asignar(self.uno)
+        ajena = self.asignar(self.dos)
+        pagina = self.abrir(self.uno)
+        self.assertEqual(pagina.status_code, 200)
+        self.assertIn(mia.name, pagina.text)
+        self.assertNotIn(ajena.name, pagina.text, 'no ve entregas de otro')
+        self.assertIn('Cobrar al entregar: $ 219.00', pagina.text)
+        self.assertIn('Casa verde', pagina.text)
+        for prohibido in ('37.77', '37,77', '100.00', 'Crema de prueba', 'standard_price', 'Precio para revendedores',
+                          'Repartidor Dos'):
+            self.assertNotIn(prohibido, pagina.text)
+        self.assertIn('noindex', pagina.headers['X-Robots-Tag'])
+        self.assertEqual(pagina.headers['Cache-Control'], 'no-store')
+        otra = self.abrir(self.dos)
+        self.assertIn(ajena.name, otra.text)
+        self.assertNotIn(mia.name, otra.text)
+
+    def test_sin_confirmar_o_ya_entregada_no_sale(self):
+        sin_confirmar = self.asignar(self.uno, confirmar=False)
+        self.assertNotIn(sin_confirmar.name, self.abrir(self.uno).text)
+        sin_confirmar.with_user(self.equipo).action_dcasa_confirmar_contra_entrega()
+        self.env.flush_all()
+        self.assertIn(sin_confirmar.name, self.abrir(self.uno).text)
+        self.salida(sin_confirmar).sudo().write({'state': 'done'})
+        self.env.flush_all()
+        self.assertNotIn(sin_confirmar.name, self.abrir(self.uno).text)
+
+    def test_un_secreto_malo_viejo_o_archivado_da_404(self):
+        for token in ('x' * 24, 'corto', 'y' * 70):
+            self.assertEqual(self.url_open(f'/repartidor/{token}').status_code, 404)
+        viejo = self.uno.sudo().token
+        self.uno.sudo().action_nuevo_enlace()
+        self.env.flush_all()
+        self.assertEqual(self.url_open(f'/repartidor/{viejo}').status_code, 404, 'el enlace viejo ya no sirve')
+        self.assertEqual(self.abrir(self.uno).status_code, 200)
+        self.dos.active = False
+        self.env.flush_all()
+        self.assertEqual(self.abrir(self.dos).status_code, 404)

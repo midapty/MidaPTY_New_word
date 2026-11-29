@@ -141,7 +141,7 @@
                     <span t-attf-class="o_dcasa_bodega_como o_dcasa_bodega_como_{{ e.como }}">
                         <i t-attf-class="fa {{ iconosComo[e.como] }}" aria-hidden="true"/> <t t-esc="e.como_texto"/>
                     </span>
-                    <span t-if="e.pago === 'abono'" class="o_dcasa_bodega_pago">
+                    <span t-if="e.pago === 'abono' or e.pago === 'contra_entrega'" class="o_dcasa_bodega_pago">
                         <i class="fa fa-adjust" aria-hidden="true"/> <t t-esc="e.pago_texto"/>
                     </span>
                     <span t-if="e.pendiente_de" class="o_dcasa_bodega_resto">Resto de <t t-esc="e.pendiente_de"/></span>

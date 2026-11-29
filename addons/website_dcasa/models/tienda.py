@@ -3,7 +3,8 @@
 La tarjeta y Yappy en línea los ofrece Tilopay (módulo ``dcasa_pago_tilopay``, apagado de fábrica: solo sale con las
 claves cargadas en Cloudflare y encendido por Gerencia; docs/TILOPAY.md) y esta configuración nunca lo enciende. Sin él,
 se cobra con Yappy o transferencia (los datos se mandan por WhatsApp; nunca se escriben aquí números de cuenta) o en la
-tienda. No hay pago contra entrega; «Pago en la tienda» aparta el pedido por la página web los días de apartado
+tienda. «Pago contra entrega» (models/contra_entrega.py) deja pagar al recibir, solo con entrega a domicilio y con la
+ubicación del cliente; «Pago en la tienda» aparta el pedido por la página web los días de apartado
 (models/sale_order.py) para que pase a pagarlo.
 La entrega a domicilio se cotiza por WhatsApp, como promete el sitio; no hay «envío gratis».
 """
@@ -11,6 +12,8 @@ from markupsafe import Markup
 
 from odoo import api, fields, models
 from odoo.addons.dcasa_base import _nombrar
+
+from .contra_entrega import CODIGO_METODO, NOMBRE_CONTRA_ENTREGA
 
 IDIOMA = 'es_419'
 
@@ -25,6 +28,10 @@ PAGOS = [
     ('delivery.payment_provider_cod', 'Pago en la tienda', 'cash_on_delivery',
      'Te lo apartamos por la página web: pasa a pagarlo en la tienda (efectivo o Yappy) antes de que venza '
      'el apartado; la fecha la ves en Mi cuenta. El envío o el retiro lo coordinas por WhatsApp.'),
+    # Contra entrega: se copia el proveedor de contado de Odoo (mismo modo) con su propio método de pago.
+    (None, NOMBRE_CONTRA_ENTREGA, 'cash_on_delivery',
+     'Tu pedido queda apartado y te escribimos por WhatsApp para confirmarlo y coordinar la entrega. '
+     'Pagas al recibirlo (cómo y cuánto, te lo confirmamos en ese mensaje).'),
 ]
 
 ENTREGAS = [
@@ -89,18 +96,31 @@ class Website(models.Model):
         idiomas = [codigo for codigo, _n in self.env['res.lang'].get_installed()]
         sin_tienda = sin_tienda_fisica(self.env)
         for xmlid, nombre, modo, mensaje in PAGOS:
-            proveedor = self.env.ref(xmlid, raise_if_not_found=False) if xmlid else Provider.search(
-                [('code', '=', 'custom'), ('custom_mode', '=', modo), ('name', '=', nombre)], limit=1)
-            if not proveedor:
+            contra_entrega = nombre == NOMBRE_CONTRA_ENTREGA
+            if contra_entrega:
+                proveedor = Provider.search([('dcasa_contra_entrega', '=', True)], limit=1)
+            elif xmlid:
+                proveedor = self.env.ref(xmlid, raise_if_not_found=False)
+            else:
+                proveedor = Provider.search(
+                    [('code', '=', 'custom'), ('custom_mode', '=', modo), ('name', '=', nombre)], limit=1)
+            nuevo = not proveedor
+            if nuevo and contra_entrega:
+                base = self.env.ref(PAGO_EN_TIENDA)
+                proveedor = base.sudo().copy({
+                    'name': nombre, 'dcasa_contra_entrega': True, 'payment_method_ids': [(6, 0, [])]})
+            elif nuevo:
                 proveedor = transferencia.copy({
                     'name': nombre, 'payment_method_ids': [(6, 0, transferencia.payment_method_ids.ids)]})
             if sin_tienda and xmlid == PAGO_EN_TIENDA:
                 proveedor.write({'state': 'disabled', 'is_published': False})
-            else:
+            elif nuevo or not contra_entrega:
+                # El pago contra entrega nace encendido y publicado; después Gerencia lo apaga y una migración o
+                # una actualización no lo vuelve a encender (reversible).
                 proveedor.write({'state': 'enabled', 'is_published': True})
             _nombrar(proveedor, nombre)
-            # La tienda muestra MÉTODOS (no proveedores): Yappy necesita el suyo, si no se
-            # juntaría con la transferencia en una sola opción.
+            # La tienda muestra MÉTODOS (no proveedores): Yappy y el contra entrega necesitan el suyo, si no se
+            # juntarían con otro en una sola opción.
             metodo = self._dcasa_metodo_de_pago(proveedor, nombre, modo)
             if metodo:
                 proveedor.payment_method_ids = [(6, 0, metodo.ids)]
@@ -128,6 +148,13 @@ class Website(models.Model):
     @api.model
     def _dcasa_metodo_de_pago(self, proveedor, nombre, modo):
         Method = self.env['payment.method'].sudo().with_context(active_test=False)
+        if proveedor.dcasa_contra_entrega:
+            propio = Method.search([('code', '=', CODIGO_METODO)], limit=1) or self.env.ref(
+                'delivery.payment_method_cash_on_delivery').sudo().copy({
+                    'name': nombre, 'code': CODIGO_METODO, 'sequence': 1001, 'provider_ids': [(5, 0, 0)]})
+            if not propio.active and proveedor.state != 'disabled':
+                propio.active = True   # con el proveedor apagado Odoo no deja activar el método
+            return propio
         if modo == 'cash_on_delivery':
             return self.env.ref('delivery.payment_method_cash_on_delivery', raise_if_not_found=False)
         transferencia = self.env.ref('payment_custom.payment_method_wire_transfer')

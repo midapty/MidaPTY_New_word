@@ -265,7 +265,10 @@ cantidad (los tres primeros y «y N más») y el botón grande **Abrir**. Nunca 
   la tarjeta lo dice (**Con abono: falta una parte**), sin montos. Una entrega que **no viene de un pedido** de venta
   tampoco se despacha aquí (la valida Gerencia en *Inventario › Entregas*). El **crédito autorizado por Gerencia** no
   está registrado en el sistema (A3 en [DECISIONES_CONTABLES.md](DECISIONES_CONTABLES.md)): un pedido a crédito sin
-  ningún abono no sale hasta que exista esa regla.
+  ningún abono no sale hasta que exista esa regla. **Excepción: pago contra entrega** (2026-11-29): un pedido que el
+  cliente eligió pagar al recibir y que el equipo ya **confirmó** («Confirmar contra entrega») sí sale, con la marca
+  **«Contra entrega: se cobra al entregar»**; sin confirmar no sale, como cualquier pedido sin pago
+  (`website_dcasa/models/contra_entrega.py`, [OPERACION.md](OPERACION.md)).
 * **Buscar** por cliente, número de entrega, pedido o producto (sin tildes ni mayúsculas). Enter abre la entrega si
   queda una sola. Escanear el **código de un producto** deja solo las entregas que lo llevan.
 * Se **actualiza sola** cada minuto (y al volver a la pantalla); el botón **Actualizar** lo hace ya.

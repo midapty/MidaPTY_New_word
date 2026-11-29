@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Transportistas y efectivo de las entregas contra entrega (models/transportista.py). -->
+    <record id="view_transportista_list" model="ir.ui.view">
+        <field name="name">dcasa.transportista.list</field>
+        <field name="model">dcasa.transportista</field>
+        <field name="arch" type="xml">
+            <list string="Transportistas">
+                <field name="name"/>
+                <field name="tipo"/>
+                <field name="celular"/>
+                <field name="debia" sum="Debía" groups="dcasa_base.group_caja"/>
+                <field name="cobrado" sum="Cobrado" groups="dcasa_base.group_caja"/>
+                <field name="diferencia" sum="Diferencia" groups="dcasa_base.group_caja"/>
+                <field name="entregado" sum="Entregado" groups="dcasa_base.group_caja"/>
+                <field name="pendiente" sum="Pendiente de rendir" groups="dcasa_base.group_caja"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_transportista_form" model="ir.ui.view">
+        <field name="name">dcasa.transportista.form</field>
+        <field name="model">dcasa.transportista</field>
+        <field name="arch" type="xml">
+            <form string="Transportista">
+                <header>
+                    <button name="action_nuevo_enlace" type="object" string="Crear un enlace nuevo"
+                            groups="dcasa_base.group_caja"
+                            confirm="El enlace anterior deja de servir. ¿Seguimos?"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivado" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="tipo"/>
+                            <field name="celular"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="proveedor_api"/>
+                            <field name="enlace" widget="CopyClipboardChar" groups="dcasa_base.group_caja"
+                                   help="Se lo mandas al repartidor: ve solo sus entregas."/>
+                        </group>
+                    </group>
+                    <group string="El efectivo" groups="dcasa_base.group_caja">
+                        <field name="debia"/>
+                        <field name="cobrado"/>
+                        <field name="diferencia"/>
+                        <field name="entregado"/>
+                        <field name="pendiente"/>
+                    </group>
+                    <notebook>
+                        <page string="Libro del efectivo" groups="dcasa_base.group_caja">
+                            <field name="movimiento_ids" readonly="1">
+                                <list>
+                                    <field name="fecha"/>
+                                    <field name="picking_id"/>
+                                    <field name="tipo"/>
+                                    <field name="monto"/>
+                                    <field name="motivo"/>
+                                    <field name="registro_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notas"><field name="notas"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_transportista_search" model="ir.ui.view">
+        <field name="name">dcasa.transportista.search</field>
+        <field name="model">dcasa.transportista</field>
+        <field name="arch" type="xml">
+            <search string="Transportistas">
+                <field name="name"/>
+                <filter name="pendiente_de_rendir" string="Pendiente de rendir" domain="[('pendiente', '&gt;', 0)]"
+                        groups="dcasa_base.group_caja"/>
+                <filter name="archivados" string="Archivados" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="por_tipo" string="Tipo" context="{'group_by': 'tipo'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_transportistas" model="ir.actions.act_window">
+        <field name="name">Transportistas y efectivo</field>
+        <field name="res_model">dcasa.transportista</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_transportista_search"/>
+        <field name="path">transportistas</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay transportistas.</p>
+            <p>Crea a tus repartidores (propios o externos) y a las empresas de mensajería. Asígnalos en cada entrega;
+               Caja anota lo que cobraron y lo que entregaron a la empresa.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_dcasa_transportistas" name="Transportistas y efectivo" parent="dcasa_base.menu_dcasa_hoy"
+              action="action_transportistas" sequence="17"/>
+
+    <record id="view_efectivo_registrar_form" model="ir.ui.view">
+        <field name="name">dcasa.efectivo.registrar.form</field>
+        <field name="model">dcasa.efectivo.registrar</field>
+        <field name="arch" type="xml">
+            <form string="Registrar efectivo">
+                <group>
+                    <field name="picking_id" readonly="1"/>
+                    <field name="tipo"/>
+                    <field name="monto"/>
+                    <field name="motivo"/>
+                </group>
+                <footer>
+                    <button name="action_registrar" type="object" string="Registrar" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_picking_form_dcasa_transportista" model="ir.ui.view">
+        <field name="name">stock.picking.form.dcasa.transportista</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="dcasa_transportista_id" invisible="picking_type_code != 'outgoing'"/>
+                <field name="dcasa_guia" invisible="picking_type_code != 'outgoing' or not dcasa_transportista_id"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Efectivo" name="dcasa_efectivo" groups="dcasa_base.group_caja"
+                      invisible="picking_type_code != 'outgoing'">
+                    <button name="action_dcasa_registrar_efectivo" type="object" string="Registrar efectivo"
+                            class="btn-primary"/>
+                    <group>
+                        <field name="dcasa_efectivo_debia"/>
+                        <field name="dcasa_efectivo_cobrado"/>
+                        <field name="dcasa_efectivo_diferencia"/>
+                        <field name="dcasa_efectivo_entregado"/>
+                        <field name="dcasa_efectivo_pendiente"/>
+                    </group>
+                    <field name="dcasa_efectivo_ids" readonly="1">
+                        <list>
+                            <field name="fecha"/>
+                            <field name="tipo"/>
+                            <field name="monto"/>
+                            <field name="motivo"/>
+                            <field name="registro_id"/>
+                            <button name="action_corregir" type="object" string="Corregir" icon="fa-undo"
+                                    invisible="reversa_id or corregido" context="{'motivo': 'Corrección'}"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

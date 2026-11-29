@@ -23,7 +23,7 @@ from odoo.tests import HttpCase, tagged
 
 CLAVE = 'Prueba-pago-visual-1'
 CORREO = 'camila.pago.visual@example.com'
-ICONOS = ('yappy', 'transferencia', 'tienda')
+ICONOS = ('yappy', 'transferencia', 'tienda', 'entrega')
 
 
 class PagoVisualDatos:

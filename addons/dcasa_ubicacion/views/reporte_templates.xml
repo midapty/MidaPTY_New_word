@@ -18,6 +18,7 @@
                         </td>
                         <td style="vertical-align: top; color: #262626; font-size: 12px; line-height: 1.45;">
                             <strong style="font-size: 13px;">Para el motorizado</strong><br/>
+                            <t t-if="dcasa_datos.get('cobrar')"><strong style="font-size: 14px;"><t t-esc="dcasa_datos['cobrar']"/></strong><br/></t>
                             Escanee el código: abre la ruta en Waze o en Google Maps, la dirección y el teléfono.<br/>
                             <t t-if="dcasa_datos['zona']">Zona: <t t-esc="dcasa_datos['zona'].replace(' · ', ', ')"/><br/></t>
                             <t t-if="dcasa_datos['referencia']">Cómo reconocer el sitio: <t t-esc="dcasa_datos['referencia']"/><br/></t>

@@ -579,6 +579,7 @@
             <!-- Sin punto o con un punto aproximado (una barriada buscada, un GPS impreciso), lo primero es llamar
                  (auditorías 1 y 2): «Llamar» arriba como botón principal. Con un punto bueno, Waze y Google Maps. -->
             <t t-set="llamar_primero" t-value="sin_punto or not datos['confiable']"/>
+            <p class="ojo o_dcasa_cobrar" t-if="datos.get('cobrar')"><b t-esc="datos['cobrar']"/> (pago contra entrega)</p>
             <p class="ojo" t-if="sin_punto">⚠ Sin punto en el mapa: llame antes de salir.</p>
             <p class="ojo" t-elif="not datos['confiable']">⚠ Punto aproximado (<t t-esc="datos['origen']"/>): llame para confirmarlo.</p>
             <a t-if="llamar_primero and datos['telefono_tel']" class="boton" id="o_dcasa_llamar"

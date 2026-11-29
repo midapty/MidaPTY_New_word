@@ -9,9 +9,11 @@ from . import imagen
 from . import black_weekend
 from . import campana
 from . import sale_order
+from . import contra_entrega
 from . import pedido_web
 from . import nombres_cliente
 from . import buscador
 from . import horario_tienda
 from . import resena
 from . import portada
+from . import transportista

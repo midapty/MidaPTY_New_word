@@ -10,3 +10,10 @@ access_dcasa_portada_diapositiva_gerencia,dcasa.portada.diapositiva gerencia,mod
 access_dcasa_portada_diapositiva_admin,dcasa.portada.diapositiva admin,model_dcasa_portada_diapositiva,base.group_system,1,1,1,1
 access_dcasa_portada_ajustes_gerencia,dcasa.portada.ajustes gerencia,model_dcasa_portada_ajustes,dcasa_base.group_gerencia,1,1,1,0
 access_dcasa_portada_ajustes_admin,dcasa.portada.ajustes admin,model_dcasa_portada_ajustes,base.group_system,1,1,1,1
+access_dcasa_transportista_interno,dcasa.transportista interno,model_dcasa_transportista,base.group_user,1,0,0,0
+access_dcasa_transportista_caja,dcasa.transportista caja,model_dcasa_transportista,dcasa_base.group_caja,1,1,1,0
+access_dcasa_transportista_admin,dcasa.transportista admin,model_dcasa_transportista,base.group_system,1,1,1,1
+access_dcasa_efectivo_mov_caja,dcasa.efectivo.movimiento caja,model_dcasa_efectivo_movimiento,dcasa_base.group_caja,1,0,0,0
+access_dcasa_efectivo_mov_admin,dcasa.efectivo.movimiento admin,model_dcasa_efectivo_movimiento,base.group_system,1,0,0,0
+access_dcasa_efectivo_registrar_caja,dcasa.efectivo.registrar caja,model_dcasa_efectivo_registrar,dcasa_base.group_caja,1,1,1,1
+access_dcasa_efectivo_registrar_admin,dcasa.efectivo.registrar admin,model_dcasa_efectivo_registrar,base.group_system,1,1,1,1

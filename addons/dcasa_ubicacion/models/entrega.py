@@ -127,6 +127,8 @@ class UbicacionEntrega(models.Model):
             'respaldo_whatsapp': casa.enlace_whatsapp(respaldo['wa'], self._texto_llegue(
                 tienda, orden.name, de=pila)) if respaldo else '',
             'fachada_url': f'{RUTA}{self.sudo().token}/fachada' if resumen['tiene_foto_fachada'] else '',
+            # Pago contra entrega: lo que debe cobrar al entregar («Cobrar al entregar: $ 25.00»), o vacío.
+            'cobrar': orden._dcasa_cobrar_texto(),
         })
         return resumen
 

@@ -38,8 +38,9 @@ externos. Y a futuro, ser **mejor que Dropi**: una plataforma donde otras tienda
 
 **Tommalo hoy como «venta 100 % en línea»**: el sistema apaga solo «Pago en la tienda» y «Retiro en tienda» cuando no hay
 tienda física (`addons/website_dcasa/models/tienda.py`, parámetro `website_dcasa.sin_tienda_fisica`, que `docker/negocio.env`
-deja en 1). Eso deja **solo transferencia, Yappy y tarjeta**. **No existe pago contra entrega** (pagar al recibir): el
-código lo dice a propósito y la persona debe decidir si lo quiere (pregunta 16 de [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md)).
+deja en 1). Eso deja transferencia, Yappy, tarjeta y el **pago contra entrega** (pagar al recibir), que la persona dueña pidió el
+2026-11-29: está construido, encendido y se puede apagar; sus reglas están por confirmar (pregunta 16 de
+[PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md) y [el diseño](superpowers/specs/2026-11-29-pago-contra-entrega-diseno.md)).
 
 **Los tres precios de cada producto (decisión de la persona dueña, 2026-11-29).** Por variante (hay productos con
 precio distinto por talla), desde la etapa 1:
@@ -68,7 +69,7 @@ filas, cambia un valor y se aplica a todas; también sirve «Importar» de Odoo 
    dueña. El «costo proveedor» que trae Dropi **no es el costo de Tommalo**: es su precio a revendedores, y por eso se
    carga en «Precio para revendedores». Mientras el costo esté vacío, la ganancia no se calcula.
 5. Las **existencias**: se cuentan en Odoo (no vienen del archivo del proveedor).
-6. Cómo se **cobra y entrega** (tarifas de envío, quién lleva, si pago al recibir) y los textos legales con asesoría.
+6. Cómo se **cobra y entrega** (tarifas de envío, quién lleva, quién cobra al entregar) y los textos legales con asesoría.
 7. La **cuenta de Cloudflare pagada**, el dominio y las claves; recién entonces el despliegue ([DOMINIO.md](DOMINIO.md)).
 
 **Quién decide:** la persona dueña (marca, precios, pagos, envíos, datos) y su asesoría legal y contable (textos legales,
@@ -137,5 +138,5 @@ protección. **Cada tienda conectada por API pondrá su propio precio de venta**
 ## Lo que se hace ahora y lo que no
 
 - **Sí:** dejar lista la etapa 1 (cargador del catálogo, documentos, preguntas al cliente).
-- **No todavía:** pago contra entrega (primero la decisión), encender el programa de vendedores, abrir la API externa,
+- **No todavía:** confirmar las reglas del pago contra entrega con el cliente, encender el programa de vendedores, abrir la API externa,
   cargar el catálogo real, desplegar nada.

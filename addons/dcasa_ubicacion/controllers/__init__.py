@@ -1,1 +1,1 @@
-from . import checkout, juan, publico, tienda
+from . import checkout, juan, publico, repartidor, tienda

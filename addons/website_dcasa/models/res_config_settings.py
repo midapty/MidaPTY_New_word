@@ -9,6 +9,10 @@ class ResConfigSettings(models.TransientModel):
         'Días que se guarda un pedido de la tienda sin cobrar', config_parameter='website_dcasa.apartado_dias',
         default=7, help='Pasado ese plazo sin que el cliente lo reclame, el pedido se anula solo y el inventario '
                         'vuelve a quedar libre. 0 = nunca se anula solo.')
+    dcasa_contra_entrega_tope = fields.Float(
+        'Monto máximo para pagar contra entrega', config_parameter='website_dcasa.contra_entrega_tope',
+        help='Un pedido que pasa de este monto no puede pagarse contra entrega. Vacío o 0 = sin tope (el monto lo '
+             'decide Tommalo).')
 
     def _add_missing_default_values(self, values):
         # «Google Merchant Center» (group_gmc_feed, de website_sale) es campo de grupo, así que default_get le da

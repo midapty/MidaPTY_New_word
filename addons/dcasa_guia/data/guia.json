@@ -472,6 +472,50 @@
    ]
   },
   {
+   "id": "contra-entrega",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Confirmar y entregar un pedido que se paga contra entrega",
+   "logras": "Los pedidos de la tienda que el cliente eligió pagar al recibir. Las existencias ya están apartadas, pero la entrega no sale hasta que tú los confirmas.",
+   "destino": {
+    "menu": "website_dcasa.menu_dcasa_contra_entrega"
+   },
+   "pasos": [
+    {
+     "texto": "Abre el pedido de la lista «Contra entrega por confirmar», habla con el cliente por WhatsApp y, si falta, cotiza el envío en el mismo pedido.",
+     "destino": {
+      "menu": "website_dcasa.menu_dcasa_contra_entrega"
+     }
+    },
+    {
+     "texto": "Toca «Confirmar contra entrega». Desde ahí la entrega se puede despachar; el pedido deja anotado quién lo confirmó y cuándo."
+    },
+    {
+     "texto": "Despacha la entrega. La nota y la página del motorizado dicen «Cobrar al entregar» con el monto que debe cobrar.",
+     "destino": {
+      "menu": "stock.out_picking"
+     }
+    },
+    {
+     "texto": "Cuando el motorizado entregue el dinero, registra el cobro en la factura del pedido: solo entonces queda pagado y cuenta para los puntos y las comisiones."
+    },
+    {
+     "texto": "Si el cliente no recibió el pedido, toca «No se entregó» en el pedido: se anula y las existencias vuelven. Si la entrega ya salió, haz una devolución en lugar de anularlo."
+    }
+   ],
+   "nota": "El monto a cobrar sale del pedido (productos, envío e ITBMS menos lo ya cobrado): si cambias el envío, el monto cambia solo. Quién cobra, cómo se rinde el efectivo y el monto máximo lo decide Tommalo.",
+   "palabras": [
+    "contra entrega",
+    "pago al recibir",
+    "pagar al recibir",
+    "cobrar al entregar",
+    "confirmar entrega",
+    "no se entrego",
+    "rechazo",
+    "contraentrega"
+   ]
+  },
+  {
    "id": "por-facturar",
    "categoria": "vender",
    "grupo": "Facturar",
@@ -2082,7 +2126,7 @@
      "destino": null
     }
    ],
-   "nota": "Solo salen los pedidos que ya tienen pago o abono: si escaneas el QR de uno sin pago, el panel te dice que no se entrega. Lo usa quien trabaja con Inventario (bodega, vendedoras y Gerencia), en tablet, celular o computadora. Si una entrega dice «Sin definir», el pedido no dice si se envía o se retira: la vendedora lo indica con el método de entrega del pedido. En el Inicio, el panel «Entregas pendientes» muestra estas mismas entregas y el mismo número que Bodega; las que todavía esperan pago o abono salen en un renglón aparte, debajo, y al tocarlo ves cuáles son.",
+   "nota": "Solo salen los pedidos que ya tienen pago o abono (o un pedido contra entrega que ya confirmaste): si escaneas el QR de uno sin pago, el panel te dice que no se entrega. Lo usa quien trabaja con Inventario (bodega, vendedoras y Gerencia), en tablet, celular o computadora. Si una entrega dice «Sin definir», el pedido no dice si se envía o se retira: la vendedora lo indica con el método de entrega del pedido. En el Inicio, el panel «Entregas pendientes» muestra estas mismas entregas y el mismo número que Bodega; las que todavía esperan pago o abono salen en un renglón aparte, debajo, y al tocarlo ves cuáles son.",
    "palabras": [
     "bodega",
     "despachar",

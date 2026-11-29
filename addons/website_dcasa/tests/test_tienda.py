@@ -22,21 +22,26 @@ class TestTiendaConfigurada(TransactionCase):
 
     def test_pagos_sin_pasarela(self):
         pagos = self.env['payment.provider'].search([('state', '=', 'enabled'), ('is_published', '=', True)])
-        self.assertEqual(set(pagos.mapped('name')), {'Transferencia bancaria', 'Yappy', 'Pago en la tienda'})
+        self.assertEqual(set(pagos.mapped('name')),
+                         {'Transferencia bancaria', 'Yappy', 'Pago en la tienda', 'Pago contra entrega'})
         for pago in pagos:
             self.assertIn('WhatsApp', str(pago.with_context(lang='es_419').pending_msg))
         # Cada uno con su propio método: si no, la tienda juntaría Yappy y transferencia en una opción.
-        self.assertEqual(len(pagos.payment_method_ids), 3)
+        self.assertEqual(len(pagos.payment_method_ids), 4)
         self.assertEqual(set(pagos.payment_method_ids.mapped('name')),
-                         {'Transferencia bancaria', 'Yappy', 'Pago en la tienda'})
+                         {'Transferencia bancaria', 'Yappy', 'Pago en la tienda', 'Pago contra entrega'})
 
-    def test_no_hay_pago_contra_entrega(self):
-        """No hay pago contra entrega: «Pago en la tienda» aparta el pedido para pagarlo en la tienda."""
+    def test_pago_en_la_tienda_aparta_y_el_contra_entrega_es_aparte(self):
+        """«Pago en la tienda» aparta el pedido para pagarlo en la tienda; el pago contra entrega es otro proveedor."""
         cod = self.env.ref('delivery.payment_provider_cod')
         mensaje = str(cod.with_context(lang='es_419').pending_msg)
         self.assertEqual(cod.with_context(lang='es_419').name, 'Pago en la tienda')
         self.assertNotIn('al recibir', mensaje)
         self.assertIn('antes de que venza el apartado', mensaje)
+        contra = self.env['payment.provider'].search([('dcasa_contra_entrega', '=', True)])
+        self.assertEqual(len(contra), 1)
+        self.assertNotEqual(contra, cod)
+        self.assertNotIn('venza', str(contra.with_context(lang='es_419').pending_msg))
 
     def test_sin_tienda_fisica_no_hay_pago_ni_retiro_en_la_tienda(self):
         """Tommalo vende solo en línea: el pago no
@@ -50,7 +55,8 @@ class TestTiendaConfigurada(TransactionCase):
         for vuelta in ('al aplicarlo', 'después de una migración'):
             with self.subTest(vuelta=vuelta):
                 pagos = self.env['payment.provider'].search([('state', '=', 'enabled'), ('is_published', '=', True)])
-                self.assertEqual(set(pagos.mapped('name')), {'Transferencia bancaria', 'Yappy'})
+                self.assertEqual(set(pagos.mapped('name')),
+                                 {'Transferencia bancaria', 'Yappy', 'Pago contra entrega'})
                 self.assertEqual(cod.state, 'disabled')
                 retiro = Carrier.search([('name', '=', 'Retiro en tienda')])
                 self.assertEqual(len(retiro), 1, 'apagado, no borrado')

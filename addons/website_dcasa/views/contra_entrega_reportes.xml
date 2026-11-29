@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- «Cobrar al entregar: $X» en la nota de entrega, solo si el pedido es contra entrega (y falta cobrar). El monto
+         sale del pedido (total con envío e ITBMS menos lo ya cobrado); nunca el costo ni los precios de la lista. Se lee con
+         sudo porque la nota la imprime también quien no ve pedidos (bodega). -->
+    <template id="nota_entrega_cobrar" inherit_id="stock.report_delivery_document" priority="55"
+              name="Contra entrega: cobrar al entregar en la nota de entrega">
+        <xpath expr="//div[@id='informations']" position="after">
+            <t t-set="dcasa_cobrar" t-value="o.picking_type_code == 'outgoing' and o.sale_id and o.sale_id.sudo()._dcasa_cobrar_texto() or ''"/>
+            <div t-if="dcasa_cobrar" class="o_dcasa_cobrar_al_entregar avoid-page-break-inside" name="dcasa_cobrar"
+                 style="margin: 6px 0 12px; padding: 8px 12px; border: 2px solid #262626; border-radius: 8px; font-size: 16px;">
+                <strong><t t-out="dcasa_cobrar"/></strong>
+                <span style="font-size: 12px;"> (pago contra entrega: se cobra al recibir)</span>
+            </div>
+        </xpath>
+    </template>
+</odoo>

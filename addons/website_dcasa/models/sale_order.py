@@ -1,8 +1,9 @@
 """Apartados que nadie reclama (decisión de la dueña, 2026-10-09; apartados a mano y avisos, 2026-10-10).
 
-Con «Pago al recibir o en la tienda», Odoo confirma el pedido solo y reserva el inventario; con transferencia o Yappy
+Con «Pago en la tienda», Odoo confirma el pedido solo y reserva el inventario; con transferencia o Yappy
 el pedido queda como cotización enviada, esperando el pago. Si el cliente nunca llega, el inventario quedaba
-apartado para siempre y el equipo creía que esa venta iba a ocurrir.
+apartado para siempre y el equipo creía que esa venta iba a ocurrir. (El pago contra entrega tiene su propio flujo y
+nunca vence como apartado: models/contra_entrega.py.)
 
 * Al quedar «por cobrar» (cotización enviada o confirmada sola por la tienda) un pedido de la web recibe una fecha:
   ``dcasa_apartado_vence`` = hoy + los días de apartado (Ajustes › Sitio web; 7 por defecto, 0 = apagado).
@@ -80,7 +81,8 @@ class SaleOrder(models.Model):
         if not dias:
             return
         hoy = fields.Date.context_today(self)
-        for orden in self.filtered(lambda o: o.website_id and not o.dcasa_apartado_vence):
+        for orden in self.filtered(lambda o: o.website_id and not o.dcasa_apartado_vence
+                                   and not o.dcasa_contra_entrega):
             # La fecha del pedido pasa a la de la compra (no la del día en que nació el carrito): de ella sale el precio
             # autorizado si después se toca una línea (p. ej. una compra hecha en la campaña del sitio).
             orden.sudo().write({
@@ -95,6 +97,10 @@ class SaleOrder(models.Model):
                 '«Apartados de la tienda», o escribe la fecha a mano en el pedido.'))
         hoy = fields.Date.context_today(self)
         for orden in self:
+            if orden.dcasa_contra_entrega:
+                raise UserError(self.env._(
+                    'El pedido %s es contra entrega: no se aparta, se confirma con el cliente y se entrega.',
+                    orden.name))
             if orden.state not in ('sent', 'sale'):
                 raise UserError(self.env._(
                     'El pedido %s todavía no está enviado ni confirmado: envía la cotización o confírmalo y '
@@ -115,7 +121,7 @@ class SaleOrder(models.Model):
             # En un apartado a mano la fecha la puso ella misma: se queda.
             self.filtered(lambda o: o.website_id and o.dcasa_apartado_vence).sudo().dcasa_apartado_vence = False
         else:
-            self._dcasa_marcar_apartado()   # la confirmó la tienda sola (pago al recibir o en la tienda)
+            self._dcasa_marcar_apartado()   # la confirmó la tienda sola (pago en la tienda)
         return resultado
 
     def _dcasa_apartado_reclamado(self):
@@ -141,7 +147,7 @@ class SaleOrder(models.Model):
         están por vencer. Devuelve cuántos anuló."""
         hoy = fields.Date.context_today(self)
         vencidos = self.sudo().search([
-            ('state', 'in', ('sent', 'sale')),
+            ('state', 'in', ('sent', 'sale')), ('dcasa_contra_entrega', '=', False),
             ('dcasa_apartado_vence', '!=', False), ('dcasa_apartado_vence', '<', hoy)], limit=200)
         anulados = 0
         for orden in vencidos:
@@ -182,7 +188,8 @@ class SaleOrder(models.Model):
         """
         hoy = fields.Date.context_today(self)
         pedidos = self.sudo().search([
-            ('state', 'in', ('sent', 'sale')), ('dcasa_apartado_vence', '!=', False)])
+            ('state', 'in', ('sent', 'sale')), ('dcasa_contra_entrega', '=', False),
+            ('dcasa_apartado_vence', '!=', False)])
         reclamados = pedidos.filtered(lambda o: o._dcasa_apartado_reclamado())
         vigentes = {orden.id: orden.dcasa_apartado_vence for orden in pedidos - reclamados}
         reclamados.dcasa_apartado_vence = False

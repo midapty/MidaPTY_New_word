@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Pago contra entrega (models/contra_entrega.py): los botones y los datos en el pedido, el filtro y la lista
+         «Contra entrega por confirmar» para el equipo, y el proveedor de pago. -->
+    <record id="view_order_form_dcasa_contra_entrega" model="ir.ui.view">
+        <field name="name">sale.order.form.dcasa.contra.entrega</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state'][@widget='statusbar']" position="before">
+                <button name="action_dcasa_confirmar_contra_entrega" type="object" class="btn-primary"
+                        string="Confirmar contra entrega" icon="fa-check"
+                        help="Ya hablaste con el cliente (y cotizaste el envío si faltaba): desde ahora la entrega se puede despachar."
+                        invisible="state != 'sale' or not dcasa_contra_entrega_por_confirmar"/>
+                <button name="action_dcasa_no_se_entrego" type="object" string="No se entregó" icon="fa-undo"
+                        confirm="Se cancela la entrega, el pedido y el pago pendiente, y las existencias quedan libres. ¿Seguimos?"
+                        help="El cliente no recibió el pedido: se anula y las existencias vuelven. Si la entrega ya salió, haz una devolución."
+                        invisible="state != 'sale' or not dcasa_contra_entrega"/>
+            </xpath>
+            <xpath expr="//group[@name='order_details']/field[@name='validity_date']" position="after">
+                <field name="dcasa_contra_entrega" invisible="not dcasa_contra_entrega"/>
+                <field name="dcasa_contra_entrega_por_confirmar" invisible="not dcasa_contra_entrega"/>
+                <field name="dcasa_cobrar_al_entregar" invisible="not dcasa_contra_entrega or state != 'sale'"/>
+                <field name="dcasa_contra_entrega_confirmo_id" invisible="not dcasa_contra_entrega_confirmo_id"/>
+                <field name="dcasa_contra_entrega_confirmado_el" invisible="not dcasa_contra_entrega_confirmo_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sales_order_filter_dcasa_contra_entrega" model="ir.ui.view">
+        <field name="name">sale.order.search.dcasa.contra.entrega</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='my_sale_orders_filter']" position="after">
+                <filter name="dcasa_contra_entrega_por_confirmar" string="Contra entrega por confirmar"
+                        domain="[('dcasa_contra_entrega_por_confirmar', '=', True), ('state', '=', 'sale')]"/>
+                <filter name="dcasa_contra_entrega" string="Contra entrega"
+                        domain="[('dcasa_contra_entrega', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_contra_entrega_list" model="ir.ui.view">
+        <field name="name">sale.order.list.dcasa.contra.entrega</field>
+        <field name="model">sale.order</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list string="Contra entrega" default_order="date_order, id" create="0"
+                  decoration-warning="dcasa_contra_entrega_por_confirmar">
+                <field name="date_order" string="Fecha"/>
+                <field name="name" string="Pedido"/>
+                <field name="partner_id" string="Cliente"/>
+                <field name="dcasa_contra_entrega_por_confirmar" string="Por confirmar" widget="boolean"/>
+                <field name="amount_total" string="Total" sum="Total"/>
+                <field name="dcasa_cobrar_al_entregar" string="Cobrar al entregar" sum="Por cobrar"/>
+                <field name="dcasa_contra_entrega_confirmo_id" string="Confirmó" optional="show"/>
+                <field name="state" string="Estado" widget="badge" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dcasa_contra_entrega" model="ir.actions.act_window">
+        <field name="name">Contra entrega por confirmar</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('dcasa_contra_entrega', '=', True)]</field>
+        <field name="context">{'search_default_dcasa_contra_entrega_por_confirmar': 1}</field>
+        <field name="search_view_id" ref="sale.view_sales_order_filter"/>
+        <field name="path">contra-entrega</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No hay pedidos contra entrega.</p>
+            <p>Aquí salen los pedidos que el cliente eligió pagar al recibir. Las existencias ya están apartadas, pero la
+               entrega no sale hasta que pulses «Confirmar contra entrega» en el pedido (habla antes con el cliente y
+               cotiza el envío si falta). Si no se entrega, pulsa «No se entregó».</p>
+        </field>
+    </record>
+    <record id="action_dcasa_contra_entrega_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_contra_entrega_list"/>
+        <field name="act_window_id" ref="action_dcasa_contra_entrega"/>
+    </record>
+    <record id="action_dcasa_contra_entrega_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="sale.view_order_form"/>
+        <field name="act_window_id" ref="action_dcasa_contra_entrega"/>
+    </record>
+
+    <menuitem id="menu_dcasa_contra_entrega" name="Contra entrega por confirmar" parent="dcasa_base.menu_dcasa_hoy"
+              action="action_dcasa_contra_entrega" sequence="16"/>
+
+    <!-- El proveedor: el campo, solo lectura. -->
+    <record id="payment_provider_form_dcasa_contra_entrega" model="ir.ui.view">
+        <field name="name">payment.provider.form.dcasa.contra.entrega</field>
+        <field name="model">payment.provider</field>
+        <field name="inherit_id" ref="payment.payment_provider_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='payment_state']/field[@name='state']" position="after">
+                <field name="dcasa_contra_entrega" readonly="1" invisible="not dcasa_contra_entrega"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

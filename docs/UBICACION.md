@@ -91,6 +91,10 @@ El dueño: «el dolor número uno son los pedidos devueltos». Lo que se agregó
 - **El link de pago**: «Marcar mi casa» va antes de «Aceptar y firmar» / «Pagar»; «Cambiar» es un botón de 48 px.
 - **«Escribir»**: la calle se llama «Barriada o calle» (el número va aparte), el número de casa se pide después de la
   ciudad y «Departamento, suite» vacío no sale.
+- **Pago contra entrega**: si el pedido es contra entrega, la página del motorizado y el bloque «Para el motorizado» del
+  comprobante y de la nota de entrega dicen **«Cobrar al entregar: $X»** (el total menos lo ya cobrado). La opción solo se
+  ofrece si la dirección de entrega tiene su ubicación (punto o dirección escrita) y las indicaciones
+  (`sale.order._dcasa_contra_entrega_falta_ubicacion`).
 - **El motorizado**: con un punto aproximado, «Llamar» arriba como sin punto; de usted y sin «tienda».
 - **Lo que encontró la compra en staging (2026-11-26)**: (1) con un punto «Fuera de nuestra lista» (lejos de todos
   los lugares, o sin tabla de lugares) el mapa no llena «Barriada o calle» ni «Ciudad»; «Confirmar» no avanzaba y el

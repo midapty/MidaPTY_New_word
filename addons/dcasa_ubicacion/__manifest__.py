@@ -38,6 +38,7 @@ Pedido del dueño de Tommalo (2026-11-25), con la idea de Nébula y sus fallas c
         'views/checkout_templates.xml',
         'views/reporte_templates.xml',
         'views/pedido_templates.xml',
+        'views/repartidor_templates.xml',
         'views/backend_views.xml',
         'views/casa_views.xml',
         'data/avisos_data.xml',

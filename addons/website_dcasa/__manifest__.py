@@ -24,11 +24,13 @@ dejada genérica):
 * Carrusel del hero con productos propios que Gerencia elige y ordena en Sitio web › Carrusel de la portada (vacío =
   hero de solo texto) (models/portada.py).
 * Páginas legales (privacidad y términos): texto provisional que revisa la asesoría legal de Tommalo.
+* Pago contra entrega (models/contra_entrega.py): solo con entrega a domicilio y con la ubicación del cliente; el pedido
+  aparta las existencias pero no se despacha hasta que el equipo lo confirma; «Cobrar al entregar» y «No se entregó».
 
 Todo el contenido de las páginas es editable con el constructor de Odoo
 (Sitio web > Editar), sin programador.
 """,
-    'version': '19.0.1.20.0',
+    'version': '19.0.1.21.0',
     'category': 'Website/Website',
     'author': "Tommalo",
     'website': 'https://tommalo.example',
@@ -41,6 +43,9 @@ Todo el contenido de las páginas es editable con el constructor de Odoo
         'data/product_public_category_data.xml',
         'views/res_config_settings_views.xml',
         'views/apartados_views.xml',
+        'views/contra_entrega_views.xml',
+        'views/contra_entrega_reportes.xml',
+        'views/transportista_views.xml',
         'views/resenas_views.xml',
         'views/layout_templates.xml',
         'views/cabecera_templates.xml',
@@ -79,6 +84,7 @@ Todo el contenido de las páginas es editable con el constructor de Odoo
             'website_dcasa/static/src/js/foto_grande.js',
             'website_dcasa/static/src/js/mapa.js',
             'website_dcasa/static/src/js/portada.js',
+            'website_dcasa/static/src/js/pago_contra_entrega.js',
         ],
     },
     'installable': True,

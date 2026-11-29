@@ -61,6 +61,8 @@ ESTADO = {
 PAGO = {
     'pagada': 'Pagada',
     'abono': 'Con abono: falta una parte',
+    # Pago contra entrega ya confirmado por el equipo (website_dcasa): sale sin pago, se cobra al entregar.
+    'contra_entrega': 'Contra entrega: se cobra al entregar',
 }
 CON_PAGO = tuple(PAGO)
 LIMITE_BUSQUEDA = 2000       # pendientes que se revisan para saber cuáles tienen pago (una tienda tiene decenas)
@@ -209,8 +211,12 @@ class DcasaBodega(models.AbstractModel):
             cobrado = any(factura.id in con_cobro for factura in facturas)
             transacciones = pedido.transaction_ids.filtered(lambda t: t.state in ('authorized', 'done'))
             moneda = pedido.currency_id
+            # Contra entrega (website_dcasa): confirmado por una persona del equipo, sale sin pago y se cobra al
+            # entregar. Sin confirmar (o con otra forma de pago) no cambia nada: la regla de la dueña sigue igual.
+            contra_entrega = ('dcasa_contra_entrega' in pedido._fields and pedido.dcasa_contra_entrega
+                              and not pedido.dcasa_contra_entrega_por_confirmar and pedido.state == 'sale')
             if not cobrado and not transacciones:
-                pagos[pedido.id] = 'sin_pago'
+                pagos[pedido.id] = 'contra_entrega' if contra_entrega else 'sin_pago'
             elif facturas and pedido.invoice_status != 'to invoice' \
                     and moneda.is_zero(sum(facturas.mapped('amount_residual'))):
                 pagos[pedido.id] = 'pagada'

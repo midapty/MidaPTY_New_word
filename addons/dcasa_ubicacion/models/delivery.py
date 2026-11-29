@@ -107,6 +107,19 @@ class SaleOrder(models.Model):
             'url_si': f'/shop/address?partner_id={destino.id}&address_type=delivery&dcasa_chat=1',
         }
 
+    def _dcasa_contra_entrega_falta_ubicacion(self):
+        """El pago contra entrega exige lo mismo que el checkout para entregar a domicilio (docs/UBICACION.md): la
+        dirección de entrega con su ubicación (el punto en el mapa o la dirección escrita) y las indicaciones para el
+        motorizado. Sin eso la opción no se ofrece ni se acepta."""
+        resultado = super()._dcasa_contra_entrega_falta_ubicacion()
+        if resultado:
+            return resultado
+        destino = (self.partner_shipping_id or self.partner_id).sudo()
+        if not destino.dcasa_ubic_origen or not (destino.dcasa_referencia or '').strip():
+            return self.env._('Para pagar contra entrega falta tu ubicación de entrega: márcala en el mapa o '
+                              'escríbela, con las indicaciones para el motorizado.')
+        return ''
+
     def _dcasa_envio_por_ubicacion(self):
         """``{'lugar', 'total', 'total_txt'}`` si la dirección de entrega tiene un punto confirmado con precio; si no,
         ``None`` (sin punto, escrita a mano, sin lugar a 3 km, tarifa en revisión, lugar sin revisar o aparte)."""
