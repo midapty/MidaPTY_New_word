@@ -197,9 +197,10 @@ class EfectivoMovimiento(models.Model):
         monto = round(float(monto), 2)
         if tipo == 'entregado' and monto > entrega.dcasa_efectivo_cobrado + 0.004 - entrega.dcasa_efectivo_entregado:
             raise UserError(self.env._('No se puede entregar a la empresa más de lo que se cobró.'))
-        return self.sudo().with_context(**{PERMITE_ESCRIBIR: ESCRIBIR}).create({
+        movimiento = self.sudo().with_context(**{PERMITE_ESCRIBIR: ESCRIBIR}).create({
             'picking_id': entrega.id, 'transportista_id': entrega.dcasa_transportista_id.id, 'tipo': tipo,
             'monto': monto, 'motivo': (motivo or '').strip()[:200] or False, 'registro_id': self.env.user.id})
+        return movimiento.with_context(**{PERMITE_ESCRIBIR: False})   # quien lo recibe no hereda el permiso
 
     def action_corregir(self, motivo=None):
         """Un asiento contrario (mismo monto en negativo) con su motivo. Cada movimiento se corrige una sola vez."""

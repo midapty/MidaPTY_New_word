@@ -110,7 +110,8 @@ class TestPedidosWebSinVendedora(TransactionCase):
         self.env['res.users']._dcasa_poner_restriccion(False)
         pedido = self._pedido_web()
         pedido.action_quotation_sent()
-        proveedor = self.env['payment.provider'].search([('code', '=', 'custom')], limit=1)
+        proveedor = self.env['payment.provider'].search(
+            [('code', '=', 'custom'), ('dcasa_contra_entrega', '=', False)], limit=1)
         transaccion = self.env['payment.transaction'].create({
             'provider_id': proveedor.id, 'payment_method_id': proveedor.payment_method_ids[:1].id,
             'amount': pedido.amount_total, 'currency_id': pedido.currency_id.id, 'partner_id': self.cliente.id,

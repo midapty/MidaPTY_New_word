@@ -208,7 +208,8 @@ class TestApartadosDeLaTienda(TransactionCase):
         with freeze_time(HOY):
             orden = self.pedido()
             orden.action_quotation_sent()
-            proveedor = self.env['payment.provider'].search([('code', '=', 'custom')], limit=1)
+            proveedor = self.env['payment.provider'].search(
+            [('code', '=', 'custom'), ('dcasa_contra_entrega', '=', False)], limit=1)
             metodo = proveedor.payment_method_ids[:1]
             tx = self.env['payment.transaction'].create({
                 'provider_id': proveedor.id, 'payment_method_id': metodo.id, 'amount': orden.amount_total,

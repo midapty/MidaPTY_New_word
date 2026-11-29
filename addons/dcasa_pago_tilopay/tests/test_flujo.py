@@ -256,7 +256,8 @@ class TestNuncaSeConfiaEnElNavegador(BaseTilopay):
 
     def test_una_transaccion_de_otro_proveedor_no_se_busca_por_la_orden(self):
         pedido = self.pedido()
-        otro = self.env['payment.provider'].search([('code', '=', 'custom')], limit=1)
+        otro = self.env['payment.provider'].search(
+            [('code', '=', 'custom'), ('name', '!=', 'Pago contra entrega')], limit=1)
         tx = self.env['payment.transaction'].create({
             'provider_id': otro.id, 'payment_method_id': otro.payment_method_ids[:1].id, 'amount': pedido.amount_total,
             'currency_id': pedido.currency_id.id, 'partner_id': self.cliente.id,
@@ -280,7 +281,8 @@ class TestNuncaSeConfiaEnElNavegador(BaseTilopay):
 
     def test_un_pedido_con_pagos_previos_no_se_paga_completo_otra_vez(self):
         pedido = self.pedido()
-        otro = self.env['payment.provider'].search([('code', '=', 'custom')], limit=1)
+        otro = self.env['payment.provider'].search(
+            [('code', '=', 'custom'), ('name', '!=', 'Pago contra entrega')], limit=1)
         previo = self.env['payment.transaction'].create({
             'provider_id': otro.id, 'payment_method_id': otro.payment_method_ids[:1].id, 'amount': 10.0,
             'currency_id': pedido.currency_id.id, 'partner_id': self.cliente.id,

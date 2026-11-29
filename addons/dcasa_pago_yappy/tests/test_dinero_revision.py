@@ -150,7 +150,8 @@ class TestCobroAManoYAvisoTardio(BaseDinero):
         pedido = self.pedido()
         with YappyFalso() as yappy:
             tx, _o, _d = self.abrir(yappy, pedido)
-        otro_proveedor = self.env['payment.provider'].sudo().search([('code', '=', 'custom')], limit=1)
+        otro_proveedor = self.env['payment.provider'].sudo().search(
+            [('code', '=', 'custom'), ('dcasa_contra_entrega', '=', False)], limit=1)
         otra = self.env['payment.transaction'].create({
             'provider_id': otro_proveedor.id, 'payment_method_id': otro_proveedor.payment_method_ids[:1].id,
             'amount': pedido.amount_total, 'currency_id': pedido.currency_id.id,

@@ -162,7 +162,8 @@ class TestRv3SegundaVuelta(BaseSegunda):
             self.assertIn('otra forma de pago', str(error.exception))
             self.assertEqual(len(tilopay.rutas(api.RUTA_PAGO)), llamadas)
         # Las otras formas de pago no se enteran del tope.
-        otro = self.env['payment.provider'].search([('code', '=', 'custom')], limit=1)
+        otro = self.env['payment.provider'].search(
+            [('code', '=', 'custom'), ('name', '!=', 'Pago contra entrega')], limit=1)
         pedido = self.pedido()
         tx = self.env['payment.transaction'].create({
             'provider_id': otro.id, 'payment_method_id': otro.payment_method_ids[:1].id,
