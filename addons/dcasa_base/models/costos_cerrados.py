@@ -171,13 +171,14 @@ class DcasaCostoCerrado(models.AbstractModel):
 class ProductTemplate(models.Model):
     _name = 'product.template'
     _inherit = ['product.template', 'dcasa.costo.cerrado']
-    _dcasa_campos_costo = ('standard_price', 'avg_cost', 'total_value')
+    _dcasa_campos_costo = ('standard_price', 'avg_cost', 'total_value', 'dcasa_precio_revendedor')
 
 
 class ProductProduct(models.Model):
     _name = 'product.product'
     _inherit = ['product.product', 'dcasa.costo.cerrado']
-    _dcasa_campos_costo = ('standard_price', 'avg_cost', 'total_value')
+    _dcasa_campos_costo = ('standard_price', 'avg_cost', 'total_value', 'dcasa_precio_revendedor',
+                           'dcasa_ganancia', 'dcasa_margen')
 
 
 class ProductSupplierinfo(models.Model):

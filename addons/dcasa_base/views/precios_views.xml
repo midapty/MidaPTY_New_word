@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Los tres precios de cada variante (costo, precio para revendedores y precio de venta): solo Gerencia y los
-         administradores los ven. Los campos llevan ``groups`` en el modelo (models/product.py), así que nadie más los
-         recibe aunque entre por otra pantalla. -->
+         administradores los ven. Los campos están en el «costo cerrado» (models/costos_cerrados.py): el servidor se los
+         niega a quien no controla la tienda y las pantallas los quitan. -->
 
     <record id="product_template_form_precio_revendedor" model="ir.ui.view">
         <field name="name">product.template.form.precio.revendedor</field>
@@ -11,8 +11,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='standard_price']" position="after">
                 <field name="dcasa_precio_revendedor" widget="monetary"
-                       options="{'currency_field': 'currency_id'}"
-                       groups="product.group_product_manager,base.group_system"/>
+                       options="{'currency_field': 'currency_id'}"/>
             </xpath>
         </field>
     </record>

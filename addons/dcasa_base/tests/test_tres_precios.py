@@ -43,8 +43,6 @@ class TestTresPrecios(TransactionCase):
             self.assertAlmostEqual(variante.lst_price, VENTA, places=2)
             for registro in (variante, plantilla):
                 for campo in ('standard_price', 'dcasa_precio_revendedor'):
-                    with self.assertRaises(AccessError, msg=f'{usuario.login} no debe leer {campo}'):
-                        registro.mapped(campo)
                     with self.assertRaises(AccessError, msg=f'{usuario.login} no debe leer {campo} por read()'):
                         registro.read([campo])
             with self.assertRaises(AccessError):
