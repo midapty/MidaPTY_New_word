@@ -1,6 +1,6 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: 2026-11-27, limpiezas terminadas y pruebas corridas.
+Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
 ## Hecho
@@ -16,49 +16,77 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   EJEMPLO inventado, marcado «de prueba», nunca en producción).
 - Versiones estables: las de D'CASA se quitaron (apuntaban a su registro); marcador `pendiente`.
 
-## Probado (resultado real, 2026-11-27)
-- Odoo, corrida completa (`scripts/test.sh`, los 37 módulos juntos): 7708 pruebas; la primera vez 5 fallos y 1 error
-  (dos fallos eran de mi edición automática de las listas de «prohibido», uno de una llamada rota y tres de un nombre de
-  prueba demasiado largo para 360 px). Se corrigieron y se repitieron `dcasa_invoice`, `dcasa_catalogo`, `website_dcasa`,
-  `dcasa_tienda_borde` y `dcasa_pago_yappy`: 0 fallos en 1278 pruebas.
-- Aviso que queda en el registro, sin fallo contado: en una prueba de navegador de Yappy («atrás» tras el pago) sale
-  «Failed to fetch» al cargar traducciones, porque la página se abandona a propósito. Salió igual en las dos corridas.
-- `ruff check addons`: sin errores. `edge/` 326/326, `juan/` 2246 (41 saltadas), `puente-wa/` 744/744; `typecheck` limpio
-  en los tres. `scripts/tests` (unittest) 22/22.
-- `scripts/revisar_datos_ajenos.sh`: sin hallazgos duros (quedan nombres de marca en documentos y listas de «prohibido»).
+## Qué pasó el 29-nov (hecho en el repositorio)
+- **Tres precios por variante** (`dcasa_base`): costo (queda vacío al cargar), precio para revendedores (campo `dcasa_precio_revendedor`) y precio
+  de venta. Costo y revendedores solo los ven quienes ya ven costos (Gerencia, administradores, contabilidad, compras, inventario: el
+  «costo cerrado» de `costos_cerrados.py`; se descartó poner `groups=` en el campo de Odoo porque rompía entregas y facturas). Lista
+  «Precios y costos» (Inventario) con ganancia y margen, editable en bloque. **Ojo:** no es «solo Gerencia» sino ese grupo más amplio;
+  confirmarlo con la persona.
+- **Cargador del catálogo de origen** (`addons/dcasa_catalogo/origen.py`, `scripts/cargar_catalogo_origen.py`): probado **solo con datos
+  inventados**. **No entiende el archivo real** (ver «Falla conocida»).
+- **Pago contra entrega**, **transportistas** (repartidor propio, externo o empresa de mensajería), **control del efectivo** con libro
+  que no se edita ni se borra y **enlace del repartidor con secreto** (`website_dcasa`, `dcasa_ubicacion`, `dcasa_barras`). Sin
+  conectores de API (Servientrega, DHL): solo el punto de extensión documentado (`docs/ENVIOS.md`).
+- **Revisión adversarial independiente** del pago contra entrega y del efectivo: sin hallazgos críticos ni altos; 4 medios y varios bajos,
+  que se están arreglando (ver «En curso»).
+- **Documentos nuevos:** `PLAN_TRES_ETAPAS`, `ENVIOS_PARA_EL_FINAL`, `LISTO_PARA_PRODUCCION`, `TRASPASO`, diseño del pago contra entrega,
+  «Usar Tommalo como molde» en `REPLICAR`. Se quitó `.github/dependabot.yml`.
+- **Seguridad del propio repositorio:** `scripts/revisar_datos_ajenos.sh` ahora falla si falta `rg`, ya no guarda completos el teléfono, el
+  RUC ni la dirección que busca, y rechaza imágenes con la huella de una imagen de otro negocio.
 
-## Arreglos tras el primer CI (2026-11-27)
-- **Faltaba el submódulo de Odoo**: `.gitmodules` existía pero el árbol no tenía la entrada `vendor/odoo`, y un clon limpio
-  no traía Odoo (por eso fallaron «Dependencias de Odoo», «Imagen Docker» y la integración). Ahora está registrado en
-  `ba91c87ae3d90b072cdb473a4e518722c7eebf33` (el mismo de Baby Caleb); comprobado en un clon nuevo con
-  `git submodule update --init --depth 1`. No se subieron archivos de Odoo.
-- **Lint**: el CI corre `ruff check addons scripts` (no solo `addons`); se arregló la última línea larga en `scripts/tests`.
-  Lo que el CI marcó en `addons` ya estaba corregido en commits posteriores.
-- **Borde (dry-run)**: `staging` tenía `CANONICAL_HOST`, `YAPPY_URL_BASE` y `TIENDA_AVISO_URL` con `subdominio-pendiente`, y el
-  CI (I-11) rechaza cualquier valor que diga «PENDIENTE». Quedan vacíos (como producción) hasta que exista el subdominio
-  workers.dev de Tommalo; los tres tests del borde se ajustaron (no se saltó ninguno).
-- **Imagen ajena**: `website_dcasa/static/src/img/black_weekend/og.jpg` era de otro negocio; se reemplazó por una imagen gris
-  neutra (1200×850). `scripts/revisar_datos_ajenos.sh` ahora compara el sha256 de cada imagen del repositorio con el de
-  todas las de los moldes (`scripts/huellas_imagenes_ajenas.txt`, solo huellas) y falla si coincide, salvo las revisadas a mano en
-  `scripts/imagenes_heredadas_permitidas.txt` (la mascota de Brian y un ícono de mapa: **el cliente debe confirmar la mascota**).
-  Probado: con el og.jpg viejo el script falla; con el nuevo pasa.
-- Probado en un clon limpio del commit subido: `ruff check addons scripts`, `scripts/tests` 22/22, versiones estables,
-  XML bien formado, `probar_config_despliegue.sh` (dry-run de producción y staging) y `npm test` en `edge/` 326/326.
-  No se pudo probar aquí: shellcheck y actionlint (no instalados) ni la imagen Docker (no hay servicio de Docker).
+## Probado (resultados reales)
+- **Corrida completa de Odoo del 27-nov** (37 módulos juntos): 7708 pruebas, 0 fallos tras corregir. **Es anterior a todo lo del 29-nov:
+  hay que repetirla** (ver «Siguiente paso»).
+- **Hoy, por módulos:** tres precios `TestTresPrecios` 10/10; `dcasa_catalogo` 275/275 (antes de agregar el precio para revendedores al
+  cargador); `dcasa_invoice`, `dcasa_conversaciones`, `dcasa_meta_catalogo` y las pruebas de privacidad de costos pasaron en una corrida
+  de 2669 pruebas cuyos únicos fallos eran los tres de tres precios (ya corregidos y repetidos) y los de la Guía por no tener instalados
+  `dcasa_nomina`/`dcasa_contabilidad`/`website_dcasa`. El agente del pago contra entrega corrió 2182 pruebas de sus módulos (2 fallos y 4
+  errores, corregidos o explicados) y luego 53 de las clases afectadas con 0 fallos.
+- **Workers (29-nov):** `edge` 326/326, `juan` 2246 (41 saltadas), `puente-wa` 744/744; `typecheck` sin errores en los tres.
+- `ruff check addons scripts` pasa. `scripts/revisar_datos_ajenos.sh` sin hallazgos duros (se corre antes de cada subida).
+- En un **clon limpio** (28-nov): el submódulo `vendor/odoo` se baja con `git submodule update --init --depth 1`, `ruff`, `scripts/tests`,
+  el dry-run de despliegue de producción y staging y `edge` 326/326.
 
-## No probado
-- Flujos de GitHub (CI), imagen Docker, despliegue y todo lo de Cloudflare: no se lanzan en esta fase.
-- Las capturas de referencia visual se regeneraron localmente; no se pudo comparar contra el CI.
-- `dcasa_comision_web › test_revision4_carrito` falló en una corrida parcial (148 vs 50 consultas) y no en la completa;
-  si reaparece, investigar.
-- Las pruebas de Brian ↔ Guía y Guía ↔ Nómina necesitan `dcasa_guia` y `dcasa_nomina` instalados juntos.
+## No probado / pendiente de probar
+- **La corrida completa de Odoo con todo lo del 29-nov** (se detuvo para arreglar hallazgos y no se ha repetido).
+- Falla conocida de la corrida parcial de `dcasa_comision_web` (`test_revision4_carrito`, 148 consultas contra 50): salía antes de
+  los cambios y no salió en la corrida completa del 27-nov; si reaparece, investigar.
+- **Del pago contra entrega no probado:** el navegador real, el despacho de Bodega con un pedido contra entrega, la carrera real de dos
+  personas pulsando a la vez, y la comisión web después del cobro (depende de reglas no cargadas en la prueba).
+- Flujos de GitHub (CI), imagen Docker (no hay servicio de Docker aquí), shellcheck y actionlint, el despliegue y todo lo de Cloudflare.
+- Las capturas de referencia visual se regeneraron localmente; no se compararon contra el CI.
 
-## Bloqueos
-- **No abro el PR (borrador):** `.github/workflows/ci.yml` se dispara solo con cada PR y correría las pruebas completas y
-  la imagen Docker. El encargo dice «sin lanzar flujos de GitHub»; la rama queda subida sin PR hasta que la persona o la
-  sesión principal acepten esa corrida. Subir la rama no dispara nada.
-- Las decisiones del cliente están en [PENDIENTES_DEL_CLIENTE.md](../PENDIENTES_DEL_CLIENTE.md).
+## En curso
+- Arreglos de los hallazgos medios de la revisión adversarial (último commit «En curso (sin probar completo)»): contra entrega que no vence
+  ni tiene tope, marcas que no se limpian al cancelar la transacción, «No se entregó» que ignora el efectivo ya anotado, y el libro del
+  efectivo sin tope ni protección de carreras; más el enlace del repartidor y las cifras de efectivo legibles por cualquier interno.
+- **Transferencia y Yappy manual salen ENCENDIDAS de fábrica** (se pidió que salgan apagadas hasta que existan las cuentas). Cambiarlo
+  exige tocar el arranque de la imagen (`docker/negocio.env`, `entrypoint.sh`) y la prueba de identidad del CI; por ahora hay que
+  apagarlas en Odoo (`PASO_A_PASO_CLAVES.md`).
+
+## Falla conocida del cargador con el archivo real
+El orquestador probó `convertir_origen` con el `CATALOGO_COMPLETO.json` real: salen 167 de 183 productos y fallan tres supuestos:
+(a) `imagenes` es una lista de objetos con la ruta en `archivo` (hoy 0 de 1061 fotos se leen); (b) `variantes[].atributos` es una lista
+`[{"nombre","valor"}]` (hoy el valor sale como el número de la variante) y hay productos con dos atributos y una combinación faltante, que
+no debe quedar vendible; (c) 16 productos sin código se descartan (deben recibir una referencia propia estable `DRP-<producto_id>`).
+**No está arreglado todavía** (primero espero a que termine el agente que edita el mismo archivo) y se arreglará probando con datos
+inventados con esa forma.
+
+## Lo que me detuvo
+- **Permiso (29-nov):** al intentar integrar a mi rama la rama `catalogo/tommalo-datos` (el catálogo real, 1021 archivos, unos 200 MB, con
+  precios para revendedores y un correo del proveedor), el sistema de permisos de la sesión **bloqueó la fusión por «fuga de información
+  sensible»**. Mi encargo original era no subir el catálogo, y el permiso llegó solo por mensajes del orquestador, sin un «sí» directo de
+  la persona en esta conversación. No lo esquivé. **No está integrado.**
+- **Rama `main`:** no la he creado; mi instrucción es subir solo a `claude/hopeful-cerf-y23p5l` salvo permiso explícito de la persona. Los
+  pasos exactos están en `docs/TRASPASO.md` (y el commit de cabecera llevaría `[skip ci]`).
+- **No abro el PR (borrador):** `ci.yml` se dispara con cada PR y correría pruebas completas e imagen Docker; el encargo dice «sin lanzar
+  flujos».
+- **Historial:** los commits viejos conservan, completos, un teléfono, un RUC y una dirección de otros negocios (de la primera versión del
+  script de revisión). Quitarlos exige reescribir el historial, que está prohibido; lo decide la persona.
 
 ## Siguiente paso
-1. Revisión de seguridad breve y de valores de marca centralizados (opcional, ya con la base instalable).
-2. La persona decide el PR en borrador, si el repositorio pasa a privado y las preguntas de PENDIENTES_DEL_CLIENTE.
+1. La persona (o quien tenga su autoridad) da el «sí» directo para: integrar el catálogo real, crear `main`, y, si quiere, abrir el PR.
+2. Terminar los arreglos «en curso», arreglar el cargador con las tres fallas, dejar la transferencia y el Yappy manual apagados de fábrica.
+3. Repetir la corrida completa de Odoo y los Workers; actualizar este archivo con los números.
+4. Revisión de seguridad de lo agregado y de los valores de marca centralizados.
+5. Decisiones del cliente: [PENDIENTES_DEL_CLIENTE.md](../PENDIENTES_DEL_CLIENTE.md); orden hasta producción: [LISTO_PARA_PRODUCCION.md](../LISTO_PARA_PRODUCCION.md).

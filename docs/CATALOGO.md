@@ -19,6 +19,15 @@ pasa a privado ([PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md)).
 - **Cargador de ejemplo:** `scripts/cargar_catalogo_ejemplo.py` (datos inventados y marcados «de prueba»; nunca
   usar en producción). Ver «Cómo se carga».
 
+> **Estado del catálogo real (2026-11-29):** el material de origen (183 productos, 598 variantes, 992 fotos, de Dropi Panamá) está en la rama
+> `catalogo/tommalo-datos`, carpeta `fuentes/catalogo_tommalo/` (repositorio **privado**; trae precios para revendedores y un correo del
+> proveedor: **no hacer el repositorio público sin retirarla**; no entra en la imagen, `.dockerignore` excluye `fuentes`). **Todavía no está
+> integrada a la rama de trabajo** (falta el «sí» directo de la persona) y **el cargador de abajo no entiende ese archivo todavía**: lee las
+> fotos como nombres (en el real son objetos con `archivo`), las opciones como `{"Color": "Rojo"}` (en el real son listas
+> `[{"nombre","valor"}]`) y descarta los productos sin código (deben recibir `DRP-<producto_id>`). Se arregla con datos de ejemplo de esa
+> forma; ver [superpowers/ESTADO.md](superpowers/ESTADO.md). La carpeta no viaja en la imagen: si la carga se hace al desplegar, se
+> corre desde la computadora con `scripts/cargar_catalogo_origen.py` (con `CATALOGO_ORIGEN` y `CATALOGO_FOTOS` apuntando a ella).
+
 ## Cargador del catálogo del proveedor (formato de origen)
 
 `addons/dcasa_catalogo/origen.py` (y `scripts/cargar_catalogo_origen.py`) leen el **JSON de origen** del proveedor:

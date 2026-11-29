@@ -38,7 +38,8 @@ documento con el detalle. **Nada de esto se ha hecho todavía: no hay despliegue
    y arreglar lo que salga. *Hoy no se ha abierto ningún PR.*
 2. **Revisión de seguridad** de todo lo agregado (pagos, dinero, permisos, costos ocultos, enlaces con secreto, el enlace del
    repartidor) y de los valores de marca centralizados.
-3. **Cargar el catálogo real** con el cargador de origen (`addons/dcasa_catalogo/origen.py`): sin publicar, sin existencias y con
+3. **Cargar el catálogo real** (primero, con el «sí» directo de la persona, integrar la rama `catalogo/tommalo-datos`; y arreglar el cargador
+   para el archivo real, que hoy no lo entiende: [CATALOGO.md](CATALOGO.md)) con el cargador de origen (`addons/dcasa_catalogo/origen.py`): sin publicar, sin existencias y con
    el costo vacío; luego fotos, revisión de categorías, y **publicar** lo que la persona apruebe.
 4. **Cargar los costos** (lista «Precios y costos» o importación) y las **existencias** contadas.
 5. **Medir y cargar los envíos** cuando la persona dé el pin y el vehículo (clave temporal de Routes API, que se borra) —

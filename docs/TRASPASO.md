@@ -34,6 +34,9 @@ qué hay que rehacer. **Nada de esto se ha hecho:** no hay traspaso, ni desplieg
 | **Cuentas externas** (Cloudflare, Tilopay, Yappy, Meta, Google, la IA) | No son de GitHub | Siempre fueron de la dueña: [PASO_A_PASO_CLAVES.md](PASO_A_PASO_CLAVES.md) |
 | **Etiquetas, proyectos y webhooks** | Algunos no viajan | Revisarlos |
 
+**Ojo con el catálogo real:** vive en `fuentes/catalogo_tommalo/` (con precios para revendedores y un correo del proveedor). El repositorio
+es **privado** y no debe volverse público sin retirar esa carpeta (también está en el historial). No entra en la imagen del servidor.
+
 **Lo que sí queda:** el código, los documentos, el historial, los flujos de `.github/workflows` y sus pruebas.
 
 ## El plan de GitHub que necesitará si el repositorio sigue privado
