@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 EXCLUIR=(--glob '!.git' --glob '!vendor/**' --glob '!node_modules' --glob '!scripts/revisar_datos_ajenos.sh' --glob '!docs/TOMMALO.md' --glob '!docs/superpowers/**' --glob '!docs/replicar/VALORES_DE_LA_EMPRESA.md')
 
 # DURA: teléfonos (en sus formas con o sin separador), RUC, dirección, cuentas y dominios de otros negocios.
-DURA='6026[ -]?19[ -]?19|6757[ -]?50[ -]?65|155779346|Libertadores|Discoteca Seven|juanarrietabusiness|babycalebpanama|babycaleb\.com|dcasapty\.com|dcasapty\.workers|sistemabk|vivimahechagarcia|info@dcasapty|ventas@dcasapty'
+DURA='bien amueblada|6026[ -]?19[ -]?19|6757[ -]?50[ -]?65|155779346|Libertadores|Discoteca Seven|juanarrietabusiness|babycalebpanama|babycaleb\.com|dcasapty\.com|dcasapty\.workers|sistemabk|vivimahechagarcia|info@dcasapty|ventas@dcasapty'
 # BLANDA: nombres de marca y de producto de los otros negocios.
 BLANDA="Baby ?Caleb|babycaleb|Nateen|Velvee|Dany Baby|Fular Moon|pañal|toallitas húmedas|D'CASA|D&#39;CASA|La Chorrera"
 

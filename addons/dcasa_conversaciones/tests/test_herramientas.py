@@ -43,7 +43,7 @@ class HerramientasCase(JuanCase):
                 'taxes_id': [Command.set(impuesto.ids)]}
         cls.lampara = Template.create({
             **base, 'name': 'ZZCAMA ROBLE GRANDE', 'default_code': 'ZZ-LAMPARA', 'list_price': 349.99,
-            'standard_price': 123.45, 'dcasa_medidas': 'Ancho × Largo: 160 × 200 cm',
+            'standard_price': 123.45, 'dcasa_precio_revendedor': 98.76, 'dcasa_medidas': 'Ancho × Largo: 160 × 200 cm',
             'dcasa_combo': 'Combo con colchón First Class $469.99',
             'public_categ_ids': [Command.set(cls.categoria.ids)],
             'description_sale': 'Lámpara de roble con cabecera.'})
@@ -138,6 +138,8 @@ class TestBuscarProductos(HerramientasCase):
         ver = json.dumps(self.salida('ver_producto', {'codigo': 'ZZ-LAMPARA'}))
         for contenido in (texto, ver):
             self.assertNotIn('123.45', contenido)
+            self.assertNotIn('98.76', contenido)
+            self.assertNotIn('revendedor', contenido.lower())
             self.assertNotIn('standard_price', contenido)
             self.assertNotIn('costo', contenido.lower().replace('costo', 'costo'.upper()).lower() if False else 'x')
         self.assertNotIn('"costo', texto.lower())

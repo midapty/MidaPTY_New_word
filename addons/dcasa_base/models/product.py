@@ -1,9 +1,16 @@
-from odoo import models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError
 
 # Lo que mueve el dinero de la tienda: precio de venta y costo. La vendedora edita el producto (nombre, descripción,
 # fotos, medidas, publicarlo u ocultarlo) pero estas cifras solo las cambia quien controla la tienda.
-CAMPOS_SOLO_GERENCIA = frozenset({'list_price', 'lst_price', 'standard_price'})
+CAMPOS_SOLO_GERENCIA = frozenset({'list_price', 'lst_price', 'standard_price', 'dcasa_precio_revendedor'})
+# Los tres precios de cada variante (decisión de la persona dueña, 2026-11-29):
+#   * Costo (``standard_price``): lo que cuesta cada unidad traída de China. Lo llena Gerencia; al cargar queda vacío.
+#   * Precio para revendedores (``dcasa_precio_revendedor``): informativo, para llevar Dropi y la tienda ordenados.
+#   * Precio de venta (``lst_price``): el público; el único que ven clientes y vendedores.
+# El costo y el precio para revendedores solo se LEEN y se cambian con estos grupos (Gerencia y administradores): ni la
+# web, ni el chat de la tienda, ni Juan, ni los documentos del cliente, ni los vendedores los traen.
+GRUPOS_DE_COSTOS = 'product.group_product_manager,base.group_system'
 GRUPOS_QUE_CAMBIAN_PRECIOS = ('product.group_product_manager', 'base.group_system')
 
 
@@ -14,6 +21,23 @@ def _puede_cambiar_precios(env):
 class ProductTemplate(models.Model):
     _inherit = 'product.template'
 
+    standard_price = fields.Float(groups=GRUPOS_DE_COSTOS)
+    dcasa_precio_revendedor = fields.Float(
+        'Precio para revendedores', compute='_compute_dcasa_precio_revendedor',
+        inverse='_set_dcasa_precio_revendedor', digits='Product Price', groups=GRUPOS_DE_COSTOS,
+        help='Informativo: el precio al que se les vende a las tiendas revendedoras (el de Dropi). Solo Gerencia.')
+
+    @api.depends('product_variant_ids.dcasa_precio_revendedor')
+    def _compute_dcasa_precio_revendedor(self):
+        for plantilla in self:
+            variantes = plantilla.product_variant_ids
+            plantilla.dcasa_precio_revendedor = variantes.dcasa_precio_revendedor if len(variantes) == 1 else 0.0
+
+    def _set_dcasa_precio_revendedor(self):
+        for plantilla in self:
+            if len(plantilla.product_variant_ids) == 1:
+                plantilla.product_variant_ids.dcasa_precio_revendedor = plantilla.dcasa_precio_revendedor
+
     def write(self, vals):
         if CAMPOS_SOLO_GERENCIA.intersection(vals) and not _puede_cambiar_precios(self.env):
             raise AccessError(self.env._('Solo Gerencia cambia los precios y los costos de los productos.'))
@@ -22,6 +46,27 @@ class ProductTemplate(models.Model):
 
 class ProductProduct(models.Model):
     _inherit = 'product.product'
+
+    standard_price = fields.Float(groups=GRUPOS_DE_COSTOS)
+    dcasa_precio_revendedor = fields.Float(
+        'Precio para revendedores', digits='Product Price', groups=GRUPOS_DE_COSTOS,
+        help='Informativo: el precio al que se les vende a las tiendas revendedoras (el de Dropi). Solo Gerencia.')
+    dcasa_ganancia = fields.Float(
+        'Ganancia por unidad', compute='_compute_dcasa_ganancia', digits='Product Price', groups=GRUPOS_DE_COSTOS,
+        help='Precio de venta menos costo. Vacía mientras el costo no esté puesto (no se calcula contra cero).')
+    dcasa_margen = fields.Float(
+        'Margen %', compute='_compute_dcasa_ganancia', digits=(16, 1), groups=GRUPOS_DE_COSTOS,
+        help='Ganancia entre el precio de venta, en %. Vacío mientras el costo no esté puesto.')
+
+    @api.depends('lst_price', 'standard_price')
+    def _compute_dcasa_ganancia(self):
+        for variante in self:
+            if variante.standard_price and variante.lst_price:
+                variante.dcasa_ganancia = variante.lst_price - variante.standard_price
+                variante.dcasa_margen = 100.0 * variante.dcasa_ganancia / variante.lst_price
+            else:
+                variante.dcasa_ganancia = 0.0
+                variante.dcasa_margen = 0.0
 
     def write(self, vals):
         if CAMPOS_SOLO_GERENCIA.intersection(vals) and not _puede_cambiar_precios(self.env):

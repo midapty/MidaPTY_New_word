@@ -3,6 +3,7 @@ from odoo import fields
 from odoo.tests import TransactionCase, tagged
 
 from ..models import lineas
+from .documentos import DocumentosDePrueba
 
 
 @tagged('post_install', '-at_install')
@@ -270,6 +271,21 @@ class TestFacturaCompleta(TransactionCase):
 
 
 @tagged('post_install', '-at_install')
+@tagged('post_install', '-at_install')
+class TestSinCostosEnLosDocumentos(DocumentosDePrueba):
+    """El costo y el precio para revendedores nunca salen en un documento del cliente."""
+
+    def test_ningun_documento_trae_el_costo_ni_el_precio_para_revendedores(self):
+        for producto in (self.jabon, self.lampara, self.flete):
+            producto.write({'standard_price': 7.1234, 'dcasa_precio_revendedor': 9.8765})
+        factura, pedido, entrega = self.factura_completa(), self.cotizacion(confirmar=True), self.entrega()
+        for informe, registro in (('account.report_invoice', factura), ('sale.report_saleorder', pedido),
+                                  ('stock.report_deliveryslip', entrega)):
+            html = self.html(informe, registro, normalizado=False)
+            for secreto in ('7.1234', '9.8765'):
+                self.assertNotIn(secreto, html, f'{informe} trae {secreto}')
+
+
 class TestTextosIniciales(TransactionCase):
 
     def test_los_textos_son_de_tommalo_y_no_de_dcasa(self):

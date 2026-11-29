@@ -241,6 +241,8 @@ def _crear_producto(env, item, atributos, impuesto, ubicacion, motivo):
         pares = [(producto.product_variant_id, variantes[0])]
     for variante, datos in pares:
         variante.write({'default_code': datos['codigo'], 'dcasa_presentacion': datos.get('texto') or False})
+        if datos.get('precio_revendedor'):  # informativo y solo de Gerencia (dcasa_base); el costo no se toca
+            variante.dcasa_precio_revendedor = datos['precio_revendedor']
         if float_compare(variante.lst_price, datos['precio'], precision_digits=2):
             raise _error(item, f"{datos['codigo']} quedó a {variante.lst_price}; el archivo dice {datos['precio']}")
         if datos.get('existencias') and ubicacion:

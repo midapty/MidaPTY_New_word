@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Los tres precios de cada variante (costo, precio para revendedores y precio de venta): solo Gerencia y los
+         administradores los ven. Los campos llevan ``groups`` en el modelo (models/product.py), así que nadie más los
+         recibe aunque entre por otra pantalla. -->
+
+    <record id="product_template_form_precio_revendedor" model="ir.ui.view">
+        <field name="name">product.template.form.precio.revendedor</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='standard_price']" position="after">
+                <field name="dcasa_precio_revendedor" widget="monetary"
+                       options="{'currency_field': 'currency_id'}"
+                       groups="product.group_product_manager,base.group_system"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="dcasa_precios_list" model="ir.ui.view">
+        <field name="name">dcasa.precios.list</field>
+        <field name="model">product.product</field>
+        <field name="arch" type="xml">
+            <list string="Precios y costos" editable="bottom" multi_edit="1" create="0" delete="0">
+                <field name="default_code" readonly="1"/>
+                <field name="display_name" string="Producto" readonly="1"/>
+                <field name="standard_price" string="Costo (puesto en Panamá)"/>
+                <field name="dcasa_precio_revendedor"/>
+                <field name="lst_price" string="Precio de venta"/>
+                <field name="dcasa_ganancia"/>
+                <field name="dcasa_margen"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="dcasa_precios_search" model="ir.ui.view">
+        <field name="name">dcasa.precios.search</field>
+        <field name="model">product.product</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="default_code"/>
+                <field name="name"/>
+                <filter name="sin_costo" string="Sin costo todavía" domain="[('standard_price', '=', 0)]"/>
+                <filter name="sin_revendedor" string="Sin precio para revendedores"
+                        domain="[('dcasa_precio_revendedor', '=', 0)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="dcasa_precios_action" model="ir.actions.act_window">
+        <field name="name">Precios y costos</field>
+        <field name="res_model">product.product</field>
+        <field name="view_mode">list</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('dcasa_precios_list')})]"/>
+        <field name="search_view_id" ref="dcasa_precios_search"/>
+        <field name="domain">[('type', '=', 'consu')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay productos</p>
+            <p>Aquí Gerencia ve juntos el costo, el precio para revendedores y el precio de venta de cada variante, y los
+               edita en bloque: marque varias filas, cambie un valor y se aplica a todas.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_dcasa_precios" name="Precios y costos" parent="stock.menu_stock_inventory_control"
+              action="dcasa_precios_action" sequence="30" groups="product.group_product_manager,base.group_system"/>
+</odoo>

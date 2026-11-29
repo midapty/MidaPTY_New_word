@@ -14,6 +14,7 @@ from . import test_reglas_gerencia
 from . import test_aviso_vendedora
 from . import test_subir_facturas_navegador
 from . import test_costos_cerrados
+from . import test_tres_precios
 from . import test_descuento_autorizacion
 from . import test_nombres_cliente
 from . import test_disponibilidad

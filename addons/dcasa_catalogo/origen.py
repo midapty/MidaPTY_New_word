@@ -9,10 +9,13 @@ Reglas de Tommalo para esta carga (la persona dueña las dijo; no se cambian a o
 
 * Los productos entran **sin publicar** (se publican desde Odoo cuando alguien los revise).
 * **Sin existencias**: ``stock_total`` y el stock de cada variante se ignoran; el inventario se cuenta en Odoo.
-* **Sin costo**: ningún campo de costo se copia. El «costo proveedor» de Dropi es su precio a revendedores, no el costo
-  de Tommalo; el costo queda vacío hasta tener el costo puesto en Panamá.
-* El precio es ``precio_sugerido`` (PENDIENTE: la persona confirma si el precio público es el sugerido). Sin precio, el
-  producto no se crea (el precio no se inventa) y queda en el resumen.
+* Tres precios por variante (decisión de la persona dueña, 2026-11-29):
+  - **Costo** (``standard_price``, lo que cuesta cada unidad puesta en Panamá): **queda vacío**; lo llena Gerencia.
+  - **Precio para revendedores** (``dcasa_precio_revendedor``): sale del ``costo_proveedor`` del origen (el precio de
+    Dropi a revendedores, NO el costo de Tommalo), por variante o del producto; con solo ``costo_min`` y ``costo_max``
+    distintos no se adivina (queda vacío y se anota en el resumen).
+  - **Precio de venta** (el público): sale de ``precio_sugerido`` (PENDIENTE: la persona confirma que es el público).
+  Sin precio de venta el producto no se crea (el precio no se inventa) y queda en el resumen.
 * A las descripciones se les quitan los correos (y los enlaces ``mailto:``) y el HTML se limpia.
 * Categorías: Belleza, Hogar, Salud y Otro. Sin categoría o con una desconocida queda en Otro y se anota en el resumen.
 * Las fotos se leen de una carpeta local (``imagenes`` son nombres de archivo). Una dirección web no se descarga: se
@@ -69,6 +72,20 @@ def _precio(valor):
     return precio if precio > 0 else None
 
 
+def _revendedor(variante, item, resumen, referencia):
+    """Precio para revendedores de una variante: el suyo, el del producto o ``costo_min == costo_max``; si no, vacío."""
+    for fuente in (variante, item):
+        precio = _precio(fuente.get('costo_proveedor'))
+        if precio:
+            return precio
+    minimo, maximo = _precio(item.get('costo_min')), _precio(item.get('costo_max'))
+    if minimo and minimo == maximo:
+        return minimo
+    if minimo or maximo:
+        resumen['revendedor_sin_valor_unico'].append(referencia)
+    return None
+
+
 def _opcion(variante):
     """``(atributo, valor)`` de una variante: ``atributos`` (uno o varios, juntos en «Opción») o ``nombre``."""
     atributos = variante.get('atributos')
@@ -95,6 +112,7 @@ def _variantes_de(item, referencia, variable, resumen):
             variantes.append({
                 'valor': valor or codigo, 'codigo': codigo, 'atributo': atributo,
                 'precio': _precio(v.get('precio_sugerido')) or _precio(item.get('precio_sugerido')),
+                'precio_revendedor': _revendedor(v, item, resumen, f'{referencia}#{n}'),
                 'foto_origen': (v.get('imagen') or None),
             })
         return variantes
@@ -106,6 +124,7 @@ def _variantes_de(item, referencia, variable, resumen):
     variantes.append({
         'codigo': codigo,
         'precio': _precio(unica.get('precio_sugerido')) or _precio(item.get('precio_sugerido')),
+        'precio_revendedor': _revendedor(unica, item, resumen, referencia),
         'foto_origen': (unica.get('imagen') or None),
     })
     return variantes
@@ -113,7 +132,8 @@ def _variantes_de(item, referencia, variable, resumen):
 
 def convertir_origen(origen):
     """JSON de origen → ``(catalogo interno, resumen)``. Sin tocar la base: solo traduce y cuenta lo que no entra."""
-    resumen = {'sin_precio': [], 'sin_categoria': [], 'sin_codigo': [], 'correos_quitados': 0}
+    resumen = {'sin_precio': [], 'sin_categoria': [], 'sin_codigo': [], 'correos_quitados': 0,
+               'revendedor_sin_valor_unico': []}
     atributos = {}
     productos = []
     for orden, item in enumerate(origen.get('productos') or [], start=1):
@@ -147,7 +167,8 @@ def convertir_origen(origen):
             atributos[nombre_atributo] += [v for v in valores if v not in atributos[nombre_atributo]]
             producto['atributo'] = nombre_atributo
         for v in variantes:
-            dato = {'codigo': v['codigo'], 'precio': v['precio'], 'foto_origen': v['foto_origen']}
+            dato = {'codigo': v['codigo'], 'precio': v['precio'], 'precio_revendedor': v['precio_revendedor'],
+                    'foto_origen': v['foto_origen']}
             if variable:
                 dato['valor'] = v['valor']
             producto['variantes'].append(dato)  # sin «existencias» y sin costo, a propósito

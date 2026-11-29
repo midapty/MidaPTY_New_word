@@ -1462,6 +1462,26 @@
    ]
   },
   {
+   "id": "precios-y-costos",
+   "categoria": "productos",
+   "grupo": "Catálogo",
+   "titulo": "Ver y cambiar el costo, el precio para revendedores y el precio de venta",
+   "logras": "Ves juntos, por cada variante, lo que te cuesta traerla, el precio para revendedores y el precio de venta, con la ganancia calculada. Cambias varios a la vez. Solo Gerencia lo ve.",
+   "destino": {
+    "menu": "dcasa_base.menu_dcasa_precios"
+   },
+   "palabras": [
+    "costo",
+    "costos",
+    "ganancia",
+    "margen",
+    "revendedores",
+    "dropi",
+    "precio de venta",
+    "precios"
+   ]
+  },
+  {
    "id": "precio-combo-colchon",
    "categoria": "productos",
    "grupo": "Catálogo",
@@ -4001,7 +4021,7 @@
     "pin de entrega",
     "google maps de la clienta"
    ]
- },
+  },
   {
    "id": "envio-ruta-motorizado",
    "categoria": "vender",
@@ -4022,7 +4042,7 @@
     "entrega a domicilio",
     "motorizado"
    ]
- },
+  },
   {
    "id": "envio-quien-recibe",
    "categoria": "vender",
@@ -4042,7 +4062,7 @@
     "avisar que llegue",
     "pedido devuelto"
    ]
- },
+  },
   {
    "id": "envio-pedir-ubicacion-venta",
    "categoria": "vender",
@@ -4063,7 +4083,7 @@
     "no encuentra la casa",
     "ubicacion por whatsapp"
    ]
- },
+  },
   {
    "id": "envio-aviso-sale-hoy",
    "categoria": "vender",
@@ -4084,7 +4104,7 @@
     "motorizado sale",
     "aviso de entrega"
    ]
- },
+  },
   {
    "id": "envio-enlace-choferes",
    "categoria": "vender",

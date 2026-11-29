@@ -41,14 +41,32 @@ tienda física (`addons/website_dcasa/models/tienda.py`, parámetro `website_dca
 deja en 1). Eso deja **solo transferencia, Yappy y tarjeta**. **No existe pago contra entrega** (pagar al recibir): el
 código lo dice a propósito y la persona debe decidir si lo quiere (pregunta 16 de [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md)).
 
+**Los tres precios de cada producto (decisión de la persona dueña, 2026-11-29).** Por variante (hay productos con
+precio distinto por talla), desde la etapa 1:
+
+| Precio | Qué es | Dónde vive | Quién lo ve |
+|---|---|---|---|
+| **Costo** | Lo que le cuesta cada unidad traída de China, puesto en Panamá | `standard_price` de Odoo; lo llena Gerencia; al cargar el catálogo queda **vacío** | Solo Gerencia y administradores |
+| **Precio para revendedores** | El precio al que se vende a otras tiendas (el de Dropi, que Tommalo sigue usando); informativo para llevar Dropi y la tienda ordenados | `dcasa_precio_revendedor` (`addons/dcasa_base/models/product.py`); al cargar sale de `costo_proveedor` del origen | Solo Gerencia y administradores |
+| **Precio de venta** | El precio público (el «sugerido» que se pone en Dropi) | `lst_price`/`list_price` de Odoo; al cargar sale de `precio_sugerido` | Todos: clientes, vendedores internos y externos |
+
+El costo y el precio para revendedores **nunca** salen en la web, el chat de la tienda, Juan, el catálogo de Meta, los
+documentos del cliente ni a los vendedores: los dos campos llevan `groups` en el modelo (quien no es Gerencia recibe un
+error de permisos si los pide) y hay pruebas que lo comprueban (`dcasa_base/tests/test_tres_precios.py`,
+`dcasa_catalogo/tests/test_tres_precios_web.py`, `dcasa_invoice/tests/test_factura_completa.py`, y las de Juan, el panel
+de conversaciones y el feed de Meta). Gerencia los ve **juntos en una lista** (Inventario › Productos › **Precios y
+costos**), con la **ganancia y el margen** calculados contra el costo cuando existe, y los edita **en bloque** (marca varias
+filas, cambia un valor y se aplica a todas; también sirve «Importar» de Odoo con la columna del código).
+
 **Qué falta**
 
 1. El **catálogo real** (183 productos, 598 variantes, fotos): se carga con el cargador ya preparado, **cuando la persona
    decida si el repositorio pasa a privado**. Entra sin publicar, sin existencias y sin costo.
 2. Los **datos del negocio**: RUC, dirección, teléfono, correo, WhatsApp, redes (`PENDIENTES_DEL_CLIENTE.md`).
 3. La **marca**: logo, colores, tipografía ([MARCA_TOMMALO.md](MARCA_TOMMALO.md)).
-4. **Costos puestos en Panamá**, para poder ver ganancia. El «costo proveedor» que trae Dropi **no es el costo de
-   Tommalo**: es el precio al que Dropi le vende a un revendedor. El costo queda vacío hasta tener el costo puesto en Panamá.
+4. El **costo** de cada producto (lo que cuesta traerlo de China, por unidad, puesto en Panamá), que lo escribe la persona
+   dueña. El «costo proveedor» que trae Dropi **no es el costo de Tommalo**: es su precio a revendedores, y por eso se
+   carga en «Precio para revendedores». Mientras el costo esté vacío, la ganancia no se calcula.
 5. Las **existencias**: se cuentan en Odoo (no vienen del archivo del proveedor).
 6. Cómo se **cobra y entrega** (tarifas de envío, quién lleva, si pago al recibir) y los textos legales con asesoría.
 7. La **cuenta de Cloudflare pagada**, el dominio y las claves; recién entonces el despliegue ([DOMINIO.md](DOMINIO.md)).
@@ -71,6 +89,7 @@ ITBMS). Yo (Claude) preparo y pruebo; no despliego.
   nada se paga por afiliar, y un error del programa nunca hace fallar una venta ([CLAUDE.md](../CLAUDE.md)).
 - Las cifras se ajustan desde Ajustes › Programa de vendedores, con versión y vigencia hacia adelante.
 - Comisión por ventas del sitio web: `addons/dcasa_comision_web/` ([COMISION_WEB.md](COMISION_WEB.md)).
+- **Hoy el vendedor solo cambia sus puntos por mercancía.** No existe pago en efectivo.
 - El canje de los externos está **apagado a propósito** (`canje.externosHabilitado = false` en
   `addons/dcasa_socios/data/puntos.json`) hasta que lo revisen por escrito el abogado laboral y la contadora; el efectivo
   también (`efectivoHabilitado = false`, no existe canje en efectivo).
@@ -85,10 +104,14 @@ ITBMS). Yo (Claude) preparo y pruebo; no despliego.
 4. El dictamen del abogado y la contadora sobre los externos (laboral, impuestos).
 5. Que el enlace de cada vendedor use el **dominio de Tommalo** (depende del dominio, [DOMINIO.md](DOMINIO.md)); hoy los
    textos usan el marcador `tommalo.example`.
-6. **Pago al vendedor:** hoy los puntos se cambian por mercancía; cómo paga Tommalo a un externo (efectivo, transferencia)
-   no está decidido ni construido.
+6. **Que el vendedor pueda cobrar en efectivo** (decisión de la persona, 2026-11-29: «si tendrán su pago en efectivo o la
+   posibilidad de cobrar»). Hoy **no existe**: el código lo dice a propósito (`efectivoHabilitado = false`, «solo con
+   dictamen escrito del contador y del abogado»). La etapa 2 debe permitirlo, pero **solo después de ese dictamen**: cómo se
+   paga (efectivo, transferencia), cada cuánto, con qué retenciones y si el vendedor es empleado o independiente. **No se
+   construye ni se enciende ahora, y no se inventa ninguna cifra.**
 
-**Quién decide:** la persona dueña (cifras y reglas), el abogado laboral y la contadora (externos y efectivo).
+**Quién decide:** la persona dueña (cifras y reglas), el abogado laboral y la contadora (externos y efectivo). Los vendedores
+internos y externos ven y usan **solo el precio de venta**; nunca el costo ni el precio para revendedores.
 
 ---
 
@@ -103,8 +126,9 @@ ITBMS). Yo (Claude) preparo y pruebo; no despliego.
   no una API para otras tiendas.
 
 **Qué faltaría** (solo para tenerlo anotado, **no se hace ahora**): cuentas de tiendas revendedoras, su catálogo con
-precios para ellas, pedidos que entran por API, despacho directo al cliente de la otra tienda, liquidación y cobro, y una
-API pública con claves, límites y protección. Es otro proyecto, y se diseña después de que las etapas 1 y 2 estén vendiendo.
+precios para ellas (el «precio para revendedores» de cada variante ya existe, solo para Gerencia), pedidos que entran por
+API, despacho directo al cliente de la otra tienda, liquidación y cobro, y una API pública con claves, límites y
+protección. **Cada tienda conectada por API pondrá su propio precio de venta** al público; Tommalo no se lo fija. Es otro proyecto, y se diseña después de que las etapas 1 y 2 estén vendiendo.
 
 **Quién decide:** la persona dueña, cuando la etapa 1 esté vendiendo.
 

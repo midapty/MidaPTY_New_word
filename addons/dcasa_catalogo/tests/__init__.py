@@ -1,5 +1,6 @@
 from . import test_catalogo
 from . import test_origen
+from . import test_tres_precios_web
 from . import test_reglas_pedido
 from . import test_black_weekend
 from . import test_inventario_anterior

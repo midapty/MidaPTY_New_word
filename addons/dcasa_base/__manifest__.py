@@ -1,10 +1,10 @@
 {
-    'name': "D'CASA Panamá — Base",
-    'summary': "Configuración base de D'CASA: empresa, Panamá (ITBMS 7%), RUC con DV y apps del ERP",
+    'name': "Tommalo — Base",
+    'summary': "Configuración base de Tommalo: empresa, Panamá (ITBMS 7%), RUC con DV y apps del ERP",
     'description': """
-Módulo raíz del ERP de D'CASA Panamá.
+Módulo raíz del ERP de Tommalo.
 
-* Instala las apps que usa la mueblería: Ventas, Inventario, Facturación,
+* Instala las apps que usa la tienda: Ventas, Inventario, Facturación,
   Compras, CRM y Contactos, con la localización de Panamá (ITBMS 7%).
 * Deja la empresa configurada (RUC con DV, dirección, logo, moneda USD).
 * Añade el Dígito Verificador (DV) al contacto y lo muestra junto al RUC.
@@ -13,10 +13,10 @@ Módulo raíz del ERP de D'CASA Panamá.
 * Odoo al grano para la tienda: en español y hora de Panamá, precios sin ITBMS
   (el 7 % se suma), descuentos y tamaños visibles, cobros en Efectivo, Yappy y Tarjeta,
   y las financieras Tafi y Crediviva, menú «Hoy» (ventas y cobros del día) y sin menús que no se usan.
-* Interfaz con la marca: azul D'CASA en vez del morado de Odoo, letra Inter y
+* Interfaz con la marca: la marca de Tommalo (colores PENDIENTES) en vez del morado de Odoo, letra Inter y
   cantidades enteras (se venden camas, no cuartos de cama).
-* Roles de la tienda «D'CASA / Vendedora» (ve solo lo suyo), «D'CASA / Caja»
-  (factura y cobra todo lo de clientes) y «D'CASA / Gerencia», con el interruptor
+* Roles de la tienda «Tommalo / Vendedora» (ve solo lo suyo), «Tommalo / Caja»
+  (factura y cobra todo lo de clientes) y «Tommalo / Gerencia», con el interruptor
   «Cada vendedora ve solo sus documentos» (Ajustes de Ventas y, para Gerencia,
   Ventas › Configuración › Permisos de las vendedoras), y tope de descuento por
   línea para quien no es Gerencia (Ajustes de Ventas).
@@ -31,7 +31,7 @@ Módulo raíz del ERP de D'CASA Panamá.
 """,
     'version': '19.0.1.12.0',
     'category': 'Hidden',
-    'author': "D'CASA Panamá",
+    'author': "Tommalo",
     'website': 'https://tommalo.example',
     'license': 'LGPL-3',
     'depends': [
@@ -60,6 +60,7 @@ Módulo raíz del ERP de D'CASA Panamá.
         'views/res_config_settings_views.xml',
         'views/solo_lo_suyo_views.xml',
         'views/descuento_autorizacion_views.xml',
+        'views/precios_views.xml',
     ],
     'assets': {
         'web._assets_primary_variables': [

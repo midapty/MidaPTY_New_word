@@ -59,7 +59,8 @@ class CatalogoCase(PanelCase):
                 'taxes_id': [Command.set(impuesto.ids)], 'public_categ_ids': [Command.set(cls.categoria.ids)]}
         cls.lampara = Template.create({
             **base, 'name': 'ZZCAMA ROBLE GRANDE', 'default_code': 'ZZ-LAMPARA', 'list_price': 349.99,
-            'standard_price': 123.45, 'dcasa_medidas': 'Ancho × Largo: 160 × 200 cm', 'image_1920': foto(),
+            'standard_price': 123.45, 'dcasa_precio_revendedor': 98.76,
+            'dcasa_medidas': 'Ancho × Largo: 160 × 200 cm', 'image_1920': foto(),
             'product_template_image_ids': [
                 Command.create({'name': 'Lado', 'image_1920': foto((200, 30, 30))}),
                 Command.create({'name': 'Detalle', 'image_1920': foto((30, 200, 30))})]})
@@ -138,6 +139,8 @@ class TestBuscarCatalogo(CatalogoCase):
         datos = json.dumps(self.panel.buscar_catalogo('zz'), ensure_ascii=False)
         self.assertNotIn('7777', datos)
         self.assertNotIn('123.45', datos)
+        self.assertNotIn('98.76', datos)
+        self.assertNotRegex(datos, r'(?i)revendedor')
         self.assertNotRegex(datos, r'(?i)standard_price|costo|free_qty|qty_available|existencias')
 
     def test_trae_medidas_enlace_y_fotos(self):

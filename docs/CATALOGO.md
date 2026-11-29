@@ -25,10 +25,13 @@ pasa a privado ([PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md)).
 `productos[]` con `producto_id, sku, nombre, tipo (SIMPLE|VARIABLE), descripcion_html, categoria, precio_sugerido,
 stock_total, imagenes, variantes`, y lo traducen al formato interno de abajo antes de cargar. Reglas (las dijo la persona):
 
-- Entran **sin publicar**, **sin existencias** (`stock_total` se ignora; se cuenta en Odoo) y **sin costo** (ningún campo de
-  costo se copia: el «costo proveedor» de Dropi no es el costo de Tommalo).
-- El precio es `precio_sugerido` (la persona confirma si es el público, [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md)
-  pregunta 2). Sin precio, el producto **no se crea** y queda en el resumen.
+- Entran **sin publicar** y **sin existencias** (`stock_total` se ignora; se cuenta en Odoo).
+- **Tres precios por variante:** el **costo** (`standard_price`) queda **vacío** (lo llena Gerencia: lo que cuesta traerlo de
+  China); el **precio para revendedores** (`dcasa_precio_revendedor`, solo Gerencia) sale de `costo_proveedor` (de la
+  variante, del producto, o de `costo_min`=`costo_max`; un rango distinto no se adivina y se anota); y el **precio de venta**
+  sale de `precio_sugerido` (la persona confirma si es el público, [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md)
+  pregunta 2). Sin precio de venta, el producto **no se crea** y queda en el resumen. Detalle en
+  [PLAN_TRES_ETAPAS.md](PLAN_TRES_ETAPAS.md).
 - A las descripciones se les quitan los correos y los enlaces `mailto:`, y el HTML se limpia.
 - Categorías: Belleza, Hogar, Salud y Otro; sin categoría o desconocida queda en Otro y se anota.
 - Las fotos se leen de una **carpeta local** (`imagenes` son nombres de archivo; la primera es la principal); una dirección

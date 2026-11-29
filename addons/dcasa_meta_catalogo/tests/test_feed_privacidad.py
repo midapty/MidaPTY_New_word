@@ -17,6 +17,7 @@ class TestFeedPrivacidad(MetaComun, TransactionCase):
             'Ropero prueba privacidad', 250.0,
             default_code='PROV-XYZ-123',
             standard_price=77.77,
+            dcasa_precio_revendedor=66.66,
             barcode='7701234567890',
             description='NOTA INTERNA de bodega',
             description_purchase='Texto de compra reservado',
@@ -39,7 +40,9 @@ class TestFeedPrivacidad(MetaComun, TransactionCase):
 
     def test_sin_columnas_de_identificadores_ni_costo(self):
         cabecera = self._csv().decode('utf-8').split('\n', 1)[0].split(',')
-        for columna in ('gtin', 'mpn', 'cost', 'standard_price', 'default_code', 'barcode', 'identifier_exists'):
+        self.assertNotIn('66.66', self._csv().decode('utf-8'), 'el de revendedores no sale en el feed')
+        for columna in ('gtin', 'mpn', 'cost', 'standard_price', 'dcasa_precio_revendedor',
+                         'default_code', 'barcode', 'identifier_exists'):
             self.assertNotIn(columna, cabecera)
 
     def test_el_id_nunca_es_la_referencia_ni_el_codigo_publico(self):

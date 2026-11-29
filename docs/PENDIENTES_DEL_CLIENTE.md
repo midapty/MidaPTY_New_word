@@ -6,10 +6,13 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
 ## 1. ¿Tommalo es el proveedor, o compra a otro proveedor? — CONTESTADA (2026-11-29)
 - **Respuesta de la persona dueña:** Tommalo **es proveedor en Panamá**: compra en China, trae la mercadería a Panamá y la
   vende como proveedor. Además quiere llevar al cliente final igual que D'CASA (ver [PLAN_TRES_ETAPAS.md](PLAN_TRES_ETAPAS.md)).
-- **Qué cambia:** el «costo proveedor» que trae Dropi **no es el costo de Tommalo**: es el precio al que Dropi le vende a un
-  revendedor. Por eso el cargador del catálogo **no copia ningún costo** y el costo queda **vacío** hasta tener el costo
-  puesto en Panamá (lo que cuesta cada producto ya traído: compra, flete, aduana, etc.).
-- **Falta:** que la persona entregue ese costo puesto en Panamá (por producto, o un porcentaje) cuando quiera ver ganancias.
+- **Qué cambia (decisión del 2026-11-29): cada variante lleva tres precios.** **Costo** (lo que cuesta cada unidad traída de
+  China, puesto en Panamá; lo escribe la persona; al cargar queda **vacío**), **precio para revendedores** (informativo, el de
+  Dropi; al cargar sale del «costo proveedor» del archivo) y **precio de venta** (el público; sale del «precio sugerido»).
+  El «costo proveedor» de Dropi **no es el costo de Tommalo**: es su precio a revendedores. Solo Gerencia ve el costo y el
+  precio para revendedores; en la web, el chat, Juan, los documentos y los vendedores solo aparece el precio de venta.
+- **Falta:** que la persona escriba el costo de cada producto (una lista «Precios y costos» en Inventario permite
+  editarlos en bloque) cuando quiera ver ganancias.
 
 ## 2. ¿El precio al público es el «precio sugerido» de Dropi?
 - **Por qué importa:** el catálogo trae precio sugerido de 8 a 94 USD. Si no es el que se va a cobrar, hay que decir cuál.
@@ -68,12 +71,14 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
 - **Estado:** 183 productos, 598 variantes, 13 428 unidades y 992 imágenes ya preparados en la computadora del cliente
   (módulo `dcasa_catalogo_tommalo`). 40 productos están incompletos y 70 descripciones traen correos. No se sube todavía.
 - **Cargador listo (2026-11-29):** `addons/dcasa_catalogo/origen.py` lee el JSON de origen, quita los correos de las
-  descripciones, ordena en Belleza/Hogar/Salud/Otro y deja todo **sin publicar, sin existencias y sin costo**. Probado solo
+  descripciones, ordena en Belleza/Hogar/Salud/Otro y deja todo **sin publicar, sin existencias y con el costo vacío**, y llena el precio para revendedores y el de venta. Probado solo
   con datos de ejemplo inventados. Falta el archivo real y que la persona confirme que el **precio público es el
   sugerido** (pregunta 2). Los productos sin categoría quedan en «Otro» y los que no traen precio no se crean.
 
 ## 13. Programas de puntos y de vendedores
 - **Qué se necesita:** si Tommalo quiere programa de puntos («Socios») o de vendedores, y sus cifras.
+- **Decisión nueva (2026-11-29):** los vendedores deberían poder **cobrar en efectivo** (hoy solo cambian puntos por mercancía).
+  Eso exige el dictamen escrito del abogado laboral y de la contadora; **no se construye ni se enciende todavía**.
 - **Hoy:** apagados, todas las cifras en `PENDIENTE`.
 
 ## 14. Financieras y formas de pago

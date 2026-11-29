@@ -109,7 +109,7 @@ class DocumentosDePrueba(TransactionCase):
             'name': "Tommalo", 'street': 'Calle de Prueba 123',
             'street2': 'Frente a la Plaza de Prueba', 'city': 'Penonomé', 'country_id': pais.id,
             'vat': '100000001-2-2026', 'phone': '+507 6000-0001', 'email': 'info@tommalo.example',
-            'report_header': 'Tu casa, bien amueblada.',
+            'report_header': 'Lema de prueba.',
             'dcasa_factura_garantia': 'Garantía de prueba.', 'dcasa_factura_cambios': 'Cambios de prueba.',
             'dcasa_factura_terminos': 'Términos de prueba.',
             'dcasa_mostrar_qr_documentos': False, 'dcasa_mostrar_codigo_publico': False,

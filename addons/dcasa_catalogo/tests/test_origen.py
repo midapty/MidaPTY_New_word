@@ -50,7 +50,7 @@ class TestConvertirOrigen(TransactionCase):
     def test_conversion_sin_existencias_ni_costo(self):
         catalogo, resumen = convertir_origen(_origen())
         claves = [p['clave'] for p in catalogo['productos']]
-        self.assertEqual(claves, ['tommalo-9001', 'tommalo-9002', 'tommalo-9003', 'tommalo-9004'])
+        self.assertEqual(claves, ['tommalo-9001', 'tommalo-9002', 'tommalo-9003', 'tommalo-9004', 'tommalo-9006'])
         self.assertEqual(resumen['sin_precio'], ['9005'], 'sin precio no se crea ni se inventa una cifra')
         self.assertEqual(resumen['sin_categoria'], ['9004'])
         self.assertEqual(resumen['correos_quitados'], 1)
@@ -59,10 +59,14 @@ class TestConvertirOrigen(TransactionCase):
         self.assertEqual(catalogo['atributos'], {'Color': ['Blanca', 'Negra']})
         self.assertEqual([v['precio'] for v in lampara['variantes']], [30.0, 32.0])
         self.assertEqual(catalogo['productos'][3]['categoria'], 'otro')
+        revendedor = {v['codigo']: v['precio_revendedor'] for p in catalogo['productos'] for v in p['variantes']}
+        self.assertEqual(revendedor, {'EJ-CREMA': 3.0, 'EJ-LAMPARA-B': 14.5, 'EJ-LAMPARA-N': 15.5,
+                                      'EJ-VITAMINAS': None, 'EJ-SIN-CATEGORIA': None, 'EJ-RANGO': 9.5})
+        self.assertEqual(resumen['revendedor_sin_valor_unico'], ['9003'], 'un rango 6-9 no se adivina')
         for producto in catalogo['productos']:
             self.assertNotIn('stock_total', producto)
             for variante in producto['variantes']:
-                for prohibido in ('existencias', 'costo', 'stock'):
+                for prohibido in ('existencias', 'costo', 'stock', 'standard_price'):
                     self.assertNotIn(prohibido, variante)
 
     def test_variable_con_una_sola_variante_es_simple(self):
@@ -99,14 +103,24 @@ class TestCargarOrigen(TransactionCase):
 
     def test_entran_sin_publicar_sin_existencias_y_sin_costo(self):
         resumen = self._cargar()
-        self.assertEqual(resumen['creados'], 4)
-        for clave in ('tommalo-9001', 'tommalo-9002', 'tommalo-9003', 'tommalo-9004'):
+        self.assertEqual(resumen['creados'], 5)
+        for clave in ('tommalo-9001', 'tommalo-9002', 'tommalo-9003', 'tommalo-9004', 'tommalo-9006'):
             producto = self._producto(clave)
             self.assertFalse(producto.is_published, clave)
             self.assertEqual(producto.qty_available, 0, clave)
             self.assertEqual(producto.standard_price, 0, 'el costo queda vacío: ni el costo del proveedor se copia')
         self.assertFalse(self.env['product.product'].with_context(active_test=False).search(
             [('default_code', '=', 'EJ-SIN-PRECIO')]), 'sin precio no se crea')
+
+    def test_los_tres_precios(self):
+        self._cargar()
+        lampara = self._producto('tommalo-9002').product_variant_ids.sorted('default_code')
+        self.assertEqual(lampara.mapped('lst_price'), [30.0, 32.0], 'precio de venta = precio_sugerido')
+        self.assertEqual(lampara.mapped('dcasa_precio_revendedor'), [14.5, 15.5], 'revendedores = costo_proveedor')
+        self.assertEqual(lampara.mapped('standard_price'), [0.0, 0.0], 'el costo queda vacío: lo llena Gerencia')
+        self.assertEqual(self._producto('tommalo-9001').dcasa_precio_revendedor, 3.0)
+        self.assertEqual(self._producto('tommalo-9003').dcasa_precio_revendedor, 0.0)
+        self.assertEqual(self._producto('tommalo-9006').dcasa_precio_revendedor, 9.5)
 
     def test_categorias_variantes_y_descripcion(self):
         self._cargar()
