@@ -90,9 +90,9 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
 - **Hoy:** `standard-1` (la de la plantilla, unos 28-31 USD al mes si está encendida siempre). Se cambia con una línea.
 - **Recomendamos:** empezar así y revisar la factura el primer mes.
 
-## 16. Pago contra entrega (pago al recibir) — CONSTRUIDO, falta confirmar las reglas
+## 16. Pago contra entrega (pago al recibir) — EN CONSTRUCCIÓN (2026-11-29), falta confirmar las reglas
 - **Decisión de la persona dueña (2026-11-29):** «Si pueden pasar contra entrega estupendo… entre más formas posible mejor».
-  Está construido y se puede apagar. Diseño: [pago-contra-entrega-diseno](superpowers/specs/2026-11-29-pago-contra-entrega-diseno.md).
+  Se está construyendo (todavía no está en el repositorio) y se podrá apagar. Diseño: [pago-contra-entrega-diseno](superpowers/specs/2026-11-29-pago-contra-entrega-diseno.md).
 - **Reglas propuestas (confirmar con el cliente; se cambian sin programar):**
   1. Solo en **entrega a domicilio** y con la **ubicación** del cliente pedida, como hoy.
   2. El pedido **aparta las existencias** y queda **«por confirmar»** hasta que el equipo lo confirma, antes de despachar.
