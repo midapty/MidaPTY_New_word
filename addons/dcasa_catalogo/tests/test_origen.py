@@ -90,6 +90,22 @@ class TestConvertirOrigen(TransactionCase):
                 'variantes': [{'sku': 'EJ-R1', 'atributos': {'Color': 'Rojo'}},
                               {'sku': 'EJ-R2', 'atributos': {'Color': 'Rojo'}}]}]})
 
+    def test_un_precio_infinito_o_nan_no_es_un_precio(self):
+        for texto in ('inf', '-inf', 'nan', 'Infinity', float('inf'), float('nan'), 1e999):
+            catalogo, resumen = convertir_origen({'productos': [{
+                'producto_id': 5, 'sku': 'EJ-INF', 'nombre': 'Infinito de prueba', 'tipo': 'SIMPLE',
+                'categoria': 'Hogar', 'precio_sugerido': texto, 'costo_proveedor': texto, 'variantes': []}]})
+            self.assertEqual(catalogo['productos'], [], f'{texto!r}: no se crea un producto con precio inventado')
+            self.assertEqual(resumen['sin_precio'], ['5'], repr(texto))
+
+    def test_dos_claves_con_el_mismo_xmlid_se_avisan(self):
+        producto = {'nombre': 'Gemelo de prueba', 'tipo': 'SIMPLE', 'categoria': 'Hogar', 'precio_sugerido': 5,
+                    'variantes': []}
+        catalogo, resumen = convertir_origen({'productos': [
+            {**producto, 'producto_id': 'A/1', 'sku': 'EJ-G1'}, {**producto, 'producto_id': 'a-1', 'sku': 'EJ-G2'}]})
+        self.assertEqual([p['clave'] for p in catalogo['productos']], ['tommalo-A/1'])
+        self.assertEqual(resumen['clave_repetida'], ['a-1 (igual que A/1)'], 'se avisa, no se omite en silencio')
+
 
 @tagged('post_install', '-at_install')
 class TestCargarOrigen(TransactionCase):
@@ -157,6 +173,16 @@ class TestCargarOrigen(TransactionCase):
         with tempfile.TemporaryDirectory() as carpeta:
             self.assertIsNone(_bytes_de_foto(carpeta, '../../etc/passwd'))
             self.assertIsNone(_bytes_de_foto(carpeta, 'no-existe.jpg'))
+
+    def test_una_foto_con_nombre_raro_queda_pendiente_sin_fallar(self):
+        from odoo.addons.dcasa_catalogo.origen import _bytes_de_foto, cargar_origen
+        with tempfile.TemporaryDirectory() as carpeta:
+            self.assertIsNone(_bytes_de_foto(carpeta, 'ej\x00crema.jpg'))
+            self.assertIsNone(_bytes_de_foto(carpeta, 'x' * 5000))
+            origen = _origen()
+            origen['productos'][0]['imagenes'] = ['ej\x00crema.jpg']
+            resumen = cargar_origen(self.env, origen, carpeta)
+        self.assertIn('tommalo-9001: ej\x00crema.jpg', resumen['fotos_pendientes'])
 
     def test_repetir_la_carga_no_duplica(self):
         self._cargar()

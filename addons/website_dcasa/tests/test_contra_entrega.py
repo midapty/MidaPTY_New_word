@@ -12,7 +12,7 @@ from freezegun import freeze_time
 
 from odoo import Command, fields
 from odoo.addons.dcasa_socios.tests.common import parche_de_reglas_de_prueba
-from odoo.addons.website_dcasa.models.contra_entrega import PARAMETRO_TOPE
+from odoo.addons.website_dcasa.models.contra_entrega import PARAMETRO_DIAS, PARAMETRO_TOPE
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 from odoo.tests.common import JsonRpcException
@@ -496,6 +496,98 @@ class TestContraEntrega(ContraEntregaComun, TransactionCase):
         self.assertTrue(orden.dcasa_contra_entrega_por_confirmar)
         with self.assertRaises(UserError):
             self.despachar(self.salida(orden))
+
+    # --- Revisión adversarial: M1 (vence si se fija un plazo) -----------------------------------------------------
+
+    def anulados_por_vencer(self, dias_despues):
+        with freeze_time(datetime(2026, 11, 30, 15, 0) + timedelta(days=dias_despues)):
+            return self.env['sale.order']._dcasa_cron_vencer_contra_entrega()
+
+    def test_sin_plazo_el_contra_entrega_no_vence_nunca(self):
+        with freeze_time(datetime(2026, 11, 30, 15, 0)):
+            orden = self.pedido_confirmado()
+        for valor in (None, '', '0', 'no-es-un-numero'):
+            self.env['ir.config_parameter'].sudo().set_param(PARAMETRO_DIAS, valor or False)
+            self.assertEqual(self.anulados_por_vencer(400), 0, repr(valor))
+        self.assertEqual((orden.state, self.reservado()), ('sale', 2.0))
+
+    def test_con_plazo_el_cron_anula_lo_que_nadie_confirmo_y_libera_las_existencias(self):
+        self.env['ir.config_parameter'].sudo().set_param(PARAMETRO_DIAS, '3')
+        with freeze_time(datetime(2026, 11, 30, 15, 0)):
+            orden = self.pedido_confirmado()
+        self.assertEqual(self.anulados_por_vencer(2), 0, 'todavía está dentro del plazo')
+        self.assertEqual(orden.state, 'sale')
+        self.assertEqual(self.anulados_por_vencer(4), 1)
+        self.assertEqual(orden.state, 'cancel')
+        self.assertEqual(self.reservado(), 0.0, 'las existencias quedaron libres')
+        self.assertEqual(orden.transaction_ids.state, 'cancel')
+        self.assertFalse(orden.dcasa_contra_entrega_por_confirmar)
+        self.assertIn('Contra entrega vencida', ' '.join(orden.message_ids.mapped(lambda m: m.body or '')))
+        self.assertEqual(self.anulados_por_vencer(5), 0, 'no se anula dos veces')
+
+    def test_el_cron_no_toca_lo_confirmado_ni_lo_cobrado_ni_lo_entregado(self):
+        self.env['ir.config_parameter'].sudo().set_param(PARAMETRO_DIAS, '3')
+        with freeze_time(datetime(2026, 11, 30, 15, 0)):
+            confirmado = self.pedido_confirmado()
+            confirmado.with_user(self.equipo).action_dcasa_confirmar_contra_entrega()
+            facturado = self.pedido_confirmado()
+            facturado._create_invoices().action_post()
+            pasarela = self.pedido_confirmado()
+            pasarela.transaction_ids.sudo().write({'state': 'done'})   # el pago ya llegó
+            tienda = self.pedido()
+            tienda.action_confirm()      # no es contra entrega
+        self.assertFalse(tienda.dcasa_contra_entrega)
+        self.assertEqual(self.anulados_por_vencer(30), 0)
+        for orden in (confirmado, facturado, pasarela, tienda):
+            self.assertEqual(orden.state, 'sale', orden.name)
+
+    # --- Revisión adversarial: M2 (las marcas no sobreviven a una transacción cancelada) ----------------------------
+
+    def test_si_la_transaccion_se_cancela_el_pedido_no_queda_marcado_y_se_confirma_como_cualquier_otro(self):
+        orden = self.pedido()
+        tx = self.transaccion(orden)
+        tx._set_pending()
+        self.assertTrue(orden.dcasa_contra_entrega, 'mientras la transacción vive, el pedido queda marcado')
+        orden.carrier_id = self.retiro          # el cliente cambió a «Retiro en tienda» antes del último paso
+        tx._post_process()
+        self.assertEqual((tx.state, orden.state), ('cancel', 'draft'))
+        self.assertFalse(orden.dcasa_contra_entrega, 'la transacción cancelada ya no deja sus marcas')
+        self.assertFalse(orden.dcasa_contra_entrega_por_confirmar)
+        orden.action_confirm()                  # lo paga en la tienda y se confirma sin el filtro de contra entrega
+        self.assertEqual(orden.state, 'sale')
+        self.assertFalse(orden.dcasa_contra_entrega)
+        self.despachar(self.salida(orden))      # no hay filtro «por confirmar» que lo detenga
+        self.assertEqual(self.salida(orden).state, 'done')
+
+    def test_una_transaccion_con_error_tambien_desmarca(self):
+        orden = self.pedido()
+        tx = self.transaccion(orden)
+        tx._set_pending()
+        self.assertTrue(orden.dcasa_contra_entrega)
+        tx._set_error('falló')
+        self.assertFalse(orden.dcasa_contra_entrega)
+
+    def test_si_queda_otra_transaccion_contra_entrega_viva_la_marca_se_queda(self):
+        orden = self.pedido()
+        una, otra = self.transaccion(orden), self.transaccion(orden)
+        una._set_pending()
+        otra._set_pending()
+        una._set_canceled()
+        self.assertTrue(orden.dcasa_contra_entrega)
+        otra._set_canceled()
+        self.assertFalse(orden.dcasa_contra_entrega)
+
+    def test_confirmar_por_otra_via_un_pedido_marcado_que_ya_no_aplica_quita_las_marcas(self):
+        orden = self.pedido()
+        tx = self.transaccion(orden)
+        tx._set_pending()
+        orden.carrier_id = self.retiro          # la transacción sigue pendiente: nadie la canceló todavía
+        self.assertTrue(orden.dcasa_contra_entrega)
+        orden.action_confirm()                  # «Pago en la tienda» (otro proveedor) confirma el pedido
+        self.assertEqual(orden.state, 'sale')
+        self.assertFalse(orden.dcasa_contra_entrega)
+        self.assertFalse(orden.dcasa_contra_entrega_por_confirmar)
+        self.assertEqual(tx.state, 'cancel')
 
     def test_la_nota_de_entrega_trae_el_monto_solo_si_es_contra_entrega(self):
         contra = self.pedido_confirmado()

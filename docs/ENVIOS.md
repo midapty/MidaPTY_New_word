@@ -418,16 +418,22 @@ DHL entre otros». Código: `addons/website_dcasa/models/transportista.py` y `ad
 * **Transportista** (*Ventas › Hoy › Transportistas y efectivo*): repartidor propio, repartidor externo o empresa de
   mensajería (nombre, celular, activo). No se decide vehículo ni punto de salida. El equipo lo asigna en cada entrega de
   salida (campo «Transportista»); para una empresa se escribe la **guía o número de rastreo a mano**.
-* **Efectivo (solo pedidos contra entrega).** Por entrega y por transportista: *debía cobrar* = total del pedido;
-  *cobrado*; *diferencia* = debía − cobrado; *entregado a la empresa*; *pendiente de rendir* = cobrado − entregado. Lo
+* **Efectivo (solo pedidos contra entrega).** Por entrega y por transportista: *debía cobrar* = total del pedido menos lo ya cobrado fuera del libro (factura pagada o pasarela; lo
+  anotado en el libro no se resta dos veces); *cobrado*; *diferencia* = debía − cobrado; *entregado a la empresa*; *pendiente de rendir* = cobrado − entregado. Lo
   anotan **Caja o Gerencia** (pestaña «Efectivo» de la entrega › «Registrar efectivo»); la vendedora y el cliente no.
   El libro (`dcasa.efectivo.movimiento`) **no se edita ni se borra**: se corrige con un asiento contrario y su motivo, una
-  sola vez por movimiento. No se puede entregar más de lo cobrado. El filtro «Pendiente de rendir» está en la lista.
+  sola vez por movimiento. No se puede entregar más de lo cobrado, y un cobro mayor que lo que se debía cobrar pide una nota con el motivo.
+  «No se entregó» no se puede marcar mientras la entrega tenga efectivo anotado (primero se corrige o se devuelve); sobre
+  una entrega ya anulada con efectivo todavía se puede anotar «entregado a la empresa» y corregir. Las cifras (debía,
+  cobrado, entregado, pendiente) solo las leen Caja, Gerencia y administradores, también por RPC. El filtro «Pendiente de rendir» está en la lista.
   **Anotar el efectivo no marca nada como pagado**: sigue mandando la factura pagada (puntos y comisiones).
 * **Enlace del repartidor** (`/repartidor/<secreto>`, el secreto lo ve y lo cambia Caja en el transportista): muestra solo
   SUS entregas ya confirmadas y por llevar, con nombre de pila, teléfono, zona, dirección, cómo reconocer el sitio, guía y
   «Cobrar al entregar: $X», más el enlace de la página del motorizado de esa entrega. Nunca productos, precios, costos ni
-  el precio para revendedores. Secreto malo, cambiado o de un transportista archivado: 404.
+  el precio para revendedores. Secreto malo, cambiado o de un transportista archivado: 404. **El enlace no vence solo.** Si se filtró, si el repartidor
+  ya no trabaja o cada cierto tiempo por higiene, Caja pulsa **«Crear un enlace nuevo»** en el transportista: el anterior
+  deja de servir al instante (confirmación de por medio) y el secreto nuevo se le manda al repartidor. El secreto solo lo
+  genera el servidor: no se puede escribir por RPC. Abrir la página no escribe nada.
 * **Integraciones con API: no hay ninguna.** Odoo 19 Community trae solo `delivery`, `delivery_mondialrelay`,
   `delivery_stock_picking_batch` y `stock_delivery` (no hay conectores de DHL, UPS ni FedEx). No está confirmada la API de
   Servientrega Panamá. DHL Express exige una cuenta de cliente activa y no está confirmado que cobre contra entrega.

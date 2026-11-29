@@ -1,4 +1,7 @@
 """La página del repartidor (``/repartidor/<secreto>``): cada enlace ve SUS entregas y nada más."""
+from datetime import timedelta
+
+from odoo import fields
 from odoo.addons.website_dcasa.tests import test_contra_entrega as base
 from odoo.tests import HttpCase, tagged
 
@@ -64,3 +67,27 @@ class TestRepartidor(base.ContraEntregaComun, HttpCase):
         self.dos.active = False
         self.env.flush_all()
         self.assertEqual(self.abrir(self.dos).status_code, 404)
+
+    def test_abrir_la_pagina_no_escribe_en_la_entrega_del_motorizado(self):
+        orden = self.asignar(self.uno)
+        entrega = self.env['dcasa.ubicacion.entrega'].sudo().search([('order_id', '=', orden.id)])
+        self.assertTrue(entrega)
+        # Vigencia a medias (antes un GET la alargaba) y, en otra, cerrada (antes un GET rotaba su secreto).
+        vence = fields.Datetime.now() + timedelta(days=1)
+        entrega.write({'vence': vence})
+        self.env.flush_all()
+        self.assertIn(orden.name, self.abrir(self.uno).text)
+        entrega.invalidate_recordset()
+        self.assertEqual(entrega.vence, vence, 'un GET no alarga la vigencia')
+        cerrada = self.asignar(self.uno)
+        otra = self.env['dcasa.ubicacion.entrega'].sudo().search([('order_id', '=', cerrada.id)])
+        token = otra.token
+        cerrada.sudo().date_order = fields.Datetime.now() - timedelta(days=400)   # pasó el tope: página cerrada
+        otra.write({'vence': fields.Datetime.now() - timedelta(days=1)})
+        self.assertFalse(otra._abierta())
+        self.env.flush_all()
+        pagina = self.abrir(self.uno)
+        self.assertIn(cerrada.name, pagina.text)
+        self.assertNotIn(f'/entrega/{token}', pagina.text, 'una página cerrada no se ofrece')
+        otra.invalidate_recordset()
+        self.assertEqual(otra.token, token, 'un GET no cambia el secreto de la página del motorizado')

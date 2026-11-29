@@ -15,8 +15,9 @@
                     <field name="dcasa_apartado_dias"/>
                 </setting>
                 <setting id="dcasa_contra_entrega" string="Pago contra entrega"
-                         help="Monto máximo de un pedido para poder pagarlo al recibir. Vacío o 0 = sin tope (el monto lo decide Tommalo). El método se enciende o se apaga en Sitio web › Pagos › Proveedores de pago.">
+                         help="Monto máximo de un pedido para poder pagarlo al recibir. Vacío o 0 = sin tope (el monto lo decide Tommalo). «Días para confirmar»: pasado ese plazo, el pedido que nadie confirmó se anula y libera las existencias (vacío o 0 = no vence). Se recomienda fijar los dos. El método se enciende o se apaga en Sitio web › Pagos › Proveedores de pago.">
                     <field name="dcasa_contra_entrega_tope"/>
+                    <field name="dcasa_contra_entrega_dias"/>
                 </setting>
             </xpath>
         </field>

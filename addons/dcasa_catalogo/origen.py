@@ -25,6 +25,7 @@ Es idempotente: se apoya en ``catalogo.cargar_catalogo`` (lo que ya existe no se
 """
 import base64
 import logging
+import math
 import os
 import re
 import unicodedata
@@ -39,7 +40,6 @@ PREFIJO_CLAVE = 'tommalo-'
 ATRIBUTO_POR_DEFECTO = 'Opción'
 _CORREO = re.compile(r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}')
 _ENLACE_CORREO = re.compile(r'<a\b[^>]*href\s*=\s*["\']mailto:[^"\']*["\'][^>]*>.*?</a>', re.I | re.S)
-_CAMPOS_DE_COSTO = ('costo', 'costo_proveedor', 'precio_proveedor', 'costo_dropi')  # nunca se copian
 
 
 def _sin_acentos(texto):
@@ -69,7 +69,7 @@ def _precio(valor):
         precio = float(valor)
     except (TypeError, ValueError):
         return None
-    return precio if precio > 0 else None
+    return precio if math.isfinite(precio) and precio > 0 else None   # «inf» y «nan» no son un precio
 
 
 def _revendedor(variante, item, resumen, referencia):
@@ -133,9 +133,10 @@ def _variantes_de(item, referencia, variable, resumen):
 def convertir_origen(origen):
     """JSON de origen → ``(catalogo interno, resumen)``. Sin tocar la base: solo traduce y cuenta lo que no entra."""
     resumen = {'sin_precio': [], 'sin_categoria': [], 'sin_codigo': [], 'correos_quitados': 0,
-               'revendedor_sin_valor_unico': []}
+               'revendedor_sin_valor_unico': [], 'clave_repetida': []}
     atributos = {}
     productos = []
+    vistos = {}   # xmlid -> referencia del primer producto que lo usó
     for orden, item in enumerate(origen.get('productos') or [], start=1):
         referencia = str(item.get('producto_id') or item.get('sku') or orden)
         nombre = (item.get('nombre') or '').strip()
@@ -147,6 +148,12 @@ def convertir_origen(origen):
         if any(v['precio'] is None for v in variantes):
             resumen['sin_precio'].append(referencia)
             continue
+        xmlid = xmlid_de(PREFIJO_CLAVE + referencia)
+        if xmlid in vistos:
+            # Dos productos distintos darían la misma ficha en Odoo: el segundo no se carga, y se dice cuál.
+            resumen['clave_repetida'].append(f'{referencia} (igual que {vistos[xmlid]})')
+            continue
+        vistos[xmlid] = referencia
         texto_categoria = item.get('categoria')
         categoria = clave_de_categoria(texto_categoria)
         if categoria == 'otro' and _sin_acentos(str(texto_categoria or '')).strip().lower() not in ('otro', 'otros'):
@@ -183,12 +190,15 @@ def _bytes_de_foto(carpeta, nombre):
     nombre = str(nombre or '').strip()
     if not nombre or re.match(r'^[a-z]+://', nombre, re.I) or not carpeta:
         return None
-    base = os.path.realpath(carpeta)
-    ruta = os.path.realpath(os.path.join(base, nombre))
-    if os.path.commonpath([base, ruta]) != base or not os.path.isfile(ruta):
+    try:
+        base = os.path.realpath(carpeta)
+        ruta = os.path.realpath(os.path.join(base, nombre))
+        if os.path.commonpath([base, ruta]) != base or not os.path.isfile(ruta):
+            return None
+        with open(ruta, 'rb') as archivo:
+            return base64.b64encode(archivo.read())
+    except (ValueError, OSError):    # un nombre con carácter nulo o demasiado largo: queda pendiente, no falla la carga
         return None
-    with open(ruta, 'rb') as archivo:
-        return base64.b64encode(archivo.read())
 
 
 def poner_fotos_origen(env, catalogo, carpeta, resumen):

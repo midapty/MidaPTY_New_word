@@ -18,14 +18,25 @@ existencias). Nunca marca nada como pagado. Lo que se agrega aquí:
 * **«No se entregó»**: cancela la entrega (las existencias vuelven), el pedido y la transacción, y deja una nota. Si la
   entrega ya salió no se anula: se hace una devolución.
 * **No vence como apartado**: el barrido nocturno de apartados no toca estos pedidos (models/sale_order.py).
+* **Vence solo si se fija un plazo** (revisión adversarial M1): un cron nocturno anula los pedidos que siguen «por
+  confirmar» pasados N días (Ajustes › Sitio web › Pago contra entrega › «Días para confirmar»; vacío o 0 = no vence, no
+  hay valor de fábrica). Libera las existencias y deja una nota; no toca lo que ya tiene cobro, factura publicada,
+  efectivo anotado o entrega hecha. **Recomendación a Tommalo: fijar un N (unos pocos días) y un tope de monto**: sin
+  ellos, carritos que nadie confirma pueden acaparar existencias indefinidamente.
 """
+import logging
+from datetime import timedelta
+
 from odoo import SUPERUSER_ID, api, fields, models
 from odoo.addons.payment import utils as payment_utils
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+_logger = logging.getLogger(__name__)
+
 NOMBRE_CONTRA_ENTREGA = 'Pago contra entrega'
 CODIGO_METODO = 'contra_entrega'
 PARAMETRO_TOPE = 'website_dcasa.contra_entrega_tope'
+PARAMETRO_DIAS = 'website_dcasa.contra_entrega_dias'
 
 # Las marcas del pedido las escribe solo el código del sistema: por RPC el contexto es JSON y nunca trae este objeto.
 CLAVE_CONTEXTO = 'website_dcasa_contra_entrega_escribir'
@@ -41,6 +52,16 @@ def tope_de_contra_entrega(env):
         return max(float(valor), 0.0) if valor not in (None, False, '') else 0.0
     except (TypeError, ValueError):
         return 0.0
+
+
+def dias_para_confirmar(env):
+    """Días que un pedido contra entrega puede seguir «por confirmar» antes de anularse, o ``0`` si está vacío (no
+    vence). Sin valor de fábrica: lo decide Tommalo."""
+    valor = env['ir.config_parameter'].sudo().get_param(PARAMETRO_DIAS)
+    try:
+        return max(int(float(valor)), 0) if valor not in (None, False, '') else 0
+    except (TypeError, ValueError):
+        return 0
 
 
 class PaymentProvider(models.Model):
@@ -123,6 +144,29 @@ class PaymentTransaction(models.Model):
             else:
                 ordenes._dcasa_contra_entrega_marcar()
         return pendientes
+
+    def _dcasa_desmarcar_pedidos(self):
+        """Una transacción contra entrega que pasa a cancelada o con error ya no deja su marca en un pedido que sigue
+        sin confirmar (el cliente cambió a «Retiro en tienda», pasó el tope…): si no, ese pedido se pagaría con otra
+        forma de contado y se confirmaría con las marcas de contra entrega y sin el filtro. Si queda otra transacción
+        contra entrega viva en el pedido, la marca se queda."""
+        for tx in self.filtered(lambda t: t.state in ('cancel', 'error') and t._dcasa_es_contra_entrega()):
+            for orden in tx.sudo().sale_order_ids.filtered(lambda o: o.state in ('draft', 'sent')
+                                                           and o.dcasa_contra_entrega):
+                viva = orden.transaction_ids.filtered(
+                    lambda t: t.state in ('draft', 'pending', 'authorized', 'done') and t._dcasa_es_contra_entrega())
+                if not viva:
+                    orden._dcasa_ce_escribir(dcasa_contra_entrega=False, dcasa_contra_entrega_por_confirmar=False)
+
+    def _set_canceled(self, **kwargs):
+        resultado = super()._set_canceled(**kwargs)
+        self._dcasa_desmarcar_pedidos()
+        return resultado
+
+    def _set_error(self, *args, **kwargs):
+        resultado = super()._set_error(*args, **kwargs)
+        self._dcasa_desmarcar_pedidos()
+        return resultado
 
     def _post_process(self):
         # Última revisión antes de que Odoo confirme el pedido: lo que dejó de aplicar no se confirma.
@@ -331,6 +375,10 @@ class SaleOrder(models.Model):
                 raise UserError(self.env._(
                     'El pedido %s ya tiene factura publicada o un cobro: anula primero la factura con una nota de '
                     'crédito (y devuelve lo cobrado).', orden.name))
+            if any(abs(p.dcasa_efectivo_cobrado) > 0.004 for p in salidas.sudo()):
+                raise UserError(self.env._(
+                    'El pedido %s ya tiene efectivo anotado en el libro de la entrega: corrige o devuelve ese efectivo '
+                    'primero y después marca «No se entregó».', orden.name))
         for orden in self:
             pendientes = orden.sudo().transaction_ids.filtered(lambda t: t.state in ('draft', 'pending'))
             orden._action_cancel()
@@ -341,6 +389,53 @@ class SaleOrder(models.Model):
                 subtype_xmlid='mail.mt_note')
         return True
 
+    @api.model
+    def _dcasa_cron_vencer_contra_entrega(self):
+        """Cada noche: anula los pedidos contra entrega que siguen «por confirmar» pasados N días desde que se
+        confirmaron (N = Ajustes › Sitio web; vacío o 0 = no vence). Libera las existencias y deja una nota. Solo toca
+        los que siguen «por confirmar» y sin cobro, factura publicada, efectivo anotado ni entrega hecha. Devuelve
+        cuántos anuló.
+
+        Recomendación (docs/OPERACION.md): fijar un N y un tope de monto; sin ellos un carrito que nadie confirma aparta
+        existencias para siempre."""
+        dias = dias_para_confirmar(self.env)
+        if not dias:
+            return 0
+        limite = fields.Datetime.now() - timedelta(days=dias)
+        vencidos = self.sudo().search([
+            ('state', '=', 'sale'), ('dcasa_contra_entrega', '=', True),
+            ('dcasa_contra_entrega_por_confirmar', '=', True), ('date_order', '<', limite)], limit=200)
+        anulados = 0
+        for orden in vencidos:
+            try:
+                with self.env.cr.savepoint():
+                    orden._dcasa_bloquear()
+                    if not orden.dcasa_contra_entrega_por_confirmar or orden.state != 'sale' \
+                            or orden._dcasa_contra_entrega_tiene_movimiento():
+                        continue
+                    orden._action_cancel()
+                    orden.message_post(
+                        body=self.env._(
+                            'Contra entrega vencida: nadie la confirmó en %(dias)s días. Se anuló y las existencias '
+                            'quedaron libres.', dias=dias),
+                        subtype_xmlid='mail.mt_note')
+                    anulados += 1
+            except Exception:
+                _logger.exception('No se pudo vencer el pedido contra entrega %s', orden.name)
+        if anulados:
+            _logger.info('Pedidos contra entrega vencidos anulados: %s', anulados)
+        return anulados
+
+    def _dcasa_contra_entrega_tiene_movimiento(self):
+        """¿Ya hay factura publicada, cobro, efectivo anotado o una entrega hecha? Entonces no se anula solo."""
+        self.ensure_one()
+        orden = self.sudo()
+        if orden._dcasa_ya_cobrado() or orden.invoice_ids.filtered(lambda f: f.state == 'posted'):
+            return True
+        if orden.picking_ids.filtered(lambda p: p.state == 'done'):
+            return True
+        return bool(self.env['dcasa.efectivo.movimiento'].sudo().search_count([('order_id', '=', orden.id)]))
+
     def _action_cancel(self):
         # Un pedido que se anula (por «No se entregó» o por quien sea) no deja un pago contra entrega pendiente.
         self.sudo().transaction_ids.filtered(
@@ -350,6 +445,22 @@ class SaleOrder(models.Model):
         self.filtered('dcasa_contra_entrega_por_confirmar')._dcasa_ce_escribir(
             dcasa_contra_entrega_por_confirmar=False)
         return resultado
+
+    def _dcasa_contra_entrega_revalidar(self):
+        """Antes de confirmar: un pedido marcado contra entrega que ya no aplica (cambió a «Retiro en tienda», pasó el
+        tope…) y se confirma por otra vía (p. ej. «Pago en la tienda») pierde las marcas y su pago contra entrega
+        pendiente, y se confirma como cualquier otro pedido."""
+        for orden in self.filtered(lambda o: o.dcasa_contra_entrega and o.state in ('draft', 'sent')):
+            if orden._dcasa_contra_entrega_motivo():
+                orden.sudo().transaction_ids.filtered(
+                    lambda t: t.state in ('draft', 'pending') and t._dcasa_es_contra_entrega())._set_canceled(
+                        state_message=self.env._('El pedido ya no cumple para pagar contra entrega.'))
+                orden._dcasa_ce_escribir(dcasa_contra_entrega=False, dcasa_contra_entrega_por_confirmar=False)
+
+    def action_confirm(self):
+        # Antes del super: Odoo pone el pedido en «sale» ANTES de llamar a ``_action_confirm``.
+        self._dcasa_contra_entrega_revalidar()
+        return super().action_confirm()
 
     def _action_confirm(self):
         resultado = super()._action_confirm()

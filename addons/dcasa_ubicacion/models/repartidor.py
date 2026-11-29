@@ -28,7 +28,11 @@ class Transportista(models.Model):
             and p.sale_id.state == 'sale' and not p.sale_id.dcasa_contra_entrega_por_confirmar)
         lista = []
         for entrega in entregas.sorted('id'):
-            enlace = Entrega._de_la_venta(entrega.sale_id)
+            # Solo mira: un GET no escribe (antes alargaba la vigencia de /entrega/ y rotaba su secreto si estaba
+            # cerrada). Sin página abierta no hay enlace: la entrega se imprime o se confirma desde la tienda.
+            enlace = Entrega._de_la_venta(entrega.sale_id, crear=False)
+            if enlace and not enlace._abierta():
+                enlace = Entrega.browse()
             datos = enlace._para_el_motorizado() if enlace else {}
             lista.append({
                 'pedido': entrega.sale_id.name,

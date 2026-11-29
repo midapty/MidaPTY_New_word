@@ -1265,8 +1265,14 @@ Código: `addons/website_dcasa/models/contra_entrega.py`.
   solo si el pedido es contra entrega. Se calcula del pedido: si el equipo cotiza el envío, el monto cambia solo.
 * **«No se entregó».** Botón en el pedido: cancela la entrega (las existencias vuelven), el pedido y el pago pendiente, y
   deja una nota. Si la entrega ya salió no se anula: se hace una **devolución**; con factura o cobro, primero la nota
-  de crédito.
-* **No vence como apartado.** El barrido nocturno no toca estos pedidos.
+  de crédito; con efectivo anotado en el libro de la entrega, primero se corrige o se devuelve ese efectivo.
+* **No vence como apartado, pero sí puede vencer: fija un plazo.** El barrido de apartados no toca estos pedidos. Aparte,
+  un cron nocturno (*Tommalo: anular pedidos contra entrega que nadie confirmó*) anula los que siguen **«por confirmar»**
+  pasados N días, con N en *Ajustes › Sitio web › Pago contra entrega › «Días para confirmar»* (**vacío o 0 = no vence**;
+  no hay valor de fábrica: lo decide Tommalo). Al anular libera las existencias y deja una nota; no toca un pedido ya
+  confirmado con el cliente, ni uno con factura publicada, cobro, efectivo anotado o entrega hecha. **Recomendación:
+  fija un N de pocos días y un tope de monto**: sin ellos, carritos que nadie confirma pueden acaparar existencias
+  indefinidamente.
 * **Lo que no está decidido** (PENDIENTE, lo decide Tommalo; ver [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md)):
   quién entrega y cobra, cómo rinde el efectivo, qué pasa con un rechazo, el tope, las zonas y si pide adelanto.
 
