@@ -26,11 +26,11 @@ class TestPestanasPedidos(TransactionCase):
         nombres = {n.replace('dcasa_tab_', '') for n in self._filtros('sale.order')}
         self.assertTrue(esperados <= nombres, esperados - nombres)
 
-    def test_no_hay_pestana_en_camino(self):
-        """«En camino» no tiene dato propio en estos módulos: no se inventa."""
-        for modelo in ('sale.order', 'account.move'):
-            self.assertFalse([n for n in self._filtros(modelo) if 'camino' in n])
-        self.assertNotIn('camino', (FUENTES / 'js' / 'filtros_rapidos.js').read_text().split('PESTANAS')[1][:3000])
+    def test_en_camino_solo_existe_con_el_estado_simple(self):
+        """«En camino» necesita el estado simple (dcasa_pedidos): sin ese módulo no hay filtro y la pestaña no sale."""
+        hay_estado = 'dcasa_estado_simple' in self.env['sale.order']._fields
+        self.assertEqual('dcasa_tab_en_camino' in self._filtros('sale.order'), hay_estado)
+        self.assertEqual([n for n in self._filtros('account.move') if 'camino' in n], [])
 
     def test_dominios_se_pueden_buscar(self):
         from odoo.tools.safe_eval import safe_eval
@@ -74,4 +74,5 @@ class TestPestanasPedidos(TransactionCase):
         js = (FUENTES / 'js' / 'filtros_rapidos.js').read_text()
         usados = set(re.findall(r'"(dcasa_tab_[a-z_]+)"', js))
         existentes = self._filtros('sale.order') | self._filtros('account.move')
-        self.assertTrue(usados <= existentes, usados - existentes)
+        # «En camino» lo agrega dcasa_pedidos; sin él la pestaña se descarta sola.
+        self.assertTrue(usados - {'dcasa_tab_en_camino'} <= existentes, usados - existentes)

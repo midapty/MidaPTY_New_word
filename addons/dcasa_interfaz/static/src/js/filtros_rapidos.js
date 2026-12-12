@@ -46,13 +46,15 @@ export const ORDENES = {
  * «+ Guardar vista» guarda lo que se ve ahora (pestaña, filtros y búsqueda) como favorito de Odoo y lo agrega como pestaña.
  */
 export const PESTANAS = {
-    // Ventas › Pedidos: la pantalla abre en «Todos» (confirmados y cancelados).
+    // Pedidos: la pantalla abre en «Todos» (confirmados y cancelados). Las pestañas «En camino» y «Abono recibido» salen del
+    // estado simple del pedido (dcasa_pedidos, que también les pone su filtro exacto): sin ese módulo no hay filtro
+    // `dcasa_tab_en_camino` y la pestaña simplemente no sale (más abajo, los filtros que no existen se descartan).
     pedidos: {
         todos: "Todos",
         filtros: [
-            "dcasa_tab_por_pagar", "dcasa_tab_pagados", "dcasa_tab_por_enviar", "dcasa_tab_entregados",
-            "dcasa_tab_cancelados", "dcasa_tab_devueltos", "dcasa_tab_web", "dcasa_tab_con_abono",
-            "dcasa_tab_contra_entrega",
+            "dcasa_tab_por_pagar", "dcasa_tab_con_abono", "dcasa_tab_pagados", "dcasa_tab_por_enviar",
+            "dcasa_tab_en_camino", "dcasa_tab_entregados", "dcasa_tab_cancelados", "dcasa_tab_devueltos",
+            "dcasa_tab_web", "dcasa_tab_contra_entrega",
         ],
     },
     // Ventas › Cotizaciones: abre en «Abiertas» (el filtro «Cotizaciones» de siempre: borradores y enviadas).
@@ -131,7 +133,9 @@ export class DcasaPestanas extends Component {
         for (const { item, etiqueta } of filtros) {
             lista.push({ clave: item.name, etiqueta, item });
         }
-        for (const favorito of modelo.getSearchItems((item) => item.type === "favorite")) {
+        // Las vistas guardadas de la persona (las que ella guardó con «+»). Las compartidas que traen los módulos quedan en
+        // «Favoritos» del buscador: así una vista de fábrica que repite una pestaña no sale dos veces.
+        for (const favorito of modelo.getSearchItems((item) => item.type === "favorite" && item.userIds?.length === 1)) {
             lista.push({ clave: `vista_${favorito.id}`, etiqueta: favorito.description, item: favorito, vista: true });
         }
         const pestanasActivas = lista.filter((p) => p.item && activos.has(p.item.id));
