@@ -173,8 +173,8 @@ class ZaCasoMcp(models.Model):
                                    agente=usuario.name, persona=persona.name, nota=nota or '—'))
             chat._notificar_panel('estado')
         self.env['dcasa.conversacion']._za_avisar_a_la_persona(self.env._(
-            '🙋 %(cliente)s necesita a una persona (lo pasó el agente %(agente)s).\n%(nota)s\nÁbrelo en CRM › Zona de '
-            'Ataque.', cliente=cliente, agente=usuario.name, nota=nota or ''), self)
+            '🙋 %(cliente)s necesita a una persona (lo pasó el agente %(agente)s).\n%(nota)s\nÁbrelo en CRM › Seguimiento de '
+            'ventas.', cliente=cliente, agente=usuario.name, nota=nota or ''), self)
         return {'ya_estaba': False, 'persona': persona}
 
     # ------------------------------------------------------------------

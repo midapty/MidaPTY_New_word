@@ -57,8 +57,8 @@ class SofiaZonaWeb(models.AbstractModel):
                 if Param.get_param(clave) == hoy:
                     continue
                 cuantos = len(nuevos.filtered(lambda c, persona=persona: c.persona_id == persona))
-                texto = self.env._('📥 Sofía pasó %(cuantos)s a tu cola del Seguimiento de ventas. Míralos en CRM › Zona de '
-                                   'Ataque.', cuantos=self.env._('1 cliente') if cuantos == 1 else self.env._(
+                texto = self.env._('📥 Sofía pasó %(cuantos)s a tu cola del Seguimiento de ventas. Míralos en CRM › Seguimiento de '
+                                   'ventas.', cuantos=self.env._('1 cliente') if cuantos == 1 else self.env._(
                                        '%s clientes', cuantos))
                 if Caso._za_avisar_a(persona, texto):
                     Param.set_param(clave, hoy)

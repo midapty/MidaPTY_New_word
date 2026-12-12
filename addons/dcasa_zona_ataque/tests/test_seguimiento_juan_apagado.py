@@ -1,5 +1,5 @@
-"""«Seguimientos automáticos de Juan» apagado (decisión de la dueña, 2026-12-11): el seguimiento lo hace la Zona de
-Ataque, no Juan. Juan sigue como antes MIENTRAS la Zona no pueda atender (botón rojo, QR caído o bloqueado, WhatsApp de
+"""«Seguimientos automáticos de Juan» apagado (decisión de la dueña, 2026-12-11): el seguimiento lo hace el Seguimiento de
+ventas, no Juan. Juan sigue como antes MIENTRAS la Zona no pueda atender (botón rojo, QR caído o bloqueado, WhatsApp de
 seguimiento apagado, nadie que la trabaje): nadie se queda sin seguimiento. El seguimiento de los casos de la Zona
 (el chat del QR) no lo toca este interruptor."""
 from unittest.mock import patch

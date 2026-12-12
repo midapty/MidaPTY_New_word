@@ -170,8 +170,8 @@ class DcasaJuanAjustesCaidaQr(models.Model):
                 n=por_enviar, cada=MINUTOS_ENTRE_REINTENTOS, tope=MAX_INTENTOS * MINUTOS_ENTRE_REINTENTOS)
         return armar(
             self.env._('🔌 El WhatsApp de seguimiento se desconectó'),
-            self.env._('Lleva %(cuanto)s sin conexión: ahora no sale ningún mensaje por ese número (ni los de la Zona '
-                       'de Ataque, ni los programados).', cuanto=cuanto),
+            self.env._('Lleva %(cuanto)s sin conexión: ahora no sale ningún mensaje por ese número (ni los del Seguimiento '
+                       'de ventas, ni los programados).', cuanto=cuanto),
             self.env._('Lo que dice el puente: %s.', detalle) if detalle else '',
             pendientes,
             self._que_hacer_con_el_qr(detalle, bloqueado))

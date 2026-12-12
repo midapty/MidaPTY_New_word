@@ -328,8 +328,8 @@ class JuanAjustes(models.Model):
     qr_dias_sin_repetir = fields.Integer(
         'Días sin volver a escribirle primero', default=30, tracking=True,
         help='Si no contestó, no se le vuelve a escribir primero hasta que pasen estos días (las facturas no '
-             'cuentan). 0 = sin espera: se le puede volver a escribir cuando quieras. Lo que escribe la Zona de '
-             'Ataque se rige por «Escribir sin esperas ni topes de insistencia» de sus Ajustes (encendido de '
+             'cuentan). 0 = sin espera: se le puede volver a escribir cuando quieras. Lo que escribe el Seguimiento de '
+             'ventas se rige por «Escribir sin esperas ni topes de insistencia» de sus Ajustes (encendido de '
              'fábrica: no espera estos días).')
 
     # --- Avisos -------------------------------------------------------------------------------------

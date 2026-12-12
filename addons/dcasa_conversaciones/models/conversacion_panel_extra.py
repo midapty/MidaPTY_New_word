@@ -340,8 +340,8 @@ class DcasaConversacionPanelExtra(models.Model):
         return {**conv._resumen_ia_datos(ultimo), 'desde_cache': False, 'avisos': avisos}
 
     def _resumen_ia_compartido(self):
-        """PUNTO DE EXTENSIÓN. ¿El resumen guardado en el chat (``resumen_ia``) es para todo el equipo? Sí. La Zona
-        de Ataque dice que no cuando quien pide ve mensajes que la vendedora que tenía al cliente no ve."""
+        """PUNTO DE EXTENSIÓN. ¿El resumen guardado en el chat (``resumen_ia``) es para todo el equipo? Sí. El Seguimiento
+        de ventas dice que no cuando quien pide ve mensajes que la vendedora que tenía al cliente no ve."""
         self.ensure_one()
         return True
 

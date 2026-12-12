@@ -474,8 +474,8 @@ class DcasaTablero(models.AbstractModel):
         """Las cotizaciones abiertas, con las más antiguas primero para cerrarlas.
 
         * ``en_linea=False``: las de la tienda (las arma una vendedora).
-        * ``en_linea=True``: las del chatbot (Juan), las de la página web y las que arma el agente de la Zona de
-          Ataque, en su propio panel (nunca en el de la tienda física). Un carrito vacío o de un visitante que no se
+        * ``en_linea=True``: las del chatbot (Juan), las de la página web y las que arma el agente del Seguimiento de
+          ventas, en su propio panel (nunca en el de la tienda física). Un carrito vacío o de un visitante que no se
           identificó (el cliente «público» del sitio) no es una cotización: no sale.
         """
         Order = self.env['sale.order']

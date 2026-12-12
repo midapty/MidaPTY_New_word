@@ -356,8 +356,8 @@ class BrianTelegramEnlace(models.Model):
     @api.model
     def notificar_confirmacion_de_agente(self, agente, accion_id, resumen):
         """La acción sensible de un agente de IA espera a una PERSONA: se le manda, con los botones Permitir /
-        Rechazar, a cada chat vinculado de quien puede confirmarla (``_brian_puede_confirmar_agentes``: la Zona de
-        Ataque, Gerencia, administradores), nunca a otro agente ni al propio agente. Devuelve si salió a alguien."""
+        Rechazar, a cada chat vinculado de quien puede confirmarla (``_brian_puede_confirmar_agentes``: el Seguimiento de
+        ventas, Gerencia, administradores), nunca a otro agente ni al propio agente. Devuelve si salió a alguien."""
         enlaces = self.sudo().search([('activo', '=', True), ('user_id', '!=', agente.id)]).filtered(
             lambda e: e.user_id.active and e.user_id._brian_puede_confirmar_agentes())
         propio = resumen.startswith(PREGUNTA_DE_AGENTE)   # la herramienta ya armó el texto entero, en voz del agente

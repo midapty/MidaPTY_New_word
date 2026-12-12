@@ -163,8 +163,8 @@ class ZaCasoAlerta(models.Model):
             'mail.mail_activity_data_todo', persona,
             self.env._('Atender a %(cliente)s: lleva más de %(horas)s h sin atender', cliente=cliente,
                        horas=f'{horas:g}'),
-            self.env._('Nadie ha hecho nada con este caso en más de %(horas)s horas.%(espera)s Ábrelo en CRM › Zona de '
-                       'Ataque.', horas=f'{horas:g}', espera=espera),
+            self.env._('Nadie ha hecho nada con este caso en más de %(horas)s horas.%(espera)s Ábrelo en CRM › Seguimiento de '
+                       'ventas.', horas=f'{horas:g}', espera=espera),
             ahora.date())
         self.env['dcasa.za.evento']._anotar(
             self, 'nota', 'sistema',

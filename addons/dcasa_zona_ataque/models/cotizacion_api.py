@@ -117,8 +117,8 @@ class ZaCasoCotizacion(models.Model):
             return 0.0
         if tope is None:
             raise UserError(self.env._(
-                'El Seguimiento de ventas no tiene descuento autorizado: Gerencia lo pone en CRM › Configuración › Zona de '
-                'Ataque › Ajustes. Mientras esté vacío, no se puede dar descuento.'))
+                'El Seguimiento de ventas no tiene descuento autorizado: Gerencia lo pone en CRM › Configuración › Seguimiento de '
+                'ventas › Ajustes. Mientras esté vacío, no se puede dar descuento.'))
         if porcentaje > tope + 1e-9:
             raise UserError(self.env._(
                 'El descuento máximo de la Zona es %(tope)s %%: pediste %(pedido)s %%. Para uno mayor, pídeselo a '
