@@ -1,6 +1,6 @@
 # Reglas puras (sin base de datos).
 from . import reglas
-# Modelos y libros de la Zona de Ataque.
+# Modelos y libros del Seguimiento de ventas.
 from . import protegidos, ajustes, evento, ruta, sesion, res_users, caso, caso_api
 # Los precios del catálogo que un mensaje puede decir con su ITBMS (la guardia de salida los respalda).
 from . import precios_texto, caso_precios, caso_reintento
@@ -49,7 +49,7 @@ from . import herramientas_za_recotizar, cotizacion_juan_enlace
 # Orden de la cola (tanda 4, 2026-12-11): el escalón «la cotización vence hoy o mañana» (su ajuste). Va al final.
 from . import ajustes_cola
 # Quién da el seguimiento (2026-12-11): el interruptor «Seguimientos automáticos de Juan» y cuándo la Zona no puede
-# atender (Juan sigue como antes). Va al final: lee los Ajustes de la Zona.
+# atender (Juan sigue como antes). Va al final: lee los Ajustes del seguimiento.
 from . import ajustes_juan
 # Las plantillas del WhatsApp oficial (piloto de la API oficial, 2026-12-11): ver qué hay y mandar una a un cliente de
 # la cola (herramientas MCP ``plantillas_oficiales`` y ``enviar_plantilla_oficial``). Van al final: leen de la ficha

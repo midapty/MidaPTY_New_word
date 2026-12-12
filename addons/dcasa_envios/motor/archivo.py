@@ -1,4 +1,4 @@
-"""Leer el archivo de envíos de Gerencia (el mismo ``envios-dcasa.html`` o un JSON con su forma), sin Odoo.
+"""Leer el archivo de envíos de Gerencia (el mismo el .html de la calculadora de envíos o un JSON con su forma), sin Odoo.
 
 El HTML guarda sus datos en tres bloques ``<script type="application/json">``:
 
@@ -42,7 +42,7 @@ def leer_archivo(datos):
     try:
         texto = datos.decode('utf-8-sig')
     except UnicodeDecodeError as error:
-        raise ArchivoInvalido('El archivo no es un texto en UTF-8: sube el envios-dcasa.html o su JSON.') from error
+        raise ArchivoInvalido('El archivo no es un texto en UTF-8: sube el .html de la calculadora de envíos o su JSON.') from error
     inicio = texto.lstrip()[:1]
     if inicio in '{[' and inicio:
         try:
@@ -62,8 +62,8 @@ def leer_archivo(datos):
         ajustes = _bloque(texto, 'ajustes')
         agregados = _bloque(texto, 'agregados-datos') or []
         if lugares is None:
-            raise ArchivoInvalido('No encontré la lista de lugares: ¿es el archivo envios-dcasa.html de la '
-                                  'calculadora?')
+            raise ArchivoInvalido('No encontré la lista de lugares: ¿es el archivo .html de la '
+                                  'calculadora de envíos?')
     if not isinstance(lugares, list) or not isinstance(agregados, list):
         raise ArchivoInvalido('La lista de lugares del archivo no tiene la forma esperada.')
     if ajustes is not None and not isinstance(ajustes, dict):

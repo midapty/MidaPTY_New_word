@@ -1,0 +1,59 @@
+// «Nueva venta» y «Cobrar»: tarjetas con los colores y el radio del panel (dcasa_interfaz › tokens.scss). Esta hoja no
+// define colores propios: todo sale de las variables --dc-*, también de noche.
+.o_dcasa_vg_form {
+    .o_dcasa_vg_columnas {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 1rem;
+        align-items: start;
+        @media (max-width: 991.98px) { grid-template-columns: minmax(0, 1fr); }
+    }
+    .o_dcasa_vg_lateral { position: sticky; top: 0.5rem; @media (max-width: 991.98px) { position: static; order: -1; } }
+    .o_dcasa_vg_tarjeta {
+        background: var(--dc-blanco);
+        border: 1px solid var(--dc-linea);
+        border-top: 3px solid var(--dc-salvia);
+        border-radius: var(--dc-r-md);
+        padding: 0.9rem 1rem;
+        margin-bottom: 0.85rem;
+    }
+    .o_dcasa_vg_cliente { display: flex; gap: 0.75rem; align-items: baseline; margin-bottom: 0.5rem; }
+    .o_dcasa_vg_titulo {
+        display: flex; align-items: center; gap: 0.5rem;
+        font-weight: 700; color: var(--dc-tinta); margin-bottom: 0.6rem;
+    }
+    .o_dcasa_vg_paso {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 1.5rem; height: 1.5rem; border-radius: 50%;
+        background: var(--dc-salvia); color: var(--dc-en-salvia); font-size: 0.8125rem;
+    }
+    .o_dcasa_vg_total_tarjeta { border-top-color: var(--dc-naranja-filo); }
+    .o_dcasa_vg_vista, .o_dcasa_vg_resumen { font-size: 0.95rem; }
+    .o_dcasa_vg_fila { display: flex; justify-content: space-between; padding: 0.2rem 0; color: var(--dc-tinta-3); }
+    .o_dcasa_vg_fila b { color: var(--dc-tinta); }
+    .o_dcasa_vg_total { border-top: 1px solid var(--dc-linea); margin-top: 0.3rem; padding-top: 0.5rem; font-size: 1.2rem; }
+    .o_dcasa_vg_nota { font-size: 0.8125rem; color: var(--dc-tinta-3); margin: 0.5rem 0 0; }
+    .o_dcasa_vg_resumen {
+        display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; margin: 0;
+        dt { font-weight: 400; color: var(--dc-tinta-3); }
+        dd { margin: 0; text-align: right; font-weight: 700; color: var(--dc-tinta); }
+    }
+    .o_dcasa_vg_detalles {
+        margin: 0.25rem 0 0.75rem;
+        summary { cursor: pointer; font-weight: 600; color: var(--dc-naranja-fuerte); padding: 0.4rem 0; }
+    }
+    // Las opciones de «¿cómo pagó?», «¿cómo se entrega?»… como pastillas grandes que se tocan con el dedo.
+    .o_dcasa_vg_pastillas.o_field_radio, .o_dcasa_vg_pastillas .o_field_radio {
+        .o_radio_item { display: inline-flex; margin: 0 0.4rem 0.4rem 0; }
+        .o_radio_input { position: absolute; opacity: 0; }
+        .o_form_label {
+            border: 1px solid var(--dc-control); border-radius: 999px; padding: 0.5rem 1rem; cursor: pointer;
+            margin: 0; min-height: 44px; display: inline-flex; align-items: center;
+        }
+        .o_radio_input:checked + .o_form_label {
+            background: var(--dc-naranja); color: var(--dc-en-naranja); border-color: var(--dc-naranja-filo); font-weight: 700;
+        }
+        .o_radio_input:focus-visible + .o_form_label { outline: 2px solid var(--dc-azul-600); outline-offset: 2px; }
+    }
+}
+.o_dcasa_vg_siguiente { border-radius: 0; font-weight: 500; }

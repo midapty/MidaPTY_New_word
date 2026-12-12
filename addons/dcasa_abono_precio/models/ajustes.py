@@ -60,6 +60,12 @@ class DcasaAbonoAjustes(models.TransientModel):
     _name = 'dcasa.abono.ajustes'
     _description = 'Ajustes del abono mínimo por precio (pantalla de Gerencia)'
 
+    @api.depends('version_vista')
+    def _compute_display_name(self):
+        """El título de la pantalla: sin esto salía el nombre técnico «dcasa.abono.ajustes,NewId_0x7f…»."""
+        for ajustes in self:
+            ajustes.display_name = self.env._('Abono mínimo por precio')
+
     activo = fields.Boolean(
         'Ofrecer abono en la tienda', help='Si lo apagas no se ofrece abono (solo pago completo). Los pedidos que ya '
         'eligieron abono conservan su monto.')

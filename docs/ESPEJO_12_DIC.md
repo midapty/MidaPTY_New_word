@@ -38,9 +38,12 @@ El resultado de la rama contra `integracion/ola2`: unos 190 archivos cambiados.
 - **Plantillas de Meta:** pasan con un texto neutro: «Hola {{1}}, soy {{2}}. Vi que te interesó {{3}}. ¿Sigues
   buscándolo?». Se quitó la promesa de «oferta vigente» y el nombre del negocio de ejemplo.
 - **«Web: pago pendiente»:** pasa completo, apagado de fábrica.
-- **Íconos del chofer:** los cuatro íconos de la app del chofer (192, 512, maskable y de Apple) decían el nombre de la
-  referencia en letras grandes (ya venían así desde antes en `ola2`). Se rehicieron: azul marino `#0F1E3D` con el
-  camión en dorado `#C9A227`, sin letras. La prueba de colores se ajustó a esos tonos.
+- **Íconos del chofer:** los íconos de la app del chofer decían el nombre de la referencia en letras grandes. Mientras
+  se hacía este espejo, `integracion/ola2` los cambió por los suyos; al unir (f488cf4) **se quedaron los de ola2** y su
+  prueba.
+- **Nombres neutros de ola2:** `ola2` ya renombró «Zona de Ataque» como **«Seguimiento de ventas»** (y quitó los
+  combos con camas y colchones del texto visible). Todo lo que trae este espejo se escribió con esos nombres; en este
+  documento «la Zona» es ese Seguimiento de ventas. El escáner da 0.
 - **Guía:** 8 tareas nuevas y las cambiadas, mezcladas tarea por tarea; se conserva la de «estado de la entrega» de Mi
   cuenta, que es nuestra.
 - **Pruebas que no corrían (nuestras):** `dcasa_interfaz` no importaba tres archivos de pruebas
@@ -99,7 +102,7 @@ frase de fábrica. Detalle en [PLAZO_ENTREGA_WEB.md](PLAZO_ENTREGA_WEB.md).
 - **Choferes:** «Mandar al chofer», aviso por WhatsApp y el candado del tope de pedidos (evita que dos toques seguidos
   se pasen del tope) ayudan al reparto.
 - **WhatsApp:** la ventana de 24 horas se ve en la cola, y las plantillas de Meta permiten escribir fuera de ella.
-- **Zona de Ataque:** comisión y atribución más justas (solo cuenta lo que se provocó) y una cola más rápida.
+- **Seguimiento de ventas (antes Zona de Ataque):** comisión y atribución más justas (solo cuenta lo que se provocó) y una cola más rápida.
 - **Pruebas que de verdad corren:** se cerraron huecos propios (ver sección 2).
 
 ## 7. Riesgos y decisiones que quedan
@@ -107,7 +110,7 @@ frase de fábrica. Detalle en [PLAZO_ENTREGA_WEB.md](PLAZO_ENTREGA_WEB.md).
 1. **Nombre «Hillary»** como firma de fábrica de la Zona (`dcasa_zona_ataque/models/ajustes.py`,
    `data/za_plantillas.xml`, migración `19.0.1.0.2`) y «Stacy» y «Avalon» en firmas del chat interno: nombres de
    personas de la referencia dentro de nuestro código. No se cambiaron: es decisión del dueño (el escáner no los marca).
-2. **Vocabulario de «Cama + colchón»** en la ficha del producto: queda como estaba. ¿Se neutraliza?
+2. **Vocabulario de «Cama + colchón»**: `ola2` ya lo neutralizó en lo visible; solo quedan nombres técnicos y pruebas.
 3. **Azul `#1340B1` de la referencia** en el estilo de conversaciones, catálogo y cuarto (y en varias pruebas): venía
    de antes en `ola2` y no se cambió. ¿Se pasa al azul marino de MidaPTY?
 4. **Plantillas de Meta:** el texto es nuestro y neutro; Meta debe aprobar cada plantilla antes de usarla.

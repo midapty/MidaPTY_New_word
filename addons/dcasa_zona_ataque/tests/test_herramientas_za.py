@@ -1,4 +1,4 @@
-"""Las herramientas MCP de la Zona de Ataque, una por una (sin pasar por HTTP: ``brian.herramientas.ejecutar`` como el
+"""Las herramientas MCP del Seguimiento de ventas, una por una (sin pasar por HTTP: ``brian.herramientas.ejecutar`` como el
 usuario agente): cola, ver el caso, estado de contacto, sugerir, pausa, atender, devolver, descartar, pasar a una
 persona, tarea de llamada, resultado y escribir. Todas reusan la API ``za_*`` y los frenos de la Zona."""
 from datetime import datetime, timedelta

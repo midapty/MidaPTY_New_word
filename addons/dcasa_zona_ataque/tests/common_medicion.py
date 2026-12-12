@@ -1,4 +1,4 @@
-"""Lo común de las pruebas de la medición de la Zona de Ataque: facturas pagadas en el día que se quiera, cifras de la
+"""Lo común de las pruebas de la medición del Seguimiento de ventas: facturas pagadas en el día que se quiera, cifras de la
 comisión, notas de crédito, pedidos con su factura y mensajes de la Zona en una fecha.
 
 REGLA DEL 2026-12-12: una venta solo es de la Zona si la Zona le escribió al cliente ANTES del pago. Por eso

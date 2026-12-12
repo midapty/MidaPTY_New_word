@@ -1,5 +1,5 @@
 /**
- * «Puesta en marcha» (CRM › Zona de Ataque › Puesta en marcha): una guía de qué falta llenar o encender para que cada cosa
+ * «Puesta en marcha» (CRM › Seguimiento de ventas › Puesta en marcha): una guía de qué falta llenar o encender para que cada cosa
  * de la Zona funcione, en palabras sencillas y con un botón que lleva al sitio exacto donde se arregla. Solo Gerencia y
  * administración.
  *

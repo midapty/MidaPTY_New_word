@@ -8,8 +8,8 @@ pública NO cambia: la programa el equipo, no el usuario.
   (factura, cotización, correos) y del sitio, y se imprimen sobre papel blanco; los del panel tienen reglas de lectura
   propias (el principal es la letra sobre el blanco, el acento es el relleno con la letra del principal encima). Así
   cambiar uno no cambia el otro.
-* **De fábrica = la marca de MidaPTY**: blanco, azul marino (principal ``#0F1E3D``) y dorado claro (acento
-  ``#F3E3A6``), ya compilados en la hoja de Odoo. Sin logo ni ícono, y con los colores de fábrica, la página del panel
+* **De fábrica = la marca de MidaPTY**: blanco, azul marino (principal ``#0F1E3D``) y dorado (acento
+  ``#C9A227``), ya compilados en la hoja de Odoo. Sin logo ni ícono, y con los colores de fábrica, la página del panel
   enlaza la hoja de Odoo tal cual y los íconos de siempre.
 * **En caliente.** Los colores no recompilan nada: la página enlaza la hoja compilada pintada con los colores de la
   empresa (``controllers/marca.py`` y ``marca/tinte.py``). Al guardar, el panel se recarga y ya se ve.

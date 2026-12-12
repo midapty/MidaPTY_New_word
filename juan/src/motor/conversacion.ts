@@ -583,13 +583,13 @@ export class MotorConversacion {
     this.kv.poner("permiso_correo", permiso);
     // El WhatsApp de seguimiento: lo que ya se habló por el oficial. Igual que la campaña: manda cada respuesta (si no viene, no hay).
     this.kv.poner("contexto_previo", limpiarContextoPrevio(r.contexto_previo));
-    // Modo Zona de Ataque (docs/ZONA_DE_ATAQUE.md, C1): igual que la campaña, manda cada respuesta. Sin la llave `zona` (o con `activo`
+    // Modo Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md, C1): igual que la campaña, manda cada respuesta. Sin la llave `zona` (o con `activo`
     // distinto de `true`) el chat NO es de la Zona y Juan es el de siempre: el modo no se queda pegado cuando el caso se cierra.
     const zona = leerZona(r.zona);
     this.kv.poner("zona", zona ? JSON.stringify(zonaComoJson(zona)) : null);
   }
 
-  /** El modo Zona de Ataque de esta conversación (lo último que dijo Odoo), o null: entonces todo es como siempre. */
+  /** El modo Seguimiento de ventas de esta conversación (lo último que dijo Odoo), o null: entonces todo es como siempre. */
   private zonaDeLaConversacion(): ZonaEstado | null {
     return zonaGuardada(this.kv.texto("zona"));
   }
@@ -2226,7 +2226,7 @@ export class MotorConversacion {
       if (u?.estado === "guardada" && u.envio !== undefined) envioPorUbicacion = u.envio;
     }
 
-    // Modo Zona de Ataque: reglas y prompt propios; sin la llave `zona` de Odoo todo lo de abajo es lo de siempre.
+    // Modo Seguimiento de ventas: reglas y prompt propios; sin la llave `zona` de Odoo todo lo de abajo es lo de siempre.
     const zona = this.zonaDeLaConversacion();
     const registro = new RegistroDelTurno({ existenciasReales: !!zona });
     const herramientas = construirHerramientas({
@@ -2325,7 +2325,7 @@ export class MotorConversacion {
       frasesDeLaTienda: [...registro.frases, ...FRASES_FIJAS_CON_ICONO],
       // «Quedas con…», «una vendedora te escribe»: solo si este turno pasó la conversación con la herramienta (conversación 836).
       ...(zona ? {} : { paseHecho: registro.pasoAVendedora }),
-      // Zona de Ataque: tope de descuento de Odoo, unidades que dijo la herramienta de existencias, nunca confirmar pagos ni inventar urgencia.
+      // Seguimiento de ventas: tope de descuento de Odoo, unidades que dijo la herramienta de existencias, nunca confirmar pagos ni inventar urgencia.
       ...(zona
         ? {
             zona: {
@@ -2534,7 +2534,7 @@ export class MotorConversacion {
   private async responder(cfg: Config, texto: string, medios: MedioSaliente[], modelo: string | undefined, pedirUbicacion?: string): Promise<void> {
     const burbujas = partirEnBurbujas(texto);
     const primera = !this.kv.numero("bienvenida");
-    // En un chat de la Zona de Ataque no hay presentación de «Juan»: el mensaje va firmado con el nombre de la vendedora (lo escribe el modelo).
+    // En un chat del Seguimiento de ventas no hay presentación de «Juan»: el mensaje va firmado con el nombre de la vendedora (lo escribe el modelo).
     const todas = primera && !this.zonaDeLaConversacion() ? [...this.presentacion(cfg), ...burbujas] : burbujas;
     await this.emitir({ burbujas: todas, medios, autor: "bot", registrar: true, modelo, pedirUbicacion });
     if (primera) this.kv.poner("bienvenida", this.deps.ahora());
@@ -2901,15 +2901,15 @@ export class MotorConversacion {
       return { ok: true, resultado: "pospuesto", motivo: "fuera del horario laboral" };
     }
 
-    // Modo Zona de Ataque (docs/ZONA_DE_ATAQUE.md, C1): la llave `zona` que Odoo mande en este pedido, o la de su `/estado` de hace un momento.
+    // Modo Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md, C1): la llave `zona` que Odoo mande en este pedido, o la de su `/estado` de hace un momento.
     // Sin ninguna, el seguimiento es el de siempre.
     const zona = leerZona(s.zona) ?? this.zonaDeLaConversacion();
 
-    // «Seguimientos automáticos de Juan» apagado (Ajustes de Juan): los hace la Zona de Ataque. Se POSPONE (no se descarta: no gasta el cupo del
+    // «Seguimientos automáticos de Juan» apagado (Ajustes de Juan): los hace el Seguimiento de ventas. Se POSPONE (no se descarta: no gasta el cupo del
     // cliente ni cierra su ciclo, y si la Zona se cae Odoo manda `activo: true` y esto vuelve a salir). El del chat del QR de un caso de la
     // Zona no es de Juan: sigue el ajuste y la pausa de la Zona. Sin redactar nada: no cuesta IA.
     if (!cfg.seguimiento.activo && !zona) {
-      return { ok: true, resultado: "pospuesto", motivo: "los seguimientos automáticos de Juan están apagados (los hace la Zona de Ataque)" };
+      return { ok: true, resultado: "pospuesto", motivo: "los seguimientos automáticos de Juan están apagados (los hace el Seguimiento de ventas)" };
     }
 
     // ── Redactar (sin herramientas: no puede traer precios ni existencias) ──

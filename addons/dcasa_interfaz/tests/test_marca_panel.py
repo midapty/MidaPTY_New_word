@@ -50,10 +50,10 @@ NEGATIVO = '/dcasa_base/static/img/logo-negativo.svg'
 # La escala del azul marino de tokens.scss (del más oscuro al principal y los dos más claros): lo que gira con el principal.
 ESCALA = ('#060C18', '#081022', '#0A152B', '#0C1932', '#0F1E3D', '#142852', '#183062')
 # Los tonos del dorado de la marca: el relleno, el del puntero, el apretado, el de letra y el de los bordes.
-NARANJAS = ('#F3E3A6', '#F5E9B8', '#DCCF9C', '#8A6D12', '#A8841C')
+NARANJAS = ('#C9A227', '#D1B047', '#B18F22', '#8A6D12', '#A8841C')
 CREMA = '#FFFFFF'
 NAVY = '#0F1E3D'
-NARANJA = '#F3E3A6'
+NARANJA = '#C9A227'
 DORADO_DE_LOS_ICONOS = '#C9A227'  # el dibujo de los íconos de las apps (scripts/generar_iconos_apps.py)
 
 
@@ -95,8 +95,8 @@ class TestColoresDeLaMarca(TransactionCase):
         self.assertAlmostEqual(C.contraste('#0F1E3D', '#0F1E3D'), 1)
         # Las medidas de la marca de MidaPTY.
         self.assertAlmostEqual(C.contraste(NAVY, CREMA), 16.49, places=2)
-        self.assertAlmostEqual(C.contraste(NAVY, NARANJA), 12.84, places=2)
-        self.assertAlmostEqual(C.contraste(NARANJA, CREMA), 1.28, places=2)
+        self.assertAlmostEqual(C.contraste(NAVY, NARANJA), 6.82, places=2)
+        self.assertAlmostEqual(C.contraste(NARANJA, CREMA), 2.42, places=2)
         # El dorado de texto chico llega a AA sobre blanco; el aprobado de la lámina, solo a texto grande.
         self.assertGreaterEqual(C.contraste('#8A6D12', CREMA), C.MINIMO_TEXTO)
         self.assertGreaterEqual(C.contraste('#8A6D12', '#FCF8E9'), C.MINIMO_TEXTO)
@@ -195,7 +195,7 @@ class TestColoresDeLaMarca(TransactionCase):
 class TestTinteDeLaHoja(TransactionCase):
 
     def test_de_fabrica_no_cambia_ni_un_byte(self):
-        hoja = ':root{--dc-azul-600: #0F1E3D}.btn-primary{--btn-bg: #F3E3A6; color: #0F1E3D}'
+        hoja = ':root{--dc-azul-600: #0F1E3D}.btn-primary{--btn-bg: #C9A227; color: #0F1E3D}'
         for tinte in (Tinte(), Tinte(C.FABRICA_PRINCIPAL, C.FABRICA_ACENTO), Tinte('#0F1E3D', '')):
             self.assertTrue(tinte.de_fabrica)
             self.assertIs(tinte.css(hoja), hoja)
@@ -208,10 +208,10 @@ class TestTinteDeLaHoja(TransactionCase):
                 '.c{background-color: #0f1e3d80}'
                 '.d{--primary-rgb: 15, 30, 61; --btn-focus-shadow-rgb: 15, 30, 61}'
                 ".e{--fondo: url(\"data:image/svg+xml,%3csvg fill='%230f1e3d'/%3e\")}"
-                '.f{background: #F3E3A6; color: #0F1E3D; border-color: rgba(243, 227, 166, .5)}'
+                '.f{background: #C9A227; color: #0F1E3D; border-color: rgba(201, 162, 39, .5)}'
                 '@media (max-width: 767.98px){.g{color: #0F1E3D !important}}')
         pintada = tinte.css(hoja)
-        self.assertNotRegex(pintada.lower(), r'0f1e3d|15, ?30, ?61|f3e3a6|243, 227, 166')
+        self.assertNotRegex(pintada.lower(), r'0f1e3d|15, ?30, ?61|c9a227|201, 162, 39')
         self.assertIn('.a{color: #173A2B; border-color: #173A2B}', pintada)
         self.assertIn('rgba(23, 58, 43, 0.25)', pintada)
         self.assertIn('rgb(23, 58, 43)', pintada)
@@ -240,7 +240,7 @@ class TestTinteDeLaHoja(TransactionCase):
         # Solo con otro principal (el acento de fábrica): el naranja se queda, sus rellenos siguen leyéndose.
         solo_principal = Tinte(PRINCIPAL, C.FABRICA_ACENTO)
         self.assertFalse(solo_principal.de_fabrica)
-        self.assertIn('#F3E3A6', solo_principal.css('.x{background: #F3E3A6}').upper())
+        self.assertIn('#C9A227', solo_principal.css('.x{background: #C9A227}').upper())
 
     def test_no_pinta_las_paletas_ni_el_contenido_de_la_web(self):
         tinte = Tinte(PRINCIPAL, ACENTO)
@@ -255,7 +255,7 @@ class TestTinteDeLaHoja(TransactionCase):
         self.assertIn(':root{--o-color-1: #0F1E3D; --o-cc1-link: #0F1E3D; --dc-azul-600: #173A2B}', pintada)
 
     def test_los_iconos_svg_de_las_apps(self):
-        svg = '<svg><rect fill="#0F1E3D"/><path stroke="#FFFFFF"/><circle fill="#F3E3A6"/></svg>'
+        svg = '<svg><rect fill="#0F1E3D"/><path stroke="#FFFFFF"/><circle fill="#C9A227"/></svg>'
         self.assertEqual(Tinte(PRINCIPAL, ACENTO).svg(svg),
                          '<svg><rect fill="#173A2B"/><path stroke="#FFFFFF"/><circle fill="#F2C14E"/></svg>')
 
@@ -608,7 +608,7 @@ class TestMarcaEnLaPagina(HttpCase):
         self.assertIn('--dc-en-salvia: #0f1e3d', pintada.lower())
         for selector, declaraciones in re.findall(r'([^{}]*)\{([^{}]*)\}', pintada):
             cuerpo = modulo_tinte._PROTEGIDAS.sub('', declaraciones)
-            if re.search(r'#0F1E3D|#F3E3A6', cuerpo, re.I):
+            if re.search(r'#0F1E3D|#C9A227', cuerpo, re.I):
                 with self.subTest(regla=selector[-80:]):
                     self.assertRegex(selector, modulo_tinte._INTOCABLES.pattern)
         # Con los colores de antes, la página vuelve a la hoja de Odoo.

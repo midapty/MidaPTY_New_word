@@ -88,8 +88,8 @@ class AccountMove(models.Model):
             comisiones = original.sudo().dcasa_vend_comision_ids.filtered(lambda c: not c.anulada_en)
             if not comisiones:
                 continue
-            neto = R.a_centavos(original.amount_untaxed_signed)
-            devuelto = R.a_centavos(abs(nota.amount_untaxed_signed))
+            neto = R.a_centavos(original._dcasa_neto_sin_envio_signed()[original.id])
+            devuelto = R.a_centavos(abs(nota._dcasa_neto_sin_envio_signed()[nota.id]))
             if devuelto >= neto:
                 comisiones._anular(self.env._('Nota de crédito %s', nota.name), self.env.user.login)
             else:

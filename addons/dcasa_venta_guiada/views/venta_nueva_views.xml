@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_venta_nueva_form" model="ir.ui.view">
+        <field name="name">dcasa.venta.nueva.form</field>
+        <field name="model">dcasa.venta.nueva</field>
+        <field name="arch" type="xml">
+            <form string="Nueva venta" class="o_dcasa_vg_form o_dcasa_vg_venta">
+                <field name="currency_id" invisible="1"/>
+                <field name="company_id" invisible="1"/>
+                <field name="puede_cobrar" invisible="1"/>
+                <field name="diarios_ids" invisible="1"/>
+                <field name="hay_faltantes" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not hay_faltantes" name="aviso_faltan">
+                    <field name="faltan" readonly="1" nolabel="1"/>
+                </div>
+                <div class="o_dcasa_vg_columnas">
+                    <div class="o_dcasa_vg_principal">
+                        <div class="o_dcasa_vg_tarjeta">
+                            <h5 class="o_dcasa_vg_titulo"><span class="o_dcasa_vg_paso">1</span> Cliente</h5>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <field name="cliente_nuevo"/>
+                                <label for="cliente_nuevo" string="Es un cliente nuevo"/>
+                            </div>
+                            <field name="partner_id" invisible="cliente_nuevo" nolabel="1"
+                                   placeholder="Escribe el nombre o el celular del cliente"
+                                   options="{'no_create': True, 'no_open': True}"/>
+                            <group invisible="not cliente_nuevo">
+                                <field name="cliente_nombre"/>
+                                <field name="cliente_celular" placeholder="6123-4567"/>
+                            </group>
+                        </div>
+                        <div class="o_dcasa_vg_tarjeta">
+                            <h5 class="o_dcasa_vg_titulo"><span class="o_dcasa_vg_paso">2</span> Productos</h5>
+                            <field name="linea_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="variante" optional="show"/>
+                                    <field name="cantidad"/>
+                                    <field name="disponible" optional="hide"/>
+                                    <field name="precio" optional="show"/>
+                                    <field name="importe"/>
+                                    <field name="aviso" optional="show" decoration-warning="1"/>
+                                </list>
+                            </field>
+                        </div>
+                        <div class="o_dcasa_vg_tarjeta">
+                            <h5 class="o_dcasa_vg_titulo"><span class="o_dcasa_vg_paso">3</span> Entrega</h5>
+                            <field name="entrega" widget="radio" nolabel="1" class="o_dcasa_vg_pastillas"/>
+                            <group invisible="entrega != 'domicilio'">
+                                <field name="direccion" placeholder="Calle, edificio o casa, corregimiento"/>
+                                <field name="lugar_id" options="{'no_create': True}"/>
+                                <field name="costo_envio" invisible="lugar_id"/>
+                            </group>
+                        </div>
+                        <div class="o_dcasa_vg_tarjeta">
+                            <h5 class="o_dcasa_vg_titulo"><span class="o_dcasa_vg_paso">4</span> Cobro</h5>
+                            <p class="text-muted mb-1" invisible="puede_cobrar">
+                                El cobro lo registra Caja: deja la factura lista y pásasela.
+                            </p>
+                            <field name="cobro" widget="radio" nolabel="1" class="o_dcasa_vg_pastillas"
+                                   invisible="not puede_cobrar"/>
+                            <group invisible="cobro != 'ahora' or not puede_cobrar">
+                                <field name="diario_id" widget="radio" class="o_dcasa_vg_pastillas"/>
+                                <field name="tipo_cobro" widget="radio" class="o_dcasa_vg_pastillas"/>
+                                <field name="monto_cobro" invisible="tipo_cobro != 'parcial'"/>
+                                <field name="referencia" placeholder="Número de confirmación (opcional)"/>
+                            </group>
+                        </div>
+                        <details class="o_dcasa_vg_detalles">
+                            <summary>Más datos</summary>
+                            <group>
+                                <field name="nota"/>
+                                <field name="validez"/>
+                            </group>
+                        </details>
+                    </div>
+                    <div class="o_dcasa_vg_lateral">
+                        <div class="o_dcasa_vg_tarjeta o_dcasa_vg_total_tarjeta">
+                            <h5 class="o_dcasa_vg_titulo">Cómo queda</h5>
+                            <field name="vista_previa" readonly="1" nolabel="1"/>
+                        </div>
+                    </div>
+                </div>
+                <footer>
+                    <button string="Cobrar" name="action_cobrar" type="object" class="btn-primary"
+                            invisible="cobro != 'ahora' or not puede_cobrar"/>
+                    <button string="Confirmar y crear factura" name="action_facturar" type="object" class="btn-primary"
+                            invisible="cobro == 'ahora' and puede_cobrar"/>
+                    <button string="Crear cotización" name="action_crear_cotizacion" type="object"
+                            class="btn-secondary"/>
+                    <button string="Enviar por WhatsApp" name="action_enviar_whatsapp" type="object"
+                            class="btn-secondary"/>
+                    <button string="Cancelar" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_venta_nueva" model="ir.actions.act_window">
+        <field name="name">Nueva venta</field>
+        <field name="res_model">dcasa.venta.nueva</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'dialog_size': 'extra-large'}</field>
+    </record>
+
+    <menuitem id="menu_venta_nueva" name="Nueva venta" parent="sale.sale_menu_root"
+              action="action_venta_nueva" sequence="90" groups="sales_team.group_sale_salesman"/>
+</odoo>

@@ -288,50 +288,47 @@ class TestSinCostosEnLosDocumentos(DocumentosDePrueba):
 
 class TestTextosIniciales(TransactionCase):
 
-    def test_los_textos_son_de_tommalo_y_no_de_dcasa(self):
-        """Tommalo no ha decidido su garantía, sus cambios ni sus términos: los textos iniciales son PENDIENTE, sin
-        nada de otro negocio (jabones, flete, «el ITBMS se suma») y sin cifras inventadas."""
-        import re
-
+    def test_no_hay_textos_iniciales_ni_pendiente(self):
+        """La garantía, los cambios y los términos los escribe solo la dueña: no se siembra nada (ni «PENDIENTE»)."""
         from odoo.addons.dcasa_invoice.models.res_company import TEXTOS_INICIALES
-        todo = ' '.join(TEXTOS_INICIALES.values()).lower()
-        for palabra in ('estante', 'colch', 'flete', 'armado', 'itbms se suma', 'apartado', 'd\'casa'):
-            self.assertNotIn(palabra, todo)
-        for texto in TEXTOS_INICIALES.values():
-            self.assertTrue(texto.startswith('PENDIENTE'), texto)
-        self.assertFalse(re.search(r'\d', todo), 'sin plazos ni montos inventados')
+        self.assertEqual(TEXTOS_INICIALES, {})
+        empresa = self.env.company
+        empresa.write({'dcasa_factura_garantia': False, 'dcasa_factura_cambios': False,
+                       'dcasa_factura_terminos': False})
+        self.env['ir.config_parameter'].sudo().set_param('dcasa_invoice.textos_iniciales_puestos', '')
+        empresa._dcasa_poner_textos_iniciales()
+        self.assertFalse(empresa.dcasa_factura_garantia)
+        self.assertFalse(empresa.dcasa_factura_cambios)
+        self.assertFalse(empresa.dcasa_factura_terminos)
+        self.assertEqual(empresa._dcasa_bloques_legales(), [])
 
-    def test_la_migracion_cambia_solo_los_textos_de_dcasa_sin_tocar(self):
+    def test_el_papel_no_imprime_pendiente_aunque_la_base_lo_traiga(self):
+        """Una base vieja con «PENDIENTE: …» en la empresa: el bloque no se imprime (ni en factura ni en cotización)."""
+        from odoo.addons.dcasa_invoice.models.res_company import TEXTOS_PENDIENTE_ANTERIOR
+        empresa = self.env.company
+        empresa.write(dict(TEXTOS_PENDIENTE_ANTERIOR))
+        self.assertEqual(empresa._dcasa_bloques_legales(), [])
+        empresa.write({'dcasa_factura_garantia': 'Garantía de la dueña.'})
+        self.assertEqual(empresa._dcasa_bloques_legales(), [('Garantía', 'Garantía de la dueña.')])
+        html = self.env['ir.qweb']._render('dcasa_invoice.dcasa_bloques_legales', {'empresa': empresa})
+        self.assertIn('Garantía de la dueña.', str(html))
+        self.assertNotIn('PENDIENTE', str(html))
+        self.assertNotIn('Términos', str(html))
+
+    def test_la_migracion_vacia_el_pendiente_y_no_toca_lo_escrito(self):
         import importlib.util
 
-        from odoo.addons.dcasa_invoice.models.res_company import TEXTOS_INICIALES
         from odoo.tools.misc import file_path
         spec = importlib.util.spec_from_file_location(
-            'mig_textos', file_path('dcasa_invoice/migrations/19.0.2.5.0/post-migrate.py'))
+            'mig_pendiente', file_path('dcasa_invoice/migrations/19.0.2.8.0/post-migrate.py'))
         mig = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mig)
         empresa = self.env.company
-        empresa.write({**mig.TEXTOS_MOLDE, 'dcasa_factura_terminos': 'Términos del dueño.'})
-        mig.migrate(self.env.cr, '19.0.2.4.0')
+        empresa.write({**mig.TEXTOS_PENDIENTE_ANTERIOR, 'dcasa_factura_terminos': 'Términos del dueño.'})
+        mig.migrate(self.env.cr, '19.0.2.7.0')
         empresa.invalidate_recordset()
-        self.assertEqual(empresa.dcasa_factura_garantia, TEXTOS_INICIALES['dcasa_factura_garantia'])
-        self.assertEqual(empresa.dcasa_factura_cambios, TEXTOS_INICIALES['dcasa_factura_cambios'])
-        self.assertEqual(empresa.dcasa_factura_terminos, 'Términos del dueño.', 'lo escrito a mano no se toca')
-
-    def test_textos_iniciales_una_vez_y_sin_pisar(self):
-        from odoo.addons.dcasa_invoice.models.res_company import TEXTOS_INICIALES, TEXTOS_PUESTOS
-        empresa = self.env.company
-        param = self.env['ir.config_parameter'].sudo()
-        # Tras instalar ya están puestos.
-        self.assertTrue(param.get_param(TEXTOS_PUESTOS))
-        self.assertEqual(empresa.dcasa_factura_garantia, TEXTOS_INICIALES['dcasa_factura_garantia'])
-        # Lo que cambie o borre el administrador no se vuelve a pisar.
-        empresa.write({'dcasa_factura_garantia': 'Garantía de la dueña.', 'dcasa_factura_cambios': False})
-        empresa._dcasa_poner_textos_iniciales()
-        self.assertEqual(empresa.dcasa_factura_garantia, 'Garantía de la dueña.')
+        self.assertFalse(empresa.dcasa_factura_garantia)
         self.assertFalse(empresa.dcasa_factura_cambios)
-        # Sin la marca, solo llena lo vacío.
-        param.set_param(TEXTOS_PUESTOS, '')
-        empresa._dcasa_poner_textos_iniciales()
-        self.assertEqual(empresa.dcasa_factura_garantia, 'Garantía de la dueña.')
-        self.assertEqual(empresa.dcasa_factura_cambios, TEXTOS_INICIALES['dcasa_factura_cambios'])
+        self.assertEqual(empresa.dcasa_factura_terminos, 'Términos del dueño.', 'lo escrito a mano no se toca')
+        mig.migrate(self.env.cr, '19.0.2.7.0')  # repetir no cambia nada
+        self.assertEqual(empresa.dcasa_factura_terminos, 'Términos del dueño.')

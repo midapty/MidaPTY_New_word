@@ -1,6 +1,6 @@
 // Odoo por dentro con la marca de MidaPTY (docs/MARCA_MIDAPTY.md; marca aprobada por la dueña).
 // Blanco de fondo y de superficie, azul marino (#0F1E3D) para la letra (el principal de la marca del panel), el botón
-// principal en dorado claro (#F3E3A6) con letra azul marino —nunca blanca— y Poppins para todo (embebida, sin Google:
+// principal en dorado (#C9A227) con letra azul marino —nunca blanca— y Poppins para todo (embebida, sin Google:
 // backend.scss). Los neutros (líneas, letra de apoyo, grises) son el azul marino mezclado con blanco: nada de grises
 // fríos sueltos. El dorado de TEXTO chico es #8A6D12 (4.9 sobre blanco); el #A8841C solo borde, ícono o letra ≥ 24 px.
 // El modo oscuro pisa todo esto desde dcasa_interfaz/static/src/oscuro/primary_variables.dark.scss.
@@ -10,9 +10,9 @@ $dc-bc-navy: #0F1E3D;           // fg
 $dc-bc-apagado: #576277;        // muted (el azul marino al 70 % sobre blanco, 6.1)
 $dc-bc-linea: #E2E4E8;          // line (el azul marino al 12 % sobre blanco)
 $dc-bc-control: #7B8394;        // control (el azul marino al 55 % sobre blanco, 3.8): borde de lo que se toca
-$dc-bc-naranja: #F3E3A6;        // accent: relleno, con letra azul marino encima (12.8)
-$dc-bc-naranja-puntero: #F5E9B8;    // el dorado claro con un 20 % de blanco, al pasar el puntero (marino 13.4)
-$dc-bc-naranja-pulsado: #DCCF9C;    // el dorado claro apretado (marino 11.5)
+$dc-bc-naranja: #C9A227;        // accent: relleno dorado de la marca, con letra azul marino encima (6.8)
+$dc-bc-naranja-puntero: #D1B047;    // el dorado con un 15 % de blanco, al pasar el puntero (marino 7.9)
+$dc-bc-naranja-pulsado: #B18F22;    // el dorado apretado (marino 5.4)
 $dc-bc-naranja-fuerte: #8A6D12; // accent-strong: letra dorada chica sobre blanco (4.91)
 $dc-bc-naranja-filo: #A8841C;   // accent-edge: bordes dorados (3.51)
 $dc-bc-salvia-claro: #FCF8E9;   // el dorado claro al 25 % sobre blanco: fondo de lo elegido

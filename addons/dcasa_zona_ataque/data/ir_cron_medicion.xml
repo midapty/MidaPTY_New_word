@@ -4,7 +4,7 @@
          revertidos, calcula la comisión de lo que quedó por calcular y manda los avisos de Telegram que faltan. Cada paso
          por separado: uno que falle no frena a los demás ni toca ninguna venta. -->
     <record id="ir_cron_za_medicion" model="ir.cron">
-        <field name="name">Zona de Ataque: medir las ventas</field>
+        <field name="name">Seguimiento de ventas: medir las ventas</field>
         <field name="model_id" ref="model_dcasa_za_atribucion"/>
         <field name="state">code</field>
         <field name="code">model._cron_medicion()</field>
@@ -14,7 +14,7 @@
     </record>
     <!-- Cada noche (8:00 p. m. en Panamá, 1:00 a. m. UTC): el resumen del día a Gerencia por Telegram. Una sola vez por día. -->
     <record id="ir_cron_za_resumen_nocturno" model="ir.cron">
-        <field name="name">Zona de Ataque: resumen de la noche</field>
+        <field name="name">Seguimiento de ventas: resumen de la noche</field>
         <field name="model_id" ref="model_dcasa_za_atribucion"/>
         <field name="state">code</field>
         <field name="code">model._cron_resumen_nocturno()</field>

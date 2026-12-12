@@ -143,6 +143,27 @@ class TestLineaTiempo(Ayudas, TransactionCase):
         self.assertEqual(len([e for e in eventos if e['titulo'].startswith('Pedido ')
                               and e['titulo'] != 'Pedido confirmado']), 1, 'el pedido nace una sola vez')
 
+    def test_un_cambio_de_vacio_a_vacio_no_sale_y_los_demas_se_leen_bien(self):
+        """Nunca «Cambió: … — → —»: de vacío a vacío no hay nada que contar; de vacío a algo dice «ahora»."""
+        orden = self.pedido()
+        orden.action_confirm()
+        campo = self.env['ir.model.fields']._get('sale.order', 'client_order_ref')
+
+        def seguimiento(antes, ahora):
+            mensaje = self.env['mail.message'].sudo().create({
+                'model': 'sale.order', 'res_id': orden.id, 'body': '', 'message_type': 'notification',
+                'subtype_id': self.env.ref('mail.mt_note').id})
+            return self.env['mail.tracking.value'].sudo().create({
+                'mail_message_id': mensaje.id, 'field_id': campo.id, 'old_value_char': antes, 'new_value_char': ahora})
+
+        vacio = seguimiento('', '')
+        self.assertEqual(orden._dcasa_frase_de_cambio(vacio), '')
+        self.assertTrue(orden._dcasa_frase_de_cambio(seguimiento('', 'OC-7')).endswith(': ahora OC-7'))
+        self.assertTrue(orden._dcasa_frase_de_cambio(seguimiento('OC-7', '')).endswith(': se quitó OC-7'))
+        self.assertTrue(orden._dcasa_frase_de_cambio(seguimiento('A', 'B')).endswith(': A → B'))
+        textos = ' '.join(e['detalle'] for e in orden._dcasa_linea_tiempo())
+        self.assertNotIn('— → —', textos)
+
     def test_una_devolucion_de_dinero_y_de_mercancia_tambien_salen(self):
         orden, factura, pago = self.los_cuatro_documentos()
         entrega = orden.picking_ids.filtered(lambda p: p.picking_type_id.code == 'outgoing')

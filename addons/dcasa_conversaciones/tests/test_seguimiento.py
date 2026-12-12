@@ -212,7 +212,7 @@ class TestMotivosParaNoSeguir(SeguimientoCase, SociosCommon):
 
 @tagged('post_install', '-at_install')
 class TestSeguimientosAutomaticosDeJuan(SeguimientoCase):
-    """«Seguimientos automáticos de Juan» (2026-12-11): el seguimiento lo hace la Zona de Ataque, no Juan. Apagado, Juan
+    """«Seguimientos automáticos de Juan» (2026-12-11): el seguimiento lo hace el Seguimiento de ventas, no Juan. Apagado, Juan
     no pide ninguno MIENTRAS la Zona pueda atender; si no puede, Juan sigue como antes (nadie se queda sin seguimiento).
     Aquí la Zona se simula con el gancho ``_zona_atiende_los_seguimientos`` (su lógica real se prueba en
     ``dcasa_zona_ataque``)."""
@@ -238,7 +238,7 @@ class TestSeguimientosAutomaticosDeJuan(SeguimientoCase):
         conv = self.pregunta_y_bot_contesta()
         self.assertFalse(conv.seguimiento_proximo)
         self.assertEqual(conv._motivo_sin_seguimiento(panama(2026, 10, 9, 14, 6)),
-                         'Juan ya no hace seguimientos: los hace la Zona de Ataque')
+                         'Juan ya no hace seguimientos: los hace el Seguimiento de ventas')
         self.assertFalse(self.ajustes.como_json()['seguimiento']['activo'], 'el Worker también lo sabe')
 
     def test_apagado_pero_la_zona_no_puede_atender_juan_sigue_como_antes(self):

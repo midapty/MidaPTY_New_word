@@ -47,6 +47,7 @@ Módulo raíz del ERP de la tienda.
         'security/dcasa_roles.xml',
         'security/dcasa_reglas_ventas.xml',
         'security/dcasa_reglas_contables.xml',
+        'security/dcasa_reglas_compras.xml',
         'security/ir.model.access.csv',
         'data/res_company_data.xml',
         'data/descuento_data.xml',

@@ -27,6 +27,15 @@ COMPONENTES = {
     'upsell_carrito': 'usar_upsell_carrito',
     'resumen_carrito': 'usar_resumen_carrito',
     'envio_gratis': 'usar_envio_gratis',
+    # Urgencia (diciembre 2026): todo apagado de fábrica, uno por pieza.
+    'oferta_diaria': 'usar_oferta_diaria',
+    'insignias': 'usar_insignias',
+    'vende_rapido': 'usar_vende_rapido',
+    'promos': 'usar_promos',
+    'popup_salida': 'usar_popup_salida',
+    'recordatorio': 'usar_recordatorio',
+    'postcompra': 'usar_postcompra',
+    'mi_cuenta': 'usar_mi_cuenta',
 }
 
 
@@ -100,7 +109,74 @@ class DcasaImpulso(models.Model):
         'Envío gratis desde ($)', digits=(10, 2), tracking=True,
         help='La compra (sin ITBMS y sin el envío) tiene que pasar de este monto. 0 = no hay umbral y la barra no sale.')
 
+    # --- Urgencia y compra por impulso (todo apagado de fábrica) ----------------------------------------------------
+    usar_oferta_diaria = fields.Boolean(
+        'Oferta del día', tracking=True,
+        help='Cada día un producto (o varios) de tu lista baja de precio DE VERDAD hasta las 11:59 p. m. de Panamá y '
+             'el reloj cuenta hasta ese momento. Al día siguiente vuelve su precio y entra el siguiente. Apagada de '
+             'fábrica: la enciendes tú.')
+    oferta_diaria_pct = fields.Float('Descuento de la oferta del día (%)', digits=(5, 1), default=10.0, tracking=True)
+    oferta_diaria_cuantas = fields.Integer('Productos en oferta cada día', default=1)
+    oferta_diaria_producto_ids = fields.Many2many(
+        'product.template', 'dcasa_impulso_oferta_diaria_rel', 'impulso_id', 'producto_id',
+        string='Productos que rotan', help='Entran uno a uno, día por día, en este orden de rotación. Solo los '
+                                           'publicados; el que ya esté en otra rebaja vigente se salta.')
+    usar_insignias = fields.Boolean(
+        'Insignias: Oferta, Nuevo, Más vendido, Últimas unidades', tracking=True,
+        help='Cada una sale solo con su dato real: Oferta (precio de lista mayor que el cobrado), Nuevo (creado en los '
+             'últimos días configurados), Más vendido (ventas reales) y Últimas unidades (inventario confiable).')
+    minimo_mas_vendido = fields.Integer(
+        'Unidades vendidas para «Más vendido»', default=5,
+        help='Un producto lleva «Más vendido» si está entre los más vendidos y suma al menos estas unidades en los días '
+             'de «Lo más vendido». Con 0 nunca sale.')
+    inventario_confiable = fields.Boolean(
+        'Mi inventario está al día', tracking=True,
+        help='Marca esta casilla solo si las existencias del sistema son de fiar. Sin ella, «Últimas unidades» no sale '
+             'nunca, aunque esté encendida.')
+    usar_vende_rapido = fields.Boolean(
+        '«Se vende rápido» (con ventas reales)', tracking=True,
+        help='Sale en un producto solo si se vendieron al menos las unidades de abajo en los días de abajo (pedidos '
+             'confirmados de la tienda).')
+    vende_rapido_unidades = fields.Integer('Unidades vendidas para «Se vende rápido»', default=5)
+    vende_rapido_dias = fields.Integer('En cuántos días', default=7)
+    usar_promos = fields.Boolean(
+        'Promos «Lleva 3, paga 2» (y 2x1)', tracking=True,
+        help='Reglas que tú defines abajo. El descuento lo calcula el sistema, se ve en el carrito y queda en el pedido '
+             'y la factura como una línea.')
+    promo_ids = fields.One2many('dcasa.impulso.promo', 'impulso_id', 'Promos')
+    usar_popup_salida = fields.Boolean(
+        'Aviso al salir (computadora)', tracking=True,
+        help='Cuando alguien en computadora va a cerrar la pestaña, una vez por visita, le recuerda su carrito o una '
+             'oferta que sigue vigente. Sin carrito ni oferta real, no sale.')
+    usar_recordatorio = fields.Boolean(
+        'Recordatorio de carrito en la página', tracking=True,
+        help='A quien dejó productos en su carrito y sigue navegando, una barra le dice qué le espera. Solo datos de su '
+             'carrito real.')
+    recordatorio_minutos = fields.Integer('Minutos sin tocar el carrito antes de recordar', default=5)
+    usar_postcompra = fields.Boolean(
+        'Oferta de un clic tras la compra', tracking=True,
+        help='En la pantalla de «Gracias por tu compra», complementos de lo que compró, para sumarlos con un clic en un '
+             'pedido nuevo que ya trae su dirección.')
+    usar_mi_cuenta = fields.Boolean(
+        'Mi cuenta: ofertas y puntos', tracking=True,
+        help='En el inicio de Mi cuenta, las ofertas que están vigentes y los puntos del socio (solo si el programa '
+             'de puntos ya tiene sus cifras).')
+
     _sitio_unico = models.Constraint('unique(website_id)', 'Cada sitio tiene una sola tienda de impulso.')
+
+    @api.constrains('oferta_diaria_pct', 'oferta_diaria_cuantas', 'minimo_mas_vendido', 'vende_rapido_unidades',
+                    'vende_rapido_dias', 'recordatorio_minutos')
+    def _check_urgencia(self):
+        for registro in self:
+            if not 0 < registro.oferta_diaria_pct < 90:
+                raise ValidationError(self.env._('El descuento de la oferta del día va de más de 0 a menos de 90 %.'))
+            if not 1 <= registro.oferta_diaria_cuantas <= 6:
+                raise ValidationError(self.env._('Los productos en oferta cada día van de 1 a 6.'))
+            if registro.minimo_mas_vendido < 0 or registro.vende_rapido_unidades < 1 or not 1 <= registro.vende_rapido_dias <= 90:
+                raise ValidationError(self.env._(
+                    'Revisa los números de «Más vendido» y «Se vende rápido» (días de 1 a 90, al menos 1 unidad).'))
+            if not 1 <= registro.recordatorio_minutos <= 1440:
+                raise ValidationError(self.env._('Los minutos del recordatorio van de 1 a 1440.'))
 
     @api.constrains('envio_gratis_desde', 'dias_mas_vendidos', 'dias_nuevos', 'max_por_seccion', 'minimo_tambien')
     def _check_numeros(self):
@@ -126,10 +202,14 @@ class DcasaImpulso(models.Model):
     def write(self, vals):
         resultado = super().write(vals)
         self._avisar_borde()
+        if {'activo', 'usar_oferta_diaria', 'oferta_diaria_pct', 'oferta_diaria_cuantas',
+                'oferta_diaria_producto_ids'} & set(vals):
+            self._oferta_diaria_sincronizar()
         return resultado
 
     def unlink(self):
         self._avisar_borde()
+        self._oferta_diaria_apagar()
         return super().unlink()
 
     @api.model

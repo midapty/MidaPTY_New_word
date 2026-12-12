@@ -449,7 +449,7 @@ class TestAvisosALaPersona(LoteIaCase):
         chat, texto = enviados[0]
         self.assertEqual(chat, '111')
         self.assertEqual(texto, '☀️ Sofía te armó la lista de hoy: 2 clientes nuevos por revisar. Nada sale hasta '
-                                'que la apruebes tú. Ábrela en CRM › Zona de Ataque › Envío masivo.')
+                                'que la apruebes tú. Ábrela en CRM › Seguimiento de ventas › Envío masivo.')
         self.assertEqual((lote.persona_id, self.envios()), (self.persona, []))
 
     def test_con_un_solo_cliente_lo_dice_en_singular_y_sin_clientes_no_avisa(self):
@@ -480,7 +480,7 @@ class TestAvisosALaPersona(LoteIaCase):
         self.revisar_y_pasar()
         pasos = [(chat, texto) for chat, texto in enviados if 'pasó' in texto]
         self.assertEqual(len(pasos), len({self.caso_de(p1).persona_id, self.caso_de(p2).persona_id}), 'una por persona')
-        self.assertTrue(all(texto.startswith('📥 Sofía pasó ') and 'a tu cola de la Zona de Ataque' in texto
+        self.assertTrue(all(texto.startswith('📥 Sofía pasó ') and 'a tu cola del Seguimiento de ventas' in texto
                             for _chat, texto in pasos))
         total = sum(int(texto.split('pasó ')[1].split(' ')[0]) for _chat, texto in pasos)
         self.assertEqual(total, 2)

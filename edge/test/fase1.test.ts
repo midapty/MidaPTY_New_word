@@ -86,10 +86,11 @@ describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
     expect(html).not.toContain("wa.me");
     expect(html).not.toMatch(/D'CASA|Baby Caleb|6000/);
     expect(html).not.toMatch(/gradient/i);
-    // Marca Tommalo (docs/MARCA_MIDAPTY.md, 2026-11-19): crema, letra navy, botón naranja con letra navy; nada del
-    // azul, del amarillo ni de las letras de la tienda.
-    expect(html).toContain("background:#FAFAFA");
-    expect(html).toMatch(/background:#D4D4D4;color:#262626/);
+    // Marca aprobada (docs/MARCA_MIDAPTY.md): marino y dorado, Poppins y el logo; nada del azul, del amarillo ni de las
+    // letras del molde (el detalle está en marca-paginas.test.ts).
+    expect(html).toContain("#0F1E3D");
+    expect(html).toContain("#C9A227");
+    expect(html).toContain("<svg");
     expect(html).not.toMatch(/1340B1|FED00F|0B2160|Anton|Oswald|uppercase/i);
   });
 

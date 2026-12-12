@@ -8,7 +8,7 @@
  *  - Si Gerencia todavía no puso las cifras de la comisión, se dice («Gerencia aún no configura la comisión») y no se
  *    muestra ningún 0.
  *  - Gerencia que no es persona de la Zona no tiene cifras propias: se le dice dónde están las de todas.
- * La pantalla de Gerencia (CRM › Zona de Ataque › Resultados) es otra pieza y no se toca.
+ * La pantalla de Gerencia (CRM › Seguimiento de ventas › Resultados) es otra pieza y no se toca.
  */
 import { Component, onMounted, useEnv, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";

@@ -89,7 +89,7 @@ COMUN_JS = ESPERAR_JS + r"""
             // Todos del mismo color (pedido del jefe, 2026-10-16): el botón principal de Tommalo, naranja con letra
             // navy; «¿Qué necesito hacer?» va de contorno.
             if (!boton.classList.contains('o_dcasa_inicio_guia')) {
-                igual(getComputedStyle(boton).backgroundColor, 'rgb(243, 227, 166)', `${que}: «${nombre}», naranja`);
+                igual(getComputedStyle(boton).backgroundColor, 'rgb(201, 162, 39)', `${que}: «${nombre}», naranja`);
                 igual(getComputedStyle(boton).color, 'rgb(15, 30, 61)', `${que}: «${nombre}», con letra navy`);
             }
             (filas[Math.round(c.top)] ||= []).push(boton);
@@ -162,8 +162,8 @@ class TestInicioTableroCodigo(TransactionCase):
 
     def test_la_plantilla_conserva_lo_de_siempre_y_suma_lo_nuevo(self):
         xml = (FUENTES / 'xml' / 'inicio.xml').read_text(encoding='utf-8')
-        # El orden de siempre: saludo, accesos, paneles, avisos, ventas, cifras, gráficas, aplicaciones.
-        orden = ['o_dcasa_inicio_hero', 'class="o_dcasa_atajos"', 'class="o_dcasa_listas"', 'class="o_dcasa_atencion"',
+        # El orden de siempre: saludo, accesos, paneles, ventas, cifras, gráficas, aplicaciones.
+        orden = ['o_dcasa_inicio_hero', 'class="o_dcasa_atajos"', 'class="o_dcasa_listas"',
                  'class="o_dcasa_ventas"', 'class="o_dcasa_cifras"', 'class="o_dcasa_inicio_fila"',
                  'class="o_dcasa_apps"']
         posiciones = [xml.index(trozo) for trozo in orden]
@@ -237,7 +237,7 @@ class TestInicioTableroEnElNavegador(VentasMixin, HttpCase):
             primero.appendChild(numero);
             const cajaNumero = numero.getBoundingClientRect();
             const cajaAcceso = primero.getBoundingClientRect();
-            igual(getComputedStyle(numero).backgroundColor, 'rgb(243, 227, 166)', 'el número, en el naranja');
+            igual(getComputedStyle(numero).backgroundColor, 'rgb(201, 162, 39)', 'el número, en el naranja');
             igual(getComputedStyle(numero).color, 'rgb(15, 30, 61)', 'con letra navy');
             igual(getComputedStyle(primero).backgroundColor, 'rgb(255, 255, 255)', 'sobre la superficie del acceso');
             if (getComputedStyle(numero).position !== 'absolute' || cajaNumero.right > cajaAcceso.right
@@ -409,7 +409,7 @@ class TestInicioTableroEnElNavegador(VentasMixin, HttpCase):
             // Los bloques de abajo: siete barras (la de hoy, resaltada) y las barras finas de proporción.
             igual(todos('.o_dcasa_semana .o_dcasa_grafico_barra').length, 7, 'las barras de la semana');
             igual(getComputedStyle(en('.o_dcasa_grafico_hoy .o_dcasa_grafico_relleno')).backgroundColor,
-                  'rgb(243, 227, 166)', 'la barra de hoy, en el naranja de la marca');
+                  'rgb(201, 162, 39)', 'la barra de hoy, en el naranja de la marca');
             if (parseFloat(getComputedStyle(en('.o_dcasa_grafico_relleno')).borderTopLeftRadius) < 4) {
                 throw new Error('las barras van redondeadas');
             }

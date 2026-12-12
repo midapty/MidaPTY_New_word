@@ -814,7 +814,7 @@ class TestMisResultadosEnElNavegador(FuncionesCase):
             await esperar(() => tarjetas().length >= 1, 'la cola');
             await clic('.o_za_pestana[data-funcion=resultados]');
             const aviso = await esperar(() => document.querySelector('.o_za_mr_sin_persona'), 'el aviso para Gerencia');
-            if (!texto(aviso).includes('CRM › Zona de Ataque › Resultados')) { throw new Error('Aviso: ' + texto(aviso)); }
+            if (!texto(aviso).includes('CRM › Seguimiento de ventas › Resultados')) { throw new Error('Aviso: ' + texto(aviso)); }
             if (document.querySelector('.o_za_mr_estrellas')) { throw new Error('Gerencia no tiene cifras propias'); }
             sinErrores();
         """, login=GERENTE, timeout=240)

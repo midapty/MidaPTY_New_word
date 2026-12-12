@@ -708,7 +708,7 @@ class TestRutasDeLosAvisos(PushComun, HttpCase):
         self.assertEqual((manifiesto['start_url'], manifiesto['scope'], manifiesto['display']),
                          ('/choferes', '/choferes', 'standalone'))
         self.assertTrue(manifiesto['start_url'].startswith(manifiesto['scope']))
-        self.assertEqual((manifiesto['theme_color'], manifiesto['lang']), ('#1340B1', 'es'))
+        self.assertEqual((manifiesto['theme_color'], manifiesto['lang']), ('#0F1E3D', 'es'))
         self.assertIn('Mis entregas', manifiesto['name'])
         propositos = {(i['sizes'], i['purpose']) for i in manifiesto['icons']}
         self.assertTrue({('192x192', 'any'), ('512x512', 'any'), ('512x512', 'maskable')} <= propositos)
@@ -749,22 +749,22 @@ class TestRutasDeLosAvisos(PushComun, HttpCase):
         self.assertNotIn(self.privada_vapid, respuesta.text)
         self.assertNotRegex(respuesta.text, r'\beval\(|innerHTML|document\.write')
 
-    def test_los_iconos_son_del_azul_marino_de_la_marca_y_el_dorado_no_toca_el_blanco(self):
+    def test_los_iconos_son_del_azul_de_la_marca_y_el_amarillo_solo_toca_el_azul(self):
         for nombre in ('chofer-192.png', 'chofer-512.png', 'chofer-maskable-512.png', 'chofer-apple-180.png'):
             with self.subTest(nombre):
                 contenido = self.url_open(f'/dcasa_choferes/static/src/img/{nombre}').content
                 imagen = Image.open(io.BytesIO(contenido)).convert('RGB')
                 colores = {color for _, color in imagen.getcolors(maxcolors=10_000) or []}
                 self.assertIn((15, 30, 61), colores)
-                self.assertIn((201, 162, 39), colores)
+                self.assertIn((243, 227, 166), colores)
                 ancho, alto = imagen.size
                 pixeles = imagen.load()
                 for y in range(alto):
                     for x in range(ancho):
-                        if pixeles[x, y] != (201, 162, 39):
+                        if pixeles[x, y] != (243, 227, 166):
                             continue
                         for dx in (-1, 0, 1):
                             for dy in (-1, 0, 1):
                                 if 0 <= x + dx < ancho and 0 <= y + dy < alto:
                                     self.assertNotEqual(pixeles[x + dx, y + dy], (255, 255, 255),
-                                                        'el dorado nunca toca el blanco')
+                                                        'el amarillo nunca toca el blanco')

@@ -129,7 +129,7 @@
 
     .o_dcasa_ico { width: 18px; height: 18px; }
     &:hover { background: var(--dc-naranja-puntero); color: var(--dc-en-naranja); }
-    &:active, &.show { background: var(--dc-naranja-pulsado); color: var(--dc-en-naranja); }
+    &:active, &.show { background: var(--dc-naranja-puntero); color: var(--dc-en-naranja); box-shadow: inset 0 2px 0 rgba(15, 30, 61, .22); }
     &:focus-visible { outline: 2px solid var(--dc-barra-texto); outline-offset: 2px; box-shadow: none; }
 }
 

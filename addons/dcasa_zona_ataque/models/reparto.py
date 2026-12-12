@@ -1,4 +1,4 @@
-"""La persona de la Zona de Ataque no entra al reparto de las vendedoras."""
+"""La persona del Seguimiento de ventas no entra al reparto de las vendedoras."""
 from odoo import api, models
 
 

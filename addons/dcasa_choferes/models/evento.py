@@ -26,7 +26,7 @@ TIPOS = [
     ('sin_tomar', 'Nadie la tomó: se avisó a Bodega'),
     ('manda', 'La Zona o Gerencia la mandó al chofer'),
 ]
-ORIGENES = [('chofer', 'El chofer'), ('gerencia', 'Gerencia'), ('zona', 'La Zona de Ataque'), ('sistema', 'El sistema')]
+ORIGENES = [('chofer', 'El chofer'), ('gerencia', 'Gerencia'), ('zona', 'El Seguimiento de ventas'), ('sistema', 'El sistema')]
 
 
 class DcasaChoferEvento(models.Model):
@@ -44,7 +44,7 @@ class DcasaChoferEvento(models.Model):
     origen = fields.Selection(ORIGENES, 'Quién lo hizo', required=True, readonly=True)
     chofer_id = fields.Many2one('dcasa.chofer', 'Chofer', readonly=True, ondelete='restrict', index='btree_not_null')
     usuario_id = fields.Many2one('res.users', 'Persona del panel', readonly=True, ondelete='restrict',
-                                 help='Quien lo hizo desde el panel (Gerencia o la Zona de Ataque).')
+                                 help='Quien lo hizo desde el panel (Gerencia o el Seguimiento de ventas).')
     nota = fields.Text('Nota', readonly=True)
     foto = fields.Binary('Foto', attachment=True, readonly=True, copy=False, groups='stock.group_stock_user')
 

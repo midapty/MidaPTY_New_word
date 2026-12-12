@@ -5,7 +5,7 @@ Una fila por **salida de bodega a domicilio** (una venta con dos salidas tiene d
 * ``pendiente``: va a domicilio, pero la salida todavía no está lista o el pedido no está pagado completo. No se ve.
 * ``disponible``: **la salida de bodega está lista y el pedido pagado completo** (decisión de la dueña, 2026-12-10; el
   mismo criterio del panel de Bodega: ``dcasa.bodega``). Los choferes la ven (zona, kilómetros y qué lleva, sin
-  dinero) y uno la toma; Gerencia o la persona de la Zona de Ataque también pueden asignarla. Bodega puede despachar
+  dinero) y uno la toma; Gerencia o la persona del Seguimiento de ventas también pueden asignarla. Bodega puede despachar
   sin chofer: entonces queda ``cancelada`` («ya no hace falta»).
 * ``tomada``: un chofer la tiene; solo él ve la dirección, el teléfono y las rutas.
 * ``entregada``, ``no_estuvo``, ``devuelta``: cómo salió el viaje, con nota y foto. «Se devolvió» avisa a Bodega y a
@@ -52,7 +52,7 @@ class TopeDePedidos(UserError):
 
 
 def puede_asignar(env):
-    """Gerencia, administradores y la persona de la Zona de Ataque (y el servidor): quienes asignan, sueltan y vuelven a
+    """Gerencia, administradores y la persona del Seguimiento de ventas (y el servidor): quienes asignan, sueltan y vuelven a
     ofrecer una entrega. Una vendedora no."""
     return env.su or env.user._dcasa_es_gerencia() or env.user.has_group(GRUPO_ZONA)
 

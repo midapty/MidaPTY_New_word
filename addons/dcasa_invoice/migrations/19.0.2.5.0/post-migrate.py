@@ -30,7 +30,7 @@ TEXTOS_MOLDE = {
 def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     for empresa in env['res.company'].search([]):
-        cambios = {campo: TEXTOS_INICIALES[campo] for campo, viejo in TEXTOS_MOLDE.items() if empresa[campo] == viejo}
+        cambios = {campo: TEXTOS_INICIALES.get(campo, False) for campo, viejo in TEXTOS_MOLDE.items() if empresa[campo] == viejo}
         if cambios:
             empresa.write(cambios)
             _logger.info('Empresa %s: textos nuevos del comprobante en %s.', empresa.id, ', '.join(cambios))

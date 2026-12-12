@@ -63,7 +63,7 @@ FILAS_DE_LISTA = 5
 # Lo que se lee de cada entrega para su fila del panel «Entregas pendientes» (``_fila_de_entrega``).
 CAMPOS_DE_ENTREGA = ['name', 'partner_id', 'origin', 'scheduled_date', 'state']
 # La etiqueta de origen en las listas del Inicio (las de la tienda no llevan: son todas de una vendedora).
-ORIGEN_EN_LA_LISTA = {'chatbot': 'Chatbot', 'web': 'Web', 'zona': 'Zona de Ataque'}
+ORIGEN_EN_LA_LISTA = {'chatbot': 'Chatbot', 'web': 'Web', 'zona': 'Seguimiento de ventas'}
 # «Lo más vendido»: los últimos 30 días corridos (más hoy).
 DIAS_DE_LO_MAS_VENDIDO = 30
 # Las bases de las ventas (``ventas_bases.py``). ``vendido`` es la de la vendedora (pedidos facturados por completo). El
@@ -450,13 +450,19 @@ class DcasaTablero(models.AbstractModel):
         de_contabilidad = {asiento.id: -(saldo or 0.0) for asiento, saldo in grupos}
         contables = round(sum(de_contabilidad.values()), 2)
         # Lo que la factura cobra pero no es ingreso (el envío, con su cuenta de pasivo puesta) no es diferencia.
+        # El Inicio ya no cuenta el envío (``fila['envio']``); Contabilidad sí lo cuenta si NO fue a la cuenta de los
+        # envíos por pagar (por ejemplo, un flete escrito a mano en una factura). Solo ese pedazo vuelve a sumar.
         fuera = self._fuera_de_ingresos([fila['id'] for fila in filas])
-        diferencia = round(contables - (sin_itbms - sum(fuera.get(fila['id'], 0.0) for fila in filas)), 2)
+        sumo_de_vuelta = {fila['id']: 0.0 for fila in filas}
+        for fila in filas:
+            sumo_de_vuelta[fila['id']] += fila.get('envio', 0.0) - fuera.get(fila['id'], 0.0)
+        diferencia = round(contables - (sin_itbms + sum(sumo_de_vuelta.values())), 2)
         if abs(diferencia) < 0.01:
             return None
         del_inicio = {}
         for fila in filas:
-            del_inicio[fila['id']] = del_inicio.get(fila['id'], 0.0) + fila['sin_itbms'] - fuera.get(fila['id'], 0.0)
+            del_inicio[fila['id']] = (del_inicio.get(fila['id'], 0.0) + fila['sin_itbms']
+                                      + fila.get('envio', 0.0) - fuera.get(fila['id'], 0.0))
         explican = sorted(asiento for asiento in set(de_contabilidad) | set(del_inicio)
                           if abs(de_contabilidad.get(asiento, 0.0) - del_inicio.get(asiento, 0.0)) >= 0.005)
         return {
@@ -474,8 +480,8 @@ class DcasaTablero(models.AbstractModel):
         """Las cotizaciones abiertas, con las más antiguas primero para cerrarlas.
 
         * ``en_linea=False``: las de la tienda (las arma una vendedora).
-        * ``en_linea=True``: las del chatbot (Juan), las de la página web y las que arma el agente de la Zona de
-          Ataque, en su propio panel (nunca en el de la tienda física). Un carrito vacío o de un visitante que no se
+        * ``en_linea=True``: las del chatbot (Juan), las de la página web y las que arma el agente del Seguimiento de
+          ventas, en su propio panel (nunca en el de la tienda física). Un carrito vacío o de un visitante que no se
           identificó (el cliente «público» del sitio) no es una cotización: no sale.
         """
         Order = self.env['sale.order']
@@ -488,7 +494,7 @@ class DcasaTablero(models.AbstractModel):
             titulo = self.env._('Cotizaciones del chatbot, la web y la Zona')
         else:
             abiertas.append(('dcasa_origen', '=', 'vendedora'))
-            titulo = self.env._('Cotizaciones abiertas en tienda')
+            titulo = self.env._('Cotizaciones abiertas')
         total = Order.search_read(abiertas, ['amount_untaxed', 'amount_total'])
         filas = Order.search_read(abiertas, ['name', 'partner_id', 'amount_total', 'user_id', 'date_order',
                                              'dcasa_origen'],
@@ -501,7 +507,7 @@ class DcasaTablero(models.AbstractModel):
             'filas': [{
                 'id': o['id'], 'nombre': o['name'], 'cliente': o['partner_id'] and o['partner_id'][1] or '',
                 'total': o['amount_total'], 'vendedora': o['user_id'] and o['user_id'][1] or '',
-                # De dónde salió: «Chatbot» (la armó Juan), «Web» o «Zona de Ataque»; en la lista de la tienda, nada.
+                # De dónde salió: «Chatbot» (la armó Juan), «Web» o «Seguimiento de ventas»; en la lista de la tienda, nada.
                 'origen': ORIGEN_EN_LA_LISTA.get(o['dcasa_origen'], ''),
                 'origen_clave': o['dcasa_origen'] if o['dcasa_origen'] in ORIGEN_EN_LA_LISTA else '',
                 'dias': max((hoy - fields.Datetime.context_timestamp(self, o['date_order']).date()).days, 0)
@@ -523,7 +529,13 @@ class DcasaTablero(models.AbstractModel):
         abiertas = [('state', 'in', ('draft', 'sent')), ('website_id', '=', False)]
         if propio:
             vendido = Order._dcasa_dominio_vendido(desde=hoy, hasta=hoy, vendedor=self.env.uid)
-            ventas = Order.search_read(vendido, ['amount_untaxed', 'amount_tax', 'amount_total'])
+            ventas_pedidos = Order.search(vendido)
+            ventas = ventas_pedidos.read(['amount_untaxed', 'amount_tax', 'amount_total'])
+            # El envío no es venta (la dueña, 2026-12-10): ni en la cifra de la vendedora.
+            envios = ventas_pedidos._dcasa_envio_sin_itbms() if self.env.company.dcasa_ventas_sin_envio else {}
+            for v in ventas:
+                v['amount_untaxed'] -= envios.get(v['id'], 0.0)
+                v['amount_total'] -= envios.get(v['id'], 0.0)
             cuantas = len(ventas)
             datos['cifras'].append({
                 'clave': 'ventas_hoy', 'titulo': 'Vendido hoy', 'formato': 'moneda', 'nota': 'sin ITBMS',

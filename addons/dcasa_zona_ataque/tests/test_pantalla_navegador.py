@@ -39,7 +39,7 @@ class TestLaColaEnElNavegador(PantallaCase):
             await esperar(() => tarjetas().length === 4, 'las cuatro de Pamela');
             sinErrores();
             // La marca y las cifras de arriba
-            if (!texto(document.querySelector('.o_za_encabezado h1')).toUpperCase().includes('ZONA DE ATAQUE')) { throw new Error('Falta el título'); }
+            if (!texto(document.querySelector('.o_za_encabezado h1')).toUpperCase().includes('SEGUIMIENTO DE VENTAS')) { throw new Error('Falta el título'); }
             const rojo = document.querySelector('.o_za_boton_rojo');
             if (!visible(rojo) || !texto(rojo).includes('Pausar la Zona')) { throw new Error('Falta el botón rojo'); }
             // Lo que más urge arriba: primero quien contestó, en su sección aparte y con su aviso

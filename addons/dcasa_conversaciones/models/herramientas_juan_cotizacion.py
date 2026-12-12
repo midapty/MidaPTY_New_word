@@ -229,13 +229,13 @@ class BrianHerramientasJuanCotizacion(models.AbstractModel):
             self._j_con_unidades_reales(fila, plantilla, linea.product_id)
             papel = linea._dcasa_combo_en_papel()
             if papel:
-                # Combo cama + colchón (dcasa_catalogo): Juan dice lo mismo que el PDF que manda (decisión de la dueña,
+                # Combo (dcasa_catalogo): Juan dice lo mismo que el PDF que manda (decisión de la dueña,
                 # 2026-10-23): el colchón a su precio normal y el descuento del combo aparte. No calcula nada.
                 fila['precio_unitario_texto'] = P.precio_texto(papel['precio'], mas_itbms)
                 fila['subtotal_texto'] = _dinero(papel['importe'])
-                fila['combo'] = f'Descuento combo cama + colchón: −{_dinero(papel["descuento"])}'
+                fila['combo'] = f'Descuento del combo: −{_dinero(papel["descuento"])}'
             elif linea.dcasa_combo_con_precio and linea.dcasa_combo_ahorro > 0:
-                fila['combo'] = 'Combo cama + colchón'
+                fila['combo'] = 'Combo'
             promocion = linea._dcasa_par_etiqueta()
             if promocion:
                 # La promoción por pares (dcasa_catalogo): «Promoción: 2 cajas por $35.00» en la línea del par y «Caja

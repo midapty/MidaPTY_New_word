@@ -1,4 +1,4 @@
-"""Reglas FIJAS de la Zona de Ataque: funciones PURAS (sin base de datos, sin reloj, sin IA).
+"""Reglas FIJAS del Seguimiento de ventas: funciones PURAS (sin base de datos, sin reloj, sin IA).
 
 Todo lo que decide Sofía (a quién pasar, a quién descartar), el orden de la cola y la firma de los mensajes sale de aquí
 y de hechos que Odoo ya sabe. Se prueba entero y se puede explicar a la dueña. Ver ``docs/ZONA_DE_ATAQUE.md``.
@@ -53,7 +53,7 @@ FILTROS_DE_LA_COLA = ('mios', 'por_escribir', 'todos', 'respondieron', 'ya_escri
                       'apartados', 'sin_seguimiento', 'esperan_persona', 'libres')
 # Cuántas horas se espera la respuesta de un cliente al que ya se le escribió por el QR antes de poder hacerle el primer
 # seguimiento (y de volver a ponerlo entre «Por escribir»). La dueña (2026-12-10): «esperar 30 días es mucho para
-# vender»; el primer seguimiento a los 2 días y el segundo a los 3 días del primero. Los Ajustes de la Zona (horas de
+# vender»; el primer seguimiento a los 2 días y el segundo a los 3 días del primero. Los Ajustes del seguimiento (horas de
 # los seguimientos) mandan si tienen un número.
 HORAS_DEL_PRIMER_SEGUIMIENTO = 48
 HORAS_DEL_SEGUNDO_SEGUIMIENTO = 72
@@ -238,7 +238,7 @@ def interes_de(temperatura):
 # tiene no puede esperar a que se le acabe el tiempo. Un día y no más: «hoy» y «mañana».
 DIAS_POR_VENCER = 1
 VENCE_HOY, VENCE_MANANA = 'hoy', 'manana'
-# De cuánto es el escalón de fábrica (Ajustes de la Zona › peso_vence_pronto): la misma escala de los otros dos pesos
+# De cuánto es el escalón de fábrica (Ajustes del seguimiento › peso_vence_pronto): la misma escala de los otros dos pesos
 # (1.0). Es un peso relativo del algoritmo, no una cifra de negocio; la dueña lo cambia (0 = apagado).
 PESO_VENCE_PRONTO_DE_FABRICA = 1.0
 MAX_PESO_VENCE_PRONTO = 10.0

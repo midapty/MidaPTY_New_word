@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- El Inicio: «Nueva venta» es el botón principal; «Nueva cotización» queda como el de antes, sin relleno. -->
+    <t t-inherit="dcasa_interfaz.Inicio" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('o_dcasa_nueva_cotizacion')]" position="before">
+            <button t-if="d.permisos.cotizar" class="btn btn-primary o_dcasa_nueva_venta" t-on-click="() => this.nuevaVenta()">
+                <i class="fa fa-plus me-2"/>Nueva venta
+            </button>
+        </xpath>
+        <xpath expr="//button[hasclass('o_dcasa_nueva_cotizacion')]" position="attributes">
+            <attribute name="class">btn btn-outline-primary o_dcasa_nueva_cotizacion</attribute>
+        </xpath>
+        <xpath expr="//button[hasclass('o_dcasa_registrar_cobro')]" position="attributes">
+            <attribute name="t-on-click">() => this.registrarCobroGuiado()</attribute>
+        </xpath>
+    </t>
+</templates>

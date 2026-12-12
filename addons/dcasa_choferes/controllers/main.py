@@ -449,12 +449,12 @@ class MisEntregas(http.Controller):
     def fachada(self, codigo, **_parametros):
         chofer, salida = self._con_sesion()
         if salida or _limite():
-            return request.make_response('Not Found', status=404, headers=_cabeceras(**{
+            return request.make_response('No encontrado', status=404, headers=_cabeceras(**{
                 'Content-Type': 'text/plain; charset=utf-8'}))
         entrega = self._pedido(codigo, chofer, mio=True)
         jpeg = entrega._fachada_jpeg() if entrega and entrega.estado == 'tomada' else None
         if not jpeg:
-            return request.make_response('Not Found', status=404, headers=_cabeceras(**{
+            return request.make_response('No encontrado', status=404, headers=_cabeceras(**{
                 'Content-Type': 'text/plain; charset=utf-8'}))
         return request.make_response(jpeg, headers=_cabeceras(**{
             'Content-Type': 'image/jpeg', 'Content-Disposition': 'inline; filename="casa.jpg"',

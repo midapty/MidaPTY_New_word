@@ -191,3 +191,11 @@ class AccountInvoiceReport(models.Model):
     _name = 'account.invoice.report'
     _inherit = ['account.invoice.report', 'dcasa.costo.cerrado']
     _dcasa_campos_costo = ('price_margin', 'inventory_value')
+
+
+class StockMove(models.Model):
+    """Lo que costó cada movimiento de inventario (precio unitario y valor): en una recepción es lo que cobró el
+    proveedor (auditoría de seguridad A1). Recibir y entregar siguen iguales: Odoo los lee por dentro."""
+    _name = 'stock.move'
+    _inherit = ['stock.move', 'dcasa.costo.cerrado']
+    _dcasa_campos_costo = ('price_unit', 'value')

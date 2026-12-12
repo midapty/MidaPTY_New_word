@@ -1,4 +1,4 @@
-"""La venta atribuida a la Zona de Ataque (la medición, después, lee de aquí), el origen «Zona de Ataque» de las
+"""La venta atribuida al Seguimiento de ventas (la medición, después, lee de aquí), el origen «Seguimiento de ventas» de las
 cotizaciones que arma su agente y el freno de cancelar con un comprobante de pago por validar."""
 from odoo import api, fields, models
 from odoo.exceptions import UserError
@@ -6,27 +6,27 @@ from odoo.exceptions import UserError
 from .reglas import GRUPOS_DE_LA_ZONA
 
 # El texto que ``cotizar`` pone en «Documento de origen» al armar la cotización (antes de que existiera la marca).
-ORIGEN_DE_LA_COTIZACION = 'Zona de Ataque'
+ORIGEN_DE_LA_COTIZACION = 'Seguimiento de ventas'
 
 
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
     dcasa_za_caso_id = fields.Many2one(
-        'dcasa.za.caso', 'Caso de la Zona de Ataque', readonly=True, copy=False, index='btree_not_null',
+        'dcasa.za.caso', 'Caso del Seguimiento de ventas', readonly=True, copy=False, index='btree_not_null',
         ondelete='set null', groups=GRUPOS_DE_LA_ZONA,
-        help='La venta que la Zona de Ataque cerró o en la que intervino. Lo marca el sistema, nunca a mano.')
+        help='La venta que el Seguimiento de ventas cerró o en la que intervino. Lo marca el sistema, nunca a mano.')
     # Aparte del caso, porque el caso también se anota en pedidos que ya existían (la tienda los armó y la Zona los
     # cerró): esos conservan su origen. Esta marca la pone solo ``cotizar`` al CREAR la cotización.
     dcasa_za_armada = fields.Boolean(
-        'La armó la Zona de Ataque', readonly=True, copy=False, index='btree_not_null',
-        help='La cotización la armó el agente de la Zona de Ataque con «cotizar». Por eso su origen es «Zona de '
-             'Ataque» y no sale en las cotizaciones de la tienda. Lo marca el sistema, nunca a mano. Duplicarla no '
+        'La armó el Seguimiento de ventas', readonly=True, copy=False, index='btree_not_null',
+        help='La cotización la armó el agente del Seguimiento de ventas con «cotizar». Por eso su origen es «Seguimiento de '
+             'ventas» y no sale en las cotizaciones de la tienda. Lo marca el sistema, nunca a mano. Duplicarla no '
              'copia la marca.')
 
     @api.depends('dcasa_za_armada')
     def _compute_dcasa_origen(self):
-        """«Zona de Ataque» para lo que armó su agente, salvo que sea del chatbot o de la web (esos orígenes mandan).
+        """«Seguimiento de ventas» para lo que armó su agente, salvo que sea del chatbot o de la web (esos orígenes mandan).
         Quien la cotiza sigue siendo la vendedora de la Zona (``user_id``): solo cambia de dónde salió."""
         super()._compute_dcasa_origen()
         for orden in self:
@@ -36,7 +36,7 @@ class SaleOrder(models.Model):
     @api.model
     def _dcasa_marcar_origen_zona(self):
         """Al instalar o actualizar: las cotizaciones que la Zona armó antes de que existiera este origen (salían con
-        «Vendedora» y caían en el panel de la tienda) pasan a «Zona de Ataque», y sus facturas con ellas.
+        «Vendedora» y caían en el panel de la tienda) pasan a «Seguimiento de ventas», y sus facturas con ellas.
 
         Se reconocen por el caso de la Zona y por el texto que ``cotizar`` les puso en «Documento de origen». Un pedido
         de la tienda que la Zona solo cerró lleva el caso pero otro origen: no se toca."""
@@ -66,8 +66,8 @@ class SaleOrder(models.Model):
         if pendientes:
             raise UserError(self.env._(
                 'No se puede cancelar %(pedidos)s: el cliente mandó un comprobante de pago y todavía está por validar '
-                'en Caja. Primero que Caja lo valide o lo rechace (Facturación › Clientes › Comprobantes de la '
-                'Zona); el comprobante no se pierde. Después ya se puede cancelar.',
+                'en Caja. Primero que Caja lo valide o lo rechace (Facturación › Clientes › Comprobantes del '
+                'seguimiento); el comprobante no se pierde. Después ya se puede cancelar.',
                 pedidos=', '.join(pendientes.orden_id.mapped('name'))))
         return super()._action_cancel()
 

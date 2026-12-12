@@ -1,5 +1,5 @@
 // Atender a un socio (Socios › Atender a un socio) — marca Tommalo: sistema plano, sin degradados ni sombras. Azul
-// #1340B1; el amarillo #FED00F solo SOBRE azul o navy (el botón «Buscar» de la cabecera, la etiqueta «Ojo»), nunca
+// #0F1E3D; el amarillo #FED00F solo SOBRE azul o navy (el botón «Buscar» de la cabecera, la etiqueta «Ojo»), nunca
 // sobre blanco. Anton en el título y en los puntos, Oswald en lo que destaca, Inter en el cuerpo. Se usa de pie en el
 // mostrador: letra grande, botones de 48 px, una columna en el celular y nada se sale del ancho.
 
@@ -16,8 +16,8 @@
 
 .o_dcasa_atender,
 .o_dcasa_dar_acceso {
-    --da-azul: var(--dc-azul-600, #1340B1);
-    --da-navy: var(--dc-azul-800, #0E2A6B);
+    --da-azul: var(--dc-azul-600, #0F1E3D);
+    --da-navy: var(--dc-azul-800, #0A152B);
     --da-amarillo: var(--dc-amarillo, #FED00F);
     --da-tinta: var(--dc-tinta, #0E1A33);
     --da-tinta-2: var(--dc-tinta-2, #44506A);
@@ -27,7 +27,7 @@
     --da-falta: var(--dc-falta, #8A4B00);
     --da-mal: #B42318;
     color: var(--da-tinta);
-    font-family: "Inter", system-ui, sans-serif;
+    font-family: "Poppins", system-ui, sans-serif;
     font-size: 16px;
     line-height: 1.5;
 
@@ -48,7 +48,7 @@
         text-decoration: none;
         cursor: pointer;
 
-        &:focus-visible { outline: 3px solid var(--dc-azul-300, #93AEEE); outline-offset: 2px; }
+        &:focus-visible { outline: 3px solid var(--dc-azul-300, #C5CCDA); outline-offset: 2px; }
         &[disabled] { opacity: .55; cursor: not-allowed; }
     }
 
@@ -81,7 +81,7 @@
         background: #FFFFFF;
         color: var(--da-tinta);
 
-        &:focus-visible { outline: 3px solid var(--dc-azul-300, #93AEEE); outline-offset: 2px; border-color: var(--da-azul); }
+        &:focus-visible { outline: 3px solid var(--dc-azul-300, #C5CCDA); outline-offset: 2px; border-color: var(--da-azul); }
     }
 }
 
@@ -104,16 +104,16 @@
     .o_da_cabecera_dentro { display: grid; gap: 12px; padding-top: 22px; padding-bottom: 24px; }
 
     .o_da_marca {
-        font-family: "Oswald", sans-serif;
+        font-family: "Poppins", sans-serif;
         font-weight: 600;
         letter-spacing: .14em;
         text-transform: uppercase;
         font-size: .8rem;
-        color: #C9D7FF;
+        color: #E2E4E8;
     }
 
     h1 {
-        font-family: "Anton", "Oswald", sans-serif;
+        font-family: "Poppins", sans-serif;
         font-weight: 400;
         text-transform: uppercase;
         font-size: clamp(2rem, 6vw, 2.6rem);
@@ -125,7 +125,7 @@
         display: grid;
         gap: 8px;
 
-        label { font-family: "Oswald", sans-serif; font-weight: 600; font-size: 1.15rem; color: #FFFFFF; margin: 0; }
+        label { font-family: "Poppins", sans-serif; font-weight: 600; font-size: 1.15rem; color: #FFFFFF; margin: 0; }
     }
 
     .o_da_buscar_fila { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
@@ -160,7 +160,7 @@
         background: var(--da-amarillo);
         color: var(--da-navy);
         font: inherit;
-        font-family: "Oswald", sans-serif;
+        font-family: "Poppins", sans-serif;
         font-weight: 600;
         font-size: 1.2rem;
         text-transform: uppercase;
@@ -171,7 +171,7 @@
         &[disabled] { opacity: .7; cursor: progress; }
     }
 
-    .o_da_ayuda { color: #DCE5FF; font-size: .9rem; margin: 0; }
+    .o_da_ayuda { color: #F4F5F8; font-size: .9rem; margin: 0; }
 
     // --- Cuerpo -----------------------------------------------------------------------------------------------------
     .o_da_cuerpo { display: grid; gap: 18px; padding-top: 20px; padding-bottom: 48px; }
@@ -188,12 +188,12 @@
     }
 
     .o_da_como {
-        h2 { font-family: "Oswald", "Inter", sans-serif; font-weight: 600; font-size: 1.25rem; color: var(--da-navy); }
+        h2 { font-family: "Poppins", sans-serif; font-weight: 600; font-size: 1.25rem; color: var(--da-navy); }
         ol { margin: 0; padding-left: 1.3rem; display: grid; gap: 6px; }
     }
 
     .o_da_nadie {
-        h2 { font-family: "Oswald", "Inter", sans-serif; font-weight: 600; font-size: 1.3rem; color: var(--da-navy); }
+        h2 { font-family: "Poppins", sans-serif; font-weight: 600; font-size: 1.3rem; color: var(--da-navy); }
         p { margin: 0; }
         label { font-weight: 700; margin: 0; }
     }
@@ -217,7 +217,7 @@
     .o_da_repetidas_chip {
         background: var(--da-amarillo);
         color: var(--da-navy);
-        font-family: "Oswald", sans-serif;
+        font-family: "Poppins", sans-serif;
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: .06em;
@@ -230,7 +230,7 @@
     .o_da_ficha_cabeza { display: grid; gap: 10px; }
 
     .o_da_nombre {
-        font-family: "Oswald", "Inter", sans-serif;
+        font-family: "Poppins", sans-serif;
         font-weight: 600;
         font-size: 1.6rem;
         line-height: 1.15;
@@ -287,7 +287,7 @@
     }
 
     .o_da_numero {
-        font-family: "Anton", "Oswald", sans-serif;
+        font-family: "Poppins", sans-serif;
         font-weight: 400 !important;
         font-size: 2rem;
         line-height: 1.1;
@@ -321,7 +321,7 @@
         border: 2px solid var(--da-azul);
         border-radius: 12px;
 
-        h3 { font-family: "Oswald", "Inter", sans-serif; font-weight: 600; font-size: 1.15rem; color: var(--da-navy); }
+        h3 { font-family: "Poppins", sans-serif; font-weight: 600; font-size: 1.15rem; color: var(--da-navy); }
         p { margin: 0; }
         label { font-weight: 700; margin: 0; }
         .o_da_boton { justify-self: start; }
@@ -362,7 +362,7 @@
         cursor: pointer;
 
         &:hover:not([disabled]) { background: var(--da-suave); }
-        &:focus-visible { outline: 3px solid var(--dc-azul-300, #93AEEE); outline-offset: 2px; }
+        &:focus-visible { outline: 3px solid var(--dc-azul-300, #C5CCDA); outline-offset: 2px; }
         &[disabled] { border-color: var(--dc-linea-fuerte, #CBD3E1); cursor: not-allowed; }
         &[disabled] .o_da_canal_icono,
         &[disabled] strong { color: var(--da-tinta-2); }
@@ -380,7 +380,7 @@
 
     .o_da_listo {
         margin: 0;
-        font-family: "Oswald", "Inter", sans-serif;
+        font-family: "Poppins", sans-serif;
         font-weight: 600;
         font-size: 1.3rem;
         color: var(--da-navy);
@@ -392,7 +392,7 @@
         border-radius: 12px;
         background: var(--da-azul);
         color: #FFFFFF;
-        font-family: "Anton", "Oswald", sans-serif;
+        font-family: "Poppins", sans-serif;
         font-size: clamp(2.4rem, 11vw, 3.6rem);
         letter-spacing: .08em;
         line-height: 1.1;

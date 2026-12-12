@@ -1,4 +1,4 @@
-"""Los ajustes de la Zona de Ataque: un solo registro, TODO vacío de fábrica (decisión de la dueña, 2026-12-06).
+"""Los ajustes del Seguimiento de ventas: un solo registro, TODO vacío de fábrica (decisión de la dueña, 2026-12-06).
 
 Aquí no hay cifras de negocio de fábrica: ni descuento, ni comisión, ni topes. Vacío (o 0) quiere decir «sin tope» o
 «usa lo de Juan» según el campo (la ayuda de cada uno lo dice). El botón rojo (``pausada``) lo pausan Gerencia y la
@@ -48,10 +48,10 @@ def es_agente(usuario):
 
 class ZaAjustes(models.Model):
     _name = 'dcasa.za.ajustes'
-    _description = 'Ajustes de la Zona de Ataque'
+    _description = 'Ajustes del Seguimiento de ventas'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
-    name = fields.Char('Nombre', default='Zona de Ataque', readonly=True)
+    name = fields.Char('Nombre', default='Seguimiento de ventas', readonly=True)
 
     # --- El botón rojo --------------------------------------------------------------------------------
     pausada = fields.Boolean(
@@ -106,7 +106,7 @@ class ZaAjustes(models.Model):
         help='Cuántas horas después del primero se puede hacer el segundo. Vacío (0) = 72 horas (3 días).')
     dias_vigencia_cotizacion = fields.Integer(
         'Días de vigencia de las cotizaciones de la Zona', tracking=True,
-        help='Cuántos días queda válida una cotización NUEVA que arma el agente de la Zona de Ataque con «cotizar» '
+        help='Cuántos días queda válida una cotización NUEVA que arma el agente del Seguimiento de ventas con «cotizar» '
              '(«Válida hasta» = hoy, hora de Panamá, más estos días). Vacío (0) = como hasta ahora: los días que '
              'traiga la empresa (Ventas › Ajustes › «Validez de la cotización»). Máximo 60. Solo cuenta para las que '
              'arma «cotizar»: no cambia las de la tienda, las de las vendedoras, las de Juan ni las de la web, y las '
@@ -198,11 +198,11 @@ class ZaAjustes(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         if len(vals_list) > 1 or self.sudo().search_count([]):
-            raise UserError(self.env._('Solo hay un registro de ajustes de la Zona de Ataque: edita el que ya existe.'))
+            raise UserError(self.env._('Solo hay un registro de ajustes del Seguimiento de ventas: edita el que ya existe.'))
         return super().create(vals_list)
 
     def unlink(self):
-        raise UserError(self.env._('Los ajustes de la Zona de Ataque no se borran: se editan.'))
+        raise UserError(self.env._('Los ajustes del Seguimiento de ventas no se borran: se editan.'))
 
     def write(self, vals):
         # El botón rojo solo cambia por sus botones (quién y cuándo lo pausó queda escrito): ni un formulario ni RPC.
@@ -213,7 +213,7 @@ class ZaAjustes(models.Model):
     @api.model
     def action_abrir(self):
         self.check_access('read')
-        return {'type': 'ir.actions.act_window', 'name': self.env._('Ajustes de la Zona de Ataque'),
+        return {'type': 'ir.actions.act_window', 'name': self.env._('Ajustes del Seguimiento de ventas'),
                 'res_model': self._name, 'res_id': self.obtener().id, 'view_mode': 'form', 'target': 'current'}
 
     # ------------------------------------------------------------------
@@ -318,7 +318,7 @@ class ZaAjustes(models.Model):
         self.env['dcasa.za.evento']._anotar(None, 'pausa', canal, motivo or self.env._('Botón rojo.'), quien)
         if aviso:
             self._avisar_a_gerencia(self.env._(
-                '🛑 %(quien)s pausó la Zona de Ataque. Nada de la Zona se envía hasta que Gerencia la reanude.',
+                '🛑 %(quien)s pausó el Seguimiento de ventas. Nada de la Zona se envía hasta que Gerencia la reanude.',
                 quien=quien.name))
         return True
 
@@ -329,7 +329,7 @@ class ZaAjustes(models.Model):
             return False
         self.sudo().write({'pausada': False, 'pausada_por': False, 'pausada_en': False, 'pausada_motivo': False})
         self.env['dcasa.za.evento']._anotar(None, 'reanuda', canal, self.env._('Se reanudó la Zona.'), usuario)
-        texto = self.env._('▶️ %s reanudó la Zona de Ataque.', usuario.name)
+        texto = self.env._('▶️ %s reanudó el Seguimiento de ventas.', usuario.name)
         if self._whatsapp_sigue_bloqueado():
             # Se puede reanudar con el botón de siempre, pero se dice claro que el número sigue bloqueado; y el
             # vigilante no la vuelve a pausar sola por el mismo bloqueo (la persona ya lo sabe).
@@ -349,7 +349,7 @@ class ZaAjustes(models.Model):
                 for enlace in Enlace.search([('activo', '=', True), ('user_id', 'in', gerencia.ids)], limit=10):
                     Enlace._enviar(enlace.chat_id, texto)
         except Exception:   # noqa: BLE001 — el aviso es un extra
-            _logger.warning('Zona de Ataque: no se pudo avisar a Gerencia por Telegram.', exc_info=True)
+            _logger.warning('Seguimiento de ventas: no se pudo avisar a Gerencia por Telegram.', exc_info=True)
 
     # ------------------------------------------------------------------
     # Si WhatsApp bloquea o limita el número: la Zona se pausa sola
@@ -361,7 +361,7 @@ class ZaAjustes(models.Model):
         try:
             return self.env['dcasa.conversacion']._dcasa_qr_estado()
         except Exception:   # noqa: BLE001 — sin saber, no se decide nada
-            _logger.warning('Zona de Ataque: no se pudo preguntar por el estado del puente.', exc_info=True)
+            _logger.warning('Seguimiento de ventas: no se pudo preguntar por el estado del puente.', exc_info=True)
             return None
 
     @api.private
@@ -424,7 +424,7 @@ class ZaAjustes(models.Model):
         fallar al vigilante."""
         lineas = [
             self.env._('🛑 WhatsApp bloqueó o limitó el número de seguimiento.'),
-            self.env._('La Zona de Ataque quedó en pausa: nada se envía ni se programa.') if pausada_ahora
+            self.env._('El Seguimiento de ventas quedó en pausa: nada se envía ni se programa.') if pausada_ahora
             else self.env._('La Zona ya estaba en pausa y sigue así.'),
             self.env._('Hace falta una persona: revisa el número en CRM › Conexiones (el puente no reintenta solo). '
                        'Cuando WhatsApp lo deje entrar otra vez, Gerencia reanuda la Zona con su botón.')]
@@ -443,14 +443,14 @@ class ZaAjustes(models.Model):
                             if Enlace._enviar(enlace.chat_id, texto):
                                 con_telegram |= enlace.user_id
                     except Exception:   # noqa: BLE001 — si Telegram falla, le toca la actividad
-                        _logger.warning('Zona de Ataque: no se pudo avisar del bloqueo por Telegram.', exc_info=True)
+                        _logger.warning('Seguimiento de ventas: no se pudo avisar del bloqueo por Telegram.', exc_info=True)
                 self.sudo().message_post(body=texto.replace('\n', '<br/>'), subtype_xmlid='mail.mt_note')
                 for usuario in destinatarios - con_telegram:
                     self.sudo().with_context(mail_activity_quick_update=True).activity_schedule(
                         'mail.mail_activity_data_todo', summary=self.env._('WhatsApp bloqueó o limitó el número'),
                         note=texto.replace('\n', '<br/>'), user_id=usuario.id)
         except Exception:   # noqa: BLE001 — el aviso es un extra
-            _logger.warning('Zona de Ataque: no se pudo avisar del bloqueo de WhatsApp.', exc_info=True)
+            _logger.warning('Seguimiento de ventas: no se pudo avisar del bloqueo de WhatsApp.', exc_info=True)
 
     @api.model
     def _cron_vigilar_bloqueo(self):
@@ -458,7 +458,7 @@ class ZaAjustes(models.Model):
         try:
             return self.obtener()._vigilar_bloqueo()
         except Exception:   # noqa: BLE001 — un fallo aquí no puede dejar al cron en rojo cada 5 minutos
-            _logger.exception('Zona de Ataque: falló la vigilancia del bloqueo de WhatsApp.')
+            _logger.exception('Seguimiento de ventas: falló la vigilancia del bloqueo de WhatsApp.')
             return None
 
     def action_pausar(self):
@@ -472,7 +472,7 @@ class ZaAjustes(models.Model):
     def action_reanudar(self):
         """Reanudar la Zona: solo Gerencia."""
         if not self.env.su and not es_gerencia(self.env.user):
-            raise AccessError(self.env._('Solo Gerencia reanuda la Zona de Ataque.'))
+            raise AccessError(self.env._('Solo Gerencia reanuda el Seguimiento de ventas.'))
         self.ensure_one()
         self._reanudar(self.env.user)
         return True

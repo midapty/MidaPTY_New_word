@@ -48,6 +48,8 @@
     .o_dcasa_msg_aviso { border-color: var(--dc-azul-600, #0f1e3d); color: var(--dc-azul-800, #1A1A1A); }
     .o_dcasa_msg_error { border-color: #C62828; color: #8E1B1B; }
 
+    .o_dcasa_ver_mas { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 0; flex-wrap: wrap; }
+    .o_dcasa_ver_mas_cuenta { color: #555; font-size: 0.9rem; }
     .o_dcasa_opciones { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
     .o_dcasa_opcion {
         width: 100%; text-align: left; min-height: 56px; padding: 10px 14px; border-radius: 12px;

@@ -167,7 +167,7 @@
                     <div t-if="state.devolviendo" class="o_za_devolver_caja">
                         <label for="o_za_nota" class="o_za_etiqueta">Nota para el asistente (si quieres)</label>
                         <textarea id="o_za_nota" class="form-control" rows="2" maxlength="300" t-model="state.nota"
-                                  placeholder="Ej.: me dijo que el viernes pasa por la tienda"/>
+                                  placeholder="Ej.: me dijo que el viernes paga"/>
                         <div class="o_za_devolver_botones">
                             <button type="button" class="o_za_btn o_za_primario o_za_confirmar_devolver" t-att-disabled="!!state.accionando" t-on-click="devolver">
                                 <i t-if="state.accionando === 'devolver'" class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/>

@@ -134,7 +134,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
     button:focus-visible,
     summary:focus-visible,
     select:focus-visible {
-        outline: 3px solid #1340B1;
+        outline: 3px solid #0F1E3D;
         outline-offset: 3px;
     }
 }
@@ -152,13 +152,13 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
     width: auto;
     margin: 0 0 .6rem;
     padding: 0;
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-weight: 500;
     font-size: .875rem;
     line-height: 1;
     letter-spacing: .08em;
     text-transform: uppercase;
-    color: #1340B1;
+    color: #0F1E3D;
 }
 
 .o_dcasa_combo_opciones {
@@ -192,13 +192,13 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
     }
 
     &:has(input:checked) {
-        border-color: #1340B1;
-        box-shadow: inset 0 0 0 1px #1340B1;
+        border-color: #0F1E3D;
+        box-shadow: inset 0 0 0 1px #0F1E3D;
         background: #EEF2FB;
     }
 
     &:has(input:focus-visible) {
-        outline: 3px solid #1340B1;
+        outline: 3px solid #0F1E3D;
         outline-offset: 3px;
     }
 }
@@ -216,14 +216,14 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
 }
 
 :is(.o_dcasa_combo_modo, .o_dcasa_colchon):has(input:checked) > :is(.o_dcasa_combo_marca, .o_dcasa_colchon_marca) {
-    border-color: #1340B1;
+    border-color: #0F1E3D;
 
     &::after {
         content: "";
         width: .625rem;
         height: .625rem;
         border-radius: 50%;
-        background: #1340B1;
+        background: #0F1E3D;
     }
 }
 
@@ -235,27 +235,27 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
 }
 
 .o_dcasa_combo_modo_titulo {
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-weight: 600;
     font-size: .9375rem;
     line-height: 1.1;
     letter-spacing: .05em;
     text-transform: uppercase;
-    color: #0E2A6B;
+    color: #0A152B;
 }
 
 .o_dcasa_combo_modo_precio {
     margin-top: .2rem;
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-weight: 600;
     font-size: 1.625rem;
     line-height: 1;
-    color: #1340B1;
+    color: #0F1E3D;
 }
 
 .o_dcasa_combo_modo .o_dcasa_mas_itbms {
     margin: .15rem 0 0;
-    font-family: 'Inter', sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: .75rem;
     font-weight: 500;
     line-height: 1.2;
@@ -286,7 +286,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
     margin-top: .875rem;
     padding: .9rem 1rem;
     border-radius: .875rem;
-    background: #0E2A6B;
+    background: #0A152B;
     color: #FFFFFF;
 
     p {
@@ -301,7 +301,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
 
 .o_dcasa_lleva_titulo {
     margin-bottom: .6rem !important;
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-weight: 500;
     font-size: .875rem;
     line-height: 1;
@@ -337,7 +337,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
 }
 
 .o_dcasa_lleva_mas {
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-weight: 600;
     font-size: 1.375rem;
     line-height: 1;
@@ -358,7 +358,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
     margin-top: .6rem !important;
 
     strong {
-        font-family: 'Oswald', sans-serif;
+        font-family: 'Poppins', sans-serif;
         font-weight: 600;
         font-size: 1.875rem;
         line-height: 1;
@@ -387,8 +387,8 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
     padding: .45rem .8rem;
     border-radius: 999px;
     background: #FED00F;
-    color: #0E2A6B;
-    font-family: 'Oswald', sans-serif;
+    color: #0A152B;
+    font-family: 'Poppins', sans-serif;
     font-weight: 600;
     font-size: .9375rem;
     line-height: 1;
@@ -432,7 +432,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
     align-items: center;
     min-height: 2.75rem;
     cursor: pointer;
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-weight: 500;
     font-size: 1rem;
     letter-spacing: .05em;
@@ -482,8 +482,8 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
     }
 
     &:has(input:checked) {
-        border-color: #1340B1;
-        box-shadow: inset 0 0 0 1px #1340B1;
+        border-color: #0F1E3D;
+        box-shadow: inset 0 0 0 1px #0F1E3D;
         background: #EEF2FB;
     }
 
@@ -527,10 +527,10 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
 
 .o_dcasa_colchon_precio {
     font-size: .875rem;
-    color: #0E2A6B;
+    color: #0A152B;
 
     strong {
-        font-family: 'Oswald', sans-serif;
+        font-family: 'Poppins', sans-serif;
         font-weight: 600;
         font-size: 1rem;
     }
@@ -542,7 +542,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
 }
 
 .o_dcasa_colchon_estado {
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: .8125rem;
     letter-spacing: .04em;
     text-transform: uppercase;
@@ -567,7 +567,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
 // --- Avisos (colchones agotados, combo que no se agrega desde aquí): solo texto, sin botón ---
 .o_dcasa_combo_web_aviso {
     padding: .85rem 1rem;
-    border-left: 3px solid #1340B1;
+    border-left: 3px solid #0F1E3D;
     background: rgba(19, 64, 177, .05);
 }
 
@@ -582,7 +582,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
     width: 100%;
     margin-top: .75rem;
     min-height: 3rem;
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     letter-spacing: .05em;
     text-transform: uppercase;
 }
@@ -707,14 +707,32 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
 
 // El colchón del combo en el carrito y en el resumen del pago: «Combo … · te ahorras $X» (navy sobre blanco).
 .o_dcasa_combo_carrito {
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-weight: 500;
     font-size: .9rem;
     letter-spacing: .02em;
-    color: #0E2A6B;
+    color: #0A152B;
 }
 
 // La tarjeta de la campaña: «Agregar el combo al carrito», debajo del precio del combo.
 .o_dcasa_bw_combo_form {
     margin-bottom: .85rem;
 }
+
+// «Agotado» sobre la foto en la lista de la tienda (misma pastilla oscura que la portada).
+.o_dcasa_tienda_agotado {
+    position: absolute;
+    top: .5rem;
+    left: .5rem;
+    z-index: 2;
+    padding: .3rem .7rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: .75rem;
+    line-height: 1.2;
+    color: #FFFFFF;
+    background: #0F1E3D;
+    pointer-events: none;
+}
+
+.o_dcasa_ficha_descripcion summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }

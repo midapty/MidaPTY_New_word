@@ -1,4 +1,4 @@
-"""La API de los resultados de la Zona de Ataque (para la pantalla de gerencia y la pestaña «Resultados» de la persona).
+"""La API de los resultados del Seguimiento de ventas (para la pantalla de gerencia y la pestaña «Resultados» de la persona).
 
 Métodos públicos de ``dcasa.za.caso`` (por RPC): todos exigen el rol EN EL SERVIDOR, validan cada argumento y devuelven
 diccionarios listos para JSON. Los errores son ``UserError`` o ``AccessError`` con el texto en español.
@@ -101,7 +101,7 @@ class ZaCasoResultadosApi(models.Model):
         if not comision['reglas']['configurada']:
             avisos.append(self.env._(
                 'Todavía no hay cifras de comisión de la Zona: no se calcula ninguna. Ponlas en CRM › Configuración › '
-                'Zona de Ataque › Cifras de la comisión.'))
+                'Seguimiento de ventas › Cifras de la comisión.'))
         return {
             'periodo': {'desde': fields.Date.to_string(desde), 'hasta': fields.Date.to_string(hasta),
                         'dias': (hasta - desde).days + 1},
@@ -151,7 +151,7 @@ class ZaCasoResultadosApi(models.Model):
                                              ('zona', move.id in de_la_zona or move.dcasa_origen == 'zona')) if activa]
             if filtro != 'todas' and filtro not in etiquetas:
                 continue
-            neto = round(abs(move.amount_untaxed_signed) * 100)
+            neto = round(abs(move._dcasa_neto_sin_envio_signed()[move.id]) * 100)
             devuelto = self.env['dcasa.za.atribucion']._devuelto_de(move, neto)
             total += 1
             monto += neto - devuelto
@@ -231,7 +231,7 @@ class ZaCasoResultadosApi(models.Model):
         if not persona or not (persona in self.env['res.users']._za_personas()
                                or self.env['dcasa.za.comision.movimiento'].sudo().search_count(
                                    [('usuario_id', '=', persona.id)], limit=1)):
-            raise UserError(self.env._('Esa persona no trabaja en la Zona de Ataque.'))
+            raise UserError(self.env._('Esa persona no trabaja en el Seguimiento de ventas.'))
         return persona
 
     @api.model

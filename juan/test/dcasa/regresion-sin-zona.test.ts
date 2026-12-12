@@ -1,5 +1,5 @@
 /**
- * REGRESIÓN PERMANENTE: fuera de la Zona de Ataque la guardia de salida NO cambia (docs/ZONA_DE_ATAQUE.md; revisión adversarial, hallazgo A4).
+ * REGRESIÓN PERMANENTE: fuera del Seguimiento de ventas la guardia de salida NO cambia (docs/ZONA_DE_ATAQUE.md; revisión adversarial, hallazgo A4).
  *
  * Todas las reglas nuevas (descuentos, entregas, existencias, urgencia, apartados, pagos, enlaces, datos de pago, competencia…) viven detrás de
  * `ctx.zona`. Esta prueba pasa cientos de frases —las de siempre y cada una de las que la Zona quita— por `analizar` y `quitarGraves` SIN

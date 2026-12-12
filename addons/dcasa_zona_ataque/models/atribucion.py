@@ -1,4 +1,4 @@
-"""La venta atribuida a la Zona de Ataque: ``dcasa.za.atribucion`` (docs/ZONA_DE_ATAQUE.md, «Cómo se mide»).
+"""La venta atribuida al Seguimiento de ventas: ``dcasa.za.atribucion`` (docs/ZONA_DE_ATAQUE.md, «Cómo se mide»).
 
 REGLA DE LA DUEÑA (2026-12-06) CORREGIDA POR EL DUEÑO (2026-12-12): una venta es de la Zona si se pagó (completa: los
 abonos cuentan al completar el pago) hasta 30 DÍAS después del último mensaje de la Zona **y la Zona le había escrito
@@ -50,7 +50,7 @@ def a_centavos(valor):
 
 class ZaAtribucion(models.Model):
     _name = 'dcasa.za.atribucion'
-    _description = 'Venta atribuida a la Zona de Ataque'
+    _description = 'Venta atribuida al Seguimiento de ventas'
     _order = 'pagada_el desc, id desc'
     _rec_name = 'name'
 
@@ -252,7 +252,7 @@ class ZaAtribucion(models.Model):
         try:
             return move.sudo()._dcasa_factor_online().get(move.id, 0.0) > 0.5
         except Exception:   # noqa: BLE001 — sin esa medida, la venta se trata como no online
-            _logger.exception('Zona de Ataque: no se pudo medir si la factura %s es online.', move.id)
+            _logger.exception('Seguimiento de ventas: no se pudo medir si la factura %s es online.', move.id)
             return False
 
     # ------------------------------------------------------------------
@@ -370,7 +370,7 @@ class ZaAtribucion(models.Model):
                     ('estado_envio', '=', 'enviado'), ('ts', '>=', caso.pasado_en), ('ts', '<', antes_de)])
                 return [(mensaje.ts, 'zona') for mensaje in plantillas]
         except Exception:   # noqa: BLE001 — un extra: sin él la atribución sigue como antes
-            _logger.exception('Zona de Ataque: no se pudieron leer las plantillas del caso %s.', caso.id)
+            _logger.exception('Seguimiento de ventas: no se pudieron leer las plantillas del caso %s.', caso.id)
             return []
 
     @api.model
@@ -483,7 +483,7 @@ class ZaAtribucion(models.Model):
         existente = self.sudo().search([('move_id', '=', move.id), ('estado', '=', 'activa')], limit=1)
         if existente:
             return existente
-        neto = a_centavos(move.amount_untaxed_signed)
+        neto = a_centavos(move._dcasa_neto_sin_envio_signed()[move.id])   # el envío no es venta
         if neto <= 0 or self._devuelto_de(move, neto) >= neto:   # una venta devuelta por completo no es una venta
             return self.browse()
         ordenes = self._ordenes_de(move)
@@ -580,7 +580,7 @@ class ZaAtribucion(models.Model):
         for nota, monto in conciliado.items():
             total = abs(nota.amount_total_signed)
             notas[nota.id] = (nota, min(1.0, monto / total) if total else 0.0)
-        devuelto = sum(a_centavos(nota.amount_untaxed_signed * parte) for nota, parte in notas.values())
+        devuelto = sum(a_centavos(nota._dcasa_neto_sin_envio_signed()[nota.id] * parte) for nota, parte in notas.values())
         return min(neto, devuelto)
 
     def _seguro(self, que, hacer):
@@ -590,7 +590,7 @@ class ZaAtribucion(models.Model):
             with self.env.cr.savepoint():
                 return hacer()
         except Exception:   # noqa: BLE001 — lo que se anota alrededor de la venta nunca la pierde
-            _logger.exception('Zona de Ataque: falló «%s» en la venta atribuida %s', que, self.id)
+            _logger.exception('Seguimiento de ventas: falló «%s» en la venta atribuida %s', que, self.id)
             return None
 
     def _anotar_la_venta(self, ordenes, move):
@@ -692,7 +692,7 @@ class ZaAtribucion(models.Model):
                         venta._anular(motivo)
                     anuladas += 1
             except Exception:   # noqa: BLE001 — una venta rara no frena a las demás
-                _logger.exception('Zona de Ataque: no pude revisar la venta atribuida %s', venta.id)
+                _logger.exception('Seguimiento de ventas: no pude revisar la venta atribuida %s', venta.id)
         return anuladas
 
     # ------------------------------------------------------------------
@@ -736,7 +736,7 @@ class ZaAtribucion(models.Model):
                 with self.env.cr.savepoint():
                     dejaron += 1 if venta._revisar_regla_del_mensaje() else 0
             except Exception:   # noqa: BLE001 — una venta rara no frena a las demás
-                _logger.exception('Zona de Ataque: no pude revisar la regla del mensaje de la venta %s', venta.id)
+                _logger.exception('Seguimiento de ventas: no pude revisar la regla del mensaje de la venta %s', venta.id)
         return dejaron
 
     # ------------------------------------------------------------------
@@ -768,7 +768,7 @@ class ZaAtribucion(models.Model):
                 with self.env.cr.savepoint():
                     hechas += 1 if self._atribuir_factura(move, en_vivo=False) else 0
             except Exception:   # noqa: BLE001 — una factura rara no frena a las demás
-                _logger.exception('Zona de Ataque: no pude atribuir la factura %s', move.id)
+                _logger.exception('Seguimiento de ventas: no pude atribuir la factura %s', move.id)
         return hechas
 
     @api.model
@@ -787,7 +787,7 @@ class ZaAtribucion(models.Model):
                 with self.env.cr.savepoint():
                     resumen[nombre] = paso()
             except Exception:   # noqa: BLE001
-                _logger.exception('Zona de Ataque: falló el paso «%s» de la medición.', nombre)
+                _logger.exception('Seguimiento de ventas: falló el paso «%s» de la medición.', nombre)
                 resumen[nombre] = None
         return resumen
 

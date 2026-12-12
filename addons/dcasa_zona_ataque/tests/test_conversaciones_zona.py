@@ -83,7 +83,7 @@ class TestEstadoParaElWorker(ZonaEnElQr):
         self.assertFalse(estado['bot_activo'])
         self.assertTrue(estado['zona']['activo'])
         self.assertFalse(chat._controla_bot())
-        self.assertEqual(chat._motivo_sin_seguimiento(), 'la Zona de Ataque está pausada')
+        self.assertEqual(chat._motivo_sin_seguimiento(), 'el Seguimiento de ventas está pausada')
 
 
 @tagged('post_install', '-at_install')
@@ -398,7 +398,7 @@ class TestSoloPorLaZona(ZonaEnElQr):
         _p, conv, _l, caso, chat, _res = self.zona_escribe()
         with self.assertRaisesRegex(AccessError, 'no escribe en el WhatsApp oficial'):
             self.Conversacion.with_user(self.persona).enviar_respuesta(conv.id, 'Hola por el oficial')
-        with self.assertRaisesRegex(AccessError, 'desde la pantalla de la Zona'):
+        with self.assertRaisesRegex(AccessError, 'desde la pantalla del Seguimiento de ventas'):
             self.Conversacion.with_user(self.persona).enviar_respuesta(chat.id, 'Hola por la puerta de siempre')
         with self.assertRaisesRegex(AccessError, 'no escribe en el WhatsApp oficial'):
             conv.with_user(self.persona)._crear_mensaje_de_odoo('Hola', usuario=self.persona)

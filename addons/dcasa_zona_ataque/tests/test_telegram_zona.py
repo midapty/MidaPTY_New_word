@@ -45,7 +45,7 @@ class TestElAvisoDeCadaVenta(TelegramFalso):
         self.assertEqual(len(enviados), 1)
         chat, texto = enviados[0]
         self.assertEqual(chat, '111')
-        for dato in ('Venta de la Zona de Ataque', '$200.00', 'Marta Aviso', 'en la tienda', 'Pamela Zona',
+        for dato in ('Venta del Seguimiento de ventas', '$200.00', 'Marta Aviso', 'en la tienda', 'Pamela Zona',
                      'Llegó por Juan', 'La Zona le escribió', 'Compró', 'Comisión de la Zona'):
             self.assertIn(dato, texto)
         self.assertTrue(self.Atribucion.sudo().search([]).avisada_en)
@@ -124,7 +124,7 @@ class TestElResumenDeLaNoche(TelegramFalso):
         self.Caso.with_user(self.persona).za_latido()
         self.assertTrue(self.Atribucion._cron_resumen_nocturno())
         texto = enviados[-1][1]
-        for dato in ('Resumen de la Zona de Ataque', '07/12/2026', 'Ventas: 2 por $150.00',
+        for dato in ('Resumen del Seguimiento de ventas', '07/12/2026', 'Ventas: 2 por $150.00',
                      'Recuperado de cotizaciones muertas: $50.00',
                      'Clientes nuevos en la Zona hoy: 2 · ya se les escribió a 1 · contestaron 0.',
                      'Esfuerzo: 1 mensaje · 0 horas conectadas.', 'Comisión devengada hoy'):

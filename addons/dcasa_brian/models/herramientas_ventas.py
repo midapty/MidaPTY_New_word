@@ -167,9 +167,11 @@ class BrianHerramientasVentas(models.AbstractModel):
                 'total_con_itbms': c.moneda(actual['total']),
             }
             # El envío aparte (la dueña, 2026-12-10): lo que se cobró por envío se le debe al chofer, no es venta.
+            # ``ventas_sin_itbms`` ya NO incluye el envío (interruptor «Las ventas no cuentan el envío»).
             if actual.get('envios'):
                 respuesta['ventas_de_hoy']['productos_sin_itbms'] = c.moneda(actual['productos'])
                 respuesta['ventas_de_hoy']['envios_sin_itbms'] = c.moneda(actual['envios'])
+                respuesta['ventas_de_hoy']['cobrado_al_cliente_sin_itbms'] = c.moneda(actual['con_envio'])
             if panel['base'] == BASE_FACTURADO:
                 respuesta['ventas_de_hoy']['de_un_pedido'] = self._b_de_un_pedido(actual)
             if actual.get('notas'):
@@ -429,7 +431,7 @@ class BrianHerramientasVentas(models.AbstractModel):
             'periodo': c.PARAM_PERIODO,
             'origen': {'type': 'string', 'enum': ['chatbot', 'web', 'zona', 'vendedora'],
                        'description': 'Opcional: chatbot (la armó Juan), web (tienda en línea), zona (la armó el '
-                                      'agente de la Zona de Ataque) o vendedora.'},
+                                      'agente del Seguimiento de ventas) o vendedora.'},
             'limite': c.PARAM_LIMITE,
         },
         nivel='lectura', categoria='ventas', grupos=VENDEDOR,

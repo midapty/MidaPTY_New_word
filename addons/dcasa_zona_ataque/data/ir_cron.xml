@@ -3,7 +3,7 @@
     <!-- Cada 30 minutos: pone al día los casos con lo que pasó fuera de la Zona (la oportunidad se ganó o se perdió, se
          cotizó). Un caso raro nunca deja a los demás sin revisar. -->
     <record id="ir_cron_za_mantenimiento" model="ir.cron">
-        <field name="name">Zona de Ataque: poner al día los casos</field>
+        <field name="name">Seguimiento de ventas: poner al día los casos</field>
         <field name="model_id" ref="model_dcasa_za_caso"/>
         <field name="state">code</field>
         <field name="code">model._cron_mantenimiento()</field>
@@ -16,7 +16,7 @@
          del botón rojo) y se avisa UNA vez a Gerencia y a la persona de la Zona. No hace nada con el WhatsApp de
          seguimiento apagado. Nunca falla. -->
     <record id="ir_cron_za_vigilar_bloqueo" model="ir.cron">
-        <field name="name">Zona de Ataque: pausar si WhatsApp bloquea el número</field>
+        <field name="name">Seguimiento de ventas: pausar si WhatsApp bloquea el número</field>
         <field name="model_id" ref="model_dcasa_za_ajustes"/>
         <field name="state">code</field>
         <field name="code">model._cron_vigilar_bloqueo()</field>

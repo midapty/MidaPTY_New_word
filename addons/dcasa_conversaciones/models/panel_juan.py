@@ -310,7 +310,7 @@ class DcasaJuanPanel(models.AbstractModel):
     @api.model
     def _mensajes_que_no_cuentan(self, alias=''):
         """Condición SQL extra (texto fijo, nunca datos de afuera) para dejar fuera del Resumen los mensajes que no son
-        del trabajo de Juan y las vendedoras. Vacío aquí; la Zona de Ataque quita sus mensajes escondidos."""
+        del trabajo de Juan y las vendedoras. Vacío aquí; el Seguimiento de ventas quita sus mensajes escondidos."""
         return ''
 
     @api.model
@@ -456,7 +456,8 @@ class DcasaJuanPanel(models.AbstractModel):
         casilla = {'dia': 'm.invoice_date', 'mes': "date_trunc('month', m.invoice_date)::date"}.get(por, 'NULL::date')
         self.env.cr.execute(f"""
             WITH f AS (
-                SELECT m.id, m.amount_untaxed_signed AS monto, m.commercial_partner_id AS cliente,
+                SELECT m.id, m.amount_untaxed_signed - CASE WHEN %(sin_envio)s THEN m.dcasa_envio_signed ELSE 0 END AS monto,
+                       m.commercial_partner_id AS cliente,
                        {casilla} AS casilla,
                        COALESCE(m.dcasa_origen = 'chatbot', FALSE) AS de_juan,
                        (m.invoice_date - %(ventana)s)::timestamp + interval '5 hours' AS desde,
@@ -481,7 +482,8 @@ class DcasaJuanPanel(models.AbstractModel):
               FROM x
           GROUP BY casilla, juan, persona, de_juan""",
                             {'d': desde, 'h': hasta, 'compania': self.env.company.id, 'solo_lo_suyo': solo_lo_suyo,
-                             'uid': self.env.uid, 'ventana': C.VENTANA_DE_ATRIBUCION_DIAS})
+                             'uid': self.env.uid, 'ventana': C.VENTANA_DE_ATRIBUCION_DIAS,
+                             'sin_envio': bool(self.env.company.dcasa_ventas_sin_envio)})
         return self.env.cr.fetchall()
 
     @api.model

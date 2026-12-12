@@ -1,4 +1,4 @@
-// Resultados de la Zona de Ataque (Gerencia) — marca D'CASA: sistema plano (sin degradados ni sombras), azul #1340B1 como
+// Resultados del Seguimiento de ventas (Gerencia) — marca MidaPTY: sistema plano (sin degradados ni sombras), azul #0F1E3D como
 // acento (tinta de los títulos pequeños, fichas elegidas, barras) y NO como bloque: fondo claro de la marca, tarjetas
 // blancas de borde fino, números en azul marino. Anton en los números y los títulos, Oswald en lo que destaca e Inter en
 // el cuerpo. El amarillo de la marca no se usa en esta pantalla (nunca toca el blanco).
@@ -25,14 +25,14 @@
     // --- La paleta: la familia de la Zona (`--za-*`, en `comun/za_marca.scss`, con su noche en `za_marca.dark.scss`) con
     // las variables del panel (`--dc-*`) y un valor de claro de reserva detrás. Solo lo que esta pantalla necesita de más
     // (la gama del embudo, un gris que sí pasa AA como texto chico) se define aquí y en `oscuro/resultados.dark.scss`.
-    --zr-azul: var(--za-azul, var(--dc-azul-600, #1340B1));          // el azul como TINTA (enlaces, títulos chicos)
-    --zr-azul-fuerte: var(--za-azul-fuerte, var(--dc-azul-700, #0F3591));
-    --zr-marino: var(--za-marino, var(--dc-azul-900, #0B1F52));      // la tinta de los números grandes
+    --zr-azul: var(--za-azul, var(--dc-azul-600, #0F1E3D));          // el azul como TINTA (enlaces, títulos chicos)
+    --zr-azul-fuerte: var(--za-azul-fuerte, var(--dc-azul-700, #183062));
+    --zr-marino: var(--za-marino, var(--dc-azul-900, #0A152B));      // la tinta de los números grandes
     --zr-azul-suave: var(--za-azul-suave, var(--dc-azul-50, #F2F6FE));
-    --zr-azul-100: var(--za-azul-100, var(--dc-azul-100, #E4ECFD));
-    --zr-azul-borde: var(--za-azul-borde, var(--dc-azul-200, #C3D2F6));
-    --zr-relleno: var(--za-relleno, #1340B1);     // el azul como RELLENO (fichas, barras, botón)
-    --zr-relleno-2: var(--za-relleno-2, #0F3591);
+    --zr-azul-100: var(--za-azul-100, var(--dc-azul-100, #FCF8E9));
+    --zr-azul-borde: var(--za-azul-borde, var(--dc-azul-200, #E2E4E8));
+    --zr-relleno: var(--za-relleno, #0F1E3D);     // el azul como RELLENO (fichas, barras, botón)
+    --zr-relleno-2: var(--za-relleno-2, #183062);
     --zr-en-relleno: var(--za-en-relleno, var(--dc-en-relleno, #FFFFFF));
     --zr-fondo: var(--za-fondo, var(--dc-niebla, #F6F5F2));          // el hueso de la marca
     --zr-superficie: var(--za-superficie, var(--dc-blanco, #FFFFFF));
@@ -51,11 +51,11 @@
     --zr-falta: var(--za-falta, var(--dc-falta, #7A4300));
     --zr-falta-fondo: var(--za-falta-fondo, var(--dc-falta-fondo, #FFF4D6));
     --zr-falta-linea: var(--za-falta-linea, var(--dc-falta-linea, #E8D29A));
-    --zr-foco: var(--za-foco, var(--dc-azul-600, #1340B1));
+    --zr-foco: var(--za-foco, var(--dc-azul-600, #0F1E3D));
     // Los cuatro pasos del embudo y la tienda de antes: una sola gama de azules que se va cerrando.
-    --zr-paso-1: #8BA7EC;
-    --zr-paso-2: #5C82E3;
-    --zr-paso-3: #2F5BD3;
+    --zr-paso-1: #A3A9B8;
+    --zr-paso-2: #576277;
+    --zr-paso-3: #183062;
     --zr-paso-4: var(--zr-relleno);
     --zr-antes: #B9C3D6;
     // Forma, ritmo y letras
@@ -64,9 +64,9 @@
     --zr-pastilla: var(--za-radio-pastilla, 999px);
     --zr-aire: var(--za-aire, 20px);
     --zr-suave: var(--za-trans, 180ms cubic-bezier(.2, .8, .2, 1));
-    --zr-f-titulo: var(--za-f-titulo, "Anton", "Oswald", sans-serif);
-    --zr-f-sub: var(--za-f-sub, "Oswald", "Inter", sans-serif);
-    --zr-f-cuerpo: var(--za-f-cuerpo, "Inter", system-ui, sans-serif);
+    --zr-f-titulo: var(--za-f-titulo, "Poppins", sans-serif);
+    --zr-f-sub: var(--za-f-sub, "Poppins", sans-serif);
+    --zr-f-cuerpo: var(--za-f-cuerpo, "Poppins", system-ui, sans-serif);
 
     background: var(--zr-fondo);
     color: var(--zr-tinta);

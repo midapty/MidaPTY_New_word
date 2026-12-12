@@ -6,7 +6,7 @@ dentro: [JUAN.md](JUAN.md). Lo que ve el equipo en Odoo: [JUAN_ODOO.md](JUAN_ODO
 Cada canal es un adaptador del Worker `dcasa-juan` (`juan/src/canales/`) y se enciende o se apaga en Odoo, en
 *Conversaciones › Configuración › Ajustes de Juan › «Dónde contesta»*. Las claves **nunca** se mandan por chat (ni a
 Claude): se pegan directo en Cloudflare (*Workers & Pages › `dcasa-juan` › Settings › Variables and Secrets*). Para saber
-qué clave falta, abre `https://tommalo-chatbot.SUBDOMINIO-PENDIENTE.workers.dev/salud`: muestra solo **nombres**, nunca valores.
+qué clave falta, mira *Conversaciones › Conexiones* en Odoo (o `/odoo/salud` con el token): dicen los **nombres**, nunca valores. El `/salud` público solo dice **cuántas** faltan (`secretos_faltantes`, un número), a propósito: no regala a un curioso la lista de lo que le falta al sistema.
 
 | Canal | Estado (2026-11-09) | Webhook en `dcasa-juan` |
 |---|---|---|
@@ -194,7 +194,7 @@ No hace falta tocar nada en Meta: todo llega por la misma suscripción a los men
 
 ### Si deja de contestar
 
-1. Abre `/salud` de Juan: en `whatsapp_cloud`, `"faltan"` tiene que salir vacío.
+1. Abre `/salud` de Juan: en `whatsapp_cloud`, `"faltan"` tiene que ser `0`.
 2. Si `/salud` está bien y aun así no contesta: casi siempre es la llave. Revisa que `WHATSAPP_CLOUD_TOKEN` sea la
    permanente de `juan-bot` (no una del Explorador) y, si hace falta, genera otra en Meta Business › Usuarios del sistema ›
    `juan-bot` › Generar token ⚠, con los dos permisos de arriba, y pégala en Cloudflare.
@@ -285,8 +285,8 @@ al equipo (con el bot de Brian, ver [BRIAN.md](BRIAN.md)).
 7. Pruebas útiles: «persona» (pasa a una vendedora), «cuánto cuesta una cama queen» (usa el catálogo y dice «+ ITBMS»),
    «me lo entregan mañana» (dice que lo confirma una vendedora), mandar una foto.
 
-Si no contesta: abre `/salud` y mira `secretos_faltantes` y `canales.telegram`; después `/odoo/salud` (con el token) para ver
-el último fallo de la IA.
+Si no contesta: abre `/salud` y mira `secretos_faltantes` y `canales.telegram` (son números: cuántas faltan); los nombres y el último
+fallo de la IA están en `/odoo/salud` (con el token) y en *Conversaciones › Conexiones*.
 
 **Citas, reenviados y reacciones en Telegram (2026-11-07).** Las citas (`reply_to_message`, que trae también lo que decía el
 mensaje citado, o el pedazo elegido en `quote`) y los reenviados (`forward_origin`) llegan solos. «Responder» desde Odoo sale
@@ -391,7 +391,7 @@ WhatsApp.
    página: **Agregar suscripciones** › `messages`, `message_echoes` y `messaging_postbacks` › Guardar.
 5. **Instagram.** En el caso de uso de Instagram ⚠: conecta la cuenta de Instagram de D'CASA; webhook con la **misma** URL
    y el **mismo** token; suscribe `messages`. No hace falta otra llave: Juan contesta Instagram con la de la página.
-6. **Revisar.** En `/salud` de Juan, `messenger` e `instagram` con `"faltan": []`.
+6. **Revisar.** En `/salud` de Juan, `messenger` e `instagram` con `"faltan": 0`.
 7. **Encender en Odoo.** *Ajustes de Juan › «Dónde contesta»*: marca **Messenger** e **Instagram** › Guardar.
 8. **Probar antes de la aprobación.** Hasta que Meta apruebe la app, solo contesta a quien tiene **rol en la app** (tú y
    quien agregues en Roles de la app › Probadores ⚠). Escríbele «hola» a la página desde tu Facebook personal: Juan contesta y
@@ -556,7 +556,7 @@ Meta solo manda los avisos de clientes reales con la app **publicada / En vivo**
 
 Abre `https://tommalo-chatbot.SUBDOMINIO-PENDIENTE.workers.dev/salud` y mira `canales › instagram`:
 
-- `"puerta": "inicio_sesion_instagram"` y `"faltan": []`.
+- `"puerta": "inicio_sesion_instagram"` y `"faltan": 0`.
 - `"cuenta": "@<cuenta-de-instagram-de-Tommalo>"` (aparece al primer mensaje o en el siguiente cron, a los 23 minutos de cada hora).
 - `"llave"`: `vence` (una fecha unos 60 días adelante), `renovacion: "pendiente"` el primer día y `"ok"` desde el día
   siguiente (Juan la renueva en cuanto Meta lo permite). **Nunca** sale la llave.

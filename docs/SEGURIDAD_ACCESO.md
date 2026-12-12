@@ -75,7 +75,13 @@ entonces se abre el panel. Sin código no hay panel.
    `env.staging` si quieres probar ahí primero).
 3. Despliega (como siempre: Actions › Desplegar). El arranque escribe en el log a quién le
    tocará enrolar: `▶ 2FA obligatorio: estos administradores enrolarán la app al entrar: …`.
-4. Para incluir a **todo el personal** (vendedoras incluidas), además `"DCASA_2FA_ALCANCE":
+4. **Decisión pendiente de la dueña (auditoría de seguridad 2026-12-12, A2).** Con el alcance de fábrica
+   (`"admins"`) Gerencia y Caja, que manejan dinero (anulan facturas, devuelven dinero, registran cobros, bajan Excel),
+   entran **solo con clave**. El cambio ya está hecho y probado (`test_alcance_dinero_pide_la_app_a_caja_y_gerencia…`
+   en `dcasa_seguridad/tests/test_seguridad.py`) y **no está encendido**: `"DCASA_2FA_ALCANCE": "dinero"` pide la app a
+   los administradores, Gerencia y Caja; las vendedoras siguen como hoy. Antes de encenderlo, cada persona de Gerencia y
+   Caja debe poder enrolar su app (§2) y tener a mano el rescate (`DCASA_2FA_RESCATE`). Recomendación de la auditoría: sí.
+   Para incluir a **todo el personal** (vendedoras incluidas), `"DCASA_2FA_ALCANCE":
    "internos"`. Los clientes del portal y los socios (/socios con PIN) nunca entran en esto.
 
 Notas:

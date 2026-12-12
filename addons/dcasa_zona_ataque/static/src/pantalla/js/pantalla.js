@@ -1,5 +1,5 @@
 /**
- * «Zona de Ataque» (CRM › Zona de Ataque): la pantalla de trabajo de quien sigue a los clientes y cierra ventas, en la
+ * «Seguimiento de ventas» (CRM › Seguimiento de ventas): la pantalla de trabajo de quien sigue a los clientes y cierra ventas, en la
  * computadora y en el celular. Acción de cliente OWL (ver ``static/src/README_pantalla.md`` para la arquitectura y para
  * enchufar funciones nuevas).
  *
@@ -219,7 +219,7 @@ export class ZaPantalla extends Component {
             this.consulta?.removeEventListener("change", this.alCambiarElTamano);
             document.title = document.title.replace(SIN_NUMERO, "");
         });
-        // El número de quien contestó, en el título de la pestaña: «(3) Zona de Ataque».
+        // El número de quien contestó, en el título de la pestaña: «(3) Seguimiento de ventas».
         useEffect(
             (cuantos) => {
                 const base = document.title.replace(SIN_NUMERO, "");

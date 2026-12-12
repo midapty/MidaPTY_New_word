@@ -61,7 +61,7 @@ export interface Config {
     maximo: number;
     /**
      * «Seguimientos automáticos de Juan» (Ajustes de Juan, 2026-12-11). false = Juan ya no pide ni envía el seguimiento n.º 1 ni el n.º 2
-     * de las conversaciones que no son de un caso de la Zona de Ataque: los hace la Zona. Odoo manda el valor EFECTIVO: con el interruptor
+     * de las conversaciones que no son de un caso del Seguimiento de ventas: los hace la Zona. Odoo manda el valor EFECTIVO: con el interruptor
      * apagado pero la Zona fuera de servicio (botón rojo, QR caído o bloqueado, nadie que la trabaje) llega `true` y Juan sigue como antes.
      * Si Odoo no lo manda, `true` (como hasta ahora).
      */
@@ -84,11 +84,11 @@ export interface Config {
   texto_privacidad_corto: string;
   palabras_prohibidas: string[];
   /**
-   * Zona de Ataque (revisión adversarial, A4): los nombres de la competencia que nadie escribe a un cliente (vacía de fábrica: la dueña los pone
+   * Seguimiento de ventas (revisión adversarial, A4): los nombres de la competencia que nadie escribe a un cliente (vacía de fábrica: la dueña los pone
    * en Ajustes de Juan). Lo que escribe una persona o un agente, y lo que contesta Juan en la Zona, no los nombra.
    */
   competidores: string[];
-  /** Zona de Ataque: otros dominios que se pueden enlazar además del sitio (`URL_SITIO`) y sus subdominios (vacía de fábrica). */
+  /** Seguimiento de ventas: otros dominios que se pueden enlazar además del sitio (`URL_SITIO`) y sus subdominios (vacía de fábrica). */
   dominios_permitidos: string[];
   pausa_por_defecto_minutos: number;
   /** Guardar en Odoo la foto de perfil de quien escribe (la dueña lo apaga en Ajustes de Juan). Nunca va a la IA. */

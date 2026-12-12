@@ -32,10 +32,10 @@
                             </div>
                         </setting>
                         <setting id="dcasa_panel_color_acento_setting" string="Color de acento" company_dependent="1"
-                                 help="El relleno de tu marca: el botón principal, lo elegido, las barras y los puntos. Lleva encima la letra en el color principal y nunca se usa como letra, así que tiene que ser un color claro y vivo (como el dorado claro de fábrica, #F3E3A6).">
+                                 help="El relleno de tu marca: el botón principal, lo elegido, las barras y los puntos. Lleva encima la letra en el color principal y nunca se usa como letra, así que tiene que ser un color claro y vivo (como el dorado de fábrica, #C9A227).">
                             <div class="d-flex align-items-center gap-2 o_dcasa_marca_color">
                                 <field name="dcasa_panel_color_acento" widget="color" nolabel="1"/>
-                                <field name="dcasa_panel_color_acento" nolabel="1" placeholder="#F3E3A6"/>
+                                <field name="dcasa_panel_color_acento" nolabel="1" placeholder="#C9A227"/>
                             </div>
                         </setting>
                         <setting id="dcasa_panel_lectura_setting" string="Cómo se va a leer" class="col-lg-12"

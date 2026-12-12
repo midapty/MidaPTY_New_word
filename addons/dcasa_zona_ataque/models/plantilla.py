@@ -1,4 +1,4 @@
-"""Los textos del envío masivo de la Zona de Ataque: con el nombre del cliente y su producto, en la voz de D'CASA.
+"""Los textos del envío masivo del Seguimiento de ventas: con el nombre del cliente y su producto, en la voz de D'CASA.
 
 Mismas reglas que las plantillas de Sofía (``dcasa_sofia/models/plantilla.py``): solo se aceptan las claves que ahí
 siempre tienen con qué llenarse (una clave mal escrita le llegaría al cliente con todo y llaves), sin llaves sueltas
@@ -65,7 +65,7 @@ def producto_de(nombres_de_lineas, respaldo=''):
 
 class ZaPlantilla(models.Model):
     _name = 'dcasa.za.plantilla'
-    _description = 'Mensaje del envío masivo de la Zona de Ataque'
+    _description = 'Mensaje del envío masivo del Seguimiento de ventas'
     _order = 'id'
     _rec_name = 'clave'
 

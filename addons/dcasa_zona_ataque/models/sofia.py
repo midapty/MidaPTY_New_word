@@ -1,4 +1,4 @@
-"""Sofía y la Zona de Ataque (docs/ZONA_DE_ATAQUE.md, «Sofía» y «La regla de oro»).
+"""Sofía y el Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md, «Sofía» y «La regla de oro»).
 
 En cada revisión Sofía recorre los clientes del WhatsApp oficial cuya ventana de verdad (24 horas) ya venció y, si
 cumplen la
@@ -156,7 +156,7 @@ class SofiaZona(models.AbstractModel):
                 with self.env.cr.savepoint():
                     pasados += 1 if self._za_resolver(fila, ctx, ajustes_za) else 0
             except Exception:   # noqa: BLE001 — lo de un cliente nunca tumba la revisión
-                _logger.exception('Zona de Ataque: no pude decidir qué hacer con %s', fila['clave'])
+                _logger.exception('Seguimiento de ventas: no pude decidir qué hacer con %s', fila['clave'])
                 ctx['omitidas']['errores'] = ctx['omitidas'].get('errores', 0) + 1
             if pasados >= MAX_PASES_POR_REVISION:
                 ctx['omitidas']['pasar_za'] = len(candidatos) - i - 1   # los que faltan pasan en la siguiente revisión
@@ -262,7 +262,7 @@ class SofiaZona(models.AbstractModel):
             'corrida_id': ctx['corrida'].id if ctx.get('corrida') else False}
         Propuesta = self.env['dcasa.sofia.propuesta'].sudo()
         if decision == R.DESCARTAR:
-            Propuesta.create({**base, 'estado': 'descartada', 'titulo': self.env._('No pasa a la Zona de Ataque'),
+            Propuesta.create({**base, 'estado': 'descartada', 'titulo': self.env._('No pasa al Seguimiento de ventas'),
                               'motivo': por_que, 'resultado': self.env._('Sofía no lo pasó: %s', por_que)[:300],
                               'accion': 'descartar_za'})
             return False
@@ -271,7 +271,7 @@ class SofiaZona(models.AbstractModel):
             partner, motivo, lead=lead, oficial=conv, texto=por_que, desde=desde, ingreso_por='sofia', origen='sofia',
             canal='sofia')
         ctx['za_partners'].add(partner.id)
-        Propuesta.create({**base, 'estado': 'aplicada', 'titulo': self.env._('Pasó a la Zona de Ataque'),
-                          'motivo': por_que, 'resultado': self.env._('Sofía lo pasó a la Zona de Ataque (caso %s).',
+        Propuesta.create({**base, 'estado': 'aplicada', 'titulo': self.env._('Pasó al Seguimiento de ventas'),
+                          'motivo': por_que, 'resultado': self.env._('Sofía lo pasó al Seguimiento de ventas (caso %s).',
                                                                      caso.id)[:300], 'accion': 'pasar_za'})
         return True

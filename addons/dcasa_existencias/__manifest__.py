@@ -23,7 +23,7 @@ Control de lo que sale o cambia en la bodega sin una venta (etapa 4 de PRIORIDAD
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'dcasa_brian', 'dcasa_contabilidad', 'dcasa_interfaz', 'stock_account',
-                'purchase_stock', 'mail'],
+                'purchase_stock', 'sale_stock', 'mail'],
     'data': [
         'security/ir.model.access.csv',
         'security/reglas.xml',
@@ -33,6 +33,8 @@ Control de lo que sale o cambia en la bodega sin una venta (etapa 4 de PRIORIDAD
         'views/merma_views.xml',
         'views/bitacora_views.xml',
         'views/inventario_views.xml',
+        'views/conteo_views.xml',
+        'views/venta_views.xml',
         'wizard/resumen_views.xml',
         'wizard/reclamo_views.xml',
         'views/menus.xml',

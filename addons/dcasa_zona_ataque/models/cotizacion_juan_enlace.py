@@ -129,7 +129,7 @@ class ZaCasoCotizacionesDeJuan(models.Model):
             with self.env.cr.savepoint():
                 self._za_enlazar_cotizaciones_de_juan()
         except Exception:   # noqa: BLE001 — enlazar es un extra: no deja al caso sin ponerse al día
-            _logger.exception('Zona de Ataque: no pude enlazar las cotizaciones de Juan al caso %s', self.id)
+            _logger.exception('Seguimiento de ventas: no pude enlazar las cotizaciones de Juan al caso %s', self.id)
         return super()._sincronizar()
 
 

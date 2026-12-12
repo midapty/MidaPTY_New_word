@@ -4,7 +4,7 @@ Es la única fuente de verdad del precio de un envío. Lo usan la pantalla inter
 ``cotizar_envio`` de Brian y, el día que se encienda, la página web y Juan. Nada aquí importa Odoo: se puede probar y
 usar desde cualquier programa de Python (``tests/test_motor.py`` lo prueba sin base de datos).
 
-Es un puerto fiel del HTML que Gerencia aprobó como propuesta (``envios-dcasa.html``, 2026-11-04): mismas palabras,
+Es un puerto fiel del HTML que Gerencia aprobó como propuesta (el .html de la calculadora de envíos, 2026-11-04): mismas palabras,
 mismos pesos y mismos redondeos, también los de JavaScript (``Math.round``, ``toFixed`` y los números con el formato de
 Panamá). Ver docs/ENVIOS.md.
 

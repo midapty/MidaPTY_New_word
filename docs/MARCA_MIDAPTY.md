@@ -10,7 +10,7 @@ fijo en las plantillas; este documento solo trata de la imagen.
 |---|---|---|---|
 | Azul marino | `#0F1E3D` | Letra, títulos, enlaces, íconos, aro de foco, fondos oscuros (banda de campaña, panel de noche) | |
 | Dorado | `#C9A227` | **Relleno y detalles**: bandas, insignias, filetes, el trazo de la «M» del logo | Letra ni borde fino (2.4 sobre blanco) |
-| Dorado claro | `#F3E3A6` | **Botones** (relleno del principal) y brillos, con letra azul marino encima | Letra ni borde (1.3 sobre blanco) |
+| Dorado claro | `#F3E3A6` | **Brillos** y fondos suaves de la tienda (en el panel, el botón principal pasó al dorado `#C9A227`, 2026-12-12: un solo dorado), con letra azul marino encima | Letra ni borde (1.3 sobre blanco) |
 | Blanco | `#FFFFFF` | Fondo de página, tarjetas y superficies | |
 | **Dorado de texto** | `#8A6D12` | Letra pequeña dorada: enlaces de acción, «ahorras $X», etiquetas, precio de premio | |
 | Dorado aprobado de la lámina | `#A8841C` | «PTY» del logo, **títulos grandes (≥ 24 px)**, bordes e íconos (3.5) | Letra pequeña (3.5 no llega a 4.5) |

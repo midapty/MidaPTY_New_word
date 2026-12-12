@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_liquidacion" model="ir.sequence">
+        <field name="name">Liquidación de choferes</field>
+        <field name="code">dcasa.chofer.liquidacion</field>
+        <field name="prefix">LIQ-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Los tipos de actividad de las alertas (la campana). -->
+    <record id="actividad_sin_cobrar" model="mail.activity.type">
+        <field name="name">Chofer: entrega sin cobrar</field>
+        <field name="icon">fa-exclamation-triangle</field>
+        <field name="res_model">dcasa.chofer</field>
+        <field name="delay_count">0</field>
+    </record>
+    <record id="actividad_sin_rendir" model="mail.activity.type">
+        <field name="name">Chofer: efectivo sin entregar</field>
+        <field name="icon">fa-money</field>
+        <field name="res_model">dcasa.chofer</field>
+        <field name="delay_count">0</field>
+    </record>
+    <record id="actividad_atrasada" model="mail.activity.type">
+        <field name="name">Chofer: entrega atrasada</field>
+        <field name="icon">fa-clock-o</field>
+        <field name="res_model">dcasa.chofer</field>
+        <field name="delay_count">0</field>
+    </record>
+    <record id="actividad_falta_cuenta" model="mail.activity.type">
+        <field name="name">Choferes: falta una cuenta para pagarles</field>
+        <field name="icon">fa-exclamation-circle</field>
+        <field name="res_model">dcasa.chofer.ajustes</field>
+        <field name="delay_count">0</field>
+    </record>
+
+    <record id="cron_alertas_choferes" model="ir.cron">
+        <field name="name">Choferes: alertas en la campana</field>
+        <field name="model_id" ref="model_dcasa_chofer"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_alertas()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+    </record>
+</odoo>

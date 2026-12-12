@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dentro de «Envíos», después de «Ajustes de los choferes» (secuencia 9). -->
+    <menuitem id="menu_envios_asignar" name="Asignar entregas" parent="dcasa_contabilidad.menu_envios_root"
+              action="accion_sugerir_entregas" sequence="10"
+              groups="dcasa_base.group_gerencia,base.group_system,dcasa_zona_ataque.group_za_persona"/>
+    <menuitem id="menu_envios_resumen" name="Resumen de los choferes" parent="dcasa_contabilidad.menu_envios_root"
+              action="accion_resumen_choferes" sequence="11"
+              groups="dcasa_base.group_gerencia,base.group_system,account.group_account_user,dcasa_base.group_caja"/>
+    <menuitem id="menu_envios_liquidaciones" name="Liquidaciones de los choferes" parent="dcasa_contabilidad.menu_envios_root"
+              action="accion_liquidaciones" sequence="12"
+              groups="dcasa_base.group_gerencia,base.group_system,account.group_account_user"/>
+</odoo>

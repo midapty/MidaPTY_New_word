@@ -40,11 +40,28 @@ densas, combos, complementos, barra fija en el celular y avisos en cada pantalla
 - `combo_armable.py` (cama + colchón) no se tocó.
 - Mi cuenta: el módulo depende de `dcasa_mi_cuenta` para insertar la franja.
 
-## Promociones 2x1 / «lleva 3 paga 2» (Odoo loyalty)
+## Urgencia real (todo apagado de fábrica; pestañas «Urgencia» y «Lleva más, paga menos»)
 
-**No implementado.** `sale_loyalty`/`website_sale_loyalty` no están en el repositorio y chocan con el «Precio por par»
-(`_dcasa_pares_al_dia`) y las líneas de campaña/combo. Alternativa ya disponible: el precio por par y los escalones por
-cantidad. Si se quiere, va en un módulo puente aparte con pruebas propias.
+- **Oferta del día**: la dueña la enciende y elige el porcentaje, cuántos productos y, si quiere, cuáles. El sistema crea
+  reglas de tarifa con fecha real (de las 00:00 a las 23:59 de Panamá) y un cron cada hora las mantiene. Si un producto
+  ya tiene otra rebaja vigente, se salta: nunca se suman dos descuentos. Reloj real hasta las 23:59.
+- **Insignias**: Oferta del día, Oferta -X% (solo con precio de lista mayor al cobrado), nombre de la promo, Más vendido
+  (con el mínimo de ventas confirmadas que ella fije), Nuevo (por fecha de alta) y Últimas unidades (exige «avisar de
+  pocas unidades» **y** marcar «mi inventario es confiable»).
+- **Se vende rápido**: «N vendidos en los últimos D días», con pedidos confirmados y por encima del mínimo que ella fije.
+- **Lleva N, paga M** (2x1, 3x2...): regla configurable por todo, categorías o productos, con fechas opcionales (con
+  «hasta» sale un reloj real). Se regalan las unidades más baratas; el carrito muestra una línea negativa «Promo ...» con
+  los impuestos correctos por línea, se recalcula al cambiar el carrito, al pagar y al confirmar, y no toca combos,
+  entrega, «Precio por par», puntos ni ventas del mostrador. Esto reemplaza al antiguo «No implementado»: no usa
+  `sale_loyalty`.
+- **Por visitante** (`/impulso/estado`, nunca guardado en el borde): recordatorio de carrito (pasados X minutos, no en las
+  pantallas de compra), aviso al salir (solo con ratón, una vez por visita, con algo real que decir) y barra de envío
+  gratis en el aviso de «agregado al carrito».
+- **Después de comprar**: en la confirmación, hasta 3 complementos; un clic crea un pedido NUEVO con los mismos datos de
+  entrega (el pedido ya hecho no se toca; todavía hay que confirmar el pago en el pago normal).
+- **Mi cuenta**: avisos de la oferta del día y de las promos vigentes; los puntos siguen siendo los de Socios y solo
+  aparecen cuando el programa está disponible.
+- Con «reducir movimiento» no hay animaciones; el aviso es un diálogo con Esc y foco.
 
 ## Datos de prueba
 
@@ -53,5 +70,5 @@ opiniones y enciende todo. Nunca en producción.
 
 ## Pendiente de la dueña
 
-Aprobar el rojo de señal; definir el monto de envío gratis; decidir si quiere promos 2x1 (módulo puente); revisar los
+Aprobar el rojo de señal; definir el monto de envío gratis; elegir el porcentaje de la oferta del día y las promos N×M que quiere; revisar los
 textos de los anuncios; confirmar que el inventario es confiable antes de encender «Quedan pocas».

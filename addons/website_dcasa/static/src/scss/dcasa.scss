@@ -420,6 +420,14 @@ body {
 // Campos: radio de 14 px, borde `control`, 44 px de alto y 16 px de letra (el iPhone no acerca la pantalla)
 // ---------------------------------------------------------------------------
 
+// El interruptor («Igual que la dirección de entrega»): su perilla salía del mismo azul marino que el fondo encendido
+// y no se veía. Encendido: fondo marino y perilla blanca a la derecha.
+#wrapwrap .form-switch .form-check-input:checked,
+.modal .form-switch .form-check-input:checked {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+    background-position: right center;
+}
+
 #wrapwrap,
 .modal {
     .form-control,
@@ -3778,5 +3786,42 @@ html.o_dcasa_navegando::before {
     &::-moz-range-thumb {
         background-color: $bc-bg;
         border: 2px solid $bc-fg;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Auditoría móvil: objetivos táctiles de 44 px y letra de al menos 14 px (el pie y las etiquetas pueden ser de 13 px).
+// ---------------------------------------------------------------------------------------------------------------------
+@media (max-width: 767.98px) {
+    #wrapwrap {
+        // casillas de filtro, radios del pago y casilla de condiciones: la fila completa es el objetivo
+        .js_attributes .form-check, #o_payment_form .o_payment_option_card, .o_dcasa_abono_condiciones .form-check,
+        #website_sale_terms_checkbox, .o_dcasa_terminos .form-check {
+            min-height: 2.75rem; display: flex; align-items: center;
+        }
+        .js_attributes .form-check-input, #o_payment_form input[type="radio"], .o_dcasa_abono_condiciones input[type="checkbox"],
+        .o_dcasa_terminos input[type="checkbox"], #website_sale_terms_checkbox input {
+            width: 1.5rem; height: 1.5rem; margin-top: 0; flex: 0 0 auto;
+        }
+        .js_attributes .form-check-label, .o_dcasa_abono_condiciones label { padding-block: .6rem; }
+        // rango de precio
+        .o_wsale_price_range, .js_attributes input[type="range"] { min-height: 2.75rem; }
+        // paginación
+        .pagination .page-link { min-width: 2.75rem; min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; }
+        // letra: «+ ITBMS», precios de tarjeta, avisos
+        .o_dcasa_mas_itbms, .o_impulso_card_precio small, .o_impulso_ahorra, .o_impulso_rapido, .o_impulso_card_aviso,
+        .o_wsale_products_grid_table_wrapper .small, .o_wsale_product_information .text-muted { font-size: .875rem; }
+        .o_impulso_precio_lista, .o_impulso_sello, .o_impulso_card_sello { font-size: .875rem; }
+    }
+}
+
+// Barra fija de la dirección en el celular: «Orden $…» y «Confirmar» en UNA fila (antes 188 px, ahora ~66 px).
+@media (max-width: 991.98px) {
+    html:not(.o_dcasa_pago) body:not(.o_dcasa_pago) #wrapwrap .o_mobile_summary {
+        display: flex; flex-wrap: nowrap; align-items: center; gap: .5rem; padding: .5rem .75rem calc(.5rem + env(safe-area-inset-bottom));
+        > button { flex: 0 0 38%; width: auto !important; margin: 0 !important; min-height: 2.75rem; }
+        > div { flex: 1 1 auto; margin: 0; min-width: 0; }
+        > div > a[href="/shop/cart"] { display: none; }
+        > div > a.btn { min-height: 2.75rem; display: flex; align-items: center; justify-content: center; }
     }
 }

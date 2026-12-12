@@ -88,7 +88,7 @@ class TestColoresDeLaBarra(TransactionCase):
         self.exige(self.claro, '--dc-naranja-filo', BLANCO, C.MINIMO_DETALLE)
 
     def test_la_fabrica_es_midapty(self):
-        self.assertEqual((C.FABRICA_PRINCIPAL, C.FABRICA_ACENTO), (NAVY, '#F3E3A6'))
+        self.assertEqual((C.FABRICA_PRINCIPAL, C.FABRICA_ACENTO), (NAVY, '#C9A227'))
         self.assertEqual(C.oscuro_de(C.FABRICA_PRINCIPAL), NAVY)
 
 
@@ -158,7 +158,8 @@ class TestLaBarraEnElNavegador(HttpCase):
             crear.click();
             const opciones = await esperar(() => document.querySelectorAll('.o_dcasa_crear_item').length === 3
                 && [...document.querySelectorAll('.o_dcasa_crear_item')].map((e) => e.textContent.trim()), 'las opciones');
-            igual(opciones, ['Nuevo pedido', 'Nuevo producto', 'Nuevo cliente'], 'lo que se puede crear');
+            // Con dcasa_venta_guiada instalado, «Nuevo pedido» se llama «Nueva venta» (abre la pantalla guiada).
+            igual(opciones.map((t) => t === 'Nueva venta' ? 'Nuevo pedido' : t), ['Nuevo pedido', 'Nuevo producto', 'Nuevo cliente'], 'lo que se puede crear');
             document.querySelectorAll('.o_dcasa_crear_item')[2].click();
             await esperar(() => document.querySelector('.o_form_view .o_form_sheet'), 'el formulario del cliente nuevo');
             if (!location.pathname.includes('res.partner')) { throw new Error('abrió otra cosa: ' + location.pathname); }

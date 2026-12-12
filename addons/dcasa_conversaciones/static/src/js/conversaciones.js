@@ -165,6 +165,10 @@ export class DcasaConversaciones extends Component {
         if (!this.almacen.iniciado) {
             return null;
         }
+        // La conexión del bot es cosa de Gerencia: a una vendedora la franja roja no le sirve de nada (2026-12-12).
+        if (!this.almacen.usuario.es_gerencia) {
+            return null;
+        }
         if (!bot.conectado) {
             return {
                 clase: "alerta",

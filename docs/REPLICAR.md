@@ -385,7 +385,7 @@ Haz los cambios del §4 en una rama y corre las pruebas hasta que pasen. Antes d
    quiere, `ALERTA_TELEGRAM_CHAT_ID`.
 4. Las variables del panel llegan a Odoo al reiniciar o en el siguiente despliegue: relanza *Desplegar* a staging con
    el mismo digest.
-5. Comprueba `https://dcasa-juan-staging.<subdominio>.workers.dev/salud` (sin `secretos_faltantes`) y, en Odoo,
+5. Comprueba `https://dcasa-juan-staging.<subdominio>.workers.dev/salud` (con `secretos_faltantes: 0`) y, en Odoo,
    *Conversaciones › Conexiones* («Dirección del Worker de Juan: cargada»,
    `addons/dcasa_conversaciones/static/src/xml/conexiones.xml:95`).
 6. Prueba por Telegram con el bot de Juan ([JUAN.md, Parte 2 §6](JUAN.md), y §6.13).

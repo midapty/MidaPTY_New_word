@@ -1,4 +1,4 @@
-"""La API de servidor de la Zona de Ataque (para la pantalla OWL y, después, para las herramientas MCP).
+"""La API de servidor del Seguimiento de ventas (para la pantalla OWL y, después, para las herramientas MCP).
 
 Métodos públicos de ``dcasa.za.caso`` (por RPC): todos exigen el rol EN EL SERVIDOR (la persona de la Zona, un agente
 de IA o
@@ -124,7 +124,7 @@ class ZaCasoApi(models.Model):
             return usuario
         if es_gerencia(usuario) or es_persona(usuario) or (permitir_agente and es_agente(usuario)):
             return usuario
-        raise AccessError(self.env._('La Zona de Ataque es solo para la persona de la Zona, sus agentes y Gerencia.'))
+        raise AccessError(self.env._('El Seguimiento de ventas es solo para la persona de la Zona, sus agentes y Gerencia.'))
 
     @api.model
     def _za_solo_agente(self, usuario):
@@ -451,7 +451,7 @@ class ZaCasoApi(models.Model):
         Conversacion = env['dcasa.conversacion']
         if env['dcasa.za.ajustes'].obtener().pausada:
             raise UserError(self.env._(
-                'La Zona de Ataque está pausada (botón rojo): nada se envía hasta que Gerencia la reanude.'))
+                'El Seguimiento de ventas está pausada (botón rojo): nada se envía hasta que Gerencia la reanude.'))
         # Lo que PROHÍBE escribirle (el caso cerrado, «No contactar» en cualquiera de sus fichas, alguien del equipo, el
         # cliente que volvió por el WhatsApp oficial) se dice antes que el turno, la espera mínima y el tope de
         # insistencias: una baja nunca sale con el motivo de otro freno (la persona creería que basta esperar).

@@ -41,6 +41,21 @@ class DcasaExistenciasConfig(models.Model):
         help='Decisión de la gerencia (F6): 0.5 % de lo que se compró en el mes. Lo comprado = lo que entró a la '
              'bodega desde los proveedores (recepciones validadas), a su costo y sin ITBMS.')
 
+    # --- Costo de lo que se recibe y vender sin existencias -----------------------------------------
+    politica_costo = fields.Selection(
+        [('estandar', 'Costo estándar: lo escribo yo; solo se llena si está vacío'),
+         ('promedio', 'Costo promedio: se promedia con cada compra recibida')],
+        'Costo de lo que recibes', default='estandar', required=True,
+        help='Decisión de la dueña. De fábrica sigue como Odoo: el costo estándar lo escribe Gerencia y la compra '
+             'recibida solo lo llena cuando el producto aún no tenía costo (así lo recibido no vale $0), sin pisar '
+             'nunca uno que ya pusiste. Con costo promedio, cada compra recibida mezcla su precio con lo que ya hay.')
+    vender_sin_stock = fields.Selection(
+        [('avisar', 'Permitirlo, pero avisar con un texto claro'),
+         ('bloquear', 'No permitirlo: no se confirma la venta')],
+        'Vender en el panel sin existencias', default='avisar', required=True,
+        help='Decisión de la dueña. De fábrica se permite (venta por encargo) y la cotización avisa «Pides 2 y solo '
+             'hay 0». La tienda en línea siempre bloquea lo agotado.')
+
     # --- Alertas diarias por Telegram (apagadas de fábrica) --------------------------------------
     alertas_activas = fields.Boolean(
         'Mandar alertas diarias por Telegram a Gerencia', default=False,

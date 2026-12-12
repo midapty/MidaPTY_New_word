@@ -45,3 +45,6 @@ from . import test_insignias
 from . import test_linea_tiempo
 from . import test_pestanas_pedidos
 from . import test_web_pago_pendiente
+from . import test_panel_moderno
+from . import test_accesibilidad_panel
+from . import test_rendimiento_inicio

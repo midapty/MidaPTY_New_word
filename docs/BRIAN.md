@@ -769,7 +769,7 @@ JSON-RPC por petición: los lotes se rechazan (la 2025-06-18 los eliminó).
    ```json
    {
      "mcpServers": {
-       "brian-dcasa": {
+       "brian": {
          "type": "http",
          "url": "https://tommalo.example/brian/mcp",
          "headers": { "Authorization": "Bearer ${BRIAN_ODOO_API_KEY}" }
@@ -778,7 +778,7 @@ JSON-RPC por petición: los lotes se rechazan (la 2025-06-18 los eliminó).
    }
    ```
 
-   En Claude Code: `claude mcp add --transport http brian-dcasa https://tommalo.example/brian/mcp
+   En Claude Code: `claude mcp add --transport http brian https://tommalo.example/brian/mcp
    --header "Authorization: Bearer $BRIAN_ODOO_API_KEY"`. La clave va en una variable del
    equipo, nunca en un archivo del repositorio.
 3. `tools/list` devuelve las herramientas que ese usuario puede usar, con anotaciones:

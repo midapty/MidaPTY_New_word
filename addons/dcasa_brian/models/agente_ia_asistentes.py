@@ -25,7 +25,7 @@ from .agente_ia import (
 )
 from .herramientas_comun import fecha
 
-NOMBRE_EN_EL_CLIENTE = 'brian-dcasa'
+NOMBRE_EN_EL_CLIENTE = 'brian'
 LLAVE_DE_EJEMPLO = 'PEGA_AQUI_LA_LLAVE'     # no es un secreto: el lugar donde va la llave en los ejemplos
 
 

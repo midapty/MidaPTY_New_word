@@ -114,6 +114,20 @@ class SaleOrder(models.Model):
             return fields.Datetime.to_string(valor) if valor else ''
         return getattr(seguimiento, f'{cual}_value_char') or getattr(seguimiento, f'{cual}_value_text') or ''
 
+    def _dcasa_frase_de_cambio(self, seguimiento):
+        """«Campo: antes → ahora»; si antes no había nada, «Campo: ahora X»; si se quitó, «Campo: se quitó X»; si no había
+        nada ni antes ni ahora, vacío (no hay nada que contar)."""
+        campo = seguimiento.field_id.field_description
+        antes = self._dcasa_valor_seguimiento(seguimiento, 'old')
+        ahora = self._dcasa_valor_seguimiento(seguimiento, 'new')
+        if antes and ahora:
+            return f'{campo}: {antes} → {ahora}'
+        if ahora:
+            return f'{campo}: ahora {ahora}'
+        if antes:
+            return f'{campo}: se quitó {antes}'
+        return ''
+
     def _dcasa_lt_mensajes(self, documento, doc, ref='', abrir=False, orden=0, omitir=()):
         """Las notas y los cambios de estado del chatter de ``documento`` (los que la persona ya ve ahí)."""
         eventos = []
@@ -129,12 +143,13 @@ class SaleOrder(models.Model):
                 continue    # Odoo lo escribe solo y la línea de tiempo ya lo dice con su propio evento
             if texto and any(clave and clave in texto for clave in omitir):
                 continue    # lo dice mejor el evento propio (la transacción de la pasarela)
-            detalle = '; '.join(
-                f"{c.field_id.field_description}: {self._dcasa_valor_seguimiento(c, 'old') or '—'} → "
-                f"{self._dcasa_valor_seguimiento(c, 'new') or '—'}" for c in cambios)
+            frases = [self._dcasa_frase_de_cambio(c) for c in cambios]
+            detalle = '; '.join(frase for frase in frases if frase)
             if texto:
                 detalle = f"{texto} · {detalle}" if detalle else texto
-            nota = bool(texto) and not cambios
+            if not detalle:
+                continue    # un cambio de vacío a vacío no dice nada: no se muestra «Cambió: — → —»
+            nota = bool(texto) and not frases
             eventos.append(self._dcasa_evento(
                 mensaje.date, doc, 'Nota' if nota else 'Cambió', tono='nota' if nota else 'info', detalle=detalle,
                 quien=sudo.author_id.name or '', ref=ref, abrir=abrir, orden=orden,

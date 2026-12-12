@@ -178,8 +178,9 @@ class DcasaVendComision(models.Model):
         emitido = sum(self.sudo().search([('anulada_en', '=', False), ('registrada_en', '>=', desde)]).mapped('puntos'))
         ventas = self.env['account.move'].sudo()._read_group(
             [('move_type', 'in', ('out_invoice', 'out_refund')), ('state', '=', 'posted'),
-             ('invoice_date', '>=', desde.date())], [], ['amount_untaxed_signed:sum'])
-        return emitido, R.a_centavos(ventas[0][0] or 0)
+             ('invoice_date', '>=', desde.date())], [], ['amount_untaxed_signed:sum', 'dcasa_envio_signed:sum'])
+        envio = ventas[0][1] if self.env.company.dcasa_ventas_sin_envio else 0   # el envío no es venta de la tienda
+        return emitido, R.a_centavos((ventas[0][0] or 0) - (envio or 0))
 
     @api.model
     def _ventas_netas_recientes(self, vendedor, reglas):
@@ -249,7 +250,7 @@ class DcasaVendComision(models.Model):
         factura = R.factura_normal(move.name)
         if not self._factura_libre(factura, vendedor, move):
             return self.browse()
-        neto = R.a_centavos(move.amount_untaxed_signed)
+        neto = R.a_centavos(move._dcasa_neto_sin_envio_signed()[move.id])   # el envío no da comisión
         if neto <= 0:
             return self.browse()
         cliente = move.commercial_partner_id
@@ -445,7 +446,7 @@ class DcasaVendComision(models.Model):
 
     def _devolucion_parcial(self, nota_credito, neto_factura_centavos, autor):
         """Una nota de crédito parcial descuenta la parte proporcional de los puntos de cada comisión."""
-        devuelto = R.a_centavos(abs(nota_credito.amount_untaxed_signed))
+        devuelto = R.a_centavos(abs(nota_credito._dcasa_neto_sin_envio_signed()[nota_credito.id]))
         for comision in self.sudo().filtered(lambda c: not c.anulada_en and c.puntos):
             puntos = -(comision.puntos * devuelto // max(neto_factura_centavos, 1))
             if puntos:

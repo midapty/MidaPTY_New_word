@@ -169,7 +169,7 @@ class TestLosBotonesLlevanAlSitioExacto(PuestaCase):
             if (!texto(item('tope_hora').querySelector('.o_za_pm_donde')).includes('Clientes por hora')) { throw new Error('No dice dónde'); }
             boton.click();
             await esperar(() => document.querySelector('.o_form_view [name=rafaga_por_hora]'), 'el campo del tope por hora en los ajustes de la Zona');
-            if (!migas().includes('Puesta en marcha de la Zona de Ataque')) { throw new Error('Migas: ' + migas()); }
+            if (!migas().includes('Puesta en marcha del Seguimiento de ventas')) { throw new Error('Migas: ' + migas()); }
             sinErrores();
         """)
 

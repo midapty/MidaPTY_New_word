@@ -362,6 +362,7 @@ class TestBotonesSoloAQuienPuede(ReglasGerenciaComun):
     NOTA = "//header/button[@name='action_reverse']"
     BORRADOR = "//header/button[@name='button_draft']"
     PAGAR = "//header/button[@name='action_register_payment']"
+    COBRAR = "//header/button[@name='action_dcasa_cobrar']"  # lo pone dcasa_venta_guiada en lugar de «Pagar»
     REVERTIR = "//header/button[@data-hotkey='z']"
 
     # --- ayudas ---------------------------------------------------------------------------------------------
@@ -413,7 +414,7 @@ class TestBotonesSoloAQuienPuede(ReglasGerenciaComun):
             with self.subTest(usuario.login):
                 self.assertTrue(self._se_ve(usuario, factura, self.NOTA))
                 self.assertTrue(self._se_ve(usuario, factura, self.BORRADOR))
-                self.assertTrue(self._se_ve(usuario, factura, self.PAGAR))
+                self.assertTrue(self._se_ve(usuario, factura, self.PAGAR) or self._se_ve(usuario, factura, self.COBRAR))
 
     def test_pagar_sigue_escondido_para_la_vendedora(self):
         factura = self._factura(self.vendedora)
@@ -422,7 +423,8 @@ class TestBotonesSoloAQuienPuede(ReglasGerenciaComun):
                         'la factura le dice que el cobro es en Caja')
         for usuario in (self.caja, self.contador):
             with self.subTest(usuario.login):
-                self.assertTrue(self._se_ve(usuario, factura, self.PAGAR), 'Caja cobra')
+                self.assertTrue(self._se_ve(usuario, factura, self.PAGAR) or self._se_ve(usuario, factura, self.COBRAR),
+                                'Caja cobra')
                 self.assertFalse(self._se_ve(usuario, factura, "//div[contains(@class, 'o_dcasa_cobro_en_caja')]"))
         # Con un cobro que ya estaba («Créditos pendientes: Agregar») tampoco se lo ofrece. Con el interruptor
         # apagado, para que la vendedora vea ese cobro (encendido, ni siquiera lo ve).
@@ -435,7 +437,7 @@ class TestBotonesSoloAQuienPuede(ReglasGerenciaComun):
         self.assertFalse(self._se_ve(self.vendedora, factura, pendientes))
         self.assertFalse(self._se_ve(self.vendedora, factura, self.PAGAR))
         self.assertTrue(self._se_ve(self.caja, factura, pendientes))
-        self.assertTrue(self._se_ve(self.caja, factura, self.PAGAR))
+        self.assertTrue(self._se_ve(self.caja, factura, self.PAGAR) or self._se_ve(self.caja, factura, self.COBRAR))
 
     def test_nota_de_credito_publicada(self):
         """En una nota, «Pagar» es devolver dinero y «Restablecer a borrador» deshacerla: solo Gerencia."""

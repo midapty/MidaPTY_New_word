@@ -583,8 +583,9 @@ class TestInicioEnElNavegador(VentasMixin, HttpCase):
             }
             // El botón principal (azul) es el de cotizar.
             const principal = document.querySelector('.o_dcasa_inicio_accesos .btn-primary');
-            if (!principal || !principal.textContent.includes('Nueva cotización')) {
-                throw new Error('el botón principal de la vendedora debe ser «Nueva cotización»');
+            // Con dcasa_venta_guiada instalado el principal es «Nueva venta» y «Nueva cotización» queda al lado.
+            if (!principal || !(principal.textContent.includes('Nueva cotización') || principal.textContent.includes('Nueva venta'))) {
+                throw new Error('el botón principal de la vendedora debe ser «Nueva cotización» o «Nueva venta»');
             }
             if (document.querySelector('.o_dcasa_panel')) { throw new Error('sin barras ni paneles de la tienda'); }
             // Ni el interruptor, ni el selector de vendedora, ni «Comparar», ni los ⓘ, ni «N de M salieron de un
@@ -627,9 +628,9 @@ class TestInicioEnElNavegador(VentasMixin, HttpCase):
                 throw new Error('las cotizaciones y las entregas van justo debajo de los accesos');
             }
             const fondo = getComputedStyle(listas.querySelector('.o_dcasa_lista_cabeza')).backgroundColor;
-            igual(fondo, 'rgb(201, 162, 39)', 'la cabecera de las listas va en la banda salvia');
+            igual(fondo, 'rgb(255, 255, 255)', 'la cabecera de las listas va en tarjeta blanca');
             const numero = getComputedStyle(listas.querySelector('.o_dcasa_lista_numero')).backgroundColor;
-            igual(numero, 'rgb(243, 227, 166)', 'el número va en la pastilla naranja, sobre la banda salvia');
+            igual(numero, 'rgb(201, 162, 39)', 'el número va en la pastilla naranja, sobre la cabecera blanca');
             igual(textos('.o_dcasa_ganancia .o_dcasa_ventas_etiqueta'), ['Ganancia bruta'], 'el nombre de la ganancia');
             await esperar(() => document.querySelector('.o_dcasa_semana'), 'las barras de la semana');
             const botones = textos('.o_dcasa_inicio_accesos .btn');

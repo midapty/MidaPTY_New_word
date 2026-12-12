@@ -56,8 +56,8 @@ NO_COINCIDEN = ('Ese número y ese PIN no coinciden. Después de varios intentos
 # tiene PIN, tiene historia y falta el código de la factura (o está mal), está suspendida o archivada, o el número está
 # en más de una ficha. Un solo texto, que dice qué hacer en cada caso sin decir cuál es.
 YA_ESTA = ('Ese celular ya está registrado. Si ya tienes tu PIN, entra con él o toca «¿Olvidaste tu PIN?». Si nunca has '
-           'entrado, escribe el código de socio que aparece en tu factura. ¿No lo tienes? Pasa por la tienda con tu '
-           'celular o escríbenos por WhatsApp: te damos acceso al momento.')
+           'entrado, escribe el código de socio que aparece en tu factura. ¿No lo tienes? Escríbenos por WhatsApp '
+           'desde tu celular: te damos acceso al momento.')
 NO_SE_PUDO_CREAR = ('No pudimos crear tu cuenta con esos datos. Si escribiste un correo, déjalo vacío e inténtalo otra '
                     'vez (lo agregas después en Mis datos), o escríbenos por WhatsApp.')
 PIN_TEMPORAL = 'Elige un PIN nuevo: el que te dimos en la tienda era temporal.'
@@ -701,6 +701,11 @@ class SociosDcasa(http.Controller):
         self._iniciar_sesion(ficha)
         self._avisar('Tu PIN nuevo quedó guardado. Ya estás en tu cuenta.', 'success')
         return request.redirect('/socios/cuenta')
+
+    @http.route('/socios/reglas', type='http', auth='public', website=True, sitemap=False)
+    def reglas(self, **kwargs):
+        """Muchos esperan esta dirección: lleva a las reglas (no es un 404)."""
+        return request.redirect('/socios/terminos', code=301)
 
     @http.route('/socios/terminos', type='http', auth='public', website=True, sitemap=True)
     def terminos(self, **kwargs):

@@ -332,9 +332,9 @@ class TestRutasDelChofer(ChoferesComun, HttpCase):
         lejano = cliente_en('CLIENTE DE PRUEBA LEJANO', 'Zona Lejana', 40, '6000-3333')
         cercano = cliente_en('CLIENTE DE PRUEBA CERCANO', 'Barrio Cercano', 3, '6000-4444')
         # Llegan en este orden: lejano, cercano, el de siempre (12,5 km), otro cercano y uno sin kilómetros (el flete).
-        _p1, salida_lejos = self.venta(lejano, [(self.cama, 1)], metodo=self.metodo_envio)
-        _p2, salida_cerca = self.venta(cercano, [(self.cama, 1)], metodo=self.metodo_envio)
-        _p3, salida_cerca_2 = self.venta(cercano, [(self.cama, 1)], metodo=self.metodo_envio)
+        _p1, salida_lejos = self.venta(lejano, [(self.lampara, 1)], metodo=self.metodo_envio)
+        _p2, salida_cerca = self.venta(cercano, [(self.lampara, 1)], metodo=self.metodo_envio)
+        _p3, salida_cerca_2 = self.venta(cercano, [(self.lampara, 1)], metodo=self.metodo_envio)
         self.sincronizar()
         esperado = [self.entrega_de(s).name for s in (salida_cerca, salida_cerca_2, self.entrega_envio, salida_lejos,
                                                        self.entrega_flete)]
@@ -497,13 +497,13 @@ class TestRutasDelChofer(ChoferesComun, HttpCase):
     def test_se_devolvio_por_la_pantalla_avisa_y_no_toca_nada(self):
         entrega = self.llevar('luis', self.luis)
         factura = self.pedido_envio.invoice_ids
-        residual, cama = factura.amount_residual, self.existencia(self.cama)
+        residual, cama = factura.amount_residual, self.existencia(self.lampara)
         respuesta = self.post(f'/choferes/entrega/{entrega.codigo}/marcar',
                               {'resultado': 'devuelta', 'nota': 'Se mudaron'})
         self.assertEqual(respuesta.headers['Location'], LISTA)
         self.env.invalidate_all()
         self.assertEqual(entrega.estado, 'devuelta')
-        self.assertEqual((factura.amount_residual, self.existencia(self.cama)), (residual, cama))
+        self.assertEqual((factura.amount_residual, self.existencia(self.lampara)), (residual, cama))
         self.assertTrue(self.entrega_envio.activity_ids.filtered(lambda a: 'devolvió' in (a.summary or '')))
 
     def test_una_foto_que_no_sirve_o_un_resultado_inventado_no_cierran_nada(self):

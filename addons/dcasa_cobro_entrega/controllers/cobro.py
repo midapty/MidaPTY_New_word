@@ -57,7 +57,9 @@ _FIREBASE_DE_YAPPY = ("https://identitytoolkit.googleapis.com https://securetoke
                       "wss://yappy-pa-default-rtdb.firebaseio.com https://firestore.googleapis.com")
 CSP_COBRO_YAPPY = (
     "default-src 'none'; script-src 'self' 'nonce-{nonce}' {cdn} " + _GOOGLE_DEL_BOTON + "; "
-    "style-src 'nonce-{nonce}' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' "
+    # Con un nonce en style-src el navegador IGNORA 'unsafe-inline' y avisa en la consola. Los estilos en línea del botón
+    # de Yappy (atributos style="") van aparte, en style-src-attr; los <style> nuestros llevan el nonce.
+    "style-src 'nonce-{nonce}' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' "
     "https://fonts.gstatic.com; "
     "img-src 'self' data: {cdn} https://www.gstatic.com; "
     "connect-src 'self' {cdn} {api} " + _FIREBASE_DE_YAPPY + " https://www.google.com; "
@@ -80,7 +82,7 @@ def _no_encontrado(en_json):
     """La misma respuesta para todo lo que falle (no existe / no es tuyo / no hay cookie)."""
     if en_json:
         return _json(NO_ENCONTRADO, 404)
-    return request.make_response('Not Found', status=404, headers=_cabeceras(**{
+    return request.make_response('No encontrado', status=404, headers=_cabeceras(**{
         'Content-Type': 'text/plain; charset=utf-8'}))
 
 
@@ -179,7 +181,7 @@ def _base_de_la_pagina(puerta):
 
 def _monto_txt(orden):
     """Lo que se cobra: SIEMPRE el del servidor (total − ya cobrado), nunca algo que mande el navegador."""
-    return f'{orden.currency_id.symbol or "$"} {orden._dcasa_por_cobrar():,.2f}'
+    return orden._dcasa_monto_txt()
 
 
 def _ruta_del_cobro(puerta, cobro):

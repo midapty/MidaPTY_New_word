@@ -1,5 +1,5 @@
 /**
- * Ayudas PURAS de la pantalla de la Zona de Ataque (sin Odoo ni OWL): textos de tiempo, la hora de Panamá del selector de
+ * Ayudas PURAS de la pantalla del Seguimiento de ventas (sin Odoo ni OWL): textos de tiempo, la hora de Panamá del selector de
  * «Programar», los filtros de la cola y los motivos para descartar. Se pueden probar aparte.
  *
  * La hora de todo el negocio es la de Panamá (UTC-5 todo el año, sin horario de verano): el selector de fecha y hora de

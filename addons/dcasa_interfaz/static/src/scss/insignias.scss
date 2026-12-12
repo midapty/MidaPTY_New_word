@@ -2,7 +2,7 @@
 //
 //   verde  = pagado, entregado, facturado       ámbar = pendiente, por cobrar, por enviar
 //   rojo   = cancelado, atrasado, falló         azul  = confirmado, en camino, en proceso
-//   gris   = borrador, archivado, sin dato      dorado = lo que viene de la Zona de Ataque (marca)
+//   gris   = borrador, archivado, sin dato      dorado = lo que viene del Seguimiento de ventas (marca)
 //
 // Cada vista elige el tono con el `decoration-*` de siempre del widget «badge» (decoration-success → verde,
 // -warning → ámbar, -danger → rojo, -info → azul, -muted → gris, -primary → dorado): aquí solo se cambia cómo se

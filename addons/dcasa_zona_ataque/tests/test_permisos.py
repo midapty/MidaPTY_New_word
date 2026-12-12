@@ -1,4 +1,4 @@
-"""Los roles de la Zona de Ataque y quién puede qué: vendedora, persona, agente, Gerencia y administración."""
+"""Los roles del Seguimiento de ventas y quién puede qué: vendedora, persona, agente, Gerencia y administración."""
 from freezegun import freeze_time
 
 from odoo.exceptions import AccessError, UserError, ValidationError

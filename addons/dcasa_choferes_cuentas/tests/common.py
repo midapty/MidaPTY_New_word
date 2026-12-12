@@ -22,6 +22,8 @@ class CuentasComun(ChoferesComun):
         cls.de_siempre = Partner.create({'name': 'Chofer de Siempre Inventado'})
         cls.otro_contacto = Partner.create({'name': 'Otro Contacto Inventado'})
         cls.luis.contacto_pago_id = cls.contacto_luis
+        # Mario no tiene contacto ligado (con «choferes en automático» instalado se le crea solo: aquí se le quita).
+        cls.mario.sudo().contacto_pago_id = False
         cls.cuenta = cls.env['account.account'].create({
             'code': 'ZZ2199', 'name': 'Envíos por pagar al chofer (prueba)', 'account_type': 'liability_current'})
         cls.diario = cls.env['account.journal'].search(
@@ -48,7 +50,7 @@ class CuentasComun(ChoferesComun):
         antes de que Bodega valide la salida (así pasa de verdad: sale de bodega y va en camino) y, si se dice
         ``resultado``, lo marca al final. Sin chofer: Bodega despacha sin chofer. Devuelve ``(pedido, deuda,
         entrega)``."""
-        pedido, salida = self.venta(self.cliente_envio, [(self.cama, 1), (self.flete, 1)])
+        pedido, salida = self.venta(self.cliente_envio, [(self.lampara, 1), (self.flete, 1)])
         entrega = self.Entrega
         if chofer:
             entrega = self.disponible(salida)

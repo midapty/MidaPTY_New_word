@@ -222,10 +222,10 @@ class TestEfectivoYPedido(HttpCobro, HttpCase):
         if 'dcasa_choferes' not in self.env.registry._init_modules and not self.env['ir.module.module'].search(
                 [('name', '=', 'dcasa_choferes'), ('state', '=', 'installed')]):
             self.skipTest('dcasa_choferes no está instalado')
-        ofrecidas = self.env['stock.picking'].sudo()._dcasa_salidas_listas() if hasattr(
-            self.env['stock.picking'], '_dcasa_salidas_listas') else None
-        if ofrecidas is not None:
-            self.assertNotIn(self.salida(self.orden), ofrecidas)
+        salida = self.salida(self.orden)
+        self.assertTrue(salida.dcasa_transportista_id, 'la salida del pedido lleva a un repartidor')
+        ofrecidas = self.env['dcasa.chofer.entrega'].sudo()._salidas_listas()
+        self.assertNotIn(salida, ofrecidas)
 
     def test_los_textos_visibles_no_traen_marcas_prohibidas_ni_el_nombre_fijo(self):
         with Pasarelas():

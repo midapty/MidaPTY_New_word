@@ -24,6 +24,17 @@
         </xpath>
     </template>
 
+    <!-- La lista de la tienda (/shop, categorías, búsqueda): «Agotado» sobre la foto cuando no hay existencias, con la misma
+         regla y las mismas palabras que la ficha y la portada (nunca el número). Sin esto, las tarjetas se veían a la
+         venta y el «Agotado» salía solo al abrir la ficha (auditoría del 2026-12-12). -->
+    <template id="tienda_tarjeta_agotado" inherit_id="website_sale.products_item" name="dcasa: «Agotado» en la lista de la tienda">
+        <xpath expr="//div[contains(@t-attf-class, 'oe_product_image')]" position="inside">
+            <t t-set="dcasa_disponibilidad_lista" t-value="product._dcasa_disponibilidad_ficha()"/>
+            <span t-if="dcasa_disponibilidad_lista['estado'] == 'agotado'" class="o_dcasa_tienda_agotado"
+                  data-estado="agotado" t-out="dcasa_disponibilidad_lista['texto']"/>
+        </xpath>
+    </template>
+
     <!-- Ficha: medidas (impresas en la foto del proveedor), presentación de cada variante (el texto de la lista del
          dueño: unidades, medidas) y precio en combo, cada uno con su etiqueta y separado del precio para que
          nadie los confunda. -->
@@ -324,5 +335,23 @@
             <div t-if="dcasa_promo_par" class="small o_dcasa_promo_par" t-out="dcasa_promo_par"/>
         </xpath>
     </template>
-</odoo>
 
+    <!-- Auditoría móvil: el texto largo del proveedor iba ANTES del precio (en el celular el precio quedaba a 5000 px).
+         Ahora el precio, las variantes y el botón van arriba y la descripción va abajo, plegada. -->
+    <template id="producto_descripcion_abajo" inherit_id="website_sale.product" name="dcasa: descripción debajo del botón"
+              priority="40">
+        <xpath expr="//div[hasclass('o_wsale_product_details_content_section_cta')]" position="after">
+            <details t-if="product.description_ecommerce" class="o_dcasa_ficha_descripcion mb-3">
+                <summary class="fw-bold">Descripción del producto</summary>
+                <div t-field="product.description_ecommerce" class="oe_structure mt-2 text-muted"/>
+            </details>
+        </xpath>
+    </template>
+
+    <template id="producto_titulo_sin_descripcion" inherit_id="website_sale.product_title" priority="40"
+              name="dcasa: sin la descripción larga junto al título">
+        <xpath expr="//div[@t-field='product.description_ecommerce']" position="attributes">
+            <attribute name="t-if">False</attribute>
+        </xpath>
+    </template>
+</odoo>

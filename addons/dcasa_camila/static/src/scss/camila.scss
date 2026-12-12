@@ -574,7 +574,7 @@
         color: var(--cm-navy);
     }
     // El dato entre llaves, en el azul claro del chip (nunca amarillo sobre blanco).
-    .o_camila_campo .o_camila_chip_n { font-family: "Inter", system-ui, sans-serif; font-weight: 600; font-size: .82rem; }
+    .o_camila_campo .o_camila_chip_n { font-family: "Poppins", system-ui, sans-serif; font-weight: 600; font-size: .82rem; }
 
     .o_camila_nota_datos,
     .o_camila_cifras_texto {
@@ -831,7 +831,7 @@
         border: 1px solid var(--cm-linea);
         border-radius: 10px;
         color: var(--cm-tinta-2);
-        strong { font-family: "Oswald", sans-serif; font-size: 1.05rem; color: var(--cm-navy); }
+        strong { font-family: "Poppins", sans-serif; font-size: 1.05rem; color: var(--cm-navy); }
         span { font-size: .88rem; }
         &.o_activa {
             background: var(--cm-azul);
@@ -839,7 +839,7 @@
             color: #FFFFFF;
             strong { color: #FFFFFF; }
         }
-        &:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--dc-azul-200, #C3D2F6); }
+        &:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--dc-azul-200, #E2E4E8); }
     }
     .o_camila_temas {
         display: grid;

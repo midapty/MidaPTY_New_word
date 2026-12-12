@@ -67,7 +67,7 @@
 #   DCASA_2FA_OBLIGATORIO 1 = quien está en el alcance enrola la app de códigos al entrar;
 #                         0 (por defecto) = cada quien decide. Encender SOLO después de que la
 #                         dueña enroló su app.
-#   DCASA_2FA_ALCANCE     «admins» (por defecto) o «internos» (todo el personal).
+#   DCASA_2FA_ALCANCE     «admins» (por defecto), «dinero» (admins + Gerencia + Caja) o «internos» (todo el personal).
 #   DCASA_SESION_ADMIN_HORAS / DCASA_INACTIVIDAD_ADMIN_MIN  cierre de sesión y bloqueo de
 #                         pantalla de los administradores (12 h / 60 min al instalar; 0 = sin).
 #                         Vacías: se respeta lo que haya en Odoo.
@@ -209,7 +209,7 @@ fi
 DB_PORT="${DB_PORT:-5432}"
 DB_SSLMODE="${DB_SSLMODE:-prefer}"
 DB_REINTENTOS="${DB_REINTENTOS:-20}"
-ODOO_MODULES="${ODOO_MODULES:-dcasa_base,dcasa_invoice,dcasa_abonos,dcasa_socios,website_dcasa,dcasa_mi_cuenta,dcasa_catalogo,dcasa_interfaz,dcasa_contabilidad,dcasa_brian,dcasa_sesiones,dcasa_adjuntos_r2,dcasa_tienda_borde,dcasa_seguridad,dcasa_conversaciones,dcasa_nomina,dcasa_contactos,dcasa_consolidacion,dcasa_equipo,dcasa_barras,dcasa_existencias,dcasa_migracion,dcasa_guia,dcasa_correo,dcasa_meta_catalogo,dcasa_meta_eventos,dcasa_marketing,dcasa_sofia,dcasa_envios,dcasa_camila,dcasa_buscar_foto,dcasa_brian_tienda,dcasa_pago_tilopay,dcasa_pago_yappy,dcasa_comision_web,dcasa_ubicacion,dcasa_zona_ataque,dcasa_cuarto,dcasa_choferes,dcasa_choferes_cuentas,dcasa_pedidos,dcasa_impulso}"
+ODOO_MODULES="${ODOO_MODULES:-dcasa_base,dcasa_invoice,dcasa_abonos,dcasa_socios,website_dcasa,dcasa_mi_cuenta,dcasa_catalogo,dcasa_interfaz,dcasa_contabilidad,dcasa_brian,dcasa_sesiones,dcasa_adjuntos_r2,dcasa_tienda_borde,dcasa_seguridad,dcasa_conversaciones,dcasa_nomina,dcasa_contactos,dcasa_consolidacion,dcasa_equipo,dcasa_barras,dcasa_existencias,dcasa_migracion,dcasa_guia,dcasa_correo,dcasa_meta_catalogo,dcasa_meta_eventos,dcasa_marketing,dcasa_sofia,dcasa_envios,dcasa_camila,dcasa_buscar_foto,dcasa_brian_tienda,dcasa_pago_tilopay,dcasa_pago_yappy,dcasa_comision_web,dcasa_ubicacion,dcasa_zona_ataque,dcasa_cuarto,dcasa_choferes,dcasa_choferes_cuentas,dcasa_pedidos,dcasa_venta_guiada,dcasa_cuadre,dcasa_choferes_auto,dcasa_impulso}"
 ODOO_LANG="${ODOO_LANG:-es_419}"
 # Versión: manda la de la IMAGEN (/opt/dcasa/COMMIT, del Dockerfile), no la variable. Cloudflare puede
 # arrancar la imagen nueva con las variables del arranque anterior; con APP_VERSION atrasada la base no
@@ -659,7 +659,7 @@ if [[ "$(sql "SELECT state FROM ir_module_module WHERE name = 'dcasa_seguridad'"
     seg_2fa=0
   fi
   seg_alcance="${DCASA_2FA_ALCANCE:-admins}"
-  if [[ "$seg_alcance" != "admins" && "$seg_alcance" != "internos" ]]; then
+  if [[ "$seg_alcance" != "admins" && "$seg_alcance" != "dinero" && "$seg_alcance" != "internos" ]]; then
     echo "⚠ DCASA_2FA_ALCANCE inválido («$seg_alcance»): queda en «admins»." >&2
     seg_alcance=admins
   fi

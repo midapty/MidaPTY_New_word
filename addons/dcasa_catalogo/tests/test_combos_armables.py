@@ -643,11 +643,11 @@ class TestFacturaYPapel(CombosCommon):
         return orden
 
     def assertDescuentoEnSuRenglon(self, texto, descuento, donde):
-        """Regla de negocio: la cama y el colchón a su precio normal, «Combo cama + colchón» en los
+        """Regla de negocio: la cama y el colchón a su precio normal, «Combo» en los
         dos, y el descuento del combo en su propio renglón (no rebajado en ninguna pieza)."""
-        self.assertEqual(texto.count('Combo cama + colchón'), 2, f'{donde}: las dos piezas')
-        self.assertEqual(texto.count('Descuento combo cama + colchón'), 1, donde)
-        i = texto.index('Descuento combo cama + colchón')
+        self.assertEqual(texto.count('Combo'), 2, f'{donde}: las dos piezas')
+        self.assertEqual(texto.count('Descuento del combo'), 1, donde)
+        i = texto.index('Descuento del combo')
         self.assertEqual(' '.join(texto[i + 1:i + 3]), f'−$ {descuento}', f'{donde}: {texto[i:i + 4]}')
         normales = [pieza for pieza in texto if pieza.endswith(f'{NORMAL_KING:.2f}')]
         self.assertGreaterEqual(len(normales), 2, f'{donde}: el colchón a su precio normal, y su importe normal')
@@ -687,9 +687,9 @@ class TestFacturaYPapel(CombosCommon):
             self.assertFalse(colchon._dcasa_combo_en_papel(), a_mano)
         html = self.env['ir.actions.report']._render_qweb_html('sale.report_saleorder', orden.ids)[0].decode()
         texto = texto_de(html)
-        self.assertNotIn('Descuento combo cama + colchón', texto)
+        self.assertNotIn('Descuento del combo', texto)
         self.assertNotIn(f'{NORMAL_KING + NORMAL_KING - COMBO_KING:.2f}', ' '.join(texto))
-        self.assertEqual(texto.count('Combo cama + colchón'), 2, 'sigue siendo un combo')
+        self.assertEqual(texto.count('Combo'), 2, 'sigue siendo un combo')
 
     def test_la_factura_no_inventa_un_precio_normal(self):
         """En el borrador de la factura: si cambian el precio o el producto de la línea del colchón, sale tal cual (y
@@ -704,7 +704,7 @@ class TestFacturaYPapel(CombosCommon):
         colchon.product_id = self.mesa
         colchon.price_unit = COMBO_KING
         self.assertFalse(colchon._dcasa_combo_en_papel(), 'ya no es el colchón del combo')
-        self.assertNotEqual(colchon._dcasa_etiqueta(), 'Combo cama + colchón')
+        self.assertNotEqual(colchon._dcasa_etiqueta(), 'Combo')
 
     def test_la_factura_lleva_el_combo_el_ahorro_y_el_inventario_por_pieza(self):
         orden = self._combo_confirmado()
@@ -737,9 +737,9 @@ class TestFacturaYPapel(CombosCommon):
 
     def test_el_texto_para_el_cliente(self):
         orden = self.orden(productos=[self.cama_king, self.colchon_king, self.mesa])
-        self.assertEqual(self.linea(orden, self.colchon_king)._dcasa_texto_combo(), 'Combo cama + colchón',
+        self.assertEqual(self.linea(orden, self.colchon_king)._dcasa_texto_combo(), 'Combo',
                          'Lo que se descuenta va en su propio renglón')
-        self.assertEqual(self.linea(orden, self.cama_king)._dcasa_texto_combo(), 'Combo cama + colchón')
+        self.assertEqual(self.linea(orden, self.cama_king)._dcasa_texto_combo(), 'Combo')
         self.assertEqual(self.linea(orden, self.mesa)._dcasa_texto_combo(), '')
 
 

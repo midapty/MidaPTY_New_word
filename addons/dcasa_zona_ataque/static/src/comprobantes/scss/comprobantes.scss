@@ -1,4 +1,4 @@
-// Comprobantes de la Zona (la bandeja de Caja) — de la misma familia que la pantalla de la Zona de Ataque.
+// Comprobantes del seguimiento (la bandeja de Caja) — de la misma familia que la pantalla del Seguimiento de ventas.
 //
 // Aquí Caja mira la foto del comprobante junto al pedido y confirma la plata, así que la pantalla tiene que ser clara y
 // tranquila: fondo hueso de la marca, tarjetas BLANCAS de borde fino de 1 px (radio 14-16 px), mucho aire, el azul solo de
@@ -28,7 +28,7 @@
     border-radius: 999px;
     background: za(perla, #EEF1F6);
     color: za(tinta-2, #44506A);
-    font: 600 12.5px/1.25 var(--za-f-cuerpo, "Inter", system-ui, sans-serif);
+    font: 600 12.5px/1.25 var(--za-f-cuerpo, "Poppins", system-ui, sans-serif);
     letter-spacing: 0.01em;
     font-variant-numeric: tabular-nums;
     white-space: normal;
@@ -36,7 +36,7 @@
     &.o_pendiente, &.o_larga { background: za(falta-fondo, #FFF4D6); border-color: za(falta-linea, #E8D29A); color: za(falta, #7A4300); }
     &.o_validado, &.o_cuadra { background: za(bien-fondo, #E6F4EC); border-color: za(bien-linea, #BFE0CC); color: za(bien, #0F6B3C); }
     &.o_rechazado, &.o_no_cuadra { background: za(mal-fondo, #FDECEC); border-color: za(mal-linea, #F0B8B8); color: za(mal, #A61B1B); }
-    &.o_forma { background: za(azul-100, #E4ECFD); border-color: za(azul-borde, #C3D2F6); color: za(azul-fuerte, #0F3591); }
+    &.o_forma { background: za(azul-100, #FCF8E9); border-color: za(azul-borde, #E2E4E8); color: za(azul-fuerte, #183062); }
 }
 
 .o_za_cmp_validar, .o_za_cmp_rechazar, .o_za_cmp_rechazar_solido, .o_za_cmp_enlace {
@@ -48,18 +48,18 @@
     padding: 0 22px;
     border: 1.5px solid transparent;
     border-radius: 14px;
-    font: 600 15px/1 var(--za-f-sub, "Oswald", "Inter", sans-serif);
+    font: 600 15px/1 var(--za-f-sub, "Poppins", sans-serif);
     letter-spacing: 0.05em;
     text-transform: uppercase;
     cursor: pointer;
     box-shadow: none;
     transition: background 180ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    &:focus-visible { outline: 3px solid za(foco, #1340B1); outline-offset: 2px; }
+    &:focus-visible { outline: 3px solid za(foco, #0F1E3D); outline-offset: 2px; }
     &:disabled { opacity: 0.6; cursor: default; }
 }
 .o_za_cmp_validar {
-    background: za(relleno, #1340B1);
-    border-color: za(relleno, #1340B1);
+    background: za(relleno, #0F1E3D);
+    border-color: za(relleno, #0F1E3D);
     color: za(en-relleno, #FFFFFF);
     // Al pasar el puntero se aclara un poco (de noche un relleno más claro no pasaría AA con la letra blanca).
     &:hover:not(:disabled) { opacity: 0.92; color: za(en-relleno, #FFFFFF); }
@@ -80,16 +80,16 @@
     min-height: 44px;
     padding: 0 16px;
     background: transparent;
-    border-color: za(azul-borde, #C3D2F6);
-    color: za(azul, #1340B1);
+    border-color: za(azul-borde, #E2E4E8);
+    color: za(azul, #0F1E3D);
     font-size: 13px;
-    &:hover:not(:disabled) { background: za(azul-suave, #F2F6FE); border-color: za(azul, #1340B1); color: za(azul, #1340B1); }
+    &:hover:not(:disabled) { background: za(azul-suave, #F2F6FE); border-color: za(azul, #0F1E3D); color: za(azul, #0F1E3D); }
 }
 
 .o_za_cmp_rotulo {
     display: block;
     color: za(tinta-2, #44506A);
-    font: 600 12px/1.3 var(--za-f-cuerpo, "Inter", system-ui, sans-serif);
+    font: 600 12px/1.3 var(--za-f-cuerpo, "Poppins", system-ui, sans-serif);
     letter-spacing: 0.06em;
     text-transform: uppercase;
 }
@@ -99,7 +99,7 @@
 // =========================================================================================================================
 .o_kanban_view.o_za_cmp_kanban {
     background: za(fondo, #F6F5F2);
-    font-family: var(--za-f-cuerpo, "Inter", system-ui, sans-serif);
+    font-family: var(--za-f-cuerpo, "Poppins", system-ui, sans-serif);
 
     .o_kanban_renderer {
         background: za(fondo, #F6F5F2);
@@ -122,8 +122,8 @@
         background: transparent;
         border: 0;
         .o_column_title, .o_kanban_header_title {
-            color: za(marino, #0B1F52);
-            font: 600 16px/1.2 var(--za-f-sub, "Oswald", "Inter", sans-serif);
+            color: za(marino, #0A152B);
+            font: 600 16px/1.2 var(--za-f-sub, "Poppins", sans-serif);
             letter-spacing: 0.06em;
             text-transform: uppercase;
         }
@@ -144,8 +144,8 @@
         box-shadow: none;
         color: za(tinta, #0E1A33);
         transition: border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-        &:hover { border-color: za(azul-borde, #C3D2F6); box-shadow: none; }
-        &:focus-visible { outline: 3px solid za(foco, #1340B1); outline-offset: 2px; }
+        &:hover { border-color: za(azul-borde, #E2E4E8); box-shadow: none; }
+        &:focus-visible { outline: 3px solid za(foco, #0F1E3D); outline-offset: 2px; }
     }
 
     // La miniatura GRANDE del comprobante (se ve la parte de arriba del recibo: el monto y la referencia).
@@ -172,16 +172,16 @@
 
     .o_za_cmp_cuerpo { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 6px; }
     .o_za_cmp_cliente {
-        color: za(marino, #0B1F52);
-        font: 600 19px/1.25 var(--za-f-sub, "Oswald", "Inter", sans-serif);
+        color: za(marino, #0A152B);
+        font: 600 19px/1.25 var(--za-f-sub, "Poppins", sans-serif);
         letter-spacing: 0.02em;
         overflow-wrap: anywhere;
     }
     .o_za_cmp_pedido, .o_za_cmp_quien { color: za(tinta-2, #44506A); font-size: 14px; line-height: 1.4; }
     .o_za_cmp_monto_fila { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 2px; }
     .o_za_cmp_monto {
-        color: za(marino, #0B1F52);
-        font: 400 30px/1.1 var(--za-f-titulo, "Anton", "Oswald", sans-serif);
+        color: za(marino, #0A152B);
+        font: 700 30px/1.1 var(--za-f-titulo, "Poppins", sans-serif);
         font-variant-numeric: tabular-nums;
         letter-spacing: 0.01em;
     }
@@ -224,7 +224,7 @@
 // =========================================================================================================================
 .o_form_view.o_za_cmp_form {
     background: za(fondo, #F6F5F2);
-    font-family: var(--za-f-cuerpo, "Inter", system-ui, sans-serif);
+    font-family: var(--za-f-cuerpo, "Poppins", system-ui, sans-serif);
 
     .o_form_sheet_bg { width: 100%; max-width: none; margin: 0; background: za(fondo, #F6F5F2); border: 0; padding: 0; }
     .o_form_sheet_bg > .o_form_sheet, .o_form_sheet {
@@ -285,8 +285,8 @@
     .o_za_cmp_fila_chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .o_za_cmp_cliente {
         margin: 4px 0 0;
-        color: za(marino, #0B1F52);
-        font: 400 34px/1.1 var(--za-f-titulo, "Anton", "Oswald", sans-serif);
+        color: za(marino, #0A152B);
+        font: 700 34px/1.1 var(--za-f-titulo, "Poppins", sans-serif);
         letter-spacing: 0.01em;
         text-transform: uppercase;
         overflow-wrap: anywhere;
@@ -299,11 +299,11 @@
     .o_za_cmp_datos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
     .o_za_cmp_dato { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 15px; color: za(tinta, #0E1A33); }
     .o_za_cmp_dato .o_field_widget { display: block; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-    .o_za_cmp_dato a, .o_za_cmp_dato .o_form_uri { color: za(azul, #1340B1); }
+    .o_za_cmp_dato a, .o_za_cmp_dato .o_form_uri { color: za(azul, #0F1E3D); }
     .o_za_cmp_dato_monto { grid-column: 1 / -1; }
     .o_za_cmp_monto, .o_za_cmp_monto .o_input {
-        color: za(marino, #0B1F52);
-        font: 400 44px/1.05 var(--za-f-titulo, "Anton", "Oswald", sans-serif);
+        color: za(marino, #0A152B);
+        font: 700 44px/1.05 var(--za-f-titulo, "Poppins", sans-serif);
         font-variant-numeric: tabular-nums;
         letter-spacing: 0.01em;
     }
@@ -319,9 +319,9 @@
         margin: 0;
         padding: 14px 18px;
         background: za(azul-suave, #F2F6FE);
-        border: 1px solid za(azul-borde, #C3D2F6);
+        border: 1px solid za(azul-borde, #E2E4E8);
         border-radius: 14px;
-        color: za(azul-fuerte, #0F3591);
+        color: za(azul-fuerte, #183062);
         font-size: 14.5px;
         font-weight: 600;
         line-height: 1.45;
@@ -363,7 +363,7 @@
 // Los dos asistentes (Validar y Rechazar con motivo) y la lista de segunda mano
 // =========================================================================================================================
 .o_form_view.o_za_cmp_dialogo {
-    font-family: var(--za-f-cuerpo, "Inter", system-ui, sans-serif);
+    font-family: var(--za-f-cuerpo, "Poppins", system-ui, sans-serif);
     .o_za_cmp_nota_dialogo { margin: 12px 0 0; color: za(tinta-2, #44506A); font-size: 14px; line-height: 1.5; }
 }
 .modal-footer .o_za_cmp_validar, .modal-footer .o_za_cmp_rechazar_solido { min-height: 48px; }

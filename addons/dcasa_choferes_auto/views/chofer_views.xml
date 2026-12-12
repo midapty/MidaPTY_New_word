@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La ficha del chofer, en tarjetas: arriba su resumen (enlace, QR, dinero) y abajo solo lo que se escribe. -->
+
+    <record id="vista_chofer_kanban" model="ir.ui.view">
+        <field name="name">dcasa.chofer.kanban.auto</field>
+        <field name="model">dcasa.chofer</field>
+        <field name="arch" type="xml">
+            <kanban class="o_dca_kanban" on_create="dcasa_choferes_auto.accion_alta_chofer" sample="0"
+                    default_order="estado, name">
+                <field name="name"/>
+                <field name="celular"/>
+                <field name="estado"/>
+                <field name="active"/>
+                <field name="tomadas"/>
+                <field name="hechas_hoy"/>
+                <field name="forma_pago"/>
+                <field name="zonas"/>
+                <field name="tiene_pin"/>
+                <field name="currency_id"/>
+                <field name="efectivo_por_rendir" groups="dcasa_base.group_gerencia,base.group_system,account.group_account_user,dcasa_base.group_caja"/>
+                <field name="por_pagarle" groups="dcasa_base.group_gerencia,base.group_system,account.group_account_user,dcasa_base.group_caja"/>
+                <field name="saldo_neto" groups="dcasa_base.group_gerencia,base.group_system,account.group_account_user,dcasa_base.group_caja"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="o_dca_avatar"><t t-esc="(record.name.value || '?').substring(0, 1).toUpperCase()"/></div>
+                            <div class="flex-grow-1">
+                                <div class="o_dca_nombre"><field name="name"/></div>
+                                <div class="o_dca_sub"><field name="celular"/></div>
+                            </div>
+                            <span t-if="record.estado.raw_value == 'suspendido'" class="o_dca_chip o_dca_mal">Suspendido</span>
+                            <span t-elif="!record.tiene_pin.raw_value" class="o_dca_chip o_dca_aviso">Falta su PIN</span>
+                            <span t-else="" class="o_dca_chip">Activo</span>
+                        </div>
+                        <div class="o_dca_kcifras">
+                            <span>Lleva <b><field name="tomadas"/></b></span>
+                            <span>Hoy entregó <b><field name="hechas_hoy"/></b></span>
+                            <span t-if="record.zonas.value"><field name="zonas"/></span>
+                        </div>
+                        <div class="o_dca_kcifras" groups="dcasa_base.group_gerencia,base.group_system,account.group_account_user,dcasa_base.group_caja">
+                            <span>Efectivo <b><field name="efectivo_por_rendir" widget="monetary"/></b></span>
+                            <span>Se le debe <b><field name="por_pagarle" widget="monetary"/></b></span>
+                        </div>
+                        <footer groups="dcasa_base.group_gerencia,base.group_system,account.group_account_user,dcasa_base.group_caja">
+                            <a type="object" name="action_estado_cuenta" role="button" class="btn btn-sm btn-primary">Estado de cuenta</a>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="vista_chofer_lista_auto" model="ir.ui.view">
+        <field name="name">dcasa.chofer.lista.auto</field>
+        <field name="model">dcasa.chofer</field>
+        <field name="inherit_id" ref="dcasa_choferes.vista_chofer_lista"/>
+        <field name="arch" type="xml">
+            <field name="tomadas" position="after">
+                <field name="hechas_hoy" optional="show"/>
+                <field name="zonas" optional="show"/>
+                <field name="forma_pago" optional="hide"/>
+                <field name="efectivo_por_rendir" optional="show" widget="monetary"
+                       groups="dcasa_base.group_gerencia,base.group_system,account.group_account_user,dcasa_base.group_caja"/>
+                <field name="por_pagarle" optional="show" widget="monetary"
+                       groups="dcasa_base.group_gerencia,base.group_system,account.group_account_user,dcasa_base.group_caja"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="vista_chofer_form_auto" model="ir.ui.view">
+        <field name="name">dcasa.chofer.form.auto</field>
+        <field name="model">dcasa.chofer</field>
+        <field name="inherit_id" ref="dcasa_choferes.vista_chofer_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_reiniciar_pin']" position="before">
+                <button name="action_estado_cuenta" type="object" string="Estado de cuenta" class="btn-primary"
+                        invisible="not id"
+                        groups="dcasa_base.group_gerencia,base.group_system,account.group_account_user,dcasa_base.group_caja"/>
+                <button name="action_mandar_enlace" type="object" string="Mandar su enlace" invisible="not id or estado != 'activo'"
+                        groups="dcasa_base.group_gerencia,base.group_system"/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_reiniciar_pin']" position="attributes">
+                <attribute name="class">btn-secondary</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_activar']" position="after">
+                <button name="action_nuevo_enlace" type="object" string="Crear un enlace nuevo"
+                        invisible="not id or not transportista_id"
+                        confirm="El enlace de antes dejará de servir y tendrás que mandarle el nuevo. ¿Seguimos?"
+                        groups="dcasa_base.group_gerencia,base.group_system"/>
+                <button name="action_preparar" type="object" string="Preparar su enlace y su contacto"
+                        invisible="not id or transportista_id"
+                        groups="dcasa_base.group_gerencia,base.group_system"/>
+            </xpath>
+            <xpath expr="//sheet/div[@name='button_box']" position="after">
+                <field name="tarjeta" nolabel="1" invisible="not id"
+                       groups="dcasa_base.group_gerencia,base.group_system,account.group_account_user,dcasa_base.group_caja"/>
+            </xpath>
+            <field name="celular" position="after">
+                <field name="zonas" placeholder="La Chorrera, Arraiján"/>
+                <field name="tarifa_entrega" widget="monetary"/>
+                <field name="forma_pago" widget="radio" options="{'horizontal': true}"/>
+                <field name="pago_dato" placeholder="6000-0000" invisible="forma_pago == 'efectivo'"/>
+                <field name="currency_id" invisible="True"/>
+                <field name="transportista_id" invisible="True"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="vista_chofer_buscar_auto" model="ir.ui.view">
+        <field name="name">dcasa.chofer.buscar.auto</field>
+        <field name="model">dcasa.chofer</field>
+        <field name="inherit_id" ref="dcasa_choferes.vista_chofer_buscar"/>
+        <field name="arch" type="xml">
+            <field name="celular" position="after">
+                <field name="zonas"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- «Nuevo» abre la pantalla simple de alta; el listado se ve en tarjetas (también en lista y ficha). -->
+    <record id="dcasa_choferes.accion_choferes" model="ir.actions.act_window">
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aún no hay choferes</p>
+            <p>Toca «Nuevo», escribe su nombre, su celular, su zona, su tarifa y cómo se le paga. El enlace, el QR, el PIN y
+                el contacto para pagarle salen solos.</p>
+        </field>
+    </record>
+</odoo>

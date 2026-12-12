@@ -1,4 +1,4 @@
-"""Lo que la medición de la Zona de Ataque deja en la venta: por dónde compró y el código del enlace de la Zona.
+"""Lo que la medición del Seguimiento de ventas deja en la venta: por dónde compró y el código del enlace de la Zona.
 
 Los dos campos los escribe SOLO el sistema (el carrito de la página, la atribución o el cierre de la Zona) y los lee
 solo la Zona y Gerencia: la vendedora no se entera. Nadie los fabrica a mano, ni por RPC, ni con un ``default_*`` del
@@ -21,7 +21,7 @@ class SaleOrderMedicion(models.Model):
 
     dcasa_za_codigo = fields.Char(
         'Código del enlace de la Zona', readonly=True, copy=False, index='btree_not_null', groups=GRUPOS_DE_LA_ZONA,
-        help='El cliente llegó a la tienda web por un enlace con código de la Zona de Ataque. Solo se guarda un código '
+        help='El cliente llegó a la tienda web por un enlace con código del Seguimiento de ventas. Solo se guarda un código '
              'que existe: uno inventado no atribuye nada. Lo escribe el sistema, nunca a mano.')
     dcasa_za_atribuida_caso_id = fields.Many2one(
         'dcasa.za.caso', 'Venta atribuida al caso (Zona)', readonly=True, copy=False, index='btree_not_null',

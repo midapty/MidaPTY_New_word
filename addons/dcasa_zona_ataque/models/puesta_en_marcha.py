@@ -1,4 +1,4 @@
-"""La «puesta en marcha» de la Zona de Ataque: una lista clara de qué falta llenar o encender para que cada cosa
+"""La «puesta en marcha» del Seguimiento de ventas: una lista clara de qué falta llenar o encender para que cada cosa
 funcione, en palabras sencillas y con el sitio exacto donde se arregla.
 
 Hoy los ajustes son un formulario normal con muchos campos vacíos y es fácil dejar algo sin poner (sin el tope por hora,
@@ -199,7 +199,7 @@ class ZaPuestaEnMarcha(models.Model):
             with self.env.cr.savepoint():
                 datos = getattr(self, f'_pm_chequeo_{clave}')()
         except Exception:   # noqa: BLE001 — un chequeo roto no tira la pantalla
-            _logger.warning('Zona de Ataque: no se pudo comprobar «%s» de la puesta en marcha.', clave, exc_info=True)
+            _logger.warning('Seguimiento de ventas: no se pudo comprobar «%s» de la puesta en marcha.', clave, exc_info=True)
             datos = paquete(CUIDADO, self.env._(NO_PUDE), self.env._(
                 'Algo falló al mirar esto. Pulsa «Comprobar de nuevo»; si sigue igual, avísale a quien instala el '
                 'sistema.'))
@@ -258,7 +258,7 @@ class ZaPuestaEnMarcha(models.Model):
     def _pm_chequeo_personas(self):
         personas = self.env['res.users']._za_personas()
         boton = accion(self.env._('Dar el rol a una persona'), ACCION_USUARIOS,
-                       donde=self.env._('Usuarios › la persona › Zona de Ataque'))
+                       donde=self.env._('Usuarios › la persona › Seguimiento de ventas'))
         if not personas:
             return paquete(FALTA, self.env._('Ninguna persona todavía'), boton=boton)
         nombres = ', '.join(personas.sorted('name')[:NOMBRES_A_LA_VISTA].mapped('name'))
@@ -271,7 +271,7 @@ class ZaPuestaEnMarcha(models.Model):
     def _pm_chequeo_boton_rojo(self):
         ajustes = self._pm_ajustes()
         boton = accion(self.env._('Abrir la Zona para reanudarla'), ACCION_LA_ZONA,
-                       donde=self.env._('Zona de Ataque › el aviso rojo de arriba'), permiso='read')
+                       donde=self.env._('Seguimiento de ventas › el aviso rojo de arriba'), permiso='read')
         if not ajustes.pausada:
             return paquete(LISTO, self.env._('La Zona está activa'))
         horario = self._pm_juan().horario()
@@ -315,7 +315,7 @@ class ZaPuestaEnMarcha(models.Model):
     def _pm_chequeo_tope_dia(self):
         ajustes = self._pm_ajustes()
         boton = accion(self.env._('Poner o cambiar el tope'), ACCION_AJUSTES_DE_LA_ZONA,
-                       donde=self.env._('Ajustes de la Zona › Escribir por el QR › Personas nuevas por día'))
+                       donde=self.env._('Ajustes del seguimiento › Escribir por el QR › Personas nuevas por día'))
         n = ajustes.primeros_por_dia
         confirmalo = self.env._(
             'Confírmalo: el puente de WhatsApp tiene su propio tope de personas nuevas por día (15 de fábrica) y solo '
@@ -333,7 +333,7 @@ class ZaPuestaEnMarcha(models.Model):
     def _pm_chequeo_tope_hora(self):
         n = self._pm_ajustes().rafaga_por_hora
         boton = accion(self.env._('Poner el tope por hora'), ACCION_AJUSTES_DE_LA_ZONA,
-                       donde=self.env._('Ajustes de la Zona › Escribir por el QR › Clientes por hora'))
+                       donde=self.env._('Ajustes del seguimiento › Escribir por el QR › Clientes por hora'))
         if not n:
             return paquete(FALTA, self.env._('Vacío: ráfaga y lote apagados'), boton=boton)
         return paquete(LISTO, self.env._('%s clientes por hora', n) if n != 1 else self.env._('1 cliente por hora'),
@@ -344,7 +344,7 @@ class ZaPuestaEnMarcha(models.Model):
     def _pm_chequeo_descuento(self):
         tope = self._pm_ajustes().descuento_maximo()
         boton = accion(self.env._('Poner el descuento máximo'), ACCION_AJUSTES_DE_LA_ZONA,
-                       donde=self.env._('Ajustes de la Zona › Escribir por el QR › Descuento máximo de la Zona'))
+                       donde=self.env._('Ajustes del seguimiento › Escribir por el QR › Descuento máximo de la Zona'))
         if tope is None:
             return paquete(OPCIONAL, self.env._('Ninguno autorizado'), boton=boton)
         return paquete(LISTO, self.env._('Hasta %s %%', f'{tope:g}'), boton=boton)
@@ -354,7 +354,7 @@ class ZaPuestaEnMarcha(models.Model):
     def _pm_chequeo_vuelta_juan(self):
         minutos = self._pm_ajustes().minutos_vuelta_juan
         boton = accion(self.env._('Cambiar los minutos'), ACCION_AJUSTES_DE_LA_ZONA,
-                       donde=self.env._('Ajustes de la Zona › Juan en modo Zona › Minutos para que vuelva Juan'))
+                       donde=self.env._('Ajustes del seguimiento › Juan en modo Zona › Minutos para que vuelva Juan'))
         if minutos:
             return paquete(LISTO, self.env._('%s minutos', minutos), boton=boton)
         pausa = self._pm_juan().pausa_por_defecto_minutos
@@ -450,7 +450,7 @@ class ZaPuestaEnMarcha(models.Model):
         propias = [linea for linea in (ajustes.senales_extra or '').splitlines() if linea.strip()]
         de_siempre = len(R.cargar_za()['senales_de_intencion'])
         boton = accion(self.env._('Sumar más señales'), ACCION_AJUSTES_DE_LA_ZONA,
-                       donde=self.env._('Ajustes de la Zona › Más señales de intención de compra'))
+                       donde=self.env._('Ajustes del seguimiento › Más señales de intención de compra'))
         valor = self.env._('%(de_siempre)s de siempre', de_siempre=de_siempre)
         if propias:
             return paquete(LISTO, valor + self.env._(' + %s tuyas', len(propias)), boton=boton)
@@ -461,7 +461,7 @@ class ZaPuestaEnMarcha(models.Model):
     def _pm_chequeo_comision(self):
         reglas = self.env['dcasa.za.comision.reglas']._reglas_de()
         boton = accion(self.env._('Poner las cifras de la comisión'), ACCION_COMISION,
-                       donde=self.env._('Zona de Ataque › Configuración › Cifras de la comisión'))
+                       donde=self.env._('Seguimiento de ventas › Configuración › Cifras de la comisión'))
         if reglas['hay_cifras']:
             desde = reglas['vigente_desde']
             desde = H.texto_fecha_hora(desde, self._pm_juan().horario()) if desde else ''

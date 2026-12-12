@@ -72,7 +72,7 @@ class SaleOrderPagoWeb(models.Model):
     dcasa_web_posible_pago = fields.Char(
         'Posible pago', compute='_compute_dcasa_web_posible_pago', groups=GRUPOS_DE_CAJA,
         help='Una pista para Caja, no un pago: un movimiento del banco sin conciliar con el mismo monto de esta '
-             'compra y una fecha no anterior a ella, o un comprobante que la Zona de Ataque ya mandó a Caja. '
+             'compra y una fecha no anterior a ella, o un comprobante que la Seguimiento de ventas ya mandó a Caja. '
              'Nadie lo concilia ni lo cobra solo: Caja mira y aprueba con las pantallas de siempre.')
 
     # ------------------------------------------------------------------
@@ -256,7 +256,7 @@ class SaleOrderPagoWeb(models.Model):
     @api.model
     def _dcasa_destinatarios_pago_web(self):
         """A quién se le avisa: Caja y Gerencia (personas internas y activas; ni el usuario técnico ni los agentes de
-        IA). Un gancho: la Zona de Ataque suma a su gente."""
+        IA). Un gancho: la Seguimiento de ventas suma a su gente."""
         Usuarios = self.env['res.users'].sudo()
         grupos = [self.env.ref(xmlid, raise_if_not_found=False)
                   for xmlid in ('dcasa_base.group_caja', 'dcasa_base.group_gerencia')]

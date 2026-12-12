@@ -73,7 +73,7 @@ def _json(datos, status=200):
     return request.make_json_response(datos, headers=_cabeceras(), status=status)
 
 
-TEXTO_TOPE = 'Muchos intentos seguidos: espere un minuto y vuelva a intentar.'
+TEXTO_TOPE = 'Muchos intentos seguidos: espera un minuto y vuelve a intentar.'
 
 
 def _demasiado(en_json=True):
@@ -91,7 +91,7 @@ def _aqui():
 
 def _tope_en_pagina(plantilla, valores):
     """Pasado el tope de una página que abre una persona: la misma plantilla con «⏳ Un momento», «Reintentar» y, en la
-    de la clienta, «Escríbanos por WhatsApp» (auditoría 2: era un texto plano sin estilos)."""
+    de la clienta, «Escríbenos por WhatsApp» (auditoría 2: era un texto plano sin estilos)."""
     empresa = request.env.company.sudo()
     valores = dict(valores, empresa=empresa.name, estado='tope', reintentar=_aqui())
     respuesta = _pagina(plantilla, valores, status=429)
@@ -293,10 +293,10 @@ class UbicacionPublica(http.Controller):
         cuerpo = _cuerpo() or {}
         origen = cuerpo.get('origen')
         if origen not in ('gps', 'pin', 'busqueda'):
-            return _json({'error': 'No sabemos cómo marcó el punto: vuelva a intentarlo.'}, 400)
+            return _json({'error': 'No sabemos cómo marcaste el punto: vuelve a intentarlo.'}, 400)
         referencia = geo.texto_corto(cuerpo.get('referencia'), geo.MAX_REFERENCIA)
         if not referencia:
-            return _json({'error': 'Cuéntenos cómo reconocer el sitio (color de la casa, portón, un punto de '
+            return _json({'error': 'Cuéntanos cómo reconocer el sitio (color de la casa, portón, un punto de '
                                    'referencia).', 'campo': 'referencia'}, 400)
         # Opcionales (que no estorben): quién recibe y otro teléfono de Panamá por si no contesta.
         recibe = casa.recibe_limpio(cuerpo.get('recibe'))
@@ -328,7 +328,7 @@ class UbicacionPublica(http.Controller):
         # A lo sumo dos fotos a la vez por proceso (abrir una cuesta memoria): la tercera espera su turno en el
         # navegador en vez de tumbar Odoo (auditoría 1).
         if not _FOTOS_A_LA_VEZ.acquire(blocking=False):
-            return _json({'error': 'Estamos ocupados: intente otra vez en un momento.', 'motivo': 'ocupado'}, 503)
+            return _json({'error': 'Estamos ocupados: intenta otra vez en un momento.', 'motivo': 'ocupado'}, 503)
         try:
             # get_data() con caché: si la base reintenta la petición, el cuerpo sigue ahí (sin caché llegaba vacío).
             datos = request.httprequest.get_data()
@@ -381,7 +381,7 @@ class UbicacionPublica(http.Controller):
     def tienda_zona(self, lat=None, lon=None, texto=None, con_mapa=True, **_parametros):
         # ``motivo: 'tope'``: no es que el punto no sirva; la página lo deja reintentar (auditoría 2).
         if _limite():
-            return {'error': 'Muchos intentos seguidos: espere un minuto.', 'motivo': 'tope'}
+            return {'error': 'Muchos intentos seguidos: espera un minuto.', 'motivo': 'tope'}
         try:
             return vista_previa(request.env, lat, lon, geo.texto_corto(texto, 300), con_mapa=con_mapa is not False)
         except UbicacionInvalida as error:
@@ -390,5 +390,5 @@ class UbicacionPublica(http.Controller):
     @http.route('/tienda/ubicacion/buscar', type='jsonrpc', auth='public', website=True, methods=['POST'])
     def tienda_buscar(self, texto=None, **_parametros):
         if _limite():
-            return {'error': 'Muchos intentos seguidos: espere un minuto.', 'motivo': 'tope'}
+            return {'error': 'Muchos intentos seguidos: espera un minuto.', 'motivo': 'tope'}
         return {'lugares': buscar_lugares(request.env, texto)}

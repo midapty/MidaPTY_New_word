@@ -36,7 +36,8 @@ Más abajo: [roles y grupos](#roles-y-grupos-mapa-completo) · [interruptores](#
 | **Sitio web › Busca con una foto** (2026-11-13): encender o apagar la cámara de la búsqueda de la tienda, cambiar los topes (por visitante, por conexión y por día) y el techo del gasto de IA de la foto en el mes, y ver cuántas búsquedas hubo. El servidor exige el grupo antes de guardar | No | No | No | Sí | Sí |
 | **Ajustes de Juan › Comentarios de Instagram y Facebook** (2026-11-13): encender o apagar que Juan responda comentarios, elegir las redes, la frase pública y los topes. Los comentarios atendidos se ven en la conversación de cada persona (solo lectura; los escribe el servidor) | No | No | No | Sí | Sí |
 | Crear y editar clientes | Sí | Sí | Sí | Sí | Sí |
-| Ver productos (editar nombre y descripción) | Sí | Sí | Sí | Sí | Sí |
+| Ver productos y cambiar su **nombre, descripción, fotos y etiqueta de barras** (lista blanca en el servidor: `dcasa_base/models/product.py`, auditoría 2026-12-12 M1) | Sí | Sí | Sí | Sí | Sí |
+| Cambiar **todo lo demás** de un producto (archivarlo, sacarlo de la tienda, impuesto, categoría, código interno, peso, si se vende o se compra; el precio y el costo ya eran solo de Gerencia) | **No** | **No** | **No** | Sí | Sí |
 | Ver las fotos de un producto en grande (tocar la foto: ficha, lista, tarjetas, Escáner) y descargarlas | Sí | Sí | Sí | Sí | Sí |
 | **Cambiar las fotos** de un producto: subir varias, reemplazar, recortar, girar, ordenar, elegir la principal, quitar (2026-10-22; las «Imágenes extra» de la tienda incluidas) | Sí (decisión de la dueña, 2026-10-22) | Sí | (si edita productos) | Sí | Sí |
 | La app **Marketing** (stock por categoría, más vendidos, movimiento, quietos, fotos que faltan) y su acceso en el Inicio | No | No | No | Sí | Sí |
@@ -102,6 +103,9 @@ Estadísticas ni ninguna otra pantalla de Gerencia (no implica ningún grupo de 
 | **Productos repetidos** y **Nombres en MAYÚSCULAS** (Ventas › Productos; F5) | **No** | **No** | **No** | Sí | Sí |
 | Fusionar clientes repetidos (Socios › Configuración › Posibles duplicados) | **No** | **No** | **No** | Sí | Sí |
 | Factura electrónica (DGI) | Sí | Sí | Sí | Sí | Sí |
+| **Órdenes de compra** (ver, cambiar el precio, confirmar, cancelar) y el **precio y valor de cada movimiento de inventario** (auditoría 2026-12-12 A1) | **No** | **No** | Sí (con Compras o contabilidad) | Sí | Sí |
+| Ver las **cuentas bancarias** de choferes, proveedores y otros contactos (M3); la cuenta de la propia empresa la ven todos, porque sale en la factura | **No** | Sí | Sí | Sí | Sí |
+| Cambiar o borrar el **archivo (PDF, comprobante) de una factura, un cobro o un documento electrónico ya publicado** (M2); subir uno nuevo y bajarlos, todos | **No** | **No** | **No** | Sí | Sí |
 | Facturas y notas **de proveedores** | **No** | **No** | Sí | Sí | Sí |
 | Pagar a proveedores, pagos de nómina | **No** | **No** | Sí | Sí | Sí |
 | Asientos contables varios (aquí se contabiliza la nómina) | **No** | **No** | Sí | Sí | Sí |
@@ -476,11 +480,17 @@ contabilidad (`account.group_account_readonly` o `account.group_account_manager`
 
 - **Devoluciones de dinero a un cliente** (pago saliente a un cliente): solo Gerencia y administradores
   (`models/cobros.py`, decisión A7). Las reglas de Facturación y de Caja ya solo dejan ver cobros entrantes.
-- **Órdenes de compra**: Odoo le da lectura a quien tiene Inventario (recibe mercancía contra la orden) y
-  lectura y **escritura** a quien tiene Facturación (para enlazar facturas de proveedor), sin reglas de registro.
-  No es contabilidad, pero es de jefe (precios de proveedor). No se cerró aquí porque recibir mercancía contra una
-  orden lee la orden; si se quiere cerrar la escritura, es una regla de grupo con `perm_read = False` más una
-  regla «todo» para Compras y contabilidad, probada con una recepción contra orden de compra.
+- **Órdenes de compra** (cerradas el 2026-12-12, auditoría A1; antes este texto decía «abierto a propósito»): Odoo le da
+  lectura a quien tiene Inventario y lectura y **escritura** a quien tiene Facturación, y así la Vendedora y Caja veían el
+  precio del proveedor y podían cambiarlo, confirmar o cancelar la compra. Ahora dos reglas **globales** (sin grupo, se
+  suman con «y» a las de Odoo; `dcasa_base/security/dcasa_reglas_compras.xml`) sobre `purchase.order` y
+  `purchase.order.line` dejan pasar solo a Compras usuario, contabilidad (Gerencia trae las dos) y administradores. El
+  `price_unit` y el `value` de `stock.move` (en una recepción, lo que cobró el proveedor) se niegan por la conexión de
+  datos igual que el costo (`costos_cerrados.py`). Recibir mercancía, entregar y devolver siguen andando para la
+  Vendedora, Caja y bodega: Odoo lee el precio por dentro (probado en `tests/test_seguridad_roles.py`, con recepción,
+  devolución al proveedor, entrega y devolución de una venta; y las pruebas de `dcasa_existencias` y `dcasa_envios`).
+  Quien en bodega necesite abrir la **orden de compra** misma (no la recepción) debe tener Compras: un rol «Bodega» propio
+  sigue siendo una decisión de la dueña.
 - **Analítica con `dcasa_contabilidad`**: ese módulo hace a todo empleado miembro de
   `analytic.group_analytic_accounting`, que da lectura **y escritura** a cuentas, planes y modelos de
   distribución analítica. Las líneas con montos ya están protegidas aquí; la configuración conviene cerrarla en ese
@@ -521,7 +531,7 @@ Lo que se enciende o se apaga sin tocar código (o con un cambio de una línea).
 | Interruptor | Dónde | De fábrica | Qué hace |
 |---|---|---|---|
 | Tope de descuento de la Vendedora | *Ajustes de Ventas › Descuento máximo de la vendedora* (`dcasa.descuento_max_vendedora`) | 10 % | Tope sobre el pedido entero; Gerencia sin tope |
-| `DCASA_2FA_OBLIGATORIO` / `DCASA_2FA_ALCANCE` | `edge/wrangler.jsonc` | `1` / `admins` en los dos entornos | Doble factor obligatorio (rescate: `DCASA_2FA_RESCATE`) |
+| `DCASA_2FA_OBLIGATORIO` / `DCASA_2FA_ALCANCE` | `edge/wrangler.jsonc` | `1` / `admins` en los dos entornos | Doble factor obligatorio (rescate: `DCASA_2FA_RESCATE`). **Decisión pendiente de la dueña (auditoría A2):** hoy Gerencia y Caja entran solo con clave. El cambio está listo y probado: `"DCASA_2FA_ALCANCE": "dinero"` pide la app a administradores, Gerencia y Caja (las vendedoras siguen igual); `internos` la pide a todo el personal. No se cambió el valor de fábrica. Ver [SEGURIDAD_ACCESO.md](SEGURIDAD_ACCESO.md) |
 | `DCASA_PUERTA_OBLIGATORIA` | `edge/wrangler.jsonc` | producción `0`, staging `1` | Puerta del equipo `0` → `avisar` → `1`; sin los cuatro secretos queda apagada aunque diga `1` |
 | `DCASA_PUERTA_EXIGIR_CORREO` | `edge/wrangler.jsonc` | `0` | El correo de Access debe ser el del usuario de Odoo |
 | `TIENDA_ESTATICA` | `edge/wrangler.jsonc` | producción `off`, staging `on` | Caché de páginas anónimas en el borde |

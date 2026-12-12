@@ -1,29 +1,29 @@
-// Zona de Ataque — la marca, en variables CSS `--za-*` (la hoja CLARA; la noche está en `za_marca.dark.scss`).
+// Seguimiento de ventas — la marca, en variables CSS `--za-*` (la hoja CLARA; la noche está en `za_marca.dark.scss`).
 //
 // Es la fuente de verdad del color, la forma y el ritmo de TODAS las pantallas de la Zona: la de trabajo
 // (`static/src/pantalla`, que las usa tal cual) y la de Gerencia (`static/src/resultados`, que las lee con
 // `var(--za-nombre, respaldo)` para verse de la misma familia). Si cambia algo de la marca, se cambia aquí.
 //
-// Reglas de marca que esta hoja cuida: azul #1340B1 y amarillo #FED00F (el amarillo NUNCA toca el blanco: solo se usa
+// Reglas de marca que esta hoja cuida: azul #0F1E3D y amarillo #FED00F (el amarillo NUNCA toca el blanco: solo se usa
 // sobre azul), Anton / Oswald / Inter, sistema plano (sin degradados ni sombras), tintes suaves y neutros.
 // El azul es ACENTO (botones primarios, el chip de identidad, un borde, un número), no la superficie de la pantalla.
 //
 // Cada par letra / fondo de abajo pasa el contraste AA (4.5:1): las pruebas del navegador lo miden de día y de noche.
 :root {
     // --- Azules -------------------------------------------------------------------------------------------------------
-    --za-azul: #1340B1;            // el azul como TINTA de acento (enlaces, íconos, números activos)
-    --za-azul-fuerte: #0F3591;
-    --za-marino: #0B1F52;          // títulos y números grandes (navy)
-    --za-azul-borde: #C3D2F6;
-    --za-azul-100: #E4ECFD;        // tinte azul claro (chips «Contestó…», el filtro activo)
-    --za-azul-suave: #F2F6FE;      // tinte azul MUY claro (la tarjeta o el contador activo)
-    --za-relleno: #1340B1;         // el azul como RELLENO: solo botones primarios y el chip de identidad
-    --za-relleno-2: #0F3591;       // el mismo, al pasar el puntero
+    --za-azul: #0F1E3D;            // el azul como TINTA de acento (enlaces, íconos, números activos)
+    --za-azul-fuerte: #183062;
+    --za-marino: #0A152B;          // títulos y números grandes (navy)
+    --za-azul-borde: #E2E4E8;
+    --za-azul-100: #FCF8E9;        // tinte dorado claro (chips «Contestó…», el filtro activo)
+    --za-azul-suave: #F5F6F7;      // tinte gris MUY claro (la tarjeta o el contador activo)
+    --za-relleno: #0F1E3D;         // el azul como RELLENO: solo botones primarios y el chip de identidad
+    --za-relleno-2: #183062;       // el mismo, al pasar el puntero
     --za-en-relleno: #FFFFFF;      // lo que va escrito sobre el relleno
 
     // --- El amarillo: solo sobre azul ---------------------------------------------------------------------------------
     --za-amarillo: var(--dc-amarillo, #FED00F);
-    --za-en-amarillo: #0B1F52;
+    --za-en-amarillo: #0A152B;
 
     // --- Superficies y líneas (hueso cálido de fondo; tarjetas blancas con borde fino) ----------------------------------
     --za-fondo: #F6F5F2;           // el hueso de la marca (el del sitio web)
@@ -55,7 +55,7 @@
     --za-en-rojo: #FFFFFF;
 
     // --- Foco, forma, ritmo y letras ---------------------------------------------------------------------------------------
-    --za-foco: #1340B1;
+    --za-foco: #0F1E3D;
     --za-radio: 16px;              // tarjetas y paneles
     --za-radio-chico: 14px;        // cajas, tarjetas chicas, botones
     --za-radio-pastilla: 999px;    // chips, pastillas y el botón rojo
@@ -63,7 +63,7 @@
     --za-aire-chico: 12px;
     --za-aire-grande: 28px;
     --za-trans: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);   // hover, pulsar, abrir y cerrar
-    --za-f-titulo: "Anton", "Oswald", sans-serif;
-    --za-f-sub: "Oswald", "Inter", sans-serif;
-    --za-f-cuerpo: "Inter", system-ui, sans-serif;
+    --za-f-titulo: "Poppins", sans-serif;
+    --za-f-sub: "Poppins", sans-serif;
+    --za-f-cuerpo: "Poppins", system-ui, sans-serif;
 }

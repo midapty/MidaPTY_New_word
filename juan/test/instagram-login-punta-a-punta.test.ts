@@ -223,7 +223,7 @@ describe("Instagram por inicio de sesión de Instagram, de punta a punta", () =>
     expect(j.canales.instagram).toEqual({
       activo: true,
       configurado: true,
-      faltan: [],
+      faltan: 0,
       puerta: "inicio_sesion_instagram",
       llave: { vence: "2027-01-13", vence_seguro: true, dias_restantes: 60, renovada: "2026-11-14", renovacion: "ok" },
       cuenta: "@midapty_prueba",
@@ -231,11 +231,12 @@ describe("Instagram por inicio de sesión de Instagram, de punta a punta", () =>
     expect(j.canales.messenger.puerta).toBeUndefined();
   });
 
-  it("si falta la clave secreta de la app de Instagram, /salud lo dice por su nombre", async () => {
+  it("si falta la clave secreta de la app de Instagram, /salud dice que falta una (sin su nombre)", async () => {
     const e = escenario();
     delete (e.cluster.env as any).INSTAGRAM_APP_SECRET;
     const j = JSON.parse(await e.salud());
-    expect(j.canales.instagram).toMatchObject({ activo: true, configurado: false, faltan: ["INSTAGRAM_APP_SECRET"], puerta: "inicio_sesion_instagram" });
+    expect(j.canales.instagram).toMatchObject({ activo: true, configurado: false, faltan: 1, puerta: "inicio_sesion_instagram" });
+    expect(JSON.stringify(j)).not.toContain("INSTAGRAM_APP_SECRET");
   });
 
   it("sin los secretos nuevos: /webhooks/instagram no deja pasar nada y /salud dice que Instagram va por la página", async () => {
@@ -246,6 +247,6 @@ describe("Instagram por inicio de sesión de Instagram, de punta a punta", () =>
     await e.cron();
     expect(salidas).toEqual([]); // el cron no le habla a Instagram
     const j = JSON.parse(await e.salud());
-    expect(j.canales.instagram).toEqual({ activo: true, configurado: false, faltan: ["META_PAGE_TOKEN", "META_APP_SECRET"], puerta: "pagina_facebook" });
+    expect(j.canales.instagram).toEqual({ activo: true, configurado: false, faltan: 2, puerta: "pagina_facebook" });
   });
 });

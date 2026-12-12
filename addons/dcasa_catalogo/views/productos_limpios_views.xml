@@ -149,4 +149,48 @@
     <menuitem id="menu_dcasa_producto_mayusculas" name="Nombres en MAYÚSCULAS" parent="sale.product_menu_catalog"
               action="action_dcasa_producto_mayusculas" sequence="41"
               groups="product.group_product_manager,base.group_system"/>
+
+    <!-- Textos del proveedor quitados de las descripciones (depuracion.py): registro y «Deshacer». -->
+    <record id="dcasa_catalogo_limpieza_list" model="ir.ui.view">
+        <field name="name">dcasa.catalogo.limpieza.list</field>
+        <field name="model">dcasa.catalogo.limpieza</field>
+        <field name="arch" type="xml">
+            <list string="Textos del proveedor quitados" create="0" edit="0" delete="0"
+                  decoration-muted="revertida" decoration-warning="vacia and not revertida">
+                <field name="fecha"/>
+                <field name="plantilla_id"/>
+                <field name="vacia"/>
+                <field name="revertida"/>
+            </list>
+        </field>
+    </record>
+    <record id="dcasa_catalogo_limpieza_form" model="ir.ui.view">
+        <field name="name">dcasa.catalogo.limpieza.form</field>
+        <field name="model">dcasa.catalogo.limpieza</field>
+        <field name="arch" type="xml">
+            <form string="Textos del proveedor quitados" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_deshacer" type="object" string="Deshacer (devolver la descripción de antes)"
+                            invisible="revertida" confirm="Vuelven los textos del proveedor a la tienda. ¿Seguir?"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="plantilla_id"/>
+                        <field name="fecha"/>
+                        <field name="vacia"/>
+                        <field name="revertida"/>
+                    </group>
+                    <group string="Lo que se quitó"><field name="quitado" nolabel="1"/></group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_dcasa_catalogo_limpieza" model="ir.actions.act_window">
+        <field name="name">Textos del proveedor quitados</field>
+        <field name="res_model">dcasa.catalogo.limpieza</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_dcasa_catalogo_limpieza" name="Textos del proveedor quitados" parent="sale.product_menu_catalog"
+              action="action_dcasa_catalogo_limpieza" sequence="42"
+              groups="product.group_product_manager,base.group_system"/>
 </odoo>

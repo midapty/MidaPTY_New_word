@@ -16,8 +16,8 @@ from odoo.tests.common import ChromeBrowser
 from ..motor import reglas
 from .common import CELULAR_LUIS, PIN, ChoferesComun
 
-AMARILLO = 'rgb(254, 208, 15)'
-AZUL = 'rgb(19, 64, 177)'
+AMARILLO = 'rgb(243, 227, 166)'
+AZUL = 'rgb(15, 30, 61)'
 
 MEDIR = """(() => {
     const raiz = document.scrollingElement;

@@ -30,7 +30,7 @@ VERSION_TERMINOS = 1
 
 # Lo que se le dice a un cliente mientras el programa no tiene sus cifras (``puntos.json`` en ``null``): ni cifras ni
 # promesas de puntos, premios o cumpleaños.
-NO_DISPONIBLE = 'El programa de puntos todavía no está disponible.'
+NO_DISPONIBLE = 'Próximamente: el programa de puntos todavía no está disponible. Lo estamos preparando.'
 
 # El candado contra fuerza bruta del PIN: a los 5 fallos, 15 minutos; a los 10, 24 horas.
 ESCALONES_CANDADO = ((5, 15), (10, 60 * 24))

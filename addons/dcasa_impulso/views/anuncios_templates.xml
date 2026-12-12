@@ -71,4 +71,16 @@
             </div>
         </aside>
     </template>
+
+    <!-- Marca para impulso.js: solo con estas funciones encendidas la página pregunta por lo que cambia por visitante
+         (/impulso/estado, nunca guardado). Sin ninguna, no hay petición ni script que trabaje. -->
+    <template id="impulso_vivo" inherit_id="website.layout" name="Impulso: avisos por visitante" priority="30">
+        <xpath expr="//div[@id='wrapwrap']" position="before">
+            <div t-if="website and (website._impulso_on('recordatorio') or website._impulso_on('popup_salida') or website._impulso_on('envio_gratis'))"
+                 class="o_impulso_vivo" hidden="" aria-hidden="true"
+                 t-att-data-recordatorio="'1' if website._impulso_on('recordatorio') else None"
+                 t-att-data-popup="'1' if website._impulso_on('popup_salida') else None"
+                 t-att-data-envio="'1' if website._impulso_on('envio_gratis') else None"/>
+        </xpath>
+    </template>
 </odoo>

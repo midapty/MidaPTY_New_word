@@ -576,7 +576,7 @@ class DcasaCanje(models.Model):
     def _vencer_codigos(self):
         vencidos = self.sudo().search([('estado', '=', 'solicitado'), ('expira_en', '<=', fields.Datetime.now())],
                                       limit=500)
-        vencidos._cerrar('vencido', 'Venció el código sin pasar por la tienda. Te devolvimos los puntos.', 'sistema')
+        vencidos._cerrar('vencido', 'Venció el código sin usarse. Te devolvimos los puntos.', 'sistema')
         return vencidos
 
     @api.model

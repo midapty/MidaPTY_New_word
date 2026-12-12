@@ -21,3 +21,4 @@ from . import portada
 from . import transportista
 from . import analitica
 from . import analitica_ajustes
+from . import ir_http

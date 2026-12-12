@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cuadre_revision,dcasa.cuadre.revision contabilidad,model_dcasa_cuadre_revision,account.group_account_user,1,1,1,1
+access_cuadre_linea,dcasa.cuadre.linea contabilidad,model_dcasa_cuadre_linea,account.group_account_user,1,1,1,1

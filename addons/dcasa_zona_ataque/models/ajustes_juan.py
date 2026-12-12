@@ -1,4 +1,4 @@
-"""Quién da el seguimiento: la Zona de Ataque o Juan (decisión de la dueña, 2026-12-11).
+"""Quién da el seguimiento: el Seguimiento de ventas o Juan (decisión de la dueña, 2026-12-11).
 
 Los Ajustes de Juan tienen el interruptor «Seguimientos automáticos de Juan». Apagado, Juan ya no pide el seguimiento
 n.º 1 (a las 5 horas) ni el n.º 2 (a los 5 días): los da la Zona. Pero un interruptor apagado nunca puede dejar a un

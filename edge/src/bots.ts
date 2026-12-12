@@ -13,6 +13,7 @@
  *    (wrangler.jsonc, hoy comentado) y si no, un contador en memoria del isolate (aproximado:
  *    cada ubicación de Cloudflare y cada isolate cuentan por su lado; frena ráfagas, no es exacto).
  */
+import { respuestaNoEncontrada, respuestaProhibida } from "./paginas_error";
 import { normalizePath } from "./routing";
 
 /** Igual que en routing.ts: Odoo quita un primer segmento de idioma (`/es/…`). */
@@ -276,10 +277,10 @@ export async function filtrarAutomatizados(
   limitadores: Partial<Record<Cubeta, Limitador>> = {},
 ): Promise<Response | null> {
   if (esSondeo(url.pathname)) {
-    return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+    return respuestaNoEncontrada(request);
   }
   if (esEscaner(request.headers.get("User-Agent"))) {
-    return new Response("Forbidden", { status: 403, headers: { "Cache-Control": "no-store" } });
+    return respuestaProhibida(request);
   }
   const cubeta = cubetaDe(request.method, url.pathname);
   const ip = request.headers.get("CF-Connecting-IP");

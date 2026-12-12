@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Cobrar: un solo paso. Arriba qué se cobra, luego cómo pagó y cuánto; lo de menos uso, en «Más datos». -->
+    <record id="view_cobro_rapido_form" model="ir.ui.view">
+        <field name="name">dcasa.cobro.rapido.form</field>
+        <field name="model">dcasa.cobro.rapido</field>
+        <field name="arch" type="xml">
+            <form string="Cobrar" class="o_dcasa_vg_form">
+                <field name="order_id" invisible="1"/>
+                <field name="estado" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="facturas_ids" invisible="1"/>
+                <field name="varias_facturas" invisible="1"/>
+                <field name="diarios_ids" invisible="1"/>
+                <field name="repetido" invisible="1"/>
+                <field name="factura_nueva" invisible="1"/>
+                <div class="alert alert-danger" role="alert" invisible="not bloqueo" name="aviso_bloqueo">
+                    <i class="fa fa-exclamation-circle me-1" title="Aviso" aria-hidden="true"/><field name="bloqueo" readonly="1"/>
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="not aviso" name="aviso_cobro">
+                    <field name="aviso" readonly="1"/>
+                </div>
+                <div class="o_dcasa_vg_tarjeta">
+                    <div class="o_dcasa_vg_cliente">
+                        <span class="text-muted">Cliente</span>
+                        <field name="partner_id" readonly="1" nolabel="1" class="fw-bold"/>
+                    </div>
+                    <field name="move_id" options="{'no_create': True, 'no_open': True}"
+                           invisible="not varias_facturas"/>
+                    <field name="resumen" readonly="1" nolabel="1"/>
+                </div>
+                <div class="o_dcasa_vg_tarjeta">
+                    <h5 class="o_dcasa_vg_titulo">¿Cómo pagó el cliente?</h5>
+                    <field name="diario_id" widget="radio" nolabel="1" class="o_dcasa_vg_pastillas"/>
+                    <h5 class="o_dcasa_vg_titulo">¿Cuánto paga?</h5>
+                    <field name="tipo" widget="radio" nolabel="1" class="o_dcasa_vg_pastillas"/>
+                    <group invisible="tipo != 'parcial'"><field name="monto" required="tipo == 'parcial'"/></group>
+                    <group>
+                        <field name="referencia" placeholder="Número de confirmación (opcional)"/>
+                        <field name="es_otro_pago" invisible="not repetido"/>
+                    </group>
+                </div>
+                <div class="o_dcasa_vg_mas" invisible="1"/>
+                <details class="o_dcasa_vg_detalles">
+                    <summary>Más datos</summary>
+                    <group><field name="fecha"/></group>
+                </details>
+                <footer>
+                    <button string="Cobrar" name="action_cobrar" type="object" class="btn-primary"
+                            invisible="bloqueo or estado == 'hecho'" data-hotkey="q"/>
+                    <button string="Cobrar" type="object" name="action_cobrar" class="btn-secondary"
+                            invisible="not bloqueo" title="Mira el aviso rojo de arriba: dice qué falta."/>
+                    <button string="Cancelar" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

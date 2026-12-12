@@ -154,21 +154,22 @@ describe("GET /salud (pública)", () => {
     expect(res.status).toBe(200);
     for (const secreto of [TOKEN_WORKER, TOKEN_ODOO, SECRETO_TG, BOT_TG, WA_TOKEN, "sk-ant-de-prueba"]) expect(texto).not.toContain(secreto);
     const j = JSON.parse(texto);
-    expect(j.secretos_faltantes).toEqual([]);
+    expect(j.secretos_faltantes).toBe(0);
     expect(j.entorno).toBe("staging");
     expect(j.version).toBe("abc1234");
     expect(j.ia).toEqual({ proveedor: "anthropic", respaldo: null, lista: true });
   });
 
-  it("un Worker recién desplegado, sin secretos, NO se cae: dice qué NOMBRES faltan", async () => {
+  it("un Worker recién desplegado, sin secretos, NO se cae: dice CUÁNTOS faltan, nunca sus nombres", async () => {
     const res = await montar().pedir(get("/salud"), {} as Env);
     expect(res.status).toBe(200);
     const j = await res.json<any>();
     expect(j.ok).toBe(false);
-    expect(j.secretos_faltantes).toEqual(["JUAN_ODOO_TOKEN", "JUAN_WORKER_TOKEN", "ANTHROPIC_API_KEY"]);
+    expect(j.secretos_faltantes).toBe(3);
     expect(j.ia.lista).toBe(false);
-    expect(j.mensaje).toMatch(/ANTHROPIC_API_KEY/);
-    expect(j.canales.telegram).toEqual({ activo: true, configurado: false, faltan: ["TELEGRAM_BOT_TOKEN_JUAN", "TELEGRAM_WEBHOOK_SECRET_JUAN"] });
+    expect(j.canales.telegram).toEqual({ activo: true, configurado: false, faltan: 2 });
+    // Ningún NOMBRE de secreto en la respuesta pública (auditoría de seguridad B2).
+    expect(JSON.stringify(j)).not.toMatch(/[A-Z]{3,}_[A-Z_]*(TOKEN|KEY|SECRET)/);
     expect(j.canales.whatsapp_cloud.activo).toBe(false);
   });
 
@@ -186,7 +187,7 @@ describe("GET /salud (pública)", () => {
 
   it("con otra IA elegida en Odoo, pide la clave de ESA IA", async () => {
     const j = await (await montar({ config: { proveedor_ia: "meta", proveedor_respaldo_ia: "anthropic" } }).pedir(get("/salud"), { JUAN_ODOO_TOKEN: "x", JUAN_WORKER_TOKEN: "y" } as Env)).json<any>();
-    expect(j.secretos_faltantes).toEqual(["META_AI_API_KEY", "ANTHROPIC_API_KEY"]);
+    expect(j.secretos_faltantes).toBe(2);
     expect(j.ia).toEqual({ proveedor: "meta", respaldo: "anthropic", lista: false });
   });
 });
@@ -447,7 +448,7 @@ describe("POST /odoo/seguimiento", () => {
     expect(m.conv.seguimientos[0]).toMatchObject({ contexto: {} });
   });
 
-  it("modo Zona de Ataque: la llave `zona` (en el pedido o dentro de `contexto`) llega a la conversación; sin ella, el pedido es el de siempre", async () => {
+  it("modo Seguimiento de ventas: la llave `zona` (en el pedido o dentro de `contexto`) llega a la conversación; sin ella, el pedido es el de siempre", async () => {
     const zona = { activo: true, firma: "Hillary", descuento_max_pct: 5, seguimiento_n: 1 };
     const m = montar();
     await m.pedir(post("/odoo/seguimiento", { ...base, zona }, deOdoo));

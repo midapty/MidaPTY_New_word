@@ -556,7 +556,7 @@ export class ChatBrian {
         // A1: la barra del carrito, fija encima del campo de texto («N artículos · $X + ITBMS · Ver / Cotización»). Al
         // tocarla se abre la hoja con el carrito editable, sin salir del chat. Los números, siempre de Odoo.
         this.barraVer = el("button", { type: "button", class: "o_dcbt_barra_ver", "aria-expanded": "false", "aria-controls": "o_dcbt_hoja" });
-        this.barraPdf = el("a", { class: "o_dcbt_btn o_dcbt_btn_azul o_dcbt_barra_pdf", href: `${RUTA}/carrito/cotizacion.pdf`, download: "cotizacion-dcasa.pdf", "aria-label": "Descargar la cotización en PDF" },
+        this.barraPdf = el("a", { class: "o_dcbt_btn o_dcbt_btn_azul o_dcbt_barra_pdf", href: `${RUTA}/carrito/cotizacion.pdf`, download: "cotizacion.pdf", "aria-label": "Descargar la cotización en PDF" },
             ico("pdf"), el("span", { text: "Cotización" }));
         this.barra = el("div", { class: "o_dcbt_barra", role: "group", "aria-label": "Tu carrito", hidden: true }, this.barraVer, this.barraPdf);
         this.hojaCuerpo = el("div", { class: "o_dcbt_hoja_cuerpo" });
@@ -1117,7 +1117,7 @@ export class ChatBrian {
             }
             hijos.push(el("div", { class: "o_dcbt_carrito_botones" },
                 el("a", { class: "o_dcbt_btn o_dcbt_btn_azul", href: "/shop/cart" }, ico("carrito"), el("span", { text: "Ver mi carrito" })),
-                el("a", { class: "o_dcbt_btn o_dcbt_btn_borde", href: `${RUTA}/carrito/cotizacion.pdf`, download: "cotizacion-dcasa.pdf" }, ico("pdf"), el("span", { text: "Descargar cotización (PDF)" }))));
+                el("a", { class: "o_dcbt_btn o_dcbt_btn_borde", href: `${RUTA}/carrito/cotizacion.pdf`, download: "cotizacion.pdf" }, ico("pdf"), el("span", { text: "Descargar cotización (PDF)" }))));
         }
         card.replaceChildren(...hijos);
     }
@@ -1215,7 +1215,7 @@ export class ChatBrian {
         const guardar = async () => {
             const referencia = campo.value.trim();
             if (!referencia) {
-                estado.textContent = "🏠 Escriba el número de casa.";
+                estado.textContent = "🏠 Escribe el número de casa.";
                 campo.focus();
                 return;
             }
@@ -1381,7 +1381,7 @@ export class ChatBrian {
         this.vitrinaPie.replaceChildren(
             el("span", { class: "o_dcbt_resumen" }, `${n} ${n === 1 ? "artículo" : "artículos"} · `, el("strong", { text: total }), mas ? el("small", { text: ` ${mas}` }) : null),
             el("a", { class: "o_dcbt_btn o_dcbt_btn_azul", href: "/shop/cart" }, ico("carrito"), el("span", { text: "Ver mi carrito" })),
-            el("a", { class: "o_dcbt_btn o_dcbt_btn_borde", href: `${RUTA}/carrito/cotizacion.pdf`, download: "cotizacion-dcasa.pdf" }, ico("pdf"), el("span", { text: "Cotización (PDF)" })));
+            el("a", { class: "o_dcbt_btn o_dcbt_btn_borde", href: `${RUTA}/carrito/cotizacion.pdf`, download: "cotizacion.pdf" }, ico("pdf"), el("span", { text: "Cotización (PDF)" })));
     }
 
     // ------------------------------------------------------------------ el carrito (el de Odoo, con la sesión del visitante)
@@ -1988,8 +1988,8 @@ export class ChatBrian {
         this.anotar({ tipo: "cliente", texto: "Usar mi ubicación actual" });
         const ubicacion = await this.pedirUbicacion();
         if (!ubicacion) {
-            // De usted, como el resto de la ubicación (auditoría 1).
-            const frase = "No pude usar su ubicación. Escríbame el barrio, el PH o un punto de referencia cercano.";
+            // De tú, como todo lo que ve el cliente (la regla de tono es tuteo siempre).
+            const frase = "No pude usar tu ubicación. Escríbeme el barrio, el PH o un punto de referencia cercano.";
             this.globo(frase);
             this.anotar({ tipo: "brian", texto: frase });
             this.campo.placeholder = "Barrio, PH o un punto de referencia";

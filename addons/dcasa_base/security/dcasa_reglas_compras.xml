@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Compras y cuentas bancarias: lo que paga la tienda a sus proveedores no lo ve quien vende
+        (auditoría de seguridad 2026-12-12, A1 y M3).
+
+        Odoo le da a quien tiene Facturación (la Vendedora y Caja lo traen) lectura y ESCRITURA sobre las órdenes de
+        compra, y a Inventario usuario lectura, sin reglas de registro: así se veía el precio que cobra el proveedor y se
+        podía cambiar, confirmar o cancelar una compra. Las reglas de abajo son GLOBALES (sin grupo): se suman con «y» a
+        las de Odoo, así que no se pueden abrir con otro grupo. Dejan pasar solo a quien controla las compras o la
+        contabilidad: Compras usuario, contabilidad, Gerencia (que trae las dos) y los administradores.
+        Lo que corre con ``sudo`` (recibir mercancía por dentro, los procesos) no las ve.
+    -->
+    <record id="regla_compras_solo_jefes" model="ir.rule">
+        <field name="name">Compras: solo Compras, contabilidad y administradores</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="domain_force">[(1, '=', 1)] if (user.has_group('purchase.group_purchase_user') or user.has_group('account.group_account_user') or user.has_group('base.group_system')) else [(0, '=', 1)]</field>
+    </record>
+
+    <record id="regla_compras_lineas_solo_jefes" model="ir.rule">
+        <field name="name">Líneas de compra: solo Compras, contabilidad y administradores</field>
+        <field name="model_id" ref="purchase.model_purchase_order_line"/>
+        <field name="domain_force">[(1, '=', 1)] if (user.has_group('purchase.group_purchase_user') or user.has_group('account.group_account_user') or user.has_group('base.group_system')) else [(0, '=', 1)]</field>
+    </record>
+
+    <!--
+        Cuentas bancarias de los contactos (choferes, proveedores): son datos de pago. Las ve Caja, contabilidad,
+        Gerencia y los administradores. Para facturar, todos los usuarios ven la cuenta de la propia empresa (sale en
+        la factura como dónde pagar).
+    -->
+    <record id="regla_cuentas_bancarias_solo_caja" model="ir.rule">
+        <field name="name">Cuentas bancarias: Caja, contabilidad, Gerencia y administradores (y la de la empresa)</field>
+        <field name="model_id" ref="base.model_res_partner_bank"/>
+        <field name="domain_force">[(1, '=', 1)] if (user.has_group('dcasa_base.group_caja') or user.has_group('account.group_account_readonly') or user.has_group('account.group_account_user') or user.has_group('base.group_system')) else [('partner_id', 'in', user.company_ids.partner_id.ids)]</field>
+    </record>
+</odoo>

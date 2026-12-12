@@ -116,7 +116,7 @@
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="arch" type="xml">
             <notebook position="inside">
-                <page string="Zona de Ataque" name="dcasa_za_cliente_propio_pagina"
+                <page string="Seguimiento de ventas" name="dcasa_za_cliente_propio_pagina"
                       groups="dcasa_zona_ataque.group_za_persona,dcasa_zona_ataque.group_za_agente,sales_team.group_sale_manager,base.group_system"
                       invisible="parent_id or not dcasa_za_cliente_propio">
                     <group>

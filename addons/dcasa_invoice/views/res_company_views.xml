@@ -14,6 +14,11 @@
                             Textos cortos que salen al final de la factura, la cotización y el pedido.
                             Si un campo está vacío, su bloque no se imprime.
                         </div>
+                        <div class="alert alert-info" role="status" colspan="2"
+                             invisible="dcasa_factura_garantia and dcasa_factura_cambios and dcasa_factura_terminos">
+                            Falta escribir algún texto. Hasta que lo escribas, ese bloque no sale en el papel del
+                            cliente: tu factura y tu cotización salen limpias, sin avisos.
+                        </div>
                         <field name="dcasa_factura_garantia" placeholder="Por ejemplo: cuánto dura la garantía de fábrica y qué cubre."/>
                         <field name="dcasa_factura_cambios" placeholder="Por ejemplo: en qué plazo y en qué condiciones se cambia un producto."/>
                         <field name="dcasa_factura_terminos" placeholder="Por ejemplo: condiciones de apartado, entrega y pago."/>

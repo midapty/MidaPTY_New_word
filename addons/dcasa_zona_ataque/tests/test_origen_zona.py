@@ -1,5 +1,5 @@
-"""El origen «Zona de Ataque» de las cotizaciones que arma el agente con «cotizar» (pedido de la dueña, 2026-12-10):
-ya no son «Vendedora», no caen en el panel «Cotizaciones abiertas en tienda» y salen junto a las del chatbot y la web.
+"""El origen «Seguimiento de ventas» de las cotizaciones que arma el agente con «cotizar» (pedido de la dueña, 2026-12-10):
+ya no son «Vendedora», no caen en el panel «Cotizaciones abiertas» y salen junto a las del chatbot y la web.
 Quien las cotiza (la vendedora de la Zona) no cambia."""
 from freezegun import freeze_time
 
@@ -26,7 +26,7 @@ class TestOrigenZona(CierreCase):
         self.assertEqual(orden.dcasa_origen, 'zona')
         self.assertTrue(orden.dcasa_za_armada)
         self.assertEqual(orden.user_id, self.persona, 'la vendedora de la Zona sigue siendo la vendedora del pedido')
-        self.assertEqual(dict(orden._fields['dcasa_origen'].selection)['zona'], 'Zona de Ataque')
+        self.assertEqual(dict(orden._fields['dcasa_origen'].selection)['zona'], 'Seguimiento de ventas')
 
     def test_reescribir_la_misma_cotizacion_la_deja_en_la_zona(self):
         orden = self.cotizada(self.caso, (self.cama, 1))
@@ -42,13 +42,13 @@ class TestOrigenZona(CierreCase):
         self.assertNotIn(orden, de_tienda)
         self.assertIn(orden, en_linea)
         self.assertEqual(datos['cotizaciones_en_linea']['accion']['name'], 'Cotizaciones del chatbot, la web y la Zona')
-        self.assertEqual(datos['cotizaciones']['accion']['name'], 'Cotizaciones abiertas en tienda')
+        self.assertEqual(datos['cotizaciones']['accion']['name'], 'Cotizaciones abiertas')
 
     def test_su_fila_dice_zona_de_ataque_y_muestra_a_su_vendedora(self):
         orden = self.cotizada(self.caso, (self.cama, 1))
         fila = next((f for f in self.tablero()['cotizaciones_en_linea']['filas'] if f['id'] == orden.id), None)
         if fila:   # con muchas cotizaciones viejas en la base puede no estar entre las 5 primeras
-            self.assertEqual((fila['origen'], fila['origen_clave']), ('Zona de Ataque', 'zona'))
+            self.assertEqual((fila['origen'], fila['origen_clave']), ('Seguimiento de ventas', 'zona'))
             self.assertEqual(fila['vendedora'], self.persona.name)
 
     def test_una_cotizacion_de_la_tienda_sigue_en_su_panel(self):

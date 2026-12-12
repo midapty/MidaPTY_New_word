@@ -260,9 +260,16 @@ export class DcasaInicio extends Component {
             tono: "aviso",
             cuenta: a.cuenta,
             texto: a.texto.replace(/^\d+\s+/, ""),
-            abrir: () => this.abrirLista(a.accion),
+            boton: a.boton || "",
+            abrir: () => (a.accion_xml ? this.action.doAction(a.accion_xml) : this.abrirLista(a.accion)),
         }));
         return [...tareas, ...avisos];
+    }
+
+    /** Los avisos que NO están ya en «Por hacer»: así ningún aviso sale dos veces (antes salían en las dos partes). */
+    get avisosAparte() {
+        const yaEnPorHacer = new Set(this.porHacer.map((t) => t.clave));
+        return (this.state.datos?.atencion || []).filter((a) => !yaEnPorHacer.has(a.clave));
     }
 
     /** Abre la pantalla de siempre con la pestaña de esa tarea ya puesta. */

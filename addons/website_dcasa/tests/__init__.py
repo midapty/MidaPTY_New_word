@@ -1,5 +1,7 @@
 from . import test_website_dcasa
 from . import test_tienda
+from . import test_titulos_es
+from . import test_busqueda_nul
 from . import test_seo_y_promesas
 from . import test_roles
 from . import test_itbms
@@ -42,3 +44,4 @@ from . import test_nombre_del_sitio
 from . import test_rpc_dinero
 from . import test_pago_web
 from . import test_plazo_entrega
+from . import test_pendientes_ocultos

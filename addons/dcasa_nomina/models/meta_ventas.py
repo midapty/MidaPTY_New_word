@@ -52,7 +52,8 @@ def total_sin_itbms(*grupos, factores=None):
     ``factores`` ({id: fracción}) deja pasar solo la parte que sí es de la vendedora: la de una factura que junta un
     pedido online con otro de la tienda cuenta solo por lo de la tienda (``_lo_que_cuenta``)."""
     factores = factores or {}
-    return calculo.r2(sum(movimiento.amount_untaxed_signed * factores.get(movimiento.id, 1.0)
+    # El envío no es venta (la dueña, 2026-12-10): la meta se mide sin lo cobrado por llevar los pedidos.
+    return calculo.r2(sum(movimiento._dcasa_neto_sin_envio_signed()[movimiento.id] * factores.get(movimiento.id, 1.0)
                           for grupo in grupos for movimiento in grupo))
 
 
