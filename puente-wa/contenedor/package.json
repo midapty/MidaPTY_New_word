@@ -1,5 +1,5 @@
 {
-  "name": "tommalo-puente-wa-contenedor",
+  "name": "midapty-puente-wa-contenedor",
   "private": true,
   "type": "module",
   "description": "Baileys sostiene la sesión de WhatsApp 24/7 dentro de un contenedor de Cloudflare.",

@@ -739,7 +739,7 @@ const NO_ES_LUGAR = new Set([
   ...["cero", "cambio", "menos", "mas", "cuanto", "cuando", "que", "quien", "donde", "como", "ti", "usted", "ustedes", "nosotros", "ellos"],
   ...["ella", "ellas", "el", "mi", "si", "eso", "esto", "ello", "todo", "nada", "algo", "hoy", "mañana", "ayer", "luego", "ahora", "siempre"],
   ...["adelante", "fin", "nuevo", "nueva", "tiempo", "hora", "horas", "dias", "semana", "semanas", "meses", "años", "fecha", "aviso"],
-  ...["oferta", "stock", "existencia", "existencias", "camino", "serio", "promocion", "promo", "abono", "descuento", "rebaja", "tommalo"],
+  ...["oferta", "stock", "existencia", "existencias", "camino", "serio", "promocion", "promo", "abono", "descuento", "rebaja"],
   ...["itbms", "dolar", "dolares", "balboas", "uno", "una", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"],
   ...["diez", "once", "doce", "trece", "catorce", "quince", "veinte", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta"],
   ...["noventa", "cien", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "mil", "todos", "todas", "cualquier"],
@@ -901,9 +901,9 @@ const MANDA_A_LEER = [
   /\b(?:lee|leer|leas|leerlas|leerlos|revisa|revisar|revises|consulta|consultar|consultes|visita|visitar|mira|checa|checar|lea|leala|lealas|lealo|lealos|revise|consulte|visite|mire|cheque)\b[^.!?\n]{0,70}\b(?:politicas?|terminos|aviso de privacidad|aviso legal|privacidad)\b/,
   /\b(?:mas|todo)\s+(?:en|sobre)\s+(?:nuestras?\s+)?(?:politicas?|terminos|aviso de privacidad|privacidad)\b/,
   /\b(?:en|segun|ver|vea|ve)\s+(?:nuestras?|las|los|la|el)\s+(?:politicas?|terminos(?: y condiciones)?|aviso de privacidad|politica de privacidad)\b/,
-  // Las páginas legales de este sistema (Tommalo): su dominio (tommalo.example) y las direcciones workers.dev de
+  // Las páginas legales de este sistema (Tommalo): su dominio (midapty.example) y las direcciones workers.dev de
   // producción y de staging (subdominio-pendiente hasta que haya cuenta de Cloudflare).
-  /(?:(?:www\.)?tommalo\.example|tommalo(?:-staging)?\.subdominio-pendiente\.workers\.dev)\/(?:privacidad|terminos|politica)/,
+  /(?:(?:www\.)?midapty\.example|midapty(?:-staging)?\.subdominio-pendiente\.workers\.dev)\/(?:privacidad|terminos|politica)/,
   /\b(?:read|check|see|review|visit|look at)\b[^.!?\n]{0,70}\b(?:policy|policies|terms and conditions|terms of (?:use|service|sale)|our terms|privacy notice)\b/,
 ];
 

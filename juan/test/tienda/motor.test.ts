@@ -43,9 +43,9 @@ const DIA = Date.UTC(2026, 10, 13, 16, 0); // viernes, 11:00 en Panamá: dentro 
 const NOCHE = Date.UTC(2026, 10, 14, 3, 0); // viernes, 22:00 en Panamá: fuera del horario
 
 export const PRODUCTOS = {
-  difusor: { producto_id: 456, plantilla_id: 123, codigo: "MP-K7M4PX", nombre: "Difusor de prueba", precio: 278, precio_texto: "$278.00 + ITBMS", mas_itbms: true, disponibilidad: "disponible", medidas: "153 x 190 cm", url: "https://tommalo.example/shop/difusor-de-prueba-123", ruta: "/shop/difusor-de-prueba-123", foto: "https://tommalo.example/web/image/product.template/123/image_1024", imagen: "/web/image/product.template/123/image_512", agregable: true, categorias: ["Difusores"] },
-  base: { producto_id: 457, plantilla_id: 124, codigo: "MP-SOPORTE1", nombre: "Base Grande", precio: 150, precio_texto: "$150.00 + ITBMS", mas_itbms: true, disponibilidad: "pocas", medidas: "", url: "https://tommalo.example/shop/soporte-de-prueba-124", ruta: "/shop/soporte-de-prueba-124", foto: null, imagen: null, agregable: true, categorias: ["Bases"] },
-  sala: { producto_id: 500, plantilla_id: 200, codigo: "MP-SET01", nombre: "Set Roma", precio: 799.5, precio_texto: "$799.50 + ITBMS", mas_itbms: true, disponibilidad: "pocas", medidas: "", url: "https://tommalo.example/shop/sala-roma-200", ruta: "/shop/sala-roma-200", foto: null, imagen: null, agregable: false, categorias: ["Salas"] },
+  difusor: { producto_id: 456, plantilla_id: 123, codigo: "MP-K7M4PX", nombre: "Difusor de prueba", precio: 278, precio_texto: "$278.00 + ITBMS", mas_itbms: true, disponibilidad: "disponible", medidas: "153 x 190 cm", url: "https://midapty.example/shop/difusor-de-prueba-123", ruta: "/shop/difusor-de-prueba-123", foto: "https://midapty.example/web/image/product.template/123/image_1024", imagen: "/web/image/product.template/123/image_512", agregable: true, categorias: ["Difusores"] },
+  base: { producto_id: 457, plantilla_id: 124, codigo: "MP-SOPORTE1", nombre: "Base Grande", precio: 150, precio_texto: "$150.00 + ITBMS", mas_itbms: true, disponibilidad: "pocas", medidas: "", url: "https://midapty.example/shop/soporte-de-prueba-124", ruta: "/shop/soporte-de-prueba-124", foto: null, imagen: null, agregable: true, categorias: ["Bases"] },
+  sala: { producto_id: 500, plantilla_id: 200, codigo: "MP-SET01", nombre: "Set Roma", precio: 799.5, precio_texto: "$799.50 + ITBMS", mas_itbms: true, disponibilidad: "pocas", medidas: "", url: "https://midapty.example/shop/sala-roma-200", ruta: "/shop/sala-roma-200", foto: null, imagen: null, agregable: false, categorias: ["Salas"] },
 };
 
 const responder = (args: Record<string, unknown>): PasoDelGuion => ({ llamadas: [{ nombre: "responder_tienda", args }] });
@@ -107,8 +107,8 @@ export function montar(
       guardarSalud: async (clave, json) => void (salud[clave] = json),
     },
     fijarAlarma: async (ts) => void alarmas.push(ts),
-    hostsDelSitio: ["tommalo.example", "www.tommalo.example"],
-    sitio: "https://tommalo.example",
+    hostsDelSitio: ["midapty.example", "www.midapty.example"],
+    sitio: "https://midapty.example",
     plazoMs: op.plazoMs,
     log: (_n, m) => void registros.push(m),
   };

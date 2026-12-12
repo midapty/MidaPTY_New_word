@@ -174,8 +174,8 @@ export function enlaceDcasa(estado: EstadoDelEnlace, base = ODOO_URL): Fetcher {
         estado.dormido--;
         // Lo mismo que contesta el borde mientras el contenedor despierta (edge/src/juan.ts).
         const r = await atenderJuan(req, {
-          forward: async () => new Response("<html>arrancando</html>", { status: 200, headers: { "X-Dcasa-Estado": "arrancando", "Retry-After": "15" } }),
-          canonicalHost: "tommalo.example",
+          forward: async () => new Response("<html>arrancando</html>", { status: 200, headers: { "X-Tienda-Estado": "arrancando", "Retry-After": "15" } }),
+          canonicalHost: "midapty.example",
         });
         anotar(r.status);
         return r;
@@ -189,7 +189,7 @@ export function enlaceDcasa(estado: EstadoDelEnlace, base = ODOO_URL): Fetcher {
             body: upstream.method === "GET" ? undefined : Buffer.from(await upstream.arrayBuffer()),
           });
         },
-        canonicalHost: "tommalo.example",
+        canonicalHost: "midapty.example",
       });
       anotar(r.status);
       return r;
@@ -207,7 +207,7 @@ export interface EnvioAlPuente {
   descargas: { url: string; estado: number; mime: string; bytes: Uint8Array }[];
 }
 
-export const DOMINIOS_DEL_PUENTE = "tommalo.example,subdominio-pendiente.workers.dev";
+export const DOMINIOS_DEL_PUENTE = "midapty.example,subdominio-pendiente.workers.dev";
 
 let contrato: Promise<any> | undefined;
 /** El contrato del puente de verdad (puente-wa/contenedor/lib/contrato.mjs): validarEnviar, construirWebhook, validarWebhook. */
@@ -399,7 +399,7 @@ export async function levantarWorker(): Promise<Mundo> {
     PUENTE: puente.fetcher,
     ENTORNO: "integracion",
     URL_PUBLICA: url,
-    URL_SITIO: "https://tommalo.example",
+    URL_SITIO: "https://midapty.example",
     BUFFER_SEGUNDOS: "1",
     TOPE_DIARIO: "50",
   } as never);

@@ -132,8 +132,8 @@ describe("«Responder» desde Odoo", () => {
     await m.motor.enviarVendedora({ texto: "Hola" });
     expect(m.canal.ultimaSalida?.responderA).toBeUndefined();
     m.canal.cortarEn = { burbujas: 1 };
-    await m.motor.enviarVendedora({ id_envio: "odoo-2", texto: "uno", adjuntos: [{ tipo: "imagen", url: "https://tommalo.example/a.jpg" }], responde_a: "wamid.X" }).catch(() => {});
-    await m.motor.enviarVendedora({ id_envio: "odoo-2", texto: "uno", adjuntos: [{ tipo: "imagen", url: "https://tommalo.example/a.jpg" }], responde_a: "wamid.X" }).catch(() => {});
+    await m.motor.enviarVendedora({ id_envio: "odoo-2", texto: "uno", adjuntos: [{ tipo: "imagen", url: "https://midapty.example/a.jpg" }], responde_a: "wamid.X" }).catch(() => {});
+    await m.motor.enviarVendedora({ id_envio: "odoo-2", texto: "uno", adjuntos: [{ tipo: "imagen", url: "https://midapty.example/a.jpg" }], responde_a: "wamid.X" }).catch(() => {});
     const conCita = m.canal.salidas.filter((s) => s.responderA);
     expect(conCita).toHaveLength(1);
   });

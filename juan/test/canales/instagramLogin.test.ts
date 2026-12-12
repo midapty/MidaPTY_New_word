@@ -78,7 +78,7 @@ function igFalso(
     const propia = opciones.respuesta?.(c, llamadas.length - 1);
     if (propia) return propia;
     const u = new URL(url);
-    if (u.pathname.endsWith("/me") && u.searchParams.get("fields") === "user_id,username") return Response.json({ user_id: CUENTA, username: "tommalo_prueba", id: "26000000000000001" });
+    if (u.pathname.endsWith("/me") && u.searchParams.get("fields") === "user_id,username") return Response.json({ user_id: CUENTA, username: "midapty_prueba", id: "26000000000000001" });
     if (u.pathname.endsWith("/me/messages")) return Response.json({ recipient_id: CLIENTE, message_id: `ig.m.${llamadas.length - 1}` });
     return Response.json({ error: { message: "ruta de prueba desconocida", code: 100 } }, { status: 400 });
   };
@@ -234,7 +234,7 @@ describe("el webhook de Instagram por inicio de sesión de Instagram (/webhooks/
     expect(alMe).toHaveLength(1);
     expect(alMe[0].url).toMatch(/^https:\/\/graph\.instagram\.com\/v\d+\.\d+\/me\?fields=user_id,username$/);
     expect(alMe[0].cabeceras.authorization).toBe(`Bearer ${TOKEN_IG}`);
-    expect(JSON.parse(llavero.datos.get(CLAVE_CUENTA)!)).toMatchObject({ ids: [CUENTA, "26000000000000001"], usuario: "tommalo_prueba", semilla: huella(TOKEN_IG) });
+    expect(JSON.parse(llavero.datos.get(CLAVE_CUENTA)!)).toMatchObject({ ids: [CUENTA, "26000000000000001"], usuario: "midapty_prueba", semilla: huella(TOKEN_IG) });
     // Otro proceso (otro Worker) la lee de lo guardado, sin preguntar.
     const otro = igFalso({ llavero });
     expect((await otro.adaptador.recibir(await firmado(mensaje()), envIg)).entrantes).toHaveLength(1);
@@ -384,7 +384,7 @@ describe("el nombre y la foto del cliente (User Profile API de esta puerta)", ()
     const conv = igFalso({
       respuesta: (c) =>
         c.url.includes("/me/conversations")
-          ? Response.json({ data: [{ participants: { data: [{ username: "tommalo_prueba", id: CUENTA }, { username: "ana.pty", id: CLIENTE }] } }] })
+          ? Response.json({ data: [{ participants: { data: [{ username: "midapty_prueba", id: CUENTA }, { username: "ana.pty", id: CLIENTE }] } }] })
           : c.url.includes("fields=name,username")
             ? Response.json({ error: { code: 230 } }, { status: 400 })
             : undefined,

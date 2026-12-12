@@ -42,13 +42,13 @@ const wrangler = JSON.parse(quitarComentarios(leer("wrangler.jsonc")));
 
 describe("wrangler.jsonc: producción y staging", () => {
   it("nombres de los Workers", () => {
-    expect(wrangler.name).toBe("tommalo-puente-wa");
-    expect(wrangler.env.staging.name).toBe("tommalo-puente-wa-staging");
+    expect(wrangler.name).toBe("midapty-puente-wa");
+    expect(wrangler.env.staging.name).toBe("midapty-puente-wa-staging");
   });
 
-  it("el service binding JUAN apunta a tommalo-chatbot (producción) y tommalo-chatbot-staging (staging)", () => {
-    expect(wrangler.services).toEqual([{ binding: "JUAN", service: "tommalo-chatbot" }]);
-    expect(wrangler.env.staging.services).toEqual([{ binding: "JUAN", service: "tommalo-chatbot-staging" }]);
+  it("el service binding JUAN apunta a midapty-chatbot (producción) y midapty-chatbot-staging (staging)", () => {
+    expect(wrangler.services).toEqual([{ binding: "JUAN", service: "midapty-chatbot" }]);
+    expect(wrangler.env.staging.services).toEqual([{ binding: "JUAN", service: "midapty-chatbot-staging" }]);
   });
 
   it.each([
@@ -72,8 +72,8 @@ describe("wrangler.jsonc: producción y staging", () => {
   });
 
   it("la URL pública de cada entorno es la de su propio Worker (el contenedor vuelve a entrar por ahí)", () => {
-    expect(wrangler.vars.PUENTE_BASE_URL).toBe("https://tommalo-puente-wa.subdominio-pendiente.workers.dev");
-    expect(wrangler.env.staging.vars.PUENTE_BASE_URL).toBe("https://tommalo-puente-wa-staging.subdominio-pendiente.workers.dev");
+    expect(wrangler.vars.PUENTE_BASE_URL).toBe("https://midapty-puente-wa.subdominio-pendiente.workers.dev");
+    expect(wrangler.env.staging.vars.PUENTE_BASE_URL).toBe("https://midapty-puente-wa-staging.subdominio-pendiente.workers.dev");
   });
 
   it("la comprobación del número antes de un primer contacto viene ENCENDIDA en los dos entornos", () => {
@@ -139,7 +139,7 @@ describe("wrangler.jsonc: producción y staging", () => {
       expect(Number(v.LIMITE_POR_MINUTO)).toBeLessThanOrEqual(12);
       expect(Number(v.LIMITE_POR_DIA)).toBeLessThanOrEqual(500);
       expect(Number(v.LIMITE_FRIOS_DIA)).toBeLessThanOrEqual(20); // PENDIENTE: quitar el tope (0) es decisión de la dueña de Tommalo
-      expect(v.MEDIOS_HOSTS_PERMITIDOS).toBe("tommalo.example,subdominio-pendiente.workers.dev");
+      expect(v.MEDIOS_HOSTS_PERMITIDOS).toBe("midapty.example,subdominio-pendiente.workers.dev");
       expect(v.PUENTE_ACTIVO).toBe("on"); // el interruptor de emergencia; sin secretos igual no enciende nada
     }
   });

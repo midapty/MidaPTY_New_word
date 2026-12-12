@@ -597,7 +597,7 @@ describe("la ubicación de entrega y las indicaciones para el chofer (plantilla 
       PREGUNTA_DEL_CLIP,
       "📍 ¿Se lo llevamos a Brisas del Golf, como la vez pasada?",
       `El envío a Brisas del Golf cuesta $5. ${PREGUNTA_DE_INDICACIONES}`,
-      "Con gusto. Abra este enlace y busque su barriada, o mueva el mapa hasta su casa: https://tommalo.example/u/abc",
+      "Con gusto. Abra este enlace y busque su barriada, o mueva el mapa hasta su casa: https://midapty.example/u/abc",
       "Listo, ya quedó para el chofer.",
     ]) {
       expect(detectarFuga(frase, ctxFugas), frase).toBeNull();
@@ -654,7 +654,7 @@ describe("el aviso de entrega del día: «¿habrá alguien en casa?» (plantilla
       textoDelPrompt: promptParaFugas(cfg),
       nombresHerramientas: [...HERRAMIENTAS_DEL_CONTRATO],
     };
-    for (const frase of [GRACIAS_DEL_AVISO_DE_ENTREGA, PREGUNTA_DEL_CAMBIO_DE_ENTREGA, "Con gusto. Abra este enlace y mueva el mapa hasta la casa nueva: https://tommalo.example/u/abc"]) {
+    for (const frase of [GRACIAS_DEL_AVISO_DE_ENTREGA, PREGUNTA_DEL_CAMBIO_DE_ENTREGA, "Con gusto. Abra este enlace y mueva el mapa hasta la casa nueva: https://midapty.example/u/abc"]) {
       expect(detectarFuga(frase, revision), frase).toBeNull();
       expect(analizar(frase, revision).graves, frase).toEqual([]);
     }

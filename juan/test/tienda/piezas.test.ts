@@ -40,7 +40,7 @@ describe("los ajustes de Odoo (`brian_tienda` en /config)", () => {
   });
 
   it("los orígenes: solo https exactos, sin ruta; si no queda ninguno, los de fábrica", () => {
-    expect(normalizarTienda({ origenes: ["https://Tienda.tommalo.example/", "http://tommalo.example", "https://x.com/ruta", "javascript:alert(1)", "https://ok.example:8443"] }).origenes).toEqual(["https://tienda.tommalo.example", "https://ok.example:8443"]);
+    expect(normalizarTienda({ origenes: ["https://Tienda.midapty.example/", "http://midapty.example", "https://x.com/ruta", "javascript:alert(1)", "https://ok.example:8443"] }).origenes).toEqual(["https://tienda.midapty.example", "https://ok.example:8443"]);
     expect(normalizarTienda({ origenes: ["nada"] }).origenes).toEqual(TIENDA_POR_DEFECTO.origenes);
   });
 });
@@ -227,10 +227,10 @@ describe("lo que se decide sin la IA", () => {
   });
 
   it("las direcciones de las tarjetas: relativas al sitio; las de otro dominio no", () => {
-    const hosts = ["tommalo.example"];
-    expect(rutaDelSitio("https://tommalo.example/shop/x?y=1", hosts)).toBe("/shop/x?y=1");
+    const hosts = ["midapty.example"];
+    expect(rutaDelSitio("https://midapty.example/shop/x?y=1", hosts)).toBe("/shop/x?y=1");
     expect(rutaDelSitio("/web/image/1", hosts)).toBe("/web/image/1");
-    for (const malo of ["https://otro.example/shop", "//otro.example/x", "javascript:alert(1)", "http://tommalo.example/x", "/x\" onerror=\"y", 5]) expect(rutaDelSitio(malo, hosts)).toBeNull();
+    for (const malo of ["https://otro.example/shop", "//otro.example/x", "javascript:alert(1)", "http://midapty.example/x", "/x\" onerror=\"y", 5]) expect(rutaDelSitio(malo, hosts)).toBeNull();
   });
 
   it("la pose sigue a lo que lleva la respuesta", () => {

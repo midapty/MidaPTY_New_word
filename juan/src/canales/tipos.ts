@@ -263,7 +263,7 @@ export interface SaludLocal {
   /** Un canal con dos puertas dice por cuál va (Instagram: «pagina_facebook» o «inicio_sesion_instagram»). */
   puerta?: string;
   llave?: EstadoDeLlave;
-  /** La cuenta del negocio en ese canal, si se sabe (p. ej. «@tommalo_prueba»). */
+  /** La cuenta del negocio en ese canal, si se sabe (p. ej. «@midapty_prueba»). */
   cuenta?: string;
   /** Avisos del canal que se ignoraron por ser de OTRA cuenta (cuántos, el último y los 4 últimos dígitos de esa cuenta). */
   ignorados?: { cantidad: number; ultimo: string; cuenta: string };

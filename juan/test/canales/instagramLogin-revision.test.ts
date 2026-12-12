@@ -41,7 +41,7 @@ const callar = () => {
   vi.spyOn(console, "log").mockImplementation(() => {});
 };
 /** /me de Meta: la cuenta del negocio (user_id) y el id de la app. */
-const meBien = () => Response.json({ user_id: CUENTA, username: "tommalo_prueba", id: ID_APP });
+const meBien = () => Response.json({ user_id: CUENTA, username: "midapty_prueba", id: ID_APP });
 const rechazo190 = () => Response.json({ error: { message: "Error validating access token: The session has been invalidated", code: 190 } }, { status: 400 });
 
 describe("I1 · el eco del ENLACE del PDF (cuando Meta no acepta el archivo) no calla al bot", () => {
@@ -54,7 +54,7 @@ describe("I1 · el eco del ENLACE del PDF (cuando Meta no acepta el archivo) no 
       let n = 0;
       const f: typeof fetch = async (recurso, init) => {
         const url = String(recurso);
-        if (url.startsWith("https://tommalo.example/")) return new Response(new Uint8Array([37, 80, 68, 70]), { headers: { "content-type": "application/pdf" } });
+        if (url.startsWith("https://midapty.example/")) return new Response(new Uint8Array([37, 80, 68, 70]), { headers: { "content-type": "application/pdf" } });
         if (url.includes("/me/messages")) {
           if (init?.body instanceof FormData) return Response.json({ error: { message: "(#100) Error al subir el producto", code: 100 } }, { status: 400 });
           const cuerpo = JSON.parse(String(init?.body));
@@ -62,7 +62,7 @@ describe("I1 · el eco del ENLACE del PDF (cuando Meta no acepta el archivo) no 
           if (cuerpo.message?.attachment) return Response.json({ error: { message: "(#100) Error al subir el producto", code: 100 } }, { status: 400 });
           // Un texto: Meta entrega su ECO por el webhook antes de contestar (issue #24) y el motor lo atiende en paralelo.
           const texto: string = cuerpo.message.text;
-          acciones.push(`${texto.includes("tommalo.example") ? "ENLACE" : "burbuja"}→${(await m.motor.ingest(m.entrante(undefined, { propio: true, id_mensaje: `eco_${++n}`, nombre: undefined, texto }))).accion}`);
+          acciones.push(`${texto.includes("midapty.example") ? "ENLACE" : "burbuja"}→${(await m.motor.ingest(m.entrante(undefined, { propio: true, id_mensaje: `eco_${++n}`, nombre: undefined, texto }))).accion}`);
           return Response.json({ recipient_id: "x", message_id: `m_${n}` });
         }
         return Response.json({ error: { message: "?", code: 1 } }, { status: 400 });
@@ -140,9 +140,9 @@ describe("I3 · INSTAGRAM_ACCOUNT_ID equivocada: no tira mensajes en silencio", 
     vi.restoreAllMocks();
   });
 
-  it("un valor que no es un número («@tommalo_prueba») se ignora y /salud lo dice; los mensajes siguen entrando", async () => {
+  it("un valor que no es un número («@midapty_prueba») se ignora y /salud lo dice; los mensajes siguen entrando", async () => {
     callar();
-    const env = { ...envIg, INSTAGRAM_ACCOUNT_ID: "@tommalo_prueba" } as unknown as Env;
+    const env = { ...envIg, INSTAGRAM_ACCOUNT_ID: "@midapty_prueba" } as unknown as Env;
     const a = crearMeta({ fetch: async (r) => (String(r).includes("/me?") ? meBien() : Response.json({})), llavero: llaveroEnMemoria(), ahora: () => AHORA });
     expect((await a.recibir(await firmado(aviso()), env)).entrantes).toHaveLength(1);
     expect((await a.saludLocal!("instagram", env)).problemas).toContain("INSTAGRAM_ACCOUNT_ID no es el número de una cuenta de Instagram: se ignora (bórralo o déjalo solo con números)");
@@ -154,7 +154,7 @@ describe("I4 · una llave que Meta rechaza (190) es PROBLEMA en /salud de inmedi
   it("llave nueva inválida (con la cuenta de la llave anterior guardada): el primer cron ya lo dice; el envío falla y la renovación no lo suaviza", async () => {
     callar();
     let t = AHORA;
-    const llavero = llaveroEnMemoria({ instagram_cuenta: JSON.stringify({ ids: [CUENTA], usuario: "tommalo_prueba", semilla: "llave-anterior00", ts: AHORA - 10 * DIA }) });
+    const llavero = llaveroEnMemoria({ instagram_cuenta: JSON.stringify({ ids: [CUENTA], usuario: "midapty_prueba", semilla: "llave-anterior00", ts: AHORA - 10 * DIA }) });
     const a = crearMeta({ fetch: async () => rechazo190(), dormir: async () => {}, llavero, ahora: () => t });
     await a.mantener!(envIg); // el cron de la primera hora: /me con la llave nueva → 190
     const antes = await a.saludLocal!("instagram", envIg);
@@ -309,7 +309,7 @@ describe("la suscripción de la app a los mensajes, en /salud (si Meta deja cons
     await a.mantener!(envIg);
     let s = await a.saludLocal!("instagram", envIg);
     expect(s.suscripcion).toBe("no");
-    expect(s.problemas).toContain("Meta no tiene la app suscrita a los mensajes de la cuenta de Instagram (sin «messages»): en Meta, al lado de @tommalo_prueba, enciende «Webhook subscription»");
+    expect(s.problemas).toContain("Meta no tiene la app suscrita a los mensajes de la cuenta de Instagram (sin «messages»): en Meta, al lado de @midapty_prueba, enciende «Webhook subscription»");
     respuesta = () => Response.json({ data: [{ subscribed_fields: ["messages", "message_echoes"] }] });
     await a.mantener!(envIg);
     s = await a.saludLocal!("instagram", envIg);

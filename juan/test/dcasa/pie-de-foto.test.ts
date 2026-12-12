@@ -5,8 +5,8 @@
 import { describe, expect, it } from "vitest";
 import { crearMundo } from "../helpers/mundo";
 
-const FOTO = { tipo: "imagen", url: "https://tommalo.example/web/image/1/foto.jpg", nombre: "foto.jpg", mime: "image/jpeg" };
-const PDF = { tipo: "documento", url: "https://tommalo.example/web/content/2/cotizacion.pdf", nombre: "cotizacion.pdf", mime: "application/pdf" };
+const FOTO = { tipo: "imagen", url: "https://midapty.example/web/image/1/foto.jpg", nombre: "foto.jpg", mime: "image/jpeg" };
+const PDF = { tipo: "documento", url: "https://midapty.example/web/content/2/cotizacion.pdf", nombre: "cotizacion.pdf", mime: "application/pdf" };
 
 function mundoConPie(pie: boolean) {
   const m = crearMundo();
@@ -56,7 +56,7 @@ describe("foto con su texto: una sola burbuja", () => {
 
   it("un audio o un video (que salen como enlace) mantienen el texto como burbuja aparte", async () => {
     const m = mundoConPie(true);
-    await m.motor.enviarVendedora({ texto: "Escucha esto", adjuntos: [FOTO, { tipo: "audio", url: "https://tommalo.example/a.ogg", nombre: "a.ogg" }] });
+    await m.motor.enviarVendedora({ texto: "Escucha esto", adjuntos: [FOTO, { tipo: "audio", url: "https://midapty.example/a.ogg", nombre: "a.ogg" }] });
     expect(m.canal.textos).toContain("Escucha esto");
     expect(m.canal.medios[0].pie).toBeUndefined();
   });

@@ -21,7 +21,7 @@ import { modeloGuionado, type PasoDelGuion } from "../helpers/modeloGuionado";
 import { OdooFalso } from "../helpers/odooFalso";
 
 const DIA = Date.UTC(2026, 10, 13, 16, 0); // viernes, 11:00 en Panamá
-const HOSTS = ["tommalo.example", "www.tommalo.example"];
+const HOSTS = ["midapty.example", "www.midapty.example"];
 
 const COMBO = {
   nombre: "Combo de la Oferta de Prueba",
@@ -159,7 +159,7 @@ function montar(pasos: PasoDelGuion[]) {
     },
     fijarAlarma: async () => {},
     hostsDelSitio: HOSTS,
-    sitio: "https://tommalo.example",
+    sitio: "https://midapty.example",
     log: () => {},
   };
   const motor = new MotorTienda(deps);

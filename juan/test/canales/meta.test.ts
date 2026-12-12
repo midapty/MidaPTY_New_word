@@ -446,7 +446,7 @@ describe("foto de perfil", () => {
     expect(msg.llamadas[1].url).not.toContain(TOKEN_PAGINA);
     const ig = graphFalso((c) =>
       c.url.includes("/me/conversations")
-        ? Response.json({ data: [{ participants: { data: [{ username: "tommalo_prueba", id: "999" }, { username: "ana.pty", id: "1234567890" }] } }] })
+        ? Response.json({ data: [{ participants: { data: [{ username: "midapty_prueba", id: "999" }, { username: "ana.pty", id: "1234567890" }] } }] })
         : Response.json({ error: { code: 100 } }, { status: 400 }),
     );
     expect(await ig.adaptador.nombreDePerfil!("instagram", "1234567890", env)).toBe("@ana.pty");

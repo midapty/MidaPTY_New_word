@@ -1,4 +1,4 @@
-// Worker `tommalo-chatbot`: el motor del bot de atención a clientes de la tienda (docs/JUAN.md). El nombre de la empresa sale de
+// Worker `midapty-chatbot`: el motor del bot de atención a clientes de la tienda (docs/JUAN.md). El nombre de la empresa sale de
 // Ajustes de Juan en Odoo (`nombre_publico`).
 // Aquí solo se conecta Cloudflare con las rutas y el cron; la lógica está en rutas.ts, salud.ts y motor/.
 

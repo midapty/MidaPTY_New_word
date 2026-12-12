@@ -1,4 +1,4 @@
-// `POST /tienda/v1/mensaje` (y su `OPTIONS`): el chat de «Brian de la tienda» en tommalo.example (contrato §2; docs/JUAN.md).
+// `POST /tienda/v1/mensaje` (y su `OPTIONS`): el chat de «Brian de la tienda» en midapty.example (contrato §2; docs/JUAN.md).
 // `POST /tienda/v1/voz` (y `GET`, `OPTIONS`): sus notas de voz, con el mismo CORS y el mismo pase; el resto en tienda/voz.ts.
 //
 // El navegador habla directo con este Worker (no a través de Odoo: una respuesta de IA tarda de 3 a 20 s y no debe ocupar un hilo de

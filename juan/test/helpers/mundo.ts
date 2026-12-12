@@ -138,7 +138,7 @@ export function crearMundo(op: OpcionesMundo = {}) {
     bufferMs: 15_000,
     topeDiario: op.topeDiario,
     urlPublica: op.urlPublica,
-    urlSitio: "https://tommalo.example",
+    urlSitio: "https://midapty.example",
     secretoDeMedios: "secreto-de-prueba",
     transcribir: op.transcribir,
     mirarImagen: op.mirarImagen,

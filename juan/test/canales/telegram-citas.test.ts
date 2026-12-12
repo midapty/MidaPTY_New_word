@@ -86,7 +86,7 @@ describe("reacciones (message_reaction)", () => {
 describe("«Responder» desde Odoo", () => {
   it("el primer mensaje lleva reply_parameters (sale aunque el citado ya no exista); los demás no", async () => {
     const { adaptador, llamadas } = tg();
-    await adaptador.enviar("telegram", { para: "555", burbujas: ["Sí, esa misma", "¿Algo más?"], medios: [{ tipo: "imagen", url: "https://tommalo.example/a.jpg" }], responderA: "tg:555:20" }, env);
+    await adaptador.enviar("telegram", { para: "555", burbujas: ["Sí, esa misma", "¿Algo más?"], medios: [{ tipo: "imagen", url: "https://midapty.example/a.jpg" }], responderA: "tg:555:20" }, env);
     expect(llamadas.map((l) => l.cuerpo?.reply_parameters)).toEqual([{ message_id: 20, allow_sending_without_reply: true }, undefined, undefined]);
   });
 

@@ -277,7 +277,7 @@ describe("5. lo público nunca lleva el nombre (tampoco en Facebook)", () => {
   });
 
   it("el Worker ignora un texto de Ajustes con dirección web o llaves sueltas (usa el de fábrica)", () => {
-    for (const t of ["Mira tommalo.example/ofertas {nombre}", "bit.ly/x", "wa.me/50760000001", "{nombre", "Hola {cliente}"]) expect(normalizarConfig({ comentarios: { texto_publico: t } }).comentarios.texto_publico, t).toBe(FABRICA);
+    for (const t of ["Mira midapty.example/ofertas {nombre}", "bit.ly/x", "wa.me/50760000001", "{nombre", "Hola {cliente}"]) expect(normalizarConfig({ comentarios: { texto_publico: t } }).comentarios.texto_publico, t).toBe(FABRICA);
   });
 });
 

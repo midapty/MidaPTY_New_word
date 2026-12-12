@@ -150,8 +150,8 @@ export function parsearListaHosts(texto) {
 /**
  * ¿El host es uno de los permitidos o un subdominio de ellos? Lista vacía = sin
  * restricción de dominio (las demás defensas siguen aplicando).
- * La comparación respeta el borde del punto: «malo-tommalo.example» NO es subdominio
- * de «tommalo.example».
+ * La comparación respeta el borde del punto: «malo-midapty.example» NO es subdominio
+ * de «midapty.example».
  * @param {string} host
  * @param {string[]} permitidos
  */

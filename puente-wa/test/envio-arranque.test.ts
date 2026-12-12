@@ -31,8 +31,8 @@ async function montar(envExtra: Record<string, unknown> = {}) {
   const ctx = crearCtx();
   const env: any = {
     PUENTE_ACTIVO: "on",
-    PUENTE_BASE_URL: "https://tommalo-puente-wa-staging.tommalo.workers.dev",
-    MEDIOS_HOSTS_PERMITIDOS: "tommalo.example",
+    PUENTE_BASE_URL: "https://midapty-puente-wa-staging.midapty.workers.dev",
+    MEDIOS_HOSTS_PERMITIDOS: "midapty.example",
     WA_TOKEN: TOKEN,
     WA_SESION_CLAVE: CLAVE,
     JUAN: { fetch: vi.fn(async () => new Response("{}", { status: 200 })) },

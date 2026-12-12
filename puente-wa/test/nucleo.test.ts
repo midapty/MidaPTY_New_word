@@ -777,20 +777,20 @@ describe("POST /enviar", () => {
   });
 
   it("imágenes y documentos: se descargan con las defensas y salen como archivo", async () => {
-    const m = nuevo({ hostsPermitidos: ["tommalo.example"] });
+    const m = nuevo({ hostsPermitidos: ["midapty.example"] });
     const sock = await conectado(m);
     const r = await post(m, "/enviar", {
       para: "60000001",
       chunks: ["Mira esta."],
       medios: [
-        { tipo: "imagen", url: "https://tommalo.example/web/image/1", pie: "Lámpara de prueba LAMP-022" },
-        { tipo: "documento", url: "https://tommalo.example/cot.pdf", nombre: "Cotización.pdf" },
+        { tipo: "imagen", url: "https://midapty.example/web/image/1", pie: "Lámpara de prueba LAMP-022" },
+        { tipo: "documento", url: "https://midapty.example/cot.pdf", nombre: "Cotización.pdf" },
       ],
     });
     expect(r.status).toBe(200);
     expect(r.cuerpo.enviados).toEqual({ chunks: 1, medios: 2 });
     expect(m.descargar).toHaveBeenCalledTimes(2);
-    expect(m.descargar.mock.calls[0][1]).toMatchObject({ tipo: "imagen", hostsPermitidos: ["tommalo.example"], maxBytes: 6 * 1024 * 1024 });
+    expect(m.descargar.mock.calls[0][1]).toMatchObject({ tipo: "imagen", hostsPermitidos: ["midapty.example"], maxBytes: 6 * 1024 * 1024 });
     expect(m.descargar.mock.calls[1][1]).toMatchObject({ tipo: "documento", maxBytes: 12 * 1024 * 1024 });
     const [, imagen, documento] = sock.enviados.map((e) => e.args[1]);
     expect(imagen).toMatchObject({ caption: "Lámpara de prueba LAMP-022", mimetype: "image/jpeg" });
@@ -801,7 +801,7 @@ describe("POST /enviar", () => {
   it("si un archivo no se puede descargar, NO sale nada (ni el texto): sin respuestas a medias", async () => {
     const m = nuevo({}, async () => ({ ok: false, estado: 422, motivo: "el servidor está en una dirección no pública" }));
     const sock = await conectado(m);
-    const r = await post(m, "/enviar", { para: "60000001", chunks: ["Mira"], medios: [{ tipo: "imagen", url: "https://tommalo.example/a.jpg" }] });
+    const r = await post(m, "/enviar", { para: "60000001", chunks: ["Mira"], medios: [{ tipo: "imagen", url: "https://midapty.example/a.jpg" }] });
     expect(r.status).toBe(422);
     expect(r.cuerpo.error).toContain("medios[0]");
     expect(sock.enviados).toHaveLength(0);
@@ -810,7 +810,7 @@ describe("POST /enviar", () => {
   it("un fallo de red al descargar es 502", async () => {
     const m = nuevo({}, async () => ({ ok: false, estado: 502, motivo: "no se pudo descargar (ECONNRESET)" }));
     await conectado(m);
-    const r = await post(m, "/enviar", { para: "60000001", medios: [{ tipo: "imagen", url: "https://tommalo.example/a.jpg" }] });
+    const r = await post(m, "/enviar", { para: "60000001", medios: [{ tipo: "imagen", url: "https://midapty.example/a.jpg" }] });
     expect(r.status).toBe(502);
   });
 
@@ -828,7 +828,7 @@ describe("POST /enviar", () => {
     ["destino inválido", { para: "123", chunks: ["x"] }, 400],
     ["a un grupo", { para: "120363025246125486@g.us", chunks: ["x"] }, 400],
     ["a los estados", { para: "status@broadcast", chunks: ["x"] }, 400],
-    ["URL http", { para: "60000001", medios: [{ tipo: "imagen", url: "http://tommalo.example/a.jpg" }] }, 422],
+    ["URL http", { para: "60000001", medios: [{ tipo: "imagen", url: "http://midapty.example/a.jpg" }] }, 422],
     ["URL interna", { para: "60000001", medios: [{ tipo: "imagen", url: "https://169.254.169.254/x" }] }, 422],
   ])("rechaza sin enviar: %s", async (_n, c, status) => {
     const m = nuevo();

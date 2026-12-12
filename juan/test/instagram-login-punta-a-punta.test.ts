@@ -69,7 +69,7 @@ beforeEach(() => {
         renovadas.push(nueva);
         return Response.json({ access_token: nueva, token_type: "bearer", expires_in: 5_184_000 });
       }
-      if (url.pathname.endsWith("/me") && llave) return Response.json({ user_id: CUENTA, username: "tommalo_prueba", id: "26000000000000001" });
+      if (url.pathname.endsWith("/me") && llave) return Response.json({ user_id: CUENTA, username: "midapty_prueba", id: "26000000000000001" });
       if (url.pathname.endsWith("/me/messages")) return Response.json({ recipient_id: CLIENTE, message_id: `aWdf_OUT_${salidas.length}` });
       if (url.pathname.endsWith(`/${CLIENTE}`) && url.searchParams.get("fields") === "name,username") return Response.json({ name: "Ana Pérez", username: "ana.pty" });
       return Response.json({ error: { message: "no", code: 100 } }, { status: 400 });
@@ -226,7 +226,7 @@ describe("Instagram por inicio de sesión de Instagram, de punta a punta", () =>
       faltan: [],
       puerta: "inicio_sesion_instagram",
       llave: { vence: "2027-01-13", vence_seguro: true, dias_restantes: 60, renovada: "2026-11-14", renovacion: "ok" },
-      cuenta: "@tommalo_prueba",
+      cuenta: "@midapty_prueba",
     });
     expect(j.canales.messenger.puerta).toBeUndefined();
   });

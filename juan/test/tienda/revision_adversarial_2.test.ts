@@ -34,8 +34,8 @@ function montar(op: { pasos?: PasoDelGuion[]; modelo?: ModeloGuionado; cerrar?: 
       cerrarTurnoTienda: op.cerrar ?? (async (id, gastos) => topes.cerrar(id, gastos)),
     },
     fijarAlarma: async () => undefined,
-    hostsDelSitio: ["tommalo.example"],
-    sitio: "https://tommalo.example",
+    hostsDelSitio: ["midapty.example"],
+    sitio: "https://midapty.example",
     log: () => undefined,
   };
   const motor = new MotorTienda(deps);
