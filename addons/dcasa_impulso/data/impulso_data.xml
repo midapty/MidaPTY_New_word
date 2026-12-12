@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Íconos de los chips de la portada para las categorías de la tienda (editables en la categoría). Nada se
+         enciende aquí: la tienda de impulso nace apagada. -->
+    <function model="product.public.category" name="write">
+        <value model="product.public.category" eval="[ref('website_dcasa.public_category_belleza', raise_if_not_found=False)] if ref('website_dcasa.public_category_belleza', raise_if_not_found=False) else []"/>
+        <value eval="{'dcasa_icono': 'fa-heart'}"/>
+    </function>
+    <function model="product.public.category" name="write">
+        <value model="product.public.category" eval="[ref('website_dcasa.public_category_hogar', raise_if_not_found=False)] if ref('website_dcasa.public_category_hogar', raise_if_not_found=False) else []"/>
+        <value eval="{'dcasa_icono': 'fa-home'}"/>
+    </function>
+    <function model="product.public.category" name="write">
+        <value model="product.public.category" eval="[ref('website_dcasa.public_category_salud', raise_if_not_found=False)] if ref('website_dcasa.public_category_salud', raise_if_not_found=False) else []"/>
+        <value eval="{'dcasa_icono': 'fa-medkit'}"/>
+    </function>
+    <function model="product.public.category" name="write">
+        <value model="product.public.category" eval="[ref('website_dcasa.public_category_otro', raise_if_not_found=False)] if ref('website_dcasa.public_category_otro', raise_if_not_found=False) else []"/>
+        <value eval="{'dcasa_icono': 'fa-gift'}"/>
+    </function>
+</odoo>

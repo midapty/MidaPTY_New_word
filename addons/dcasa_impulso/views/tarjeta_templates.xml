@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Marcas de una tarjeta (insignia «-%», «Quedan pocas», combo) y su pie (estrellas, «Ahorras», sello).
+         ``imp`` = los datos reales de ``website._impulso_items``. Cada pieza sale solo si el dato existe. -->
+    <template id="impulso_insignias" name="Impulso: insignias de la tarjeta">
+        <span t-if="imp and imp['ahorro']" class="o_impulso_insignia o_impulso_insignia_pct">
+            <span aria-hidden="true">-<t t-out="imp['ahorro']['pct']"/>%</span>
+            <span class="visually-hidden">Ahorras el <t t-out="imp['ahorro']['pct']"/> por ciento</span>
+        </span>
+        <span t-elif="imp and imp.get('combo_ahorro')" class="o_impulso_insignia o_impulso_insignia_combo">Combo</span>
+        <span t-if="imp and imp['pocas']" class="o_impulso_insignia o_impulso_insignia_pocas">Quedan pocas</span>
+    </template>
+
+    <template id="impulso_pie_tarjeta" name="Impulso: pie de la tarjeta">
+        <div t-if="imp" class="o_impulso_meta">
+            <p t-if="imp['opiniones']" class="o_impulso_estrellas_linea">
+                <t t-call="website_dcasa.estrellas"><t t-set="cuantas" t-value="imp['estrellas']"/></t>
+                <span class="o_impulso_estrellas_n"><t t-out="'%.1f' % imp['promedio']"/> (<t t-out="imp['opiniones']"/>)</span>
+            </p>
+            <p t-if="imp['ahorro']" class="o_impulso_ahorra">Ahorras
+                <strong t-out="imp['ahorro']['ahorro']" t-options="{'widget': 'monetary', 'display_currency': imp['moneda']}"/></p>
+            <p t-elif="imp.get('combo_ahorro')" class="o_impulso_ahorra">Ahorras desde
+                <strong t-out="imp['combo_ahorro']['ahorro']" t-options="{'widget': 'monetary', 'display_currency': imp['moneda']}"/> en el combo</p>
+            <p t-if="imp['sello']" class="o_impulso_sello"><i class="fa fa-truck" aria-hidden="true"/> <t t-out="imp['sello']"/></p>
+        </div>
+    </template>
+
+    <!-- /shop y todo lo que usa la tarjeta de Odoo: insignia sobre la foto y pie bajo el nombre. -->
+    <template id="impulso_tienda_tarjeta" inherit_id="website_sale.products_item" name="Impulso: tarjeta de la tienda">
+        <xpath expr="//div[contains(@t-attf-class, 'oe_product_image')]" position="inside">
+            <t t-set="imp" t-value="website._impulso_datos_lote(products, product) if website and website._impulso_on('tarjetas') else None"/>
+            <div t-if="imp" class="o_impulso_insignias"><t t-call="dcasa_impulso.impulso_insignias"/></div>
+        </xpath>
+        <xpath expr="//div[hasclass('o_wsale_product_information_text')]" position="inside">
+            <t t-if="imp" t-call="dcasa_impulso.impulso_pie_tarjeta"/>
+        </xpath>
+    </template>
+
+    <!-- La tarjeta propia de las secciones de la portada (más densa y llamativa que la de la tienda). -->
+    <template id="impulso_tarjeta" name="Impulso: tarjeta de producto">
+        <t t-set="imp" t-value="item"/>
+        <t t-set="producto" t-value="item['producto']"/>
+        <article class="o_impulso_card">
+            <a t-att-href="producto.website_url" class="o_impulso_card_media" tabindex="-1" aria-hidden="true">
+                <picture>
+                    <t t-set="dcasa_webp" t-value="website._dcasa_img_srcset(producto, (256, 512))"/>
+                    <source t-if="dcasa_webp" type="image/webp" t-att-srcset="dcasa_webp"
+                            sizes="(min-width: 992px) 20vw, (min-width: 576px) 30vw, 46vw"/>
+                    <img t-att-src="website.image_url(producto, 'image_512')" alt=""
+                         t-attf-srcset="#{website.image_url(producto, 'image_256')} 256w, #{website.image_url(producto, 'image_512')} 512w"
+                         sizes="(min-width: 992px) 20vw, (min-width: 576px) 30vw, 46vw"
+                         width="512" height="512" t-att-loading="'eager' if eager else 'lazy'" decoding="async"/>
+                </picture>
+                <span class="o_impulso_insignias"><t t-call="dcasa_impulso.impulso_insignias"/></span>
+            </a>
+            <div class="o_impulso_card_body">
+                <h3 class="o_impulso_card_nombre"><a t-att-href="producto.website_url" t-out="producto._dcasa_nombre_cliente()"/></h3>
+                <p t-if="item['precio_visible']" class="o_impulso_card_precio">
+                    <span class="o_impulso_precio_ahora" t-out="item['precio']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/>
+                    <del t-if="item['ahorro']" class="o_impulso_precio_lista"><span class="visually-hidden">Antes: </span><t t-out="item['ahorro']['lista']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/></del>
+                    <t t-call="website_dcasa.mas_itbms"><t t-set="producto_itbms" t-value="producto"/></t>
+                </p>
+                <t t-call="dcasa_impulso.impulso_pie_tarjeta"/>
+                <div t-if="item.get('progreso')" class="o_impulso_progreso">
+                    <div class="o_impulso_progreso_barra" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                         t-att-aria-valuenow="item['progreso']" t-attf-aria-label="{{ item['progreso'] }} por ciento vendido">
+                        <span t-attf-style="width: #{item['progreso']}%"/>
+                    </div>
+                    <span class="o_impulso_progreso_texto"><t t-out="item['progreso']"/>% vendido</span>
+                </div>
+                <div class="o_impulso_card_acciones">
+                    <form t-if="item['directo']" action="/dcasa/carrito/agregar" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="product_template_id" t-att-value="producto.id"/>
+                        <button type="submit" class="btn btn-primary w-100 o_impulso_btn_agregar"
+                                t-attf-aria-label="Agregar al carrito: {{ producto._dcasa_nombre_cliente() }}">
+                            <t t-call="website_dcasa.icono_carrito"/> Agregar
+                        </button>
+                    </form>
+                    <a t-else="" t-att-href="producto.website_url" class="btn btn-primary w-100 o_impulso_btn_agregar">
+                        Ver opciones<span class="visually-hidden">: <t t-out="producto._dcasa_nombre_cliente()"/></span></a>
+                </div>
+            </div>
+        </article>
+    </template>
+</odoo>
