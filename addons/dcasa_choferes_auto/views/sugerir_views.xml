@@ -5,7 +5,7 @@
         <field name="name">dcasa.chofer.sugerencia.form</field>
         <field name="model">dcasa.chofer.sugerencia</field>
         <field name="arch" type="xml">
-            <form string="Asignar entregas" create="false" delete="false">
+            <form string="Asignar entregas" create="false" delete="false" js_class="dcasa_asignar_form">
                 <field name="hay_choferes" invisible="True"/>
                 <header>
                     <button name="action_asignar" type="object" string="Asignar todo" class="btn-primary"
