@@ -623,15 +623,15 @@
    "categoria": "vender",
    "grupo": "Vender",
    "titulo": "Ver todos los pedidos, saber en qué van y encontrarlos rápido",
-   "logras": "El menú «Pedidos» junta todos: los de la tienda en línea, los de mostrador y las cotizaciones. Cada pedido muestra una sola palabra de estado (Por pagar, Abono recibido, Por enviar, En camino, Entregado, Devuelto, Reembolsado o Cancelado), cuánto se cobró, cuánto falta y qué lleva con su color o talla.",
+   "logras": "El menú «Pedidos» junta los pedidos confirmados y cancelados: los de la tienda en línea y los de mostrador (las cotizaciones están en Cotizaciones). Cada pedido muestra una sola palabra de estado (Por pagar, Abono recibido, Por enviar, En camino, Entregado, Devuelto, Reembolsado o Cancelado), cuánto se cobró, cuánto falta y qué lleva con su color o talla.",
    "destino": {
-    "menu": "dcasa_pedidos.menu_dcasa_pedidos_todos"
+    "menu": "sale.menu_sale_order"
    },
    "pasos": [
     {
-     "texto": "Abre Pedidos. Debajo hay entradas ya hechas: Por pagar, Por enviar, En camino, Entregados, Pagados por la web, Con abono, Contra entrega por cobrar y Cancelados y reembolsados.",
+     "texto": "Abre Pedidos. Arriba de la lista hay pestañas ya hechas, cada una con cuántos hay: Todos, Por pagar, Abono recibido, Pagados, Por enviar, En camino, Entregados, Cancelados, Devueltos, De la web y Contra entrega.",
      "destino": {
-      "menu": "dcasa_pedidos.menu_dcasa_pedidos_todos"
+      "menu": "sale.menu_sale_order"
      }
     },
     {
@@ -669,13 +669,13 @@
    "titulo": "Ver todo lo que pasó con un pedido (pago, factura y entrega)",
    "logras": "Al abrir un pedido ves en una sola pantalla el estado, el pago, la factura y la entrega, y abajo la línea de tiempo: cuándo se creó, se pagó, se facturó, salió de bodega y qué dijo cada persona. Quien no puede ver facturas o cobros ve que pasaron, pero sin números ni montos.",
    "destino": {
-    "menu": "dcasa_pedidos.menu_dcasa_pedidos_todos"
+    "menu": "sale.menu_sale_order"
    },
    "pasos": [
     {
      "texto": "Abre Pedidos y toca el pedido. Arriba salen tres tarjetas: Pago, Factura y Entrega, cada una con su estado. Toca «Abrir» en una tarjeta para ir a la factura, al pago o a la entrega.",
      "destino": {
-      "menu": "dcasa_pedidos.menu_dcasa_pedidos_todos"
+      "menu": "sale.menu_sale_order"
      }
     },
     {
