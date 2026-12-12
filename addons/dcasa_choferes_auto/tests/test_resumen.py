@@ -77,3 +77,12 @@ class TestResumen(AutoComun):
         for usuario in (self.zona, self.vend):
             with self.assertRaises(AccessError):
                 self.resumen(usuario=usuario)
+
+    def test_al_abrir_la_pantalla_ya_trae_el_resumen_de_hoy_y_un_nombre_legible(self):
+        """Antes la pantalla salía vacía hasta guardar y el título decía «dcasa.chofer.resumen,NewId…»."""
+        abierto = self.env['dcasa.chofer.resumen'].with_user(self.ger).new({})
+        self.assertIn('Luis Inventado', abierto.cuerpo)
+        self.assertTrue(abierto.desde)
+        self.assertEqual(abierto.display_name, 'Resumen de los choferes')
+        for modelo in ('dcasa.chofer.alta', 'dcasa.chofer.sugerencia'):
+            self.assertNotIn('NewId', self.env[modelo].with_user(self.ger).new({}).display_name)

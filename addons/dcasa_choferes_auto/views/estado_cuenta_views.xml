@@ -8,6 +8,13 @@
             <form string="Estado de cuenta" create="false" delete="false">
                 <field name="currency_id" invisible="True"/>
                 <field name="hay_algo" invisible="True"/>
+                <header>
+                    <button name="action_liquidar" type="object" string="Liquidar" class="btn-primary"
+                            invisible="not hay_algo" data-hotkey="q"
+                            confirm="Se anotará el efectivo que entrega y se le pagará lo que se le debe. ¿Liquidamos?"
+                            groups="dcasa_base.group_gerencia,base.group_system"/>
+                    <button name="action_actualizar" type="object" string="Actualizar"/>
+                </header>
                 <sheet>
                     <h2>Estado de cuenta de <field name="chofer_id" readonly="1" options="{'no_open': True}" class="oe_inline"/></h2>
                     <div class="o_dca_cifras">
@@ -24,13 +31,6 @@
                         encendido en los ajustes, en la factura del cliente) y le paga lo que se le debe con «Pagar al chofer»:
                         factura del chofer y pago. No hay que hacer nada más.</p>
                 </sheet>
-                <footer>
-                    <button name="action_liquidar" type="object" string="Liquidar" class="btn-primary"
-                            invisible="not hay_algo" data-hotkey="q"
-                            confirm="Se anotará el efectivo que entrega y se le pagará lo que se le debe. ¿Liquidamos?"
-                            groups="dcasa_base.group_gerencia,base.group_system"/>
-                    <button name="action_actualizar" type="object" string="Actualizar"/>
-                </footer>
             </form>
         </field>
     </record>

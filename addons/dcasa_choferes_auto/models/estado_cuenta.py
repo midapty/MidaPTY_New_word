@@ -19,6 +19,10 @@ class DcasaChoferEstado(models.TransientModel):
     _name = 'dcasa.chofer.estado'
     _description = 'Estado de cuenta de un chofer'
 
+    def _compute_display_name(self):
+        for registro in self:
+            registro.display_name = self.env._('Estado de cuenta: %s', registro.chofer_id.name or '')
+
     chofer_id = fields.Many2one('dcasa.chofer', 'Chofer', required=True, readonly=True, ondelete='cascade')
     currency_id = fields.Many2one('res.currency', default=lambda s: s.env.company.currency_id, readonly=True)
     efectivo_total = fields.Monetary('Efectivo que tiene que entregar', readonly=True)

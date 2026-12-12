@@ -163,3 +163,24 @@ class TestAlta(AutoComun, HttpCase):
         self.assertIn('whatsapp', accion['url'])
         self.assertIn('repartidor', accion['url'].replace('%2F', '/'))
         self.assertNotIn(chofer.sudo().pin_hash or 'x', accion['url'])
+
+    def test_sin_la_clave_del_pin_el_aviso_es_claro_y_no_se_crea_nada(self):
+        from unittest.mock import patch
+
+        from odoo.addons.dcasa_socios.models import reglas as R
+
+        alta = self.env['dcasa.chofer.alta'].with_user(self.ger).create({'name': 'Sin Clave', 'celular': '6000-8899'})
+        faltan = R.FaltaConfigurar('DCASA_PIN_PEPPER', 'Falta la pimienta del PIN (variable DCASA_PIN_PEPPER).')
+        with (
+            patch.object(type(self.env['dcasa.chofer']), '_guardar_pin', side_effect=faltan),
+            self.assertRaises(UserError) as error,
+        ):
+            alta.action_crear()
+        self.assertIn('DCASA_PIN_PEPPER', str(error.exception))
+        self.assertNotIn('Traceback', str(error.exception))
+
+    def test_la_tarjeta_lleva_el_qr_aunque_la_pantalla_pida_los_binarios_por_tamano(self):
+        """La pantalla lee con ``bin_size``: antes el QR salía como el texto «8.08 Kb» y la imagen no se veía."""
+        chofer = self.env['dcasa.chofer'].with_user(self.ger).create({'name': 'Con QR', 'celular': '6000-8877'})
+        tarjeta = chofer.with_context(bin_size=True).tarjeta
+        self.assertIn('src="data:image/png;base64,iVBOR', str(tarjeta))

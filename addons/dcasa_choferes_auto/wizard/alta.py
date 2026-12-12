@@ -12,6 +12,10 @@ class DcasaChoferAlta(models.TransientModel):
     _name = 'dcasa.chofer.alta'
     _description = 'Dar de alta a un chofer (pantalla simple)'
 
+    def _compute_display_name(self):
+        for registro in self:
+            registro.display_name = self.env._('Chofer nuevo')
+
     paso = fields.Selection([('datos', 'Sus datos'), ('listo', 'Listo')], default='datos', required=True, readonly=True)
     name = fields.Char('Nombre')
     celular = fields.Char('Celular', help='Ocho dígitos de Panamá, por ejemplo 6123-4567.')

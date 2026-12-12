@@ -7,6 +7,11 @@
         <field name="arch" type="xml">
             <form string="Asignar entregas" create="false" delete="false">
                 <field name="hay_choferes" invisible="True"/>
+                <header>
+                    <button name="action_asignar" type="object" string="Asignar todo" class="btn-primary"
+                            invisible="not linea_ids" data-hotkey="q"/>
+                    <button name="action_recalcular" type="object" string="Volver a calcular"/>
+                </header>
                 <sheet>
                     <h2>Asignar entregas</h2>
                     <p class="text-muted"><field name="resumen" nolabel="1"/></p>
@@ -24,11 +29,6 @@
                         </list>
                     </field>
                 </sheet>
-                <footer>
-                    <button name="action_asignar" type="object" string="Asignar todo" class="btn-primary"
-                            invisible="not linea_ids" data-hotkey="q"/>
-                    <button name="action_recalcular" type="object" string="Volver a calcular"/>
-                </footer>
             </form>
         </field>
     </record>

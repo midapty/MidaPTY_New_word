@@ -25,6 +25,10 @@ class DcasaChoferSugerencia(models.TransientModel):
     _name = 'dcasa.chofer.sugerencia'
     _description = 'Asignar entregas: la sugerencia'
 
+    def _compute_display_name(self):
+        for registro in self:
+            registro.display_name = self.env._('Asignar entregas')
+
     linea_ids = fields.One2many('dcasa.chofer.sugerencia.linea', 'sugerencia_id', 'Entregas')
     resumen = fields.Text('Resumen', readonly=True)
     hay_choferes = fields.Boolean(readonly=True)

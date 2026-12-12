@@ -28,24 +28,23 @@ class DcasaChoferResumen(models.TransientModel):
     _name = 'dcasa.chofer.resumen'
     _description = 'Resumen de los choferes por día o por semana'
 
+    def _compute_display_name(self):
+        for registro in self:
+            registro.display_name = self.env._('Resumen de los choferes')
+
     periodo = fields.Selection(PERIODOS, 'Periodo', required=True, default='hoy')
-    desde = fields.Date('Desde', readonly=True)
-    hasta = fields.Date('Hasta', readonly=True)
-    cuerpo = fields.Html('Resumen', readonly=True, sanitize=False)
+    desde = fields.Date('Desde', compute='_calcular', readonly=True)
+    hasta = fields.Date('Hasta', compute='_calcular', readonly=True)
+    cuerpo = fields.Html('Resumen', compute='_calcular', readonly=True, sanitize=False)
 
     @api.model_create_multi
     def create(self, vals_list):
         exigir_el_dinero(self.env)
-        resumenes = super().create(vals_list)
-        resumenes._calcular()
-        return resumenes
+        return super().create(vals_list)
 
     def write(self, vals):
         exigir_el_dinero(self.env)
-        resultado = super().write(vals)
-        if 'periodo' in vals:
-            self._calcular()
-        return resultado
+        return super().write(vals)
 
     def _utc(self, dia, inicio=True):
         zona = pytz.timezone(self.env.user.tz or 'America/Panama')
@@ -109,7 +108,9 @@ class DcasaChoferResumen(models.TransientModel):
             datos[chofer.id]['pagado'] = monto
         return datos
 
+    @api.depends('periodo')
     def _calcular(self):
+        exigir_el_dinero(self.env)
         for resumen in self:
             hoy = fields.Date.context_today(resumen)
             desde, hasta = rango(resumen.periodo, hoy)
@@ -134,21 +135,17 @@ class DcasaChoferResumen(models.TransientModel):
                         'pagado': moneda_txt(self.env, fila['pagado']),
                     }
                 )
-            resumen.write(
+            resumen.desde = desde
+            resumen.hasta = hasta
+            resumen.cuerpo = self.env['ir.qweb']._render(
+                'dcasa_choferes_auto.resumen_cuerpo',
                 {
-                    'desde': desde,
-                    'hasta': hasta,
-                    'cuerpo': self.env['ir.qweb']._render(
-                        'dcasa_choferes_auto.resumen_cuerpo',
-                        {
-                            'filas': sorted(filas, key=lambda f: f['nombre']),
-                            'total': {
-                                **total,
-                                'cobrado': moneda_txt(self.env, total['cobrado']),
-                                'entregado': moneda_txt(self.env, total['entregado']),
-                                'pagado': moneda_txt(self.env, total['pagado']),
-                            },
-                        },
-                    ),
-                }
+                    'filas': sorted(filas, key=lambda f: f['nombre']),
+                    'total': {
+                        **total,
+                        'cobrado': moneda_txt(self.env, total['cobrado']),
+                        'entregado': moneda_txt(self.env, total['entregado']),
+                        'pagado': moneda_txt(self.env, total['pagado']),
+                    },
+                },
             )

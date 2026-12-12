@@ -125,6 +125,12 @@ class DcasaChoferAuto(models.Model):
             chofer.enlace = url
             chofer.enlace_qr = self._qr_de(url) if url else False
 
+    def _qr_uri(self):
+        """El QR como dirección de imagen. Se lee sin ``bin_size``: la pantalla pide los binarios «por tamaño» y sin
+        esto la tarjeta recibía el texto «8.08 Kb» en vez de la imagen."""
+        qr = self.with_context(bin_size=False).enlace_qr
+        return ('data:image/png;base64,' + qr.decode()) if qr else ''
+
     @api.model
     def _qr_de(self, texto):
         try:
@@ -220,7 +226,7 @@ class DcasaChoferAuto(models.Model):
             'chofer': self,
             'forma_pago_txt': forma,
             'enlace': self.enlace,
-            'qr_uri': ('data:image/png;base64,' + self.enlace_qr.decode()) if self.enlace_qr else '',
+            'qr_uri': self._qr_uri(),
             'efectivo_txt': moneda_txt(env, self.efectivo_por_rendir),
             'debe_txt': moneda_txt(env, self.por_pagarle),
             'neto_txt': moneda_txt(env, abs(self.saldo_neto)),
@@ -380,6 +386,14 @@ class DcasaChoferAuto(models.Model):
             temporal = ''.join(secrets.choice('0123456789') for _ in range(R.LARGO_PIN))
             if not R.problema_del_pin(temporal, self.celular or ''):
                 break
-        self._guardar_pin(temporal, temporal=True)
+        try:
+            self._guardar_pin(temporal, temporal=True)
+        except R.FaltaConfigurar as error:
+            raise UserError(
+                self.env._(
+                    'Todavía no se puede dar un PIN. %s Pídele a quien administra el sistema que la ponga.',
+                    str(error),
+                )
+            ) from error
         self._rastro(self.env._('PIN temporal dado por %s: el chofer elige uno nuevo al entrar.', self.env.user.name))
         return temporal
