@@ -1,6 +1,6 @@
-# La pantalla de trabajo de la Zona de Ataque (`static/src/pantalla`)
+# La pantalla de trabajo de la Seguimiento de ventas (`static/src/pantalla`)
 
-Es **CRM › Zona de Ataque**: una acción cliente OWL (`dcasa_zona_ataque.pantalla`) para quien sigue a los clientes y cierra
+Es **CRM › Seguimiento de ventas**: una acción cliente OWL (`dcasa_zona_ataque.pantalla`) para quien sigue a los clientes y cierra
 ventas, en la computadora y en el celular. Todo lo que cambia algo se decide en el servidor (`dcasa.za.caso.za_*`, ver
 `models/caso_api.py`); aquí solo se llama, se muestra lo que contestó y se guarda lo que la persona escribe. **No hay
 endpoints propios**: todo es RPC con el servicio `orm`.
@@ -66,7 +66,7 @@ static/src/comun/
   se ve (mismo filtro, mismos clientes) con `orm.silent` (sin el círculo de «cargando» de Odoo).
 * **Alguien contestó**: el servidor ya ordena primero a los que `espera_respuesta`. Si aparece uno nuevo: notificación,
   sonido corto **solo si** la persona lo dejó encendido (la campana de arriba) **y** ya tocó la pantalla (los navegadores
-  no dejan sonar antes), y el número de «Respondieron» en el título de la pestaña: `(3) Zona de Ataque`.
+  no dejan sonar antes), y el número de «Respondieron» en el título de la pestaña: `(3) Seguimiento de ventas`.
 * **Latido** (`za_latido`): uno por minuto, solo con la pestaña a la vista (el servidor cuenta el tiempo entre dos latidos
   seguidos solo si pasan menos de 120 s). Un agente de IA no da latidos. De ahí salen «horas conectada» y «mensajes de hoy».
 * Si el sondeo falla, se queda lo que había y la lista dice «No se pudo actualizar» (nada se cae).
@@ -95,8 +95,18 @@ cada línea trae `linea_id`, `producto_id`, `descuento_pct`, `es_combo`, `es_pie
 `pago_confirmado`, `cerrada` y sus `facturas`; y la ficha trae `ordenes` (las ventas que la pantalla puede cobrar o cerrar). El
 comprobante (`za_comprobantes`) trae `mensaje_id`. Todo en `models/caso_pantalla.py` y `models/comprobante_pantalla.py`.
 
-Y `CRM › Zona de Ataque` (`menu_za`) apunta a `accion_za_pantalla`; la lista de casos de siempre quedó en
-CRM › Configuración › Zona de Ataque › Casos (lista), con su propia dirección (`zona-de-ataque-casos`).
+Y `CRM › Seguimiento de ventas` (`menu_za`) apunta a `accion_za_pantalla`; la lista de casos de siempre quedó en
+CRM › Configuración › Seguimiento de ventas › Casos (lista), con su propia dirección (`zona-de-ataque-casos`).
+
+### La ventana de 24 horas del WhatsApp oficial (tanda 6)
+
+Cada fila de la cola y la ficha traen `ventana_24h` (`{estado, cierra_a_las, cierra_en_minutos, etiqueta, nota, texto}`), que arma
+el servidor (`models/ventana.py`, con la hora de Panamá). La pantalla **no calcula nada**: `ventanaDe(caso)` (`formato.js`) solo
+escoge la clase (`o_abierta` / `o_cerrada`) y el ícono, y pone espacios que no se parten (`sinCortes`) para que «3:40 p. m.» y
+«(en 2 h 10 min)» no se corten por la mitad. `estado === "sin_chat_oficial"` (o sin etiqueta) = ninguna insignia. Se pinta en la
+tarjeta (`o_za_ventana`, entre los datos y la línea del QR) y en la ficha (`o_za_ventana_ficha`, entre «lo esencial» y el turno),
+con las variables `--za-*` (ya tienen noche; sin amarillo). En el celular la de la ficha se esconde mientras está abierto «Descartar» o «Devolver al asistente» (esos paneles ya llenan la pantalla y la caja de escribir tiene que seguir a la vista: lo vigila `TestElCelularEnElNavegador`). Se refresca con la cola, cada 20 s. Pruebas:
+`tests/test_ventana_navegador.py`.
 
 ## Cómo se enchufa una función nueva
 
@@ -204,10 +214,10 @@ Sus tres números estrella, su embudo, sus ventas (un toque abre al cliente), su
 ganada, pagada y lo que se le debe) y su esfuerzo, en 7, 30 o 90 días. Si Gerencia todavía no puso las cifras de la comisión
 dice «Gerencia aún no configura la comisión» (nunca un 0 engañoso) y una tasa que no se puede calcular sale como «—».
 Nada de lo que venden las vendedoras. Gerencia que no es persona de la Zona ve dónde están las cifras de todas (la pantalla de
-Gerencia, CRM › Zona de Ataque › Resultados, es otra pieza). El menú «Trabajo» abre esta pantalla y «Resultados» (solo
+Gerencia, CRM › Seguimiento de ventas › Resultados, es otra pieza). El menú «Trabajo» abre esta pantalla y «Resultados» (solo
 Gerencia) la otra: no chocan.
 
-## Puesta en marcha (CRM › Zona de Ataque › Puesta en marcha)
+## Puesta en marcha (CRM › Seguimiento de ventas › Puesta en marcha)
 
 Una **guía de solo lectura**: qué falta llenar o encender para que cada cosa de la Zona funcione, en palabras sencillas y con un
 botón que abre el sitio exacto donde se arregla. Es una acción de cliente propia (`dcasa_zona_ataque.puesta_en_marcha`, dirección
@@ -256,7 +266,7 @@ La noche es azul medianoche suave (`#131A2A` de fondo, tarjetas `#1B2336`).
 | forma y ritmo | `radio` (16 px), `radio-chico` (14 px), `radio-pastilla`, `aire` (20 px), `aire-chico` (12 px), `aire-grande` (28 px), `trans` (180 ms), `foco` |
 | letras | `f-titulo` (Anton), `f-sub` (Oswald), `f-cuerpo` (Inter) |
 
-* **Encabezado**: claro, con un hilo de azul arriba; el sello «Z», «Zona de Ataque», un saludo («Hola, Pamela. Esto es lo que más
+* **Encabezado**: claro, con un hilo de azul arriba; el sello «Z», «Seguimiento de ventas», un saludo («Hola, Pamela. Esto es lo que más
   urge.»), las cifras del día en pastillas, el sonido y el botón rojo (una pastilla sobria, siempre a la vista).
 * **Celular** (menos de 1100 px): una cosa a la vez. Encabezado compacto; los contadores y los filtros se deslizan en una fila
   (por dentro, la página no se mueve de lado a 390 ni a 360 px); una **barra inferior redondeada** en la zona del pulgar con

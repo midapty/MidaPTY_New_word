@@ -5,7 +5,7 @@ base de Odoo, qué variables y secretos usa cada entorno y cómo se despliega. P
 `edge/wrangler.jsonc`, `juan/wrangler.jsonc`, `puente-wa/wrangler.jsonc`, `.github/workflows/`, `docker/` y el código de
 los tres Workers. Los nombres de los recursos de la cuenta se confirmaron ese día con una consulta de **solo lectura** a
 Cloudflare (sin IDs aquí). **Revisado el 2026-11-06** contra el código: dominio propio activo desde el 2026-10-27, WhatsApp
-de Juan por la API oficial de Meta desde el 2026-11-02 (el puente QR nunca se desplegó) y la receta de despliegue en
+de Juan por la API oficial de Meta desde el 2026-11-02 (el puente QR se desplegó después, el 2026-12-07, para el WhatsApp de seguimiento; lo del puente se corrigió el 2026-12-12) y la receta de despliegue en
 [DESPLIEGUE.md](DESPLIEGUE.md#la-receta-de-producción). Lo que vive solo en la cuenta de Cloudflare no se volvió a mirar.
 
 Por qué es así (y no una base gestionada aparte): la opción con PostgreSQL en Neon se descartó por costo; la base vive
@@ -73,7 +73,7 @@ flowchart LR
   MU -.->|"/webhooks/meta (sin conectar)"| JUAN
   WAU -->|"/webhooks/whatsapp-cloud<br/>API oficial de Meta"| JUAN
   PUENTE -.->|"service binding JUAN"| JUAN
-  JUAN -.->|"binding PUENTE (comentado)"| PUENTE
+  JUAN -.->|"binding PUENTE"| PUENTE
   JUAN -->|"service binding DCASA → JuanEntrada"| EDGE
   ODOO -->|"HTTPS a JUAN_URL: /odoo/*"| JUAN
   JUAN --> WAI
@@ -82,7 +82,7 @@ flowchart LR
   ODOO --> RES
   GH -->|"wrangler deploy"| EDGE
   GH -->|"wrangler deploy"| JUAN
-  GH -.->|"wrangler deploy (no se usa)"| PUENTE
+  GH -.->|"wrangler deploy (a mano)"| PUENTE
 ```
 
 En palabras: todo el tráfico del sitio entra por el Worker **`dcasa`**, que pone seguridad y caché y reenvía al
@@ -90,7 +90,7 @@ En palabras: todo el tráfico del sitio entra por el Worker **`dcasa`**, que pon
 los clientes) es otro Worker con su memoria de trabajo en Durable Objects; llega a Odoo solo por el *service binding*
 del borde (`/dcasa/juan/v1/*`). WhatsApp le llega a Juan por la **API oficial de Meta** (`/webhooks/whatsapp-cloud`)
 desde el 2026-11-02. El **puente de WhatsApp por QR** es un tercer Worker con su propio contenedor: **nunca se
-desplegó** (§2.1) y el binding de Juan hacia él está comentado ([JUAN_CANALES.md](JUAN_CANALES.md)). **Brian** (el asistente del panel) vive
+desplegó hasta el 2026-12-07** (§2.1), es el **WhatsApp de seguimiento** de la Zona de Ataque y Juan lo llama por el binding `PUENTE` en producción; staging no tiene el suyo ([JUAN_CANALES.md](JUAN_CANALES.md)). **Brian** (el asistente del panel) vive
 dentro de Odoo.
 
 ## 2. Las piezas de Cloudflare

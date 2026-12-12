@@ -6840,6 +6840,184 @@
     "dcasa_base.group_gerencia",
     "base.group_system"
    ]
+  },
+  {
+   "id": "web-pago-por-validar",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Ver las compras de la web que todavía no tienen pago (Web: pago por validar)",
+   "logras": "Las compras de la tienda en línea que ya están confirmadas pero todavía no tienen dinero recibido, por ejemplo las de «Pago en la tienda». No cuentan como compras pagadas en el Inicio ni en las estadísticas: salen aparte en «Web: pago pendiente». Si Caja ya ve un movimiento del banco con el mismo monto, o la Zona mandó un comprobante, sale como «Posible pago»: abres el pedido y registras el pago con las pantallas de siempre.",
+   "destino": {
+    "menu": "website_dcasa.menu_dcasa_web_pago_pendiente"
+   },
+   "nota": "El sistema no cobra ni concilia nada solo: solo te avisa y te deja la pista. Cuando entra una compra así, Caja, Gerencia y la Zona reciben un aviso por Telegram y una tarea en el pedido.",
+   "palabras": [
+    "pago pendiente",
+    "web sin pago",
+    "pago en la tienda",
+    "compra sin pagar",
+    "posible pago",
+    "pago por validar"
+   ]
+  },
+  {
+   "id": "web-sin-pago-horas",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Cancelar solas las compras de la web que nadie paga (horas de espera)",
+   "logras": "En Ajustes › Sitio web › «Compras web sin pago» pones cuántas horas se espera una compra de la tienda en línea sin pago antes de cancelarla y liberar el inventario. Viene en 0, que significa apagado: no se cancela nada solo. Nunca se cancela una compra con factura, comprobante por validar, un pago en curso o validado, un posible pago o una entrega hecha.",
+   "destino": null,
+   "nota": "Solo Gerencia decide la cifra. Al guardar un número, las compras que ya pasaron esas horas se cancelan en la próxima corrida (cada hora). En el mismo lugar se enciende o apaga el «Separar las compras web sin pago» y sus avisos.",
+   "palabras": [
+    "horas para cancelar",
+    "cancelar compra web",
+    "vencer compra web",
+    "pago en la tienda vence",
+    "web sin pago horas"
+   ]
+  },
+  {
+   "id": "juan-plantillas-oficiales",
+   "categoria": "tienda",
+   "grupo": "Juan (el asistente de los clientes)",
+   "titulo": "Anotar las plantillas del WhatsApp oficial y ver cómo les va",
+   "logras": "Pasadas 24 horas del último mensaje de un cliente, WhatsApp solo deja escribirle con una plantilla que Meta aprobó (y la cobra). Aquí anotas las plantillas que ya existen en el Administrador de WhatsApp, marcas cuándo Meta las aprobó y ves cuántas se mandaron este mes, cuántos clientes contestaron y cuántas ventas dejaron.",
+   "destino": {
+    "menu": "dcasa_conversaciones.menu_dcasa_plantillas_meta"
+   },
+   "palabras": [
+    "plantilla",
+    "plantillas",
+    "whatsapp oficial",
+    "meta",
+    "24 horas",
+    "ventana de 24 horas",
+    "aprobada",
+    "seguimiento",
+    "api oficial"
+   ],
+   "nota": "Viene apagado: se enciende en Ajustes de Juan › «Plantillas del WhatsApp oficial (piloto)» cuando Meta ya aprobó las plantillas y tú decides empezar. Ahí también ves el precio estimado por plantilla (es un estimado, confírmalo en la tarifa de Meta), el tope del mes, cuánto va gastado y si el piloto sigue. Al llegar al tope no sale ninguna más hasta el mes siguiente y le avisa a Gerencia y a la Seguimiento de ventas. Solo se manda a quien ya le escribió al WhatsApp oficial, lleva más de 24 horas sin escribir y no pidió que no le escribamos; las manda la Seguimiento de ventas, firmadas con el nombre de quien escribe, y si el cliente contesta lo atiende Juan. El precio nunca va dentro de la plantilla. La plantilla se crea primero en el Administrador de WhatsApp de Meta con el mismo nombre, idioma y texto: aquí solo se anota. Solo Gerencia y los administradores.",
+   "brian": "¿Qué plantillas del WhatsApp oficial tengo aprobadas?"
+  },
+  {
+   "id": "plazo-entrega-web",
+   "categoria": "tienda",
+   "grupo": "Tienda en línea",
+   "titulo": "Cambiar la frase del plazo de entrega a domicilio de la tienda",
+   "logras": "En Ajustes del sitio web, en «Plazo de entrega a domicilio», escribes la frase que ve el cliente que pide entrega a domicilio: al elegir la entrega, al pagar, en la página «Gracias por tu compra», en el correo de confirmación y en Mi cuenta. De fábrica está vacía: el sistema no inventa días.",
+   "destino": {
+    "menu": "website.menu_website_website_settings"
+   },
+   "nota": "Si la dejas vacía y en «Abono por precio» llenaste los días de despacho, sale esa frase (una sola vez, sin repetirse). Si ambas están vacías, no se muestra en ninguna parte. Con «Retiro en tienda» nunca sale. El correo de confirmación es de los correos automáticos de Odoo: hoy no sale a los clientes mientras no se autorice (docs/CORREO.md). Esta pantalla es del administrador.",
+   "palabras": [
+    "plazo de entrega",
+    "cuando llega mi pedido",
+    "cuanto tarda la entrega",
+    "dias de entrega",
+    "entrega a domicilio",
+    "frase de la entrega",
+    "tienda en linea",
+    "compra web",
+    "mensaje de entrega",
+    "coordinar la entrega"
+   ]
+  },
+  {
+   "id": "zona-ataque-vigencia-cotizacion",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Elegir cuántos días dura una cotización que arma la Seguimiento de ventas",
+   "logras": "En CRM › Configuración › Seguimiento de ventas › Ajustes, en «Cotizaciones que arma el agente», pones los «Días de vigencia de las cotizaciones de la Zona»: cuántos días queda válida cada cotización NUEVA que arma el agente de la Zona. El «Válida hasta» sale de hoy más esos días. Si lo dejas en 0, vale lo de siempre: los días que tenga la empresa en Ventas › Ajustes › «Validez de la cotización».",
+   "nota": "Solo cuenta para las cotizaciones que arma el agente de la Zona con «cotizar»: no cambia las de la tienda, las de las vendedoras, las de Juan ni las de la web, y las que ya existen conservan su fecha. El máximo es 60 días. Cuando una cotización está por vencer, el cliente sube en la cola de la Zona (ver «Subir en la cola al cliente cuya cotización vence»).",
+   "destino": {
+    "menu": "dcasa_zona_ataque.menu_za_ajustes"
+   },
+   "palabras": [
+    "vigencia de la cotizacion",
+    "dias de vigencia",
+    "validez de la cotizacion",
+    "valida hasta",
+    "cuanto dura una cotizacion",
+    "cotizaciones de la zona"
+   ]
+  },
+  {
+   "id": "zona-ataque-ventana",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Ver si el cliente está dentro de la ventana de 24 horas del WhatsApp oficial",
+   "logras": "En CRM › Seguimiento de ventas, cada cliente que escribió por el WhatsApp oficial trae una etiqueta con su ventana de 24 horas. «Ventana abierta · cierra a las 3:40 p. m. (en 2 h 10 min)» quiere decir que ahora lo contesta Juan o la vendedora y la Zona espera. «Ventana cerrada desde hace 5 h» quiere decir que ya se le puede escribir por el QR, si no hay otro motivo que lo impida (míralo en la línea de abajo). Si el cliente nunca escribió por el WhatsApp oficial, no sale etiqueta. La misma información la ven los agentes de IA en la cola y en la ficha del caso, y la hora es la de Panamá.",
+   "nota": "Solo informa: no manda nada. Si en Ajustes de Juan está encendido «Plantillas del WhatsApp oficial» (viene apagado), con la ventana cerrada la etiqueta suma «Se puede mandar una plantilla oficial» cuando el cliente cumple las condiciones; apagado, ni se menciona.",
+   "destino": {
+    "menu": "dcasa_zona_ataque.menu_za"
+   },
+   "palabras": [
+    "ventana de 24 horas",
+    "ventana abierta",
+    "ventana cerrada",
+    "cuando cierra la ventana",
+    "24 horas del whatsapp oficial",
+    "whatsapp oficial",
+    "plantilla oficial",
+    "seguimiento de ventas",
+    "quien contesta",
+    "juan o la vendedora"
+   ]
+  },
+  {
+   "id": "choferes-mandar-al-chofer",
+   "categoria": "vender",
+   "tambien": [
+    "tienda"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Mandar un pedido al chofer y avisarle por WhatsApp",
+   "logras": "Cuando la venta ya está cerrada, con el pago validado por Caja y la salida de bodega lista, abres al cliente en CRM › Seguimiento de ventas y tocas «Mandar al chofer» (o abres la venta y tocas el mismo botón). Si hay un solo chofer con PIN, el pedido queda asignado a él; si hay varios, se les ofrece a todos y uno lo toma. Si falta algo (el pago no está completo, la salida de bodega no está lista, no hay un chofer con PIN), la pantalla te dice qué falta con palabras sencillas. Después tocas «Avisar a <nombre> por WhatsApp»: se abre WhatsApp con el mensaje ya escrito (el número del pedido y la zona) y tú lo mandas.",
+   "nota": "Lo hacen la persona de la Zona y Gerencia. El sistema no manda nada solo: ni el aviso por WhatsApp ni ningún mensaje al cliente. El mensaje no lleva el nombre del cliente, su teléfono, la dirección ni dinero. Solo cuentan los choferes con ficha activa y PIN puesto. Mandar dos veces no repite nada. No mueve inventario ni dinero.",
+   "destino": {
+    "menu": "dcasa_zona_ataque.menu_za"
+   },
+   "grupos": [
+    "dcasa_zona_ataque.group_za_persona",
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ],
+   "palabras": [
+    "mandar al chofer",
+    "mandar el pedido al chofer",
+    "avisar al chofer",
+    "avisar por whatsapp al chofer",
+    "pedido para el chofer",
+    "despachar con chofer",
+    "chofer",
+    "repartidor",
+    "conductor"
+   ]
+  },
+  {
+   "id": "choferes-que-pedidos-ven",
+   "categoria": "vender",
+   "grupo": "Envíos",
+   "titulo": "Elegir qué pedidos ven los choferes y en qué orden",
+   "logras": "En Envíos › Ajustes de los choferes escoges «Qué pedidos ven los choferes»: «Solo los que manda la Zona o Gerencia» (lo de fábrica: un pedido listo y pagado no aparece solo en la lista del chofer hasta que alguien toca «Mandar al chofer») o «Todos los listos y pagados» (como antes). También escoges si, con un solo chofer con PIN, el pedido se le asigna directo, y el «Orden de la lista» que ve el chofer: por cercanía (como antes), el más antiguo primero o el más lejos primero. En su lista el chofer ve la zona, los kilómetros, las piezas, qué lleva y hace cuánto llegó el pedido.",
+   "nota": "Solo Gerencia. Lo que ya estaba disponible cuando cambias el modo no se retira. El orden solo cambia cómo se ordena la lista: no cambia qué ve el chofer, y nunca ve dinero, facturas, chats, ventas ni saldos. Cada cambio queda anotado en la ficha, con quién lo hizo.",
+   "destino": {
+    "menu": "dcasa_choferes.menu_envios_choferes_ajustes"
+   },
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ],
+   "palabras": [
+    "ajustes de los choferes",
+    "que pedidos ven los choferes",
+    "solo los que manda la zona",
+    "orden de la lista",
+    "mas antiguo primero",
+    "mas lejos primero",
+    "asignar al unico chofer",
+    "choferes"
+   ]
   }
  ],
  "$empezar": "Las tareas de «Empieza por aquí», en este orden (solo salen las que la persona puede abrir)."

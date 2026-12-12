@@ -83,7 +83,7 @@
     border-color: za(azul-borde, #E2E4E8);
     color: za(azul, #0F1E3D);
     font-size: 13px;
-    &:hover:not(:disabled) { background: za(azul-suave, #F2F6FE); border-color: za(azul, #0F1E3D); color: za(azul, #0F1E3D); }
+    &:hover:not(:disabled) { background: za(azul-suave, #F5F6F7); border-color: za(azul, #0F1E3D); color: za(azul, #0F1E3D); }
 }
 
 .o_za_cmp_rotulo {
@@ -318,7 +318,7 @@
         gap: 10px;
         margin: 0;
         padding: 14px 18px;
-        background: za(azul-suave, #F2F6FE);
+        background: za(azul-suave, #F5F6F7);
         border: 1px solid za(azul-borde, #E2E4E8);
         border-radius: 14px;
         color: za(azul-fuerte, #183062);

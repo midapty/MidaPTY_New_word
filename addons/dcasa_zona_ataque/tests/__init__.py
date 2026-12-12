@@ -16,7 +16,7 @@ from . import test_comprobante_navegador
 from . import test_comprobante_vistas
 from . import test_comprobante_marca
 from . import test_dinero_cierre
-from . import test_atribucion
+from . import test_atribucion, test_regla_del_mensaje
 from . import test_agentes_za
 from . import test_agentes_za_conversaciones
 from . import test_comision
@@ -72,3 +72,11 @@ from . import test_recotizar
 from . import test_cotizacion_juan_enlace
 from . import test_cola_vence_pronto
 from . import test_vence_y_entrega_navegador
+from . import test_firma_sin_asistentes
+from . import test_plantillas_oficiales
+from . import test_web_pago_aviso
+from . import test_cola_rendimiento
+from . import test_cola_ya_escritos
+from . import test_ventana_reglas
+from . import test_ventana
+from . import test_ventana_navegador

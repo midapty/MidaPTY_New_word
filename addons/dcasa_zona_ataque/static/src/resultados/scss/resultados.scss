@@ -28,7 +28,7 @@
     --zr-azul: var(--za-azul, var(--dc-azul-600, #0F1E3D));          // el azul como TINTA (enlaces, títulos chicos)
     --zr-azul-fuerte: var(--za-azul-fuerte, var(--dc-azul-700, #183062));
     --zr-marino: var(--za-marino, var(--dc-azul-900, #0A152B));      // la tinta de los números grandes
-    --zr-azul-suave: var(--za-azul-suave, var(--dc-azul-50, #F2F6FE));
+    --zr-azul-suave: var(--za-azul-suave, var(--dc-azul-50, #F5F6F7));
     --zr-azul-100: var(--za-azul-100, var(--dc-azul-100, #FCF8E9));
     --zr-azul-borde: var(--za-azul-borde, var(--dc-azul-200, #E2E4E8));
     --zr-relleno: var(--za-relleno, #0F1E3D);     // el azul como RELLENO (fichas, barras, botón)
@@ -240,6 +240,17 @@
     }
     .o_zr_detalle { color: var(--zr-tinta-2); }
     .o_zr_ayuda { font-size: 0.8rem; color: var(--zr-tinta-3); }
+
+    // Lo que la Zona NO se atribuye (informativo): solo una raya a la izquierda, sin relleno (plano, y no pide versión de noche).
+    .o_zr_sin_mensaje {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding-left: 12px;
+        border-left: 3px solid var(--zr-linea);
+        .o_zr_sin_mensaje_titulo { margin: 0; font-size: 0.95rem; }
+        p { margin: 0; }
+    }
 
     // --- Secciones: tarjeta blanca de borde fino ---------------------------------------------------------------------
     .o_zr_seccion {

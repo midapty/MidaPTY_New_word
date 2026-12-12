@@ -1,0 +1,140 @@
+"""El plazo de entrega a domicilio, dicho con claridad en la compra web (mirror de D'Casa, 11 dic 2026).
+
+«El cliente debe saber SIEMPRE cuándo sale su pedido y que el equipo de ventas lo contactará para coordinar la
+entrega.» La frase sale en cuatro lugares, SOLO si la compra es una compra de la tienda web con entrega **a domicilio**
+(nunca con «Retiro en tienda»):
+
+* el paso de entrega de la tienda (``/shop/checkout``), debajo de la opción «Entrega a domicilio»;
+* el paso de pago (``/shop/payment``) y la confirmación (``/shop/confirmation``), debajo de la tarjeta de la dirección;
+* el correo de confirmación del pedido (``plazo_en_correo`` más abajo; ese correo lo deja salir la dueña, ver
+  docs/CORREO.md);
+* el detalle de la compra en Mi cuenta (``dcasa_mi_cuenta``), mientras la entrega no haya terminado.
+
+UNA sola fuente, configurable y SIN NINGÚN DÍA DE FÁBRICA (MidaPTY no promete plazos que la dueña no haya dicho):
+
+1. el texto del sitio (``website.dcasa_plazo_entrega``, Ajustes › Sitio web › «Plazo de entrega a domicilio»), que es
+   lo que la dueña escribe con sus palabras; si no hay,
+2. la frase de respaldo que dé otro módulo (``_dcasa_plazo_texto_de_respaldo``; hoy ``dcasa_abono_precio`` la arma con
+   el ajuste «Días hábiles para despachar»: «Tu pedido se despacha en N días hábiles.»); si tampoco,
+3. nada: **vacío = no se muestra en ninguna parte** (ni en la tienda, ni en el correo, ni en Mi cuenta).
+
+Así el plazo del abono y el de la entrega a domicilio no se duplican ni se contradicen: es una sola frase, dicha en un
+solo lugar de cada pantalla. Vive en un campo del sitio y no en un parámetro del sistema porque Odoo borra el parámetro
+cuando un campo de texto de Ajustes queda vacío.
+
+``sale.order._dcasa_plazo_entrega_texto`` es la única fuente (pantallas, correo y Mi cuenta) y **nunca lanza un error**:
+un fallo se anota y devuelve ``''``. Esa frase se pinta dentro del correo de confirmación, que Odoo arma al confirmar un
+pago; un error aquí no puede tumbar un pago ni una compra.
+"""
+import logging
+import re
+
+from psycopg2.extras import Json
+
+from odoo import api, fields, models
+
+_logger = logging.getLogger(__name__)
+
+PLANTILLA_CONFIRMACION = 'sale.mail_template_sale_confirmation'
+# Dónde se agrega el bloque en el correo de confirmación de Odoo (sin cambiar nada más): justo antes de los documentos
+# adicionales del producto. Es código de la plantilla, igual en todos los idiomas (no se traduce).
+ANCLA_EN_CORREO = re.compile(r'<t\s+t-set="documents"[^>]*>')
+BLOQUE_EN_CORREO = (
+    '<t t-set="dcasa_plazo" t-value="object._dcasa_plazo_entrega_texto()"/>'
+    '<t t-if="dcasa_plazo"><br/>'
+    '<span style="font-weight:bold;color:#0F1E3D;" t-out="dcasa_plazo"/>'
+    '<br/></t>\n        ')
+MARCA_EN_CORREO = '_dcasa_plazo_entrega_texto'
+
+
+class DeliveryCarrier(models.Model):
+    _inherit = 'delivery.carrier'
+
+    def _dcasa_es_domicilio(self):
+        """¿Este método de entrega lleva el pedido a la casa del cliente (y no es «Retiro en tienda»)?
+
+        «Entrega a domicilio» de la tienda es el método ``dcasa_por_cotizar``. Cualquier otro método que Gerencia
+        agregue cuenta como domicilio salvo que sea un retiro: marcado «Es retiro en la tienda» (dcasa_barras) o con un
+        nombre que empieza por «Retiro». Sin método (carrito sin elegir) no hay nada que decir."""
+        self.ensure_one()
+        if self.dcasa_por_cotizar:
+            return True
+        if 'dcasa_es_retiro' in self._fields and self.dcasa_es_retiro:
+            return False
+        return not (self.name or '').strip().lower().startswith('retiro')
+
+
+class Website(models.Model):
+    _inherit = 'website'
+
+    dcasa_plazo_entrega = fields.Text(
+        string='Plazo de entrega a domicilio',
+        help='Lo que lee el cliente que pide entrega a domicilio: en la tienda (entrega, pago y confirmación), en el '
+             'correo de confirmación y en Mi cuenta. Lo escribes tú, con tus palabras: el sistema no trae ningún plazo. '
+             'Vacío = no se muestra (o se usa la frase de «Días hábiles para despachar», si pusiste un número). No sale '
+             'con «Retiro en tienda».')
+
+    def _dcasa_plazo_texto(self):
+        """El plazo que se le dice al cliente en este sitio, limpio, o ``''`` si no hay (apagado): el texto del sitio y,
+        si está vacío, la frase de respaldo de otro módulo (``_dcasa_plazo_texto_de_respaldo``)."""
+        self.ensure_one()
+        return (self.dcasa_plazo_entrega or '').strip() or self._dcasa_plazo_texto_de_respaldo()
+
+    def _dcasa_plazo_texto_de_respaldo(self):
+        """Gancho: otro módulo da aquí la frase armada con SU ajuste (``dcasa_abono_precio``: «N días hábiles»). Este
+        módulo no trae ninguna: sin texto del sitio ni respaldo, no se dice nada."""
+        self.ensure_one()
+        return ''
+
+    @api.model
+    def _dcasa_plazo_en_correo(self):
+        """Al instalar (data/plazo_entrega_data.xml) y en la migración 19.0.1.25.0: deja listo el bloque del plazo en el
+        correo de confirmación del pedido (``plazo_en_correo``)."""
+        return plazo_en_correo(self.env)
+
+
+class SaleOrder(models.Model):
+    _inherit = 'sale.order'
+
+    def _dcasa_plazo_entrega_texto(self):
+        """El plazo de entrega que se le dice al cliente de ESTA compra web, o ``''`` si no toca decirlo: no es de la
+        tienda web, no va a domicilio (retiro en tienda o sin método de entrega) o el ajuste del sitio está vacío.
+        Nunca lanza un error (lo lee el correo de confirmación): un fallo se anota y devuelve ``''``."""
+        try:
+            self.ensure_one()
+            orden = self.sudo()
+            if not orden.website_id or not orden.carrier_id or not orden.carrier_id._dcasa_es_domicilio():
+                return ''
+            return orden.website_id._dcasa_plazo_texto()
+        except Exception:  # noqa: BLE001 - nunca tumba una compra, un pago ni un correo
+            _logger.warning('No se pudo armar el plazo de entrega de la compra web.', exc_info=True)
+            return ''
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# El bloque en el correo de confirmación del pedido (plantilla de Odoo, ``noupdate``: se cambia el texto guardado)
+# ----------------------------------------------------------------------------------------------------------------------
+
+def plazo_en_correo(env):
+    """Agrega a la plantilla «Pedido: confirmación» de Odoo el bloque con el plazo, en todos los idiomas, solo si la
+    plantilla sigue como la dejó Odoo (con su ancla) y todavía no lo tiene. Se puede repetir: la segunda vez no cambia
+    nada. Devuelve la plantilla si la cambió (si no, un registro vacío). Lo que alguien reescribió a mano se respeta."""
+    vacia = env['mail.template']
+    plantilla = env.ref(PLANTILLA_CONFIRMACION, raise_if_not_found=False)
+    if not plantilla:
+        return vacia
+    plantilla.flush_recordset(['body_html'])
+    env.cr.execute('SELECT body_html FROM mail_template WHERE id = %s', [plantilla.id])
+    cuerpos = env.cr.fetchone()[0] or {}
+    nuevos = {}
+    for idioma, cuerpo in cuerpos.items():
+        texto = cuerpo or ''
+        ancla = ANCLA_EN_CORREO.search(texto)
+        if ancla and MARCA_EN_CORREO not in texto:
+            texto = texto[:ancla.start()] + BLOQUE_EN_CORREO + texto[ancla.start():]
+        nuevos[idioma] = texto
+    if nuevos == cuerpos:
+        return vacia
+    env.cr.execute('UPDATE mail_template SET body_html = %s WHERE id = %s', [Json(nuevos), plantilla.id])
+    plantilla.invalidate_recordset(['body_html'])
+    return plantilla

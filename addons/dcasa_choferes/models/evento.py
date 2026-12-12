@@ -24,6 +24,7 @@ TIPOS = [
     ('reofrece', 'Se volvió a ofrecer'),
     ('cancela', 'Ya no hace falta'),
     ('sin_tomar', 'Nadie la tomó: se avisó a Bodega'),
+    ('manda', 'La Zona o Gerencia la mandó al chofer'),
 ]
 ORIGENES = [('chofer', 'El chofer'), ('gerencia', 'Gerencia'), ('zona', 'El Seguimiento de ventas'), ('sistema', 'El sistema')]
 
