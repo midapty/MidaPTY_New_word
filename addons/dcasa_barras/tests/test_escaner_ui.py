@@ -41,6 +41,16 @@ CODIGO = """
     const aviso = await esperar(() => document.querySelector(".o_dcasa_msg_aviso"), "el aviso de código no encontrado");
     if (!aviso.textContent.includes("NO-EXISTE-999")) { falla("aviso " + aviso.textContent); }
 
+    // Un nombre (no un código): no dice «no hay ningún código», dice cuántas encontró y las muestra.
+    escribir(campo, "zzcama de");
+    campo.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    await esperar(() => document.querySelector(".o_dcasa_opcion"), "las coincidencias por nombre");
+    const avisoNombre = document.querySelector(".o_dcasa_msg_aviso").textContent;
+    if (!avisoNombre.includes("Encontré") || avisoNombre.includes("ningún producto con el código")) {
+        falla("un nombre no debe tratarse como código: " + avisoNombre);
+    }
+    if (!document.querySelector(".o_dcasa_ver_mas_cuenta").textContent.includes("de 1")) { falla("el total"); }
+
     // Contar: se escribe lo contado, se ve la diferencia y se confirma.
     escribir(campo, "ZZT-LAMPARA-1");
     campo.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));

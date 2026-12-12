@@ -11,3 +11,4 @@ from . import test_bodega
 from . import test_bodega_ui
 from . import test_entregas_inicio
 from . import test_bodega_variantes
+from . import test_busqueda_nombre

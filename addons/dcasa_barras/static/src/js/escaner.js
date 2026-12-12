@@ -42,6 +42,7 @@ export class DcasaEscaner extends Component {
             confirmando: null, // { antes, cantidad, diferencia } mientras se espera el visto bueno
             precio: "", // el precio nuevo que se escribe en «Contar» (sin ITBMS)
             confirmandoPrecio: null, // { antes, nuevo } mientras se espera el visto bueno del precio
+            busqueda: null, // { texto, total, pagina, hayMas }: lo escrito era un nombre y salen todas las coincidencias
             parecido: false, // el producto salió de un código «parecido», no igual: hay que confirmarlo
             // Asignar: la etiqueta escaneada y lo que se va decidiendo. paso: dueno | producto | confirmar.
             asig: null,
@@ -240,17 +241,51 @@ export class DcasaEscaner extends Component {
             );
             return;
         }
-        const parecidos = await this.orm.call("dcasa.barras", "buscar_por_nombre", [codigo]);
+        const r = await this.orm.call("dcasa.barras", "buscar_por_nombre_pagina", [codigo, 0]);
         if (mia !== this.peticion) {
             return;
         }
-        this.state.opciones = parecidos;
-        this.avisar(
-            "aviso",
-            parecidos.length
-                ? `No hay ningún producto con el código «${codigo}». Quizá sea alguno de estos:`
-                : `No hay ningún producto con el código «${codigo}». Revisa que esté bien escrito.`
-        );
+        this.state.opciones = r.productos;
+        this.state.busqueda = r.productos.length
+            ? { texto: codigo, total: r.total, pagina: 0, hayMas: r.hay_mas }
+            : null;
+        const esNombre = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$/.test(codigo);
+        if (r.productos.length) {
+            this.avisar(
+                "aviso",
+                `Encontré ${r.total} ${r.total === 1 ? "producto" : "productos"} con «${codigo}» en el nombre. ` +
+                    "Elige el que buscas o escribe más palabras para acercarte."
+            );
+        } else if (esNombre) {
+            this.avisar("aviso", `No encontré ningún producto con «${codigo}» en el nombre. Prueba con otra palabra.`);
+        } else {
+            this.avisar("aviso", `No hay ningún producto con el código «${codigo}». Revisa que esté bien escrito.`);
+        }
+    }
+
+    async verMasOpciones() {
+        const b = this.state.busqueda;
+        if (!b || !b.hayMas || this.state.cargando) {
+            return;
+        }
+        const mia = ++this.peticion;
+        this.state.cargando = true;
+        try {
+            const r = await this.orm.call("dcasa.barras", "buscar_por_nombre_pagina", [b.texto, b.pagina + 1]);
+            if (mia === this.peticion && this.state.busqueda === b) {
+                this.state.opciones = [...this.state.opciones, ...r.productos];
+                b.pagina = r.pagina;
+                b.hayMas = r.hay_mas;
+            }
+        } catch (e) {
+            if (mia === this.peticion) {
+                this.fallo(e);
+            }
+        } finally {
+            if (mia === this.peticion) {
+                this.state.cargando = false;
+            }
+        }
     }
 
     async elegir(opcion) {
@@ -277,6 +312,7 @@ export class DcasaEscaner extends Component {
     mostrarFicha(ficha, codigo, parecido) {
         this.state.ficha = ficha;
         this.state.opciones = [];
+        this.state.busqueda = null;
         this.state.mensaje = null;
         this.state.parecido = !!parecido;
         this.state.confirmando = null;
@@ -294,6 +330,7 @@ export class DcasaEscaner extends Component {
     }
 
     limpiarProducto() {
+        this.state.busqueda = null;
         this.state.ficha = null;
         this.state.parecido = false;
         this.state.opciones = [];

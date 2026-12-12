@@ -23,6 +23,7 @@ from odoo.exceptions import AccessError, UserError
 
 LARGO_MAXIMO = 64            # un código más largo no es de un lector: se recorta
 MAXIMO_CANDIDATOS = 8
+POR_PAGINA_NOMBRE = 20       # buscar por nombre: cuántos salen por página (con «Ver más»)
 MAXIMO_CANTIDAD = 100000     # una cantidad mayor es un error de dedo, no un conteo
 MAXIMO_PRECIO = 1000000      # un precio mayor es un error de dedo
 
@@ -161,6 +162,31 @@ class DcasaBarras(models.AbstractModel):
         encontrados = self.env['product.product'].search([('display_name', 'ilike', texto)], limit=MAXIMO_CANDIDATOS)
         return [{'id': p.id, 'nombre': p.display_name, 'referencia': p.default_code or '',
                  'codigo_de_barras': p.barcode or ''} for p in encontrados]
+
+    @api.model
+    def buscar_por_nombre_pagina(self, texto, pagina=0):
+        """Todas las coincidencias por nombre, de a ``POR_PAGINA_NOMBRE`` (para el botón «Ver más»).
+
+        ``{'total', 'pagina', 'por_pagina', 'hay_mas', 'productos'}``. Es lo que usa el Escáner cuando se escribió un
+        nombre y no un código: así no se queda en 8 y se sabe cuántas hay en total.
+        """
+        self._exigir_inventario()
+        texto = limpiar_codigo(texto)
+        vacio = {'total': 0, 'pagina': 0, 'por_pagina': POR_PAGINA_NOMBRE, 'hay_mas': False, 'productos': []}
+        if len(texto) < 2:
+            return vacio
+        if isinstance(pagina, bool) or not isinstance(pagina, int) or pagina < 0:
+            pagina = 0
+        Producto = self.env['product.product']
+        dominio = [('display_name', 'ilike', texto)]
+        total = Producto.search_count(dominio)
+        encontrados = Producto.search(dominio, limit=POR_PAGINA_NOMBRE, offset=pagina * POR_PAGINA_NOMBRE)
+        return {
+            'total': total, 'pagina': pagina, 'por_pagina': POR_PAGINA_NOMBRE,
+            'hay_mas': (pagina + 1) * POR_PAGINA_NOMBRE < total,
+            'productos': [{'id': p.id, 'nombre': p.display_name, 'referencia': p.default_code or '',
+                           'codigo_de_barras': p.barcode or ''} for p in encontrados],
+        }
 
     @api.model
     def ficha(self, producto_id):
