@@ -56,7 +56,9 @@ class TestWebPagoPendiente(TransactionCase):
         return orden
 
     def transaccion(self, orden, proveedor=None, estado=None, monto=None):
-        proveedor = proveedor or self.env['payment.provider'].search([('code', '=', 'custom')], limit=1)
+        # Nunca el de contra entrega de MidaPTY: ese exige un pedido por pagar (otra regla, otra prueba).
+        proveedor = proveedor or self.env['payment.provider'].search(
+            [('code', '=', 'custom'), ('dcasa_contra_entrega', '=', False)], limit=1)
         metodo = proveedor.payment_method_ids[:1] or self.env['payment.method'].search([], limit=1)
         tx = self.env['payment.transaction'].create({
             'provider_id': proveedor.id, 'payment_method_id': metodo.id,
