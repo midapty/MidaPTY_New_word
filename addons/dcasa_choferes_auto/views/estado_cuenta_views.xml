@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- El estado de cuenta del chofer y el botón «Liquidar». -->
+    <record id="vista_estado_cuenta_form" model="ir.ui.view">
+        <field name="name">dcasa.chofer.estado.form</field>
+        <field name="model">dcasa.chofer.estado</field>
+        <field name="arch" type="xml">
+            <form string="Estado de cuenta" create="false" delete="false">
+                <field name="currency_id" invisible="True"/>
+                <field name="hay_algo" invisible="True"/>
+                <sheet>
+                    <h2>Estado de cuenta de <field name="chofer_id" readonly="1" options="{'no_open': True}" class="oe_inline"/></h2>
+                    <div class="o_dca_cifras">
+                        <div class="o_dca_cifra"><div class="o_dca_etiqueta">Efectivo que tiene que entregar</div>
+                            <div class="o_dca_valor"><field name="efectivo_total"/></div></div>
+                        <div class="o_dca_cifra"><div class="o_dca_etiqueta">Se le debe por sus envíos</div>
+                            <div class="o_dca_valor"><field name="debe_total"/></div></div>
+                        <div class="o_dca_cifra o_dca_neto"><div class="o_dca_etiqueta">Saldo neto (le debemos − él nos debe)</div>
+                            <div class="o_dca_valor"><field name="neto"/></div></div>
+                    </div>
+                    <div class="o_dca_ojo" invisible="not avisos"><field name="avisos" nolabel="1"/></div>
+                    <field name="cuerpo" nolabel="1"/>
+                    <p class="o_dca_ayuda">«Liquidar» anota que entregó el efectivo (en el libro del efectivo y, si está
+                        encendido en los ajustes, en la factura del cliente) y le paga lo que se le debe con «Pagar al chofer»:
+                        factura del chofer y pago. No hay que hacer nada más.</p>
+                </sheet>
+                <footer>
+                    <button name="action_liquidar" type="object" string="Liquidar" class="btn-primary"
+                            invisible="not hay_algo" data-hotkey="q"
+                            confirm="Se anotará el efectivo que entrega y se le pagará lo que se le debe. ¿Liquidamos?"
+                            groups="dcasa_base.group_gerencia,base.group_system"/>
+                    <button name="action_actualizar" type="object" string="Actualizar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vista_chofer_ajustes_form_auto" model="ir.ui.view">
+        <field name="name">dcasa.chofer.ajustes.form.auto</field>
+        <field name="model">dcasa.chofer.ajustes</field>
+        <field name="inherit_id" ref="dcasa_choferes.vista_chofer_ajustes_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <h3>Alertas en la campana</h3>
+                <p>Estos avisos le llegan a Gerencia en la campana (las actividades). Se actualizan solos y se quitan cuando el
+                    problema se arregla. Pon 0 para apagar uno.</p>
+                <group>
+                    <field name="minutos_sin_cobrar"/>
+                    <field name="horas_sin_rendir"/>
+                    <field name="horas_atrasada"/>
+                </group>
+                <p class="text-muted">Los números de fábrica son solo un punto de partida: cámbialos a lo que te sirva.</p>
+                <h3>Al liquidar a un chofer</h3>
+                <group>
+                    <field name="cobrar_factura_al_liquidar"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

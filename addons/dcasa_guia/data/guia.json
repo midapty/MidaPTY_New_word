@@ -5195,9 +5195,9 @@
    "id": "choferes-dar-de-alta",
    "categoria": "vender",
    "grupo": "Envíos",
-   "titulo": "Dar de alta a un chofer y darle su PIN",
-   "logras": "En Envíos › Choferes creas la ficha del chofer con su nombre y su celular y tocas «Dar un PIN nuevo»: sale un PIN de 6 números que se lo dictas. El chofer entra a /choferes en su celular con su número y ese PIN, y ahí escoge el suyo. Si pierde el PIN, tocas otra vez «Dar un PIN nuevo»; si se bloquea por equivocarse varias veces, tocas «Desbloquear»; si deja de trabajar con la tienda, tocas «Suspender» y su acceso se corta al instante.",
-   "nota": "Solo Gerencia. El chofer no es usuario de Odoo: no ve facturas, chats, ventas ni lo que se le debe, solo los pedidos listos para salir (zona y qué lleva) y, cuando toma uno, la dirección y el teléfono de ese pedido. Al suspenderlo, los pedidos que llevaba vuelven a estar disponibles.",
+   "titulo": "Dar de alta a un chofer en una sola pantalla",
+   "logras": "En Envíos › Choferes tocas «Nuevo chofer» y llenas solo cuatro cosas: nombre, celular, zona (y cuánto se le reconoce por entrega, si quieres anotarlo) y cómo se le paga. Al guardar sale una tarjeta con su PIN temporal de 6 números, el botón para mandarle por WhatsApp su enlace y un código QR. El chofer abre el enlace en su celular, sin instalar nada. El contacto para pagarle y su enlace se preparan solos. Si pierde el PIN, tocas «Dar un PIN nuevo»; si se bloquea, «Desbloquear»; si deja de trabajar con la tienda, «Suspender»: su acceso y su enlace se cortan al instante.",
+   "nota": "Solo Gerencia. El PIN se muestra una sola vez; el enlace no lo lleva, se manda aparte. El chofer no es usuario de Odoo: no ve facturas, ventas ni lo que se le debe. Al suspenderlo, los pedidos que llevaba vuelven a estar disponibles.",
    "destino": {
     "menu": "dcasa_choferes.menu_envios_choferes"
    },
@@ -5214,7 +5214,11 @@
     "choferes",
     "repartidor",
     "conductor",
-    "mis entregas"
+    "mis entregas",
+    "nuevo chofer",
+    "tarjeta del chofer",
+    "motorizado",
+    "enlace del chofer"
    ]
   },
   {
@@ -5242,6 +5246,124 @@
     "volver a ofrecer",
     "viaje fallido",
     "chofer"
+   ]
+  },
+  {
+   "id": "choferes-asignar-sugerida",
+   "categoria": "vender",
+   "tambien": [
+    "tienda"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Asignar las entregas con un clic, con la propuesta del sistema",
+   "logras": "En Envíos › Asignar entregas ves los pedidos que esperan chofer y, al lado de cada uno, el chofer que el sistema propone según la zona y cuántos pedidos lleva ya cada uno. Si te parece bien, tocas «Asignar todo»; si no, cambias el chofer de una fila o tocas «Asignar» solo en esa. Al asignar, el pedido le aparece al chofer en su enlace.",
+   "nota": "Asignan Gerencia y la persona de la Zona de Ataque. Es una propuesta, no una orden: lo que no tiene chofer que cubra su zona se queda sin asignar, con el motivo a la vista. Respeta el tope de pedidos de los ajustes. Cada asignación queda en el libro de la entrega.",
+   "destino": {
+    "menu": "dcasa_choferes_auto.menu_envios_asignar"
+   },
+   "palabras": [
+    "asignar entregas",
+    "asignacion sugerida",
+    "repartir pedidos",
+    "asignar todo",
+    "chofer sugerido",
+    "zona del chofer",
+    "choferes"
+   ]
+  },
+  {
+   "id": "choferes-enlace-del-chofer",
+   "categoria": "vender",
+   "grupo": "Envíos",
+   "titulo": "Que el chofer entregue y cobre desde su enlace, sin instalar nada",
+   "logras": "Cada chofer tiene su enlace (y su código QR) en su ficha. Al abrirlo en el celular ve sus pedidos del día, marca «Entregado» cuando entrega y, si el pedido era contra entrega, toca «Anoté el efectivo» o cobra por Yappy o tarjeta. En su ficha ves enseguida cuánto efectivo lleva encima.",
+   "nota": "Solo Gerencia ve el enlace. Es como una llave: quien lo tenga puede entrar a esa pantalla, así que se manda solo al chofer. «Nuevo enlace» lo cambia y el anterior deja de servir. El monto del efectivo lo calcula el sistema, el chofer no lo escribe. Si lo suspendes o lo archivas, su enlace se corta.",
+   "destino": {
+    "menu": "dcasa_choferes.menu_envios_choferes"
+   },
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ],
+   "palabras": [
+    "enlace del chofer",
+    "codigo qr del chofer",
+    "entregado",
+    "anote el efectivo",
+    "cobrar contra entrega",
+    "pantalla del chofer",
+    "repartidor",
+    "choferes"
+   ]
+  },
+  {
+   "id": "choferes-estado-de-cuenta-liquidar",
+   "categoria": "facturar",
+   "tambien": [
+    "vender"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Ver la cuenta de un chofer y liquidarlo con un botón",
+   "logras": "En Envíos › Liquidar choferes escoges al chofer y ves su estado de cuenta: el efectivo que cobró y debe entregar, lo que la tienda le debe por sus entregas y el saldo neto, con cada pedido en la lista. Al tocar «Liquidar» el sistema registra solo la entrega del efectivo, el pago de sus envíos y deja un comprobante con número que no se puede editar.",
+   "nota": "Solo contabilidad y Gerencia. Se registran las dos cantidades completas (lo que él entrega y lo que se le paga) y se muestra la diferencia; no se crean ingresos ni gastos nuevos, y el envío nunca cuenta como venta. Si algo no se puede liquidar todavía (por ejemplo, Bodega no ha validado la salida), aparece aparte con su motivo. Si dos personas tocan «Liquidar» a la vez, solo se liquida una vez.",
+   "destino": {
+    "menu": "dcasa_choferes_auto.menu_envios_liquidaciones"
+   },
+   "palabras": [
+    "liquidar chofer",
+    "liquidacion del chofer",
+    "estado de cuenta del chofer",
+    "saldo del chofer",
+    "efectivo por rendir",
+    "pagar al chofer",
+    "rendir efectivo",
+    "choferes"
+   ]
+  },
+  {
+   "id": "choferes-resumen",
+   "categoria": "reportes",
+   "tambien": [
+    "vender"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Ver el resumen de entregas de hoy, ayer o la semana",
+   "logras": "En Envíos › Resumen de choferes escoges hoy, ayer, esta semana o la semana pasada y ves, por chofer, cuántas entregas hizo, cuántas quedaron sin entregar, el efectivo cobrado y lo que se le debe, con totales arriba.",
+   "nota": "Solo contabilidad y Gerencia. Solo lee las cifras que ya están en el sistema; no crea ni cambia nada.",
+   "destino": {
+    "menu": "dcasa_choferes_auto.menu_envios_resumen"
+   },
+   "palabras": [
+    "resumen de choferes",
+    "entregas de hoy",
+    "entregas de la semana",
+    "resumen diario",
+    "resumen semanal",
+    "choferes"
+   ]
+  },
+  {
+   "id": "choferes-alertas",
+   "categoria": "vender",
+   "grupo": "Envíos",
+   "titulo": "Recibir avisos en la campana cuando algo del reparto no cuadra",
+   "logras": "Gerencia recibe un aviso en la campana cuando una entrega pasó y no se cobró, cuando un chofer lleva efectivo sin entregar por mucho tiempo y cuando un pedido va atrasado. El aviso dice qué chofer y cuántos pedidos, y se quita solo cuando se resuelve. En Envíos › Ajustes de los choferes escoges cuántos minutos u horas esperar; con 0 se apaga ese aviso.",
+   "nota": "Solo Gerencia. Los tiempos de fábrica son un punto de partida para que los cambies, no una regla de la tienda. Los avisos no llevan dirección ni teléfono del cliente.",
+   "destino": {
+    "menu": "dcasa_choferes.menu_envios_choferes_ajustes"
+   },
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ],
+   "palabras": [
+    "alertas de choferes",
+    "aviso en la campana",
+    "entrega sin cobrar",
+    "efectivo sin rendir",
+    "entrega atrasada",
+    "campana",
+    "choferes"
    ]
   },
   {

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Envíos › Choferes › Nuevo: cinco datos y sale la tarjeta lista. -->
+    <record id="vista_chofer_alta_form" model="ir.ui.view">
+        <field name="name">dcasa.chofer.alta.form</field>
+        <field name="model">dcasa.chofer.alta</field>
+        <field name="arch" type="xml">
+            <form string="Chofer nuevo" create="false" delete="false">
+                <field name="paso" invisible="True"/>
+                <field name="currency_id" invisible="True"/>
+                <sheet>
+                    <div invisible="paso != 'datos'">
+                        <h2>Chofer nuevo</h2>
+                        <p class="text-muted">Escribe solo esto. El enlace, el QR, el PIN y el contacto para pagarle salen solos.</p>
+                        <group>
+                            <group string="Quién es">
+                                <field name="name" placeholder="Nombre y apellido" required="paso == 'datos'"/>
+                                <field name="celular" placeholder="6123-4567" required="paso == 'datos'"/>
+                            </group>
+                            <group string="Cómo trabaja">
+                                <field name="zonas" placeholder="La Chorrera, Arraiján"/>
+                                <field name="tarifa_entrega" widget="monetary"/>
+                            </group>
+                        </group>
+                        <group string="Cómo se le paga">
+                            <field name="forma_pago" widget="radio" options="{'horizontal': true}"/>
+                            <field name="pago_dato" placeholder="6000-0000" invisible="forma_pago == 'efectivo'"/>
+                        </group>
+                    </div>
+                    <div invisible="paso != 'listo'">
+                        <field name="tarjeta" nolabel="1"/>
+                        <div class="o_dca_paso">
+                            <div class="o_dca_seccion">Díctale este PIN (solo se ve ahora)</div>
+                            <div class="o_dca_pin"><field name="pin" readonly="1"/></div>
+                            <div class="o_dca_ayuda">Entra a /choferes con su celular y este PIN; ahí elige el suyo. Para ver sus
+                                entregas y cobrar, le mandas su enlace con el botón de abajo.</div>
+                        </div>
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_crear" type="object" string="Guardar chofer" class="btn-primary"
+                            invisible="paso != 'datos'" data-hotkey="q"/>
+                    <button name="action_mandar_enlace" type="object" string="Mandar su enlace por WhatsApp"
+                            class="btn-primary" invisible="paso != 'listo'"/>
+                    <button name="action_ver_ficha" type="object" string="Ver su ficha" invisible="paso != 'listo'"/>
+                    <button name="action_otro" type="object" string="Dar de alta a otro" invisible="paso != 'listo'"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="accion_alta_chofer" model="ir.actions.act_window">
+        <field name="name">Chofer nuevo</field>
+        <field name="res_model">dcasa.chofer.alta</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

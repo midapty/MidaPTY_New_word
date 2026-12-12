@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Envíos › Resumen de los choferes: del día o de la semana. -->
+    <record id="vista_resumen_form" model="ir.ui.view">
+        <field name="name">dcasa.chofer.resumen.form</field>
+        <field name="model">dcasa.chofer.resumen</field>
+        <field name="arch" type="xml">
+            <form string="Resumen de los choferes" create="false" delete="false">
+                <sheet>
+                    <h2>Resumen de los choferes</h2>
+                    <group>
+                        <field name="periodo" widget="radio" options="{'horizontal': true}"/>
+                        <label for="desde" string="Del día"/>
+                        <div><field name="desde" class="oe_inline"/> al <field name="hasta" class="oe_inline"/></div>
+                    </group>
+                    <field name="cuerpo" nolabel="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="accion_resumen_choferes" model="ir.actions.act_window">
+        <field name="name">Resumen de los choferes</field>
+        <field name="res_model">dcasa.chofer.resumen</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

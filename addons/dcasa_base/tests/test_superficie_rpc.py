@@ -96,6 +96,20 @@ CHOFERES_ASIGNA = ('Entrega del chofer: exige Gerencia, administrador o la perso
                    '(exigir_asignador) ANTES del sudo; el estado solo cambia por _transicion (un UPDATE que compara el '
                    'estado de antes, con su fila en el libro que nadie edita); nunca toca inventario ni dinero.')
 
+AUTO_GERENCIA = ('Choferes en automático: exige Gerencia o administrador en el servidor (exigir_gerencia) ANTES de '
+                 'cualquier sudo(); el sudo solo prepara el enlace y el contacto del chofer; el PIN se muestra una sola '
+                 'vez y nunca se guarda en el rastro.')
+AUTO_ASIGNA = ('Asignación sugerida: exige Gerencia, administrador o la persona de la Zona (exigir_asignador) ANTES de '
+               'asignar; cada fila pasa por la misma transición atómica de la entrega y una que ya cambió se salta; no '
+               'toca inventario ni dinero.')
+AUTO_DINERO = ('Estado de cuenta del chofer: exige contabilidad o Gerencia (puede_pagar) en el servidor ANTES de leer '
+               'cifras; «Liquidar» exige además Caja, bloquea al chofer (UPDATE) y es idempotente: dos toques a la vez '
+               'liquidan una sola vez.')
+AUTO_ASISTENTE = ('Asistente (TransientModel): crear y leer sus campos exige el ACL del CSV y, si hay dinero, el chequeo '
+                  'del servidor; no escribe nada fuera de su propio registro.')
+AUTO_BLOQUEO = ('Solo BLOQUEA: una liquidación y sus renglones son comprobantes, no se editan ni se borran (solo el '
+                'botón «Liquidar», con una llave interna); nunca escribe.')
+
 # (módulo, modelo, método): motivo por el que puede llamarse por RPC.
 LISTA_BLANCA = {
     # --- dcasa_base -------------------------------------------------------------------------
@@ -1826,6 +1840,38 @@ LISTA_BLANCA = {
         'Bloquea: el libro de la entrega del chofer no se borra (ni con sudo); el ACL ni siquiera da borrado.',
     ('dcasa_choferes', 'dcasa.chofer.asignar', 'action_asignar'):
         ASISTENTE + ' ' + CHOFERES_ASIGNA + ' Asigna la entrega al chofer escogido (activo).',
+    # --- dcasa_choferes_auto (choferes en automático, 2026-12-12) ----------------------------------------------
+    ('dcasa_choferes_auto', 'dcasa.chofer', 'create'):
+        OVERRIDE + ' NIEGA escribir a mano el enlace y el contacto del chofer (solo el sistema); prepara ambos con sudo '
+                   'tras crear; el ACL solo deja crear a Gerencia.',
+    ('dcasa_choferes_auto', 'dcasa.chofer', 'write'):
+        OVERRIDE + ' NIEGA escribir a mano el enlace y el contacto; al suspender o archivar corta el enlace.',
+    ('dcasa_choferes_auto', 'dcasa.chofer', 'action_nuevo_enlace'): AUTO_GERENCIA + ' El enlace anterior deja de servir.',
+    ('dcasa_choferes_auto', 'dcasa.chofer', 'action_preparar'): AUTO_GERENCIA,
+    ('dcasa_choferes_auto', 'dcasa.chofer', 'action_mandar_enlace'):
+        AUTO_GERENCIA + ' Solo arma el enlace de WhatsApp (sin PIN); no escribe.',
+    ('dcasa_choferes_auto', 'dcasa.chofer', 'action_estado_cuenta'):
+        AUTO_DINERO + ' Solo devuelve la acción que abre la pantalla.',
+    ('dcasa_choferes_auto', 'dcasa.chofer.alta', 'action_crear'): AUTO_GERENCIA,
+    ('dcasa_choferes_auto', 'dcasa.chofer.alta', 'action_ver_ficha'): AUTO_GERENCIA + ' Solo abre la ficha.',
+    ('dcasa_choferes_auto', 'dcasa.chofer.alta', 'action_mandar_enlace'): AUTO_GERENCIA,
+    ('dcasa_choferes_auto', 'dcasa.chofer.alta', 'action_otro'): AUTO_GERENCIA + ' Solo abre un alta en blanco.',
+    ('dcasa_choferes_auto', 'dcasa.chofer.sugerencia', 'default_get'): AUTO_ASIGNA + ' Solo calcula la propuesta.',
+    ('dcasa_choferes_auto', 'dcasa.chofer.sugerencia', 'action_asignar'): AUTO_ASIGNA,
+    ('dcasa_choferes_auto', 'dcasa.chofer.sugerencia', 'action_recalcular'): AUTO_ASIGNA + ' No escribe datos de negocio.',
+    ('dcasa_choferes_auto', 'dcasa.chofer.estado', 'create'): AUTO_ASISTENTE,
+    ('dcasa_choferes_auto', 'dcasa.chofer.estado', 'action_actualizar'): AUTO_DINERO,
+    ('dcasa_choferes_auto', 'dcasa.chofer.estado', 'action_liquidar'): AUTO_DINERO,
+    ('dcasa_choferes_auto', 'dcasa.chofer.resumen', 'create'): AUTO_ASISTENTE,
+    ('dcasa_choferes_auto', 'dcasa.chofer.resumen', 'write'): AUTO_ASISTENTE,
+    ('dcasa_choferes_auto', 'dcasa.chofer.liquidacion', 'create'): AUTO_BLOQUEO,
+    ('dcasa_choferes_auto', 'dcasa.chofer.liquidacion', 'write'): AUTO_BLOQUEO,
+    ('dcasa_choferes_auto', 'dcasa.chofer.liquidacion', 'unlink'): AUTO_BLOQUEO,
+    ('dcasa_choferes_auto', 'dcasa.chofer.liquidacion.linea', 'write'): AUTO_BLOQUEO,
+    ('dcasa_choferes_auto', 'dcasa.chofer.liquidacion.linea', 'unlink'): AUTO_BLOQUEO,
+    ('dcasa_choferes_auto', 'stock.picking', 'write'):
+        OVERRIDE + ' Tras escribir, si Caja dejó la salida contra entrega con el enlace de un chofer, crea o suelta su '
+                   'entrega con sudo (misma transición atómica); no cambia inventario ni dinero.',
 }
 
 # Modelos abstractos sin ACL: por RPC no se puede llamar NINGÚN método suyo (S-09).

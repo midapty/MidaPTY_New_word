@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Las tarjetas que se dibujan dentro de los formularios (campos Html armados por el servidor). Todo con t-esc: nada
+         de lo que viene de la base se pinta sin escapar. -->
+
+    <template id="tarjeta_chofer" name="Tarjeta del chofer">
+        <div class="o_dca_tarjeta">
+            <div class="o_dca_cab">
+                <div class="o_dca_avatar"><t t-esc="(chofer.name or '?')[:1].upper()"/></div>
+                <div>
+                    <div class="o_dca_nombre"><t t-esc="chofer.name"/></div>
+                    <div class="o_dca_sub">
+                        <t t-esc="celular_txt"/> · se le paga por <t t-esc="forma_pago_txt"/>
+                        <t t-if="chofer.pago_dato"> (<t t-esc="chofer.pago_dato"/>)</t>
+                    </div>
+                    <div class="o_dca_sub" t-if="chofer.zonas">Zonas: <t t-esc="chofer.zonas"/></div>
+                    <div class="o_dca_sub" t-if="tarifa_txt">Tarifa acordada: <t t-esc="tarifa_txt"/> por entrega</div>
+                </div>
+                <span t-if="chofer.estado == 'suspendido'" class="o_dca_chip o_dca_mal">Suspendido</span>
+                <span t-elif="not chofer.tiene_pin" class="o_dca_chip o_dca_aviso">Falta darle su PIN</span>
+                <span t-else="" class="o_dca_chip">Activo</span>
+            </div>
+            <div class="o_dca_cifras">
+                <div class="o_dca_cifra">
+                    <div class="o_dca_etiqueta">Efectivo que tiene que entregar</div>
+                    <div class="o_dca_valor"><t t-esc="efectivo_txt"/></div>
+                </div>
+                <div class="o_dca_cifra">
+                    <div class="o_dca_etiqueta">Se le debe por sus envíos</div>
+                    <div class="o_dca_valor"><t t-esc="debe_txt"/></div>
+                </div>
+                <div class="o_dca_cifra o_dca_neto">
+                    <div class="o_dca_etiqueta">
+                        <t t-if="neto_signo &gt; 0">Saldo: la tienda le debe</t>
+                        <t t-elif="neto_signo &lt; 0">Saldo: él le debe a la tienda</t>
+                        <t t-else="">Saldo: está al día</t>
+                    </div>
+                    <div class="o_dca_valor"><t t-esc="neto_txt"/></div>
+                </div>
+                <div class="o_dca_cifra">
+                    <div class="o_dca_etiqueta">Lleva ahora / entregó hoy</div>
+                    <div class="o_dca_valor"><t t-esc="chofer.tomadas"/> / <t t-esc="chofer.hechas_hoy"/></div>
+                </div>
+            </div>
+            <div class="o_dca_enlace" t-if="enlace">
+                <img t-if="qr_uri" t-att-src="qr_uri" alt="QR del enlace del chofer"/>
+                <div>
+                    <div class="o_dca_seccion">Su enlace (sin instalar nada)</div>
+                    <div class="o_dca_ayuda">Se lo mandas por WhatsApp o se escanea el QR. Ahí ve sus entregas, marca «Ya entregué» y
+                        anota el efectivo que cobra. No lo compartas.</div>
+                    <div class="o_dca_url"><t t-esc="enlace"/></div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="estado_cuerpo" name="Estado de cuenta del chofer: el detalle">
+        <div class="o_dca_estado">
+            <div class="o_dca_seccion">1. Efectivo que tiene que entregar a la tienda</div>
+            <div class="o_dca_vacio" t-if="not efectivo">No tiene efectivo por entregar.</div>
+            <table class="o_dca_tabla" t-if="efectivo">
+                <thead><tr><th>Pedido</th><th class="o_dca_num">Cobró</th></tr></thead>
+                <tbody>
+                    <tr t-foreach="efectivo" t-as="f"><td><t t-esc="f['pedido']"/></td><td class="o_dca_num"><t t-esc="f['monto']"/></td></tr>
+                </tbody>
+                <tfoot><tr><td>Total</td><td class="o_dca_num"><t t-esc="efectivo_txt"/></td></tr></tfoot>
+            </table>
+            <div class="o_dca_seccion">2. Lo que se le debe por sus envíos</div>
+            <div class="o_dca_vacio" t-if="not envios">No se le debe nada ahora.</div>
+            <table class="o_dca_tabla" t-if="envios">
+                <thead><tr><th>Pedido</th><th>Entregado</th><th class="o_dca_num">Se le debe</th></tr></thead>
+                <tbody>
+                    <tr t-foreach="envios" t-as="f">
+                        <td><t t-esc="f['pedido']"/></td><td><t t-esc="f['fecha']"/></td>
+                        <td class="o_dca_num"><t t-esc="f['monto']"/></td>
+                    </tr>
+                </tbody>
+                <tfoot><tr><td colspan="2">Total</td><td class="o_dca_num"><t t-esc="debe_txt"/></td></tr></tfoot>
+            </table>
+            <div class="o_dca_ojo" t-foreach="bloqueados" t-as="b">
+                <b t-esc="b['pedido']"/>: <t t-esc="b['motivo']"/>
+            </div>
+            <div class="o_dca_ayuda" t-if="esperando">
+                Ya marcó como entregados <t t-esc="', '.join(esperando)"/>, pero Bodega todavía no valida su salida: cuando
+                lo haga, aparecerán aquí para pagárselos.
+            </div>
+            <div class="o_dca_seccion">3. Saldo neto</div>
+            <p>
+                <t t-if="neto_signo &gt; 0">La tienda le debe <b t-esc="neto_txt"/> (lo que se le debe menos el efectivo que entrega).</t>
+                <t t-elif="neto_signo &lt; 0">Él le debe <b t-esc="neto_txt"/> a la tienda (el efectivo que entrega es más de lo que se le debe).</t>
+                <t t-else="">Está al día: no se deben nada.</t>
+                <t t-if="forma_pago"> Se le paga por <t t-esc="forma_pago"/><t t-if="pago_dato"> (<t t-esc="pago_dato"/>)</t>.</t>
+            </p>
+        </div>
+    </template>
+
+    <template id="resumen_cuerpo" name="Resumen de los choferes">
+        <div class="o_dca_resumen">
+            <div class="o_dca_vacio" t-if="not filas">Ningún chofer tuvo movimiento en este periodo.</div>
+            <table class="o_dca_tabla" t-if="filas">
+                <thead>
+                    <tr><th>Chofer</th><th class="o_dca_num">Entregó</th><th class="o_dca_num">No estuvo</th>
+                        <th class="o_dca_num">Devolvió</th><th class="o_dca_num">Cobró en efectivo</th>
+                        <th class="o_dca_num">Entregó el efectivo</th><th class="o_dca_num">Se le pagó</th></tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="filas" t-as="f">
+                        <td><t t-esc="f['nombre']"/></td>
+                        <td class="o_dca_num"><t t-esc="f['entregadas']"/></td>
+                        <td class="o_dca_num"><t t-esc="f['no_estuvo']"/></td>
+                        <td class="o_dca_num"><t t-esc="f['devueltas']"/></td>
+                        <td class="o_dca_num"><t t-esc="f['cobrado']"/></td>
+                        <td class="o_dca_num"><t t-esc="f['entregado']"/></td>
+                        <td class="o_dca_num"><t t-esc="f['pagado']"/></td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr><td>Todos</td>
+                        <td class="o_dca_num"><t t-esc="total['entregadas']"/></td>
+                        <td class="o_dca_num"><t t-esc="total['no_estuvo']"/></td>
+                        <td class="o_dca_num"><t t-esc="total['devueltas']"/></td>
+                        <td class="o_dca_num"><t t-esc="total['cobrado']"/></td>
+                        <td class="o_dca_num"><t t-esc="total['entregado']"/></td>
+                        <td class="o_dca_num"><t t-esc="total['pagado']"/></td></tr>
+                </tfoot>
+            </table>
+        </div>
+    </template>
+</odoo>
