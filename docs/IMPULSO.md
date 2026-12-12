@@ -40,6 +40,33 @@ densas, combos, complementos, barra fija en el celular y avisos en cada pantalla
 - `combo_armable.py` (cama + colchón) no se tocó.
 - Mi cuenta: el módulo depende de `dcasa_mi_cuenta` para insertar la franja.
 
+## Portada: carrusel de fotos reales y pie de página (2026-12-12)
+
+Lo vive `website_dcasa`; aquí solo cómo se lleva con la tienda de impulso.
+
+- **Carrusel del hero** (Sitio web › Configuración › **Carrusel de la portada**): fotos reales de los productos que elige
+  Gerencia (o «Elegir por mí»: hasta 9, de Belleza, Hogar y Salud, con foto grande y fondo limpio), cada una con su nombre,
+  su categoría, su precio real y un enlace. Cambia solo cada **1 segundo** (configurable de 0,8 a 15), con un fundido de
+  0,4 s. Se enciende o se apaga con «Mostrar el carrusel»; vacío o apagado = el hero de solo texto. Es CSS y JS propios
+  (`static/src/js/portada.js`), sin librerías.
+- **Accesibilidad**: botón «Pausar / Reanudar» siempre a la vista, flechas, puntos, teclado (← →) y deslizar en el celular;
+  se detiene con el puntero (de ratón) encima, con foco dentro, con la pestaña oculta y fuera de pantalla; con «reducir
+  movimiento» no avanza solo; cada foto lleva su nombre como alt; solo la foto a la vista se puede tocar (`inert`).
+- **Rendimiento**: la primera foto se precarga y es «eager»/prioridad alta (es la imagen LCP); las demás, perezosas y
+  pedidas con una de ventaja por el JS; WebP del ancho justo (512/1024/1600) con respaldo, `sizes` exacto (496 px en
+  escritorio). Cada foto trae `width`/`height`: no mueve la página.
+- **Precio**: el de la tarifa del visitante; «Desde $X» solo si las variantes cuestan distinto; precio cero que la tienda no
+  deja vender, no se muestra. Con la tienda de impulso (tarjetas encendidas): «-N %» y el precio de lista tachado, solo si el
+  precio de lista es de verdad mayor que el cobrado y el producto tiene un solo precio (`_dcasa_hero_extra`).
+- **Orden de la portada de impulso**: hero con fotos → tira de **beneficios** (envío gratis solo con umbral guardado,
+  formas de pago habilitadas, WhatsApp solo si está configurado; sin dato no sale la pieza) → banners → chips → secciones.
+  El carril «Lo más buscado» de la portada se queda donde estaba (más abajo; otras pruebas lo esperan) y las secciones
+  muestran filas completas de 4 (5 productos → 4; 8 → 8).
+- **Pie de página**: azul marino con detalles dorados; franja de contacto (WhatsApp, correo, dirección, redes) **solo con
+  lo configurado** (WhatsApp y redes en Sitio web › Ajustes; correo y dirección en la empresa), enlaces fijos (Mi cuenta,
+  Socios, Pagos y envíos → `/terminos#pagos-y-entregas`, Términos, Privacidad, Contacto), «Formas de pago» (solo los métodos
+  habilitados y publicados) y el horario de Juan. El nombre sale de `website.name`.
+
 ## Promociones 2x1 / «lleva 3 paga 2» (Odoo loyalty)
 
 **No implementado.** `sale_loyalty`/`website_sale_loyalty` no están en el repositorio y chocan con el «Precio por par»
