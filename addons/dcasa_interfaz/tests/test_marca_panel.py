@@ -46,6 +46,7 @@ ACENTO = '#F2C14E'
 FABRICA_APPLE = '/dcasa_base/static/img/icono/apple-touch-icon.png'
 FABRICA_FAVICON = '/dcasa_base/static/img/icono/logo-192.png'
 LOGO_DE_FABRICA = '/dcasa_base/static/img/logo.png'
+NEGATIVO = '/dcasa_base/static/img/logo-negativo.svg'
 # La escala del azul marino de tokens.scss (del más oscuro al principal y los dos más claros): lo que gira con el principal.
 ESCALA = ('#060C18', '#081022', '#0A152B', '#0C1932', '#0F1E3D', '#142852', '#183062')
 # Los tonos del dorado de la marca: el relleno, el del puntero, el apretado, el de letra y el de los bordes.
@@ -760,13 +761,16 @@ class TestMarcaEnElNavegador(HttpCase):
         self.browser_js('/odoo/action-dcasa_interfaz.action_dcasa_inicio', codigo, login='admin')
 
     def test_de_fabrica_el_logo_de_siempre(self):
+        nombre = self.env.company.name
         self.probar(f"""
             const logo = await esperar(() => document.querySelector('.o_dcasa_barra_logo'), 'el logo de la barra');
-            if (logo.getAttribute('src') !== '{LOGO_DE_FABRICA}' || logo.getAttribute('alt') !== "Tommalo") {{
+            // De fábrica: el logo en negativo (la barra es azul marino) y el nombre de la empresa (NEGOCIO_NOMBRE).
+            if (logo.getAttribute('src') !== '{NEGATIVO}'
+                    || logo.getAttribute('alt') !== {json.dumps(nombre)}) {{
                 throw new Error('logo: ' + logo.outerHTML);
             }}
             const marca = document.querySelector('.o_dcasa_barra_marca');
-            if (marca.getAttribute('aria-label') !== "Tommalo, ir al inicio") {{
+            if (marca.getAttribute('aria-label') !== {json.dumps(nombre + ', ir al inicio')}) {{
                 throw new Error('nombre: ' + marca.getAttribute('aria-label'));
             }}
         """)

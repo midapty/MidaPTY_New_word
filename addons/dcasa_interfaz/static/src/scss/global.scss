@@ -15,12 +15,10 @@
 }
 
 // --- Barra superior -------------------------------------------------------------
+// Azul marino de lado a lado (scss/barra_superior.scss); aquí, solo que nada de adentro pinte su propio fondo.
 .o_main_navbar {
-    backdrop-filter: saturate(180%) blur(8px);
     border-bottom: 0 !important;
-    box-shadow: inset 0 -1px 0 var(--dc-linea);
     > *, .o_menu_systray > * { background-color: transparent !important; }
-    .o_menu_systray { gap: 2px; }
 }
 
 // --- Mensajes sin leer: que se note -----------------------------------------------

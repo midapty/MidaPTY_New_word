@@ -174,17 +174,30 @@ class TestInterfazWeb(HttpCase):
                 }
                 throw new Error('No apareció: ' + que);
             };
-            // Por defecto la barra es automática: franja de íconos que no empuja el contenido.
-            await esperar(() => document.body.classList.contains('o_dcasa_barra_colapsada'), 'el modo automático');
-            await esperar(() => document.querySelector('nav.o_dcasa_barra.o_dcasa_barra_colapsada'), 'la franja');
-            // Fijarla abierta.
-            document.querySelector('.o_dcasa_barra_colapsar').click();
+            // De 1200 px en adelante la barra nace abierta (con los grupos); recogida es la franja de íconos.
+            await esperar(() => document.querySelector('nav.o_dcasa_barra'), 'la barra');
+            const boton = document.querySelector('.o_dcasa_barra_colapsar');
+            if (document.body.classList.contains('o_dcasa_barra_colapsada')) { boton.click(); }
             await esperar(() => !document.body.classList.contains('o_dcasa_barra_colapsada'), 'la barra fija');
-            (await esperar(() => [...document.querySelectorAll('.o_dcasa_barra_app')]
-                .find((a) => a.textContent.trim() === __APP__), 'la app')).click();
+            boton.click();
+            await esperar(() => document.querySelector('nav.o_dcasa_barra.o_dcasa_barra_colapsada'), 'la franja');
+            boton.click();
+            await esperar(() => !document.body.classList.contains('o_dcasa_barra_colapsada'), 'la barra fija otra vez');
+            // El grupo de la app: se abre con su flecha o al tocarlo.
+            const texto = (el) => el?.textContent.trim();
+            const grupo = await esperar(() => [...document.querySelectorAll('.o_dcasa_barra_item')]
+                .find((li) => texto(li.querySelector('.o_dcasa_barra_app .o_dcasa_barra_texto')) === __APP__
+                    || [...li.querySelectorAll('.o_dcasa_barra_entrada')].some((a) => texto(a) === __APP__)),
+                'el grupo de la app');
+            const entrada = [...grupo.querySelectorAll('.o_dcasa_barra_entrada')].find((a) => texto(a) === __APP__);
+            if (entrada) { entrada.click(); } else { grupo.querySelector('.o_dcasa_barra_app').click(); }
             await esperar(() => document.querySelector('.o_dcasa_barra_secciones'), 'las secciones');
             // Acordeón: abrir un grupo recoge a sus hermanos.
-            const grupos = [...document.querySelectorAll('.o_dcasa_barra_secciones > li > .o_dcasa_barra_grupo_btn')];
+            // Los grupos de secciones de la app: hermanos en la misma lista (bajo la app o bajo su entrada).
+            const primero = await esperar(() => document.querySelector('.o_dcasa_barra_grupo_btn'),
+                                          'un grupo de secciones');
+            const grupos = [...primero.closest('ul').children]
+                .map((li) => li.querySelector(':scope > .o_dcasa_barra_grupo_btn')).filter(Boolean);
             grupos[0].click();
             await esperar(() => grupos[0].getAttribute('aria-expanded') === 'true', 'el primer grupo');
             grupos[1].click();

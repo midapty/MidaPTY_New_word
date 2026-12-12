@@ -20,9 +20,10 @@ class TestFechasEnLasListas(VentasMixin, HttpCase):
         codigo = '(async () => {' + ESPERAR_JS + r"""
             const celda = 'td[name="create_date"]';
             await esperar(() => document.querySelector('.o_list_view .o_data_row ' + celda), 'la lista con su fecha');
-            // La barra nace angosta: es justo el caso en que la medida salía mal.
+            // La barra angosta es justo el caso en que la medida salía mal: desde 1200 px nace abierta, se recoge.
             if (!document.body.classList.contains('o_dcasa_barra_colapsada')) {
-                throw new Error('la barra lateral debía estar angosta: ' + document.body.className);
+                document.querySelector('.o_dcasa_barra_colapsar').click();
+                await esperar(() => document.body.classList.contains('o_dcasa_barra_colapsada'), 'la barra angosta');
             }
             // Lo que se cuelga del <body> para medir ocupa el ancho entero, no la columna de la barra.
             const sonda = document.createElement('div');

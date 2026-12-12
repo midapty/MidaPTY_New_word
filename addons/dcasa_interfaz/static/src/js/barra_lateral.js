@@ -1,13 +1,18 @@
 /**
- * Barra lateral de Tommalo: la navegación principal de Odoo, a la izquierda.
+ * Barra lateral de MidaPTY: la navegación principal de Odoo, a la izquierda, con la organización de un panel de tienda
+ * (Inicio, Pedidos, Envíos, Productos, Clientes…) y no con la lista de apps de Odoo.
  *
- * Buenas prácticas aplicadas (Apple HIG «Sidebars», guías de paneles admin):
- *  · Ícono + texto; se colapsa a solo íconos y recuerda la preferencia.
- *  · Máximo dos niveles a la vista: las apps y las secciones de la app abierta
- *    (los grupos de secciones se despliegan en su lugar).
- *  · Accesible: <nav> con nombre, aria-current en lo activo, aria-expanded en lo que
- *    se despliega, foco visible y enlaces reales (Ctrl/⌘ + clic abre en otra pestaña).
- *  · Búsqueda global a un clic (la paleta de comandos, Ctrl+K).
+ * Cómo está armada (el mapa viene de `panel.js`; ver panel_shopify.md §3):
+ *  · GRUPOS con ícono (Lucide). Los primeros `visibles_arriba` van a la vista, el resto bajo «Ver más» (el grupo donde se
+ *    está siempre queda a la vista). Abajo, fijos: Guía, Brian y Ajustes.
+ *  · Un grupo con una sola entrada muestra sus secciones; uno con varias (Productos: catálogo, inventario, compras) muestra
+ *    sus entradas y, bajo la abierta, sus secciones. Se pueden desplegar a cualquier profundidad (acordeón).
+ *  · Se recoge a una franja de íconos y recuerda la preferencia. Abierta por defecto en pantallas anchas.
+ *
+ * Accesible: <nav> con nombre, aria-current en lo activo, aria-expanded en lo que se despliega, foco visible y enlaces
+ * reales (Ctrl/⌘ + clic abre en otra pestaña). La búsqueda global vive en la barra superior (barra_superior.js).
+ *
+ * Lo que usa de Odoo (contrato): `WebClient.components`, la plantilla `web.WebClient`, el servicio `menu`.
  */
 import { Component, onWillUnmount, useState } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
@@ -17,18 +22,26 @@ import { useBus, useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import { WebClient } from "@web/webclient/webclient";
 import { logoDelPanel, nombreDelPanel } from "./marca";
+import { estiloDeIcono, iconoEnLinea } from "./iconos_panel";
+import { armarPanel, dondeEstoy } from "./panel";
 
 const CLAVE = "dcasa.barra_lateral.modo";
 // Espera antes de recoger la barra al salir el mouse (evita que se cierre por un roce).
 const ESPERA_RECOGER = 350;
 const ESPERA_ABRIR = 120;
+// Desde este ancho la barra nace abierta; en pantallas más angostas, como franja de íconos.
+const ANCHO_ABIERTA = 1200;
 
 function leerModo() {
     try {
-        return browser.localStorage.getItem(CLAVE) === "fija" ? "fija" : "auto";
+        const guardado = browser.localStorage.getItem(CLAVE);
+        if (guardado === "fija" || guardado === "auto") {
+            return guardado;
+        }
     } catch {
-        return "auto";
+        // Sin almacenamiento: se decide por el ancho.
     }
+    return browser.innerWidth >= ANCHO_ABIERTA ? "fija" : "auto";
 }
 
 export class DcasaBarraLateral extends Component {
@@ -41,7 +54,10 @@ export class DcasaBarraLateral extends Component {
         this.command = useService("command");
         // Menús especiales del sitio web (propiedades, SEO, editor HTML…): se abren como ventanas.
         this.menusSitio = this.env.services.website_custom_menus || null;
-        this.state = useState({ modo: leerModo(), encima: false, abiertos: {}, version: 0, elegido: null });
+        this.state = useState({
+            modo: leerModo(), encima: false, abiertos: {}, version: 0, elegido: null,
+            verMas: false, gruposAbiertos: {},
+        });
         this.aplicarAncho();
         const refrescar = () => this.state.version++;
         useBus(this.env.bus, "MENUS:APP-CHANGED", refrescar);
@@ -90,6 +106,96 @@ export class DcasaBarraLateral extends Component {
     get appActual() {
         this.state.version;
         return this.menu.getCurrentApp();
+    }
+
+    /** El mapa del panel: `{grupos, visibles}` (ver panel.js). */
+    get panel() {
+        this.state.version;
+        return armarPanel(this.menu);
+    }
+
+    get gruposPrincipales() {
+        return this.panel.grupos.filter((g) => !g.fijo);
+    }
+
+    get gruposFijos() {
+        return this.panel.grupos.filter((g) => g.fijo);
+    }
+
+    /** Dónde se está: `{grupo, entrada}`. */
+    get donde() {
+        this.state.version;
+        return dondeEstoy(this.menu, this.panel, this.accionActual, this.state.elegido);
+    }
+
+    /** Los que van a la vista: los primeros N y, si se está en uno de «Ver más», ese también. */
+    get gruposVisibles() {
+        const todos = this.gruposPrincipales;
+        const { grupo } = this.donde;
+        const arriba = todos.slice(0, this.panel.visibles);
+        if (grupo && !grupo.fijo && !arriba.some((g) => g.clave === grupo.clave)) {
+            arriba.push(grupo);
+        }
+        return arriba;
+    }
+
+    get gruposEscondidos() {
+        const visibles = this.gruposVisibles;
+        return this.gruposPrincipales.filter((g) => !visibles.some((v) => v.clave === g.clave));
+    }
+
+    alternarVerMas() {
+        this.state.verMas = !this.state.verMas;
+    }
+
+    // El mapa se arma de nuevo en cada pintada: se compara por clave y por id, no por objeto.
+    esGrupoActual(grupo) {
+        return this.donde.grupo?.clave === grupo.clave;
+    }
+
+    esEntradaActual(entrada) {
+        return this.donde.entrada?.id === entrada.id;
+    }
+
+    /** Un grupo se despliega solo si lo elegiste con la flecha o si estás dentro (y tiene algo que mostrar). */
+    grupoAbierto(grupo) {
+        const elegido = this.state.gruposAbiertos[grupo.clave];
+        return elegido === undefined ? this.esGrupoActual(grupo) : elegido;
+    }
+
+    tieneHijos(grupo) {
+        return grupo.entradas.length > 1 || this.secciones(grupo.entradas[0]).length > 0;
+    }
+
+    alternarGrupo(grupo) {
+        this.state.gruposAbiertos[grupo.clave] = !this.grupoAbierto(grupo);
+    }
+
+    /** Tocar un grupo abre su primera pantalla (como el menú de un panel de tienda) y lo despliega. */
+    abrirGrupo(grupo, ev) {
+        // Sin mouse (pantalla táctil) o con la barra recogida: tocar el grupo despliega la barra.
+        if (this.state.modo === "auto" && !this.state.encima && ev && ev.pointerType === "touch") {
+            ev.preventDefault();
+            this.state.encima = true;
+            return;
+        }
+        this.state.gruposAbiertos[grupo.clave] = true;
+        this.abrirEntrada(grupo.entradas[0], ev);
+    }
+
+    abrirEntrada(entrada, ev) {
+        this.abrir(entrada.menu, ev);
+        // Entrar a una app no elige una sección: se marca la que corresponda a su acción.
+        this.state.elegido = null;
+    }
+
+    /** El ícono del grupo o de la entrada: en línea (SVG) o, si no está en el juego, una máscara con el archivo. */
+    iconoSvg(icono) {
+        return iconoEnLinea(icono);
+    }
+
+    estiloIcono(icono) {
+        return estiloDeIcono(icono);
     }
 
     get accionActual() {
@@ -190,18 +296,6 @@ export class DcasaBarraLateral extends Component {
         if (this.state.modo === "auto" && !(item.childrenTree && item.childrenTree.length) && item.actionID) {
             this.recoger();
         }
-    }
-
-    abrirApp(app, ev) {
-        // Sin mouse (pantalla táctil) o con la barra recogida: tocar la app la despliega.
-        if (this.state.modo === "auto" && !this.state.encima && ev && ev.pointerType === "touch") {
-            ev.preventDefault();
-            this.state.encima = true;
-            return;
-        }
-        this.abrir(app, ev);
-        // Entrar a una app no elige una sección: se marca la que corresponda a su acción.
-        this.state.elegido = null;
     }
 
     buscar() {

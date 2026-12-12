@@ -15,44 +15,89 @@
              }"
              t-on-mouseenter="entrar" t-on-mouseleave="salir"
              t-on-focusin="entrar" t-on-focusout="salir">
-            <a class="o_dcasa_barra_marca" href="/odoo" t-on-click="(ev) => this.abrir(apps[0], ev)"
-               t-att-aria-label="nombre + ', ir al inicio'">
-                <img class="o_dcasa_barra_logo" t-att-src="logo" t-att-alt="nombre"/>
-            </a>
-
-            <button type="button" class="o_dcasa_barra_buscar" t-on-click="buscar"
-                    aria-label="Buscar en todo (Ctrl + K)" title="Buscar (Ctrl + K)">
-                <i class="fa fa-search" aria-hidden="true"/>
-                <span class="o_dcasa_barra_texto">Buscar</span>
-                <kbd class="o_dcasa_barra_texto">Ctrl K</kbd>
-            </button>
 
             <ul class="o_dcasa_barra_lista">
-                <li t-foreach="apps" t-as="app" t-key="app.id" class="o_dcasa_barra_item"
-                    t-att-class="{'o_activa': esAppActual(app)}">
-                    <a class="o_dcasa_barra_app" t-att-href="enlace(app)"
-                       t-on-click="(ev) => this.abrirApp(app, ev)"
-                       t-att-aria-current="esAppActual(app) ? 'true' : undefined"
-                       t-att-title="colapsada ? app.name : undefined">
-                        <img t-if="icono(app)" class="o_dcasa_barra_icono" t-att-src="icono(app)" alt=""/>
-                        <span class="o_dcasa_barra_texto" t-out="app.name"/>
-                    </a>
-                    <ul t-if="!colapsada and esAppActual(app) and secciones(app).length"
-                        class="o_dcasa_barra_secciones" t-att-aria-label="'Secciones de ' + app.name">
-                        <t t-call="dcasa_interfaz.BarraLateral.nodos">
-                            <t t-set="nodos" t-value="secciones(app)"/>
+                <t t-foreach="gruposVisibles" t-as="grupo" t-key="grupo.clave">
+                    <t t-call="dcasa_interfaz.BarraLateral.grupo"/>
+                </t>
+                <li t-if="gruposEscondidos.length" class="o_dcasa_barra_item o_dcasa_barra_vermas">
+                    <button type="button" class="o_dcasa_barra_app o_dcasa_barra_vermas_btn" t-on-click="alternarVerMas"
+                            t-att-aria-expanded="state.verMas ? 'true' : 'false'"
+                            t-att-title="colapsada ? 'Ver más' : undefined">
+                        <span class="o_dcasa_ico" t-out="iconoSvg('ellipsis')"/>
+                        <span class="o_dcasa_barra_texto" t-out="state.verMas ? 'Ver menos' : 'Ver más'"/>
+                    </button>
+                    <ul t-if="state.verMas" class="o_dcasa_barra_masgrupos">
+                        <t t-foreach="gruposEscondidos" t-as="grupo" t-key="grupo.clave">
+                            <t t-call="dcasa_interfaz.BarraLateral.grupo"/>
                         </t>
                     </ul>
                 </li>
             </ul>
 
+            <ul t-if="gruposFijos.length" class="o_dcasa_barra_fijos" aria-label="Más herramientas">
+                <t t-foreach="gruposFijos" t-as="grupo" t-key="grupo.clave">
+                    <t t-call="dcasa_interfaz.BarraLateral.grupo"/>
+                </t>
+            </ul>
+
             <button type="button" class="o_dcasa_barra_colapsar" t-on-click="alternarBarra"
                     t-att-aria-pressed="state.modo === 'fija' ? 'true' : 'false'"
                     t-att-title="state.modo === 'fija' ? 'Recoger el menú automáticamente' : 'Dejar el menú siempre abierto'">
-                <i t-attf-class="fa {{ state.modo === 'fija' ? 'fa-angle-double-left' : 'fa-thumb-tack' }}" aria-hidden="true"/>
-                <span class="o_dcasa_barra_texto" t-out="state.modo === 'fija' ? 'Recoger automáticamente' : 'Dejar abierto'"/>
+                <span class="o_dcasa_ico" t-out="iconoSvg(state.modo === 'fija' ? 'panel-left-close' : 'panel-left-open')"/>
+                <span class="o_dcasa_barra_texto" t-out="state.modo === 'fija' ? 'Recoger menú' : 'Dejar abierto'"/>
             </button>
         </nav>
+    </t>
+
+    <!-- Un grupo: su ícono y su nombre (abre su primera pantalla) y, si hay algo que mostrar, la flecha. -->
+    <t t-name="dcasa_interfaz.BarraLateral.grupo">
+        <li class="o_dcasa_barra_item" t-att-class="{'o_activa': esGrupoActual(grupo)}"
+            t-att-data-grupo="grupo.clave">
+            <div class="o_dcasa_barra_fila">
+                <a class="o_dcasa_barra_app" t-att-href="enlace(grupo.entradas[0].menu)"
+                   t-on-click="(ev) => this.abrirGrupo(grupo, ev)"
+                   t-att-aria-current="esGrupoActual(grupo) ? 'true' : undefined"
+                   t-att-title="colapsada ? grupo.nombre : undefined">
+                    <span class="o_dcasa_ico" t-if="iconoSvg(grupo.icono)" t-out="iconoSvg(grupo.icono)"/>
+                    <span class="o_dcasa_ico o_dcasa_ico_archivo" t-elif="grupo.icono" t-att-style="estiloIcono(grupo.icono)"/>
+                    <img t-elif="grupo.imagen and icono(grupo.entradas[0].menu)" class="o_dcasa_barra_icono"
+                         t-att-src="icono(grupo.entradas[0].menu)" alt=""/>
+                    <span class="o_dcasa_barra_texto" t-out="grupo.nombre"/>
+                </a>
+                <button t-if="!colapsada and tieneHijos(grupo)" type="button" class="o_dcasa_barra_flecha"
+                        t-att-aria-expanded="grupoAbierto(grupo) ? 'true' : 'false'"
+                        t-att-aria-label="(grupoAbierto(grupo) ? 'Ocultar ' : 'Mostrar ') + grupo.nombre"
+                        t-on-click="() => this.alternarGrupo(grupo)">
+                    <span class="o_dcasa_ico" t-out="iconoSvg('chevron-down')"/>
+                </button>
+            </div>
+            <t t-if="!colapsada and grupoAbierto(grupo)">
+                <!-- Una sola entrada: sus secciones. Varias: las entradas y, bajo la abierta, sus secciones. -->
+                <ul t-if="grupo.entradas.length === 1 and secciones(grupo.entradas[0]).length"
+                    class="o_dcasa_barra_secciones" t-att-aria-label="'Secciones de ' + grupo.nombre">
+                    <t t-call="dcasa_interfaz.BarraLateral.nodos">
+                        <t t-set="nodos" t-value="secciones(grupo.entradas[0])"/>
+                    </t>
+                </ul>
+                <ul t-if="grupo.entradas.length > 1" class="o_dcasa_barra_secciones o_dcasa_barra_entradas"
+                    t-att-aria-label="'Pantallas de ' + grupo.nombre">
+                    <li t-foreach="grupo.entradas" t-as="entrada" t-key="entrada.id">
+                        <a class="o_dcasa_barra_seccion o_dcasa_barra_entrada" t-att-href="enlace(entrada.menu)"
+                           t-att-class="{'o_activa': esEntradaActual(entrada)}"
+                           t-att-data-menu-xmlid="entrada.xmlid"
+                           t-att-aria-current="esEntradaActual(entrada) ? 'true' : undefined"
+                           t-on-click="(ev) => this.abrirEntrada(entrada, ev)" t-out="entrada.nombre"/>
+                        <ul t-if="esEntradaActual(entrada) and secciones(entrada).length" class="o_dcasa_barra_hijos"
+                            t-att-aria-label="'Secciones de ' + entrada.nombre">
+                            <t t-call="dcasa_interfaz.BarraLateral.nodos">
+                                <t t-set="nodos" t-value="secciones(entrada)"/>
+                            </t>
+                        </ul>
+                    </li>
+                </ul>
+            </t>
+        </li>
     </t>
 
     <!-- Secciones a cualquier profundidad: lo que tiene hijos se despliega en su lugar (acordeón). -->
@@ -69,7 +114,7 @@
                         t-att-aria-expanded="abierto(seccion) ? 'true' : 'false'"
                         t-on-click="() => this.alternar(seccion, nodos)">
                     <span t-out="seccion.name"/>
-                    <i class="fa fa-angle-down" aria-hidden="true"/>
+                    <span class="o_dcasa_ico o_dcasa_ico_chico" t-out="iconoSvg('chevron-down')"/>
                 </button>
                 <ul t-if="abierto(seccion)" class="o_dcasa_barra_hijos">
                     <t t-call="dcasa_interfaz.BarraLateral.nodos">

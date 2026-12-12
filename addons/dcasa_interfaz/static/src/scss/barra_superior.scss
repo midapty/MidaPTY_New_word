@@ -1,0 +1,282 @@
+// La barra superior de MidaPTY: azul marino, 56 px, de lado a lado. Logo a la izquierda (sobre el ancho de la barra
+// lateral), buscador al centro, «+ Crear» y la campana a la derecha, y después lo de Odoo (actividades, menú de la persona).
+// Todo lo que se toca mide 44 px o más en el celular. El foco se ve en dorado claro (la barra es oscura).
+
+.o_main_navbar {
+    // Lo que Odoo pinta con estas variables (entradas del menú, íconos del systray) sale blanco sobre el azul marino.
+    --NavBar-entry-color: var(--dc-barra-texto);
+    --NavBar-entry-color-hover: var(--dc-barra-texto);
+    --NavBar-entry-color-active: var(--dc-barra-texto);
+    --NavBar-entry-bg-hover: rgba(255, 255, 255, .12);
+    --NavBar-entry-bg-active: rgba(255, 255, 255, .18);
+    --NavBar-entry-border-color: transparent;
+
+    height: var(--dc-topbar-h) !important;
+    padding: 0 !important;
+    align-items: center;
+    gap: 8px;
+    background: var(--dc-barra-fondo) !important;
+    backdrop-filter: none;
+    box-shadow: none;
+    color: var(--dc-barra-texto);
+
+    .o_menu_systray {
+        gap: 2px;
+        padding-right: 8px;
+        align-items: center;
+        color: var(--dc-barra-texto);
+
+        > *, button, .o_nav_entry { color: var(--dc-barra-texto) !important; }
+        .fa, .oi, .o_user_menu img, svg { color: var(--dc-barra-texto); }
+        button:hover, .o_nav_entry:hover { background: rgba(255, 255, 255, .12) !important; }
+        button:focus-visible, a:focus-visible { outline: 2px solid var(--dc-naranja); outline-offset: -2px; box-shadow: none; }
+    }
+    > .o_menu_toggle { color: var(--dc-barra-texto) !important; }
+}
+
+.o_dcasa_topbar {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-left: 12px;
+}
+
+// --- Logo (sobre el ancho de la barra lateral) -----------------------------------------
+.o_dcasa_topbar .o_dcasa_barra_marca {
+    flex: none;
+    display: flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 6px;
+    border-radius: var(--dc-r-sm);
+    color: var(--dc-barra-texto);
+    text-decoration: none;
+
+    &:focus-visible { outline: 2px solid var(--dc-naranja); outline-offset: 2px; box-shadow: none; }
+
+    // El logo propio de la empresa va sobre una pastilla clara (no se sabe de qué color es).
+    &.o_dcasa_barra_marca_chip { background: var(--dc-blanco); padding: 4px 10px; }
+}
+
+.o_dcasa_topbar .o_dcasa_barra_logo {
+    display: block;
+    height: 28px;
+    width: auto;
+    max-width: 172px;
+    object-fit: contain;
+}
+
+.o_dcasa_barra_monograma { display: none; height: 30px; width: 30px; }
+
+// --- Buscador ------------------------------------------------------------------------------
+.o_dcasa_topbar .o_dcasa_barra_buscar {
+    flex: 0 1 560px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 38px;
+    margin: 0 auto 0 0;
+    padding: 0 8px 0 12px;
+    border: 1px solid var(--dc-barra-borde);
+    border-radius: 10px;
+    background: var(--dc-barra-campo);
+    color: var(--dc-barra-texto-2);
+    font-size: .875rem;
+    text-align: left;
+    transition: border-color var(--dc-transicion), background var(--dc-transicion);
+
+    .o_dcasa_ico { width: 18px; height: 18px; color: var(--dc-barra-texto-2); }
+    .o_dcasa_barra_buscar_texto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    kbd {
+        font: 500 .72rem/1 var(--dc-letra);
+        color: var(--dc-barra-texto-2);
+        background: transparent;
+        border: 1px solid var(--dc-barra-borde);
+        border-radius: 5px;
+        padding: 4px 6px;
+        box-shadow: none;
+    }
+
+    &:hover { border-color: var(--dc-barra-texto-2); }
+    &:focus-visible { outline: 2px solid var(--dc-naranja); outline-offset: 2px; box-shadow: none; }
+}
+
+// --- «+ Crear» y la campana ----------------------------------------------------------------
+.o_dcasa_topbar_acciones {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.o_dcasa_crear {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px 0 10px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--dc-naranja);
+    color: var(--dc-en-naranja);
+    font-size: .875rem;
+    font-weight: 600;
+    transition: background var(--dc-transicion);
+
+    .o_dcasa_ico { width: 18px; height: 18px; }
+    &:hover { background: var(--dc-naranja-puntero); color: var(--dc-en-naranja); }
+    &:active, &.show { background: var(--dc-naranja-pulsado); color: var(--dc-en-naranja); }
+    &:focus-visible { outline: 2px solid var(--dc-barra-texto); outline-offset: 2px; box-shadow: none; }
+}
+
+.o_dcasa_campana {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--dc-barra-texto);
+
+    &:hover, &.show { background: rgba(255, 255, 255, .16); color: var(--dc-barra-texto); }
+    &:focus-visible { outline: 2px solid var(--dc-naranja); outline-offset: 0; box-shadow: none; }
+}
+
+.o_dcasa_campana_cuenta {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    border-radius: 10px;
+    // El borde del color de la barra despega el contador del ícono.
+    border: 2px solid var(--dc-barra-fondo);
+    box-sizing: border-box;
+    background: var(--dc-barra-aviso);
+    color: #0F1E3D;
+    font-size: .66rem;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+}
+
+// --- Lo que se abre: «+ Crear» y las alertas --------------------------------------------------
+.o_dcasa_menu_crear,
+.o_dcasa_menu_alertas {
+    min-width: 240px;
+    padding: 6px;
+    border: 1px solid var(--dc-linea);
+    border-radius: var(--dc-r-md);
+    background: var(--dc-blanco);
+    box-shadow: var(--dc-sombra-2);
+    color: var(--dc-tinta);
+}
+
+.o_dcasa_crear_item,
+.o_dcasa_alerta {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 6px 10px !important;
+    border-radius: var(--dc-r-sm);
+    color: var(--dc-tinta) !important;
+    font-size: .875rem;
+
+    .o_dcasa_ico { color: var(--dc-tinta-3); }
+    &:hover, &:focus { background: var(--dc-perla) !important; }
+}
+
+.o_dcasa_menu_alertas { min-width: 300px; max-width: unquote("min(360px, calc(100vw - 16px))"); }
+
+.o_dcasa_alertas_titulo {
+    padding: 6px 10px 8px;
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--dc-tinta);
+}
+
+.o_dcasa_alertas_lista { list-style: none; margin: 0; padding: 0; }
+
+.o_dcasa_alerta {
+    justify-content: space-between;
+    .o_dcasa_alerta_nombre { flex: 1; min-width: 0; }
+}
+
+.o_dcasa_alerta_cuenta {
+    flex: none;
+    min-width: 26px;
+    padding: 2px 8px;
+    border-radius: var(--dc-r-pastilla);
+    background: var(--dc-salvia-claro);
+    border: 1px solid var(--dc-salvia-filo);
+    color: var(--dc-tinta);
+    font-size: .75rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.o_dcasa_alertas_vacio {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 10px 14px;
+    color: var(--dc-tinta-3);
+    font-size: .875rem;
+
+    .o_dcasa_ico { color: var(--dc-bien); }
+}
+
+// --- Barra recogida: el logo se vuelve el monograma ------------------------------------------
+@include media-breakpoint-up(md) {
+    // El logo ocupa el ancho de la barra lateral (menos la sangría), y el buscador arranca donde empieza el contenido.
+    .o_dcasa_topbar .o_dcasa_barra_marca { width: calc(var(--dc-barra-w) - 24px); }
+    body.o_dcasa_barra_colapsada .o_dcasa_topbar .o_dcasa_barra_marca { width: calc(var(--dc-barra-w-colapsada) - 24px); justify-content: center; }
+    body.o_dcasa_barra_colapsada .o_dcasa_barra_logo:not(:only-child) { display: none; }
+    body.o_dcasa_barra_colapsada .o_dcasa_barra_monograma { display: block; }
+    .o_dcasa_topbar { padding-left: 12px; gap: 0; }
+    .o_dcasa_topbar .o_dcasa_barra_buscar { margin-left: 16px; }
+}
+
+// --- Celular (< 768 px): tres rayas, monograma, lupa, «+», campana, la persona ----------------
+@include media-breakpoint-down(md) {
+    // Las tres rayas ya no van a la vista: «Más» de la barra de abajo abre el mismo menú (y no cabrían todos los íconos).
+    body.o_dcasa_con_barra .o_main_navbar > .o_menu_toggle { display: none !important; }
+    .o_dcasa_topbar { padding-left: 4px; gap: 0; }
+    .o_dcasa_topbar .o_dcasa_barra_marca { padding: 0 4px; }
+    .o_dcasa_topbar .o_dcasa_barra_logo:not(:only-child) { display: none; }
+    .o_dcasa_barra_monograma { display: block; }
+    .o_dcasa_topbar .o_dcasa_barra_buscar {
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        margin: 0 0 0 auto;
+        padding: 0;
+        justify-content: center;
+        border-color: transparent;
+        background: transparent;
+
+        .o_dcasa_barra_buscar_texto, kbd { display: none; }
+        .o_dcasa_ico { width: 22px; height: 22px; color: var(--dc-barra-texto); }
+    }
+    .o_dcasa_crear { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 12px; background: transparent; color: var(--dc-barra-texto); .o_dcasa_ico { width: 22px; height: 22px; } .o_dcasa_crear_texto { display: none; } &:hover { background: rgba(255,255,255,.12); color: var(--dc-barra-texto); } }
+    .o_dcasa_campana { width: 44px; height: 44px; .o_dcasa_ico { width: 22px; height: 22px; } }
+    .o_dcasa_campana_cuenta { top: 5px; right: 3px; }
+}
+
+// Tableta (768–991 px): «Crear» queda solo con el signo + para que el buscador respire.
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .o_dcasa_crear { padding: 0 10px; .o_dcasa_crear_texto { display: none; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_dcasa_topbar * { transition: none !important; }
+}
