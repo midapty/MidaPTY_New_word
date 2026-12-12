@@ -470,6 +470,9 @@ class SaleOrder(models.Model):
                 orden._dcasa_ce_escribir(dcasa_contra_entrega=False, dcasa_contra_entrega_por_confirmar=False)
 
     def action_confirm(self):
+        # Quien confirma tiene que poder escribir el pedido: se comprueba ANTES de la revalidación, que cancela pagos y
+        # quita marcas con sudo (si no, esa parte correría para cualquiera y solo Odoo, más abajo, lo frenaría).
+        self.check_access('write')
         # Antes del super: Odoo pone el pedido en «sale» ANTES de llamar a ``_action_confirm``.
         self._dcasa_contra_entrega_revalidar()
         return super().action_confirm()
@@ -496,6 +499,9 @@ class StockPicking(models.Model):
                     'contra entrega» en el pedido antes de despachar.', orden.name))
 
     def button_validate(self):
+        # El permiso primero: el aviso de abajo nombra el pedido (se lee con sudo) y no es para quien no puede tocar
+        # esta entrega.
+        self.check_access('write')
         self._dcasa_exigir_contra_entrega_confirmada()
         return super().button_validate()
 
