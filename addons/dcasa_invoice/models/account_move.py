@@ -19,9 +19,6 @@ PARAMETRO_MESES_VIEJO = 'dcasa_invoice.abono_meses'
 # (0.25 = la cuarta parte): ``dcasa_invoice.anticipo_minimo``. PENDIENTE: sin valor no hay mínimo. Menos que eso, solo
 # Gerencia. Ya no hay cifra de fábrica.
 PARAMETRO_ANTICIPO_MINIMO = 'dcasa_invoice.anticipo_minimo'
-# SOLO para ``dcasa_zona_ataque`` (cierre de casos), que todavía la importa y está fuera de este paquete: pasarlo al
-# parámetro de arriba. NADA de dcasa_invoice la usa ya.
-ANTICIPO_MINIMO = 0.5
 
 
 def anticipo_minimo(env):
