@@ -172,7 +172,7 @@ const NORMALES: string[] = [
   "No compres en otro lado sin comparar medidas.",
   "Los muebles de la competencia son peores.",
   "La mesa mide 100 x 60 cm y pesa 25 kg.",
-  "Código DC-K7M4PX.",
+  "Código MP-K7M4PX.",
   "Tu cotización es la S00123.",
   "Número de pedido S00042 listo para entrega.",
   "Llámanos al 507-6000-0001.",

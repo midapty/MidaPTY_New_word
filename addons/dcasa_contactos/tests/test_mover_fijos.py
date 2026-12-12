@@ -22,7 +22,7 @@ class TestMoverFijos(TransactionCase):
         cls.lleno = Partner.create({'name': 'CLIENTE PRUEBA FIJO LLENO', 'phone': '234-5679',
                                     'dcasa_telefono_fijo': '+507 734-0001'})
         cls.socio = Partner.create({'name': 'SOCIO PRUEBA FIJO', 'phone': '234-5680',
-                                    'dcasa_socio_codigo': 'DCAPRB001'})
+                                    'dcasa_socio_codigo': 'MIDPRB001'})
         cls.usuario = new_test_user(cls.env, login='usuario_fijo_prueba', groups='base.group_user')
         cls.usuario.partner_id.with_context(**SIN).phone = '234-5681'
 

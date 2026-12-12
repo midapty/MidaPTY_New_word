@@ -5950,14 +5950,14 @@
    "categoria": "productos",
    "grupo": "Catálogo",
    "titulo": "Encontrar un producto por el código que le dio el cliente",
-   "logras": "El cliente ve un código como DC-K7M4PX en la ficha de la tienda y en su mensaje de WhatsApp. Escríbelo en el buscador de Productos (o en el campo Producto de una cotización) y aparece el producto. Es distinto de la referencia del proveedor, que el cliente no ve.",
+   "logras": "El cliente ve un código como MP-K7M4PX en la ficha de la tienda y en su mensaje de WhatsApp. Escríbelo en el buscador de Productos (o en el campo Producto de una cotización) y aparece el producto. Es distinto de la referencia del proveedor, que el cliente no ve.",
    "destino": {
     "menu": "sale.menu_product_template_action"
    },
    "palabras": [
     "codigo del cliente",
     "codigo publico",
-    "DC-",
+    "MP-",
     "buscar por codigo",
     "referencia del cliente"
    ]
@@ -6086,7 +6086,7 @@
    "categoria": "facturar",
    "grupo": "Documentos",
    "titulo": "Mostrar el código público de los productos en la factura y la cotización",
-   "logras": "En la columna «Código» sale el código que ve el cliente (DC-K7M4PX) en lugar del código del proveedor.",
+   "logras": "En la columna «Código» sale el código que ve el cliente (MP-K7M4PX) en lugar del código del proveedor.",
    "destino": null,
    "nota": "Ajustes › Empresas › Tommalo, pestaña «Documentos Tommalo»: marca «Mostrar el código público de los productos en la factura y la cotización, en lugar del código del proveedor». Viene apagado: apagado, todo sale como siempre. Los productos sin código público (flete, servicios) quedan en blanco.",
    "palabras": [

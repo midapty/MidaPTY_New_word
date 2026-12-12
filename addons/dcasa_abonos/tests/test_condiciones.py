@@ -4,7 +4,7 @@ Lo pidió la dueña (16 oct 2026): imprimir la hoja de condiciones que la tienda
 con la marca de las facturas, con el código del producto. Lo que se comprueba:
 
 * El texto inicial es la hoja transcrita, se escribe una sola vez y no pisa lo que el administrador cambie o borre.
-* El informe trae las dos copias, el código público (DC-…) en la del cliente y la referencia del proveedor SOLO en la
+* El informe trae las dos copias, el código público (MP-…) en la del cliente y la referencia del proveedor SOLO en la
   de la empresa; las fechas, el total, lo abonado y el saldo salen de ``_dcasa_estado_abono``.
 * Vacío, no se imprime; sin pagos (o si no es una factura de cliente publicada), un error que se entiende.
 * Cada copia cabe en UNA hoja (comprobado con el PDF de verdad): con muchos productos solo se achica la tabla; en una
@@ -379,7 +379,7 @@ class TestHojaDeCondiciones(DocumentosDePrueba):
         factura = self.factura_completa(abono=100.0)
         _arbol, copias = self._hoja(factura)
         jabon, lampara = self.jabon.dcasa_codigo_publico, self.lampara.dcasa_codigo_publico
-        self.assertTrue(jabon.startswith('DC-') and lampara.startswith('DC-'))
+        self.assertTrue(jabon.startswith('MP-') and lampara.startswith('MP-'))
 
         cliente = copias['cliente']
         codigos = [_texto(td) for td in cliente.xpath('.//td[@name="dcasa_td_codigo"]')]

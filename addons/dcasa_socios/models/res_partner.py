@@ -82,7 +82,7 @@ class ResPartner(models.Model):
     # todavía no la reclamó, y sus puntos corren igual.
     dcasa_socio_codigo = fields.Char(
         string='Código de socio', readonly=True, copy=False, index='btree_not_null',
-        help="Su identificador en el programa y su código para invitar (DCA + 6).")
+        help="Su identificador en el programa y su código para invitar (MID + 6).")
     dcasa_celular = fields.Char(
         string='Celular del programa', copy=False, index='btree_not_null',
         help='Ocho dígitos nacionales. Es la llave del socio: un celular, una ficha.')

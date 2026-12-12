@@ -81,7 +81,7 @@ class TestFeedContenido(MetaComun, TransactionCase):
         self.assertEqual(fila['custom_label_0'], 'habitacion_de_ninos')
         self.assertEqual(fila['custom_label_1'], '')
         self.assertEqual(fila['custom_label_3'], '100_a_300')
-        self.assertRegex(fila['custom_label_4'], r'^DC-[A-Z0-9]{6}$')
+        self.assertRegex(fila['custom_label_4'], r'^MP-[A-Z0-9]{6}$')
         self.assertEqual(fila['custom_label_4'], self.lampara.dcasa_codigo_publico)
 
     def test_precio_con_dos_decimales_y_extra_de_la_variante(self):
@@ -143,7 +143,7 @@ class TestFeedContenido(MetaComun, TransactionCase):
                 with self.subTest(columna):
                     self.assertRegex(fila[columna], ETIQUETA)
                     self.assertLessEqual(len(fila[columna]), 100)
-            self.assertTrue(fila['custom_label_4'].startswith('DC-'))
+            self.assertTrue(fila['custom_label_4'].startswith('MP-'))
         self.assertEqual(filas[str(self.mini.id)]['custom_label_1'], 'navidad_ninos_2026')
         self.assertEqual(filas[str(self.grande.id)]['custom_label_1'], 'navidad_ninos_2026')
         self.assertEqual(filas[str(self.lampara.product_variant_id.id)]['custom_label_1'], '')

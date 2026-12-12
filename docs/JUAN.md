@@ -645,7 +645,7 @@ Entrada: `env.DCASA.fetch("https://dcasa/dcasa/juan/v1/…")` por **service bind
   novedades en los últimos 3 días, el texto de Odoo con el asunto, cuándo le salió y los productos que llevaba (sin
   precios, hasta 600 letras). Si no, la clave no va. **El Worker la guarda con el resto del estado de cada respuesta**
   (sin ella, la borra) y la pone en el contexto del chat como un dato de Odoo, no una orden: Juan reconoce el correo
-  con naturalidad, pregunta qué le interesó, no repite el código «DCN-…» y los precios los da la herramienta de
+  con naturalidad, pregunta qué le interesó, no repite el código «MPN-…» y los precios los da la herramienta de
   siempre. Detalle: [CAMILA.md](CAMILA.md) §3.9.
 - `permiso_correo` (2026-11-06, `dcasa_camila`, etapa 1b, decisión de la dueña: las novedades se activan solas al
   agregar el correo): «activo» (le llegan: si dice que no, claro o con dudas, Juan llama a `no_quiere_novedades`),

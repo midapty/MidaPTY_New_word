@@ -143,10 +143,10 @@ def puntuar(consulta, nombre, codigo, extra=''):
         return 0
     n_nombre, n_codigo, n_extra = normalizar(nombre), normalizar(codigo), normalizar(extra)
     codigos = n_codigo.split()
-    publico = normalizar_codigo_publico(consulta)   # «dck7m4px» es «DC-K7M4PX»
+    publico = normalizar_codigo_publico(consulta)   # «mpk7m4px» es «MP-K7M4PX»
     if (normalizar(consulta).strip() in codigos and n_codigo.strip()) or (publico and publico.lower() in codigos):
         return 1000
-    # El código público (DC-K7M4PX) es al azar: solo cuenta entero. Un pedazo suyo («zz», «tv») no significa nada
+    # El código público (MP-K7M4PX) es al azar: solo cuenta entero. Un pedazo suyo («zz», «tv») no significa nada
     # y se colaría en cualquier búsqueda corta.
     n_parcial = ' '.join(c for c in codigos if not es_codigo_publico(c.upper()))
     puntos = 0

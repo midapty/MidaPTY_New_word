@@ -29,7 +29,7 @@ Módulo raíz del ERP de Tommalo.
   Telegram (canal de Brian, vía dcasa_seguridad) y apagado de las acciones planificadas
   de Odoo que no aplican a la tienda.
 """,
-    'version': '19.0.1.13.0',
+    'version': '19.0.1.14.0',
     'category': 'Hidden',
     'author': "Tommalo",
     'website': 'https://tommalo.example',

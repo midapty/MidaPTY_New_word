@@ -22,7 +22,7 @@ El recorrido de una búsqueda (``dcasa.buscar.foto._dcasa_buscar``):
 5. **Comprobantes y cédulas no se buscan**: tipo ``comprobante``/``identidad`` o cualquier señal de pago o de
    identidad → ``documento``. Lo que no es un producto → ``otra``.
 6. **Búsqueda, solo entre lo publicado** (``website._dcasa_dominio_publicado``, como el «Agregar» de un clic): primero
-   por el código leído (el código público ``DC-…`` o la referencia, exacta: las mismas reglas que la búsqueda de Juan);
+   por el código leído (el código público ``MP-…`` o la referencia, exacta: las mismas reglas que la búsqueda de Juan);
    si no, por categoría y medida (las mismas palabras y la misma puntuación que ``buscar_productos`` de Juan). Si no hay
    nada: ``nada``.
 
@@ -357,7 +357,7 @@ class DcasaBuscarFoto(models.AbstractModel):
         if not publicadas:
             return Plantilla.browse(), False
         Juan = self.env['brian.herramientas']
-        # Por código: el público (DC-…) o la referencia exacta, con la misma regla que la búsqueda de Juan.
+        # Por código: el público (MP-…) o la referencia exacta, con la misma regla que la búsqueda de Juan.
         por_codigo = Plantilla.browse()
         for codigo in lectura['codigos']:
             por_codigo |= Juan._j_plantilla_por_codigo(codigo, publicadas.sudo())

@@ -61,7 +61,7 @@ class TestDatosDelProgramaProtegidos(SociosCommon):
         antes = self.foto()
         ahora = fields.Datetime.to_string(fields.Datetime.now())
         intentos = (
-            {'dcasa_socio_codigo': 'DCAHACK22'}, {'dcasa_socio_codigo': False},
+            {'dcasa_socio_codigo': 'MIDHACK22'}, {'dcasa_socio_codigo': False},
             {'dcasa_terminos_aceptados_en': ahora}, {'dcasa_terminos_version': 9},
             {'dcasa_intentos_fallidos': 0}, {'dcasa_bloqueado_hasta': False}, {'dcasa_ultimo_fallo_en': False},
             {'dcasa_pin_temporal': True}, {'dcasa_creado_por': 'otra'}, {'dcasa_pin_cambiado_en': ahora},
@@ -134,14 +134,14 @@ class TestDatosDelProgramaProtegidos(SociosCommon):
     def test_un_contacto_nuevo_no_nace_con_datos_del_programa(self):
         Partner = self.env['res.partner'].with_user(self.vendedora)
         ahora = fields.Datetime.to_string(fields.Datetime.now())
-        for valores in ({'dcasa_socio_codigo': 'DCAHACK33'}, {'dcasa_terminos_aceptados_en': ahora},
+        for valores in ({'dcasa_socio_codigo': 'MIDHACK33'}, {'dcasa_terminos_aceptados_en': ahora},
                         {'dcasa_socio_estado': 'suspendido'}, {'dcasa_celular': '6400-1050'},
                         {'dcasa_creado_por': 'qr'}, {'dcasa_intentos_fallidos': 3}):
             with self.subTest(valores=valores), self.assertRaises(AccessError):
                 Partner.create({'name': 'Contacto Con Trampa', **valores})
         # Tampoco con un ``default_*`` del contexto, que llega por RPC.
         with self.assertRaises(AccessError):
-            Partner.with_context(default_dcasa_socio_codigo='DCAHACK44').create({'name': 'Contacto Con Contexto'})
+            Partner.with_context(default_dcasa_socio_codigo='MIDHACK44').create({'name': 'Contacto Con Contexto'})
         self.assertFalse(self.env['res.partner'].search([('name', 'like', 'Contacto Con')]))
         # Lo de siempre sigue igual: un contacto con su teléfono (lo que la pantalla manda de más no molesta).
         nuevo = Partner.create({'name': 'Contacto Normal', 'phone': '6400-1051', 'dcasa_socio_estado': 'activo',
@@ -267,7 +267,7 @@ class TestAccesoEnLaWeb(HttpCase):
         vendedor._dcasa_afiliar_vendedor('externo', None, autor='prueba', acepto_terminos=True)
         self.assertTrue(vendedor.dcasa_vendedor_codigo)
         self.assertEqual(vendedor.dcasa_saldo, 0, 'Sin puntos de socio ni compras: antes se reclamaba sin prueba')
-        for codigo in ('', vendedor.dcasa_vendedor_codigo, 'DCA222222'):
+        for codigo in ('', vendedor.dcasa_vendedor_codigo, 'MID222222'):
             with self.subTest(codigo=codigo):
                 respuesta = self.registrar(codigo=codigo)
                 self.assertEqual(self.aviso(respuesta), YA_ESTA)
@@ -321,7 +321,7 @@ class TestAccesoEnLaWeb(HttpCase):
         duplicada = self.Partner.create({'name': 'Duplicada Uno', 'phone': '6500-2005'})
         self.Partner.with_context(dcasa_sin_duplicados=True).create({'name': 'Duplicada Dos', 'phone': '6500-2005'})
         avisos = set()
-        for celular, codigo in (('6500-2001', ''), ('6500-2002', ''), ('6500-2002', 'DCA222222'), ('6500-2003', ''),
+        for celular, codigo in (('6500-2001', ''), ('6500-2002', ''), ('6500-2002', 'MID222222'), ('6500-2003', ''),
                                 ('6500-2004', ''), ('6500-2005', '')):
             respuesta = self.registrar(celular=celular, codigo=codigo)
             avisos.add(self.aviso(respuesta))

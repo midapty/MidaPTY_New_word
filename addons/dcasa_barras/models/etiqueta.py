@@ -1,6 +1,6 @@
 """Etiquetas numeradas: un rollo de códigos del proveedor de etiquetas, cada número asignado a un producto.
 
-Un rollo trae códigos que todavía no son de nadie (``DC0001``, ``DC0002``…). Se pega la etiqueta en la pieza de
+Un rollo trae códigos que todavía no son de nadie (``MP0001``, ``MP0002``…). Se pega la etiqueta en la pieza de
 exhibición o en la caja y, en el Escáner › Asignar, se escanea la etiqueta y se elige el producto: ese número queda como
 el código de barras del producto. Si el producto cambia, se pega otra etiqueta y se asigna: el número viejo queda
 **retirado** y avisa si alguien lo escanea.
@@ -13,7 +13,7 @@ Reglas (docs/BARRAS.md):
 * Cada cambio del código de barras de un producto queda en un historial que no se edita ni se borra (qué número, de qué
   producto, quién y cuándo), **venga de donde venga**: del Escáner, de la ficha del producto o de la asignación desde la
   referencia (``models/product.py``).
-* Los números se guardan en mayúsculas (un lector con las mayúsculas invertidas escribe ``dc0001``); la búsqueda no
+* Los números se guardan en mayúsculas (un lector con las mayúsculas invertidas escribe ``mp0001``); la búsqueda no
   distingue mayúsculas.
 """
 from odoo import api, fields, models, tools

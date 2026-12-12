@@ -98,7 +98,7 @@ class TestDisenoDeLaCampana(DisenoComun):
         fotos = arbol.xpath("//a[contains(@class, 'o_camila_producto_enlace')]")
         self.assertEqual(len(ver), len(fotos))
         self.assertTrue(ver)
-        self.assertTrue(all('utm_campaign=DCN-' in a.get('href') for a in ver))
+        self.assertTrue(all('utm_campaign=MPN-' in a.get('href') for a in ver))
         self.assertEqual([a.get('href') for a in ver], [a.get('href') for a in fotos])
         self.assertEqual({a.text_content() for a in ver}, {'Ver este producto'})
 

@@ -230,7 +230,7 @@ class BrianHerramientasClientes(models.AbstractModel):
         descripcion='Puntos de un socio Tommalo (la suma de su libro de puntos) y sus últimos movimientos.',
         parametros={'cliente': PARAM_CLIENTE}, requeridos=['cliente'],
         nivel='lectura', categoria='clientes', grupos=INTERNO,
-        ejemplos=['¿cuántos puntos tiene Ana?', 'puntos del socio DCA7K2M9P'],
+        ejemplos=['¿cuántos puntos tiene Ana?', 'puntos del socio MID7K2M9P'],
     )
     def _h_saldo_puntos(self, cliente):
         partner = self._b_contacto(cliente, 'socio').commercial_partner_id

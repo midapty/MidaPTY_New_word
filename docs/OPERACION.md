@@ -958,7 +958,7 @@ y `wizard/impresion_paquete.py`; pruebas: `tests/test_abono_papel.py` y `TestOfe
 
 **Condiciones de abono (`dcasa_abonos`, pedido de la dueña, 2026-10-17).** La hoja que la tienda ya entregaba en papel,
 impresa con la marca de las facturas en **dos hojas por factura**: **COPIA CLIENTE** (la firma y se la lleva el cliente)
-y **COPIA EMPRESA** (se queda la tienda; además del código público DC-… lleva la referencia interna). Cada una con el
+y **COPIA EMPRESA** (se queda la tienda; además del código público MP-… lleva la referencia interna). Cada una con el
 cliente y su cédula/RUC si la ficha la tiene, el número de factura, inicio y vencimiento del abono, los muebles, total,
 abonado y saldo (de `_dcasa_estado_abono`), las condiciones numeradas y las rayas de FIRMA DEL CLIENTE y NÚMERO DE
 CÉDULA. El texto es la versión 1 de la hoja (7 condiciones) y se cambia en Ajustes › Empresas › «Documentos D'CASA»,

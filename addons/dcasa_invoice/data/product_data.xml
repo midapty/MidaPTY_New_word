@@ -6,13 +6,13 @@
              escribe en la línea) y las condiciones de entrega las redacta la dueña en la empresa.
              El impuesto es el que Odoo pone por defecto a cualquier producto nuevo; la contadora
              decide si el transporte lleva ITBMS. La tienda web usa su propio producto «Entrega»
-             (DCASA-ENTREGA), que este módulo también reconoce como flete. -->
+             (MID-ENTREGA), que este módulo también reconoce como flete. -->
         <record id="categ_flete" model="product.category">
             <field name="name">Flete y envío</field>
         </record>
         <record id="product_flete" model="product.product">
             <field name="name">Flete / envío a domicilio</field>
-            <field name="default_code">DCASA-FLETE</field>
+            <field name="default_code">MID-FLETE</field>
             <field name="type">service</field>
             <field name="categ_id" ref="categ_flete"/>
             <field name="invoice_policy">order</field>

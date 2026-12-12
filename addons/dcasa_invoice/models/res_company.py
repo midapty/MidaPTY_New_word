@@ -61,7 +61,7 @@ class ResCompany(models.Model):
         string='Mostrar el código público de los productos en la factura y la cotización, en lugar del código '
                'del proveedor', default=False,
         help='En la columna «Código» de la factura, la nota de crédito, la cotización y la nota de entrega sale el '
-             'código público del producto (DC-K7M4PX, el mismo que ve el cliente en la tienda) en lugar de la '
+             'código público del producto (MP-K7M4PX, el mismo que ve el cliente en la tienda) en lugar de la '
              'referencia del proveedor. Los productos sin código público (flete, servicios) quedan en blanco. '
              'Además, las cotizaciones y facturas NUEVAS ya no guardan la referencia del proveedor en el nombre de '
              'la línea. Apagado, todo sale exactamente como siempre.')

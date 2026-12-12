@@ -429,7 +429,7 @@ class TestRevisionAccesoWeb(HttpCase):
         sin_pin = self.socia('Sin Pin Con Codigo', '6870-0003', 'sin.pin.codigo@example.com', con_pin=False)
         self.assertTrue(con_historia.dcasa_socio_codigo and sin_pin.dcasa_socio_codigo)
         for celular in ('6870-0001', '6870-0003'):
-            for codigo in ('ñandú', 'DCA²²²²²²', 'DCAXXXXXX', ''):
+            for codigo in ('ñandú', 'MID²²²²²²', 'MIDXXXXXX', ''):
                 with self.subTest(celular=celular, codigo=codigo):
                     respuesta = self.registrar(celular, codigo=codigo)
                     self.assertEqual(respuesta.status_code, 200)

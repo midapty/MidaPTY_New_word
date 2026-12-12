@@ -1,5 +1,5 @@
-"""El código público (DC-K7M4PX, el que ve el cliente) también lo encuentra el Escáner, sin chocar con las etiquetas
-numeradas del rollo (DC0001…, ver docs/BARRAS.md)."""
+"""El código público (MP-K7M4PX, el que ve el cliente) también lo encuentra el Escáner, sin chocar con las etiquetas
+numeradas del rollo (MP0001…, ver docs/BARRAS.md)."""
 from odoo import Command
 from odoo.tests import tagged
 
@@ -11,7 +11,7 @@ class TestBuscarPorCodigoPublico(BarrasCommon):
 
     def test_el_codigo_que_dice_el_cliente_encuentra_el_producto(self):
         codigo = self.lampara.dcasa_codigo_publico
-        self.assertRegex(codigo, r'^DC-[2-9B-Z]{6}$')
+        self.assertRegex(codigo, r'^MP-[2-9B-Z]{6}$')
         for escrito in (codigo, codigo.lower(), codigo.replace('-', ''), codigo.replace('-', '_'), f'\r\n{codigo}\n'):
             r = self.Barras.buscar(escrito)
             self.assertEqual((r['resultado'], r['forma']), ('ok', 'codigo_publico'), escrito)
@@ -32,17 +32,17 @@ class TestBuscarPorCodigoPublico(BarrasCommon):
 
     def test_no_se_confunde_con_las_etiquetas_del_rollo(self):
         """Una etiqueta del rollo es el código de barras de un producto: gana el código de barras exacto."""
-        self.zapatera.barcode = 'DC0001'
-        r = self.Barras.buscar('DC0001')
+        self.zapatera.barcode = 'MP0001'
+        r = self.Barras.buscar('MP0001')
         self.assertEqual((r['resultado'], r['forma']), ('ok', 'codigo_de_barras'))
         self.assertEqual(r['productos'][0]['id'], self.zapatera.id)
-        self.assertEqual(self.Barras.buscar('dc0001')['productos'][0]['id'], self.zapatera.id)
+        self.assertEqual(self.Barras.buscar('mp0001')['productos'][0]['id'], self.zapatera.id)
         # Y un número del rollo que nadie ha asignado no cae en ningún código público.
-        self.assertEqual(self.Barras.buscar('DC0999')['resultado'], 'no_encontrado')
-        self.assertEqual(self.Barras.buscar('DC999999')['resultado'], 'no_encontrado')
+        self.assertEqual(self.Barras.buscar('MP0999')['resultado'], 'no_encontrado')
+        self.assertEqual(self.Barras.buscar('MP999999')['resultado'], 'no_encontrado')
 
     def test_un_codigo_publico_que_no_existe_o_esta_mal_escrito(self):
-        for escrito in ('DC-BCDFGH', 'DC-BCDFG', 'DC-ABCDEF', 'DC-'):
+        for escrito in ('MP-BCDFGH', 'MP-BCDFG', 'MP-ABCDEF', 'MP-'):
             self.assertEqual(self.Barras.buscar(escrito)['resultado'], 'no_encontrado', escrito)
 
     def test_de_un_producto_archivado_no_sale_en_consultar(self):

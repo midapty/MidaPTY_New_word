@@ -16,7 +16,7 @@ Puesto al día el 2026-10-17. Es el **Paquete 1** del diseño de Meta (catálogo
   - los que tienen **precio cero**.
 - El **precio** es el mismo que se ve en la página del producto: hoy **sin ITBMS** (la web dice «+ ITBMS»).
 - Nunca van la referencia del proveedor, el código de barras, el costo ni nada interno. Sí va el **código público**
-  (DC-…), el mismo que el cliente ve en la tienda.
+  (MP-…), el mismo que el cliente ve en la tienda.
 - Con las **campañas** («Navidad», «Regreso a clases»…) marcas varios productos a la vez y en Meta armas con ellas el
   grupo de productos que se anuncia.
 
@@ -112,7 +112,7 @@ image_link, additional_image_link, brand, product_type, custom_label_0 … custo
 | `custom_label_1` | El código de la campaña (vacío si no tiene o si la campaña está archivada) |
 | `custom_label_2` | `disponible` / `pocas` (5 o menos: la regla de Juan, de la tienda y del Escáner, `dcasa_base/disponibilidad.py`) / `agotado`, según `dcasa_stock`; sin control de inventario (combos), `disponible`. Mientras el inventario no esté confirmado no se usa para anuncios; se emite igual |
 | `custom_label_3` | Franja de precio con los mismos cortes de los filtros de Productos: `hasta_100`, `100_a_300`, `300_a_600`, `mas_de_600` (una prueba lo compara) |
-| `custom_label_4` | El código público `DC-…`, en mayúsculas, tal como lo ve el cliente |
+| `custom_label_4` | El código público `MP-…`, en mayúsculas, tal como lo ve el cliente |
 
 Las etiquetas 0 a 3 son solo `[a-z0-9_]`, ≤ 100: los filtros de conjuntos de Meta no admiten tildes ni eñes.
 

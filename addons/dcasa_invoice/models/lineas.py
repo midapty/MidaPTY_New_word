@@ -8,7 +8,7 @@
 Qué es «flete / envío» (en este orden; basta con una):
 1. El producto está en la categoría «Flete y envío» (``dcasa_invoice.categ_flete``) o en
    una hija suya.
-2. Su referencia interna es ``DCASA-FLETE`` (producto de este módulo) o ``DCASA-ENTREGA``
+2. Su referencia interna es ``MID-FLETE`` (producto de este módulo) o ``MID-ENTREGA``
    (el que usa la tienda web para las entregas).
 3. Es el producto de un transportista (``delivery.carrier``), si el módulo está instalado.
 
@@ -19,7 +19,7 @@ servicio, pero se queda entre los productos porque es un descuento, no algo que 
 """
 import re
 
-CODIGOS_FLETE = ('DCASA-FLETE', 'DCASA-ENTREGA')
+CODIGOS_FLETE = ('MID-FLETE', 'MID-ENTREGA')
 XMLID_CATEGORIA_FLETE = 'dcasa_invoice.categ_flete'
 
 _CODIGO_DELANTE = re.compile(r'^\s*\[(?P<codigo>[^\]]+)\]\s*')
@@ -79,7 +79,7 @@ def quitar_nombre_repetido(descripcion, nombres):
 
 def codigo_a_imprimir(empresa, producto, codigo_del_proveedor):
     """Lo que va en la columna «Código»: el del proveedor de siempre o, si la empresa enciende «Mostrar el código
-    público…», el código público del producto (DC-K7M4PX). Sin código público (flete, servicios, líneas sin producto)
+    público…», el código público del producto (MP-K7M4PX). Sin código público (flete, servicios, líneas sin producto)
     queda vacío: nunca se muestra el del proveedor con el interruptor encendido."""
     if not empresa.dcasa_mostrar_codigo_publico:
         return codigo_del_proveedor

@@ -451,7 +451,7 @@ class TestCarruselPortada(HttpCase):
     # ------------------------------------------------------------------ nace con los productos de CARRUSEL_INICIAL
 
     # Códigos públicos de PRUEBA con que se parchea CARRUSEL_INICIAL (en la base de Tommalo va vacío).
-    CODIGOS_DE_PRUEBA = ('DC-TTTT22', 'DC-TTTT33', 'DC-TTTT44', 'DC-TTTT55', 'DC-TTTT66', 'DC-TTTT77')
+    CODIGOS_DE_PRUEBA = ('MP-TTTT22', 'MP-TTTT33', 'MP-TTTT44', 'MP-TTTT55', 'MP-TTTT66', 'MP-TTTT77')
 
     def _crema_con_codigo(self, codigo):
         """Una crema publicada, con foto, con el código público ``codigo`` (el código solo se da al crear)."""

@@ -25,7 +25,7 @@ const HOSTS = ["tommalo.example", "www.tommalo.example"];
 
 const COMBO = {
   nombre: "Combo de la Oferta de Prueba",
-  colchones: [{ nombre: "Colchón Prueba King", codigo: "DC-COLK01", producto_id: 902, disponibilidad: "disponible", cotizable: true }],
+  colchones: [{ nombre: "Colchón Prueba King", codigo: "MP-COLK01", producto_id: 902, disponibilidad: "disponible", cotizable: true }],
   precio: 400,
   precio_texto: "$400.00 + ITBMS",
   precio_con_itbms_texto: "$428.00",
@@ -35,7 +35,7 @@ const COMBO = {
 const CAMA = {
   producto_id: 901,
   plantilla_id: 801,
-  codigo: "DC-CAMK01",
+  codigo: "MP-CAMK01",
   nombre: "Cama Prueba King",
   precio: 90,
   precio_texto: "$90.00 + ITBMS (precio de Oferta de Prueba Larguísima; el normal es $110.00)",

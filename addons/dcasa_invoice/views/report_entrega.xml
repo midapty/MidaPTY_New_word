@@ -3,7 +3,7 @@
     <!-- Nota de entrega (la ve el cliente al retirar; también sale en «Imprimir documentos»).
          Con los interruptores de la empresa APAGADOS no cambia nada. Encendidos:
          * «Mostrar el código QR…»: un QR pequeño de uso interno al final.
-         * «Mostrar el código público…»: cada producto sale como «[DC-K7M4PX] Nombre», sin la referencia del proveedor
+         * «Mostrar el código público…»: cada producto sale como «[MP-K7M4PX] Nombre», sin la referencia del proveedor
            (ni en el nombre ni en la descripción de la entrega). Se hace una sola vez, al armar ``o``: de ahí cuelgan todos
            los productos del documento (ver models/product.py y models/stock.py). -->
     <template id="report_delivery_document_dcasa" inherit_id="stock.report_delivery_document">

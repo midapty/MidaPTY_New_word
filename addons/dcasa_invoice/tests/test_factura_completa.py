@@ -118,7 +118,7 @@ class TestFacturaCompleta(TransactionCase):
     def test_producto_flete_sin_precio_inventado(self):
         self.assertEqual(self.flete.list_price, 0)
         self.assertFalse(self.flete.description_sale, 'Las condiciones de entrega las redacta la dueña')
-        self.assertEqual(self.flete.default_code, 'DCASA-FLETE')
+        self.assertEqual(self.flete.default_code, 'MID-FLETE')
         self.assertEqual(self.flete.categ_id, self.env.ref('dcasa_invoice.categ_flete'))
 
     # --- Cabecera ------------------------------------------------------------------------

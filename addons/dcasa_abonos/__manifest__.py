@@ -7,7 +7,7 @@ de Tommalo (dcasa_invoice):
 
 * Dos páginas por factura: **COPIA CLIENTE** y **COPIA EMPRESA**. Cada una con el cliente (y su cédula o RUC si la
   ficha la tiene), el número de factura, la fecha de inicio del abono y la de vencimiento, los productos con su código
-  público (DC-…) y su descripción (la copia de la empresa, además, con la referencia del proveedor), el total, lo
+  público (MP-…) y su descripción (la copia de la empresa, además, con la referencia del proveedor), el total, lo
   abonado y el saldo, las condiciones numeradas y las rayas para la firma y la cédula del cliente.
 * Cada copia cabe en UNA hoja carta (sin «Página 1 / 2» en el pie: cada una se entrega sola). Con muchos productos solo
   se achica la tabla de los productos, lo justo; en una factura enorme la lista se corta y la hoja dice cuántos

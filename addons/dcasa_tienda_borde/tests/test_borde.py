@@ -37,7 +37,7 @@ class TestSesionPersonal(TransactionCase):
         # Lo que website_sale y dcasa_socios guardan a cualquier anónimo que pasa por la tienda.
         self.assertFalse(sesion_personal(_sesion(
             website_sale_current_pl=1, fiscal_position_id=False, website_sale_pricelist_time=1.0,
-            dcasa_padrino='DCA7K3M9Q', _trace_disable=True)))
+            dcasa_padrino='MID7K3M9Q', _trace_disable=True)))
         # Valores vacíos de claves personales (carrito vaciado tras pagar) tampoco.
         self.assertFalse(sesion_personal(_sesion(sale_order_id=None, website_sale_cart_quantity=0)))
 

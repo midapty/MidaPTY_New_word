@@ -52,7 +52,7 @@ class SaleOrder(models.Model):
         'res.partner', string='Invitado por', copy=False, index='btree_not_null',
         compute='_compute_dcasa_referido_por_id', store=True, readonly=False, precompute=True,
         domain="[('dcasa_socio_codigo', '!=', False)]",
-        help='Quién invitó a este cliente (escribe su código DCA… o su nombre). Solo se registra si el '
+        help='Quién invitó a este cliente (escribe su código MID… o su nombre). Solo se registra si el '
              'cliente todavía no tiene padrino y no ha comprado con puntos; después no se cambia nunca.')
     dcasa_padrino_fijo = fields.Boolean(compute='_compute_dcasa_padrino_fijo')
 

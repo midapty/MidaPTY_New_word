@@ -43,9 +43,9 @@ const DIA = Date.UTC(2026, 10, 13, 16, 0); // viernes, 11:00 en Panamá: dentro 
 const NOCHE = Date.UTC(2026, 10, 14, 3, 0); // viernes, 22:00 en Panamá: fuera del horario
 
 export const PRODUCTOS = {
-  difusor: { producto_id: 456, plantilla_id: 123, codigo: "DC-K7M4PX", nombre: "Difusor de prueba", precio: 278, precio_texto: "$278.00 + ITBMS", mas_itbms: true, disponibilidad: "disponible", medidas: "153 x 190 cm", url: "https://tommalo.example/shop/difusor-de-prueba-123", ruta: "/shop/difusor-de-prueba-123", foto: "https://tommalo.example/web/image/product.template/123/image_1024", imagen: "/web/image/product.template/123/image_512", agregable: true, categorias: ["Difusores"] },
-  base: { producto_id: 457, plantilla_id: 124, codigo: "DC-SOPORTE1", nombre: "Base Grande", precio: 150, precio_texto: "$150.00 + ITBMS", mas_itbms: true, disponibilidad: "pocas", medidas: "", url: "https://tommalo.example/shop/soporte-de-prueba-124", ruta: "/shop/soporte-de-prueba-124", foto: null, imagen: null, agregable: true, categorias: ["Bases"] },
-  sala: { producto_id: 500, plantilla_id: 200, codigo: "DC-SET01", nombre: "Set Roma", precio: 799.5, precio_texto: "$799.50 + ITBMS", mas_itbms: true, disponibilidad: "pocas", medidas: "", url: "https://tommalo.example/shop/sala-roma-200", ruta: "/shop/sala-roma-200", foto: null, imagen: null, agregable: false, categorias: ["Salas"] },
+  difusor: { producto_id: 456, plantilla_id: 123, codigo: "MP-K7M4PX", nombre: "Difusor de prueba", precio: 278, precio_texto: "$278.00 + ITBMS", mas_itbms: true, disponibilidad: "disponible", medidas: "153 x 190 cm", url: "https://tommalo.example/shop/difusor-de-prueba-123", ruta: "/shop/difusor-de-prueba-123", foto: "https://tommalo.example/web/image/product.template/123/image_1024", imagen: "/web/image/product.template/123/image_512", agregable: true, categorias: ["Difusores"] },
+  base: { producto_id: 457, plantilla_id: 124, codigo: "MP-SOPORTE1", nombre: "Base Grande", precio: 150, precio_texto: "$150.00 + ITBMS", mas_itbms: true, disponibilidad: "pocas", medidas: "", url: "https://tommalo.example/shop/soporte-de-prueba-124", ruta: "/shop/soporte-de-prueba-124", foto: null, imagen: null, agregable: true, categorias: ["Bases"] },
+  sala: { producto_id: 500, plantilla_id: 200, codigo: "MP-SET01", nombre: "Set Roma", precio: 799.5, precio_texto: "$799.50 + ITBMS", mas_itbms: true, disponibilidad: "pocas", medidas: "", url: "https://tommalo.example/shop/sala-roma-200", ruta: "/shop/sala-roma-200", foto: null, imagen: null, agregable: false, categorias: ["Salas"] },
 };
 
 const responder = (args: Record<string, unknown>): PasoDelGuion => ({ llamadas: [{ nombre: "responder_tienda", args }] });
@@ -152,7 +152,7 @@ const todoLoGuardado = (sql: ReturnType<typeof crearSqlNode>) =>
 
 describe("un turno con la IA: tarjetas solo con datos de las herramientas", () => {
   it("el modelo elige por id; nombre, precio, disponibilidad, imagen y ruta los pone el Worker", async () => {
-    const m = montar({ pasos: [buscar(), responder({ texto: "Mira estos difusores grande; los precios son + ITBMS. ¿Qué variante buscas?", productos: [456, 999, "DC-SOPORTE1"] })] });
+    const m = montar({ pasos: [buscar(), responder({ texto: "Mira estos difusores grande; los precios son + ITBMS. ¿Qué variante buscas?", productos: [456, 999, "MP-SOPORTE1"] })] });
     const r = ok(await m.pedir({ texto: "busco un difusor grande" }));
     expect(textos(r)).toEqual(["Mira estos difusores grande; los precios son + ITBMS. ¿Qué variante buscas?"]);
     const [tarjetas] = bloquesDe(r, "productos");
@@ -188,7 +188,7 @@ describe("un turno con la IA: tarjetas solo con datos de las herramientas", () =
   });
 
   it("si Odoo todavía no manda producto_id, la tarjeta sale con producto_id null y no se puede agregar", async () => {
-    const m = montar({ pasos: [buscar(), responder({ texto: "Mira este.", productos: ["DC-K7M4PX"] })] });
+    const m = montar({ pasos: [buscar(), responder({ texto: "Mira este.", productos: ["MP-K7M4PX"] })] });
     const { producto_id: _p, plantilla_id: _t, agregable: _a, ruta: _r, imagen: _i, ...viejo } = PRODUCTOS.difusor;
     m.odoo.manejadores.buscar_productos = () => ({ productos: [viejo] });
     const r = ok(await m.pedir({ texto: "difusor" }));
@@ -218,7 +218,7 @@ describe("la lista blanca de herramientas", () => {
           llamadas: [
             { nombre: "crear_oportunidad", args: { resumen: "x" } },
             { nombre: "pasar_a_vendedora", args: { motivo: "x" } },
-            { nombre: "cotizar", args: { lineas: [{ codigo: "DC-K7M4PX" }] } },
+            { nombre: "cotizar", args: { lineas: [{ codigo: "MP-K7M4PX" }] } },
             { nombre: "anotar_conversacion", args: { nota: "x" } },
             { nombre: "saldo_puntos", args: { celular: "1", pin: "1234" } },
             { nombre: "registrar_pregunta_sin_respuesta", args: { pregunta: "x" } },
@@ -291,7 +291,7 @@ describe("el carrito: proponer solo con permiso y de lo ya visto", () => {
   });
 
   it("se puede proponer un producto visto en un turno anterior de la sesión", async () => {
-    const m = montar({ pasos: [buscar(), responder({ texto: "Mira estos.", productos: [456] }), responder({ texto: "Con gusto, te lo pongo.", proponer_carrito: { producto: "DC-K7M4PX" } })] });
+    const m = montar({ pasos: [buscar(), responder({ texto: "Mira estos.", productos: [456] }), responder({ texto: "Con gusto, te lo pongo.", proponer_carrito: { producto: "MP-K7M4PX" } })] });
     ok(await m.pedir({ texto: "difusor" }));
     const r = ok(await m.pedir({ texto: "ponme el difusor en el carrito" }));
     expect(bloquesDe(r, "proponer_carrito")).toEqual([{ tipo: "proponer_carrito", producto_id: 456, cantidad: 1, nombre: "Difusor de prueba" }]);

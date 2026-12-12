@@ -597,7 +597,7 @@ class DcasaCamila(models.AbstractModel):
     @api.model
     def _ventas_web(self, campana):
         """``(pedidos, monto sin ITBMS)``: pedidos confirmados de la tienda en línea que llegaron con el UTM de la
-        campaña (``utm_campaign=DCN-0007``: Odoo lo guarda en ``campaign_id`` del pedido)."""
+        campaña (``utm_campaign=MPN-0007``: Odoo lo guarda en ``campaign_id`` del pedido)."""
         pedidos = self.env['sale.order'].sudo().search([
             ('campaign_id.name', '=ilike', R.marca(campana.id)), ('state', '=', 'sale')])
         return len(pedidos), round(sum(pedidos.mapped('amount_untaxed')), 2)
@@ -641,7 +641,7 @@ class DcasaCamila(models.AbstractModel):
 
     @api.model
     def _anotar_llegada(self, conversacion, mensaje):
-        """Si el PRIMER mensaje del cliente desde que salió la campaña trae su marca («Ref. DCN-0007»), cuenta ese chat
+        """Si el PRIMER mensaje del cliente desde que salió la campaña trae su marca («Ref. MPN-0007»), cuenta ese chat
         una vez. La conversación de un cliente es una sola, de siempre: un cliente de antes que vuelve por el correo
         cuenta; una marca escrita después de otros mensajes, no."""
         numero = R.campana_de_la_marca(mensaje.texto)

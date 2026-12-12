@@ -22,7 +22,7 @@ PUNTOS_JSON = Path(__file__).resolve().parent.parent / 'data' / 'puntos.json'
 # Códigos de socio y de canje: sin ninguna pareja que se confunda al dictarlos
 # por teléfono o leerlos en una pantalla rayada (sin O/0, sin I/1/L).
 ALFABETO_CODIGO = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
-PREFIJO_CODIGO = 'DCA'
+PREFIJO_CODIGO = 'MID'
 LARGO_CODIGO = 6
 LARGO_CODIGO_CANJE = 6
 LARGO_PIN = 6

@@ -8,7 +8,7 @@
   como un dato del contacto). ``limpiar`` QUITA los caracteres invisibles antes de revisar: un espacio de ancho cero
   dentro de «remate» no lo convierte en «re mate».
 * **Los textos fijos**: lo que queda si la IA falla o escribe algo que no pasa la revisión. El equipo los edita.
-* **La marca de la campaña** en el enlace de WhatsApp («Ref. DCN-0007»): así Odoo sabe que ese chat vino del correo.
+* **La marca de la campaña** en el enlace de WhatsApp («Ref. MPN-0007»): así Odoo sabe que ese chat vino del correo.
 * **El permiso que dio a Sofía**: solo cuenta si el mensaje que de verdad se le mandó tenía la frase de la plantilla
   («te avisamos de promociones», sin negar) y le pedía el correo.
 """
@@ -80,8 +80,8 @@ def leer_chips(valor):
     elegidos = {p.strip() for p in partes if p.strip() in CHIPS_VALIDOS}
     return [clave for clave, _nombre in CHIPS if clave in elegidos] or ['todos']
 
-PREFIJO_MARCA = 'DCN'
-_MARCA = re.compile(r'\bDCN[\s-]?0*(\d{1,7})\b', re.IGNORECASE)
+PREFIJO_MARCA = 'MPN'   # única fuente: Marcas de campaña «MPN-0007» (MP de MidaPTY, N de novedades)
+_MARCA = re.compile(rf'\b{PREFIJO_MARCA}[\s-]?0*(\d{{1,7}})\b', re.IGNORECASE)
 
 # Lo que se queda si la IA no responde o no pasa la revisión. Con la voz de la marca, sin cifras. El asunto lleva el
 # nombre de la empresa de Ajustes (``res.company``): ver ``asunto_fijo``.
@@ -257,7 +257,7 @@ def marca(campana_id):
 
 
 def campana_de_la_marca(texto):
-    """El número de campaña de la primera marca «DCN-0007» del texto, o ``None``."""
+    """El número de campaña de la primera marca «MPN-0007» del texto, o ``None``."""
     encontrada = _MARCA.search(texto or '')
     return int(encontrada.group(1)) if encontrada else None
 

@@ -19,7 +19,7 @@ export function seccionHistoria(e: Escena) {
       ventas = e.ventas;
     });
 
-    // El `codigo` que Juan ve y le dice al cliente es el CÓDIGO PÚBLICO (DC-…), no la referencia del proveedor; el producto
+    // El `codigo` que Juan ve y le dice al cliente es el CÓDIGO PÚBLICO (MP-…), no la referencia del proveedor; el producto
     // de la prueba se reconoce por su nombre. Las herramientas siguen entendiendo la referencia vieja (INT-LAMP).
     const producto = (c: ContextoIA, nombre: string) => (c.resultado("buscar_productos")?.resultado?.productos ?? []).find((p: any) => p.nombre === nombre);
 
@@ -89,7 +89,7 @@ export function seccionHistoria(e: Escena) {
             { nombre: "buscar_conocimiento", args: { consulta: "horario y dirección" } },
           ],
         },
-        // La foto se pide con el código que Juan acaba de ver (el público, DC-…), tal cual lo devolvió ver_producto.
+        // La foto se pide con el código que Juan acaba de ver (el público, MP-…), tal cual lo devolvió ver_producto.
         (c) => ({
           llamadas: [
             { nombre: "enviar_foto_producto", args: { codigo: c.resultado("ver_producto")?.resultado?.codigo } },

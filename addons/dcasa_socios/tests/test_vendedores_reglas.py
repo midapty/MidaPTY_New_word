@@ -323,5 +323,5 @@ class TestReglasDeVendedores(BaseCase):
         self.assertTrue(codigo.startswith('VEN') and len(codigo) == 9)
         self.assertTrue(RV.es_codigo_vendedor_valido(codigo))
         self.assertTrue(RV.es_codigo_vendedor_valido(RV.codigo_vendedor_normal(f' {codigo[:3]}-{codigo[3:].lower()} ')))
-        self.assertFalse(RV.es_codigo_vendedor_valido('DCA7K2M9P'), 'Un código de socio no es de vendedor')
+        self.assertFalse(RV.es_codigo_vendedor_valido('MID7K2M9P'), 'Un código de socio no es de vendedor')
         self.assertFalse(RV.es_codigo_vendedor_valido('VEN0O1IL2'), 'Sin O/0 ni I/1/L')
