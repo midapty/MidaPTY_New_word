@@ -317,6 +317,7 @@
                                 <ul class="list-unstyled">
                                     <li><a href="/my">Mi cuenta</a></li>
                                     <li><a href="/socios">Socios: mis puntos</a></li>
+                                    <li><a href="/terminos#pagos-y-entregas">Pagos y envíos</a></li>
                                     <li><a href="/visitanos">Horario y contacto</a></li>
                                 </ul>
                             </nav>
@@ -336,6 +337,63 @@
                         </ul>
                     </div>
                 </section>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- La franja de contacto del pie (arriba del pie, FUERA de #footer por lo mismo que el horario: es dinámica). Solo
+         sale lo que la dueña configuró: el WhatsApp (Sitio web › Ajustes), el correo y la dirección de la empresa y las
+         redes del sitio. Nada se inventa: sin ningún dato, la franja no existe. Los enlaces de redes son los que escribió
+         ella. -->
+    <template id="pie_contacto" inherit_id="website.layout" name="dcasa: franja de contacto del pie" priority="20">
+        <xpath expr="//div[@id='footer']" position="before">
+            <div class="o_dcasa_pie_franja_contacto">
+                <t t-foreach="[website._dcasa_pie_contacto()] if website and not no_footer else []" t-as="dcasa_contacto">
+                    <div t-if="dcasa_contacto" class="o_dcasa_pie_contacto" t-ignore="true">
+                        <div class="container o_dcasa_pie_contacto_interior">
+                            <div class="o_dcasa_pie_contacto_texto">
+                                <p class="o_dcasa_pie_contacto_titulo">¿Dudas antes de comprar?</p>
+                                <p class="o_dcasa_pie_contacto_sub">Escríbenos y te ayudamos a elegir.</p>
+                            </div>
+                            <ul class="o_dcasa_pie_contacto_lista list-unstyled" role="list">
+                                <li t-if="dcasa_contacto['whatsapp']">
+                                    <a t-att-href="dcasa_contacto['whatsapp_url']" target="_blank" rel="noopener"
+                                       class="btn btn-primary o_dcasa_pie_wa"><i class="fa fa-whatsapp" aria-hidden="true"/>
+                                        Escríbenos por WhatsApp<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+                                </li>
+                                <li t-if="dcasa_contacto['correo']"><i class="fa fa-envelope-o" aria-hidden="true"/>
+                                    <a t-att-href="'mailto:' + dcasa_contacto['correo']" t-out="dcasa_contacto['correo']"/></li>
+                                <li t-if="dcasa_contacto['direccion']"><i class="fa fa-map-marker" aria-hidden="true"/>
+                                    <span t-out="dcasa_contacto['direccion']"/></li>
+                            </ul>
+                            <ul t-if="dcasa_contacto['redes']" class="o_dcasa_pie_redes list-unstyled" role="list" aria-label="Redes sociales">
+                                <li t-foreach="dcasa_contacto['redes']" t-as="red">
+                                    <a t-att-href="red['url']" target="_blank" rel="noopener" t-att-aria-label="red['nombre'] + ' (se abre en una pestaña nueva)'">
+                                        <i t-attf-class="fa #{red['icono']}" aria-hidden="true"/></a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Los métodos de pago habilitados, en su propia franja bajo el pie (dinámica: sale de los métodos de pago activos y
+         publicados de la empresa; los apagados o en prueba no salen). Sin ninguno, no existe. -->
+    <template id="pie_pagos" inherit_id="website.layout" name="dcasa: métodos de pago en el pie" priority="30">
+        <xpath expr="//div[@id='footer']" position="after">
+            <div class="o_dcasa_pie_franja_pagos">
+                <t t-foreach="[website._dcasa_metodos_pago()] if website and not no_footer else []" t-as="dcasa_pagos">
+                    <div t-if="dcasa_pagos" class="o_dcasa_pie_pagos" t-ignore="true">
+                        <div class="container">
+                            <p class="o_dcasa_pie_pagos_fila">
+                                <span class="o_dcasa_pie_pagos_titulo">Formas de pago</span>
+                                <span t-foreach="dcasa_pagos" t-as="metodo" class="o_dcasa_pie_pago" t-out="metodo"/>
+                            </p>
+                        </div>
+                    </div>
+                </t>
             </div>
         </xpath>
     </template>
