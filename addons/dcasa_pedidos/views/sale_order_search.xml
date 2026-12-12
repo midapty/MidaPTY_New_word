@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Se AGREGA a la búsqueda de Odoo (herencia): lo que ya había sigue igual. -->
+    <!-- Se AGREGA a la búsqueda de Odoo (herencia): lo que ya había sigue igual.
+         Los filtros por estado (Por pagar, Abono recibido, En camino…) siguen existiendo (los usan las vistas guardadas y
+         los atajos), pero van escondidos del buscador: las pestañas de arriba de la lista ya son esos mismos filtros, con su
+         cuenta. -->
     <record id="view_sales_order_filter_dcasa_pedidos" model="ir.ui.view">
         <field name="name">sale.order.search.dcasa.pedidos</field>
         <field name="model">sale.order</field>
@@ -11,19 +14,19 @@
             </xpath>
             <xpath expr="//group" position="before">
                 <separator/>
-                <filter name="dcasa_por_pagar" string="Por pagar" domain="[('dcasa_estado_simple', '=', 'por_pagar')]"/>
-                <filter name="dcasa_abono" string="Abono recibido" domain="[('dcasa_estado_simple', '=', 'abono')]"/>
-                <filter name="dcasa_pagado" string="Pagado" domain="[('dcasa_estado_simple', '=', 'pagado')]"/>
-                <filter name="dcasa_por_enviar" string="Por enviar" domain="[('dcasa_estado_simple', '=', 'por_enviar')]"/>
-                <filter name="dcasa_en_camino" string="En camino" domain="[('dcasa_estado_simple', '=', 'en_camino')]"/>
-                <filter name="dcasa_entregado" string="Entregado" domain="[('dcasa_estado_simple', '=', 'entregado')]"/>
-                <filter name="dcasa_cancelado" string="Cancelado" domain="[('dcasa_estado_simple', '=', 'cancelado')]"/>
-                <filter name="dcasa_devuelto" string="Devuelto" domain="[('dcasa_estado_simple', '=', 'devuelto')]"/>
-                <filter name="dcasa_reembolsado" string="Reembolsado"
+                <filter name="dcasa_por_pagar" string="Por pagar" invisible="1" domain="[('dcasa_estado_simple', '=', 'por_pagar')]"/>
+                <filter name="dcasa_abono" string="Abono recibido" invisible="1" domain="[('dcasa_estado_simple', '=', 'abono')]"/>
+                <filter name="dcasa_pagado" string="Pagado" invisible="1" domain="[('dcasa_estado_simple', '=', 'pagado')]"/>
+                <filter name="dcasa_por_enviar" string="Por enviar" invisible="1" domain="[('dcasa_estado_simple', '=', 'por_enviar')]"/>
+                <filter name="dcasa_en_camino" string="En camino" invisible="1" domain="[('dcasa_estado_simple', '=', 'en_camino')]"/>
+                <filter name="dcasa_entregado" string="Entregado" invisible="1" domain="[('dcasa_estado_simple', '=', 'entregado')]"/>
+                <filter name="dcasa_cancelado" string="Cancelado" invisible="1" domain="[('dcasa_estado_simple', '=', 'cancelado')]"/>
+                <filter name="dcasa_devuelto" string="Devuelto" invisible="1" domain="[('dcasa_estado_simple', '=', 'devuelto')]"/>
+                <filter name="dcasa_reembolsado" string="Reembolsado" invisible="1"
                         domain="[('dcasa_estado_simple', '=', 'reembolsado')]"/>
                 <separator/>
-                <filter name="dcasa_web" string="De la tienda en línea" domain="[('dcasa_origen_web', '=', True)]"/>
-                <filter name="dcasa_con_abono" string="Con abono" domain="[('dcasa_tiene_abono', '=', True)]"/>
+                <filter name="dcasa_web" string="De la tienda en línea" invisible="1" domain="[('dcasa_origen_web', '=', True)]"/>
+                <filter name="dcasa_con_abono" string="Con abono" invisible="1" domain="[('dcasa_tiene_abono', '=', True)]"/>
                 <filter name="dcasa_reembolso_pendiente" string="Reembolso por ejecutar"
                         domain="[('dcasa_reembolso_pendiente', '=', True)]"/>
                 <separator/>
@@ -31,6 +34,49 @@
             <xpath expr="//group" position="inside">
                 <filter name="dcasa_agrupar_estado" string="Estado" context="{'group_by': 'dcasa_estado_simple'}"/>
             </xpath>
+        </field>
+    </record>
+
+    <!-- Las pestañas de la lista de pedidos (dcasa_interfaz las define con aproximaciones, sin conocer el estado simple):
+         aquí se vuelven EXACTAS, con el estado simple que guarda cada pedido, y se agrega «En camino». Una sola lista:
+         Pedidos. Los mismos filtros los usan «Por hacer» del Inicio (js/inicio_por_hacer.js) y el menú. -->
+    <record id="view_sales_order_filter_dcasa_pestanas_exactas" model="ir.ui.view">
+        <field name="name">sale.order.search.dcasa.pestanas.exactas</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <filter name="dcasa_tab_por_pagar" position="attributes">
+                <attribute name="domain">[('state', '=', 'sale'), ('dcasa_estado_simple', '=', 'por_pagar')]</attribute>
+            </filter>
+            <!-- «Abono recibido»: se cobró una parte y falta el resto. El nombre del filtro es el de siempre. -->
+            <filter name="dcasa_tab_con_abono" position="attributes">
+                <attribute name="string">Abono recibido</attribute>
+                <attribute name="domain">[('state', '=', 'sale'), ('dcasa_estado_simple', '=', 'abono')]</attribute>
+            </filter>
+            <!-- «Pagados»: cobrados por completo (un abono NO cuenta) y que siguen en pie. -->
+            <filter name="dcasa_tab_pagados" position="attributes">
+                <attribute name="domain">[('state', '=', 'sale'), ('dcasa_cobrado', '&gt;', 0), ('dcasa_por_cobrar', '=', 0), ('dcasa_estado_simple', 'not in', ['devuelto', 'reembolsado'])]</attribute>
+            </filter>
+            <filter name="dcasa_tab_por_enviar" position="attributes">
+                <attribute name="domain">[('dcasa_estado_simple', '=', 'por_enviar')]</attribute>
+            </filter>
+            <filter name="dcasa_tab_por_enviar" position="after">
+                <filter name="dcasa_tab_en_camino" string="En camino" invisible="1"
+                        domain="[('dcasa_estado_simple', '=', 'en_camino')]"/>
+            </filter>
+            <filter name="dcasa_tab_entregados" position="attributes">
+                <attribute name="domain">[('dcasa_estado_simple', '=', 'entregado')]</attribute>
+            </filter>
+            <filter name="dcasa_tab_cancelados" position="attributes">
+                <attribute name="domain">[('dcasa_estado_simple', '=', 'cancelado')]</attribute>
+            </filter>
+            <filter name="dcasa_tab_devueltos" position="attributes">
+                <attribute name="domain">[('dcasa_estado_simple', 'in', ['devuelto', 'reembolsado'])]</attribute>
+            </filter>
+            <filter name="dcasa_tab_contra_entrega" position="attributes">
+                <attribute name="domain">[('dcasa_contra_entrega', '=', True), ('state', '=', 'sale'), ('dcasa_por_cobrar', '&gt;', 0), ('dcasa_estado_simple', 'not in', ['cancelado', 'devuelto', 'reembolsado'])]</attribute>
+            </filter>
         </field>
     </record>
 </odoo>
