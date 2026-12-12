@@ -1,9 +1,9 @@
 {
-    'name': "Tommalo — Factura",
-    'summary': "Formato de factura con la marca Tommalo: en español, Cédula/RUC con DV, pago real y monto en letras",
+    'name': "Factura",
+    'summary': "Formato de factura con la marca de la tienda: en español, Cédula/RUC con DV, pago real y monto en letras",
     'description': """
 Plantilla de documentos (facturas, cotizaciones, órdenes) con la identidad de
-la empresa (marca Tommalo, docs/MARCA_MIDAPTY.md): el logo con el filete
+la empresa (marca de la tienda, docs/MARCA_MIDAPTY.md): el logo con el filete
 naranja, el texto en navy, datos de la empresa con RUC y DV, pie de página que
 no se corta y la letra de la marca (Poppins, TTF de dcasa_base).
 
@@ -42,8 +42,7 @@ no se corta y la letra de la marca (Poppins, TTF de dcasa_base).
 """,
     'version': '19.0.2.7.0',
     'category': 'Accounting/Accounting',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'account', 'sale', 'stock', 'sale_stock', 'purchase'],
     'data': [
