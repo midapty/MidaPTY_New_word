@@ -248,10 +248,10 @@ class ZaCasoResultados(models.Model):
         """Lo que vendió TODA la tienda en un periodo (con las devoluciones restadas) y cuántas cotizaciones se
         pagaron."""
         cobradas = self._res_cobradas(desde, hasta)
-        vendido = sum(round(abs(m.amount_untaxed_signed) * 100) for m in cobradas)
+        vendido = sum(round(abs(m._dcasa_neto_sin_envio_signed()[m.id]) * 100) for m in cobradas)
         notas = self.env['account.move'].sudo().search([
             ('move_type', '=', 'out_refund'), ('state', '=', 'posted'), ('date', '>=', desde), ('date', '<=', hasta)])
-        devuelto = sum(round(abs(m.amount_untaxed_signed) * 100) for m in notas)
+        devuelto = sum(round(abs(m._dcasa_neto_sin_envio_signed()[m.id]) * 100) for m in notas)
         inicio, fin = self._res_limites(desde, hasta)
         Orden = self.env['sale.order'].sudo()
         base = [('create_date', '>=', inicio), ('create_date', '<', fin), '!', '&', ('website_id', '!=', False),

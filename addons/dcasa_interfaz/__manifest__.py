@@ -46,7 +46,7 @@ La interfaz de trabajo de Tommalo, hecha a medida:
     'website': 'https://tommalo.example',
     'license': 'LGPL-3',
     'depends': [
-        'dcasa_base', 'dcasa_catalogo', 'website', 'sale_management', 'stock', 'stock_delivery', 'account', 'web_tour',
+        'dcasa_base', 'dcasa_invoice', 'dcasa_catalogo', 'website', 'sale_management', 'stock', 'stock_delivery', 'account', 'web_tour',
         'mail_bot', 'purchase_stock',
     ],
     'data': [

@@ -28,7 +28,7 @@ La nómina de Tommalo, hecha para Panamá sobre los empleados de Odoo (módulo `
     'author': "Tommalo",
     'website': 'https://tommalo.example',
     'license': 'LGPL-3',
-    'depends': ['dcasa_base', 'dcasa_contabilidad', 'hr', 'account', 'mail'],
+    'depends': ['dcasa_base', 'dcasa_invoice', 'dcasa_contabilidad', 'hr', 'account', 'mail'],
     'data': [
         'security/nomina_security.xml',
         'security/ir.model.access.csv',

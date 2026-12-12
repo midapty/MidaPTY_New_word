@@ -582,7 +582,8 @@ class DcasaCamila(models.AbstractModel):
                   JOIN res_partner p ON p.id = l.partner_id
                  WHERE l.campana_id = %(campana)s
               GROUP BY p.commercial_partner_id)
-            SELECT COUNT(DISTINCT m.id), COALESCE(SUM(m.amount_untaxed_signed), 0)
+            SELECT COUNT(DISTINCT m.id),
+                   COALESCE(SUM(m.amount_untaxed_signed - CASE WHEN %(sin_envio)s THEN m.dcasa_envio_signed ELSE 0 END), 0)
               FROM account_move m
               JOIN x ON x.cliente = m.commercial_partner_id
              WHERE m.move_type = 'out_invoice' AND m.state = 'posted' AND m.payment_state IN ('paid', 'in_payment')
@@ -590,7 +591,7 @@ class DcasaCamila(models.AbstractModel):
                AND x.llego >= (m.invoice_date - %(ventana)s)::timestamp + interval '5 hours'
                AND x.llego < (m.invoice_date + 1)::timestamp + interval '5 hours'""",
                                 campana=campana.id, compania=self.env.company.id,
-                                ventana=VENTANA_DE_ATRIBUCION_DIAS))
+                                ventana=VENTANA_DE_ATRIBUCION_DIAS, sin_envio=bool(self.env.company.dcasa_ventas_sin_envio)))
         facturas, monto = self.env.cr.fetchone()
         return int(facturas or 0), round(float(monto or 0.0), 2)
 
@@ -600,7 +601,7 @@ class DcasaCamila(models.AbstractModel):
         campaña (``utm_campaign=DCN-0007``: Odoo lo guarda en ``campaign_id`` del pedido)."""
         pedidos = self.env['sale.order'].sudo().search([
             ('campaign_id.name', '=ilike', R.marca(campana.id)), ('state', '=', 'sale')])
-        return len(pedidos), round(sum(pedidos.mapped('amount_untaxed')), 2)
+        return len(pedidos), round(sum(pedidos._dcasa_neto_sin_envio_pedido().values()), 2)   # sin el envío
 
     @api.model
     def _resultados(self, campana):

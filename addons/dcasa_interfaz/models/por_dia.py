@@ -173,13 +173,14 @@ class DcasaTableroPorDia(models.AbstractModel):
         """Las cifras de los pedidos confirmados, con la forma de ``_medir`` (``pedidos`` en vez de ``filas``)."""
         pedidos = self._pedidos_confirmados(d0, d1, vendedor, corte)
         redondear = self.env.company.currency_id.round
-        sin_itbms = redondear(sum(pedidos.mapped('amount_untaxed')))
+        envio = sum(pedidos._dcasa_envio_sin_itbms().values()) if self.env.company.dcasa_ventas_sin_envio else 0.0
+        sin_itbms = redondear(sum(pedidos.mapped('amount_untaxed')) - envio)
         return {
             'pedidos': pedidos, 'confirmados': True,
             'cuantas': len(pedidos), 'notas': 0, 'de_pedido': len(pedidos),
             'sin_itbms': sin_itbms,
             'itbms': redondear(sum(pedidos.mapped('amount_tax'))),
-            'total': redondear(sum(pedidos.mapped('amount_total'))),
+            'total': redondear(sum(pedidos.mapped('amount_total')) - envio),
             'ticket': self._ticket_promedio(sin_itbms, len(pedidos)),
             'ganancia': None, 'falta_por_cobrar': None, 'cobrado': None,
         }
@@ -198,9 +199,10 @@ class DcasaTableroPorDia(models.AbstractModel):
         if 'pedidos' in medida:
             for pedido in medida['pedidos']:
                 suma = por_dia[_dia_en_panama(pedido.date_order)]
-                suma[0] += pedido.amount_untaxed
+                envio = pedido._dcasa_envio_sin_itbms()[pedido.id] if pedido.company_id.dcasa_ventas_sin_envio else 0.0
+                suma[0] += pedido.amount_untaxed - envio
                 suma[1] += pedido.amount_tax
-                suma[2] += pedido.amount_total
+                suma[2] += pedido.amount_total - envio
                 suma[3] += 1
         else:
             for fila in medida['filas']:
@@ -367,7 +369,9 @@ class DcasaTableroPorDia(models.AbstractModel):
                     'cliente': pedido.partner_id.display_name or '',
                     'vendedora': nombre_de(pedido.user_id.id or SIN_VENDEDORA),
                     'detalle': _hora(momento),
-                    'sin_itbms': pedido.amount_untaxed, 'total': pedido.amount_total,
+                    'sin_itbms': pedido._dcasa_neto_sin_envio_pedido()[pedido.id],
+                    'total': pedido.amount_total - (pedido.amount_untaxed
+                                                    - pedido._dcasa_neto_sin_envio_pedido()[pedido.id]),
                     'estado': ESTADO_DE_PEDIDO.get(pedido.invoice_status, ''), 'es_nota': False,
                 })
         else:

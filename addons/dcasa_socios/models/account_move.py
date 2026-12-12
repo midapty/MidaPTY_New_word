@@ -79,12 +79,12 @@ class AccountMove(models.Model):
         notas parciales que juntas devuelven la factura entera cuentan como una devolución total."""
         self.ensure_one()
         notas = self.sudo().reversal_move_ids.filtered(lambda n: n.move_type == 'out_refund' and n.state == 'posted')
-        return sum(R.a_centavos(abs(nota.amount_total_signed)) for nota in notas)
+        return sum(R.a_centavos(abs(total)) for total in notas._dcasa_total_sin_envio_signed().values())
 
     def _dcasa_devuelta_entera(self):
         """¿Se devolvió entera (una o varias notas de crédito publicadas que suman su total)?"""
         self.ensure_one()
-        total = R.a_centavos(abs(self.amount_total_signed))
+        total = R.a_centavos(abs(self._dcasa_total_sin_envio_signed()[self.id]))   # el envío no da puntos
         return total > 0 and self._dcasa_centavos_devueltos() >= total
 
     # ------------------------------------------------------------------------
@@ -262,7 +262,7 @@ class AccountMove(models.Model):
     def _dcasa_puntos_por_ganar(self):
         """Cuántos puntos da esta factura al pagarse (para imprimirlo antes del pago)."""
         self.ensure_one()
-        monto = R.a_centavos(self.amount_total_signed)
+        monto = R.a_centavos(self._dcasa_total_sin_envio_signed()[self.id])    # el envío no da puntos
         if self.move_type != 'out_invoice' or monto <= 0:
             return 0
         try:

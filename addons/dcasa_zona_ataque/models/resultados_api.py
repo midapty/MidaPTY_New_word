@@ -150,7 +150,7 @@ class ZaCasoResultadosApi(models.Model):
                                              ('zona', move.id in de_la_zona or move.dcasa_origen == 'zona')) if activa]
             if filtro != 'todas' and filtro not in etiquetas:
                 continue
-            neto = round(abs(move.amount_untaxed_signed) * 100)
+            neto = round(abs(move._dcasa_neto_sin_envio_signed()[move.id]) * 100)
             devuelto = self.env['dcasa.za.atribucion']._devuelto_de(move, neto)
             total += 1
             monto += neto - devuelto
