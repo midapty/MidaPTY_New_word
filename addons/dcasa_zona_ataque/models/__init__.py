@@ -40,3 +40,14 @@ from . import puesta_en_marcha
 from . import ajustes_alerta, ficha_caso, herramientas_za_ficha, caso_alerta
 # El revisor de precios del borrador (marca el precio que no coincide con la cotización ni con el catálogo de hoy).
 from . import revisor_precios
+# Para el agente de ventas, solo lectura (2026-12-11, tanda 3): quién contestó desde su última ronda y buscar un cliente
+# de la cola por nombre o celular (``novedades_de_la_zona``, ``buscar_en_la_cola``). Van al final: leen de la cola.
+from . import herramientas_za_novedades
+# Rehacer una cotización a los precios de hoy (herramienta MCP) y enlazar al caso las cotizaciones que arma Juan
+# (2026-12-11, pedido de Grok). Van al final: leen de todo lo anterior.
+from . import herramientas_za_recotizar, cotizacion_juan_enlace
+# Orden de la cola (tanda 4, 2026-12-11): el escalón «la cotización vence hoy o mañana» (su ajuste). Va al final.
+from . import ajustes_cola
+# Quién da el seguimiento (2026-12-11): el interruptor «Seguimientos automáticos de Juan» y cuándo la Zona no puede
+# atender (Juan sigue como antes). Va al final: lee los Ajustes de la Zona.
+from . import ajustes_juan

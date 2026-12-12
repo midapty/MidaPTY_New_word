@@ -39,8 +39,9 @@ personas, los clientes se reparten **por turnos, parejo**. Más de 100 clientes 
 **La vendedora.** Ve el chat **congelado** (solo lectura) tal como estaba el día del pase y **nada de lo posterior**
 (ni lo de la Zona ni lo del cliente): para ella el chat parece apagado. **No ve nada de la Zona.**
 
-**El WhatsApp.** El **número QR es exclusivamente de la Zona.** Los mensajes salen **con el nombre de la vendedora
-original**, como los arma Sofía hoy («Buenos días, soy Hillary de D'CASA»). Las vendedoras usan el QR **solo** para
+**El WhatsApp.** El **número QR es exclusivamente de la Zona.** Los mensajes salen **con el nombre del usuario de la
+Zona que atiende el caso** (decisión del 2026-12-11; antes, la vendedora original: ver «Quién firma y quién da el
+seguimiento»), por ejemplo «Buenos días, soy Hillary de D'CASA». Las vendedoras usan el QR **solo** para
 mandar facturas y para coordinar la entrega de una venta que la Zona cerró (por el mismo QR); **Sofía ya no les
 propone escribir por el QR**. Escribir a personas nuevas va **sin tope por hora** (lo acepta; la protege el
 **botón rojo**, que pausan gerencia y la persona de la Zona). Si WhatsApp bloquea el número: se pausa; la dueña lo
@@ -199,7 +200,9 @@ pierde el lead, y hoy las vendedoras dan poco seguimiento.
   (aparte del de las vendedoras), **% de la comisión de tienda que va a la Zona** y comisión/bono de la Zona (**vacíos
   de fábrica**; con versión y vigencia hacia adelante, igual que el programa de vendedores), señales de intención de
   compra, pesos del orden de la cola, tope de personas nuevas (puede quedar sin tope), tope de la ráfaga por hora,
-  minutos del candado de turno (15), horario sugerido para programar, plantillas y objeciones.
+  minutos del candado de turno (15), horario sugerido para programar, plantillas y objeciones, y **días de vigencia de las
+  cotizaciones que arma el agente con `cotizar`** (`dias_vigencia_cotizacion`; vacío = los de la empresa, máx. 60; solo al
+  CREAR la cotización: las que ya existen y las de la tienda, Juan o la web no cambian; pedido de Grok, 2026-12-11).
 * **Libro de la ruta del cliente** (para medir): por cada ficha, los hitos «llegó por Juan», «pasó a una vendedora»,
   «venció la ventana», «entró a la Zona», «la Zona le escribió», «compró (chat, tienda física o web)», con quién y cuándo.
   De ahí salen la atribución (30 días, doble atribución en tienda, web por celular o enlace con código), el filtro
@@ -307,7 +310,10 @@ devuelve enmascarado; **comprobantes, cédulas y cualquier adjunto sensible nunc
 |---|---|---|
 | `cola_de_ataque(limite, filtro)` | lectura | La cola con el porqué de cada lead. Filtros: mía, cotización, calientes, apartados, sin seguimiento, esperan persona. |
 | `ficha_del_caso(caso_id)` | lectura, `texto_externo` | El cliente de la cola en UNA consulta (ver «Mejoras del 2026-12-11»): datos básicos, último mensaje, cotizaciones abiertas, intentos, «No contactar» y socio sí/no. |
+| `novedades_de_la_zona(desde, horas, solo_sin_contestar, limite, offset)` | lectura, `texto_externo` | Los clientes de la cola que contestaron por el QR desde una hora: los que esperan respuesta primero, calientes y más recientes arriba; solo lo mínimo (ver «Novedades y búsqueda para el agente de ventas»). |
+| `buscar_en_la_cola(texto, limite, offset)` | lectura, `texto_externo` | Busca un cliente ENTRE LOS CASOS ABIERTOS por nombre (sin tildes) o por los últimos números del celular (con o sin +507, espacios o guiones); devuelve cada caso como `cola_de_ataque`. |
 | `revisar_precios_del_mensaje(caso_id, texto)` | lectura | Marca, antes de mandar, el precio de un borrador que no coincide con la cotización del cliente ni con el catálogo de hoy (ver «Mejoras del 2026-12-11»). |
+| `recotizar_a_precios_de_hoy(caso_id, orden_id)` | construcción | Rehace UNA cotización abierta del cliente (la de Juan o la de la Zona) a los precios de hoy del catálogo, como una cotización nueva de la Zona; la anterior queda cancelada con nota (ver «Rehacer una cotización a los precios de hoy»). Sin descuentos ni precios a mano; no la manda. |
 | `ver_conversacion(conversacion_id o cliente, ultimos_n)` | lectura, `texto_externo` | Los mensajes del QR y, **solo como contexto**, los del oficial de 7 días (como `contexto_previo`). |
 | `buscar_conocimiento(texto)` | lectura | `dcasa.conocimiento._buscar(texto, 3)`, solo entradas activas; la misma lógica de Juan, sin abrir `/dcasa/juan/**`. |
 | `estado_de_contacto(cliente)` | lectura | Une `_dcasa_qr_disponible` + `_dcasa_motivo_para_no_escribir` + `_dcasa_cuando_sale` + `ventana_abierta`: «se puede ahora / por qué no / cuándo sí». |
@@ -373,7 +379,8 @@ devuelve enmascarado; **comprobantes, cédulas y cualquier adjunto sensible nunc
 * **«Sin insistir»** de Sofía (tope de seguimientos, días distintos).
 * **Pausar Zona de Ataque** (Gerencia): corta a los agentes al instante en la política de Brian, también las
   confirmaciones y los programados de la Zona al llegar su hora.
-* **Límites del MCP** de siempre (120 por minuto del controlador, 30 acciones por minuto de la política).
+* **Límites del MCP** de siempre (120 por minuto del controlador, 30 acciones por minuto de la política; este último se
+  ajusta en Ajustes › Brian › «Límites de uso», con tope duro de 120: ver `docs/BRIAN.md`).
 * Todo en `brian.accion` + el libro de la Zona; Gerencia lo audita.
 
 ## Cosas que encontré y que cambian el diseño
@@ -466,7 +473,7 @@ como ya hacen Camila y el seguimiento por QR con `contexto_previo`, `campana_cor
 ```json
 "zona": {
   "activo": true,
-  "firma": "Hillary",                 // primer nombre de la vendedora original; sin ella: «el equipo de D'CASA»
+  "firma": "Hillary",                 // nombre de pila del usuario de la Zona que atiende el caso (ver «Quién firma…»)
   "descuento_max_pct": 5.0,           // null = NO está autorizado a ofrecer descuento (vacío de fábrica)
   "puede_confirmar_pagos": false,     // siempre false: solo Caja confirma pagos
   "seguimiento_n": 1,                 // 1 o 2 cuando se redacta un seguimiento; null en una respuesta normal
@@ -678,14 +685,69 @@ delata a un número ante WhatsApp. Lo protegen el botón rojo, la pausa automát
 **Cómo volver atrás**: apagar el interruptor en Ajustes de la Zona (no hace falta desplegar); la regla de Juan, subir
 «Días sin volver a escribirle primero» de nuevo.
 
+## La cotización que vence y la entrega visible (2026-12-11, tanda 4, agente «cola-entrega»)
+
+Pedido de la dueña (11 dic): (5) que en la cola de la Zona «cotización que vence hoy o mañana» sea una señal explícita de
+orden; (6) mostrar la entrega del chofer (preparando / en camino / entregada / no estuvo) en el caso de la Zona y en la
+venta, solo lectura. Sin cifras nuevas fuera de los ajustes.
+
+### «Cotización que vence hoy o mañana» sube en la cola
+
+* **Qué cuenta:** la cotización ABIERTA del caso (la misma que ya mide el valor: `caso.cotizacion_id`, la más reciente sin
+  confirmar, con monto y sin vencer) cuyo «Válida hasta» cae **hoy o mañana, día de Panamá** (`reglas.vence_pronto`; el día se
+  saca de `dcasa.reparto._hoy()`, no de UTC). Una ya vencida no cuenta como abierta (ya salía de la cola de cotizaciones);
+  pasado mañana o sin fecha, tampoco sube. No se mira el apartado ni el carrito: solo la cotización (lo que pidió la dueña).
+* **Cuánto sube:** `Puntuación = peso_valor·valor + peso_interes·interés + peso_vence_pronto·(vence pronto ? 1 : 0)`. El peso
+  nuevo vive en Ajustes de la Zona › «El orden de la cola» › «Peso de “la cotización vence hoy o mañana”»
+  (`peso_vence_pronto`, archivo propio `models/ajustes_cola.py`). **1.0 de fábrica**, la misma escala de los otros dos pesos
+  (que valen 1.0 y 1.0): es un peso relativo del algoritmo, no una cifra de negocio. **0 lo apaga** (la cola vuelve a ser la de
+  antes). Se valida de 0 a 10.
+* **Un escalón claro, no una pared:** con 1.0, un cliente frío cuya cotización vence mañana le gana a uno caliente de la misma
+  cotización que no vence (frío 1/3 + 1.0 contra caliente 1.0); pero uno caliente que cotizó mucho más todavía gana si la
+  diferencia de valor pasa de un tercio. La dueña lo sube o lo baja con el ajuste.
+* **No pasa por encima de nadie que ya manda la cola.** La cola ordena con la llave `(no contestó ahora, ya escrito, −puntuación,
+  …)` (`caso_api.za_cola`): primero los que ACABAN DE CONTESTAR, al final los que ya tienen su mensaje y esperan. La puntuación solo
+  reordena dentro de cada grupo; ni siquiera con el peso en 10 pasa a uno que acaba de contestar (prueba). Lo mismo para la
+  ráfaga (`rafaga.py`, que ordena igual) y `buscar_en_la_cola`; el lote de hoy ordena solo por puntuación, así que ahí el que
+  vence pronto sube entre los clientes nuevos, que es lo que se quiere.
+* **Se ve:** la fila y la tarjeta traen `cotizacion_vence` (`hoy` | `manana` | `null`); la pantalla lo dice en «Su cotización:
+  Vence hoy / Vence mañana» (una fila más de la lista de datos del detalle, sin estilos nuevos); `ver_caso`, `ficha_del_caso` y
+  `cola_de_ataque` traen `la_cotizacion_vence` (`hoy` | `mañana` | `null`).
+* **«Por prioridad» y los que ya tienen su mensaje (verificado):** el servidor los manda al final de «todos» y de «mios»
+  (`ya_escrito` es la segunda llave) y no están en «Por escribir»; la pantalla no reordena (`cola.js`). Con el escalón puesto y
+  con el peso en 10, el «ya escrito» con la cotización que vence hoy y la puntuación más alta sigue al final (prueba
+  `test_a_quien_ya_se_le_escribio_y_espera_siempre_va_al_final…`). Hallazgo: nada falla; el mensaje «por enviar» (en reintento) y el
+  «programado» no cuentan como ya escritos, a propósito (no salió o todavía no sale).
+
+### La entrega del último pedido, en el caso y en la venta
+
+* La Zona **no depende** de los choferes (al revés: `dcasa_choferes` depende de la Zona). Por eso la Zona trae solo el gancho
+  `dcasa.za.caso._za_entrega_visible()` (vacío: `None`) y `dcasa_choferes` lo llena (`models/entrega_visible.py`, lógica pura
+  en `motor/entrega_visible.py`). Sin ese módulo, el caso se ve exactamente igual.
+* **Dónde sale:** el detalle del caso en la pantalla (`za_tarjeta` → `entrega`, fila «Su última entrega»), `ver_caso`
+  (`caso.entrega_del_ultimo_pedido`) y `ficha_del_caso` (`ficha.entrega_del_ultimo_pedido`). **No** viaja en cada fila de la cola
+  ni en `cola_de_ataque` (la lista se pide seguido; el detalle, una vez). En la venta: la línea «Entrega a domicilio» del
+  formulario (`sale.order.dcasa_entrega_titulo`, calculado y solo lectura; detalle en `docs/CHOFERES.md`).
+* **Qué dice:** las palabras de Mi cuenta, sin cambiarlas: «Preparando tu pedido», «En camino», «Entregada el 10 dic 2026»,
+  «No pudimos entregarla» (más `como_salio`: «No estuvo en casa» o «Se devolvió», que es el nombre del estado, nunca la nota del
+  chofer), con el número de la venta (`pedido`). Varias entregas de una venta se juntan con las reglas de Mi cuenta.
+* **El «último pedido»:** de las ventas confirmadas del cliente (o de su oportunidad) que tienen una entrega con chofer que
+  cuente, la más reciente. Si la última compra fue retiro en tienda, sale la última con chofer y el `pedido` lo dice.
+* **Nada del chofer:** ni nombre, ni teléfono, ni foto, ni notas del libro, ni código o número de la entrega (lista blanca en el
+  motor y prueba con centinelas). Solo lectura (una prueba compara estado, chofer y libro antes y después). Un error al leerla
+  no tumba el caso (savepoint y advertencia en el registro).
+* **Al desplegar:** `-u dcasa_zona_ataque,dcasa_choferes,dcasa_guia` (campo nuevo en Ajustes con su valor 1.0, una vista, un
+  campo calculado en la venta y su línea en el formulario).
+* **Volver atrás:** poner `peso_vence_pronto` en 0 apaga el escalón sin tocar código; quitar `views/entrega_visible_views.xml` y
+  `models/entrega_visible.py` de `dcasa_choferes` quita la entrega visible (el gancho de la Zona queda vacío).
+
 ## Riesgos
 
 * **Sin tope de personas nuevas y envío masivo desde el QR** es lo que más delata a un número (la guía del puente lo
   desaconseja). La dueña **aceptó el riesgo** y tiene un número de respaldo; la protección es el botón rojo, el «un solo
   intento» y, si ella los activa, los minutos entre mensajes y el horario. El riesgo de bloqueo es real.
-* **Los mensajes salen con el nombre de la vendedora original** («soy Hillary de D'CASA») aunque los escriba otra persona o
-  un agente: es lo que hace Sofía hoy y lo que pidió; si el cliente llama o va a la tienda preguntando por esa vendedora,
-  ella tiene que poder reconocerlo. Se registra en el libro quién escribió de verdad.
+* **Los mensajes salen con el nombre del usuario de la Zona que atiende el caso** («soy Hillary de D'CASA»; desde el
+  2026-12-11, antes era la vendedora original). Se registra en el libro quién escribió de verdad.
 * **Agentes autónomos y Juan en modo Zona:** «pueden hacer todo» menos lo bloqueado; cada envío pasa por la guardia de
   salida y por el botón rojo, y todo queda en la bitácora de Brian. Juan escribe **él primero** los 2 seguimientos y **sin
   tope** de personas nuevas: es lo que más expone al número; se enciende con el botón rojo a mano y con ejemplos aprobados.
@@ -789,8 +851,163 @@ como precio sin ITBMS y el mensaje lo dice «con ITBMS», o al revés) y `sin_it
 ITBMS y la guardia lo quitaría). No envía nada, no corrige el texto y no calcula ni inventa precios. Mismos permisos que
 `ver_caso`. Falta el aviso en la caja de escribir de la pantalla de la persona (hoy solo lo usa un agente).
 
+### Rehacer una cotización a los precios de hoy (`recotizar_a_precios_de_hoy`, 2026-12-11)
+
+Pedido de Grok (agente de ventas de la Zona): había cotizaciones de la campaña de Reyes con el precio de antes (por ejemplo la
+de Juan, cama y colchón a su precio de lista y sin el precio de combo, cuando hoy el catálogo vende ese par más barato) y la
+Zona no podía rehacerlas: `cotizar(orden_id=…)` solo toca lo que armó la Zona, y armar de cero dejaba la de Juan abierta y
+duplicada. Código: `models/herramientas_za_recotizar.py` (la herramienta y su lógica, privada) y `tests/test_recotizar.py`.
+
+* **Qué hace.** Con `caso_id` (y `orden_id` si no es la cotización abierta del caso) arma una cotización NUEVA de la Zona con
+  las mismas líneas (un combo de Odoo con sus elecciones) y deja la anterior **cancelada** (nunca borrada), cada una con una
+  nota que dice cuál reemplazó a cuál, y el libro del caso lo anota. La nueva sale por `_za_cotizar` (el turno, el candado, el
+  botón rojo, el libro): origen «Zona de Ataque» (`dcasa_za_armada`, nunca cae en «Cotizaciones abiertas en tienda»), la
+  vendedora del caso (Hillary) como vendedora (y, cuando exista, la vigencia del ajuste «Días de vigencia de las cotizaciones
+  de la Zona»: se toma sola si el método `vigencia_de_la_cotizacion` está). No la manda: para eso,
+  `enviar_cotizacion_por_qr` (manda la abierta del caso, que ahora es la nueva).
+* **Los precios** salen del catálogo de hoy (lista, campaña y combo de la campaña), igual que `cotizar`: nada a mano, nada de
+  descuentos (si la anterior los tenía, la nueva va sin ellos y la herramienta avisa) y ninguna cifra inventada.
+* **Cuándo NO rehace** (lo dice con `rehecha: false`, un `motivo` y un `por_que`, y no cambia nada): si un producto no tiene
+  precio vigente hoy (no se vende o cuesta 0; dice cuál); si a los precios de hoy no sale más barata (mismo precio, o la
+  campaña ya terminó y subiría: subirle el precio a un cliente lo decide una persona); si la cotización es de una vendedora o
+  de la tienda en línea; si ya se está cobrando (pago en curso, factura, apartado o comprobante por validar); si no está
+  abierta (confirmada, cancelada, bloqueada) o es de otro cliente u otro caso. Es todo o nada (un savepoint): nunca queda la
+  nueva sin cancelar la anterior ni al revés.
+* **Quién la usa:** los mismos que `cotizar` (agente de la Zona, Gerencia y sus agentes), solo con un caso ABIERTO; el agente no
+  recibe las existencias en número. No es una herramienta de dinero: no confirma, no cobra, no descuenta.
+* **Volver atrás:** una cotización rehecha por error se reabre con «Establecer como cotización» (Ventas) desde su ficha; la nueva
+  se cancela igual. Nada se borra.
+
+### Las cotizaciones de Juan quedan enlazadas al caso (2026-12-11)
+
+Pedido de Grok: «si el cliente vuelve por el WhatsApp oficial y Juan arma una cotización, la Zona no la ve (1680: S02921 sin
+enlazar, valor $0)». Código: `models/cotizacion_juan_enlace.py` y `tests/test_cotizacion_juan_enlace.py`.
+
+* **Cómo se relacionaba.** El caso busca las cotizaciones del cliente por su ficha (o la de su empresa) y por su oportunidad
+  (`_cotizaciones_abiertas`), no por `sale.order.dcasa_za_caso_id`: esa marca solo la ponía la Zona al mandar, cobrar o cerrar
+  una venta. La de Juan se veía en la fila del caso si la ficha o la oportunidad coincidían, pero no figuraba «de la Zona»
+  (`es_de_la_zona` en `ver_caso`), y con otra ficha del mismo cliente el caso ni la contaba (valor en cero). El «valor $0» del
+  1680 que se ve hoy es otra cosa: S02921 (con dos líneas, $171.18) está **cancelada**, y una cotización cancelada no cuenta.
+* **Qué se hace ahora.** Al armar (o reutilizar) Juan la cotización en una conversación (`dcasa.conversacion._ligar_cotizacion`)
+  y cada 30 minutos en el mantenimiento de los casos (`_sincronizar`), se le pone la marca del caso abierto de ese cliente
+  cuando: es del chatbot (`dcasa_origen = chatbot`), está abierta (borrador o enviada, sin bloquear), todavía no tiene caso, es
+  del cliente (su ficha, la de su empresa, la de sus chats o su oportunidad) y se armó DESPUÉS de que el cliente entró a la Zona
+  (lo que ya estaba abierto cuando Sofía lo pasó es la «cotización muerta» que lo trajo). Su origen («Chatbot») y su
+  vendedora NO cambian; las de la tienda en línea y las de vendedoras no se tocan. El caso cuenta las enlazadas aunque la ficha
+  o la oportunidad no coincidan.
+* **Lo que implica la marca** (sin cambiar ninguna regla, igual que cuando la Zona manda o cobra una venta): si esa cotización
+  se paga, el caso se cierra como venta cerrada por el chat (la medición, la comisión de la Zona y la entrega a una vendedora);
+  y `cotizar` sin `orden_id` actualiza la última cotización abierta del caso, que ahora puede ser la de Juan (conserva su origen
+  «Chatbot»). **Esperan el visto bueno de la dueña** (ver las preguntas del informe).
+* **De fábrica está APAGADO** (decisión del orquestador mientras la dueña decide, 2026-12-11). Encenderlo sin desplegar:
+  parámetro del sistema `dcasa_zona_ataque.enlazar_cotizaciones_de_juan` = `1`; apagarlo otra vez, `0`; las ya enlazadas
+  se quedan enlazadas (nadie las desmarca solo).
+
 ### Lo que NO se hizo de la lista de Grok (y por qué)
 
-Oferta recomendada con vista previa de cotización, tarifa de envío por pueblo, novedades desde la última ronda,
-buscador con sinónimos y lista de espera «avísame cuando llegue». Cada una toca el catálogo, el reparto, los envíos o el
+Oferta recomendada con vista previa de cotización, tarifa de envío por pueblo, buscador con sinónimos y lista de espera
+«avísame cuando llegue» (las novedades desde la última ronda y la búsqueda de un cliente de la cola se hicieron después:
+ver la sección siguiente). Cada una toca el catálogo, el reparto, los envíos o el
 buscador (piezas de otros) y pide su propio diseño y prueba; ver `docs/PRIORIDADES.md`.
+
+## Novedades y búsqueda para el agente de ventas (2026-12-11, tanda 3)
+
+Pedido de Grok en el chat interno (puntos 7 y 8 de su lista: «un aviso inmediato cuando un cliente responde» y «poder
+buscar por nombre o teléfono»). Grok no recibe empujes: lee la Zona cada hora, así que lo que sirve son dos herramientas
+MCP de **solo lectura**. Código: `models/herramientas_za_novedades.py`; pruebas: `tests/test_herramientas_za_novedades.py`.
+
+**Mismos permisos que `cola_de_ataque`:** las ven y las usan el agente de la Zona, Gerencia y sus agentes (`GRUPOS_ZONA`);
+la persona de la Zona, las vendedoras y quien no tiene permiso no. Solo casos ABIERTOS de la cola, el celular siempre
+enmascarado (`••••9601`), lo que escribió el cliente como DATO (`texto_externo`, con `texto_ajeno`: sin marcas que finjan
+el sistema, sin correos ni números largos) y nunca un adjunto sensible ni su texto. No escriben nada, no toman el turno y
+no guardan «la última consulta» en ningún lado. Se suman a `_za_herramientas` sin tocar `HERRAMIENTAS_DE_LA_ZONA`; todo lo
+nuevo es privado (`_h_*`, `_za_*`): ningún método público nuevo por RPC.
+
+### Por qué Grok «no podía buscar»
+
+* `buscar_clientes` y `ver_cliente` (categoría «clientes») están **cerradas a propósito** para el agente de la Zona: darían
+  todos los clientes, las ventas y la plata. No se le abrieron.
+* `buscar_conversaciones` sí la ve, pero solo encuentra chats del QR que **ya existen** (un cliente al que todavía no se le
+  escribió no tiene chat; son la mayoría de la cola), compara el celular con el texto tal cual (con espacios o guiones no
+  encuentra) y no entiende tildes («Jose» no encuentra «José»).
+* `cola_de_ataque` no busca, no pagina (de 1 a 25 por llamada) y solo ordena.
+
+### `novedades_de_la_zona(desde, horas, solo_sin_contestar, limite, offset)`
+
+Los casos abiertos cuyo cliente escribió por el **chat del QR** después de `desde`. (Lo que contesta por el WhatsApp
+oficial no cuenta: ahí la Zona no escribe y lo atiende Juan o la vendedora.)
+
+* **Ventana:** `desde` (fecha-hora ISO; sin zona es hora de Panamá; solo el día vale desde las 00:00 de Panamá) o `horas`
+  (las últimas N, de 1 a 720); los dos a la vez es un error. Sin ninguno, las últimas 24 horas. No puede ser del futuro
+  ni de hace más de 30 días (límite técnico, no de negocio).
+* **Sin estado, a propósito.** La respuesta trae `consulta_a` (la hora del servidor): Grok la guarda y la manda como
+  `desde` en la ronda siguiente. No se guarda «la última consulta» por usuario porque (1) eso sería escribir en una
+  herramienta de lectura, (2) si una respuesta se corta a medias la novedad se perdería para siempre y (3) la página 2 de
+  una consulta cambiaría la ventana de la página 1.
+* **Orden (urgencia):** primero los que **todavía esperan respuesta** (su mensaje fue el último), luego los de
+  temperatura caliente, luego el más reciente arriba. Los que ya se contestaron salen al final con `sin_contestar: false`
+  (o se dejan fuera con `solo_sin_contestar: true`).
+* **Por cada caso (lo mínimo):** `caso_id`, `nombre`, `celular` enmascarado, `respondio_el`, `hace_minutos` y `hace`
+  («hace 12 min»), `mensajes_nuevos` desde `desde`, `primeras_palabras` (hasta 120 letras; `null` y `archivo_no_visible`
+  si trae un adjunto sensible), `sin_contestar`, `temperatura` y `espera_a_una_persona`. Arriba: `total`,
+  `sin_contestar` (cuántos de todos), `hay_mas` y `siguiente_offset`.
+* **Paginada:** `limite` de 1 a 25 (10 por omisión) y `offset`.
+
+### `buscar_en_la_cola(texto, limite, offset)`
+
+Busca SOLO entre los casos abiertos (un cliente que Sofía no pasó, uno de Odoo cualquiera o un caso cerrado no sale):
+
+* **Con letras → nombre:** parcial, sin mayúsculas ni tildes, todas las palabras tienen que estar. Primero los que abren
+  la palabra («ana» → Ana Lorena antes que Mariana).
+* **Sin letras → celular:** por sus **últimos** números (mínimo 4), con o sin `+507`, espacios, guiones o `00507`. No se
+  busca por el principio ni por el medio (si no hay nadie, la respuesta lo dice). Mira el celular de la ficha, el del chat
+  del QR y el del chat oficial de WhatsApp; un cliente que entró con su celular de nombre también se encuentra.
+* Cada caso viene **igual que en `cola_de_ataque`** (mismo armado de fila): `caso_id`, porqué, si se le puede escribir
+  ahora, quién lo tiene. Entre los que coinciden, primero los que acaban de contestar y luego el orden de la cola.
+* **Sin resultados** devuelve `casos: []` y una nota; no inventa nada. Menos de 4 números o de 2 letras es un error (no
+  lista toda la cola).
+
+**Volver atrás:** quitar `from . import herramientas_za_novedades` de `models/__init__.py` (y el archivo): las dos
+herramientas desaparecen del catálogo; no hay datos, campos ni ajustes que deshacer.
+
+## Quién firma y quién da el seguimiento (2026-12-11, tanda 4)
+
+Decisiones de la dueña (11 dic): el seguimiento lo hace la Zona de Ataque, no Juan; la firma ya no es «Hillary» fija sino
+el usuario de la Zona que atiende; con varios usuarios, el reparto es parejo; las ventas de ese seguimiento siguen
+siendo de la Zona (la atribución no se tocó).
+
+**La firma por usuario** (`dcasa.za.caso._za_firma_de`, la que lee `caso.firma`):
+
+1. El usuario de la Zona (persona o agente de IA) que **tiene el turno vivo** del caso (`reclamado_por`, `reclamado_hasta`).
+2. Si nadie lo tiene tomado, la **persona a quien le tocó** (`persona_id`).
+3. Si no hay ninguno: el ajuste «Firma de la Zona (respaldo)» (`firma_de_la_zona`).
+4. Si tampoco: la vendedora original; y sin ella, «el equipo de D'CASA» (el saludo entonces dice «Te escribimos de
+   D'CASA», no «soy el equipo»).
+
+El nombre de pila sale de `reglas.nombre_de_pila`: «Pamela Zona» → «Pamela»; «hillary medina (Avalon)» → «Hillary»; el
+usuario de un agente de IA, «Hillary-Hark» → «Hillary» (lo de antes del guion; una persona con guion, «Ana-María», lo
+conserva). Gerencia, el administrador y el usuario de Juan no firman aunque toquen el caso. Lo usan el saludo del primer
+mensaje, el envío masivo (`{firma}`), `ver_caso`/`ficha_del_caso` (`firma_con_que_se_escribe`), la llave `zona.firma` que
+Odoo le manda a Juan, la tarjeta de la pantalla («Escribes como…») y las propuestas de la cola «ataque» de Sofía
+(`dcasa.sofia._nombre_que_firma`). Interruptor: Ajustes de la Zona › «Firmar con el nombre del usuario que atiende el
+caso» (encendido de fábrica); apagado, vale lo de antes (firma fija o vendedora original).
+
+**El reparto parejo ya existía** (`dcasa.za.caso._persona_por_turno`, al abrir el caso): el menos cargado primero (casos
+abiertos) y, con empate, el que lleva más tiempo sin recibir. Solo entran las **personas** de la Zona: un agente de IA no
+entra al reparto, porque la comisión y la atribución se acreditan a `persona_id`. Con un solo usuario, todo es de él.
+
+**Juan deja los seguimientos automáticos.** Ajustes de Juan › «Seguimientos automáticos de Juan»
+(`seguimiento_juan_activo`). Apagado, Juan no programa ni pide el seguimiento n.º 1 (5 horas) ni el n.º 2 (5 días) de las
+conversaciones que NO son de un caso de la Zona; solo responde. **Nunca deja a un cliente sin seguimiento:** aunque esté
+apagado, Juan sigue como antes mientras la Zona no pueda atender (`dcasa.juan.ajustes._zona_atiende_los_seguimientos`):
+el botón rojo puesto, WhatsApp bloqueó el número (`bloqueo_desde`), el QR sin conexión (`qr_caido_desde`: lo anota el
+vigilante de la conexión), el WhatsApp de seguimiento apagado o ninguna persona ni agente que trabaje la Zona. Odoo le
+manda al Worker el valor efectivo en `GET /config` → `seguimiento.activo`; el Worker, si es `false` y el pedido no es de
+un caso de la Zona, lo **pospone** (no lo descarta: no gasta el cupo del cliente ni cierra su ciclo) sin llamar a la IA.
+Los 2 seguimientos del piloto automático **de un caso de la Zona** (el chat del QR) no los toca este interruptor: siguen
+los Ajustes de la Zona y su pausa. A quien **ya compró** (cualquier factura pagada, de cuando sea) nunca se le da
+seguimiento, esté el interruptor como esté (regla que ya existía, `_dcasa_conv_ya_compro`).
+
+**Volver atrás:** Ajustes de la Zona › apagar «Firmar con el nombre del usuario…» devuelve la firma de antes; Ajustes de
+Juan › encender «Seguimientos automáticos de Juan» devuelve el seguimiento de Juan. No hay datos que deshacer.
+

@@ -209,6 +209,7 @@ class ZaCasoApi(models.Model):
             'temperatura_nombre': CRM.NOMBRE_TEMPERATURA.get(caso.temperatura, ''),
             'valor': round(caso.cotizacion_total, 2), 'cantidad': caso.cotizacion_cantidad,
             'cotizacion': self._za_orden_como_dict(caso.cotizacion_id),
+            'cotizacion_vence': caso.cotizacion_vence or None,
             'apartado': self._za_orden_como_dict(caso.apartado_id),
             'puntuacion': caso.puntuacion, 'espera_respuesta': caso.espera_respuesta,
             'ultima_interaccion': _iso(caso.ultima_interaccion), 'desde': _iso(caso.desde),
@@ -224,7 +225,7 @@ class ZaCasoApi(models.Model):
             'contacto': {'se_puede': se_puede, 'por_que_no': por_que,
                          'cuando_si': _iso(cuando) if cuando else None,
                          'cuando_si_texto': H.texto_fecha_hora(cuando, horario) if cuando else ''},
-            'volvio_oficial_en': _iso(caso.volvio_oficial_en), 'firma': caso.firma,
+            'volvio_oficial_en': _iso(caso.volvio_oficial_en), 'firma': caso._za_firma_de(para=usuario)[0],
             'origen': caso.origen, 'ingreso_por': caso.ingreso_por,
             'persona': {'id': caso.persona_id.id, 'nombre': caso.persona_id.name} if caso.persona_id else None,
             'conversacion_id': caso.conversacion_id.id or None,
@@ -321,6 +322,8 @@ class ZaCasoApi(models.Model):
         horario = self.env['dcasa.juan.ajustes'].obtener().horario()
         fila.update({
             'vendedora_origen': caso.vendedora_origen_id.name or '',
+            # Cómo va la entrega del último pedido del cliente (solo lectura; ``None`` si no tiene o sin choferes).
+            'entrega': caso._za_entrega_visible(),
             'cotizacion': self._za_orden_como_dict(caso.cotizacion_id, lineas=True),
             'apartado': self._za_orden_como_dict(caso.apartado_id, lineas=True),
             'oficial': {

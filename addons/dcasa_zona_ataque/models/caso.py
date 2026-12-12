@@ -23,6 +23,7 @@ from odoo.exceptions import UserError
 from odoo.fields import Domain
 
 from . import reglas as R
+from .ajustes import es_agente, es_persona
 
 _logger = logging.getLogger(__name__)
 
@@ -102,6 +103,11 @@ class ZaCaso(models.Model):
     cotizacion_id = fields.Many2one('sale.order', 'Cotización abierta', compute='_compute_valor')
     cotizacion_total = fields.Float('Valor cotizado', compute='_compute_valor', digits=(12, 2))
     cotizacion_cantidad = fields.Float('Piezas cotizadas', compute='_compute_valor')
+    cotizacion_vence = fields.Selection(
+        [(R.VENCE_HOY, 'Vence hoy'), (R.VENCE_MANANA, 'Vence mañana')], 'La cotización vence', compute='_compute_valor',
+        help='Si la cotización abierta vence hoy o mañana (hora de Panamá): sube en el orden de la cola '
+             '(Ajustes de la Zona › peso de «la cotización vence hoy o mañana»). Vacío si vence después o no tiene '
+             'fecha.')
     apartado_id = fields.Many2one('sale.order', 'Apartado', compute='_compute_valor')
     ultima_interaccion = fields.Datetime('Última interacción', compute='_compute_interaccion')
     espera_respuesta = fields.Boolean('El cliente contestó y espera', compute='_compute_interaccion')
@@ -134,13 +140,68 @@ class ZaCaso(models.Model):
         for caso in self:
             caso.abierto = caso.etapa in R.ETAPAS_ABIERTAS
 
-    @api.depends('vendedora_origen_id.name')
+    @api.depends('vendedora_origen_id.name', 'persona_id', 'reclamado_por', 'reclamado_hasta')
     def _compute_firma(self):
+        ajustes = self.env['dcasa.za.ajustes'].obtener()
         publico = self.env['dcasa.juan.ajustes'].obtener().nombre_publico
-        # Con firma fija en los Ajustes de la Zona (Hillary), firma ella; si no, la vendedora original del cliente.
-        fija = R.primer_nombre(self.env['dcasa.za.ajustes'].obtener().firma_de_la_zona)
+        zona = self._za_usuarios_que_firman(ajustes)
         for caso in self:
-            caso.firma = fija or R.firma(caso.vendedora_origen_id.sudo().name, publico or "el equipo de D'CASA")
+            caso.firma = caso._za_firma_de(ajustes, publico, zona)[0]
+
+    @api.private
+    @api.model
+    def _za_usuarios_que_firman(self, ajustes=None):
+        """Los usuarios de la Zona que pueden firmar un caso (las personas y los agentes de IA); vacío con «Firmar con
+        el nombre del usuario» apagado."""
+        ajustes = ajustes or self.env['dcasa.za.ajustes'].obtener()
+        if not ajustes.firma_por_usuario:
+            return self.env['res.users']
+        return self.env['res.users']._za_personas() | self.env['res.users']._za_agentes()
+
+    @api.private
+    def _za_firmante(self, zona=None, para=None):
+        """El usuario de la Zona que firma este caso (decisión de la dueña, 2026-12-11): quien lo atiende ahora (su
+        turno sigue vivo: una persona o un agente de IA) o, si nadie lo tiene tomado, la persona a quien le tocó por
+        turno. Gerencia, el administrador o el asistente que lo tocan no firman: no son de la Zona. Vacío si no hay
+        ninguno (o si «Firmar con el nombre del usuario» está apagado).
+
+        ``zona``: lo que devuelve ``_za_usuarios_que_firman``, para calcularlo una sola vez con muchos casos. ``para``:
+        quien está mirando el caso para escribirle (la pantalla y las herramientas dicen «escribes como…»): si nadie lo
+        tiene tomado y ``para`` es de la Zona, es quien firmaría, porque al escribir toma el turno."""
+        self.ensure_one()
+        zona = self._za_usuarios_que_firman() if zona is None else zona
+        if not zona:
+            return self.env['res.users']
+        caso = self.sudo()
+        atiende = caso.reclamado_por
+        if atiende and atiende in zona and caso.reclamado_hasta and caso.reclamado_hasta > fields.Datetime.now():
+            return atiende
+        if para and para in zona:
+            return para
+        return caso.persona_id if caso.persona_id in zona else self.env['res.users']
+
+    @api.private
+    def _za_firma_de(self, ajustes=None, publico=None, zona=None, para=None):
+        """``(firma, es_de_alguien)``: el nombre con el que se escribe este caso y si es el de una persona (de la Zona,
+        la firma de respaldo o la vendedora original) o, sin ninguna, el equipo (entonces el saludo no dice «soy …»).
+        Orden: el usuario que atiende (ver ``_za_firmante``), la «Firma de la Zona» de los Ajustes, la vendedora
+        original, el equipo."""
+        self.ensure_one()
+        ajustes = ajustes or self.env['dcasa.za.ajustes'].obtener()
+        usuario = self._za_firmante(zona, para)
+        if usuario:
+            nombre = R.nombre_de_pila(usuario.sudo().name, es_agente=es_agente(usuario) and not es_persona(usuario))
+            if nombre:
+                return nombre, True
+        fija = R.primer_nombre(ajustes.firma_de_la_zona)
+        if fija:
+            return fija, True
+        vendedora = R.primer_nombre(self.vendedora_origen_id.sudo().name)
+        if vendedora:
+            return vendedora, True
+        if publico is None:
+            publico = self.env['dcasa.juan.ajustes'].obtener().nombre_publico
+        return publico or "el equipo de D'CASA", False
 
     def _cotizaciones_abiertas(self):
         """``{caso.id: orden}``: la cotización sin confirmar más reciente del cliente (de su oportunidad o suya). Una
@@ -196,11 +257,13 @@ class ZaCaso(models.Model):
     def _compute_valor(self):
         cotizaciones = self._cotizaciones_abiertas()
         apartados = self._apartados()
+        hoy = self.env['dcasa.reparto']._hoy()
         for caso in self:
             orden = cotizaciones.get(caso.id)
             apartado = apartados.get(caso.id)
             caso.cotizacion_id = orden
             caso.apartado_id = apartado
+            caso.cotizacion_vence = (R.vence_pronto(orden.validity_date, hoy) or False) if orden else False
             # Lo que vale lo que tiene en juego: la cotización o el apartado, el que sea más grande.
             base = max((o for o in (orden, apartado) if o), key=lambda o: o.amount_total, default=None)
             caso.cotizacion_total = base.amount_total if base else 0.0
@@ -220,12 +283,16 @@ class ZaCaso(models.Model):
     def _compute_puntuacion(self):
         ajustes = self.env['dcasa.za.ajustes'].obtener()
         cotizaciones = self._cotizaciones_abiertas()
+        hoy = self.env['dcasa.reparto']._hoy()
         filas = [{'id': caso.id, 'temperatura': caso.lead_id.sudo().dcasa_temperatura,
                   'valor': cotizaciones[caso.id].amount_total if caso.id in cotizaciones else 0.0,
                   'cantidad': sum(lin.product_uom_qty for lin in cotizaciones[caso.id].order_line
-                                  if not lin.display_type) if caso.id in cotizaciones else 0.0}
+                                  if not lin.display_type) if caso.id in cotizaciones else 0.0,
+                  # la cotización que vence hoy o mañana sube (el peso es un ajuste; 0 = no cuenta)
+                  'vence_pronto': bool(caso.id in cotizaciones
+                                       and R.vence_pronto(cotizaciones[caso.id].validity_date, hoy))}
                  for caso in self]
-        puntos = R.puntuaciones(filas, ajustes.peso_valor, ajustes.peso_interes)
+        puntos = R.puntuaciones(filas, ajustes.peso_valor, ajustes.peso_interes, ajustes.peso_vence_pronto)
         for caso in self:
             caso.puntuacion = puntos.get(caso.id, 0.0)
 

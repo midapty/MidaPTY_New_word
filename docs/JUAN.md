@@ -83,10 +83,14 @@ Meta). El par es único.
 3. `GET /dcasa/juan/v1/config` — configuración editable por la dueña en Odoo:
    (La forma exacta y verificada está en «Contrato verificado», al final; `dias`: 0 = domingo.)
    `{nombre_publico, bot_activo_global, canales_activos:{...}, horario:{inicio:"08:00",fin:"17:00",dias:[0..6],zona:"America/Panama",fin_domingo?:"17:00"},
-    seguimiento:{primero_horas:5,segundo_dias:5,solo_horario_laboral:true,maximo:2},
+    seguimiento:{primero_horas:5,segundo_dias:5,solo_horario_laboral:true,maximo:2,activo:true},
     presupuesto_ia_mensual_usd:30, modelo_rapido:"claude-haiku-4-5", modelo_inteligente:"claude-sonnet-5-5",
     mensaje_bienvenida, texto_privacidad_corto, palabras_prohibidas:[...], pausa_por_defecto_minutos:120}`.
    El Worker lo guarda en caché 60 s.
+   `seguimiento.activo` (2026-12-11): `false` = Juan ya no hace el seguimiento n.º 1 ni el n.º 2 de las conversaciones que no son
+   de un caso de la Zona (los hace la Zona; el Worker pospone el pedido sin redactar). Odoo manda el valor EFECTIVO: apagado
+   en Ajustes de Juan pero con la Zona fuera de servicio (botón rojo, QR caído o bloqueado…) llega `true` (ver
+   `docs/ZONA_DE_ATAQUE.md`, «Quién firma y quién da el seguimiento»). Sin el dato, `true`.
 4. `GET /dcasa/juan/v1/herramientas` — **definición de las herramientas** (nombre, descripción,
    esquema JSON de parámetros). Fuente única en Odoo; el Worker las pasa al modelo tal cual.
 5. `POST /dcasa/juan/v1/herramienta` — **ejecutar una herramienta**:
@@ -299,7 +303,7 @@ Heredado del CRM de Tommalo y **ampliado con medios**. Service binding `PUENTE` 
    preguntar: `cotizar_envio` devuelve `confirmar_ubicacion` (sin precio ni vendedora), Juan pregunta «¿Te lo llevamos a
    …, como la vez pasada?» y solo con el sí llama `cotizar_envio(confirmada=true)`. Si dice que se mudó o pide «mi
    ubicación actual», el Worker no deja usar la guardada (`diceQueNoEstaAhi`): le pregunta su barriada de ahora. Con su
-   ubicación, la frase nombra su zona («Envío a Barrio Colón, La Chorrera: $X»), no el lugar de la tabla que pone el
+   ubicación, la frase nombra su zona («Envío a Barrio Colón, Ciudad de Prueba: $X»), no el lugar de la tabla que pone el
    precio. «¿Sabes cuál es mi ubicación?» lo contesta Juan con `cotizar_envio`, sin pasar a una vendedora.
    *Revisión del 2026-12-10:* el **punto exacto manda sobre la barriada escrita**. Si cae en otro lugar con otro precio y
    la cotización se puede tocar (sin pago en curso, sin confirmar, envío puesto por Juan), se corrige sola y Juan dice
@@ -665,7 +669,7 @@ Entrada: `env.DCASA.fetch("https://dcasa/dcasa/juan/v1/…")` por **service bind
 {"ok": true, "nombre_publico": "el equipo de D'CASA", "bot_activo_global": true,
  "canales_activos": {"whatsapp_qr": true, "whatsapp_cloud": false, "telegram": true, "messenger": false, "instagram": false},
  "horario": {"inicio": "08:00", "fin": "17:00", "dias": [0,1,2,3,4,5,6], "zona": "America/Panama"},
- "seguimiento": {"primero_horas": 5, "segundo_dias": 5, "solo_horario_laboral": true, "maximo": 2},
+ "seguimiento": {"primero_horas": 5, "segundo_dias": 5, "solo_horario_laboral": true, "maximo": 2, "activo": true},
  "presupuesto_ia_mensual_usd": 30, "pausa_por_defecto_minutos": 120,
  "proveedor_ia": "anthropic", "proveedor_respaldo_ia": null,
  "modelo_rapido": "claude-haiku-4-5", "modelo_inteligente": "claude-sonnet-5-5",

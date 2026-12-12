@@ -50,7 +50,7 @@ class TestAjustesPorDefecto(JuanCase):
         self.assertEqual(datos['horario'], {'inicio': '09:00', 'fin': '18:00', 'dias': [1, 2, 3, 4, 5, 6],
                                             'zona': 'America/Panama'})
         self.assertEqual(datos['seguimiento'], {'primero_horas': 5, 'segundo_dias': 5,
-                                                'solo_horario_laboral': True, 'maximo': 2})
+                                                'solo_horario_laboral': True, 'maximo': 2, 'activo': True})
         self.assertEqual(datos['presupuesto_ia_mensual_usd'], 30)
         self.assertEqual(set(datos['canales_activos']), {'whatsapp_qr', 'whatsapp_cloud', 'telegram', 'messenger',
                                                          'instagram'})

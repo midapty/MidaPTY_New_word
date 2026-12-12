@@ -201,6 +201,12 @@ class Sofia(models.AbstractModel):
         return quien
 
     @api.model
+    def _nombre_que_firma(self, propuesta, quien):
+        """El nombre de pila con el que sale el mensaje de una propuesta (por defecto, el de ``_quien_firma``). La Zona
+        de Ataque lo cambia: firma el usuario de la Zona que atiende el caso."""
+        return nombre_de_pila(self._quien_firma(propuesta, quien))
+
+    @api.model
     def _oportunidades(self, ctx):
         """Pendientes, abiertas y de una conversación: las que Sofía mira (las más recientes, con tope)."""
         Lead = self.env['crm.lead'].sudo()
@@ -1067,7 +1073,7 @@ class Sofia(models.AbstractModel):
             return ''
         textos = textos if textos is not None else self.env['dcasa.sofia.plantilla']._textos()
         valores = dict((propuesta.datos or {}).get('valores') or {})
-        valores['vendedora'] = nombre_de_pila(self._quien_firma(propuesta, quien))
+        valores['vendedora'] = self._nombre_que_firma(propuesta, quien)
         # El nombre de la empresa sale de Ajustes (res.company), nunca del texto: así una plantilla sirve para cualquier
         # empresa. Se lee al armar el mensaje, como {vendedora}: si la empresa cambia de nombre, el mensaje también.
         valores['empresa'] = self._nombre_de_la_empresa(propuesta)
