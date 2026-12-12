@@ -24,6 +24,17 @@
         </xpath>
     </template>
 
+    <!-- La lista de la tienda (/shop, categorías, búsqueda): «Agotado» sobre la foto cuando no hay existencias, con la misma
+         regla y las mismas palabras que la ficha y la portada (nunca el número). Sin esto, las tarjetas se veían a la
+         venta y el «Agotado» salía solo al abrir la ficha (auditoría del 2026-12-12). -->
+    <template id="tienda_tarjeta_agotado" inherit_id="website_sale.products_item" name="dcasa: «Agotado» en la lista de la tienda">
+        <xpath expr="//div[contains(@t-attf-class, 'oe_product_image')]" position="inside">
+            <t t-set="dcasa_disponibilidad_lista" t-value="product._dcasa_disponibilidad_ficha()"/>
+            <span t-if="dcasa_disponibilidad_lista['estado'] == 'agotado'" class="o_dcasa_tienda_agotado"
+                  data-estado="agotado" t-out="dcasa_disponibilidad_lista['texto']"/>
+        </xpath>
+    </template>
+
     <!-- Ficha: medidas (impresas en la foto del proveedor), presentación de cada variante (el texto de la lista del
          dueño: unidades, medidas) y precio en combo, cada uno con su etiqueta y separado del precio para que
          nadie los confunda. -->

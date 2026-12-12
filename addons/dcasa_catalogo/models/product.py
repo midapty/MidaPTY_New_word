@@ -1,3 +1,5 @@
+import re
+
 from odoo import api, fields, models
 from odoo.addons.dcasa_base.disponibilidad import AGOTADO, DISPONIBLE, POCAS, etiqueta_existencias
 from odoo.fields import Domain
@@ -22,6 +24,10 @@ class ProductTemplate(models.Model):
         string='Medidas',
         help='Tal como vienen impresas en la foto del proveedor, p. ej. «Ancho × Fondo × Alto: 80 × 40 × 120 cm». '
              'Se muestran en la ficha de la tienda.')
+    dcasa_descripcion_pendiente = fields.Boolean(
+        'Falta escribir la descripción', copy=False,
+        help='La descripción venía del proveedor y se quitó entera (eran sus textos, no los de la tienda): la dueña '
+             'tiene que escribir la suya. Se desmarca solo al guardar una descripción nueva.')
     dcasa_combo = fields.Char(
         string='Precio en combo o el par',
         help='Texto del Excel de precios, p. ej. «Combo con pieza extra $49.99» o «El par (-10%) $28.78». '
@@ -51,6 +57,14 @@ class ProductTemplate(models.Model):
         string='Existencias por variante', compute='_compute_dcasa_existencias_variantes', groups='base.group_user',
         help='Una fila por variante (medida o color) de los productos que controlan inventario y tienen más de una: '
              'nombre de la variante, código, precio y unidades en existencia (las mismas que suma «Stock»).')
+
+    def write(self, vals):
+        if 'description_ecommerce' in vals and 'dcasa_descripcion_pendiente' not in vals and vals['description_ecommerce'] \
+                and not self.env.context.get('dcasa_sin_desmarcar'):
+            texto = re.sub(r'<[^>]*>|\s|&nbsp;', '', str(vals['description_ecommerce']))
+            if texto:
+                vals = {**vals, 'dcasa_descripcion_pendiente': False}
+        return super().write(vals)
 
     @api.depends('is_storable', 'product_variant_ids.active', 'product_variant_ids.stock_quant_ids.quantity',
                  'product_variant_ids.stock_quant_ids.location_id.usage')
@@ -183,6 +197,13 @@ class ProductTemplate(models.Model):
 
 class ProductProduct(models.Model):
     _inherit = 'product.product'
+
+    def get_product_multiline_description_sale(self):
+        """El texto de la línea de una cotización o pedido (lo que lee el cliente en el portal, el PDF y el correo) no
+        lleva la referencia ``DRP-…`` del proveedor: no le dice nada y no debe verse (auditoría 2026-12-12)."""
+        if (self.default_code or '').startswith('DRP-'):
+            self = self.with_context(display_default_code=False)
+        return super().get_product_multiline_description_sale()
 
     dcasa_presentacion = fields.Char(
         string='Presentación',
