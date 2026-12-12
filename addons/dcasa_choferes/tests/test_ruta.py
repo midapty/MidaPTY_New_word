@@ -3,7 +3,7 @@ reglas solas (Python puro, sin base de datos). Todo con puntos inventados cerca 
 import itertools
 import random
 
-from odoo.addons.dcasa_envios.motor.tarjeta import TIENDA
+TIENDA = '8.95,-79.55'  # punto de prueba (no es de ningún negocio)
 from odoo.tests import BaseCase, tagged
 
 from ..motor import reglas, ruta

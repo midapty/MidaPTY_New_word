@@ -47,7 +47,7 @@ const ORIGINAL = datos ? datos.ajustes : bloque('ajustes');
 const AGREGADOS_ORIGINAL = datos ? (datos.agregados || []) : bloque('agregados-datos');
 
 const codigo = `'use strict';
-  const TIENDA = '8.8765881,-79.7867962';
+  const TIENDA = '8.95,-79.55';
   const copia = (o) => JSON.parse(JSON.stringify(o));
   let A = copia(ORIGINAL);
   let AGREGADOS = copia(AGREGADOS_ORIGINAL);
