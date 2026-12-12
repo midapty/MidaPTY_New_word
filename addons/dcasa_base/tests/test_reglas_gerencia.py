@@ -12,6 +12,7 @@
 El primer abono mínimo y el plazo de 30 días están en dcasa_invoice (test_primer_abono.py, test_estado_abono.py).
 """
 from contextlib import contextmanager
+from unittest.mock import patch
 
 from lxml import etree
 
@@ -325,64 +326,30 @@ class TestDeshacerYDevolverEsDeGerencia(ReglasGerenciaComun):
 
 
 @tagged('post_install', '-at_install')
-class TestTafiYCrediviva(ReglasGerenciaComun):
-    """C1: las financieras como formas de pago de clientes."""
+class TestFinancierasDeFabrica(ReglasGerenciaComun):
+    """C1: las financieras como formas de pago. De fábrica no hay ninguna (no se copian las de otro negocio)."""
 
-    def _diario(self, codigo):
-        return self.env['account.journal'].with_context(active_test=False).search(
-            [('company_id', '=', self.company.id), ('code', '=', codigo)])
+    def test_de_fabrica_no_hay_financieras(self):
+        self.assertEqual(DIARIOS_FINANCIAMIENTO, [])
+        diarios = self.env['account.journal'].with_context(active_test=False).search(
+            [('company_id', '=', self.company.id)])
+        self.assertFalse(diarios.filtered(lambda d: d.code in ('TAFI', 'CRVIV') or 'financiamiento' in d.name.lower()))
 
-    def test_estan_activas_y_salen_en_pagar(self):
-        factura = self._factura(monto=100.0)
-        asistente = self._asistente(self.caja, factura)
-        for codigo, nombre, _palabra in DIARIOS_FINANCIAMIENTO:
-            with self.subTest(nombre):
-                diario = self._diario(codigo)
-                self.assertEqual((diario.name, diario.type, diario.active), (nombre, 'bank', True))
-                self.assertTrue(diario.inbound_payment_method_line_ids, 'se puede cobrar con ella')
-                self.assertIn(diario, asistente.available_journal_ids)
-        self.assertTrue(self.env['ir.config_parameter'].sudo().get_param(PARAMETRO_FINANCIAMIENTO))
-        nombres = {d.name for d in asistente.available_journal_ids}
-        self.assertTrue({'Tafi (financiamiento)', 'Crediviva (financiamiento)'} <= nombres)
-
-    def test_caja_cobra_con_tafi(self):
-        factura = self._factura(monto=100.0)
-        pago = self._cobrar(self.caja, factura, journal_id=self._diario('TAFI').id)
-        self.assertEqual(pago.journal_id.name, 'Tafi (financiamiento)')
-        self.assertIn(factura.payment_state, ('paid', 'in_payment'))
-
-    def test_una_sola_vez_por_base_y_sin_pisar(self):
+    def test_la_funcion_no_crea_nada_y_se_acuerda_de_que_corrio(self):
         icp = self.env['ir.config_parameter'].sudo()
-        # Ya se crearon: no se repiten.
-        self.assertFalse(crear_diarios_financiamiento(self.env))
-        # Una base de antes (sin la marca), donde alguien ya había hecho «Tafi» a mano y nadie Crediviva.
-        tafi, crediviva = self._diario('TAFI'), self._diario('CRVIV')
-        crediviva.unlink()
-        tafi.write({'name': 'TAFI Panamá', 'code': 'TF'})
         icp.set_param(PARAMETRO_FINANCIAMIENTO, False)
-        creados = crear_diarios_financiamiento(self.env)
-        self.assertEqual(creados.mapped('code'), ['CRVIV'], 'solo la que faltaba')
-        self.assertEqual((tafi.name, tafi.code), ('TAFI Panamá', 'TF'), 'la de a mano no se toca')
-        # Si después alguien la archiva, no vuelve.
-        creados.active = False
         self.assertFalse(crear_diarios_financiamiento(self.env))
-        self.assertFalse(self._diario('CRVIV').active)
+        self.assertTrue(icp.get_param(PARAMETRO_FINANCIAMIENTO))
 
-    def test_la_migracion_las_crea(self):
-        import importlib.util
-
-        from odoo.tools.misc import file_path
-        spec = importlib.util.spec_from_file_location(
-            'mig_financiamiento', file_path('dcasa_base/migrations/19.0.1.9.0/post-migrate.py'))
-        migracion = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(migracion)
-        self._diario('TAFI').unlink()
-        self._diario('CRVIV').unlink()
-        self.env['ir.config_parameter'].sudo().set_param(PARAMETRO_FINANCIAMIENTO, False)
-        migracion.migrate(self.env.cr, '19.0.1.8.0')
-        self.assertTrue(self._diario('TAFI') and self._diario('CRVIV'))
-        migracion.migrate(self.env.cr, '19.0.1.8.0')
-        self.assertEqual(len(self._diario('TAFI')), 1, 'repetirla no duplica')
+    def test_con_una_financiera_configurada_se_crea_una_vez_y_sin_pisar(self):
+        icp = self.env['ir.config_parameter'].sudo()
+        with patch('odoo.addons.dcasa_base.DIARIOS_FINANCIAMIENTO', [('FINX', 'Financiera X', 'financierax')]):
+            icp.set_param(PARAMETRO_FINANCIAMIENTO, False)
+            creados = crear_diarios_financiamiento(self.env)
+            self.assertEqual(creados.mapped('code'), ['FINX'])
+            self.assertFalse(crear_diarios_financiamiento(self.env), 'una sola vez por base')
+            icp.set_param(PARAMETRO_FINANCIAMIENTO, False)
+            self.assertFalse(crear_diarios_financiamiento(self.env), 'si ya existe, no se pisa')
 
 
 @tagged('post_install', '-at_install')

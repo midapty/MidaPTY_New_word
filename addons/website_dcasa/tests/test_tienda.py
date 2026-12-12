@@ -118,7 +118,7 @@ class TestTiendaConfigurada(TransactionCase):
                 self.assertNotIn('Panamá Oeste', arco, 'las zonas de las tiendas de origen no salen')
         arco = etree.tostring(self.env.ref('website_dcasa.seccion_visitanos').with_context(lang='es_419')
                               ._get_combined_arch(), encoding='unicode')
-        self.assertIn('PENDIENTE (lo decide Tommalo)', arco, 'las zonas de entrega, a la vista como PENDIENTE')
+        self.assertIn('PENDIENTE (lo decide ', arco, 'las zonas de entrega, a la vista como PENDIENTE')
 
     def test_el_checkout_pregunta_de_tu_por_la_cuenta(self):
         arco = etree.tostring(self.env.ref('website_sale.address').with_context(lang='es_419')._get_combined_arch(),

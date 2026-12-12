@@ -88,7 +88,7 @@ class TestBrianReglasGerencia(TransactionCase):
         self.assertFalse(respuesta['ok'])
         self.assertEqual(respuesta['error'], MENSAJE)
         self.assertEqual(factura.payment_state, 'not_paid')
-        self.assertTrue(self.pagar(self.caja, factura, 100.0, forma_pago='Tafi')['ok'])
+        self.assertTrue(self.pagar(self.caja, factura, 100.0, forma_pago='Yappy')['ok'])
         self.assertEqual(factura.amount_residual, 100.0)
         self.assertTrue(self.pagar(self.caja, factura, 5.0)['ok'], 'los siguientes son libres')
         conversacion = self.env['brian.conversacion'].with_user(self.caja).create({})

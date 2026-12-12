@@ -81,7 +81,7 @@ class ResUsers(models.Model):
             vendedora.write({'implied_ids': [Command.unlink(todos.id)]})
         else:
             vendedora.write({'implied_ids': [Command.link(todos.id)]})
-        _logger.info("D'CASA permisos: «Cada vendedora ve solo sus documentos» quedó %s (usuario id %s).",
+        _logger.info("Permisos: «Cada vendedora ve solo sus documentos» quedó %s (usuario id %s).",
                      'ENCENDIDO' if activa else 'APAGADO: todas ven todo', self.env.uid)
         return True
 
@@ -99,7 +99,7 @@ class ResUsers(models.Model):
         if not vendedora or not todos or todos not in vendedora.implied_ids:
             return False
         vendedora.sudo().write({'implied_ids': [Command.unlink(todos.id)]})
-        _logger.info("D'CASA permisos: el rol Vendedora deja de implicar «Ventas: todos los documentos» "
+        _logger.info("Permisos: el rol Vendedora deja de implicar «Ventas: todos los documentos» "
                      "(«Cada vendedora ve solo sus documentos» encendido).")
         return True
 
@@ -125,7 +125,7 @@ class ResUsers(models.Model):
             lambda u: vendedora in u.all_group_ids and not (respetar & u.all_group_ids))
         if usuarios:
             usuarios.write({'group_ids': [Command.unlink(todos.id)]})
-        _logger.info("D'CASA permisos: a %s vendedora(s) se les quitó «Ventas: todos los documentos» puesto a mano.",
+        _logger.info("Permisos: a %s vendedora(s) se les quitó «Ventas: todos los documentos» puesto a mano.",
                      len(usuarios))
         self._dcasa_avisar_si_nadie_tiene_caja()
         return len(usuarios)
@@ -142,6 +142,6 @@ class ResUsers(models.Model):
             con_caja = con_caja.filtered(lambda u: gerencia not in u.all_group_ids)
         if con_caja:
             return False
-        _logger.warning("D'CASA permisos: nadie tiene el rol Caja: asígnalo antes de abrir (Ajustes › Usuarios › "
+        _logger.warning("Permisos: nadie tiene el rol Caja: asígnalo antes de abrir (Ajustes › Usuarios › "
                         "la persona que cobra › el rol «Caja», o Brian: «ponle el rol cajero a …»).")
         return True
