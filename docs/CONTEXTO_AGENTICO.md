@@ -46,6 +46,13 @@ Armado el 2026-10-16 a partir de `docs/`, los commits y los registros de GitHub 
    pasó 14 h en bucle porque su vigilante lo daba por muerto a los 4 s y lo destruía a los 2,5 min mientras procesaba lo
    atrasado; cada vuelta encontraba más pendiente. Y **medir por dentro** (memoria, CPU) lo que la plataforma no muestra:
    sin eso no se supo si el código 137 fue por memoria o por el vigilante. Ver «WhatsApp por QR» abajo.
+13. **Lo que se hizo para producción lo dice la base, no el código.** «Previsualiza tu cuarto» «nacía apagada» en el código y estaba «pública» en producción
+   (alguien guardó el modo). Antes de decirle a la dueña que algo está apagado o encendido, leerlo en producción (solo lectura).
+14. **Un valor puesto a mano en el panel de Cloudflare o de Odoo (`LIMITE_FRIOS_DIA`, «Personas nuevas por día») es deriva respecto al repositorio:** se anota en la bitácora el mismo día y el repositorio se pone igual,
+   o el siguiente despliegue lo pisa.
+15. **Al quitar o cambiar algo visible, `grep` de su texto en TODAS las pruebas del módulo y suite completa del módulo antes del informe** (la entrega grande falló por una prueba vieja que pedía lo que el dueño había quitado),
+   y las pruebas de navegador, que el CI omite, se corren en local con Chrome. Los detalles, en «Lo que enseñaron las entregas del 10 y 11 de diciembre» (al final).
+16. **Los *worktrees* de los agentes pesan lo que pesa el repositorio (unos 1.1 GB cada uno): se borran al terminar cada tanda.** El 2026-12-11 el disco de la sesión se quedó con 545 MB libres por 38 copias.
 
 ## Lo que enseñó encender Meta: la política publicada era la compuerta (2026-12-05)
 - **El píxel y las ventas de Meta no se pueden encender si la política publicada no trae `id="privacidad-meta"`.**
@@ -293,7 +300,7 @@ uno antes:
   **Para no volver a caer:** toda pantalla que escuche avisos del bus pide solo lo que cambió (o recarga con un
   temporizador fijo, nunca por cada aviso), y todo aviso periódico se manda solo si algo cambió. Una prueba que cuente
   llamadas bajo carga (como la de 40 avisos) acompaña a cada pantalla nueva en vivo.
-- **Seguimiento (2026-12-11, rama `worktree-agent-aa60f458bc1b7f5a6`, SIN desplegar):** ya en producción con lo de arriba,
+- **Seguimiento (2026-12-11, rama `worktree-agent-aa60f458bc1b7f5a6`; ya en producción con la entrega grande `8a191d62d7ea`):** ya en producción con lo de arriba,
   `refrescar` y `presencia` seguían siendo el 59 % de las solicitudes de un día (22 mil), en ráfagas de 3-4 por segundo
   desde varias pestañas con la misma IP. Causa medida en un Odoo local con 3 pestañas y 1 mensaje de cliente cada 1,2 s durante 30 s:
   **una pestaña escondida seguía pidiendo `refrescar` por cada aviso del bus** igual que una a la vista (60 llamadas en

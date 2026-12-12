@@ -696,6 +696,7 @@ Base: ajuste `dcasa_conversaciones.juan_url` o variable `JUAN_URL` (https; `http
 | Ruta | Cuerpo | Respuesta |
 |---|---|---|
 | `POST /odoo/enviar` | `{canal, id_externo, autor:"vendedora"\|"bot", texto?, adjuntos?[{tipo, url, nombre, mime}], id_envio?, responde_a?}` (`"bot"`: Odoo a nombre del asistente, no lo calla) | `200 {ok, id_mensaje, repetido?:true, partes?:[{id_canal, tipo, texto?}]}` |
+| `POST /odoo/plantilla` | `{canal:"whatsapp_cloud", id_externo, plantilla:{nombre, idioma, variables[]}, texto?, id_envio?}` (una plantilla aprobada de Meta fuera de la ventana de 24 h; piloto 2026-12-11, apagado: Odoo decide todo, ver [JUAN_CANALES.md](JUAN_CANALES.md#plantillas-de-la-api-oficial-piloto-2026-12-11)) | `200 {ok, id_mensaje, repetido?:true, partes?}` · `422` si Meta la rechaza para siempre (Odoo no reintenta) · `502` si es del momento |
 | `POST /odoo/estado` | `{canal, id_externo, estado:"humano"\|"bot", pausada_hasta?, nota_para_el_bot?}` | `200 {ok}` |
 | `POST /odoo/seguimiento` | `{conversacion_id, canal, id_externo, numero:1\|2, contexto:{interes, ultimo_mensaje_ts}}` | `200 {ok:true, resultado:"enviado"\|"descartado"\|"pospuesto", motivo?}` · `502 {ok:false, error}` |
 | `GET /odoo/salud` | | `200 {ok, mensaje, version, entorno, secretos_faltantes, ia, canales:{<canal>:{activo, configurado, faltan, conectado, detalle?}}, gasto_ia_mes_usd, mes, tope_usd, tope_alcanzado, problemas, avisos}`. `mes` = «AAAA-MM» (hora de Panamá) del acumulado; `gasto_ia_mes_usd` es `null` (con un aviso) si el Worker no pudo leer su contador, nunca un 0 inventado (2026-11-12) |
@@ -987,6 +988,7 @@ propósito: así un despliegue no las pisa.
 | `WHATSAPP_PHONE_NUMBER_ID` | El identificador del número de WhatsApp de la tienda en la API oficial (no es el celular). |
 | `GRAPH_API_VERSION` | Versión de la API de Meta (por ejemplo `v26.0`). Meta retira versiones viejas cada ~2 años; esto permite cambiarla sin tocar el código. |
 | `META_AI_BASE_URL`, `OPENAI_BASE_URL` | Solo si hay que apuntar a otra dirección de esas APIs. Vacío = la oficial. |
+| `MUSE_EXTRAS` | «Previsualiza tu cuarto»: extras opcionales para pedirle la imagen a Muse (`size`, `reasoning_strength`, `output_format`). **Vacío o sin definir = la petición de siempre.** Si Muse contesta 400 con extras, se repite una vez sin ellos. Cómo se escribe y qué medir: `docs/PREVISUALIZAR_CUARTO.md`. |
 
 Las que sí están en `wrangler.jsonc` (y se cambian con un despliegue): `ENTORNO`, `URL_SITIO`,
 `BUFFER_SEGUNDOS` (15), `TOPE_DIARIO` (50), `TRANSCRIBIR_AUDIO` (1) y `RECONOCER_IMAGENES` (1).
@@ -997,8 +999,8 @@ Los pasos están en [JUAN_CANALES.md › Telegram](JUAN_CANALES.md#2-telegram-pr
 
 ## 7. Conectar el puente de WhatsApp (QR)
 
-No se usa en producción. Si un día hace falta: [JUAN_CANALES.md › El puente de WhatsApp por
-QR](JUAN_CANALES.md#4-el-puente-de-whatsapp-por-qr-no-se-usa-en-producción) y [JUAN_PUENTE.md](JUAN_PUENTE.md).
+Está en producción desde el 2026-12-07 (es el WhatsApp de seguimiento de la Zona de Ataque; el de la tienda sigue por la API oficial). Cómo se conecta y se opera: [JUAN_CANALES.md › El puente de WhatsApp por
+QR](JUAN_CANALES.md#4-el-puente-de-whatsapp-por-qr-el-whatsapp-de-seguimiento) y [JUAN_PUENTE.md](JUAN_PUENTE.md).
 
 ## 8. Cambiar de IA desde Odoo (sin tocar código)
 
