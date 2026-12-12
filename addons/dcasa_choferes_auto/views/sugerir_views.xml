@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Envíos › Asignar entregas: la sugerencia por zona y por carga, con un clic. -->
+    <record id="vista_sugerencia_form" model="ir.ui.view">
+        <field name="name">dcasa.chofer.sugerencia.form</field>
+        <field name="model">dcasa.chofer.sugerencia</field>
+        <field name="arch" type="xml">
+            <form string="Asignar entregas" create="false" delete="false">
+                <field name="hay_choferes" invisible="True"/>
+                <header>
+                    <button name="action_asignar" type="object" string="Asignar todo" class="btn-primary"
+                            invisible="not linea_ids" data-hotkey="q"/>
+                    <button name="action_recalcular" type="object" string="Volver a calcular"/>
+                </header>
+                <sheet>
+                    <h2>Asignar entregas</h2>
+                    <p class="text-muted"><field name="resumen" nolabel="1"/></p>
+                    <p class="o_dca_ayuda">Reparto por zona: primero quien cubre esa zona; después quien ya va por ahí; si no, quien
+                        lleva menos. Puedes cambiar el chofer de una fila o quitarle la marca antes de asignar.</p>
+                    <field name="linea_ids" nolabel="1">
+                        <list editable="bottom" create="false" delete="false">
+                            <field name="incluir"/>
+                            <field name="nombre"/>
+                            <field name="zona"/>
+                            <field name="km" optional="show"/>
+                            <field name="chofer_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="motivo"/>
+                            <field name="kind" optional="hide"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="accion_sugerir_entregas" model="ir.actions.act_window">
+        <field name="name">Asignar entregas</field>
+        <field name="res_model">dcasa.chofer.sugerencia</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+</odoo>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Las liquidaciones de cada empresa las ven solo quienes trabajan en esa empresa. -->
+    <record id="regla_liquidacion_empresa" model="ir.rule">
+        <field name="name">Liquidación del chofer: de las empresas del usuario</field>
+        <field name="model_id" ref="model_dcasa_chofer_liquidacion"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="regla_liquidacion_linea_empresa" model="ir.rule">
+        <field name="name">Renglón de liquidación: de las empresas del usuario</field>
+        <field name="model_id" ref="model_dcasa_chofer_liquidacion_linea"/>
+        <field name="domain_force">[('liquidacion_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

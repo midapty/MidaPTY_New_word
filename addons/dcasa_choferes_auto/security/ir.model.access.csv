@@ -1,0 +1,23 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_alta_gerencia,dcasa.chofer.alta gerencia,model_dcasa_chofer_alta,dcasa_base.group_gerencia,1,1,1,1
+access_alta_admin,dcasa.chofer.alta administrador,model_dcasa_chofer_alta,base.group_system,1,1,1,1
+access_sugerencia_gerencia,dcasa.chofer.sugerencia gerencia,model_dcasa_chofer_sugerencia,dcasa_base.group_gerencia,1,1,1,1
+access_sugerencia_admin,dcasa.chofer.sugerencia administrador,model_dcasa_chofer_sugerencia,base.group_system,1,1,1,1
+access_sugerencia_zona,dcasa.chofer.sugerencia persona de la Zona,model_dcasa_chofer_sugerencia,dcasa_zona_ataque.group_za_persona,1,1,1,1
+access_sugerencia_linea_gerencia,dcasa.chofer.sugerencia.linea gerencia,model_dcasa_chofer_sugerencia_linea,dcasa_base.group_gerencia,1,1,1,1
+access_sugerencia_linea_admin,dcasa.chofer.sugerencia.linea administrador,model_dcasa_chofer_sugerencia_linea,base.group_system,1,1,1,1
+access_sugerencia_linea_zona,dcasa.chofer.sugerencia.linea persona de la Zona,model_dcasa_chofer_sugerencia_linea,dcasa_zona_ataque.group_za_persona,1,1,1,1
+access_estado_gerencia,dcasa.chofer.estado gerencia,model_dcasa_chofer_estado,dcasa_base.group_gerencia,1,1,1,1
+access_estado_admin,dcasa.chofer.estado administrador,model_dcasa_chofer_estado,base.group_system,1,1,1,1
+access_estado_contabilidad,dcasa.chofer.estado contabilidad,model_dcasa_chofer_estado,account.group_account_user,1,1,1,1
+access_estado_caja,dcasa.chofer.estado caja,model_dcasa_chofer_estado,dcasa_base.group_caja,1,1,1,1
+access_resumen_gerencia,dcasa.chofer.resumen gerencia,model_dcasa_chofer_resumen,dcasa_base.group_gerencia,1,1,1,1
+access_resumen_admin,dcasa.chofer.resumen administrador,model_dcasa_chofer_resumen,base.group_system,1,1,1,1
+access_resumen_contabilidad,dcasa.chofer.resumen contabilidad,model_dcasa_chofer_resumen,account.group_account_user,1,1,1,1
+access_resumen_caja,dcasa.chofer.resumen caja,model_dcasa_chofer_resumen,dcasa_base.group_caja,1,1,1,1
+access_liquidacion_gerencia,dcasa.chofer.liquidacion gerencia,model_dcasa_chofer_liquidacion,dcasa_base.group_gerencia,1,0,0,0
+access_liquidacion_admin,dcasa.chofer.liquidacion administrador,model_dcasa_chofer_liquidacion,base.group_system,1,0,0,0
+access_liquidacion_contabilidad,dcasa.chofer.liquidacion contabilidad,model_dcasa_chofer_liquidacion,account.group_account_user,1,0,0,0
+access_liquidacion_linea_gerencia,dcasa.chofer.liquidacion.linea gerencia,model_dcasa_chofer_liquidacion_linea,dcasa_base.group_gerencia,1,0,0,0
+access_liquidacion_linea_admin,dcasa.chofer.liquidacion.linea administrador,model_dcasa_chofer_liquidacion_linea,base.group_system,1,0,0,0
+access_liquidacion_linea_contabilidad,dcasa.chofer.liquidacion.linea contabilidad,model_dcasa_chofer_liquidacion_linea,account.group_account_user,1,0,0,0
