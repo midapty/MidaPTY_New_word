@@ -130,6 +130,29 @@
         </xpath>
     </template>
 
+    <!-- Las tarjetas de «¿Se te olvidó algo?»: con compra directa, un botón; con variantes, un enlace a la ficha. -->
+    <template id="impulso_postcompra_lista" name="Impulso: tarjetas de la oferta tras la compra">
+        <t t-foreach="website._impulso_items(imp_post)" t-as="item">
+            <div class="o_impulso_upsell_item">
+                <a t-att-href="item['producto'].website_url" class="o_impulso_upsell_foto" tabindex="-1" aria-hidden="true">
+                    <img t-att-src="website.image_url(item['producto'], 'image_256')" alt="" width="256" height="256" loading="lazy"/></a>
+                <div class="o_impulso_upsell_info">
+                    <a class="o_impulso_upsell_nombre" t-att-href="item['producto'].website_url" t-out="item['producto']._dcasa_nombre_cliente()"/>
+                    <p class="o_impulso_card_precio"><span class="o_impulso_precio_ahora" t-out="item['precio']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/></p>
+                </div>
+                <!-- Con variantes (talla, color...) no se puede sumar a ciegas: se manda a la ficha a elegir. -->
+                <form t-if="item['directo']" action="/impulso/postcompra/agregar" method="post" class="m-0">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="product_template_id" t-att-value="item['producto'].id"/>
+                    <button type="submit" class="btn btn-primary o_impulso_btn_agregar"
+                            t-attf-aria-label="Agregar al pedido nuevo: {{ item['producto']._dcasa_nombre_cliente() }}">Agregar</button>
+                </form>
+                <a t-else="" t-att-href="item['producto'].website_url" class="btn btn-primary o_impulso_btn_agregar"
+                   t-attf-aria-label="Elegir opciones: {{ item['producto']._dcasa_nombre_cliente() }}">Elegir opciones</a>
+            </div>
+                        </t>
+    </template>
+
     <!-- Después de comprar: hasta 3 productos que combinan con lo que acaba de pedir, con un solo botón. Crea un pedido
          NUEVO con los mismos datos de entrega de esta sesión; el pedido hecho no se toca. Sin complementos reales, nada. -->
     <template id="impulso_postcompra" inherit_id="website_sale.confirmation" name="Impulso: oferta de un clic tras la compra"
@@ -141,20 +164,7 @@
                     <h2 id="impulso-postcompra" class="o_impulso_seccion_titulo"><i class="fa fa-plus-circle" aria-hidden="true"/> ¿Se te olvidó algo?</h2>
                     <p class="o_impulso_postcompra_nota">Súmalo en un clic: armamos un pedido nuevo con tus mismos datos de entrega y solo confirmas.</p>
                     <div class="o_impulso_upsell_lista">
-                        <t t-foreach="website._impulso_items(imp_post)" t-as="item">
-                            <form t-if="item['directo']" action="/impulso/postcompra/agregar" method="post" class="o_impulso_upsell_item">
-                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                <input type="hidden" name="product_template_id" t-att-value="item['producto'].id"/>
-                                <a t-att-href="item['producto'].website_url" class="o_impulso_upsell_foto" tabindex="-1" aria-hidden="true">
-                                    <img t-att-src="website.image_url(item['producto'], 'image_256')" alt="" width="256" height="256" loading="lazy"/></a>
-                                <div class="o_impulso_upsell_info">
-                                    <a class="o_impulso_upsell_nombre" t-att-href="item['producto'].website_url" t-out="item['producto']._dcasa_nombre_cliente()"/>
-                                    <p class="o_impulso_card_precio"><span class="o_impulso_precio_ahora" t-out="item['precio']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/></p>
-                                </div>
-                                <button type="submit" class="btn btn-primary o_impulso_btn_agregar"
-                                        t-attf-aria-label="Agregar al pedido nuevo: {{ item['producto']._dcasa_nombre_cliente() }}">Agregar</button>
-                            </form>
-                        </t>
+                        <t t-call="dcasa_impulso.impulso_postcompra_lista"/>
                     </div>
                 </section>
             </t>

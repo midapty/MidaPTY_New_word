@@ -3,6 +3,8 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import ValidationError
+from odoo.addons.dcasa_impulso.models.website import _MEMO
+from odoo.addons.website_sale.tests.common import MockRequest
 from odoo.tests import HttpCase, TransactionCase, tagged
 
 TODO = ['anuncios', 'portada', 'banners', 'chips', 'relampago', 'mas_vendidos', 'nuevos', 'combos', 'volumen',
@@ -142,3 +144,42 @@ class TestImpulsoWeb(_Base, HttpCase):
             self.assertEqual(r.status_code, 200, ruta)
         # nunca un reloj sin fecha de fin real ni «Quedan» inventado
         self.assertNotIn('data-impulso-fin=""', self.url_open('/').text)
+
+
+@tagged('post_install', '-at_install')
+class TestPostcompraConVariantes(_Base, TransactionCase):
+    """«¿Se te olvidó algo?»: un complemento con variantes no se puede sumar a ciegas, pero tampoco desaparece."""
+
+    def _producto(self, nombre, con_variantes):
+        valores = {'name': nombre, 'list_price': 10.0, 'is_published': True, 'website_id': False, 'sale_ok': True}
+        if con_variantes:
+            atributo = self.env['product.attribute'].create({
+                'name': 'Talla ' + nombre, 'create_variant': 'always',
+                'value_ids': [(0, 0, {'name': 'S'}), (0, 0, {'name': 'M'})]})
+            valores['attribute_line_ids'] = [(0, 0, {
+                'attribute_id': atributo.id, 'value_ids': [(6, 0, atributo.value_ids.ids)]})]
+        return self.env['product.template'].create(valores)
+
+    def _html(self, productos):
+        sitio = self._sitio()
+        with MockRequest(sitio.env, website=sitio) as peticion:
+            setattr(peticion, _MEMO, {})  # el mock devuelve un Mock en vez de «no existe»
+            return str(self.env['ir.qweb']._render('dcasa_impulso.impulso_postcompra_lista', {
+                'website': sitio, 'request': peticion, 'imp_post': productos}))
+
+    def test_con_variantes_sale_con_enlace_a_la_ficha(self):
+        simple = self._producto('Complemento simple', False)
+        variantes = self._producto('Complemento con tallas', True)
+        html = self._html(simple | variantes)
+        self.assertIn('Complemento con Tallas', html, 'El producto con variantes no puede desaparecer.')
+        self.assertIn('Elegir opciones', html)
+        self.assertIn(variantes.website_url, html)
+        self.assertIn('Complemento Simple', html)
+        self.assertEqual(html.count('/impulso/postcompra/agregar'), 1,
+                         'Solo el producto sin variantes lleva el botón de agregar directo.')
+
+    def test_solo_con_variantes_la_seccion_no_queda_vacia(self):
+        variantes = self._producto('Solo con tallas', True)
+        html = self._html(variantes)
+        self.assertIn('o_impulso_upsell_item', html)
+        self.assertNotIn('/impulso/postcompra/agregar', html)

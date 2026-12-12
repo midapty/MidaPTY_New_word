@@ -188,3 +188,35 @@ class TestEstadoPorVisitante(_Base, HttpCase):
         respuesta = self.url_open('/impulso/hora')
         self.assertIn('no-store', respuesta.headers.get('Cache-Control', ''))
         self.assertGreater(json.loads(respuesta.text)['ahora'], 1_700_000_000_000)
+
+
+@tagged('post_install', '-at_install')
+class TestFichaAgotada(_Base, HttpCase):
+    """En la ficha de un producto agotado no sale nada que empuje a comprar junto al AGOTADO."""
+
+    def _ficha(self, existencias):
+        sitio = self._sitio()
+        self._ajuste(activo=True, usar_tarjetas=True, usar_insignias=True, usar_promos=True, usar_ficha=True)
+        ajuste = self._ajuste()
+        self.env['dcasa.impulso.promo'].create({'impulso_id': ajuste.id, 'lleva': 3, 'paga': 2, 'alcance': 'todo'})
+        producto = self.env['product.template'].create({
+            'name': 'Ficha agotada prueba', 'list_price': 10.0, 'sale_ok': True, 'is_published': True,
+            'is_storable': True, 'website_id': sitio.id})
+        if existencias:
+            bodega = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+            self.env['stock.quant']._update_available_quantity(
+                producto.product_variant_id, bodega.lot_stock_id, existencias)
+        self.env.flush_all()
+        return self.url_open(producto.website_url).text
+
+    def test_con_existencias_salen_nuevo_y_promo(self):
+        html = self._ficha(10)
+        self.assertIn('o_impulso_promo_ficha', html)
+        self.assertIn('o_impulso_insignia_nuevo', html)
+
+    def test_agotada_no_sale_nuevo_ni_promo(self):
+        html = self._ficha(0)
+        self.assertIn('data-estado="agotado"', html)
+        for clase in ('o_impulso_promo_ficha', 'o_impulso_insignia_nuevo', 'o_impulso_insignia_vendido',
+                      'o_impulso_rapido', 'o_impulso_volumen'):
+            self.assertNotIn(clase, html, clase + ' no debe salir en una ficha agotada')
