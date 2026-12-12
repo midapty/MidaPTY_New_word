@@ -10,10 +10,10 @@ from odoo.tools.safe_eval import safe_eval
 
 from .test_inicio_por_rol import ESPERAR_JS, VentasCommon, VentasMixin
 
-# Un color por familia, con la paleta de Tommalo (2026-11-19,
-# docs/MARCA_MIDAPTY.md): el navy de la marca, el verde salvia fuerte y el naranja fuerte (los tres llevan el trazo
-# crema encima a más de 4.5 a 1). El naranja de relleno solo va de punto: nunca es el fondo del cuadro.
-FAMILIAS = {'navy': '#0F1E3D', 'salvia': '#53735C', 'naranja': '#8A6D12'}
+# Todos los íconos de las apps son de la marca MidaPTY (panel Shopify, paquete A): fondo azul marino y dibujo de Lucide
+# en dorado (scripts/generar_iconos_apps.py). Ya no hay colores por familia.
+FAMILIAS = {'navy': '#0F1E3D'}
+TRAZO_DORADO = '#C9A227'
 ICONOS = {
     'dcasa_interfaz/static/src/img/iconos/ventas.svg': 'navy',
     'dcasa_interfaz/static/src/img/iconos/crm.svg': 'navy',
@@ -21,19 +21,21 @@ ICONOS = {
     'dcasa_interfaz/static/src/img/iconos/estadisticas.svg': 'navy',
     'dcasa_interfaz/static/src/img/iconos/inicio.svg': 'navy',
     'dcasa_interfaz/static/src/img/iconos/ajustes.svg': 'navy',
-    'dcasa_interfaz/static/src/img/iconos/facturacion.svg': 'salvia',
-    'dcasa_interfaz/static/src/img/iconos/contabilidad.svg': 'salvia',
-    'dcasa_interfaz/static/src/img/iconos/inventario.svg': 'naranja',
-    'dcasa_interfaz/static/src/img/iconos/compras.svg': 'naranja',
-    'dcasa_interfaz/static/src/img/iconos/envios.svg': 'naranja',
+    'dcasa_interfaz/static/src/img/iconos/facturacion.svg': 'navy',
+    'dcasa_interfaz/static/src/img/iconos/contabilidad.svg': 'navy',
+    'dcasa_interfaz/static/src/img/iconos/inventario.svg': 'navy',
+    'dcasa_interfaz/static/src/img/iconos/compras.svg': 'navy',
+    'dcasa_interfaz/static/src/img/iconos/envios.svg': 'navy',
     'dcasa_interfaz/static/src/img/iconos/sitio_web.svg': 'navy',
-    'dcasa_conversaciones/static/description/icon.svg': 'navy',
+    'dcasa_interfaz/static/src/img/iconos/conversaciones.svg': 'navy',
     'dcasa_interfaz/static/src/img/iconos/socios.svg': 'navy',
-    'dcasa_equipo/static/src/img/empleados.svg': 'navy',
-    'dcasa_marketing/static/src/img/marketing.svg': 'navy',
-    'dcasa_guia/static/src/img/guia.svg': 'navy',
+    'dcasa_interfaz/static/src/img/iconos/empleados.svg': 'navy',
+    'dcasa_interfaz/static/src/img/iconos/marketing.svg': 'navy',
+    'dcasa_interfaz/static/src/img/iconos/guia.svg': 'navy',
+    'dcasa_interfaz/static/src/img/iconos/brian.svg': 'navy',
+    'dcasa_interfaz/static/src/img/iconos/nomina.svg': 'navy',
+    'dcasa_interfaz/static/src/img/iconos/reembolsos.svg': 'navy',
 }
-# (El de Nómina, dcasa_nomina/static/src/img/nomina.svg, es de su módulo: lo pasa a la familia salvia quien lo cuida.)
 
 
 @tagged('post_install', '-at_install')
@@ -175,7 +177,7 @@ class TestEstadisticas(VentasCommon):
                     dibujo = archivo.read().upper()
                 for de_dcasa in ('#1340B1', '#FED00F'):
                     self.assertNotIn(de_dcasa, dibujo, 'nada del azul ni del amarillo de D\'CASA')
-                self.assertIn('#FFFFFF', dibujo, 'el trazo en blanco')
+                self.assertIn(TRAZO_DORADO, dibujo, 'el trazo dorado de la marca')
 
     def test_actualizar_vuelve_a_leer_el_archivo_del_icono(self):
         """Odoo solo guarda la imagen al escribir ``web_icon``: un ícono recoloreado seguiría igual sin este paso."""

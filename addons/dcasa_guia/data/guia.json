@@ -366,7 +366,7 @@
     "revisar",
     "entrega"
    ],
-   "nota": "El cobro del chofer nace apagado: se enciende en Ajustes › Ventas › «Cobrar contra entrega con Yappy o tarjeta»."
+   "nota": "El cobro del chofer nace apagado: se enciende en Ajustes › Pedidos › «Cobrar contra entrega con Yappy o tarjeta»."
   },
   {
    "id": "cobrar-cliente",
@@ -668,7 +668,7 @@
     "ventas facturadas",
     "buscar factura"
    ],
-   "nota": "Con «Cada vendedora ve solo sus documentos» encendido (así viene), la vendedora ve las suyas y las que no tienen vendedora; Caja y Gerencia ven todas. La vendedora no hace facturas sueltas: hace una cotización (Ventas › Nueva cotización) y la factura sale del pedido, así Caja la encuentra para cobrar."
+   "nota": "Con «Cada vendedora ve solo sus documentos» encendido (así viene), la vendedora ve las suyas y las que no tienen vendedora; Caja y Gerencia ven todas. La vendedora no hace facturas sueltas: hace una cotización (Pedidos › Nueva cotización) y la factura sale del pedido, así Caja la encuentra para cobrar."
   },
   {
    "id": "factura-por-whatsapp",
@@ -5645,7 +5645,7 @@
    },
    "pasos": [
     {
-     "texto": "Abre la factura ya publicada (Ventas › Facturas) y toca «Imprimir documentos».",
+     "texto": "Abre la factura ya publicada (Pedidos › Facturas) y toca «Imprimir documentos».",
      "destino": {
       "menu": "dcasa_base.menu_dcasa_ventas_facturas"
      }
@@ -5674,7 +5674,7 @@
    },
    "pasos": [
     {
-     "texto": "En Ventas › Facturas (o en Pedidos) marca las casillas de la izquierda.",
+     "texto": "En Pedidos › Facturas (o en Pedidos) marca las casillas de la izquierda.",
      "destino": {
       "menu": "dcasa_base.menu_dcasa_ventas_facturas"
      }
@@ -5704,7 +5704,7 @@
    },
    "pasos": [
     {
-     "texto": "Abre Ventas › Facturas. La columna «Forma de pago» sale junto al Estado.",
+     "texto": "Abre Pedidos › Facturas. La columna «Forma de pago» sale junto al Estado.",
      "destino": {
       "menu": "dcasa_base.menu_dcasa_ventas_facturas"
      }

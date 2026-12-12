@@ -29,13 +29,19 @@ class IrHttp(models.AbstractModel):
 
     def session_info(self):
         """Además, la marca del panel para el JavaScript (``static/src/js/marca.js``): el logo de la empresa y su
-        nombre, o vacío si es el de fábrica. Si algo falla, el panel arranca igual con el de fábrica."""
+        nombre, o vacío si es el de fábrica; y ``dcasa_panel``, los grupos de la barra lateral (``models/panel.py``).
+        Si algo falla, el panel arranca igual con lo de fábrica."""
         info = super().session_info()
         if info.get('is_internal_user'):
             try:
                 info['dcasa_marca'] = self.env.company._dcasa_panel_navegador()
             except Exception:
                 _logger.exception('Marca del panel: no se pudo leer el logo de la empresa')
+            # Los grupos de la barra lateral (data/mapa_panel.json). Si algo falla, la barra cae al orden de Odoo.
+            try:
+                info['dcasa_panel'] = self.env['dcasa.panel']._mapa_para_sesion()
+            except Exception:
+                _logger.exception('Mapa del panel: no se pudo armar; la barra usa el orden de Odoo')
         return info
 
 
