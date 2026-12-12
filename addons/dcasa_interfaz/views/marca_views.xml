@@ -25,17 +25,17 @@
                     </block>
                     <block title="Colores" name="dcasa_marca_colores">
                         <setting id="dcasa_panel_color_principal_setting" string="Color principal" company_dependent="1"
-                                 help="La tinta de tu marca: la letra, los títulos, los enlaces, los íconos y lo activo de la barra de la izquierda. Va como letra sobre el crema del panel, así que tiene que ser un color oscuro. Toca el cuadrito para elegirlo o escribe el código (el de fábrica es el navy de Tommalo, #262626).">
+                                 help="La tinta de tu marca: la letra, los títulos, los enlaces, los íconos y lo activo de la barra de la izquierda. Va como letra sobre el crema del panel, así que tiene que ser un color oscuro. Toca el cuadrito para elegirlo o escribe el código (el de fábrica es el azul marino de MidaPTY, #0F1E3D).">
                             <div class="d-flex align-items-center gap-2 o_dcasa_marca_color">
                                 <field name="dcasa_panel_color_principal" widget="color" nolabel="1"/>
-                                <field name="dcasa_panel_color_principal" nolabel="1" placeholder="#262626"/>
+                                <field name="dcasa_panel_color_principal" nolabel="1" placeholder="#0F1E3D"/>
                             </div>
                         </setting>
                         <setting id="dcasa_panel_color_acento_setting" string="Color de acento" company_dependent="1"
-                                 help="El relleno de tu marca: el botón principal, lo elegido, las barras y los puntos. Lleva encima la letra en el color principal y nunca se usa como letra, así que tiene que ser un color claro y vivo (como el naranja de fábrica, #D4D4D4).">
+                                 help="El relleno de tu marca: el botón principal, lo elegido, las barras y los puntos. Lleva encima la letra en el color principal y nunca se usa como letra, así que tiene que ser un color claro y vivo (como el dorado claro de fábrica, #F3E3A6).">
                             <div class="d-flex align-items-center gap-2 o_dcasa_marca_color">
                                 <field name="dcasa_panel_color_acento" widget="color" nolabel="1"/>
-                                <field name="dcasa_panel_color_acento" nolabel="1" placeholder="#D4D4D4"/>
+                                <field name="dcasa_panel_color_acento" nolabel="1" placeholder="#F3E3A6"/>
                             </div>
                         </setting>
                         <setting id="dcasa_panel_lectura_setting" string="Cómo se va a leer" class="col-lg-12"

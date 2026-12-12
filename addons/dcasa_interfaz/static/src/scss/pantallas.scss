@@ -211,7 +211,7 @@ button.o_dcasa_pd_tarjeta, button.o_dcasa_es_numero {
         border-color: var(--dc-naranja);
         color: var(--dc-en-naranja);
         .o_dcasa_pd_monto, .o_dcasa_pd_cuantas, .o_dcasa_pd_numero small { color: var(--dc-en-naranja); }
-        .o_dcasa_pd_barra { background: rgba(38, 38, 38, .08); }
+        .o_dcasa_pd_barra { background: rgba(15, 30, 61, .08); }
         // El amarillo, solo sobre azul.
         .o_dcasa_pd_barra span { background: var(--dc-en-naranja); }
     }

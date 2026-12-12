@@ -1,7 +1,7 @@
 // MODO OSCURO — la paleta de Odoo.
 //
-// La marca de Tommalo de noche (2026-11-19, docs/MARCA_TOMMALO.md): navy profundo de fondo, letra crema, el
-// naranja de acento y de relleno (con letra navy encima) y nada de azul eléctrico. Las superficies llevan poca
+// La marca de MidaPTY de noche (docs/MARCA_MIDAPTY.md): azul marino profundo de fondo, letra blanca, el
+// naranja de acento y de relleno (con letra azul marino encima) y nada de azul eléctrico. Las superficies llevan poca
 // saturación a propósito: son navy, pero no «de la familia» del principal (marca/colores.py), así que con el color de
 // otra empresa el oscuro sigue siendo oscuro. El modo claro no cambia: este archivo solo entra en la hoja oscura (`web.assets_web_dark` y la de
 // carga perezosa), después de `dcasa_base/…/primary_variables.scss` (para pisar su barra blanca) y antes de las
@@ -14,47 +14,47 @@
 $o-webclient-color-scheme: dark;
 
 // --- Superficies y texto ----------------------------------------------------------------------------------------------
-$dc-o-fondo: #121212;          // detrás de todo
-$dc-o-sup: #171717;            // tarjetas, hojas, listas, ventanas
-$dc-o-sup-2: #1D1D1D;          // lo que se levanta un poco (encima de una superficie, al pasar el puntero)
-$dc-o-sup-3: #263440;          // lo que se levanta un poco más (el puntero sobre lo levantado)
-$dc-o-linea: #313E49;
-$dc-o-linea-2: #485561;
-$dc-o-control: #7C8790;        // el borde de lo que se toca (3.8 sobre la superficie)
+$dc-o-fondo: #0E1118;          // detrás de todo
+$dc-o-sup: #141821;            // tarjetas, hojas, listas, ventanas
+$dc-o-sup-2: #1A1F2A;          // lo que se levanta un poco (encima de una superficie, al pasar el puntero)
+$dc-o-sup-3: #232A38;          // lo que se levanta un poco más (el puntero sobre lo levantado)
+$dc-o-linea: #2D3446;
+$dc-o-linea-2: #3C4559;
+$dc-o-control: #7C8394;        // el borde de lo que se toca (3.8 sobre la superficie)
 $dc-o-tinta: #FFFFFF;
-$dc-o-tinta-2: #C4C4C4;
-$dc-o-tinta-3: #A7A9A5;
-$dc-o-acento: #D4D4D4;         // enlaces, lo activo, barras: el naranja (6.9 sobre la superficie)
-$dc-o-boton: #D4D4D4;          // botón principal: el naranja, con letra navy
-$dc-o-boton-2: #E5E5E5;        // el mismo, al pasar el puntero
-$dc-o-boton-3: #BDBDBD;        // el mismo, apretado
-$dc-o-navy: #262626;           // la letra sobre el naranja (5.56)
-$dc-o-suave: #2C3F3F;          // fondo de lo elegido: el salvia al 18 % sobre la superficie
+$dc-o-tinta-2: #CBD0DA;
+$dc-o-tinta-3: #A3A9B8;
+$dc-o-acento: #F3E3A6;         // enlaces, lo activo, barras: el dorado claro (13 sobre la superficie)
+$dc-o-boton: #F3E3A6;          // botón principal: el dorado claro, con letra azul marino
+$dc-o-boton-2: #F5E9B8;        // el mismo, al pasar el puntero
+$dc-o-boton-3: #DCCF9C;        // el mismo, apretado
+$dc-o-navy: #0F1E3D;           // la letra sobre el dorado claro (12.8)
+$dc-o-suave: #353122;          // fondo de lo elegido: el salvia al 18 % sobre la superficie
 
 $o-white: $dc-o-sup;
 $o-black: #FFFFFF;
 
-$o-gray-100: #131B22;
+$o-gray-100: #10141D;
 $o-gray-200: $dc-o-sup-2;
 $o-gray-300: $dc-o-linea;
 $o-gray-400: $dc-o-linea-2;
-$o-gray-500: #7C8790;
+$o-gray-500: #7C8394;
 $o-gray-600: $dc-o-tinta-3;
 $o-gray-700: $dc-o-tinta-2;
-$o-gray-800: #E4E0D4;
+$o-gray-800: #E0E3EB;
 $o-gray-900: $dc-o-tinta;
 
 $o-view-background-color: $dc-o-sup;
 $o-webclient-background-color: $dc-o-fondo;
 $o-main-text-color: $dc-o-tinta;
-$o-main-headings-color: #FAFAFA;
+$o-main-headings-color: #FFFFFF;
 $o-main-color-muted: rgba($dc-o-tinta-2, .8);
 $o-shadow-color: #000000;
 $o-form-lightsecondary: $dc-o-linea-2;
 
 // --- Marca, enlaces y estados -----------------------------------------------------------------------------------------
-// El navy de la marca (#262626) no se lee sobre el oscuro: los enlaces y lo activo van en el naranja, y lo que en claro
-// es un relleno navy con letra crema, de noche es el naranja con letra navy.
+// El navy de la marca (#0F1E3D) no se lee sobre el oscuro: los enlaces y lo activo van en el dorado claro, y lo que en claro
+// es un relleno navy con letra crema, de noche es el dorado claro con letra azul marino.
 $o-community-color: $dc-o-boton;
 $o-enterprise-color: $dc-o-boton;
 $o-enterprise-action-color: $dc-o-acento;   // Odoo lo usa de tinta (avisos de mensajes, contornos): celeste
@@ -76,24 +76,24 @@ $o-danger: #D64F47;
 // Los mismos estados, escritos (texto sobre la superficie): más claros para que se lean.
 $o-theme-text-colors: (
     "primary": $dc-o-acento,
-    "success": #BDBDBD,
+    "success": #9CCDB0,
     "info": #7CC7DB,
     "warning": #E6B866,
     "danger": #FF8F87,
 );
 
-$o-component-active-color: #FAFAFA;
+$o-component-active-color: #FFFFFF;
 $o-component-active-bg: $dc-o-suave;
 $o-component-active-border: $dc-o-acento;
-$o-list-group-active-color: #FAFAFA;
+$o-list-group-active-color: #FFFFFF;
 $o-list-group-active-bg: $dc-o-suave;
 $o-input-border-required: $dc-o-acento;
 
 // --- Texto sobre fondos de color ----------------------------------------------------------------------------------------
 // Bootstrap elige texto claro u oscuro según el fondo. Como aquí «blanco» y «negro» están invertidos, se le dicen los
-// dos tonos de verdad: crema sobre lo oscuro, navy sobre lo claro (el naranja, por ejemplo). Lo que va marcado sobre
-// el naranja (la palomita de una casilla, la pastilla elegida) también va en navy.
-$color-contrast-light: #FAFAFA;
+// dos tonos de verdad: blanco sobre lo oscuro, azul marino sobre lo claro (el dorado claro, por ejemplo). Lo que va marcado sobre
+// el dorado claro (la palomita de una casilla, la pastilla elegida) también va en navy.
+$color-contrast-light: #FFFFFF;
 $color-contrast-dark: $dc-o-navy;
 $form-check-input-checked-color: $dc-o-navy;
 $nav-pills-link-active-color: $dc-o-navy;
@@ -114,7 +114,7 @@ $tooltip-bg: #FFFFFF;
 $tooltip-color: $dc-o-navy;
 
 // --- Botones ----------------------------------------------------------------------------------------------------------
-// El principal: el naranja con letra navy, como en claro (nunca letra blanca sobre el naranja).
+// El principal: el dorado claro con letra azul marino, como en claro (nunca letra blanca sobre el dorado claro).
 $o-btns-bs-override: (
     "primary": (
         background: $dc-o-boton,
@@ -136,11 +136,11 @@ $o-btns-bs-override: (
 
         hover-background: $dc-o-sup-3,
         hover-border: $dc-o-tinta-3,
-        hover-color: #FAFAFA,
+        hover-color: #FFFFFF,
 
         active-background: $dc-o-suave,
         active-border: $dc-o-acento,
-        active-color: #FAFAFA,
+        active-color: #FFFFFF,
     ),
     "light": (
         background: $dc-o-sup,
@@ -149,11 +149,11 @@ $o-btns-bs-override: (
 
         hover-background: $dc-o-sup-2,
         hover-border: $dc-o-sup-2,
-        hover-color: #FAFAFA,
+        hover-color: #FFFFFF,
 
         active-background: $dc-o-suave,
         active-border: $dc-o-acento,
-        active-color: #FAFAFA,
+        active-color: #FFFFFF,
     ),
 );
 
@@ -178,11 +178,11 @@ $o-btns-bs-outline-override: (
 
         hover-background: $dc-o-sup-2,
         hover-border: $dc-o-control,
-        hover-color: #FAFAFA,
+        hover-color: #FFFFFF,
 
         active-background: $dc-o-suave,
         active-border: $dc-o-acento,
-        active-color: #FAFAFA,
+        active-color: #FFFFFF,
     ),
 );
 

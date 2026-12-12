@@ -2,46 +2,47 @@
 
 Python puro. Contraste y luz según WCAG 2.1 (la luz relativa va de 0, negro, a 1, blanco).
 
-**La fábrica es Tommalo**: el panel sale de fábrica en
-crema, navy, naranja y verde salvia. Hay dos colores de marca, y cada uno arrastra a su familia:
+**La fábrica es MidaPTY**: el panel sale de fábrica en blanco, azul marino y dorado claro (con el dorado para las
+bandas y los detalles). Hay dos colores de marca, y cada uno arrastra a su familia:
 
-* **El principal es la tinta** (navy ``#262626``, el ``fg`` de Tommalo): la letra, los títulos, los enlaces, los
+* **El principal es la tinta** (azul marino ``#0F1E3D``, el ``fg`` de la marca): la letra, los títulos, los enlaces, los
   íconos, el aro de foco y lo oscuro de la marca, con toda su escala (``--dc-azul-600…950`` de ``tokens.scss``: los
-  nombres vienen de la plantilla de D'CASA y se quedan). Va como letra sobre el crema y lleva letra clara encima.
-* **El acento es el relleno** (naranja ``#D4D4D4``, el ``accent``): el botón principal, lo elegido, las barras y los
-  puntos, con sus tonos para letra (``#595959``) y para bordes (``#8A8A8A``). **Nunca es letra ni borde**: encima lleva
-  la letra en el principal (``accent-fg`` es el navy).
+  nombres vienen de la plantilla de origen y se quedan). Va como letra sobre el blanco y lleva letra clara encima.
+* **El acento es el relleno** (dorado claro ``#F3E3A6``, el ``accent``): el botón principal, lo elegido, las barras y los
+  puntos, con sus tonos para letra (``#8A6D12``, 4.9 sobre blanco) y para bordes (``#A8841C``, 3.5). **Nunca es letra ni
+  borde**: encima lleva la letra en el principal (``accent-fg`` es el azul marino). El dorado ``#C9A227`` (bandas e
+  insignias) es de su misma familia y gira con él.
 
 **El giro de la paleta** (``Giro`` y ``GiroDelAcento``). Para pintar el panel con los colores de una empresa, cada
 color de la familia del principal de fábrica se lleva a la familia del principal de la empresa, y lo mismo con el
 acento, con la misma regla:
 
 * el **tono** gira lo mismo que gira el color de fábrica hasta el de la empresa;
-* la **saturación** se escala en la misma proporción (un principal gris deja todo gris);
+* la **saturación** se escala en la misma proporción;
 * la **luz**: lo más oscuro que el color de fábrica se escala en proporción; lo más claro se reparte entre ese color y
   el blanco (los tonos suaves siguen siendo suaves);
-* y unas redes: lo que en fábrica se leía como letra sobre la superficie crema se sigue leyendo (4.5:1), lo que se veía
-  como borde o ícono se sigue viendo (3:1) y los rellenos que llevaban la letra del principal encima la siguen llevando
+* y unas redes: lo que en fábrica se leía como letra sobre el blanco se sigue leyendo (4.5:1), lo que se veía como
+  borde o ícono se sigue viendo (3:1) y los rellenos que llevaban la letra del principal encima la siguen llevando
   (4.5:1 con el principal nuevo).
 
 Con los colores de fábrica el giro es la identidad; y el color de fábrica va a dar exactamente al elegido.
 
 **Lo que no es de la marca no gira**: los neutros (las líneas, la letra de apoyo, los bordes de los campos) se escriben
-en tonos casi grises a propósito, y la superficie del modo oscuro también: con otro principal, el oscuro sigue siendo
-oscuro y la letra de apoyo sigue siendo gris.
+en tonos casi grises a propósito (poca saturación), y la superficie del modo oscuro también: con otro principal, el
+oscuro sigue siendo oscuro y la letra de apoyo sigue siendo gris.
 """
 import colorsys
 import re
 
-FABRICA_PRINCIPAL = '#262626'   # navy: la tinta
-FABRICA_ACENTO = '#D4D4D4'      # naranja: el relleno
+FABRICA_PRINCIPAL = '#0F1E3D'   # azul marino: la tinta
+FABRICA_ACENTO = '#F3E3A6'      # dorado claro: el relleno
 BLANCO = '#FFFFFF'
-CREMA = '#FAFAFA'               # el fondo de la página (bg)
+CREMA = '#FFFFFF'               # el fondo de la página (bg): blanco
 SUPERFICIE = '#FFFFFF'          # tarjetas, barras y hojas (surface): el claro más oscuro sobre el que va letra
-# Lo que va escrito encima del acento: la letra en el principal (en Tommalo, `accent-fg` es el mismo navy).
+# Lo que va escrito encima del acento: la letra en el principal (en MidaPTY, `accent-fg` es el mismo azul marino).
 OSCURO_DE_FABRICA = FABRICA_PRINCIPAL
-# Los de la plantilla de origen (D'CASA). Una base instalada antes del 2026-11-19 los tiene guardados como «de
-# fábrica»; la migración de dcasa_interfaz 19.0.1.4.0 los pasa a los de ahora (si no, el panel se pintaría de azul).
+# Los de la plantilla de origen (D'CASA) y los grises provisionales de antes de MidaPTY. Una base instalada antes los
+# tiene guardados como «de fábrica»; las migraciones de dcasa_interfaz (19.0.1.4.0 y 19.0.1.5.0) los pasan a los de ahora.
 DCASA_PRINCIPAL = '#1340B1'
 DCASA_ACENTO = '#FED00F'
 
@@ -49,13 +50,14 @@ MINIMO_TEXTO = 4.5      # WCAG AA, letra normal
 MINIMO_DETALLE = 3.0    # WCAG 1.4.11: puntos, íconos y bordes que no son letra
 
 # Qué colores son «de la familia» de cada uno: tono a menos de VENTANA grados del de fábrica y saturación (HSL) de al
-# menos SATURACION. Medido sobre el CSS compilado del panel (2026-11-19): el navy y sus sombras tienen 41–45 %; los
-# grises de Bootstrap y de Odoo, la letra de apoyo (#404040, #5C5C5C), los bordes de los campos (#8A8A8A) y las
-# superficies del modo oscuro (#121212, #171717…), 7–30 %, y esos se quedan como están. Los naranjas de la marca tienen
-# 53–83 %; el ámbar de los avisos (#FFAC00) está a 14° y tampoco se toca.
+# menos SATURACION. El azul marino (tono 219°, saturación 60 %) y su escala tienen 60 %; los neutros (la letra de apoyo
+# #576277, las líneas #E2E4E8, los bordes de los campos #7B8394) están a 15–25 % o a otro tono, y los grises de
+# Bootstrap y de Odoo y las superficies del modo oscuro, a menos, y esos se quedan como están. Los dorados de la marca
+# (tono 44–48°, saturación 67–77 %) son la familia del acento (ventana de 5° alrededor de 47.5°); el ámbar de los
+# avisos (#FFAC00, 40°) queda fuera y no se toca.
 VENTANA = 12
 SATURACION = 0.36
-VENTANA_ACENTO = 10
+VENTANA_ACENTO = 5
 SATURACION_ACENTO = 0.45
 
 _HEXA = re.compile(r'#?([0-9a-fA-F]{6}|[0-9a-fA-F]{3})')
@@ -178,36 +180,24 @@ def _luz_minima(contra, minimo):
     return minimo * (luz(contra) + 0.05) - 0.05 + 0.002
 
 
-# La luz más alta que todavía se lee como letra sobre la superficie crema (4.5:1) y la de un borde o ícono (3:1).
+# La luz más alta que todavía se lee como letra sobre la superficie (4.5:1) y la de un borde o ícono (3:1).
 LUZ_DE_LETRA = _luz_maxima(SUPERFICIE, MINIMO_TEXTO)
 LUZ_DE_DETALLE = _luz_maxima(SUPERFICIE, MINIMO_DETALLE)
 
 
-# La paleta provisional de Tommalo es gris: sin tono ni saturación, «la familia» no se puede medir por el tono. Se lista
-# a mano lo que es de la marca (la escala de la tinta de ``tokens.scss`` y el puntero y la letra del acento). Los grises
-# neutros (líneas, letra de apoyo, bordes de los campos, #8A8A8A, #BDBDBD) comparten valor con otros usos y NO giran.
-FAMILIA_GRIS_PRINCIPAL = frozenset(
-    tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
-    for h in ('#0F0F0F', '#151515', '#1A1A1A', '#1F1F1F', '#262626', '#333333', '#3D3D3D'))
-FAMILIA_GRIS_ACENTO = frozenset(
-    tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in ('#D4D4D4', '#E5E5E5', '#595959'))
-
-
-def _en_familia(color, de, ventana, saturacion_minima, gris=frozenset()):
-    if hsl(de)[1] == 0:
-        return tuple(a_rgb(color)) in gris
+def _en_familia(color, de, ventana, saturacion_minima):
     tono, saturacion, _luminosidad = hsl(color)
     return saturacion >= saturacion_minima and distancia_de_tono(tono, hsl(de)[0]) <= ventana
 
 
 def es_de_la_familia(color):
     """¿Es el principal de fábrica (la tinta) o algo que sale de él (más oscuro, más claro)?"""
-    return _en_familia(color, FABRICA_PRINCIPAL, VENTANA, SATURACION, FAMILIA_GRIS_PRINCIPAL)
+    return _en_familia(color, FABRICA_PRINCIPAL, VENTANA, SATURACION)
 
 
 def es_de_la_familia_del_acento(color):
     """¿Es el acento de fábrica o uno de sus tonos (el del puntero, el de la letra)?"""
-    return _en_familia(color, FABRICA_ACENTO, VENTANA_ACENTO, SATURACION_ACENTO, FAMILIA_GRIS_ACENTO)
+    return _en_familia(color, FABRICA_ACENTO, VENTANA_ACENTO, SATURACION_ACENTO)
 
 
 class Giro:
@@ -224,8 +214,7 @@ class Giro:
         tono_fabrica, saturacion_fabrica, _luminosidad = hsl(self._fabrica)
         tono, saturacion, _luminosidad = hsl(self.principal)
         self.giro = tono - tono_fabrica
-        # La paleta provisional de Tommalo es gris (saturación 0): sin saturación de fábrica no hay proporción que
-        # escalar.
+        # Si el color de fábrica fuera gris (saturación 0) no habría proporción que escalar.
         self.factor = saturacion / saturacion_fabrica if saturacion_fabrica else None
         self._saturacion = saturacion
         self.luz = luz(self.principal)
@@ -237,7 +226,7 @@ class Giro:
 
     def limites(self, rgb):
         """``(techo, piso)`` de la luz del color nuevo (``None`` = sin límite): las redes de lectura."""
-        # Lo que se leía como letra sobre la superficie crema (o se veía como borde) se sigue leyendo.
+        # Lo que se leía como letra sobre la superficie (o se veía como borde) se sigue leyendo.
         if contraste(rgb, SUPERFICIE) >= MINIMO_TEXTO:
             return LUZ_DE_LETRA, None
         if contraste(rgb, SUPERFICIE) >= MINIMO_DETALLE:
@@ -274,7 +263,7 @@ class Giro:
 
 
 class GiroDelAcento(Giro):
-    """Lo mismo para la familia del acento (el naranja y sus tonos), hacia el ``acento`` de la empresa. Además de las
+    """Lo mismo para la familia del acento (el dorado claro y sus tonos), hacia el ``acento`` de la empresa. Además de las
     redes del principal, los rellenos que llevaban la letra del principal de fábrica encima (4.5:1) la siguen llevando
     con el ``principal`` de la empresa."""
 
@@ -289,7 +278,9 @@ class GiroDelAcento(Giro):
 
     def limites(self, rgb):
         techo, piso = super().limites(rgb)
-        if contraste(rgb, FABRICA_PRINCIPAL) >= MINIMO_TEXTO:
+        # Un color que ya se lee sobre el blanco (la letra o el borde dorados) no es un relleno: solo lleva techo. Si no,
+        # el borde dorado (#A8841C, que también da 4.7 con la letra marino) quedaría con un piso por encima de su techo.
+        if techo is None and contraste(rgb, FABRICA_PRINCIPAL) >= MINIMO_TEXTO:
             piso = _luz_minima(self._letra, MINIMO_TEXTO)
         return techo, piso
 
@@ -305,13 +296,13 @@ def problema_del_principal(principal):
     if razon >= MINIMO_TEXTO:
         return None
     sugerido = oscurecer_hasta(principal)
-    return (f'El color principal {principal} es muy claro: es la letra de los títulos y los enlaces sobre el crema del '
+    return (f'El color principal {principal} es muy claro: es la letra de los títulos y los enlaces sobre el blanco del '
             f'panel, y así da {razon:.1f} a 1 (hace falta {MINIMO_TEXTO:g} a 1 para que se lea). Prueba con '
             f'{sugerido}, el mismo tono más oscuro.')
 
 
 def oscuro_de(principal):
-    """El oscuro de la marca con ese principal: la letra que va encima del acento (en Tommalo, el principal)."""
+    """El oscuro de la marca con ese principal: la letra que va encima del acento (en MidaPTY, el principal)."""
     principal = normalizar(principal) or FABRICA_PRINCIPAL
     return a_hexa(Giro(principal)(a_rgb(OSCURO_DE_FABRICA)))
 
@@ -330,7 +321,7 @@ def problema_del_acento(acento, principal):
     sugerido = aclarar_hasta(acento, oscuro)
     texto = (f'El color de acento {acento} no se lee: es el relleno del botón principal y lleva encima la letra en el '
              f'color principal ({oscuro}), y da {razon:.1f} a 1 (hace falta {MINIMO_TEXTO:g} a 1). El acento tiene que '
-             'ser un color claro y vivo, como el naranja de fábrica.')
+             'ser un color claro y vivo, como el dorado claro de fábrica.')
     return texto + (f' Prueba con {sugerido}, el mismo tono más claro.' if sugerido else '')
 
 
@@ -342,6 +333,6 @@ def como_se_lee(principal, acento):
     if problemas:
         return ' '.join(problemas)
     oscuro = oscuro_de(principal)
-    return (f'Se lee bien. Títulos, letra y enlaces: el principal sobre el crema del panel, '
+    return (f'Se lee bien. Títulos, letra y enlaces: el principal sobre el blanco del panel, '
             f'{contraste(principal, SUPERFICIE):.1f} a 1. Botón principal: la letra en el principal sobre el acento, '
             f'{contraste(acento, oscuro):.1f} a 1. (Para que se lea hace falta {MINIMO_TEXTO:g} a 1.)')

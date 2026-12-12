@@ -1,66 +1,67 @@
-// Sistema de diseño del panel: la marca de Tommalo (docs/MARCA_TOMMALO.md, pedido del dueño del 2026-11-19).
+// Sistema de diseño del panel: la marca de MidaPTY (docs/MARCA_MIDAPTY.md; marca aprobada por la dueña).
 //
-// Crema y superficie de fondo, navy de tinta, naranja de relleno (con letra navy encima, nunca blanca) y verde salvia
-// para lo secundario. Los valores salen de Tommalo/brand.json y sistema/panel/src/estilos.css; ninguno se inventa.
-// Los neutros que no están ahí (perla, línea y control en sólido) son mezclas medidas de esos mismos colores.
+// Blanco de fondo y de superficie, azul marino de tinta, dorado claro de relleno (con letra azul marino encima, nunca
+// blanca) y dorado para las bandas y los detalles. Los neutros que no son de la marca (perla, línea y control en sólido)
+// son mezclas medidas del azul marino con blanco.
 //
-// Los NOMBRES vienen de la plantilla de Tommalo y se quedan (--dc-azul-*, --dc-blanco, --dc-amarillo…): cientos de
-// reglas los usan. Lo que cambia es su VALOR, según el papel que hacían (el mapa de MARCA_TOMMALO.md):
-//   * azul como letra, títulos y enlaces → navy (la escala --dc-azul-600…950);
-//   * azul de fondo con letra blanca → naranja con letra navy (--dc-naranja y --dc-en-naranja, en cada pantalla);
-//   * azules claros de fondo y bordes → perla, salvia claro y los filos de la marca;
-//   * blancos fríos → superficie y crema; amarillo → naranja.
-// La marca de cada empresa (Ajustes › Marca del panel, marca/colores.py) gira la familia del navy hacia su principal y
-// la del naranja hacia su acento; los neutros (líneas, letra de apoyo, bordes de campos) no giran.
+// Los NOMBRES vienen de la plantilla de origen y se quedan (--dc-azul-*, --dc-naranja, --dc-blanco, --dc-amarillo…):
+// cientos de reglas los usan. Lo que cambia es su VALOR, según el papel que hacían:
+//   * --dc-naranja es el RELLENO de acción: el dorado claro #F3E3A6 (botón principal, lo elegido), letra marino encima;
+//   * --dc-salvia es el RELLENO de bandas e insignias: el dorado #C9A227, letra marino encima;
+//   * --dc-naranja-fuerte es el dorado de TEXTO chico (#8A6D12, 4.9 sobre blanco). El #A8841C aprobado solo sirve para
+//     títulos grandes (≥ 24 px), el logo y bordes o íconos (3.5);
+//   * la escala --dc-azul-* es la del azul marino (600 = el principal); los claros son dorados y neutros.
+// La marca de cada empresa (Ajustes › Marca del panel, marca/colores.py) gira la familia del azul marino hacia su
+// principal y la del dorado hacia su acento; los neutros (líneas, letra de apoyo, bordes de campos) no giran.
 
 :root {
-    // --- Tommalo (brand.json) ---------------------------------------------------------------------------------------
-    --dc-crema: #FAFAFA;            // bg: el fondo de la página
+    // --- MidaPTY (la lámina de marca aprobada) ---------------------------------------------------------------------
+    --dc-crema: #FFFFFF;            // bg: el fondo de la página (blanco)
     --dc-superficie: #FFFFFF;       // surface: tarjetas, barras, hojas
-    --dc-naranja: #D4D4D4;          // accent: RELLENO (botón principal, lo elegido, barras). Nunca letra ni borde (2.20)
-    --dc-en-naranja: #262626;       // accent-fg: la letra sobre el naranja, navy (5.56). Nunca blanca ni crema
-    --dc-naranja-puntero: #E5E5E5;  // el naranja con un 20 % de blanco, al pasar el puntero (navy 6.6)
-    --dc-naranja-pulsado: #BDBDBD;  // el naranja apretado (navy 4.93)
-    --dc-naranja-fuerte: #595959;   // accent-strong: letra naranja sobre crema o superficie (4.90 / 4.60)
-    --dc-naranja-filo: #8A8A8A;     // accent-edge: bordes e íconos naranja (3.20 / 3.01)
-    --dc-salvia: #BDBDBD;           // sage: RELLENO verde (bandas, insignias). Nunca letra ni borde (1.75)
-    --dc-en-salvia: #262626;        // la letra sobre el salvia: navy (6.96), también de noche
+    --dc-naranja: #F3E3A6;          // accent: RELLENO (botón principal, lo elegido, barras). Nunca letra ni borde (1.28)
+    --dc-en-naranja: #0F1E3D;       // accent-fg: la letra sobre el dorado claro, azul marino (12.8). Nunca blanca
+    --dc-naranja-puntero: #F5E9B8;  // el dorado claro con un 20 % de blanco, al pasar el puntero (marino 13.4)
+    --dc-naranja-pulsado: #DCCF9C;  // el dorado claro apretado (marino 11.5)
+    --dc-naranja-fuerte: #8A6D12;   // accent-strong: letra dorada chica sobre blanco (4.91)
+    --dc-naranja-filo: #A8841C;     // accent-edge: bordes e íconos dorados (3.51); letra solo ≥ 24 px
+    --dc-salvia: #C9A227;           // sage: RELLENO dorado (bandas, insignias). Nunca letra ni borde (2.42)
+    --dc-en-salvia: #0F1E3D;        // la letra sobre el dorado: azul marino (6.82), también de noche
     --dc-salvia-fuerte: #53735C;    // sage-strong: letra verde sobre crema o superficie (4.92 / 4.62)
-    --dc-salvia-filo: #8C8C8C;      // sage-edge: bordes e íconos verdes (3.22 / 3.03)
-    --dc-salvia-claro: #EDEDED;     // el salvia al 15 % sobre el crema: fondo de píldoras y de lo elegido (navy 11.3)
-    --dc-control: #8A8A8A;          // control: el navy al 55 % sobre el crema, el borde de lo que se toca (3.27 / 3.07)
+    --dc-salvia-filo: #A8841C;      // sage-edge: bordes e íconos dorados (3.51)
+    --dc-salvia-claro: #FCF8E9;     // el dorado claro al 25 % sobre blanco: fondo de píldoras y de lo elegido (marino 15.5)
+    --dc-control: #7B8394;          // control: el azul marino al 55 % sobre blanco, el borde de lo que se toca (3.81)
 
     // Azules → la escala del navy. El 600 es el principal; los oscuros son el mismo navy con menos luz (letra fuerte,
     // títulos). El 500 y el 400, un navy con más luz (foco de los campos, barras al pasar el puntero). Los claros dejan
     // de ser azules: el 300 es el filo naranja (borde al pasar el puntero, íconos grandes), el 200 el filo verde (borde
     // de lo elegido), el 100 el salvia claro (fondo de lo elegido) y el 50 la perla (fondo al pasar el puntero).
-    --dc-azul-950: #0F0F0F;
-    --dc-azul-900: #151515;
-    --dc-azul-800: #1A1A1A;
-    --dc-azul-700: #1F1F1F;
-    --dc-azul-600: #262626;
-    --dc-azul-500: #333333;
-    --dc-azul-400: #3D3D3D;
-    --dc-azul-300: #8A8A8A;
-    --dc-azul-200: #8C8C8C;
-    --dc-azul-100: #EDEDED;
-    --dc-azul-50: #EBEBEB;
+    --dc-azul-950: #060C18;
+    --dc-azul-900: #081022;
+    --dc-azul-800: #0A152B;
+    --dc-azul-700: #0C1932;
+    --dc-azul-600: #0F1E3D;
+    --dc-azul-500: #142852;
+    --dc-azul-400: #183062;
+    --dc-azul-300: #A8841C;
+    --dc-azul-200: #A8841C;
+    --dc-azul-100: #FCF8E9;
+    --dc-azul-50: #F5F6F7;
 
-    // Superficies (los «blancos» de Tommalo) y líneas
+    // Superficies (los «blancos») y líneas
     --dc-blanco: #FFFFFF;           // superficie: lo que antes era blanco (tarjetas, listas, hojas, botones claros)
-    --dc-nieve: #FAFAFA;            // crema
-    --dc-niebla: #FAFAFA;           // crema: el fondo de la página
-    --dc-perla: #EBEBEB;            // la superficie con un 4 % de navy: lo hundido (cabeceras de tabla, al pasar el puntero)
-    --dc-linea: #E0E0E0;            // line: el navy al 12 % sobre el crema, los filos que separan
-    --dc-linea-fuerte: #8A8A8A;     // control: el borde de los campos y de los botones de contorno (3:1)
+    --dc-nieve: #FFFFFF;            // crema (blanco)
+    --dc-niebla: #FFFFFF;           // crema: el fondo de la página (blanco)
+    --dc-perla: #F5F6F7;            // la superficie con un 4 % de azul marino: lo hundido (cabeceras de tabla, al pasar el puntero)
+    --dc-linea: #E2E4E8;            // line: el azul marino al 12 % sobre blanco, los filos que separan
+    --dc-linea-fuerte: #7B8394;     // control: el borde de los campos y de los botones de contorno (3:1)
 
     // Tinta (texto)
-    --dc-tinta: #262626;            // fg: letra, títulos e íconos (12.21 sobre crema, 11.47 sobre superficie)
-    --dc-tinta-2: #404040;          // el navy al 80 % sobre el crema: letra de apoyo fuerte (7.0 sobre superficie)
-    --dc-tinta-3: #5C5C5C;          // muted: el navy al 70 % sobre el crema (4.95 sobre crema, 4.64 sobre superficie)
+    --dc-tinta: #0F1E3D;            // fg: letra, títulos e íconos (16.5 sobre blanco)
+    --dc-tinta-2: #3F4B64;          // el azul marino al 80 % sobre blanco: letra de apoyo fuerte (8.7)
+    --dc-tinta-3: #576277;          // muted: el azul marino al 70 % sobre blanco (6.1)
 
-    // Acento: el nombre de Tommalo, el naranja de Tommalo (relleno, con letra navy encima)
-    --dc-amarillo: #D4D4D4;
+    // Acento: el dorado claro de MidaPTY (relleno, con letra azul marino encima)
+    --dc-amarillo: #F3E3A6;
 
     // Estados escritos sobre crema o superficie (AA 4.5): verde salvia fuerte y ámbar oscuro.
     --dc-bien: #53735C;
@@ -71,13 +72,13 @@
     --dc-r-md: 14px;
     --dc-r-lg: 16px;
     --dc-r-pastilla: 999px;
-    --dc-sombra-1: 0 1px 2px rgba(38, 38, 38, .05);
-    --dc-sombra-2: 0 4px 20px -2px rgba(38, 38, 38, .05);
+    --dc-sombra-1: 0 1px 2px rgba(15, 30, 61, .05);
+    --dc-sombra-2: 0 4px 20px -2px rgba(15, 30, 61, .05);
     // Aro de foco: 2 px de navy, separado 2 px del control (se ve sobre todos los fondos)
     --dc-foco: 0 0 0 2px var(--dc-crema), 0 0 0 4px var(--dc-tinta);
 
-    // Letra: Montserrat para todo (titulares en 700, como frase; cuerpo en 400 y 500)
-    --dc-letra: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    // Letra: Poppins para todo (titulares en 700; cuerpo en 400; 500 se dibuja con Regular y 600 con Bold)
+    --dc-letra: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
     // Barra lateral
     --dc-barra-w: 256px;

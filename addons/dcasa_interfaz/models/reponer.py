@@ -520,13 +520,13 @@ class DcasaReponer(models.AbstractModel):
         libro = xlsxwriter.Workbook(salida, {'in_memory': True, 'strings_to_formulas': False,
                                              'strings_to_urls': False})
         formatos = {
-            'titulo': libro.add_format({'bold': True, 'font_size': 14, 'font_color': '#262626'}),
-            'nota': libro.add_format({'italic': True, 'font_color': '#404040'}),
-            'cabeza': libro.add_format({'bold': True, 'bg_color': '#262626', 'font_color': '#FAFAFA',
+            'titulo': libro.add_format({'bold': True, 'font_size': 14, 'font_color': '#0F1E3D'}),
+            'nota': libro.add_format({'italic': True, 'font_color': '#3F4B64'}),
+            'cabeza': libro.add_format({'bold': True, 'bg_color': '#0F1E3D', 'font_color': '#FFFFFF',
                                         'text_wrap': True, 'valign': 'vcenter', 'border': 1}),
             'entero': libro.add_format({'num_format': '#,##0'}),
             'decimal': libro.add_format({'num_format': '#,##0.0#'}),
-            'urgente': libro.add_format({'bold': True, 'font_color': '#595959'}),
+            'urgente': libro.add_format({'bold': True, 'font_color': '#8A6D12'}),
             'total': libro.add_format({'bold': True, 'num_format': '#,##0.##', 'top': 1}),
         }
         quien = proveedor.display_name if proveedor else self.env._('Todos los proveedores')

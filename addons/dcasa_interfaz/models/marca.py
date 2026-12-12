@@ -6,15 +6,15 @@ pública NO cambia: la programa el equipo, no el usuario.
 
 * **Campos propios** (no ``res.company.logo`` ni ``primary_color``/``secondary_color``): esos son de los documentos
   (factura, cotización, correos) y del sitio, y se imprimen sobre papel blanco; los del panel tienen reglas de lectura
-  propias (el principal es la letra sobre el crema, el acento es el relleno con la letra del principal encima). Así
+  propias (el principal es la letra sobre el blanco, el acento es el relleno con la letra del principal encima). Así
   cambiar uno no cambia el otro.
-* **De fábrica = la marca de Tommalo** (2026-11-19): crema, navy (principal ``#262626``) y naranja (acento
-  ``#D4D4D4``), ya compilados en la hoja de Odoo. Sin logo ni ícono, y con los colores de fábrica, la página del panel
+* **De fábrica = la marca de MidaPTY**: blanco, azul marino (principal ``#0F1E3D``) y dorado claro (acento
+  ``#F3E3A6``), ya compilados en la hoja de Odoo. Sin logo ni ícono, y con los colores de fábrica, la página del panel
   enlaza la hoja de Odoo tal cual y los íconos de siempre.
 * **En caliente.** Los colores no recompilan nada: la página enlaza la hoja compilada pintada con los colores de la
   empresa (``controllers/marca.py`` y ``marca/tinte.py``). Al guardar, el panel se recarga y ya se ve.
 * **Lo que se guarda se valida aquí** (y lo mismo dicen Ajustes y Brian): el principal es la letra de títulos y enlaces
-  sobre el crema, así que pide 4.5:1 con la superficie crema (#FFFFFF); el acento es el relleno del botón principal y
+  sobre el blanco, así que pide 4.5:1 con la superficie (#FFFFFF); el acento es el relleno del botón principal y
   lleva encima la letra en el principal, así que pide 4.5:1 con él. Si no llega, se dice por qué y qué color sí sirve.
 * Quién: los administradores (Ajustes), como los datos de la empresa (Ajustes › Empresas).
 """
