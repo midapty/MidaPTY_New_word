@@ -555,7 +555,7 @@ class DcasaBodega(models.AbstractModel):
         return {'entregas': tarjetas, 'dias': dias, 'recortada': len(entregas) >= LIMITE_SALIDAS}
 
     @api.model
-    def devolver(self, entrega_id, marcas):
+    def devolver(self, entrega_id, marcas):  # noqa: PLR0912
         """«Devolver al stock» una entrega que ya salió: ``marcas`` = ``[{'id': renglón, 'cantidad': n}]``.
 
         Usa el asistente de devolución de Odoo (``stock.return.picking``) y recibe la devolución al momento: la
@@ -594,7 +594,8 @@ class DcasaBodega(models.AbstractModel):
         if not cantidades:
             raise UserError(self.env._("Marca qué se devuelve antes de continuar."))
         asistente = self.env['stock.return.picking'].with_context(
-            active_id=entrega.id, active_ids=entrega.ids, active_model='stock.picking').create({'picking_id': entrega.id})
+            active_id=entrega.id, active_ids=entrega.ids, active_model='stock.picking',
+        ).create({'picking_id': entrega.id})
         for linea in asistente.product_return_moves:
             linea.quantity = cantidades.get(linea.move_id.id, 0.0)
         accion = asistente.action_create_returns()

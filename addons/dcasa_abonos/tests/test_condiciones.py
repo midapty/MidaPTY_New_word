@@ -66,8 +66,8 @@ def foto_de_la_contabilidad(env):
     )
 
 
-# DATOS DE PRUEBA: la tienda NO trae texto de condiciones (nacen vacías, las escribe la dueña con su abogado). Estas seis
-# condiciones solo sirven para probar la hoja, el largo y el orden; no son una política de nadie.
+# DATOS DE PRUEBA: la tienda NO trae texto de condiciones (nacen vacías, las escribe la dueña con su
+# abogado). Estas seis condiciones solo sirven para probar la hoja, el largo y el orden; no son una política de nadie.
 TEXTO_DE_PRUEBA = '\n'.join([
     'Condición de prueba uno.',
     'Condición de prueba dos.',
