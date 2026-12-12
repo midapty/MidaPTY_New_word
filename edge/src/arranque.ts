@@ -9,18 +9,32 @@ import { withSecurityHeaders } from "./routing";
 export const REINTENTO_SEGUNDOS = 15;
 
 /**
- * La empresa y su WhatsApp de ventas: esta página sale sin Odoo, así que no puede leerlos del sitio. El número va en
- * formato internacional, sin «+» (wa.me). PENDIENTE: Tommalo todavía no dio su WhatsApp; vacío = la página sale sin el
- * botón (no se inventa un número).
+ * El nombre del negocio sale de UNA sola fuente: `NEGOCIO_NOMBRE` (docker/negocio.env en la imagen y el mismo valor en
+ * `vars` de wrangler.jsonc). Esta página sale sin Odoo, así que no puede leerlo del sitio: lo recibe de la variable.
+ * Sin variable, un texto neutro: nunca un nombre escrito a mano.
  */
-export const EMPRESA = "Tommalo";
+export const NOMBRE_NEUTRO = "La tienda";
+
+export function nombreDelNegocio(env?: { NEGOCIO_NOMBRE?: string } | null): string {
+  return (env?.NEGOCIO_NOMBRE ?? "").trim() || NOMBRE_NEUTRO;
+}
+
+/**
+ * El WhatsApp de ventas: el número va en formato internacional, sin «+» (wa.me). PENDIENTE: todavía no hay WhatsApp
+ * del negocio; vacío = la página sale sin el botón (no se inventa un número).
+ */
 export const WHATSAPP_WA_ME = "";
 
 /**
  * En vez de un error pelado, una página corta que se recarga sola. Nunca se guarda en caché. A
  * quien no pide HTML (Brian, Telegram, JSON-RPC, POST) se le da texto.
  */
-export function respuestaArrancando(request: Request, reintento = REINTENTO_SEGUNDOS): Response {
+export function respuestaArrancando(
+  request: Request,
+  reintento = REINTENTO_SEGUNDOS,
+  env?: { NEGOCIO_NOMBRE?: string } | null,
+): Response {
+  const empresa = nombreDelNegocio(env);
   const headers = new Headers({
     "Retry-After": String(reintento),
     "Cache-Control": "no-store",
@@ -30,14 +44,14 @@ export function respuestaArrancando(request: Request, reintento = REINTENTO_SEGU
   if (!aceptaHtml || request.method !== "GET") {
     headers.set("Content-Type", "text/plain; charset=utf-8");
     return withSecurityHeaders(
-      new Response(`${EMPRESA} está arrancando. Vuelve a intentar en ${reintento} segundos.\n`, { status: 503, headers }),
+      new Response(`${empresa} está arrancando. Vuelve a intentar en ${reintento} segundos.\n`, { status: 503, headers }),
     );
   }
   headers.set("Content-Type", "text/html; charset=utf-8");
-  return withSecurityHeaders(new Response(paginaArrancando(reintento), { status: 503, headers }));
+  return withSecurityHeaders(new Response(paginaArrancando(reintento, empresa), { status: 503, headers }));
 }
 
-function paginaArrancando(reintento: number): string {
+function paginaArrancando(reintento: number, empresa: string): string {
   // Marca Tommalo (docs/MARCA_TOMMALO.md): neutra y provisional (grises), titular como frase en Montserrat 700 y el botón en
   // pastilla con letra oscura (el color de acento es relleno: nunca letra). Mientras Odoo arranca no hay quien sirva la
   // Montserrat del sitio: si el teléfono no la tiene, sale la letra del sistema.
@@ -48,7 +62,7 @@ function paginaArrancando(reintento: number): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="${reintento}">
 <meta name="robots" content="noindex">
-<title>${EMPRESA} · Un momento</title>
+<title>${empresa} · Un momento</title>
 <style>
   body{margin:0;background:#FAFAFA;color:#262626;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}

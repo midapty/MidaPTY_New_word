@@ -70,7 +70,11 @@ function leerWrangler(): Record<string, any> {
 
 describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
   it("al navegador le da una página que se recarga sola, con Retry-After y sin caché", async () => {
-    const res = respuestaArrancando(new Request("https://tommalo.example/shop", { headers: { Accept: "text/html" } }));
+    const res = respuestaArrancando(
+      new Request("https://tommalo.example/shop", { headers: { Accept: "text/html" } }),
+      15,
+      { NEGOCIO_NOMBRE: "MidaPTY" },
+    );
     expect(res.status).toBe(503);
     expect(res.headers.get("Retry-After")).toBe("15");
     expect(res.headers.get("Cache-Control")).toBe("no-store");
@@ -78,7 +82,7 @@ describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
     const html = await res.text();
     expect(html).toContain('http-equiv="refresh" content="15"');
     // La empresa, y su WhatsApp solo si ya se decidió (PENDIENTE: hoy no hay número, así que no sale el botón).
-    expect(html).toContain("<title>Tommalo · Un momento</title>");
+    expect(html).toContain("<title>MidaPTY · Un momento</title>");
     expect(html).not.toContain("wa.me");
     expect(html).not.toMatch(/D'CASA|Baby Caleb|6000/);
     expect(html).not.toMatch(/gradient/i);
@@ -90,11 +94,15 @@ describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
   });
 
   it("a Brian, Telegram o un POST le da texto plano", async () => {
-    const res = respuestaArrancando(new Request("https://tommalo.example/brian/mcp", { method: "POST", body: "{}" }));
+    const res = respuestaArrancando(
+      new Request("https://tommalo.example/brian/mcp", { method: "POST", body: "{}" }),
+      15,
+      { NEGOCIO_NOMBRE: "MidaPTY" },
+    );
     expect(res.status).toBe(503);
     expect(res.headers.get("Content-Type")).toContain("text/plain");
     expect(res.headers.get("Retry-After")).toBe("15");
-    expect(await res.text()).toBe("Tommalo está arrancando. Vuelve a intentar en 15 segundos.\n");
+    expect(await res.text()).toBe("MidaPTY está arrancando. Vuelve a intentar en 15 segundos.\n");
   });
 
   it("si Odoo está listo reenvía sin arrancar nada", async () => {
@@ -559,10 +567,30 @@ describe("identidad del negocio dentro de la imagen (docker/negocio.env)", () =>
   );
 
   it("Tommalo: con ITBMS (por defecto, pendiente de confirmar), sin tienda física y sin conocimiento inicial", () => {
-    expect(valores).toEqual({ DCASA_COBRA_ITBMS: "1", DCASA_TIENDA_FISICA: "0", DCASA_CONOCIMIENTO_INICIAL: "" });
+    expect(valores).toEqual({
+      NEGOCIO_NOMBRE: "MidaPTY",
+      DCASA_COBRA_ITBMS: "1",
+      DCASA_TIENDA_FISICA: "0",
+      DCASA_CONOCIMIENTO_INICIAL: "",
+      DCASA_PAGOS_MANUALES: "0",
+    });
     for (const linea of negocioEnv.split("\n").filter((l) => l.trim() && !l.startsWith("#"))) {
-      expect(linea).toMatch(/^[A-Z_]+=[a-z0-9_]*$/); // el formato que entiende el arranque
+      expect(linea).toMatch(/^[A-Z_]+=[A-Za-z0-9_]*$/); // el formato que entiende el arranque
     }
+  });
+
+  it("el nombre del negocio es el mismo en la imagen y en wrangler (una sola fuente)", () => {
+    const nombres = [...wranglerJsonc.matchAll(/"NEGOCIO_NOMBRE":\s*"([^"]*)"/g)].map((m) => m[1]);
+    expect(nombres.length).toBeGreaterThanOrEqual(2); // producción y staging
+    for (const nombre of nombres) expect(nombre).toBe(valores.NEGOCIO_NOMBRE);
+  });
+
+  it("la página de «arrancando» dice el nombre que recibe y, sin él, uno neutro (nunca uno fijo)", async () => {
+    const pide = () => new Request("https://sitio.example/", { headers: { Accept: "text/html" } });
+    const zeta = await respuestaArrancando(pide(), 15, { NEGOCIO_NOMBRE: "Zeta" }).text();
+    expect(zeta).toContain("<title>Zeta · Un momento</title>");
+    const neutro = await respuestaArrancando(pide()).text();
+    expect(neutro).toContain("<title>La tienda · Un momento</title>");
   });
 
   it("la imagen lo copia y el arranque lo lee antes de los interruptores, y manda sobre el entorno", () => {
