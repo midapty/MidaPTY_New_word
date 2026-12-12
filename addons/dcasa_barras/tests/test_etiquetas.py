@@ -13,7 +13,7 @@ class TestCodigoDeEtiqueta(BarrasCommon):
     """Qué se lee como una etiqueta (sin base de datos: es una función)."""
 
     def test_se_guarda_en_mayusculas_y_sin_saltos_de_linea(self):
-        for escrito in ('MP0001', 'mp0001', ' mp0001 ', '\r\ndc0001\n'):
+        for escrito in ('MP0001', 'mp0001', ' mp0001 ', '\r\nmp0001\n'):
             self.assertEqual(codigo_de_etiqueta(escrito), 'MP0001', repr(escrito))
 
     def test_lo_que_no_es_una_etiqueta(self):
