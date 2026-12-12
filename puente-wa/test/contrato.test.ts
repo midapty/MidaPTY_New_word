@@ -149,8 +149,8 @@ describe("contrato Juan → puente: POST /api/enviar", () => {
       para: "6000-0001",
       chunks: ["Mira esta."],
       medios: [
-        { tipo: "imagen", url: "https://tommalo.example/web/image/1", pie: "Lámpara de prueba LAMP-022" },
-        { tipo: "documento", url: "https://tommalo.example/cot/12.pdf", nombre: "Cotización.pdf", mime: "application/pdf" },
+        { tipo: "imagen", url: "https://midapty.example/web/image/1", pie: "Lámpara de prueba LAMP-022" },
+        { tipo: "documento", url: "https://midapty.example/cot/12.pdf", nombre: "Cotización.pdf", mime: "application/pdf" },
       ],
     });
     expect(r.ok).toBe(true);
@@ -163,13 +163,13 @@ describe("contrato Juan → puente: POST /api/enviar", () => {
   });
 
   it("solo medios (sin chunks) también vale", () => {
-    expect(ok({ para: "60000001", medios: [{ tipo: "imagen", url: "https://tommalo.example/a.jpg" }] }).ok).toBe(true);
-    expect(ok({ para: "60000001", chunks: [], medios: [{ tipo: "imagen", url: "https://tommalo.example/a.jpg" }] }).ok).toBe(true);
+    expect(ok({ para: "60000001", medios: [{ tipo: "imagen", url: "https://midapty.example/a.jpg" }] }).ok).toBe(true);
+    expect(ok({ para: "60000001", chunks: [], medios: [{ tipo: "imagen", url: "https://midapty.example/a.jpg" }] }).ok).toBe(true);
   });
 
   it("un pie muy largo no se pierde: lo que sobra sale como texto después", () => {
     const largo = "Esta cama es muy cómoda y firme. ".repeat(60).trim();
-    const r = ok({ para: "60000001", medios: [{ tipo: "imagen", url: "https://tommalo.example/a.jpg", pie: largo }] });
+    const r = ok({ para: "60000001", medios: [{ tipo: "imagen", url: "https://midapty.example/a.jpg", pie: largo }] });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.plan.medios[0].restoPie.length).toBeGreaterThan(0);
@@ -192,10 +192,10 @@ describe("contrato Juan → puente: POST /api/enviar", () => {
     ["chunk que no es texto", { para: "60000001", chunks: [1] }, 400, "chunks"],
     ["no hay nada que enviar", { para: "60000001", chunks: [] }, 400, "nada que enviar"],
     ["medios no es lista", { para: "60000001", chunks: ["x"], medios: {} }, 400, "medios"],
-    ["medio de tipo audio", { para: "60000001", medios: [{ tipo: "audio", url: "https://tommalo.example/a.ogg" }] }, 400, "medios[0]"],
-    ["URL http", { para: "60000001", medios: [{ tipo: "imagen", url: "http://tommalo.example/a.jpg" }] }, 422, "https"],
+    ["medio de tipo audio", { para: "60000001", medios: [{ tipo: "audio", url: "https://midapty.example/a.ogg" }] }, 400, "medios[0]"],
+    ["URL http", { para: "60000001", medios: [{ tipo: "imagen", url: "http://midapty.example/a.jpg" }] }, 422, "https"],
     ["URL de metadatos", { para: "60000001", medios: [{ tipo: "imagen", url: "https://169.254.169.254/x" }] }, 422, "IP"],
-    ["URL con usuario", { para: "60000001", medios: [{ tipo: "imagen", url: "https://a:b@tommalo.example/x.jpg" }] }, 422, "usuario"],
+    ["URL con usuario", { para: "60000001", medios: [{ tipo: "imagen", url: "https://a:b@midapty.example/x.jpg" }] }, 422, "usuario"],
   ])("rechaza: %s", (_n, cuerpo, status, parte) => {
     const r = ok(cuerpo);
     expect(r.ok).toBe(false);
@@ -206,21 +206,21 @@ describe("contrato Juan → puente: POST /api/enviar", () => {
   });
 
   it("con lista de dominios, una URL de otro dominio es 422", () => {
-    const r = ok({ para: "60000001", medios: [{ tipo: "imagen", url: "https://evil.example.org/a.jpg" }] }, ["tommalo.example"]);
+    const r = ok({ para: "60000001", medios: [{ tipo: "imagen", url: "https://evil.example.org/a.jpg" }] }, ["midapty.example"]);
     expect(r).toMatchObject({ ok: false, status: 422 });
   });
 
   it("topes por petición: burbujas, medios y total", () => {
     const once = Array.from({ length: 11 }, (_, i) => `m${i}`);
     expect(ok({ para: "60000001", chunks: once }).ok).toBe(false);
-    const medios = Array.from({ length: MAX_MEDIOS + 1 }, () => ({ tipo: "imagen", url: "https://tommalo.example/a.jpg" }));
+    const medios = Array.from({ length: MAX_MEDIOS + 1 }, () => ({ tipo: "imagen", url: "https://midapty.example/a.jpg" }));
     expect(ok({ para: "60000001", medios }).ok).toBe(false);
     // 10 burbujas + 5 medios con pie largo (cada uno deja un resto) supera el total.
     const pie = "frase larga. ".repeat(150);
     const muchos = ok({
       para: "60000001",
       chunks: Array.from({ length: 10 }, (_, i) => `m${i}`),
-      medios: Array.from({ length: MAX_MEDIOS }, () => ({ tipo: "imagen", url: "https://tommalo.example/a.jpg", pie })),
+      medios: Array.from({ length: MAX_MEDIOS }, () => ({ tipo: "imagen", url: "https://midapty.example/a.jpg", pie })),
     });
     expect(muchos.ok).toBe(false);
     if (!muchos.ok) expect(muchos.error).toContain(String(MAX_MENSAJES_POR_PETICION));

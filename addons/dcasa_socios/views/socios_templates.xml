@@ -147,7 +147,7 @@
                     <input id="correo" name="correo" type="email" class="form-control" autocomplete="email"
                            t-att-value="datos.get('correo')"/>
                     <label for="codigo">¿Ya compraste? Código de socio de tu factura (opcional)</label>
-                    <input id="codigo" name="codigo" class="form-control" placeholder="DCA…" t-att-value="datos.get('codigo')"/>
+                    <input id="codigo" name="codigo" class="form-control" placeholder="MID…" t-att-value="datos.get('codigo')"/>
                     <div class="form-check mt-3">
                         <input id="acepta" name="acepta" type="checkbox" class="form-check-input" required="required"/>
                         <label for="acepta" class="form-check-label">Acepto los

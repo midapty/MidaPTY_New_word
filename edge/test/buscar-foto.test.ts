@@ -10,7 +10,7 @@ import { cubetaDe, filtrarAutomatizados, FOTO_ESPERA, LIMITES, LimitadorMemoria,
 import { handleRequest } from "../src/handler";
 import { esRepetible, rutaEstatica } from "../src/routing";
 
-const SITIO = "https://tommalo.example";
+const SITIO = "https://midapty.example";
 
 function foto(ip: string): Request {
   return new Request(SITIO + RUTA_FOTO, {

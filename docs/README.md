@@ -1,15 +1,15 @@
-# Documentación de Tommalo
+# Documentación de MidaPTY
 
 Índice de lo que hay en `docs/`. Esta base viene de D'CASA y Baby Caleb: los documentos técnicos (módulos, Worker,
 despliegue, incidentes) describen el sistema y siguen valiendo; **donde mencionen «la dueña» o un negocio anterior, son
-historia de la plantilla**. Lo propio de Tommalo está en los primeros tres.
+historia de la plantilla**. Lo propio de MidaPTY está en los primeros tres.
 
 | Quiero… | Leer |
 |---|---|
-| Saber de dónde sale esta base, qué se quitó y qué está decidido | [TOMMALO.md](TOMMALO.md) |
+| Saber de dónde sale esta base, qué se quitó y qué está decidido | [MIDAPTY.md](MIDAPTY.md) |
 | Ver **qué falta que decida el cliente** (en palabras sencillas) | [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md) |
 | Ver **lo que falta para producción** (en orden) | [LISTO_PARA_PRODUCCION.md](LISTO_PARA_PRODUCCION.md) · [ENVIOS_PARA_EL_FINAL.md](ENVIOS_PARA_EL_FINAL.md) |
-| Ver el **plan de Tommalo en tres etapas** (tienda, vendedores, plataforma de proveedores) | [PLAN_TRES_ETAPAS.md](PLAN_TRES_ETAPAS.md) |
+| Ver el **plan de MidaPTY en tres etapas** (tienda, vendedores, plataforma de proveedores) | [PLAN_TRES_ETAPAS.md](PLAN_TRES_ETAPAS.md) |
 | Ver qué está hecho, qué se probó y qué sigue | [superpowers/ESTADO.md](superpowers/ESTADO.md) · [diseño](superpowers/specs/2026-11-27-base-tommalo-diseno.md) · [plan](superpowers/plans/2026-11-27-plan-base-tommalo.md) |
 | Crear las cuentas y pegar las claves, paso a paso | [PASO_A_PASO_CLAVES.md](PASO_A_PASO_CLAVES.md) · [replicar/CUENTAS_Y_SECRETOS.md](replicar/CUENTAS_Y_SECRETOS.md) |
 | Cambiar la marca (logo, colores, tipografía) | [MARCA_MIDAPTY.md](MARCA_MIDAPTY.md) · [MARCA_DEL_PANEL.md](MARCA_DEL_PANEL.md) |

@@ -1,8 +1,8 @@
 {
-    'name': "Tommalo — Lector de códigos de barras",
+    'name': "Lector de códigos de barras",
     'summary': "Escanea un código y ve el producto, su precio y sus existencias; cuenta el inventario con el lector",
     'description': """
-El «Escáner de códigos de barras» de Odoo es de pago (Enterprise). Esto es lo que Tommalo necesita con lo que sí trae
+El «Escáner de códigos de barras» de Odoo es de pago (Enterprise). Esto es lo que la tienda necesita con lo que sí trae
 Odoo Community:
 
 * Inventario › Escáner: se escanea (o se escribe) un código y sale la foto, el nombre, la referencia, el precio
@@ -13,7 +13,7 @@ Odoo Community:
   de su empaque. Tolera guiones y mayúsculas distintos según el teclado del lector.
 * Inventario › Configuración › Códigos de barras: llena el código de barras de los productos que no tienen, a partir
   de su referencia interna. Nunca pisa uno que ya existe, avisa lo repetido y se puede deshacer.
-* Escáner › Asignar: etiquetas numeradas de un rollo (DC0001, DC0002…): se escanea la etiqueta, se elige el producto y
+* Escáner › Asignar: etiquetas numeradas de un rollo (MP0001, MP0002…): se escanea la etiqueta, se elige el producto y
   ese número queda como su código de barras. Se puede pasar a otro producto, reemplazar o quitar; el número viejo queda
   retirado y avisa si alguien lo escanea. Cada cambio queda en el historial. Solo Gerencia.
 * El código QR de uso interno de un documento (factura, cotización, pedido de compra, entrega; ver dcasa_invoice): al
@@ -24,8 +24,7 @@ Odoo Community:
 """,
     'version': '19.0.1.3.0',
     'category': 'Inventory/Inventory',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_catalogo', 'dcasa_interfaz', 'dcasa_invoice', 'stock', 'stock_delivery'],
     'data': [

@@ -15,7 +15,7 @@ describe("revisión: la cotización en PDF del chat", () => {
     const limitadores = { carrito: limitador, formulario: limitador, acceso: limitador, foto: limitador };
     let rechazadas = 0;
     for (let i = 0; i < 30; i++) {
-      const url = new URL("https://tommalo.example/dcasa/brian/v1/carrito/cotizacion.pdf");
+      const url = new URL("https://midapty.example/dcasa/brian/v1/carrito/cotizacion.pdf");
       const req = new Request(url, { headers: { "CF-Connecting-IP": "190.140.12.34", "User-Agent": "Mozilla/5.0" } });
       if (await filtrarAutomatizados(req, url, limitadores)) rechazadas++;
     }

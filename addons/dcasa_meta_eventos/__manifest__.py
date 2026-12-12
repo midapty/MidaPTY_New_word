@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Meta: píxel y ventas (Conversions API)",
+    'name': "Meta: píxel y ventas (Conversions API)",
     'summary': 'Píxel de Meta con consentimiento y las compras pagadas de la web y de la tienda hacia la Conversions '
                'API, con cola, reintentos y botón de prueba. Todo apagado de fábrica.',
     'description': """
@@ -25,8 +25,7 @@ Paso a paso y borrador de privacidad: ``docs/META_EVENTOS.md``.
 """,
     'version': '19.0.1.0.0',
     'category': 'Website/Website',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['website_sale', 'website_dcasa', 'dcasa_contactos', 'dcasa_tienda_borde', 'dcasa_base', 'account'],
     'data': [

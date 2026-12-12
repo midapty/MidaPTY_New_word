@@ -45,7 +45,7 @@
                         <div class="o_dcasa_asistente_datos">
                             <field name="name" readonly="1" class="o_dcasa_asistente_nombre"/>
                             <div>En la tienda cuesta <field name="precio_tienda" class="oe_inline fw-bold"/> (con ITBMS).</div>
-                            <div invisible="sin_costo">A Tommalo le cuesta <field name="costo" readonly="1" class="oe_inline fw-bold"/>.</div>
+                            <div invisible="sin_costo">Al negocio le cuesta <field name="costo" readonly="1" class="oe_inline fw-bold"/>.</div>
                             <div invisible="not sin_costo" class="o_dcasa_asistente_ojo_suave text-muted">Este producto no tiene costo
                                 cargado: no vamos a poder avisarte si el premio sale caro.</div>
                         </div>
@@ -105,7 +105,7 @@
                     <field name="descripcion" class="o_dcasa_asistente_campo" placeholder="Ej.: Se aplica en tu próxima compra."/>
                     <label for="image_512" string="Foto (opcional)" class="o_dcasa_asistente_rotulo"/>
                     <field name="image_512" widget="image" options="{'size': [112, 112]}" class="o_dcasa_asistente_foto"/>
-                    <label for="costo" string="Lo que le cuesta a Tommalo" class="o_dcasa_asistente_rotulo"/>
+                    <label for="costo" string="Lo que le cuesta al negocio" class="o_dcasa_asistente_rotulo"/>
                     <field name="costo" class="o_dcasa_asistente_campo o_dcasa_asistente_corto"/>
                     <p class="o_dcasa_asistente_ayuda text-muted">El orden en que salen los premios se cambia después, arrastrándolos en el tablero.</p>
                 </div>

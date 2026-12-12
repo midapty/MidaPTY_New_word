@@ -74,7 +74,7 @@ const rutas: Record<string, Ruta> = {
     r.end();
   },
   "/redir-a-http": (_q, r) => {
-    r.writeHead(302, { location: "http://tommalo.example/foto.jpg" });
+    r.writeHead(302, { location: "http://midapty.example/foto.jpg" });
     r.end();
   },
   "/redir-a-metadatos": (_q, r) => {
@@ -124,7 +124,7 @@ const base = {
 
 describe("descargarSeguro: lo que sí se descarga", () => {
   it("baja una imagen y comprueba su tipo y su contenido", async () => {
-    const r = await descargarSeguro("https://tommalo.example/foto.jpg", base);
+    const r = await descargarSeguro("https://midapty.example/foto.jpg", base);
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.mime).toBe("image/jpeg");
@@ -133,7 +133,7 @@ describe("descargarSeguro: lo que sí se descarga", () => {
   });
 
   it("baja un documento PDF", async () => {
-    const r = await descargarSeguro("https://tommalo.example/cotizacion.pdf", {
+    const r = await descargarSeguro("https://midapty.example/cotizacion.pdf", {
       ...base,
       tipo: "documento",
       mimesPermitidos: MIMES_SALIENTES.documento,
@@ -142,61 +142,61 @@ describe("descargarSeguro: lo que sí se descarga", () => {
   });
 
   it("si el origen no dice qué es (octet-stream), manda lo declarado… y el contenido tiene que coincidir", async () => {
-    const r = await descargarSeguro("https://tommalo.example/foto-sin-tipo.jpg", { ...base, mimeDeclarado: "image/jpeg" });
+    const r = await descargarSeguro("https://midapty.example/foto-sin-tipo.jpg", { ...base, mimeDeclarado: "image/jpeg" });
     expect(r.ok && r.mime).toBe("image/jpeg");
-    const sin = await descargarSeguro("https://tommalo.example/foto-sin-tipo.jpg", base);
+    const sin = await descargarSeguro("https://midapty.example/foto-sin-tipo.jpg", base);
     expect(sin.ok).toBe(false);
   });
 
   it("pide sin comprimir, sin reutilizar conexiones y con el lookup seguro", async () => {
     opcionesVistas.length = 0;
-    await descargarSeguro("https://tommalo.example/foto.jpg", base);
+    await descargarSeguro("https://midapty.example/foto.jpg", base);
     const o = opcionesVistas[0];
     expect(o.method).toBe("GET");
     expect(o.agent).toBe(false);
     expect(o.headers["accept-encoding"]).toBe("identity");
     expect(typeof o.lookup).toBe("function");
-    expect(o.host).toBe("tommalo.example");
+    expect(o.host).toBe("midapty.example");
   });
 
   it("sigue redirecciones legítimas (hasta 3 saltos)", async () => {
-    const una = await descargarSeguro("https://tommalo.example/redir-bien", base);
+    const una = await descargarSeguro("https://midapty.example/redir-bien", base);
     expect(una.ok).toBe(true);
-    const dos = await descargarSeguro("https://tommalo.example/redir-doble", base);
+    const dos = await descargarSeguro("https://midapty.example/redir-doble", base);
     expect(dos.ok).toBe(true);
-    if (dos.ok) expect(dos.url).toBe("https://tommalo.example/foto.jpg");
+    if (dos.ok) expect(dos.url).toBe("https://midapty.example/foto.jpg");
   });
 });
 
 describe("descargarSeguro: lo que NO (SSRF y abusos)", () => {
   it("no sigue una redirección a http", async () => {
-    const r = await descargarSeguro("https://tommalo.example/redir-a-http", base);
+    const r = await descargarSeguro("https://midapty.example/redir-a-http", base);
     expect(r).toMatchObject({ ok: false, estado: 422 });
     if (!r.ok) expect(r.motivo).toContain("redirección rechazada");
   });
 
   it("no sigue una redirección a los metadatos de la nube (IP interna)", async () => {
     visitas.length = 0;
-    const r = await descargarSeguro("https://tommalo.example/redir-a-metadatos", base);
+    const r = await descargarSeguro("https://midapty.example/redir-a-metadatos", base);
     expect(r).toMatchObject({ ok: false, estado: 422 });
     // Tampoco llegó a pedirla: solo se visitó la primera URL.
     expect(visitas).toEqual(["/redir-a-metadatos"]);
   });
 
   it("no sigue una redirección a localhost", async () => {
-    const r = await descargarSeguro("https://tommalo.example/redir-a-localhost", base);
+    const r = await descargarSeguro("https://midapty.example/redir-a-localhost", base);
     expect(r).toMatchObject({ ok: false, estado: 422 });
   });
 
   it("con lista de dominios, tampoco sigue una redirección a otro dominio", async () => {
-    const r = await descargarSeguro("https://tommalo.example/redir-a-otro-dominio", { ...base, hostsPermitidos: ["tommalo.example"] });
+    const r = await descargarSeguro("https://midapty.example/redir-a-otro-dominio", { ...base, hostsPermitidos: ["midapty.example"] });
     expect(r).toMatchObject({ ok: false, estado: 422 });
     if (!r.ok) expect(r.motivo).toContain("lista de permitidos");
   });
 
   it("corta un bucle de redirecciones", async () => {
     visitas.length = 0;
-    const r = await descargarSeguro("https://tommalo.example/redir-sin-fin", base);
+    const r = await descargarSeguro("https://midapty.example/redir-sin-fin", base);
     expect(r).toMatchObject({ ok: false, estado: 422 });
     if (!r.ok) expect(r.motivo).toContain("demasiadas redirecciones");
     expect(visitas.length).toBe(REDIRECCIONES_MAX + 1);
@@ -204,7 +204,7 @@ describe("descargarSeguro: lo que NO (SSRF y abusos)", () => {
 
   it("rechaza la URL mala antes de tocar la red", async () => {
     visitas.length = 0;
-    for (const u of ["http://tommalo.example/foto.jpg", "https://127.0.0.1/foto.jpg", "https://u:p@tommalo.example/foto.jpg", "https://localhost/foto.jpg"]) {
+    for (const u of ["http://midapty.example/foto.jpg", "https://127.0.0.1/foto.jpg", "https://u:p@midapty.example/foto.jpg", "https://localhost/foto.jpg"]) {
       const r = await descargarSeguro(u, base);
       expect(r).toMatchObject({ ok: false, estado: 422 });
     }
@@ -212,53 +212,53 @@ describe("descargarSeguro: lo que NO (SSRF y abusos)", () => {
   });
 
   it("rechaza un archivo que declara ser enorme sin bajarlo", async () => {
-    const r = await descargarSeguro("https://tommalo.example/grande-declarado", base);
+    const r = await descargarSeguro("https://midapty.example/grande-declarado", base);
     expect(r).toMatchObject({ ok: false, estado: 422 });
     if (!r.ok) expect(r.motivo).toContain("pesa más");
   });
 
   it("corta en pleno chorro un archivo que no declara su tamaño", async () => {
-    const r = await descargarSeguro("https://tommalo.example/grande-chorro", base);
+    const r = await descargarSeguro("https://midapty.example/grande-chorro", base);
     expect(r).toMatchObject({ ok: false, estado: 422 });
     if (!r.ok) expect(r.motivo).toContain("pesa más");
   });
 
   it("rechaza un tipo que no es el pedido", async () => {
-    const r = await descargarSeguro("https://tommalo.example/html", base);
+    const r = await descargarSeguro("https://midapty.example/html", base);
     expect(r).toMatchObject({ ok: false, estado: 422 });
     if (!r.ok) expect(r.motivo).toContain("text/html");
   });
 
   it("rechaza lo que dice ser imagen y es otra cosa (HTML con extensión .jpg)", async () => {
-    const r = await descargarSeguro("https://tommalo.example/mentira.jpg", base);
+    const r = await descargarSeguro("https://midapty.example/mentira.jpg", base);
     expect(r).toMatchObject({ ok: false, estado: 422 });
     if (!r.ok) expect(r.motivo).toContain("no corresponde");
   });
 
   it("rechaza si el tipo declarado en la petición no coincide con el del origen", async () => {
-    const r = await descargarSeguro("https://tommalo.example/foto.jpg", { ...base, mimeDeclarado: "image/png" });
+    const r = await descargarSeguro("https://midapty.example/foto.jpg", { ...base, mimeDeclarado: "image/png" });
     expect(r).toMatchObject({ ok: false, estado: 422 });
   });
 
   it("rechaza un archivo vacío", async () => {
-    const r = await descargarSeguro("https://tommalo.example/vacio", base);
+    const r = await descargarSeguro("https://midapty.example/vacio", base);
     expect(r).toMatchObject({ ok: false, estado: 422 });
   });
 
   it("errores del origen: 404 y 500", async () => {
-    expect(await descargarSeguro("https://tommalo.example/404", base)).toMatchObject({ ok: false, estado: 502 });
-    expect(await descargarSeguro("https://tommalo.example/500", base)).toMatchObject({ ok: false, estado: 502 });
+    expect(await descargarSeguro("https://midapty.example/404", base)).toMatchObject({ ok: false, estado: 502 });
+    expect(await descargarSeguro("https://midapty.example/500", base)).toMatchObject({ ok: false, estado: 502 });
   });
 
   it("un origen que no contesta no cuelga la respuesta: tiempo máximo", async () => {
     const t0 = Date.now();
-    const r = await descargarSeguro("https://tommalo.example/cuelga", { ...base, timeoutMs: 300 });
+    const r = await descargarSeguro("https://midapty.example/cuelga", { ...base, timeoutMs: 300 });
     expect(r).toMatchObject({ ok: false, estado: 504 });
     expect(Date.now() - t0).toBeLessThan(3000);
   });
 
   it("una conexión que falla se reporta sin filtrar detalles", async () => {
-    const r = await descargarSeguro("https://tommalo.example/foto.jpg", {
+    const r = await descargarSeguro("https://midapty.example/foto.jpg", {
       ...base,
       deps: {
         request: ((_u: URL, _o: any, _cb: any) => {
@@ -278,7 +278,7 @@ describe("crearLookupSeguro: el nombre se resuelve una vez y TODAS sus direccion
 
   it("deja pasar un nombre que resuelve a una dirección pública", async () => {
     const lookup = crearLookupSeguro(async () => [{ address: "104.16.1.1", family: 4 }]);
-    expect(await consulta(lookup, "tommalo.example")).toMatchObject({ error: null, direccion: "104.16.1.1", familia: 4 });
+    expect(await consulta(lookup, "midapty.example")).toMatchObject({ error: null, direccion: "104.16.1.1", familia: 4 });
   });
 
   it("con {all:true} devuelve la lista (así lo pide Node con autoSelectFamily)", async () => {
@@ -287,7 +287,7 @@ describe("crearLookupSeguro: el nombre se resuelve una vez y TODAS sus direccion
       { address: "2606:4700::1", family: 6 },
     ];
     const lookup = crearLookupSeguro(async () => lista);
-    const r = await consulta(lookup, "tommalo.example", { all: true });
+    const r = await consulta(lookup, "midapty.example", { all: true });
     expect(r.error).toBe(null);
     expect(r.direccion).toEqual(lista);
   });

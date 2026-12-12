@@ -99,7 +99,7 @@ export interface Config {
   telegram_abierto: boolean;
   /** Los comentarios de Instagram y Facebook (2026-11-12): apagados de fábrica («Apagado hasta que lo pruebes»). */
   comentarios: ConfigComentarios;
-  /** Brian de la tienda, el chat de ventas de tommalo.example (2026-11-13, «sí» de la dueña): su interruptor, sus topes y su presupuesto. */
+  /** Brian de la tienda, el chat de ventas de midapty.example (2026-11-13, «sí» de la dueña): su interruptor, sus topes y su presupuesto. */
   tienda: ConfigTienda;
 }
 
@@ -144,7 +144,7 @@ export interface ConfigTienda {
   desde_odoo: boolean;
 }
 
-export const ORIGENES_DE_LA_TIENDA_POR_DEFECTO: readonly string[] = ["https://tommalo.example", "https://www.tommalo.example", "https://tommalo.subdominio-pendiente.workers.dev", "https://tommalo-staging.subdominio-pendiente.workers.dev"];
+export const ORIGENES_DE_LA_TIENDA_POR_DEFECTO: readonly string[] = ["https://midapty.example", "https://www.midapty.example", "https://midapty.subdominio-pendiente.workers.dev", "https://midapty-staging.subdominio-pendiente.workers.dev"];
 export const TIENDA_POR_DEFECTO: ConfigTienda = {
   activo: false,
   presupuesto_mes_usd: 30,
@@ -272,7 +272,7 @@ export function atiendeEntrante(cfg: Config, e: Pick<Entrante, "canal" | "coment
 }
 
 /**
- * Una dirección web dentro de un texto, con esquema o sin él («https://…», «www.…», «bit.ly/x», «tommalo.example/ofertas», un correo):
+ * Una dirección web dentro de un texto, con esquema o sin él («https://…», «www.…», «bit.ly/x», «midapty.example/ofertas», un correo):
  * algo con forma de dominio (palabra, punto y 2 a 24 letras) que no esté pegado a otra letra. Igual que Odoo (ajustes.py).
  */
 const DIRECCION_WEB = /https?:\/\/|www\.|(?<![\p{L}\p{N}_.-])[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)*\.[A-Za-z]{2,24}(?![\p{L}\p{N}_-])/iu;

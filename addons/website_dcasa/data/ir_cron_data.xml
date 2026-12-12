@@ -3,7 +3,7 @@
     <!-- Cada noche, 7:00 UTC = 2:00 a. m. en Panamá: anula los apartados de la tienda que nadie reclamó y libera su
          inventario (ver models/sale_order.py). -->
     <record id="ir_cron_dcasa_vencer_apartados" model="ir.cron">
-        <field name="name">Tommalo: anular apartados de la tienda que nadie reclamó</field>
+        <field name="name">dcasa: anular apartados de la tienda que nadie reclamó</field>
         <field name="model_id" ref="sale.model_sale_order"/>
         <field name="state">code</field>
         <field name="code">model._dcasa_cron_vencer_apartados()</field>
@@ -16,7 +16,7 @@
     <!-- Cada noche (7:15 UTC): anula los pedidos contra entrega que siguen «por confirmar» pasados los días de Ajustes ›
          Sitio web (vacío o 0 = no vence) y libera su inventario (models/contra_entrega.py). -->
     <record id="ir_cron_dcasa_vencer_contra_entrega" model="ir.cron">
-        <field name="name">Tommalo: anular pedidos contra entrega que nadie confirmó</field>
+        <field name="name">dcasa: anular pedidos contra entrega que nadie confirmó</field>
         <field name="model_id" ref="sale.model_sale_order"/>
         <field name="state">code</field>
         <field name="code">model._dcasa_cron_vencer_contra_entrega()</field>
@@ -30,7 +30,7 @@
          precio o las fechas), los carritos abiertos de la tienda se ponen al día (models/campana.py). Nunca un
          apartado ni un pedido confirmado. -->
     <record id="ir_cron_dcasa_campana_carritos" model="ir.cron">
-        <field name="name">Tommalo: carritos al día con la campaña del sitio</field>
+        <field name="name">dcasa: carritos al día con la campaña del sitio</field>
         <field name="model_id" ref="model_dcasa_campana"/>
         <field name="state">code</field>
         <field name="code">model._dcasa_campana_carritos_al_dia()</field>

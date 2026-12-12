@@ -129,7 +129,7 @@ describe("la respuesta pública de Ajustes (nunca con el nombre de nadie)", () =
   });
 
   it("una plantilla con direcciones web (con o sin esquema), llaves o que no queda bien no sale: va la de fábrica", () => {
-    for (const p of ["Mira tommalo.example/ofertas o bit.ly/xyz", "Escríbenos: wa.me/50760000001", "https://x.co", "Visita www.tommalo", "info@tommalo.example", "{nombre", "Hola {nombre}} te escribimos", "Hola {cliente}", ": te escribimos", "¡! Te escribimos", "!!", "{nombre}"]) {
+    for (const p of ["Mira midapty.example/ofertas o bit.ly/xyz", "Escríbenos: wa.me/50760000001", "https://x.co", "Visita www.tommalo", "info@midapty.example", "{nombre", "Hola {nombre}} te escribimos", "Hola {cliente}", ": te escribimos", "¡! Te escribimos", "!!", "{nombre}"]) {
       expect(textoPublico(p), p).toBe(TEXTO_PUBLICO_POR_DEFECTO);
     }
     // Lo que sí vale: puntos de fin de frase, cifras, signos.

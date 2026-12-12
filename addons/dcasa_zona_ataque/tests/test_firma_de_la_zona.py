@@ -22,7 +22,7 @@ class TestLaFirmaDeLaZona(ZaCase):
         caso = self.caso_de(self.vendedora2)
         self.assertEqual(caso.vendedora_origen_id, self.vendedora2)
         self.assertEqual(caso.firma, 'Hillary')
-        self.assertIn('Soy Hillary de D', caso._za_saludo())
+        self.assertIn('Soy Hillary de Mi negocio', caso._za_saludo())
         self.assertNotIn('Luisa', caso._za_saludo())
 
     def test_sin_firma_de_la_zona_firma_la_vendedora_original_como_siempre(self):

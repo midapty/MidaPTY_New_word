@@ -46,7 +46,7 @@ export function consejo(ficha) {
         return `Ojo: en el programa esta persona entra con otro celular (${ficha.celular_fmt}).`;
     }
     if (ficha.llave === "ninguna") {
-        return "Le falta su celular del programa. Escríbelo en su ficha (pestaña «Socio Tommalo») y vuelve a buscarlo.";
+        return "Le falta su celular del programa. Escríbelo en su ficha (pestaña «Socio») y vuelve a buscarlo.";
     }
     if (ficha.acceso_pendiente) {
         const que = ficha.acceso_pendiente.tipo === "codigo" ? "un código" : "un enlace";

@@ -61,6 +61,15 @@
     --dc-sombra-2: 0 8px 24px rgba(0, 0, 0, .35);
     --dc-foco: 0 0 0 2px var(--dc-crema), 0 0 0 4px #FFFFFF;
 
+    // Barra superior de noche: sigue azul marino (el mismo del logo en negativo, que lleva ese fondo).
+    --dc-barra-fondo: #0F1E3D;
+    --dc-barra-texto: #FFFFFF;
+    --dc-barra-texto-2: #C5CCDA;
+    --dc-barra-campo: #18233C;
+    --dc-barra-borde: #4A5778;
+    --dc-barra-aviso: #C9A227;
+    --dc-barra-activa: #353122;
+
     // Nombres que algunas pantallas usan con un valor de reserva (no existen en claro): aquí sí se definen.
     --dc-fondo: #0E1118;
     --dc-gris: #A3A9B8;

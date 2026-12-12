@@ -25,6 +25,11 @@ $mc-sombra: 0 4px 20px -2px rgba(15, 30, 61, .05);
 $mc-resplandor: 0 8px 24px -10px rgba($mc-accent, .7);   // el resplandor suave del de acento, pegado al botón
 $mc-barra-alto: 4.25rem;
 $mc-escritorio: 992px;
+$mc-azul: $mc-fg;                    // el azul marino de la marca
+$mc-navy: $mc-fg;
+$mc-tinta: $mc-fg;
+$mc-gris: $mc-muted;
+$mc-amarillo: $mc-accent;           // sobre la placa azul marino: el dorado claro de la marca
 
 @mixin mc-foco {
     outline: 2px solid $mc-fg;
@@ -1030,7 +1035,7 @@ $mc-escritorio: 992px;
 }
 
 .o_dcasa_mc_ticket_rotulo {
-    font-family: 'Oswald', sans-serif;
+    font-family: $mc-fuente;
     font-size: .95rem;
     letter-spacing: .06em;
     text-transform: uppercase;
@@ -1038,7 +1043,7 @@ $mc-escritorio: 992px;
 }
 
 .o_dcasa_mc_ticket_codigo {
-    font-family: 'Oswald', sans-serif;
+    font-family: $mc-fuente;
     font-size: clamp(2.75rem, 13vw, 3.5rem);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -1056,7 +1061,7 @@ $mc-escritorio: 992px;
 
 .o_dcasa_mc_ticket_premio {
     display: block;
-    font-family: 'Oswald', sans-serif;
+    font-family: $mc-fuente;
     font-size: 1.25rem;
     font-weight: 500;
     text-transform: uppercase;
@@ -1131,7 +1136,7 @@ $mc-escritorio: 992px;
 }
 
 .o_dcasa_mc_mes_titulo {
-    font-family: 'Oswald', sans-serif;
+    font-family: $mc-fuente;
     font-size: 1.15rem;
     font-weight: 500;
     text-transform: uppercase;
@@ -1403,7 +1408,7 @@ $mc-estrella-vacia: #C9A227;
 
 .o_dcasa_mc_misiones_cuenta {
     flex: 0 0 auto;
-    font-family: 'Oswald', sans-serif;
+    font-family: $mc-fuente;
     font-size: 1.05rem;
     font-weight: 500;
     letter-spacing: .02em;
@@ -1467,7 +1472,7 @@ $mc-estrella-vacia: #C9A227;
 }
 
 .o_dcasa_mc_mision_puntos {
-    font-family: 'Oswald', sans-serif;
+    font-family: $mc-fuente;
     font-weight: 500;
     color: $mc-azul;
     white-space: nowrap;

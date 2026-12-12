@@ -8,6 +8,7 @@ from odoo.addons.dcasa_tienda_borde.models.ir_http import (
     CABECERA_BORDE,
     CLAVES_NEUTRAS,
     COOKIE_PERSONAL,
+    COOKIE_PERSONAL_ANTERIOR,
     MARCA_ANONIMO,
     sesion_personal,
 )
@@ -37,7 +38,7 @@ class TestSesionPersonal(TransactionCase):
         # Lo que website_sale y dcasa_socios guardan a cualquier anónimo que pasa por la tienda.
         self.assertFalse(sesion_personal(_sesion(
             website_sale_current_pl=1, fiscal_position_id=False, website_sale_pricelist_time=1.0,
-            dcasa_padrino='DCA7K3M9Q', _trace_disable=True)))
+            dcasa_padrino='MID7K3M9Q', _trace_disable=True)))
         # Valores vacíos de claves personales (carrito vaciado tras pagar) tampoco.
         self.assertFalse(sesion_personal(_sesion(sale_order_id=None, website_sale_cart_quantity=0)))
 
@@ -133,6 +134,17 @@ class TestCacheDelBorde(HttpCase):
         self.url_open('/web/session/logout', allow_redirects=False)
         self.url_open('/')
         self.assertIsNone(self.opener.cookies.get(COOKIE_PERSONAL))
+
+    def test_el_nombre_de_antes_de_la_cookie_se_cambia_por_el_nuevo(self):
+        """Quien aún trae la cookie con el nombre anterior la pierde, y con sesión propia recibe la nueva."""
+        self.assertNotIn('dcasa', COOKIE_PERSONAL, 'el nombre nuevo es neutro')
+        self.authenticate('admin', 'admin')
+        self.opener.cookies.set(COOKIE_PERSONAL_ANTERIOR, '1')
+        respuesta = self.url_open('/')
+        cookies = respuesta.headers.get('Set-Cookie', '')
+        self.assertIn(f'{COOKIE_PERSONAL}=1', cookies)
+        self.assertRegex(cookies, rf'{COOKIE_PERSONAL_ANTERIOR}=;')   # la vieja, vacía y vencida
+        self.assertEqual(self.opener.cookies.get(COOKIE_PERSONAL), '1')
 
     def test_anonimo_navegando_no_recibe_la_cookie(self):
         for ruta in ('/', '/shop', self.producto.website_url, '/dcasa/borde/csrf'):

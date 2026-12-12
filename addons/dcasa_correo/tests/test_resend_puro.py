@@ -21,8 +21,8 @@ def mensaje(para='Ana <ana@example.com>', copia=None, adjunto=True, clase='factu
     msg = EmailMessage(policy=email.policy.SMTP)
     msg['Message-Id'] = '<123.456-account.move-7@dcasa>'
     msg['Subject'] = 'Recibimos tu abono · Factura INV/2026/00007'
-    msg['From'] = 'Vendedora <vendedora@tommalo.example>'
-    msg['Reply-To'] = 'vendedora@tommalo.example'
+    msg['From'] = 'Vendedora <vendedora@midapty.example>'
+    msg['Reply-To'] = 'vendedora@midapty.example'
     msg['To'] = para
     if copia:
         msg['Cc'] = copia
@@ -39,8 +39,8 @@ def mensaje(para='Ana <ana@example.com>', copia=None, adjunto=True, clase='factu
 
 
 def sesion(a_clientes=True, entorno='produccion', internos=('duena@example.com',)):
-    return SesionResend(CLAVE, {'remitente': 'ventas@tommalo.example', 'nombre': "Tienda D'Prueba",
-                                'responder_a': 'info@tommalo.example', 'a_clientes': a_clientes,
+    return SesionResend(CLAVE, {'remitente': 'ventas@midapty.example', 'nombre': "Tienda D'Prueba",
+                                'responder_a': 'info@midapty.example', 'a_clientes': a_clientes,
                                 'entorno': entorno}, internos)
 
 
@@ -60,10 +60,10 @@ def falla(estado, mensaje_resend='Algo pasó'):
 class TestMensajeAResend(BaseCase):
 
     def test_from_y_reply_to_siempre_los_de_ajustes(self):
-        datos = resend.mensaje_a_resend(mensaje(), ['ana@example.com'], 'ventas@tommalo.example', "Tienda D'Prueba",
-                                        'info@tommalo.example')
-        self.assertEqual(datos['from'], '"Tienda D\'Prueba" <ventas@tommalo.example>')
-        self.assertEqual(datos['reply_to'], ['info@tommalo.example'])
+        datos = resend.mensaje_a_resend(mensaje(), ['ana@example.com'], 'ventas@midapty.example', "Tienda D'Prueba",
+                                        'info@midapty.example')
+        self.assertEqual(datos['from'], '"Tienda D\'Prueba" <ventas@midapty.example>')
+        self.assertEqual(datos['reply_to'], ['info@midapty.example'])
         self.assertEqual(datos['subject'], 'Recibimos tu abono · Factura INV/2026/00007')
         self.assertEqual(datos['to'], ['ana@example.com'])
         self.assertNotIn('cc', datos)
@@ -72,30 +72,30 @@ class TestMensajeAResend(BaseCase):
     def test_to_cc_y_bcc_solo_con_quien_de_verdad_recibe(self):
         msg = mensaje(para='Ana <ana@example.com>, Otro Cliente <otro@example.com>', copia='Beto <beto@example.com>')
         datos = resend.mensaje_a_resend(msg, ['ana@example.com', 'beto@example.com', 'oculto@example.com'],
-                                        'ventas@tommalo.example', 'D', 'info@tommalo.example')
+                                        'ventas@midapty.example', 'D', 'info@midapty.example')
         self.assertEqual(datos['to'], ['ana@example.com'], 'otro@ está en To pero no recibe: no se expone')
         self.assertEqual(datos['cc'], ['beto@example.com'])
         self.assertEqual(datos['bcc'], ['oculto@example.com'], 'Odoo ya quitó la cabecera Bcc: sale de la lista')
 
     def test_sin_destinatario_visible_no_sale(self):
         msg = mensaje(para='Nadie <nadie@example.com>')
-        datos = resend.mensaje_a_resend(msg, ['unico@example.com'], 'ventas@tommalo.example', 'D', '')
+        datos = resend.mensaje_a_resend(msg, ['unico@example.com'], 'ventas@midapty.example', 'D', '')
         self.assertEqual(datos['to'], ['unico@example.com'])
         with self.assertRaisesRegex(RuntimeError, PREFIJO_NO_ENVIADO):
-            resend.mensaje_a_resend(msg, ['a@example.com', 'b@example.com'], 'ventas@tommalo.example', 'D', '')
+            resend.mensaje_a_resend(msg, ['a@example.com', 'b@example.com'], 'ventas@midapty.example', 'D', '')
 
     def test_html_texto_y_adjuntos_en_base64_con_su_nombre(self):
-        datos = resend.mensaje_a_resend(mensaje(), ['ana@example.com'], 'ventas@tommalo.example', 'D', '')
+        datos = resend.mensaje_a_resend(mensaje(), ['ana@example.com'], 'ventas@midapty.example', 'D', '')
         self.assertEqual(datos['html'].strip(), '<p>Hola Ana</p>')
         self.assertEqual(datos['text'].strip(), 'Hola Ana')
         (adjunto,) = datos['attachments']
         self.assertEqual(adjunto['filename'], 'Abono INV-2026-00007.pdf')
         self.assertEqual(base64.b64decode(adjunto['content']), b'%PDF-1.4 abono')
         self.assertNotIn('attachments', resend.mensaje_a_resend(
-            mensaje(adjunto=False), ['ana@example.com'], 'ventas@tommalo.example', 'D', ''))
+            mensaje(adjunto=False), ['ana@example.com'], 'ventas@midapty.example', 'D', ''))
 
     def test_las_cabeceras_de_dcasa_no_salen(self):
-        datos = resend.mensaje_a_resend(mensaje(), ['ana@example.com'], 'ventas@tommalo.example', 'D', '')
+        datos = resend.mensaje_a_resend(mensaje(), ['ana@example.com'], 'ventas@midapty.example', 'D', '')
         self.assertEqual(datos['headers'], {'References': '<1@dcasa> <2@dcasa>'})
         self.assertNotIn('X-Dcasa', repr(datos))
         self.assertNotIn('X-Odoo', repr(datos))
@@ -135,7 +135,7 @@ class TestSesionResend(BaseCase):
         casos = (
             (falla(429), PREFIJO_REINTENTAR), (falla(500), PREFIJO_REINTENTAR),
             (requests.Timeout('tardó'), PREFIJO_REINTENTAR), (requests.ConnectionError('sin red'), PREFIJO_REINTENTAR),
-            (falla(403, 'The tommalo.example domain is not verified'), 'Resend no aceptó el correo (403)'),
+            (falla(403, 'The midapty.example domain is not verified'), 'Resend no aceptó el correo (403)'),
             (falla(422, 'Invalid `to` field'), 'Resend no aceptó el correo (422)'),
         )
         for respuesta_o_error, texto in casos:

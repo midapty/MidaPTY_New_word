@@ -129,6 +129,7 @@ describe("configPuerta", () => {
     ["ruta demasiado corta", { DCASA_PUERTA_RUTA: "/ab" }],
     ["ruta que ya es del sitio (el panel)", { DCASA_PUERTA_RUTA: "/odoo" }],
     ["ruta que ya es del sitio (la tienda)", { DCASA_PUERTA_RUTA: "/shop" }],
+    ["ruta que ya es del sitio (el QR de los documentos)", { DCASA_PUERTA_RUTA: "/doc" }],
     ["ruta que ya es del sitio (el login)", { DCASA_PUERTA_RUTA: "/web" }],
     ["ruta que ya es del sitio (Mi cuenta del cliente)", { DCASA_PUERTA_RUTA: "/mi-cuenta" }],
     ["ruta con barras", { DCASA_PUERTA_RUTA: "/web/login-largo" }],
@@ -311,7 +312,7 @@ describe("cookie de la puerta", () => {
   const identidad = { email: "duena@example.com", exp: AHORA_S + 24 * 3600 };
 
   async function conCookie(valor: string, extra = ""): Promise<Request> {
-    return new Request("https://tommalo.example/odoo", { headers: { Cookie: `${extra}${NOMBRE_COOKIE}=${valor}` } });
+    return new Request("https://midapty.example/odoo", { headers: { Cookie: `${extra}${NOMBRE_COOKIE}=${valor}` } });
   }
 
   it("se crea para el tiempo configurado y se lee de vuelta", async () => {
@@ -347,8 +348,8 @@ describe("cookie de la puerta", () => {
   });
 
   it("sin la cookie no hay puerta", async () => {
-    expect(await leerCookie(new Request("https://tommalo.example/odoo"), cfg, AHORA)).toBeNull();
-    expect(await leerCookie(new Request("https://tommalo.example/", { headers: { Cookie: "session_id=abc" } }), cfg, AHORA)).toBeNull();
+    expect(await leerCookie(new Request("https://midapty.example/odoo"), cfg, AHORA)).toBeNull();
+    expect(await leerCookie(new Request("https://midapty.example/", { headers: { Cookie: "session_id=abc" } }), cfg, AHORA)).toBeNull();
   });
 
   it("la cabecera hacia Odoo lleva correo, vencimiento y una firma distinta a la de la cookie", async () => {
@@ -390,7 +391,7 @@ describe("rutas de la puerta", () => {
 // ------------------------------------------------------------------ el borde completo
 
 describe("handleRequest con la puerta", () => {
-  const conPuerta = (forward = vi.fn(async (req: Request) => new Response("odoo", { headers: { "X-Visto": req.headers.get("X-Dcasa-Puerta") ?? "" } }))) => ({
+  const conPuerta = (forward = vi.fn(async (req: Request) => new Response("odoo", { headers: { "X-Visto": req.headers.get("X-Tienda-Puerta") ?? "" } }))) => ({
     forward,
     puerta: { config: cfg, jwt: deps(), modo: "1", exigirCorreo: false },
   });
@@ -401,7 +402,7 @@ describe("handleRequest con la puerta", () => {
   ) {
     const token = await firmar(par, cargaBuena({ email: correo, exp: AHORA_S + 24 * 3600 }));
     const respuesta = await handleRequest(
-      new Request(`https://tommalo.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": token } }),
+      new Request(`https://midapty.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": token } }),
       { forward, puerta: { config: cfg, jwt: deps(), modo: "1", exigirCorreo: false } },
     );
     const cookie = (respuesta.headers.get("Set-Cookie") ?? "").split(";")[0];
@@ -410,16 +411,16 @@ describe("handleRequest con la puerta", () => {
 
   it("con el interruptor en «0» o «avisar» el panel NO se cierra (rescate y periodo de prueba), pero sí se firma la cabecera", async () => {
     const { cookie } = await entrar();
-    const forward = vi.fn(async (req: Request) => new Response(req.headers.get("X-Dcasa-Puerta") ?? "ninguna"));
+    const forward = vi.fn(async (req: Request) => new Response(req.headers.get("X-Tienda-Puerta") ?? "ninguna"));
     const abierto = { config: cfg, jwt: deps(), modo: "avisar" as const, exigirCorreo: false };
-    const sin = await handleRequest(new Request("https://tommalo.example/odoo"), { forward, puerta: abierto });
+    const sin = await handleRequest(new Request("https://midapty.example/odoo"), { forward, puerta: abierto });
     expect(await sin.text()).toBe("ninguna");
-    const con = await handleRequest(new Request("https://tommalo.example/odoo", { headers: { Cookie: cookie } }), { forward, puerta: abierto });
+    const con = await handleRequest(new Request("https://midapty.example/odoo", { headers: { Cookie: cookie } }), { forward, puerta: abierto });
     expect((await con.text()).startsWith("duena@example.com|")).toBe(true);
     // La entrada funciona igual en este modo: así se prueba antes de cerrar.
     const token = await firmar(par, cargaBuena({ exp: AHORA_S + 24 * 3600 }));
     const entrada = await handleRequest(
-      new Request(`https://tommalo.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": token } }),
+      new Request(`https://midapty.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": token } }),
       { forward, puerta: abierto },
     );
     expect(entrada.status).toBe(200);
@@ -427,9 +428,9 @@ describe("handleRequest con la puerta", () => {
   });
 
   it("apagada: todo pasa como antes y la cabecera falsa del visitante se borra", async () => {
-    const forward = vi.fn(async (req: Request) => new Response(req.headers.get("X-Dcasa-Puerta") ?? "ninguna"));
+    const forward = vi.fn(async (req: Request) => new Response(req.headers.get("X-Tienda-Puerta") ?? "ninguna"));
     const res = await handleRequest(
-      new Request("https://tommalo.example/odoo", { headers: { "X-Dcasa-Puerta": "jefa@example.com|9999999999|firma" } }),
+      new Request("https://midapty.example/odoo", { headers: { "X-Tienda-Puerta": "jefa@example.com|9999999999|firma" } }),
       { forward },
     );
     expect(await res.text()).toBe("ninguna");
@@ -439,7 +440,7 @@ describe("handleRequest con la puerta", () => {
   it("encendida y sin cookie: /odoo es un 404 del borde y Odoo ni se entera", async () => {
     const forward = vi.fn();
     for (const ruta of ["/odoo", "/odoo/action-3", "/es/odoo", "/ODOO", "/%6fdoo"]) {
-      const res = await handleRequest(new Request(`https://tommalo.example${ruta}`), { forward, puerta: { config: cfg, jwt: deps(), modo: "1", exigirCorreo: false } });
+      const res = await handleRequest(new Request(`https://midapty.example${ruta}`), { forward, puerta: { config: cfg, jwt: deps(), modo: "1", exigirCorreo: false } });
       expect(res.status, ruta).toBe(404);
       expect(res.headers.get("Strict-Transport-Security")).toContain("max-age=");
     }
@@ -447,10 +448,10 @@ describe("handleRequest con la puerta", () => {
   });
 
   it("encendida: el resto del sitio y /web/login siguen abiertos, sin cabecera, y borra la falsa", async () => {
-    const forward = vi.fn(async (req: Request) => new Response(req.headers.get("X-Dcasa-Puerta") ?? "ninguna"));
+    const forward = vi.fn(async (req: Request) => new Response(req.headers.get("X-Tienda-Puerta") ?? "ninguna"));
     for (const ruta of ["/", "/shop", "/web/login", "/my", "/socios"]) {
       const res = await handleRequest(
-        new Request(`https://tommalo.example${ruta}`, { headers: { "X-Dcasa-Puerta": "jefa@example.com|9999999999|firma" } }),
+        new Request(`https://midapty.example${ruta}`, { headers: { "X-Tienda-Puerta": "jefa@example.com|9999999999|firma" } }),
         { forward, puerta: { config: cfg, jwt: deps(), modo: "1", exigirCorreo: false } },
       );
       expect(await res.text(), ruta).toBe("ninguna");
@@ -458,7 +459,7 @@ describe("handleRequest con la puerta", () => {
   });
 
   it("la entrada con un token válido abre la puerta: Odoo da la página del equipo y la respuesta trae la cookie", async () => {
-    const forward = vi.fn(async (req: Request) => new Response(`pagina:${new URL(req.url).pathname}:${req.headers.get("X-Dcasa-Puerta")}`));
+    const forward = vi.fn(async (req: Request) => new Response(`pagina:${new URL(req.url).pathname}:${req.headers.get("X-Tienda-Puerta")}`));
     const { respuesta } = await entrar(forward);
     expect(respuesta.status).toBe(200);
     const cuerpo = await respuesta.text();
@@ -474,9 +475,9 @@ describe("handleRequest con la puerta", () => {
 
   it("enviar el formulario (POST) a la entrada también pasa por la puerta, con el token de Access de ese pedido", async () => {
     const token = await firmar(par, cargaBuena({ exp: AHORA_S + 24 * 3600 }));
-    const forward = vi.fn(async (req: Request) => new Response(`${req.method}:${await req.text()}:${req.headers.get("X-Dcasa-Puerta-Modo")?.split("|")[0]}`));
+    const forward = vi.fn(async (req: Request) => new Response(`${req.method}:${await req.text()}:${req.headers.get("X-Tienda-Puerta-Modo")?.split("|")[0]}`));
     const res = await handleRequest(
-      new Request(`https://tommalo.example${RUTA}`, { method: "POST", body: "login=a", headers: { "Cf-Access-Jwt-Assertion": token } }),
+      new Request(`https://midapty.example${RUTA}`, { method: "POST", body: "login=a", headers: { "Cf-Access-Jwt-Assertion": token } }),
       { forward, puerta: { config: cfg, jwt: deps(), modo: "1", exigirCorreo: false } },
     );
     expect(await res.text()).toBe("POST:login=a:1");
@@ -487,7 +488,7 @@ describe("handleRequest con la puerta", () => {
     const token = await firmar(par, cargaBuena({ exp: AHORA_S + 24 * 3600 }));
     const forward = vi.fn(async () => new Response("arrancando", { status: 503 }));
     const res = await handleRequest(
-      new Request(`https://tommalo.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": token } }),
+      new Request(`https://midapty.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": token } }),
       { forward, puerta: { config: cfg, jwt: deps(), modo: "1", exigirCorreo: false } },
     );
     expect(res.status).toBe(503);
@@ -498,9 +499,9 @@ describe("handleRequest con la puerta", () => {
     const forward = vi.fn();
     const malo = await firmar(otroPar, cargaBuena());
     const casos: Array<[Request, number, string]> = [
-      [new Request(`https://tommalo.example${RUTA}`), 403, "sin token"],
-      [new Request(`https://tommalo.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": malo } }), 403, "firma"],
-      [new Request(`https://tommalo.example${RUTA}`, { method: "DELETE", headers: { "Cf-Access-Jwt-Assertion": await firmar(par, cargaBuena()) } }), 404, ""],
+      [new Request(`https://midapty.example${RUTA}`), 403, "sin token"],
+      [new Request(`https://midapty.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": malo } }), 403, "firma"],
+      [new Request(`https://midapty.example${RUTA}`, { method: "DELETE", headers: { "Cf-Access-Jwt-Assertion": await firmar(par, cargaBuena()) } }), 404, ""],
     ];
     for (const [caso, status, codigo] of casos) {
       const res = await handleRequest(caso, { forward, puerta: { config: cfg, jwt: deps(), modo: "1", exigirCorreo: false } });
@@ -534,7 +535,7 @@ describe("handleRequest con la puerta", () => {
     const otraAud = "f".repeat(58) + "0aa0bb";
     const token = await firmar(par, cargaBuena({ aud: [otraAud] }));
     const res = await handleRequest(
-      new Request(`https://tommalo.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": token } }),
+      new Request(`https://midapty.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": token } }),
       { forward: vi.fn(), entorno: "produccion", puerta: { config: cfg, jwt: deps(), modo: "1", exigirCorreo: false } },
     );
     expect(res.status).toBe(403);
@@ -553,7 +554,7 @@ describe("handleRequest con la puerta", () => {
   it("con el pase de otro equipo de Zero Trust lo nombra (solo si tiene forma de equipo) y apunta a DCASA_ACCESS_EQUIPO", async () => {
     const token = await firmar(par, cargaBuena({ iss: "https://otro-equipo.cloudflareaccess.com" }));
     const res = await handleRequest(
-      new Request(`https://tommalo.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": token } }),
+      new Request(`https://midapty.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": token } }),
       { forward: vi.fn(), puerta: { config: cfg, jwt: deps(), modo: "0", exigirCorreo: false } },
     );
     const html = await res.text();
@@ -562,7 +563,7 @@ describe("handleRequest con la puerta", () => {
     // Un emisor con HTML no se refleja.
     const raro = await firmar(otroPar, cargaBuena({ iss: "<script>alert(1)</script>" }));
     const res2 = await handleRequest(
-      new Request(`https://tommalo.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": raro } }),
+      new Request(`https://midapty.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": raro } }),
       { forward: vi.fn(), puerta: { config: cfg, jwt: deps(), modo: "0", exigirCorreo: false } },
     );
     expect(await res2.text()).not.toContain("<script>");
@@ -571,10 +572,10 @@ describe("handleRequest con la puerta", () => {
   it("con la cookie: /odoo llega a Odoo con la cabecera firmada y sin la cookie de la puerta", async () => {
     const { cookie } = await entrar();
     const forward = vi.fn(async (req: Request) => new Response(JSON.stringify({
-      puerta: req.headers.get("X-Dcasa-Puerta"), cookie: req.headers.get("Cookie"),
+      puerta: req.headers.get("X-Tienda-Puerta"), cookie: req.headers.get("Cookie"),
     })));
     const res = await handleRequest(
-      new Request("https://tommalo.example/odoo", { headers: { Cookie: `session_id=abc; ${cookie}` } }),
+      new Request("https://midapty.example/odoo", { headers: { Cookie: `session_id=abc; ${cookie}` } }),
       { forward, puerta: { config: cfg, jwt: deps(), modo: "1", exigirCorreo: false } },
     );
     const visto = (await res.json()) as { puerta: string; cookie: string };
@@ -587,10 +588,10 @@ describe("handleRequest con la puerta", () => {
 
   it("con la cookie, una cabecera falsa del visitante no gana: se reemplaza por la verdadera", async () => {
     const { cookie } = await entrar();
-    const forward = vi.fn(async (req: Request) => new Response(req.headers.get("X-Dcasa-Puerta")));
+    const forward = vi.fn(async (req: Request) => new Response(req.headers.get("X-Tienda-Puerta")));
     const res = await handleRequest(
-      new Request("https://tommalo.example/web/login", {
-        headers: { Cookie: cookie, "X-Dcasa-Puerta": "jefa@example.com|9999999999|firma" },
+      new Request("https://midapty.example/web/login", {
+        headers: { Cookie: cookie, "X-Tienda-Puerta": "jefa@example.com|9999999999|firma" },
       }),
       { forward, puerta: { config: cfg, jwt: deps(), modo: "1", exigirCorreo: false } },
     );
@@ -601,7 +602,7 @@ describe("handleRequest con la puerta", () => {
     const falsa = await crearCookie({ ...cfg, secreto: "z".repeat(40) }, { email: "jefa@example.com", exp: AHORA_S + 3600 }, AHORA);
     const forward = vi.fn();
     const res = await handleRequest(
-      new Request("https://tommalo.example/odoo", { headers: { Cookie: `${NOMBRE_COOKIE}=${falsa.valor}` } }),
+      new Request("https://midapty.example/odoo", { headers: { Cookie: `${NOMBRE_COOKIE}=${falsa.valor}` } }),
       { forward, puerta: { config: cfg, jwt: deps(), modo: "1", exigirCorreo: false } },
     );
     expect(res.status).toBe(404);
@@ -612,7 +613,7 @@ describe("handleRequest con la puerta", () => {
     const { cookie } = await entrar();
     const forward = vi.fn(async () => new Response(null, { status: 303, headers: { Location: "/web/login" } }));
     const res = await handleRequest(
-      new Request("https://tommalo.example/web/session/logout", { headers: { Cookie: cookie } }),
+      new Request("https://midapty.example/web/session/logout", { headers: { Cookie: cookie } }),
       { forward, puerta: { config: cfg, jwt: deps(), modo: "1", exigirCorreo: false } },
     );
     expect(res.status).toBe(303);
@@ -621,10 +622,10 @@ describe("handleRequest con la puerta", () => {
   });
 
   it("a Odoo le llega en CADA petición el modo firmado (también sin cookie), y el del visitante se borra", async () => {
-    const forward = vi.fn(async (req: Request) => new Response(req.headers.get("X-Dcasa-Puerta-Modo") ?? "ninguna"));
+    const forward = vi.fn(async (req: Request) => new Response(req.headers.get("X-Tienda-Puerta-Modo") ?? "ninguna"));
     for (const [modo, exigirCorreo] of [["1", true], ["avisar", false], ["0", false]] as const) {
       const res = await handleRequest(
-        new Request("https://tommalo.example/web/login", { headers: { "X-Dcasa-Puerta-Modo": "0|0|9999999999|firma-falsa" } }),
+        new Request("https://midapty.example/web/login", { headers: { "X-Tienda-Puerta-Modo": "0|0|9999999999|firma-falsa" } }),
         { forward, puerta: { config: cfg, jwt: deps(), modo, exigirCorreo } },
       );
       const [m, e, vence, firma] = (await res.text()).split("|");
@@ -636,10 +637,10 @@ describe("handleRequest con la puerta", () => {
 
   it("apagada del todo: ninguna de las dos cabeceras llega a Odoo, ni siquiera las falsas", async () => {
     const forward = vi.fn(async (req: Request) => new Response(
-      `${req.headers.get("X-Dcasa-Puerta") ?? "-"}/${req.headers.get("X-Dcasa-Puerta-Modo") ?? "-"}`));
+      `${req.headers.get("X-Tienda-Puerta") ?? "-"}/${req.headers.get("X-Tienda-Puerta-Modo") ?? "-"}`));
     const res = await handleRequest(
-      new Request("https://tommalo.example/web/login", {
-        headers: { "X-Dcasa-Puerta": "a@b.c|1|f", "x-dcasa-puerta-modo": "0|0|1|f" },
+      new Request("https://midapty.example/web/login", {
+        headers: { "X-Tienda-Puerta": "a@b.c|1|f", "x-tienda-puerta-modo": "0|0|1|f" },
       }),
       { forward },
     );
@@ -651,7 +652,7 @@ describe("handleRequest con la puerta", () => {
     for (const ruta of ["/web/session/logout", "/es/web/session/logout", "/es_419/web/session/logout"]) {
       const forward = vi.fn(async () => new Response(null, { status: 303, headers: { Location: "/web/login" } }));
       const res = await handleRequest(
-        new Request(`https://tommalo.example${ruta}`, { headers: { Cookie: cookie } }),
+        new Request(`https://midapty.example${ruta}`, { headers: { Cookie: cookie } }),
         { forward, puerta: { config: cfg, jwt: deps(), modo: "1", exigirCorreo: false } },
       );
       expect(res.headers.get("Set-Cookie"), ruta).toContain("Max-Age=0");
@@ -668,20 +669,20 @@ describe("handleRequest con la puerta", () => {
   it("abrirPuerta se puede probar sola", async () => {
     const token = await firmar(par, cargaBuena());
     const paso = await abrirPuerta(
-      new Request(`https://tommalo.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": token } }),
+      new Request(`https://midapty.example${RUTA}`, { headers: { "Cf-Access-Jwt-Assertion": token } }),
       cfg,
       deps(),
     );
     expect(paso?.abierta.email).toBe("duena@example.com");
     expect(paso?.setCookie).toContain(NOMBRE_COOKIE);
-    expect(await abrirPuerta(new Request(`https://tommalo.example${RUTA}`), cfg, deps())).toBeNull();
+    expect(await abrirPuerta(new Request(`https://midapty.example${RUTA}`), cfg, deps())).toBeNull();
   });
 
   it("con /master como entrada, el login público del panel manda a /master (solo en modo «1»)", async () => {
     const maestra = { ...cfg, ruta: "/master" };
     const forward = vi.fn(async () => new Response("login-publico"));
     const ir = (modo: "0" | "avisar" | "1", ruta: string, init?: RequestInit) =>
-      handleRequest(new Request(`https://tommalo.example${ruta}`, init), {
+      handleRequest(new Request(`https://midapty.example${ruta}`, init), {
         forward, puerta: { config: maestra, jwt: deps(), modo, exigirCorreo: false },
       });
     const sinSesion = await ir("1", "/web/login?redirect=%2Fodoo%3Fdebug%3D1");
@@ -700,12 +701,18 @@ describe("handleRequest con la puerta", () => {
 
   it("esLoginPublicoDelPanel solo reconoce el login con destino al panel", () => {
     const pide = (ruta: string, method = "GET") =>
-      esLoginPublicoDelPanel(new Request(`https://tommalo.example${ruta}`, { method }), ruta.split("?")[0]);
+      esLoginPublicoDelPanel(new Request(`https://midapty.example${ruta}`, { method }), ruta.split("?")[0]);
     expect(pide("/web/login?redirect=/odoo")).toBe(true);
     expect(pide("/web/login?redirect=/odoo/action-1")).toBe(true);
     // El QR de un documento (uso interno): el equipo sin sesión va a su página, igual que con /odoo.
     expect(pide("/web/login?redirect=/dcasa/doc/FAC/INV-2026-00001")).toBe(true);
     expect(pide("/web/login?redirect=%2Fdcasa%2Fdoc%2FCOT%2FS00007")).toBe(true);
+    // La ruta nueva del QR (/doc/<TIPO>/<REF>) hace lo mismo que la vieja.
+    expect(pide("/web/login?redirect=/doc/FAC/INV-2026-00001")).toBe(true);
+    expect(pide("/web/login?redirect=%2Fdoc%2FCOT%2FS00007")).toBe(true);
+    expect(pide("/web/login?redirect=/doc")).toBe(false);
+    expect(pide("/web/login?redirect=/docs/x")).toBe(false);
+    expect(pide("/web/login?redirect=/documentos/FAC/1")).toBe(false);
     expect(pide("/web/login?redirect=/dcasa/docs")).toBe(false);
     expect(pide("/web/login?redirect=/dcasa/juan/x")).toBe(false);
     expect(pide("/web/login?redirect=/dcasa/img/a.webp")).toBe(false);
@@ -732,7 +739,7 @@ describe("configuración incompleta: se dice, no se calla", () => {
   it("con la puerta incompleta, /master explica qué falta (503) y no llega a Odoo; el resto del sitio sigue igual", async () => {
     const forward = vi.fn(async () => new Response("odoo"));
     const estado = estadoPuerta({ DCASA_PUERTA_RUTA: "/master", DCASA_PUERTA_SECRETO: SECRETO, DCASA_ACCESS_EQUIPO: EQUIPO });
-    const res = await handleRequest(new Request("https://tommalo.example/master"), { forward, puertaEstado: estado, entorno: "staging" });
+    const res = await handleRequest(new Request("https://midapty.example/master"), { forward, puertaEstado: estado, entorno: "staging" });
     expect(res.status).toBe(503);
     const html = await res.text();
     expect(html).toContain("La puerta del equipo está apagada");
@@ -740,9 +747,9 @@ describe("configuración incompleta: se dice, no se calla", () => {
     expect(html).toContain("<b>staging</b>");
     expect(html).not.toContain(SECRETO);
     expect(forward).not.toHaveBeenCalled();
-    expect(await (await handleRequest(new Request("https://tommalo.example/shop"), { forward, puertaEstado: estado })).text()).toBe("odoo");
+    expect(await (await handleRequest(new Request("https://midapty.example/shop"), { forward, puertaEstado: estado })).text()).toBe("odoo");
     // Apagada del todo (sin ninguna variable): /master lo sigue sirviendo Odoo, como siempre.
-    const apagada = await handleRequest(new Request("https://tommalo.example/master"), { forward, puertaEstado: estadoPuerta({}) });
+    const apagada = await handleRequest(new Request("https://midapty.example/master"), { forward, puertaEstado: estadoPuerta({}) });
     expect(await apagada.text()).toBe("odoo");
   });
 

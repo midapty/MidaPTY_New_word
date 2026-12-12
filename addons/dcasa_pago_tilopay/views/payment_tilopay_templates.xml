@@ -16,7 +16,7 @@
          en la página, en la tienda y en la ventana del portal); los estilos la muestran solo cuando la opción elegida
          es la de Tilopay (static/src/scss/tilopay.scss). Dice el nombre del sitio (el de la empresa que vende), nunca
          uno escrito a mano. -->
-    <template id="submit_button_nota" inherit_id="payment.submit_button" name="Tommalo Tilopay: línea de seguridad bajo el botón">
+    <template id="submit_button_nota" inherit_id="payment.submit_button" name="dcasa Tilopay: línea de seguridad bajo el botón">
         <xpath expr="//button[@name='o_payment_submit_button']" position="after">
             <p class="o_dcasa_pago_nota" data-dcasa-proveedor="tilopay"><i class="fa fa-lock" aria-hidden="true"/>Pagas en la página segura de Tilopay; <t t-out="website.name if website else 'la tienda'"/> nunca ve los datos de tu tarjeta.</p>
         </xpath>

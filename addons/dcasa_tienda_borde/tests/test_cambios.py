@@ -7,7 +7,7 @@ from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, tagged
 
 TOKEN = 'y' * 40
-ENTORNO = {'TIENDA_FEED_TOKEN': TOKEN, 'CANONICAL_HOST': 'staging.tommalo.example'}
+ENTORNO = {'TIENDA_FEED_TOKEN': TOKEN, 'CANONICAL_HOST': 'staging.midapty.example'}
 
 
 @tagged('post_install', '-at_install')
@@ -193,7 +193,7 @@ class TestMarcasDeCambio(TransactionCase):
                 patch('odoo.addons.dcasa_tienda_borde.models.pendiente.requests.post', return_value=respuesta) as post:
             self.assertTrue(self.env['dcasa.tienda.pendiente']._dcasa_avisar_borde())
         url = post.call_args.args[0]
-        self.assertEqual(url, 'https://staging.tommalo.example/__edge/tienda/regenerar')
+        self.assertEqual(url, 'https://staging.midapty.example/__edge/tienda/regenerar')
         self.assertEqual(post.call_args.kwargs['headers']['Authorization'], f'Bearer {TOKEN}')
         self.assertIn(self.producto.id, post.call_args.kwargs['json']['productos'])
         # La ficha del producto va en «rutas»: el borde la vuelve a pedir enseguida.

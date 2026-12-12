@@ -1,0 +1,219 @@
+// La pantalla «Pedido» (marca MidaPTY). Todo usa los colores y los tonos del panel (dcasa_interfaz: tokens.scss e
+// insignias.scss, también de noche): esta hoja no define ningún color de estado propio. Las clases propias llevan el
+// prefijo dcasa_ped_.
+
+// Los tonos de la línea de tiempo (el punto de cada evento): los mismos del panel.
+@each $tono in (exito, aviso, critico, info, neutro) {
+    .dcasa_ped_tono_#{$tono} {
+        --ped-bg: var(--dc-tono-#{$tono}-fondo);
+        --ped-fg: var(--dc-tono-#{$tono}-texto);
+        --ped-borde: var(--dc-tono-#{$tono}-punto);
+    }
+}
+.dcasa_ped_tono_nota { --ped-bg: var(--dc-blanco); --ped-fg: var(--dc-tinta-3); --ped-borde: var(--dc-linea-fuerte); }
+
+// La insignia de estado es la del panel (`o_dcasa_insignia o_tono_*`); aquí solo el tamaño grande del encabezado.
+.o_dcasa_ped_estado .dcasa_ped_insignia {
+    font-size: 1rem;
+    padding: 5px 14px 5px 12px;
+    &::before { width: 8px; height: 8px; }
+}
+
+// Los dos campos de pantalla ocupan todo el ancho de la hoja.
+.o_field_widget.o_field_dcasa_pedido_resumen,
+.o_field_widget.o_field_dcasa_linea_tiempo { display: block; width: 100%; }
+
+// --- Las tres tarjetas: pago, factura, entrega ---
+.dcasa_ped_resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0.5rem 0 1.25rem;
+    width: 100%;
+}
+
+.dcasa_ped_tarjeta {
+    background: var(--dc-blanco);
+    border: 1px solid var(--dc-linea);
+    border-top: 3px solid var(--dc-salvia);
+    border-radius: var(--dc-r-md);
+    padding: 0.75rem 0.9rem;
+    min-width: 0;
+}
+
+.dcasa_ped_tarjeta_cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+}
+
+.dcasa_ped_tarjeta_titulo {
+    font-weight: 700;
+    color: var(--dc-tinta);
+    text-transform: none;
+    .fa { color: var(--dc-naranja-fuerte); margin-right: 0.25rem; }
+}
+
+.dcasa_ped_lineas {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+    row-gap: 0.15rem;
+    margin: 0;
+    font-size: 0.875rem;
+
+    dt { font-weight: 400; color: var(--dc-tinta-3); }
+    dd { margin: 0; text-align: right; color: var(--dc-tinta); font-weight: 600; overflow-wrap: anywhere; }
+    dt.dcasa_ped_aviso { grid-column: 1 / -1; font-size: 0.8125rem; }
+}
+
+.dcasa_ped_abrir { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+
+.dcasa_ped_enlace {
+    color: var(--dc-naranja-fuerte);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    text-decoration: underline;
+}
+
+// --- La línea de tiempo ---
+.dcasa_ped_tiempo {
+    margin: 1.5rem 0 0.5rem;
+    padding-top: 0.5rem;
+}
+
+.dcasa_ped_tiempo_titulo {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--dc-tinta);
+    margin: 0 0 0.5rem;
+}
+
+.dcasa_ped_dia {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--dc-naranja-fuerte);
+    margin: 1rem 0 0.35rem;
+}
+
+.dcasa_ped_eventos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+}
+
+.dcasa_ped_evento {
+    display: flex;
+    gap: 0.75rem;
+    position: relative;
+    padding-bottom: 0.9rem;
+
+    &:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        left: 0.95rem;
+        top: 2rem;
+        bottom: 0;
+        width: 2px;
+        background: var(--dc-linea);
+    }
+}
+
+.dcasa_ped_punto {
+    flex: 0 0 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ped-bg, var(--dc-perla));
+    color: var(--ped-fg, var(--dc-tinta-3));
+    border: 1px solid var(--ped-borde, var(--dc-linea));
+    font-size: 0.875rem;
+}
+
+.dcasa_ped_evento_cuerpo { min-width: 0; flex: 1 1 auto; }
+
+.dcasa_ped_evento_fila {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: baseline;
+}
+
+.dcasa_ped_evento_titulo { font-weight: 600; color: var(--dc-tinta); }
+.dcasa_ped_evento_monto { font-weight: 700; color: var(--dc-tinta); white-space: nowrap; }
+.dcasa_ped_evento_detalle { color: var(--dc-tinta-2); font-size: 0.875rem; overflow-wrap: anywhere; }
+
+.dcasa_ped_evento_pie {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.6rem;
+    color: var(--dc-tinta-3);
+    font-size: 0.75rem;
+    margin-top: 0.1rem;
+}
+
+.dcasa_ped_etiqueta {
+    font-weight: 700;
+    color: var(--dc-naranja-fuerte);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.dcasa_ped_ver_todo { margin-top: 0.25rem; }
+
+// En la lista, la variante va en letra más suave.
+.dcasa_ped_variante { color: var(--dc-tinta-3); }
+.o_dcasa_ped_que_lleva { color: var(--dc-tinta-2); font-size: 0.875rem; }
+
+// --- Celular ---
+@media (max-width: 767.98px) {
+    .dcasa_ped_resumen { grid-template-columns: minmax(0, 1fr); }
+    .dcasa_ped_evento_fila { flex-wrap: wrap; gap: 0 0.5rem; }
+}
+
+// --- La hoja del pedido: UNA pantalla ordenada (pantalla ancha) --------------------------------------------------------
+// De arriba abajo: el número con su estado grande; las tarjetas Pago, Factura y Entrega; «Más datos»; y dos columnas: a la
+// izquierda las líneas del pedido (con la columna Variante) y, debajo, la línea de tiempo; a la derecha el cliente y los
+// datos del pedido. La rejilla es de dcasa_interfaz (scss/pantallas.scss, «Pedido en dos columnas»): aquí solo se ponen en
+// su sitio los bloques de esta pantalla. En el celular todo va en una columna, en el orden de la vista: estado, tarjetas,
+// cliente, líneas y línea de tiempo.
+.o_form_view.o_sale_order {
+    .o_form_sheet > .oe_title {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 16px;
+
+        h1 { margin: 0; flex: 0 0 auto; width: auto; }
+        .o_dcasa_ped_estado { margin: 0 !important; }
+    }
+
+    .dcasa_ped_tiempo {
+        margin: 0;
+        padding: 14px 18px 12px;
+        border: 1px solid var(--dc-linea);
+        border-radius: var(--dc-r-md);
+        background: var(--dc-blanco);
+    }
+
+    @include media-breakpoint-up(lg) {
+        .o_form_sheet {
+            grid-template-rows: auto auto auto auto auto;
+
+            > .oe_title { grid-column: 1 / -1; grid-row: 1; }
+            > .o_field_widget.o_field_dcasa_pedido_resumen { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+            > .o_widget_dcasa_mas_datos { grid-column: 1 / -1; grid-row: 3; }
+            > .o_notebook { grid-column: 1; grid-row: 4; }
+            > .o_field_widget.o_field_dcasa_linea_tiempo { grid-column: 1; grid-row: 5; margin: 0; }
+            > .o_group > .o_inner_group:nth-child(1) { grid-column: 2; grid-row: 4; }
+            > .o_group > .o_inner_group:nth-child(2) { grid-column: 2; grid-row: 5; }
+        }
+    }
+}

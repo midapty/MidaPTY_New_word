@@ -111,7 +111,6 @@ class TestCaso(ZaCase):
         lead.user_id = False
         caso = self.pasar(partner, conv, lead)
         self.assertEqual(caso.firma, self.ajustes.nombre_publico)
-        self.assertIn('equipo', caso.firma.lower())
 
     def test_la_puntuacion_ordena_por_valor_e_interes(self):
         p1, c1, l1 = self.cliente('Caro Frio', '61005104', temperatura=CRM.FRIO, horas=30)

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- La barra superior de MidaPTY dentro de la barra de Odoo (ver js/barra_superior.js). -->
+    <t t-inherit="web.NavBar" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_navbar_breadcrumbs')]" position="before">
+            <DcasaBarraSuperior/>
+        </xpath>
+    </t>
+
+    <t t-name="dcasa_interfaz.BarraSuperior">
+        <div class="o_dcasa_topbar">
+            <a class="o_dcasa_barra_marca" href="/odoo" t-att-aria-label="nombre + ', ir al inicio'"
+               t-att-class="{'o_dcasa_barra_marca_chip': logoPropio}">
+                <img class="o_dcasa_barra_logo" t-att-src="logo" t-att-alt="nombre"/>
+                <img t-if="!logoPropio" class="o_dcasa_barra_monograma" t-att-src="monograma" alt="" aria-hidden="true"/>
+            </a>
+
+            <button type="button" class="o_dcasa_barra_buscar" t-on-click="buscar"
+                    aria-label="Buscar en todo (Ctrl + K)" title="Buscar (Ctrl + K)">
+                <span class="o_dcasa_ico" t-out="iconoSvg('search')"/>
+                <span class="o_dcasa_barra_buscar_texto">Buscar en todo</span>
+                <kbd>Ctrl K</kbd>
+            </button>
+
+            <div class="o_dcasa_topbar_acciones">
+                <Dropdown t-if="state.crear.length" menuClass="'o_dcasa_menu_crear'" position="'bottom-end'">
+                    <button type="button" class="o_dcasa_crear o-dropdown-toggle-custo" aria-label="Crear">
+                        <span class="o_dcasa_ico" t-out="iconoSvg('plus')"/>
+                        <span class="o_dcasa_crear_texto">Crear</span>
+                    </button>
+                    <t t-set-slot="content">
+                        <DropdownItem t-foreach="state.crear" t-as="opcion" t-key="opcion.clave"
+                                      class="'o_dcasa_crear_item'" onSelected="() => this.crear(opcion)">
+                            <span class="o_dcasa_ico" t-out="iconoSvg(opcion.icono)"/>
+                            <span t-out="opcion.texto"/>
+                        </DropdownItem>
+                    </t>
+                </Dropdown>
+
+                <Dropdown menuClass="'o_dcasa_menu_alertas'" position="'bottom-end'" onStateChanged="(abierta) => this.alAbrirCampana(abierta)">
+                    <button type="button" class="o_dcasa_campana o-dropdown-toggle-custo"
+                            t-att-aria-label="state.total ? 'Alertas: ' + total + ' pendientes' : 'Alertas: nada pendiente'"
+                            title="Alertas">
+                        <span class="o_dcasa_ico" t-out="iconoSvg('bell')"/>
+                        <span t-if="state.total" class="o_dcasa_campana_cuenta" t-out="total"/>
+                    </button>
+                    <t t-set-slot="content">
+                        <div class="o_dcasa_alertas" role="region" aria-label="Alertas">
+                            <div class="o_dcasa_alertas_titulo">Alertas</div>
+                            <div t-if="state.fallo and !state.cargada" class="o_dcasa_alertas_vacio">
+                                No pude revisar las alertas ahora. Se vuelve a intentar sola.
+                            </div>
+                            <div t-elif="!state.alertas.length" class="o_dcasa_alertas_vacio">
+                                <span class="o_dcasa_ico" t-out="iconoSvg('circle-check')"/>
+                                <span>Todo al día. No hay nada pendiente.</span>
+                            </div>
+                            <ul t-else="" class="o_dcasa_alertas_lista">
+                                <li t-foreach="state.alertas" t-as="alerta" t-key="alerta.clave">
+                                    <DropdownItem class="'o_dcasa_alerta'" onSelected="() => this.verAlerta(alerta)">
+                                        <span class="o_dcasa_alerta_nombre" t-out="alerta.nombre"/>
+                                        <span class="o_dcasa_alerta_cuenta" t-out="texto(alerta.cantidad)"/>
+                                    </DropdownItem>
+                                </li>
+                            </ul>
+                        </div>
+                    </t>
+                </Dropdown>
+            </div>
+        </div>
+    </t>
+</templates>

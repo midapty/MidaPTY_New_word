@@ -167,7 +167,7 @@ entra en ventas.
 Lo que hay que saber:
 
 - **ITBMS**: se respeta el impuesto que ya trae cada línea; esto no lo cambia. El producto de la tienda web
-  `DCASA-ENTREGA` se crea sin ITBMS; `DCASA-FLETE` (el flete que se escribe en la venta) toma el impuesto de venta que
+  `MID-ENTREGA` se crea sin ITBMS; `MID-FLETE` (el flete que se escribe en la venta) toma el impuesto de venta que
   la empresa tenga por defecto al instalarse (en una base nueva de prueba, ninguno). El de producción se ve en la ficha
   de cada producto. Si la línea lleva ITBMS, el ITBMS va a su cuenta de impuesto y al pasivo va solo el envío sin ITBMS;
   al chofer se le paga eso. **Pregunta abierta para la contadora:** ¿el envío lleva ITBMS? (ya estaba en

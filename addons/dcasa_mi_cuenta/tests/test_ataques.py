@@ -94,7 +94,7 @@ class TestMiCuentaAtaques(MiCuentaComun, HttpCase):
                 respuesta = self.url_open(ruta)
                 self.assertEqual(self.ruta(respuesta), '/mi-cuenta')
                 self.assertIn('Entra a tu cuenta', respuesta.text)
-                self.assertNada(respuesta.text, self.pedido.name, self.socia.dcasa_socio_codigo or 'DCA-sin-codigo')
+                self.assertNada(respuesta.text, self.pedido.name, self.socia.dcasa_socio_codigo or 'MID-sin-codigo')
 
     def test_socio_suspendido_pierde_la_sesion(self):
         self.entrar()

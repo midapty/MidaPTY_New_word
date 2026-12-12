@@ -102,6 +102,31 @@ que rompa esos pares** y propone uno que sí sirve:
   pantalla de arranque van en el blanco de la página (`#FFFFFF`), con cualquier color de la empresa (de noche, el
   oscuro de la página, `#0E1118`).
 
+## La barra superior, la lateral y el celular (paquete B del panel)
+
+Organización de un panel de tienda (referencia: panel_shopify.md del equipo; solo se copia la organización, nada de su marca):
+
+- **Barra superior** (`js/barra_superior.js`, `xml/barra_superior.xml`, `scss/barra_superior.scss`): azul marino (`--dc-barra-fondo`,
+  `#0F1E3D`, también de noche), 56 px, de lado a lado. Logo a la izquierda (el de fábrica va en su versión negativa
+  `dcasa_base/static/img/logo-negativo.svg`, cuyo fondo es el mismo azul; un logo propio de la empresa va sobre una pastilla
+  blanca), buscador al centro (abre la paleta de Odoo en la búsqueda de pantallas; **Ctrl+K** / ⌘+K la abre desde cualquier
+  pantalla), «+ Crear» (Nuevo pedido, Nuevo producto, Nuevo cliente: solo los que la persona puede crear) y la campana.
+- **Campana** (`models/alertas.py`, `controllers/alertas.py`, ruta `/dcasa/alertas`): contadores de SOLO LECTURA de lo que
+  espera a alguien (abonos por vencer, apartados, contra entrega por confirmar, preguntas sin respuesta, descuentos por
+  autorizar, opiniones por aprobar). Cada alerta sale solo si la persona ve ese menú y se cuenta sin `sudo()` (permiso del
+  modelo y reglas de registro). Se cuenta hasta 100 («99+»). Un módulo ausente o un error apaga solo esa alerta.
+- **Barra lateral** (`js/barra_lateral.js`): grupos con íconos Lucide (en línea, `js/iconos_panel.js`; licencia ISC), los
+  primeros `visibles_arriba` a la vista y el resto bajo **«Ver más»** (el grupo donde se está siempre queda visible), fijos
+  abajo (Guía, Brian, Ajustes). 240 px abierta, 64 px recogida (franja de íconos que se abre con el mouse). Abierta de fábrica
+  desde 1200 px de ancho; la preferencia de cada persona se guarda en el navegador. Lee `session_info['dcasa_panel']`
+  (contrato del paquete A); y sin él, la lista de apps de Odoo.
+- **Celular (< 768 px)**: barra de abajo con Inicio · Pedidos · Productos · Buscar · Más (`js/barra_inferior.js`); «Más» abre
+  el cajón con todos los grupos (`js/menu_celular.js`). De 768 px en adelante ya hay barra lateral (recogida hasta 1199 px).
+- **Atajos** (`js/atajos.js`): `G` y una letra (I Inicio, P Pedidos, R Productos, C Clientes, E Envíos) y `?` para ver la lista.
+- **Colores** (`scss/tokens.scss`, `oscuro/tokens.dark.scss`): `--dc-barra-*` para la barra superior y `--dc-niebla`
+  `#F4F5F8` como fondo de la página (tarjetas blancas encima). El contraste de cada par lo mide
+  `tests/test_barra_superior.py` con el medidor de `marca/colores.py`.
+
 ## Lo que no cambia
 
 - **La página web** (`website_dcasa`): portada, tienda, `/web/login` (que usa el diseño del sitio) y `/master`. Una

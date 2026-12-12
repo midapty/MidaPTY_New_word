@@ -9,7 +9,7 @@ le entregan y el catálogo de Meta) pasa por ``nombre_para_cliente``:
   («BAÚL» → «Baúl», «MUÑECA» → «Muñeca»); los tamaños también («KING» → «King», «QUEEN» → «Queen»).
 * Las preposiciones, artículos y conjunciones van en minúscula, salvo al empezar: «CAMA DE METAL CON BAÚL» →
   «Cama de Metal con Baúl».
-* Se dejan como están: los códigos y todo lo que lleva números («DR-1024», «4/6», «3/4», «[DC-K7M4PX]»), la marca
+* Se dejan como están: los códigos y todo lo que lleva números («DR-1024», «4/6», «3/4», «[MP-K7M4PX]»), la marca
   («X'YZ»), las siglas cortas («MDF», «PVC», «TV», «LED»…) y las palabras cortas con guion o barra que parecen
   código («A/C»). Las medidas pierden la mayúscula de la unidad: «160 X 200 CM» → «160 x 200 cm», «1.5M» → «1.5m».
 * Una palabra que ya trae minúsculas no se toca (alguien la escribió así), y una línea escrita en minúsculas con alguna

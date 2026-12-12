@@ -91,6 +91,8 @@ export interface EdgeDeps {
   odooListo?: () => Promise<boolean>;
   /** DCASA_ENTORNO: en "staging" toda respuesta lleva `X-Robots-Tag: noindex`. */
   entorno?: string;
+  /** Las variables del Worker de las que se lee el nombre del negocio (`NEGOCIO_NOMBRE`) para la página de «arrancando». */
+  env?: { NEGOCIO_NOMBRE?: string } | null;
   /**
    * Bindings de Rate Limiting de Workers por cubeta (src/bots.ts). Los que falten usan un
    * contador en memoria del isolate.
@@ -176,7 +178,7 @@ async function atender(request: Request, deps: EdgeDeps): Promise<Response> {
       if ("rechazo" in paso) {
         return withSecurityHeaders(
           respuestaPuertaNoAbre(request, paso.rechazo, {
-            ruta: config.ruta, modo, entorno: deps.entorno, equipo: config.equipo, ahora: jwt?.ahora,
+            ruta: config.ruta, modo, entorno: deps.entorno, equipo: config.equipo, ahora: jwt?.ahora, negocio: deps.env?.NEGOCIO_NOMBRE,
           }),
         );
       }
@@ -197,7 +199,7 @@ async function atender(request: Request, deps: EdgeDeps): Promise<Response> {
     };
   } else if (deps.puertaEstado?.estado === "incompleta" && esEntrada(url.pathname, deps.puertaEstado)) {
     // A la puerta le falta configuración: la entrada lo dice (qué nombres faltan) en vez de abrir el login sin el PIN.
-    return withSecurityHeaders(respuestaPuertaIncompleta(request, deps.puertaEstado, { entorno: deps.entorno }));
+    return withSecurityHeaders(respuestaPuertaIncompleta(request, deps.puertaEstado, { entorno: deps.entorno, negocio: deps.env?.NEGOCIO_NOMBRE }));
   }
 
   const upstream = new Request(request, { headers: forwardedHeaders(request, puertaHaciaOdoo) });
@@ -282,6 +284,7 @@ function depsPaginas(deps: EdgeDeps): DepsPaginas | null {
     forward: (pedido) => reenviar(pedido, pedido, deps),
     waitUntil: deps.waitUntil,
     odooListo: deps.odooListo,
+    env: deps.env,
   };
 }
 
@@ -373,7 +376,7 @@ async function reenviar(original: Request, upstream: Request, deps: EdgeDeps): P
           reintenta,
         }),
       );
-      if (!otro || !reintenta) return respuestaArrancando(original);
+      if (!otro || !reintenta) return respuestaArrancando(original, undefined, deps.env);
       pedido = otro();
       await (deps.esperar ?? esperarMs)(PAUSA_REINTENTO_MS * intento);
     }
@@ -448,6 +451,8 @@ export interface ArranqueDeps {
   /** Cuánto se espera al arranque antes de responder 503 (por defecto ESPERA_ARRANQUE_MS). */
   esperaMs?: number;
   esperar?: (ms: number) => Promise<void>;
+  /** Las variables del Worker (`NEGOCIO_NOMBRE`): el nombre que dice la página de «arrancando». */
+  env?: { NEGOCIO_NOMBRE?: string } | null;
 }
 
 export const ESPERA_ARRANQUE_MS = 8_000;
@@ -470,7 +475,7 @@ export async function servirConArranque(request: Request, deps: ArranqueDeps): P
   const faltan = deps.faltantes?.() ?? [];
   if (faltan.length) {
     console.error(JSON.stringify({ evento: "arranque_bloqueado", faltan }));
-    return respuestaArrancando(request, 60);
+    return respuestaArrancando(request, 60, deps.env);
   }
 
   const arranque = deps.arrancar().then(
@@ -480,7 +485,7 @@ export async function servirConArranque(request: Request, deps: ArranqueDeps): P
   const esperar = deps.esperar ?? dormir;
   const aTiempo = await Promise.race([arranque, esperar(deps.esperaMs ?? ESPERA_ARRANQUE_MS).then(() => false)]);
   if (aTiempo) return deps.reenviar(request);
-  return respuestaArrancando(request);
+  return respuestaArrancando(request, undefined, deps.env);
 }
 
 /**

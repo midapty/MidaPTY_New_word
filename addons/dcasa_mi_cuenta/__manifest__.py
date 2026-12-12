@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Mi cuenta (panel del cliente)",
+    'name': "Mi cuenta (panel del cliente)",
     'summary': "El panel del cliente en /mi-cuenta: compras, abonos (cuánto le falta), entregas, puntos y datos, "
                "con celular + PIN o con la cuenta de la tienda",
     'description': """
@@ -35,8 +35,7 @@ con PIN no se le enseñan cédula, dirección, teléfonos ni PDF.
 """,
     'version': '19.0.1.2.0',
     'category': 'Website/Website',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['website_dcasa', 'dcasa_socios', 'dcasa_invoice', 'sale_stock', 'website_sale', 'auth_signup'],
     'data': [

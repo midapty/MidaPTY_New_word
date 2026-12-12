@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Brian de la tienda",
+    'name': "Brian de la tienda",
     'summary': 'El chat de ventas de la tienda web: Brian busca productos, calcula el envío y deja el carrito listo',
     'description': """
 «Brian de la tienda» (docs/BRIAN_TIENDA.md). Viene ENCENDIDO: la dueña lo aprobó el 2026-11-13.
@@ -17,8 +17,7 @@
 """,
     'version': '19.0.1.1.0',
     'category': 'Website/Website',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['website_dcasa', 'dcasa_conversaciones'],
     'data': [

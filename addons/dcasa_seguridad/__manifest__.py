@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Seguridad de acceso",
+    'name': "Seguridad de acceso",
     'summary': "Doble factor (app de códigos y llaves de acceso), bloqueo progresivo, registro y avisos "
                "de inicios de sesión, sesiones de administrador con vencimiento, Turnstile y robots.txt para IA",
     'description': """
@@ -27,8 +27,7 @@ Seguridad del acceso al panel (docs/SEGURIDAD_ACCESO.md).
 """,
     'version': '19.0.1.1.0',
     'category': 'Hidden',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': [
         'base',

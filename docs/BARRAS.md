@@ -12,7 +12,7 @@ y decidir cómo se imprimen.
 | **Inventario › Escáner** | Escaneas (o escribes) un código y sale la foto, el nombre, la referencia, el precio «+ ITBMS», las existencias por ubicación y si está *disponible*, con *pocas* o *agotado*. | Quien usa Inventario (la Vendedora lo es) |
 | **Escáner › Contar** | Escribes lo contado, ves la diferencia con lo que dice el sistema y confirmas. Se registra el ajuste de inventario de Odoo. Ahí mismo, Gerencia puede **cambiar el precio** (sin ITBMS, con confirmación «antes → nuevo»; queda anotado en el producto). | Gerencia |
 | **Escáner › botón «Cámara»** | Lee el código con la cámara del celular, igual que la pistola (la primera vez el navegador pide permiso para usar la cámara). | Quien usa el Escáner |
-| **Escáner › Asignar** | Escaneas una etiqueta numerada del rollo (`DC0001`…), eliges el producto y ese número queda como su código de barras. Se puede pasar a otro producto, reemplazar o quitar; el número viejo queda *retirado* y avisa si alguien lo escanea. | Gerencia |
+| **Escáner › Asignar** | Escaneas una etiqueta numerada del rollo (`MP0001`…), eliges el producto y ese número queda como su código de barras. Se puede pasar a otro producto, reemplazar o quitar; el número viejo queda *retirado* y avisa si alguien lo escanea. | Gerencia |
 | **Inventario › Configuración › Historial de etiquetas** | Quién asignó, pasó o retiró cada número y cuándo. No se edita ni se borra. | Gerencia |
 | **Inventario › Configuración › Códigos de barras** | Llena el código de barras de los productos que no tienen, a partir de su referencia interna (alternativa a las etiquetas numeradas; ver más abajo). | Gerencia |
 | **Escáner › QR de un documento** | Escaneas el QR de uso interno que lleva un documento impreso (pedido de compra, factura, cotización, nota de entrega) y se abre ese documento en el sistema. Ver «QR de los documentos» más abajo. | Quien tenga permiso para ver ese documento |
@@ -93,7 +93,7 @@ Si en cualquier paso escaneas otra etiqueta, se toma como una etiqueta nueva: na
 
 Si el mueble cambia: pegas otra etiqueta y la asignas al producto (o vuelves a escanear la vieja y eliges **Pasarla a otro
 producto** / **Quitar la etiqueta**). La etiqueta que se deja de usar queda **retirada**: si alguien la escanea, el
-sistema dice «la etiqueta DC0001 está retirada: era de «X»» en vez de «no existe».
+sistema dice «la etiqueta MP0001 está retirada: era de «X»» en vez de «no existe».
 
 Reglas:
 
@@ -102,7 +102,7 @@ Reglas:
   se confirma, no cambia nada. La confirmación vale **solo para lo que viste**: si otra persona pasó la etiqueta mientras
   mirabas la pantalla, no se hace nada y te vuelve a preguntar con lo nuevo.
 * El número se guarda en **mayúsculas** y la búsqueda no distingue mayúsculas (un lector con las mayúsculas invertidas
-  escribe `dc0001` y encuentra lo mismo).
+  escribe `mp0001` y encuentra lo mismo).
 * El número no puede traer espacios ni letras con tilde ni símbolos raros, ni ser de 64 caracteres o más.
 * El código de un **empaque** de otro producto no puede ser una etiqueta.
 * Cada cambio queda en **Inventario › Configuración › Historial de etiquetas** (número, qué pasó, producto, quién, cuándo),
@@ -118,11 +118,11 @@ Reglas:
 * **Code 128 o QR.** Las dos sirven: el lector las lee como teclado y manda el texto, y esta pantalla no se entera de cuál
   era. Si es Code 128, porque las referencias llevan letras y guiones (el formato de tienda, EAN, solo admite números). Si
   es **QR**: el lector tiene que ser **2D** (un lector solo de barras 1D no lee QR; confirmar en el manual que el QR esté
-  activado y que mande Enter al final), y **el contenido del QR debe ser solo el número en texto** (`DC0001`), sin enlace
+  activado y que mande Enter al final), y **el contenido del QR debe ser solo el número en texto** (`MP0001`), sin enlace
   ni datos extra: el precio, la foto y las existencias salen del sistema en el momento y una etiqueta impresa se
   desactualiza. Un QR tiene la ventaja de leerse aunque la etiqueta esté rayada o sucia (corrección de errores) y en poco
   espacio; con un número de 6 caracteres basta un QR chico, pero no más pequeño de unos 2 × 2 cm (dejando el borde blanco).
-* **Un prefijo de letras y un número** (por ejemplo `DC0001` a `DC1000`): así no se confunde con ninguna referencia que sea
+* **Un prefijo de letras y un número** (por ejemplo `MP0001` a `MP1000`): así no se confunde con ninguna referencia que sea
   un número suelto. Hoy hay 652 productos y cada medida (Twin, Full, Queen, King) es un producto aparte: pedir más de
   1,000, con números de sobra para etiquetas dañadas y productos nuevos.
 * **El número escrito debajo de las barras**, para teclearlo si una etiqueta se daña.
@@ -174,12 +174,12 @@ número del documento.
 **Qué contiene.** Una dirección corta y estable:
 
 ```
-<dirección del sistema>/dcasa/doc/<TIPO>/<REFERENCIA>
+<dirección del sistema>/doc/<TIPO>/<REFERENCIA>
 
-FAC  factura y nota de crédito de cliente   …/dcasa/doc/FAC/INV/2026/00001
-COT  cotización o pedido de venta           …/dcasa/doc/COT/S00007
-COM  pedido de compra                       …/dcasa/doc/COM/P00012
-ENT  entrega (albarán)                      …/dcasa/doc/ENT/WH/OUT/00005
+FAC  factura y nota de crédito de cliente   …/doc/FAC/INV/2026/00001
+COT  cotización o pedido de venta           …/doc/COT/S00007
+COM  pedido de compra                       …/doc/COM/P00012
+ENT  entrega (albarán)                      …/doc/ENT/WH/OUT/00005
 ```
 
 La «dirección del sistema» es la de *Ajustes › Técnico › Parámetros del sistema › `web.base.url`*. Si algún día cambia
@@ -212,7 +212,7 @@ qué cambia al encenderlo: [CATALOGO.md](CATALOGO.md#código-qr-y-código-públi
   muestra nada del documento; si el número no existe, «No encontramos ese documento». Funciona en *Consultar* y en
   *Contar*; en *Asignar* se rechaza con «Ese es el código QR de un documento, no una etiqueta de producto» (así un QR
   de documento nunca queda como código de barras de un producto). Lo que no es un documento (barras de producto,
-  etiquetas `DC0001`, código público `DC-K7M4PX`) se escanea **como siempre**. Como una dirección lleva muchos
+  etiquetas `MP0001`, código público `MP-K7M4PX`) se escanea **como siempre**. Como una dirección lleva muchos
   símbolos (`:` `/` `.`) y un lector con el teclado en otro idioma los cambia (`/` sale `-`, `:` sale `Ñ`…), el Escáner
   reconoce el documento por lo que sí llega (las letras y los números: `dcasa`, `doc`, el tipo y el número del
   documento) y lo abre igual.
@@ -230,9 +230,9 @@ cómo averiguar si un documento existe).
 que pedir nada más al servidor, así que sale igual en el PDF, en la vista previa y en las pruebas. Nivel de corrección
 «M» (aguanta un doblez o una mancha). La ruta es `dcasa_invoice/controllers/documento.py`; la lectura de la dirección y la
 búsqueda con permisos, `dcasa_invoice/models/documento.py` y `documento_abrir.py` (los usa también el Escáner:
-`dcasa_barras` depende de `dcasa_invoice`). El Worker del borde no bloquea `/dcasa/doc/*` y no lo guarda en caché (solo
+`dcasa_barras` depende de `dcasa_invoice`). El Worker del borde no bloquea `/doc/*` y no lo guarda en caché (solo
 guarda assets públicos). Este QR **no** es el de la factura electrónica de la DGI (`dcasa_fe_pa`, que no se toca) ni el
-`/codigo/DC-K7M4PX` del producto para el cliente (ver [CATALOGO.md](CATALOGO.md)): son otras cosas.
+`/codigo/MP-K7M4PX` del producto para el cliente (ver [CATALOGO.md](CATALOGO.md)): son otras cosas.
 
 ## Panel de Bodega (pedido de la dueña, 2026-10-22)
 
@@ -279,7 +279,7 @@ el arreglo del iPhone de `camara.js`): el QR de la nota abre **esa entrega** en 
 número de la entrega o del pedido escrito a mano. Los permisos son los del Escáner (`dcasa.documento`): quien no puede
 ver facturas recibe «No tienes permiso…» y nada del documento. Una entrega ya hecha avisa «ya se entregó el …» y dónde
 quedó lo que faltó. **Fuera del panel también** (decisión de la dueña, 2026-10-22): el QR de la nota leído con la
-**cámara normal del teléfono** (`/dcasa/doc/ENT/…`) o con el **Escáner** abre la entrega en Bodega (`/odoo/bodega/<id>`)
+**cámara normal del teléfono** (`/doc/ENT/…`) o con el **Escáner** abre la entrega en Bodega (`/odoo/bodega/<id>`)
 para quien usa Inventario; quien no lo usa, una recepción, la factura y el pedido siguen abriendo su formulario de
 Odoo.
 

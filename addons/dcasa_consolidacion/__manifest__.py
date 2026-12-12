@@ -1,16 +1,16 @@
 {
-    'name': "Tommalo — Consolidación",
+    'name': "Consolidación",
     'summary': "Los estados financieros de varias empresas del grupo en uno solo, sin contar dos veces lo que "
                "se hacen entre ellas",
     'description': """
-Consolidación de Tommalo
+Consolidación de la tienda
 =======================
 
 Suma las empresas del grupo (multiempresa ya viene incluido en Odoo Community) en un solo
 estado de resultados, balance general o balance de comprobación:
 
 * Una columna por empresa, una de **Eliminaciones** y una de **Consolidado**.
-* Las cuentas se unen por código (las empresas de Tommalo usan el mismo plan ``l10n_pa``); si algún
+* Las cuentas se unen por código (las empresas de la tienda usan el mismo plan ``l10n_pa``); si algún
   día los planes difieren, el **mapa de cuentas** dice a qué cuenta consolidada va cada una.
 * Se eliminan las operaciones entre empresas del grupo: por cobrar contra por pagar, e ingresos contra
   gastos, cuando el tercero del apunte es la ficha de otra empresa del grupo.
@@ -24,8 +24,7 @@ eso lo decide el contador.
 """,
     'version': '19.0.1.0.0',
     'category': 'Accounting/Accounting',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_contabilidad'],
     'data': [

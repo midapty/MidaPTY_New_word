@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- UNA sola entrada «Pedidos»: la lista de pedidos con sus pestañas (Todos, Por pagar, Abono recibido, Por enviar, En
+         camino, Entregados…). Es la entrada «Órdenes» de Odoo (`sale.menu_sale_order`, así los permisos, la Guía y los
+         atajos que apuntan a ella siguen igual), subida al primer lugar del panel y con el nombre que usa la tienda. Las
+         entradas por estado que había aquí (Por pagar, Por enviar, En camino…) ya son las pestañas de la lista y se quitan:
+         dos caminos a lo mismo confunden. Como es la primera entrada, tocar «Pedidos» en el panel abre esta lista. -->
+    <record id="sale.menu_sale_order" model="ir.ui.menu">
+        <field name="name">Pedidos</field>
+        <field name="parent_id" ref="sale.sale_menu_root"/>
+        <field name="sequence">0</field>
+    </record>
+
+    <!-- Lo que quedaba bajo «Órdenes»: cotizaciones, clientes y reembolsos. -->
+    <record id="sale.sale_order_menu" model="ir.ui.menu">
+        <field name="name">Cotizaciones y más</field>
+    </record>
+
+    <!-- El nombre también en cada idioma instalado (la traducción de Odoo se quedaría con «Órdenes»). -->
+    <function model="sale.order" name="_dcasa_renombrar_pantallas"/>
+</odoo>

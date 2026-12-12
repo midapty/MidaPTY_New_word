@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Comisión del sitio web",
+    'name': "Comisión del sitio web",
     'summary': "Mide las ventas por internet como una sucursal y calcula, libra y liquida la comisión del sitio web",
     'description': """
 La comisión por las ventas del sitio web (decisión de Gerencia, 2026-11-19; ver ``docs/COMISION_WEB.md``):
@@ -18,8 +18,7 @@ La comisión por las ventas del sitio web (decisión de Gerencia, 2026-11-19; ve
 """,
     'version': '19.0.1.0.0',
     'category': 'Human Resources/Payroll',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'dcasa_nomina', 'dcasa_invoice', 'dcasa_conversaciones', 'website_sale', 'delivery',
                 'hr'],

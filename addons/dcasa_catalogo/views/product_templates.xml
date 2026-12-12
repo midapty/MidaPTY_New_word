@@ -3,7 +3,7 @@
     <!-- Ficha: «Disponible», «Quedan pocas» o «Agotado» junto al precio, con la regla de Juan (nunca el número).
          Odoo vuelve a pedir la información al abrir la ficha y al cambiar de medida: disponibilidad.js la repinta, así
          que una ficha guardada en el borde también muestra la de ahora. Comprar o no comprar no cambia. -->
-    <template id="producto_disponibilidad" inherit_id="website_sale.product" name="Tommalo: disponibilidad en la ficha">
+    <template id="producto_disponibilidad" inherit_id="website_sale.product" name="dcasa: disponibilidad en la ficha">
         <xpath expr="//div[hasclass('o_wsale_product_details_content_section_price')]" position="inside">
             <t t-set="dcasa_disponibilidad" t-value="product._dcasa_disponibilidad_ficha(product_variant)"/>
             <p class="o_dcasa_disponibilidad" t-att-data-estado="dcasa_disponibilidad['estado']" role="status">
@@ -16,7 +16,7 @@
     <!-- Tarjetas de la portada (v3, 2026-11-15): «Quedan pocas» o «Agotado» sobre la foto, con la misma regla y las mismas
          palabras que la ficha (nunca el número). «Disponible» no se pinta: es lo normal y llenaría la fila de etiquetas.
          Va después del nombre (el lector de pantalla dice primero qué es y después cómo está) y el CSS la sube a la foto. -->
-    <template id="tarjeta_disponibilidad" inherit_id="website_dcasa.tarjeta_producto" name="Tommalo: disponibilidad en la tarjeta">
+    <template id="tarjeta_disponibilidad" inherit_id="website_dcasa.tarjeta_producto" name="dcasa: disponibilidad en la tarjeta">
         <xpath expr="//h3[hasclass('o_dcasa_pcard_name')]" position="after">
             <t t-set="dcasa_disponibilidad" t-value="producto._dcasa_disponibilidad_ficha()"/>
             <p t-if="dcasa_disponibilidad['estado'] != 'disponible'" class="o_dcasa_pcard_estado"
@@ -27,7 +27,7 @@
     <!-- Ficha: medidas (impresas en la foto del proveedor), presentación de cada variante (el texto de la lista del
          dueño: unidades, medidas) y precio en combo, cada uno con su etiqueta y separado del precio para que
          nadie los confunda. -->
-    <template id="producto_medidas_y_combo" inherit_id="website_sale.product" name="Tommalo: medidas y combo">
+    <template id="producto_medidas_y_combo" inherit_id="website_sale.product" name="dcasa: medidas y combo">
         <xpath expr="//div[hasclass('o_wsale_product_details_content_section_price')]" position="after">
             <t t-set="dcasa_presentaciones" t-value="product._dcasa_presentaciones()"/>
             <t t-set="dcasa_promos_par" t-value="product._dcasa_promos_par()"/>
@@ -96,7 +96,7 @@
     <!-- «Agregar» dice qué agrega (la cama, o «Agregar la cama · $74.99» si esa variante tiene combo): un solo botón de
          comprar. Es el de Odoo con el mismo id y los mismos atributos (su JavaScript lo engancha por ahí): solo cambia
          el texto. Con «Cama + colchón» marcado combo_web.js lo cambia y manda al formulario del combo. -->
-    <template id="cta_agregar_dice_que_agrega" inherit_id="website_sale.cta_wrapper" name="Tommalo: «Agregar» dice qué agrega">
+    <template id="cta_agregar_dice_que_agrega" inherit_id="website_sale.cta_wrapper" name="dcasa: «Agregar» dice qué agrega">
         <xpath expr="//a[@id='add_to_cart']" position="replace">
             <t t-set="dcasa_boton_combo" t-value="[c for c in (dcasa_combos_web or []) if product_variant and c['cama'] == product_variant]"/>
             <a id="add_to_cart" role="button" href="#" t-attf-class="btn btn-primary js_check_product a-submit flex-grow-1"
@@ -112,7 +112,7 @@
          variante que pinta la página). Todos los montos y los textos del botón los escribe el servidor: el navegador solo
          muestra, esconde y elige entre lo que ya viene escrito. «Solo la cama» viene marcada. «Te ahorras» solo sale si el
          ahorro es mayor que cero. Sin WhatsApp: la dueña (2026-12-11) lo dejó en el pie y en Andrés. -->
-    <template id="combo_web_bloque" name="Tommalo: la cama sola o con colchón en la ficha">
+    <template id="combo_web_bloque" name="dcasa: la cama sola o con colchón en la ficha">
         <t t-set="cama_id" t-value="combo['cama'].id"/>
         <t t-set="visible" t-value="bool(product_variant and combo['cama'] == product_variant)"/>
         <t t-set="form_id" t-value="'o_dcasa_combo_form_%s' % cama_id"/>
@@ -264,14 +264,14 @@
 
     <!-- El carrito y el resumen del pago: el colchón que va en el combo de la campaña lo dice, con lo que ahorra
          (``sale.order.line._dcasa_combo_web_texto``: «Combo de la Oferta de Reyes Magos · te ahorras $29.99»). -->
-    <template id="carrito_combo_web" inherit_id="website_sale.cart_lines" name="Tommalo: el combo en el carrito">
+    <template id="carrito_combo_web" inherit_id="website_sale.cart_lines" name="dcasa: el combo en el carrito">
         <xpath expr="//t[@t-call='website_sale.cart_line_description_following_lines']" position="after">
             <t t-set="dcasa_combo_texto" t-value="line._dcasa_combo_web_texto()"/>
             <p t-if="dcasa_combo_texto" class="o_dcasa_combo_carrito mb-0 mt-1"><i class="fa fa-tag me-1" aria-hidden="true"/><t t-out="dcasa_combo_texto"/></p>
         </xpath>
     </template>
 
-    <template id="resumen_combo_web" inherit_id="website_sale.cart_summary_content" name="Tommalo: el combo en el resumen">
+    <template id="resumen_combo_web" inherit_id="website_sale.cart_summary_content" name="dcasa: el combo en el resumen">
         <xpath expr="//p[@t-out='line._get_combination_name()']" position="after">
             <t t-set="dcasa_combo_texto" t-value="line._dcasa_combo_web_texto()"/>
             <p t-if="dcasa_combo_texto" class="o_dcasa_combo_carrito small mb-0" t-out="dcasa_combo_texto"/>
@@ -280,7 +280,7 @@
 
     <!-- La tarjeta de /promociones y de la portada: «Agregar el combo al carrito» en corto (sin «Otro colchón»: eso
          está en la ficha). Solo si la cama y el colchón se agregan en un clic. -->
-    <template id="tarjeta_combo_web" inherit_id="website_dcasa.tarjeta_black_weekend" name="Tommalo: el combo en la tarjeta de la campaña">
+    <template id="tarjeta_combo_web" inherit_id="website_dcasa.tarjeta_black_weekend" name="dcasa: el combo en la tarjeta de la campaña">
         <xpath expr="//p[hasclass('o_dcasa_bw_combo')]" position="after">
             <t t-set="combo_tarjeta" t-value="item['combo'] and item['combo'].get('campana') and variante._dcasa_combo_web(website, otros=False)"/>
             <t t-set="colchones_tarjeta" t-value="[c for c in combo_tarjeta['colchones'] if c['agregable']] if combo_tarjeta and combo_tarjeta['agregable'] else []"/>
@@ -304,21 +304,21 @@
     <!-- La promoción por pares en el carrito, en el resumen del pago y en la página del cliente: la línea del par dice
          «Promoción: 2 cajas por $35.00» y la caja que sobra, «Caja suelta: precio normal» (models/precio_par.py). -->
     <template id="carrito_promo_par" inherit_id="website_sale.cart_line_description_following_lines"
-              name="Tommalo: promoción por pares en el carrito">
+              name="dcasa: promoción por pares en el carrito">
         <xpath expr="//div[@t-if='description_lines']" position="after">
             <t t-set="dcasa_promo_par" t-value="line._dcasa_par_etiqueta()"/>
             <p t-if="dcasa_promo_par" class="o_dcasa_promo_par small mb-0" t-out="dcasa_promo_par"/>
         </xpath>
     </template>
     <template id="resumen_promo_par" inherit_id="website_sale.cart_summary_content"
-              name="Tommalo: promoción por pares en el resumen">
+              name="dcasa: promoción por pares en el resumen">
         <xpath expr="//td[@name='website_sale_cart_summary_product_name']/span[1]" position="after">
             <t t-set="dcasa_promo_par" t-value="line._dcasa_par_etiqueta()"/>
             <p t-if="dcasa_promo_par" class="o_dcasa_promo_par small mb-0" t-out="dcasa_promo_par"/>
         </xpath>
     </template>
     <template id="portal_promo_par" inherit_id="sale.sale_order_portal_content"
-              name="Tommalo: promoción por pares en la página del cliente">
+              name="dcasa: promoción por pares en la página del cliente">
         <xpath expr="//tr[@name='tr_product']/td[@name='td_product_name']" position="inside">
             <t t-set="dcasa_promo_par" t-value="line._dcasa_par_etiqueta()"/>
             <div t-if="dcasa_promo_par" class="small o_dcasa_promo_par" t-out="dcasa_promo_par"/>

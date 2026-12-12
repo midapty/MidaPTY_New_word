@@ -1,7 +1,7 @@
 {
-  "name": "tommalo-puente-wa",
+  "name": "midapty-puente-wa",
   "private": true,
-  "description": "Puente de WhatsApp por QR para Juan (Tommalo): Worker + Durable Object + Container con Baileys.",
+  "description": "Puente de WhatsApp por QR para Juan (la tienda): Worker + Durable Object + Container con Baileys.",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",

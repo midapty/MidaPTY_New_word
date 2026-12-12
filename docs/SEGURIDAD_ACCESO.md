@@ -1,7 +1,7 @@
 # Seguridad de acceso al panel de D'CASA
 
 Cómo se entra al panel (Odoo) de forma segura, cómo se activa el doble factor, qué hacer si se
-pierde el teléfono y qué se puede activar en Cloudflare para `tommalo.example` (en Cloudflare desde el 2026-10-26).
+pierde el teléfono y qué se puede activar en Cloudflare para `midapty.example` (en Cloudflare desde el 2026-10-26).
 Módulo: `addons/dcasa_seguridad`. Borde: `edge/src/bots.ts`.
 
 > En corto: **clave + código del teléfono** para los administradores, intentos fallidos que
@@ -203,7 +203,7 @@ nadie ve nada: solo si Cloudflare duda, aparece una casilla. Sin claves no hace 
 Crear el widget (lo hace la dueña, o quien mantiene el sistema con su aprobación; es gratis,
 hasta 20 widgets por cuenta):
 1. Cloudflare › **Turnstile** › **Add widget**. Nombre: «D'CASA sitio». Hostnames:
-   `tommalo.example` y `staging.tommalo.example` (y los `*.workers.dev` que sigan en uso, como el de staging).
+   `midapty.example` y `staging.midapty.example` (y los `*.workers.dev` que sigan en uso, como el de staging).
    Modo: **Managed**.
 2. Copia la **Site key** y la **Secret key**.
 3. Site key → `edge/wrangler.jsonc` → `vars` → `"TURNSTILE_SITE_KEY": "…"`. Secret key → secreto
@@ -227,7 +227,7 @@ catálogo sin mandar clientes; los de búsqueda y respuesta («¿dónde compro u
 <ciudad>?») sí pueden citar la tienda y traer visitas. Google y Bing normales nunca se bloquean
 (el sitio vive de SEO), ni los previsualizadores de enlaces (WhatsApp, Facebook).
 
-Esto **no cambia** lo que dice la política de privacidad (<https://tommalo.example/privacidad#inteligencia-artificial>)
+Esto **no cambia** lo que dice la política de privacidad (<https://midapty.example/privacidad#inteligencia-artificial>)
 sobre Brian: allí se explica que Brian usa a Meta como proveedor de IA y que Meta puede usar lo
 que se le envía para entrenar sus modelos. Eso es lo que D'CASA **le manda** a Meta al usar
 Brian; robots.txt es otra cosa: si los rastreadores pueden **leer solos** el sitio público.
@@ -236,9 +236,9 @@ robots.txt es un pedido de buena fe; quien no lo respete se frena en Cloudflare 
 
 ---
 
-## 7. Protecciones del panel de Cloudflare para `tommalo.example` (documentado)
+## 7. Protecciones del panel de Cloudflare para `midapty.example` (documentado)
 
-El DNS de `tommalo.example` está en Cloudflare desde el 2026-10-26, así que todo esto ya se puede activar en el panel.
+El DNS de `midapty.example` está en Cloudflare desde el 2026-10-26, así que todo esto ya se puede activar en el panel.
 No consta que se haya activado (no se ve desde el código): revisarlo con la dueña antes de darlo por hecho. Costos verificados en la documentación de Cloudflare (octubre 2026); confirmar
 el precio vigente antes de contratar algo de pago.
 
@@ -335,8 +335,8 @@ Los valores secretos los pegas tú en GitHub; nunca se escriben en el chat ni en
    Debe aparecer como «ADDED».
 3. Zero Trust › **Access controls › Applications › Add an application › Self-hosted**:
    - **Application name:** «Master (staging)».
-   - **Public hostname:** donde el sitio responde (staging: `tommalo-staging.SUBDOMINIO-PENDIENTE.workers.dev`; producción:
-     `tommalo.example`, agregado el 2026-10-26, y `tommalo.SUBDOMINIO-PENDIENTE.workers.dev`) y **Path:** `master*`.
+   - **Public hostname:** donde el sitio responde (staging: `midapty-staging.SUBDOMINIO-PENDIENTE.workers.dev`; producción:
+     `midapty.example`, agregado el 2026-10-26, y `midapty.SUBDOMINIO-PENDIENTE.workers.dev`) y **Path:** `master*`.
    - **Policy:** nombre «Equipo D'CASA», acción **Allow**, regla **Include › Emails** y los correos del equipo.
    - **Login methods:** desmarca «aceptar todos» y deja **solo One-time PIN**.
    - **Session duration:** 24 horas. Guarda.
@@ -372,7 +372,7 @@ El interruptor es `DCASA_PUERTA_OBLIGATORIA` (en `edge/wrangler.jsonc` → `vars
    está en Access).
 4. **Producción:** repite A y B con su propia aplicación de Access (otro hostname, otro *AUD Tag*, otro secreto) y
    los mismos tres pasos de este apartado. **Estado (2026-11-06):** la aplicación de producción ya cubre
-   `tommalo.example/master*` y `/master` funciona desde el 2026-10-18, pero `DCASA_PUERTA_OBLIGATORIA` sigue en `"0"`.
+   `midapty.example/master*` y `/master` funciona desde el 2026-10-18, pero `DCASA_PUERTA_OBLIGATORIA` sigue en `"0"`.
    Pasar a «avisar» o a «1» está pendiente, sin fecha: la dueña decide cuándo, cuando el equipo se haya adaptado
    (issue #27).
 
@@ -400,12 +400,12 @@ Nada de esto toca a clientes ni a socios.
   login del equipo: lee el token que Access pone en `Cf-Access-Jwt-Assertion` y lo **verifica**: firma RS256 con las llaves de `<equipo>/cdn-cgi/access/certs`
   (guardadas 1 h; una sola descarga a la vez, con tiempo máximo y pausa tras un fallo), emisor, audiencia,
   vencimiento y un correo ASCII bien formado. Si Access estuviera mal configurado, la entrada no abre (404). Con el
-  token bueno pone su propia cookie `__Host-dcasa_puerta` (HMAC con `DCASA_PUERTA_SECRETO`, HttpOnly, Secure,
+  token bueno pone su propia cookie `__Host-tienda_puerta` (HMAC con `DCASA_PUERTA_SECRETO`, HttpOnly, Secure,
   SameSite=Lax) y le entrega a la persona la página que da Odoo (GET y POST del formulario; nunca se guarda en caché).
   Cerrar sesión en Odoo (también con prefijo de idioma) borra la cookie. En modo «1», `/web/login?redirect=/odoo…`
   redirige a la entrada.
-- **Hacia Odoo**, en cada petición, dos cabeceras firmadas con el mismo secreto: `X-Dcasa-Puerta` (quién pasó la puerta,
-  solo si la pasó) y `X-Dcasa-Puerta-Modo` (el modo y el amarre del correo, válida 5 minutos). El borde **siempre** borra
+- **Hacia Odoo**, en cada petición, dos cabeceras firmadas con el mismo secreto: `X-Tienda-Puerta` (quién pasó la puerta,
+  solo si la pasó) y `X-Tienda-Puerta-Modo` (el modo y el amarre del correo, válida 5 minutos). El borde **siempre** borra
   ambas de lo que manda el visitante y quita la cookie de la puerta del `Cookie` que viaja a Odoo.
 - **Odoo** (`addons/dcasa_seguridad`): `controllers/master.py` sirve `/master` reutilizando el `web_login` de Odoo
   (clave, llave de acceso, Turnstile, bloqueo progresivo, segundo factor) con otra plantilla; `models/puerta.py`,

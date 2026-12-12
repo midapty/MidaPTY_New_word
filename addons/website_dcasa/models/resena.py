@@ -266,7 +266,7 @@ class DcasaResena(models.Model):
 
 class ResPartner(models.Model):
     """Misión «dejar una reseña» (dcasa_socios/models/misiones.py): la cumple quien tiene una opinión PUBLICADA por
-    Gerencia desde que existen las misiones, sean las estrellas que sean. Solo cuentan las de tommalo.example (las de
+    Gerencia desde que existen las misiones, sean las estrellas que sean. Solo cuentan las de midapty.example (las de
     Google no viven aquí). Escrita o no publicada, no cuenta."""
 
     _inherit = 'res.partner'

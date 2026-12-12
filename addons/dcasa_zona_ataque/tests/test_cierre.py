@@ -287,6 +287,8 @@ class TestCerrarLaVentaAMano(CierreDeVentaCase):
         caso, orden, _f = self.venta_pagada_por_caja(pagar=False)
         self.assertFalse(self.Caso._za_pago_confirmado(orden))
         proveedor = self.env['payment.provider'].search([('code', '=', 'custom')], limit=1)
+        # El proveedor «custom» de Odoo es el de contra entrega aquí; para probar un pago en línea ya hecho no lo es.
+        proveedor.sudo().dcasa_contra_entrega = False
         transaccion = self.env['payment.transaction'].sudo().create({
             'provider_id': proveedor.id, 'payment_method_id': proveedor.payment_method_ids[:1].id,
             'amount': orden.amount_total, 'currency_id': orden.currency_id.id, 'partner_id': caso.partner_id.id,

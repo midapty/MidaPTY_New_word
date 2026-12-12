@@ -25,13 +25,12 @@ except ImportError:   # dcasa_invoice no está en el addons-path: la prueba de d
 NEGOCIO = 'Zeta'
 # El nombre del molde se arma en pedazos: este archivo no lo lleva escrito de corrido.
 _D = 'D'
+_T = 'To'   # el nombre provisional anterior de la tienda: tampoco debe verse en nada que lea un cliente
 # «D'CASA», «DCASA», «dcasapty» y «Baby Caleb». No cuenta lo técnico (dcasa_base, o_dcasa_x, /dcasa/):
 # por eso no puede ir pegado a una letra, un guion bajo, una barra o un punto por delante.
 AJENO = re.compile(
-    r"(?<![\w/.-])" + _D + r"['’´`&#;39]{0,6}\s?casa(?:pty)?(?!\w)|baby\s?caleb|babycaleb", re.IGNORECASE)
-# PENDIENTE (paquete de la factura): el código interno del producto «Flete» sale impreso en la factura con el nombre del
-# molde. Esta prueba lo deja pasar SOLO mientras ese paquete no lo renombre; al renombrarlo, borrar esta línea.
-PENDIENTES = ('DCASA-FLETE',)
+    r"(?<![\w/.-])" + _D + r"['’´`&#;39]{0,6}\s?casa(?:pty)?(?!\w)|baby\s?caleb|babycaleb|" + _T + r"mmalo",
+    re.IGNORECASE)
 ATRIBUTOS_VISIBLES = ('alt', 'title', 'content', 'placeholder', 'aria-label', 'value', 'href')
 
 
@@ -69,8 +68,7 @@ class PonerNombre:
 
     def afirmar_zeta(self, html, donde):
         texto = visible(html) if html.lstrip().startswith(('<', '﻿<')) else html
-        ajeno = [texto[max(0, m.start() - 40):m.end() + 40] for m in AJENO.finditer(texto)
-                 if not texto.startswith(PENDIENTES, m.start())]
+        ajeno = [texto[max(0, m.start() - 40):m.end() + 40] for m in AJENO.finditer(texto)]
         self.assertFalse(ajeno, f'{donde}: sale el nombre del molde: {ajeno[:3]}')
         self.assertIn(NEGOCIO, texto, f'{donde}: no dice el nombre del negocio ({NEGOCIO})')
 

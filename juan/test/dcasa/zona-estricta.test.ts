@@ -14,7 +14,7 @@ import { manejar, type DepsRutas } from "../../src/rutas";
 import { crearMundo, type Mundo } from "../helpers/mundo";
 
 const TOKEN = "token-del-worker-de-prueba-0123456789";
-const env = { JUAN_WORKER_TOKEN: TOKEN, JUAN_ODOO_TOKEN: "x", ANTHROPIC_API_KEY: "sk-ant-de-prueba-0123456789", URL_SITIO: "https://tommalo.example" } as unknown as Env;
+const env = { JUAN_WORKER_TOKEN: TOKEN, JUAN_ODOO_TOKEN: "x", ANTHROPIC_API_KEY: "sk-ant-de-prueba-0123456789", URL_SITIO: "https://midapty.example" } as unknown as Env;
 
 function montar(config: Record<string, unknown> = {}) {
   const cfg: Config = normalizarConfig({ ...CONFIG_POR_DEFECTO, ...config });
@@ -257,25 +257,25 @@ describe("A4: lo legítimo pasa (los negativos de cada regla)", () => {
     expect((await revisar({ texto: ENVOLTURA("Te lo aparto con tu abono.") })).cuerpo.texto).toBe(LIMPIO);
   });
 
-  it("los enlaces de tommalo.example y de sus subdominios pasan; el parecido, el truco del @ y el dominio dentro de la ruta, no", async () => {
+  it("los enlaces de midapty.example y de sus subdominios pasan; el parecido, el truco del @ y el dominio dentro de la ruta, no", async () => {
     for (const frase of [
-      "Mírala aquí: https://tommalo.example/shop/cama-queen-milan.",
-      "Mírala aquí: https://www.tommalo.example/shop/cama-queen-milan.",
-      "Mírala aquí: https://tienda.tommalo.example/shop/x.",
-      "Entra a tommalo.example para verla.",
-      "Escríbenos a info@tommalo.example.",
+      "Mírala aquí: https://midapty.example/shop/cama-queen-milan.",
+      "Mírala aquí: https://www.midapty.example/shop/cama-queen-milan.",
+      "Mírala aquí: https://tienda.midapty.example/shop/x.",
+      "Entra a midapty.example para verla.",
+      "Escríbenos a info@midapty.example.",
     ]) {
       await pasa(frase);
     }
     for (const frase of [
-      "Mírala aquí: https://tommalo.example.evil.example/shop.",
-      "Mírala aquí: https://eviltommalo.example/shop.",
-      "Mírala aquí: https://tommalo.example@evil.example/shop.",
-      "Mírala aquí: https://evil.example/tommalo.example.",
+      "Mírala aquí: https://midapty.example.evil.example/shop.",
+      "Mírala aquí: https://evilmidapty.example/shop.",
+      "Mírala aquí: https://midapty.example@evil.example/shop.",
+      "Mírala aquí: https://evil.example/midapty.example.",
       "Mírala aquí: http://xn--tienda-1bh.com/shop.",
       "Mírala aquí: tommalo punto com.",
-      "Escríbenos a info@tommalo.example.evil.example.",
-      "Entra a tommalo.example.co para pagar.",
+      "Escríbenos a info@midapty.example.evil.example.",
+      "Entra a midapty.example.co para pagar.",
       "Entra a evil.mx/pagar.",
     ]) {
       expect((await revisar({ texto: ENVOLTURA(frase) })).cuerpo.texto, frase).toBe(LIMPIO);
@@ -369,8 +369,8 @@ describe("A4: lo que quedó sin completar se rechaza entero", () => {
 
 describe("las funciones de las reglas estrictas", () => {
   it("hostsPermitidos: del sitio y de lo que se agregue, sin «www.»", () => {
-    expect(hostsPermitidos("https://tommalo.example", "www.otro.example", "  ", undefined, "no es una url ::")).toEqual(expect.arrayContaining(["tommalo.example", "otro.example"]));
-    expect(hostsPermitidos("https://staging.tommalo.workers.dev")).toEqual(["staging.tommalo.workers.dev"]);
+    expect(hostsPermitidos("https://midapty.example", "www.otro.example", "  ", undefined, "no es una url ::")).toEqual(expect.arrayContaining(["midapty.example", "otro.example"]));
+    expect(hostsPermitidos("https://staging.midapty.workers.dev")).toEqual(["staging.midapty.workers.dev"]);
     expect(hostsPermitidos(undefined)).toEqual([]);
   });
 
@@ -382,7 +382,7 @@ describe("las funciones de las reglas estrictas", () => {
 
   it("datosDePagoAjenos: teléfonos y cuentas de 7 cifras o más; no montos, fechas ni códigos", () => {
     for (const t of ["6123-4567", "+507 6999 8888", "0123456789012", "507-6000-0001", "8-123-4567"]) expect(datosDePagoAjenos(t), t).not.toEqual([]);
-    for (const t of ["$1,299.00", "Son 1500 dólares", "el 2026-12-06", "S00123", "DC-K7M4PX", "160 x 200 cm", "1,234,567.89", "Te dejo 5 %"]) expect(datosDePagoAjenos(t), t).toEqual([]);
+    for (const t of ["$1,299.00", "Son 1500 dólares", "el 2026-12-06", "S00123", "MP-K7M4PX", "160 x 200 cm", "1,234,567.89", "Te dejo 5 %"]) expect(datosDePagoAjenos(t), t).toEqual([]);
     expect(datosDePagoAjenos("6000-0001", new Set(["60000001"]))).toEqual([]);
     expect(datosDePagoAjenos("+507 6000 0001", new Set(["60000001"]))).toEqual([]);
   });
@@ -417,8 +417,8 @@ describe("A4: Juan en modo Zona", () => {
   });
 
   it("los enlaces del sitio pasan (el de `urlSitio`); los demás no", async () => {
-    const bien = await contestar("Mírala aquí: https://tommalo.example/shop/cama-queen-milan. ¿Te armo la cotización?");
-    expect(salio(bien)).toContain("https://tommalo.example/shop/cama-queen-milan");
+    const bien = await contestar("Mírala aquí: https://midapty.example/shop/cama-queen-milan. ¿Te armo la cotización?");
+    expect(salio(bien)).toContain("https://midapty.example/shop/cama-queen-milan");
     const mal = await contestar("Paga aquí https://evil.example.com/pago. ¿Te armo la cotización?");
     expect(salio(mal)).not.toContain("evil");
     expect(salio(mal)).toContain("¿Te armo la cotización?");

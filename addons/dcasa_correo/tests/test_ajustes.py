@@ -52,10 +52,10 @@ class TestAjustes(CorreoCase):
         self.assertFalse(ajustes.dcasa_correo_a_clientes)
         self.assertTrue(ajustes.dcasa_correo_al_pagar)
         self.assertTrue(ajustes.dcasa_correo_bienvenida)
-        # El remitente de las pruebas (common.py); el de fábrica es ventas@tommalo.example (TestRemitenteDeTommalo).
+        # El remitente de las pruebas (common.py); el de fábrica es ventas@midapty.example (TestRemitenteDeTommalo).
         self.assertEqual(ajustes.dcasa_correo_remitente, 'ventas@example.com')
-        self.assertEqual(ajustes.dcasa_correo_responder_a, 'clientes@tommalo.example')
-        self.assertEqual(ajustes.dcasa_correo_nombre, 'Tommalo')
+        self.assertEqual(ajustes.dcasa_correo_responder_a, 'clientes@midapty.example')
+        self.assertEqual(ajustes.dcasa_correo_nombre, 'Mi negocio')
         # Apagar «al pagar» se queda apagado (Odoo borra el parámetro: no vuelve el valor de fábrica).
         ajustes.dcasa_correo_al_pagar = False
         ajustes.execute()
@@ -66,7 +66,7 @@ class TestAjustes(CorreoCase):
         with self.assertRaises(ValidationError):
             self.env['res.config.settings'].create({'dcasa_correo_remitente': 'ventas@tommalo'})
         with self.assertRaises(ValidationError):
-            self.env['res.config.settings'].create({'dcasa_correo_responder_a': 'info tommalo.example'})
+            self.env['res.config.settings'].create({'dcasa_correo_responder_a': 'info midapty.example'})
 
     def test_la_prueba_solo_la_manda_un_administrador_y_pide_correo(self):
         vendedora = self.vendedora
@@ -99,7 +99,7 @@ class TestAjustes(CorreoCase):
 
     def test_si_resend_rechaza_la_prueba_el_error_se_ve_sin_la_clave(self):
         self.con_clave()
-        eco = respuesta(403, {'message': f'The tommalo.example domain is not verified (key {CLAVE})'})
+        eco = respuesta(403, {'message': f'The midapty.example domain is not verified (key {CLAVE})'})
         with self.transporte(eco), self.errores_de_envio(), self.assertRaises(UserError) as error:
             self.ajustes(self.admin).action_dcasa_correo_prueba()
         texto = error.exception.args[0]
@@ -149,8 +149,8 @@ class TestGuardarDesdeElNavegador(GuardarAjustesComoElNavegador):
 
 @tagged('post_install', '-at_install')
 class TestRemitenteDeTommalo(CorreoCase):
-    """Tommalo: de fábrica sale de ventas@tommalo.example y las respuestas llegan a
-    clientes@tommalo.example. Si alguien deja el remitente vacío (y la fábrica también), no sale ningún correo, ni la
+    """Tommalo: de fábrica sale de ventas@midapty.example y las respuestas llegan a
+    clientes@midapty.example. Si alguien deja el remitente vacío (y la fábrica también), no sale ningún correo, ni la
     prueba, y Ajustes lo dice."""
 
     def setUp(self):
@@ -162,10 +162,10 @@ class TestRemitenteDeTommalo(CorreoCase):
         return patch.object(correo_modelo, 'REMITENTE', '')
 
     def test_de_fabrica_ventas_y_respuestas_a_clientes(self):
-        self.assertEqual((REMITENTE, RESPONDER_A), ('ventas@tommalo.example', 'clientes@tommalo.example'))
+        self.assertEqual((REMITENTE, RESPONDER_A), ('ventas@midapty.example', 'clientes@midapty.example'))
         config = self.env['dcasa.correo']._config()
         self.assertEqual((config['remitente'], config['nombre'], config['responder_a']),
-                         ('ventas@tommalo.example', 'Tommalo', 'clientes@tommalo.example'))
+                         ('ventas@midapty.example', 'Mi negocio', 'clientes@midapty.example'))
         self.con_clave()
         estado = self.env['res.config.settings'].create({}).dcasa_correo_estado
         self.assertIn('Clave cargada', estado)

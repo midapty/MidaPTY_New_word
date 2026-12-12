@@ -34,8 +34,8 @@ class TestPieDeFoto(BaseCase):
     def test_pie_completo(self):
         self.assertEqual(
             pie_de_foto('Lámpara Roble Grande', '$349.99 + ITBMS', 'Ancho × Largo: 160 × 200 cm',
-                        'https://tommalo.example/shop/lampara-1'),
-            'Lámpara Roble Grande\n$349.99 + ITBMS\nMedidas: Ancho × Largo: 160 × 200 cm\nhttps://tommalo.example/shop/lampara-1')
+                        'https://midapty.example/shop/lampara-1'),
+            'Lámpara Roble Grande\n$349.99 + ITBMS\nMedidas: Ancho × Largo: 160 × 200 cm\nhttps://midapty.example/shop/lampara-1')
 
     def test_no_se_rellena_lo_que_no_hay(self):
         self.assertEqual(pie_de_foto('Espejo Gris', '$800.00 + ITBMS', '', None), 'Espejo Gris\n$800.00 + ITBMS')

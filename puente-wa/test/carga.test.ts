@@ -149,7 +149,7 @@ type Do = PuenteWa & Record<string, any>;
 async function montarDo(envExtra: Record<string, unknown> = {}, ctx: CtxFalso = crearCtx()) {
   const env: any = {
     PUENTE_ACTIVO: "on",
-    PUENTE_BASE_URL: "https://tommalo-puente-wa-staging.subdominio-pendiente.workers.dev",
+    PUENTE_BASE_URL: "https://midapty-puente-wa-staging.subdominio-pendiente.workers.dev",
     WA_TOKEN: TOKEN,
     WA_SESION_CLAVE: CLAVE,
     TELEGRAM_BOT_TOKEN_JUAN: "123456:token-falso-de-prueba",

@@ -59,6 +59,6 @@ class DcasaImpresionPaquete(models.TransientModel):
         elif list(claves) == [CLAVE]:
             raise UserError(self.env._(
                 'Las condiciones de abono se imprimen de una factura de cliente publicada que ya tiene al menos un '
-                'abono, y con las condiciones escritas en Ajustes › Empresas, pestaña «Documentos D\'CASA». '
+                'abono, y con las condiciones escritas en Ajustes › Empresas, pestaña «Documentos de la tienda». '
                 'Ninguna de las facturas elegidas las puede llevar.'))
         return resultado

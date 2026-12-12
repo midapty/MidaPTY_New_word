@@ -35,11 +35,16 @@ HOSTS_LOCALES = ('localhost', '0.0.0.0', '::1')
 
 # Título y descripción de la portada para Google. PENDIENTE: Tommalo escribe los suyos (Sitio web > SEO); mientras
 # tanto, frases neutras sin promesas.
-SEO_PORTADA = {
-    'website_meta_title': 'Tommalo Panamá | Tienda en línea',
-    'website_meta_description': (
-        'Tommalo: tienda en línea de belleza, hogar y salud con entrega a domicilio en Panamá.'),
-}
+def seo_portada(nombre):
+    """El título y la descripción de la portada para Google, con el nombre del negocio que lee el llamador (el del
+    sitio): ninguno va escrito aquí."""
+    return {
+        'website_meta_title': f'{nombre} Panamá | Tienda en línea' if nombre else 'Tienda en línea en Panamá',
+        'website_meta_description': (
+            f'{nombre}: tienda en línea de belleza, hogar y salud con entrega a domicilio en Panamá.' if nombre else
+            'Tienda en línea de belleza, hogar y salud con entrega a domicilio en Panamá.'),
+    }
+
 # Valores que se pueden pisar: vacíos y los de ejemplo de Odoo. Lo que se escriba desde el editor (Sitio web > SEO) no
 # se toca.
 SEO_PORTADA_REEMPLAZABLES = {
@@ -179,7 +184,7 @@ class Website(models.Model):
 
     @api.model
     def _dcasa_armar_menu_principal(self):
-        """Deja el menú de cada sitio en Catálogo · Socios Tommalo · Contacto.
+        """Deja el menú de cada sitio en Catálogo · Socios · Contacto.
 
         Solo quita los menús que reemplaza (Inicio, Tienda, Contáctanos, uno por categoría) y
         no duplica: se puede volver a correr sin perder lo que la dueña agregó desde el editor.
@@ -361,7 +366,7 @@ class Website(models.Model):
     def _dcasa_socios_con_cifras(self):
         """¿El programa de Socios ya tiene sus cifras (puntos por dólar, o los del referido)? Solo entonces la portada
         enseña su banda: con todo en PENDIENTE (Tommalo, 2026-11-18) prometería puntos que nadie gana. La portada de
-        tommalo.example no la tiene; vuelve sola el día que el dueño ponga sus cifras en puntos.json."""
+        midapty.example no la tiene; vuelve sola el día que el dueño ponga sus cifras en puntos.json."""
         reglas = self._dcasa_reglas_socios()
         referido = reglas.get('referido') or {}
         return bool((reglas.get('acumulacion') or {}).get('puntosPorDolar')
@@ -465,7 +470,8 @@ class Website(models.Model):
             for idioma in idiomas:
                 en_idioma = pagina.with_context(lang=idioma)
                 valores = {
-                    campo: valor for campo, valor in SEO_PORTADA.items()
+                    campo: valor
+                    for campo, valor in seo_portada(nombre_del_negocio(self.env, pagina.website_id or None)).items()
                     if (en_idioma[campo] or '').strip() in SEO_PORTADA_REEMPLAZABLES[campo]
                     and en_idioma[campo] != valor
                 }

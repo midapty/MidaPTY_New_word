@@ -115,8 +115,8 @@ class TestFirmaYRed(TiendaCase):
             self.skipTest('dcasa_tienda_borde no está instalado en esta base')
         respuesta = self.post('pase')
         self.assertTrue(respuesta.json()['ok'])
-        self.assertNotIn('dcasa_personal=1', respuesta.headers.get('Set-Cookie', ''))
-        self.assertNotIn('dcasa_personal=1', self.url_open('/').headers.get('Set-Cookie', ''))
+        self.assertNotIn('tienda_personal=1', respuesta.headers.get('Set-Cookie', ''))
+        self.assertNotIn('tienda_personal=1', self.url_open('/').headers.get('Set-Cookie', ''))
 
 
 @tagged('post_install', '-at_install')

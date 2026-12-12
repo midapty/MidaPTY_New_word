@@ -5,7 +5,7 @@ productos y otras cosas de forma intuitiva.» Aquí vive lo que comparten el tab
 Configuración > Premios), el asistente «Nuevo premio», el catálogo del socio (/socios/premios), su ticket y Mi cuenta:
 
 * cuántos puntos SUGERIR por un premio y cómo explicarlo («el cliente lo consigue con N puntos, que equivalen a $X de
-  compras»), y el aviso cuando los puntos que pide valen menos de lo que el premio le cuesta a Tommalo;
+  compras»), y el aviso cuando los puntos que pide valen menos de lo que el premio le cuesta al negocio;
 * los niveles del catálogo («Hasta N pts»), que salen de los precios de los premios que hay;
 * la meta del socio (el siguiente premio que todavía no alcanza), antes calculada en ``dcasa_mi_cuenta``;
 * el ticket de un premio pedido y los movimientos agrupados por mes.
@@ -93,7 +93,7 @@ class DcasaPremio(models.Model):
         help='Cuántos puntos pide y cuánto hay que comprar para ganarlos (reglas de puntos.json).')
     aviso_costo = fields.Char(
         string='Ojo con el costo', compute='_compute_ayudas',
-        help='Sale cuando los puntos que pide el premio valen menos de lo que le cuesta a Tommalo.')
+        help='Sale cuando los puntos que pide el premio valen menos de lo que le cuesta al negocio.')
     aviso_canje = fields.Char(
         string='Ojo: nadie puede pedirlo', compute='_compute_ayudas',
         help='Sale cuando el premio está armado de forma que ningún socio lo puede pedir.')
@@ -162,7 +162,7 @@ class DcasaPremio(models.Model):
 
     @api.model
     def _texto_aviso_costo(self, puntos, costo_centavos, reglas=None):
-        """El aviso (no frena) cuando los puntos que pide el premio valen menos de lo que le cuesta a Tommalo."""
+        """El aviso (no frena) cuando los puntos que pide el premio valen menos de lo que le cuesta al negocio."""
         if not puntos or puntos <= 0 or costo_centavos <= 0:
             return False
         try:
@@ -172,8 +172,8 @@ class DcasaPremio(models.Model):
         if valen >= costo_centavos:
             return False
         return self.env._(
-            'Ojo: %(puntos)s puntos valen %(valen)s al canjear y este premio le cuesta %(costo)s a Tommalo. Con cada '
-            'uno que se entregue, Tommalo pone %(diferencia)s. Si es a propósito (una promoción), puedes seguir.',
+            'Ojo: %(puntos)s puntos valen %(valen)s al canjear y este premio le cuesta %(costo)s al negocio. Con cada '
+            'uno que se entregue, el negocio pone %(diferencia)s. Si es a propósito (una promoción), puedes seguir.',
             puntos=R.como_puntos(puntos), valen=R.como_dolares(valen), costo=R.como_dolares(costo_centavos),
             diferencia=R.como_dolares(costo_centavos - valen))
 

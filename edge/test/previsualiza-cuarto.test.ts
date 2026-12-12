@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { cubetaDe, filtrarAutomatizados, LIMITES, LimitadorMemoria, RUTAS_CUARTO } from "../src/bots";
 import { esRepetible, rutaEstatica, route } from "../src/routing";
 
-const SITIO = "https://tommalo.example";
+const SITIO = "https://midapty.example";
 
 function pedir(ruta: string, ip: string): Request {
   return new Request(SITIO + ruta, {

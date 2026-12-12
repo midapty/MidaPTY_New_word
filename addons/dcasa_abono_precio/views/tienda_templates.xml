@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ========================================================================================================
+         EL ABONO EN LA TIENDA. Todas las cifras y frases salen de ``sale.order._dcasa_abono_estado()`` (el servidor); aquí
+         solo se dibujan. Sin tabla encendida, sin política escrita o sin rango para el carrito, NO se muestra nada.
+         ======================================================================================================== -->
+
+    <!-- 1. Pantalla de pago: el selector, ANTES de los métodos de pago. -->
+    <template id="pago_selector" inherit_id="website_sale.payment" name="Abono: elegir cuánto pagas hoy">
+        <xpath expr="//div[@id='payment_method']" position="before">
+            <t t-set="abono" t-value="dcasa_abono or {}"/>
+            <form t-if="abono.get('ofrece')" class="o_dcasa_abono_selector" method="post" action="/dcasa/abono/elegir"
+                  aria-labelledby="o_dcasa_abono_titulo">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <div t-if="dcasa_abono_aviso" class="alert alert-info o_dcasa_abono_aviso" role="status">
+                    <t t-out="dcasa_abono_aviso"/>
+                </div>
+                <fieldset>
+                    <legend id="o_dcasa_abono_titulo" class="o_dcasa_abono_titulo">Elige cuánto pagas hoy</legend>
+                    <div class="o_dcasa_abono_opciones" role="radiogroup" aria-labelledby="o_dcasa_abono_titulo">
+                        <label t-attf-class="o_dcasa_abono_opcion #{'' if abono.get('elegido') else 'o_dcasa_abono_elegida'}">
+                            <input type="radio" name="forma" value="completo" t-att-checked="not abono.get('elegido')"/>
+                            <span>
+                                <span class="o_dcasa_abono_nombre">Pagar todo hoy
+                                    <span t-if="not abono.get('elegido')" class="o_dcasa_abono_insignia">Elegido</span></span>
+                                <span class="o_dcasa_abono_hoy" t-out="website_sale_order.amount_total"
+                                      t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
+                                <span class="o_dcasa_abono_detalle">Pagas el total ahora, con tarjeta o con Yappy.</span>
+                            </span>
+                        </label>
+                        <label t-attf-class="o_dcasa_abono_opcion #{'o_dcasa_abono_elegida' if abono.get('elegido') else ''}">
+                            <input type="radio" name="forma" value="abono" t-att-checked="abono.get('elegido')"/>
+                            <span>
+                                <span class="o_dcasa_abono_nombre">Reservar con abono
+                                    <span t-if="abono.get('elegido')" class="o_dcasa_abono_insignia">Elegido</span></span>
+                                <span class="o_dcasa_abono_hoy">Hoy <span t-out="abono['hoy']"
+                                      t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></span>
+                                <span class="o_dcasa_abono_detalle">Al recibir <strong t-out="abono['saldo']"
+                                      t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+                <div class="o_dcasa_abono_condiciones" role="group" aria-label="Condiciones del abono">
+                    <p class="mb-1"><strong>Si reservas con abono:</strong></p>
+                    <ul>
+                        <li>Hoy pagas
+                            <strong t-out="abono['hoy']" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
+                            con tarjeta o Yappy.</li>
+                        <li>Cuando recibas tu pedido pagas los
+                            <strong t-out="abono['saldo']" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
+                            que faltan (el envío y el ITBMS van en ese saldo).</li>
+                        <li t-if="abono.get('despacho')" t-out="abono['despacho']"/>
+                    </ul>
+                    <t t-if="abono.get('politica')">
+                        <p class="mb-1"><strong>Condiciones del abono</strong></p>
+                        <ol class="o_dcasa_abono_politica">
+                            <li t-foreach="abono['politica']" t-as="condicion" t-out="condicion"/>
+                        </ol>
+                    </t>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="o_dcasa_abono_acepta" name="acepta" value="1"
+                               t-att-checked="abono.get('elegido')"/>
+                        <label class="form-check-label" for="o_dcasa_abono_acepta">
+                            He leído y acepto las condiciones del abono.</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-secondary o_dcasa_abono_boton">Usar esta opción</button>
+            </form>
+            <p t-elif="abono.get('despacho')" class="o_dcasa_abono_confirmacion text-muted" t-out="abono['despacho']"/>
+        </xpath>
+    </template>
+
+    <!-- 2. El resumen del pedido (carrito y pago, escritorio y celular): lo que se paga hoy y lo que se paga al recibir. -->
+    <template id="resumen_abono" inherit_id="website_sale.total" name="Abono: hoy y al recibir">
+        <xpath expr="//div[contains(@t-attf-class, 'o_cart_total')]" position="inside">
+            <t t-set="dcasa_abono_resumen" t-value="website_sale_order.sudo()._dcasa_abono_estado()"/>
+            <div t-if="dcasa_abono_resumen.get('ofrece')" class="o_dcasa_abono_resumen" role="note">
+                <t t-if="dcasa_abono_resumen.get('elegido')">
+                    <strong>Reservas con abono.</strong>
+                    <span t-out="dcasa_abono_resumen['texto']"/>.
+                </t>
+                <t t-else="">
+                    Puedes reservar con abono: <span t-out="dcasa_abono_resumen['texto']"/>. Lo eliges al pagar.
+                </t>
+                <span t-if="dcasa_abono_resumen.get('despacho')" class="d-block" t-out="dcasa_abono_resumen['despacho']"/>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- 3. «Gracias por tu compra»: tras un abono NUNCA dice «Estamos revisando tu pago». -->
+    <template id="confirmacion_titulo_abono" inherit_id="website_dcasa.pago_confirmacion_estado"
+              name="Abono: título de la confirmación">
+        <xpath expr="//p[hasclass('o_dcasa_pago_estado_titulo')]/t[1]" position="after">
+            <t t-elif="order.sudo()._dcasa_abono_pago_es_abono(tx_sudo)"><i class="fa fa-check-circle" aria-hidden="true"/>Abono recibido</t>
+        </xpath>
+    </template>
+
+    <template id="confirmacion_cuerpo_abono" inherit_id="website_sale.payment_confirmation_status"
+              name="Abono: la confirmación dice lo pagado y lo que falta">
+        <xpath expr="//div[@t-if='tx_sudo']" position="attributes">
+            <attribute name="t-attf-class">alert px-3 pb-0 pt-3 #{
+                (tx_sudo.state == 'pending' and 'alert-info') or
+                (tx_sudo.state == 'done' and (order.amount_total == tx_sudo.amount or order.sudo()._dcasa_abono_pago_es_abono(tx_sudo)) and 'alert-success') or
+                (tx_sudo.state == 'done' and order.amount_total != tx_sudo.amount and 'alert-warning') or
+                (tx_sudo.state == 'authorized' and 'alert-success') or
+                'alert-danger'}</attribute>
+        </xpath>
+        <xpath expr="//t[@t-if=&quot;tx_sudo.state == 'done' and order.amount_total != tx_sudo.amount&quot;]" position="attributes">
+            <attribute name="t-if">tx_sudo.state == 'done' and order.amount_total != tx_sudo.amount and not order.sudo()._dcasa_abono_pago_es_abono(tx_sudo)</attribute>
+        </xpath>
+        <xpath expr="//div[@name='order_confirmation']" position="inside">
+            <t t-set="dcasa_abono_pago" t-value="tx_sudo and order.sudo()._dcasa_abono_pago_es_abono(tx_sudo) and order.sudo()._dcasa_abono_estado()"/>
+            <div t-if="dcasa_abono_pago" class="o_dcasa_abono_confirmacion">
+                <p class="mb-1"><strong>Pagaste
+                    <span t-out="dcasa_abono_pago['hoy']" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/>.</strong>
+                    Al recibir tu pedido pagas
+                    <strong t-out="dcasa_abono_pago['saldo']" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/>.</p>
+                <p t-if="dcasa_abono_pago.get('despacho')" class="mb-1" t-out="dcasa_abono_pago['despacho']"/>
+            </div>
+        </xpath>
+    </template>
+</odoo>

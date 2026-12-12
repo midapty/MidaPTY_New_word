@@ -38,7 +38,7 @@ function metaFalso(respuesta?: (url: URL, n: number) => Response | undefined) {
     const propia = respuesta?.(url, pedidas.length - 1);
     if (propia) return propia;
     if (url.pathname === "/refresh_access_token") return Response.json({ access_token: `IGAArenovada-${pedidas.length}-abcdefghij`, token_type: "bearer", expires_in: 5_184_000 });
-    if (url.pathname.endsWith("/me")) return Response.json({ user_id: "17841400000000001", username: "tommalo_prueba", id: "26000000000000001" });
+    if (url.pathname.endsWith("/me")) return Response.json({ user_id: "17841400000000001", username: "midapty_prueba", id: "26000000000000001" });
     if (url.pathname.endsWith("/me/messages")) return Response.json({ message_id: "m" });
     return Response.json({ error: { message: "?" } }, { status: 400 });
   };
@@ -188,7 +188,7 @@ describe("/salud (lo local de Instagram): puerta, vencimiento y avisos, sin la l
     expect(s).toEqual({
       puerta: "inicio_sesion_instagram",
       llave: { vence: "2027-01-12", vence_seguro: false, dias_restantes: 60, renovada: null, renovacion: "pendiente" },
-      cuenta: "@tommalo_prueba",
+      cuenta: "@midapty_prueba",
     });
     expect(JSON.parse(m.llavero.datos.get(CLAVE_CUENTA)!).ids).toContain("17841400000000001");
   });

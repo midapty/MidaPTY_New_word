@@ -10,7 +10,7 @@
      superficie), y un pie corto (nombre, dirección y WhatsApp de la empresa). Letra: Poppins si el cliente de
      correo la tiene; si no, Arial o Helvetica. No usa el botón de acceso de Odoo: ningún enlace lleva access_token. -->
 <odoo>
-    <template id="layout_correo" name="Tommalo: correo con la marca">
+    <template id="layout_correo" name="dcasa: correo con la marca">
 <t t-set="dcasa" t-value="dcasa or company.env['dcasa.correo'].sudo()._contexto_layout(record, message, company)"/>
 <t t-set="pie" t-value="dcasa['pie']"/>
 <html lang="es">

@@ -199,10 +199,10 @@ CODIGO_ASIGNAR = """
     // Se escanea la etiqueta del rollo (el lector puede escribirla en minúsculas) y todavía no es de nadie.
     boton("Asignar").click();
     await esperar(() => document.querySelector(".o_dcasa_asignar_guia"), "la guía de Asignar");
-    escribir(campo, "dc9500");
+    escribir(campo, "mp9500");
     enter(campo);
     const codigo = await esperar(() => document.querySelector(".o_dcasa_etiqueta_codigo"), "el número de la etiqueta");
-    if (codigo.textContent.trim() !== "DC9500") { falla("el número debe salir en mayúsculas: " + codigo.textContent); }
+    if (codigo.textContent.trim() !== "MP9500") { falla("el número debe salir en mayúsculas: " + codigo.textContent); }
     if (!document.querySelector(".o_dcasa_etiqueta_cabecera").textContent.includes("Sin producto")) {
         falla("una etiqueta nueva no es de ningún producto");
     }
@@ -213,43 +213,43 @@ CODIGO_ASIGNAR = """
         () => document.querySelector(".o_dcasa_busqueda_producto"), "la búsqueda del producto");
     await espera(150);
     if (document.activeElement !== busqueda) { falla("el foco debe pasar a la búsqueda del producto"); }
-    escribir(busqueda, "dc9501");
+    escribir(busqueda, "mp9501");
     enter(busqueda);
-    await codigoEnPantalla("DC9501", "la etiqueta escaneada dentro de la búsqueda");
+    await codigoEnPantalla("MP9501", "la etiqueta escaneada dentro de la búsqueda");
     if (document.querySelector(".o_dcasa_busqueda_producto").value !== "") { falla("la búsqueda debe quedar vacía"); }
-    escribir(campo, "dc9500");
+    escribir(campo, "mp9500");
     enter(campo);
-    await codigoEnPantalla("DC9500", "volver a la primera etiqueta");
+    await codigoEnPantalla("MP9500", "volver a la primera etiqueta");
 
     // Producto elegido: el foco queda en el cuadro del lector (un escaneo no confirma nada).
     const confirmar = await elegir("ZZMESA A", "zzmesa a");
-    if (!confirmar.textContent.includes("DC9500")) {
+    if (!confirmar.textContent.includes("MP9500")) {
         falla("la confirmación debe decir la etiqueta: " + confirmar.textContent);
     }
     await espera(150);
     if (document.activeElement !== campo) { falla("el foco debe quedar en el cuadro del lector"); }
     if (!campo.placeholder.includes("Enter para asignar")) { falla("el cuadro debe decir que Enter asigna"); }
-    escribir(campo, "dc9502");
+    escribir(campo, "mp9502");
     enter(campo);
-    await codigoEnPantalla("DC9502", "otra etiqueta escaneada en la confirmación");
-    const libre = await llamar("dcasa.barras", "etiqueta", ["DC9500"]);
+    await codigoEnPantalla("MP9502", "otra etiqueta escaneada en la confirmación");
+    const libre = await llamar("dcasa.barras", "etiqueta", ["MP9500"]);
     if (libre.estado !== "libre") { falla("escanear otra etiqueta no debe asignar la anterior: " + libre.estado); }
 
     // De nuevo: ahora Enter con el cuadro vacío asigna.
-    escribir(campo, "DC9500");
+    escribir(campo, "MP9500");
     enter(campo);
-    await codigoEnPantalla("DC9500", "la etiqueta otra vez");
+    await codigoEnPantalla("MP9500", "la etiqueta otra vez");
     await elegir("ZZMESA A", "zzmesa a");
     await espera(150);
     enter(campo);
     const ok = await esperar(() => document.querySelector(".o_dcasa_msg_ok"), "el aviso de etiqueta asignada");
-    if (!ok.textContent.includes("DC9500")) { falla("aviso " + ok.textContent); }
+    if (!ok.textContent.includes("MP9500")) { falla("aviso " + ok.textContent); }
     if (document.querySelector(".o_dcasa_etiqueta_cabecera")) {
         falla("después de asignar la pantalla queda lista para la siguiente");
     }
 
     // La misma etiqueta otra vez: ya es de ese producto. Se pasa a otro producto a propósito.
-    escribir(campo, "DC9500");
+    escribir(campo, "MP9500");
     enter(campo);
     const dueno = await esperar(
         () => document.querySelector(".o_dcasa_ficha_dueno"), "el producto dueño de la etiqueta");
@@ -262,10 +262,10 @@ CODIGO_ASIGNAR = """
     }
 
     // Mientras la persona mira la confirmación, otra persona pasa la etiqueta a «ZZMESA C»: el clic no se la quita.
-    const antes = await llamar("dcasa.barras", "etiqueta", ["DC9500"]);
+    const antes = await llamar("dcasa.barras", "etiqueta", ["MP9500"]);
     const c = (await llamar("dcasa.barras", "buscar_por_nombre", ["zzmesa c"]))[0];
     await llamar("dcasa.barras", "asignar_etiqueta",
-                 ["DC9500", c.id, { estado: antes.estado, dueno_id: antes.producto.id }]);
+                 ["MP9500", c.id, { estado: antes.estado, dueno_id: antes.producto.id }]);
     boton("Asignar etiqueta").click();
     const aviso = await esperar(() => document.querySelector(".o_dcasa_asignar_confirmar .o_dcasa_parecido"),
                                 "la pregunta de que la etiqueta cambió");
@@ -276,7 +276,7 @@ CODIGO_ASIGNAR = """
                   "el aviso de etiqueta pasada");
 
     // Quitar la etiqueta: pide confirmar en un cuadro y deja el número retirado.
-    escribir(campo, "DC9500");
+    escribir(campo, "MP9500");
     enter(campo);
     await esperar(() => document.querySelector(".o_dcasa_ficha_dueno"), "el dueño nuevo");
     boton("Quitar la etiqueta").click();
@@ -287,11 +287,11 @@ CODIGO_ASIGNAR = """
                   "el aviso de etiqueta quitada");
 
     // Retirada: en Asignar avisa que estuvo retirada y en Consultar dice que ya no es de ningún producto.
-    escribir(campo, "DC9500");
+    escribir(campo, "MP9500");
     enter(campo);
     await esperar(() => document.querySelector(".o_dcasa_aviso_retirada"), "el aviso de etiqueta retirada");
     boton("Consultar").click();
-    escribir(campo, "DC9500");
+    escribir(campo, "MP9500");
     enter(campo);
     const retirada = await esperar(() => document.querySelector(".o_dcasa_msg_aviso"), "el aviso al consultar");
     if (!retirada.textContent.includes("retirada")) {
@@ -544,11 +544,11 @@ class TestEscanerEnElNavegador(HttpCase, BarrasCommon):
         for producto in (a, b, c):
             producto.invalidate_recordset()
         self.assertEqual((a.barcode, b.barcode, c.barcode), (False, False, False), 'al final la etiqueta quedó quitada')
-        acciones = self.env['dcasa.barras.etiqueta'].search([('codigo', '=', 'DC9500')], order='id')
+        acciones = self.env['dcasa.barras.etiqueta'].search([('codigo', '=', 'MP9500')], order='id')
         self.assertEqual([(f.accion, f.producto_id) for f in acciones],
                          [('asignada', a), ('retirada', a), ('asignada', c), ('retirada', c),
                           ('asignada', b), ('retirada', b)])
-        self.assertFalse(self.env['dcasa.barras.etiqueta'].search([('codigo', 'in', ('DC9501', 'DC9502'))]),
+        self.assertFalse(self.env['dcasa.barras.etiqueta'].search([('codigo', 'in', ('MP9501', 'MP9502'))]),
                          'las etiquetas que solo se escanearon no se asignaron')
 
     def test_la_vendedora_no_ve_la_pestana_de_asignar(self):

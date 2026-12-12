@@ -12,7 +12,7 @@
 const RUTA = '/choferes';
 const ICONO = '/dcasa_choferes/static/src/img/chofer-192.png';
 const INSIGNIA = '/dcasa_choferes/static/src/img/chofer-badge-96.png';
-const TITULO_DE_RESPALDO = "D'CASA · Pedido nuevo";
+const TITULO_DE_RESPALDO = 'Pedido nuevo';
 const CUERPO_DE_RESPALDO = 'Hay un pedido nuevo. Ábrelo y tómalo si puedes llevarlo.';
 
 self.addEventListener('install', () => self.skipWaiting());

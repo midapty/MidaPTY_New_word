@@ -155,4 +155,4 @@ class TestSugerencias(EnviosCase):
     def test_el_primer_mensaje_de_la_plantilla_si_no_se_pudo_con_la_ia(self):
         _p, _c, _l, caso = self.marta()
         self.assertIn('Marta', caso._za_primer_mensaje())
-        self.assertIn("soy Hillary de D'CASA", caso._za_primer_mensaje())
+        self.assertIn("soy Hillary de Mi negocio", caso._za_primer_mensaje())

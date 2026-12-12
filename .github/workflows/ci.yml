@@ -391,7 +391,7 @@ jobs:
           orden="$(rpc sale.order "{\"partner_id\":$cliente,\"order_line\":[[0,0,{\"product_id\":$producto,\"product_uom_qty\":1}]]}")"
           curl -fsS -b "$jar" -o "$RUNNER_TEMP/cotizacion.pdf" "http://localhost:8069/report/pdf/sale.report_saleorder/$orden"
           head -c 4 "$RUNNER_TEMP/cotizacion.pdf" | grep -q '%PDF'
-          # La letra de la marca Tommalo (docs/MARCA_TOMMALO.md): los TTF de Montserrat de dcasa_base, incrustados.
+          # La letra de la marca Tommalo (docs/MARCA_MIDAPTY.md): los TTF de Montserrat de dcasa_base, incrustados.
           if ! grep -aq 'Montserrat' "$RUNNER_TEMP/cotizacion.pdf"; then
             echo "::error::La cotización salió sin estilos: wkhtmltopdf no cargó el CSS (¿pide los estilos a la URL pública?)."
             exit 1
@@ -580,7 +580,7 @@ jobs:
 
   desplegar-juan-solo:
     name: Desplegar solo Juan (bot) a staging
-    # Sin repetir Odoo: el flujo de Juan trae sus propias pruebas. Requiere que tommalo-staging ya tenga el módulo y JuanEntrada.
+    # Sin repetir Odoo: el flujo de Juan trae sus propias pruebas. Requiere que midapty-staging ya tenga el módulo y JuanEntrada.
     if: github.event_name == 'workflow_dispatch' && inputs.desplegar_en == 'solo-juan-staging'
     uses: ./.github/workflows/desplegar-juan.yml
     with:

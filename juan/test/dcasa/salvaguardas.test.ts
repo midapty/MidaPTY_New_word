@@ -267,14 +267,14 @@ describe("la dueña · el bot no manda a nadie a leer políticas", () => {
     "Puedes leer nuestras políticas de garantía en la página.",
     "Revisa los términos y condiciones antes de comprar.",
     "Te recomiendo consultar el aviso de privacidad.",
-    "Más en tommalo.example/privacidad.",
-    "Visita tommalo.example/terminos para ver todo.",
+    "Más en midapty.example/privacidad.",
+    "Visita midapty.example/terminos para ver todo.",
     // Las de este sistema (Tommalo): el dominio y las direcciones workers.dev de producción y de staging.
-    "Más en tommalo.example/privacidad.",
-    "Todo está en https://www.tommalo.example/terminos",
-    "Aquí: https://tommalo.subdominio-pendiente.workers.dev/privacidad",
-    "Aquí: tommalo-staging.subdominio-pendiente.workers.dev/terminos",
-    "Está en tommalo.example/politica-de-privacidad.",
+    "Más en midapty.example/privacidad.",
+    "Todo está en https://www.midapty.example/terminos",
+    "Aquí: https://midapty.subdominio-pendiente.workers.dev/privacidad",
+    "Aquí: midapty-staging.subdominio-pendiente.workers.dev/terminos",
+    "Está en midapty.example/politica-de-privacidad.",
     "Eso está en nuestras políticas.",
     "Lee la política de privacidad, por favor.",
     "Mira nuestros términos.",
@@ -299,8 +299,8 @@ describe("la dueña · el bot no manda a nadie a leer políticas", () => {
     "Mira esta lámpara, es una de las más pedidas.",
     "Tus datos se usan solo para atenderte.",
     // Un enlace de este sistema que no es una política no es mandar a leer.
-    "Aquí está el catálogo: https://tommalo.example/shop",
-    "Te dejo la ficha: https://tommalo.subdominio-pendiente.workers.dev/shop/crema-de-prueba-1",
+    "Aquí está el catálogo: https://midapty.example/shop",
+    "Te dejo la ficha: https://midapty.subdominio-pendiente.workers.dev/shop/crema-de-prueba-1",
     "Revise las medidas antes de elegir la talla.",
     "Mire esta caja, es de las más pedidas.",
     "Sus datos se usan solo para atenderle.",
@@ -367,7 +367,7 @@ describe("regla 11 · voz de la marca", () => {
   });
 
   it("las líneas que el modelo copia tal cual de una frase de Odoo conservan sus íconos (los pasos 1️⃣ 2️⃣ 3️⃣ del enlace de ubicación)", () => {
-    const frase = "📍 Marque su casa en el mapa:\nhttps://tommalo.example/u/abc\n1️⃣ Abra el enlace\n2️⃣ Toque «Mi ubicación» y permita\n3️⃣ Escriba su número de casa";
+    const frase = "📍 Marque su casa en el mapa:\nhttps://midapty.example/u/abc\n1️⃣ Abra el enlace\n2️⃣ Toque «Mi ubicación» y permita\n3️⃣ Escriba su número de casa";
     expect(limpiarForma(frase, [frase])).toBe(frase);
     // Copiada con espacios de más también: se compara sin ellos.
     expect(limpiarForma("📍 Hola 🙌🏻\n3️⃣  Escriba su número de casa ", [frase])).toBe("📍 Hola\n3️⃣ Escriba su número de casa");

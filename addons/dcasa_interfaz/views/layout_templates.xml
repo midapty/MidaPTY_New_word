@@ -6,7 +6,7 @@
         usa este. Si la empresa subió su logo o su ícono (Ajustes › Marca del panel), la página del panel pone el suyo
         en x_icon (abajo, webclient_icono_dcasa).
     -->
-    <template id="layout_favicon_dcasa" inherit_id="web.layout" name="Tommalo: favicon del panel">
+    <template id="layout_favicon_dcasa" inherit_id="web.layout" name="dcasa: favicon del panel">
         <xpath expr="//link[@rel='shortcut icon']" position="attributes">
             <attribute name="t-att-href">x_icon or '/dcasa_base/static/img/icono/logo-192.png'</attribute>
             <attribute name="type">image/png</attribute>
@@ -22,7 +22,7 @@
          entonces la página sale exactamente como antes (los mismos enlaces). Si la empresa puso sus colores, en lugar de
          la hoja de Odoo se enlaza la misma hoja pintada con ellos (controllers/marca.py); si subió logo o ícono, el
          favicon y el ícono del iPhone salen de ahí. -->
-    <template id="webclient_icono_dcasa" inherit_id="web.webclient_bootstrap" name="Tommalo: ícono y color del panel">
+    <template id="webclient_icono_dcasa" inherit_id="web.webclient_bootstrap" name="dcasa: ícono y color del panel">
         <xpath expr="//t[@t-set='head_web']" position="before">
             <t t-set="dcasa_marca" t-value="request.env.company._dcasa_panel_pagina(color_scheme)"/>
             <t t-if="dcasa_marca.get('favicon')" t-set="x_icon" t-value="dcasa_marca['favicon']"/>
@@ -51,6 +51,6 @@
     <!-- Nombre de la app instalable (por defecto «Odoo»). -->
     <record id="web_app_name" model="ir.config_parameter">
         <field name="key">web.web_app_name</field>
-        <field name="value">Tommalo</field>
+        <field name="value">Mi negocio</field>
     </record>
 </odoo>

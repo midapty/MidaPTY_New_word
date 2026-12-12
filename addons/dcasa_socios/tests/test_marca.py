@@ -44,29 +44,30 @@ class TestMarcaSocios(HttpCase):
     def test_socios_dice_tus_puntos_con_el_nombre_de_la_tienda(self):
         html = self.url_open('/socios').text
         self.assertIn('Tus puntos', html, 'lo mira el CI')
-        self.assertIn('Tus puntos Tommalo', html)
+        self.assertIn('Tus puntos ' + self.env['website'].search([], limit=1).name, html)
         for de_origen in ("Tus puntos D'CASA", 'Tus puntos D&#39;CASA', 'Socios D’CASA', "compraste en D'CASA"):
             self.assertNotIn(de_origen, html)
 
     def test_el_nombre_del_modulo_no_es_el_de_la_plantilla_de_origen(self):
         modulo = self.env['ir.module.module'].search([('name', '=', MODULO.name)])
-        self.assertTrue(modulo.shortdesc.startswith('Tommalo — '), modulo.shortdesc)
+        self.assertTrue(modulo.shortdesc.startswith('Socios'), modulo.shortdesc)
+        self.assertNotIn('ommalo', modulo.shortdesc + (modulo.summary or ''))
         self.assertNotIn("D'CASA", modulo.shortdesc + (modulo.summary or ''))
 
     def test_nada_de_lo_que_se_ve_dice_d_casa(self):
-        """El nombre de la empresa donde el texto se arma en el código; «Tommalo» en las etiquetas fijas."""
+        """El nombre de la empresa donde el texto se arma en el código; nada del negocio en las etiquetas fijas."""
         empresa = self.env.company.name
-        self.assertEqual(dict(TIPOS_VENDEDOR)['empleado'], 'Empleado de Tommalo')
+        self.assertEqual(dict(TIPOS_VENDEDOR)['empleado'], 'Empleado del negocio')
         self.assertEqual(self.env.ref('dcasa_socios.product_premio_canje').name,
-                         'Premio del programa Socios Tommalo')
+                         'Premio del programa Socios')
         self.assertEqual(self.env.ref('dcasa_socios.ir_cron_programa_socios').name,
                          'Socios: vencer canjes y regalos de cumpleaños')
         self.assertTrue(self.env['dcasa.premio']._fields['costo'].help.startswith(
             'Lo que de verdad le cuesta a la tienda.'))
         self.assertEqual(mensaje_del_correo(self.env, 'ventas@ejemplo.com', 'equipo'),
                          f'Ese correo es de {empresa} o de alguien del equipo: escribe el del cliente.')
-        for vista, pestana in (('dcasa_socios.view_partner_form_dcasa_socios', 'Socio Tommalo'),
-                               ('dcasa_socios.view_partner_form_dcasa_vendedores', 'Vendedor Tommalo')):
+        for vista, pestana in (('dcasa_socios.view_partner_form_dcasa_socios', 'Socio'),
+                               ('dcasa_socios.view_partner_form_dcasa_vendedores', 'Vendedor')):
             arco = self.env.ref(vista).arch
             self.assertIn(f'string="{pestana}"', arco)
             self.assertNotIn("D'CASA", arco)

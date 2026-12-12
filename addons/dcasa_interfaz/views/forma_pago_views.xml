@@ -103,4 +103,56 @@
             </filter>
         </field>
     </record>
+
+    <!-- ====================================================================================================================
+         Facturas, estilo Shopify (2026-12-12): pestañas con conteo (js/filtros_rapidos.js › DcasaPestanas) e insignias
+         de un solo tono por estado (scss/insignias.scss). Las pestañas solo salen en la lista de facturas de CLIENTES
+         (el código mira default_move_type); las vistas de proveedor las heredan ocultas y no las usan.
+         ==================================================================================================================== -->
+    <record id="account_move_search_dcasa_pestanas" model="ir.ui.view">
+        <field name="name">account.move.search.dcasa.pestanas</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_invoice_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="before">
+                <separator/>
+                <filter name="dcasa_tab_por_pagar" string="Por pagar" invisible="1"
+                        domain="[('state', '=', 'posted'), ('payment_state', 'in', ('not_paid', 'partial')), ('move_type', '!=', 'entry')]"/>
+                <filter name="dcasa_tab_pagadas" string="Pagadas" invisible="1"
+                        domain="[('state', '=', 'posted'), ('payment_state', 'in', ('paid', 'in_payment'))]"/>
+                <filter name="dcasa_tab_con_abono" string="Con abono" invisible="1"
+                        domain="[('state', '=', 'posted'), ('payment_state', '=', 'partial')]"/>
+                <filter name="dcasa_tab_vencidas" string="Vencidas" invisible="1"
+                        domain="[('state', '=', 'posted'), ('payment_state', 'in', ('not_paid', 'partial')), ('invoice_date_due', '&lt;', 'today'), ('move_type', '!=', 'entry')]"/>
+                <filter name="dcasa_tab_borradores" string="Borradores" invisible="1"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="dcasa_tab_canceladas" string="Canceladas" invisible="1"
+                        domain="[('state', '=', 'cancel')]"/>
+                <filter name="dcasa_tab_devueltas" string="Devueltas" invisible="1"
+                        domain="[('state', '=', 'posted'), ('reversal_move_ids', '!=', False)]"/>
+                <filter name="dcasa_tab_web" string="De la web" invisible="1"
+                        domain="[('dcasa_origen', '=', 'web')]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="account_move_list_dcasa_insignias" model="ir.ui.view">
+        <field name="name">account.move.list.dcasa.insignias</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="arch" type="xml">
+            <field name="status_in_payment" position="attributes">
+                <attribute name="decoration-info"/>
+                <attribute name="decoration-danger">status_in_payment in ('blocked', 'cancel')</attribute>
+                <attribute name="decoration-muted">status_in_payment in ('draft', 'reversed')</attribute>
+                <attribute name="decoration-warning">status_in_payment in ('posted', 'sent', 'partial')</attribute>
+                <attribute name="decoration-success">status_in_payment in ('in_payment', 'paid')</attribute>
+            </field>
+            <field name="move_sent_values" position="attributes">
+                <attribute name="decoration-danger"/>
+                <attribute name="decoration-muted">move_sent_values == 'not_sent'</attribute>
+            </field>
+        </field>
+    </record>
 </odoo>

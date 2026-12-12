@@ -71,7 +71,7 @@ function leerWrangler(): Record<string, any> {
 describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
   it("al navegador le da una página que se recarga sola, con Retry-After y sin caché", async () => {
     const res = respuestaArrancando(
-      new Request("https://tommalo.example/shop", { headers: { Accept: "text/html" } }),
+      new Request("https://midapty.example/shop", { headers: { Accept: "text/html" } }),
       15,
       { NEGOCIO_NOMBRE: "MidaPTY" },
     );
@@ -86,7 +86,7 @@ describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
     expect(html).not.toContain("wa.me");
     expect(html).not.toMatch(/D'CASA|Baby Caleb|6000/);
     expect(html).not.toMatch(/gradient/i);
-    // Marca Tommalo (docs/MARCA_TOMMALO.md, 2026-11-19): crema, letra navy, botón naranja con letra navy; nada del
+    // Marca Tommalo (docs/MARCA_MIDAPTY.md, 2026-11-19): crema, letra navy, botón naranja con letra navy; nada del
     // azul, del amarillo ni de las letras de la tienda.
     expect(html).toContain("background:#FAFAFA");
     expect(html).toMatch(/background:#D4D4D4;color:#262626/);
@@ -95,7 +95,7 @@ describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
 
   it("a Brian, Telegram o un POST le da texto plano", async () => {
     const res = respuestaArrancando(
-      new Request("https://tommalo.example/brian/mcp", { method: "POST", body: "{}" }),
+      new Request("https://midapty.example/brian/mcp", { method: "POST", body: "{}" }),
       15,
       { NEGOCIO_NOMBRE: "MidaPTY" },
     );
@@ -107,7 +107,7 @@ describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
 
   it("si Odoo está listo reenvía sin arrancar nada", async () => {
     const arrancar = vi.fn(async () => {});
-    const res = await servirConArranque(new Request("https://tommalo.example/"), {
+    const res = await servirConArranque(new Request("https://midapty.example/"), {
       listo: async () => true,
       arrancar,
       reenviar: async () => new Response("odoo"),
@@ -117,7 +117,7 @@ describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
   });
 
   it("si arranca rápido, la visita espera y recibe la página", async () => {
-    const res = await servirConArranque(new Request("https://tommalo.example/"), {
+    const res = await servirConArranque(new Request("https://midapty.example/"), {
       listo: async () => false,
       arrancar: async () => {},
       reenviar: async () => new Response("odoo"),
@@ -129,7 +129,7 @@ describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
     const reenviar = vi.fn();
     const arrancar = vi.fn(() => new Promise<void>(() => {})); // restaurando desde R2…
     const res = await servirConArranque(
-      new Request("https://tommalo.example/", { headers: { Accept: "text/html" } }),
+      new Request("https://midapty.example/", { headers: { Accept: "text/html" } }),
       { listo: async () => false, arrancar, reenviar, esperar: async () => {} },
     );
     expect(res.status).toBe(503);
@@ -138,8 +138,30 @@ describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
     expect(reenviar).not.toHaveBeenCalled();
   });
 
+  it("los dos 503 amables de servirConArranque dicen el nombre del negocio de `env` (no uno fijo)", async () => {
+    const errores = vi.spyOn(console, "error").mockImplementation(() => {});
+    const pide = () => new Request("https://midapty.example/", { headers: { Accept: "text/plain" } });
+    const lento = await servirConArranque(pide(), {
+      listo: async () => false,
+      arrancar: () => new Promise<void>(() => {}),
+      reenviar: vi.fn(),
+      esperar: async () => {},
+      env: { NEGOCIO_NOMBRE: "Zeta" },
+    });
+    expect(await lento.text()).toBe("Zeta está arrancando. Vuelve a intentar en 15 segundos.\n");
+    const sinSecretos = await servirConArranque(pide(), {
+      listo: async () => false,
+      arrancar: vi.fn(async () => {}),
+      reenviar: vi.fn(),
+      faltantes: () => ["R2_ACCESS_KEY_ID"],
+      env: { NEGOCIO_NOMBRE: "Zeta" },
+    });
+    expect(await sinSecretos.text()).toBe("Zeta está arrancando. Vuelve a intentar en 60 segundos.\n");
+    errores.mockRestore();
+  });
+
   it("si el arranque falla, también es 503 amable (no 500)", async () => {
-    const res = await servirConArranque(new Request("https://tommalo.example/"), {
+    const res = await servirConArranque(new Request("https://midapty.example/"), {
       listo: async () => false,
       arrancar: async () => {
         throw new Error("pgbackrest restore falló");
@@ -153,7 +175,7 @@ describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
   it("sin secretos de R2 no enciende el contenedor (no crearía una base vacía)", async () => {
     const arrancar = vi.fn(async () => {});
     const errores = vi.spyOn(console, "error").mockImplementation(() => {});
-    const res = await servirConArranque(new Request("https://tommalo.example/"), {
+    const res = await servirConArranque(new Request("https://midapty.example/"), {
       listo: async () => false,
       arrancar,
       reenviar: vi.fn(),
@@ -167,7 +189,7 @@ describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
 
   it("si el Durable Object falla al reenviar, el borde responde 503 amable", async () => {
     const errores = vi.spyOn(console, "error").mockImplementation(() => {});
-    const res = await handleRequest(new Request("https://tommalo.example/shop"), {
+    const res = await handleRequest(new Request("https://midapty.example/shop"), {
       forward: async () => {
         throw new Error("Durable Object reset because its code was updated");
       },
@@ -181,7 +203,7 @@ describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
 describe("/__edge/health combinado con la salud de Odoo", () => {
   const pedir = (salud: () => Promise<SaludContenedor>) => {
     const forward = vi.fn();
-    return { forward, res: handleRequest(new Request("https://tommalo.example/__edge/health"), { forward, salud }) };
+    return { forward, res: handleRequest(new Request("https://midapty.example/__edge/health"), { forward, salud }) };
   };
 
   it("200 solo si /dcasa/salud responde bien", async () => {
@@ -228,7 +250,7 @@ describe("respaldo diario (cron) y a mano (token)", () => {
   const pedir = (init: RequestInit, token: string | undefined, resultado = ok) => {
     const respaldar = vi.fn(async () => resultado);
     const forward = vi.fn();
-    const res = handleRequest(new Request("https://tommalo.example/__edge/respaldo", init), {
+    const res = handleRequest(new Request("https://midapty.example/__edge/respaldo", init), {
       forward,
       respaldo: { token, respaldar },
     });
@@ -298,9 +320,9 @@ describe("respaldo diario (cron) y a mano (token)", () => {
   });
 
   it("/__edge/* es del borde: rutas desconocidas no van a Odoo", async () => {
-    expect(route(new URL("https://tommalo.example/__edge/respaldo"), "POST")).toEqual({ kind: "respaldo" });
-    expect(route(new URL("https://tommalo.example/__edge/otra"), "GET")).toEqual({ kind: "blocked" });
-    expect(route(new URL("https://tommalo.example/%5F%5Fedge/otra"), "GET")).toEqual({ kind: "blocked" });
+    expect(route(new URL("https://midapty.example/__edge/respaldo"), "POST")).toEqual({ kind: "respaldo" });
+    expect(route(new URL("https://midapty.example/__edge/otra"), "GET")).toEqual({ kind: "blocked" });
+    expect(route(new URL("https://midapty.example/%5F%5Fedge/otra"), "GET")).toEqual({ kind: "blocked" });
   });
 });
 

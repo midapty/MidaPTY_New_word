@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Revisa Google Analytics en un sitio de verdad, con Playwright (docs/ANALITICA.md).
 //
-//   NODE_PATH=/opt/node-tools/node_modules node scripts/verificar_analytics.mjs https://tommalo.example
+//   NODE_PATH=/opt/node-tools/node_modules node scripts/verificar_analytics.mjs https://midapty.example
 //   NODE_PATH=... node scripts/verificar_analytics.mjs http://localhost:8306 --simulado   (sin tocar a Google)
 //
 // Con --simulado la petición a googletagmanager.com se contesta con un gtag.js vacío y a google-analytics.com con

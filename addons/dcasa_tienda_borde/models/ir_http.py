@@ -3,15 +3,15 @@
 El Worker (edge/src/tienda/paginas.ts) guarda la página que Odoo dibuja para un visitante anónimo
 y se la sirve a los anónimos. Dos piezas de Odoo lo hacen seguro:
 
-* **Cookie ``dcasa_personal``.** Odoo pone ``session_id`` a TODO visitante (incluso anónimo, ver
+* **Cookie ``tienda_personal``.** Odoo pone ``session_id`` a TODO visitante (incluso anónimo, ver
   ``Request._save_session``), así que esa cookie no distingue nada. Al final de cada respuesta se
   mira la sesión: si tiene usuario, carrito, lista de deseos, sesión de socio o cualquier dato que
-  no esté en ``CLAVES_NEUTRAS``, se pone ``dcasa_personal=1``; si ya no (cerró sesión, expiró), se
+  no esté en ``CLAVES_NEUTRAS``, se pone ``tienda_personal=1``; si ya no (cerró sesión, expiró), se
   borra. Con esa cookie el borde no sirve nada guardado: la petición va a Odoo.
 * **Certificado de página anónima.** El borde pide la página a guardar sin cookies y con la
-  cabecera ``X-Dcasa-Borde: <TIENDA_FEED_TOKEN>``. Con el secreto correcto, Odoo no guarda la
+  cabecera ``X-Tienda-Borde: <TIENDA_FEED_TOKEN>``. Con el secreto correcto, Odoo no guarda la
   sesión ni pone cookies (ni ``session_id`` ni ``frontend_lang``) y, si de verdad la dibujó para el
-  usuario público sin nada propio, responde ``X-Dcasa-Borde: anonimo``. Sin esa marca el borde no
+  usuario público sin nada propio, responde ``X-Tienda-Borde: anonimo``. Sin esa marca el borde no
   guarda la respuesta.
 """
 from odoo import models
@@ -19,9 +19,12 @@ from odoo.http import get_session_max_inactivity, request
 
 from .pendiente import token_valido
 
-CABECERA_BORDE = 'X-Dcasa-Borde'
+CABECERA_BORDE = 'X-Tienda-Borde'
 MARCA_ANONIMO = 'anonimo'
-COOKIE_PERSONAL = 'dcasa_personal'
+COOKIE_PERSONAL = 'tienda_personal'
+# El nombre de antes del cambio a nombres neutros: quien aún la trae se la lleva de vuelta (se borra) y, si su sesión es
+# personal, recibe la nueva en esta misma respuesta.
+COOKIE_PERSONAL_ANTERIOR = 'dcasa_personal'
 
 # Datos de sesión que NO hacen distinta la página pública: los de toda sesión de Odoo, los que
 # website_sale calcula igual para cualquier anónimo (tarifa y posición fiscal por defecto), el
@@ -72,6 +75,9 @@ class IrHttp(models.AbstractModel):
             return  # ruta sin sesión (save_session=False, p. ej. /dcasa/salud): no se toca ninguna cookie
         personal = sesion_personal(request.session)
         tiene = bool(request.httprequest.cookies.get(COOKIE_PERSONAL))
+        if request.httprequest.cookies.get(COOKIE_PERSONAL_ANTERIOR):
+            response.set_cookie(COOKIE_PERSONAL_ANTERIOR, '', max_age=0, httponly=True, samesite='Lax',
+                                secure=request.httprequest.scheme == 'https')
         # Con sesión propia se renueva en cada respuesta (como la sesión, que Odoo rota cada 3 h):
         # si solo se pusiera una vez, vencería a los 7 días con la sesión aún viva y el borde le
         # serviría la página anónima a quien tiene carrito o usuario.

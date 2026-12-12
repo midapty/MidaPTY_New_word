@@ -36,7 +36,7 @@ _MEMO = '_dcasa_hero_carrusel'
 SEGUNDOS_HERO_FABRICA = 3.0
 SEGUNDOS_HERO_MINIMO = 2.0
 SEGUNDOS_HERO_MAXIMO = 15.0
-# Productos con que nace el carrusel, por su código público («DC-…», el que sale en la ficha), en este orden. Vacío
+# Productos con que nace el carrusel, por su código público («MP-…», el que sale en la ficha), en este orden. Vacío
 # en la base de Tommalo: Gerencia elige y ordena los suyos en Sitio web › Carrusel de la portada. Nace UNA sola vez
 # (``_dcasa_sembrar``); lo que no exista en la base se salta.
 CARRUSEL_INICIAL = ()
@@ -123,7 +123,7 @@ class DcasaPortadaDiapositiva(models.Model):
                 Diapositiva.create({'website_id': sitio.id, 'product_tmpl_id': producto.id, 'sequence': orden * 10})
                 creadas += 1
         Param.set_param(PARAM_SEMBRADO, fields.Datetime.to_string(fields.Datetime.now()))
-        _logger.info("Tommalo portada: carrusel sembrado con %s diapositiva(s) (%s de %s productos encontrados).",
+        _logger.info("Portada: carrusel sembrado con %s diapositiva(s) (%s de %s productos encontrados).",
                      creadas, len(productos), len(CARRUSEL_INICIAL))
         return creadas
 

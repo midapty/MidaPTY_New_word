@@ -1,18 +1,17 @@
 {
-    'name': "Tommalo — Equipo",
+    'name': "Equipo",
     'summary': "El equipo en Odoo: ícono de marca para Empleados (el esquema de organización llegará después)",
     'description': """
 Lo que toca a las personas del equipo (Empleados) y no es de nómina ni de ventas:
 
-* El menú «Empleados» deja el ícono a colores de Odoo por uno azul Tommalo con trazo blanco, y solo lo ven Gerencia,
+* El menú «Empleados» deja el ícono a colores de Odoo por uno azul de la tienda con trazo blanco, y solo lo ven Gerencia,
   administradores, contabilidad y quien administra al personal (la Vendedora no).
 * Aquí vivirá el esquema de organización del equipo cuando la dueña lo defina. Las personas y sus datos se
   crean y se cambian dentro de Odoo, como cualquier ficha; nada de eso se guarda en el repositorio.
 """,
     'version': '19.0.2.0.0',
     'category': 'Human Resources',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'hr'],
     'data': [

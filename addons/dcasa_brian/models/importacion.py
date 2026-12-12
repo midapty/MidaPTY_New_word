@@ -143,7 +143,7 @@ class BrianImportacion(models.Model):
     def _proponer(self, adjunto, hoja=None, columna_precio=None, modo_itbms='mas_itbms'):
         """Crea el borrador a partir de un ``ir.attachment`` ya validado por quien llama."""
         if modo_itbms not in dict(MODOS_ITBMS):
-            raise BrianError('modo_itbms debe ser «mas_itbms» (precio sin ITBMS, el de Tommalo) o «incluido».')
+            raise BrianError('modo_itbms debe ser «mas_itbms» (precio sin ITBMS, el de la tienda) o «incluido».')
         crudo = adjunto.sudo().raw or b''
         try:
             tabla = lector.leer_tabla(crudo, hoja=hoja, columna_precio=columna_precio)

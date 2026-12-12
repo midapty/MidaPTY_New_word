@@ -140,8 +140,8 @@ class TestEscanerDocumentos(BarrasCommon):
             r = self.Barras.buscar(texto)
             self.assertEqual((r['resultado'], r['forma'], r['productos'][0]['id']),
                              ('ok', forma, self.lampara.id), texto)
-        self.zapatera.barcode = 'DC0001'
-        self.assertEqual(self.Barras.buscar('DC0001')['productos'][0]['id'], self.zapatera.id)
+        self.zapatera.barcode = 'MP0001'
+        self.assertEqual(self.Barras.buscar('MP0001')['productos'][0]['id'], self.zapatera.id)
         self.assertEqual(self.Barras.buscar('')['resultado'], 'vacio')
         self.assertEqual(self.Barras.buscar('NO-EXISTE-999')['resultado'], 'no_encontrado')
 
@@ -161,5 +161,5 @@ class TestEscanerDocumentos(BarrasCommon):
             gerencia.asignar_etiqueta(f'{BASE}/doc/COT/{self.pedido.name}', self.lampara.id)
         self.assertFalse(self.lampara.barcode)
         with self.assertRaises(UserError):
-            gerencia.etiqueta('DC9999 con espacio')
-        self.assertEqual(gerencia.etiqueta('DC9999')['estado'], 'libre')
+            gerencia.etiqueta('MP9999 con espacio')
+        self.assertEqual(gerencia.etiqueta('MP9999')['estado'], 'libre')

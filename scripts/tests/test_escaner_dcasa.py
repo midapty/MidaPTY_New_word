@@ -37,6 +37,13 @@ class EscanerTest(unittest.TestCase):
         self.assertEqual(codigo, 1)
         self.assertIn('addons/x/models/a.py:1', salida)
 
+    def test_encuentra_el_nombre_con_el_apostrofe_escapado_y_tommalo(self):
+        escapado = MOLDE.replace("'", "\\'")
+        self.escribir('addons/x/models/a.py', f"TEXTO = '{escapado}'\n")
+        self.assertEqual(correr(self.raiz, '--ejecucion', '--permitidos', self.permitidos)[0], 1)
+        self.escribir('addons/x/models/a.py', 'TEXTO = "Hola, somos ' + 'To' + 'mmalo"\n')
+        self.assertEqual(correr(self.raiz, '--ejecucion', '--permitidos', self.permitidos)[0], 1)
+
     def test_ignora_identificadores_tecnicos_y_variables(self):
         self.escribir('addons/x/models/a.py',
                       "from odoo.addons.dcasa_base import x\nif casa.mismo_telefono(1):\n    y = 'X-Dcasa-Correo'\n")

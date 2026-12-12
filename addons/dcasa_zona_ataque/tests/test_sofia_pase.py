@@ -207,7 +207,7 @@ class TestSofiaPasaALaZona(ZaCase):
                          if f['partner_id'] == partner.id])
         # Y sale con el nombre de la vendedora original, no con el de la persona
         texto = self.Sofia._texto(propuestas, self.persona)
-        self.assertIn('Soy Hillary de D', texto)
+        self.assertIn(f"Soy Hillary de {self.env['dcasa.juan.ajustes'].obtener().nombre_publico}", texto)
 
     def test_lo_demas_que_sofia_le_proponia_a_la_vendedora_de_ese_cliente_ya_no_sale(self):
         partner, conv, lead = self.cliente('Sin Vence', '61006020', horas=30)

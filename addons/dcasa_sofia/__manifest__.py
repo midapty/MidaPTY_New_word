@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Sofía, la asistente del CRM",
+    'name': "Sofía, la asistente del CRM",
     'summary': 'Revisa el CRM con un botón y cada mañana, y propone a quién escribirle, qué repartir y qué datos pedir',
     'description': """
 Sofía es la asistente del CRM (como Brian lo es del administrador). No cambia nada por su cuenta: revisa el CRM con el
@@ -15,8 +15,7 @@ Ver docs/SOFIA.md.
 """,
     'version': '19.0.1.2.0',
     'category': 'Sales/CRM',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_conversaciones', 'dcasa_contactos', 'sale_crm'],
     'data': [

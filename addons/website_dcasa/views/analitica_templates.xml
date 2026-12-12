@@ -11,7 +11,7 @@
          cuando la persona acepta. Con el ID vacío no se dibuja nada.
          =================================================================== -->
 
-    <template id="layout_analitica" inherit_id="website.layout" name="D'CASA: Google Analytics (atributo del layout)">
+    <template id="layout_analitica" inherit_id="website.layout" name="dcasa: Google Analytics (atributo del layout)">
         <!-- Lo nativo de Odoo: la etiqueta que se descarga sin permiso y su configuración. -->
         <xpath expr="//script[@id='tracking_code']" position="replace"/>
         <xpath expr="//script[@id='tracking_code_config']" position="replace"/>
@@ -19,14 +19,14 @@
             <attribute name="t-att-data-dcasa-ga">website._dcasa_analitica_html() if website else None</attribute>
         </xpath>
         <!-- Páginas con datos de la persona en la dirección o a la vista: sin medición y, con la medición encendida,
-             la página siguiente solo recibe «vino de tommalo.example», nunca esa dirección. -->
+             la página siguiente solo recibe «vino de midapty.example», nunca esa dirección. -->
         <xpath expr="//head/*[1]" position="before">
             <meta t-if="website and website._dcasa_analitica_referer_corto()" name="referrer" content="origin"/>
         </xpath>
     </template>
 
     <!-- El aviso de cookies dice, aparte de lo de Meta, que se mide con Google Analytics (solo con el ID puesto). -->
-    <template id="aviso_cookies_analitica" inherit_id="website.cookies_bar" name="D'CASA: aviso de cookies, Google Analytics">
+    <template id="aviso_cookies_analitica" inherit_id="website.cookies_bar" name="dcasa: aviso de cookies, Google Analytics">
         <xpath expr="//span[hasclass('pe-1')]" position="after">
             <span t-if="website._dcasa_analitica_clave()" class="o_dcasa_aviso_analitica">Si aceptas, también medimos
                 las visitas con Google Analytics, sin tu nombre, correo ni celular.</span>

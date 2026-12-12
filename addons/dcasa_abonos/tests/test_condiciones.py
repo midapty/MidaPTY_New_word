@@ -4,7 +4,7 @@ Lo pidió la dueña (16 oct 2026): imprimir la hoja de condiciones que la tienda
 con la marca de las facturas, con el código del producto. Lo que se comprueba:
 
 * El texto inicial es la hoja transcrita, se escribe una sola vez y no pisa lo que el administrador cambie o borre.
-* El informe trae las dos copias, el código público (DC-…) en la del cliente y la referencia del proveedor SOLO en la
+* El informe trae las dos copias, el código público (MP-…) en la del cliente y la referencia del proveedor SOLO en la
   de la empresa; las fechas, el total, lo abonado y el saldo salen de ``_dcasa_estado_abono``.
 * Vacío, no se imprime; sin pagos (o si no es una factura de cliente publicada), un error que se entiende.
 * Cada copia cabe en UNA hoja (comprobado con el PDF de verdad): con muchos productos solo se achica la tabla; en una
@@ -66,25 +66,32 @@ def foto_de_la_contabilidad(env):
     )
 
 
+# DATOS DE PRUEBA: la tienda NO trae texto de condiciones (nacen vacías, las escribe la dueña con su
+# abogado). Estas seis condiciones solo sirven para probar la hoja, el largo y el orden; no son una política de nadie.
+TEXTO_DE_PRUEBA = '\n'.join([
+    'Condición de prueba uno.',
+    'Condición de prueba dos.',
+    'Condición de prueba tres.',
+    'Condición de prueba cuatro.',
+    'Condición de prueba cinco.',
+    'Condición de prueba seis.',
+])
+
+
 @tagged('post_install', '-at_install')
 class TestCondicionesSinBase(BaseCase):
     """Las funciones puras: el texto inicial y cómo se lee lo que escribe la dueña."""
 
-    def test_el_texto_inicial_es_la_hoja_de_la_tienda(self):
-        lista = condiciones.lista_de_condiciones(condiciones.CONDICIONES_INICIALES)
-        self.assertEqual(len(lista), 6)
-        self.assertEqual(lista[0], 'Deberá presentar la factura original para poder retirar la mercancía abonada.')
-        self.assertEqual(lista[1], 'Los artículos abonados no podrán ser cambiados por ningún otro artículo.')
-        self.assertIn('se le penalizará con el 10% del valor total de la factura', lista[2])
-        self.assertIn('en un periodo de tiempo no mayor a 3 meses', lista[3])
-        self.assertIn('recargo sobre el valor de la factura del 15%', lista[4])
-        self.assertEqual(lista[5], 'No hay devolución de dinero.')
+    def test_las_condiciones_nacen_vacias_y_sin_cifras_de_otra_tienda(self):
+        self.assertEqual(condiciones.CONDICIONES_INICIALES, '')
+        self.assertEqual(condiciones.lista_de_condiciones(condiciones.CONDICIONES_INICIALES), [])
+        self.assertEqual(len(condiciones.lista_de_condiciones(TEXTO_DE_PRUEBA)), 6)
         self.assertEqual(condiciones.TITULO_POR_DEFECTO, 'Condiciones de abono')
 
     def test_lo_que_esta_en_oferta_tambien_se_abona(self):
         """Decisión de la dueña (2026-12-09): la hoja ya no dice que no se abona lo que está en oferta, en promoción o
         con descuento."""
-        texto = condiciones.CONDICIONES_INICIALES.lower()
+        texto = TEXTO_DE_PRUEBA.lower()
         for palabra in ('oferta', 'promoci', 'descuento'):
             self.assertNotIn(palabra, texto)
 
@@ -101,7 +108,7 @@ class TestCondicionesSinBase(BaseCase):
         for propio in ('Mi condición propia.', 'no podrá abonarse mercancía en ofertas.', '', None,
                        'Se abona lo que está en oferta.\n'):
             self.assertEqual(quitar(propio), propio)
-        self.assertEqual(quitar(condiciones.CONDICIONES_INICIALES), condiciones.CONDICIONES_INICIALES)
+        self.assertEqual(quitar(TEXTO_DE_PRUEBA), TEXTO_DE_PRUEBA)
 
     def test_una_condicion_por_renglon_y_sin_el_numero_escrito_a_mano(self):
         self.assertEqual(condiciones.lista_de_condiciones('1) Uno\n\n  2. Dos  \n3 - Tres\n4: Cuatro\nCinco'),
@@ -125,7 +132,7 @@ class TestCondicionesSinBase(BaseCase):
         """Pocos productos: tal cual. Muchos: solo la tabla se achica lo justo. Factura enorme: la lista se corta a la
         escala mínima (y la hoja dice cuántos faltan). Lo medido en el PDF real está en ``TestCondicionesEnPdf``."""
         ajuste = condiciones.ajuste_a_una_hoja
-        iniciales = condiciones.lista_de_condiciones(condiciones.CONDICIONES_INICIALES)
+        iniciales = condiciones.lista_de_condiciones(TEXTO_DE_PRUEBA)
         largo = 'JUEGO DE SALA MODULAR 1 PIEZAS EN TELA ANTIMANCHAS COLOR GRIS OSCURO CON COJINES Y PATAS DE MADERA'
         self.assertEqual(ajuste(['JABON IMPERIAL TWIN', 'LÁMPARA GRANDE GREY CON ESTANTES'], iniciales), (1.0, 2))
         self.assertEqual(ajuste([], iniciales), (1.0, 0))
@@ -156,7 +163,7 @@ class TestCondicionesSinBase(BaseCase):
         self.assertEqual(condiciones.renglones('a' * 112, condiciones.LETRAS_POR_RENGLON_CONDICION), 2)
 
     def test_aviso_si_las_condiciones_no_dejan_lugar(self):
-        self.assertFalse(condiciones.demasiado_largas(condiciones.lista_de_condiciones(condiciones.CONDICIONES_INICIALES)))
+        self.assertFalse(condiciones.demasiado_largas(condiciones.lista_de_condiciones(TEXTO_DE_PRUEBA)))
         self.assertFalse(condiciones.demasiado_largas([]))
         self.assertTrue(condiciones.demasiado_largas(['Una condición larguísima, repetida. ' * 12] * 8))
 
@@ -165,10 +172,9 @@ class TestCondicionesSinBase(BaseCase):
 class TestTextoInicial(TransactionCase):
     """Se escribe una vez por base y nunca pisa lo que el administrador cambie o borre."""
 
-    def test_al_instalar_quedo_la_hoja_de_la_tienda(self):
+    def test_al_instalar_las_condiciones_quedan_pendientes(self):
         empresa = self.env.ref('base.main_company')
-        self.assertEqual(empresa.dcasa_abono_condiciones, condiciones.CONDICIONES_INICIALES)
-        self.assertTrue(self.env['ir.config_parameter'].sudo().get_param(CONDICIONES_PUESTAS))
+        self.assertFalse(empresa.dcasa_abono_condiciones, 'PENDIENTE: la escribe la dueña, no se instala ninguna')
         self.assertFalse(empresa.dcasa_abono_condiciones_titulo, 'el título vacío imprime «Condiciones de abono»')
         self.assertEqual(empresa._dcasa_abono_condiciones_titulo(), 'Condiciones de abono')
 
@@ -186,8 +192,7 @@ class TestTextoInicial(TransactionCase):
         param.set_param(CONDICIONES_PUESTAS, False)
         Empresa._dcasa_abonos_poner_condiciones_iniciales()
         self.assertEqual(empresa.dcasa_abono_condiciones, 'Mi condición propia.')
-        self.assertEqual(otra.dcasa_abono_condiciones, condiciones.CONDICIONES_INICIALES)
-        self.assertTrue(param.get_param(CONDICIONES_PUESTAS))
+        self.assertFalse(otra.dcasa_abono_condiciones, 'ya no se instala ningún texto en las empresas vacías')
 
         # Borrado a propósito (para no imprimir la hoja): sigue vacío.
         empresa.dcasa_abono_condiciones = False
@@ -204,26 +209,43 @@ class TestTextoInicial(TransactionCase):
         mig = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mig)
         frase = 'No podrá abonarse mercancía en ofertas, promociones o con descuentos.'
-        renglones = condiciones.CONDICIONES_INICIALES.split('\n')
+        renglones = TEXTO_DE_PRUEBA.split('\n')
         de_antes = '\n'.join([*renglones[:4], frase, *renglones[4:]])
         empresa = self.env.ref('base.main_company')
-        empresa.write({'dcasa_abono_condiciones': de_antes.replace('No hay devolución', 'Nunca hay devolución'),
+        empresa.write({'dcasa_abono_condiciones': de_antes.replace('Condición de prueba seis.', 'Cambiada a mano.'),
                        'dcasa_abono_condiciones_titulo': 'Condiciones del apartado'})
         propia = self.env['res.company'].create({'name': 'Empresa con texto propio (abonos)',
                                                   'dcasa_abono_condiciones': '1) Mi condición.\n2) Otra.'})
         mig.migrate(self.env.cr, '19.0.1.0.0')
         self.env.invalidate_all()
         self.assertEqual(empresa.dcasa_abono_condiciones,
-                         condiciones.CONDICIONES_INICIALES.replace('No hay devolución', 'Nunca hay devolución'),
+                         TEXTO_DE_PRUEBA.replace('Condición de prueba seis.', 'Cambiada a mano.'),
                          'solo se fue esa frase: lo que se cambió a mano sigue igual')
         self.assertEqual(empresa.dcasa_abono_condiciones_titulo, 'Condiciones del apartado')
         self.assertEqual(propia.dcasa_abono_condiciones, '1) Mi condición.\n2) Otra.')
         self.assertEqual(self.env['res.company']._dcasa_abonos_quitar_condiciones_retiradas(), 0,
                          'se puede volver a correr')
 
+    def test_la_migracion_vacia_solo_el_texto_exacto_de_otra_tienda(self):
+        import importlib.util
+
+        from odoo.tools.misc import file_path
+        spec = importlib.util.spec_from_file_location(
+            'mig_vaciar', file_path('dcasa_abonos/migrations/19.0.1.1.0/post-migrate.py'))
+        mig = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mig)
+        exacto = self.env['res.company'].create({
+            'name': 'Empresa con el texto de fábrica de antes', 'dcasa_abono_condiciones': mig.TEXTO_QUE_SE_INSTALABA})
+        cambiado = self.env['res.company'].create({
+            'name': 'Empresa con texto cambiado', 'dcasa_abono_condiciones': mig.TEXTO_QUE_SE_INSTALABA + '\nExtra.'})
+        mig.migrate(self.env.cr, '19.0.1.0.1')
+        self.env.invalidate_all()
+        self.assertFalse(exacto.dcasa_abono_condiciones)
+        self.assertTrue(cambiado.dcasa_abono_condiciones.endswith('Extra.'), 'lo que alguien cambió no se toca')
+
     def test_aviso_en_ajustes_si_el_texto_no_deja_lugar(self):
         empresa = self.env.ref('base.main_company')
-        empresa.dcasa_abono_condiciones = condiciones.CONDICIONES_INICIALES
+        empresa.dcasa_abono_condiciones = TEXTO_DE_PRUEBA
         self.assertFalse(empresa.dcasa_abono_condiciones_larga)
         empresa.dcasa_abono_condiciones = '\n'.join(['Una condición larguísima, repetida. ' * 12] * 8)
         self.assertTrue(empresa.dcasa_abono_condiciones_larga)
@@ -256,10 +278,10 @@ class TestHojaDeCondiciones(DocumentosDePrueba):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company.dcasa_abono_condiciones = condiciones.CONDICIONES_INICIALES
+        cls.company.dcasa_abono_condiciones = TEXTO_DE_PRUEBA
         cls.company.dcasa_abono_condiciones_titulo = False
 
-    def test_la_hoja_lleva_la_marca_de_tommalo(self):
+    def test_la_hoja_lleva_la_marca(self):
         """El rótulo de la copia es una pastilla naranja con la letra navy (5.56), la letra es Poppins y no queda
         nada del azul ni de Oswald de Tommalo (docs/MARCA_MIDAPTY.md)."""
         hoja = marca.css_de_los_informes(self, '/dcasa_abonos/static/src/scss/condiciones.scss')
@@ -269,7 +291,7 @@ class TestHojaDeCondiciones(DocumentosDePrueba):
         rotulo = re.search(r'\.o_dcasa_copia_rotulo\{([^}]*)\}', plano)
         self.assertTrue(rotulo, 'no encontré el estilo del rótulo de la copia')
         for regla in (f'background-color:#{marca.NARANJA}', f'color:#{marca.NAVY}', 'border-radius:999px',
-                      "font-family:'dcasapoppins'"):
+                      "font-family:'tiendapoppins'"):
             self.assertIn(regla, rotulo.group(1))
 
     def _hoja(self, factura, usuario=None):
@@ -349,7 +371,7 @@ class TestHojaDeCondiciones(DocumentosDePrueba):
                 })
                 self.assertEqual(estado['saldo'], factura.amount_residual)
                 lista = [_texto(li) for li in copia.xpath('.//div[@name="dcasa_condiciones_lista"]//li')]
-                self.assertEqual(lista, condiciones.lista_de_condiciones(condiciones.CONDICIONES_INICIALES))
+                self.assertEqual(lista, condiciones.lista_de_condiciones(TEXTO_DE_PRUEBA))
                 self.assertIn('FIRMA DEL CLIENTE', texto)
                 self.assertIn('NÚMERO DE CÉDULA', texto)
 
@@ -357,7 +379,7 @@ class TestHojaDeCondiciones(DocumentosDePrueba):
         factura = self.factura_completa(abono=100.0)
         _arbol, copias = self._hoja(factura)
         jabon, lampara = self.jabon.dcasa_codigo_publico, self.lampara.dcasa_codigo_publico
-        self.assertTrue(jabon.startswith('DC-') and lampara.startswith('DC-'))
+        self.assertTrue(jabon.startswith('MP-') and lampara.startswith('MP-'))
 
         cliente = copias['cliente']
         codigos = [_texto(td) for td in cliente.xpath('.//td[@name="dcasa_td_codigo"]')]
@@ -514,7 +536,7 @@ class TestCuadroConCondiciones(PaqueteComun):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company.dcasa_abono_condiciones = condiciones.CONDICIONES_INICIALES
+        cls.company.dcasa_abono_condiciones = TEXTO_DE_PRUEBA
         cls.company.dcasa_ofrecer_impresion_pago = True
 
     def _cuadro(self, accion):
@@ -642,7 +664,7 @@ class TestCondicionesEnPdf(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env.ref('base.main_company').dcasa_abono_condiciones = condiciones.CONDICIONES_INICIALES
+        cls.env.ref('base.main_company').dcasa_abono_condiciones = TEXTO_DE_PRUEBA
         cls.cliente = cls.env['res.partner'].create({'name': 'CLIENTE PDF CONDICIONES'})
         cls.producto = cls.env['product.product'].create({
             'name': 'ESPEJO PDF CONDICIONES', 'default_code': 'REFPDF-77', 'type': 'consu'})

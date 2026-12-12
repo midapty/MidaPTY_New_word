@@ -6,7 +6,7 @@
 
     <!-- Una ficha de contacto: nombre, identificación (Cédula/RUC con DV), teléfono,
          correo y dirección, línea por línea. Lo que no existe no se imprime. -->
-    <template id="dcasa_bloque_cliente" name="Tommalo: datos del cliente">
+    <template id="dcasa_bloque_cliente" name="dcasa: datos del cliente">
         <div class="o_dcasa_cliente" name="dcasa_cliente">
             <div t-if="titulo" class="o_dcasa_bloque_titulo" t-out="titulo"/>
             <div class="o_dcasa_cliente_nombre" t-out="partner.name if partner.parent_id and partner.type != 'contact' else partner.display_name"/>
@@ -25,7 +25,7 @@
 
     <!-- La rejilla bajo el título: Cliente | Entrega (si es otra dirección) | Datos del documento.
          Variables: partner, entrega (res.partner o vacío), facturar_a (idem), datos [(etiqueta, valor)]. -->
-    <template id="dcasa_cabecera" name="Tommalo: cliente, entrega y datos">
+    <template id="dcasa_cabecera" name="dcasa: cliente, entrega y datos">
         <div class="row o_dcasa_rejilla" name="dcasa_rejilla">
             <div class="col-4 o_dcasa_celda" name="dcasa_celda_cliente">
                 <t t-call="dcasa_invoice.dcasa_bloque_cliente"><t t-set="titulo">Cliente</t></t>
@@ -52,7 +52,7 @@
     <!-- Flete y servicios: un cuerpo de tabla aparte, en la misma tabla para que las columnas
          casen. Variables: servicios, titulo, display_discount, display_taxes, moneda,
          campo_cantidad ('quantity' / 'product_uom_qty'), campo_importe ('price_subtotal' / 'price_total'). -->
-    <template id="dcasa_lineas_servicios" name="Tommalo: flete y servicios">
+    <template id="dcasa_lineas_servicios" name="dcasa: flete y servicios">
         <tbody t-if="servicios" class="o_dcasa_servicios" name="dcasa_servicios">
             <tr class="o_dcasa_servicios_titulo">
                 <td colspan="99" t-out="titulo"/>
@@ -74,8 +74,8 @@
     </template>
 
     <!-- Garantía · Cambios y devoluciones · Términos: textos cortos que escribe la dueña en la
-         empresa (Ajustes → Empresas → pestaña Documentos Tommalo). Vacíos, no se imprimen. -->
-    <template id="dcasa_bloques_legales" name="Tommalo: garantía, cambios y términos">
+         empresa (Ajustes → Empresas → pestaña Documentos de la tienda). Vacíos, no se imprimen. -->
+    <template id="dcasa_bloques_legales" name="dcasa: garantía, cambios y términos">
         <t t-set="dcasa_legales" t-value="empresa._dcasa_bloques_legales()"/>
         <!-- El QR de uso interno (si la empresa lo enciende) va a la derecha de estos textos, en la misma franja: así no
              pide más alto en la hoja y no manda un cuadro suelto a una página nueva. Variable: qr_registro (el
@@ -97,7 +97,7 @@
 
     <!-- Reseñas en Google (2026-12-02): el QR que configuró la empresa y una frase corta. Solo en la factura de venta y
          solo si la empresa pegó su enlace (si no, no existe en el HTML). Plano, navy sobre blanco. Sin puntos. -->
-    <template id="dcasa_resena_google" name="D'CASA: reseña en Google">
+    <template id="dcasa_resena_google" name="dcasa: reseña en Google">
         <t t-set="dcasa_google" t-value="empresa._dcasa_resena_google()"/>
         <table t-if="dcasa_google" class="o_dcasa_resena_google avoid-page-break-inside" name="dcasa_resena_google">
             <tr>

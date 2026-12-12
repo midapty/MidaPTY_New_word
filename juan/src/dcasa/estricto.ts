@@ -258,7 +258,7 @@ export function hostsPermitidos(...fuentes: (string | undefined | null)[]): stri
 
 /**
  * Las direcciones del texto que NO son de un host permitido (o de uno de sus subdominios). Una palabra con puntos solo cuenta si termina en un
- * dominio de la lista, o si trae un dominio permitido adentro («tommalo.example.evil.example»: el truco de ponerle delante el dominio bueno).
+ * dominio de la lista, o si trae un dominio permitido adentro («midapty.example.evil.example»: el truco de ponerle delante el dominio bueno).
  */
 export function enlacesAjenos(textoOriginal: string, permitidos: readonly string[] = []): string[] {
   const ajenos: string[] = [];

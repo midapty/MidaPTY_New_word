@@ -1,9 +1,9 @@
 {
-    'name': "Tommalo — Factura",
-    'summary': "Formato de factura con la marca Tommalo: en español, Cédula/RUC con DV, pago real y monto en letras",
+    'name': "Factura",
+    'summary': "Formato de factura con la marca de la tienda: en español, Cédula/RUC con DV, pago real y monto en letras",
     'description': """
 Plantilla de documentos (facturas, cotizaciones, órdenes) con la identidad de
-la empresa (marca Tommalo, docs/MARCA_MIDAPTY.md): el logo con el filete
+la empresa (marca de la tienda, docs/MARCA_MIDAPTY.md): el logo con el filete
 naranja, el texto en navy, datos de la empresa con RUC y DV, pie de página que
 no se corta y la letra de la marca (Poppins, TTF de dcasa_base).
 
@@ -16,9 +16,9 @@ no se corta y la letra de la marca (Poppins, TTF de dcasa_base).
   de imitación); una parcial, lo pagado y lo que queda.
 * Abonos: mientras una factura de cliente tenga algo pagado y algo por pagar, el papel
   sale como ABONO (con su número), con el recuadro «SALDO POR PAGAR», «Pagado $X de $Y»,
-  inicio y vencimiento del abono (30 días continuos desde el primer abono, ``dcasa_invoice.abono_dias``).
+  inicio y vencimiento del abono (los días continuos desde el primer abono que fije la dueña en ``dcasa_invoice.abono_dias``; sin valor no hay vencimiento).
   La contabilidad no cambia (misma factura, pagos parciales).
-* Primer abono: al menos la mitad del total; si es menos, solo Gerencia lo registra (el asistente
+* Primer abono: al menos el mínimo que fije la dueña (``dcasa_invoice.anticipo_minimo``, fracción del total; sin valor no hay mínimo); si es menos, solo Gerencia lo registra (el asistente
   «Pagar» lo avisa). Los abonos siguientes y el pago completo son libres; la conciliación bancaria
   no se frena (deja una nota en la factura).
 * Enlaces al sitio público, nunca a localhost.
@@ -38,12 +38,11 @@ no se corta y la letra de la marca (Poppins, TTF de dcasa_base).
   cotización y la nota de entrega solo si la empresa enciende «Mostrar el código QR…» (apagado, salen exactamente
   como siempre). El equipo lo escanea y se abre ese documento en el sistema, si tiene permiso para verlo.
 * «Mostrar el código público de los productos…» (apagado de fábrica): la columna «Código» de la factura, la cotización
-  y la nota de entrega muestra DC-K7M4PX en lugar de la referencia del proveedor.
+  y la nota de entrega muestra MP-K7M4PX en lugar de la referencia del proveedor.
 """,
-    'version': '19.0.2.5.0',
+    'version': '19.0.2.7.0',
     'category': 'Accounting/Accounting',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'account', 'sale', 'stock', 'sale_stock', 'purchase'],
     'data': [

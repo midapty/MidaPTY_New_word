@@ -12,7 +12,7 @@ import {
 } from "../src/bots";
 import { handleRequest, variablesDelContenedor } from "../src/handler";
 
-const SITIO = "https://tommalo.example";
+const SITIO = "https://midapty.example";
 
 function post(ruta: string, ip = "190.1.2.3", headers: Record<string, string> = {}): Request {
   return new Request(SITIO + ruta, { method: "POST", headers: { "CF-Connecting-IP": ip, ...headers }, body: "x=1" });

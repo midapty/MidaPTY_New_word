@@ -389,7 +389,7 @@ class TestMandarPorElQrComoAgente(AgenteCierreCase):
         envio = self.ultimo_envio()
         self.assertEqual((envio['canal'], [a['tipo'] for a in envio['adjuntos']]), ('whatsapp_qr', ['documento']))
         self.assertIn(f'cotización {orden.name}', envio['texto'])
-        self.assertIn("Soy Hillary de D'CASA", envio['texto'])
+        self.assertIn("Soy Hillary de Mi negocio", envio['texto'])
         self.assertEqual((orden.state, orden.dcasa_za_caso_id), ('sent', self.caso))
         mensaje = self.env['dcasa.mensaje'].browse(datos['mensaje_id'])
         self.assertTrue(mensaje.dcasa_brian_ia, 'marcado como escrito por una IA')
@@ -458,7 +458,7 @@ class TestMandarPorElQrComoAgente(AgenteCierreCase):
                                              'partner_id': self.env.company.partner_id.id})
         error = self.mal(self.agente_zona, 'enviar_pago_por_qr', {
             'caso_id': self.caso.id, 'orden_id': orden.id, 'como': 'transferencia'})
-        self.assertIn("D'CASA ya no recibe transferencias", error)
+        self.assertIn("Mi negocio ya no recibe transferencias", error)
         self.assertNotIn('998877', error)
         self.assertFalse(self.envios())
 

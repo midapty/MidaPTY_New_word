@@ -29,16 +29,16 @@ imagen principal); en la base local los adjuntos van en la base de datos (`ir_at
 |---|---|
 | Productos en el origen / cargados | 183 / 183 |
 | Simples / con variantes | 115 / 68 (49 con dos opciones, 19 con una) |
-| Variantes vendibles (activas) | 713 (115 simples + 598 de los 68 con variantes) |
-| Variantes archivadas (combinación que falta en el origen, no se vende) | 1 (producto 12301) |
+| Variantes vendibles (activas) | 711 (de 713 + 1 combinación faltante = 714 posibles) |
+| Variantes archivadas, no vendibles | 3: 1 combinación que falta en el origen (producto 12301) y 2 en «Revisar precio» (producto 10135) |
 | Publicados / sin precio de venta | 183 / 0 |
 | Fotos principales / de galería / adjuntos de foto | 183 / 836 / 1019 |
 | Iconos de descripción omitidos (no son fotos) | 127 |
 | Fotos repetidas en un mismo producto omitidas | 9 |
 | Imágenes sin archivo (error del origen) | 3 (productos 5557 y 9141) |
-| Códigos con referencia propia `DRP-…` | 521 variantes (16 productos simples `DRP-<producto_id>`) |
-| Existencias / costo cargados | 0 / vacío en las 713 |
-| Precio para revendedores cargado | 713 (solo lo ven quienes ven costos) |
+| Códigos con referencia propia `DRP-…` | 519 vendibles (16 productos simples `DRP-<producto_id>`) |
+| Existencias / costo cargados | 0 / vacío en las 711 |
+| Precio para revendedores cargado | 711 (solo lo ven quienes ven costos) |
 
 Categorías (mapa del origen a la tienda): Belleza → Belleza (129), Hogar → Hogar (31), Salud → Salud (13), Otro → Otros (6)
 y los 4 productos **sin categoría** → Otros (3364, 4120, 4123, 4141; la dueña los reubica).
@@ -47,7 +47,9 @@ y los 4 productos **sin categoría** → Otros (3364, 4120, 4123, 4141; la dueñ
 
 - **Tres precios** (sin inventar ninguno): costo vacío (lo llena Gerencia); precio para revendedores = `costo_proveedor`
   (solo quien ve costos; probado que un usuario sin ese permiso recibe error al leerlo y que la tienda no lo trae);
-  precio de venta = `precio_sugerido` de cada variante. Los 8 productos sin precio en la ficha madre traen precio en todas
+  precio de venta = `precio_sugerido` de cada variante (confirmado por la dueña: es el precio de venta por defecto). Dropi muestra
+  variantes más baratas y más caras del mismo producto (1/2/3 unidades, paquetes x30/60/90, tallas de colchón): la ficha madre
+  mezcla mínimos y máximos y no es error; cada variante entra con SU precio y SU costo (`price_extra` por opción). Los 8 productos sin precio en la ficha madre traen precio en todas
   sus variantes, por eso ninguno quedó sin precio. Si un producto no trae precio de venta no se crea ni se publica y sale
   en la lista **«Falta precio de venta»** (resumen de la carga); hoy está vacía.
 - **Códigos:** se usa el del origen si existe y no se repite. Sin código (34 productos; en los simples 16) o con uno
@@ -57,6 +59,15 @@ y los 4 productos **sin categoría** → Otros (3364, 4120, 4123, 4141; la dueñ
   atributo «Tamaño» de los combos). Con dos opciones son dos atributos y la combinación que el origen no trae se crea y
   se **archiva** (no es vendible). Producto 7113: sus dos opciones repiten lo mismo, se juntaron en una. El precio por
   opción solo puede depender de una (se comprobó en todo el archivo).
+- **Revisar precio:** una variante con precio sugerido menor o igual a su costo se carga **archivada** (no vendible) y no se
+  inventa otro precio. Lista para la dueña: **producto 10135 (faja control con cinturilla), variantes «PAQUETEX2 NUDE Y NEGRO»
+  tallas S/M y L/XL** (`DRP-10135-7202` y `DRP-10135-7203`): el sugerido es menor que el costo, probable error del origen.
+  Al confirmar el precio, se reactivan desde Inventario › Variantes (filtro «Archivado») y se les pone el precio. El resto de
+  las variantes de ese producto se vende con su precio.
+- **Tienda:** la ficha muestra cada opción con lo que suma («2 UNIDADES + $7.00») y el precio cambia al elegir; la lista
+  dice «Desde $X» cuando las variantes de un producto cuestan distinto (`website_dcasa`, `_dcasa_precio_varia`).
+- **Existencias:** en producción todo queda en 0. Para ver la tienda en la base local se pusieron 10 unidades por variante
+  solo en esa base (no en el repositorio ni en el volcado).
 - **Publicación:** se publican los 183 con precio y foto principal (decisión de este paquete; antes entraban sin publicar).
   Sin existencias, la tienda los muestra «Agotado».
 - **Fotos:** el icono incrustado en la descripción no es foto; las repetidas se omiten; la primera (rol `principal`) es la
@@ -65,7 +76,7 @@ y los 4 productos **sin categoría** → Otros (3364, 4120, 4123, 4141; la dueñ
 
 ### Pendientes de la dueña
 
-- Confirmar que `precio_sugerido` es el precio público (hoy se usa como precio de venta de todos los productos).
+- Confirmar el precio de las 2 variantes de «Revisar precio» (arriba).
 - Poner el costo de cada producto y las existencias (todo entra en 0, por eso aparece «Agotado»).
 - Elegir categoría de los 4 productos sin categoría y revisar los 3 con imagen faltante (5557, 9141) y las fotos
   marcadas «en negro» por el origen (no se detectan solas).
@@ -295,21 +306,25 @@ proveedores.» Ahora cada producto tiene **dos códigos distintos** y no se mezc
 
 | | Referencia interna | **Código público** |
 |---|---|---|
-| Ejemplo | el del proveedor (`XHT022-T-W`…) | `DC-K7M4PX` (así se ve; cada producto tiene el suyo) |
+| Ejemplo | el del proveedor (`XHT022-T-W`…) | `MP-K7M4PX` (así se ve; cada producto tiene el suyo) |
 | Quién lo pone | tú o el importador, a mano | **el sistema, solo**, al crear el producto |
 | Quién lo ve | solo la tienda (Odoo, bodega) | **el cliente**: ficha de la tienda, WhatsApp, Juan |
 | ¿Cambia? | cuando quieras | **nunca** (el cliente ya pudo guardarlo) |
 
-- **Cómo es:** `DC-` y 6 símbolos al azar. Los símbolos son números del 2 al 9 y letras **sin vocales y sin L** (no hay
+- **Cómo es:** `MP-` y 6 símbolos al azar. Los símbolos son números del 2 al 9 y letras **sin vocales y sin L** (no hay
   `0`, `O`, `1`, `I`, `L`, que se confunden, ni palabras que salgan por casualidad). Siempre lleva al menos una letra,
-  así nunca se parece a una etiqueta numerada del rollo (`DC0001`, ver [BARRAS.md](BARRAS.md)): **son cosas distintas**.
+  así nunca se parece a una etiqueta numerada del rollo (`MP0001`, ver [BARRAS.md](BARRAS.md)): **son cosas distintas**.
   Hay más de 480 millones de combinaciones y no se repite jamás, ni con los productos archivados.
+- **El prefijo sale de UNA sola constante** (`PREFIJO` en `addons/dcasa_base/models/codigo_publico.py`): el patrón, el
+  CHECK de SQL, la normalización («mp k7m4px» → `MP-K7M4PX`) y la búsqueda salen de ella. Al pasar de «DC-» a «MP-» (MidaPTY)
+  la migración `dcasa_base/19.0.1.14.0` renombró los existentes conservando los 6 símbolos (suelta y recrea el CHECK).
+  El código de socio pasó de `DCA…` a `MID…` y la marca de campañas de `DCN-` a `MPN-` por la misma razón.
 - **Cuándo se pone:** al crear **cualquier** producto, venga de donde venga: a mano en Odoo, la carga del catálogo, el
   importador, Brian, un combo o al duplicar un producto (la copia recibe otro código). No hay que hacer nada.
 - **Los más de 600 que ya existían** (archivados y combos incluidos) recibieron su código al actualizar el sistema.
   Es seguro repetirlo: no cambia ninguno que ya tenga código y si dos códigos chocan, sortea otro.
 - **Un producto con medidas o colores** (Twin, Full, Queen, King) tiene **un solo código**: es el del mueble. La medida
-  se dice aparte, como siempre («la DC-K7M4PX en Queen»).
+  se dice aparte, como siempre («la MP-K7M4PX en Queen»).
 - **Dónde se ve en la oficina:** en la ficha del producto, junto a la referencia interna; como columna en la lista de
   Productos (se puede esconder desde el selector de columnas); y se **busca** escribiéndolo en el buscador de Productos,
   en el campo «Producto» de una cotización, en el Escáner y en Brian. Sirve en mayúsculas o minúsculas, con o sin guion,
@@ -317,7 +332,7 @@ proveedores.» Ahora cada producto tiene **dos códigos distintos** y no se mezc
   aparte de «Variantes» de Inventario no lo busca todavía: se usa Productos.)
 - **Si de verdad hace falta cambiarlo:** solo un administrador, en la ficha del producto, con el botón **Regenerar**
   junto al código (pide confirmar). El código viejo deja de servir y queda anotado en el historial del producto.
-- **Qué ve el cliente en el sitio:** «Código: DC-K7M4PX» debajo del nombre en la ficha; el botón de WhatsApp de la ficha
+- **Qué ve el cliente en el sitio:** «Código: MP-K7M4PX» debajo del nombre en la ficha; el botón de WhatsApp de la ficha
   ya manda el nombre del mueble **con su código público**; en Black Weekend, igual. La referencia del proveedor **ya no
   sale** en ningún lado del sitio: antes se filtraba, sin verse escrita, en la dirección de la página
   (`/shop/xht022-t-w-cama-…`), en el mensaje de WhatsApp, en el nombre y el texto alternativo de las fotos y en los datos
@@ -325,7 +340,7 @@ proveedores.» Ahora cada producto tiene **dos códigos distintos** y no se mezc
   un producto por su código público.
 - **Juan** (el asistente de los clientes) dice el código público; si el cliente trae el del proveedor (de una foto vieja),
   igual lo entiende.
-- **QR:** la dirección `https://tommalo.example/codigo/DC-K7M4PX` abre la ficha del producto en la tienda. Es lo que debe
+- **QR:** la dirección `https://tommalo.example/codigo/MP-K7M4PX` abre la ficha del producto en la tienda. Es lo que debe
   llevar el QR que se imprima para el cliente (cotizaciones, etiquetas): al escanearlo con el celular se abre el
   mueble. Si el producto no está publicado, o el código ya no existe, lleva a la tienda. El método
   `product.template._dcasa_url_codigo_publico()` da esa dirección completa. (No confundir con el QR de uso interno de los
@@ -352,14 +367,14 @@ plantillas sin querer). **Se encienden solo después de que la dueña apruebe un
 | Interruptor | Qué cambia al encenderlo |
 |---|---|
 | **Mostrar el código QR en la factura y la cotización** | Un QR pequeño de **uso interno** (unos 2 cm, plano, azul marino, con la nota «Uso interno») en la factura, la nota de crédito, la cotización/pedido (a la derecha de los textos de garantía, cambios y términos) y la nota de entrega (al final, a la derecha). El equipo lo escanea y se abre ese documento en el sistema. No lleva datos del cliente. No se mueve nada más. Detalle: [BARRAS.md](BARRAS.md#qr-de-los-documentos-uso-interno). |
-| **Mostrar el código público de los productos en la factura y la cotización, en lugar del código del proveedor** | La columna «Código» de la factura, la cotización/pedido y la nota de entrega muestra el **código público** (`DC-K7M4PX`) en lugar de la referencia del proveedor. Un producto sin código público (flete, servicios) deja la celda **vacía**: nunca se muestra el del proveedor. En la nota de entrega, cada producto sale «[DC-K7M4PX] Nombre» (y se quita la referencia de la descripción de la entrega). Las cotizaciones y facturas **nuevas** dejan de guardar «[referencia] Nombre» en el nombre de la línea (lo que ve el cliente en el portal y en los correos). |
+| **Mostrar el código público de los productos en la factura y la cotización, en lugar del código del proveedor** | La columna «Código» de la factura, la cotización/pedido y la nota de entrega muestra el **código público** (`MP-K7M4PX`) en lugar de la referencia del proveedor. Un producto sin código público (flete, servicios) deja la celda **vacía**: nunca se muestra el del proveedor. En la nota de entrega, cada producto sale «[MP-K7M4PX] Nombre» (y se quita la referencia de la descripción de la entrega). Las cotizaciones y facturas **nuevas** dejan de guardar «[referencia] Nombre» en el nombre de la línea (lo que ve el cliente en el portal y en los correos). |
 
 Lo que **no** cambia, a propósito:
 
 * El **pedido de compra** lleva su QR **siempre** (lo pidió la dueña); no tiene interruptor porque no toca la factura. Su
   texto sigue con la referencia del proveedor (es el documento del proveedor).
-* La **factura electrónica de la DGI** (`dcasa_fe_pa`: CUFE y QR de la DGI) y las **etiquetas en rollo** (`DC0001`) no se
-  tocan. Este QR de uso interno es otra cosa que el QR de la DGI y que el `/codigo/DC-K7M4PX` del producto.
+* La **factura electrónica de la DGI** (`dcasa_fe_pa`: CUFE y QR de la DGI) y las **etiquetas en rollo** (`MP0001`) no se
+  tocan. Este QR de uso interno es otra cosa que el QR de la DGI y que el `/codigo/MP-K7M4PX` del producto.
 * Las pantallas de la oficina siguen mostrando y buscando la **referencia del proveedor** («[IM-2001] Colchón…»): el
   equipo la necesita para pedir, contar y encontrar el producto.
 * Las cotizaciones y facturas **ya hechas** conservan el nombre de línea que guardaron («[IM-2001] Colchón…»). Al
@@ -404,7 +419,7 @@ rayas de firma**, no en una fila aparte, para no quitarle lugar a los productos.
 Cuidados de lectura: letra Inter sin adornos y grande, alineada a la izquierda, sin cursivas, subrayados ni mayúsculas
 largas; frases cortas y literales; el color nunca es lo único que informa (la casilla, los números y los dibujitos
 también lo dicen); el amarillo solo toca el azul. El código sale como en la factura: el del proveedor o, con
-«Mostrar el código público…» encendido, el público (`DC-K7M4PX`): la referencia del proveedor nunca se mezcla. El QR de uso
+«Mostrar el código público…» encendido, el público (`MP-K7M4PX`): la referencia del proveedor nunca se mezcla. El QR de uso
 interno, si está encendido, sigue al final. Sirve igual en «Imprimir documentos» y «Imprimir todo».
 
 Detalle técnico: el campo es `res.company.dcasa_entrega_facil`; las líneas salen de `stock.picking._dcasa_lineas_entrega_facil`
@@ -448,7 +463,7 @@ escondidas:
   (`nombre_para_cliente`): cada palabra con su primera letra en mayúscula, con tildes y Ñ («Baúl», «Muñeca»); los
   tamaños igual («King», «Queen», «Twin», «Full»); preposiciones, artículos y conjunciones en minúscula salvo al empezar
   («Cama de Metal con Baúl»); se dejan como están los códigos y lo que lleva números («DR-1024», «4/6», «3/4»,
-  «[DC-K7M4PX]»), la marca «D'CASA», las siglas («MDF», «PVC», «TV», «LED») y lo que alguien ya escribió con minúsculas;
+  «[MP-K7M4PX]»), la marca «D'CASA», las siglas («MDF», «PVC», «TV», «LED») y lo que alguien ya escribió con minúsculas;
   las medidas quedan «160 x 200 cm». Dónde se aplica: la tienda (tarjetas, ficha, título de la pestaña y al compartir,
   buscador, carrito y pago, Black Weekend y el inicio, datos para Google), el portal del pedido y Mi cuenta, lo que dice
   Juan (fichas, opciones y la cotización) y el pie de foto que la vendedora le manda, la confirmación del pedido y el
@@ -517,7 +532,7 @@ queda en `/shop/foto`, la página para empezar).
    (también si el modelo no la dice: lo prudente) → «Esa foto parece un documento; para buscar, sube la foto de un
    mueble». No se muestra nada parecido ni lo que se vio. Lo que no es un mueble → «No reconocimos un mueble en tu foto».
 6. **Búsqueda, solo entre lo publicado** (`website._dcasa_dominio_publicado`): primero por el código leído (el código
-   público `DC-…` o la referencia exacta, con la misma regla que `buscar_productos` de Juan; la referencia del
+   público `MP-…` o la referencia exacta, con la misma regla que `buscar_productos` de Juan; la referencia del
    proveedor nunca se muestra); si no hay código, por categoría y medida con las mismas palabras y la misma puntuación
    que la búsqueda de Juan («cama queen»; si con la medida no hay nada, «cama»; sofá también busca «sala»; clóset,
    «ropero» y «armario»). Hasta 12 productos. Sin nada: «No encontramos algo parecido en la tienda en línea».

@@ -19,7 +19,7 @@ describe("la foto de un producto sale por el canal como imagen", () => {
     ]);
     await m.conversar("mándame la foto de la lámpara de prueba");
     expect(m.canal.medios).toEqual([
-      { tipo: "imagen", url: "https://tommalo.example/web/image/product.template/1/image_1024", nombre: "Lámpara de prueba", pie: "Lámpara de prueba" },
+      { tipo: "imagen", url: "https://midapty.example/web/image/product.template/1/image_1024", nombre: "Lámpara de prueba", pie: "Lámpara de prueba" },
     ]);
     // El texto sale primero y la foto después.
     expect(m.canal.ultimaSalida!.burbujas.join("\n")).toContain("Te la envío por aquí");
@@ -29,7 +29,7 @@ describe("la foto de un producto sale por el canal como imagen", () => {
     const m = crearMundo();
     m.guion([{ llamadas: [ver("ESPEJO-002")] }, { llamadas: [foto("ESPEJO-002")] }, { texto: "Aquí va." }]);
     await m.conversar("foto del espejo");
-    expect(m.canal.medios[0].url).toBe("https://tommalo.example/web/image/product.template/2/image_1024");
+    expect(m.canal.medios[0].url).toBe("https://midapty.example/web/image/product.template/2/image_1024");
   });
 
   it("el código se acepta en minúsculas", async () => {
@@ -52,7 +52,7 @@ describe("la foto de un producto sale por el canal como imagen", () => {
     await m.conversar("foto de la lámpara");
     await m.pasar(1_000);
     const saliente = m.odoo.mensajes.filter((x) => x.autor === "bot").at(-1)!;
-    expect(saliente.adjuntos).toEqual([{ tipo: "imagen", url: "https://tommalo.example/web/image/product.template/1/image_1024", nombre: "Lámpara de prueba", mime: undefined }]);
+    expect(saliente.adjuntos).toEqual([{ tipo: "imagen", url: "https://midapty.example/web/image/product.template/1/image_1024", nombre: "Lámpara de prueba", mime: undefined }]);
   });
 });
 
@@ -94,11 +94,11 @@ describe("el modelo no puede mandar cualquier cosa", () => {
   });
 
   it("una foto con http (sin https) o de una ruta rara no se acepta", () => {
-    expect(resolverUrl("http://x.example/a.jpg", "https://tommalo.example")).toBeNull();
-    expect(resolverUrl("//otro.example/a.jpg", "https://tommalo.example")).toBeNull();
-    expect(resolverUrl("javascript:alert(1)", "https://tommalo.example")).toBeNull();
+    expect(resolverUrl("http://x.example/a.jpg", "https://midapty.example")).toBeNull();
+    expect(resolverUrl("//otro.example/a.jpg", "https://midapty.example")).toBeNull();
+    expect(resolverUrl("javascript:alert(1)", "https://midapty.example")).toBeNull();
     expect(resolverUrl("/web/image/1", undefined)).toBeNull();
-    expect(resolverUrl("/web/image/1", "https://tommalo.example/")).toBe("https://tommalo.example/web/image/1");
+    expect(resolverUrl("/web/image/1", "https://midapty.example/")).toBe("https://midapty.example/web/image/1");
   });
 });
 
@@ -125,7 +125,7 @@ describe("canales que no pueden llevar imágenes", () => {
     m.guion([{ llamadas: [ver("LAMP-001")] }, { llamadas: [foto("LAMP-001")] }, { texto: "Aquí va." }]);
     await m.conversar("foto");
     expect(m.canal.medios).toHaveLength(0);
-    expect(m.canal.textos.join("\n")).toContain("https://tommalo.example/web/image/product.template/1/image_1024");
+    expect(m.canal.textos.join("\n")).toContain("https://midapty.example/web/image/product.template/1/image_1024");
   });
 });
 
@@ -135,10 +135,10 @@ describe("el registro de fotos del turno", () => {
     const r = procesarResultado(
       { productos: [{ codigo: "a1", precio: 10, foto: "/f/a1.jpg" }, { codigo: "b2", imagen_url: "https://x.example/b2.jpg", precio: 20.5 }, { codigo: "c3", galeria: [{ url: "/f/c3.jpg" }] }] },
       reg,
-      "https://tommalo.example",
+      "https://midapty.example",
     ) as { productos: { precio_texto?: string }[] };
     expect([...reg.fotos.keys()].sort()).toEqual(["A1", "B2", "C3"]);
-    expect(reg.fotos.get("A1")!.url).toBe("https://tommalo.example/f/a1.jpg");
+    expect(reg.fotos.get("A1")!.url).toBe("https://midapty.example/f/a1.jpg");
     expect(reg.fotos.get("B2")!.url).toBe("https://x.example/b2.jpg");
     expect(r.productos[0].precio_texto).toBe("$10.00 + ITBMS");
     expect(r.productos[1].precio_texto).toBe("$20.50 + ITBMS");

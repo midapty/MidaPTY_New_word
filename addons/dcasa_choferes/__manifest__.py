@@ -1,5 +1,5 @@
 {
-    'name': "D'CASA Panamá — Mis entregas (choferes)",
+    'name': "Mis entregas (choferes)",
     'summary': 'Una pantalla móvil solo para choferes: toman un pedido listo, ven adónde llevarlo y marcan cómo '
                'salió, sin facturas, chats, ventas ni dinero',
     'description': """
@@ -22,8 +22,7 @@ Plataforma de choferes, fase 1 (pedido de la dueña, 2026-12-10). Ver docs/CHOFE
 """,
     'version': '19.0.1.0.0',
     'category': 'Inventory/Delivery',
-    'author': "D'CASA Panamá",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     # dcasa_ubicacion: la ficha de la entrega (dirección, referencia, quién recibe, Waze, Google Maps, foto de la
     # casa); dcasa_barras: «salida lista» y «pagada completa» (el mismo criterio del panel de Bodega); dcasa_socios: el

@@ -194,7 +194,7 @@ La gerencia pidió el recordatorio por correo **y, si se puede, por WhatsApp**. 
 - **Transporte** (`models/resend.py`, puro): `SesionResend` hace de conexión SMTP y manda `POST
   https://api.resend.com/emails` con `Idempotency-Key`. 429, 5xx y sin red → `DCASA_REINTENTAR:` (cron cada 15 min);
   la política → `DCASA_NO_ENVIADO:`. Nunca lanza `SMTPServerDisconnected`.
-- **Política** (`models/politica.py`): cada `mail.mail` lleva `X-Dcasa-Clase` (factura, abono, bienvenida, cotizacion,
+- **Política** (`models/politica.py`): cada `mail.mail` lleva `X-Tienda-Clase` (factura, abono, bienvenida, cotizacion,
   documento, acceso, prueba u odoo). El contexto `dcasa_correo_tipo` solo lo respeta si quien publica es del equipo
   (`env.uid`, no `env.su`): `/mail/message/post` publica con `sudo()` y deja pasar el `context` del navegador. La prueba solo sale a correos del equipo; apagado o en staging no sale nada más;
   `odoo` nunca. Lo que la política frena se marca «no enviado» (`DCASA_NO_ENVIADO:`) en `mail.mail.send` antes de

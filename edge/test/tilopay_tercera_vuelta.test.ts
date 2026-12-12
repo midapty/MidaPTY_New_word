@@ -7,7 +7,7 @@ import { forwardedHeaders } from "../src/routing";
 
 describe("Tilopay, tercera vuelta: la IP que le llega a Odoo es la que pone Cloudflare, no la del visitante", () => {
   it("X-Forwarded-For y X-Real-IP del visitante se pisan con CF-Connecting-IP", () => {
-    const pedido = new Request("https://tommalo.example/payment/tilopay/return?order=X", {
+    const pedido = new Request("https://midapty.example/payment/tilopay/return?order=X", {
       headers: {
         "CF-Connecting-IP": "203.0.113.9",
         "X-Forwarded-For": "1.1.1.1, 2.2.2.2",
@@ -18,7 +18,7 @@ describe("Tilopay, tercera vuelta: la IP que le llega a Odoo es la que pone Clou
     const h = forwardedHeaders(pedido);
     expect(h.get("X-Forwarded-For")).toBe("203.0.113.9");
     expect(h.get("X-Real-IP")).toBe("203.0.113.9");
-    expect(h.get("X-Forwarded-Host")).toBe("tommalo.example");
+    expect(h.get("X-Forwarded-Host")).toBe("midapty.example");
   });
 
   it("de punta a punta: lo que recibe Odoo en /payment/tilopay/* lleva la IP de Cloudflare", async () => {
@@ -29,19 +29,19 @@ describe("Tilopay, tercera vuelta: la IP que le llega a Odoo es la que pone Clou
     });
     for (const ruta of ["/payment/tilopay/return?order=X", "/payment/tilopay/webhook"]) {
       await handleRequest(
-        new Request(`https://tommalo.example${ruta}`, {
+        new Request(`https://midapty.example${ruta}`, {
           method: ruta.endsWith("webhook") ? "POST" : "GET",
           body: ruta.endsWith("webhook") ? "{}" : undefined,
           headers: { "CF-Connecting-IP": "198.51.100.7", "X-Forwarded-For": "9.9.9.9" },
         }),
-        { forward, canonicalHost: "tommalo.example" },
+        { forward, canonicalHost: "midapty.example" },
       );
     }
     expect(recibidas).toEqual(["198.51.100.7", "198.51.100.7"]);
   });
 
   it("caso límite (no ocurre en Cloudflare, que siempre pone CF-Connecting-IP): sin esa cabecera, la del visitante pasa", () => {
-    const h = forwardedHeaders(new Request("https://tommalo.example/x", { headers: { "X-Forwarded-For": "9.9.9.9" } }));
+    const h = forwardedHeaders(new Request("https://midapty.example/x", { headers: { "X-Forwarded-For": "9.9.9.9" } }));
     expect(h.get("X-Forwarded-For")).toBe("9.9.9.9");
   });
 });

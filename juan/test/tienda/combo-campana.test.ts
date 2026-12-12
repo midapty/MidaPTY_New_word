@@ -21,11 +21,11 @@ import { modeloGuionado, type PasoDelGuion } from "../helpers/modeloGuionado";
 import { OdooFalso } from "../helpers/odooFalso";
 
 const DIA = Date.UTC(2026, 10, 13, 16, 0); // viernes, 11:00 en Panamá
-const HOSTS = ["tommalo.example", "www.tommalo.example"];
+const HOSTS = ["midapty.example", "www.midapty.example"];
 
 const COMBO = {
   nombre: "Combo de la Oferta de Prueba",
-  colchones: [{ nombre: "Colchón Prueba King", codigo: "DC-COLK01", producto_id: 902, disponibilidad: "disponible", cotizable: true }],
+  colchones: [{ nombre: "Colchón Prueba King", codigo: "MP-COLK01", producto_id: 902, disponibilidad: "disponible", cotizable: true }],
   precio: 400,
   precio_texto: "$400.00 + ITBMS",
   precio_con_itbms_texto: "$428.00",
@@ -35,7 +35,7 @@ const COMBO = {
 const CAMA = {
   producto_id: 901,
   plantilla_id: 801,
-  codigo: "DC-CAMK01",
+  codigo: "MP-CAMK01",
   nombre: "Cama Prueba King",
   precio: 90,
   precio_texto: "$90.00 + ITBMS (precio de Oferta de Prueba Larguísima; el normal es $110.00)",
@@ -159,7 +159,7 @@ function montar(pasos: PasoDelGuion[]) {
     },
     fijarAlarma: async () => {},
     hostsDelSitio: HOSTS,
-    sitio: "https://tommalo.example",
+    sitio: "https://midapty.example",
     log: () => {},
   };
   const motor = new MotorTienda(deps);

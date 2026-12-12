@@ -16,8 +16,8 @@ Diseño: [../specs/2026-11-27-base-tommalo-diseno.md](../specs/2026-11-27-base-t
    web, resto de módulos Odoo, `dcasa_catalogo`, `juan/` y `puente-wa/`, y el resto (docs, scripts, flujos). *En curso.*
 5. **Instalar con catálogo vacío y pasar todas las pruebas** (`scripts/test.sh`, `ruff check addons`, `npm test &&
    npm run typecheck` en `edge/`, `juan/`, `puente-wa/`). Las pruebas se ajustan, no se saltan.
-6. **Documentos.** `CLAUDE.md`, `docs/TOMMALO.md`, `PASO_A_PASO_CLAVES.md` (con el bloque de Google Maps),
-   `PENDIENTES_DEL_CLIENTE.md`, `MARCA_TOMMALO.md`, `CATALOGO.md`.
+6. **Documentos.** `CLAUDE.md`, `docs/MIDAPTY.md`, `PASO_A_PASO_CLAVES.md` (con el bloque de Google Maps),
+   `PENDIENTES_DEL_CLIENTE.md`, `MARCA_MIDAPTY.md`, `CATALOGO.md`.
 7. **Revisión antes de cada push:** `scripts/revisar_datos_ajenos.sh` sin hallazgos duros.
 8. **Después (sin decisiones del cliente):** cargador de catálogo de ejemplo (datos inventados y marcados «de prueba»),
    valores de marca centralizados, revisión de seguridad.

@@ -70,7 +70,7 @@ class TestListaYEsquemaDelCierre(McpCierreCase):
         # Sin transferencia: D'CASA ya no la recibe (2026-12-09); la descripción no la ofrece como forma.
         self.assertEqual(pago['properties']['como']['enum'], ['web', 'tarjeta', 'yappy', 'abono'])
         self.assertNotIn('«transferencia»', herramientas['enviar_pago_por_qr']['description'])
-        self.assertIn("D'CASA ya no recibe transferencias", herramientas['enviar_pago_por_qr']['description'])
+        self.assertIn("El negocio ya no recibe transferencias", herramientas['enviar_pago_por_qr']['description'])
         propuesta = herramientas['proponer_comprobante']['inputSchema']
         self.assertEqual((propuesta['required'], propuesta['properties']['cuadra']['type']),
                          (['comprobante_id', 'cuadra'], 'boolean'))
@@ -111,7 +111,7 @@ class TestElAgenteCierraUnaVentaPorMcp(McpCierreCase):
         self.assertEqual({e['id_externo'] for e in envios}, {'50761009501'})
         self.assertEqual([[a['tipo'] for a in e.get('adjuntos', [])] for e in envios],
                          [['documento'], ['imagen'], []])
-        self.assertIn("Soy Hillary de D'CASA", envios[0]['texto'])
+        self.assertIn("Soy Hillary de Mi negocio", envios[0]['texto'])
         self.assertEqual((orden.state, orden.dcasa_za_caso_id), ('sent', self.caso))
         # Cada una quedó en la bitácora de Brian como del agente, por el MCP, y en el libro de la Zona.
         for nombre in ('buscar_productos_za', 'ver_caso', 'cotizar', 'enviar_cotizacion_por_qr', 'enviar_foto_por_qr',

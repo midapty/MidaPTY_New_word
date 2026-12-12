@@ -12,7 +12,7 @@
          la marca Tommalo (docs/MARCA_MIDAPTY.md): el círculo naranja con el globo de chat en navy, como el de
          Tommalo/src/components/Chatbot.tsx (el robot de Tommalo se fue con su marca, 2026-11-19).
          =================================================================== -->
-    <template id="burbuja" inherit_id="website.layout" name="Tommalo: Brian de la tienda">
+    <template id="burbuja" inherit_id="website.layout" name="dcasa: Brian de la tienda">
         <xpath expr="//div[@id='wrapwrap']" position="inside">
             <t t-if="website and website._dcasa_brian_en_esta_pagina(request.httprequest.path)">
                 <t t-set="dcbt" t-value="website._dcasa_brian_datos()"/>
@@ -31,7 +31,7 @@
     <!-- Con Brian encendido, su burbuja reemplaza la burbuja flotante de WhatsApp (los botones «Escríbenos por
          WhatsApp» de la página se quedan). Donde Brian no sale (p. ej. /my) o apagado, vuelve la de WhatsApp. -->
     <template id="sin_burbuja_whatsapp" inherit_id="website_dcasa.layout_whatsapp_float"
-              name="Tommalo: la burbuja de Brian reemplaza la de WhatsApp">
+              name="dcasa: la burbuja de Brian reemplaza la de WhatsApp">
         <xpath expr="//aside" position="attributes">
             <attribute name="t-if" add="not website._dcasa_brian_en_esta_pagina(request.httprequest.path)" separator="and"/>
         </xpath>
@@ -40,7 +40,7 @@
     <!-- Política de privacidad (Ley 81 de 2019): «Brian, el chat de la tienda», en la sección de inteligencia artificial.
          TEXTO PROPUESTO: lo aprueba la dueña (y el abogado) antes de producción. -->
     <template id="privacidad_brian_tienda" inherit_id="website_dcasa.privacidad_cuerpo"
-              name="Tommalo: privacidad de Brian de la tienda">
+              name="dcasa: privacidad de Brian de la tienda">
         <xpath expr="//h2[@id='inteligencia-artificial']/following-sibling::ul[1]" position="after">
             <p id="brian-de-la-tienda"><strong>Andrés, el chat de la tienda.</strong> En nuestra tienda en línea puedes
                 conversar con Andrés, un asistente de inteligencia artificial. Lo que le escribes se envía a nuestro

@@ -26,6 +26,9 @@ class MiCuentaComun:
             self.startPatcher(parche_de_reglas_de_prueba())
             self.premios = premios_de_prueba(self.env)
         self.env = self.env(context=dict(self.env.context, tracking_disable=True))
+        # DATO DE PRUEBA: la dueña decide el plazo y el primer abono mínimo (de fábrica no hay cifra); aquí se fijan.
+        self.env['ir.config_parameter'].sudo().set_param('dcasa_invoice.abono_dias', '30')
+        self.env['ir.config_parameter'].sudo().set_param('dcasa_invoice.anticipo_minimo', '0.5')
         self.website = self.env.ref('website.default_website')
         self.website.dcasa_whatsapp_number = '+507 6000-0002'   # de fábrica va vacío (PENDIENTE)
         itbms = self.env.ref('base.main_company').account_sale_tax_id

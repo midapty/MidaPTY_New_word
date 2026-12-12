@@ -6,7 +6,7 @@ Solo para la base temporal de esa prueba, que se borra al terminar. Crea:
 * algunos productos PUBLICADOS con precio, existencias y foto (y uno sin publicar, que el asistente no debe ver), y
 * una vendedora (usuario interno del equipo de ventas) y la clave del administrador, que llegan por variables
   de entorno generadas al momento (nunca están en el repositorio);
-* `web.base.url` = https://tommalo.example, como en producción (el entrypoint la congela): de ahí salen las URL
+* `web.base.url` = https://midapty.example, como en producción (el entrypoint la congela): de ahí salen las URL
   de los adjuntos y de las fotos, y el puente de WhatsApp solo acepta ese dominio.
 """
 import os
@@ -19,7 +19,7 @@ CLAVE_VENDEDORA = os.environ['INTEGRACION_CLAVE_VENDEDORA']
 PNG = b'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 
 parametros = env['ir.config_parameter'].sudo()
-parametros.set_param('web.base.url', 'https://tommalo.example')
+parametros.set_param('web.base.url', 'https://midapty.example')
 parametros.set_param('web.base.url.freeze', 'True')
 
 env.ref('base.user_admin').write({'login': 'admin', 'password': CLAVE_ADMIN})

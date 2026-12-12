@@ -23,7 +23,7 @@ Solo un pago REAL cierra (``_za_factura_con_pago_real``) y los avisos de Telegra
 import logging
 
 from odoo import SUPERUSER_ID, api, fields, models
-from odoo.addons.dcasa_invoice.models.account_move import ANTICIPO_MINIMO
+from odoo.addons.dcasa_invoice.models.account_move import anticipo_minimo
 from odoo.exceptions import ConcurrencyError, UserError
 from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 
@@ -39,13 +39,13 @@ ESTADOS_DE_VENTA = ('draft', 'sent', 'sale', 'done')
 def _montos_de(orden):
     """Los montos que se pueden decir de un pedido y de sus facturas (los del documento de Odoo)."""
     moneda = orden.currency_id
-    valores = [orden.amount_total, orden.amount_untaxed, orden.amount_tax,
-               moneda.round(orden.amount_total * ANTICIPO_MINIMO)]
+    fraccion = anticipo_minimo(orden.env)
+    valores = [orden.amount_total, orden.amount_untaxed, orden.amount_tax, moneda.round(orden.amount_total * fraccion)]
     for linea in orden.order_line.filtered(lambda lin: not lin.display_type):
         valores += [linea.price_unit, linea.price_subtotal]
     for factura in orden.invoice_ids.filtered(lambda f: f.move_type == 'out_invoice' and f.state != 'cancel'):
         valores += [factura.amount_total, factura.amount_residual, factura.amount_untaxed,
-                    moneda.round(factura.amount_total * ANTICIPO_MINIMO)]
+                    moneda.round(factura.amount_total * fraccion)]
     return {f'${valor:,.2f}' for valor in valores if valor}
 
 

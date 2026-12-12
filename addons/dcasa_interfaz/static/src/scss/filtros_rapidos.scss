@@ -59,3 +59,119 @@
         padding-bottom: 2px;
     }
 }
+
+// --- Pestañas con conteo y vistas guardadas (js DcasaPestanas) -----------------------------------------------------------
+// El estilo de las pestañas de Shopify: texto sin caja, la elegida con una raya dorada debajo y el número en una pastilla
+// gris. En el celular se deslizan de lado.
+.o_dcasa_pestanas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 0 0 2px;
+    border-bottom: 1px solid var(--dc-linea);
+}
+
+.o_dcasa_pestanas_lista {
+    display: flex;
+    flex: 1 1 0%;
+    align-items: stretch;
+    gap: 0;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+}
+
+.o_dcasa_pestana {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 10px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--dc-tinta-3);
+    font-size: .875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color var(--dc-transicion), border-color var(--dc-transicion), background var(--dc-transicion);
+
+    &:hover { color: var(--dc-tinta); background: var(--dc-perla); border-radius: 8px 8px 0 0; }
+    &:focus-visible { outline: none; box-shadow: var(--dc-foco); border-radius: 8px; }
+
+    &.o_activa {
+        color: var(--dc-tinta);
+        font-weight: 700;
+        border-bottom-color: var(--dc-salvia);
+    }
+
+    &.o_vista .o_dcasa_pestana_texto::before {
+        content: "\f005";            // una estrella: es una vista guardada
+        font-family: FontAwesome;
+        margin-right: 6px;
+        font-size: .75em;
+        color: var(--dc-naranja-filo);
+    }
+}
+
+.o_dcasa_pestana_cuenta {
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--dc-perla);
+    color: var(--dc-tinta-2);
+    font-size: .75rem;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+
+    .o_activa & { background: var(--dc-naranja); color: var(--dc-en-naranja); }
+}
+
+.o_dcasa_pestana_editar {
+    align-self: center;
+    margin-left: -6px;
+    padding: 4px 8px;
+    border: 0;
+    background: transparent;
+    color: var(--dc-tinta-3);
+    &:hover { color: var(--dc-tinta); }
+}
+
+.o_dcasa_pestana_mas {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px dashed var(--dc-linea-fuerte);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--dc-tinta-2);
+    font-size: .8125rem;
+    font-weight: 600;
+
+    &:hover { border-color: var(--dc-tinta); color: var(--dc-tinta); }
+    &:focus-visible { outline: none; box-shadow: var(--dc-foco); }
+}
+
+.o_dcasa_pestanas_guardar {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+
+    .o_input { min-width: 180px; }
+}
+
+.o_dcasa_pestanas_error { color: var(--dc-falta); font-size: .8125rem; }
+
+@media (max-width: 767.98px) {
+    .o_dcasa_pestanas { flex-wrap: nowrap; }
+    .o_dcasa_pestana { min-height: 44px; }
+    .o_dcasa_pestana_mas span, .o_dcasa_pestana_mas { white-space: nowrap; }
+    .o_dcasa_pestanas_guardar { flex-wrap: wrap; }
+}

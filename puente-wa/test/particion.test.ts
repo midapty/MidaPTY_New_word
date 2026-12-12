@@ -50,7 +50,7 @@ describe("partirTexto", () => {
   });
 
   it("una palabra enorme (una URL) se corta a la fuerza pero sin perder nada", () => {
-    const url = "https://tommalo.example/" + "x".repeat(2500);
+    const url = "https://midapty.example/" + "x".repeat(2500);
     const r = partirTexto(`Mira esto ${url}`, 1000);
     for (const b of r) expect(b.length).toBeLessThanOrEqual(1000);
     expect(r.join("").replace(/\s/g, "")).toContain(url);

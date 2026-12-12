@@ -32,6 +32,7 @@ import threading
 from datetime import timedelta
 
 from odoo import fields, http
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.addons.dcasa_base.red import llave_ip
 from odoo.addons.dcasa_envios.controllers.choferes import excede
 from odoo.addons.dcasa_socios.models import reglas as R
@@ -96,7 +97,7 @@ def _aviso(texto, tipo='info'):
 def _pagina(plantilla, valores=None, status=200, refrescar=False):
     """Una página con su CSP (el nonce es de esta respuesta) y sin guardarse en ningún lado."""
     nonce = secrets.token_urlsafe(16)
-    valores = dict(valores or {}, nonce=nonce, csrf_token=request.csrf_token(),
+    valores = dict(valores or {}, negocio=nombre_del_negocio(request.env), nonce=nonce, csrf_token=request.csrf_token(),
                    refrescar=REFRESCO_S if refrescar else 0)
     valores.setdefault('aviso', request.session.pop(SESSION_AVISO, None))
     valores.setdefault('chofer', None)

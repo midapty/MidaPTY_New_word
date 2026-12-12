@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Control de existencias",
+    'name': "Control de existencias",
     'summary': 'Mermas, daños, muestras y regalos con su costo y su cuenta; bitácora de bodega con motivo; alertas '
                'diarias por Telegram a Gerencia (apagadas de fábrica)',
     'description': """
@@ -20,8 +20,7 @@ Control de lo que sale o cambia en la bodega sin una venta (etapa 4 de PRIORIDAD
 """,
     'version': '19.0.1.0.0',
     'category': 'Inventory/Inventory',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'dcasa_brian', 'dcasa_contabilidad', 'dcasa_interfaz', 'stock_account',
                 'purchase_stock', 'mail'],

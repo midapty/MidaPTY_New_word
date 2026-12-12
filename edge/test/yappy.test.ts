@@ -23,9 +23,9 @@ const CLAVE = "Y2xhdmUtaW52ZW50YWRhLnNlZ3VuZG8udGVyY2Vy";
 const YAPPY = {
   YAPPY_ID_COMERCIO: ID,
   YAPPY_CLAVE_SECRETA: CLAVE,
-  YAPPY_DOMINIO: "tommalo.example",
+  YAPPY_DOMINIO: "midapty.example",
   YAPPY_ENTORNO: "prueba",
-  YAPPY_URL_BASE: "https://tommalo-staging.subdominio-pendiente.workers.dev",
+  YAPPY_URL_BASE: "https://midapty-staging.subdominio-pendiente.workers.dev",
 };
 const SECRETOS = {
   ADMIN_PASSWORD: "clave-admin",
@@ -36,7 +36,7 @@ const SECRETOS = {
   PGBACKREST_CIPHER_PASS: "cifrado",
 };
 const NOMBRES = ["YAPPY_ID_COMERCIO", "YAPPY_CLAVE_SECRETA", "YAPPY_DOMINIO", "YAPPY_ENTORNO", "YAPPY_URL_BASE"];
-const AVISO = "orderId=S0012X7KQ2&status=E&domain=tommalo.example&hash=b02927cb4f0a9c1d&confirmationNumber=CONF-123";
+const AVISO = "orderId=S0012X7KQ2&status=E&domain=midapty.example&hash=b02927cb4f0a9c1d&confirmationNumber=CONF-123";
 
 describe("variables de Yappy directo (docs/YAPPY.md)", () => {
   it("viajan al contenedor cuando existen; vacías o ausentes no se pasan", () => {
@@ -62,15 +62,15 @@ describe("variables de Yappy directo (docs/YAPPY.md)", () => {
     const respuestas: Response[] = [
       respuestaSalud({ contenedor: "stopped", faltan: secretosFaltantes({ ...env, R2_BUCKET: "" }) }),
       respuestaSalud({ contenedor: "healthy", faltan: secretosFaltantes(env), odoo: { status: 200, cuerpo: '{"base":"ok"}' } }),
-      respuestaArrancando(new Request("https://tommalo.example/payment/yappy/ipn?" + AVISO)),
+      respuestaArrancando(new Request("https://midapty.example/payment/yappy/ipn?" + AVISO)),
     ];
     const forward = vi.fn(async () => new Response("<html>tienda</html>", { status: 200 }));
     respuestas.push(
-      await handleRequest(new Request("https://tommalo.example/__edge/health"), {
+      await handleRequest(new Request("https://midapty.example/__edge/health"), {
         forward,
         salud: async () => ({ contenedor: "healthy", faltan: secretosFaltantes(env), odoo: { status: 200 } }),
       }),
-      await handleRequest(new Request("https://tommalo.example/shop"), { forward }),
+      await handleRequest(new Request("https://midapty.example/shop"), { forward }),
     );
     for (const respuesta of respuestas) {
       const texto = await respuesta.text();
@@ -86,8 +86,8 @@ describe("variables de Yappy directo (docs/YAPPY.md)", () => {
   it("YAPPY_URL_BASE (la dirección a la que Yappy avisa) cruza al contenedor, tal cual, y no es secreta ni obligatoria", () => {
     expect(VARIABLES_DEL_CONTENEDOR).toContain("YAPPY_URL_BASE");
     expect(SECRETOS_PARA_ARRANCAR).not.toContain("YAPPY_URL_BASE");
-    expect(variablesDelContenedor({ ...SECRETOS, YAPPY_URL_BASE: "https://tommalo-staging.subdominio-pendiente.workers.dev" })).toMatchObject({
-      YAPPY_URL_BASE: "https://tommalo-staging.subdominio-pendiente.workers.dev",
+    expect(variablesDelContenedor({ ...SECRETOS, YAPPY_URL_BASE: "https://midapty-staging.subdominio-pendiente.workers.dev" })).toMatchObject({
+      YAPPY_URL_BASE: "https://midapty-staging.subdominio-pendiente.workers.dev",
     });
     expect(variablesDelContenedor({ ...SECRETOS, YAPPY_URL_BASE: "" })).not.toHaveProperty("YAPPY_URL_BASE");
     expect(variablesDelContenedor(SECRETOS)).not.toHaveProperty("YAPPY_URL_BASE");
@@ -152,9 +152,9 @@ describe("/payment/yappy/* pasa al origen (el arranque del pago y el aviso del s
   it("va a Odoo, no está bloqueada y nunca es cacheable (GET, HEAD ni POST)", () => {
     for (const ruta of rutas) {
       for (const metodo of ["GET", "HEAD", "POST"]) {
-        const url = new URL(`https://tommalo.example${ruta}?${AVISO}`);
+        const url = new URL(`https://midapty.example${ruta}?${AVISO}`);
         expect(isBlockedPath(url.pathname), ruta).toBe(false);
-        expect(route(url, metodo, "tommalo.example"), `${metodo} ${ruta}`).toEqual({ kind: "origin", cacheable: false });
+        expect(route(url, metodo, "midapty.example"), `${metodo} ${ruta}`).toEqual({ kind: "origin", cacheable: false });
       }
     }
   });
@@ -178,16 +178,16 @@ describe("/payment/yappy/* pasa al origen (el arranque del pago y el aviso del s
     ];
     for (const ruta of raras) {
       for (const metodo of ["GET", "HEAD", "POST"]) {
-        const url = new URL(`https://tommalo.example${ruta}`);
+        const url = new URL(`https://midapty.example${ruta}`);
         expect(isBlockedPath(url.pathname), ruta).toBe(false);
-        expect(route(url, metodo, "tommalo.example"), `${metodo} ${ruta}`).toEqual({ kind: "origin", cacheable: false });
+        expect(route(url, metodo, "midapty.example"), `${metodo} ${ruta}`).toEqual({ kind: "origin", cacheable: false });
       }
     }
   });
 
   it("no está entre las páginas guardadas ni entre los assets que se cachean", () => {
     for (const ruta of rutas) {
-      expect(rutaEstatica(new URL(`https://tommalo.example${ruta}`), "GET"), ruta).toBeNull();
+      expect(rutaEstatica(new URL(`https://midapty.example${ruta}`), "GET"), ruta).toBeNull();
       expect(esAssetCacheable(ruta), ruta).toBe(false);
     }
     // Lo estático del módulo (el script y los estilos del botón) sí se sigue cacheando como cualquier asset de Odoo.
@@ -220,10 +220,10 @@ describe("/payment/yappy/* pasa al origen (el arranque del pago y el aviso del s
       escribirBinario: vi.fn(async () => undefined),
       meta: vi.fn(async () => null),
     };
-    const respuesta = await handleRequest(new Request(`https://tommalo.example/payment/yappy/ipn?${AVISO}`), {
+    const respuesta = await handleRequest(new Request(`https://midapty.example/payment/yappy/ipn?${AVISO}`), {
       forward,
       cache,
-      canonicalHost: "tommalo.example",
+      canonicalHost: "midapty.example",
       tienda: { activa: true, almacen, token: "t".repeat(40) },
     });
     expect(respuesta.status).toBe(200);
@@ -245,8 +245,8 @@ describe("/payment/yappy/* pasa al origen (el arranque del pago y el aviso del s
     let vez = 0;
     const forward = vi.fn(async () => new Response(`respuesta-${++vez}`, { status: 200, headers: { "Cache-Control": "public, max-age=600" } }));
     const cache = { match: vi.fn(async () => undefined), put: vi.fn(async () => undefined) };
-    const a = await handleRequest(new Request(`https://tommalo.example/payment/yappy/ipn?${AVISO}`), { forward, cache });
-    const b = await handleRequest(new Request(`https://tommalo.example/payment/yappy/ipn?${AVISO}`), { forward, cache });
+    const a = await handleRequest(new Request(`https://midapty.example/payment/yappy/ipn?${AVISO}`), { forward, cache });
+    const b = await handleRequest(new Request(`https://midapty.example/payment/yappy/ipn?${AVISO}`), { forward, cache });
     expect(await a.text()).toBe("respuesta-1");
     expect(await b.text()).toBe("respuesta-2");
     expect(forward).toHaveBeenCalledTimes(2);
@@ -270,12 +270,12 @@ describe("/payment/yappy/* pasa al origen (el arranque del pago y el aviso del s
     });
     const cache = { match: vi.fn(async () => undefined), put: vi.fn(async () => undefined) };
     const respuesta = await handleRequest(
-      new Request("https://tommalo.example/payment/yappy/iniciar", {
+      new Request("https://midapty.example/payment/yappy/iniciar", {
         method: "POST",
         body: cuerpo,
         headers: { "Content-Type": "application/json", Cookie: "session_id=abc" },
       }),
-      { forward, cache, canonicalHost: "tommalo.example" },
+      { forward, cache, canonicalHost: "midapty.example" },
     );
     expect(respuesta.status).toBe(200);
     expect(forward).toHaveBeenCalledTimes(1);
@@ -290,15 +290,15 @@ describe("/payment/yappy/* pasa al origen (el arranque del pago y el aviso del s
       exigirCorreo: false,
     };
     const forward = vi.fn(async () => new Response("ok", { status: 200 }));
-    const aviso = await handleRequest(new Request(`https://tommalo.example/payment/yappy/ipn?${AVISO}`), {
+    const aviso = await handleRequest(new Request(`https://midapty.example/payment/yappy/ipn?${AVISO}`), {
       forward,
-      canonicalHost: "tommalo.example",
+      canonicalHost: "midapty.example",
       puerta,
     });
     expect(aviso.status).toBe(200);
     expect(forward).toHaveBeenCalledTimes(1);
     expect(new URL((forward.mock.calls[0] as unknown as [Request])[0].url).search).toBe(`?${AVISO}`);
-    const panel = await handleRequest(new Request("https://tommalo.example/odoo"), { forward, canonicalHost: "tommalo.example", puerta });
+    const panel = await handleRequest(new Request("https://midapty.example/odoo"), { forward, canonicalHost: "midapty.example", puerta });
     expect(panel.status).toBe(404);
     expect(forward).toHaveBeenCalledTimes(1);
   });
@@ -306,7 +306,7 @@ describe("/payment/yappy/* pasa al origen (el arranque del pago y el aviso del s
   it("200 avisos seguidos no chocan con ningún freno del borde", async () => {
     const forward = vi.fn(async () => new Response("ok", { status: 200 }));
     for (let i = 0; i < 200; i++) {
-      const respuesta = await handleRequest(new Request(`https://tommalo.example/payment/yappy/ipn?${AVISO}`), { forward });
+      const respuesta = await handleRequest(new Request(`https://midapty.example/payment/yappy/ipn?${AVISO}`), { forward });
       expect(respuesta.status).toBe(200);
     }
     expect(forward).toHaveBeenCalledTimes(200);
@@ -318,7 +318,7 @@ describe("Yappy: cuando Odoo no está listo el aviso NO se da por recibido", () 
     const forward = vi.fn(async () => {
       throw new Error("Network connection lost.");
     });
-    const respuesta = await handleRequest(new Request(`https://tommalo.example/payment/yappy/ipn?${AVISO}`), {
+    const respuesta = await handleRequest(new Request(`https://midapty.example/payment/yappy/ipn?${AVISO}`), {
       forward,
       esperar: async () => undefined,
     });
@@ -329,7 +329,7 @@ describe("Yappy: cuando Odoo no está listo el aviso NO se da por recibido", () 
   });
 
   it("el 503 de «arrancando» no lleva ni la firma ni los parámetros del aviso", async () => {
-    const respuesta = respuestaArrancando(new Request(`https://tommalo.example/payment/yappy/ipn?${AVISO}`));
+    const respuesta = respuestaArrancando(new Request(`https://midapty.example/payment/yappy/ipn?${AVISO}`));
     const texto = await respuesta.text();
     expect(respuesta.status).toBe(503);
     for (const pedazo of ["b02927cb4f0a9c1d", "S0012X7KQ2", "CONF-123"]) expect(texto).not.toContain(pedazo);
@@ -338,7 +338,7 @@ describe("Yappy: cuando Odoo no está listo el aviso NO se da por recibido", () 
 
 describe("Yappy: la IP que le llega a Odoo es la que pone Cloudflare, no la del visitante", () => {
   it("X-Forwarded-For y X-Real-IP del visitante se pisan con CF-Connecting-IP (el freno por conexión de Odoo depende de esto)", () => {
-    const pedido = new Request("https://tommalo.example/payment/yappy/iniciar", {
+    const pedido = new Request("https://midapty.example/payment/yappy/iniciar", {
       method: "POST",
       headers: {
         "CF-Connecting-IP": "203.0.113.9",
@@ -350,7 +350,7 @@ describe("Yappy: la IP que le llega a Odoo es la que pone Cloudflare, no la del 
     const h = forwardedHeaders(pedido);
     expect(h.get("X-Forwarded-For")).toBe("203.0.113.9");
     expect(h.get("X-Real-IP")).toBe("203.0.113.9");
-    expect(h.get("X-Forwarded-Host")).toBe("tommalo.example");
+    expect(h.get("X-Forwarded-Host")).toBe("midapty.example");
   });
 
   it("de punta a punta, en el arranque y en el aviso", async () => {
@@ -364,12 +364,12 @@ describe("Yappy: la IP que le llega a Odoo es la que pone Cloudflare, no la del 
       ["/payment/yappy/iniciar", "POST"],
     ] as const) {
       await handleRequest(
-        new Request(`https://tommalo.example${ruta}`, {
+        new Request(`https://midapty.example${ruta}`, {
           method: metodo,
           body: metodo === "POST" ? "{}" : undefined,
           headers: { "CF-Connecting-IP": "198.51.100.7", "X-Forwarded-For": "9.9.9.9" },
         }),
-        { forward, canonicalHost: "tommalo.example" },
+        { forward, canonicalHost: "midapty.example" },
       );
     }
     expect(recibidas).toEqual(["198.51.100.7", "198.51.100.7"]);

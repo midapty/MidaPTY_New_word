@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La cuenta regresiva. SOLO se dibuja con una fecha de fin real (``reloj``: fin_iso y fin_texto). Sin JavaScript
+         queda escrita la fecha de fin; con JavaScript, impulso.js la cambia por los números (hora del servidor). -->
+    <template id="impulso_reloj" name="Impulso: cuenta regresiva real">
+        <span t-if="reloj" t-attf-class="o_impulso_reloj #{reloj_clase or ''}" t-att-data-impulso-fin="reloj['fin_iso']"
+              t-att-data-recargar="'1' if reloj_recargar else None" role="timer"
+              t-attf-aria-label="Termina el {{ reloj['fin_texto'] }}">
+            <span class="o_impulso_reloj_fecha">Termina el <t t-out="reloj['fin_texto']"/></span>
+            <span class="o_impulso_reloj_digitos" aria-hidden="true" hidden="">
+                <span class="o_impulso_digito"><b data-u="d">00</b><i>días</i></span>
+                <span class="o_impulso_digito"><b data-u="h">00</b><i>horas</i></span>
+                <span class="o_impulso_digito"><b data-u="m">00</b><i>min</i></span>
+                <span class="o_impulso_digito"><b data-u="s">00</b><i>seg</i></span>
+            </span>
+        </span>
+    </template>
+
+    <!-- Barra de anuncios arriba del sitio: hasta 3 mensajes que rotan; pausa, anterior/siguiente y cerrar. Sin
+         mensajes con dato real no se dibuja nada. -->
+    <template id="impulso_barra_anuncios" inherit_id="website.layout" name="Impulso: barra de anuncios">
+        <xpath expr="//div[@id='wrapwrap']" position="before">
+            <t t-if="website and website._impulso_on('anuncios')">
+                <t t-set="impulso_anuncios" t-value="website._impulso_anuncios()"/>
+                <div t-if="impulso_anuncios" class="o_impulso_anuncios" role="region" aria-label="Anuncios"
+                     t-att-data-total="len(impulso_anuncios)">
+                    <div class="o_impulso_anuncios_cuerpo">
+                        <div class="o_impulso_anuncios_lista">
+                            <div t-foreach="impulso_anuncios" t-as="anuncio"
+                                 t-attf-class="o_impulso_anuncio #{'is-activo' if anuncio_first else ''}">
+                                <a t-if="anuncio['enlace']" t-att-href="anuncio['enlace']" class="o_impulso_anuncio_texto" t-out="anuncio['texto']"/>
+                                <span t-else="" class="o_impulso_anuncio_texto" t-out="anuncio['texto']"/>
+                                <t t-call="dcasa_impulso.impulso_reloj">
+                                    <t t-set="reloj" t-value="anuncio['reloj']"/>
+                                    <t t-set="reloj_clase" t-value="'o_impulso_reloj_barra'"/>
+                                    <t t-set="reloj_recargar" t-value="True"/>
+                                </t>
+                            </div>
+                        </div>
+                        <div class="o_impulso_anuncios_ctrl">
+                            <button t-if="len(impulso_anuncios) > 1" type="button" class="o_impulso_anuncios_pausa" aria-pressed="false"
+                                    aria-label="Pausar los anuncios"><i class="fa fa-pause" aria-hidden="true"/></button>
+                            <button type="button" class="o_impulso_anuncios_cerrar" aria-label="Cerrar los anuncios"><i class="fa fa-times" aria-hidden="true"/></button>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Franja de «la oferta de turno»: en cada pantalla de la compra (carrito, pago, confirmación y Mi cuenta) la
+         campaña viva con su reloj y el envío gratis, y siempre un camino a seguir comprando. Solo datos reales. -->
+    <template id="impulso_franja_turno" name="Impulso: la oferta de turno">
+        <t t-set="impulso_turno" t-value="website._impulso_oferta_de_turno()"/>
+        <aside t-if="impulso_turno" class="o_impulso_franja" aria-label="Ofertas">
+            <div t-if="impulso_turno['campana']" class="o_impulso_franja_item o_impulso_franja_campana">
+                <span class="o_impulso_franja_icono" aria-hidden="true"><i class="fa fa-bolt"/></span>
+                <span class="o_impulso_franja_texto"><strong t-out="impulso_turno['campana']['nombre']"/>: sigue sumando antes de que termine.</span>
+                <t t-call="dcasa_impulso.impulso_reloj">
+                    <t t-set="reloj" t-value="impulso_turno['campana']"/>
+                    <t t-set="reloj_clase" t-value="'o_impulso_reloj_franja'"/>
+                    <t t-set="reloj_recargar" t-value="True"/>
+                </t>
+                <a href="/promociones" class="btn btn-sm o_impulso_btn_franja">Ver ofertas</a>
+            </div>
+            <div t-if="impulso_turno['umbral']" class="o_impulso_franja_item">
+                <span class="o_impulso_franja_icono" aria-hidden="true"><i class="fa fa-truck"/></span>
+                <span class="o_impulso_franja_texto">Envío gratis en compras de más de
+                    <strong t-out="impulso_turno['umbral']['monto']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>.</span>
+                <a href="/shop" class="btn btn-sm o_impulso_btn_franja">Seguir comprando</a>
+            </div>
+        </aside>
+    </template>
+</odoo>

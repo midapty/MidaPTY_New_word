@@ -1,4 +1,4 @@
-"""Lo que ve el cliente en el sitio: el código público (DC-K7M4PX) y nunca la referencia del proveedor.
+"""Lo que ve el cliente en el sitio: el código público (MP-K7M4PX) y nunca la referencia del proveedor.
 
 Pedido de la dueña: «El cliente no tiene que conocer nuestros códigos actuales de proveedores». La referencia interna
 (``default_code``) se filtraba sin verse escrita en la ficha: en la dirección de la página, en el mensaje de WhatsApp
@@ -52,7 +52,7 @@ class TestCodigoPublicoEnLaWeb(HttpCase):
         enlace = self.website._dcasa_whatsapp_producto(self.producto)
         texto = unquote(enlace.split('text=', 1)[1])
         # El nombre va en formato título, como lo lee el cliente (F5); por dentro sigue en MAYÚSCULAS.
-        self.assertEqual(texto, f'Hola Tommalo, me interesa: Crema de Prueba del Código (código {self.codigo})')
+        self.assertEqual(texto, f'Hola Mi negocio, me interesa: Crema de Prueba del Código (código {self.codigo})')
         self.assertNotIn(REFERENCIA, enlace)
         # También la variante (la ficha puede pasar una u otra).
         self.assertIn(self.codigo, unquote(self.website._dcasa_whatsapp_producto(self.producto.product_variant_id)))
@@ -104,7 +104,7 @@ class TestCodigoPublicoEnLaWeb(HttpCase):
         self.assertNotIn(otro.website_url, html)
 
     def test_el_qr_abre_la_ficha(self):
-        """/codigo/DC-… es la dirección que va dentro del QR de una cotización o etiqueta."""
+        """/codigo/MP-… es la dirección que va dentro del QR de una cotización o etiqueta."""
         for escrito in (self.codigo, self.codigo.lower(), self.codigo.replace('-', '')):
             respuesta = self.url_open(f'/codigo/{escrito}', allow_redirects=False)
             self.assertEqual(respuesta.status_code, 302, escrito)
@@ -117,7 +117,7 @@ class TestCodigoPublicoEnLaWeb(HttpCase):
         regenerado = self.codigo
         self.producto.with_user(self.env.ref('base.user_admin')).action_dcasa_regenerar_codigo_publico()
         sin_publicar = self.env['product.template'].create({'name': 'LAMPARA SIN PUBLICAR', 'list_price': 10.0})
-        for escrito in (regenerado, sin_publicar.dcasa_codigo_publico, 'DC-BCDFGH', 'DC-ABC', 'x', '<script>', '%25'):
+        for escrito in (regenerado, sin_publicar.dcasa_codigo_publico, 'MP-BCDFGH', 'MP-ABC', 'x', '<script>', '%25'):
             respuesta = self.url_open(f'/codigo/{escrito}', allow_redirects=False)
             self.assertEqual(respuesta.status_code, 302, escrito)
             self.assertTrue(respuesta.headers['Location'].endswith('/shop'), (escrito, respuesta.headers))

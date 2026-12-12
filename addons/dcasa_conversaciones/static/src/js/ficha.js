@@ -29,9 +29,9 @@ export class FichaCliente extends Component {
         return this.almacen.ficha;
     }
 
-    /** «Socios Tommalo»: el programa lleva el nombre de la empresa con que entró la persona. */
+    /** «Socios»: el programa lleva el nombre de la empresa con que entró la persona. */
     get nombreDelPrograma() {
-        return `Socios ${user.activeCompany?.name || "Tommalo"}`;
+        return `Socios ${user.activeCompany?.name || ""}`;
     }
 
     get idsDeEtiquetas() {

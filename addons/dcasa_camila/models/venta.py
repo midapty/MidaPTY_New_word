@@ -1,6 +1,6 @@
 """El origen «Correo» en la cotización (etapa 2, decisión de la dueña): si el cliente llegó al chat por una campaña de
 correo en los últimos 30 días (la misma ventana de las ventas atribuidas), la cotización dice de cuál
-(«DCN-0007 · asunto»).
+(«MPN-0007 · asunto»).
 
 No cambia el «Origen» de siempre (``dcasa_origen``: chatbot, web o vendedora), que dice QUIÉN armó la cotización: el
 correo dice POR DÓNDE llegó el cliente, y una cotización puede ser del chatbot y venir del correo a la vez. Es texto (no

@@ -131,7 +131,7 @@
       }
       return suscribir().then(guardarEnElServidor).then(function () {
         mostrarActivo();
-        return registro.showNotification("D'CASA · Avisos activados", {
+        return registro.showNotification('Avisos activados', {
           body: 'Así te va a llegar cada pedido nuevo.', icon: '/dcasa_choferes/static/src/img/chofer-192.png',
           badge: '/dcasa_choferes/static/src/img/chofer-badge-96.png', lang: 'es', data: { url: '/choferes' },
         });

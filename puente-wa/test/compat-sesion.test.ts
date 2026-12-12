@@ -110,7 +110,7 @@ afterEach(() => {
 async function conCodigoNuevo(ctx: ReturnType<typeof crearCtx>) {
   const env: any = {
     PUENTE_ACTIVO: "on",
-    PUENTE_BASE_URL: "https://tommalo-puente-wa-staging.tommalo.workers.dev",
+    PUENTE_BASE_URL: "https://midapty-puente-wa-staging.midapty.workers.dev",
     WA_TOKEN: TOKEN,
     WA_SESION_CLAVE: CLAVE,
     JUAN: { fetch: vi.fn(async () => new Response("{}", { status: 200 })) },

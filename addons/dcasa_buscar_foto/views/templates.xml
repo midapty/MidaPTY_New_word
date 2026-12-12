@@ -25,7 +25,7 @@
          que buscan productos (otras cajas, como la del blog, no la llevan). De las clases de la caja solo toma las del
          fondo (bg-…): sus bordes, redondeos y rellenos son de las puntas de la caja, no del medio, y su color de letra
          (text-bg-…) le quitaría el azul de la marca al ícono. -->
-    <template id="camara_en_el_buscador" inherit_id="website_dcasa.buscador_botones_extra" name="Tommalo: Busca con una foto en el buscador">
+    <template id="camara_en_el_buscador" inherit_id="website_dcasa.buscador_botones_extra" name="dcasa: Busca con una foto en el buscador">
         <xpath expr="." position="inside">
             <t t-if="search_type == 'products' and website and website._dcasa_buscar_foto_activa()" t-call="dcasa_buscar_foto.boton_camara">
                 <t t-set="dcasa_foto_fondo" t-value="[c for c in ('%s %s' % (_input_classes or '', '' if default_style else 'bg-light')).split() if c.startswith('bg-')]"/>
@@ -39,7 +39,7 @@
          angosta), y era la función menos conocida del buscador. Una pista corta y visible debajo de la caja, en las
          mismas cajas que llevan la cámara. Es solo texto (aria-hidden: el lector de pantalla ya oye «Busca con una foto»
          en el botón de la cámara). -->
-    <template id="pista_de_la_camara" inherit_id="website.website_search_box_input" name="Tommalo: pista de Busca con una foto">
+    <template id="pista_de_la_camara" inherit_id="website.website_search_box_input" name="dcasa: pista de Busca con una foto">
         <xpath expr="//input[@name='order']" position="after">
             <p t-if="search_type == 'products' and website and website._dcasa_buscar_foto_activa()"
                class="o_dcasa_foto_pista" aria-hidden="true">
@@ -113,7 +113,7 @@
     <!-- Política de privacidad (Ley 81 de 2019): el párrafo de «Busca con una foto», en la sección de inteligencia
          artificial. Es un texto propuesto: antes de desplegar lo aprueba la dueña (docs/CATALOGO.md › Busca con una
          foto). La página no lo marca como borrador. -->
-    <template id="privacidad_busca_con_una_foto" inherit_id="website_dcasa.privacidad_cuerpo" name="Tommalo: privacidad de Busca con una foto">
+    <template id="privacidad_busca_con_una_foto" inherit_id="website_dcasa.privacidad_cuerpo" name="dcasa: privacidad de Busca con una foto">
         <xpath expr="//h2[@id='inteligencia-artificial']/following-sibling::p[1]" position="after">
             <p id="busca-con-una-foto"><strong>Busca con una foto.</strong> Si buscas un producto con una foto en nuestra
                 tienda en línea, la inteligencia artificial de Cloudflare la mira solo para reconocer el producto (qué es,

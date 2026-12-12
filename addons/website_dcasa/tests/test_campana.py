@@ -391,7 +391,7 @@ class TestCampanaPrecios(_Base, TransactionCase):
             with self.subTest(nombre):
                 self.campana.name = nombre
                 self.assertEqual(self.website._dcasa_campana_ver_todo(), ver_todo)
-                self.assertIn(interesa, unquote(self.website._dcasa_bw_whatsapp(self.crema, 'DC-1')))
+                self.assertIn(interesa, unquote(self.website._dcasa_bw_whatsapp(self.crema, 'MP-1')))
         self.assertEqual(articulo_y_nombre('Cyber Monday'), ('el', 'Cyber Monday'))
         self.assertEqual(articulo_y_nombre('Promociones de enero'), ('las', 'Promociones de enero'))
         self.assertEqual(articulo_y_nombre('Mes de la Patria'), ('el', 'Mes de la Patria'))

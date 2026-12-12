@@ -38,7 +38,7 @@ const deFacebook = (valor: Record<string, unknown> = {}, entrada = PAGINA): Meta
           field: "feed",
           value: {
             from: { id: PSID, name: "Ana María López" },
-            post: { status_type: "added_photos", is_published: true, permalink_url: "https://www.facebook.com/tommalo_prueba/posts/pfbid0abc", id: `${PAGINA}_777` },
+            post: { status_type: "added_photos", is_published: true, permalink_url: "https://www.facebook.com/midapty_prueba/posts/pfbid0abc", id: `${PAGINA}_777` },
             message: "¿Cuánto cuesta el espejo gris?",
             post_id: `${PAGINA}_777`,
             comment_id: "777_888",
@@ -73,7 +73,7 @@ describe("qué se lee de cada aviso", () => {
         texto: "¿Cuánto cuesta el espejo gris?",
         adjuntos: [],
         ts: AHORA - 60_000,
-        comentario: { red: "facebook", puerta: "pagina", id: "777_888", publicacion: `${PAGINA}_777`, enlace: "https://www.facebook.com/tommalo_prueba/posts/pfbid0abc" },
+        comentario: { red: "facebook", puerta: "pagina", id: "777_888", publicacion: `${PAGINA}_777`, enlace: "https://www.facebook.com/midapty_prueba/posts/pfbid0abc" },
       },
     ]);
   });
@@ -107,9 +107,9 @@ describe("qué se lee de cada aviso", () => {
 
   it("se ignoran los de la propia página o cuenta (sus respuestas también llegan como comentario)", () => {
     expect(comentariosDeMeta(deFacebook({ from: { id: PAGINA, name: "DCASA PTY" } }), AHORA, { puerta: "pagina" }).ignorados.propios).toBe(1);
-    expect(comentariosDeMeta(deInstagram({ from: { id: CUENTA_IG, username: "tommalo_prueba" } }), AHORA, { puerta: "pagina" }).ignorados.propios).toBe(1);
+    expect(comentariosDeMeta(deInstagram({ from: { id: CUENTA_IG, username: "midapty_prueba" } }), AHORA, { puerta: "pagina" }).ignorados.propios).toBe(1);
     expect(comentariosDeMeta(deInstagram({ from: { id: "26000000000000001", username: "x" } }), AHORA, { puerta: "instagram_login", propios: new Set(["26000000000000001"]) }).ignorados.propios).toBe(1);
-    expect(comentariosDeMeta(deInstagram({ from: { id: "26000000000000002", username: "Tommalo_Prueba" } }), AHORA, { puerta: "instagram_login", usuarioPropio: "tommalo_prueba" }).ignorados.propios).toBe(1);
+    expect(comentariosDeMeta(deInstagram({ from: { id: "26000000000000002", username: "Midapty_Prueba" } }), AHORA, { puerta: "instagram_login", usuarioPropio: "midapty_prueba" }).ignorados.propios).toBe(1);
   });
 
   it("se ignoran los editados, borrados, ocultos, sin texto, los de un video en vivo, las reacciones y los ids raros", () => {
@@ -172,13 +172,13 @@ function graphFalso(respuesta: (c: Llamada) => Response | undefined = () => unde
     const propia = respuesta(c);
     if (propia) return propia;
     const u = new URL(c.url);
-    if (u.pathname.endsWith("/me") && u.searchParams.get("fields") === "user_id,username") return Response.json({ user_id: CUENTA_IG, username: "tommalo_prueba", id: "26000000000000001" });
+    if (u.pathname.endsWith("/me") && u.searchParams.get("fields") === "user_id,username") return Response.json({ user_id: CUENTA_IG, username: "midapty_prueba", id: "26000000000000001" });
     // La página (META_PAGE_TOKEN): su id y su Instagram (para atender solo los comentarios del negocio en /webhooks/meta).
-    if (u.pathname.endsWith("/me") && u.searchParams.get("fields") === "id,instagram_business_account{id,username}") return Response.json({ id: PAGINA, instagram_business_account: { id: CUENTA_IG, username: "tommalo_prueba" } });
+    if (u.pathname.endsWith("/me") && u.searchParams.get("fields") === "id,instagram_business_account{id,username}") return Response.json({ id: PAGINA, instagram_business_account: { id: CUENTA_IG, username: "midapty_prueba" } });
     if (u.pathname.endsWith("/me/messages")) return Response.json({ recipient_id: IGSID, message_id: "m.privada.1" });
     if (u.pathname.endsWith("/comments") || u.pathname.endsWith("/replies")) return Response.json({ id: "respuesta.publica.1" });
     if (u.searchParams.get("fields")?.startsWith("caption")) return Response.json({ caption: "Espejo Roma en marco gris", permalink: "https://www.instagram.com/p/C0d1g0/", id: "18000000000000001" });
-    if (u.searchParams.get("fields")?.startsWith("message")) return Response.json({ message: "Nuevo organizador de 6 niveles", permalink_url: "https://www.facebook.com/tommalo_prueba/posts/pfbid0abc" });
+    if (u.searchParams.get("fields")?.startsWith("message")) return Response.json({ message: "Nuevo organizador de 6 niveles", permalink_url: "https://www.facebook.com/midapty_prueba/posts/pfbid0abc" });
     return Response.json({ error: { message: "ruta de prueba desconocida", code: 100 } }, { status: 400 });
   };
   return { llamadas, adaptador: crearMeta({ fetch: f, dormir: async () => {}, llavero, ahora: () => AHORA }) };
@@ -223,7 +223,7 @@ describe("los webhooks de las tres vías", () => {
     const delCliente = await adaptador.recibir(await firmado(conHora(deInstagram()), SECRETO_IG, "/webhooks/instagram"), envIg);
     expect(delCliente.respuesta.status).toBe(200);
     expect(delCliente.entrantes.map((e) => [e.id_externo, e.comentario?.puerta])).toEqual([[IGSID, "instagram_login"]]);
-    const propio = await adaptador.recibir(await firmado(conHora(deInstagram({ from: { id: "26000000000000001", username: "tommalo_prueba" } })), SECRETO_IG, "/webhooks/instagram"), envIg);
+    const propio = await adaptador.recibir(await firmado(conHora(deInstagram({ from: { id: "26000000000000001", username: "midapty_prueba" } })), SECRETO_IG, "/webhooks/instagram"), envIg);
     expect(propio.entrantes).toEqual([]);
     const ajena = await adaptador.recibir(await firmado(conHora(deInstagram({}, "17841499999999999")), SECRETO_IG, "/webhooks/instagram"), envIg);
     expect(ajena.respuesta.status).toBe(200);
@@ -301,7 +301,7 @@ describe("la publicación comentada (una consulta barata, sin IA)", () => {
     const { adaptador, llamadas } = graphFalso();
     expect(await adaptador.comentarios!.publicacion!("instagram", comentarioIg, envPagina)).toEqual({ texto: "Espejo Roma en marco gris", enlace: "https://www.instagram.com/p/C0d1g0/" });
     expect(llamadas[0].url).toBe("https://graph.facebook.com/v26.0/18000000000000001?fields=caption,permalink");
-    expect(await adaptador.comentarios!.publicacion!("messenger", comentarioFb, envPagina)).toEqual({ texto: "Nuevo organizador de 6 niveles", enlace: "https://www.facebook.com/tommalo_prueba/posts/pfbid0abc" });
+    expect(await adaptador.comentarios!.publicacion!("messenger", comentarioFb, envPagina)).toEqual({ texto: "Nuevo organizador de 6 niveles", enlace: "https://www.facebook.com/midapty_prueba/posts/pfbid0abc" });
     expect(llamadas[1].url).toBe(`https://graph.facebook.com/v26.0/${PAGINA}_777?fields=message,permalink_url`);
   });
 
@@ -337,7 +337,7 @@ describe("solo los comentarios del negocio (revisión del 2026-11-13)", () => {
     const { adaptador } = graphFalso();
     const ahora = Math.floor(Date.now() / 1000);
     const conHora = (c: MetaCuerpo) => ({ ...c, entry: c.entry!.map((e) => ({ ...e, time: ahora })) });
-    const porUsuario = await adaptador.recibir(await firmado(conHora(deInstagram({ from: { id: "9990001112223", username: "tommalo_prueba" } })), SECRETO_FB, "/webhooks/meta"), envPagina);
+    const porUsuario = await adaptador.recibir(await firmado(conHora(deInstagram({ from: { id: "9990001112223", username: "midapty_prueba" } })), SECRETO_FB, "/webhooks/meta"), envPagina);
     expect(porUsuario.entrantes).toEqual([]);
     const deLaPaginaEnIg = await adaptador.recibir(await firmado(conHora(deInstagram({ from: { id: PAGINA, username: "otra" } })), SECRETO_FB, "/webhooks/meta"), envPagina);
     expect(deLaPaginaEnIg.entrantes).toEqual([]);

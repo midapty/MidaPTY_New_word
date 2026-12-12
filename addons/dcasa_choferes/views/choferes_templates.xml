@@ -136,7 +136,7 @@
         <div class="caja">
             <div class="fila">
                 <div>
-                    <p class="marca">D'CASA Panamá · choferes</p>
+                    <p class="marca"><t t-if="negocio"><t t-out="negocio"/> · </t>choferes</p>
                     <h1>Mis entregas</h1>
                     <p class="hola" t-if="chofer">Hola, <t t-out="chofer.name"/></p>
                 </div>
@@ -152,7 +152,7 @@
             <t t-out="aviso.get('texto')"/></p>
         <t t-out="0"/>
     </main>
-    <footer class="caja pie">Solo para choferes de D'CASA. Si algo no funciona, habla con la tienda.</footer>
+    <footer class="caja pie">Solo para choferes<t t-if="negocio"> de <t t-out="negocio"/></t>. Si algo no funciona, habla con la tienda.</footer>
 </body>
 </html>
     </template>

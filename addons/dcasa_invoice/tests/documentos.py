@@ -101,14 +101,17 @@ class DocumentosDePrueba(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # DATOS DE PRUEBA (la tienda no trae estas cifras de fábrica): vencimiento de 30 días y primer abono de la mitad.
+        cls.env['ir.config_parameter'].sudo().set_param('dcasa_invoice.abono_dias', '30')
+        cls.env['ir.config_parameter'].sudo().set_param('dcasa_invoice.anticipo_minimo', '0.5')
         cls.enterClassContext(freeze_time(HOY_DE_LAS_PRUEBAS))
         cls.company = cls.env.ref('base.main_company')
         pais = cls.env.ref('base.pa')
         cls.company.partner_id.write({'l10n_pa_dv': '7'})
         cls.company.write({
-            'name': "Tommalo", 'street': 'Calle de Prueba 123',
+            'name': "Negocio de Prueba", 'street': 'Calle de Prueba 123',
             'street2': 'Frente a la Plaza de Prueba', 'city': 'Penonomé', 'country_id': pais.id,
-            'vat': '100000001-2-2026', 'phone': '+507 6000-0001', 'email': 'info@tommalo.example',
+            'vat': '100000001-2-2026', 'phone': '+507 6000-0001', 'email': 'info@midapty.example',
             'report_header': 'Lema de prueba.',
             'dcasa_factura_garantia': 'Garantía de prueba.', 'dcasa_factura_cambios': 'Cambios de prueba.',
             'dcasa_factura_terminos': 'Términos de prueba.',
@@ -120,7 +123,7 @@ class DocumentosDePrueba(TransactionCase):
             'date_format': '%m/%d/%Y', 'time_format': '%I:%M:%S %p', 'decimal_point': '.', 'thousands_sep': ',',
             'grouping': '[3,0]'})
         cls.enterClassContext(patch.object(ResCompany, '_dcasa_whatsapp', lambda self: '+507 6000-0001'))
-        cls.enterClassContext(patch.object(ResCompany, '_dcasa_url_publica', lambda self: 'https://tommalo.example'))
+        cls.enterClassContext(patch.object(ResCompany, '_dcasa_url_publica', lambda self: 'https://midapty.example'))
         cls.enterClassContext(patch.object(
             cls.registry['account.move'], '_dcasa_idioma_factura', lambda self: 'en_US'))
         cls.cliente = cls.env['res.partner'].create({

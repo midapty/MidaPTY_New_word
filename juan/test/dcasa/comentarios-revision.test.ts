@@ -199,7 +199,7 @@ describe("D. lo público: nunca lleva nada que escriba quien comenta (ni su nomb
   });
 
   it("el Worker tampoco usa un texto de Ajustes con direcciones web sin esquema: va el de fábrica", () => {
-    expect(textoPublico("Mira tommalo.example/ofertas o bit.ly/xyz, {nombre}")).toBe("¡Hola! Te escribimos por mensaje directo con los detalles.");
+    expect(textoPublico("Mira midapty.example/ofertas o bit.ly/xyz, {nombre}")).toBe("¡Hola! Te escribimos por mensaje directo con los detalles.");
   });
 
   it("en el motor: la respuesta pública va sin nombre en Instagram y en Facebook, se llame como se llame", async () => {

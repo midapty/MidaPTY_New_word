@@ -27,18 +27,40 @@ function forwardQueFalla(veces: number, error: unknown = new Error(CORTE)) {
 const sinPausa = async () => {};
 
 function llamada(modelo: string, metodo: string, cuerpo = JSON.stringify({ params: { model: modelo, method: metodo } })) {
-  return new Request(`https://tommalo.example/web/dataset/call_kw/${modelo}/${metodo}`, {
+  return new Request(`https://midapty.example/web/dataset/call_kw/${modelo}/${metodo}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: cuerpo,
   });
 }
 
+describe("la página de «arrancando» del reenvío dice el nombre del negocio", () => {
+  it("un corte que no se repite (POST que guarda) sale con el nombre de `env`, y sin `env`, con uno neutro", async () => {
+    const errores = vi.spyOn(console, "error").mockImplementation(() => {});
+    const guardar = () =>
+      new Request("https://midapty.example/web/dataset/call_kw/sale.order/write", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "text/html" },
+        body: "{}",
+      });
+    const conNombre = await handleRequest(guardar(), {
+      forward: async () => { throw new Error(CORTE); },
+      esperar: sinPausa,
+      env: { NEGOCIO_NOMBRE: "Zeta" },
+    });
+    expect(conNombre.status).toBe(503);
+    expect(await conNombre.text()).toContain("Zeta está arrancando");
+    const sinNombre = await handleRequest(guardar(), { forward: async () => { throw new Error(CORTE); }, esperar: sinPausa });
+    expect(await sinNombre.text()).toContain("La tienda está arrancando");
+    errores.mockRestore();
+  });
+});
+
 describe("reenviar repite las lecturas si el enlace con el contenedor se corta", () => {
   it("una foto que falla una vez sale en el segundo intento", async () => {
     const errores = vi.spyOn(console, "error").mockImplementation(() => {});
     const { forward } = forwardQueFalla(1);
-    const res = await handleRequest(new Request("https://tommalo.example/web/image/product.template/39/image_128"), {
+    const res = await handleRequest(new Request("https://midapty.example/web/image/product.template/39/image_128"), {
       forward,
       esperar: sinPausa,
     });
@@ -92,7 +114,7 @@ describe("reenviar repite las lecturas si el enlace con el contenedor se corta",
     const errores = vi.spyOn(console, "error").mockImplementation(() => {});
     const { forward } = forwardQueFalla(99);
     const pausas: number[] = [];
-    const res = await handleRequest(new Request("https://tommalo.example/odoo/action-123"), {
+    const res = await handleRequest(new Request("https://midapty.example/odoo/action-123"), {
       forward,
       esperar: async (ms) => void pausas.push(ms),
     });
@@ -111,7 +133,7 @@ describe("reenviar repite las lecturas si el enlace con el contenedor se corta",
       reloj += CORTE_RAPIDO_MS;
       return forward(pedido);
     });
-    const res = await handleRequest(new Request("https://tommalo.example/web/image/product.template/39/image_128"), {
+    const res = await handleRequest(new Request("https://midapty.example/web/image/product.template/39/image_128"), {
       forward: lenta,
       esperar: sinPausa,
       ahora: () => reloj,
@@ -137,7 +159,7 @@ describe("reenviar repite las lecturas si el enlace con el contenedor se corta",
     const errores = vi.spyOn(console, "error").mockImplementation(() => {});
     const sobrecargado = Object.assign(new Error("Durable Object is overloaded."), { overloaded: true, retryable: true });
     const { forward } = forwardQueFalla(1, sobrecargado);
-    const res = await handleRequest(new Request("https://tommalo.example/shop"), { forward, esperar: sinPausa });
+    const res = await handleRequest(new Request("https://midapty.example/shop"), { forward, esperar: sinPausa });
     expect(res.status).toBe(503);
     expect(forward).toHaveBeenCalledOnce();
     errores.mockRestore();

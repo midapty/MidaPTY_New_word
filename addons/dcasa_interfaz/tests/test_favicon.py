@@ -82,7 +82,7 @@ class TestIconoDeLaMarca(HttpCase):
     def test_el_manifiesto_del_panel_trae_el_logo(self):
         """Android: «Agregar a la pantalla de inicio» desde el panel."""
         manifiesto = self.url_open('/web/manifest.webmanifest').json()
-        self.assertEqual(manifiesto['name'], 'Tommalo')
+        self.assertEqual(manifiesto['name'], 'Mi negocio')
         # La barra y la pantalla de arranque en el blanco de la página (la marca de MidaPTY).
         self.assertEqual(manifiesto['theme_color'], '#FFFFFF')
         self.assertEqual(manifiesto['background_color'], '#FFFFFF', 'la pantalla de arranque, en el blanco')

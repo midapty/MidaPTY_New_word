@@ -41,9 +41,12 @@ def claves_desconocidas(texto, plantilla):
     return sorted({dentro for dentro in _ENTRE_LLAVES.findall(texto or '') if dentro not in permitidas})
 
 
-def firma_para_el_texto(vendedora_nombre, firma_de_la_zona):
-    """«Hillary de D'CASA»; sin vendedora de origen, «del equipo de D'CASA» («soy del equipo de D'CASA»)."""
-    return f'{firma_de_la_zona} de D\'CASA' if vendedora_nombre else "del equipo de D'CASA"
+def firma_para_el_texto(vendedora_nombre, firma_de_la_zona, negocio):
+    """«Hillary de <negocio>»; sin vendedora de origen, «del equipo de <negocio>» («soy del equipo de <negocio>»).
+    ``negocio`` es el nombre del negocio que lee el llamador (``nombre_del_negocio``): aquí no hay ninguno escrito."""
+    if vendedora_nombre:
+        return f'{firma_de_la_zona} de {negocio}' if negocio else firma_de_la_zona
+    return f'del equipo de {negocio}' if negocio else 'del equipo'
 
 
 def producto_de(nombres_de_lineas, respaldo=''):
@@ -73,7 +76,7 @@ class ZaPlantilla(models.Model):
     texto = fields.Text(
         'Mensaje', required=True,
         help='Puedes usar: {nombre} (su nombre de pila, si su ficha lo tiene), {firma} (quién escribe: «Hillary de '
-             "D'CASA», con el nombre de la vendedora que lo tenía, o «del equipo de D'CASA»), {producto} (lo que le "
+             "(el nombre del negocio)», con el nombre de la vendedora que lo tenía, o «del equipo de (el nombre del negocio)»), {producto} (lo que le "
              'interesó), {cotizacion} (número) y, en el apartado, {apartado} (el pedido) y {vence} (hasta cuándo se '
              'le guarda). Escríbelas tal cual (en minúsculas y sin tildes). Cada mensaje acepta solo las que ahí '
              'siempre tienen dato; al guardar se te dice cuáles. Sin precios ni cifras. Al final siempre sale la '
@@ -102,7 +105,7 @@ class ZaPlantilla(models.Model):
                     'Los mensajes no llevan precios ni cifras: los montos los confirma la cotización de Odoo.'))
             if _PROHIBIDAS.search(fijo):
                 raise ValidationError(self.env._(
-                    'Aquí no se escribe «remate» ni «corre»: la voz de D\'CASA no presiona.'))
+                    'Aquí no se escribe «remate» ni «corre»: la voz del negocio no presiona.'))
 
     @api.private
     @api.model

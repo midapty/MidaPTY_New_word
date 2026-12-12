@@ -54,10 +54,10 @@ export function cabecerasHaciaOdoo(request: Request, canonicalHost?: string): He
   const url = new URL(request.url);
   const headers = new Headers(request.headers);
   headers.delete("Cookie");
-  headers.delete("X-Dcasa-Borde");
+  headers.delete("X-Tienda-Borde");
   // La puerta del equipo no aplica a esta API (sin sesión de personal), pero nada del Worker `juan` la fabrica.
-  headers.delete("X-Dcasa-Puerta");
-  headers.delete("X-Dcasa-Puerta-Modo");
+  headers.delete("X-Tienda-Puerta");
+  headers.delete("X-Tienda-Puerta-Modo");
   headers.set("X-Forwarded-Host", canonicalHost || url.host);
   headers.set("X-Forwarded-Proto", "https");
   return headers;
@@ -98,7 +98,7 @@ export async function atenderJuan(request: Request, deps: DepsJuan): Promise<Res
     });
   }
   // `servirConArranque` contesta con la página «arrancando» mientras el contenedor despierta.
-  if (respuesta.headers.get("X-Dcasa-Estado") === "arrancando") {
+  if (respuesta.headers.get("X-Tienda-Estado") === "arrancando") {
     const espera = respuesta.headers.get("Retry-After") ?? String(REINTENTO_JUAN_SEGUNDOS);
     return json({ ok: false, error: "Odoo está arrancando.", reintentar_en: Number(espera) || REINTENTO_JUAN_SEGUNDOS }, 503, {
       "Retry-After": espera,

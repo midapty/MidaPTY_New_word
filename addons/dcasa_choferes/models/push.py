@@ -30,6 +30,7 @@ import psycopg2
 import requests
 
 from odoo import api, fields, models, modules, tools
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.exceptions import UserError
 
 from ..motor import push as P
@@ -209,7 +210,8 @@ class DcasaChoferPush(models.Model):
             entrega = Entrega.browse(fila['entrega_id']).exists()
             if not entrega or entrega.estado != 'disponible':
                 continue                                  # ya la tomaron o dejó de estar lista: no hay a quién avisar
-            aviso = P.aviso_de_oferta(entrega._zona_txt(), tag=f"oferta-{fila['id']}")
+            aviso = P.aviso_de_oferta(entrega._zona_txt(), tag=f"oferta-{fila['id']}",
+                                      negocio=nombre_del_negocio(self.env))
             excluir = self.env['dcasa.chofer'].sudo().browse(fila['excluir_chofer_id'])
             for celular in self._celulares_para(excluir):
                 if time.monotonic() - empezo > TIEMPO_MAXIMO_DE_PASADA_S:

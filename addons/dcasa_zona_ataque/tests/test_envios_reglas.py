@@ -104,8 +104,8 @@ class TestLosMensajesDelEnvioMasivo(BaseCase):
         self.assertEqual(P.claves_desconocidas('{apartado} {vence}', 'masivo_apartado'), [])
 
     def test_la_firma_es_la_de_la_vendedora_o_la_del_equipo(self):
-        self.assertEqual(P.firma_para_el_texto('Hillary Gómez', 'Hillary'), "Hillary de D'CASA")
-        self.assertEqual(P.firma_para_el_texto('', "el equipo de D'CASA"), "del equipo de D'CASA")
+        self.assertEqual(P.firma_para_el_texto('Hillary Gómez', 'Hillary', 'Zeta'), 'Hillary de Zeta')
+        self.assertEqual(P.firma_para_el_texto('', 'el equipo de Zeta', 'Zeta'), 'del equipo de Zeta')
 
     def test_el_producto_es_el_primero_de_la_cotizacion_y_nunca_trae_cifras(self):
         self.assertEqual(P.producto_de(['Cama Queen Luxor']), 'Cama Queen Luxor')

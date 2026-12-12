@@ -15,6 +15,7 @@ from markupsafe import Markup
 
 from odoo import api, models
 from odoo.addons.dcasa_base import whatsapp
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.exceptions import UserError
 from odoo.tools import email_normalize
 
@@ -22,7 +23,6 @@ from . import reglas as R
 
 # La marca que lee la política de correos (dcasa_correo/models/politica.py).
 CABECERA_CORREO = 'X-Tienda-Correo'
-TEXTO_WHATSAPP = "Hola Tommalo, te escribo por el correo que me mandaron."
 
 
 class ResPartner(models.Model):
@@ -48,10 +48,17 @@ class ResPartner(models.Model):
         return {
             'base': base,
             'logo': f'{base}/dcasa_base/static/img/logo_correo.png',   # el chico (300 px) para correos
-            'whatsapp': whatsapp.enlace(digitos, TEXTO_WHATSAPP) if digitos else '',
+            'whatsapp': whatsapp.enlace(digitos, self._dcasa_texto_whatsapp()) if digitos else '',
             'pie': {'nombre': compania.name or '', 'direccion': compania._dcasa_direccion_corta(),
                     'whatsapp': numero},
         }
+
+    @api.model
+    def _dcasa_texto_whatsapp(self):
+        nombre = nombre_del_negocio(self.env)
+        if nombre:
+            return f'Hola {nombre}, te escribo por el correo que me mandaron.'
+        return 'Hola, te escribo por el correo que me mandaron.'
 
     def _dcasa_primer_nombre(self):
         self.ensure_one()

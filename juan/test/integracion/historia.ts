@@ -19,7 +19,7 @@ export function seccionHistoria(e: Escena) {
       ventas = e.ventas;
     });
 
-    // El `codigo` que Juan ve y le dice al cliente es el CÓDIGO PÚBLICO (DC-…), no la referencia del proveedor; el producto
+    // El `codigo` que Juan ve y le dice al cliente es el CÓDIGO PÚBLICO (MP-…), no la referencia del proveedor; el producto
     // de la prueba se reconoce por su nombre. Las herramientas siguen entendiendo la referencia vieja (INT-LAMP).
     const producto = (c: ContextoIA, nombre: string) => (c.resultado("buscar_productos")?.resultado?.productos ?? []).find((p: any) => p.nombre === nombre);
 
@@ -89,7 +89,7 @@ export function seccionHistoria(e: Escena) {
             { nombre: "buscar_conocimiento", args: { consulta: "horario y dirección" } },
           ],
         },
-        // La foto se pide con el código que Juan acaba de ver (el público, DC-…), tal cual lo devolvió ver_producto.
+        // La foto se pide con el código que Juan acaba de ver (el público, MP-…), tal cual lo devolvió ver_producto.
         (c) => ({
           llamadas: [
             { nombre: "enviar_foto_producto", args: { codigo: c.resultado("ver_producto")?.resultado?.codigo } },
@@ -113,7 +113,7 @@ export function seccionHistoria(e: Escena) {
       expect(vistos).toContain("Ancho × Largo: 160 × 200 cm");
       expect(vistos).toMatch(/puntos/i); // reglas_socios (las cifras salen de puntos.json)
       // horario_y_tienda: los datos de la empresa (un negocio sin dirección cargada: sale su correo de contacto).
-      expect(vistos).toContain("contacto@tommalo.example");
+      expect(vistos).toContain("contacto@midapty.example");
       expect(vistos).not.toMatch(/INT-SECRETO/); // un producto sin publicar no existe para el cliente
 
       // La foto salió por el puente: la URL pasó la validación REAL del puente (https, dominio de Tommalo) y se pudo bajar.
@@ -121,7 +121,7 @@ export function seccionHistoria(e: Escena) {
       const conFoto = w.puente.envios.find((x) => x.medios.length > 0)!;
       expect(conFoto).toBeTruthy();
       expect(conFoto.medios[0].tipo).toBe("imagen");
-      expect(new URL(conFoto.medios[0].url).hostname).toBe("tommalo.example");
+      expect(new URL(conFoto.medios[0].url).hostname).toBe("midapty.example");
       expect(conFoto.descargas[0].estado).toBe(200);
       expect(conFoto.descargas[0].mime).toMatch(/^image\//);
 
@@ -311,7 +311,7 @@ export function seccionHistoria(e: Escena) {
       const lineas = await admin.buscar("sale.order.line", [["order_id", "=", orden.id]], ["price_unit", "product_uom_qty", "discount"]);
       expect(lineas).toEqual([expect.objectContaining({ price_unit: 349.99, product_uom_qty: 2, discount: 0 })]);
 
-      // El PDF salió por el puente como documento, con un enlace firmado de tommalo.example que el puente bajó entero.
+      // El PDF salió por el puente como documento, con un enlace firmado de midapty.example que el puente bajó entero.
       const envio = w.puente.envios.find((x) => x.medios.some((m) => m.tipo === "documento"))!;
       expect(envio).toBeTruthy();
       expect(envio.medios[0]).toMatchObject({ tipo: "documento", nombre: `Cotizacion-${orden.name}.pdf` });

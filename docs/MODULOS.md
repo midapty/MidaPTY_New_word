@@ -166,7 +166,7 @@ además como módulo de todo el servidor (`server_wide_modules = base,web,dcasa_
 - **Depende de (Odoo):** `account`, `sale`, `stock`, `sale_stock`, `purchase`.
 - **Modelos:** `dcasa.impresion.paquete` (asistente de impresión), `dcasa.facturas.panel`, `dcasa.documento`,
   `dcasa.qr.mixin`; hereda `account.move`, `sale.order`, `purchase.order`, `stock.picking`, `res.company`.
-- **Rutas web:** `/dcasa/doc/<tipo>/<referencia>` (el QR del documento) y `/dcasa/paquete.pdf`.
+- **Rutas web:** `/doc/<tipo>/<referencia>` (el QR del documento) y `/dcasa/paquete.pdf`.
 - **Apagado de fábrica:** no.
 
 ## `dcasa_abonos` — Condiciones de abono
@@ -563,7 +563,7 @@ además como módulo de todo el servidor (`server_wide_modules = base,web,dcasa_
   WebP, hasta 1,5 MB), no atiende más de 3 a la vez por proceso, reserva el cupo de los topes en una transacción corta
   aparte (bajo un cerrojo de PostgreSQL, confirmada antes de seguir) y le pide la lectura al Worker de Juan
   (`POST /odoo/buscar-foto`), que devuelve solo el registro cerrado del lector de imágenes. Con eso busca **solo entre lo
-  publicado**: por código leído (el `DC-…` o la referencia exacta) o por categoría y medida. Un comprobante o una cédula
+  publicado**: por código leído (el `MP-…` o la referencia exacta) o por categoría y medida. Un comprobante o una cédula
   no se buscan. La foto nunca se guarda (ni en la base, ni en R2, ni en registros, ni en el Worker).
 - **Depende de (Odoo):** `website_sale` (por `website_dcasa`).
 - **Modelos:** `dcasa.buscar.foto` (la lógica, abstracto), `dcasa.buscar.foto.uso` (una fila por búsqueda: hora,
@@ -583,7 +583,7 @@ además como módulo de todo el servidor (`server_wide_modules = base,web,dcasa_
 
 - **Para qué:** el catálogo de la tienda en línea por una dirección secreta (`/dcasa/meta/catalogo.csv`) que Meta lee
   para los anuncios de catálogo: una fila por variante publicada, precio de la página sin ITBMS, enlace y fotos; etiquetas
-  para armar conjuntos (categoría, campaña, existencias, franja de precio, código DC). Nunca la referencia del proveedor,
+  para armar conjuntos (categoría, campaña, existencias, franja de precio, código MP). Nunca la referencia del proveedor,
   el código de barras ni el costo.
 - **Depende de (Odoo):** `website_sale_stock`.
 - **Modelos:** `dcasa.meta.campana` (campañas para anuncios); campos en `product.template` (p. ej. «No anunciar»).

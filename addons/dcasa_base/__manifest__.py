@@ -1,8 +1,8 @@
 {
-    'name': "Tommalo — Base",
-    'summary': "Configuración base de Tommalo: empresa, Panamá (ITBMS 7%), RUC con DV y apps del ERP",
+    'name': "Base del negocio",
+    'summary': "Configuración base de la tienda: empresa, Panamá (ITBMS 7%), RUC con DV y apps del ERP",
     'description': """
-Módulo raíz del ERP de Tommalo.
+Módulo raíz del ERP de la tienda.
 
 * Instala las apps que usa la tienda: Ventas, Inventario, Facturación,
   Compras, CRM y Contactos, con la localización de Panamá (ITBMS 7%).
@@ -13,10 +13,10 @@ Módulo raíz del ERP de Tommalo.
 * Odoo al grano para la tienda: en español y hora de Panamá, precios sin ITBMS
   (el 7 % se suma), descuentos y tamaños visibles, cobros en Efectivo, Yappy y Tarjeta,
   menú «Hoy» (ventas y cobros del día) y sin menús que no se usan.
-* Interfaz con la marca: la marca de Tommalo (colores PENDIENTES) en vez del morado de Odoo, letra Inter y
+* Interfaz con la marca: la marca de la tienda (colores PENDIENTES) en vez del morado de Odoo, letra Inter y
   cantidades enteras (se venden camas, no cuartos de cama).
-* Roles de la tienda «Tommalo / Vendedora» (ve solo lo suyo), «Tommalo / Caja»
-  (factura y cobra todo lo de clientes) y «Tommalo / Gerencia», con el interruptor
+* Roles de la tienda «Tienda / Vendedora» (ve solo lo suyo), «Tienda / Caja»
+  (factura y cobra todo lo de clientes) y «Tienda / Gerencia», con el interruptor
   «Cada vendedora ve solo sus documentos» (Ajustes de Ventas y, para Gerencia,
   Ventas › Configuración › Permisos de las vendedoras), y tope de descuento por
   línea para quien no es Gerencia (Ajustes de Ventas).
@@ -29,10 +29,9 @@ Módulo raíz del ERP de Tommalo.
   Telegram (canal de Brian, vía dcasa_seguridad) y apagado de las acciones planificadas
   de Odoo que no aplican a la tienda.
 """,
-    'version': '19.0.1.13.0',
+    'version': '19.0.1.14.0',
     'category': 'Hidden',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': [
         'contacts',

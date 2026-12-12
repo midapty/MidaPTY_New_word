@@ -192,7 +192,7 @@ class TestElEnvioNoEsVenta(PorPagarComun):
         self.assertEqual(self.en_el_balance(), ('pasivo_corriente', 45.0), 'su propia fila del pasivo corriente')
 
     def test_el_itbms_del_envio_sigue_yendo_a_su_cuenta(self):
-        """Hoy el producto del envío (DCASA-ENTREGA) no lleva ITBMS. Si la contadora se lo pone, el ITBMS va a su
+        """Hoy el producto del envío (MID-ENTREGA) no lleva ITBMS. Si la contadora se lo pone, el ITBMS va a su
         cuenta de impuesto y al pasivo va el envío sin ITBMS; al chofer se le paga eso, sin impuesto."""
         self.poner_ajustes()
         impuesto = self.env.company.account_sale_tax_id

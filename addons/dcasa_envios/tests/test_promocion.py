@@ -231,7 +231,7 @@ class TestEnvioEnLaCotizacion(PromocionComun):
         puesto, _resultado = self.poner(de_la_vendedora, 'Costa Inventada')
         self.assertEqual(puesto, {'puesto': False, 'motivo': 'ajeno'})
         self.assertEqual(de_la_vendedora.order_line.filtered('is_delivery').price_unit, 30.0)
-        flete = self.env['product.product'].search([('default_code', '=', 'DCASA-FLETE')], limit=1)
+        flete = self.env['product.product'].search([('default_code', '=', 'MID-FLETE')], limit=1)
         con_flete = self.orden((self.sofa, 2), (flete, 1))
         self.assertEqual(self.poner(con_flete, 'Costa Inventada')[0], {'puesto': False, 'motivo': 'ajeno'})
 

@@ -160,7 +160,7 @@ class ResConfigSettings(models.TransientModel):
             'action_source': 'website',
             'event_source_url': f'{base}/',
             'user_data': {
-                'client_user_agent': 'DCASA-prueba',
+                'client_user_agent': 'MID-prueba',
                 'external_id': meta_api.sha256('dcasa-prueba'),
             },
         }

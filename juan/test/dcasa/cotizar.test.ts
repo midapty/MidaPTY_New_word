@@ -21,7 +21,7 @@ describe("cotizar: el PDF sale como documento junto con la respuesta", () => {
     m.guion([{ llamadas: [cotizar(...LINEAS)] }, { texto: "Listo, te armé la cotización con el espejo y la lámpara. El total es $2,244.86 con ITBMS. El PDF va adjunto." }]);
     await m.conversar(PIDE);
     expect(m.canal.medios).toEqual([
-      { tipo: "documento", url: expect.stringMatching(/^https:\/\/tommalo\.example\/dcasa\/adjunto\/41\/\d+\/a{64}\/Cotizacion-S00008\.pdf$/), nombre: "Cotizacion-S00008.pdf", mime: "application/pdf", sinCopia: true },
+      { tipo: "documento", url: expect.stringMatching(/^https:\/\/midapty\.example\/dcasa\/adjunto\/41\/\d+\/a{64}\/Cotizacion-S00008\.pdf$/), nombre: "Cotizacion-S00008.pdf", mime: "application/pdf", sinCopia: true },
     ]);
     expect(m.canal.textos.join("\n")).toContain("$2,244.86");
     expect(m.odoo.cotizacionesArmadas).toBe(1);
@@ -86,7 +86,7 @@ describe("cotizar: el PDF sale como documento junto con la respuesta", () => {
     m.guion([{ llamadas: [cotizar(...LINEAS)] }, { texto: "Aquí va tu cotización." }]);
     await m.conversar(PIDE);
     expect(m.canal.medios).toHaveLength(0);
-    expect(m.canal.textos.join("\n")).toContain("Cotizacion-S00008.pdf: https://tommalo.example/dcasa/adjunto/41/");
+    expect(m.canal.textos.join("\n")).toContain("Cotizacion-S00008.pdf: https://midapty.example/dcasa/adjunto/41/");
   });
 });
 
@@ -148,7 +148,7 @@ describe("«más fotos»: otras de la galería, sin repetir ninguna", () => {
       producto: { codigo: String(a.codigo), nombre: "Lámpara de prueba", precio: 499, mas_itbms: true, foto: "/web/image/product.template/1/image_1024", galeria: galeria(n) },
     });
   };
-  const urls = (m: ReturnType<typeof crearMundo>) => m.canal.medios.map((x) => x.url.replace("https://tommalo.example", ""));
+  const urls = (m: ReturnType<typeof crearMundo>) => m.canal.medios.map((x) => x.url.replace("https://midapty.example", ""));
 
   it("la primera pide la principal; «más fotos» manda 3 de la galería; luego las que quedan; luego avisa que no hay más", async () => {
     const m = crearMundo();

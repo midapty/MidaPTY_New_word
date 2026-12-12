@@ -54,15 +54,15 @@ describe("variables de Tilopay (docs/TILOPAY.md §6)", () => {
     const respuestas: Response[] = [
       respuestaSalud({ contenedor: "stopped", faltan: secretosFaltantes({ ...env, R2_BUCKET: "" }) }),
       respuestaSalud({ contenedor: "healthy", faltan: secretosFaltantes(env), odoo: { status: 200, cuerpo: '{"base":"ok"}' } }),
-      respuestaArrancando(new Request("https://tommalo.example/shop")),
+      respuestaArrancando(new Request("https://midapty.example/shop")),
     ];
     const forward = vi.fn(async () => new Response("<html>tienda</html>", { status: 200 }));
     respuestas.push(
-      await handleRequest(new Request("https://tommalo.example/__edge/health"), {
+      await handleRequest(new Request("https://midapty.example/__edge/health"), {
         forward,
         salud: async () => ({ contenedor: "healthy", faltan: secretosFaltantes(env), odoo: { status: 200 } }),
       }),
-      await handleRequest(new Request("https://tommalo.example/shop"), { forward }),
+      await handleRequest(new Request("https://midapty.example/shop"), { forward }),
     );
     for (const respuesta of respuestas) {
       const texto = await respuesta.text();
@@ -104,16 +104,16 @@ describe("/payment/tilopay/* pasa al origen (retorno del cliente y aviso del ser
   it("va a Odoo, no está bloqueada y nunca es cacheable (GET ni POST)", () => {
     for (const ruta of rutas) {
       for (const metodo of ["GET", "POST"]) {
-        const url = new URL(`https://tommalo.example${ruta}?code=1&order=S00012-1-3fa9c2e1&OrderHash=b02927cb`);
+        const url = new URL(`https://midapty.example${ruta}?code=1&order=S00012-1-3fa9c2e1&OrderHash=b02927cb`);
         expect(isBlockedPath(url.pathname), ruta).toBe(false);
-        expect(route(url, metodo, "tommalo.example"), `${metodo} ${ruta}`).toEqual({ kind: "origin", cacheable: false });
+        expect(route(url, metodo, "midapty.example"), `${metodo} ${ruta}`).toEqual({ kind: "origin", cacheable: false });
       }
     }
   });
 
   it("no está entre las páginas guardadas ni entre los assets que se cachean", () => {
     for (const ruta of rutas) {
-      expect(rutaEstatica(new URL(`https://tommalo.example${ruta}`), "GET"), ruta).toBeNull();
+      expect(rutaEstatica(new URL(`https://midapty.example${ruta}`), "GET"), ruta).toBeNull();
       expect(esAssetCacheable(ruta), ruta).toBe(false);
     }
     // Lo demás del módulo de pagos de Odoo (estáticos) sigue cacheándose igual que antes.
@@ -154,12 +154,12 @@ describe("/payment/tilopay/* pasa al origen (retorno del cliente y aviso del ser
       meta: vi.fn(async () => null),
     };
     const respuesta = await handleRequest(
-      new Request("https://tommalo.example/payment/tilopay/webhook", {
+      new Request("https://midapty.example/payment/tilopay/webhook", {
         method: "POST",
         body: cuerpo,
         headers: { "Content-Type": "application/json", "User-Agent": "Guzzle/7" },
       }),
-      { forward, cache, canonicalHost: "tommalo.example", tienda: { activa: true, almacen, token: "t".repeat(40) } },
+      { forward, cache, canonicalHost: "midapty.example", tienda: { activa: true, almacen, token: "t".repeat(40) } },
     );
     expect(respuesta.status).toBe(200);
     expect(await respuesta.text()).toBe('{"estado": "ok"}');
@@ -180,21 +180,21 @@ describe("/payment/tilopay/* pasa al origen (retorno del cliente y aviso del ser
     };
     const forward = vi.fn(async () => new Response(null, { status: 303, headers: { Location: "/payment/status" } }));
     const retorno = await handleRequest(
-      new Request("https://tommalo.example/payment/tilopay/return?code=1&order=S00012-1-3fa9c2e1&OrderHash=b02927cb"),
-      { forward, canonicalHost: "tommalo.example", puerta },
+      new Request("https://midapty.example/payment/tilopay/return?code=1&order=S00012-1-3fa9c2e1&OrderHash=b02927cb"),
+      { forward, canonicalHost: "midapty.example", puerta },
     );
     expect(retorno.status).toBe(303);
     expect(new URL((forward.mock.calls[0] as unknown as [Request])[0].url).search).toBe(
       "?code=1&order=S00012-1-3fa9c2e1&OrderHash=b02927cb",
     );
     const aviso = await handleRequest(
-      new Request("https://tommalo.example/payment/tilopay/webhook", { method: "POST", body: "{}" }),
-      { forward, canonicalHost: "tommalo.example", puerta },
+      new Request("https://midapty.example/payment/tilopay/webhook", { method: "POST", body: "{}" }),
+      { forward, canonicalHost: "midapty.example", puerta },
     );
     expect(aviso.status).toBe(303);
     expect(forward).toHaveBeenCalledTimes(2);
     // Y el panel sí sigue cerrado con esa misma puerta (la prueba de que la puerta de verdad estaba puesta).
-    const panel = await handleRequest(new Request("https://tommalo.example/odoo"), { forward, canonicalHost: "tommalo.example", puerta });
+    const panel = await handleRequest(new Request("https://midapty.example/odoo"), { forward, canonicalHost: "midapty.example", puerta });
     expect(panel.status).toBe(404);
     expect(forward).toHaveBeenCalledTimes(2);
   });
@@ -203,7 +203,7 @@ describe("/payment/tilopay/* pasa al origen (retorno del cliente y aviso del ser
     const forward = vi.fn(async () => new Response('{"estado": "ok"}', { status: 200 }));
     for (let i = 0; i < 200; i++) {
       const respuesta = await handleRequest(
-        new Request("https://tommalo.example/payment/tilopay/webhook", { method: "POST", body: "{}" }),
+        new Request("https://midapty.example/payment/tilopay/webhook", { method: "POST", body: "{}" }),
         { forward },
       );
       expect(respuesta.status).toBe(200);
@@ -216,7 +216,7 @@ describe("/payment/tilopay/* pasa al origen (retorno del cliente y aviso del ser
       throw new Error("Network connection lost.");
     });
     const respuesta = await handleRequest(
-      new Request("https://tommalo.example/payment/tilopay/webhook", { method: "POST", body: "{}" }),
+      new Request("https://midapty.example/payment/tilopay/webhook", { method: "POST", body: "{}" }),
       { forward, esperar: async () => undefined },
     );
     expect(forward).toHaveBeenCalledTimes(1);

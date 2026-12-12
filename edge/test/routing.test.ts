@@ -14,7 +14,7 @@ import {
 } from "../src/routing";
 import { cubetaDe } from "../src/bots";
 
-const u = (path: string, host = "tommalo.example") => new URL(`https://${host}${path}`);
+const u = (path: string, host = "midapty.example") => new URL(`https://${host}${path}`);
 
 describe("route", () => {
   it("responde el health check del borde", () => {
@@ -67,7 +67,7 @@ describe("route", () => {
       "/es-419/json/2/res.users/write",
     ]) {
       expect(isBlockedPath(path), path).toBe(true);
-      expect(route(new URL(`https://tommalo.example${path}`), "POST"), path).toEqual({ kind: "blocked" });
+      expect(route(new URL(`https://midapty.example${path}`), "POST"), path).toEqual({ kind: "blocked" });
     }
   });
 
@@ -92,17 +92,17 @@ describe("route", () => {
   });
 
   it("redirige www al dominio canónico", () => {
-    expect(route(u("/shop?x=1", "www.tommalo.example"), "GET", "tommalo.example")).toEqual({
+    expect(route(u("/shop?x=1", "www.midapty.example"), "GET", "midapty.example")).toEqual({
       kind: "redirect",
-      location: "https://tommalo.example/shop?x=1",
+      location: "https://midapty.example/shop?x=1",
       status: 301,
     });
   });
 
   it("redirige los POST de www con 308 (conserva método y cuerpo)", () => {
-    expect(route(u("/brian/mcp", "www.tommalo.example"), "POST", "tommalo.example")).toEqual({
+    expect(route(u("/brian/mcp", "www.midapty.example"), "POST", "midapty.example")).toEqual({
       kind: "redirect",
-      location: "https://tommalo.example/brian/mcp",
+      location: "https://midapty.example/brian/mcp",
       status: 308,
     });
   });
@@ -186,8 +186,22 @@ describe("route", () => {
     }
   });
 
+  it("lleva el QR de un documento (/doc/<TIPO>/<REF>) y la ruta vieja (/dcasa/doc/…) a Odoo, sin caché ni bloqueo", () => {
+    const rutas = ["/doc/FAC/INV/2026/00001", "/doc/COT/S00007", "/doc/ENT/WH/OUT/00005", "/doc/COM/P00012",
+      "/dcasa/doc/FAC/INV/2026/00001", "/dcasa/doc/ENT/WH/OUT/00005", "/es/doc/FAC/INV/2026/00001", "/DOC/FAC/INV/2026/00001"];
+    for (const path of rutas) {
+      expect(isBlockedPath(path), path).toBe(false);
+      for (const method of ["GET", "HEAD", "POST"]) {
+        expect(route(u(path), method), `${method} ${path}`).toEqual({ kind: "origin", cacheable: false });
+        expect(rutaEstatica(u(path), method), `${method} ${path}`).toBeNull();
+      }
+    }
+    // La API externa de Odoo con clave sigue bloqueada: /doc-bearer no se confunde con /doc/.
+    expect(isBlockedPath("/doc-bearer/res.partner")).toBe(true);
+  });
+
   it("no redirige otros hosts (p. ej. *.workers.dev)", () => {
-    expect(route(u("/", "dcasa.cuenta.workers.dev"), "GET", "tommalo.example").kind).toBe("origin");
+    expect(route(u("/", "dcasa.cuenta.workers.dev"), "GET", "midapty.example").kind).toBe("origin");
   });
 
   it("marca como cacheables los estáticos y assets", () => {
@@ -258,7 +272,7 @@ describe("isCacheableResponse", () => {
 
 describe("isCacheableRequest", () => {
   it("solo lecturas sin credenciales explícitas", () => {
-    const url = "https://tommalo.example/web/image/product.template/5/image_512?unique=abc";
+    const url = "https://midapty.example/web/image/product.template/5/image_512?unique=abc";
     expect(isCacheableRequest(new Request(url))).toBe(true);
     expect(isCacheableRequest(new Request(url, { method: "HEAD" }))).toBe(true);
     // La cookie de sesión no basta para saltarse la caché: Odoo se la pone a todo anónimo.
@@ -270,7 +284,7 @@ describe("isCacheableRequest", () => {
 
 describe("notModified", () => {
   const ok = new Response("x", { headers: { ETag: '"v1"', "Last-Modified": "Wed, 01 Oct 2026 10:00:00 GMT" } });
-  const req = (headers: Record<string, string>) => new Request("https://tommalo.example/web/assets/a/b.css", { headers });
+  const req = (headers: Record<string, string>) => new Request("https://midapty.example/web/assets/a/b.css", { headers });
 
   it("compara ETag (débil o fuerte) y, si no hay ETag pedido, la fecha", () => {
     expect(notModified(req({ "If-None-Match": '"v1"' }), ok)).toBe(true);
@@ -295,9 +309,9 @@ describe("notModified", () => {
 
 describe("forwardedHeaders", () => {
   it("pasa host, esquema e IP real a Odoo", () => {
-    const req = new Request("https://tommalo.example/shop", { headers: { "CF-Connecting-IP": "190.1.2.3" } });
+    const req = new Request("https://midapty.example/shop", { headers: { "CF-Connecting-IP": "190.1.2.3" } });
     const headers = forwardedHeaders(req);
-    expect(headers.get("X-Forwarded-Host")).toBe("tommalo.example");
+    expect(headers.get("X-Forwarded-Host")).toBe("midapty.example");
     expect(headers.get("X-Forwarded-Proto")).toBe("https");
     expect(headers.get("X-Forwarded-For")).toBe("190.1.2.3");
   });
@@ -313,11 +327,11 @@ describe("withSecurityHeaders", () => {
 
   it("quita las marcas internas del borde (cualquier mayúscula) antes de responder al navegador", () => {
     const res = withSecurityHeaders(
-      new Response("ok", { headers: { "x-dcasa-borde": "anonimo", "X-DCASA-PUERTA": "a", "X-Dcasa-Puerta-Modo": "m", "X-Otra": "se queda" } }),
+      new Response("ok", { headers: { "x-tienda-borde": "anonimo", "X-DCASA-PUERTA": "a", "X-Tienda-Puerta-Modo": "m", "X-Otra": "se queda" } }),
     );
-    expect(res.headers.has("X-Dcasa-Borde")).toBe(false);
-    expect(res.headers.has("X-Dcasa-Puerta")).toBe(false);
-    expect(res.headers.has("X-Dcasa-Puerta-Modo")).toBe(false);
+    expect(res.headers.has("X-Tienda-Borde")).toBe(false);
+    expect(res.headers.has("X-Tienda-Puerta")).toBe(false);
+    expect(res.headers.has("X-Tienda-Puerta-Modo")).toBe(false);
     expect(res.headers.get("X-Otra")).toBe("se queda");
   });
 });

@@ -24,7 +24,7 @@ export interface EstadoDeCanal extends SaludCanal {
   puerta?: string;
   /** Cuándo vence su llave y si la renovación va bien (Instagram por inicio de sesión de Instagram). Nunca el valor. */
   llave?: EstadoDeLlave;
-  /** La cuenta del negocio en ese canal, si se sabe («@tommalo_prueba»). */
+  /** La cuenta del negocio en ese canal, si se sabe («@midapty_prueba»). */
   cuenta?: string;
   /** Avisos ignorados por ser de otra cuenta (cuántos, el último, «…1234»). */
   ignorados?: SaludLocal["ignorados"];
@@ -49,7 +49,7 @@ export interface EstadoDeIa {
 }
 
 /**
- * Brian de la tienda (el chat de tommalo.example; docs/JUAN.md): ¿está listo? El pase (el token compartido con Odoo), la IA, los ajustes de
+ * Brian de la tienda (el chat de midapty.example; docs/JUAN.md): ¿está listo? El pase (el token compartido con Odoo), la IA, los ajustes de
  * Odoo y el presupuesto propio del mes. Su gasto va aparte: no suma en `gasto_ia_mes_usd` ni en el tope de Juan.
  */
 export interface SaludTienda {

@@ -16,7 +16,7 @@ y las trampas que ya se conocen.
 > `web.base.url` de staging ya es esa misma dirección (`CANONICAL_HOST`), así que el aviso de Yappy llega sin el problema de
 > `staging.tommalo.example` que cuenta §6 y §7 B. `YAPPY_DOMINIO` es el dominio que se escriba al crear el botón para **este**
 > sistema, letra por letra: hoy la dirección `workers.dev` del Worker donde se cobra, y `tommalo.example` el día que se mueva
-> el dominio ([DOMINIO.md](DOMINIO.md)). La web actual de tommalo.example ya cobra con Yappy (TOMMALO.md › Pendiente): usar
+> el dominio ([DOMINIO.md](DOMINIO.md)). La web actual de tommalo.example ya cobra con Yappy (MIDAPTY.md › Pendiente): usar
 > aquí sus mismas credenciales, o un botón nuevo, lo decide el dueño.
 
 ## 1. Estado y alcance

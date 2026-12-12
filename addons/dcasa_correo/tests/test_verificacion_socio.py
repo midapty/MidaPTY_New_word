@@ -34,5 +34,5 @@ class TestVerificacionDelSocio(TransactionCase):
         antes = self.env['mail.mail'].sudo().search_count([])
         p1, p2, p3, p4 = self.politica(activo=False)
         with p1, p2, p3, p4, self.assertRaisesRegex(UserError, 'no podemos mandarte'):
-            socia._dcasa_enviar_verificacion_correo('https://tommalo.example')
+            socia._dcasa_enviar_verificacion_correo('https://midapty.example')
         self.assertEqual(self.env['mail.mail'].sudo().search_count([]), antes)

@@ -118,7 +118,7 @@
                 <field name="puntos" string="Puntos que pide"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="valor" string="Vale para el cliente"/>
-                <field name="costo" string="Le cuesta a Tommalo"/>
+                <field name="costo" string="Le cuesta al negocio"/>
                 <field name="stock_limitado" string="Pocas unidades" optional="show"/>
                 <field name="stock" string="Quedan" optional="show" invisible="not stock_limitado"/>
                 <field name="active" string="Se ofrece" widget="boolean_toggle"/>
@@ -160,7 +160,7 @@
                             <field name="currency_id" invisible="1"/>
                             <field name="puntos" string="Puntos que pide"/>
                             <field name="valor" string="Lo que vale para el cliente"/>
-                            <field name="costo" string="Lo que le cuesta a Tommalo"/>
+                            <field name="costo" string="Lo que le cuesta al negocio"/>
                             <field name="stock_limitado" string="Hay pocas unidades"/>
                             <field name="stock" string="Cuántas quedan" invisible="not stock_limitado"/>
                         </group>

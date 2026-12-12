@@ -198,14 +198,14 @@ describe("enviar por el puente", () => {
         para: "50760000001",
         burbujas: ["Te la envío"],
         medios: [
-          { tipo: "imagen", url: "https://tommalo.example/foto.jpg", nombre: "Lámpara de prueba", mime: "image/jpeg", pie: "Lámpara de prueba" },
+          { tipo: "imagen", url: "https://midapty.example/foto.jpg", nombre: "Lámpara de prueba", mime: "image/jpeg", pie: "Lámpara de prueba" },
           { tipo: "documento", url: "https://odoo.example/cot.pdf", nombre: "cotizacion.pdf", mime: "application/pdf" },
         ],
       },
       env,
     );
     expect(peticiones[0].cuerpo.medios).toEqual([
-      { tipo: "imagen", url: "https://tommalo.example/foto.jpg", nombre: "Lámpara de prueba", mime: "image/jpeg", pie: "Lámpara de prueba" },
+      { tipo: "imagen", url: "https://midapty.example/foto.jpg", nombre: "Lámpara de prueba", mime: "image/jpeg", pie: "Lámpara de prueba" },
       { tipo: "documento", url: "https://odoo.example/cot.pdf", nombre: "cotizacion.pdf", mime: "application/pdf" },
     ]);
   });

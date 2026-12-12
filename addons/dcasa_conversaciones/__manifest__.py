@@ -1,12 +1,12 @@
 {
-    'name': "Tommalo — Conversaciones (bandeja de Juan)",
+    'name': "Conversaciones (bandeja de Juan)",
     'summary': "Bandeja de conversaciones con clientes y API para «Juan», el asistente de WhatsApp y redes",
     'description': """
 Conversaciones con clientes (Juan)
 ==================================
 
 La parte de Odoo de «Juan», el asistente que atiende a los clientes por WhatsApp, Telegram,
-Messenger e Instagram con el nombre público «Tommalo». El motor de IA vive en el Worker
+Messenger e Instagram con el nombre público del negocio. El motor de IA vive en el Worker
 ``juan`` (Cloudflare); aquí vive **la verdad**:
 
 * **Bandeja**: cada conversación (canal + id externo) con el cliente como ficha de Odoo (el celular
@@ -32,8 +32,7 @@ Contrato completo: docs/JUAN.md. Guía para la dueña: docs/JUAN_ODOO.md.
 """,
     'version': '19.0.1.8.1',
     'category': 'Sales/CRM',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_brian', 'dcasa_catalogo', 'dcasa_interfaz', 'dcasa_socios', 'dcasa_contactos', 'dcasa_envios',
                 'crm', 'sale_crm', 'mail', 'bus'],

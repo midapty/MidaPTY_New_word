@@ -844,3 +844,152 @@ button.o_dcasa_mv_frase {
 }
 
 .o_dcasa_vi_tipo .o_dcasa_es_valor small + small { margin-top: 1px; }
+
+// --- Pedido en dos columnas con línea de tiempo (panel estilo Shopify, 2026-12-12) ----------------------------------
+// A la izquierda lo que se vende (las líneas con sus totales) y debajo, a todo el ancho, la línea de tiempo; a la derecha,
+// quién compra, el pago y la entrega, y los datos del pedido. Todo son tarjetas blancas sobre el fondo perla, con el mismo radio y
+// el mismo borde fino. Solo hoja de estilos: ningún campo cambia de sitio en la vista, así lo que otros módulos agregan
+// al formulario del pedido (pago, origen, WhatsApp, ruta del chofer…) cae solo en su tarjeta. En el celular y la tableta
+// vertical queda en UNA columna, en el orden de siempre.
+.o_form_view.o_sale_order {
+    @include media-breakpoint-up(lg) { .o_form_sheet_bg { background: var(--dc-perla); } }
+
+    .o_dcasa_pedido_insignias {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 8px 0 14px;
+
+        &:empty { display: none; }
+        .o_field_widget { display: inline-flex !important; flex: 0 0 auto; width: auto !important; margin: 0 !important; }
+    }
+
+    @include media-breakpoint-down(lg) {
+        // Los títulos «Cliente» y «Pedido» son de las tarjetas de la pantalla ancha: en una columna no hacen falta.
+        .o_form_sheet > .o_group > .o_inner_group > :has(> .o_horizontal_separator) { display: none; }
+    }
+
+    // En el celular y la tableta vertical el formulario queda como siempre (una columna, la hoja blanca): los productos
+    // tienen que quedar a poco más de una pantalla (test_mas_datos). Las tarjetas son de la pantalla ancha.
+    @include media-breakpoint-up(lg) {
+        // Las tarjetas: la hoja deja de ser una tarjeta para que las de adentro lo sean.
+        .o_form_sheet {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+
+            > .o_group > .o_inner_group,
+            > .o_inner_group,
+            > .o_notebook {
+                margin-bottom: 12px;
+                padding: 14px 18px 12px;
+                border: 1px solid var(--dc-linea);
+                border-radius: var(--dc-r-md);
+                background: var(--dc-blanco);
+            }
+
+            > .o_notebook { padding-top: 4px; }
+            .o_inner_group > .o_horizontal_separator {
+                margin: 0 0 8px !important;
+                padding: 0 0 8px;
+                border-bottom: 1px solid var(--dc-linea);
+                color: var(--dc-tinta);
+                font-size: .9375rem;
+                font-weight: 700;
+                letter-spacing: 0;
+                text-transform: none !important;
+            }
+        }
+
+        .o_form_sheet {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+            grid-template-rows: auto auto min-content min-content min-content min-content 1fr;
+            gap: 16px 20px;
+            align-items: start;
+            max-width: 1480px;
+            padding: 16px 20px 20px !important;
+
+            > .o_group > .o_inner_group, > .o_inner_group, > .o_notebook { margin-bottom: 0; }
+            > .oe_title { grid-column: 1 / -1; grid-row: 1; margin-bottom: 0; .o_dcasa_pedido_insignias { margin-bottom: 0; } }
+            > .o_group { display: contents; }
+            > .o_group > .o_inner_group:nth-child(1) { grid-column: 2; grid-row: 3; width: auto; max-width: none; }
+            // «Pago, entrega y origen» (dcasa_pago_yappy) va justo debajo del cliente: lo primero que se mira después de quién compra.
+            > .o_inner_group { grid-column: 2; grid-row: 4; }
+            > .o_group > .o_inner_group:nth-child(2) { grid-column: 2; grid-row: 5; width: auto; max-width: none; }
+            // «Más datos» va antes de las pestañas (lo exige test_mas_datos): arriba, a todo el ancho.
+            > .o_widget_dcasa_mas_datos { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+            > .o_notebook { grid-column: 1; grid-row: 3 / 8; width: auto; }
+        }
+    }
+
+    // La línea de tiempo (el panel de mensajes y notas, a la vista en un pedido guardado: js/actividad.js).
+    .o-mail-Form-chatter {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 0 20px 24px;
+    }
+}
+
+// En pantalla ancha Odoo pone la actividad a un lado aunque el formulario la pida debajo (js/actividad.js la manda abajo en
+// pedidos y facturas): la hoja del formulario y la línea de tiempo se apilan y todo se desplaza junto.
+.o_form_view.o_xxl_form_view .o_form_renderer:has(> .o-mail-Form-chatter:not(.o-aside)) {
+    flex-direction: column !important;
+    flex-wrap: nowrap;
+    overflow-y: auto;
+
+    > .o_form_sheet_bg { flex: 0 0 auto; overflow: visible; }
+    > .o-mail-Form-chatter { flex: 0 0 auto; }
+}
+
+// --- Línea de tiempo de la factura y panel de mensajes del pedido --------------------------------------------------------
+// Una tarjeta con su título, los eventos en orden de más nuevo a más viejo y una raya fina que los une, con un punto por
+// evento: quién, qué y cuándo. Los mensajes y las notas son los de Odoo (nada se inventa): lo que el sistema registra al
+// confirmar, cobrar, entregar o cambiar un dato, más las notas del equipo. En la FACTURA esta tarjeta es su «Línea de
+// tiempo». En el PEDIDO la línea de tiempo es la de dcasa_pedidos (pago, factura, entrega y chofer juntos); este panel
+// queda como «Mensajes y notas», oculto hasta que alguien pulsa «Actividad», para escribir una nota.
+.o_form_view:is(.o_sale_order, .o_invoice_form) .o-mail-Form-chatter:not(.o-aside) {
+    background: transparent;
+
+    .o-mail-Chatter {
+        max-width: 1480px;
+        margin: 0 20px;
+        padding: 16px 20px 8px;
+        border: 1px solid var(--dc-linea);
+        border-radius: var(--dc-r-md);
+        background: var(--dc-blanco);
+
+        &::before {
+            content: "Línea de tiempo";
+            display: block;
+            margin-bottom: 4px;
+            color: var(--dc-tinta);
+            font-size: .9375rem;
+            font-weight: 700;
+        }
+    }
+
+    .o-mail-Thread { position: relative; }
+
+    // La raya y los puntos
+    .o-mail-Message {
+        position: relative;
+        padding-left: 6px;
+
+        &::before {
+            content: "";
+            position: absolute;
+            left: 22px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--dc-linea);
+        }
+
+        .o-mail-Message-sidebar { position: relative; z-index: 1; }
+        .o-mail-Message-avatar { border: 2px solid var(--dc-blanco); }
+    }
+}
+
+// El pedido ya tiene su línea de tiempo en el formulario (dcasa_pedidos): este panel es solo para mensajes y notas.
+.o_form_view.o_sale_order .o-mail-Form-chatter:not(.o-aside) .o-mail-Chatter::before { content: "Mensajes y notas"; }

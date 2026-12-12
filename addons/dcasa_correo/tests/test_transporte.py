@@ -75,8 +75,8 @@ class TestTransporte(CorreoCase):
             correo.send()
         (llamada,) = self.post.call_args_list
         datos = llamada.kwargs['json']
-        self.assertEqual(datos['from'], '"Tommalo" <ventas@example.com>')
-        self.assertEqual(datos['reply_to'], ['clientes@tommalo.example'])
+        self.assertEqual(datos['from'], '"Mi negocio" <ventas@example.com>')
+        self.assertEqual(datos['reply_to'], ['clientes@midapty.example'])
         self.assertEqual(datos['to'], ['ana@example.com'])
         self.assertEqual(llamada.kwargs['headers']['Authorization'], f'Bearer {CLAVE}')
         self.assertEqual(correo.state, 'sent')

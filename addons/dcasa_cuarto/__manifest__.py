@@ -1,5 +1,5 @@
 {
-    'name': "D'CASA Panamá — Previsualiza tu cuarto",
+    'name': "Previsualiza tu cuarto",
     'summary': 'En la tienda web: el cliente sube la foto de su cuarto, elige una cama publicada y ve cómo quedaría',
     'description': """
 «Previsualiza tu cuarto» en la tienda web (docs/PREVISUALIZAR_CUARTO.md). Nace APAGADO: la dueña pidió no abrirlo al
@@ -21,8 +21,7 @@ público hasta probarlo bien.
 """,
     'version': '19.0.1.0.0',
     'category': 'Website/Website',
-    'author': "D'CASA Panamá",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['website_dcasa', 'dcasa_buscar_foto', 'dcasa_conversaciones', 'dcasa_adjuntos_r2', 'website_sale',
                 'website_cf_turnstile'],

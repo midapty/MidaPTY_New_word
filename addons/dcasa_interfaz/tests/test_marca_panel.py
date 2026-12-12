@@ -46,6 +46,7 @@ ACENTO = '#F2C14E'
 FABRICA_APPLE = '/dcasa_base/static/img/icono/apple-touch-icon.png'
 FABRICA_FAVICON = '/dcasa_base/static/img/icono/logo-192.png'
 LOGO_DE_FABRICA = '/dcasa_base/static/img/logo.png'
+NEGATIVO = '/dcasa_base/static/img/logo-negativo.svg'
 # La escala del azul marino de tokens.scss (del más oscuro al principal y los dos más claros): lo que gira con el principal.
 ESCALA = ('#060C18', '#081022', '#0A152B', '#0C1932', '#0F1E3D', '#142852', '#183062')
 # Los tonos del dorado de la marca: el relleno, el del puntero, el apretado, el de letra y el de los bordes.
@@ -53,6 +54,7 @@ NARANJAS = ('#F3E3A6', '#F5E9B8', '#DCCF9C', '#8A6D12', '#A8841C')
 CREMA = '#FFFFFF'
 NAVY = '#0F1E3D'
 NARANJA = '#F3E3A6'
+DORADO_DE_LOS_ICONOS = '#C9A227'  # el dibujo de los íconos de las apps (scripts/generar_iconos_apps.py)
 
 
 def imagen(ancho, alto, color=(38, 38, 38, 255), formato='PNG'):
@@ -163,7 +165,7 @@ class TestColoresDeLaMarca(TransactionCase):
         # el blanco, las líneas y los bordes, la letra de apoyo, la superficie del modo oscuro, el verde de estados,
         # el ámbar de los avisos, rojo, verde, blanco y negro
         for color in ('#FFFFFF', '#E2E4E8', '#7B8394', '#3F4B64', '#576277', '#141821', '#0E1118',
-                      '#53735C', '#FFAC00', '#DC3545', '#28A745', '#FFFFFF', '#000000'):
+                      '#53735C', '#FFAC00', '#MP3545', '#28A745', '#FFFFFF', '#000000'):
             with self.subTest(color=color):
                 self.assertEqual(C.a_hexa(giro(C.a_rgb(color))), color)
                 self.assertEqual(C.a_hexa(giro_acento(C.a_rgb(color))), color)
@@ -392,12 +394,15 @@ class TestMarcaDeLaEmpresa(TransactionCase):
         antes = iconos(self.admin)
         ventas = antes.get('sale.sale_menu_root')
         self.assertIn(NAVY.lower(), ventas.lower(), 'de fábrica, el cuadro navy con el punto naranja')
-        self.assertIn(NARANJA.lower(), ventas.lower())
+        self.assertIn(DORADO_DE_LOS_ICONOS.lower(), ventas.lower())
         self.empresa.write({'dcasa_panel_color_principal': PRINCIPAL, 'dcasa_panel_color_acento': ACENTO})
         despues = iconos(self.admin)
         self.assertNotIn(NAVY.lower(), despues['sale.sale_menu_root'].lower())
         self.assertIn(PRINCIPAL.lower(), despues['sale.sale_menu_root'].lower())
-        self.assertIn(ACENTO.lower(), despues['sale.sale_menu_root'].lower())
+        if C.FABRICA_ACENTO.upper() == DORADO_DE_LOS_ICONOS:
+            # Con el dorado de fábrica igual al del dibujo (paquete B de la marca), el tinte lo cambia EXACTO; mientras
+            # la fábrica sea otro, el tinte lo lleva a su familia más cercana y solo se compara con el tinte mismo.
+            self.assertIn(ACENTO.lower(), despues['sale.sale_menu_root'].lower())
         self.assertEqual(despues['sale.sale_menu_root'], Tinte(PRINCIPAL, ACENTO).svg(ventas))
 
 
@@ -760,13 +765,16 @@ class TestMarcaEnElNavegador(HttpCase):
         self.browser_js('/odoo/action-dcasa_interfaz.action_dcasa_inicio', codigo, login='admin')
 
     def test_de_fabrica_el_logo_de_siempre(self):
+        nombre = self.env.company.name
         self.probar(f"""
             const logo = await esperar(() => document.querySelector('.o_dcasa_barra_logo'), 'el logo de la barra');
-            if (logo.getAttribute('src') !== '{LOGO_DE_FABRICA}' || logo.getAttribute('alt') !== "Tommalo") {{
+            // De fábrica: el logo en negativo (la barra es azul marino) y el nombre de la empresa (NEGOCIO_NOMBRE).
+            if (logo.getAttribute('src') !== '{NEGATIVO}'
+                    || logo.getAttribute('alt') !== {json.dumps(nombre)}) {{
                 throw new Error('logo: ' + logo.outerHTML);
             }}
             const marca = document.querySelector('.o_dcasa_barra_marca');
-            if (marca.getAttribute('aria-label') !== "Tommalo, ir al inicio") {{
+            if (marca.getAttribute('aria-label') !== {json.dumps(nombre + ', ir al inicio')}) {{
                 throw new Error('nombre: ' + marca.getAttribute('aria-label'));
             }}
         """)

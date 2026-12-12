@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Las ocho vistas guardadas de Pedidos (Favoritos). Compartidas (sin personas), para todas las pantallas de
+         ventas. Las cifras que dependen de la dueña NO van aquí: «poco stock» lee el parámetro dcasa_pedidos.stock_bajo. -->
+    <record id="filtro_pagados_web" model="ir.filters">
+        <field name="name">Pagados por la web</field>
+        <field name="model_id">sale.order</field>
+        <field name="domain">[('dcasa_origen_web', '=', True), ('dcasa_pago_pasarela', '=', True), ('dcasa_estado_simple', 'in', ['pagado', 'por_enviar', 'en_camino', 'parcial', 'entregado'])]</field>
+        <field name="sort">["date_order desc"]</field>
+    </record>
+    <record id="filtro_por_despachar" model="ir.filters">
+        <field name="name">Por despachar</field>
+        <field name="model_id">sale.order</field>
+        <field name="domain">[('dcasa_estado_simple', '=', 'por_enviar')]</field>
+        <field name="sort">["date_order asc"]</field>
+    </record>
+    <record id="filtro_contra_entrega_por_cobrar" model="ir.filters">
+        <field name="name">Contra entrega por cobrar</field>
+        <field name="model_id">sale.order</field>
+        <field name="domain">[('dcasa_contra_entrega', '=', True), ('state', '=', 'sale'), ('dcasa_por_cobrar', '&gt;', 0), ('dcasa_estado_simple', 'not in', ['cancelado', 'devuelto', 'reembolsado'])]</field>
+        <field name="sort">["date_order asc"]</field>
+    </record>
+    <record id="filtro_con_abono" model="ir.filters">
+        <field name="name">Con abono</field>
+        <field name="model_id">sale.order</field>
+        <field name="domain">[('dcasa_tiene_abono', '=', True)]</field>
+        <field name="sort">["date_order desc"]</field>
+    </record>
+    <record id="filtro_pendientes_de_pago" model="ir.filters">
+        <field name="name">Pendientes de pago</field>
+        <field name="model_id">sale.order</field>
+        <field name="domain">[('dcasa_estado_simple', '=', 'por_pagar')]</field>
+        <field name="sort">["date_order asc"]</field>
+    </record>
+    <record id="filtro_por_facturar" model="ir.filters">
+        <field name="name">Por facturar</field>
+        <field name="model_id">sale.order</field>
+        <field name="domain">[('state', '=', 'sale'), ('invoice_status', '=', 'to invoice')]</field>
+        <field name="sort">["date_order asc"]</field>
+    </record>
+    <record id="filtro_cancelados_reembolsados" model="ir.filters">
+        <field name="name">Cancelados y reembolsados</field>
+        <field name="model_id">sale.order</field>
+        <field name="domain">[('dcasa_estado_simple', 'in', ['cancelado', 'reembolsado'])]</field>
+        <field name="sort">["date_order desc"]</field>
+    </record>
+    <record id="filtro_variantes_poco_stock" model="ir.filters">
+        <field name="name">Variantes con poco stock</field>
+        <field name="model_id">sale.order</field>
+        <field name="domain">[('dcasa_stock_bajo', '=', True)]</field>
+        <field name="sort">["date_order asc"]</field>
+    </record>
+</odoo>

@@ -115,7 +115,7 @@ export const DEF_GUARDAR_INDICACIONES: DefHerramienta = {
   descripcion: "Guarda el número de casa o las indicaciones para el chofer en la ficha del cliente.",
   parametros: objeto({ texto: texto("Número de casa o indicaciones, como las dijo el cliente") }, ["texto"]),
 };
-export const ENLACE_DE_UBICACION = "https://tommalo.example/u/s3cr3t0-de-un-solo-uso";
+export const ENLACE_DE_UBICACION = "https://midapty.example/u/s3cr3t0-de-un-solo-uso";
 export const FRASE_DEL_ENLACE = `📍 Marque su casa en el mapa:\n${ENLACE_DE_UBICACION}\n1️⃣ Abra el enlace\n2️⃣ Toque «Mi ubicación» y permita\n3️⃣ Escriba su número de casa y toque «Sí, aquí es»`;
 
 /** La base de conocimiento de prueba: cada entrada responde a ciertas palabras. */
@@ -127,7 +127,7 @@ export const CONOCIMIENTO = [
 
 export const CATALOGO = [
   { codigo: "LAMP-001", nombre: "Lámpara de prueba", precio: 499, mas_itbms: true, disponibilidad: "disponible", medidas: "160 x 200 cm", url: "/shop/lampara-de-prueba", foto: "/web/image/product.template/1/image_1024" },
-  { codigo: "ESPEJO-002", nombre: "Espejo de 3 niveles Roma", precio: 799.5, mas_itbms: true, disponibilidad: "pocas", medidas: "210 x 90 cm", url: "/shop/sofa-roma", foto: "https://tommalo.example/web/image/product.template/2/image_1024" },
+  { codigo: "ESPEJO-002", nombre: "Espejo de 3 niveles Roma", precio: 799.5, mas_itbms: true, disponibilidad: "pocas", medidas: "210 x 90 cm", url: "/shop/sofa-roma", foto: "https://midapty.example/web/image/product.template/2/image_1024" },
   { codigo: "CREMA-003", nombre: "Crema de centro Nórdica", precio: 129, mas_itbms: true, disponibilidad: "agotado", medidas: "100 x 60 cm", url: "/shop/mesa-nordica", foto: "/web/image/product.template/3/image_1024" },
 ];
 
@@ -214,7 +214,7 @@ const MANEJADORES: Record<string, Manejador> = {
         total_texto: dinero(total),
         valida_hasta: null,
       },
-      documento: { tipo: "documento", url: `https://tommalo.example/dcasa/adjunto/${40 + odoo.cotizacionesArmadas}/1790000000/${"a".repeat(64)}/Cotizacion-${numero}.pdf`, nombre: `Cotizacion-${numero}.pdf`, mime: "application/pdf" },
+      documento: { tipo: "documento", url: `https://midapty.example/dcasa/adjunto/${40 + odoo.cotizacionesArmadas}/1790000000/${"a".repeat(64)}/Cotizacion-${numero}.pdf`, nombre: `Cotizacion-${numero}.pdf`, mime: "application/pdf" },
       nota: "Es una cotización: no es una venta ni reserva nada.",
     };
   },
@@ -238,7 +238,7 @@ const MANEJADORES: Record<string, Manejador> = {
         lugares: [{ ...ENVIOS.villaLucre.respaldo_envio.lugares[0], condicional: false }],
         total: 855.47,
       },
-      documento: { tipo: "documento", url: `https://tommalo.example/dcasa/adjunto/90/1790000000/${"b".repeat(64)}/Cotizacion-${numero}.pdf`, nombre: `Cotizacion-${numero}.pdf`, mime: "application/pdf" },
+      documento: { tipo: "documento", url: `https://midapty.example/dcasa/adjunto/90/1790000000/${"b".repeat(64)}/Cotizacion-${numero}.pdf`, nombre: `Cotizacion-${numero}.pdf`, mime: "application/pdf" },
       instruccion: "Dile al cliente la frase tal cual y que el PDF va adjunto.",
     };
   },

@@ -15,4 +15,4 @@ _logger = logging.getLogger(__name__)
 def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     cambiadas = env['res.company']._dcasa_abonos_quitar_condiciones_retiradas()
-    _logger.info("D'CASA condiciones de abono (2026-12-09): se quitó la de ofertas en %s empresa(s).", cambiadas)
+    _logger.info("Condiciones de abono (2026-12-09): se quitó la de ofertas en %s empresa(s).", cambiadas)

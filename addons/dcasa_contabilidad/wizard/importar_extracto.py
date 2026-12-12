@@ -339,7 +339,7 @@ class DcasaImportarExtracto(models.TransientModel):
             moneda = self.journal_id.currency_id or self.env.company.currency_id
             if moneda.compare_amounts(extracto.balance_end, saldo_banco):
                 tipo = 'warning'
-                aviso += (f' · OJO: el saldo del banco es {moneda.format(saldo_banco)} y en D\'CASA queda '
+                aviso += (f' · OJO: el saldo del banco es {moneda.format(saldo_banco)} y en Odoo queda '
                           f'{moneda.format(extracto.balance_end)}: falta algún extracto anterior o hay un '
                           'movimiento de más.')
         return {

@@ -42,7 +42,7 @@ se teclean dos veces.
 - si es su primera compra y alguien lo invitó, el padrino gana 500 y el cliente 250.
 
 Si el cliente llegó invitado, en la cotización se llena **Invitado por** con el
-código `DCA…` o el nombre del padrino.
+código `MID…` o el nombre del padrino.
 
 **El cliente:**
 1. Entra a `tommalo.example/socios` y se registra con su celular y un PIN.

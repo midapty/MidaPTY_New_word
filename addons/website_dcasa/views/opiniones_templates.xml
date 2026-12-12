@@ -4,7 +4,7 @@
          pagaron ese producto (models/resena.py). Sin ninguna publicada no sale nada: ni estrellas ni sección. -->
 
     <!-- Debajo del código público: las estrellas y cuántas opiniones, con enlace a la sección. -->
-    <template id="ficha_estrellas" inherit_id="website_dcasa.ficha_codigo_publico" name="Tommalo: estrellas en la ficha">
+    <template id="ficha_estrellas" inherit_id="website_dcasa.ficha_codigo_publico" name="dcasa: estrellas en la ficha">
         <xpath expr="//p[hasclass('o_dcasa_codigo_publico')]" position="after">
             <t t-set="dcasa_opiniones" t-value="product._dcasa_opiniones() if product else {'total': 0}"/>
             <a t-if="dcasa_opiniones['total']" href="#dcasa-opiniones" class="o_dcasa_ficha_valoracion">
@@ -20,7 +20,7 @@
         </xpath>
     </template>
 
-    <template id="ficha_opiniones" inherit_id="website_sale.product" name="Tommalo: opiniones en la ficha">
+    <template id="ficha_opiniones" inherit_id="website_sale.product" name="dcasa: opiniones en la ficha">
         <xpath expr="//div[@t-field='product.website_description']" position="after">
             <t t-set="dcasa_opiniones" t-value="product._dcasa_opiniones()"/>
             <section t-if="dcasa_opiniones['total']" id="dcasa-opiniones" class="o_dcasa_ficha_opiniones"

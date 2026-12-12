@@ -2,8 +2,44 @@
 <templates xml:space="preserve">
     <t t-inherit="web.ControlPanel" t-inherit-mode="extension">
         <xpath expr="//div[hasclass('o_control_panel_main')]" position="after">
+            <DcasaPestanas/>
             <DcasaFiltrosRapidos/>
         </xpath>
+    </t>
+
+    <!-- Pestañas con conteo y vistas guardadas (listas de pedidos, cotizaciones y facturas). -->
+    <t t-name="dcasa_interfaz.Pestanas">
+        <t t-set="lista" t-value="pestanas"/>
+        <div t-if="lista.length" class="o_dcasa_pestanas d-print-none">
+            <div class="o_dcasa_pestanas_lista" role="tablist" aria-label="Vistas de la lista">
+                <t t-foreach="lista" t-as="pestana" t-key="pestana.clave">
+                    <button type="button" role="tab" class="o_dcasa_pestana"
+                            t-att-class="{'o_activa': pestana.activa, 'o_vista': pestana.vista}"
+                            t-att-data-pestana="pestana.clave"
+                            t-att-aria-selected="pestana.activa ? 'true' : 'false'"
+                            t-on-click="() => this.elegir(pestana)">
+                        <span class="o_dcasa_pestana_texto" t-out="pestana.etiqueta"/>
+                        <span t-if="pestana.cuenta !== undefined" class="o_dcasa_pestana_cuenta" t-out="pestana.cuenta"/>
+                    </button>
+                    <button t-if="pestana.vista and pestana.activa" type="button" class="o_dcasa_pestana_editar"
+                            title="Renombrar o borrar esta vista" aria-label="Renombrar o borrar esta vista"
+                            t-on-click="() => this.editarVista(pestana)">
+                        <i class="fa fa-pencil" aria-hidden="true"/>
+                    </button>
+                </t>
+            </div>
+            <form t-if="state.guardando" class="o_dcasa_pestanas_guardar" t-on-submit="guardar">
+                <input type="text" class="o_input" placeholder="Nombre de la vista" aria-label="Nombre de la vista"
+                       maxlength="60" t-model="state.nombre" t-ref="nombreVista"/>
+                <button type="submit" class="btn btn-primary btn-sm">Guardar</button>
+                <button type="button" class="btn btn-link btn-sm" t-on-click="cancelarGuardar">Cancelar</button>
+                <span t-if="state.error" class="o_dcasa_pestanas_error" role="alert" t-out="state.error"/>
+            </form>
+            <button t-else="" type="button" class="o_dcasa_pestana_mas" t-on-click="abrirGuardar"
+                    title="Guardar vista: guarda lo que ves ahora (pestaña, filtros y búsqueda) como una pestaña" aria-label="Guardar vista">
+                <i class="fa fa-plus" aria-hidden="true"/><span class="visually-hidden">Guardar vista</span>
+            </button>
+        </div>
     </t>
 
     <t t-name="dcasa_interfaz.FiltrosRapidos">

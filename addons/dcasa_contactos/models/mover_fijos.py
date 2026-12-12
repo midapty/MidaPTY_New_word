@@ -63,7 +63,7 @@ def pasar_fijos_del_celular(env):
                 message_type='notification', subtype_xmlid='mail.mt_note')
             conteo['movidas'] += 1
     _logger.info(
-        "Tommalo fijos en «Celular»: %(movidas)s fichas pasaron el número a «Teléfono fijo»; %(del_programa)s de "
+        "Teléfonos fijos en «Celular»: %(movidas)s fichas pasaron el número a «Teléfono fijo»; %(del_programa)s de "
         "Socios o vendedores sin tocar (que decida la dueña); %(con_fijo)s con el fijo ya lleno, sin tocar; "
         "%(de_usuarios)s de usuarios o del equipo, sin tocar.", conteo)
     return conteo

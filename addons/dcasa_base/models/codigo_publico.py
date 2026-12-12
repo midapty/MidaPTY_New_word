@@ -1,4 +1,4 @@
-"""Código público del producto: el que ve el cliente (``DC-K7M4PX``).
+"""Código público del producto: el que ve el cliente (``MP-K7M4PX``).
 
 D'CASA maneja dos códigos distintos por producto y no se mezclan:
 
@@ -7,15 +7,15 @@ D'CASA maneja dos códigos distintos por producto y no se mezclan:
 * **Código público** (``dcasa_codigo_publico``): lo asigna el sistema solo, a cualquier producto nuevo (también
   archivados y combos). Es lo que el cliente ve y dice por WhatsApp: en la ficha de la tienda, en los mensajes de
   Juan y, más adelante, en el QR de las cotizaciones y etiquetas. No es el código de barras de las etiquetas del
-  rollo (``barcode``, ``DC0001``…, ver docs/BARRAS.md): son campos distintos y el formato no se puede confundir.
+  rollo (``barcode``, ``MP0001``…, ver docs/BARRAS.md): son campos distintos y el formato no se puede confundir.
 
-Formato: ``DC-`` + 6 símbolos al azar (``secrets``) de un alfabeto sin ambigüedades:
+Formato: ``MP-`` + 6 símbolos al azar (``secrets``) de un alfabeto sin ambigüedades:
 
 * Sin ``0 O 1 I L`` (se leen como otra letra o número).
 * Sin vocales: con 6 símbolos al azar y vocales saldrían palabras (y alguna sería ofensiva); sin vocales no se
   forma ninguna.
-* Siempre al menos una letra: así ``DC-234567`` no existe y, quitando el guion, jamás se parece a una etiqueta
-  numerada del rollo (``DC`` + solo números).
+* Siempre al menos una letra: así ``MP-234567`` no existe y, quitando el guion, jamás se parece a una etiqueta
+  numerada del rollo (``MP`` + solo números).
 
 Cada código es de un solo producto (``UNIQUE``, también entre archivados) y **no cambia nunca**: el cliente ya pudo
 verlo, guardarlo o imprimirlo. Solo un administrador puede regenerarlo, con una acción explícita que deja nota.
@@ -27,10 +27,11 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
 
-PREFIJO = 'DC-'
+PREFIJO = 'MP-'              # MP de MidaPTY: ÚNICA fuente del prefijo (regex, CHECK SQL, normalización y búsqueda salen de aquí)
+INICIAL = PREFIJO.rstrip('-')   # «MP»: lo que se reconoce aunque el cliente escriba sin guion o con espacio
 ALFABETO = '23456789BCDFGHJKMNPQRSTVWXYZ'
 LARGO = 6
-PATRON = re.compile(rf'{PREFIJO}[{ALFABETO}]{{{LARGO}}}')
+PATRON = re.compile(rf'{re.escape(PREFIJO)}[{ALFABETO}]{{{LARGO}}}')
 PATRON_SQL = f'^{PREFIJO}[{ALFABETO}]{{{LARGO}}}$'
 MINIMO_PARCIAL = 4          # una búsqueda por pedazos del código necesita al menos 4 símbolos
 INTENTOS_AL_CREAR = 5       # veces que se vuelve a sortear si otro proceso tomó el mismo código a la vez
@@ -63,19 +64,19 @@ def es_codigo_publico(texto):
 
 
 def normalizar_codigo_publico(texto):
-    """«dc-k7m4px», «DC K7M4PX» o «DCK7M4PX» → «DC-K7M4PX»; ``None`` si no es un código público completo."""
+    """«mp-k7m4px», «MP K7M4PX» o «MPK7M4PX» → «MP-K7M4PX»; ``None`` si no es un código público completo."""
     limpio = NO_ALFANUMERICO.sub('', texto or '').upper() if isinstance(texto, str) else ''
-    codigo = PREFIJO + limpio[2:] if limpio.startswith('DC') else ''
+    codigo = PREFIJO + limpio[len(INICIAL):] if limpio.startswith(INICIAL) else ''
     return codigo if es_codigo_publico(codigo) else None
 
 
 def patron_de_busqueda(texto):
-    """Lo que se busca dentro de los códigos cuando alguien escribe solo un pedazo («K7M4», «dc-k7»); ``None`` si es
+    """Lo que se busca dentro de los códigos cuando alguien escribe solo un pedazo («K7M4», «mp-k7»); ``None`` si es
     muy corto para no traer medio catálogo."""
     limpio = NO_ALFANUMERICO.sub('', texto or '').upper() if isinstance(texto, str) else ''
     if len(limpio) < MINIMO_PARCIAL:
         return None
-    return PREFIJO + limpio[2:] if limpio.startswith('DC') else limpio
+    return PREFIJO + limpio[len(INICIAL):] if limpio.startswith(INICIAL) else limpio
 
 
 class ProductTemplate(models.Model):
@@ -83,7 +84,7 @@ class ProductTemplate(models.Model):
 
     dcasa_codigo_publico = fields.Char(
         string='Código público', readonly=True, copy=False,
-        help='El código que ve el cliente (DC-K7M4PX). Lo pone el sistema solo al crear el producto y no cambia: '
+        help='El código que ve el cliente (MP-K7M4PX). Lo pone el sistema solo al crear el producto y no cambia: '
              'el cliente ya pudo verlo o guardarlo. Es distinto de la referencia interna (la del proveedor), que el '
              'cliente no ve. Se busca igual que el nombre.')
 
@@ -91,7 +92,7 @@ class ProductTemplate(models.Model):
         'UNIQUE(dcasa_codigo_publico)', 'Ese código público ya es de otro producto.')
     _dcasa_codigo_publico_forma = models.Constraint(
         f"CHECK(dcasa_codigo_publico IS NULL OR dcasa_codigo_publico ~ '{PATRON_SQL}')",
-        'El código público tiene la forma DC- y 6 símbolos (letras sin vocales ni L, y números del 2 al 9).')
+        f'El código público tiene la forma {PREFIJO} y 6 símbolos (letras sin vocales ni L, y números del 2 al 9).')
 
     # ------------------------------------------------------------------
     # Sorteo
@@ -127,7 +128,8 @@ class ProductTemplate(models.Model):
         dados = set(dados_en_orden)
         if not all(es_codigo_publico(codigo) for codigo in dados):
             raise ValidationError(self.env._(
-                'El código público tiene la forma DC-K7M4PX. Déjalo vacío y el sistema le pone uno.'))
+                'El código público tiene la forma %(ejemplo)s. Déjalo vacío y el sistema le pone uno.',
+                ejemplo=PREFIJO + 'K7M4PX'))
         if len(dados) != len(dados_en_orden):
             raise ValidationError(self.env._('Ese código público ya es de otro producto.'))
         if dados:
@@ -171,7 +173,8 @@ class ProductTemplate(models.Model):
                         codigo=actual, producto=plantilla.name))
             if nuevo and not es_codigo_publico(nuevo):
                 raise ValidationError(self.env._(
-                    'El código público tiene la forma DC-K7M4PX. Déjalo vacío y el sistema le pone uno.'))
+                    'El código público tiene la forma %(ejemplo)s. Déjalo vacío y el sistema le pone uno.',
+                ejemplo=PREFIJO + 'K7M4PX'))
         return super().write(vals)
 
     def action_dcasa_regenerar_codigo_publico(self):
@@ -220,7 +223,7 @@ class ProductTemplate(models.Model):
         return total
 
     def _dcasa_url_codigo_publico(self):
-        """La dirección que debe llevar el QR de un producto: ``https://…/codigo/DC-K7M4PX``. Abre la ficha del
+        """La dirección que debe llevar el QR de un producto: ``https://…/codigo/MP-K7M4PX``. Abre la ficha del
         producto en la tienda (si está publicado; si no, la tienda). Vacío si el producto aún no tiene código."""
         self.ensure_one()
         if not self.dcasa_codigo_publico:

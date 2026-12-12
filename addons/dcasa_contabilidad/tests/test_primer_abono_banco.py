@@ -12,6 +12,9 @@ class TestPrimerAbonoPorElBanco(ContabilidadCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # Dato de prueba: la dueña decide el mínimo (de fábrica no hay ninguno); aquí se fija para probar la regla.
+        cls.env['ir.config_parameter'].sudo().set_param('dcasa_invoice.abono_dias', '30')
+        cls.env['ir.config_parameter'].sudo().set_param('dcasa_invoice.anticipo_minimo', '0.5')
         cls.contador = crear_usuario(cls.env, 'pab_contador', 'account.group_account_user')
         cls.cliente.write({'phone': '+507 6555-0501', 'email': 'cliente.contable@example.com'})
 
@@ -29,7 +32,7 @@ class TestPrimerAbonoPorElBanco(ContabilidadCommon):
         self.assertAlmostEqual(factura.amount_residual, 77.0)
         nota = self._notas(factura)
         self.assertEqual(len(nota), 1)
-        self.assertIn('Primer abono de $30.00: es menos de la mitad del total ($107.00).', nota.body)
+        self.assertIn('Primer abono de $30.00: es menos del mínimo (total $107.00).', nota.body)
         self.assertIn('Que Gerencia lo revise', nota.body)
         # Lo que entra después por el banco ya no es el primero: sin otra nota.
         segundo = self._movimiento(10.0, 'ABONO 2', partner=self.cliente)

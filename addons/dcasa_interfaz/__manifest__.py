@@ -1,12 +1,15 @@
 {
-    'name': "Tommalo — Interfaz",
-    'summary': "Odoo con la cara de Tommalo: tablero de inicio, íconos propios y sin avisos de pago",
+    'name': "Interfaz",
+    'summary': "Odoo con la cara de la tienda: tablero de inicio, íconos propios y sin avisos de pago",
     'description': """
-La interfaz de trabajo de Tommalo, hecha a medida:
+La interfaz de trabajo de la tienda, hecha a medida:
 
 * «Inicio»: tablero del día (ventas, cobros por forma de pago, pedidos web,
   entregas, por cobrar, socios), accesos rápidos y las apps con íconos propios.
-* Íconos Tommalo para cada aplicación del menú.
+* Íconos propios para cada aplicación del menú (azul marino y dorado, dibujos de Lucide autoalojados en
+  static/src/img/lucide, licencia ISC) y el mapa del panel al estilo Shopify (data/mapa_panel.json: Pedidos,
+  Productos, Clientes, Descuentos…; models/panel.py lo entrega en session_info['dcasa_panel'] según lo que ve cada
+  persona).
 * Barra lateral de navegación (apps y secciones, colapsable, accesible) y un
   sistema de diseño propio: escala de azules, blancos fríos, bordes finos.
 * Sin avisos de «Enterprise» ni ventanas de compra: lo que Odoo reserva para su
@@ -30,17 +33,16 @@ La interfaz de trabajo de Tommalo, hecha a medida:
   cuánto pedir y «Pedir ya»; buscador de proveedores y Excel hecho en el servidor.
 * El sitio se edita por código: nadie tiene el constructor de páginas de Odoo
   (grupos de editor/diseñador retirados en cada actualización), las plantillas de
-  Tommalo no admiten copias por sitio ni ediciones desde el panel, y «Sitio web»
+  la tienda no admiten copias por sitio ni ediciones desde el panel, y «Sitio web»
   queda con lo que sí se usa más una «Vista previa móvil» (390×844, tableta,
   escritorio) del sitio público.
 * Ajustes › Marca del panel (administradores): cada empresa sube su logo y su ícono y elige sus colores; el panel
   (barra lateral, menú del celular, favicon, app instalable y colores) los toma en caliente, sin recompilar los estilos.
   La página web pública no cambia. Ver docs/MARCA_DEL_PANEL.md.
 """,
-    'version': '19.0.1.5.0',
+    'version': '19.0.1.6.0',
     'category': 'Hidden',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': [
         'dcasa_base', 'dcasa_catalogo', 'website', 'sale_management', 'stock', 'stock_delivery', 'account', 'web_tour',

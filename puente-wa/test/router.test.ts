@@ -7,7 +7,7 @@ import { construirWebhook } from "../contenedor/lib/contrato.mjs";
 // Valores de PRUEBA: no son ningún secreto real.
 const TOKEN = "token-de-prueba-0123456789-abcdefghij";
 const CLAVE = "clave-de-prueba-para-la-sesion-0123456789";
-const BASE = "https://tommalo-puente-wa.test";
+const BASE = "https://midapty-puente-wa.test";
 
 function stubFalso(sobre: Partial<Record<keyof PuenteStub, any>> = {}) {
   const f = (v: unknown) => vi.fn(async () => v);

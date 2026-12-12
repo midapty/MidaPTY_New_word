@@ -78,10 +78,10 @@ class TestSofiaArmaLaLista(LoteCase):
         self.assertEqual(self.estados(lote), ['borrador'] * 3)
         self.assertEqual((self.envios(), self.mensajes_de_la_zona()), ([], self.Mensaje))
         textos = {lin.caso_id: lin.texto for lin in lote.linea_ids}
-        self.assertTrue(textos[beto].startswith("Hola Beto, soy Hillary de D'CASA."), textos[beto])
+        self.assertTrue(textos[beto].startswith("Hola Beto, soy Hillary de Mi negocio."), textos[beto])
         self.assertIn(f'la cotización {orden.name} de Cama de Prueba Sofía QR', textos[beto],
                       'el producto con el nombre que ve el cliente (formato título)')
-        self.assertTrue(textos[ana].startswith("Hola Ana, soy Hillary de D'CASA."), textos[ana])
+        self.assertTrue(textos[ana].startswith("Hola Ana, soy Hillary de Mi negocio."), textos[ana])
         self.assertIn('quedamos pendientes con sofá gris', textos[ana])
         for texto in textos.values():
             self.assertNotIn('{', texto)
@@ -93,8 +93,8 @@ class TestSofiaArmaLaLista(LoteCase):
         caso.vendedora_origen_id = False
         self.arma_sofia()
         texto = self.lineas(self.lote_de()).texto
-        self.assertIn("soy del equipo de D'CASA", texto)
-        self.assertNotIn("D'CASA de D'CASA", texto)
+        self.assertIn("soy del equipo de Mi negocio", texto)
+        self.assertNotIn("Mi negocio de Mi negocio", texto)
 
     def test_con_la_firma_de_la_zona_y_sin_vendedora_de_origen_firma_ella(self):
         """Con firma fija en los Ajustes, firma ella aunque el cliente no tenga vendedora (sin firma fija y sin
@@ -104,7 +104,7 @@ class TestSofiaArmaLaLista(LoteCase):
         self.za.firma_de_la_zona = 'Hillary'
         self.arma_sofia()
         texto = self.lineas(self.lote_de()).texto
-        self.assertIn("soy Hillary de D'CASA", texto)
+        self.assertIn("soy Hillary de Mi negocio", texto)
         self.assertNotIn('equipo', texto)
 
     def test_el_cron_de_la_manana_la_arma_y_la_persona_la_ve_pero_nada_se_aprueba_solo(self):
@@ -330,7 +330,7 @@ class TestAprobarElLote(LoteCase):
                           '2026-12-07 16:20:00'])
         self.assertEqual((lote.estado, lote.aprobado_por), ('aprobado', self.persona))
         self.assertEqual(len(self.envios()), 1, 'solo el primero le habló al Worker')
-        self.assertTrue(self.textos_enviados()[0].startswith("Hola Ana, soy Hillary de D'CASA."))
+        self.assertTrue(self.textos_enviados()[0].startswith("Hola Ana, soy Hillary de Mi negocio."))
         self.assertNotIn('BAJA', self.textos_enviados()[0])
         programados = self.Mensaje.sudo().search([('estado_envio', '=', 'programado')], order='programado_para')
         self.assertEqual([m.programado_para.isoformat(sep=' ') for m in programados],
@@ -650,7 +650,7 @@ class TestPlantillasDelEnvioMasivo(LoteCase):
         self.clientes_nuevos(1)
         self.arma_sofia()
         self.assertEqual(self.lineas(self.lote_de()).texto,
-                         "Buen día Ana, te escribe Hillary de D'CASA por sofá gris.")
+                         "Buen día Ana, te escribe Hillary de Mi negocio por sofá gris.")
 
     def test_los_modelos_del_envio_masivo_no_se_escriben_por_rpc(self):
         self.clientes_nuevos(1)

@@ -44,7 +44,7 @@ describe("separarNotasInternas: lo que es para el modelo no sale", () => {
       "La entrega es [CONFIRMAR: entrega].",
       "[CONFIRMAR: entrega]",
       "[PENDIENTE]",
-      "Mírala aquí: [Cama Queen Milán](https://tommalo.example/shop/cama-queen-milan)",
+      "Mírala aquí: [Cama Queen Milán](https://midapty.example/shop/cama-queen-milan)",
       "La Cama Queen Milán está en $499 + ITBMS (disponible).",
       "Tenemos la cama (160 x 200 cm) en gris.",
       "Hola, ¿en qué te ayudo?",

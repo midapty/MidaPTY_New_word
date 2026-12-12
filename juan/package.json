@@ -1,7 +1,7 @@
 {
   "name": "dcasa-juan",
   "private": true,
-  "description": "Juan: el bot multicanal de atención a clientes de Tommalo (Worker de Cloudflare + Durable Objects). Odoo es la única fuente de datos.",
+  "description": "Juan: el bot multicanal de atención a clientes de la tienda (Worker de Cloudflare + Durable Objects). Odoo es la única fuente de datos.",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",

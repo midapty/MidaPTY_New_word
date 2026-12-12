@@ -602,7 +602,8 @@ export class DcasaCuartoCompartir extends Interaction {
     }
 
     compartir() {
-        const titulo = "Mi cuarto con una cama de D'CASA";
+        const negocio = this.el.dataset.negocio;
+        const titulo = negocio ? `Mi cuarto con una cama de ${negocio}` : "Mi cuarto con una cama";
         const descargar = () => window.location.assign(this.el.dataset.imagen + "?descargar=1");
         let promesa = null;
         try {

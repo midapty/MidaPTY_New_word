@@ -1,6 +1,6 @@
 {
-    'name': "Tommalo — Catálogo",
-    'summary': "Productos del catálogo de Tommalo (belleza, hogar y salud) en inventario y tienda web",
+    'name': "Catálogo",
+    'summary': "Productos del catálogo de la tienda (belleza, hogar y salud) en inventario y tienda web",
     'description': """
 Carga el catálogo del negocio en Odoo: el mismo producto para el inventario, las ventas y la tienda web.
 
@@ -11,7 +11,7 @@ Carga el catálogo del negocio en Odoo: el mismo producto para el inventario, la
   que tenía la carga anterior); un precio que falta no se inventa (el producto no se crea).
 * Existencias de la lista: entran como ajuste de inventario (con su motivo) solo al crear el producto.
 * Sin fotos: el dueño las sube a mano en Odoo; lo que no tiene foto queda en inventario sin publicar en la web.
-* Categorías de Tommalo (Belleza, Hogar, Salud, Otros), internas y de la tienda.
+* Categorías (Belleza, Hogar, Salud, Otros), internas y de la tienda.
 * En Odoo: buscar por varias palabras, lista de productos con foto y cotización por WhatsApp en un clic.
 * Disponibilidad en la ficha de la tienda («Disponible», «Quedan pocas» o «Agotado», nunca el número): la regla de
   dcasa_base/disponibilidad.py con las unidades libres de la variante elegida, la misma que dice Juan
@@ -26,7 +26,7 @@ Carga el catálogo del negocio en Odoo: el mismo producto para el inventario, la
 * Existencias por variante (dcasa_existencias_variantes): lo que hay de cada medida o color, lo mismo que suma el
   Stock, para el interruptor «Existencias: Por variante» de la lista de Productos (dcasa_interfaz). Se lee para toda
   la página de una vez y solo lo lee el personal.
-* Código público (DC-K7M4PX) a la vista en la ficha del producto, columna opcional en la lista y buscable en
+* Código público (MP-K7M4PX) a la vista en la ficha del producto, columna opcional en la lista y buscable en
   Productos y en las cotizaciones (el campo y el sorteo viven en dcasa_base).
 * Combos que se arman en la venta (una pieza base + una pieza que la acompaña): botón «Armar combo» en la
   cotización; cada pieza puede tener su «Precio en combo» por medida, que pone Gerencia en Ventas › Productos ›
@@ -43,8 +43,7 @@ Carga el catálogo del negocio en Odoo: el mismo producto para el inventario, la
 """,
     'version': '19.0.2.5.0',
     'category': 'Sales',
-    'author': 'Tommalo',
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'website_dcasa', 'website_sale_stock'],
     'data': [

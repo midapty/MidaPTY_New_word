@@ -25,7 +25,7 @@ from .common import AHORA
 from .test_cierre_pagos import PagosCase, foto_de_prueba
 from .test_frenos_envio import SALUDO, FrenosCase, texto_n
 
-ENLACE = 'Mira la cama aquí: https://tommalo.example/shop/cama-king-6877 ¿Qué te parece?'
+ENLACE = 'Mira la cama aquí: https://midapty.example/shop/cama-king-6877 ¿Qué te parece?'
 
 
 class SinEsperasCase(FrenosCase):
@@ -105,7 +105,7 @@ class TestEncendidoSeEscribeLibre(SinEsperasCase):
         _p, _c, _l, caso, _chat = self.contactado()
         self.assertTrue(self.escribe(caso, ENLACE)['enviado'])
         self.assertTrue(self.escribe(caso, 'Y si quieres te la separo con $20, dime.')['enviado'])
-        self.assertIn('tommalo.example', self.envios()[-2]['texto'])
+        self.assertIn('midapty.example', self.envios()[-2]['texto'])
 
     def test_lo_programado_tampoco_tiene_tope(self):
         _p, _c, _l, caso, _chat = self.contactado()
@@ -311,7 +311,7 @@ class TestElMaterialDeCierreSinEsperas(PagosCase):
         self.cotizada(caso)
         self.assertTrue(self.za.za_enviar_cotizacion(caso.id)['enviado'])
         self.assertTrue(self.za.za_enviar_foto_catalogo(caso.id, self.cama.product_tmpl_id.id)['enviado'])
-        self.assertTrue(self.za.za_enviar(caso.id, 'Y aquí el enlace de pago: https://tommalo.example/pago')['enviado'])
+        self.assertTrue(self.za.za_enviar(caso.id, 'Y aquí el enlace de pago: https://midapty.example/pago')['enviado'])
 
     def test_cotizacion_foto_y_texto_salen_a_quien_se_le_escribio_fuera_de_la_zona(self):
         self.cama.product_tmpl_id.image_1920 = self.foto()

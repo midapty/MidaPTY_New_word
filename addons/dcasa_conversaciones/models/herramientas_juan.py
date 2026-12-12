@@ -74,7 +74,7 @@ AVISO_PRECIOS = ('Los precios son sin ITBMS: el 7 % se suma en el carrito. La di
                  'etiqueta del sistema; una vendedora la confirma antes de cualquier compra.')
 PARAM_CONSULTA = {'type': 'string', 'description': 'Lo que busca el cliente, con sus palabras (el producto y, si lo '
                                                     'dijo, su tamaño o su color), o el código de la ficha, p. ej. '
-                                                    '«DC-K7M4PX».'}
+                                                    '«MP-K7M4PX».'}
 
 # Lo que se vende pero no está publicado en la tienda en línea (incidente del 2026-11-13: Juan negó los jabones).
 QUE_HACER_SIN_PUBLICAR = (
@@ -104,7 +104,7 @@ PALABRAS_VACIAS = frozenset({'con', 'sin', 'para', 'por', 'los', 'las', 'del', '
 
 
 def parece_codigo(consulta):
-    """Un código (DC-K7M4PX, o una referencia como «DR-1032»), no palabras: una sola pieza con algún número."""
+    """Un código (MP-K7M4PX, o una referencia como «DR-1032»), no palabras: una sola pieza con algún número."""
     texto = P.normalizar(consulta).strip()
     return bool(normalizar_codigo_publico(consulta) or re.fullmatch(r'(?=[^ ]*\d)[a-z0-9][a-z0-9./-]{3,}', texto))
 
@@ -163,7 +163,7 @@ class BrianHerramientasJuan(models.AbstractModel):
 
     @api.model
     def _j_plantilla_por_codigo(self, codigo, plantillas):
-        """La plantilla de ``plantillas`` con ese código: el público (DC-K7M4PX) o, por si el cliente trae la referencia
+        """La plantilla de ``plantillas`` con ese código: el público (MP-K7M4PX) o, por si el cliente trae la referencia
         del proveedor (de una foto o de una conversación vieja), esa, exacta: un «%» o un «_» no son comodines."""
         codigo = ' '.join(str(codigo or '').split())
         if not codigo or not plantillas:
@@ -377,7 +377,7 @@ class BrianHerramientasJuan(models.AbstractModel):
             precio_texto += f' (precio de {campana}; el normal es {P.precio_texto(normal, False)})'
         ficha = self._j_con_unidades_reales({
             'nombre': plantilla._dcasa_nombre_cliente(),   # formato título, como lo lee el cliente (F5)
-            # El código público (DC-K7M4PX) es el único que ve el cliente: la referencia del proveedor no sale.
+            # El código público (MP-K7M4PX) es el único que ve el cliente: la referencia del proveedor no sale.
             'codigo': plantilla.dcasa_codigo_publico or '',
             'precio': round(precio, 2),
             'precio_texto': precio_texto,
@@ -542,7 +542,7 @@ class BrianHerramientasJuan(models.AbstractModel):
         consulta = str(consulta or '').strip()[:200]
         por_precio, palabras_del_precio = self._j_precio_de_la_consulta(consulta, precio)
         if por_precio is None and not P.palabras(consulta):
-            raise BrianError('Dime qué producto buscas, con las palabras del cliente, o el código de la ficha (DC-…).')
+            raise BrianError('Dime qué producto buscas, con las palabras del cliente, o el código de la ficha (MP-…).')
         publicadas = self._j_plantillas_publicadas()
         en_la_categoria = publicadas
         if categoria:
@@ -597,13 +597,13 @@ class BrianHerramientasJuan(models.AbstractModel):
                     'hay_sin_publicar (sin datos del producto).',
         parametros={
             'codigo': {'type': 'string', 'description': 'Código del producto, el que devolvió buscar_productos o el '
-                                                        'que dice el cliente: p. ej. «DC-K7M4PX».'},
+                                                        'que dice el cliente: p. ej. «MP-K7M4PX».'},
             'producto_id': {'type': 'integer', 'description': 'En vez del código: el producto_id que devolvió '
                                                               'buscar_productos (o el de la ficha que mira el cliente '
                                                               'en la tienda).'},
         },
         nivel='lectura', categoria='catalogo', grupos=GRUPOS,
-        ejemplos=['«¿cuánto mide el DC-K7M4PX?» → codigo=DC-K7M4PX'],
+        ejemplos=['«¿cuánto mide el MP-K7M4PX?» → codigo=MP-K7M4PX'],
     )
     def _juan_ver_producto(self, codigo=None, producto_id=None):
         codigo = str(codigo or '').strip()[:60]
@@ -614,7 +614,7 @@ class BrianHerramientasJuan(models.AbstractModel):
                                  f'buscar_productos y sigue lo que diga. {NO_NIEGUES}')
             return self._j_ficha_completa(plantilla)
         if not codigo:
-            raise BrianError('Dime el código del producto (p. ej. «DC-K7M4PX») o su producto_id.')
+            raise BrianError('Dime el código del producto (p. ej. «MP-K7M4PX») o su producto_id.')
         plantilla = self._j_plantilla_por_codigo(codigo, self._j_plantillas_publicadas())
         if not plantilla:
             sin_publicar = self._j_plantilla_por_codigo(codigo, self._j_plantillas_sin_publicar())
@@ -689,12 +689,12 @@ class BrianHerramientasJuan(models.AbstractModel):
         }
 
     # ------------------------------------------------------------------
-    # Socios Tommalo
+    # Socios
     # ------------------------------------------------------------------
 
     @herramienta(
         nombre=PREFIJO + 'reglas_socios',
-        descripcion="Las reglas reales del programa Socios Tommalo (puntos, canje, invitados, cumpleaños) ya en "
+        descripcion="Las reglas reales del programa Socios (puntos, canje, invitados, cumpleaños) ya en "
                     'lenguaje de cliente. Es la ÚNICA fuente de cifras de puntos: no las digas de memoria.',
         nivel='lectura', categoria='clientes', grupos=GRUPOS,
         ejemplos=['«¿cómo funcionan los puntos?» → reglas_socios'],

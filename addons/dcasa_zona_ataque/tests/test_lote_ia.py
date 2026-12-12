@@ -58,7 +58,7 @@ class TestLaIaRedactaElLote(LoteIaCase):
         for linea in self.lineas(lote):
             self.assertEqual((linea.texto_de, linea.ia_pendiente), ('plantilla', True))
             self.assertFalse(linea.ia_nota)
-            self.assertIn("soy Hillary de D'CASA", linea.texto)
+            self.assertIn("soy Hillary de Mi negocio", linea.texto)
         self.assertEqual((self.sugerencias_pedidas(), self.envios()), ([], []))
 
     def test_el_cron_reemplaza_la_plantilla_por_el_texto_de_la_ia_y_nada_sale(self):
@@ -403,7 +403,7 @@ class TestAprobarConMezclaDeIaYPlantilla(LoteIaCase):
         self.assertEqual(ana.primer_contacto_id.texto, TEXTO_IA)
         self.assertEqual(beto.primer_contacto_id.texto, 'Hola, este lo escribí yo.')
         self.assertEqual(carla.primer_contacto_id.texto, carla.texto)
-        self.assertIn('soy Hillary de D\'CASA', carla.texto, 'la de respaldo es la plantilla de siempre')
+        self.assertIn('soy Hillary de Mi negocio', carla.texto, 'la de respaldo es la plantilla de siempre')
         self.assertEqual(self.textos_de(lote), ['ia', 'persona', 'plantilla'])
         self.assertFalse(any(lin.ia_pendiente for lin in lote.linea_ids), 'al aprobar la IA deja de redactar')
         self.assertEqual(len(self.sugerencias_pedidas()), 2, 'aprobar no le pide nada a la IA')

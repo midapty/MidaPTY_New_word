@@ -13,7 +13,7 @@ import { handleRequest } from "../src/handler";
  * `script-src` y `https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com` en
  * `connect-src`/`img-src`), con su prueba. El píxel de Meta tiene la misma nota (docs/META_EVENTOS.md, «Para después»).
  */
-const SITIO = "https://tommalo.example";
+const SITIO = "https://midapty.example";
 const PAGINA = `<html><body id="wrapwrap" data-dcasa-ga="G-ABC123XYZ4"><script src="/web/assets/1/web.assets_frontend.min.js"></script></body></html>`;
 
 describe("Google Analytics y el borde", () => {

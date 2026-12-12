@@ -33,7 +33,7 @@
 
     <!-- Cuerpos sin el marco: los usa la página de Odoo (pagina_legal). Título y descripción:
          PAGINAS_LEGALES en controllers/main.py. -->
-    <template id="privacidad_cuerpo" name="Tommalo: política de privacidad (cuerpo)">
+    <template id="privacidad_cuerpo" name="dcasa: política de privacidad (cuerpo)">
         <!-- Texto provisional: lo revisa la asesoría legal de Tommalo. -->
 
             <h2>Quiénes somos</h2>
@@ -170,7 +170,7 @@
             <p>Si cambiamos esta política, publicamos aquí la versión nueva con su fecha.</p>
     </template>
 
-    <template id="terminos_cuerpo" name="Tommalo: términos y condiciones (cuerpo)">
+    <template id="terminos_cuerpo" name="dcasa: términos y condiciones (cuerpo)">
         <!-- Texto provisional: lo revisa la asesoría legal de Tommalo. -->
 
             <h2>Quiénes somos</h2>

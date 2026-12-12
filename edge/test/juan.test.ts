@@ -4,7 +4,7 @@ import { handleRequest, secretosFaltantes, SECRETOS_PARA_ARRANCAR, variablesDelC
 import { atenderJuan, cabecerasHaciaOdoo, esRutaJuan, MAX_CUERPO_JUAN } from "../src/juan";
 import { isBlockedPath, route } from "../src/routing";
 
-const u = (path: string, host = "tommalo.example") => new URL(`https://${host}${path}`);
+const u = (path: string, host = "midapty.example") => new URL(`https://${host}${path}`);
 const BASE = "https://dcasa/dcasa/juan/v1";
 
 describe("las rutas de Juan no se alcanzan desde internet", () => {
@@ -53,11 +53,11 @@ describe("las rutas de Juan no se alcanzan desde internet", () => {
   it("desde internet nunca llega a Odoo y no se distingue de una ruta inexistente", async () => {
     const forward = vi.fn();
     for (const method of ["GET", "POST"]) {
-      const res = await handleRequest(new Request("https://tommalo.example/dcasa/juan/v1/mensaje", { method }), { forward });
+      const res = await handleRequest(new Request("https://midapty.example/dcasa/juan/v1/mensaje", { method }), { forward });
       expect(res.status).toBe(404);
     }
     const res = await handleRequest(
-      new Request("https://tommalo.example/dcasa/juan/v1/herramienta", {
+      new Request("https://midapty.example/dcasa/juan/v1/herramienta", {
         method: "POST",
         headers: { Authorization: "Bearer cualquiera" },
         body: "{}",
@@ -75,17 +75,17 @@ describe("cabecerasHaciaOdoo", () => {
       headers: {
         Authorization: "Bearer x",
         Cookie: "session_id=abc",
-        "X-Dcasa-Borde": "token",
-        "X-Dcasa-Puerta": "a@b.c|9999999999|firma",
-        "x-dcasa-puerta-modo": "1|0|9999999999|firma",
+        "X-Tienda-Borde": "token",
+        "X-Tienda-Puerta": "a@b.c|9999999999|firma",
+        "x-tienda-puerta-modo": "1|0|9999999999|firma",
       },
     });
-    const cabeceras = cabecerasHaciaOdoo(pedido, "tommalo.example");
-    for (const nombre of ["Cookie", "X-Dcasa-Borde", "X-Dcasa-Puerta", "X-Dcasa-Puerta-Modo"]) {
+    const cabeceras = cabecerasHaciaOdoo(pedido, "midapty.example");
+    for (const nombre of ["Cookie", "X-Tienda-Borde", "X-Tienda-Puerta", "X-Tienda-Puerta-Modo"]) {
       expect(cabeceras.has(nombre), nombre).toBe(false);
     }
     expect(cabeceras.get("Authorization")).toBe("Bearer x");
-    expect(cabeceras.get("X-Forwarded-Host")).toBe("tommalo.example");
+    expect(cabeceras.get("X-Forwarded-Host")).toBe("midapty.example");
   });
 });
 
@@ -117,9 +117,9 @@ describe("atenderJuan (clase JuanEntrada, solo por el service binding)", () => {
     const forward = odooOk();
     const res = await atenderJuan(
       new Request(`${BASE}/estado?canal=whatsapp_qr&id_externo=50760000001`, {
-        headers: { Authorization: "Bearer TOKEN-DE-PRUEBA", Cookie: "session_id=robada", "X-Dcasa-Borde": "interno" },
+        headers: { Authorization: "Bearer TOKEN-DE-PRUEBA", Cookie: "session_id=robada", "X-Tienda-Borde": "interno" },
       }),
-      { forward, canonicalHost: "tommalo.example" },
+      { forward, canonicalHost: "midapty.example" },
     );
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
@@ -129,8 +129,8 @@ describe("atenderJuan (clase JuanEntrada, solo por el service binding)", () => {
     expect(new URL(enviado.url).search).toBe("?canal=whatsapp_qr&id_externo=50760000001");
     expect(enviado.headers.get("Authorization")).toBe("Bearer TOKEN-DE-PRUEBA");
     expect(enviado.headers.get("Cookie")).toBeNull();
-    expect(enviado.headers.get("X-Dcasa-Borde")).toBeNull();
-    expect(enviado.headers.get("X-Forwarded-Host")).toBe("tommalo.example");
+    expect(enviado.headers.get("X-Tienda-Borde")).toBeNull();
+    expect(enviado.headers.get("X-Forwarded-Host")).toBe("midapty.example");
     expect(enviado.headers.get("X-Forwarded-Proto")).toBe("https");
   });
 
@@ -202,7 +202,7 @@ describe("atenderJuan (clase JuanEntrada, solo por el service binding)", () => {
       async () =>
         new Response("<html>arrancando</html>", {
           status: 503,
-          headers: { "X-Dcasa-Estado": "arrancando", "Retry-After": "30", "Content-Type": "text/html" },
+          headers: { "X-Tienda-Estado": "arrancando", "Retry-After": "30", "Content-Type": "text/html" },
         }),
     );
     const res = await atenderJuan(new Request(`${BASE}/config`), { forward: arrancando });

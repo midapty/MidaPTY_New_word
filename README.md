@@ -1,9 +1,9 @@
-# Tommalo — ERP + sitio web (Odoo 19 en Cloudflare)
+# MidaPTY — ERP + sitio web (Odoo 19 en Cloudflare)
 
-> **Estado: base preparada, sin desplegar.** Este repositorio (privado) es la base del sistema de Tommalo. No se despliega
+> **Estado: base preparada, sin desplegar.** Este repositorio (privado) es la base del sistema de MidaPTY. No se despliega
 > hasta que el cliente tenga su cuenta de Cloudflare pagada; cuando decida, se **traspasa a su cuenta**
 > ([docs/TRASPASO.md](docs/TRASPASO.md)). Lo que falta, en orden: [docs/LISTO_PARA_PRODUCCION.md](docs/LISTO_PARA_PRODUCCION.md). Antes de tocar nada, lee [`CLAUDE.md`](CLAUDE.md) y
-> [docs/TOMMALO.md](docs/TOMMALO.md). Lo que falta que decida el cliente: [docs/PENDIENTES_DEL_CLIENTE.md](docs/PENDIENTES_DEL_CLIENTE.md).
+> [docs/MIDAPTY.md](docs/MIDAPTY.md). Lo que falta que decida el cliente: [docs/PENDIENTES_DEL_CLIENTE.md](docs/PENDIENTES_DEL_CLIENTE.md).
 >
 > **¿Te pasaron este link para instalar el sistema en otro negocio?** Sigue [docs/REPLICAR.md](docs/REPLICAR.md) de
 > principio a fin. Con el plan gratis de GitHub, un repositorio privado ignora los secretos de los *environments*: corregir
@@ -31,13 +31,13 @@ traer mejoras; el cliente no lo ve. El nombre del negocio sale de una sola fuent
 |---|---|
 | `vendor/odoo` | Odoo 19.0 (submódulo git fijado a un commit). **No se modifica nunca.** |
 | `addons/` | Los módulos propios (prefijo `dcasa_` y `website_dcasa`). Uno por uno: [docs/MODULOS.md](docs/MODULOS.md). |
-| `edge/` | Worker de Cloudflare `tommalo` (TypeScript). Contrato con la imagen: [`edge/CONTRATO_CONTENEDOR.md`](edge/CONTRATO_CONTENEDOR.md). |
-| `juan/` | Worker del asistente de clientes `tommalo-chatbot` (TypeScript, Durable Objects). [docs/JUAN.md](docs/JUAN.md). |
+| `edge/` | Worker de Cloudflare `midapty` (TypeScript). Contrato con la imagen: [`edge/CONTRATO_CONTENEDOR.md`](edge/CONTRATO_CONTENEDOR.md). |
+| `juan/` | Worker del asistente de clientes `midapty-chatbot` (TypeScript, Durable Objects). [docs/JUAN.md](docs/JUAN.md). |
 | `puente-wa/` | Puente de WhatsApp por QR (opcional, no se usa con la API oficial). [docs/JUAN_PUENTE.md](docs/JUAN_PUENTE.md). |
 | `docker/` | Imagen de producción (`Dockerfile`), arranque (`entrypoint.sh`), PostgreSQL con pgBackRest (`pg.sh`) y la identidad del negocio (`negocio.env`). |
 | `scripts/` | `test.sh` (instala en base limpia y corre las pruebas), respaldo, simulacro de restauración, importar catálogo. |
 | `.github/` | Flujos de CI y despliegue (no se lanzan en esta fase), sus scripts y las versiones estables. |
-| `fuentes/` y `up media/` | Vacías: el catálogo de Tommalo todavía no se sube ([docs/CATALOGO.md](docs/CATALOGO.md)). |
+| `fuentes/` y `up media/` | Vacías: el catálogo de MidaPTY todavía no se sube ([docs/CATALOGO.md](docs/CATALOGO.md)). |
 | `docs/` | Toda la documentación. **[Índice](docs/README.md)**. |
 
 ## Comandos
@@ -61,7 +61,7 @@ cd edge && npm ci && npm test && npm run typecheck     # igual en juan/ y puente
 
 | Para… | Leer |
 |---|---|
-| Entender esta base y qué falta | [docs/TOMMALO.md](docs/TOMMALO.md) · [docs/PENDIENTES_DEL_CLIENTE.md](docs/PENDIENTES_DEL_CLIENTE.md) · [docs/superpowers/ESTADO.md](docs/superpowers/ESTADO.md) |
+| Entender esta base y qué falta | [docs/MIDAPTY.md](docs/MIDAPTY.md) · [docs/PENDIENTES_DEL_CLIENTE.md](docs/PENDIENTES_DEL_CLIENTE.md) · [docs/superpowers/ESTADO.md](docs/superpowers/ESTADO.md) |
 | Las reglas del repositorio | [CLAUDE.md](CLAUDE.md) |
 | Las cuentas y claves para desplegar, paso a paso | [docs/PASO_A_PASO_CLAVES.md](docs/PASO_A_PASO_CLAVES.md) |
 | Instalar el sistema para otro negocio | [docs/REPLICAR.md](docs/REPLICAR.md) |

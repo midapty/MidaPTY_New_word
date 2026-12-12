@@ -3,7 +3,7 @@
     'summary': 'La clienta marca su punto en el mapa (web o enlace del chat) o lo comparte por WhatsApp; el envío se '
                'cotiza solo y el comprobante lleva un QR con Waze y Google Maps para el motorizado',
     'description': """
-Pedido del dueño de Tommalo (2026-11-25), con la idea de Nébula y sus fallas corregidas. Ver docs/UBICACION.md.
+Pedido del dueño de la tienda (2026-11-25), con la idea de Nébula y sus fallas corregidas. Ver docs/UBICACION.md.
 
 * **Checkout**: «¿Dónde le entregamos?» con «Marcar en el mapa» (Google Maps, pin fijo, «Usar mi ubicación», buscador
   de barriadas y lugares de la tabla de envíos, «¿Es aquí?») o «Escribirla». La zona (barriada, corregimiento,
@@ -26,8 +26,7 @@ Pedido del dueño de Tommalo (2026-11-25), con la idea de Nébula y sus fallas c
 """,
     'version': '19.0.1.0.1',
     'category': 'Sales/Sales',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_envios', 'dcasa_conversaciones', 'website_dcasa', 'dcasa_invoice', 'dcasa_brian',
                 'dcasa_brian_tienda', 'website_sale', 'delivery', 'sale_stock'],

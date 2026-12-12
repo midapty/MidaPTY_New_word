@@ -1,4 +1,4 @@
-"""Herramientas de clientes y proveedores (y los puntos del programa Socios Tommalo).
+"""Herramientas de clientes y proveedores (y los puntos del programa Socios).
 
 Reglas de Socios que se respetan aquí:
 * Un cliente y un socio son la misma ficha (``res.partner``) y la llave es el celular:
@@ -227,10 +227,10 @@ class BrianHerramientasClientes(models.AbstractModel):
 
     @herramienta(
         nombre='saldo_puntos',
-        descripcion='Puntos de un socio Tommalo (la suma de su libro de puntos) y sus últimos movimientos.',
+        descripcion='Puntos de un socio (la suma de su libro de puntos) y sus últimos movimientos.',
         parametros={'cliente': PARAM_CLIENTE}, requeridos=['cliente'],
         nivel='lectura', categoria='clientes', grupos=INTERNO,
-        ejemplos=['¿cuántos puntos tiene Ana?', 'puntos del socio DCA7K2M9P'],
+        ejemplos=['¿cuántos puntos tiene Ana?', 'puntos del socio MID7K2M9P'],
     )
     def _h_saldo_puntos(self, cliente):
         partner = self._b_contacto(cliente, 'socio').commercial_partner_id

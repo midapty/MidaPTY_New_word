@@ -278,10 +278,10 @@ class TestAccesoPin(SociosCommon):
         self.assertIn('te lo va a pedir', cuerpo, 'Tu PIN lo eliges tú: nadie te lo va a pedir')
 
     def test_el_correo_de_verificar_usa_el_mismo_marco(self):
-        self.socia._dcasa_enviar_verificacion_correo('https://tommalo.example')
+        self.socia._dcasa_enviar_verificacion_correo('https://midapty.example')
         cuerpo = self.correos().body_html
         for trozo in ('/dcasa_base/static/img/logo_correo.png', '#1340B1', 'Confirmar mi correo', 'Confirma tu correo',
-                      'https://tommalo.example/mi-cuenta/correo/'):
+                      'https://midapty.example/mi-cuenta/correo/'):
             self.assertIn(trozo, cuerpo)
         self.assertNotIn('#FED00F', cuerpo.upper())
 

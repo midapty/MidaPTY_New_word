@@ -4,8 +4,8 @@ El personal entra al panel por tres pasos: el PIN al correo (Cloudflare Access, 
 código de la app. El borde verifica el primer paso y le pasa a Odoo, en cada petición, DOS cabeceras firmadas con
 ``DCASA_PUERTA_SECRETO`` (el mismo secreto que tiene el Worker; solo vive en el entorno, nunca en la base):
 
-* ``X-Dcasa-Puerta: <correo>|<vence>|<firma>``: quién pasó la puerta (solo si la pasó).
-* ``X-Dcasa-Puerta-Modo: <modo>|<exigir correo 0/1>|<vence>|<firma>``: qué se exige en ESTA petición. Lo decide el
+* ``X-Tienda-Puerta: <correo>|<vence>|<firma>``: quién pasó la puerta (solo si la pasó).
+* ``X-Tienda-Puerta-Modo: <modo>|<exigir correo 0/1>|<vence>|<firma>``: qué se exige en ESTA petición. Lo decide el
   Worker con su variable ``DCASA_PUERTA_OBLIGATORIA`` (por eso cambiarla y desplegar surte efecto al instante, sin
   reiniciar el contenedor: es el rescate). Los modos:
 
@@ -31,8 +31,8 @@ import re
 import time
 from hashlib import sha256
 
-CABECERA = 'X-Dcasa-Puerta'
-CABECERA_MODO = 'X-Dcasa-Puerta-Modo'
+CABECERA = 'X-Tienda-Puerta'
+CABECERA_MODO = 'X-Tienda-Puerta-Modo'
 
 APAGADA = '0'
 AVISAR = 'avisar'

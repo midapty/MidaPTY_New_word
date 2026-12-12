@@ -1,6 +1,6 @@
 """Misión «dejar una reseña» (puntos.json, versión 6; la dueña, 2026-12-02).
 
-Se paga UNA vez por socio cuando Gerencia PUBLICA una opinión suya de tommalo.example, sean las estrellas que sean. No al
+Se paga UNA vez por socio cuando Gerencia PUBLICA una opinión suya de midapty.example, sean las estrellas que sean. No al
 escribirla, no si no se publica, nunca dos veces aunque publique varias, y nada a un socio suspendido. Una falla de las
 misiones nunca frena la publicación. Las reseñas de Google no dan puntos (Google lo prohíbe): ni siquiera viven aquí.
 """

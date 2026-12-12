@@ -98,7 +98,7 @@ describe("esIpPublica", () => {
   });
 
   it("lo que no se puede leer como IP no es pública", () => {
-    for (const x of ["", "tommalo.example", "999.1.1.1", "01.1.1.1", null, undefined, "1.2.3"]) {
+    for (const x of ["", "midapty.example", "999.1.1.1", "01.1.1.1", null, undefined, "1.2.3"]) {
       expect(esIpPublica(x)).toBe(false);
     }
   });
@@ -110,21 +110,21 @@ describe("esIpPublica", () => {
 });
 
 describe("hostPermitido y lista de dominios", () => {
-  const lista = parsearListaHosts("tommalo.example, *.workers.dev ,  .Cdn.Ejemplo.com, no es un dominio, localhost");
+  const lista = parsearListaHosts("midapty.example, *.workers.dev ,  .Cdn.Ejemplo.com, no es un dominio, localhost");
 
   it("limpia la lista", () => {
-    expect(lista).toEqual(["tommalo.example", "workers.dev", "cdn.ejemplo.com"]);
+    expect(lista).toEqual(["midapty.example", "workers.dev", "cdn.ejemplo.com"]);
     expect(parsearListaHosts(undefined)).toEqual([]);
     expect(parsearListaHosts("")).toEqual([]);
   });
 
   it("el dominio y sus subdominios, con borde de punto", () => {
-    expect(hostPermitido("tommalo.example", lista)).toBe(true);
-    expect(hostPermitido("www.tommalo.example", lista)).toBe(true);
-    expect(hostPermitido("tommalo-staging.subdominio-pendiente.workers.dev", lista)).toBe(true);
-    expect(hostPermitido("TOMMALO.EXAMPLE", lista)).toBe(true);
-    expect(hostPermitido("malo-tommalo.example", lista)).toBe(false);
-    expect(hostPermitido("tommalo.example.malo.net", lista)).toBe(false);
+    expect(hostPermitido("midapty.example", lista)).toBe(true);
+    expect(hostPermitido("www.midapty.example", lista)).toBe(true);
+    expect(hostPermitido("midapty-staging.subdominio-pendiente.workers.dev", lista)).toBe(true);
+    expect(hostPermitido("MIDAPTY.EXAMPLE", lista)).toBe(true);
+    expect(hostPermitido("malo-midapty.example", lista)).toBe(false);
+    expect(hostPermitido("midapty.example.malo.net", lista)).toBe(false);
     expect(hostPermitido("evil.com", lista)).toBe(false);
   });
 
@@ -137,25 +137,25 @@ describe("validarUrlMedio (SSRF)", () => {
   const ok = (u: string, hosts: string[] = []) => validarUrlMedio(u, { hostsPermitidos: hosts });
 
   it("acepta una URL https normal", () => {
-    const r = ok("https://tommalo.example/web/image/product.template/12/image_1024");
+    const r = ok("https://midapty.example/web/image/product.template/12/image_1024");
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.url.hostname).toBe("tommalo.example");
-    expect(ok("https://tommalo.example:443/x.jpg").ok).toBe(true);
+    if (r.ok) expect(r.url.hostname).toBe("midapty.example");
+    expect(ok("https://midapty.example:443/x.jpg").ok).toBe(true);
   });
 
   it.each([
-    ["http://tommalo.example/x.jpg", "https"],
-    ["ftp://tommalo.example/x.jpg", "https"],
+    ["http://midapty.example/x.jpg", "https"],
+    ["ftp://midapty.example/x.jpg", "https"],
     ["file:///etc/passwd", "https"],
     ["data:image/png;base64,AAAA", "https"],
     ["javascript:alert(1)", "https"],
-    ["//tommalo.example/x.jpg", "válida"],
-    ["tommalo.example/x.jpg", "válida"],
+    ["//midapty.example/x.jpg", "válida"],
+    ["midapty.example/x.jpg", "válida"],
     ["", "falta"],
-    ["https://usuario:clave@tommalo.example/x.jpg", "usuario"],
-    ["https://usuario@tommalo.example/x.jpg", "usuario"],
-    ["https://tommalo.example:8443/x.jpg", "puerto"],
-    ["https://tommalo.example:22/x.jpg", "puerto"],
+    ["https://usuario:clave@midapty.example/x.jpg", "usuario"],
+    ["https://usuario@midapty.example/x.jpg", "usuario"],
+    ["https://midapty.example:8443/x.jpg", "puerto"],
+    ["https://midapty.example:22/x.jpg", "puerto"],
   ])("rechaza %s", (url, parte) => {
     const r = ok(url);
     expect(r.ok).toBe(false);
@@ -199,20 +199,20 @@ describe("validarUrlMedio (SSRF)", () => {
   });
 
   it("con lista de dominios, solo esos (y sus subdominios)", () => {
-    const hosts = ["tommalo.example", "subdominio-pendiente.workers.dev"];
-    expect(ok("https://tommalo.example/x.jpg", hosts).ok).toBe(true);
-    expect(ok("https://www.tommalo.example/x.jpg", hosts).ok).toBe(true);
-    expect(ok("https://tommalo.subdominio-pendiente.workers.dev/x.jpg", hosts).ok).toBe(true);
+    const hosts = ["midapty.example", "subdominio-pendiente.workers.dev"];
+    expect(ok("https://midapty.example/x.jpg", hosts).ok).toBe(true);
+    expect(ok("https://www.midapty.example/x.jpg", hosts).ok).toBe(true);
+    expect(ok("https://midapty.subdominio-pendiente.workers.dev/x.jpg", hosts).ok).toBe(true);
     const mala = ok("https://evil.com/x.jpg", hosts);
     expect(mala.ok).toBe(false);
     if (!mala.ok) expect(mala.motivo).toContain("lista de permitidos");
-    expect(ok("https://tommalo.example.evil.com/x.jpg", hosts).ok).toBe(false);
-    expect(ok("https://evil.com/tommalo.example/x.jpg", hosts).ok).toBe(false);
-    expect(ok("https://evil.com/?u=tommalo.example", hosts).ok).toBe(false);
+    expect(ok("https://midapty.example.evil.com/x.jpg", hosts).ok).toBe(false);
+    expect(ok("https://evil.com/midapty.example/x.jpg", hosts).ok).toBe(false);
+    expect(ok("https://evil.com/?u=midapty.example", hosts).ok).toBe(false);
   });
 
   it("una URL absurdamente larga no pasa", () => {
-    expect(ok(`https://tommalo.example/${"a".repeat(3000)}`).ok).toBe(false);
+    expect(ok(`https://midapty.example/${"a".repeat(3000)}`).ok).toBe(false);
   });
 
   it("no acepta lo que no es texto", () => {

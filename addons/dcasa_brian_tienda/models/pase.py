@@ -9,7 +9,7 @@ Worker ya comparten (``llave = HMAC-SHA256(JUAN_WORKER_TOKEN, "brian-tienda-pase
 * ``payload = {"v": 1, "sid", "exp", "red", "sitio"}``: ``sid`` vive en la sesión del visitante (el mismo navegador
   recibe el mismo), ``exp`` = ahora + 30 min y ``red`` = la red del visitante (IPv4 /24, IPv6 /64; formato exacto en
   ``red_de``). El Worker ya NO la compara con la conexión (contrato_cambios, «2026-11-13 (2)»: el navegador puede llegar
-  a tommalo.example por IPv6 y al Worker por IPv4); queda en el payload como dato.
+  a midapty.example por IPv6 y al Worker por IPv4); queda en el payload como dato.
 * **Tope de pases por conexión** (20 por hora de fábrica): un contador por conexión (la IPv4 entera o la red /64 de la
   IPv6, ``conexion_de``; nunca la /24, que comparten muchos clientes del mismo operador) y por hora en
   ``dcasa.brian.tienda.cupo``,

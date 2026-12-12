@@ -1,15 +1,15 @@
 {
-    'name': "Tommalo — Tienda en el borde",
+    'name': "Tienda en el borde",
     'summary': 'Caché en el borde del HTML de Odoo para visitantes anónimos y aviso de cambios',
     'description': """
 Caché en el borde (Worker de Cloudflare) del HTML que dibuja Odoo: una sola fuente de diseño.
 El Worker guarda la página que Odoo dibuja para un visitante anónimo y la sirve a los anónimos;
 quien tiene sesión propia (usuario, carrito, deseos, socio) pasa directo a Odoo.
 
-* Cookie ``dcasa_personal``: Odoo la pone a quien tiene algo propio en la sesión y la quita cuando
+* Cookie ``tienda_personal``: Odoo la pone a quien tiene algo propio en la sesión y la quita cuando
   ya no (``models/ir_http.py``). Con ella el borde no sirve nada guardado.
-* Cabecera ``X-Dcasa-Borde: <TIENDA_FEED_TOKEN>``: el borde pide así la página a guardar (sin
-  cookies). Odoo no guarda sesión ni pone cookies y responde ``X-Dcasa-Borde: anonimo`` si la
+* Cabecera ``X-Tienda-Borde: <TIENDA_FEED_TOKEN>``: el borde pide así la página a guardar (sin
+  cookies). Odoo no guarda sesión ni pone cookies y responde ``X-Tienda-Borde: anonimo`` si la
   dibujó para el usuario público; sin esa marca el borde no la guarda. Con la misma cabecera pide
   los estilos, el JS y las fuentes que la página referencia (sin ``Set-Cookie``, ``public``), que
   guarda junto a ella para que se vea entera aunque Odoo esté reiniciando.
@@ -25,8 +25,7 @@ Contrato con el Worker: edge/CONTRATO_CONTENEDOR.md, sección «Caché de págin
 """,
     'version': '19.0.2.0.1',
     'category': 'Website/Website',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['website_dcasa', 'website_sale_stock', 'sale', 'account'],
     'data': [

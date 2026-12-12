@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Marketing y fotos de productos",
+    'name': "Marketing y fotos de productos",
     'summary': "Ver las fotos en grande, subir varias, ordenarlas y recortarlas; y «Marketing»: lo que se vende, "
                "lo quieto, la rotación del inventario, comparar periodos, el stock por categoría y las fotos que "
                "faltan",
@@ -29,8 +29,7 @@ Ver docs/MARKETING.md.
 """,
     'version': '19.0.1.0.0',
     'category': 'Sales',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_catalogo', 'dcasa_interfaz', 'dcasa_barras', 'dcasa_brian', 'website_sale', 'html_editor'],
     'data': [

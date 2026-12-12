@@ -1,4 +1,4 @@
-"""«Mostrar el código público…»: DC-K7M4PX en lugar de la referencia del proveedor, y solo con el interruptor encendido.
+"""«Mostrar el código público…»: MP-K7M4PX en lugar de la referencia del proveedor, y solo con el interruptor encendido.
 
 Con el interruptor encendido la referencia del proveedor (``IM-2001``) no aparece NUNCA en lo que ve el cliente: ni en
 la «Código», ni en el nombre de la línea, ni en la nota de entrega. Apagado, nada cambia (lo vigilan
@@ -15,7 +15,7 @@ from ..models import lineas
 from .documentos import DocumentosDePrueba
 from .test_documentos_intactos import INFORME_COTIZACION, INFORME_ENTREGA, INFORME_FACTURA
 
-REFERENCIAS = ('IM-2001', '1062010735N', 'DCASA-FLETE')
+REFERENCIAS = ('IM-2001', '1062010735N', 'MID-FLETE')
 
 
 def celdas_de_codigo(contenido, nombre='td_codigo'):
@@ -97,7 +97,7 @@ class TestCodigoPublicoEnDocumentos(DocumentosDePrueba):
 
     def test_apagado_la_columna_es_la_del_proveedor(self):
         contenido = self.html(INFORME_COTIZACION, self.cotizacion(), normalizado=False)
-        self.assertEqual(celdas_de_codigo(contenido), ['IM-2001', '1062010735N', 'DCASA-FLETE'])
+        self.assertEqual(celdas_de_codigo(contenido), ['IM-2001', '1062010735N', 'MID-FLETE'])
         self.assertNotIn(self.jabon.dcasa_codigo_publico, contenido)
 
     def test_lineas_de_seccion_y_nota_no_llevan_codigo(self):

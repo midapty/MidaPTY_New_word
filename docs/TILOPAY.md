@@ -10,12 +10,12 @@ programar y se pone al día al terminar.
 > navegador o por un aviso nunca decide nada por sí solo.
 
 > **En la copia de Tommalo** (traído de D'CASA tal cual, como espejo, el 2026-11-24; **nace apagado**): donde este
-> documento dice el Worker `dcasa`, léase **`tommalo`** (producción), y `dcasa-staging` es **`tommalo-staging`**. Los
+> documento dice el Worker `dcasa`, léase **`midapty`** (producción), y `dcasa-staging` es **`midapty-staging`**. Los
 > nombres de los secretos y las variables **no cambian** (`TILOPAY_API_KEY`, `TILOPAY_API_USER`, `TILOPAY_API_PASSWORD`,
 > `TILOPAY_ENTORNO`, `DCASA_ENTORNO`). Staging ya trae `TILOPAY_ENTORNO=prueba` fijado en `edge/wrangler.jsonc`. El dominio
 > que se registra en Tilopay (§6.3) es la dirección donde cobra el sistema: hoy la `workers.dev` de cada Worker
-> (`tommalo-staging.SUBDOMINIO-PENDIENTE.workers.dev` y `tommalo.SUBDOMINIO-PENDIENTE.workers.dev`), y `tommalo.example` el día
-> que se mueva el dominio ([DOMINIO.md](DOMINIO.md)). La web actual de tommalo.example ya cobra con Tilopay (TOMMALO.md ›
+> (`midapty-staging.SUBDOMINIO-PENDIENTE.workers.dev` y `midapty.SUBDOMINIO-PENDIENTE.workers.dev`), y `midapty.example` el día
+> que se mueva el dominio ([DOMINIO.md](DOMINIO.md)). La web actual de midapty.example ya cobra con Tilopay (MIDAPTY.md ›
 > Pendiente): usar aquí la misma cuenta lo decide el dueño. El pago se ve con la marca de Tommalo
 > (`website_dcasa/static/src/scss/pago.scss`).
 
@@ -183,7 +183,7 @@ para no pagar nada falso, y la tarea programada suple al aviso si no llega.
    `<referencia>-<8 letras y números al azar>`. Se guarda en `dcasa_tilopay_orden` **antes** de llamar a Tilopay.
 3. Odoo llama a `login` (token en memoria, se renueva solo) y a `processPayment`; Tilopay devuelve la dirección de su página.
 4. Odoo manda al cliente a esa dirección. Allí elige el método (tarjeta, Yappy…) y paga.
-5. Tilopay lo devuelve a `https://tommalo.example/payment/tilopay/return` y, aparte, avisa a la ruta del aviso.
+5. Tilopay lo devuelve a `https://midapty.example/payment/tilopay/return` y, aparte, avisa a la ruta del aviso.
 6. **Cualquiera de esas llegadas, o la tarea programada, o la página «Estado del pago» mientras espera, hace lo mismo:** busca
    la transacción por su orden, la bloquea, **consulta a Tilopay** y compara orden, **monto, moneda, aprobación (`code = 1`) y
    entorno**, y además que el **pedido siga valiendo lo cobrado**. Si todo coincide: `_set_done()`. Si algo no coincide: no se
@@ -291,19 +291,19 @@ Reglas:
    «Claves cargadas: Sí».
 9. En Odoo de staging: *Facturación › Configuración › Proveedores de pago › Tilopay*. Debe decir «Claves cargadas: Sí» y
    «Entorno: Prueba». Pulsa **Probar conexión**: te dice si Tilopay aceptó el usuario y la contraseña, y avisa que la «Llave API» no
-   se puede comprobar ahí (se comprueba en el primer cobro de prueba). (Hoy el dominio `staging.tommalo.example` aún no apunta al Worker de staging, ver
+   se puede comprobar ahí (se comprueba en el primer cobro de prueba). (Hoy el dominio `staging.midapty.example` aún no apunta al Worker de staging, ver
    `edge/wrangler.jsonc`: el cliente de prueba no podrá volver a la tienda después de pagar; la confirmación llega igual por la
    tarea programada, hasta 10 minutos. Para ver el retorno completo hay que apuntar ese dominio primero.)
 10. Para producción, mismo camino en el Worker **`dcasa`** con las claves de la cuenta **real**; además **+ Agregar** › Tipo: **Texto** ›
     Nombre: `TILOPAY_ENTORNO` › Valor: `prueba` (sin esta variable Odoo también asume `prueba`, pero queda escrito). Cuando las pruebas del §7 pasen **también en producción**, cambia `TILOPAY_ENTORNO` a `produccion`, apaga «Modo
     Prueba» en el panel de Tilopay y en Odoo cambia el proveedor a **Habilitado**.
 
-### 6.3 Qué se registra en el panel de Tilopay (con el dominio `tommalo.example`)
+### 6.3 Qué se registra en el panel de Tilopay (con el dominio `midapty.example`)
 
 | Qué | Dirección | Dónde |
 |---|---|---|
-| **Retorno del cliente** (`redirect`) | `https://tommalo.example/payment/tilopay/return` | **No se registra:** Odoo la manda dentro de cada pago |
-| **Notificación del servidor (webhook)** | `https://tommalo.example/payment/tilopay/webhook` | **Hay que pedirle a Tilopay (Soporte) que la registre**: el API público no tiene un campo para ella (§8). Staging: la misma ruta con el dominio de staging |
+| **Retorno del cliente** (`redirect`) | `https://midapty.example/payment/tilopay/return` | **No se registra:** Odoo la manda dentro de cada pago |
+| **Notificación del servidor (webhook)** | `https://midapty.example/payment/tilopay/webhook` | **Hay que pedirle a Tilopay (Soporte) que la registre**: el API público no tiene un campo para ella (§8). Staging: la misma ruta con el dominio de staging |
 
 Sin el aviso el sistema funciona igual (retorno + tarea programada que pregunta sola); el aviso solo lo hace más rápido.
 
@@ -447,7 +447,7 @@ personas del equipo con sesión iniciada**: un visitante no puede abrirlo (§3, 
 Staging y producción en «Modo de prueba» (proveedor sin publicar) ya están cubiertos. **Para cobrar dinero real** hay además que
 dejar escrito y hecho esto, en este orden:
 
-1. **Registrar el aviso (webhook) con Soporte de Tilopay** (§6.3): `https://tommalo.example/payment/tilopay/webhook`. Es el arreglo
+1. **Registrar el aviso (webhook) con Soporte de Tilopay** (§6.3): `https://midapty.example/payment/tilopay/webhook`. Es el arreglo
    de fondo: con el aviso, el cliente deja señal aunque cierre la pestaña. No es una mejora, es requisito de salida.
 2. **Preguntar a Soporte cuánto dura la página de pago** (§8, punto 7). Si es corta, el caso del punto 3 desaparece.
 3. **Un pago que se hace 24 horas o más después de abrir la página, sin retorno y sin aviso, nunca se confirma solo.** «Lo que

@@ -8,15 +8,35 @@ from . import formato, lineas
 
 _logger = logging.getLogger(__name__)
 
-# Plazo para terminar de pagar una factura con abonos, en DÍAS CONTINUOS desde el primer abono. Decisión de la gerencia
-# (A3, 2026-10-17, docs/DECISIONES_CONTABLES.md): «30 días continuos para completar el pago; ese vencimiento lo ve el
-# cliente». 0 = no vence (no se imprime ni se muestra vencimiento). Antes era ``dcasa_invoice.abono_meses`` («un mes»):
-# la migración 19.0.2.4.0 lo pasa a días y lo borra.
+# Plazo para terminar de pagar una factura con abonos, en DÍAS CONTINUOS desde el primer abono
+# (``dcasa_invoice.abono_dias``). PENDIENTE: lo decide la dueña de MidaPTY; sin valor (o 0) NO hay vencimiento (no se
+# imprime ni se muestra). Antes era ``dcasa_invoice.abono_meses``: la migración 19.0.2.4.0 lo pasa a días y lo borra.
 PARAMETRO_DIAS_ABONO = 'dcasa_invoice.abono_dias'
-DIAS_ABONO_POR_DEFECTO = 30
+DIAS_ABONO_POR_DEFECTO = 0
+DIAS_POR_MES_VIEJO = 30          # solo para la migración del parámetro viejo (1 mes = 30 días)
 PARAMETRO_MESES_VIEJO = 'dcasa_invoice.abono_meses'
-# El primer abono (la factura todavía sin pagos) es al menos la mitad del total (A3). Menos, solo Gerencia.
-ANTICIPO_MINIMO = 0.5
+# El primer abono mínimo de una factura de mostrador (la que todavía no tiene pagos), como FRACCIÓN del total
+# (0.25 = la cuarta parte): ``dcasa_invoice.anticipo_minimo``. PENDIENTE: sin valor no hay mínimo. Menos que eso, solo
+# Gerencia. Ya no hay cifra de fábrica.
+PARAMETRO_ANTICIPO_MINIMO = 'dcasa_invoice.anticipo_minimo'
+
+
+def anticipo_minimo(env):
+    """La fracción del total que debe ser el primer abono (``dcasa_invoice.anticipo_minimo``), o ``0.0`` si no hay
+    valor (PENDIENTE: sin mínimo). Un valor que no es un número entre 0 y 1 (o que es 1 o más) vale «sin mínimo» y
+    queda en el registro."""
+    valor = env['ir.config_parameter'].sudo().get_param(PARAMETRO_ANTICIPO_MINIMO)
+    if valor in (None, False, ''):
+        return 0.0
+    try:
+        fraccion = float(str(valor).strip().replace(',', '.'))
+    except (TypeError, ValueError):
+        fraccion = -1.0
+    if not 0.0 < fraccion < 1.0:
+        _logger.warning('DCASA_ABONO el parámetro %s debe ser una fracción entre 0 y 1 (%r): no hay mínimo.',
+                        PARAMETRO_ANTICIPO_MINIMO, valor)
+        return 0.0
+    return fraccion
 
 
 class AccountMove(models.Model):
@@ -112,8 +132,8 @@ class AccountMove(models.Model):
         return self.env._('Comprobante de compra')
 
     def _dcasa_dias_abono(self):
-        """Días continuos para terminar de pagar un abono (``dcasa_invoice.abono_dias``; 30 de fábrica, 0 = no vence).
-        Un valor que no es un número entero vale lo de fábrica (y queda en el registro)."""
+        """Días continuos para terminar de pagar un abono (``dcasa_invoice.abono_dias``; sin valor o 0 = no vence).
+        Un valor que no es un número entero vale «no vence» (y queda en el registro)."""
         valor = self.env['ir.config_parameter'].sudo().get_param(PARAMETRO_DIAS_ABONO)
         if valor in (None, False, ''):
             return DIAS_ABONO_POR_DEFECTO
@@ -128,7 +148,7 @@ class AccountMove(models.Model):
     def _dcasa_migrar_plazo_abono(self):
         """Migración 19.0.2.4.0: el plazo del abono pasa de meses (``abono_meses``) a días (``abono_dias``).
 
-        Sin el parámetro viejo no hace nada (vale lo de fábrica: 30 días). Con él, y si todavía no hay días escritos:
+        Sin el parámetro viejo no hace nada (sin valor: no vence). Con él, y si todavía no hay días escritos:
         «1» (un mes, lo de antes) pasa a 30 días, la decisión de la gerencia; «0» (alguien lo apagó a mano) sigue sin
         vencer; N meses pasan a N × 30 días; algo que no es un número, a 30. Después borra el parámetro viejo para que
         no queden dos. Se puede repetir. Devuelve los días que quedaron, o ``None`` si no había nada que pasar.
@@ -143,7 +163,7 @@ class AccountMove(models.Model):
                 meses = max(int(str(viejo).strip()), 0)
             except (TypeError, ValueError):
                 meses = None
-            dias = DIAS_ABONO_POR_DEFECTO if meses is None else DIAS_ABONO_POR_DEFECTO * meses
+            dias = DIAS_POR_MES_VIEJO if meses is None else DIAS_POR_MES_VIEJO * meses
             icp.set_param(PARAMETRO_DIAS_ABONO, str(dias))
             _logger.info('DCASA_ABONO plazo del abono: %r mes(es) → %s día(s) continuos.', viejo, dias)
         icp.set_param(PARAMETRO_MESES_VIEJO, False)
@@ -155,13 +175,14 @@ class AccountMove(models.Model):
         return any(not pago.get('is_refund') for pago in self._dcasa_pagos())
 
     def _dcasa_minimo_primer_abono(self):
-        """Lo mínimo del primer abono: la mitad del total (A3), redondeado a centavos."""
+        """Lo mínimo del primer abono: la fracción del total que fije la dueña (``anticipo_minimo``; sin valor = 0, sin
+        mínimo), redondeado a centavos."""
         self.ensure_one()
-        return self.currency_id.round(self.amount_total * ANTICIPO_MINIMO)
+        return self.currency_id.round(self.amount_total * anticipo_minimo(self.env))
 
     def _dcasa_mensaje_primer_abono(self):
         self.ensure_one()
-        return self.env._('El primer abono debe ser de al menos la mitad: %s. Si es menos, lo registra Gerencia.',
+        return self.env._('El primer abono debe ser de al menos %s. Si es menos, lo registra Gerencia.',
                           formato.dinero(self._dcasa_minimo_primer_abono()))
 
     def _dcasa_estado_abono(self):

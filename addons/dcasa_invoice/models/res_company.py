@@ -9,7 +9,7 @@ from odoo.tools.image import image_data_uri
 from . import formato
 
 # (campo, título impreso). Vacío no se imprime. Textos iniciales propuestos (la dueña autorizó, 2026-10-03,
-# que se redactaran y el administrador los cambie en Ajustes → Empresas → Documentos Tommalo).
+# que se redactaran y el administrador los cambie en Ajustes → Empresas → Documentos de la tienda).
 BLOQUES_LEGALES = [
     ('dcasa_factura_garantia', 'Garantía'),
     ('dcasa_factura_cambios', 'Cambios y devoluciones'),
@@ -61,7 +61,7 @@ class ResCompany(models.Model):
         string='Mostrar el código público de los productos en la factura y la cotización, en lugar del código '
                'del proveedor', default=False,
         help='En la columna «Código» de la factura, la nota de crédito, la cotización y la nota de entrega sale el '
-             'código público del producto (DC-K7M4PX, el mismo que ve el cliente en la tienda) en lugar de la '
+             'código público del producto (MP-K7M4PX, el mismo que ve el cliente en la tienda) en lugar de la '
              'referencia del proveedor. Los productos sin código público (flete, servicios) quedan en blanco. '
              'Además, las cotizaciones y facturas NUEVAS ya no guardan la referencia del proveedor en el nombre de '
              'la línea. Apagado, todo sale exactamente como siempre.')
@@ -165,7 +165,7 @@ class ResCompany(models.Model):
         return ''
 
     def _dcasa_url_publica_corta(self):
-        """'https://tommalo.example' → 'tommalo.example' (así se lee mejor en papel)."""
+        """'https://midapty.example' → 'midapty.example' (así se lee mejor en papel)."""
         return self._dcasa_url_publica().split('://', 1)[-1]
 
     def _dcasa_sin_enlaces_locales(self, html):

@@ -460,7 +460,7 @@ class TestOtrosFrenosAlEnviar(FrenosCase):
         enlace del cliente (2026-12-10)."""
         _p, _c, _l, caso, chat = self.conversando()
         antes = len(self.envios())
-        for roto in ('Mira https://tommalo.example/shop/cama-full-beige-[número]', 'Escríbeme a [correo] por favor'):
+        for roto in ('Mira https://midapty.example/shop/cama-full-beige-[número]', 'Escríbeme a [correo] por favor'):
             with self.assertRaisesRegex(UserError, 'Falta completar'):
                 self.Caso.with_user(self.persona).za_enviar(caso.id, roto)
         self.assertEqual(len(self.envios()), antes)

@@ -35,7 +35,7 @@ from .common import SociosCommon
 
 PIN = '482915'
 PIN_NUEVO = '739164'
-TEXTO_DEL_CORREO = 'Si ese correo es nuevo en Tommalo'
+TEXTO_DEL_CORREO = 'Si ese correo es nuevo en'
 
 
 def usuario(env, login, *grupos):
@@ -131,7 +131,7 @@ class TestRevisionAccesoModelo(SociosCommon):
                 socia = self.socia(f'Victima {canal}', telefono, atacante)
                 verificar(socia)
                 self.assertTrue(socia._dcasa_correo_esta_verificado())
-                secreto = socia._dcasa_correo_enlace('https://tommalo.example')   # un enlace de verificar pendiente
+                secreto = socia._dcasa_correo_enlace('https://midapty.example')   # un enlace de verificar pendiente
                 self.assertTrue(secreto)
                 resultado = self.atencion(self.gerencia)._dar_acceso(socia.id, canal)
                 self.assertTrue(resultado['ok'])
@@ -273,7 +273,7 @@ class TestRevisionAccesoModelo(SociosCommon):
         for token in ('²-' + 'a' * 30, f'{socia.id}²-' + 'a' * 30, '9' * 5000 + '-' + 'a' * 30, f'{socia.id}-ñandú'):
             with self.subTest(token=token[:15]):
                 self.assertFalse(self.Partner._dcasa_acceso_por_enlace(token))
-        url = socia._dcasa_correo_enlace('https://tommalo.example')
+        url = socia._dcasa_correo_enlace('https://midapty.example')
         id_, vence, firma = url.rsplit('/', 1)[1].split('-', 2)
         malos = ('²-1-x', '1-²-x', f'{id_}-{"9" * 5000}-x', f'{id_}-{vence}-ñandú', f'{id_}-{vence}-{firma[:-1]}ñ')
         for token in malos:
@@ -429,7 +429,7 @@ class TestRevisionAccesoWeb(HttpCase):
         sin_pin = self.socia('Sin Pin Con Codigo', '6870-0003', 'sin.pin.codigo@example.com', con_pin=False)
         self.assertTrue(con_historia.dcasa_socio_codigo and sin_pin.dcasa_socio_codigo)
         for celular in ('6870-0001', '6870-0003'):
-            for codigo in ('ñandú', 'DCA²²²²²²', 'DCAXXXXXX', ''):
+            for codigo in ('ñandú', 'MID²²²²²²', 'MIDXXXXXX', ''):
                 with self.subTest(celular=celular, codigo=codigo):
                     respuesta = self.registrar(celular, codigo=codigo)
                     self.assertEqual(respuesta.status_code, 200)

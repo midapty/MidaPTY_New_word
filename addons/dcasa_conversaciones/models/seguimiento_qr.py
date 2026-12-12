@@ -29,6 +29,7 @@ import time as reloj
 from datetime import datetime, time, timedelta
 
 from odoo import api, fields, models
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.exceptions import UserError
 from odoo.modules import module as modulo_odoo
 from odoo.tools import SQL
@@ -526,4 +527,5 @@ class DcasaConversacion(models.Model):
             return self.env._('Nos escribió por %(canal)s el %(cuando)s.',
                               canal=dict(self._fields['canal'].selection).get(origen.canal, origen.canal),
                               cuando=fields.Date.to_string(origen.ultimo_mensaje_cliente.date()))
-        return self.env._('Cliente con ficha en Tommalo (%s).', partner.display_name)
+        return self.env._('Cliente con ficha en %(negocio)s (%(cliente)s).',
+                          negocio=nombre_del_negocio(self.env), cliente=partner.display_name)

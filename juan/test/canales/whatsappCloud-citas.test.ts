@@ -242,7 +242,7 @@ describe("«Responder» desde Odoo: la cita sale con el primer mensaje", () => {
     const { adaptador, llamadas } = nubeFalsa();
     const r = await adaptador.enviar(
       "whatsapp_cloud",
-      { para: CLIENTE, burbujas: ["Sí, esa es la Lámpara de prueba", "¿Te la aparto con una vendedora?"], medios: [{ tipo: "imagen", url: "https://tommalo.example/a.jpg" }], responderA: "wamid.ESTE" },
+      { para: CLIENTE, burbujas: ["Sí, esa es la Lámpara de prueba", "¿Te la aparto con una vendedora?"], medios: [{ tipo: "imagen", url: "https://midapty.example/a.jpg" }], responderA: "wamid.ESTE" },
       env,
     );
     expect(llamadas.map((l) => l.cuerpo.context)).toEqual([{ message_id: "wamid.ESTE" }, undefined, undefined]);

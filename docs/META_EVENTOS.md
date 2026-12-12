@@ -93,7 +93,7 @@ comprueba al conectar.
 ### Contrato con el catálogo (diseño §2, no se cambia sin cambiar los dos módulos)
 
 - `content_ids` = `str(product.product.id)` (la variante), igual que el `id` del catálogo; `content_type` siempre
-  `"product"`. Nunca la referencia del proveedor, el código de barras ni el código DC.
+  `"product"`. Nunca la referencia del proveedor, el código de barras ni el código MP.
 - `value` = sin ITBMS (la página muestra «+ ITBMS»; el Purchase usa `amount_untaxed` de la factura). `currency` sale
   de la moneda de la factura o de la tarifa.
 - `event_id`: en el navegador `<evento>-<uuid4>`; la compra `factura-<id de la factura>`; la prueba `prueba-<uuid4>`;

@@ -80,7 +80,7 @@ class TestRafagaSiguiente(RafagaCase):
         sugerido = res['sugerido']
         self.assertEqual((sugerido['ok'], sugerido['origen'], sugerido['causa']), (True, 'plantilla', 'sin_cliente'))
         self.assertIn('Ana', sugerido['texto'])
-        self.assertIn("soy Hillary de D'CASA", sugerido['texto'])
+        self.assertIn("soy Hillary de Mi negocio", sugerido['texto'])
         self.assertIn('La IA no escribió el mensaje', sugerido['aviso'])
 
     def test_si_la_ia_no_esta_y_ya_hay_conversacion_no_se_inventa_un_texto(self):

@@ -9,7 +9,7 @@
   precio escrito por la IA ni a mano).
 * ``dcasa.camila.destinatario``: a qué correo (y ficha) le salió qué campaña y cuándo. Con eso el servidor no le manda a
   nadie más de un correo de campaña cada 15 días, aunque haya varias campañas.
-* ``dcasa.camila.llegada``: los chats que llegaron con la marca de la campaña («DCN-0007») en el primer mensaje del
+* ``dcasa.camila.llegada``: los chats que llegaron con la marca de la campaña («MPN-0007») en el primer mensaje del
   cliente desde que salió.
 * ``dcasa.camila.prueba``: cada «Enviarme una prueba» que salió (para el tope por persona; sin datos de clientes).
 * **El correo libre y «tus puntos»** (pedido de la dueña, 2026-12-03; ``tipo``): la misma campaña, con el mismo

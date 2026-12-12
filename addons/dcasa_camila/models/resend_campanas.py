@@ -53,7 +53,7 @@ PAUSA = 0.12            # entre llamadas: 10 por segundo como mucho (el límite 
 INTENTOS = 3
 ESPERA_MAXIMA = 5.0
 POR_PAGINA = 100
-MAX_PAGINAS = 200       # 20 000 contactos: más que el plan de Tommalo; corta un bucle si Resend repitiera páginas
+MAX_PAGINAS = 200       # 20 000 contactos: más que el plan de la tienda; corta un bucle si Resend repitiera páginas
 ESTADOS_YA_SALIO = ('scheduled', 'queued', 'sent')
 # Resend contesta 404: el broadcast no existe (p. ej. alguien borró el borrador en el panel de Resend).
 NO_EXISTE = 'no_existe'

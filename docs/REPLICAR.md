@@ -46,7 +46,7 @@ Este repositorio (Tommalo) **ya está limpio de datos de otros negocios**, por e
 4. **Antes de cada subida:** `scripts/revisar_datos_ajenos.sh` (busca datos de otros negocios, incluidas imágenes heredadas)
    y, antes de dar nada por bueno, `scripts/test.sh`, `ruff check addons scripts` y `npm test && npm run typecheck` en
    `edge/`, `juan/` y `puente-wa/`.
-5. **Qué decidió el negocio de ejemplo y qué falta:** [TOMMALO.md](TOMMALO.md), [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md),
+5. **Qué decidió el negocio de ejemplo y qué falta:** [MIDAPTY.md](MIDAPTY.md), [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md),
    [LISTO_PARA_PRODUCCION.md](LISTO_PARA_PRODUCCION.md). Para pasar el repositorio a la cuenta de otra persona:
    [TRASPASO.md](TRASPASO.md).
 
@@ -93,7 +93,7 @@ Este repositorio (Tommalo) **ya está limpio de datos de otros negocios**, por e
 | Imagen de producción | `docker/` | Odoo + PostgreSQL 16 en **un** contenedor; `entrypoint.sh` restaura la base desde R2, instala o actualiza módulos y arranca |
 | Worker `dcasa` | `edge/` | La puerta de entrada pública: seguridad, caché, puerta del equipo, respaldo a mano, crons, y el contenedor de Odoo |
 | Worker `dcasa-juan` | `juan/` | Juan, el asistente de los clientes (Durable Objects; WhatsApp por la API oficial de Meta, Telegram, Messenger e Instagram preparados) |
-| Worker `tommalo-puente-wa` | `puente-wa/` | Puente de WhatsApp por QR. Opcional; **nunca se desplegó en producción** |
+| Worker `midapty-puente-wa` | `puente-wa/` | Puente de WhatsApp por QR. Opcional; **nunca se desplegó en producción** |
 | Flujos de GitHub | `.github/workflows/` | `ci.yml` (pruebas y, a mano, despliegue), `desplegar.yml`, `desplegar-juan.yml`, `desplegar-puente.yml`, `volver-a-estable.yml`, `up-media.yml`, `preview.yml`, `limpiar-artefactos.yml` ([ARQUITECTURA.md §6.1](ARQUITECTURA.md)) |
 | Scripts | `scripts/` | `test.sh`, respaldo, simulacro de restauración, importar el catálogo, íconos de la marca, integración de Juan |
 
@@ -152,7 +152,7 @@ Sacado de cada `addons/*/__manifest__.py` (detalle en [MODULOS.md](MODULOS.md)).
 | Formas de cobro (Yappy) y financieras locales | `addons/dcasa_base/__init__.py:12-24` |
 | Privacidad según la Ley 81 de 2019 (ANTAI) | `addons/website_dcasa/views/legal_templates.xml` |
 | Juan pone «+ ITBMS» a todo precio | `juan/src/dcasa/salvaguardas.ts:101-110` |
-| Si el negocio cobra ITBMS, si tiene tienda física y qué conocimiento inicial lleva el bot | `docker/negocio.env` (viaja en la imagen y manda sobre el entorno; en Tommalo: sin ITBMS, sin tienda, `tommalo`) |
+| Si el negocio cobra ITBMS, si tiene tienda física y qué conocimiento inicial lleva el bot | `docker/negocio.env` (viaja en la imagen y manda sobre el entorno; en Tommalo: sin ITBMS, sin tienda, `midapty`) |
 
 **Sirve tal cual** (con los datos y la marca del negocio nuevo): la plataforma en Cloudflare (borde, contenedor,
 respaldos, adjuntos en R2, sesiones, seguridad y puerta del equipo), Brian, el motor de Juan y sus canales, Sofía, la
@@ -322,7 +322,7 @@ nuevo»). Alternativa con Docker: `docker compose up --build` (`admin`/`admin`, 
 Haz los cambios del §4 en una rama y corre las pruebas hasta que pasen. Antes del **primer** despliegue, como mínimo:
 
 1. **Sin dominio todavía:** `"routes": []` en la raíz de `edge/wrangler.jsonc` (hoy `:110-113` apuntan a
-   `tommalo.example`; el dominio propio solo se agrega cuando su DNS está en la cuenta: [DESPLIEGUE.md §6](DESPLIEGUE.md))
+   `midapty.example`; el dominio propio solo se agrega cuando su DNS está en la cuenta: [DESPLIEGUE.md §6](DESPLIEGUE.md))
    y cambiar `edge/test/fase1.test.ts:490-499`. Deja `"workers_dev": true`.
 2. **Puerta del equipo apagada en los dos entornos:** `DCASA_PUERTA_OBLIGATORIA` en `"0"` (staging hoy está en `"1"`,
    `edge/wrangler.jsonc:174`). Se enciende por pasos en el §6.9.
@@ -660,7 +660,7 @@ Sacadas de [CONTEXTO_AGENTICO.md](CONTEXTO_AGENTICO.md), donde está cada una co
 9. **`DCASA_PIN_PEPPER` y `PGBACKREST_CIPHER_PASS` no se rotan nunca**; si la consulta de secretos falla, el despliegue
    aborta sin escribir nada. Guardar la copia **antes** del primer despliegue.
 10. **Worker a Worker, solo por *service binding*** (la URL pública da el error 1042) y en orden: `dcasa` → `dcasa-juan`
-    → `tommalo-puente-wa`. Cloudflare no despliega un binding a un Worker que no existe.
+    → `midapty-puente-wa`. Cloudflare no despliega un binding a un Worker que no existe.
 11. **Juan sin `URL_PUBLICA`** guarda los archivos del cliente pero Odoo no puede bajarlos («No se pudo traer 1 archivo»).
 12. **La espera de la salud tiene que despertar a Odoo:** la portada sale de la copia del borde; por eso
     `esperar_salud.sh` visita `/web/login`. Staging puede tardar ~27 minutos: no cancelar.

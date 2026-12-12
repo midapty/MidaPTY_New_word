@@ -1,5 +1,5 @@
 {
-    'name': "D'CASA Panamá — Cuentas por chofer",
+    'name': "Cuentas por chofer",
     'summary': 'Liga la deuda del envío al chofer que lo llevó: propone el chofer en «Pagar al chofer» y un reporte '
                'de cuenta por chofer para Gerencia y contabilidad, sin que el chofer vea nunca su saldo',
     'description': """
@@ -19,8 +19,7 @@ pedido y cómo salió). Pedido de la dueña (2026-12-11). Ver docs/CHOFERES.md, 
 """,
     'version': '19.0.1.0.0',
     'category': 'Inventory/Delivery',
-    'author': "D'CASA Panamá",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_envios', 'dcasa_choferes'],
     'data': [

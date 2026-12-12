@@ -38,7 +38,7 @@ export function respuestaArrancando(
   const headers = new Headers({
     "Retry-After": String(reintento),
     "Cache-Control": "no-store",
-    "X-Dcasa-Estado": "arrancando",
+    "X-Tienda-Estado": "arrancando",
   });
   const aceptaHtml = (request.headers.get("Accept") || "").includes("text/html");
   if (!aceptaHtml || request.method !== "GET") {
@@ -52,7 +52,7 @@ export function respuestaArrancando(
 }
 
 function paginaArrancando(reintento: number, empresa: string): string {
-  // Marca Tommalo (docs/MARCA_TOMMALO.md): neutra y provisional (grises), titular como frase en Montserrat 700 y el botón en
+  // Marca del negocio (docs/MARCA_MIDAPTY.md): neutra y provisional (grises), titular como frase en Montserrat 700 y el botón en
   // pastilla con letra oscura (el color de acento es relleno: nunca letra). Mientras Odoo arranca no hay quien sirva la
   // Montserrat del sitio: si el teléfono no la tiene, sale la letra del sistema.
   return `<!doctype html>

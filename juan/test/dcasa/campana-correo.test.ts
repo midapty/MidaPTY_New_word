@@ -33,7 +33,7 @@ describe("campana_correo", () => {
     const m = crearMundo();
     m.guion([{ texto: "¡Qué bueno que viste nuestro correo! ¿Qué te interesó?" }, { texto: "Claro." }]);
     m.odoo.estadoActual = { ...m.odoo.estadoActual, campana_correo: CAMPANA };
-    await m.conversar("Hola, vi el correo de novedades de Tommalo y me interesa (DCN-0007)");
+    await m.conversar("Hola, vi el correo de novedades de Tommalo y me interesa (MPN-0007)");
     expect(prompt(m)).toContain("Lo nuevo para tu hogar");
     m.odoo.estadoActual = { ...m.odoo.estadoActual, campana_correo: undefined };
     await m.conversar("¿y tienen en gris?");

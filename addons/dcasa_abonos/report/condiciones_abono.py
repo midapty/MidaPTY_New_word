@@ -32,7 +32,7 @@ class ReportCondicionesAbono(models.AbstractModel):
             if not empresa._dcasa_abono_condiciones_lista():
                 raise UserError(self.env._(
                     'Todavía no hay condiciones de abono escritas para %(empresa)s, así que la hoja no se imprime. '
-                    'Escríbelas en Ajustes › Empresas › %(empresa)s, pestaña «Documentos D\'CASA», sección '
+                    'Escríbelas en Ajustes › Empresas › %(empresa)s, pestaña «Documentos de la tienda», sección '
                     '«Condiciones de abono».', empresa=empresa.name))
         return {
             'doc_ids': facturas.ids,

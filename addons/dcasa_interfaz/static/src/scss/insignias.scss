@@ -1,0 +1,81 @@
+// Insignias de estado: UN tono por estado en todo el panel (como las de Polaris de Shopify).
+//
+//   verde  = pagado, entregado, facturado       ámbar = pendiente, por cobrar, por enviar
+//   rojo   = cancelado, atrasado, falló         azul  = confirmado, en camino, en proceso
+//   gris   = borrador, archivado, sin dato      dorado = lo que viene de la Zona de Ataque (marca)
+//
+// Cada vista elige el tono con el `decoration-*` de siempre del widget «badge» (decoration-success → verde,
+// -warning → ámbar, -danger → rojo, -info → azul, -muted → gris, -primary → dorado): aquí solo se cambia cómo se
+// pintan. Un estado nunca lleva dos tonos (tests/test_insignias.py lo revisa en las vistas) y el texto SIEMPRE
+// acompaña al color. Cada par fondo/letra pasa el AA (4.5:1; el test lo mide leyendo este archivo y el oscuro).
+//
+// Los valores viven SOLO aquí (y en oscuro/insignias.dark.scss): ninguna otra hoja define colores de estado.
+
+:root {
+    --dc-tono-exito-fondo: #DDF1E3;
+    --dc-tono-exito-texto: #14532D;
+    --dc-tono-exito-punto: #2E8B57;
+    --dc-tono-aviso-fondo: #FCEBC0;
+    --dc-tono-aviso-texto: #6B4200;
+    --dc-tono-aviso-punto: #C98A00;
+    --dc-tono-critico-fondo: #FADBD8;
+    --dc-tono-critico-texto: #8A1C1C;
+    --dc-tono-critico-punto: #C93434;
+    --dc-tono-info-fondo: #DCE7FA;
+    --dc-tono-info-texto: #12347A;
+    --dc-tono-info-punto: #2F66C8;
+    --dc-tono-neutro-fondo: #E8EBF0;
+    --dc-tono-neutro-texto: #333F57;
+    --dc-tono-neutro-punto: #7B8394;
+    --dc-tono-dorado-fondo: #F3E3A6;
+    --dc-tono-dorado-texto: #0F1E3D;
+    --dc-tono-dorado-punto: #A8841C;
+}
+
+@mixin dc-tono($nombre) {
+    --dc-i-fondo: var(--dc-tono-#{$nombre}-fondo);
+    --dc-i-texto: var(--dc-tono-#{$nombre}-texto);
+    --dc-i-punto: var(--dc-tono-#{$nombre}-punto);
+}
+
+// El widget «badge» de Odoo (listas, tarjetas, formularios) y nuestra clase `o_dcasa_insignia` (Inicio, pestañas…).
+.o_web_client .o_field_badge .badge,
+.o_web_client .o_dcasa_insignia {
+    @include dc-tono(neutro);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    padding: 3px 9px 3px 8px;
+    border: 0;
+    border-radius: var(--dc-r-pastilla);
+    background-color: var(--dc-i-fondo) !important;
+    color: var(--dc-i-texto) !important;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
+    text-shadow: none;
+    white-space: nowrap;
+
+    // El puntito de color: la forma de la insignia de Shopify. No lleva el significado solo (el texto lo dice).
+    &::before {
+        content: "";
+        flex: 0 0 auto;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--dc-i-punto);
+    }
+
+    &.text-bg-success, &.o_tono_exito { @include dc-tono(exito); }
+    &.text-bg-warning, &.o_tono_aviso { @include dc-tono(aviso); }
+    &.text-bg-danger, &.o_tono_critico { @include dc-tono(critico); }
+    &.text-bg-info, &.o_tono_info { @include dc-tono(info); }
+    &.text-bg-primary, &.o_tono_dorado { @include dc-tono(dorado); }
+    &.text-bg-secondary, &.text-bg-300, &.text-bg-light, &.o_tono_neutro { @include dc-tono(neutro); }
+}
+
+// El número que acompaña a una pestaña (Por pagar 4): el mismo gris, sin puntito.
+.o_dcasa_insignia.o_dcasa_cuenta::before { display: none; }

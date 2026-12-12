@@ -4,7 +4,7 @@
  *
  * Una sola fuente de diseño: el borde NO dibuja nada. Guarda, byte a byte, la página que Odoo
  * renderiza para un visitante anónimo y se la sirve a los visitantes anónimos. Quien tiene sesión
- * de usuario, carrito, lista de deseos o sesión de socio (cookie `dcasa_personal`, que pone Odoo:
+ * de usuario, carrito, lista de deseos o sesión de socio (cookie `tienda_personal`, que pone Odoo:
  * addons/dcasa_tienda_borde/models/ir_http.py) pasa directo a Odoo.
  *
  * Una página guardada nunca debe verse rota: al guardarla se precalientan también sus assets
@@ -39,9 +39,11 @@ export { CABECERA_BORDE, CLAVE_INVALIDADO, TTL_PAGINA_S } from "./almacen";
 export const clavePagina = (host: string, ruta: string) => `html:${host}${ruta}`;
 
 /** Cookie que Odoo pone a quien tiene algo propio en la sesión (usuario, carrito, deseos, socio). */
-export const COOKIE_PERSONAL = "dcasa_personal";
+export const COOKIE_PERSONAL = "tienda_personal";
+/** El nombre de antes del cambio a nombres neutros: quien aún la trae sigue sin recibir páginas guardadas (Odoo la cambia en su próxima visita). */
+export const COOKIE_PERSONAL_ANTERIOR = "dcasa_personal";
 /** El JS de addons/dcasa_tienda_borde lo lee (Navigation Timing) para refrescar el CSRF. */
-export const SERVER_TIMING = "dcasa-borde";
+export const SERVER_TIMING = "tienda-borde";
 
 /** Una página guardada se sirve sin preguntar a Odoo durante este tiempo; luego, vieja + refresco. */
 export const FRESCA_MS = 60 * 60 * 1000;
@@ -66,6 +68,8 @@ export interface DepsPaginas {
    * está, mejor el 503 amable que una página sin estilos. Sin esta dependencia se sirve siempre.
    */
   odooListo?: () => Promise<boolean>;
+  /** Las variables del Worker (`NEGOCIO_NOMBRE`) para la página de «arrancando». */
+  env?: { NEGOCIO_NOMBRE?: string } | null;
 }
 
 /** ¿La petición es de alguien con algo propio (o con credenciales)? Entonces va directo a Odoo. */
@@ -74,7 +78,8 @@ export function esPersonal(request: Request): boolean {
   const cookies = request.headers.get("Cookie") ?? "";
   return cookies.split(";").some((par) => {
     const [nombre, valor] = par.split("=");
-    return nombre?.trim() === COOKIE_PERSONAL && (valor ?? "").trim() !== "";
+    const clave = nombre?.trim();
+    return (clave === COOKIE_PERSONAL || clave === COOKIE_PERSONAL_ANTERIOR) && (valor ?? "").trim() !== "";
   });
 }
 
@@ -212,7 +217,7 @@ async function retenerSinAssets(
   }
   if (await deps.odooListo().catch(() => false)) return null;
   console.warn(JSON.stringify({ evento: "pagina_retenida", ruta, motivo: "assets críticos sin guardar y Odoo no listo" }));
-  return withCacheStatus(respuestaArrancando(request), "BYPASS");
+  return withCacheStatus(respuestaArrancando(request, undefined, deps.env), "BYPASS");
 }
 
 /**

@@ -530,7 +530,7 @@ de lo incluido en el plan de Workers (estimación en `edge/CONTRATO_CONTENEDOR.m
 2. El token de despliegue de Cloudflare necesita además el permiso **Workers KV Storage: Edit**
    (el primer despliegue crea solo el almacén «TIENDA» de cada entorno).
 3. Desplegar. Staging viene con `TIENDA_ESTATICA = "on"`: abrir `https://<staging>/`, `/shop` y una
-   ficha en una ventana privada; la cabecera `X-Dcasa-Cache: HIT` (o `MISS` la primera vez) confirma
+   ficha en una ventana privada; la cabecera `X-Tienda-Cache: HIT` (o `MISS` la primera vez) confirma
    que salió del borde, también en el CSS (`/web/assets/…`) y las fuentes de la pestaña Red. Con
    sesión iniciada la página debe decir `BYPASS`. Staging nunca se indexa en Google (`X-Robots-Tag:
    noindex` en todas sus respuestas). Prueba de fuego: reiniciar el contenedor (o desplegar) y abrir
@@ -958,7 +958,7 @@ y `wizard/impresion_paquete.py`; pruebas: `tests/test_abono_papel.py` y `TestOfe
 
 **Condiciones de abono (`dcasa_abonos`, pedido de la dueña, 2026-10-17).** La hoja que la tienda ya entregaba en papel,
 impresa con la marca de las facturas en **dos hojas por factura**: **COPIA CLIENTE** (la firma y se la lleva el cliente)
-y **COPIA EMPRESA** (se queda la tienda; además del código público DC-… lleva la referencia interna). Cada una con el
+y **COPIA EMPRESA** (se queda la tienda; además del código público MP-… lleva la referencia interna). Cada una con el
 cliente y su cédula/RUC si la ficha la tiene, el número de factura, inicio y vencimiento del abono, los muebles, total,
 abonado y saldo (de `_dcasa_estado_abono`), las condiciones numeradas y las rayas de FIRMA DEL CLIENTE y NÚMERO DE
 CÉDULA. El texto es la versión 1 de la hoja (7 condiciones) y se cambia en Ajustes › Empresas › «Documentos D'CASA»,

@@ -45,7 +45,7 @@ for nombre in "$@"; do
       ;;
     URL_SITIO)
       if [[ "$valor" != https://* || "$valor" == */ ]]; then
-        problemas+=("URL_SITIO: debe empezar con https:// y no terminar en / (p. ej. https://tommalo.example)")
+        problemas+=("URL_SITIO: debe empezar con https:// y no terminar en / (p. ej. https://midapty.example)")
       fi
       ;;
     R2_ENDPOINT)

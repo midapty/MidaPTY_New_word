@@ -176,7 +176,7 @@ PURAS = """(() => {
     const m = window.odoo.loader.modules.get('@dcasa_brian_tienda/js/brian_tienda');
     return {
         urls: [m.urlPropia('/shop/x-1'), m.urlPropia('javascript:alert(1)'), m.urlPropia('https://malo.example.com/x'),
-               m.urlPropia('https://tommalo.example/shop/x-2'), m.urlPropia('//malo.example.com/x')],
+               m.urlPropia('https://midapty.example/shop/x-2'), m.urlPropia('//malo.example.com/x')],
         precio: m.partirPrecio('$278.00 + ITBMS'),
         // En campaña: la nota para el modelo no entra en la tarjeta; el normal va tachado y la campaña aparte.
         precioConNota: m.partirPrecio('$90.00 + ITBMS (precio de Oferta de Prueba'),

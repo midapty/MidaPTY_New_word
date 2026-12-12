@@ -33,7 +33,7 @@ class TestReglasParaClientes(BaseCase):
         self.reglas = reglas_de_prueba()
 
     def test_explica_el_programa_con_las_cifras_reales(self):
-        texto = ' '.join(redactar(self.reglas, 'https://tommalo.example')['resumen'])
+        texto = ' '.join(redactar(self.reglas, 'https://midapty.example')['resumen'])
         self.assertIn('1 punto por cada dólar', texto)
         self.assertIn('ITBMS incluido', texto)
         self.assertIn('$20.00', texto)                  # compra mínima
@@ -128,6 +128,6 @@ class TestReglasParaClientes(BaseCase):
         self.assertIn('nunca se prometen por una compra sin facturar', resultado['aviso'])
 
     def test_enlaces(self):
-        enlaces = redactar(self.reglas, 'https://tommalo.example/')['enlaces']
-        self.assertEqual(enlaces, {'registro': 'https://tommalo.example/socios',
-                                   'premios': 'https://tommalo.example/socios/premios'})
+        enlaces = redactar(self.reglas, 'https://midapty.example/')['enlaces']
+        self.assertEqual(enlaces, {'registro': 'https://midapty.example/socios',
+                                   'premios': 'https://midapty.example/socios/premios'})

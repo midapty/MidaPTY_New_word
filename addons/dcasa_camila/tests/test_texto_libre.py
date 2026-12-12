@@ -8,10 +8,10 @@ from ..models import texto_libre as T
 
 
 def del_sitio(direccion):
-    """Como ``dcasa.camila._enlace_del_sitio`` con la web en https://tommalo.example."""
+    """Como ``dcasa.camila._enlace_del_sitio`` con la web en https://midapty.example."""
     if direccion.startswith('/') and not direccion.startswith('//'):
-        return 'https://tommalo.example' + direccion
-    return direccion if direccion.startswith('https://tommalo.example/') else None
+        return 'https://midapty.example' + direccion
+    return direccion if direccion.startswith('https://midapty.example/') else None
 
 
 @tagged('post_install', '-at_install')
@@ -77,27 +77,27 @@ class TestTextoLibre(BaseCase):
                          ['Sin llaves { }: los datos de la persona solo van en el texto del correo.'])
 
     def test_los_enlaces_solo_a_la_web_de_dcasa(self):
-        bueno = 'Mira [tus puntos](/mi-cuenta/puntos) o https://tommalo.example/shop.'
+        bueno = 'Mira [tus puntos](/mi-cuenta/puntos) o https://midapty.example/shop.'
         self.assertEqual(T.problemas(bueno, T.MAX_TEXTO, con_campos=True, enlace=del_sitio), [])
-        self.assertEqual(T.enlaces(bueno), ['/mi-cuenta/puntos', 'https://tommalo.example/shop'])
-        for malo in ('Entra a https://otra-tienda.com/oferta', 'Mira [aquí](https://tommalo.example.evil.com/x)',
+        self.assertEqual(T.enlaces(bueno), ['/mi-cuenta/puntos', 'https://midapty.example/shop'])
+        for malo in ('Entra a https://otra-tienda.com/oferta', 'Mira [aquí](https://midapty.example.evil.com/x)',
                      '[clic](javascript:alert(1))x https://evil.example'):
             with self.subTest(malo):
-                self.assertIn("Los enlaces solo pueden ir a la página de D'CASA.",
+                self.assertIn("Los enlaces solo pueden ir a la página de la tienda.",
                               T.problemas(malo, T.MAX_TEXTO, con_campos=True, enlace=del_sitio))
-        self.assertEqual(T.problemas('Mira https://tommalo.example/shop', 70),
+        self.assertEqual(T.problemas('Mira https://midapty.example/shop', 70),
                          ['Sin direcciones web aquí: los enlaces van en el texto o en el botón.'])
 
     def test_las_cifras_del_texto_para_quien_aprueba(self):
         texto = ('Hasta el 15/12: 20% en salas, desde $1,299.50. Tienes {puntos} puntos. Mira '
-                 'https://tommalo.example/p/123')
+                 'https://midapty.example/p/123')
         self.assertEqual(T.cifras(texto), ['15/12', '20%', '$1,299.50'])
         self.assertEqual(T.cifras('Te esperamos en la tienda.'), [])
 
     def test_el_html_es_seguro(self):
         valores = {'nombre': 'Ana <b>&', 'puntos': '1,250'}
         parrafos = T.a_html(
-            'Hola {nombre}:\n\nTienes **{puntos} puntos** & más.\nMira [la tienda](/shop) o https://tommalo.example/x.\n'
+            'Hola {nombre}:\n\nTienes **{puntos} puntos** & más.\nMira [la tienda](/shop) o https://midapty.example/x.\n'
             '\n\n\nNo es enlace: https://otra.com y [tampoco](https://otra.com/y). {otro} <i>x</i>',
             enlace=del_sitio, valor=valores.get)
         self.assertTrue(all(isinstance(parrafo, Markup) for parrafo in parrafos))
@@ -105,10 +105,10 @@ class TestTextoLibre(BaseCase):
         self.assertEqual(parrafos[0], 'Hola Ana &lt;b&gt;&amp;:', 'El dato de la persona también se escapa')
         self.assertEqual(
             parrafos[1],
-            'Tienes <strong>1,250 puntos</strong> &amp; más.<br/>Mira <a href="https://tommalo.example/shop" '
+            'Tienes <strong>1,250 puntos</strong> &amp; más.<br/>Mira <a href="https://midapty.example/shop" '
             'target="_blank" style="color:#1340B1;text-decoration:underline;">la tienda</a> o '
-            '<a href="https://tommalo.example/x" target="_blank" style="color:#1340B1;text-decoration:underline;">'
-            'https://tommalo.example/x</a>.')
+            '<a href="https://midapty.example/x" target="_blank" style="color:#1340B1;text-decoration:underline;">'
+            'https://midapty.example/x</a>.')
         # Lo que no es de la web de D'CASA queda como texto, sin enlace; un dato que no existe y una etiqueta,
         # escapados.
         self.assertNotIn('<a ', parrafos[2])

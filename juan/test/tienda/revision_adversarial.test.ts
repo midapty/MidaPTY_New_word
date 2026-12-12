@@ -13,7 +13,7 @@ import { OdooFalso } from "../helpers/odooFalso";
 
 const DIA = Date.UTC(2026, 10, 13, 16, 0); // viernes 11:00 en Panamá
 
-const DIFUSOR = { producto_id: 456, plantilla_id: 123, codigo: "DC-K7M4PX", nombre: "Difusor de prueba", precio: 278, precio_texto: "$278.00 + ITBMS", mas_itbms: true, disponibilidad: "disponible", ruta: "/shop/colchon-123", agregable: true, categorias: ["Difusores"] };
+const DIFUSOR = { producto_id: 456, plantilla_id: 123, codigo: "MP-K7M4PX", nombre: "Difusor de prueba", precio: 278, precio_texto: "$278.00 + ITBMS", mas_itbms: true, disponibilidad: "disponible", ruta: "/shop/colchon-123", agregable: true, categorias: ["Difusores"] };
 
 function montar(op: { pasos?: PasoDelGuion[]; modelo?: ModeloGuionado; tienda?: Record<string, unknown>; plazoMs?: number } = {}) {
   const sql = crearSqlNode();
@@ -36,8 +36,8 @@ function montar(op: { pasos?: PasoDelGuion[]; modelo?: ModeloGuionado; tienda?: 
       cerrarTurnoTienda: async (id, gastos) => topes.cerrar(id, gastos),
     },
     fijarAlarma: async () => undefined,
-    hostsDelSitio: ["tommalo.example"],
-    sitio: "https://tommalo.example",
+    hostsDelSitio: ["midapty.example"],
+    sitio: "https://midapty.example",
     plazoMs: op.plazoMs,
     log: () => undefined,
   };

@@ -14,7 +14,7 @@ class IrHttp(models.AbstractModel):
     @classmethod
     def _pre_dispatch(cls, rule, args):
         super()._pre_dispatch(rule, args)
-        # Cualquier página del sitio acepta ?ref=DCA… (p. ej. /shop?ref=DCA7K3M9Q).
+        # Cualquier página del sitio acepta ?ref=MID… (p. ej. /shop?ref=MID7K3M9Q).
         if not getattr(request, 'is_frontend', False):
             return
         codigo = R.codigo_normal(request.httprequest.args.get('ref'))

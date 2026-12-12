@@ -8,7 +8,7 @@
 //
 // Sin secretos nuevos: la llave sale del token que Odoo y el Worker ya comparten. Se comprueban la firma (en tiempo constante), el
 // vencimiento y el `sid`. La `red` del pase NO se compara con la conexión (decisión del coordinador, 2026-11-13): el navegador puede
-// llegar a tommalo.example por IPv6 y al Worker por IPv4, y todo pase daría 401. El abuso lo frenan los 30 minutos del pase, el tope de
+// llegar a midapty.example por IPv6 y al Worker por IPv4, y todo pase daría 401. El abuso lo frenan los 30 minutos del pase, el tope de
 // pases por red de Odoo y los topes del Worker (por sesión, por red de la conexión —`llaveDeRed`— y por día).
 
 const codificador = new TextEncoder();

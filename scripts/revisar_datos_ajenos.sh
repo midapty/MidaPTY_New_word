@@ -11,7 +11,7 @@ if ! command -v rg >/dev/null 2>&1; then
   echo "✖ Falta ripgrep (rg): sin él la revisión no revisa nada. Instálalo y vuelve a correrla." >&2
   exit 2
 fi
-EXCLUIR=(--glob '!.git' --glob '!vendor/**' --glob '!node_modules' --glob '!scripts/revisar_datos_ajenos.sh' --glob '!docs/TOMMALO.md' --glob '!docs/superpowers/**' --glob '!docs/replicar/VALORES_DE_LA_EMPRESA.md')
+EXCLUIR=(--glob '!.git' --glob '!vendor/**' --glob '!node_modules' --glob '!scripts/revisar_datos_ajenos.sh' --glob '!docs/MIDAPTY.md' --glob '!docs/superpowers/**' --glob '!docs/replicar/VALORES_DE_LA_EMPRESA.md')
 
 # DURA: teléfonos (en sus formas con o sin separador), RUC, dirección, cuentas y dominios de otros negocios.
 # Los datos duros se arman con trozos: este archivo es público y no debe contener completos el teléfono, el RUC ni la

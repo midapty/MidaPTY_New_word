@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <!-- En la computadora: los botones principales a la vista y los marcados con `o_dcasa_en_acciones` en el menú
+         «Acciones» (js/acciones_encabezado.js). En el celular Odoo ya los junta todos en su menú ⋮. -->
+    <t t-inherit="web.StatusBarButtons" t-inherit-mode="extension">
+        <xpath expr="//t[@t-else]" position="replace">
+            <t t-else="">
+                <t t-foreach="dcasaPrincipales" t-as="slot" t-key="slot">
+                    <t t-slot="{{ slot }}"/>
+                </t>
+                <Dropdown t-if="dcasaExtras.length">
+                    <button type="button" class="btn btn-secondary o_dcasa_acciones_boton" title="Más acciones de este pedido">
+                        Acciones<i class="fa fa-caret-down ms-1" aria-hidden="true"/>
+                    </button>
+                    <t t-set-slot="content">
+                        <t t-foreach="dcasaExtras" t-as="slot" t-key="slot">
+                            <DropdownItem class="'o-dropdown-item-unstyled-button'">
+                                <t t-slot="{{ slot }}"/>
+                            </DropdownItem>
+                        </t>
+                    </t>
+                </Dropdown>
+            </t>
+        </xpath>
+    </t>
+
+</templates>

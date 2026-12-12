@@ -386,7 +386,7 @@ atiende el número real por la API oficial. Siguen fuera a propósito las campa�
 también estaba fuera, lo aprobó la dueña el 2026-11-13 como **Brian de la tienda** (sección siguiente); los botones
 «Escríbenos por WhatsApp» de la página se quedan.
 
-## Brian de la tienda (el chat de ventas de tommalo.example; desde el 2026-11-16, «Andrés»)
+## Brian de la tienda (el chat de ventas de midapty.example; desde el 2026-11-16, «Andrés»)
 
 Lo aprobó la dueña el 2026-11-13 (prototipo v2). Es un chat de ventas en la página: ayuda a encontrar muebles, ver precios
 y disponibilidad, calcular el envío y dejar el carrito listo. **No es Juan en otro canal**: no tiene conversación en Odoo,
@@ -399,7 +399,7 @@ la guardia). Código: `juan/src/tienda/`; pruebas: `juan/test/tienda/`.
 `POST /tienda/v1/mensaje` (y su `OPTIONS`). El navegador habla **directo** con este Worker, no a través de Odoo: una
 respuesta de IA tarda de 3 a 20 s y ocuparía un hilo y una conexión de Odoo todo ese tiempo.
 
-- **CORS:** solo `https://tommalo.example`, `https://www.tommalo.example` y `https://tommalo-staging.SUBDOMINIO-PENDIENTE.workers.dev`
+- **CORS:** solo `https://midapty.example`, `https://www.midapty.example` y `https://midapty-staging.SUBDOMINIO-PENDIENTE.workers.dev`
   (Odoo puede mandar otros en `brian_tienda.origenes`). Otro origen, o sin `Origin`, recibe 403 sin cabeceras CORS. El
   preflight no espera a que Odoo despierte (usa los de fábrica si Odoo tarda más de 1,5 s).
 - **Cabeceras:** `Authorization: Pase <pase>` y `Content-Type: application/json`.
@@ -430,7 +430,7 @@ Odoo lo da en `POST /dcasa/brian/v1/pase` (con CSRF y Turnstile si el sitio lo t
 - `payload = {v: 1, sid, exp, red, sitio}`. `sid`: la sesión del visitante, que Odoo recuerda. `red`: la del visitante
   vista por Odoo (informativa).
 - El Worker comprueba la firma **en tiempo constante**, que no esté vencido (y que no dure más de una hora) y el `sid`.
-  **La `red` del pase no se compara con la conexión** (coordinador, 2026-11-13): el navegador puede llegar a tommalo.example
+  **La `red` del pase no se compara con la conexión** (coordinador, 2026-11-13): el navegador puede llegar a midapty.example
   por IPv6 y al Worker por IPv4, y entonces todo pase daría 401. El abuso lo frenan los 30 minutos del pase, el tope de
   pases por red que cuenta Odoo y los topes del Worker. Cualquier falla: 401 `pase`, y la página pide uno nuevo una vez.
   Sin `JUAN_WORKER_TOKEN` en el Worker no pasa ninguno.
@@ -645,7 +645,7 @@ Entrada: `env.DCASA.fetch("https://dcasa/dcasa/juan/v1/…")` por **service bind
   novedades en los últimos 3 días, el texto de Odoo con el asunto, cuándo le salió y los productos que llevaba (sin
   precios, hasta 600 letras). Si no, la clave no va. **El Worker la guarda con el resto del estado de cada respuesta**
   (sin ella, la borra) y la pone en el contexto del chat como un dato de Odoo, no una orden: Juan reconoce el correo
-  con naturalidad, pregunta qué le interesó, no repite el código «DCN-…» y los precios los da la herramienta de
+  con naturalidad, pregunta qué le interesó, no repite el código «MPN-…» y los precios los da la herramienta de
   siempre. Detalle: [CAMILA.md](CAMILA.md) §3.9.
 - `permiso_correo` (2026-11-06, `dcasa_camila`, etapa 1b, decisión de la dueña: las novedades se activan solas al
   agregar el correo): «activo» (le llegan: si dice que no, claro o con dudas, Juan llama a `no_quiere_novedades`),
@@ -704,7 +704,7 @@ Base: ajuste `dcasa_conversaciones.juan_url` o variable `JUAN_URL` (https; `http
   «Probar conexión» («whatsapp_qr: conectado, telegram: sin configurar (…)»).
 - `/odoo/enviar`: los adjuntos son URLs **`https`** del dominio público de la tienda (`web.base.url`, que el despliegue congela en
   `https://CANONICAL_HOST`), firmadas y de **15 minutos**: `/dcasa/adjunto/<id>/<vence>/<firma>/<nombre>`, con
-  `firma = HMAC-SHA256(database.secret, "dcasa_adjunto:<id>:<vence>:<checksum>")`. El puente solo baja de `tommalo.example` y
+  `firma = HMAC-SHA256(database.secret, "dcasa_adjunto:<id>:<vence>:<checksum>")`. El puente solo baja de `midapty.example` y
   `*.SUBDOMINIO-PENDIENTE.workers.dev` (`MEDIOS_HOSTS_PERMITIDOS`), por https y sin IPs: si `web.base.url` no es de esos dominios el puente
   contesta 422, el Worker responde 502 a Odoo y el mensaje queda «por enviar». Un adjunto con `http://` lo rechaza el Worker (400).
   Audio y video salen como enlace dentro del texto.
@@ -841,7 +841,7 @@ sin anunciarse como asistente, y nunca dice ser humano (Parte 1, «Qué es»).
 | `odoo/cliente.ts` | Habla con Odoo por el service binding `DCASA`, con plazos largos y reintentos donde es seguro. |
 | `config.ts` | La configuración que la dueña edita en Odoo, con caché de 60 s. |
 | `salud.ts` | Lo que contestan `/salud` y `/odoo/salud`, y los avisos del cron. |
-| `tienda/` | Brian de la tienda, el chat de tommalo.example: `rutas.ts` (CORS y el pase), `pase.ts`, `motor.ts` (topes, IA, guardia, contexto), `do.ts` (el Durable Object `TiendaSesion`), `prompt.ts`, `bloques.ts` y `peticion.ts`. Ver «Brian de la tienda» (Parte 1). |
+| `tienda/` | Brian de la tienda, el chat de midapty.example: `rutas.ts` (CORS y el pase), `pase.ts`, `motor.ts` (topes, IA, guardia, contexto), `do.ts` (el Durable Object `TiendaSesion`), `prompt.ts`, `bloques.ts` y `peticion.ts`. Ver «Brian de la tienda» (Parte 1). |
 
 ### Qué pasa con un mensaje, paso a paso
 
@@ -912,7 +912,7 @@ Juan **arranca sin secretos** y no se cae: por eso el primer despliegue puede ha
 pegar nada.
 
 1. Se despliega (sección 10). Cloudflare crea el Worker y sus dos Durable Objects.
-2. Abre `https://tommalo-chatbot-staging.SUBDOMINIO-PENDIENTE.workers.dev/salud` (o la de producción). Sin secretos
+2. Abre `https://midapty-chatbot-staging.SUBDOMINIO-PENDIENTE.workers.dev/salud` (o la de producción). Sin secretos
    dirá algo así:
    ```json
    {"ok": false,
@@ -982,7 +982,7 @@ propósito: así un despliegue no las pisa.
 
 | Variable | Para qué |
 |---|---|
-| `URL_PUBLICA` | La dirección de este mismo Worker (sin barra al final), por ejemplo `https://tommalo-chatbot.SUBDOMINIO-PENDIENTE.workers.dev`. Sin ella, los archivos que manda el cliente se guardan pero Odoo no recibe un enlace para bajarlos. |
+| `URL_PUBLICA` | La dirección de este mismo Worker (sin barra al final), por ejemplo `https://midapty-chatbot.SUBDOMINIO-PENDIENTE.workers.dev`. Sin ella, los archivos que manda el cliente se guardan pero Odoo no recibe un enlace para bajarlos. |
 | `ALERTA_TELEGRAM_CHAT_ID` | El chat de Telegram al que el cron avisa si algo se cae. Vacío = sin avisos. Se averigua escribiéndole `/miid` al bot. |
 | `WHATSAPP_PHONE_NUMBER_ID` | El identificador del número de WhatsApp de la tienda en la API oficial (no es el celular). |
 | `GRAPH_API_VERSION` | Versión de la API de Meta (por ejemplo `v26.0`). Meta retira versiones viejas cada ~2 años; esto permite cambiarla sin tocar el código. |
@@ -1294,4 +1294,4 @@ envío posterior sale bien. En **Telegram**, si no acepta una imagen como foto (
 dirección), se manda como archivo con el mismo pie; si tampoco, el error dice las dos respuestas de Telegram. Un 429 o un corte de red no
 se maquillan: se reintentan como siempre. Si el motivo habla de no poder abrir la dirección, revisa que `web.base.url` de Odoo (la
 variable `CANONICAL_HOST` del despliegue) sea una dirección que Telegram pueda abrir desde internet (en staging con `workers.dev`, la
-de `workers.dev`, no `staging.tommalo.example` mientras ese dominio no exista).
+de `workers.dev`, no `staging.midapty.example` mientras ese dominio no exista).

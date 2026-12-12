@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Pagos con Yappy directo",
+    'name': "Pagos con Yappy directo",
     'summary': 'El Botón de Pago de Yappy Comercial, directo con el banco: el pago se confirma solo con el aviso '
                'firmado de Yappy, nunca por lo que diga el navegador. Nace apagado.',
     'description': """
@@ -25,8 +25,7 @@ Cómo funciona, qué poner en Cloudflare, la lista antes de cobrar de verdad y l
 """,
     'version': '19.0.1.0.1',
     'category': 'Accounting/Payment Providers',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['payment', 'account_payment', 'website_sale', 'dcasa_base', 'website_dcasa'],
     'data': [

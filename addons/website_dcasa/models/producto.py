@@ -2,7 +2,7 @@
 
 La referencia interna (``default_code``) es de la casa; Odoo la deja salir por varios lados sin que se vea escrita en
 la ficha: el nombre del producto lleva «[REF-001] …» y de ahí salen la dirección de la ficha, el nombre de cada foto
-y los datos estructurados para Google. Aquí se cierran esos lados; el cliente ve el código público (``DC-K7M4PX``,
+y los datos estructurados para Google. Aquí se cierran esos lados; el cliente ve el código público (``MP-K7M4PX``,
 addons/dcasa_base/models/codigo_publico.py) y la dirección de la ficha es la de siempre pero sin el código.
 
 Las direcciones viejas (``/shop/ref-001-crema-…-5``) siguen funcionando: Odoo redirige (301) a la nueva.
@@ -44,10 +44,15 @@ class ProductProduct(models.Model):
 class ProductTemplate(models.Model):
     _inherit = 'product.template'
 
+    def _dcasa_precio_varia(self):
+        """¿Sus variantes a la venta tienen precios distintos (1, 2 o 3 unidades; tallas)? La lista dice «Desde»."""
+        self.ensure_one()
+        return len(set(self.product_variant_ids.mapped('lst_price'))) > 1
+
     @api.model
     def _search_get_detail(self, website, order, options):
         """El cuadro de búsqueda de la tienda también encuentra el producto por su código público completo
-        («DC-K7M4PX», «dck7m4px»). Solo el código entero: es al azar y un pedazo suyo («tv») no significa nada."""
+        («MP-K7M4PX», «mpk7m4px»). Solo el código entero: es al azar y un pedazo suyo («tv») no significa nada."""
         detalle = super()._search_get_detail(website, order, options)
         otra_busqueda = detalle.get('search_extra')
 

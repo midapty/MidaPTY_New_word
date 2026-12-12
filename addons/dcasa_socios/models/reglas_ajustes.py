@@ -560,7 +560,7 @@ def _puntos_del_cliente(reglas):
 
 
 def costo_del_programa(reglas):
-    """Lo que le cuesta a Tommalo cada venta, en % de la venta neta, con las cifras que se le pasan.
+    """Lo que le cuesta al negocio cada venta, en % de la venta neta, con las cifras que se le pasan.
 
     Cada escalón: (comisión + patrocinio) × lo que de verdad cuesta un punto de vendedor (``pesoDelPuntoDeVendedor``)
     + los puntos del cliente. ``peor`` es el escalón más caro, con patrocinio: la venta que más cuesta. El punto de

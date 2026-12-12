@@ -31,7 +31,7 @@ MAX_DISPOSITIVOS_POR_CHOFER = 5      # un celular y su tablet, con holgura; el m
 MAX_FALLOS = 3                       # rechazos seguidos (400, 401, 403) antes de olvidar un dispositivo
 TTL_SEGUNDOS = 600                   # un «pedido nuevo» que no llegó en 10 minutos ya no vale: la lista lo muestra
 MAX_ZONA = 80
-TITULO = "D'CASA · Pedido nuevo"
+TITULO = 'Pedido nuevo'   # el aviso lo antepone el nombre del negocio (``aviso_de_oferta``): aquí no hay ninguno
 RUTA_AL_TOCAR = '/choferes'
 LARGO_AUTH = 16
 LARGO_P256DH = 65
@@ -162,12 +162,13 @@ def normalizar_llave(texto):
 
 # --- Lo que dice el aviso y qué se hace con la respuesta --------------------------------------------------------------
 
-def aviso_de_oferta(zona, tag=''):
+def aviso_de_oferta(zona, tag='', negocio=''):
     """El aviso de una oferta nueva. Solo la zona (la misma que el chofer ya ve antes de tomar el pedido) y qué hacer:
     jamás nombre, dirección, teléfono, número de venta ni dinero. Al tocarlo se abre ``/choferes``."""
     zona = ' '.join((zona or '').split())[:MAX_ZONA]
     donde = f' en {zona}' if zona else ''
-    return {'titulo': TITULO, 'cuerpo': f'Hay un pedido nuevo{donde}. Ábrelo y tómalo si puedes llevarlo.',
+    titulo = f'{negocio} · {TITULO}' if negocio else TITULO
+    return {'titulo': titulo, 'cuerpo': f'Hay un pedido nuevo{donde}. Ábrelo y tómalo si puedes llevarlo.',
             'url': RUTA_AL_TOCAR, 'tag': tag}
 
 

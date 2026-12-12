@@ -20,7 +20,7 @@ from odoo.tools.misc import file_open
 _logger = logging.getLogger(__name__)
 
 MODULO = 'dcasa_conversaciones'
-NEGOCIOS = ('tommalo',)
+NEGOCIOS = ('midapty',)
 PARAM_CARGADAS = 'dcasa_conversaciones.conocimiento_inicial_cargado'
 
 

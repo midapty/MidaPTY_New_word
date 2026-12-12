@@ -18,8 +18,8 @@ import { crearSqlNode } from "../helpers/sqlNode";
 const TOKEN = "token-del-worker-de-prueba-0123456789abcdef";
 const AHORA = Date.UTC(2026, 10, 16, 16, 0);
 const SID = "AAECAwQFBgcICQoLDA0ODw";
-const URL_VOZ = "https://tommalo-chatbot.subdominio-pendiente.workers.dev/tienda/v1/voz";
-const ORIGEN = "https://tommalo.example";
+const URL_VOZ = "https://midapty-chatbot.subdominio-pendiente.workers.dev/tienda/v1/voz";
+const ORIGEN = "https://midapty.example";
 const DICHO = "Busco un set de lámparas grises para un apartamento pequeño";
 
 afterEach(() => vi.restoreAllMocks());
@@ -93,7 +93,7 @@ describe("la puerta: el mismo CORS y el mismo pase que el chat", () => {
 
   it("otro origen o sin origen: 403 sin cabeceras CORS, y no se llama a Whisper", async () => {
     const m = montar();
-    for (const origen of ["https://evil.example", "http://tommalo.example", null]) {
+    for (const origen of ["https://evil.example", "http://midapty.example", null]) {
       const res = await m.pedir(await nota(undefined, { origen: origen as string | null }));
       expect(res.status).toBe(403);
       expect(res.headers.get("access-control-allow-origin")).toBeNull();

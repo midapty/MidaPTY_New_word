@@ -1,4 +1,4 @@
-"""Motor de los reportes contables de Tommalo.
+"""Motor de los reportes contables de la tienda.
 
 Todo sale de los apuntes contables (account.move.line) de asientos publicados: nada
 se guarda aparte ni se calcula a mano. Reglas de presentación (NIIF, práctica local):
@@ -80,7 +80,7 @@ class ReporteContable(models.AbstractModel):
     exige ``account.group_account_readonly`` (el grupo del menú «Reportes contables»).
     """
     _name = 'dcasa.reporte.contable'
-    _description = "Reportes contables de Tommalo"
+    _description = "Reportes contables de la tienda"
 
     # ------------------------------------------------------------------
     # Utilidades
@@ -893,7 +893,7 @@ class ReporteContable(models.AbstractModel):
         empleados = self.env.ref('base.group_user')
         if analitica not in empleados.implied_ids:
             empleados.implied_ids = [(4, analitica.id)]
-        # Cheques con el formato de Tommalo en el diario del banco.
+        # Cheques con el formato de la tienda en el diario del banco.
         company = self.env.company
         company.account_check_printing_layout = 'dcasa_contabilidad.accion_cheque'
         metodo = self.env.ref('account_check_printing.account_payment_method_check', raise_if_not_found=False)

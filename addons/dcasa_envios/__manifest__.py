@@ -1,10 +1,10 @@
 {
-    'name': "Tommalo — Envíos (calculadora)",
+    'name': "Envíos (calculadora)",
     'summary': 'Cuánto cuesta un envío desde la tienda: buscar el lugar como lo dice el cliente, el precio con su '
                'desglose y la tarifa que aprueba Gerencia',
     'description': """
 Pedido de la dueña (2026-11-06): poner la calculadora de envíos (el HTML de la propuesta) en el menú «Envíos», con el
-scroll que funcione, y dejar el código listo para que, el día que Tommalo tenga su propia flota, el cliente calcule su
+scroll que funcione, y dejar el código listo para que, el día que la tienda tenga su propia flota, el cliente calcule su
 envío en la página web.
 
 * **Calculadora** (Envíos › Calculadora, todo el equipo): el buscador grande (sin tildes, abreviaturas, frases, errores
@@ -42,8 +42,7 @@ Ver docs/ENVIOS.md.
 """,
     'version': '19.0.1.4.1',
     'category': 'Inventory/Delivery',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     # dcasa_catalogo (combos, y por él website_dcasa y dcasa_invoice) y delivery: el envío en la cotización.
     'depends': ['dcasa_base', 'dcasa_interfaz', 'dcasa_contabilidad', 'dcasa_brian', 'dcasa_catalogo', 'delivery',

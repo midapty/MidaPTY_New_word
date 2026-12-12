@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_abono_reglas_gerencia,abono reglas gerencia,model_dcasa_abono_reglas,dcasa_base.group_gerencia,1,0,0,0
+access_abono_reglas_admin,abono reglas admin,model_dcasa_abono_reglas,base.group_system,1,0,0,0
+access_abono_rango_gerencia,abono rango gerencia,model_dcasa_abono_rango,dcasa_base.group_gerencia,1,0,0,0
+access_abono_rango_admin,abono rango admin,model_dcasa_abono_rango,base.group_system,1,0,0,0
+access_abono_ajustes_gerencia,abono ajustes gerencia,model_dcasa_abono_ajustes,dcasa_base.group_gerencia,1,1,1,1
+access_abono_ajustes_admin,abono ajustes admin,model_dcasa_abono_ajustes,base.group_system,1,1,1,1
+access_abono_ajustes_rango_gerencia,abono ajustes rango gerencia,model_dcasa_abono_ajustes_rango,dcasa_base.group_gerencia,1,1,1,1
+access_abono_ajustes_rango_admin,abono ajustes rango admin,model_dcasa_abono_ajustes_rango,base.group_system,1,1,1,1

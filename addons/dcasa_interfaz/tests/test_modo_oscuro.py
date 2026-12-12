@@ -198,7 +198,7 @@ class TestModoOscuroPaquetes(TransactionCase):
         de_dia = nombres('dcasa_interfaz/static/src/scss/tokens.scss')
         de_noche = nombres(f'{CARPETA_OSCURA}/tokens.dark.scss')
         iguales = {'--dc-r-sm', '--dc-r-md', '--dc-r-lg', '--dc-r-pastilla', '--dc-barra-w', '--dc-barra-w-colapsada',
-                   '--dc-transicion', '--dc-curva', '--dc-letra'}
+                   '--dc-topbar-h', '--dc-transicion', '--dc-curva', '--dc-letra'}
         self.assertFalse(de_dia - de_noche - iguales, 'colores de tokens.scss sin su valor para el modo oscuro')
 
     def test_la_hoja_perezosa_oscura_compila(self):
@@ -316,7 +316,7 @@ class TestModoOscuroEnElNavegador(HttpCase):
     INICIO = """
         await esperar(() => document.querySelector('.o_dcasa_inicio .o_dcasa_atajo'), 'el Inicio');
         pide('body', OSCURO, 'el fondo del panel');
-        pide('.o_main_navbar', OSCURO, 'la barra de arriba');
+        pide('.o_main_navbar', true, 'la barra de arriba: azul marino de día y de noche');
         pide('.o_dcasa_inicio', OSCURO, 'el Inicio');
         pide('.o_dcasa_inicio_hero h1', OSCURO, 'el saludo');
         pide('.o_dcasa_barra', OSCURO, 'la barra lateral');

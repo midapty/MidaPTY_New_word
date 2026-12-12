@@ -142,6 +142,9 @@ class SaleOrder(models.Model):
             or self._dcasa_cobro_con_dinero()
 
     def action_dcasa_no_se_entrego(self):
+        # El permiso primero: lo de abajo corre con sudo (candado del pedido, búsqueda de cobros) y sus mensajes de
+        # error nombran el pedido; nada de eso es para quien no es del equipo ni puede escribir ese pedido.
+        self._dcasa_exigir_persona_del_equipo()
         self.sudo()._dcasa_cobro_tomar()
         self._dcasa_cobro_exigir_sin_cobro_en_curso(self.env._('marcar «No se entregó»'))
         for orden in self:

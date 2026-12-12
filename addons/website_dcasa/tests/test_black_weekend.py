@@ -6,7 +6,6 @@ from html.parser import HTMLParser
 
 from odoo.addons.website_dcasa.controllers.main import _sitemap_black_weekend
 from odoo.addons.website_dcasa.models.black_weekend import (
-    OG_ALT,
     OG_ALTO,
     OG_ANCHO,
     OG_IMAGEN,
@@ -16,6 +15,7 @@ from odoo.addons.website_dcasa.models.black_weekend import (
     VENTANA_POR_DEFECTO,
     fechas_en_texto,
     leer_combo,
+    og_alt,
 )
 from odoo.addons.website_dcasa.tests.test_imagen import foto
 from odoo.tests import HttpCase, TransactionCase, tagged
@@ -163,7 +163,8 @@ class TestVentanaBlackWeekend(_Base, TransactionCase):
             self.assertLessEqual(imagen.width, 1200)
             self.assertLessEqual(imagen.height, 1500)
             self.assertEqual(imagen.size, (OG_ANCHO, OG_ALTO), 'las medidas que dicen las etiquetas og:image')
-        self.assertNotIn("D'CASA", OG_ALT, 'la imagen de la campaña es de Tommalo')
+        self.assertNotIn("D'CASA", og_alt('Zeta'), 'la imagen de la campaña lleva el nombre del negocio')
+        self.assertIn('Zeta', og_alt('Zeta'))
 
 
 @tagged('post_install', '-at_install')
@@ -222,13 +223,14 @@ class TestPaginasBlackWeekend(_Base, HttpCase):
         self.assertNotIn('Crema Normal de Prueba', html)
         self.assertIn('del 5 al 11 de octubre de 2026', html)
         self.assertIn('<link rel="canonical"', html)
-        self.assertIn('<meta name="description" content="Black Weekend en Tommalo', html)
+        nombre = self.env['website'].search([], limit=1).name
+        self.assertIn(f'<meta name="description" content="Black Weekend en {nombre}', html)
         self.assertIn('Venta 100% en línea con entrega a domicilio en Panamá.', html)
         self.assertNotIn('Ciudad de Prueba', html)
         og = re.search(r'<meta property="og:image" content="([^"]+)"', html)
         self.assertTrue(og and og.group(1).endswith(OG_IMAGEN), 'Imagen de la campaña al compartir')
         self.assertRegex(html, r'<meta name="twitter:image" content="[^"]+black_weekend/og\.jpg"')
-        self.assertIn(f'<meta property="og:image:alt" content="{OG_ALT}"', html)
+        self.assertIn(f'<meta property="og:image:alt" content="{og_alt(nombre)}"', html)
         for de_dcasa in ("D'CASA", 'D&#39;CASA', 'dcasapty', 'Camas tapizadas', 'combo con colchón'):
             self.assertNotIn(de_dcasa, html)
         listas = [d for d in _json_ld(html) if d.get('@type') == 'ItemList']

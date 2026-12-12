@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Pagos con Tilopay",
+    'name': "Pagos con Tilopay",
     'summary': 'Tarjeta (y lo que tenga activo la cuenta) en la página segura de Tilopay: el pago se confirma '
                'preguntándole a Tilopay, nunca por lo que diga el navegador. Nace apagado.',
     'description': """
@@ -22,8 +22,7 @@ Investigación, amenazas, qué poner en Cloudflare y guion de pruebas: ``docs/TI
 """,
     'version': '19.0.1.1.1',
     'category': 'Accounting/Payment Providers',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['payment', 'account_payment', 'website_sale', 'dcasa_base'],
     'data': [

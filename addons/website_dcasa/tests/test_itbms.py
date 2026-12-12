@@ -67,3 +67,27 @@ class TestPrecioMasItbms(HttpCase):
         self.assertIn('Lampara ITBMS Prueba', carrito)
         for cifra in ('39.99', '2.80', '42.79'):
             self.assertIn(cifra, carrito, 'Subtotal, ITBMS y total')
+
+
+@tagged('post_install', '-at_install')
+class TestPrecioDesde(HttpCase):
+    """La lista de la tienda dice «Desde» solo cuando las variantes de un producto cuestan distinto."""
+
+    def test_desde_solo_si_el_precio_varia(self):
+        atributo = self.env['product.attribute'].create({
+            'name': 'Cantidad de prueba desde', 'create_variant': 'always',
+            'value_ids': [(0, 0, {'name': '1 UNIDAD'}), (0, 0, {'name': '2 UNIDADES'})]})
+        valores = atributo.value_ids
+        variable = self.env['product.template'].create({
+            'name': 'PAQUETE DESDE PRUEBA', 'list_price': 10.0, 'is_published': True, 'website_sequence': -310,
+            'attribute_line_ids': [(0, 0, {'attribute_id': atributo.id, 'value_ids': [(6, 0, valores.ids)]})]})
+        variable.attribute_line_ids.product_template_value_ids[1].price_extra = 7.0
+        igual = self.env['product.template'].create({
+            'name': 'PAQUETE IGUAL PRUEBA', 'list_price': 10.0, 'is_published': True, 'website_sequence': -309,
+            'attribute_line_ids': [(0, 0, {'attribute_id': atributo.id, 'value_ids': [(6, 0, valores.ids)]})]})
+        self.assertTrue(variable._dcasa_precio_varia())
+        self.assertFalse(igual._dcasa_precio_varia())
+        html = self.url_open('/shop?search=PAQUETE+DESDE+PRUEBA').text
+        self.assertEqual(html.count('o_dcasa_desde'), 1)
+        self.assertIn('Desde', html)
+        self.assertNotIn('o_dcasa_desde', self.url_open('/shop?search=PAQUETE+IGUAL+PRUEBA').text)

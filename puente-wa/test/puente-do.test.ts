@@ -38,8 +38,8 @@ function juanFalso(...estados: number[]) {
 async function montar(envExtra: Record<string, unknown> = {}, ctx: CtxFalso = crearCtx()) {
   const env: any = {
     PUENTE_ACTIVO: "on",
-    PUENTE_BASE_URL: "https://tommalo-puente-wa-staging.subdominio-pendiente.workers.dev",
-    MEDIOS_HOSTS_PERMITIDOS: "tommalo.example",
+    PUENTE_BASE_URL: "https://midapty-puente-wa-staging.subdominio-pendiente.workers.dev",
+    MEDIOS_HOSTS_PERMITIDOS: "midapty.example",
     WA_TOKEN: TOKEN,
     WA_SESION_CLAVE: CLAVE,
     JUAN: juanFalso(200),
@@ -124,8 +124,8 @@ describe("arranque y entorno del contenedor", () => {
     expect(todo).not.toContain(CLAVE);
     expect(d.envVars!).toMatchObject({
       PORT: "8080",
-      PUENTE_URL: "https://tommalo-puente-wa-staging.subdominio-pendiente.workers.dev",
-      MEDIOS_HOSTS_PERMITIDOS: "tommalo.example",
+      PUENTE_URL: "https://midapty-puente-wa-staging.subdominio-pendiente.workers.dev",
+      MEDIOS_HOSTS_PERMITIDOS: "midapty.example",
     });
   });
 
@@ -766,7 +766,7 @@ describe("enviar: ritmo y topes", () => {
     const antes = d.llamadas.length;
     expect((await d.enviar("no es json")).status).toBe(400);
     expect((await d.enviar(JSON.stringify({ para: "120363025246125486@g.us", chunks: ["x"] }))).status).toBe(400);
-    expect((await d.enviar(JSON.stringify({ para: "60000001", medios: [{ tipo: "imagen", url: "http://tommalo.example/a.jpg" }] }))).status).toBe(422);
+    expect((await d.enviar(JSON.stringify({ para: "60000001", medios: [{ tipo: "imagen", url: "http://midapty.example/a.jpg" }] }))).status).toBe(422);
     expect((await d.enviar(JSON.stringify({ para: "60000001", medios: [{ tipo: "imagen", url: "https://evil.example.org/a.jpg" }] }))).status).toBe(422); // fuera de la lista de dominios
     expect(d.llamadas.length).toBe(antes);
   });

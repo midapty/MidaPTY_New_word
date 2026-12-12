@@ -347,7 +347,7 @@ cotización?»). Lo de Juan está en [JUAN.md](JUAN.md) › Reglas (3); aquí, l
   lugar claro y **revisado**. Si el lugar es dudoso (varios con el mismo nombre y distinto precio, o más coincidencias de
   las que se muestran), pide un punto de referencia; si es «Cotizar aparte», está «Por revisar» o la tarifa no está
   aprobada, «te lo confirma una vendedora». La dirección exacta del cliente se quita antes de buscar y de la auditoría.
-* **`agregar_envio`** pone la línea del envío (transportista «Entrega a domicilio», producto `DCASA-ENTREGA`, con los
+* **`agregar_envio`** pone la línea del envío (transportista «Entrega a domicilio», producto `MID-ENTREGA`, con los
   impuestos que diga la posición fiscal de la venta) en la cotización abierta de **esa** conversación y manda el PDF nuevo.
   Solo suma un lugar que `cotizar_envio` cotizó en esa misma conversación; con más de una cotización abierta, pregunta a
   cuál. Nunca toca una venta confirmada ni la de otro cliente.
@@ -469,7 +469,7 @@ PGPASSWORD=odoo TEST_TAGS=/dcasa_envios scripts/test.sh dcasa_envios
 - **Enlace para choferes:** hecho (2026-11-09), apagado de fábrica. Falta que Gerencia lo encienda y lo mande a los
   choferes; los precios salen cuando la tarifa esté aprobada.
 - ~~**Juan:** que cotice cuando la tarifa esté aprobada~~: hecho (2026-11-12, arriba). Falta saber de la contadora si el
-  envío lleva ITBMS (hoy `DCASA-ENTREGA` no lo lleva).
+  envío lleva ITBMS (hoy `MID-ENTREGA` no lo lleva).
 - **Envíos por pagar al chofer (2026-12-10):** construido y apagado de fábrica. Falta que la contadora escoja la cuenta
   de pasivo y que Gerencia ponga el chofer de siempre y el diario (Envíos › Ajustes de envíos por pagar). Preguntas
   abiertas: con la **promoción del envío gratis**, ¿se le paga algo al chofer? (hoy, lo que pagó el cliente: nada);

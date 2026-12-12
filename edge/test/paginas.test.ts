@@ -9,6 +9,7 @@ import {
   CLAVE_INVALIDADO,
   clavePagina,
   COOKIE_PERSONAL,
+  COOKIE_PERSONAL_ANTERIOR,
   esPersonal,
   FRESCA_MS,
   RUTAS_PRINCIPALES,
@@ -16,7 +17,7 @@ import {
 } from "../src/tienda/paginas";
 
 const TOKEN = "t".repeat(40);
-const HOST = "tommalo.example";
+const HOST = "midapty.example";
 const VERSION = "aaaaaaa";
 const INMUTABLE = "public, max-age=31536000, immutable";
 
@@ -223,7 +224,7 @@ describe("rutas que pueden salir de la caché (mismas URL que Odoo)", () => {
       "/privacidad",
       "/terminos",
       "/black-weekend",
-      // Las páginas de tommalo.example (2026-11-24): contenido fijo, sin datos del visitante.
+      // Las páginas de midapty.example (2026-11-24): contenido fijo, sin datos del visitante.
       "/beneficios",
       "/historia",
       "/tips",
@@ -293,7 +294,7 @@ describe("anónimo: HTML de Odoo guardado en el borde", () => {
 
     const primera = await handleRequest(get("/shop?utm_source=ig", visita), d);
     await terminar();
-    expect(primera.headers.get("X-Dcasa-Cache")).toBe("MISS");
+    expect(primera.headers.get("X-Tienda-Cache")).toBe("MISS");
     const pedido = odoo.forward.mock.calls[0][0];
     expect(new URL(pedido.url).pathname + new URL(pedido.url).search).toBe("/shop");
     expect(pedido.headers.get("Cookie")).toBeNull();
@@ -304,18 +305,18 @@ describe("anónimo: HTML de Odoo guardado en el borde", () => {
     const html = await primera.text();
 
     const segunda = await handleRequest(get("/shop", visita), d);
-    expect(segunda.headers.get("X-Dcasa-Cache")).toBe("HIT");
+    expect(segunda.headers.get("X-Tienda-Cache")).toBe("HIT");
     expect(odoo.paginasPedidas()).toEqual(["/shop"]);
     // Idéntico, byte a byte, a lo que dibujó Odoo: navbar píldora, canonical y todo.
     const odooDirecto = await (await odoo.forward(new Request(`https://${HOST}/shop`, { headers: { [CABECERA_BORDE]: TOKEN } }))).text();
     expect(await segunda.text()).toBe(odooDirecto);
     expect(html).toBe(odooDirecto);
-    expect(html).toContain('<link rel="canonical" href="https://tommalo.example/shop">');
+    expect(html).toContain('<link rel="canonical" href="https://midapty.example/shop">');
     expect(html).toContain("o_dcasa_pildora");
 
     expect(segunda.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
     expect(segunda.headers.get("Cache-Control")).toBe("no-cache");
-    expect(segunda.headers.get("Server-Timing")).toBe('dcasa-borde;desc="HIT"');
+    expect(segunda.headers.get("Server-Timing")).toBe('tienda-borde;desc="HIT"');
     expect(segunda.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(segunda.headers.has("Set-Cookie")).toBe(false);
     expect(segunda.headers.has(CABECERA_BORDE)).toBe(false);
@@ -357,15 +358,23 @@ describe("anónimo: HTML de Odoo guardado en el borde", () => {
 });
 
 describe("logueado o con carrito: directo a Odoo", () => {
-  it("con la cookie dcasa_personal recibe la página de Odoo con sus datos y no se guarda nada", async () => {
+  it("con la cookie tienda_personal recibe la página de Odoo con sus datos y no se guarda nada", async () => {
     const { d, almacen, odoo } = deps();
     const res = await handleRequest(get("/", { headers: { Cookie: `session_id=juana; ${COOKIE_PERSONAL}=1` } }), d);
-    expect(res.headers.get("X-Dcasa-Cache")).toBe("BYPASS");
+    expect(res.headers.get("X-Tienda-Cache")).toBe("BYPASS");
     expect(await res.text()).toContain("Juana Pérez");
     const pedido = odoo.forward.mock.calls[0][0];
     expect(pedido.headers.get("Cookie")).toContain("session_id=juana");
     expect(pedido.headers.get(CABECERA_BORDE)).toBeNull();
     expect(almacen.datos.size).toBe(0);
+  });
+
+  it("la cookie con el nombre de antes (dcasa_personal) también cuenta como personal mientras se cambia", async () => {
+    const { d, almacen } = deps();
+    const res = await handleRequest(get("/", { headers: { Cookie: `session_id=juana; ${COOKIE_PERSONAL_ANTERIOR}=1` } }), d);
+    expect(res.headers.get("X-Tienda-Cache")).toBe("BYPASS");
+    expect(almacen.datos.size).toBe(0);
+    expect(COOKIE_PERSONAL).not.toMatch(/dcasa/);
   });
 
   it("aunque haya copia guardada, el logueado no la recibe", async () => {
@@ -388,7 +397,7 @@ describe("logueado o con carrito: directo a Odoo", () => {
       get("/shop?search=cama"),
     ]) {
       const res = await handleRequest(req, d);
-      expect(res.headers.get("X-Dcasa-Cache"), req.url).toBeNull();
+      expect(res.headers.get("X-Tienda-Cache"), req.url).toBeNull();
     }
     await terminar();
     expect(almacen.datos.size).toBe(0);
@@ -405,7 +414,7 @@ describe("logueado o con carrito: directo a Odoo", () => {
     const { d, almacen, terminar } = deps({ forward: sinMarca });
     const res = await handleRequest(get("/"), d);
     await terminar();
-    expect(res.headers.get("X-Dcasa-Cache")).toBe("BYPASS");
+    expect(res.headers.get("X-Tienda-Cache")).toBe("BYPASS");
     expect(almacen.datos.size).toBe(0);
     // La segunda petición a Odoo es la ORIGINAL del visitante (con su cookie), no la del borde.
     expect(sinMarca).toHaveBeenCalledTimes(2);
@@ -418,7 +427,7 @@ describe("logueado o con carrito: directo a Odoo", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const res = await handleRequest(get("/", { headers: { Accept: "text/html" } }), caido.d);
     expect(res.status).toBe(503);
-    expect(res.headers.get("X-Dcasa-Cache")).toBe("BYPASS");
+    expect(res.headers.get("X-Tienda-Cache")).toBe("BYPASS");
     await terminar();
     await caido.terminar();
     expect(almacen.datos.size).toBe(0);
@@ -475,12 +484,12 @@ describe("una página guardada nunca se ve rota: sus assets también están en e
 
     const pagina = await handleRequest(get("/", { headers: { Accept: "text/html" } }), d);
     expect(pagina.status).toBe(200);
-    expect(pagina.headers.get("X-Dcasa-Cache")).toBe("HIT");
+    expect(pagina.headers.get("X-Tienda-Cache")).toBe("HIT");
     expect(await pagina.text()).toContain(CSS);
     for (const ruta of [CSS, JS_MINIMO, JS_PEREZOSO, FUENTE, "/website_dcasa/static/src/img/hero.webp"]) {
       const asset = await handleRequest(get(ruta, { headers: { Cookie: "session_id=visitante" } }), d);
       expect(asset.status, ruta).toBe(200);
-      expect(asset.headers.get("X-Dcasa-Cache"), ruta).toBe("HIT");
+      expect(asset.headers.get("X-Tienda-Cache"), ruta).toBe("HIT");
       expect(asset.headers.has("Set-Cookie")).toBe(false);
       expect(asset.headers.get("X-Content-Type-Options")).toBe("nosniff");
     }
@@ -489,6 +498,18 @@ describe("una página guardada nunca se ve rota: sus assets también están en e
     expect(css.headers.get("Content-Type")).toBe("text/css; charset=utf-8");
     expect(await css.text()).toContain("web.assets_frontend.min.css");
     expect(odoo.forward).not.toHaveBeenCalled();
+  });
+
+  it("la página de «arrancando» de la caché de páginas dice el nombre del negocio que trae `env`", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { d, odoo, terminar } = deps({ env: { NEGOCIO_NOMBRE: "Zeta" } }, almacenMemoria(), odooFalso({ assetsRotos: true }));
+    await handleRequest(get("/"), d);
+    await terminar();
+    odoo.estado.caido = true;
+    const sinOdoo = await handleRequest(get("/", { headers: { Accept: "text/html" } }), d);
+    expect(sinOdoo.status).toBe(503);
+    expect(await sinOdoo.text()).toContain("<title>Zeta · Un momento</title>");
   });
 
   it("HTML guardado SIN sus estilos + Odoo caído → el 503 amable, nunca una página sin estilos", async () => {
@@ -504,14 +525,14 @@ describe("una página guardada nunca se ve rota: sus assets también están en e
     odoo.estado.assetsRotos = false;
     const conOdoo = await handleRequest(get("/", { headers: { Accept: "text/html" } }), d);
     expect(conOdoo.status).toBe(200);
-    expect(conOdoo.headers.get("X-Dcasa-Cache")).toBe("HIT");
+    expect(conOdoo.headers.get("X-Tienda-Cache")).toBe("HIT");
 
     // Con Odoo caído, no: estilos ausentes = página rota en el celular de la dueña.
     odoo.estado.caido = true;
     const sinOdoo = await handleRequest(get("/", { headers: { Accept: "text/html" } }), d);
     expect(sinOdoo.status).toBe(503);
     expect(sinOdoo.headers.get("Retry-After")).toBe("15");
-    expect(sinOdoo.headers.get("X-Dcasa-Estado")).toBe("arrancando");
+    expect(sinOdoo.headers.get("X-Tienda-Estado")).toBe("arrancando");
     expect(sinOdoo.headers.get("Cache-Control")).toBe("no-store");
     expect(await sinOdoo.text()).toContain("Estamos abriendo la tienda");
 
@@ -520,13 +541,13 @@ describe("una página guardada nunca se ve rota: sus assets también están en e
     odoo.estado.caido = false;
     for (const ruta of [CSS, JS_MINIMO, JS_PEREZOSO]) {
       const asset = await handleRequest(get(ruta, { headers: { Cookie: "session_id=visitante" } }), d);
-      expect(asset.headers.get("X-Dcasa-Cache"), ruta).toBe("MISS");
+      expect(asset.headers.get("X-Tienda-Cache"), ruta).toBe("MISS");
     }
     await terminar();
     odoo.estado.caido = true;
     const otraVez = await handleRequest(get("/", { headers: { Accept: "text/html" } }), d);
     expect(otraVez.status).toBe(200);
-    expect(otraVez.headers.get("X-Dcasa-Cache")).toBe("HIT");
+    expect(otraVez.headers.get("X-Tienda-Cache")).toBe("HIT");
   });
 
   it("assets con Set-Cookie, privados, sin «public» o no-200 no se guardan (lo que diga Odoo, BYPASS)", async () => {
@@ -534,7 +555,7 @@ describe("una página guardada nunca se ve rota: sus assets también están en e
     // Sin cookie de sesión y sin el secreto, Odoo manda session_id: no se comparte con nadie.
     const conCookie = await handleRequest(get(CSS), d);
     expect(conCookie.status).toBe(200);
-    expect(conCookie.headers.get("X-Dcasa-Cache")).toBe("BYPASS");
+    expect(conCookie.headers.get("X-Tienda-Cache")).toBe("BYPASS");
     expect(conCookie.headers.get("Set-Cookie")).toContain("session_id");
     // Avatar de un usuario (private), imagen sin versión (no-cache), bundle de otra versión (302), 404.
     for (const ruta of [
@@ -548,13 +569,13 @@ describe("una página guardada nunca se ve rota: sus assets también están en e
         forward: async (r: Request) =>
           new URL(r.url).pathname.endsWith("no-existe.webp") ? new Response("no", { status: 404 }) : d.forward(r),
       });
-      expect(res.headers.get("X-Dcasa-Cache"), ruta).toBe("BYPASS");
+      expect(res.headers.get("X-Tienda-Cache"), ruta).toBe("BYPASS");
     }
     await terminar();
     expect(almacen.assets()).toEqual([]);
     // Con la cookie de sesión del visitante (lo normal al pedir assets), sí se guarda.
     const normal = await handleRequest(get(CSS, { headers: { Cookie: "session_id=visitante" } }), d);
-    expect(normal.headers.get("X-Dcasa-Cache")).toBe("MISS");
+    expect(normal.headers.get("X-Tienda-Cache")).toBe("MISS");
     await terminar();
     expect(almacen.assets()).toEqual([claveAsset(CSS)]);
   });
@@ -584,9 +605,9 @@ describe("una página guardada nunca se ve rota: sus assets también están en e
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     const { d, odoo, terminar } = deps();
     const visitante = { Cookie: "session_id=visitante" };
-    expect((await handleRequest(get(FUENTE, { headers: visitante }), d)).headers.get("X-Dcasa-Cache")).toBe("MISS");
+    expect((await handleRequest(get(FUENTE, { headers: visitante }), d)).headers.get("X-Tienda-Cache")).toBe("MISS");
     await terminar();
-    expect((await handleRequest(get(FUENTE, { headers: visitante }), d)).headers.get("X-Dcasa-Cache")).toBe("HIT");
+    expect((await handleRequest(get(FUENTE, { headers: visitante }), d)).headers.get("X-Tienda-Cache")).toBe("HIT");
     // Una foto del módulo que ninguna página principal referencia (no se precalienta) y un bundle.
     const foto = "/website_dcasa/static/src/img/split-socios.webp";
     await handleRequest(get(foto, { headers: visitante }), d);
@@ -604,13 +625,13 @@ describe("una página guardada nunca se ve rota: sus assets también están en e
     await terminar();
     vi.advanceTimersByTime(10);
     const nueva = await handleRequest(get(FUENTE, { headers: visitante }), d);
-    expect(nueva.headers.get("X-Dcasa-Cache")).toBe("HIT");
+    expect(nueva.headers.get("X-Tienda-Cache")).toBe("HIT");
     expect(await nueva.text()).toContain("vbbbbbbb");
     const fotoNueva = await handleRequest(get(foto, { headers: visitante }), d);
-    expect(fotoNueva.headers.get("X-Dcasa-Cache")).toBe("MISS");
+    expect(fotoNueva.headers.get("X-Tienda-Cache")).toBe("MISS");
     expect(await fotoNueva.text()).toContain("vbbbbbbb");
     // Un bundle con versión en la URL no mira la invalidación: su contenido no cambia nunca.
-    expect((await handleRequest(get(CSS, { headers: visitante }), d)).headers.get("X-Dcasa-Cache")).toBe("HIT");
+    expect((await handleRequest(get(CSS, { headers: visitante }), d)).headers.get("X-Tienda-Cache")).toBe("HIT");
     await terminar();
 
     // Otra invalidación con Odoo caído: no se pudo refrescar nada; la fuente caducó, pero mejor vieja que rota.
@@ -620,11 +641,11 @@ describe("una página guardada nunca se ve rota: sus assets también están en e
     vi.advanceTimersByTime(10);
     const vieja = await handleRequest(get(FUENTE, { headers: visitante }), d);
     expect(vieja.status).toBe(200);
-    expect(vieja.headers.get("X-Dcasa-Cache")).toBe("STALE");
+    expect(vieja.headers.get("X-Tienda-Cache")).toBe("STALE");
     expect(await vieja.text()).toContain("vbbbbbbb");
     // Vuelve Odoo: la próxima petición la refresca.
     odoo.estado.caido = false;
-    expect((await handleRequest(get(FUENTE, { headers: visitante }), d)).headers.get("X-Dcasa-Cache")).toBe("MISS");
+    expect((await handleRequest(get(FUENTE, { headers: visitante }), d)).headers.get("X-Tienda-Cache")).toBe("MISS");
   });
 
   it("/__edge/health dice si la portada y el catálogo sobrevivirían un reinicio", async () => {
@@ -667,7 +688,7 @@ describe("invalidación (aviso de Odoo)", () => {
     expect(odoo.paginasPedidas().sort()).toEqual([...RUTAS_PRINCIPALES, "/shop/mesa-1"].sort());
     vi.advanceTimersByTime(10);
     const despues = await handleRequest(get("/shop/mesa-1"), d);
-    expect(despues.headers.get("X-Dcasa-Cache")).toBe("HIT");
+    expect(despues.headers.get("X-Tienda-Cache")).toBe("HIT");
     expect(await despues.text()).toContain("$20.00");
   });
 
@@ -688,7 +709,7 @@ describe("invalidación (aviso de Odoo)", () => {
     vi.advanceTimersByTime(10);
     const cssNuevo = CSS.replace(VERSION, "bbbbbbb");
     const portada = await handleRequest(get("/"), d);
-    expect(portada.headers.get("X-Dcasa-Cache")).toBe("HIT");
+    expect(portada.headers.get("X-Tienda-Cache")).toBe("HIT");
     expect(await portada.text()).toContain(cssNuevo);
     expect(almacen.assets()).toContain(claveAsset(cssNuevo));
     expect(almacen.datos.get(clavePagina(HOST, "/"))!.meta!.assets).toBe("ok");
@@ -697,7 +718,7 @@ describe("invalidación (aviso de Odoo)", () => {
     // Los bundles viejos siguen en KV hasta que caduquen: no estorban (nadie los referencia).
     expect(almacen.assets()).toContain(claveAsset(CSS));
     odoo.forward.mockClear();
-    expect((await handleRequest(get(cssNuevo), d)).headers.get("X-Dcasa-Cache")).toBe("HIT");
+    expect((await handleRequest(get(cssNuevo), d)).headers.get("X-Tienda-Cache")).toBe("HIT");
     expect(odoo.forward).not.toHaveBeenCalled();
   });
 
@@ -713,7 +734,7 @@ describe("invalidación (aviso de Odoo)", () => {
     vi.advanceTimersByTime(10);
     odoo.estado.precio = 30;
     const res = await handleRequest(get("/shop/category/salas-3"), d);
-    expect(res.headers.get("X-Dcasa-Cache")).toBe("MISS");
+    expect(res.headers.get("X-Tienda-Cache")).toBe("MISS");
     expect(await res.text()).toContain("$30.00");
     await terminar();
     expect(almacen.datos.get(clavePagina(HOST, "/shop/category/salas-3"))!.texto).toContain("$30.00");
@@ -728,11 +749,11 @@ describe("invalidación (aviso de Odoo)", () => {
     vi.setSystemTime(1_000_000 + FRESCA_MS + 1);
     odoo.estado.precio = 11;
     const vieja = await handleRequest(get("/"), d);
-    expect(vieja.headers.get("X-Dcasa-Cache")).toBe("STALE");
+    expect(vieja.headers.get("X-Tienda-Cache")).toBe("STALE");
     expect(await vieja.text()).toContain("$10.00");
     await terminar();
     const nueva = await handleRequest(get("/"), d);
-    expect(nueva.headers.get("X-Dcasa-Cache")).toBe("HIT");
+    expect(nueva.headers.get("X-Tienda-Cache")).toBe("HIT");
     expect(await nueva.text()).toContain("$11.00");
   });
 
@@ -765,9 +786,9 @@ describe("apagada, sin token o con KV caído: todo a Odoo como siempre", () => {
     const { d, almacen } = deps();
     const apagada = { ...d, tienda: { activa: false, almacen, token: TOKEN } };
     const res = await handleRequest(get("/"), apagada);
-    expect(res.headers.get("X-Dcasa-Cache")).toBeNull();
+    expect(res.headers.get("X-Tienda-Cache")).toBeNull();
     expect(res.headers.get("Set-Cookie")).toContain("session_id");
-    expect((await handleRequest(get(CSS, { headers: { Cookie: "session_id=v" } }), apagada)).headers.get("X-Dcasa-Cache")).toBeNull();
+    expect((await handleRequest(get(CSS, { headers: { Cookie: "session_id=v" } }), apagada)).headers.get("X-Tienda-Cache")).toBeNull();
     expect(almacen.datos.size).toBe(0);
   });
 
@@ -796,14 +817,14 @@ describe("apagada, sin token o con KV caído: todo a Odoo como siempre", () => {
 
 describe("staging: noindex en todo", () => {
   it("X-Robots-Tag en páginas guardadas, de Odoo, 404 y redirecciones", async () => {
-    const { d, terminar } = deps({ entorno: "staging", canonicalHost: "staging.tommalo.example" });
+    const { d, terminar } = deps({ entorno: "staging", canonicalHost: "staging.midapty.example" });
     for (const url of [
-      "https://staging.tommalo.example/",
-      "https://staging.tommalo.example/",
-      "https://staging.tommalo.example/shop/cart",
-      "https://staging.tommalo.example/web/database/manager",
-      "https://www.staging.tommalo.example/shop",
-      "https://staging.tommalo.example/__edge/health",
+      "https://staging.midapty.example/",
+      "https://staging.midapty.example/",
+      "https://staging.midapty.example/shop/cart",
+      "https://staging.midapty.example/web/database/manager",
+      "https://www.staging.midapty.example/shop",
+      "https://staging.midapty.example/__edge/health",
     ]) {
       const res = await handleRequest(new Request(url), d);
       expect(res.headers.get("X-Robots-Tag"), url).toBe("noindex, nofollow");

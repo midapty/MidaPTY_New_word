@@ -95,10 +95,10 @@ class TestLayout(CorreoCase):
         (logo,) = html.fromstring(self.cuerpo()).iter('img')
         self.assertEqual(logo.get('src'), 'http://localhost:8069/dcasa_base/static/img/logo_correo.png')
         # Producción: la dirección pública del sitio, aunque web.base.url fuera una local.
-        website.domain = 'https://tommalo.example'
+        website.domain = 'https://midapty.example'
         (logo,) = html.fromstring(self.cuerpo(self.beto)).iter('img')
-        self.assertEqual(logo.get('src'), 'https://tommalo.example/dcasa_base/static/img/logo_correo.png')
-        self.assertEqual(logo.get('alt'), 'Tommalo', 'el nombre de la empresa')
+        self.assertEqual(logo.get('src'), 'https://midapty.example/dcasa_base/static/img/logo_correo.png')
+        self.assertEqual(logo.get('alt'), 'Mi negocio', 'el nombre de la empresa')
 
     def test_el_pie_corto_sale_de_la_empresa_y_del_sitio(self):
         website = self.env['website'].search([], order='sequence, id', limit=1)

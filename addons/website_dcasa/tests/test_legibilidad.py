@@ -301,7 +301,7 @@ class TestLegibilidadBurbuja(ChromeMovilCase):
     def test_el_boton_del_hero_no_pega_con_la_burbuja(self):
         # En la plantilla de origen el botón de WhatsApp del hero quedaba a 8 px de la burbuja, al lado: se medía su
         # orilla derecha.
-        # El de Tommalo es una pastilla a lo ancho (como en tommalo.example), arriba de la burbuja: lo que se exige es
+        # El de Tommalo es una pastilla a lo ancho (como en midapty.example), arriba de la burbuja: lo que se exige es
         # que entre los dos queden 16 px o más (por el lado o por arriba), es decir, que no se toquen.
         aire = 16
         for ancho in (390, 430):

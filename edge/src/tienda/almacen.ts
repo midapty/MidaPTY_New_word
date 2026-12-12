@@ -37,9 +37,9 @@ export const CLAVE_INVALIDADO = "invalidado";
  * guardarlo: Odoo no guarda sesión ni pone cookies). Respuesta: `anonimo` si Odoo certifica que la
  * página la dibujó para un visitante anónimo. Sin esa marca, la página no se guarda.
  */
-export const CABECERA_BORDE = "X-Dcasa-Borde";
+export const CABECERA_BORDE = "X-Tienda-Borde";
 
-export const USER_AGENT_RELLENO = "dcasa-borde/1 (+cache de paginas)";
+export const USER_AGENT_RELLENO = "tienda-borde/1 (+cache de paginas)";
 
 /** KV borra la página si nadie la pidió en este tiempo (no hace falta borrar nada a mano). */
 export const TTL_PAGINA_S = 7 * 24 * 60 * 60;

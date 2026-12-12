@@ -290,7 +290,7 @@ export function crearPuertaInstagram(op: OpcionesMeta = {}): PuertaInstagram {
         const s = await leerGuardado<Suscripcion>(env, llavero, CLAVE_SUSCRIPCION);
         if (s && t - s.ts < VIGENCIA_SUSCRIPCION_MS) {
           local.suscripcion = s.estado;
-          if (s.estado === "no") problemas.push("Meta no tiene la app suscrita a los mensajes de la cuenta de Instagram (sin «messages»): en Meta, al lado de @tommalo_prueba, enciende «Webhook subscription»");
+          if (s.estado === "no") problemas.push("Meta no tiene la app suscrita a los mensajes de la cuenta de Instagram (sin «messages»): en Meta, al lado de @midapty_prueba, enciende «Webhook subscription»");
         }
       }
       const a = await leerGuardado<Ajenos>(env, llavero, CLAVE_AJENOS);

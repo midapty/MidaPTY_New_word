@@ -55,7 +55,7 @@
     font-weight: 600;
     text-decoration: none !important;
 
-    .fa { font-size: 1.15rem; }
+    .o_dcasa_ico { width: 22px; height: 22px; }
     // Estando en el Inicio: relleno con el tinte claro, para que se lea «aquí estás».
     &.o_activa { background: var(--dc-azul-100); }
     &:focus-visible { outline: none; box-shadow: var(--dc-foco); }
@@ -82,7 +82,7 @@
     font-size: .95rem;
     text-align: left;
 
-    .fa { color: var(--dc-tinta-3); }
+    .o_dcasa_ico { color: var(--dc-tinta-3); }
     &:focus-visible { outline: none; box-shadow: var(--dc-foco); }
 }
 
@@ -109,6 +109,8 @@
     text-decoration: none !important;
 
     > span { min-width: 0; overflow-wrap: anywhere; }
+    > .o_dcasa_ico { width: 22px; height: 22px; color: var(--dc-tinta-3); }
+    .o_dcasa_cajon_item.o_activa > .o_dcasa_cajon_fila > & > .o_dcasa_ico { color: var(--dc-tinta); }
     .o_dcasa_cajon_item.o_activa > .o_dcasa_cajon_fila > & { color: var(--dc-azul-700) !important; }
     &:focus-visible { outline: none; box-shadow: var(--dc-foco); }
 }
@@ -145,8 +147,8 @@
         background: var(--dc-linea-fuerte);
     }
 
-    .fa { transition: transform var(--dc-transicion); }
-    &[aria-expanded="true"] .fa { transform: rotate(180deg); }
+    .o_dcasa_ico { transition: transform var(--dc-transicion); }
+    &[aria-expanded="true"] .o_dcasa_ico { transform: rotate(180deg); }
     &:focus-visible { outline: none; box-shadow: var(--dc-foco); }
 }
 
@@ -188,11 +190,11 @@
     color: var(--dc-tinta) !important;
     font-weight: 600;
 
-    .fa { color: var(--dc-tinta-3); transition: transform var(--dc-transicion); }
-    &[aria-expanded="true"] .fa { transform: rotate(180deg); }
+    .o_dcasa_ico { color: var(--dc-tinta-3); transition: transform var(--dc-transicion); }
+    &[aria-expanded="true"] .o_dcasa_ico { transform: rotate(180deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .o_dcasa_cajon_flecha .fa,
-    .o_dcasa_cajon_grupo_btn .fa { transition: none; }
+    .o_dcasa_cajon_flecha .o_dcasa_ico,
+    .o_dcasa_cajon_grupo_btn .o_dcasa_ico { transition: none; }
 }

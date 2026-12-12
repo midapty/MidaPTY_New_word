@@ -10,20 +10,20 @@
          visitantes: sirven también con la página guardada en el borde.
          =================================================================== -->
 
-    <template id="layout_meta_pixel" inherit_id="website.layout" name="Tommalo Meta: píxel (atributo del layout)">
+    <template id="layout_meta_pixel" inherit_id="website.layout" name="dcasa Meta: píxel (atributo del layout)">
         <xpath expr="//div[@id='wrapwrap']" position="attributes">
             <attribute name="t-att-data-dcasa-meta-pixel">website._dcasa_meta_pixel_html() if website else None</attribute>
         </xpath>
         <!-- Páginas con datos de la persona en la dirección o a la vista (cuenta, portal con access_token, inicio de
              sesión, dirección del checkout, búsqueda con un correo o un celular): sin píxel y, con el píxel encendido,
-             la página siguiente solo recibe «vino de tommalo.example», nunca esa dirección (website._dcasa_meta_referer_corto). -->
+             la página siguiente solo recibe «vino de midapty.example», nunca esa dirección (website._dcasa_meta_referer_corto). -->
         <xpath expr="//head/*[1]" position="before">
             <meta t-if="website and website._dcasa_meta_referer_corto()" name="referrer" content="origin"/>
         </xpath>
     </template>
 
     <!-- Ficha: ViewContent con el id de la variante mostrada, el precio de la página (sin ITBMS) y la moneda. -->
-    <template id="ficha_meta" inherit_id="website_sale.product" name="Tommalo Meta: datos de la ficha">
+    <template id="ficha_meta" inherit_id="website_sale.product" name="dcasa Meta: datos de la ficha">
         <xpath expr="//section[@id='product_detail']" position="attributes">
             <attribute name="t-att">website._dcasa_meta_ficha(combination_info)</attribute>
         </xpath>
@@ -31,7 +31,7 @@
 
     <!-- «Agregar» de un clic de la portada (formulario /dcasa/carrito/agregar): el id de la variante que el
          formulario agrega (la única del producto), para AddToCart. -->
-    <template id="tarjeta_meta" inherit_id="website_dcasa.tarjeta_producto" name="Tommalo Meta: id en la tarjeta">
+    <template id="tarjeta_meta" inherit_id="website_dcasa.tarjeta_producto" name="dcasa Meta: id en la tarjeta">
         <xpath expr="//form[@action='/dcasa/carrito/agregar']" position="before">
             <t t-set="dcasa_meta_activo" t-value="bool(item['directo'] and website._dcasa_meta_pixel_html())"/>
         </xpath>
@@ -43,7 +43,7 @@
     </template>
 
     <!-- Lo mismo en las tarjetas de Black Weekend (la variante destacada). -->
-    <template id="tarjeta_bw_meta" inherit_id="website_dcasa.tarjeta_black_weekend" name="Tommalo Meta: id en Black Weekend">
+    <template id="tarjeta_bw_meta" inherit_id="website_dcasa.tarjeta_black_weekend" name="dcasa Meta: id en Black Weekend">
         <xpath expr="//form[@action='/dcasa/carrito/agregar']" position="before">
             <t t-set="dcasa_meta_activo" t-value="bool(item['directo'] and website._dcasa_meta_pixel_html())"/>
         </xpath>
@@ -56,7 +56,7 @@
 
     <!-- Checkout: InitiateCheckout (ids, cantidad y valor sin ITBMS) y la casilla B, desmarcada, solo con
          «Ventas de la web» encendido. El texto de la casilla es un borrador para el abogado (diseño §9.3). -->
-    <template id="checkout_meta" inherit_id="website_sale.checkout" name="Tommalo Meta: checkout">
+    <template id="checkout_meta" inherit_id="website_sale.checkout" name="dcasa Meta: checkout">
         <xpath expr="//div[@id='shop_checkout']" position="inside">
             <script t-if="dcasa_meta_datos" type="application/json" id="dcasa-meta-datos" t-out="dcasa_meta_datos"/>
             <div t-if="dcasa_meta_casilla" class="form-check mt-3 o_dcasa_meta_casilla">
@@ -73,7 +73,7 @@
 
     <!-- Confirmación: AddPaymentInfo. El píxel NUNCA manda Purchase: la compra la reporta el servidor cuando la
          factura queda pagada. -->
-    <template id="confirmacion_meta" inherit_id="website_sale.confirmation" name="Tommalo Meta: confirmación">
+    <template id="confirmacion_meta" inherit_id="website_sale.confirmation" name="dcasa Meta: confirmación">
         <xpath expr="//t[@t-set='tx_sudo']" position="after">
             <script t-if="dcasa_meta_datos" type="application/json" id="dcasa-meta-datos" t-out="dcasa_meta_datos"/>
         </xpath>
@@ -84,7 +84,7 @@
          naranja con letra navy y «Solo las necesarias» de contorno, del mismo tamaño. Solo aparece con el aviso encendido (lo enciende el píxel). Lo de Meta se dice en TODAS las páginas
          cuando el píxel del sitio de verdad se dibuja (en staging, por ejemplo, no): también en las páginas sin píxel
          (la cuenta, la dirección), porque lo que la persona acepta ahí vale para las demás. -->
-    <template id="aviso_cookies_meta" inherit_id="website.cookies_bar" name="Tommalo Meta: aviso de cookies">
+    <template id="aviso_cookies_meta" inherit_id="website.cookies_bar" name="dcasa Meta: aviso de cookies">
         <xpath expr="//div[@id='website_cookies_bar']" position="attributes">
             <attribute name="class" add="o_dcasa_aviso_cookies" separator=" "/>
         </xpath>
@@ -106,7 +106,7 @@
     </template>
 
     <!-- Pie: «Preferencias de cookies» borra la elección y vuelve a abrir el aviso (sin JS, lleva a la política). -->
-    <template id="pie_preferencias_cookies" inherit_id="website_dcasa.footer_dcasa" name="Tommalo Meta: preferencias de cookies">
+    <template id="pie_preferencias_cookies" inherit_id="website_dcasa.footer_dcasa" name="dcasa Meta: preferencias de cookies">
         <xpath expr="//a[@href='/terminos']/.." position="after">
             <li t-if="website and website.cookies_bar">
                 <a href="/privacidad#cookies" class="o_dcasa_cookies_preferencias">Preferencias de cookies</a>

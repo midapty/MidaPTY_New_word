@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Los botones del pedido, en UN solo encabezado (junto a los de Odoo y los de los otros módulos):
+         * Los de Odoo que estos botones reemplazan se esconden: «Cancelar» (lo reemplaza «Cancelar pedido», que sirve en
+           borrador, enviada y confirmada) y «Crear factura» (lo reemplaza el nuestro, que también pide confirmación y
+           crea la factura en borrador). «Crear factura» del anticipo (pedido sin nada por facturar) no se toca.
+         * A la vista quedan los de todos los días (Confirmar, Enviar por WhatsApp, Crear factura, Marcar como pagado,
+           Ruta del chofer…); lo de menos uso va en el menú «Acciones» (clase `o_dcasa_en_acciones`, js/acciones_encabezado.js):
+           Devolver al stock, Reembolsar, Duplicar, Cancelar pedido, Vista previa, Imprimir y lo que Odoo trae de reserva.
+         Se agregan con xpath al «header», que existe en el formulario del pedido. -->
+    <record id="view_order_form_dcasa_botones" model="ir.ui.view">
+        <field name="name">sale.order.form.dcasa.botones</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <!-- Lo que estos botones reemplazan -->
+            <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/button[@id='create_invoice']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- Lo de menos uso, al menú «Acciones» -->
+            <xpath expr="//header/button[@name='action_preview_sale_order']" position="attributes">
+                <attribute name="class" add="o_dcasa_en_acciones" separator=" "/>
+            </xpath>
+            <xpath expr="//header/button[@name='sale.action_report_saleorder']" position="attributes">
+                <attribute name="class" add="o_dcasa_en_acciones" separator=" "/>
+            </xpath>
+            <xpath expr="//header/button[@id='quotation_send']" position="attributes">
+                <attribute name="class" add="o_dcasa_en_acciones" separator=" "/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_unlock']" position="attributes">
+                <attribute name="class" add="o_dcasa_en_acciones" separator=" "/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_draft']" position="attributes">
+                <attribute name="class" add="o_dcasa_en_acciones" separator=" "/>
+            </xpath>
+            <xpath expr="//header/button[@name='payment_action_void']" position="attributes">
+                <attribute name="class" add="o_dcasa_en_acciones" separator=" "/>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <field name="dcasa_hay_entrega_hecha" invisible="1"/>
+                <field name="dcasa_por_cobrar" invisible="1"/>
+                <field name="dcasa_reembolso_por_hacer" invisible="1"/>
+                <button string="Crear factura" name="action_dcasa_crear_factura" type="object" id="dcasa_crear_factura"
+                        invisible="state != 'sale' or invoice_status != 'to invoice'"
+                        confirm="Se crea la factura en borrador con todo lo pendiente. No se publica todavía."
+                        groups="sales_team.group_sale_salesman"/>
+                <button string="Marcar como pagado" name="action_dcasa_marcar_pagado" type="object"
+                        id="dcasa_marcar_pagado" invisible="state != 'sale' or dcasa_por_cobrar &lt;= 0"
+                        groups="dcasa_base.group_caja,account.group_account_user,base.group_system"/>
+                <button string="Devolver al stock" name="action_dcasa_devolver_stock" type="object"
+                        id="dcasa_devolver_stock" class="o_dcasa_en_acciones" invisible="state not in ('sale', 'cancel') or not dcasa_hay_entrega_hecha"
+                        groups="stock.group_stock_user"/>
+                <button string="Reembolsar" name="action_dcasa_reembolsar" type="object" id="dcasa_reembolsar"
+                        class="o_dcasa_en_acciones" invisible="state not in ('sale', 'cancel')"
+                        groups="dcasa_base.group_gerencia,base.group_system"/>
+                <button string="Ya devolví el dinero" name="action_dcasa_registrar_devuelto" type="object"
+                        id="dcasa_registrar_devuelto" class="btn-warning" invisible="dcasa_reembolso_por_hacer &lt;= 0"
+                        groups="dcasa_base.group_gerencia,base.group_system"/>
+                <button string="Duplicar" name="action_dcasa_duplicar" type="object" id="dcasa_duplicar"
+                        class="o_dcasa_en_acciones" invisible="not id" groups="sales_team.group_sale_salesman"
+                        confirm="Se crea un pedido nuevo en borrador con las mismas líneas, sin cobros, facturas ni entregas."/>
+                <button string="Cancelar pedido" name="action_dcasa_cancelar_pedido" type="object"
+                        id="dcasa_cancelar_pedido" class="o_dcasa_en_acciones" invisible="state not in ('draft', 'sent', 'sale') or not id"
+                        groups="sales_team.group_sale_salesman"/>
+            </xpath>
+            <xpath expr="//header" position="after">
+                <div class="alert alert-warning mb-0" role="alert" name="dcasa_aviso_reembolso"
+                     invisible="dcasa_reembolso_por_hacer &lt;= 0">
+                    <strong>Reembolso pendiente:</strong>
+                    <field name="dcasa_reembolso_por_hacer" readonly="1" nolabel="1"/>
+                    ya se le deben al cliente. Gerencia los devuelve y los marca con «Ya devolví el dinero».
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

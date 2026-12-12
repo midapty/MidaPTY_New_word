@@ -98,7 +98,7 @@ class TestFormularioSinChat(WebCase):
         self.assertEqual((envio['canal'], envio['id_externo']), ('whatsapp_qr', '50761003001'))
         self.assertNotIn('BAJA', envio['texto'])
         asiento = self.env['dcasa.primer.contacto'].search([('partner_id', '=', caso.partner_id.id)])
-        self.assertIn('sitio web de D\'CASA', asiento.base_legal)
+        self.assertIn('en el sitio web (formulario', asiento.base_legal)
         self.assertEqual(caso.etapa, 'contactado')
 
     def test_pasa_con_una_ficha_que_ya_existia_sin_duplicarla(self):
@@ -225,7 +225,7 @@ class TestFormularioSinChat(WebCase):
         self.assertIn(caso.id, [c['id'] for c in cola['casos']])
         self.arma_la_lista()
         linea = self.env['dcasa.za.lote.linea'].sudo().search([('caso_id', '=', caso.id)])
-        self.assertTrue(linea.texto.startswith("Hola Rosa, soy del equipo de D'CASA."), linea.texto)
+        self.assertTrue(linea.texto.startswith("Hola Rosa, soy del equipo de Mi negocio."), linea.texto)
 
     def arma_la_lista(self):
         self.Sofia.sudo()._despues_de_la_manana(None)

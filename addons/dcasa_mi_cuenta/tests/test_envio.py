@@ -408,7 +408,7 @@ class TestEnvioEnMiCuenta(MiCuentaComun, HttpCase):
         self.pagar_completo()
         self.entrega(self.pedido, 'tomada')   # la de la socia
         usuario = self.usuario_de_la_tienda('mc_tienda_envio')
-        suyo = self._pedido(usuario.partner_id, [(self.sofa, 1)])
+        suyo = self._pedido(usuario.partner_id, [(self.crema, 1)])
         suyo.action_confirm()
         suya = suyo._create_invoices()
         suya.action_post()

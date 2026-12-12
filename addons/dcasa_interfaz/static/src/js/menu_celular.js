@@ -1,21 +1,22 @@
 /**
- * El menú del celular: UNA sola lista con todo.
+ * El menú del celular: UNA sola lista con todo, la misma de la barra lateral de la computadora.
  *
- * Odoo trae en el celular un menú de dos caras: al tocar las tres rayas muestra las secciones de la app abierta y, con
- * el botón «Todas las aplicaciones», la lista de apps. En el Inicio (que no tiene secciones) esa primera cara salía
- * vacía, solo con la palabra «Inicio», y no había nada que tocar: parecía una subcarpeta sin salida (reporte de la dueña
- * del 2026-11-11).
+ * Se abre con las tres rayas de arriba o con «Más» de la barra de abajo (barra_inferior.js). Muestra los mismos grupos
+ * con sus íconos (Inicio, Pedidos, Envíos, Productos… y abajo Guía, Brian y Ajustes) y, debajo del grupo donde se está,
+ * sus secciones. Tocar un grupo abre su primera pantalla y cierra el menú; la flecha de la derecha despliega sus
+ * secciones sin salir de donde se está. Arriba, siempre a la vista aunque la lista se deslice, quedan «Inicio» y
+ * «Buscar». (Odoo trae en el celular un menú de dos caras que en el Inicio salía vacío: reporte de la dueña del
+ * 2026-11-11; por eso aquí es una sola lista.)
  *
- * Aquí el cajón muestra siempre lo mismo que la barra lateral de la computadora (barra_lateral.js), con sus mismas
- * reglas: todas las aplicaciones, y debajo de la que está abierta, sus secciones. Tocar una aplicación la abre y cierra
- * el menú; la flecha de la derecha despliega sus secciones sin salir de donde se está. Arriba, siempre a la vista
- * aunque la lista se deslice, quedan «Inicio» y «Buscar». Nada más que aprender.
+ * Lo que usa de Odoo (contrato): `NavBar.components`, la plantilla `web.NavBar.AppsMenu.Sidebar` y, para abrirlo desde
+ * la barra de abajo, `NavBar._openAppMenuSidebar` (por el bus: evento DCASA:ABRIR_MENU).
  */
 import { onMounted, useRef, useState } from "@odoo/owl";
+import { patch } from "@web/core/utils/patch";
+import { useBus } from "@web/core/utils/hooks";
 import { NavBar } from "@web/webclient/navbar/navbar";
 import { DcasaBarraLateral } from "./barra_lateral";
-
-const MENU_DEL_INICIO = "dcasa_interfaz.menu_dcasa_inicio";
+import { esElInicio } from "./panel";
 
 export class DcasaMenuCelular extends DcasaBarraLateral {
     static template = "dcasa_interfaz.MenuCelular";
@@ -44,26 +45,31 @@ export class DcasaMenuCelular extends DcasaBarraLateral {
 
     /** El Inicio va aparte, fijo arriba: es a donde más se vuelve y no debe quedar escondido al deslizar la lista. */
     get inicio() {
-        return this.apps.find((app) => app.xmlid === MENU_DEL_INICIO) || null;
+        const grupo = this.panel.grupos.find((g) => esElInicio(g.entradas[0]));
+        return grupo ? grupo.entradas[0] : null;
     }
 
-    get otrasApps() {
-        return this.apps.filter((app) => app.xmlid !== MENU_DEL_INICIO);
+    get grupos() {
+        return this.panel.grupos.filter((g) => !esElInicio(g.entradas[0]));
     }
 
-    estaDesplegada(app) {
-        const elegida = this.cajon.desplegada;
-        return elegida === undefined ? this.esAppActual(app) : elegida === app.id;
+    estaDesplegado(grupo) {
+        const elegido = this.cajon.desplegada;
+        return elegido === undefined ? this.esGrupoActual(grupo) : elegido === grupo.clave;
     }
 
-    /** La flecha: muestra u oculta las secciones de una aplicación, sin abrirla. Solo una a la vez. */
-    desplegar(app) {
-        this.cajon.desplegada = this.estaDesplegada(app) ? null : app.id;
+    /** La flecha: muestra u oculta las secciones de un grupo, sin abrirlo. Solo uno a la vez. */
+    desplegar(grupo) {
+        this.cajon.desplegada = this.estaDesplegado(grupo) ? null : grupo.clave;
     }
 
-    /** Tocar una aplicación la abre (su pantalla principal) y cierra el menú. */
-    elegirApp(app, ev) {
-        this.abrir(app, ev);
+    /** Tocar un grupo abre su pantalla principal y cierra el menú. */
+    elegirGrupo(grupo, ev) {
+        this.elegirEntrada(grupo.entradas[0], ev);
+    }
+
+    elegirEntrada(entrada, ev) {
+        this.abrir(entrada.menu, ev);
         // Entrar a una app no elige una sección: se marca la que corresponda a su pantalla.
         this.state.elegido = null;
     }
@@ -83,3 +89,11 @@ export class DcasaMenuCelular extends DcasaBarraLateral {
 }
 
 NavBar.components = { ...NavBar.components, DcasaMenuCelular };
+
+// La barra de abajo (y quien lo pida) abre el menú sin tocar las tres rayas.
+patch(NavBar.prototype, {
+    setup() {
+        super.setup(...arguments);
+        useBus(this.env.bus, "DCASA:ABRIR_MENU", () => this._openAppMenuSidebar());
+    },
+});

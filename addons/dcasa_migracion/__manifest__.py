@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Cargar datos del sistema anterior",
+    'name': "Cargar datos del sistema anterior",
     'summary': "Carga única de clientes, proveedores, productos, existencias y precios exportados por la receta",
     'description': """
 Carga única de lo que sale de la receta de migración (Cowork) al ERP nuevo:
@@ -18,8 +18,7 @@ Carga única de lo que sale de la receta de migración (Cowork) al ERP nuevo:
 """,
     'version': '19.0.1.1.0',
     'category': 'Hidden',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'dcasa_contactos', 'dcasa_catalogo'],
     'data': [

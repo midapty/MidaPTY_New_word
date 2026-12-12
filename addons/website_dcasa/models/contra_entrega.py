@@ -264,6 +264,15 @@ class SaleOrder(models.Model):
         orden = self.sudo()
         return max(orden.currency_id.round(orden.amount_total - orden._dcasa_ya_cobrado()), 0.0)
 
+    def _dcasa_monto_a_cobrar_ahora(self, excepto=None):
+        """Lo que una transacción de pasarela (Tilopay, Yappy) debe cobrar AHORA por este pedido. La ÚNICA función de
+        cifras que ellas miran: de fábrica es el total del pedido (el pago completo, como siempre). ``excepto`` es la
+        transacción que se está revisando (no cuenta como ya pagada). ``dcasa_abono_precio`` la cambia para el pedido
+        con abono (el abono congelado y luego el saldo). Quien la sobrescriba NO debe debilitar nada: el monto de la
+        transacción tiene que ser EXACTAMENTE el que devuelve esta función."""
+        self.ensure_one()
+        return self.amount_total
+
     def _dcasa_cobrar_texto(self):
         """«Cobrar al entregar: $ 25.00» para la nota de entrega y la página del motorizado, o ``''`` si el pedido no es
         contra entrega (o no hay nada por cobrar)."""
@@ -283,8 +292,9 @@ class SaleOrder(models.Model):
         self.ensure_one()
         return ''
 
-    def _dcasa_contra_entrega_motivo(self):
-        """``''`` si el pedido puede pagarse contra entrega; si no, por qué no (en palabras sencillas)."""
+    def _dcasa_contra_entrega_motivo(self, monto=None):
+        """``''`` si el pedido puede pagarse contra entrega; si no, por qué no (en palabras sencillas). ``monto`` es lo
+        que se cobraría al entregar (el tope se compara con él): de fábrica el total; con abono, el SALDO."""
         self.ensure_one()
         orden = self.sudo()
         if orden.state not in ('draft', 'sent'):
@@ -298,7 +308,8 @@ class SaleOrder(models.Model):
         if moneda.compare_amounts(orden.amount_total, 0) <= 0:
             return self.env._('El pedido no tiene nada que cobrar.')
         tope = tope_de_contra_entrega(self.env)
-        if tope and moneda.compare_amounts(orden.amount_total, tope) > 0:
+        por_cobrar = orden.amount_total if monto is None else monto
+        if tope and moneda.compare_amounts(por_cobrar, tope) > 0:
             return self.env._('El pago contra entrega tiene un monto máximo de %(simbolo)s %(tope).2f.',
                               simbolo=moneda.symbol or '$', tope=tope)
         return orden._dcasa_contra_entrega_falta_ubicacion()
@@ -459,6 +470,9 @@ class SaleOrder(models.Model):
                 orden._dcasa_ce_escribir(dcasa_contra_entrega=False, dcasa_contra_entrega_por_confirmar=False)
 
     def action_confirm(self):
+        # Quien confirma tiene que poder escribir el pedido: se comprueba ANTES de la revalidación, que cancela pagos y
+        # quita marcas con sudo (si no, esa parte correría para cualquiera y solo Odoo, más abajo, lo frenaría).
+        self.check_access('write')
         # Antes del super: Odoo pone el pedido en «sale» ANTES de llamar a ``_action_confirm``.
         self._dcasa_contra_entrega_revalidar()
         return super().action_confirm()
@@ -485,6 +499,9 @@ class StockPicking(models.Model):
                     'contra entrega» en el pedido antes de despachar.', orden.name))
 
     def button_validate(self):
+        # El permiso primero: el aviso de abajo nombra el pedido (se lee con sudo) y no es para quien no puede tocar
+        # esta entrega.
+        self.check_access('write')
         self._dcasa_exigir_contra_entrega_confirmada()
         return super().button_validate()
 

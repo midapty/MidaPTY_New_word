@@ -1,5 +1,5 @@
 // Cliente de Odoo (docs/JUAN.md → «Worker → Odoo»). Va por el service binding `DCASA`
-// hacia el Worker `tommalo`, que reenvía a Odoo; las rutas /dcasa/juan/** no existen en internet.
+// hacia el Worker `midapty`, que reenvía a Odoo; las rutas /dcasa/juan/** no existen en internet.
 // Odoo duerme tras 30 min sin tráfico (≈10 s para despertar; hasta 7 min tras un despliegue):
 // por eso hay plazos largos y reintentos en lo que se puede repetir sin riesgo.
 

@@ -21,6 +21,7 @@ otra: cada propuesta se lee con el chat de SU cliente.
 import logging
 
 from odoo import api, fields, models
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.exceptions import UserError
 from odoo.tools import SQL
 
@@ -91,7 +92,8 @@ class SofiaPropuestaRedaccion(models.Model):
         valores = (self.datos or {}).get('valores') or {}
         partes = []
         if firma:
-            partes.append(self.env._('Escribe %s, de Tommalo.', firma))
+            partes.append(self.env._('Escribe %(firma)s, de %(negocio)s.',
+                                     firma=firma, negocio=nombre_del_negocio(self.env)))
         if self.tipo == 'vence':
             partes.append(self.env._('Su cotización está por vencer.'))
         elif self.tipo == 'seguir_qr':

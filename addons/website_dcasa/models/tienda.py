@@ -205,9 +205,9 @@ class Website(models.Model):
         estandar = self.env.ref('delivery.free_delivery_carrier', raise_if_not_found=False)
         if estandar:
             estandar.write({'active': False, 'is_published': False})
-        producto = self.env['product.product'].sudo().search([('default_code', '=', 'DCASA-ENTREGA')], limit=1) \
+        producto = self.env['product.product'].sudo().search([('default_code', '=', 'MID-ENTREGA')], limit=1) \
             or self.env['product.product'].sudo().create({
-                'name': 'Entrega', 'default_code': 'DCASA-ENTREGA', 'type': 'service',
+                'name': 'Entrega', 'default_code': 'MID-ENTREGA', 'type': 'service',
                 'list_price': 0, 'sale_ok': False, 'purchase_ok': False, 'taxes_id': [(5, 0, 0)],
             })
         self._dcasa_renombrar_entregas()

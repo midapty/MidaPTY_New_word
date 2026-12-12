@@ -366,7 +366,7 @@
     "revisar",
     "entrega"
    ],
-   "nota": "El cobro del chofer nace apagado: se enciende en Ajustes › Ventas › «Cobrar contra entrega con Yappy o tarjeta»."
+   "nota": "El cobro del chofer nace apagado: se enciende en Ajustes › Pedidos › «Cobrar contra entrega con Yappy o tarjeta»."
   },
   {
    "id": "cobrar-cliente",
@@ -556,7 +556,7 @@
      "texto": "Si el cliente no recibió el pedido, toca «No se entregó» en el pedido: se anula y las existencias vuelven. Si la entrega ya salió, haz una devolución en lugar de anularlo."
     }
    ],
-   "nota": "El monto a cobrar sale del pedido (productos, envío e ITBMS menos lo ya cobrado): si cambias el envío, el monto cambia solo. Quién cobra, cómo se rinde el efectivo y el monto máximo lo decide Tommalo.",
+   "nota": "El monto a cobrar sale del pedido (productos, envío e ITBMS menos lo ya cobrado): si cambias el envío, el monto cambia solo. Quién cobra, cómo se rinde el efectivo y el monto máximo lo decide el negocio.",
    "palabras": [
     "contra entrega",
     "pago al recibir",
@@ -566,6 +566,41 @@
     "no se entrego",
     "rechazo",
     "contraentrega"
+   ]
+  },
+  {
+   "id": "abono-minimo-por-precio",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Decidir cuánto se pide de entrada según el precio del producto",
+   "logras": "Una tabla de rangos de precio con el abono mínimo de cada uno. Con la tabla encendida, el cliente puede elegir «Reservar con abono» y paga hoy solo el abono; el resto lo paga al recibir.",
+   "destino": {
+    "menu": "dcasa_abono_precio.menu_dcasa_abono_ajustes"
+   },
+   "pasos": [
+    {
+     "texto": "Abre la tabla del abono. Nace vacía: sin rangos solo se paga completo.",
+     "destino": {
+      "menu": "dcasa_abono_precio.menu_dcasa_abono_ajustes"
+     }
+    },
+    {
+     "texto": "Escribe cada rango: precio desde, precio hasta y el abono mínimo. Los rangos no se pueden cruzar y el abono tiene que ser menor que el precio inicial del rango."
+    },
+    {
+     "texto": "Escribe las condiciones del abono en Ajustes (hoja de condiciones). Sin condiciones escritas no aparece el botón de abono."
+    },
+    {
+     "texto": "Toca «Guardar». Cada cambio queda como una versión nueva y no cambia los pedidos que ya eligieron abono."
+    }
+   ],
+   "nota": "Las cifras de los rangos, el texto de las condiciones y los días de despacho los decide la dueña de la tienda: el sistema no trae ninguna. Qué pasa con el abono si el cliente cancela lo decide la política escrita; el sistema no devuelve dinero solo. Cómo se declara el ITBMS del abono se confirma con el contador.",
+   "palabras": [
+    "reservar con abono",
+    "apartar con abono",
+    "abono minimo",
+    "tabla de abonos",
+    "rangos de precio"
    ]
   },
   {
@@ -584,6 +619,87 @@
    ]
   },
   {
+   "id": "pedidos-estado-y-busqueda",
+   "categoria": "vender",
+   "grupo": "Vender",
+   "titulo": "Ver todos los pedidos, saber en qué van y encontrarlos rápido",
+   "logras": "El menú «Pedidos» junta los pedidos confirmados y cancelados: los de la tienda en línea y los de mostrador (las cotizaciones están en Cotizaciones). Cada pedido muestra una sola palabra de estado (Por pagar, Abono recibido, Por enviar, En camino, Entregado, Devuelto, Reembolsado o Cancelado), cuánto se cobró, cuánto falta y qué lleva con su color o talla.",
+   "destino": {
+    "menu": "sale.menu_sale_order"
+   },
+   "pasos": [
+    {
+     "texto": "Abre Pedidos. Arriba de la lista hay pestañas ya hechas, cada una con cuántos hay: Todos, Por pagar, Abono recibido, Pagados, Por enviar, En camino, Entregados, Cancelados, Devueltos, De la web y Contra entrega.",
+     "destino": {
+      "menu": "sale.menu_sale_order"
+     }
+    },
+    {
+     "texto": "Escribe en la caja de búsqueda lo que tengas a la mano: el número del pedido o de la factura, el nombre o el teléfono del cliente, la referencia del pago o el producto (con su color o talla), y elige «Todo».",
+     "destino": null
+    },
+    {
+     "texto": "Toca «Favoritos» para usar otras vistas ya hechas (por ejemplo, Por facturar o Variantes con poco stock). Para ver la lista por estado, toca «Agrupar por» y elige «Estado».",
+     "destino": null
+    }
+   ],
+   "nota": "El estado se calcula solo de la factura, los pagos, la entrega y el abono; nadie lo escribe a mano. «Variantes con poco stock» cuenta como poco lo que la dueña decida (parámetro dcasa_pedidos.stock_bajo); si no lo escribe, solo las variantes agotadas.",
+   "palabras": [
+    "estado del pedido",
+    "buscar pedido",
+    "buscar por telefono",
+    "buscar por factura",
+    "referencia de pago",
+    "pedidos pagados por la web",
+    "por despachar",
+    "contra entrega por cobrar",
+    "con abono",
+    "vistas guardadas de pedidos",
+    "menu pedidos",
+    "pedidos por pagar",
+    "pedidos por enviar",
+    "todos los pedidos",
+    "pedidos entregados"
+   ]
+  },
+  {
+   "id": "pedido-linea-de-tiempo",
+   "categoria": "vender",
+   "grupo": "Vender",
+   "titulo": "Ver todo lo que pasó con un pedido (pago, factura y entrega)",
+   "logras": "Al abrir un pedido ves en una sola pantalla el estado, el pago, la factura y la entrega, y abajo la línea de tiempo: cuándo se creó, se pagó, se facturó, salió de bodega y qué dijo cada persona. Quien no puede ver facturas o cobros ve que pasaron, pero sin números ni montos.",
+   "destino": {
+    "menu": "sale.menu_sale_order"
+   },
+   "pasos": [
+    {
+     "texto": "Abre Pedidos y toca el pedido. Arriba salen tres tarjetas: Pago, Factura y Entrega, cada una con su estado. Toca «Abrir» en una tarjeta para ir a la factura, al pago o a la entrega.",
+     "destino": {
+      "menu": "sale.menu_sale_order"
+     }
+    },
+    {
+     "texto": "Baja hasta «Línea de tiempo»: lo más nuevo va primero. Toca «Ver todo» si hay más eventos.",
+     "destino": null
+    },
+    {
+     "texto": "Las líneas del pedido y de la factura traen la columna «Variante» (color, talla…) separada del nombre del producto.",
+     "destino": null
+    }
+   ],
+   "nota": "La línea de tiempo solo lee: no cobra, no cancela ni cambia nada. Los papeles impresos (cotización, factura, nota de entrega) no cambian.",
+   "palabras": [
+    "linea de tiempo",
+    "historial del pedido",
+    "que paso con el pedido",
+    "pedido pagado y entregado",
+    "variante en el pedido",
+    "color y talla en la factura",
+    "ver factura del pedido",
+    "ver pago del pedido"
+   ]
+  },
+  {
    "id": "devolucion-cliente",
    "categoria": "vender",
    "grupo": "Corregir",
@@ -598,10 +714,188 @@
     "cliente devuelve",
     "anular venta"
    ],
-   "nota": "Una factura ya publicada no se borra: se corrige con una nota de crédito.",
+   "nota": "Una factura ya publicada no se borra: se corrige con una nota de crédito. Desde el pedido lo más fácil es el botón «Reembolsar» (o «Cancelar pedido» si todo se anula).",
    "grupos": [
     "dcasa_base.group_gerencia",
     "base.group_system"
+   ]
+  },
+  {
+   "id": "pedido-cancelar",
+   "categoria": "vender",
+   "grupo": "Corregir",
+   "titulo": "Cancelar un pedido sin enredos",
+   "logras": "Desde el pedido tocas «Cancelar pedido»: te dice qué va a pasar (facturas, dinero y producto), pide el motivo y lo hace de una vez, dejando una nota en el pedido. Si el pedido ya tiene factura publicada o dinero cobrado, solo Gerencia lo cancela y se hace la nota de crédito.",
+   "destino": {
+    "menu": "sale.menu_sale_order"
+   },
+   "pasos": [
+    {
+     "texto": "Abre el pedido y toca «Cancelar pedido» (arriba, en el grupo de botones).",
+     "destino": {
+      "menu": "sale.menu_sale_order"
+     }
+    },
+    {
+     "texto": "Lee el resumen. Si dice que no se puede, ahí mismo explica por qué y cuál es el camino: entrega ya hecha (usa «Devolver al stock»), factura electrónica (usa «Reembolsar») o efectivo anotado (corrígelo primero).",
+     "destino": null
+    },
+    {
+     "texto": "Si hay dinero cobrado, elige «Después» (queda como «Reembolso pendiente» para Gerencia) o «Ahora» (con la referencia de dónde salió el dinero).",
+     "destino": null
+    },
+    {
+     "texto": "Escribe el motivo y toca «Confirmar cancelación».",
+     "destino": null
+    }
+   ],
+   "nota": "Una factura publicada nunca se borra: se corrige con nota de crédito. Un documento electrónico vivo ante la DGI no vuelve a borrador ni se cancela por ningún botón. Qué políticas de devolución o retención aplican lo decide la dueña con su abogado: el reembolso devuelve lo que se cobró.",
+   "palabras": [
+    "cancelar pedido",
+    "anular pedido",
+    "cancelar venta",
+    "cliente ya no lo quiere",
+    "reembolso pendiente",
+    "cancelar con cobro"
+   ]
+  },
+  {
+   "id": "pedido-devolver-stock",
+   "categoria": "vender",
+   "grupo": "Corregir",
+   "titulo": "Devolver un producto a la bodega desde el pedido",
+   "logras": "Con «Devolver al stock» eliges qué y cuánto vuelve de lo que ya salió; la bodega lo recibe y las existencias suben. Este botón no devuelve dinero: te muestra lo cobrado y, si quieres, sigues con «Reembolsar».",
+   "destino": {
+    "menu": "sale.menu_sale_order"
+   },
+   "pasos": [
+    {
+     "texto": "Abre el pedido entregado y toca «Devolver al stock».",
+     "destino": {
+      "menu": "sale.menu_sale_order"
+     }
+    },
+    {
+     "texto": "Revisa las cantidades (no pasan de lo que salió) y, si hace falta, elige dónde queda en la bodega.",
+     "destino": null
+    },
+    {
+     "texto": "Escribe el motivo y confirma. Gerencia puede marcar «Seguir con Reembolsar» para devolver el dinero enseguida.",
+     "destino": null
+    }
+   ],
+   "nota": "Un producto con lote o número de serie se devuelve desde la entrega en Inventario. A dónde va un producto dañado lo decide la dueña.",
+   "palabras": [
+    "devolver al stock",
+    "devolucion de mercancia",
+    "regresar producto",
+    "cliente devuelve producto",
+    "reabastecer"
+   ]
+  },
+  {
+   "id": "pedido-reembolsar",
+   "categoria": "vender",
+   "grupo": "Corregir",
+   "titulo": "Reembolsar un pedido (total o una parte)",
+   "logras": "Con «Reembolsar» eliges las unidades de cada línea y el sistema hace la nota de crédito con su ITBMS. Ves los dos lados: el dinero que se devuelve y el producto que vuelve a la bodega. Nunca se reembolsa más de lo cobrado, ni dos veces lo mismo.",
+   "destino": {
+    "menu": "sale.menu_sale_order"
+   },
+   "pasos": [
+    {
+     "texto": "Abre el pedido facturado y toca «Reembolsar».",
+     "destino": {
+      "menu": "sale.menu_sale_order"
+     }
+    },
+    {
+     "texto": "Escribe cuántas unidades se reembolsan de cada línea (el envío es otra línea).",
+     "destino": null
+    },
+    {
+     "texto": "Elige si el dinero sale «Ahora» (con su referencia) o queda «Después» como reembolso pendiente.",
+     "destino": null
+    },
+    {
+     "texto": "Si el producto ya salió, deja marcado que vuelve a la bodega, o confirma que se queda con el cliente.",
+     "destino": null
+    }
+   ],
+   "nota": "Solo Gerencia reembolsa. Si la factura tiene documento electrónico, esta nota de crédito es el camino correcto. Si hay efectivo anotado por el chofer, corrígelo primero.",
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ],
+   "palabras": [
+    "reembolsar",
+    "reembolso",
+    "nota de credito",
+    "devolver dinero",
+    "reembolso parcial",
+    "devolver el dinero al cliente"
+   ]
+  },
+  {
+   "id": "reembolsos-pendientes",
+   "categoria": "vender",
+   "grupo": "Corregir",
+   "titulo": "Ver y cerrar los reembolsos pendientes",
+   "logras": "La lista de dinero que ya se le debe a un cliente y todavía no salió. Cuando lo devuelves (pasarela, banco o efectivo), en el pedido tocas «Ya devolví el dinero» y escribes la referencia.",
+   "destino": {
+    "menu": "dcasa_pedidos.menu_dcasa_reembolsos"
+   },
+   "nota": "Un pedido cancelado con dinero cobrado queda aquí hasta que Gerencia confirme la devolución. Reembolsar por Tilopay o Yappy se hace en el panel de la pasarela; aquí solo se anota con su referencia.",
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ],
+   "palabras": [
+    "reembolso pendiente",
+    "dinero por devolver",
+    "ya devolvi el dinero",
+    "devoluciones pendientes"
+   ]
+  },
+  {
+   "id": "pedido-marcar-pagado",
+   "categoria": "vender",
+   "grupo": "Facturar",
+   "titulo": "Marcar un pedido como pagado",
+   "logras": "Desde el pedido tocas «Marcar como pagado», eliges dónde entró el dinero y registras el cobro de la factura. Si el pago ya llegó por Tilopay o Yappy, te lo dice y no hace nada.",
+   "destino": {
+    "menu": "sale.menu_sale_order"
+   },
+   "nota": "Lo hacen Caja y Gerencia. La factura tiene que estar publicada; si es menos de lo que falta, queda como abono.",
+   "grupos": [
+    "dcasa_base.group_caja",
+    "account.group_account_user",
+    "base.group_system"
+   ],
+   "palabras": [
+    "marcar como pagado",
+    "registrar pago",
+    "cobrar pedido",
+    "pago en efectivo",
+    "pago recibido"
+   ]
+  },
+  {
+   "id": "pedido-duplicar-facturar",
+   "categoria": "vender",
+   "grupo": "Facturar",
+   "titulo": "Duplicar un pedido o crear su factura desde el pedido",
+   "logras": "«Duplicar» arma un pedido nuevo en borrador con las mismas líneas, sin cobros, facturas ni entregas, y avisa si un precio cambió. «Crear factura» deja la factura en borrador con todo lo pendiente; publicarla es un paso aparte.",
+   "destino": {
+    "menu": "sale.menu_sale_order"
+   },
+   "nota": "La factura en borrador no vale hasta publicarla: ese paso es fiscal y no vuelve atrás.",
+   "palabras": [
+    "duplicar pedido",
+    "copiar pedido",
+    "repetir pedido",
+    "crear factura",
+    "factura en borrador"
    ]
   },
   {
@@ -633,7 +927,7 @@
     "ventas facturadas",
     "buscar factura"
    ],
-   "nota": "Con «Cada vendedora ve solo sus documentos» encendido (así viene), la vendedora ve las suyas y las que no tienen vendedora; Caja y Gerencia ven todas. La vendedora no hace facturas sueltas: hace una cotización (Ventas › Nueva cotización) y la factura sale del pedido, así Caja la encuentra para cobrar."
+   "nota": "Con «Cada vendedora ve solo sus documentos» encendido (así viene), la vendedora ve las suyas y las que no tienen vendedora; Caja y Gerencia ven todas. La vendedora no hace facturas sueltas: hace una cotización (Pedidos › Nueva cotización) y la factura sale del pedido, así Caja la encuentra para cobrar."
   },
   {
    "id": "factura-por-whatsapp",
@@ -715,7 +1009,7 @@
     "restablecer a borrador",
     "cambiar estado"
    ],
-   "nota": "Solo Gerencia pasa a borrador o anula una factura publicada (a los demás el sistema se lo niega). Si el mes ya está cerrado, primero hay que reabrirlo en «Cerrar el mes».",
+   "nota": "Solo Gerencia pasa a borrador o anula una factura publicada (a los demás el sistema se lo niega). Si el mes ya está cerrado, primero hay que reabrirlo en «Cerrar el mes». Si la factura tiene documento electrónico ante la DGI no vuelve a borrador ni se cancela: se corrige con nota de crédito.",
    "grupos": [
     "dcasa_base.group_gerencia",
     "base.group_system"
@@ -1999,7 +2293,7 @@
    "categoria": "clientes",
    "grupo": "Correo",
    "titulo": "Enviar un correo libre a los clientes (una imagen y tu texto)",
-   "logras": "En Marketing › Camila tocas «Nueva campaña» y escoges «Correo libre». Escribes el asunto y el texto como en un mensaje, subes una imagen si quieres (y dices qué se ve en ella), eliges el botón («Escríbenos por WhatsApp», un enlace a la página de Tommalo o ninguno) y a quién va. Miras «Previsualizar» en celular y computadora, te mandas una prueba y tocas «Enviar a N clientes». Sale con la marca de Tommalo y solo a quienes dijeron que sí.",
+   "logras": "En Marketing › Camila tocas «Nueva campaña» y escoges «Correo libre». Escribes el asunto y el texto como en un mensaje, subes una imagen si quieres (y dices qué se ve en ella), eliges el botón («Escríbenos por WhatsApp», un enlace a la página de la tienda o ninguno) y a quién va. Miras «Previsualizar» en celular y computadora, te mandas una prueba y tocas «Enviar a N clientes». Sale con la marca de la tienda y solo a quienes dijeron que sí.",
    "nota": "El texto lo escribes tú: ahí la IA no escribe. Puedes poner ofertas y cifras; la pantalla te las muestra para que las revises antes de enviar. No se puede usar «remate», gritos en mayúsculas ni el trato de usted. A cada cliente le llega un correo de campaña cada 15 días como mucho. Si «Enviar correos a clientes» está apagado en Ajustes, no sale ninguna campaña (la prueba a tu correo sí). Es del rol Marketing, de Gerencia y de los administradores.",
    "destino": {
     "menu": "dcasa_camila.menu_camila"
@@ -2290,6 +2584,10 @@
     },
     {
      "texto": "Si hace falta, imprime la nota de entrega desde ahí mismo.",
+     "destino": null
+    },
+    {
+     "texto": "Para ver lo que ya salió o se devolvió, toca «Salieron / Devueltos». Ahí cada entrega dice «Salió», «Devuelto en parte» o «Devuelto», con el color y la talla de cada producto. Si la mercancía regresó, toca «Devolver al stock», marca cuánto vuelve y confirma. Eso solo regresa la mercancía a la bodega: el reembolso lo decide Caja o Gerencia desde el pedido.",
      "destino": null
     }
    ],
@@ -2790,7 +3088,7 @@
      "destino": null
     },
     {
-     "texto": "Revisa los puntos sugeridos (los puedes cambiar). Si sale un «Ojo» en rojo, es que esos puntos valen menos de lo que el premio le cuesta a Tommalo: te avisa, no te frena.",
+     "texto": "Revisa los puntos sugeridos (los puedes cambiar). Si sale un «Ojo» en rojo, es que esos puntos valen menos de lo que el premio le cuesta al negocio: te avisa, no te frena.",
      "destino": null
     },
     {
@@ -2833,7 +3131,7 @@
    "destino": {
     "menu": "dcasa_socios.menu_dcasa_socios_ranking"
    },
-   "nota": "Solo Gerencia, porque suma las compras de todas las vendedoras. Es solo para mirar: para corregir puntos toca «Ver ficha» y usa «Ajustar puntos» en la pestaña Socio Tommalo. Puntos = ganados menos usados en premios; un premio cancelado o vencido devuelve sus puntos.",
+   "nota": "Solo Gerencia, porque suma las compras de todas las vendedoras. Es solo para mirar: para corregir puntos toca «Ver ficha» y usa «Ajustar puntos» en la pestaña Socio. Puntos = ganados menos usados en premios; un premio cancelado o vencido devuelve sus puntos.",
    "palabras": [
     "ranking",
     "mejores clientes",
@@ -2874,7 +3172,7 @@
    "categoria": "clientes",
    "grupo": "Socios",
    "titulo": "Saber si un socio verificó su correo y cuántos puntos puede usar",
-   "logras": "En la ficha del cliente, pestaña «Socio Tommalo», ves «Correo verificado el», las «Misiones hechas» y los «Puntos que puede usar».",
+   "logras": "En la ficha del cliente, pestaña «Socio», ves «Correo verificado el», las «Misiones hechas» y los «Puntos que puede usar».",
    "destino": {
     "menu": "dcasa_socios.menu_dcasa_socios"
    },
@@ -3197,11 +3495,11 @@
    "categoria": "tienda",
    "grupo": "Conversaciones",
    "titulo": "Decirle a Juan y a la Zona qué tiendas no nombrar y qué páginas sí pueden mandar",
-   "logras": "En Ajustes de Juan, en «Textos», escribes (una por línea) las otras tiendas que Juan y la Zona de Ataque nunca nombran y las páginas que sí se pueden mandar a un cliente además de tommalo.example. Si un mensaje nombra una de esas tiendas o trae un enlace que no está en la lista, la guardia le quita esa parte antes de que salga.",
+   "logras": "En Ajustes de Juan, en «Textos», escribes (una por línea) las otras tiendas que Juan y la Zona de Ataque nunca nombran y las páginas que sí se pueden mandar a un cliente además de midapty.example. Si un mensaje nombra una de esas tiendas o trae un enlace que no está en la lista, la guardia le quita esa parte antes de que salga.",
    "destino": {
     "menu": "dcasa_conversaciones.menu_dcasa_juan_ajustes"
    },
-   "nota": "Las dos listas vienen vacías: pon solo lo que tú conozcas. Un nombre o una página por línea; las páginas sin «https://» (por ejemplo tienda.ejemplo.com). Solo Gerencia las cambia. La guardia también quita sola los números de teléfono o de cuenta que no sean los de Tommalo y cualquier enlace raro, aunque no los hayas puesto aquí.",
+   "nota": "Las dos listas vienen vacías: pon solo lo que tú conozcas. Un nombre o una página por línea; las páginas sin «https://» (por ejemplo tienda.ejemplo.com). Solo Gerencia las cambia. La guardia también quita sola los números de teléfono o de cuenta que no sean los de la tienda y cualquier enlace raro, aunque no los hayas puesto aquí.",
    "palabras": [
     "competencia",
     "otras tiendas",
@@ -3290,7 +3588,7 @@
     "aprobar opinion",
     "calificaciones"
    ],
-   "nota": "Al publicar la primera opinión de un socio en tommalo.example, gana los puntos de la misión «Dejar una reseña» (una sola vez, sean las estrellas que sean). «No publicar» no da puntos."
+   "nota": "Al publicar la primera opinión de un socio en midapty.example, gana los puntos de la misión «Dejar una reseña» (una sola vez, sean las estrellas que sean). «No publicar» no da puntos."
   },
   {
    "id": "horario-tienda",
@@ -3769,7 +4067,7 @@
     "cajero",
     "rol"
    ],
-   "nota": "El rol se elige en la ficha de la persona, en «Tommalo» (el selector de los roles de la tienda): Vendedora (cotiza y factura lo suyo; no cobra), Caja (para quien cobra en caja: factura y cobra las de todas) o Gerencia (además anula facturas, hace notas de crédito, devuelve dinero y controla la tienda). Caja no se le pone sola a nadie: elígela tú para quien cobra. Al guardar un usuario con correo, el sistema le manda solo la invitación para elegir su clave."
+   "nota": "El rol se elige en la ficha de la persona, en «Tienda» (el selector de los roles de la tienda): Vendedora (cotiza y factura lo suyo; no cobra), Caja (para quien cobra en caja: factura y cobra las de todas) o Gerencia (además anula facturas, hace notas de crédito, devuelve dinero y controla la tienda). Caja no se le pone sola a nadie: elígela tú para quien cobra. Al guardar un usuario con correo, el sistema le manda solo la invitación para elegir su clave."
   },
   {
    "id": "vendedoras-solo-lo-suyo",
@@ -3987,7 +4285,7 @@
    "categoria": "facturar",
    "grupo": "Facturas de clientes",
    "titulo": "Mandarle la factura a un cliente por correo",
-   "logras": "Abres la factura, tocas «Enviar» y dejas marcada la casilla de correo. Sale con el PDF y la marca de Tommalo.",
+   "logras": "Abres la factura, tocas «Enviar» y dejas marcada la casilla de correo. Sale con el PDF y la marca de la tienda.",
    "nota": "Si el cliente no tiene correo, escríbelo en su ficha.",
    "destino": {
     "menu": "account.menu_action_move_out_invoice_type"
@@ -4167,7 +4465,7 @@
    "destino": {
     "menu": "dcasa_socios.menu_dcasa_atender"
    },
-   "nota": "Nadie del equipo ve ni elige un PIN. El enlace vale 30 minutos, sirve una sola vez y solo sirve el último que generes. El WhatsApp y el código para dictar en el mostrador los da solo Gerencia. El cliente también puede hacerlo solo en tommalo.example/mi-cuenta, con «¿Olvidaste tu PIN?», si su correo está verificado.",
+   "nota": "Nadie del equipo ve ni elige un PIN. El enlace vale 30 minutos, sirve una sola vez y solo sirve el último que generes. El WhatsApp y el código para dictar en el mostrador los da solo Gerencia. El cliente también puede hacerlo solo en midapty.example/mi-cuenta, con «¿Olvidaste tu PIN?», si su correo está verificado.",
    "palabras": [
     "olvido su pin",
     "restablecer pin",
@@ -4996,27 +5294,6 @@
    ]
   },
   {
-   "id": "envio-ubicacion-cliente",
-   "categoria": "vender",
-   "grupo": "Envíos",
-   "titulo": "Mandarle a una clienta el enlace para que marque su ubicación",
-   "logras": "En Contactos abres la ficha de la clienta y, en la pestaña «Ubicación de entrega», tocas «Crear enlace para que marque su ubicación». Sale un enlace que sirve una sola vez y vence en 24 horas: se lo mandas por WhatsApp, ella marca su punto en el mapa y queda en su ficha con la zona, de dónde salió el punto y cómo reconocer el sitio. En la misma pestaña ves lo que ya marcó.",
-   "nota": "Juan manda este mismo enlace por WhatsApp oficial (con un botón «Enviar ubicación»), Instagram y Messenger, y cuando el pedido es para otra casa. Por WhatsApp con QR y Telegram ella también puede compartir su ubicación con el clip.",
-   "destino": {
-    "menu": "contacts.res_partner_menu_contacts"
-   },
-   "palabras": [
-    "ubicacion de la clienta",
-    "enlace de ubicacion",
-    "link de ubicacion",
-    "marcar ubicacion",
-    "direccion exacta",
-    "punto de entrega",
-    "pin de entrega",
-    "google maps de la clienta"
-   ]
-  },
-  {
    "id": "envio-ruta-motorizado",
    "categoria": "vender",
    "grupo": "Envíos",
@@ -5035,68 +5312,6 @@
     "direccion de entrega",
     "entrega a domicilio",
     "motorizado"
-   ]
-  },
-  {
-   "id": "envio-quien-recibe",
-   "categoria": "vender",
-   "grupo": "Envíos",
-   "titulo": "Ver o anotar quién recibe, el teléfono de respaldo y la foto de la casa",
-   "logras": "En Contactos abres la ficha de la clienta y, en la pestaña «Ubicación de entrega», ves quién recibe el pedido, otro teléfono por si no contesta y la foto de la casa que ella subió. Los dos primeros los puedes escribir ahí mismo; la foto la puedes quitar con «Quitar la foto». El motorizado ve todo en la página del QR, con el botón «Avisar que llegué» que le abre WhatsApp con el mensaje listo.",
-   "nota": "La clienta los pone, si quiere, al pagar en la tienda o en el enlace para marcar su ubicación. A la foto se le quita la ubicación escondida que traen las fotos del teléfono.",
-   "destino": {
-    "menu": "contacts.res_partner_menu_contacts"
-   },
-   "palabras": [
-    "quien recibe",
-    "telefono de respaldo",
-    "otro telefono",
-    "foto de la casa",
-    "foto de la fachada",
-    "avisar que llegue",
-    "pedido devuelto"
-   ]
-  },
-  {
-   "id": "envio-pedir-ubicacion-venta",
-   "categoria": "vender",
-   "grupo": "Envíos",
-   "titulo": "Pedirle a la clienta que marque su casa en el mapa para su pedido",
-   "logras": "Cuando confirmas una venta a domicilio y la dirección no tiene su casa marcada en el mapa, el asistente se lo pide solo por el chat, con un enlace para marcarla. Si no le puede escribir (no tiene chat, o pasó más de un día desde su último mensaje en WhatsApp oficial, Instagram o Messenger), te queda el pendiente «📍 Pedirle la ubicación de entrega»: abres la venta y tocas «📲 Pedir ubicación por WhatsApp», y se abre WhatsApp con el mensaje y el enlace listos para mandar. Cuando ella marca su casa, el pendiente se cierra solo.",
-   "nota": "Si la clienta marca su casa con la venta ya cobrada, el envío no se cambia: si la tabla da otro precio para esa zona, queda una nota en la venta para que decidan.",
-   "destino": {
-    "menu": "sale.menu_sale_order"
-   },
-   "palabras": [
-    "pedir ubicacion",
-    "pedirle la ubicacion",
-    "marcar la casa",
-    "casa en el mapa",
-    "direccion escrita",
-    "pedidos devueltos",
-    "no encuentra la casa",
-    "ubicacion por whatsapp"
-   ]
-  },
-  {
-   "id": "envio-aviso-sale-hoy",
-   "categoria": "vender",
-   "grupo": "Envíos",
-   "titulo": "Avisarle a la clienta que su pedido sale hoy",
-   "logras": "El día que sale el pedido, abres la venta (o su entrega) y tocas «🚚 Sale hoy: avisarle». El asistente le escribe por el chat que hoy le llega y le pregunta si habrá alguien en casa; si ella dice que no o quiere cambiar el día, la pasa a una vendedora. Si el asistente no le puede escribir, se abre WhatsApp con el mensaje listo. Para varias a la vez, las marcas en la lista de ventas y eliges en Acciones «🚚 Sale hoy: avisarles».",
-   "nota": "Se le avisa una sola vez por día. Si todavía no tiene su casa en el mapa, el mensaje lleva el enlace para marcarla.",
-   "destino": {
-    "menu": "sale.menu_sale_order"
-   },
-   "palabras": [
-    "sale hoy",
-    "avisar entrega",
-    "avisarle a la clienta",
-    "hay alguien en casa",
-    "despacho",
-    "pedido en camino",
-    "motorizado sale",
-    "aviso de entrega"
    ]
   },
   {
@@ -5474,7 +5689,7 @@
    ],
    "grupo": "Envíos",
    "titulo": "Saber qué ve el cliente de su entrega a domicilio en Mi cuenta",
-   "logras": "Cuando un pedido va a domicilio, el cliente entra a Mi cuenta (tommalo.example/mi-cuenta) y ve cómo va: «Preparando tu pedido» mientras se alista, «En camino» cuando un chofer lo toma, «Entregada» cuando el chofer lo marca como entregado y «No pudimos entregarla» si el cliente no estuvo en casa o el pedido se devolvió, con una frase amable y el botón para escribirnos por WhatsApp. Se actualiza solo con lo que pasa en Envíos › Entregas de los choferes: no tienes que avisarle tú.",
+   "logras": "Cuando un pedido va a domicilio, el cliente entra a Mi cuenta (midapty.example/mi-cuenta) y ve cómo va: «Preparando tu pedido» mientras se alista, «En camino» cuando un chofer lo toma, «Entregada» cuando el chofer lo marca como entregado y «No pudimos entregarla» si el cliente no estuvo en casa o el pedido se devolvió, con una frase amable y el botón para escribirnos por WhatsApp. Se actualiza solo con lo que pasa en Envíos › Entregas de los choferes: no tienes que avisarle tú.",
    "nota": "El cliente nunca ve el nombre, el teléfono ni la foto del chofer, ni las notas del libro de la entrega, y solo ve sus propios pedidos. Si sale «No pudimos entregarla», Gerencia decide qué sigue y, si hay que intentarlo otra vez, usa «Volver a ofrecer». Todavía no se manda un aviso por WhatsApp de que el pedido va en camino: el cliente lo ve entrando a Mi cuenta.",
    "destino": null,
    "palabras": [
@@ -5732,7 +5947,7 @@
    },
    "pasos": [
     {
-     "texto": "Abre la factura ya publicada (Ventas › Facturas) y toca «Imprimir documentos».",
+     "texto": "Abre la factura ya publicada (Pedidos › Facturas) y toca «Imprimir documentos».",
      "destino": {
       "menu": "dcasa_base.menu_dcasa_ventas_facturas"
      }
@@ -5761,7 +5976,7 @@
    },
    "pasos": [
     {
-     "texto": "En Ventas › Facturas (o en Pedidos) marca las casillas de la izquierda.",
+     "texto": "En Pedidos › Facturas (o en Pedidos) marca las casillas de la izquierda.",
      "destino": {
       "menu": "dcasa_base.menu_dcasa_ventas_facturas"
      }
@@ -5791,7 +6006,7 @@
    },
    "pasos": [
     {
-     "texto": "Abre Ventas › Facturas. La columna «Forma de pago» sale junto al Estado.",
+     "texto": "Abre Pedidos › Facturas. La columna «Forma de pago» sale junto al Estado.",
      "destino": {
       "menu": "dcasa_base.menu_dcasa_ventas_facturas"
      }
@@ -5845,7 +6060,7 @@
    "titulo": "Apagar el cuadro de imprimir al completar un pago",
    "logras": "Al terminar de pagar ya no sale el cuadro de imprimir documentos.",
    "destino": null,
-   "nota": "Ajustes › Empresas › Tommalo, pestaña «Documentos Tommalo»: desmarca «Ofrecer imprimir los documentos al completar el pago».",
+   "nota": "Ajustes › Empresas › tu empresa, pestaña «Documentos de la tienda»: desmarca «Ofrecer imprimir los documentos al completar el pago».",
    "palabras": [
     "cuadro de imprimir",
     "apagar",
@@ -5857,14 +6072,14 @@
    "categoria": "productos",
    "grupo": "Catálogo",
    "titulo": "Encontrar un producto por el código que le dio el cliente",
-   "logras": "El cliente ve un código como DC-K7M4PX en la ficha de la tienda y en su mensaje de WhatsApp. Escríbelo en el buscador de Productos (o en el campo Producto de una cotización) y aparece el producto. Es distinto de la referencia del proveedor, que el cliente no ve.",
+   "logras": "El cliente ve un código como MP-K7M4PX en la ficha de la tienda y en su mensaje de WhatsApp. Escríbelo en el buscador de Productos (o en el campo Producto de una cotización) y aparece el producto. Es distinto de la referencia del proveedor, que el cliente no ve.",
    "destino": {
     "menu": "sale.menu_product_template_action"
    },
    "palabras": [
     "codigo del cliente",
     "codigo publico",
-    "DC-",
+    "MP-",
     "buscar por codigo",
     "referencia del cliente"
    ]
@@ -5959,7 +6174,7 @@
    "titulo": "Poner el código QR en la factura y la cotización",
    "logras": "La factura, la nota de crédito, la cotización y la nota de entrega llevan un QR pequeño de uso interno que abre ese documento en el sistema.",
    "destino": null,
-   "nota": "Ajustes › Empresas › Tommalo, pestaña «Documentos Tommalo»: marca «Mostrar el código QR en la factura y la cotización». Viene apagado: apagado, los documentos salen exactamente como siempre. El pedido de compra lleva su QR siempre. Enciéndelo solo después de aprobar cómo se ve.",
+   "nota": "Ajustes › Empresas › tu empresa, pestaña «Documentos de la tienda»: marca «Mostrar el código QR en la factura y la cotización». Viene apagado: apagado, los documentos salen exactamente como siempre. El pedido de compra lleva su QR siempre. Enciéndelo solo después de aprobar cómo se ve.",
    "palabras": [
     "qr",
     "codigo qr",
@@ -5976,7 +6191,7 @@
    "titulo": "Invitar a los clientes a dejar una reseña en Google",
    "logras": "La factura de venta lleva un QR con «¿Te gustó tu compra? Déjanos tu opinión en Google», y el mensaje de la factura por WhatsApp lleva el enlace.",
    "destino": null,
-   "nota": "Ajustes › Empresas › Tommalo, pestaña «Documentos Tommalo», grupo «Reseñas en Google»: pega el enlace para pedir reseñas de tu Perfil de Empresa de Google (empieza con https://) y, si quieres, sube el QR que te da Google; si no lo subes, el sistema lo arma con el enlace. Vacío, no sale nada. Nunca se dan puntos por reseñas en Google: Google lo prohíbe y puede borrar las reseñas o castigar el perfil. Los puntos son solo por reseñas en tommalo.example.",
+   "nota": "Ajustes › Empresas › tu empresa, pestaña «Documentos de la tienda», grupo «Reseñas en Google»: pega el enlace para pedir reseñas de tu Perfil de Empresa de Google (empieza con https://) y, si quieres, sube el QR que te da Google; si no lo subes, el sistema lo arma con el enlace. Vacío, no sale nada. Nunca se dan puntos por reseñas en Google: Google lo prohíbe y puede borrar las reseñas o castigar el perfil. Los puntos son solo por reseñas en midapty.example.",
    "palabras": [
     "reseñas",
     "google",
@@ -5993,9 +6208,9 @@
    "categoria": "facturar",
    "grupo": "Documentos",
    "titulo": "Mostrar el código público de los productos en la factura y la cotización",
-   "logras": "En la columna «Código» sale el código que ve el cliente (DC-K7M4PX) en lugar del código del proveedor.",
+   "logras": "En la columna «Código» sale el código que ve el cliente (MP-K7M4PX) en lugar del código del proveedor.",
    "destino": null,
-   "nota": "Ajustes › Empresas › Tommalo, pestaña «Documentos Tommalo»: marca «Mostrar el código público de los productos en la factura y la cotización, en lugar del código del proveedor». Viene apagado: apagado, todo sale como siempre. Los productos sin código público (flete, servicios) quedan en blanco.",
+   "nota": "Ajustes › Empresas › tu empresa, pestaña «Documentos de la tienda»: marca «Mostrar el código público de los productos en la factura y la cotización, en lugar del código del proveedor». Viene apagado: apagado, todo sale como siempre. Los productos sin código público (flete, servicios) quedan en blanco.",
    "palabras": [
     "codigo publico",
     "codigo del proveedor",
@@ -6012,7 +6227,7 @@
    "titulo": "Poner la nota de entrega fácil de leer para bodega",
    "logras": "La nota de entrega sale con la foto de cada producto, la cantidad en número grande y en dibujitos, y una casilla para marcar, para que quien saca la mercancía no se confunda.",
    "destino": null,
-   "nota": "Ajustes › Empresas › Tommalo, pestaña «Documentos Tommalo», sección «Nota de entrega para bodega»: marca «Nota de entrega fácil de leer». Viene apagada: apagada, la nota de entrega sale como siempre. Un producto sin foto sale con un recuadro que dice «Sin foto»: ponle su foto al producto para que se vea.",
+   "nota": "Ajustes › Empresas › tu empresa, pestaña «Documentos de la tienda», sección «Nota de entrega para bodega»: marca «Nota de entrega fácil de leer». Viene apagada: apagada, la nota de entrega sale como siempre. Un producto sin foto sale con un recuadro que dice «Sin foto»: ponle su foto al producto para que se vea.",
    "palabras": [
     "nota de entrega",
     "bodega",
@@ -6032,7 +6247,7 @@
    "titulo": "Cambiar las condiciones de abono que se imprimen (solo administrador)",
    "logras": "Cambias el texto de la hoja «Condiciones de abono» que sale con el primer abono en dos copias: una para el cliente y otra para la tienda.",
    "destino": null,
-   "nota": "Ajustes › Empresas › Tommalo, pestaña «Documentos Tommalo», sección «Condiciones de abono»: escribe una condición por renglón (la hoja las numera sola). Si lo dejas vacío, la hoja no se imprime. El sistema no calcula ni cobra lo que digan las condiciones: solo las imprime. Para volver a imprimirla en otro abono, marca «Condiciones de abono (2 copias)» en el cuadro «Imprimir documentos».",
+   "nota": "Ajustes › Empresas › tu empresa, pestaña «Documentos de la tienda», sección «Condiciones de abono»: escribe una condición por renglón (la hoja las numera sola). Si lo dejas vacío, la hoja no se imprime. El sistema no calcula ni cobra lo que digan las condiciones: solo las imprime. Para volver a imprimirla en otro abono, marca «Condiciones de abono (2 copias)» en el cuadro «Imprimir documentos».",
    "palabras": [
     "condiciones de abono",
     "hoja de abono",
@@ -6310,6 +6525,31 @@
     "firma del asistente",
     "agente de programacion",
     "mensajes del equipo"
+   ],
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ]
+  },
+  {
+   "id": "tienda_impulso",
+   "categoria": "tienda",
+   "grupo": "Ofertas",
+   "titulo": "Tienda de impulso: ofertas, relojes y avisos",
+   "logras": "Enciendes o apagas, una por una, las piezas que empujan a comprar: barra de anuncios, ofertas relámpago, lo más vendido, combos y barra del celular.",
+   "destino": {
+    "menu": "dcasa_impulso.menu_dcasa_impulso"
+   },
+   "nota": "Todo viene apagado. Los relojes salen solo con una fecha de fin real y los ahorros solo con precios reales.",
+   "palabras": [
+    "impulso",
+    "ofertas",
+    "relampago",
+    "cuenta regresiva",
+    "anuncios",
+    "combos",
+    "envio gratis",
+    "mas vendidos"
    ],
    "grupos": [
     "dcasa_base.group_gerencia",

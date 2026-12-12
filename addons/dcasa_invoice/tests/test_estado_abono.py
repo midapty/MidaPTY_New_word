@@ -20,6 +20,8 @@ class TestEstadoAbono(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # DATO DE PRUEBA: la tienda no trae días de vencimiento de fábrica; aquí se prueba con 30.
+        cls.env['ir.config_parameter'].sudo().set_param(PARAMETRO_DIAS_ABONO, '30')
         cls.cliente = cls.env['res.partner'].create({'name': 'CLIENTE ABONO'})
         cls.estante = cls.env['product.product'].create({
             'name': 'ESPEJO ABONO', 'type': 'consu', 'list_price': 200.0, 'taxes_id': [Command.clear()]})
@@ -115,9 +117,9 @@ class TestEstadoAbono(TransactionCase):
     def test_el_parametro_de_dias(self):
         icp = self.env['ir.config_parameter'].sudo()
         Move = self.env['account.move']
-        self.assertFalse(icp.get_param(PARAMETRO_DIAS_ABONO), 'de fábrica no se escribe: vale 30')
-        self.assertEqual(Move._dcasa_dias_abono(), 30)
-        for valor, dias in (('45', 45), (' 10 ', 10), ('0', 0), ('-3', 0), ('treinta', 30), ('', 30)):
+        icp.set_param(PARAMETRO_DIAS_ABONO, '')
+        self.assertEqual(Move._dcasa_dias_abono(), 0, 'sin ajuste no hay vencimiento (PENDIENTE: lo decide la dueña)')
+        for valor, dias in (('45', 45), (' 10 ', 10), ('0', 0), ('-3', 0), ('treinta', 0), ('', 0)):
             with self.subTest(valor=valor):
                 icp.set_param(PARAMETRO_DIAS_ABONO, valor)
                 self.assertEqual(Move._dcasa_dias_abono(), dias)

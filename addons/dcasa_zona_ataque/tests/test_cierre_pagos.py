@@ -51,7 +51,7 @@ class TestEnviarCotizacion(PagosCase):
         self.assertEqual([a['tipo'] for a in envio['adjuntos']], ['documento'])
         self.assertIn(f'cotización {orden.name}', envio['texto'])
         self.assertIn('Los precios son más ITBMS', envio['texto'])
-        self.assertIn("Soy Hillary de D'CASA", envio['texto'], 'el primero se presenta con la vendedora original')
+        self.assertIn("Soy Hillary de Mi negocio", envio['texto'], 'el primero se presenta con la vendedora original')
         self.assertNotIn('BAJA', envio['texto'], 'el primero ya no lleva la frase de baja')
         self.assertEqual((orden.state, orden.dcasa_za_caso_id), ('sent', caso))
         self.assertEqual(resultado['orden']['numero'], orden.name)
@@ -263,7 +263,8 @@ class TestEnviarPago(PagosCase):
             'acc_holder_name': 'Muebles de Prueba S.A.'})
         notas_antes = len(self.eventos(caso, 'nota'))
         venta_antes = (orden.state, orden.dcasa_za_caso_id, orden.write_date)
-        with self.assertRaisesRegex(UserError, "D'CASA ya no recibe transferencias: usa el sitio web, tarjeta, Yappy o "
+        with self.assertRaisesRegex(UserError, "Mi negocio ya no recibe transferencias: usa el sitio web, tarjeta, Yappy "
+                                               "o "
                                                'abonos.'):
             self.za.za_enviar_pago(caso.id, orden.id, 'transferencia')
         self.assertFalse(self.envios())

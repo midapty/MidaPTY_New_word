@@ -5,7 +5,7 @@
             <!-- Marca aprobada de MidaPTY: logo completo (dcasa_base/static/img/logo.png) y favicon (el monograma). PENDIENTE: WhatsApp de
                  ventas y redes. WhatsApp vacío: los botones usan el teléfono de la empresa o /contactus. Redes vacías: no salen.
                  noupdate: en una base ya creada el logo y el favicon nuevos los pone la migración 19.0.1.23.0. -->
-            <field name="name">Tommalo</field>
+            <field name="name">Mi negocio</field>
             <field name="dcasa_whatsapp_number" eval="False"/>
             <field name="logo" type="base64" file="dcasa_base/static/img/logo.png"/>
             <field name="favicon" type="base64" file="website_dcasa/static/src/img/favicon.png"/>

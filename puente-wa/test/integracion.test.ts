@@ -25,7 +25,7 @@ import { crearBaileysFalso, msgTexto, msgImagen } from "./ayuda/baileys";
 // Valores de PRUEBA: no son ningún secreto real.
 const TOKEN = "token-de-prueba-0123456789-abcdefghij";
 const CLAVE = "clave-de-prueba-para-la-sesion-0123456789";
-const BASE = "https://tommalo-puente-wa-staging.test";
+const BASE = "https://midapty-puente-wa-staging.test";
 
 function juanFalso(...estados: number[]) {
   let i = 0;
@@ -41,7 +41,7 @@ function juanFalso(...estados: number[]) {
 
 async function montar(juan = juanFalso(200)) {
   const ctx = crearCtx(sqlDePrueba());
-  const env: any = { PUENTE_ACTIVO: "on", PUENTE_BASE_URL: BASE, MEDIOS_HOSTS_PERMITIDOS: "tommalo.example", WA_TOKEN: TOKEN, WA_SESION_CLAVE: CLAVE, JUAN: juan, LIMITE_POR_MINUTO: "60" };
+  const env: any = { PUENTE_ACTIVO: "on", PUENTE_BASE_URL: BASE, MEDIOS_HOSTS_PERMITIDOS: "midapty.example", WA_TOKEN: TOKEN, WA_SESION_CLAVE: CLAVE, JUAN: juan, LIMITE_POR_MINUTO: "60" };
   const d: any = new PuenteWa(ctx as any, env);
   await Promise.all(ctx.listo);
   const baileys = crearBaileysFalso();
@@ -65,7 +65,7 @@ async function montar(juan = juanFalso(200)) {
     dormir: async () => {},
     azar: () => 0.5,
     log: { log: () => {}, error: () => {} },
-    config: { ritmo: RITMO_POR_DEFECTO, hostsPermitidos: ["tommalo.example"] },
+    config: { ritmo: RITMO_POR_DEFECTO, hostsPermitidos: ["midapty.example"] },
   });
   // El contenedor del Durable Object ES este núcleo.
   d.manejador = async (u: URL, init?: RequestInit) => {
@@ -255,8 +255,8 @@ describe("saliente: Juan → /api/enviar → topes → contenedor → WhatsApp",
         para: "6000-0001",
         chunks: ["Mira esta lámpara."],
         medios: [
-          { tipo: "imagen", url: "https://tommalo.example/web/image/1", pie: "Lámpara de prueba LAMP-022" },
-          { tipo: "documento", url: "https://tommalo.example/cot.pdf", nombre: "Cotización.pdf" },
+          { tipo: "imagen", url: "https://midapty.example/web/image/1", pie: "Lámpara de prueba LAMP-022" },
+          { tipo: "documento", url: "https://midapty.example/cot.pdf", nombre: "Cotización.pdf" },
         ],
       }),
     });
@@ -292,7 +292,7 @@ describe("saliente: Juan → /api/enviar → topes → contenedor → WhatsApp",
       { para: "120363025246125486@g.us", chunks: ["x"] },
       { para: "status@broadcast", chunks: ["x"] },
       { para: "60000001", medios: [{ tipo: "imagen", url: "https://169.254.169.254/latest/meta-data/" }] },
-      { para: "60000001", medios: [{ tipo: "imagen", url: "http://tommalo.example/a.jpg" }] },
+      { para: "60000001", medios: [{ tipo: "imagen", url: "http://midapty.example/a.jpg" }] },
     ]) {
       const r = await m.juanLlama("/api/enviar", { method: "POST", body: JSON.stringify(cuerpo) });
       expect([400, 422]).toContain(r.status);

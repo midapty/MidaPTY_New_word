@@ -4,6 +4,7 @@ from urllib.parse import urlencode
 from odoo import http
 from odoo.addons.account.controllers.terms import TermsController
 from odoo.addons.dcasa_base.models.codigo_publico import normalizar_codigo_publico
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.addons.website.controllers.main import Website
 from odoo.addons.website_dcasa.models.black_weekend import RUTA as RUTA_BLACK_WEEKEND
 from odoo.addons.website_dcasa.models.black_weekend import RUTA_PROMOCIONES
@@ -22,18 +23,18 @@ MIGA_TIENDA = 'Todos los productos'
 PUBLICAR_DISPONIBILIDAD = False
 
 # Páginas legales: el cuerpo es una plantilla propia (views/legal_templates.xml); título y
-# descripción, aquí.
+# descripción, aquí («{negocio}» se llena con el nombre del sitio al pintar la página).
 PAGINAS_LEGALES = {
     '/privacidad': {
         'titulo': 'Política de privacidad',
-        'descripcion': 'Qué datos guarda Tommalo, para qué los usa, con quién los comparte '
+        'descripcion': 'Qué datos guarda {negocio}, para qué los usa, con quién los comparte '
                        '(incluida la inteligencia artificial) y cómo ejercer tus derechos.',
         'actualizado': '5 de diciembre de 2026',  # sección de Meta (píxel y ventas); la fecha solo avanza
         'cuerpo': 'website_dcasa.privacidad_cuerpo',
     },
     '/terminos': {
         'titulo': 'Términos y condiciones',
-        'descripcion': 'Cómo funcionan los precios, los pedidos y la atención de Tommalo en este sitio.',
+        'descripcion': 'Cómo funcionan los precios, los pedidos y la atención de {negocio} en este sitio.',
         'actualizado': '27 de noviembre de 2026',
         'cuerpo': 'website_dcasa.terminos_cuerpo',
     },
@@ -47,6 +48,14 @@ def _sin_disponibilidad(datos):
     if isinstance(datos, dict):
         return {k: _sin_disponibilidad(v) for k, v in datos.items() if k != 'availability'}
     return datos
+
+
+def _pagina_legal(ruta):
+    """Los datos de una página legal, con el nombre del negocio (el del sitio) en su descripción."""
+    pagina = dict(PAGINAS_LEGALES[ruta])
+    negocio = nombre_del_negocio(request.env, request.website) or 'el negocio'
+    pagina['descripcion'] = pagina['descripcion'].format(negocio=negocio)
+    return pagina
 
 
 class DcasaCheckout(WebsiteSale):
@@ -172,7 +181,7 @@ class DcasaTienda(http.Controller):
 
     @http.route(['/catalogo', '/tienda'], type='http', auth='public', website=True, sitemap=False)
     def catalogo(self, **kwargs):
-        """Direcciones que la gente escribe o comparte («tommalo.example/catalogo», dominio provisional): llevan al
+        """Direcciones que la gente escribe o comparte («midapty.example/catalogo», dominio provisional): llevan al
         catálogo para siempre (301). Lo que traiga después del «?» (una búsqueda, una campaña) se conserva. Solo a
         /shop: no es una redirección abierta."""
         consulta = request.httprequest.query_string.decode('utf-8', 'replace')
@@ -180,7 +189,7 @@ class DcasaTienda(http.Controller):
 
     @http.route('/codigo/<string:codigo>', type='http', auth='public', website=True, sitemap=False)
     def producto_por_codigo(self, codigo, **kwargs):
-        """Lo que abre el QR de un producto: ``/codigo/DC-K7M4PX`` lleva a su ficha en la tienda.
+        """Lo que abre el QR de un producto: ``/codigo/MP-K7M4PX`` lleva a su ficha en la tienda.
 
         Solo productos publicados. Un código que no existe, que se regeneró o de un producto que no está en la
         tienda lleva a la tienda, sin decir cuál de los tres es. Solo redirige a una dirección propia."""
@@ -214,17 +223,17 @@ class DcasaTienda(http.Controller):
 
     @http.route('/visitanos', type='http', auth='public', website=True, sitemap=True)
     def visitanos(self, **kwargs):
-        """Contacto: Tommalo vende 100% en línea (sin tienda ni mapa): cobertura, horario y cómo escribirnos."""
+        """Contacto: el negocio vende 100% en línea (sin tienda ni mapa): cobertura, horario y cómo escribirnos."""
         return request.render('website_dcasa.pagina_visitanos')
 
     @http.route('/privacidad', type='http', auth='public', website=True, sitemap=True)
     def privacidad(self, **kwargs):
         """Política de privacidad (Ley 81 de 2019), con el uso de inteligencia artificial."""
-        return request.render('website_dcasa.pagina_legal', dict(PAGINAS_LEGALES['/privacidad']))
+        return request.render('website_dcasa.pagina_legal', _pagina_legal('/privacidad'))
 
     @http.route('/terminos', type='http', auth='public', website=True, sitemap=True)
     def terminos(self, **kwargs):
-        return request.render('website_dcasa.pagina_legal', dict(PAGINAS_LEGALES['/terminos']))
+        return request.render('website_dcasa.pagina_legal', _pagina_legal('/terminos'))
 
     @http.route('/whatsapp', type='http', auth='public', website=True, sitemap=False)
     def whatsapp(self, texto=None, **kwargs):

@@ -44,7 +44,7 @@ describe("el PIN de Socios escrito a secas", () => {
       "son 2000 puntos ¿no?",
       "mi número es 61234567",
       "termina en 1234567",
-      "el código DC-K7M4PX",
+      "el código MP-K7M4PX",
     ]) {
       expect(taparPines(texto, ctx), texto).toBe(texto);
     }

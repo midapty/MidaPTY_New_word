@@ -58,4 +58,154 @@
             </xpath>
         </field>
     </record>
+
+    <!-- ====================================================================================================================
+         Paquete «listas, insignias, pestañas y detalle de pedido» (panel estilo Shopify, 2026-12-12).
+         ==================================================================================================================== -->
+
+    <!-- Pestañas de la lista (js/filtros_rapidos.js › DcasaPestanas): cada una es un filtro oculto del buscador, para que
+         la pestaña activa se vea como filtro y se pueda guardar como vista. Estos dominios solo usan campos de Odoo y son
+         una aproximación (por ejemplo, un abono de la pasarela cuenta aquí como pago). Cuando está instalado dcasa_pedidos,
+         él los reemplaza por los exactos, que leen el estado simple del pedido (`dcasa_estado_simple`), y agrega «En
+         camino» (`dcasa_tab_en_camino`): ver dcasa_pedidos/views/sale_order_search.xml. -->
+    <record id="sale_order_search_dcasa_pestanas" model="ir.ui.view">
+        <field name="name">sale.order.search.dcasa.pestanas</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="before">
+                <separator/>
+                <filter name="dcasa_tab_todos" string="Todos" invisible="1"
+                        domain="[('state', 'in', ('sale', 'cancel'))]"/>
+                <filter name="dcasa_tab_por_pagar" string="Por pagar" invisible="1"
+                        domain="[('state', '=', 'sale'), '!', '|', ('invoice_ids.payment_state', 'in', ('paid', 'in_payment')), ('transaction_ids.state', 'in', ('authorized', 'done'))]"/>
+                <filter name="dcasa_tab_pagados" string="Pagados" invisible="1"
+                        domain="[('state', '=', 'sale'), '|', ('invoice_ids.payment_state', 'in', ('paid', 'in_payment')), ('transaction_ids.state', 'in', ('authorized', 'done'))]"/>
+                <filter name="dcasa_tab_por_enviar" string="Por enviar" invisible="1"
+                        domain="[('state', '=', 'sale'), ('delivery_status', 'in', ('pending', 'started', 'partial'))]"/>
+                <filter name="dcasa_tab_entregados" string="Entregados" invisible="1"
+                        domain="[('state', '=', 'sale'), ('delivery_status', '=', 'full')]"/>
+                <filter name="dcasa_tab_cancelados" string="Cancelados" invisible="1"
+                        domain="[('state', '=', 'cancel')]"/>
+                <filter name="dcasa_tab_devueltos" string="Devueltos" invisible="1"
+                        domain="['|', ('picking_ids.return_id', '!=', False), ('invoice_ids.move_type', '=', 'out_refund')]"/>
+                <filter name="dcasa_tab_web" string="De la web" invisible="1"
+                        domain="[('dcasa_origen', '=', 'web')]"/>
+                <filter name="dcasa_tab_con_abono" string="Con abono" invisible="1"
+                        domain="[('state', '=', 'sale'), ('invoice_ids.payment_state', '=', 'partial')]"/>
+                <filter name="dcasa_tab_contra_entrega" string="Contra entrega" invisible="1"
+                        domain="[('state', '=', 'sale'), ('dcasa_contra_entrega', '=', True)]"/>
+                <filter name="dcasa_tab_borradores" string="Borradores" invisible="1"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="dcasa_tab_enviadas" string="Enviadas" invisible="1"
+                        domain="[('state', '=', 'sent')]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- «Pedidos» (Ventas › Pedidos) abre con la pestaña «Todos» (confirmados y cancelados): antes abría solo los
+         confirmados y la pestaña «Cancelados» habría salido siempre vacía. Cotizaciones no cambia (su filtro «Cotizaciones»
+         es su primera pestaña, «Abiertas»). -->
+    <record id="sale.action_orders" model="ir.actions.act_window">
+        <field name="context">{}</field>
+        <field name="domain">[('state', 'in', ('sale', 'cancel'))]</field>
+    </record>
+
+    <!-- Insignias: UN tono por estado (scss/insignias.scss). El estado del pedido se ve en las dos listas, con su tono
+         de siempre en todo el panel: gris borrador, ámbar enviada, azul confirmado, rojo cancelado. La entrega y la
+         facturación van al lado, igual de claras. -->
+    <record id="sale_order_list_dcasa_insignias" model="ir.ui.view">
+        <field name="name">sale.order.list.dcasa.insignias</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <field name="state" position="attributes">
+                <attribute name="decoration-success"/>
+                <attribute name="decoration-primary"/>
+                <attribute name="decoration-info">state == 'sale'</attribute>
+                <attribute name="decoration-warning">state == 'sent'</attribute>
+                <attribute name="decoration-danger">state == 'cancel'</attribute>
+                <attribute name="decoration-muted">state == 'draft'</attribute>
+                <attribute name="optional">show</attribute>
+                <attribute name="string">Estado</attribute>
+                <attribute name="width">140px</attribute>
+            </field>
+            <field name="amount_total" position="attributes">
+                <attribute name="decoration-info"/>
+            </field>
+            <field name="invoice_status" position="attributes">
+                <attribute name="decoration-info">invoice_status == 'upselling'</attribute>
+                <attribute name="decoration-warning">invoice_status == 'to invoice'</attribute>
+                <attribute name="decoration-success">invoice_status == 'invoiced'</attribute>
+                <attribute name="string">Facturación</attribute>
+                <attribute name="width">200px</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- La entrega (sale_stock la trae en la lista de Pedidos, escondida): visible, con su tono único. -->
+    <record id="sale_order_list_dcasa_insignias_entrega" model="ir.ui.view">
+        <field name="name">sale.order.list.dcasa.insignias.entrega</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="arch" type="xml">
+            <field name="delivery_status" position="attributes">
+                <attribute name="decoration-warning">delivery_status == 'pending'</attribute>
+                <attribute name="decoration-info">delivery_status in ('started', 'partial')</attribute>
+                <attribute name="decoration-success">delivery_status == 'full'</attribute>
+                <attribute name="optional">show</attribute>
+                <attribute name="string">Entrega</attribute>
+                <attribute name="width">200px</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="sale_order_kanban_dcasa_insignias" model="ir.ui.view">
+        <field name="name">sale.order.kanban.dcasa.insignias</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sale_order_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//footer/field[@name='state']" position="attributes">
+                <attribute name="widget">badge</attribute>
+                <attribute name="options"/>
+                <attribute name="decoration-info">state == 'sale'</attribute>
+                <attribute name="decoration-warning">state == 'sent'</attribute>
+                <attribute name="decoration-danger">state == 'cancel'</attribute>
+                <attribute name="decoration-muted">state == 'draft'</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- El pedido en DOS columnas (scss/pantallas.scss, «Pedido en dos columnas»): a la izquierda lo que se vende y se
+         cobra (líneas, totales, pago y entrega) y la línea de tiempo; a la derecha, quién compra y los datos del pedido.
+         Aquí solo se ponen los títulos de las dos tarjetas de la derecha: todo lo demás es la hoja de estilos, así ningún
+         campo cambia de sitio en la vista ni se rompe lo que otros módulos agregan al formulario. -->
+    <record id="sale_order_form_dcasa_dos_columnas" model="ir.ui.view">
+        <field name="name">sale.order.form.dcasa.dos.columnas</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='partner_details']" position="attributes">
+                <attribute name="string">Cliente</attribute>
+            </xpath>
+            <xpath expr="//group[@name='order_details']" position="attributes">
+                <attribute name="string">Pedido</attribute>
+            </xpath>
+            <!-- Las insignias de estado junto al número (como Shopify: «Pagado · Entregado»): entrega y facturación, cada
+                 una con su tono único. -->
+            <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                <div class="o_dcasa_pedido_insignias" invisible="state != 'sale'">
+                    <field name="delivery_status" widget="badge" readonly="1"
+                           decoration-warning="delivery_status == 'pending'"
+                           decoration-info="delivery_status in ('started', 'partial')"
+                           decoration-success="delivery_status == 'full'"/>
+                    <field name="invoice_status" widget="badge" readonly="1"
+                           decoration-info="invoice_status == 'upselling'"
+                           decoration-warning="invoice_status == 'to invoice'"
+                           decoration-success="invoice_status == 'invoiced'"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
 </odoo>

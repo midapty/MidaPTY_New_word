@@ -466,7 +466,7 @@ body {
 }
 
 // ---------------------------------------------------------------------------
-// Cabecera: la pastilla flotante de vidrio claro de tommalo.example (S01Nav.tsx y `.bc-vidrio` de tokens.css)
+// Cabecera: la pastilla flotante de vidrio claro de midapty.example (S01Nav.tsx y `.bc-vidrio` de tokens.css)
 //
 // · El vidrio va en un ::before y NO en el propio nav: `backdrop-filter` convierte al elemento en el contenedor de
 //   sus hijos `position: fixed`, y el menú del celular de Odoo (offcanvas) quedaría encerrado dentro de la pastilla.
@@ -1941,7 +1941,7 @@ $dcasa-vitrina-zoom-vueltas: 6;      // el zoom tarda esto × lo que dura cada f
 }
 
 // ---------------------------------------------------------------------------
-// Botón flotante de WhatsApp: la burbuja del chat de tommalo.example (Chatbot.tsx): círculo de acento de 56 px con el
+// Botón flotante de WhatsApp: la burbuja del chat de midapty.example (Chatbot.tsx): círculo de acento de 56 px con el
 // ícono oscuro (5.56), abajo a la derecha, con la sombra de su web.
 // ---------------------------------------------------------------------------
 

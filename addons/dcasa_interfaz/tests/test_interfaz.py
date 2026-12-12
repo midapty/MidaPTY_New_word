@@ -137,7 +137,7 @@ class TestInterfazWeb(HttpCase):
     def test_login_sin_odoo(self):
         html = self.url_open('/web/login').text
         self.assertNotIn('Powered by', html)
-        self.assertIn('Tommalo', html, 'el nombre de la empresa en lugar del de Odoo')
+        self.assertIn('Mi negocio', html, 'el nombre de la empresa en lugar del de Odoo')
         self.assertNotIn("D'CASA", html.replace('&#39;', "'"), 'ni el nombre ni el lema de la tienda de origen')
 
     def test_bundle_backend_con_la_marca(self):
@@ -174,17 +174,34 @@ class TestInterfazWeb(HttpCase):
                 }
                 throw new Error('No apareció: ' + que);
             };
-            // Por defecto la barra es automática: franja de íconos que no empuja el contenido.
-            await esperar(() => document.body.classList.contains('o_dcasa_barra_colapsada'), 'el modo automático');
-            await esperar(() => document.querySelector('nav.o_dcasa_barra.o_dcasa_barra_colapsada'), 'la franja');
-            // Fijarla abierta.
-            document.querySelector('.o_dcasa_barra_colapsar').click();
+            // De 1200 px en adelante la barra nace abierta (con los grupos); recogida es la franja de íconos.
+            await esperar(() => document.querySelector('nav.o_dcasa_barra'), 'la barra');
+            const boton = document.querySelector('.o_dcasa_barra_colapsar');
+            if (document.body.classList.contains('o_dcasa_barra_colapsada')) { boton.click(); }
             await esperar(() => !document.body.classList.contains('o_dcasa_barra_colapsada'), 'la barra fija');
-            (await esperar(() => [...document.querySelectorAll('.o_dcasa_barra_app')]
-                .find((a) => a.textContent.trim() === __APP__), 'la app')).click();
+            boton.click();
+            await esperar(() => document.querySelector('nav.o_dcasa_barra.o_dcasa_barra_colapsada'), 'la franja');
+            boton.click();
+            await esperar(() => !document.body.classList.contains('o_dcasa_barra_colapsada'), 'la barra fija otra vez');
+            // Los grupos de más abajo (Finanzas) están bajo «Ver más».
+            const vermas = document.querySelector('.o_dcasa_barra_vermas_btn');
+            if (vermas) { vermas.click(); }
+            // El grupo de la app: se abre con su flecha o al tocarlo.
+            const texto = (el) => el?.textContent.trim();
+            const grupo = await esperar(() => [...document.querySelectorAll('.o_dcasa_barra_item')]
+                .find((li) => texto(li.querySelector('.o_dcasa_barra_app .o_dcasa_barra_texto')) === 'Finanzas'),
+                'el grupo Finanzas');
+            if (!grupo.querySelector('.o_dcasa_barra_entrada')) { grupo.querySelector('.o_dcasa_barra_app').click(); }
+            const entrada = await esperar(() => [...grupo.querySelectorAll('.o_dcasa_barra_entrada')]
+                .find((a) => texto(a) === __APP__), 'la app dentro del grupo');
+            entrada.click();
             await esperar(() => document.querySelector('.o_dcasa_barra_secciones'), 'las secciones');
             // Acordeón: abrir un grupo recoge a sus hermanos.
-            const grupos = [...document.querySelectorAll('.o_dcasa_barra_secciones > li > .o_dcasa_barra_grupo_btn')];
+            // Los grupos de secciones de la app: hermanos en la misma lista (bajo la app o bajo su entrada).
+            const primero = await esperar(() => document.querySelector('.o_dcasa_barra_grupo_btn'),
+                                          'un grupo de secciones');
+            const grupos = [...primero.closest('ul').children]
+                .map((li) => li.querySelector(':scope > .o_dcasa_barra_grupo_btn')).filter(Boolean);
             grupos[0].click();
             await esperar(() => grupos[0].getAttribute('aria-expanded') === 'true', 'el primer grupo');
             grupos[1].click();
@@ -192,7 +209,9 @@ class TestInterfazWeb(HttpCase):
                 && grupos[0].getAttribute('aria-expanded') === 'false', 'el acordeón');
             // Buscar un grupo con tercer nivel.
             let anidado = null;
-            for (const g of grupos) {
+            const contabilidad = [...document.querySelectorAll('.o_dcasa_barra_grupo_btn')]
+                .find((b) => b.textContent.trim() === 'Contabilidad');
+            for (const g of (contabilidad ? [] : grupos)) {
                 if (g.getAttribute('aria-expanded') !== 'true') { g.click(); }
                 anidado = await esperar(() => g.closest('li').querySelector('.o_dcasa_barra_hijos')
                     && (g.closest('li').querySelector('.o_dcasa_barra_hijos .o_dcasa_barra_grupo_btn') || 'no'),
@@ -200,12 +219,16 @@ class TestInterfazWeb(HttpCase):
                 if (anidado !== 'no') { break; }
             }
             if (anidado === 'no') { throw new Error('No apareció: un grupo de tercer nivel'); }
-            anidado.click();
+            if (contabilidad && contabilidad.getAttribute('aria-expanded') !== 'true') { contabilidad.click(); }
+            anidado = contabilidad ? await esperar(() => [...document.querySelectorAll('.o_dcasa_barra_grupo_btn')]
+                .find((b) => b.textContent.trim() === 'Transacciones'), 'Transacciones') : anidado;
+            if (anidado.getAttribute('aria-expanded') !== 'true') { anidado.click(); }
             const enlace = await esperar(
-                () => document.querySelector('.o_dcasa_barra_hijos .o_dcasa_barra_hijos a'), 'el tercer nivel');
+                () => anidado.closest('li').querySelector('ul a'), 'el tercer nivel');
             enlace.click();
-            await esperar(() => document.querySelector('.o_dcasa_barra_hijos .o_dcasa_barra_hijos a.o_activa'),
-                          'el enlace activo');
+            const nombreEnlace = enlace.textContent.trim();
+            await esperar(() => [...document.querySelectorAll('.o_dcasa_barra a.o_activa')]
+                .some((a) => a.textContent.trim() === nombreEnlace), 'el enlace activo');
             // Ninguna sección queda como enlace muerto (sin acción ni subsecciones).
             const muertos = [...document.querySelectorAll('a.o_dcasa_barra_seccion')]
                 .filter((a) => a.getAttribute('href') === '/odoo').map((a) => a.textContent.trim());

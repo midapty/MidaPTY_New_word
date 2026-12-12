@@ -85,7 +85,7 @@ class TestDcasaInvoice(TransactionCase):
         self.assertIn('Saldo', html)
         self.assertIn('2-723-510', html)
         # La empresa de fábrica (Tommalo, 2026-11-18): su nombre; sin RUC ni lema hasta que el dueño los dé.
-        self.assertIn('Tommalo', html)
+        self.assertIn(self.company.name, html)
         self.assertNotIn('o_dcasa_tagline', html, 'sin lema: no se pone otro')
         # (El recuadro de Socios que pone dcasa_socios todavía dice «Socios Tommalo»: lo cambia el trabajo de Socios.)
         for de_la_tienda_de_origen in ('dcasapty',):
@@ -94,7 +94,7 @@ class TestDcasaInvoice(TransactionCase):
     def test_factura_en_espanol_y_con_formato_de_panama(self):
         # Una dirección pública, como en producción (web.base.url fija el dominio al arrancar) o cuando el dueño ponga
         # la web de la empresa: la de fábrica va vacía. Sin ninguna, el enlace de los términos no tiene a qué cambiarse.
-        self.company.website = 'https://tommalo.example'
+        self.company.website = 'https://midapty.example'
         invoice = self._create_invoice()
         html = self._render(invoice.with_context(lang='en_US'))
         for etiqueta in ('Comprobante de compra', 'Descripción', 'Cantidad', 'Precio unitario', 'Importe'):

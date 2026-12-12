@@ -2,3 +2,4 @@ from . import (test_reglas, test_ficha, test_entrega, test_aviso_sin_tomar, test
                test_menus_guia, test_ruta, test_lotes, test_lotes_rutas)
 from . import test_push, test_push_sw, test_push_navegador  # noqa: F401
 from . import test_entrega_visible  # noqa: F401
+from . import test_bodega_salidas  # noqa: F401

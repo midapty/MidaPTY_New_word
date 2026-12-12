@@ -172,14 +172,14 @@ describe("enviar por Telegram", () => {
         para: "555",
         burbujas: [],
         medios: [
-          { tipo: "imagen", url: "https://tommalo.example/foto.jpg", pie: "Lámpara de prueba" },
+          { tipo: "imagen", url: "https://midapty.example/foto.jpg", pie: "Lámpara de prueba" },
           { tipo: "documento", url: "https://odoo.example/cot.pdf", nombre: "cot.pdf", pie: "Tu cotización" },
         ],
       },
       env,
     );
     expect(f.llamadas.map((l) => l.url.split("/").pop())).toEqual(["sendPhoto", "sendDocument"]);
-    expect(f.llamadas[0].cuerpo).toEqual({ chat_id: "555", photo: "https://tommalo.example/foto.jpg", caption: "Lámpara de prueba" });
+    expect(f.llamadas[0].cuerpo).toEqual({ chat_id: "555", photo: "https://midapty.example/foto.jpg", caption: "Lámpara de prueba" });
     expect(f.llamadas[1].cuerpo).toMatchObject({ document: "https://odoo.example/cot.pdf", caption: "Tu cotización" });
   });
 

@@ -28,12 +28,12 @@ class BrianHerramientasCatalogo(models.AbstractModel):
 
     @api.model
     def _b_itbms_venta(self):
-        """El mismo ITBMS que usa el catálogo de Tommalo: el 7 % que se suma al precio."""
+        """El mismo ITBMS que usa el catálogo de la tienda: el 7 % que se suma al precio."""
         return itbms_de_venta(self.env, self.env.company)
 
     @api.model
     def _b_precios(self, plantilla, precio=None):
-        """Precio con y sin ITBMS según los impuestos del producto (en Tommalo el precio es sin ITBMS)."""
+        """Precio con y sin ITBMS según los impuestos del producto (en la tienda el precio es sin ITBMS)."""
         precio = plantilla.list_price if precio is None else precio
         impuestos = plantilla.taxes_id.filtered(lambda t: t.company_id in self.env.companies or not t.company_id)
         if not impuestos:
@@ -386,7 +386,7 @@ class BrianHerramientasCatalogo(models.AbstractModel):
 
     @herramienta(
         nombre='publicar_producto_web',
-        descripcion='Publica o despublica un producto en la tienda web de Tommalo.',
+        descripcion='Publica o despublica un producto en la tienda web.',
         parametros={'producto': PARAM_PRODUCTO,
                     'publicar': {'type': 'boolean',
                                  'description': 'true para publicar, false para retirarlo de la web.'}},

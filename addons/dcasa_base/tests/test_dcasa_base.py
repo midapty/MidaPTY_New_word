@@ -23,13 +23,13 @@ class TestDcasaBase(TransactionCase):
         order = self.env['sale.order'].create({'partner_id': self.env['res.partner'].create({'name': 'X'}).id})
         self.assertEqual(order.currency_id, usd)
 
-    def test_company_es_tommalo(self):
-        """Lo único decidido de la empresa (docs/TOMMALO.md): el nombre y el país. Teléfono y correo, PENDIENTE."""
-        self.assertEqual(self.company.name, 'Tommalo')
-        self.assertEqual(self.company.partner_id.name, 'Tommalo', 'la ficha de la empresa va con ella')
+    def test_company_de_fabrica(self):
+        """Lo único decidido de la empresa (docs/MIDAPTY.md): el nombre y el país. Teléfono y correo, PENDIENTE."""
+        self.assertEqual(self.company.name, 'Mi negocio')
+        self.assertEqual(self.company.partner_id.name, 'Mi negocio', 'la ficha de la empresa va con ella')
         self.assertEqual(self.company.country_id, self.env.ref('base.pa'))
-        self.assertFalse(self.company.phone, 'el teléfono lo da Tommalo: nunca el de otra empresa')
-        self.assertFalse(self.company.email, 'el correo lo da Tommalo: nunca el de otra empresa')
+        self.assertFalse(self.company.phone, 'el teléfono lo da el negocio: nunca el de otra empresa')
+        self.assertFalse(self.company.email, 'el correo lo da el negocio: nunca el de otra empresa')
 
     def test_company_ruc_dv_y_direccion_vacios_hasta_que_el_dueno_los_de(self):
         """RUC, DV, dirección, ciudad, web y lema vacíos: nunca inventados ni los de otra empresa."""

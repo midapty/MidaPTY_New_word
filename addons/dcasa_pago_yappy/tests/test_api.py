@@ -36,8 +36,8 @@ VECTORES = {
 }
 VECTOR_OTRA_ORDEN = ('ABC12345678901', 'E', 'e91826f360325a657cde6147e8dcbe204de9f7fbe5ad801bc4eab10086fe7c0d')
 VECTORES_DE_DOMINIO = {
-    'www.tommalo.example': 'ba4773ad8d23fc05cccafda387f6dca6b752ca9220114695f71bd7b4ce715cc0',
-    'https://tommalo.example/': 'de8f57f448394764f150d2ced9edcf0614ee870762dd114fd1077867d82d6247',
+    'www.midapty.example': 'ba4773ad8d23fc05cccafda387f6dca6b752ca9220114695f71bd7b4ce715cc0',
+    'https://midapty.example/': 'de8f57f448394764f150d2ced9edcf0614ee870762dd114fd1077867d82d6247',
 }
 # firma bien hecha para otro-sitio.com
 VECTOR_OTRO_SITIO = 'd5fa881a5aec3f8157f7407d7cfd106b0dfef06294e561066ba74000c9a9699f'
@@ -169,8 +169,8 @@ class TestVerificarAviso(BaseCase):
                 self.assertEqual(motivo, api.RECHAZO_FORMA)
 
     def test_los_dominios_nuestros_pasan_con_o_sin_www_https_y_barra(self):
-        for dominio in ('tommalo.example', 'www.tommalo.example', 'https://tommalo.example', 'https://www.tommalo.example/',
-                        'https://tommalo.example/', 'tommalo.example/', 'www.tommalo.example/'):
+        for dominio in ('midapty.example', 'www.midapty.example', 'https://midapty.example', 'https://www.midapty.example/',
+                        'https://midapty.example/', 'midapty.example/', 'www.midapty.example/'):
             with self.subTest(dominio=dominio):
                 aviso, motivo = self.verificar(aviso_de(ORDEN, 'E', domain=dominio, hash=firmar(ORDEN, 'E', dominio)))
                 self.assertIsNotNone(aviso, motivo)
@@ -189,13 +189,13 @@ class TestVerificarAviso(BaseCase):
         self.assertEqual(motivo, api.RECHAZO_DOMINIO)
 
     def test_un_subdominio_o_un_dominio_parecido_tampoco_pasa(self):
-        for dominio in ('evil.tommalo.example', 'tommalo.example.evil.com', 'xtommalo.example', 'tommalo.exampl',
-                        'tommalo.example:8080', ' tommalo.example', 'tommalo.example ', 'tommalo.example.',
-                        'tommalo.example\x00.evil.com', 'tommalo.example/otra/ruta', 'tommalo.example@evil.com',
-                        'https://tommalo.example@evil.com', 'https://evil.com/tommalo.example', 'tommalo.example?x=1',
-                        'tommalo.example#x', 'tommalo.example%2f', 'https://tommalo.example:80',
-                        'http://tommalo.example:443', 'www.www.tommalo.example', '//tommalo.example',
-                        'https:/tommalo.example', 'tommalo。example', ''):
+        for dominio in ('evil.midapty.example', 'midapty.example.evil.com', 'xmidapty.example', 'tommalo.exampl',
+                        'midapty.example:8080', ' midapty.example', 'midapty.example ', 'midapty.example.',
+                        'midapty.example\x00.evil.com', 'midapty.example/otra/ruta', 'midapty.example@evil.com',
+                        'https://midapty.example@evil.com', 'https://evil.com/midapty.example', 'midapty.example?x=1',
+                        'midapty.example#x', 'midapty.example%2f', 'https://midapty.example:80',
+                        'http://midapty.example:443', 'www.www.midapty.example', '//midapty.example',
+                        'https:/midapty.example', 'tommalo。example', ''):
             with self.subTest(dominio=dominio):
                 aviso, motivo = self.verificar(aviso_de(ORDEN, 'E', domain=dominio, hash=firmar(ORDEN, 'E', dominio)))
                 self.assertIsNone(aviso)
@@ -204,20 +204,20 @@ class TestVerificarAviso(BaseCase):
     def test_el_dominio_se_firma_tal_como_llego_y_la_firma_de_otra_escritura_no_cuadra(self):
         """Se firma el dominio como llegó (así lo hacen los ejemplos oficiales): con ``www.`` en la dirección y la firma
         del dominio pelado, no cuadra."""
-        aviso, motivo = self.verificar(aviso_de(ORDEN, 'E', domain='www.tommalo.example', hash=VECTORES['E']))
+        aviso, motivo = self.verificar(aviso_de(ORDEN, 'E', domain='www.midapty.example', hash=VECTORES['E']))
         self.assertIsNone(aviso)
         self.assertEqual(motivo, api.RECHAZO_FIRMA)
 
     # ------------------------------------------------------------------ H6: el dominio escrito de otra forma
 
     VARIANTES_REALES = (
-        'tommalo.example', 'www.tommalo.example', 'https://tommalo.example', 'https://www.tommalo.example/',
-        'tommalo.example/',
+        'midapty.example', 'www.midapty.example', 'https://midapty.example', 'https://www.midapty.example/',
+        'midapty.example/',
         # las que el revisor probó que se rechazaban (403) y podían ser las reales:
-        'http://tommalo.example', 'http://www.tommalo.example', 'TOMMALO.EXAMPLE', 'tommalo.example:443',
-        'https://tommalo.example//',
-        'HTTPS://WWW.TOMMALO.EXAMPLE/', 'Tommalo.Example', 'https://tommalo.example:443', 'http://tommalo.example:80/',
-        'WWW.tommalo.example', 'tommalo.example:80')
+        'http://midapty.example', 'http://www.midapty.example', 'TOMMALO.EXAMPLE', 'midapty.example:443',
+        'https://midapty.example//',
+        'HTTPS://WWW.TOMMALO.EXAMPLE/', 'Tommalo.Example', 'https://midapty.example:443', 'http://midapty.example:80/',
+        'WWW.midapty.example', 'midapty.example:80')
 
     def test_las_maneras_en_que_yappy_podria_devolver_nuestro_dominio_pasan(self):
         """Si el aviso REAL llegara con ``http://``, en mayúsculas o con ``:443`` y se rechazara, TODOS los pagos reales
@@ -229,24 +229,24 @@ class TestVerificarAviso(BaseCase):
                 self.assertEqual((aviso.orden, aviso.estado), (ORDEN, 'E'))
 
     def test_un_dominio_declarado_en_mayusculas_o_con_esquema_acepta_las_mismas_variantes(self):
-        for declarado in ('TOMMALO.example', 'https://www.tommalo.example/', 'http://tommalo.example',
-                          'www.tommalo.example/tienda'):
+        for declarado in ('TOMMALO.example', 'https://www.midapty.example/', 'http://midapty.example',
+                          'www.midapty.example/tienda'):
             creds = api.Credenciales(ID_COMERCIO, CLAVE_BASE64, declarado)
-            for recibido in ('tommalo.example', 'https://TOMMALO.EXAMPLE/', 'www.tommalo.example:443', declarado):
+            for recibido in ('midapty.example', 'https://TOMMALO.EXAMPLE/', 'www.midapty.example:443', declarado):
                 with self.subTest(declarado=declarado, recibido=recibido):
                     aviso, motivo = api.verificar_aviso(
                         creds, aviso_de(ORDEN, 'E', domain=recibido, hash=firmar(ORDEN, 'E', recibido)))
                     self.assertIsNotNone(aviso, motivo)
-            for ajeno in ('evil.com', 'tommalo.example.evil.com', 'otro-sitio.com'):
+            for ajeno in ('evil.com', 'midapty.example.evil.com', 'otro-sitio.com'):
                 with self.subTest(declarado=declarado, ajeno=ajeno):
                     self.assertEqual(api.verificar_aviso(
                         creds, aviso_de(ORDEN, 'E', domain=ajeno, hash=firmar(ORDEN, 'E', ajeno))),
                         (None, api.RECHAZO_DOMINIO))
 
     def test_un_dominio_declarado_con_un_puerto_raro_solo_acepta_ese_puerto(self):
-        creds = api.Credenciales(ID_COMERCIO, CLAVE_BASE64, 'tommalo.example:8443')
-        for recibido, pasa in (('tommalo.example:8443', True), ('https://TOMMALO.example:8443/', True),
-                               ('tommalo.example', False), ('tommalo.example:8444', False)):
+        creds = api.Credenciales(ID_COMERCIO, CLAVE_BASE64, 'midapty.example:8443')
+        for recibido, pasa in (('midapty.example:8443', True), ('https://TOMMALO.example:8443/', True),
+                               ('midapty.example', False), ('midapty.example:8444', False)):
             with self.subTest(recibido=recibido):
                 aviso, _m = api.verificar_aviso(
                     creds, aviso_de(ORDEN, 'E', domain=recibido, hash=firmar(ORDEN, 'E', recibido)))
@@ -255,29 +255,29 @@ class TestVerificarAviso(BaseCase):
     def test_un_dominio_declarado_vacio_o_raro_no_acepta_nada(self):
         for declarado in ('', '  ', '/', 'https://', 'www.', '???'):
             creds = api.Credenciales(ID_COMERCIO, CLAVE_BASE64, declarado)
-            for recibido in ('', 'evil.com', declarado, 'tommalo.example'):
+            for recibido in ('', 'evil.com', declarado, 'midapty.example'):
                 with self.subTest(declarado=declarado, recibido=recibido):
                     aviso, _m = api.verificar_aviso(
                         creds, aviso_de(ORDEN, 'E', domain=recibido, hash=firmar(ORDEN, 'E', recibido)))
                     self.assertIsNone(aviso)
 
     def test_normalizar_dominio(self):
-        for escrito, canonico in (('tommalo.example', 'tommalo.example'),
-                                  ('HTTP://WWW.Tommalo.EXAMPLE/', 'tommalo.example'),
-                                  ('tommalo.example:443', 'tommalo.example'),
-                                  ('https://tommalo.example:443//', 'tommalo.example'),
-                                  ('http://tommalo.example:80', 'tommalo.example'),
-                                  ('tommalo.example:80', 'tommalo.example'),
-                                  ('https://tommalo.example:80', 'tommalo.example:80'),
-                                  ('tommalo.example:8443', 'tommalo.example:8443'),
-                                  ('sub.tommalo.example', 'sub.tommalo.example'),
-                                  ('www.www.tommalo.example', 'www.tommalo.example')):
+        for escrito, canonico in (('midapty.example', 'midapty.example'),
+                                  ('HTTP://WWW.Tommalo.EXAMPLE/', 'midapty.example'),
+                                  ('midapty.example:443', 'midapty.example'),
+                                  ('https://midapty.example:443//', 'midapty.example'),
+                                  ('http://midapty.example:80', 'midapty.example'),
+                                  ('midapty.example:80', 'midapty.example'),
+                                  ('https://midapty.example:80', 'midapty.example:80'),
+                                  ('midapty.example:8443', 'midapty.example:8443'),
+                                  ('sub.midapty.example', 'sub.midapty.example'),
+                                  ('www.www.midapty.example', 'www.midapty.example')):
             with self.subTest(escrito=escrito):
                 self.assertEqual(api.normalizar_dominio(escrito), canonico)
-        for malo in (None, 5, '', ' tommalo.example', 'tommalo.example\n', 'tommalo.example.',
-                     'tommalo.example@evil.com', 'tommalo.example/x', 'tommalo.example?x', 'tommalo.example#x',
-                     'tommalo.example:0443', 'tommalo.example:99999999', '-tommalo.example', 'tommalo-.example',
-                     'tommalo..example', '.tommalo.example', 'tommalo.example:',
+        for malo in (None, 5, '', ' midapty.example', 'midapty.example\n', 'midapty.example.',
+                     'midapty.example@evil.com', 'midapty.example/x', 'midapty.example?x', 'midapty.example#x',
+                     'midapty.example:0443', 'midapty.example:99999999', '-midapty.example', 'midapty-.example',
+                     'tommalo..example', '.midapty.example', 'midapty.example:',
                      'ｔommalo.example', 'tommаlo.example', 'a' * 254):
             with self.subTest(malo=malo):
                 self.assertIsNone(api.normalizar_dominio(malo))
@@ -314,10 +314,10 @@ class TestVerificarAviso(BaseCase):
 
     def test_la_comparacion_del_dominio_va_en_tiempo_constante(self):
         with patch.object(api.hmac, 'compare_digest', wraps=api.hmac.compare_digest) as comparar:
-            self.assertTrue(api.dominio_nuestro('tommalo.example', 'HTTP://tommalo.example/'))
-            self.assertFalse(api.dominio_nuestro('tommalo.example', 'evil.com'))
+            self.assertTrue(api.dominio_nuestro('midapty.example', 'HTTP://midapty.example/'))
+            self.assertFalse(api.dominio_nuestro('midapty.example', 'evil.com'))
         usadas = [llamada.args for llamada in comparar.call_args_list]
-        self.assertIn((b'tommalo.example', b'tommalo.example'), usadas, 'el anfitrión se compara con compare_digest')
+        self.assertIn((b'midapty.example', b'midapty.example'), usadas, 'el anfitrión se compara con compare_digest')
         for a, b in usadas:
             self.assertIsInstance(a, bytes)
             self.assertIsInstance(b, bytes)
@@ -331,7 +331,7 @@ class TestVerificarAviso(BaseCase):
     def test_bateria_hostil_ningun_dominio_ajeno_pasa(self):
         """Prefijos y sufijos raros alrededor de nuestro dominio: lo que pasa tiene que ser, por un análisis hecho
         aparte (``urllib``), nuestro anfitrión y nada más (sin usuario, sin ruta, sin consulta), y coincidir con un
-        juez escrito a mano para ``tommalo.example``. La batería completa (813,375 candidatos) corrió aparte; esta es la
+        juez escrito a mano para ``midapty.example``. La batería completa (813,375 candidatos) corrió aparte; esta es la
         versión corta."""
         from itertools import product  # noqa: PLC0415
         from urllib.parse import urlsplit  # noqa: PLC0415
@@ -340,7 +340,7 @@ class TestVerificarAviso(BaseCase):
         creds = credenciales()
 
         def juez(texto):
-            """Escrito a mano, aparte del código: [http(s)://][www.]tommalo.example[:puerto por defecto][/…] sin
+            """Escrito a mano, aparte del código: [http(s)://][www.]midapty.example[:puerto por defecto][/…] sin
             mayúsculas."""
             resto = texto.lower()
             esquema = ''
@@ -350,9 +350,9 @@ class TestVerificarAviso(BaseCase):
                     break
             if resto.startswith('www.'):
                 resto = resto[4:]
-            if not resto.startswith('tommalo.example'):
+            if not resto.startswith('midapty.example'):
                 return False
-            resto = resto[len('tommalo.example'):]
+            resto = resto[len('midapty.example'):]
             puertos = {'https://': (':443',), 'http://': (':80',), '': (':443', ':80')}[esquema]
             for puerto in puertos:
                 if resto.startswith(puerto):
@@ -363,13 +363,13 @@ class TestVerificarAviso(BaseCase):
         revisados = pasaron = 0
         for pre in product(alfabeto, repeat=2):
             for suf in product(alfabeto, repeat=2):
-                candidato = ''.join(pre) + 'tommalo.example' + ''.join(suf)
+                candidato = ''.join(pre) + 'midapty.example' + ''.join(suf)
                 revisados += 1
                 acepta = api.dominio_nuestro(creds.dominio, candidato)
                 if acepta:
                     pasaron += 1
                     partes = urlsplit(candidato if '://' in candidato else '//' + candidato)
-                    self.assertIn(partes.hostname, ('tommalo.example', 'www.tommalo.example'), candidato)
+                    self.assertIn(partes.hostname, ('midapty.example', 'www.midapty.example'), candidato)
                     self.assertIsNone(partes.username, candidato)
                     self.assertEqual((partes.query, partes.fragment), ('', ''), candidato)
                     self.assertEqual(partes.path.strip('/'), '', candidato)
@@ -511,9 +511,9 @@ class TestPiezas(BaseCase):
         base = 'https://staging.ejemplo-de-prueba.com'
         self.assertEqual(api.url_base_del_aviso(base), base, 'sin la variable, la de siempre')
         for puesta, resultado in (
-                ('https://tommalo-staging.tommalo.workers.dev', 'https://tommalo-staging.tommalo.workers.dev'),
-                ('https://tommalo-staging.tommalo.workers.dev/', 'https://tommalo-staging.tommalo.workers.dev'),
-                ('HTTPS://Tommalo-Staging.TOMMALO.workers.dev', 'https://tommalo-staging.tommalo.workers.dev'),
+                ('https://midapty-staging.midapty.workers.dev', 'https://midapty-staging.midapty.workers.dev'),
+                ('https://midapty-staging.midapty.workers.dev/', 'https://midapty-staging.midapty.workers.dev'),
+                ('HTTPS://Midapty-Staging.MIDAPTY.workers.dev', 'https://midapty-staging.midapty.workers.dev'),
                 ('https://a.example.com:443', 'https://a.example.com'),
                 ('https://a.example.com:8443', 'https://a.example.com:8443'),
                 ('  https://a.example.com  ', 'https://a.example.com')):
@@ -527,11 +527,11 @@ class TestPiezas(BaseCase):
                 self.assertEqual(api.url_base_del_aviso(base), base, 'una dirección rara se ignora')
 
     def test_en_el_servidor_de_produccion_YAPPY_URL_BASE_se_ignora(self):
-        base = 'https://tommalo.example'
-        with entorno(YAPPY_URL_BASE='https://tommalo.tommalo.workers.dev', DCASA_ENTORNO='produccion'):
+        base = 'https://midapty.example'
+        with entorno(YAPPY_URL_BASE='https://tommalo.midapty.workers.dev', DCASA_ENTORNO='produccion'):
             self.assertEqual(api.url_base_del_aviso(base), base)
-        with entorno(YAPPY_URL_BASE='https://tommalo.tommalo.workers.dev', DCASA_ENTORNO='staging'):
-            self.assertEqual(api.url_base_del_aviso(base), 'https://tommalo.tommalo.workers.dev')
+        with entorno(YAPPY_URL_BASE='https://tommalo.midapty.workers.dev', DCASA_ENTORNO='staging'):
+            self.assertEqual(api.url_base_del_aviso(base), 'https://tommalo.midapty.workers.dev')
 
     def test_las_claves_no_salen_ni_imprimiendo_el_objeto(self):
         creds = credenciales()
@@ -583,7 +583,7 @@ class TestCliente(BaseCase):
         self.cliente = api.Cliente(credenciales(), api.PRUEBA)
 
     def crear(self, yappy, orden='S00008K3F9Q', celular=CELULAR_LIMPIO, total='64.19'):
-        return self.cliente.crear_orden(orden, celular, total, 'https://tommalo.example/payment/yappy/ipn')
+        return self.cliente.crear_orden(orden, celular, total, 'https://midapty.example/payment/yappy/ipn')
 
     def test_valida_el_comercio_y_despues_crea_la_orden_en_ese_orden_con_el_cuerpo_exacto(self):
         with YappyFalso() as yappy:
@@ -603,7 +603,7 @@ class TestCliente(BaseCase):
         self.assertEqual(cuerpo['domain'], DOMINIO)
         self.assertIsInstance(cuerpo['paymentDate'], int)
         self.assertEqual(cuerpo['aliasYappy'], CELULAR_LIMPIO)
-        self.assertEqual(cuerpo['ipnUrl'], 'https://tommalo.example/payment/yappy/ipn')
+        self.assertEqual(cuerpo['ipnUrl'], 'https://midapty.example/payment/yappy/ipn')
         self.assertEqual((cuerpo['discount'], cuerpo['taxes'], cuerpo['subtotal'], cuerpo['total']),
                          ('0.00', '0.00', '64.19', '64.19'), 'los importes son cadenas con dos decimales')
         self.assertEqual(set(datos), {'transactionId', 'token', 'documentName'})

@@ -36,12 +36,13 @@ import logging
 from datetime import timedelta
 
 from odoo import api, fields, models
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.addons.dcasa_conversaciones.models import adjuntos as A
 from odoo.addons.dcasa_conversaciones.models import horario as H
 from odoo.addons.dcasa_conversaciones.models.conversacion_panel import MAX_RESPUESTA
 from odoo.addons.dcasa_conversaciones.models.conversacion_panel_catalogo import nombre_de_foto, pie_de_foto
 from odoo.addons.dcasa_conversaciones.models.mensaje import CLAVE_SISTEMA
-from odoo.addons.dcasa_invoice.models.account_move import ANTICIPO_MINIMO
+from odoo.addons.dcasa_invoice.models.account_move import anticipo_minimo
 from odoo.exceptions import UserError
 
 from .caso_api import _entero, _iso
@@ -66,6 +67,13 @@ MAX_FACTURA_TEXTO = 1000
 AVISO_COMPROBANTE = ("Cuando pagues, mándame aquí el comprobante y yo se lo paso a Caja para confirmarlo.")
 
 
+def _texto_de_fraccion(fraccion):
+    """0.5 → «la mitad»; otra fracción → «el 30 %» (la cifra es de la dueña, aquí solo se dice)."""
+    if abs(fraccion - 0.5) < 1e-9:
+        return 'la mitad'
+    return f'el {fraccion * 100:g} %'
+
+
 class ZaCasoCierre(models.Model):
     _inherit = 'dcasa.za.caso'
 
@@ -74,15 +82,18 @@ class ZaCasoCierre(models.Model):
     # ------------------------------------------------------------------
 
     def _za_saludo(self, usuario=None):
-        """«¡Hola Marta! Soy Hillary de D'CASA.» (el primer mensaje por el QR): con el nombre de quien atiende el caso
-        (el usuario de la Zona; ver ``_za_firma_de``); sin nadie que firme, «Te escribimos de D'CASA»."""
+        """«¡Hola Marta! Soy Hillary de (el negocio).» (el primer mensaje por el QR): con el nombre de quien atiende el
+        caso (el usuario de la Zona; ver ``_za_firma_de``); sin nadie que firme, «Te escribimos de (el negocio)»."""
         self.ensure_one()
         nombre = (self.partner_id.sudo().name or '').strip().split(' ')[0].title()
         hola = self.env._('¡Hola %s!', nombre) if nombre else self.env._('¡Hola!')
         firma, de_alguien = self._za_firma_de(para=usuario)
+        negocio = nombre_del_negocio(self.env)
+        if not negocio:
+            return f"{hola} {self.env._('Soy %s.', firma) if de_alguien else self.env._('Te escribimos del equipo.')}"
         if de_alguien:
-            return f"{hola} {self.env._('Soy %s de D\'CASA.', firma)}"
-        return f"{hola} {self.env._('Te escribimos de D\'CASA.')}"
+            return f"{hola} {self.env._('Soy %(firma)s de %(negocio)s.', firma=firma, negocio=negocio)}"
+        return f"{hola} {self.env._('Te escribimos de %s.', negocio)}"
 
     @api.private
     @api.model
@@ -343,12 +354,19 @@ class ZaCasoCierre(models.Model):
             return self.env._('Para pagar con Yappy entra aquí: %(enlace)s', enlace=enlace), [enlace]
         if como != 'abono':   # nada cae en el abono por descarte (p. ej. la transferencia, que ya no se ofrece)
             raise UserError(self.env._('«como» es una de estas formas de pago: %s.', ', '.join(FORMAS_DE_PAGO)))
-        # abono: la regla del primer abono que ya rige (la mitad del total, ver dcasa_invoice)
-        minimo = orden.currency_id.round(orden.amount_total * ANTICIPO_MINIMO)
+        # abono: la regla del primer abono que rige (``dcasa_invoice.anticipo_minimo``, la fija la dueña; sin valor no
+        # se dice ninguna cifra: el primer abono lo confirma Gerencia)
+        fraccion = anticipo_minimo(self.env)
+        if not fraccion:
+            return self.env._(
+                'Si prefieres, puedes pagar tu pedido %(numero)s en abonos: lo que falta lo vas completando. '
+                'Gerencia te confirma el primer abono. %(aviso)s', numero=numero, aviso=AVISO_COMPROBANTE), []
+        minimo = orden.currency_id.round(orden.amount_total * fraccion)
         return self.env._(
-            'Si prefieres, puedes pagar tu pedido %(numero)s en abonos: el primer abono es de al menos la mitad del '
+            'Si prefieres, puedes pagar tu pedido %(numero)s en abonos: el primer abono es de al menos %(parte)s del '
             'total ($%(minimo)s) y lo que falta lo vas completando. %(aviso)s',
-            numero=numero, minimo=f'{minimo:,.2f}', aviso=AVISO_COMPROBANTE), [f'${minimo:,.2f}']
+            numero=numero, parte=_texto_de_fraccion(fraccion), minimo=f'{minimo:,.2f}',
+            aviso=AVISO_COMPROBANTE), [f'${minimo:,.2f}']
 
     @api.model
     def za_enviar_pago(self, caso_id, orden_id, como):
@@ -361,7 +379,8 @@ class ZaCasoCierre(models.Model):
     def _za_enviar_pago(self, caso_id, orden_id, como, usuario, brian_accion=None):
         if como == FORMA_RETIRADA:
             raise UserError(self.env._(
-                "D'CASA ya no recibe transferencias: usa el sitio web, tarjeta, Yappy o abonos."))
+                "%s ya no recibe transferencias: usa el sitio web, tarjeta, Yappy o abonos.",
+                nombre_del_negocio(self.env)))
         if como not in FORMAS_DE_PAGO:
             raise UserError(self.env._('«como» es una de estas formas de pago: %s.', ', '.join(FORMAS_DE_PAGO)))
         caso = self._za_caso_para(caso_id)

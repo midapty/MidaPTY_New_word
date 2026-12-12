@@ -1,6 +1,6 @@
 """Juan de producción habla con el puente de WhatsApp (QR) por el service binding PUENTE.
 
-El puente de producción (tommalo-puente-wa) existe desde el 2026-12-07. Sin el binding, el panel de Conexiones
+El puente de producción (midapty-puente-wa) existe desde el 2026-12-07. Sin el binding, el panel de Conexiones
 dice «le falta PUENTE» y no hay QR para vincular. Staging todavía no tiene su puente: ahí el binding sigue
 apagado (Cloudflare no despliega un enlace a un Worker que no existe)."""
 import json
@@ -35,7 +35,7 @@ class TestJuanEnlazaElPuente(unittest.TestCase):
 
     def test_produccion_enlaza_el_puente(self):
         servicios = {s['binding']: s['service'] for s in configuracion()['services']}
-        self.assertEqual(servicios.get('PUENTE'), 'tommalo-puente-wa')
+        self.assertEqual(servicios.get('PUENTE'), 'midapty-puente-wa')
         self.assertEqual(servicios.get('DCASA'), 'dcasa')
 
     def test_staging_no_enlaza_un_puente_que_no_existe(self):

@@ -586,3 +586,137 @@
     &:hover,
     &:focus-visible { color: var(--dc-azul-600); }
 }
+
+// --- Cifras del día y «Por hacer» (panel estilo Shopify, 2026-12-12) -------------------------------------------------------
+// Arriba de todo: tarjetas con el número grande (lo que pasó hoy) y, debajo, la lista de lo que pide acción. Tarjetas
+// blancas con borde fino y el mismo radio que el resto del panel; los tonos de cada tarea son los de las insignias
+// (scss/insignias.scss), así «ámbar» quiere decir lo mismo aquí que en las listas.
+.o_dcasa_tablero {
+    .o_dcasa_kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+        margin: 0 0 16px;
+    }
+
+    .o_dcasa_kpi {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        min-width: 0;
+        padding: 16px 18px;
+        border: 1px solid var(--dc-linea);
+        border-radius: var(--dc-r-md);
+        background: var(--dc-blanco);
+        color: var(--dc-tinta);
+        text-align: left;
+        transition: border-color var(--dc-transicion), background var(--dc-transicion);
+
+        &:is(button) { cursor: pointer; }
+        &:is(button):hover { border-color: var(--dc-naranja-filo); }
+        &:is(button):focus-visible { outline: none; box-shadow: var(--dc-foco); }
+    }
+
+    .o_dcasa_kpi_titulo {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--dc-tinta-2);
+        font-size: .8125rem;
+        font-weight: 600;
+
+        .fa { color: var(--dc-naranja-filo); font-size: .9em; }
+    }
+
+    .o_dcasa_kpi_valor {
+        color: var(--dc-tinta);
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -.01em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .o_dcasa_kpi_detalle {
+        color: var(--dc-tinta-3);
+        font-size: .8125rem;
+        line-height: 1.35;
+    }
+
+    // Por hacer
+    .o_dcasa_tareas {
+        margin: 0 0 20px;
+        padding: 16px 18px 8px;
+        border: 1px solid var(--dc-linea);
+        border-radius: var(--dc-r-md);
+        background: var(--dc-blanco);
+
+        h2 {
+            margin: 0 0 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--dc-tinta);
+        }
+    }
+
+    .o_dcasa_tareas_lista {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 0 24px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .o_dcasa_tarea {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 52px;
+        padding: 8px 4px;
+        border: 0;
+        border-top: 1px solid var(--dc-linea);
+        border-radius: 0;
+        background: transparent;
+        color: var(--dc-tinta);
+        text-align: left;
+
+        &:hover { background: var(--dc-perla); }
+        &:focus-visible { outline: none; box-shadow: inset var(--dc-foco); }
+    }
+
+    // El ícono va en el tono de la tarea (el mismo de las insignias), sin el puntito.
+    .o_dcasa_tarea_icono {
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-radius: 8px;
+        font-size: .9rem;
+
+        &::before { display: none; }
+    }
+
+    .o_dcasa_tarea_texto { flex: 1 1 auto; min-width: 0; font-size: .9rem; line-height: 1.3; }
+    .o_dcasa_tarea_texto strong { font-weight: 700; margin-right: 2px; font-variant-numeric: tabular-nums; }
+    .o_dcasa_tarea_flecha { flex: 0 0 auto; color: var(--dc-tinta-3); font-size: 1.2rem; }
+
+    .o_dcasa_tareas_vacio {
+        margin: 0;
+        padding: 10px 0 14px;
+        color: var(--dc-tinta-2);
+        .fa { color: var(--dc-bien); margin-right: 6px; }
+    }
+
+    @media (max-width: 767.98px) {
+        .o_dcasa_kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .o_dcasa_kpi { padding: 12px 14px; }
+        .o_dcasa_kpi_valor { font-size: 1.375rem; }
+        .o_dcasa_tareas { padding: 14px 14px 4px; }
+        .o_dcasa_tareas_lista { grid-template-columns: minmax(0, 1fr); }
+        .o_dcasa_tarea { min-height: 56px; }
+    }
+}
