@@ -21,10 +21,45 @@ function marcaDelNegocio(html: string) {
   expect(html).not.toMatch(DE_DCASA);
 }
 
+/** La paleta aprobada (docs/MARCA_MIDAPTY.md) en «Estamos abriendo la tienda» y las páginas 404/403 del borde. */
+function marcaAprobada(html: string) {
+  expect(html).toContain("#0F1E3D"); // marino
+  expect(html).toContain("#C9A227"); // dorado
+  expect(html).toContain("background:#F3E3A6;color:#0F1E3D;font-weight:700"); // botón: dorado claro, letra marino
+  expect(html).toContain("font-family:Poppins");
+  expect(html).toMatch(/@font-face\{font-family:Poppins;font-weight:700/);
+  expect(html).toContain("<svg"); // el logo
+  expect(html).toContain('aria-label="'); // con nombre accesible
+  expect(html).toContain("prefers-reduced-motion");
+  expect(html).not.toMatch(/Montserrat|#FAFAFA|#262626|#D4D4D4/);
+  expect(html).not.toMatch(DE_DCASA);
+  expect(html).not.toMatch(/fonts\.googleapis|https?:\/\/[^"' ]*\.(woff2?|ttf)/i); // sin Google Fonts ni letra de fuera
+}
+
 describe("marca del negocio en las páginas del borde", () => {
-  it("la de «estamos abriendo la tienda»", async () => {
+  it("la de «estamos abriendo la tienda» lleva logo, marino, dorado y Poppins", async () => {
     const res = respuestaArrancando(new Request("https://midapty.example/", { headers: { Accept: "text/html" } }));
-    marcaDelNegocio(await res.text());
+    const html = await res.text();
+    marcaAprobada(html);
+    expect(res.status).toBe(503);
+    expect(html).toContain("<h1>Estamos abriendo la tienda</h1>");
+    expect(html).toContain('<meta http-equiv="refresh" content="15">');
+    expect(html).toContain("<title>La tienda · Un momento</title>");
+    expect(html).toContain('aria-label="La tienda"');
+  });
+
+  it("la de «estamos abriendo la tienda» dice el nombre del negocio y lo escapa", async () => {
+    const res = respuestaArrancando(
+      new Request("https://midapty.example/", { headers: { Accept: "text/html" } }), 20, { NEGOCIO_NOMBRE: 'Mi <b>"tienda"' },
+    );
+    const html = await res.text();
+    expect(html).toContain("<title>Mi &lt;b&gt;&quot;tienda&quot; · Un momento</title>");
+    expect(html).not.toContain("<b>");
+  });
+
+  it("a quien no pide HTML se le da texto en español", async () => {
+    const res = respuestaArrancando(new Request("https://midapty.example/", { method: "POST" }));
+    expect(await res.text()).toMatch(/está arrancando\. Vuelve a intentar/);
   });
 
   it("la de la puerta del equipo cuando no abre", async () => {
