@@ -1,0 +1,18 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dcasa_reembolso_caja,dcasa.reembolso caja,model_dcasa_reembolso,dcasa_base.group_caja,1,0,0,0
+access_dcasa_reembolso_system,dcasa.reembolso admin,model_dcasa_reembolso,base.group_system,1,0,0,0
+access_pedido_cancelar_vendedora,pedido cancelar vendedora,model_dcasa_pedido_cancelar,sales_team.group_sale_salesman,1,1,1,1
+access_pedido_cancelar_system,pedido cancelar admin,model_dcasa_pedido_cancelar,base.group_system,1,1,1,1
+access_pedido_devolver_stock,pedido devolver stock,model_dcasa_pedido_devolver,stock.group_stock_user,1,1,1,1
+access_pedido_devolver_system,pedido devolver admin,model_dcasa_pedido_devolver,base.group_system,1,1,1,1
+access_pedido_devolver_linea_stock,pedido devolver linea stock,model_dcasa_pedido_devolver_linea,stock.group_stock_user,1,1,1,1
+access_pedido_devolver_linea_system,pedido devolver linea admin,model_dcasa_pedido_devolver_linea,base.group_system,1,1,1,1
+access_pedido_reembolsar_gerencia,pedido reembolsar gerencia,model_dcasa_pedido_reembolsar,dcasa_base.group_gerencia,1,1,1,1
+access_pedido_reembolsar_system,pedido reembolsar admin,model_dcasa_pedido_reembolsar,base.group_system,1,1,1,1
+access_pedido_reembolsar_linea_gerencia,pedido reembolsar linea gerencia,model_dcasa_pedido_reembolsar_linea,dcasa_base.group_gerencia,1,1,1,1
+access_pedido_reembolsar_linea_system,pedido reembolsar linea admin,model_dcasa_pedido_reembolsar_linea,base.group_system,1,1,1,1
+access_pedido_pagar_caja,pedido pagar caja,model_dcasa_pedido_pagar,dcasa_base.group_caja,1,1,1,1
+access_pedido_pagar_contador,pedido pagar contador,model_dcasa_pedido_pagar,account.group_account_user,1,1,1,1
+access_pedido_pagar_system,pedido pagar admin,model_dcasa_pedido_pagar,base.group_system,1,1,1,1
+access_pedido_devuelto_gerencia,pedido devuelto gerencia,model_dcasa_pedido_devuelto,dcasa_base.group_gerencia,1,1,1,1
+access_pedido_devuelto_system,pedido devuelto admin,model_dcasa_pedido_devuelto,base.group_system,1,1,1,1

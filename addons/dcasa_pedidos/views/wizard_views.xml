@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Los asistentes de los botones del pedido: primero qué va a pasar (con montos), luego el motivo y «Confirmar». -->
+
+    <!-- Cancelar pedido -->
+    <record id="view_pedido_cancelar_form" model="ir.ui.view">
+        <field name="name">dcasa.pedido.cancelar.form</field>
+        <field name="model">dcasa.pedido.cancelar</field>
+        <field name="arch" type="xml">
+            <form string="Cancelar pedido">
+                <field name="order_id" invisible="1"/>
+                <field name="estado" invisible="1"/>
+                <field name="necesita_dinero" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <div class="alert alert-danger" role="alert" invisible="not bloqueo" name="aviso_bloqueo">
+                    <field name="bloqueo" readonly="1"/>
+                </div>
+                <div invisible="bloqueo" name="resumen_cancelar">
+                    <h5>Qué va a pasar</h5>
+                    <field name="resumen" readonly="1"/>
+                    <group>
+                        <field name="a_reembolsar" invisible="a_reembolsar == 0"/>
+                        <field name="a_devolver" invisible="a_devolver == 0"/>
+                        <field name="dinero_cuando" widget="radio" invisible="not necesita_dinero"/>
+                        <field name="diario_id" invisible="not necesita_dinero or dinero_cuando != 'ahora'"
+                               required="necesita_dinero and dinero_cuando == 'ahora'"/>
+                        <field name="referencia" invisible="not necesita_dinero or dinero_cuando != 'ahora'"
+                               required="necesita_dinero and dinero_cuando == 'ahora'"/>
+                        <field name="motivo" placeholder="Por qué se cancela (obligatorio)" required="1"/>
+                    </group>
+                </div>
+                <footer>
+                    <button string="Confirmar cancelación" name="action_confirmar" type="object" class="btn-primary"
+                            invisible="bloqueo or estado == 'hecho'" data-hotkey="q"/>
+                    <button string="Volver" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Devolver al stock -->
+    <record id="view_pedido_devolver_form" model="ir.ui.view">
+        <field name="name">dcasa.pedido.devolver.form</field>
+        <field name="model">dcasa.pedido.devolver</field>
+        <field name="arch" type="xml">
+            <form string="Devolver al stock">
+                <field name="order_id" invisible="1"/>
+                <field name="estado" invisible="1"/>
+                <field name="es_gerencia" invisible="1"/>
+                <div class="alert alert-danger" role="alert" invisible="not bloqueo" name="aviso_bloqueo">
+                    <field name="bloqueo" readonly="1"/>
+                </div>
+                <div invisible="bloqueo" name="resumen_devolver">
+                    <h5>Qué va a pasar</h5>
+                    <field name="resumen" readonly="1"/>
+                    <group>
+                        <field name="picking_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="ubicacion_id" options="{'no_create': True}"/>
+                    </group>
+                    <field name="linea_ids">
+                        <list editable="bottom" create="0" delete="0">
+                            <field name="producto_id" readonly="1"/>
+                            <field name="entregado"/>
+                            <field name="pendiente"/>
+                            <field name="cantidad"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="reembolsar_tambien" invisible="not es_gerencia"/>
+                        <field name="motivo" placeholder="Por qué vuelve el producto (obligatorio)" required="1"/>
+                    </group>
+                </div>
+                <footer>
+                    <button string="Confirmar devolución" name="action_confirmar" type="object" class="btn-primary"
+                            invisible="bloqueo or estado == 'hecho'" data-hotkey="q"/>
+                    <button string="Volver" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Reembolsar -->
+    <record id="view_pedido_reembolsar_form" model="ir.ui.view">
+        <field name="name">dcasa.pedido.reembolsar.form</field>
+        <field name="model">dcasa.pedido.reembolsar</field>
+        <field name="arch" type="xml">
+            <form string="Reembolsar">
+                <field name="order_id" invisible="1"/>
+                <field name="estado" invisible="1"/>
+                <field name="facturas_ids" invisible="1"/>
+                <field name="hay_producto_afuera" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <div class="alert alert-danger" role="alert" invisible="not bloqueo" name="aviso_bloqueo">
+                    <field name="bloqueo" readonly="1"/>
+                </div>
+                <div invisible="bloqueo and not factura_id" name="resumen_reembolsar">
+                    <h5 invisible="bloqueo">Qué va a pasar</h5>
+                    <field name="resumen" readonly="1" invisible="bloqueo"/>
+                    <group>
+                        <field name="factura_id" options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                    <field name="linea_ids">
+                        <list editable="bottom" create="0" delete="0">
+                            <field name="producto_id" readonly="1"/>
+                            <field name="vendida"/>
+                            <field name="pendiente"/>
+                            <field name="cantidad"/>
+                            <field name="importe" sum="Total"/>
+                        </list>
+                    </field>
+                    <group string="Dinero">
+                        <field name="total_nota"/>
+                        <field name="dinero"/>
+                        <field name="dinero_cuando" widget="radio" invisible="dinero == 0"/>
+                        <field name="diario_id" invisible="dinero == 0 or dinero_cuando != 'ahora'"
+                               required="dinero > 0 and dinero_cuando == 'ahora'"/>
+                        <field name="referencia" invisible="dinero == 0 or dinero_cuando != 'ahora'"
+                               required="dinero > 0 and dinero_cuando == 'ahora'"/>
+                    </group>
+                    <group string="Producto" invisible="not hay_producto_afuera">
+                        <field name="devolver_stock"/>
+                        <field name="ubicacion_id" invisible="not devolver_stock" options="{'no_create': True}"/>
+                        <field name="sin_devolver_ok" invisible="devolver_stock"/>
+                    </group>
+                    <group>
+                        <field name="motivo" placeholder="Por qué se reembolsa (obligatorio)" required="1"/>
+                    </group>
+                </div>
+                <footer>
+                    <button string="Confirmar reembolso" name="action_confirmar" type="object" class="btn-primary"
+                            invisible="bloqueo or estado == 'hecho'" data-hotkey="q"/>
+                    <button string="Volver" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Marcar como pagado -->
+    <record id="view_pedido_pagar_form" model="ir.ui.view">
+        <field name="name">dcasa.pedido.pagar.form</field>
+        <field name="model">dcasa.pedido.pagar</field>
+        <field name="arch" type="xml">
+            <form string="Marcar como pagado">
+                <field name="order_id" invisible="1"/>
+                <field name="estado" invisible="1"/>
+                <field name="facturas_ids" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <div class="alert alert-danger" role="alert" invisible="not bloqueo" name="aviso_bloqueo">
+                    <field name="bloqueo" readonly="1"/>
+                </div>
+                <div invisible="bloqueo" name="resumen_pagar">
+                    <h5>Qué va a pasar</h5>
+                    <field name="resumen" readonly="1"/>
+                    <group>
+                        <field name="factura_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="monto"/>
+                        <field name="diario_id" options="{'no_create': True}"/>
+                        <field name="fecha"/>
+                        <field name="referencia"/>
+                        <field name="motivo" placeholder="Cómo pagó el cliente (obligatorio)" required="1"/>
+                    </group>
+                </div>
+                <footer>
+                    <button string="Registrar el pago" name="action_confirmar" type="object" class="btn-primary"
+                            invisible="bloqueo or estado == 'hecho'" data-hotkey="q"/>
+                    <button string="Volver" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Dinero devuelto -->
+    <record id="view_pedido_devuelto_form" model="ir.ui.view">
+        <field name="name">dcasa.pedido.devuelto.form</field>
+        <field name="model">dcasa.pedido.devuelto</field>
+        <field name="arch" type="xml">
+            <form string="Dinero devuelto">
+                <field name="order_id" invisible="1"/>
+                <field name="estado" invisible="1"/>
+                <div class="alert alert-danger" role="alert" invisible="not bloqueo" name="aviso_bloqueo">
+                    <field name="bloqueo" readonly="1"/>
+                </div>
+                <div invisible="bloqueo" name="resumen_devuelto">
+                    <h5>Qué va a pasar</h5>
+                    <field name="resumen" readonly="1"/>
+                    <group>
+                        <field name="diario_id" options="{'no_create': True}"/>
+                        <field name="referencia"/>
+                        <field name="fecha"/>
+                        <field name="motivo" placeholder="Cómo se le devolvió (obligatorio)" required="1"/>
+                    </group>
+                </div>
+                <footer>
+                    <button string="Ya devolví el dinero" name="action_confirmar" type="object" class="btn-primary"
+                            invisible="bloqueo or estado == 'hecho'" data-hotkey="q"/>
+                    <button string="Volver" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- El libro de reembolsos (solo lectura) -->
+    <record id="view_dcasa_reembolso_list" model="ir.ui.view">
+        <field name="name">dcasa.reembolso.list</field>
+        <field name="model">dcasa.reembolso</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-warning="estado == 'por_devolver'">
+                <field name="fecha"/>
+                <field name="order_id"/>
+                <field name="nota_id"/>
+                <field name="monto"/>
+                <field name="monto_dinero"/>
+                <field name="estado"/>
+                <field name="motivo"/>
+                <field name="usuario_id"/>
+                <field name="referencia"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dcasa_reembolso_search" model="ir.ui.view">
+        <field name="name">dcasa.reembolso.search</field>
+        <field name="model">dcasa.reembolso</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="order_id"/>
+                <field name="referencia"/>
+                <filter name="pendientes" string="Reembolso pendiente" domain="[('estado', '=', 'por_devolver')]"/>
+                <filter name="devueltos" string="Dinero devuelto" domain="[('estado', '=', 'devuelto')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dcasa_reembolso" model="ir.actions.act_window">
+        <field name="name">Reembolsos</field>
+        <field name="res_model">dcasa.reembolso</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_pendientes': 1}</field>
+    </record>
+
+    <menuitem id="menu_dcasa_reembolsos" name="Reembolsos" parent="sale.sale_order_menu"
+              action="action_dcasa_reembolso" sequence="90"
+              groups="dcasa_base.group_caja,base.group_system"/>
+</odoo>
