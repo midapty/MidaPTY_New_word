@@ -175,7 +175,23 @@ $dc-rojo-fondo: #FDECEC;
         li { overflow-wrap: anywhere; }
     }
     .o_dcasa_bodega_resumen_cant { color: var(--dc-azul-600, #0f1e3d); }
-    .o_dcasa_bodega_mas { color: var(--dc-tinta-2, #3f4b64); font-size: .92rem; }
+    .o_dcasa_bodega_mas { color: var(--dc-tinta-2, #3f4b64); font-size: .92rem; font-weight: 600; }
+    // La variante (color, talla…) va aparte del nombre, en una etiqueta chica.
+    .o_dcasa_bodega_variante {
+        display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; font-size: .82rem;
+        font-weight: 600; background: var(--dc-perla, #F5F6F7); color: var(--dc-tinta-2, #3f4b64);
+        border: 1px solid var(--dc-linea-fuerte, #7B8394); white-space: nowrap;
+    }
+    .o_dcasa_bodega_vistas { display: flex; gap: 8px; flex-wrap: wrap; }
+    .o_dcasa_bodega_salida {
+        display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: .88rem;
+        font-weight: 600; white-space: nowrap; border: 1px solid transparent; margin: 0;
+    }
+    .o_dcasa_bodega_salida_salio { background: $dc-verde-fondo; color: $dc-verde-tinta; border-color: #B7DFC0; }
+    .o_dcasa_bodega_salida_devuelto_parcial { background: $dc-ambar-fondo; color: $dc-ambar-tinta; border-color: #F0D29A; }
+    .o_dcasa_bodega_salida_devuelto { background: $dc-rojo-fondo; color: $dc-rojo-tinta; border-color: #F2B8B5; }
+    .o_dcasa_bodega_devuelto_linea { margin-left: 6px; color: $dc-rojo-tinta; font-size: .88rem; font-weight: 600; }
+    .o_dcasa_bodega_devolver_caja .o_dcasa_bodega_faltan li { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; }
     .o_dcasa_bodega_abrir {
         margin-top: auto; min-height: 56px; border: 0; border-radius: 12px; font-size: 1.15rem; font-weight: 700;
         background: var(--dc-naranja); color: var(--dc-en-naranja);

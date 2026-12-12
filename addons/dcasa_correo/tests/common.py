@@ -33,6 +33,9 @@ class CorreoCase(TransactionCase):
         super().setUpClass()
         cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
         cls.ICP = cls.env['ir.config_parameter'].sudo()
+        # DATO DE PRUEBA: el plazo y el primer abono mínimo los decide la dueña (sin cifra de fábrica); se fijan.
+        cls.ICP.set_param('dcasa_invoice.abono_dias', '30')
+        cls.ICP.set_param('dcasa_invoice.anticipo_minimo', '0.5')
         cls.company = cls.env.company
         cls.articulo = cls.env['product.product'].create({
             'name': 'CREMA CORREO', 'type': 'consu', 'list_price': 200.0, 'taxes_id': [Command.clear()]})

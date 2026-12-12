@@ -30,6 +30,7 @@ registra quién validó como siempre. El único ``sudo`` lee del pedido su núme
 si está pagado (sí o no, sin montos), igual que la nota de entrega impresa lee el número de la factura.
 """
 import math
+from datetime import timedelta
 
 from markupsafe import Markup, escape
 
@@ -47,6 +48,13 @@ ZONA = 'America/Panama'
 ESTADOS_PENDIENTES = ('confirmed', 'waiting', 'assigned')
 LIMITE_LISTA = 300           # más entregas pendientes que esto no caben en una pantalla: salen las más antiguas
 PRODUCTOS_EN_TARJETA = 3
+DIAS_SALIDAS = 30            # «Salieron»: las entregas hechas en los últimos días (con su «Devolver al stock»)
+LIMITE_SALIDAS = 100
+SALIDA = {
+    'salio': 'Salió',
+    'devuelto_parcial': 'Devuelto en parte',
+    'devuelto': 'Devuelto',
+}
 MAXIMO_LINEAS = 200          # una entrega con más renglones no es de una tienda: se rechaza el envío
 COMO = {
     'envio': 'Envío a domicilio',
@@ -274,6 +282,22 @@ class DcasaBodega(models.AbstractModel):
     def _texto_fecha(self, fecha):
         return fecha.strftime('%d/%m/%Y') if fecha else ''
 
+    def _variantes_de(self, productos):
+        """``{id del producto: [{'atributo': 'Color', 'valor': 'Rojo'}, …]}``: lo que distingue a cada variante (solo
+        los atributos que crean variante; leídos de todos los productos a la vez, sin una consulta por producto)."""
+        resultado = {}
+        for producto in productos:
+            valores = producto.product_template_attribute_value_ids._without_no_variant_attributes() \
+                ._filter_single_value_lines()
+            resultado[producto.id] = [{'atributo': valor.attribute_id.name or '', 'valor': valor.name or ''}
+                                      for valor in valores]
+        return resultado
+
+    @staticmethod
+    def _texto_variante(variante):
+        """«Color: Rojo · Talla: M» (vacío si el producto no tiene variantes)."""
+        return ' · '.join(f"{v['atributo']}: {v['valor']}" if v['atributo'] else v['valor'] for v in variante)
+
     def _nombre_producto(self, producto):
         return producto.with_context(display_default_code=False).display_name or ''
 
@@ -304,6 +328,7 @@ class DcasaBodega(models.AbstractModel):
         # Los nombres de todos los productos de una vez: uno por uno, Odoo los calculaba por separado (~1 s el panel).
         productos = entregas.move_ids.product_id.with_context(display_default_code=False)
         nombres = {producto.id: producto.display_name or '' for producto in productos}
+        variantes = self._variantes_de(productos)
         tarjetas = []
         for entrega in entregas:
             pedido = entrega.sudo().sale_id
@@ -317,9 +342,13 @@ class DcasaBodega(models.AbstractModel):
                 clave = (movimiento.product_id.id, movimiento.product_uom.id)
                 linea = por_producto.setdefault(clave, {
                     'nombre': nombres.get(movimiento.product_id.id) or self._nombre_producto(movimiento.product_id),
+                    'titulo': movimiento.product_id.name or '',
+                    'variante': variantes.get(movimiento.product_id.id, []),
                     'cantidad': 0.0})
                 linea['cantidad'] += movimiento.product_uom_qty
-            resumen = [{'nombre': linea['nombre'], 'cantidad': texto_cantidad(linea['cantidad'])}
+            resumen = [{'nombre': linea['nombre'], 'titulo': linea['titulo'] or linea['nombre'],
+                        'variante': linea['variante'], 'variante_texto': self._texto_variante(linea['variante']),
+                        'cantidad': texto_cantidad(linea['cantidad'])}
                        for linea in por_producto.values()]
             tarjetas.append({
                 'id': entrega.id,
@@ -338,9 +367,11 @@ class DcasaBodega(models.AbstractModel):
                 'pago_texto': PAGO.get(pago, ''),
                 'productos': resumen[:PRODUCTOS_EN_TARJETA],
                 'mas': max(len(resumen) - PRODUCTOS_EN_TARJETA, 0),
+                'piezas': texto_cantidad(sum(movimiento.product_uom_qty for movimiento in movimientos)),
                 'producto_ids': movimientos.product_id.ids,
                 'buscar': ' '.join([entrega.name, entrega.partner_id.display_name or '', pedido.name or '',
-                                    entrega.origin or '', *(linea['nombre'] for linea in resumen)]),
+                                    entrega.origin or '',
+                                    *(f"{linea['nombre']} {linea['variante_texto']}" for linea in resumen)]),
                 'pendiente_de': entrega.backorder_id.name or '',
             })
         return tarjetas
@@ -372,6 +403,7 @@ class DcasaBodega(models.AbstractModel):
         empresa = entrega.company_id
         la_unidad = self.env.ref('uom.product_uom_unit', raise_if_not_found=False)
         lineas_detalle = []
+        variantes = self._variantes_de(movimientos.product_id)
         for movimiento in movimientos:
             producto = movimiento.product_id
             if entrega.state == 'done':
@@ -386,6 +418,9 @@ class DcasaBodega(models.AbstractModel):
                 'id': movimiento.id,
                 'producto_id': producto.id,
                 'nombre': self._nombre_producto(producto),
+                'titulo': producto.name or '',
+                'variante': variantes.get(producto.id, []),
+                'variante_texto': self._texto_variante(variantes.get(producto.id, [])),
                 'codigo': lineas.codigo_a_imprimir(empresa, producto, producto.default_code) or '',
                 'foto': f'/web/image/product.product/{producto.id}/image_128',
                 'pedida': movimiento.product_uom_qty,
@@ -420,6 +455,8 @@ class DcasaBodega(models.AbstractModel):
             'como_texto': COMO[como],
             'estado': estado,
             'estado_texto': estado_texto,
+            'salida': entrega.dcasa_salida or '',
+            'salida_texto': SALIDA.get(entrega.dcasa_salida, ''),
             'hecha_el': (fields.Datetime.context_timestamp(self.with_context(tz=ZONA), entrega.date_done)
                          .strftime('%d/%m/%Y %H:%M') if hecha and entrega.date_done else ''),
             'pago': pago,
@@ -435,6 +472,158 @@ class DcasaBodega(models.AbstractModel):
         """La nota de entrega (la misma de Inventario, con el QR y la versión fácil de leer si la empresa las usa)."""
         informe = self.env.ref('stock.action_report_delivery', raise_if_not_found=False)
         return informe.report_action(entrega) if informe else False
+
+    # ------------------------------------------------------------------
+    # Salieron / Devueltos
+    # ------------------------------------------------------------------
+    def _datos_de_chofer(self, entregas):
+        """``{id de la entrega: {'chofer': nombre, 'estado': …, 'devuelta': bool}}`` de lo que sepa el sistema de
+        choferes. Aquí no hay nada: ``dcasa_choferes`` (que depende de este módulo) lo llena."""
+        return {}
+
+    @staticmethod
+    def _ya_devuelto(movimiento):
+        """Lo que de este renglón ya volvió (o va a volver) al stock: lo hecho cuenta lo que entró; una devolución
+        todavía abierta cuenta lo que pide, para no devolver dos veces lo mismo."""
+        return sum(m.quantity if m.state == 'done' else m.product_uom_qty
+                   for m in movimiento.returned_move_ids if m.state != 'cancel')
+
+    def _devolvible(self, movimiento):
+        if movimiento.state != 'done' or movimiento.location_dest_usage == 'inventory':
+            return 0.0
+        return max(movimiento.product_uom.round(movimiento.quantity - self._ya_devuelto(movimiento)), 0.0)
+
+    @api.model
+    def salidas(self, dias=DIAS_SALIDAS):
+        """Las entregas que ya salieron en los últimos días, con lo que llevaron (variantes incluidas), si se
+        devolvieron y qué falta por devolver. Es lo que ve «Salieron / Devueltos»; no cambia nada."""
+        self._exigir_bodega()
+        dias = dias if isinstance(dias, int) and not isinstance(dias, bool) and 0 < dias <= 365 else DIAS_SALIDAS
+        desde = fields.Datetime.now() - timedelta(days=dias)
+        entregas = self.env['stock.picking'].search(
+            [('picking_type_code', '=', 'outgoing'), ('state', '=', 'done'), ('return_id', '=', False),
+             ('location_dest_id.usage', '=', 'customer'), ('date_done', '>=', desde)],
+            order='date_done desc, id desc', limit=LIMITE_SALIDAS)
+        productos = entregas.move_ids.product_id
+        variantes = self._variantes_de(productos)
+        chofer = self._datos_de_chofer(entregas)
+        tarjetas = []
+        for entrega in entregas:
+            pedido = entrega.sudo().sale_id
+            lineas_ = []
+            for movimiento in self._movimientos(entrega):
+                if movimiento.state != 'done':
+                    continue
+                variante = variantes.get(movimiento.product_id.id, [])
+                lineas_.append({
+                    'id': movimiento.id,
+                    'producto_id': movimiento.product_id.id,
+                    'nombre': self._nombre_producto(movimiento.product_id),
+                    'titulo': movimiento.product_id.name or '',
+                    'variante': variante,
+                    'variante_texto': self._texto_variante(variante),
+                    'foto': f'/web/image/product.product/{movimiento.product_id.id}/image_128',
+                    'salio': movimiento.quantity,
+                    'salio_texto': texto_cantidad(movimiento.quantity),
+                    'devuelto': self._ya_devuelto(movimiento),
+                    'devuelto_texto': texto_cantidad(self._ya_devuelto(movimiento)),
+                    'devolvible': self._devolvible(movimiento),
+                    'devolvible_texto': texto_cantidad(self._devolvible(movimiento)),
+                    'lleva_numero': movimiento.product_id.tracking != 'none',
+                })
+            dato = chofer.get(entrega.id, {})
+            devolvible = any(linea['devolvible'] > 0 for linea in lineas_)
+            tarjetas.append({
+                'id': entrega.id,
+                'nombre': entrega.name,
+                'cliente': entrega.partner_id.display_name or '',
+                'pedido': pedido.name or entrega.origin or '',
+                'salio_el': (fields.Datetime.context_timestamp(self.with_context(tz=ZONA), entrega.date_done)
+                             .strftime('%d/%m/%Y %H:%M') if entrega.date_done else ''),
+                'salida': entrega.dcasa_salida or 'salio',
+                'salida_texto': SALIDA.get(entrega.dcasa_salida or 'salio'),
+                'lineas': lineas_,
+                'piezas': texto_cantidad(sum(linea['salio'] for linea in lineas_)),
+                'chofer': dato.get('chofer', ''),
+                # El chofer dijo «se devolvió» y la mercancía todavía no volvió al stock: Bodega la recibe aquí.
+                'por_recibir': bool(dato.get('devuelta')) and devolvible,
+                'se_puede_devolver': devolvible and not any(linea['lleva_numero'] for linea in lineas_),
+                'buscar': ' '.join([entrega.name, entrega.partner_id.display_name or '', pedido.name or '',
+                                    entrega.origin or '', *(f"{linea['nombre']} {linea['variante_texto']}"
+                                                            for linea in lineas_)]),
+            })
+        return {'entregas': tarjetas, 'dias': dias, 'recortada': len(entregas) >= LIMITE_SALIDAS}
+
+    @api.model
+    def devolver(self, entrega_id, marcas):  # noqa: PLR0912
+        """«Devolver al stock» una entrega que ya salió: ``marcas`` = ``[{'id': renglón, 'cantidad': n}]``.
+
+        Usa el asistente de devolución de Odoo (``stock.return.picking``) y recibe la devolución al momento: la
+        mercancía vuelve a la existencia. NO devuelve dinero ni toca la factura: eso lo decide Caja o Gerencia desde
+        el pedido. Corre con los permisos de la persona (Odoo registra quién la hizo)."""
+        self._exigir_bodega()
+        entrega = self._entrega(entrega_id)
+        entrega.check_access('write')
+        if entrega.state != 'done' or entrega.return_id or entrega.location_dest_id.usage != 'customer':
+            raise UserError(self.env._("%(nombre)s no es una entrega ya hecha a un cliente: no se puede devolver.",
+                                       nombre=entrega.name))
+        movimientos = self._movimientos(entrega).filtered(lambda m: m.state == 'done')
+        if not isinstance(marcas, list) or len(marcas) > MAXIMO_LINEAS:
+            raise UserError(self.env._("No se entendió lo que se devuelve. Vuelve a abrir la entrega."))
+        por_id = {movimiento.id: movimiento for movimiento in movimientos}
+        cantidades = {}
+        for marca in marcas:
+            movimiento = por_id.get(marca.get('id')) if isinstance(marca, dict) else None
+            cantidad = marca.get('cantidad') if isinstance(marca, dict) else None
+            if movimiento is None:
+                raise UserError(self.env._("La entrega cambió mientras la tenías abierta. Vuelve a abrirla."))
+            if isinstance(cantidad, bool) or not isinstance(cantidad, (int, float)) or not math.isfinite(cantidad) \
+                    or cantidad < 0:
+                raise UserError(self.env._("Una cantidad que devuelves no es válida."))
+            if movimiento.product_uom.compare(cantidad, self._devolvible(movimiento)) > 0:
+                raise UserError(self.env._(
+                    "De «%(producto)s» solo se pueden devolver %(cuantas)s.",
+                    producto=self._nombre_producto(movimiento.product_id),
+                    cuantas=texto_cantidad(self._devolvible(movimiento))))
+            if cantidad:
+                if movimiento.product_id.tracking != 'none':
+                    raise UserError(self.env._(
+                        "«%(producto)s» lleva número de serie o de lote. Pídele a Gerencia que la devuelva desde "
+                        "Inventario › Entregas › Devolución.", producto=self._nombre_producto(movimiento.product_id)))
+                cantidades[movimiento.id] = float(cantidad)
+        if not cantidades:
+            raise UserError(self.env._("Marca qué se devuelve antes de continuar."))
+        asistente = self.env['stock.return.picking'].with_context(
+            active_id=entrega.id, active_ids=entrega.ids, active_model='stock.picking',
+        ).create({'picking_id': entrega.id})
+        for linea in asistente.product_return_moves:
+            linea.quantity = cantidades.get(linea.move_id.id, 0.0)
+        accion = asistente.action_create_returns()
+        devolucion = self.env['stock.picking'].browse(accion['res_id'])
+        for movimiento in devolucion.move_ids:
+            movimiento.quantity = movimiento.product_uom_qty
+            movimiento.picked = True
+        resultado = devolucion.with_context(skip_backorder=True, picking_ids_not_to_backorder=[], skip_sms=True) \
+            .button_validate()
+        if isinstance(resultado, dict) and resultado.get('type') == 'ir.actions.act_window':
+            raise UserError(self.env._(
+                "Esta devolución pide un paso más que el panel no hace. Pídele a Gerencia que la reciba desde "
+                "Inventario."))
+        if devolucion.state != 'done':
+            raise UserError(self.env._("No se pudo recibir la devolución de %(nombre)s. Inténtalo otra vez.",
+                                       nombre=entrega.name))
+        entrega.message_post(body=escape(self.env._(
+            "Devuelto al stock desde el panel de Bodega por %(persona)s (%(devolucion)s). Esto no devolvió dinero: "
+            "Caja o Gerencia deciden el reembolso desde el pedido.",
+            persona=self.env.user.name, devolucion=devolucion.name)))
+        entrega.invalidate_recordset(['dcasa_salida'])
+        return {
+            'resultado': 'devuelta',
+            'devolucion': devolucion.name,
+            'salida': entrega.dcasa_salida,
+            'salida_texto': SALIDA.get(entrega.dcasa_salida, ''),
+            'mensaje': self.env._("Listo: lo marcado volvió al stock (%(devolucion)s).", devolucion=devolucion.name),
+        }
 
     # ------------------------------------------------------------------
     # Lo que leyó el lector o la cámara

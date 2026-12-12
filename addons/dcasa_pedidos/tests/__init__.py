@@ -10,3 +10,4 @@ from . import test_adversarial
 from . import test_concurrencia_real
 from . import test_linea_tiempo
 from . import test_navegador
+from . import test_salida_devuelto

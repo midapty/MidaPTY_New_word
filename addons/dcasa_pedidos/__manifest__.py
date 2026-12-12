@@ -41,6 +41,7 @@ caminos de Odoo y con los permisos de Caja y Gerencia.
         'views/wizard_views.xml',
         'views/sale_order_botones.xml',
         'views/sale_order_search.xml',
+        'views/sale_order_salida.xml',
         'data/filtros.xml',
         'views/variante_views.xml',
         'views/sale_order_pedido_form.xml',
