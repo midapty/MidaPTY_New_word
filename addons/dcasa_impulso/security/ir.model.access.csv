@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dcasa_impulso_gerencia,dcasa impulso gerencia,model_dcasa_impulso,dcasa_base.group_gerencia,1,1,1,0
+access_dcasa_impulso_admin,dcasa impulso admin,model_dcasa_impulso,base.group_system,1,1,1,1
+access_dcasa_impulso_anuncio_gerencia,dcasa impulso anuncio gerencia,model_dcasa_impulso_anuncio,dcasa_base.group_gerencia,1,1,1,1
+access_dcasa_impulso_anuncio_admin,dcasa impulso anuncio admin,model_dcasa_impulso_anuncio,base.group_system,1,1,1,1
+access_dcasa_impulso_banner_gerencia,dcasa impulso banner gerencia,model_dcasa_impulso_banner,dcasa_base.group_gerencia,1,1,1,1
+access_dcasa_impulso_banner_admin,dcasa impulso banner admin,model_dcasa_impulso_banner,base.group_system,1,1,1,1

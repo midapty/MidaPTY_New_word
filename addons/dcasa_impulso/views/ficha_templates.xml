@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- «Te ahorras $X» junto al precio: lista menos lo que cobra la tarifa (combination_info, el mismo cálculo que
+         Odoo usa para tachar el precio). Al cambiar de variante, impulso.js repinta la cifra con la que llega de Odoo.
+         Con un fin real de esa rebaja (la regla de tarifa con fechas), su cuenta regresiva. -->
+    <template id="impulso_ficha_ahorro" inherit_id="website_sale.product_price" name="Impulso: te ahorras en la ficha">
+        <xpath expr="//div[@name='product_price_container']" position="after">
+            <t t-if="website and website._impulso_on('ficha')">
+                <div t-attf-class="o_impulso_ahorro_ficha #{'' if combination_info['has_discounted_price'] else 'd-none'}">
+                    <span class="o_impulso_ahorro_etiqueta"><i class="fa fa-tag" aria-hidden="true"/> Te ahorras
+                        <strong class="o_impulso_ahorro_monto" t-out="combination_info['list_price'] - combination_info['price']"
+                                t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+                        <span class="o_impulso_ahorro_pct" t-if="combination_info['list_price']">
+                            (<t t-out="int(round((combination_info['list_price'] - combination_info['price']) * 100 / combination_info['list_price']))"/>%)</span>
+                    </span>
+                    <t t-set="impulso_fin" t-value="website._impulso_reloj(combination_info.get('discount_end_date')) if combination_info['has_discounted_price'] else None"/>
+                    <t t-call="dcasa_impulso.impulso_reloj">
+                        <t t-set="reloj" t-value="impulso_fin"/>
+                        <t t-set="reloj_clase" t-value="'o_impulso_reloj_ficha'"/>
+                        <t t-set="reloj_recargar" t-value="True"/>
+                    </t>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Antes del botón: precios por cantidad (solo con regla real) y la barra de envío gratis (solo con umbral). -->
+    <template id="impulso_ficha_cta" inherit_id="website_sale.cta_wrapper" name="Impulso: volumen, compra rápida y envío">
+        <xpath expr="//div[@id='o_wsale_cta_wrapper']" position="before">
+            <t t-if="website and website._impulso_on('volumen')" t-set="impulso_vol" t-value="product._impulso_volumen_variantes(website)"/>
+            <div t-if="impulso_vol" class="o_impulso_volumen" t-att-data-primera="product_variant.id if product_variant else 0">
+                <t t-foreach="impulso_vol.items()" t-as="par">
+                    <div class="o_impulso_volumen_variante" t-att-data-variante="par[0]" hidden="">
+                        <p class="o_impulso_volumen_titulo"><i class="fa fa-bolt" aria-hidden="true"/> Lleva
+                            <strong t-out="par[1][0]['cantidad']"/> y ahorra
+                            <strong t-out="par[1][0]['ahorro']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/></p>
+                        <div class="o_impulso_volumen_fichas" role="group" aria-label="Elige cuántos llevar">
+                            <button type="button" class="o_impulso_ficha_cant" data-cantidad="1">
+                                <b>1</b><span>Normal</span></button>
+                            <button t-foreach="par[1]" t-as="esc" type="button" class="o_impulso_ficha_cant" t-att-data-cantidad="esc['cantidad']">
+                                <b t-out="esc['cantidad']"/>
+                                <span t-out="esc['total']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+                                <em>Ahorras <t t-out="esc['ahorro']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/></em></button>
+                        </div>
+                    </div>
+                </t>
+            </div>
+            <t t-set="impulso_umbral" t-value="website._impulso_umbral_envio() if website and website._impulso_on('envio_gratis') else None"/>
+            <p t-if="impulso_umbral" class="o_impulso_envio_ficha"><i class="fa fa-truck" aria-hidden="true"/>
+                Envío gratis en compras de más de
+                <strong t-out="impulso_umbral['monto']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/></p>
+        </xpath>
+        <xpath expr="//div[@id='add_to_cart_wrap']" position="inside">
+            <a t-if="website and website._impulso_on('compra_rapida')" role="button" href="#"
+               class="btn o_we_buy_now o_impulso_btn_rapida w-100 flex-grow-1">
+                <i class="fa fa-bolt me-2" aria-hidden="true"/>Compra rápida
+            </a>
+        </xpath>
+    </template>
+
+    <!-- «Completa tu pedido»: accesorios que la dueña marcó y, con suficientes pedidos reales, «también compraron». -->
+    <template id="impulso_ficha_upsell" inherit_id="website_sale.product" name="Impulso: completa tu pedido y barra móvil">
+        <xpath expr="//section[@id='product_detail']" position="after">
+            <t t-if="website and website._impulso_on('upsell_ficha')">
+                <t t-set="imp_comp" t-value="product._impulso_complementos(website)"/>
+                <t t-set="imp_rotulo">Completa tu pedido</t>
+                <t t-if="not imp_comp" t-set="imp_comp" t-value="product._impulso_tambien_compraron(website)"/>
+                <t t-if="imp_comp and not product._impulso_complementos(website)" t-set="imp_rotulo">Los que compraron esto también compraron</t>
+                <t t-call="dcasa_impulso.impulso_seccion">
+                    <t t-set="items" t-value="website._impulso_items(imp_comp) if imp_comp else []"/>
+                    <t t-set="clase" t-value="'o_impulso_seccion_upsell'"/>
+                    <t t-set="idtitulo" t-value="'impulso-upsell'"/>
+                    <t t-set="icono" t-value="'fa-plus-circle'"/>
+                    <t t-set="titulo" t-value="imp_rotulo"/>
+                    <t t-set="subtitulo">Súmalo ahora a tu pedido.</t>
+                </t>
+            </t>
+            <t t-if="website and website._impulso_on('barra_movil') and is_add_to_cart_possible">
+                <div class="o_impulso_barra_movil" hidden="" role="region" aria-label="Comprar este producto">
+                    <div class="o_impulso_barra_info">
+                        <span class="o_impulso_barra_nombre" t-out="product._dcasa_nombre_cliente()"/>
+                        <span class="o_impulso_barra_precio"/>
+                    </div>
+                    <button type="button" class="btn btn-primary o_impulso_barra_boton">Agregar al carrito</button>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>

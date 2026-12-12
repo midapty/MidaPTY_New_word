@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_dcasa_impulso_form" model="ir.ui.view">
+        <field name="name">dcasa.impulso.form</field>
+        <field name="model">dcasa.impulso</field>
+        <field name="arch" type="xml">
+            <form string="Tienda de impulso">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        <strong>Guía rápida.</strong> Aquí enciendes la tienda de impulso: ofertas con reloj, combos y avisos.
+                        Todo nace apagado. Cada número sale del sistema (precios de la tarifa, fecha de fin de la campaña,
+                        inventario y opiniones publicadas): <strong>no se escribe a mano</strong>. Un reloj solo aparece si
+                        la campaña tiene fecha de fin (Sitio web › Configuración › Campaña del sitio) y desaparece cuando
+                        termina. Los textos de anuncios y banners son tuyos: escribe solo lo que sea cierto.
+                    </div>
+                    <group>
+                        <group string="Interruptor general">
+                            <field name="website_id" invisible="1"/>
+                            <field name="activo" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Anuncios" name="anuncios">
+                            <group><field name="usar_anuncios" widget="boolean_toggle"/></group>
+                            <field name="anuncio_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="activo" widget="boolean_toggle"/>
+                                    <field name="tipo"/>
+                                    <field name="texto" invisible="tipo != 'texto'"/>
+                                    <field name="enlace"/>
+                                    <field name="con_reloj" string="Reloj"/>
+                                    <field name="fin" invisible="tipo != 'texto'"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">Hasta 3 mensajes rotan arriba del sitio. «La campaña vigente» usa su nombre y su fecha de fin real; si no hay campaña activa, no sale.</p>
+                        </page>
+                        <page string="Portada" name="portada">
+                            <group>
+                                <group string="Secciones">
+                                    <field name="usar_portada" widget="boolean_toggle"/>
+                                    <field name="usar_banners" widget="boolean_toggle"/>
+                                    <field name="usar_chips" widget="boolean_toggle"/>
+                                    <field name="usar_relampago" widget="boolean_toggle"/>
+                                    <field name="mostrar_progreso" widget="boolean_toggle"/>
+                                    <field name="usar_mas_vendidos" widget="boolean_toggle"/>
+                                    <field name="usar_nuevos" widget="boolean_toggle"/>
+                                    <field name="usar_combos" widget="boolean_toggle"/>
+                                </group>
+                                <group string="Cuánto mostrar">
+                                    <field name="max_por_seccion"/>
+                                    <field name="dias_mas_vendidos"/>
+                                    <field name="dias_nuevos"/>
+                                </group>
+                            </group>
+                            <field name="banner_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="activo" widget="boolean_toggle"/>
+                                    <field name="titulo"/>
+                                    <field name="subtitulo"/>
+                                    <field name="boton"/>
+                                    <field name="enlace"/>
+                                    <field name="estilo"/>
+                                    <field name="desde"/>
+                                    <field name="hasta"/>
+                                    <field name="imagen" widget="image" options="{'size': [48, 48]}"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">Con una campaña activa, su banner con reloj sale primero y solo. Los demás son los que escribes aquí.</p>
+                        </page>
+                        <page string="Tarjetas y ficha" name="producto">
+                            <group>
+                                <group string="Tarjetas">
+                                    <field name="usar_tarjetas" widget="boolean_toggle"/>
+                                    <field name="sello_texto"/>
+                                    <field name="usar_stock_bajo" widget="boolean_toggle"/>
+                                </group>
+                                <group string="Ficha del producto">
+                                    <field name="usar_ficha" widget="boolean_toggle"/>
+                                    <field name="usar_volumen" widget="boolean_toggle"/>
+                                    <field name="usar_compra_rapida" widget="boolean_toggle"/>
+                                    <field name="usar_upsell_ficha" widget="boolean_toggle"/>
+                                    <field name="minimo_tambien"/>
+                                    <field name="usar_barra_movil" widget="boolean_toggle"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Carrito y envío" name="carrito">
+                            <group>
+                                <group string="Carrito">
+                                    <field name="usar_upsell_carrito" widget="boolean_toggle"/>
+                                    <field name="usar_resumen_carrito" widget="boolean_toggle"/>
+                                </group>
+                                <group string="Envío gratis">
+                                    <field name="usar_envio_gratis" widget="boolean_toggle"/>
+                                    <field name="envio_gratis_desde"/>
+                                </group>
+                            </group>
+                            <p class="text-muted">Sin un monto aquí (y sin una promoción de envío vigente con mínimo), la barra de envío gratis no sale.</p>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_dcasa_impulso" model="ir.actions.server">
+        <field name="name">Tienda de impulso</field>
+        <field name="model_id" ref="model_dcasa_impulso"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_abrir()</field>
+        <field name="group_ids" eval="[Command.set([ref('dcasa_base.group_gerencia'), ref('base.group_system')])]"/>
+    </record>
+
+    <menuitem id="menu_dcasa_impulso" name="Tienda de impulso" parent="website.menu_website_configuration"
+              action="action_dcasa_impulso" sequence="9" groups="dcasa_base.group_gerencia,base.group_system"/>
+</odoo>

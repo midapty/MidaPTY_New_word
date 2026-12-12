@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Una sección de tarjetas de la portada: título, subtítulo, ver todo y rejilla densa. -->
+    <template id="impulso_seccion" name="Impulso: sección de tarjetas">
+        <section t-if="items" t-attf-class="o_impulso_seccion #{clase or ''}" t-att-aria-labelledby="idtitulo">
+            <div class="o_impulso_contenedor">
+                <header class="o_impulso_seccion_cabeza">
+                    <div>
+                        <h2 t-att-id="idtitulo" class="o_impulso_seccion_titulo"><i t-if="icono" t-attf-class="fa #{icono}" aria-hidden="true"/> <t t-out="titulo"/></h2>
+                        <p t-if="subtitulo" class="o_impulso_seccion_sub" t-out="subtitulo"/>
+                    </div>
+                    <div class="o_impulso_seccion_extra">
+                        <t t-out="extra"/>
+                        <a t-att-href="enlace or '/shop'" class="o_impulso_ver_todo">Ver todo<span class="visually-hidden">: <t t-out="titulo"/></span> <span aria-hidden="true">→</span></a>
+                    </div>
+                </header>
+                <div class="o_impulso_rejilla" role="list">
+                    <div t-foreach="items" t-as="item" class="o_impulso_rejilla_item" role="listitem">
+                        <t t-call="dcasa_impulso.impulso_tarjeta"><t t-set="eager" t-value="False"/></t>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <template id="impulso_portada" name="Impulso: portada">
+        <t t-set="imp_banners" t-value="website._impulso_banners() if website._impulso_on('banners') else []"/>
+        <div class="o_impulso_portada">
+            <!-- Banners: el de la campaña (con reloj) y los de la dueña. -->
+            <section t-if="imp_banners" class="o_impulso_banners" aria-label="Promociones">
+                <div class="o_impulso_contenedor">
+                    <div class="o_impulso_banners_pista" t-att-data-total="len(imp_banners)">
+                        <t t-foreach="imp_banners" t-as="banner">
+                            <article t-attf-class="o_impulso_banner o_impulso_banner_#{banner['estilo']} #{'o_impulso_banner_grande' if banner_first else ''}">
+                                <img t-if="banner['imagen']" class="o_impulso_banner_img" alt="" loading="lazy"
+                                     t-attf-src="/web/image/dcasa.impulso.banner/#{banner['id']}/imagen/1024x576"/>
+                                <div class="o_impulso_banner_texto">
+                                    <h2 class="o_impulso_banner_titulo" t-out="banner['titulo']"/>
+                                    <p t-if="banner['subtitulo']" class="o_impulso_banner_sub" t-out="banner['subtitulo']"/>
+                                    <t t-call="dcasa_impulso.impulso_reloj">
+                                        <t t-set="reloj" t-value="banner['reloj']"/>
+                                        <t t-set="reloj_clase" t-value="'o_impulso_reloj_banner'"/>
+                                        <t t-set="reloj_recargar" t-value="True"/>
+                                    </t>
+                                    <a t-if="banner['boton']" t-att-href="banner['enlace']" class="btn o_impulso_banner_boton" t-out="banner['boton']"/>
+                                </div>
+                                <a t-if="not banner['boton']" t-att-href="banner['enlace']" class="stretched-link" t-att-aria-label="banner['titulo']"/>
+                            </article>
+                        </t>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Categorías en chips con ícono. -->
+            <t t-if="website._impulso_on('chips')" t-set="imp_chips" t-value="website._impulso_chips()"/>
+            <nav t-if="imp_chips" class="o_impulso_chips" aria-label="Categorías">
+                <div class="o_impulso_contenedor">
+                    <ul class="o_impulso_chips_lista" role="list">
+                        <li><a href="/shop" class="o_impulso_chip"><i class="fa fa-th-large" aria-hidden="true"/> Todo</a></li>
+                        <li t-foreach="imp_chips" t-as="chip"><a t-att-href="chip['url']" class="o_impulso_chip">
+                            <i t-attf-class="fa #{chip['icono']}" aria-hidden="true"/> <t t-out="chip['nombre']"/>
+                            <span class="o_impulso_chip_n"><t t-out="chip['cantidad']"/></span></a></li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Ofertas relámpago: solo con campaña activa con fecha de fin y productos con precio de oferta real. -->
+            <t t-if="website._impulso_on('relampago')">
+                <t t-set="imp_of" t-value="website._impulso_ofertas()"/>
+                <t t-set="imp_ofertas" t-value="imp_of[0]"/>
+                <t t-set="imp_campana" t-value="imp_of[1]"/>
+                <t t-if="imp_ofertas and imp_campana">
+                    <t t-call="dcasa_impulso.impulso_seccion">
+                        <t t-set="items" t-value="imp_ofertas"/>
+                        <t t-set="clase" t-value="'o_impulso_seccion_relampago'"/>
+                        <t t-set="idtitulo" t-value="'impulso-relampago'"/>
+                        <t t-set="icono" t-value="'fa-bolt'"/>
+                        <t t-set="titulo">Ofertas relámpago</t>
+                        <t t-set="subtitulo">Precio de oferta hasta que termine la campaña. Después vuelve a su precio normal.</t>
+                        <t t-set="enlace" t-value="'/promociones'"/>
+                        <t t-set="extra">
+                            <t t-call="dcasa_impulso.impulso_reloj">
+                                <t t-set="reloj" t-value="imp_campana"/>
+                                <t t-set="reloj_clase" t-value="'o_impulso_reloj_seccion'"/>
+                                <t t-set="reloj_recargar" t-value="True"/>
+                            </t>
+                        </t>
+                    </t>
+                </t>
+            </t>
+
+            <t t-if="website._impulso_on('mas_vendidos')">
+                <t t-call="dcasa_impulso.impulso_seccion">
+                    <t t-set="items" t-value="website._impulso_mas_vendidos()"/>
+                    <t t-set="clase" t-value="'o_impulso_seccion_vendidos'"/>
+                    <t t-set="idtitulo" t-value="'impulso-vendidos'"/>
+                    <t t-set="icono" t-value="'fa-fire'"/>
+                    <t t-set="titulo">Lo más vendido</t>
+                    <t t-set="subtitulo">Lo que más se llevan nuestros clientes.</t>
+                </t>
+            </t>
+            <t t-if="website._impulso_on('nuevos')">
+                <t t-call="dcasa_impulso.impulso_seccion">
+                    <t t-set="items" t-value="website._impulso_nuevos()"/>
+                    <t t-set="clase" t-value="'o_impulso_seccion_nuevos'"/>
+                    <t t-set="idtitulo" t-value="'impulso-nuevos'"/>
+                    <t t-set="icono" t-value="'fa-star'"/>
+                    <t t-set="titulo">Nuevos</t>
+                    <t t-set="subtitulo">Recién llegados a la tienda.</t>
+                </t>
+            </t>
+            <t t-if="website._impulso_on('combos')">
+                <t t-call="dcasa_impulso.impulso_seccion">
+                    <t t-set="items" t-value="website._impulso_combos()"/>
+                    <t t-set="clase" t-value="'o_impulso_seccion_combos'"/>
+                    <t t-set="idtitulo" t-value="'impulso-combos'"/>
+                    <t t-set="icono" t-value="'fa-gift'"/>
+                    <t t-set="titulo">Combos</t>
+                    <t t-set="subtitulo">Llévalos juntos y paga menos que por separado.</t>
+                </t>
+            </t>
+        </div>
+    </template>
+
+    <!-- En la portada, antes de todo lo demás; con banners, el hero de texto de la base se esconde. -->
+    <template id="impulso_homepage" inherit_id="website_dcasa.homepage_dcasa" name="Impulso: portada de impulso">
+        <xpath expr="//div[@id='wrap']/t[@t-set='dcasa_vitrina']" position="before">
+            <t t-if="website._impulso_on('portada')" t-call="dcasa_impulso.impulso_portada"/>
+        </xpath>
+        <xpath expr="//div[@id='wrap']" position="attributes">
+            <attribute name="t-attf-class" add="#{'o_impulso_con_portada' if website._impulso_on('portada') else ''}" separator=" "/>
+        </xpath>
+    </template>
+</odoo>
