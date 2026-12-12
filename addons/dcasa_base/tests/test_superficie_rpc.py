@@ -1621,6 +1621,9 @@ LISTA_BLANCA = {
                     'paga por la herramienta sensible de Brian pagar_envio_al_chofer (confirmada por quien toca, en la '
                     'bitácora): factura del proveedor y pago como la persona, sin sudo en la contabilidad, una sola '
                     'vez por venta (fila bloqueada) y nada si la factura de la venta cambió después del despacho.',
+    ('dcasa_cuadre', 'dcasa.cuadre.revision', 'action_revisar'):
+        'Botón del cuadre contable: exige account.group_account_user en el servidor ANTES de leer nada; solo lee '
+        '(el motor usa sudo solo para sumar) y nunca escribe en la contabilidad.',
     ('dcasa_envios', 'dcasa.envio.por.pagar.ajustes', 'action_guardar'):
         ASISTENTE + ' Exige account.group_account_user (Gerencia o contabilidad) ANTES del sudo con que escribe solo '
                     'los tres ajustes de envíos por pagar en la empresa en que está la persona (la cuenta solo de '

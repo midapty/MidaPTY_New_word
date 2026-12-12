@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cuadre_revision_form" model="ir.ui.view">
+        <field name="name">dcasa.cuadre.revision.form</field>
+        <field name="model">dcasa.cuadre.revision</field>
+        <field name="arch" type="xml">
+            <form string="Cuadre contable" create="0">
+                <header><button name="action_revisar" type="object" string="Revisar" class="btn-primary"/></header>
+                <sheet>
+                    <group><field name="desde"/><field name="hasta"/><field name="resumen"/></group>
+                    <field name="linea_ids" readonly="1">
+                        <list decoration-danger="not ok" decoration-success="ok" create="0" delete="0">
+                            <field name="name"/><field name="a_txt"/><field name="a"/><field name="b_txt"/>
+                            <field name="b"/><field name="dif"/><field name="ok" widget="boolean"/><field name="detalle"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="accion_cuadre" model="ir.actions.act_window">
+        <field name="name">Cuadre contable</field>
+        <field name="res_model">dcasa.cuadre.revision</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+    <menuitem id="menu_cuadre" name="Cuadre contable" parent="dcasa_contabilidad.menu_reportes" action="accion_cuadre"
+              sequence="11" groups="account.group_account_user"/>
+</odoo>
