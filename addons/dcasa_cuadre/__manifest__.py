@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Cuadre contable",
+    'name': "Cuadre contable",
     'summary': 'Revisa que las ventas (sin envío), la caja, lo que deben los clientes, el envío por pagar y el efectivo '
                'de los choferes cuadren entre sí; se ve en el cierre de mes',
     'description': """
