@@ -26,9 +26,11 @@ def _puede_cambiar_precios(env):
 #   * Nombre y descripciones, para corregir un texto.
 #   * Las fotos (ver dcasa_marketing: la vendedora y Marketing cambian fotos, decisión de la dueña 2026-10-22).
 #   * El código de barras: el Escáner de bodega pega y quita etiquetas (dcasa_barras; el historial lo anota).
+#   * El tipo de combo que sugiere el nombre: la pantalla lo manda al renombrar, y dcasa_catalogo
+#     (``_dcasa_exigir_gerencia_combo``) solo deja pasar el tipo que sale del nombre o el que ya tenía.
 CAMPOS_QUE_ESCRIBE_QUIEN_NO_CONTROLA = frozenset({
     'name', 'description', 'description_sale', 'description_ecommerce', 'barcode',
-    'image_1920', 'product_template_image_ids', 'product_variant_image_ids',
+    'image_1920', 'product_template_image_ids', 'product_variant_image_ids', 'dcasa_tipo_combo',
 })
 # Lo que Odoo escribe solo (chatter y actividades, imágenes derivadas): no es un cambio hecho a mano.
 PREFIJOS_TECNICOS = ('message_', 'activity_', 'image_')
