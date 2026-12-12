@@ -60,7 +60,7 @@ $im-r: 16px;
 // ---------------------------------------------------------------------------------------------------------------------
 .o_impulso_anuncios {
     position: relative;
-    z-index: 1031;
+    z-index: 1020; // por debajo de los paneles (filtros, menú) para no tapar su X
     background: linear-gradient(90deg, $im-navy, $im-navy-2 50%, $im-navy);
     color: $im-gold-lt;
     &[hidden] { display: none; }
@@ -426,3 +426,8 @@ body:has(.o_impulso_barra_movil) #product_detail #o_wsale_cta_wrapper > div:firs
 .o_impulso_fin_tarjeta .o_impulso_reloj { flex-wrap: wrap; max-width: 100%; gap: .25rem; }
 .o_impulso_fin_tarjeta .o_impulso_reloj_digitos { flex-wrap: wrap; gap: .2rem; max-width: 100%; }
 .o_impulso_fin_tarjeta .o_impulso_digito { min-width: 0; flex: 0 1 auto; padding: .15rem .3rem; b { font-size: .8rem; } i { font-size: .55rem; } }
+
+// Objetivos táctiles de al menos 44 px (auditoría móvil)
+.o_impulso_anuncios_pausa, .o_impulso_anuncios_cerrar { min-width: 2.75rem; min-height: 2.75rem; }
+.o_impulso_chip { min-height: 2.75rem; display: inline-flex; align-items: center; }
+.o_impulso_btn_agregar, .o_impulso_btn_franja { min-height: 2.75rem; }

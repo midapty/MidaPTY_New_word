@@ -718,3 +718,5 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
 .o_dcasa_bw_combo_form {
     margin-bottom: .85rem;
 }
+
+.o_dcasa_ficha_descripcion summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }

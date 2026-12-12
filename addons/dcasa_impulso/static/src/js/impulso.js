@@ -194,20 +194,13 @@ export class ImpulsoBarraMovil extends Interaction {
 
     start() {
         this.boton = document.getElementById("add_to_cart");
-        if (!this.boton || !("IntersectionObserver" in window)) {
+        if (!this.boton) {
             return;
         }
+        // Fija SIEMPRE mientras se lee la ficha (auditoría móvil): el botón nunca queda a miles de píxeles.
         this.copiarPrecio();
-        const observador = new IntersectionObserver(([entrada]) => {
-            const pasado = !entrada.isIntersecting && entrada.boundingClientRect.top < 0;
-            this.el.hidden = !pasado;
-            this.el.classList.toggle("is-visible", pasado);
-            if (pasado) {
-                this.copiarPrecio();
-            }
-        });
-        observador.observe(this.boton);
-        this.registerCleanup(() => observador.disconnect());
+        this.el.hidden = false;
+        this.el.classList.add("is-visible");
     }
 
     copiarPrecio() {

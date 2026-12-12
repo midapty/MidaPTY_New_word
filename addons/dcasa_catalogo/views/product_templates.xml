@@ -324,5 +324,19 @@
             <div t-if="dcasa_promo_par" class="small o_dcasa_promo_par" t-out="dcasa_promo_par"/>
         </xpath>
     </template>
-</odoo>
 
+    <!-- Auditoría móvil: el texto largo del proveedor iba ANTES del precio (en el celular el precio quedaba a 5000 px).
+         Ahora el precio, las variantes y el botón van arriba y la descripción va abajo, plegada. -->
+    <template id="producto_descripcion_abajo" inherit_id="website_sale.product" name="dcasa: descripción debajo del botón"
+              priority="40">
+        <xpath expr="//div[@t-field='product.description_ecommerce']" position="attributes">
+            <attribute name="t-if">False</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o_wsale_product_details_content_section_cta')]" position="after">
+            <details t-if="product.description_ecommerce" class="o_dcasa_ficha_descripcion mb-3">
+                <summary class="fw-bold">Descripción del producto</summary>
+                <div t-field="product.description_ecommerce" class="oe_structure mt-2 text-muted"/>
+            </details>
+        </xpath>
+    </template>
+</odoo>
