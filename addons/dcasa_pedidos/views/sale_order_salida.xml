@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Salió / Devuelto: solo se muestran, nadie los escribe. Se AGREGAN por herencia a la vista de Odoo. -->
+    <record id="view_order_form_dcasa_salida" model="ir.ui.view">
+        <field name="name">sale.order.form.dcasa.salida</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="dcasa_salida" invisible="not dcasa_salida"/>
+                <field name="dcasa_salio_el" invisible="not dcasa_salio_el"/>
+                <field name="dcasa_devuelta_por_chofer" invisible="not dcasa_devuelta_por_chofer"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="sale_order_tree_dcasa_salida" model="ir.ui.view">
+        <field name="name">sale.order.list.dcasa.salida</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="dcasa_salida" optional="show" widget="badge"
+                       decoration-success="dcasa_salida == 'salio'"
+                       decoration-warning="dcasa_salida == 'devuelto_parcial'"
+                       decoration-danger="dcasa_salida == 'devuelto'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sales_order_filter_dcasa_salida" model="ir.ui.view">
+        <field name="name">sale.order.search.dcasa.salida</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="before">
+                <filter name="dcasa_salio" string="Salió de la tienda" domain="[('dcasa_salida', '!=', False)]"/>
+                <filter name="dcasa_con_devolucion" string="Con devolución al stock"
+                        domain="[('dcasa_salida', 'in', ('devuelto', 'devuelto_parcial'))]"/>
+                <filter name="dcasa_chofer_devolvio" string="El chofer lo devolvió"
+                        domain="[('dcasa_devuelta_por_chofer', '=', True)]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

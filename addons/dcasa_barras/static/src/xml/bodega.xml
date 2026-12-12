@@ -8,6 +8,7 @@
                 <t t-else="" t-call="dcasa_barras.BodegaLista"/>
             </div>
             <t t-if="state.confirmar" t-call="dcasa_barras.BodegaConfirmar"/>
+            <t t-if="state.devolver" t-call="dcasa_barras.BodegaDevolver"/>
         </div>
     </t>
 
@@ -24,7 +25,10 @@
         <header class="o_dcasa_bodega_cabecera">
             <div class="o_dcasa_bodega_titulos">
                 <h1>Bodega</h1>
-                <p class="o_dcasa_bodega_subtitulo">Entregas pendientes por despachar o retirar</p>
+                <p class="o_dcasa_bodega_subtitulo">
+                    <t t-if="state.pestana === 'salieron'">Entregas que ya salieron y lo que se devolvió</t>
+                    <t t-else="">Entregas pendientes por despachar o retirar</t>
+                </p>
             </div>
             <div class="o_dcasa_bodega_refresco">
                 <span t-if="state.hora" class="o_dcasa_bodega_hora">Actualizado a las <t t-esc="state.hora"/></span>
@@ -75,6 +79,24 @@
 
         <t t-call="dcasa_barras.BodegaAviso"/>
 
+        <!-- Por despachar o ya salieron (con lo devuelto). -->
+        <div class="o_dcasa_bodega_vistas" role="group" aria-label="Pendientes o ya salieron">
+            <button type="button" class="o_dcasa_bodega_pestana o_dcasa_bodega_vista_pendientes"
+                    t-att-class="{'o_dcasa_bodega_activa': state.pestana === 'pendientes'}"
+                    t-att-aria-pressed="state.pestana === 'pendientes' ? 'true' : 'false'"
+                    t-on-click="() => this.elegirPestana('pendientes')">Por despachar</button>
+            <button type="button" class="o_dcasa_bodega_pestana o_dcasa_bodega_vista_salieron"
+                    t-att-class="{'o_dcasa_bodega_activa': state.pestana === 'salieron'}"
+                    t-att-aria-pressed="state.pestana === 'salieron' ? 'true' : 'false'"
+                    t-on-click="() => this.elegirPestana('salieron')">Salieron / Devueltos</button>
+        </div>
+
+        <t t-if="state.pestana === 'salieron'" t-call="dcasa_barras.BodegaSalieron"/>
+        <t t-else="" t-call="dcasa_barras.BodegaPendientes"/>
+    </t>
+
+    <!-- ============================================================ Pendientes (lo de siempre) -->
+    <t t-name="dcasa_barras.BodegaPendientes">
         <!-- Envío o retiro. -->
         <div class="o_dcasa_bodega_pestanas" role="group" aria-label="Envío o retiro">
             <button t-foreach="comosVisibles" t-as="c" t-key="c.clave" type="button"
@@ -148,9 +170,11 @@
                 </div>
                 <ul class="o_dcasa_bodega_resumen">
                     <li t-foreach="e.productos" t-as="p" t-key="p_index">
-                        <strong class="o_dcasa_bodega_resumen_cant"><t t-esc="p.cantidad"/> ×</strong> <span t-esc="p.nombre"/>
+                        <strong class="o_dcasa_bodega_resumen_cant"><t t-esc="p.cantidad"/> ×</strong>
+                        <span class="o_dcasa_bodega_resumen_nombre" t-esc="p.titulo"/>
+                        <span t-if="p.variante_texto" class="o_dcasa_bodega_variante" t-esc="p.variante_texto"/>
                     </li>
-                    <li t-if="e.mas" class="o_dcasa_bodega_mas">y <t t-esc="e.mas"/> producto<t t-if="e.mas > 1">s</t> más</li>
+                    <li t-if="e.mas" class="o_dcasa_bodega_mas">+<t t-esc="e.mas"/> más</li>
                 </ul>
                 <button type="button" class="o_dcasa_bodega_abrir" t-on-click.stop="() => this.abrir(e.id)">
                     Abrir <i class="fa fa-arrow-right" aria-hidden="true"/>
@@ -206,6 +230,7 @@
                     <span>Este pedido tiene abono: le falta una parte por pagar.</span>
                 </p>
                 <p t-if="e.nota" class="o_dcasa_bodega_nota_entrega"><strong>Nota:</strong> <span t-esc="e.nota"/></p>
+                <p t-if="e.salida" t-attf-class="o_dcasa_bodega_salida o_dcasa_bodega_salida_{{ e.salida }}" t-esc="e.salida_texto"/>
                 <p t-if="e.estado === 'hecha'" class="o_dcasa_bodega_msg o_dcasa_bodega_msg_ok">
                     Ya se entregó<t t-if="e.hecha_el"> el <t t-esc="e.hecha_el"/></t>.
                 </p>
@@ -252,7 +277,8 @@
                         class="o_dcasa_bodega_linea" t-att-class="{'o_dcasa_bodega_linea_lista': !esSoloLectura and completa(l)}">
                         <img class="o_dcasa_bodega_foto" t-att-src="l.foto" alt="" loading="lazy"/>
                         <div class="o_dcasa_bodega_linea_datos">
-                            <p class="o_dcasa_bodega_linea_nombre" t-esc="l.nombre"/>
+                            <p class="o_dcasa_bodega_linea_nombre"><t t-esc="l.titulo or l.nombre"/>
+                                <span t-if="l.variante_texto" class="o_dcasa_bodega_variante" t-esc="l.variante_texto"/></p>
                             <p class="o_dcasa_bodega_linea_ref">
                                 <span t-if="l.codigo" t-esc="l.codigo"/>
                                 <span class="o_dcasa_bodega_pedida">Pedido: <strong t-esc="l.pedida_texto"/><t t-if="l.unidad"> <t t-esc="l.unidad"/></t></span>
@@ -326,6 +352,85 @@
                         Sí, entregar solo lo marcado
                     </button>
                     <button type="button" class="o_dcasa_bodega_boton" t-att-disabled="state.validando" t-on-click="cancelarParcial">
+                        Volver
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- ============================================================ Salieron / Devueltos -->
+    <t t-name="dcasa_barras.BodegaSalieron">
+        <p class="o_dcasa_bodega_nota">
+            Entregas que salieron en los últimos <t t-esc="state.salidasDias"/> días. «Devolver al stock» solo regresa la
+            mercancía a la bodega: el dinero lo decide Caja o Gerencia desde el pedido.
+        </p>
+        <p t-if="state.salidasRecortada" class="o_dcasa_bodega_nota">Salen las más recientes.</p>
+        <div t-if="salidasVisibles.length" class="o_dcasa_bodega_tarjetas o_dcasa_bodega_salidas">
+            <article t-foreach="salidasVisibles" t-as="e" t-key="e.id"
+                     t-attf-class="o_dcasa_bodega_tarjeta o_dcasa_bodega_salida_tarjeta o_dcasa_bodega_tarjeta_{{ e.salida }}"
+                     t-att-data-entrega="e.nombre">
+                <div class="o_dcasa_bodega_tarjeta_arriba">
+                    <span class="o_dcasa_bodega_numero" t-esc="e.nombre"/>
+                    <span t-attf-class="o_dcasa_bodega_salida o_dcasa_bodega_salida_{{ e.salida }}" t-esc="e.salida_texto"/>
+                </div>
+                <h2 class="o_dcasa_bodega_cliente" t-esc="e.cliente or 'Sin cliente'"/>
+                <p class="o_dcasa_bodega_datos">
+                    <span t-if="e.pedido">Pedido <strong t-esc="e.pedido"/></span>
+                    <span>Salió <strong t-esc="e.salio_el"/></span>
+                    <span t-if="e.chofer">Chofer <strong t-esc="e.chofer"/></span>
+                </p>
+                <p t-if="e.por_recibir" class="o_dcasa_bodega_alerta">
+                    <i class="fa fa-undo" aria-hidden="true"/>
+                    <span>El chofer dijo que se devolvió: falta recibirlo en bodega.</span>
+                </p>
+                <ul class="o_dcasa_bodega_resumen">
+                    <li t-foreach="e.lineas" t-as="l" t-key="l.id">
+                        <strong class="o_dcasa_bodega_resumen_cant"><t t-esc="l.salio_texto"/> ×</strong>
+                        <span class="o_dcasa_bodega_resumen_nombre" t-esc="l.titulo or l.nombre"/>
+                        <span t-if="l.variante_texto" class="o_dcasa_bodega_variante" t-esc="l.variante_texto"/>
+                        <span t-if="l.devuelto > 0" class="o_dcasa_bodega_devuelto_linea">devuelto <t t-esc="l.devuelto_texto"/></span>
+                    </li>
+                </ul>
+                <button t-if="e.se_puede_devolver" type="button" class="o_dcasa_bodega_abrir o_dcasa_bodega_devolver"
+                        t-on-click="() => this.abrirDevolver(e)">
+                    <i class="fa fa-undo" aria-hidden="true"/> Devolver al stock
+                </button>
+            </article>
+        </div>
+        <div t-elif="!state.cargando" class="o_dcasa_bodega_vacio">
+            <p>No hay entregas que ya hayan salido con esa búsqueda.</p>
+        </div>
+    </t>
+
+    <!-- ============================================================ ¿Qué se devuelve al stock? -->
+    <t t-name="dcasa_barras.BodegaDevolver">
+        <div class="o_dcasa_bodega_fondo" role="dialog" aria-modal="true" aria-labelledby="o_dcasa_bodega_devolver_titulo">
+            <div class="o_dcasa_bodega_confirmar o_dcasa_bodega_devolver_caja">
+                <h2 id="o_dcasa_bodega_devolver_titulo">Devolver al stock: <t t-esc="state.devolver.entrega.nombre"/></h2>
+                <p>Marca cuánto de cada producto vuelve a la bodega.</p>
+                <button type="button" class="o_dcasa_bodega_boton o_dcasa_bodega_todo" t-on-click="devolverTodo">
+                    <i class="fa fa-check-square-o" aria-hidden="true"/> Marcar todo
+                </button>
+                <ul class="o_dcasa_bodega_faltan">
+                    <t t-foreach="state.devolver.entrega.lineas" t-as="l" t-key="l.id"><li t-if="l.devolvible > 0">
+                        <strong t-esc="l.titulo or l.nombre"/>
+                        <span t-if="l.variante_texto" class="o_dcasa_bodega_variante" t-esc="l.variante_texto"/>
+                        <div class="o_dcasa_bodega_contador">
+                            <button type="button" class="o_dcasa_bodega_menos" aria-label="Uno menos"
+                                    t-att-disabled="!state.devolver.cantidades[l.id]" t-on-click="() => this.sumarDevolver(l, -1)">−</button>
+                            <span class="o_dcasa_bodega_cifra"><strong t-esc="cifra(state.devolver.cantidades[l.id])"/> de <t t-esc="l.devolvible_texto"/></span>
+                            <button type="button" class="o_dcasa_bodega_mas_uno" aria-label="Uno más"
+                                    t-att-disabled="state.devolver.cantidades[l.id] >= l.devolvible" t-on-click="() => this.sumarDevolver(l, 1)">+</button>
+                        </div>
+                    </li></t>
+                </ul>
+                <div class="o_dcasa_bodega_confirmar_botones">
+                    <button type="button" class="o_dcasa_bodega_boton o_dcasa_bodega_boton_primario o_dcasa_bodega_devolver_ok"
+                            t-att-disabled="state.devolviendo or !hayParaDevolver" t-on-click="confirmarDevolver">
+                        Devolver al stock
+                    </button>
+                    <button type="button" class="o_dcasa_bodega_boton" t-att-disabled="state.devolviendo" t-on-click="cerrarDevolver">
                         Volver
                     </button>
                 </div>

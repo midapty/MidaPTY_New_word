@@ -2365,6 +2365,10 @@
     {
      "texto": "Si hace falta, imprime la nota de entrega desde ahí mismo.",
      "destino": null
+    },
+    {
+     "texto": "Para ver lo que ya salió o se devolvió, toca «Salieron / Devueltos». Ahí cada entrega dice «Salió», «Devuelto en parte» o «Devuelto», con el color y la talla de cada producto. Si la mercancía regresó, toca «Devolver al stock», marca cuánto vuelve y confirma. Eso solo regresa la mercancía a la bodega: el reembolso lo decide Caja o Gerencia desde el pedido.",
+     "destino": null
     }
    ],
    "nota": "Solo salen los pedidos que ya tienen pago o abono (o un pedido contra entrega que ya confirmaste): si escaneas el QR de uno sin pago, el panel te dice que no se entrega. Lo usa quien trabaja con Inventario (bodega, vendedoras y Gerencia), en tablet, celular o computadora. Si una entrega dice «Sin definir», el pedido no dice si se envía o se retira: la vendedora lo indica con el método de entrega del pedido. En el Inicio, el panel «Entregas pendientes» muestra estas mismas entregas y el mismo número que Bodega; las que todavía esperan pago o abono salen en un renglón aparte, debajo, y al tocarlo ves cuáles son.",

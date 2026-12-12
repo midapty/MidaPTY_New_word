@@ -28,6 +28,7 @@ Pedidos: la base de la pantalla «Pedido» (paquete A)
                 'dcasa_pago_yappy'],
     'data': [
         'views/sale_order_search.xml',
+        'views/sale_order_salida.xml',
         'data/filtros.xml',
     ],
     'installable': True,

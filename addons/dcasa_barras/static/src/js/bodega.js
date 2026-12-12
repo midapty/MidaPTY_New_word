@@ -67,6 +67,12 @@ export class DcasaBodega extends Component {
         this.tactil = !!window.matchMedia?.("(pointer: coarse)").matches;
         this.state = useState({
             vista: "lista", // lista | entrega
+            pestana: "pendientes", // pendientes | salieron (las ya entregadas, con «Devolver al stock»)
+            salidas: [],
+            salidasRecortada: false,
+            salidasDias: 30,
+            devolver: null, // { entrega, cantidades: {id: n} }
+            devolviendo: false,
             cargando: false,
             lista: [],
             cuantas: 0,
@@ -191,6 +197,91 @@ export class DcasaBodega extends Component {
         }
     }
 
+    // --- Salieron / Devueltos ----------------------------------------------------------------------------------
+    async cargarSalidas({ silencioso = false } = {}) {
+        if (!silencioso) {
+            this.state.cargando = true;
+        }
+        try {
+            const r = await this.orm.call("dcasa.bodega", "salidas", []);
+            this.state.salidas = r.entregas;
+            this.state.salidasRecortada = r.recortada;
+            this.state.salidasDias = r.dias;
+        } catch (e) {
+            if (!silencioso) {
+                this.fallo(e);
+            }
+        } finally {
+            this.state.cargando = false;
+        }
+    }
+
+    async elegirPestana(clave) {
+        this.state.pestana = clave;
+        this.state.mensaje = null;
+        if (clave === "salieron") {
+            await this.cargarSalidas();
+        }
+        this.enfocar();
+    }
+
+    get salidasVisibles() {
+        const palabras = normalizar(this.state.texto).split(/\s+/).filter(Boolean);
+        if (!palabras.length) {
+            return this.state.salidas;
+        }
+        return this.state.salidas.filter((e) => {
+            const donde = normalizar(e.buscar);
+            return palabras.every((p) => donde.includes(p));
+        });
+    }
+
+    abrirDevolver(entrega) {
+        const cantidades = {};
+        for (const l of entrega.lineas) {
+            cantidades[l.id] = 0;
+        }
+        this.state.devolver = { entrega, cantidades };
+    }
+
+    cerrarDevolver() {
+        this.state.devolver = null;
+    }
+
+    sumarDevolver(linea, paso) {
+        const actual = this.state.devolver.cantidades[linea.id] || 0;
+        this.state.devolver.cantidades[linea.id] = Math.min(Math.max(actual + paso, 0), linea.devolvible);
+    }
+
+    devolverTodo() {
+        for (const l of this.state.devolver.entrega.lineas) {
+            this.state.devolver.cantidades[l.id] = l.devolvible;
+        }
+    }
+
+    get hayParaDevolver() {
+        return !!this.state.devolver && Object.values(this.state.devolver.cantidades).some((n) => n > 0);
+    }
+
+    async confirmarDevolver() {
+        const d = this.state.devolver;
+        const marcas = d.entrega.lineas
+            .filter((l) => d.cantidades[l.id] > 0)
+            .map((l) => ({ id: l.id, cantidad: d.cantidades[l.id] }));
+        this.state.devolviendo = true;
+        try {
+            const r = await this.orm.call("dcasa.bodega", "devolver", [d.entrega.id, marcas]);
+            this.state.devolver = null;
+            this.sonar(true);
+            this.avisar("ok", r.mensaje);
+            await this.cargarSalidas({ silencioso: true });
+        } catch (e) {
+            this.fallo(e);
+        } finally {
+            this.state.devolviendo = false;
+        }
+    }
+
     async refrescar() {
         // Un refresco a la vez: si el servidor tarda más que el intervalo, no se encima otro pedido.
         if (this.refrescando) {
@@ -200,6 +291,9 @@ export class DcasaBodega extends Component {
             this.refrescando = true;
             try {
                 await this.cargarLista({ silencioso: true });
+                if (this.state.pestana === "salieron" && !this.state.devolver) {
+                    await this.cargarSalidas({ silencioso: true });
+                }
             } finally {
                 this.refrescando = false;
             }

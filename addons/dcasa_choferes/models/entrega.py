@@ -280,6 +280,9 @@ class DcasaChoferEntrega(models.Model):
             self.invalidate_recordset(['estado', 'chofer_id'])
             raise EntregaNoDisponible(aviso or self.env._('Esta entrega ya cambió: vuelve a mirar la lista.'))
         self.invalidate_recordset(['estado', 'chofer_id'])
+        # El UPDATE de arriba no pasa por el ORM: se avisa a lo que se calcula de ``estado`` (el estado simple del pedido,
+        # «El chofer lo devolvió») para que se vuelva a calcular.
+        self.modified(['estado'])
         ahora = fields.Datetime.now()
         marcas = {}
         if a == 'tomada':
