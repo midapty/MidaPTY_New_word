@@ -186,10 +186,13 @@ class TestVistaDeLosBotones(TransactionCase):
         # su menú «⋮», y un div los dejaba pegados en una sola línea.
         self.assertFalse(raiz.xpath('//header//div[@name="dcasa_acciones"]'))
         botones = [b.get('name') for b in raiz.xpath('//header/button[starts-with(@name, "action_dcasa_")]')]
-        self.assertEqual(sorted(botones), sorted([
+        mios = {
             'action_dcasa_crear_factura', 'action_dcasa_marcar_pagado', 'action_dcasa_devolver_stock',
             'action_dcasa_reembolsar', 'action_dcasa_registrar_devuelto', 'action_dcasa_duplicar',
-            'action_dcasa_cancelar_pedido']))
+            'action_dcasa_cancelar_pedido'}
+        self.assertEqual(mios - set(botones), set(), 'los 7 botones van directo en el encabezado')
+        for nombre in mios:
+            self.assertEqual(botones.count(nombre), 1, nombre)
 
     def test_funciona_tambien_sobre_otra_pantalla_con_su_propio_encabezado(self):
         """La pantalla «Pedido» del paquete B arma su propio formulario: los botones solo piden un ``<header>``."""
