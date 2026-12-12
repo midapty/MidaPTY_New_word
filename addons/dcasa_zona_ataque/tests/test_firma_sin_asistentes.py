@@ -11,6 +11,7 @@ from datetime import timedelta
 from freezegun import freeze_time
 
 from odoo import fields
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.addons.dcasa_conversaciones.models import crm_reglas as CRM
 from odoo.addons.dcasa_zona_ataque.models import reglas as R
 from odoo.tests import BaseCase, new_test_user, tagged
@@ -45,6 +46,9 @@ class TestEsFirmaDeAsistente(BaseCase):
 @tagged('post_install', '-at_install')
 @freeze_time(AHORA)
 class TestLaFirmaDeUnAsistenteNuncaLlegaAlCliente(ZaCase):
+    def negocio(self):
+        return nombre_del_negocio(self.env)
+
     FIRMA_POR_USUARIO = True
 
     def setUp(self):
@@ -71,7 +75,7 @@ class TestLaFirmaDeUnAsistenteNuncaLlegaAlCliente(ZaCase):
             self.persona.name = nombre
             caso = self.abrir_caso(nombre=f'Cliente Asistente {n}', celular=f'6100961{n}')
             self.assertEqual(caso.firma, 'Hillary', nombre)
-            self.assertIn("Soy Hillary de Mi negocio", caso._za_saludo(), nombre)
+            self.assertIn(f"Soy Hillary de {self.negocio()}", caso._za_saludo(), nombre)
             self.assertNotIn(nombre.split()[0], caso._za_saludo(), nombre)
 
     def test_un_agente_de_ia_con_nombre_de_asistente_tampoco_firma(self):
@@ -82,7 +86,7 @@ class TestLaFirmaDeUnAsistenteNuncaLlegaAlCliente(ZaCase):
             self.tomar(caso, agente)
             self.assertEqual(caso.firma, 'Hillary', nombre)
             self.assertEqual(caso._za_firma_de(para=agente), ('Hillary', True), nombre)
-            self.assertIn("Soy Hillary de Mi negocio", caso._za_saludo(agente))
+            self.assertIn(f"Soy Hillary de {self.negocio()}", caso._za_saludo(agente))
 
     def test_las_firmas_que_se_suman_en_el_ajuste_del_chat_interno_tambien_se_bloquean(self):
         self.persona.name = 'Duendi Zona'
@@ -91,7 +95,7 @@ class TestLaFirmaDeUnAsistenteNuncaLlegaAlCliente(ZaCase):
         self.env['ir.config_parameter'].sudo().set_param(PARAMETRO_EXTRA, 'Otro Bot, duendi')
         despues = self.abrir_caso(nombre='Despues Extra', celular='61009632')
         self.assertEqual(despues.firma, 'Hillary')
-        self.assertIn("Soy Hillary de Mi negocio", despues._za_saludo())
+        self.assertIn(f"Soy Hillary de {self.negocio()}", despues._za_saludo())
 
     def test_el_nombre_entero_del_usuario_tambien_cuenta(self):
         self.env['ir.config_parameter'].sudo().set_param(PARAMETRO_EXTRA, 'Ana Bot')
@@ -127,10 +131,12 @@ class TestLaFirmaDeUnAsistenteNuncaLlegaAlCliente(ZaCase):
         p, c, le = self.cliente('Sin Nadie Asistente', '61009671', temperatura=CRM.CALIENTE, horas=30)
         le.user_id = False
         caso = self.pasar(p, c, le, persona=self.persona)
-        self.assertIn('equipo', caso.firma.lower())
+        # MidaPTY gana: sin nadie que firme, sale el nombre público del asistente o, si no hay, «el equipo de …».
+        publico = self.env['dcasa.juan.ajustes'].obtener().nombre_publico
+        self.assertEqual(caso.firma, publico or caso._za_el_equipo())
         self.assertNotIn('Stacy', caso.firma)
         self.assertNotIn('Soy ', caso._za_saludo())
-        self.assertIn("Te escribimos de Mi negocio", caso._za_saludo())
+        self.assertIn(f"Te escribimos de {self.negocio()}", caso._za_saludo())
 
     def test_con_el_interruptor_apagado_la_firma_de_respaldo_de_un_asistente_tampoco_sale(self):
         self.za.firma_por_usuario = False
@@ -143,7 +149,7 @@ class TestLaFirmaDeUnAsistenteNuncaLlegaAlCliente(ZaCase):
     def test_el_envio_masivo_firma_hillary(self):
         self.persona.name = 'Stacy Zona'
         caso = self.abrir_caso(nombre='Lote Asistente', celular='61009681')
-        self.assertEqual(self.env['dcasa.za.lote']._valores_de(caso)['firma'], "Hillary de Mi negocio")
+        self.assertEqual(self.env['dcasa.za.lote']._valores_de(caso)['firma'], f"Hillary de {self.negocio()}")
 
     def test_la_llave_de_la_zona_que_se_le_manda_a_juan_lleva_hillary(self):
         self.persona.name = 'Claude Zona'
@@ -171,7 +177,7 @@ class TestLaFirmaDeUnAsistenteNuncaLlegaAlCliente(ZaCase):
         self.assertEqual(propuestas.cola, 'ataque')
         for quien in (self.gerente, self.persona, self.persona2):
             texto = self.Sofia._texto(propuestas, quien)
-            self.assertIn("Soy Hillary de D", texto, quien.name)
+            self.assertIn(f"Soy Hillary de {self.negocio()}", texto, quien.name)
             self.assertNotIn('Stacy', texto)
             self.assertNotIn('Claude', texto)
 
@@ -179,6 +185,9 @@ class TestLaFirmaDeUnAsistenteNuncaLlegaAlCliente(ZaCase):
 @tagged('post_install', '-at_install')
 @freeze_time(AHORA)
 class TestVerCasoNoDiceLaFirmaDeUnAsistente(AgenteZaCase):
+    def negocio(self):
+        return nombre_del_negocio(self.env)
+
     FIRMA_POR_USUARIO = True
 
     def test_ver_caso_y_la_cola_dicen_hillary_aunque_el_agente_se_llame_como_un_asistente(self):
