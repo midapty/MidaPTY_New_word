@@ -197,6 +197,13 @@ class DcasaTableroBases(models.AbstractModel):
         originales = self.env['account.move'].sudo().union(*de_la_nota.values())
         duenas = {}
         online_desde = self.env['sale.order']._dcasa_online_desde()
+        # Pedido, vendedora y «venta online» de TODOS los documentos de una vez: sin esto cada factura leía su pedido
+        # aparte (408 consultas con 408 facturas, y otras 408 cada vez que se abría Inicio).
+        todos = documentos | originales
+        todos.fetch(['line_ids', 'date', 'invoice_user_id', 'dcasa_historica', 'move_type'])
+        todos.line_ids.fetch(['sale_line_ids'])
+        todos.line_ids.sale_line_ids.fetch(['order_id'])
+        todos.line_ids.sale_line_ids.order_id.fetch(['user_id', 'dcasa_venta_online'])
         for documento in documentos | originales:
             pedidos = documento.line_ids.sale_line_ids.order_id
             if pedidos and online_desde and documento.date >= online_desde:
@@ -531,6 +538,10 @@ class DcasaTableroBases(models.AbstractModel):
             [('move_id', 'in', ids), ('move_id.move_type', 'in', ('out_invoice', 'out_refund')),
              ('display_type', '=', 'product')],
             ['move_id', 'product_id', 'quantity', 'balance', 'product_uom_id', 'sale_line_ids', 'is_downpayment'])
+        # El costo sale de la línea de pedido de cada línea de factura: se lee de una vez (``_costo_unitario`` la pide con
+        # un corte ``[:1]`` que, sin esto, leería una por una: 805 consultas con 400 facturas).
+        lineas.sale_line_ids.fetch(['dcasa_costo_unitario', 'product_uom_id'])
+        lineas.product_id.fetch(['type', 'uom_id', 'standard_price'])
         resultado = {}
         for linea in lineas:
             ganancia = resultado.setdefault(linea.move_id.id, {'neta': 0.0, 'utilidad': 0.0, 'sin_costo': False})
