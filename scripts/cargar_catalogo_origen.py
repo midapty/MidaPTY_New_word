@@ -1,15 +1,17 @@
 # ruff: noqa: F821  (`env` lo inyecta `odoo-bin shell`)
 """Carga un catálogo en el FORMATO DE ORIGEN (``productos[]`` con producto_id, sku, nombre, tipo, descripcion_html,
-categoria, precio_sugerido, stock_total, imagenes, variantes) en la base, sin publicar, sin existencias y sin costo.
+categoria, precio_sugerido, imagenes[{archivo, rol, …}], variantes[{atributos: [{nombre, valor}], …}]) en la base,
+sin existencias y sin costo.
 
-El catálogo REAL de Tommalo no está en este repositorio (es público): se da la ruta por variable de entorno.
-Con el archivo de EJEMPLO (inventado) sirve para ensayar::
+El catálogo REAL está en ``fuentes/catalogo_tommalo/`` (repositorio privado; no entra en la imagen). Se corre desde la
+computadora, con la base ya con ``dcasa_catalogo`` y ``website_dcasa`` instalados::
 
-    CATALOGO_ORIGEN=scripts/ejemplo_origen_tommalo.json odoo-bin shell -d <base> --addons-path=... \
-        < scripts/cargar_catalogo_origen.py
+    CATALOGO_ORIGEN=fuentes/catalogo_tommalo/CATALOGO_COMPLETO.json CATALOGO_FOTOS=fuentes/catalogo_tommalo \
+        odoo-bin shell -d <base> --addons-path=... < scripts/cargar_catalogo_origen.py
 
-``CATALOGO_FOTOS`` es la carpeta con las imágenes que nombra ``imagenes`` (opcional). Reglas y supuestos:
-``addons/dcasa_catalogo/origen.py``. Imprime el resumen (creados, sin precio, sin categoría, fotos pendientes).
+``CATALOGO_FOTOS`` es la carpeta a la que apuntan las rutas de ``archivo`` (opcional). ``CATALOGO_PUBLICAR=0`` deja
+todo sin publicar (por defecto se publica lo que tiene precio de venta y foto). Imprime solo CONTEOS y las referencias
+de lo que falta (sin precios ni datos del proveedor). Reglas y supuestos: ``addons/dcasa_catalogo/origen.py``.
 """
 import json
 import os
@@ -22,8 +24,15 @@ if not ruta:
 with open(ruta, encoding='utf-8') as archivo:
     origen = json.load(archivo)
 
-resumen = cargar_origen(env, origen, os.environ.get('CATALOGO_FOTOS'))
+publicar = os.environ.get('CATALOGO_PUBLICAR', '1') != '0'
+resumen = cargar_origen(env, origen, os.environ.get('CATALOGO_FOTOS'), publicar=publicar)
 env.cr.commit()
-print('Catálogo de origen cargado (sin publicar, sin existencias, sin costo):')
+print(f'Catálogo de origen cargado (sin existencias, sin costo; publicar={publicar}):')
 for clave, valor in resumen.items():
-    print(f'  {clave}: {valor}')
+    if isinstance(valor, (list, dict)):
+        detalle = f'  {list(valor)[:5]}' if valor else ''
+        print(f'  {clave}: {len(valor)}{detalle}')
+    else:
+        print(f'  {clave}: {valor}')
+if resumen['sin_precio']:
+    print('Falta precio de venta (no se publican; referencias del origen):', ', '.join(resumen['sin_precio']))

@@ -15,6 +15,7 @@ from odoo.addons.dcasa_catalogo.origen import (
     convertir_origen,
     limpiar_descripcion,
 )
+from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, tagged
 
 EJEMPLO = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'scripts', 'ejemplo_origen_tommalo.json')
@@ -75,12 +76,13 @@ class TestConvertirOrigen(TransactionCase):
             'precio_sugerido': 5, 'variantes': [{'sku': 'EJ-UNO', 'atributos': {'Color': 'Azul'}}]}]})
         self.assertNotIn('atributo', catalogo['productos'][0])
 
-    def test_variantes_con_dos_atributos_van_juntas(self):
-        catalogo, _ = convertir_origen({'productos': [{
+    def test_variantes_con_dos_atributos_son_dos_atributos(self):
+        catalogo, resumen = convertir_origen({'productos': [{
             'producto_id': 2, 'nombre': 'Dos de prueba', 'tipo': 'VARIABLE', 'categoria': 'Hogar', 'precio_sugerido': 5,
             'variantes': [{'sku': 'EJ-D1', 'atributos': {'Color': 'Rojo', 'Talla': 'S'}},
                           {'sku': 'EJ-D2', 'atributos': {'Color': 'Rojo', 'Talla': 'M'}}]}]})
-        self.assertEqual(catalogo['atributos'], {'Opción': ['Rojo / S', 'Rojo / M']})
+        self.assertEqual(catalogo['atributos'], {'Color': ['Rojo'], 'Talla': ['S', 'M']})
+        self.assertEqual(catalogo['productos'][0]['atributos_producto'], ['Color', 'Talla'])
 
     def test_variantes_repetidas_se_rechazan(self):
         with self.assertRaises(ValueError):
@@ -187,3 +189,179 @@ class TestCargarOrigen(TransactionCase):
     def test_repetir_la_carga_no_duplica(self):
         self._cargar()
         self.assertEqual(self._cargar()['creados'], 0)
+
+
+def _real(**cambios):
+    """Producto inventado con la FORMA del archivo real (imágenes como objetos, atributos como lista)."""
+    base = {'producto_id': 70001, 'sku': None, 'nombre': 'Camiseta inventada', 'tipo': 'VARIABLE', 'categoria': 'Hogar',
+            'descripcion_html': '<p>Texto inventado.</p>', 'precio_sugerido': None, 'costo_proveedor': 4.0,
+            'imagenes': [], 'variantes': []}
+    base.update(cambios)
+    return base
+
+
+def _variante(vid, sku, atributos, precio=20.0, costo=6.0):
+    return {'variante_id': vid, 'sku_variante': sku, 'precio_sugerido': precio, 'costo_proveedor': costo,
+            'atributos': [{'nombre': n, 'valor': v} for n, v in atributos]}
+
+
+def _imagen(archivo, rol='galeria', orden=1, estado='OK'):
+    return {'archivo': archivo, 'rol': rol, 'orden': orden, 'estado': estado}
+
+
+@tagged('post_install', '-at_install')
+class TestFormaRealDelOrigen(TransactionCase):
+    """Datos inventados con la forma del archivo real: fotos como objetos, opciones como lista, productos sin código."""
+
+    def _origen_real(self):
+        return {'productos': [
+            # simple SIN código: recibe DRP-<producto_id>
+            _real(producto_id=70010, nombre='Simple sin código', tipo='SIMPLE', precio_sugerido=9.5, categoria=None,
+                  imagenes=[_imagen('f/2  doble.jpg', 'galeria', 2), _imagen('f/1.jpg', 'principal', 1),
+                            _imagen('f/ico.png', 'icono_descripcion', 1), _imagen('f/1.jpg', 'galeria', 3),
+                            _imagen('', 'galeria', 4, estado='ERROR')]),
+            # dos opciones, falta una combinación (Azul-L), código de variante basura «-0»
+            _real(producto_id=70011, nombre='Dos opciones', precio_sugerido=None,
+                  imagenes=[_imagen('f/a.jpg', 'principal')],
+                  variantes=[_variante(1, '-0', [('COLOR', 'Rojo'), ('TALLAS', 'S')]),
+                             _variante(2, '-1', [('color', 'Rojo'), ('TALLAS', 'L')], precio=24.0),
+                             _variante(3, '-2', [('COLORES', 'Azul'), ('TALLA', 'S')])]),
+            # una opción, con código propio de variante
+            _real(producto_id=70012, sku='EJ-REAL', nombre='Una opción', precio_sugerido=7.0,
+                  variantes=[_variante(4, 'EJ-REAL-1', [('SABOR', 'Menta')], precio=7.0),
+                             _variante(5, 'EJ-REAL-2', [('SABOR', 'Coco')], precio=7.0)]),
+            # sin precio de venta en ningún lado
+            _real(producto_id=70013, nombre='Sin precio', tipo='SIMPLE', precio_sugerido=None),
+        ]}
+
+    def test_conversion(self):
+        catalogo, resumen = convertir_origen(self._origen_real())
+        claves = [p['clave'] for p in catalogo['productos']]
+        self.assertEqual(claves, ['tommalo-70010', 'tommalo-70011', 'tommalo-70012'])
+        self.assertEqual(resumen['sin_precio'], ['70013'])
+        simple, dos, una = catalogo['productos']
+        self.assertEqual(simple['variantes'][0]['codigo'], 'DRP-70010', 'sin código: referencia propia estable')
+        self.assertEqual(simple['fotos_origen'], ['f/1.jpg', 'f/2  doble.jpg'], 'principal primero, sin repetir')
+        self.assertEqual(resumen['iconos_omitidos'], 1)
+        self.assertEqual(resumen['fotos_repetidas'], 1)
+        self.assertEqual(resumen['fotos_sin_archivo'], ['70010'])
+        self.assertEqual(simple['categoria'], 'otro')
+        self.assertEqual(resumen['sin_categoria'], ['70010'])
+        self.assertEqual(dos['atributos_producto'], ['Color', 'Talla'], 'COLOR/COLORES y TALLA/TALLAS se unifican')
+        self.assertEqual([v['codigo'] for v in dos['variantes']], ['DRP-70011-1', 'DRP-70011-2', 'DRP-70011-3'])
+        self.assertEqual(dos['variantes'][0]['valores'], {'Color': 'Rojo', 'Talla': 'S'}, 'el valor, no el número')
+        self.assertEqual(resumen['combinacion_faltante'], {'70011': 1})
+        self.assertEqual(una['atributo'], 'Sabor')
+        self.assertEqual([v['valor'] for v in una['variantes']], ['Menta', 'Coco'])
+        self.assertEqual([v['codigo'] for v in una['variantes']], ['EJ-REAL-1', 'EJ-REAL-2'])
+        self.assertEqual(catalogo['atributos']['Talla'], ['S', 'L'])
+
+    def test_codigo_repetido_recibe_referencia_propia(self):
+        catalogo, resumen = convertir_origen({'productos': [
+            _real(producto_id=1, sku='IGUAL', nombre='Uno', tipo='SIMPLE', precio_sugerido=3),
+            _real(producto_id=2, sku='IGUAL', nombre='Dos', tipo='SIMPLE', precio_sugerido=3)]})
+        self.assertEqual([p['variantes'][0]['codigo'] for p in catalogo['productos']], ['IGUAL', 'DRP-2'])
+        self.assertEqual(resumen['codigo_repetido'], ['2: IGUAL'])
+
+    def test_dos_opciones_que_se_repiten_se_juntan(self):
+        catalogo, resumen = convertir_origen({'productos': [_real(
+            producto_id=3, sku='T-1', nombre='Tinte', precio_sugerido=5,
+            variantes=[_variante(1, 'T-1-1', [('TONO', 'A-01'), ('TONE', 'A-01 NEGRO')]),
+                       _variante(2, 'T-1-2', [('TONO', 'A-02'), ('TONE', 'A-02 CAFE')])])]})
+        self.assertEqual(catalogo['productos'][0]['atributo'], 'Tono')
+        self.assertEqual(catalogo['atributos'], {'Tono': ['A-01 / A-01 NEGRO', 'A-02 / A-02 CAFE']})
+        self.assertEqual(resumen['opciones_unidas'], ['3'])
+        self.assertEqual(resumen['combinacion_faltante'], {})
+
+    def test_precio_que_no_depende_de_una_opcion_no_se_adivina(self):
+        _, resumen = convertir_origen({'productos': [_real(
+            producto_id=4, sku='P-1', nombre='Raro', precio_sugerido=5,
+            variantes=[_variante(1, 'P-1-1', [('COLOR', 'A'), ('TALLA', 'S')], precio=10),
+                       _variante(2, 'P-1-2', [('COLOR', 'A'), ('TALLA', 'L')], precio=11),
+                       _variante(3, 'P-1-3', [('COLOR', 'B'), ('TALLA', 'S')], precio=12),
+                       _variante(4, 'P-1-4', [('COLOR', 'B'), ('TALLA', 'L')], precio=10)])]})
+        self.assertEqual(resumen['precio_no_representable'], ['4'])
+
+    def test_carga_en_odoo_dos_opciones_combinacion_faltante_no_vendible(self):
+        from odoo.addons.dcasa_catalogo.origen import cargar_origen
+        with tempfile.TemporaryDirectory() as carpeta:
+            os.makedirs(os.path.join(carpeta, 'f'))
+            for nombre in ('1.jpg', '2  doble.jpg', 'a.jpg'):
+                with open(os.path.join(carpeta, 'f', nombre), 'wb') as archivo:
+                    archivo.write(_jpeg())
+            resumen = cargar_origen(self.env, self._origen_real(), carpeta, publicar=True)
+        self.assertEqual(resumen['creados'], 3)
+        self.assertEqual((resumen['fotos_puestas'], resumen['fotos_galeria'], resumen['publicados']), (2, 1, 2))
+        dos = self.env.ref(f'dcasa_catalogo.{xmlid_de("tommalo-70011")}')
+        todas = dos.with_context(active_test=False).product_variant_ids
+        self.assertEqual(len(todas), 4, 'Odoo arma las 4 combinaciones de 2 colores por 2 tallas')
+        self.assertEqual(len(dos.product_variant_ids), 3, 'la que el origen no trae queda archivada')
+        faltante = todas - dos.product_variant_ids
+        self.assertEqual(faltante.mapped('active'), [False])
+        self.assertFalse(faltante.default_code)
+        self.assertTrue(dos.is_published)
+        valores = {v.default_code: set(v.product_template_attribute_value_ids.mapped('name'))
+                   for v in dos.product_variant_ids}
+        self.assertEqual(valores['DRP-70011-1'], {'Rojo', 'S'})
+        precios = {v.default_code: v.lst_price for v in dos.product_variant_ids}
+        self.assertEqual(precios, {'DRP-70011-1': 20.0, 'DRP-70011-2': 24.0, 'DRP-70011-3': 20.0})
+        self.assertEqual(dos.product_variant_ids.mapped('standard_price'), [0.0] * 3, 'el costo queda vacío')
+        simple = self.env.ref(f'dcasa_catalogo.{xmlid_de("tommalo-70010")}')
+        self.assertEqual(simple.default_code, 'DRP-70010')
+        self.assertTrue(simple.image_1920)
+        self.assertEqual(len(simple.product_template_image_ids), 1)
+
+    def test_precio_revendedor_no_lo_ve_quien_no_ve_costos(self):
+        from odoo.addons.dcasa_catalogo.origen import cargar_origen
+        cargar_origen(self.env, self._origen_real(), None)
+        simple = self.env.ref(f'dcasa_catalogo.{xmlid_de("tommalo-70012")}')
+        variantes = simple.product_variant_ids
+        self.assertEqual(variantes.mapped('dcasa_precio_revendedor'), [6.0, 6.0])
+        usuario = self.env['res.users'].create({
+            'name': 'Sin costos', 'login': 'sin_costos_origen',
+            'group_ids': [(6, 0, self.env.ref('base.group_user').ids)]})
+        self.assertFalse(usuario.has_group('dcasa_base.group_gerencia'))
+        self.assertEqual(variantes.with_user(usuario).read(['lst_price'])[0]['lst_price'], 7.0)
+        for campo in ('dcasa_precio_revendedor', 'standard_price'):
+            with self.assertRaises(AccessError, msg=campo):
+                variantes.with_user(usuario).read([campo])
+
+
+_REAL = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'fuentes', 'catalogo_tommalo',
+                     'CATALOGO_COMPLETO.json')
+
+
+@tagged('post_install', '-at_install')
+class TestArchivoReal(TransactionCase):
+    """Lee la estructura del archivo REAL (si está en el repositorio) sin imprimir precios ni datos del proveedor."""
+
+    def test_el_archivo_real_se_traduce_completo(self):
+        if not os.path.isfile(_REAL):
+            self.skipTest('fuentes/catalogo_tommalo no está en esta copia')
+        with open(_REAL, encoding='utf-8') as archivo:
+            origen = json.load(archivo)
+        productos = origen['productos']
+        catalogo, resumen = convertir_origen(origen)
+        self.assertEqual(len(catalogo['productos']) + len(resumen['sin_precio']), len(productos),
+                         'ningún producto se pierde en silencio')
+        sin_codigo = [p for p in productos if not p.get('sku')]
+        self.assertTrue(sin_codigo)
+        codigos = [v['codigo'] for p in catalogo['productos'] for v in p['variantes']]
+        self.assertEqual(len(codigos), len(set(codigos)), 'ningún código se repite')
+        self.assertFalse([c for c in codigos if c.startswith('-')])
+        propias = [c for c in codigos if c.startswith('DRP-')]
+        self.assertGreaterEqual(len(propias), len(sin_codigo))
+        # Ninguna opción sale como un número de variante, y las de dos opciones traen los dos nombres.
+        for producto in catalogo['productos']:
+            for variante in producto['variantes']:
+                for valor in (variante.get('valores') or {'v': variante.get('valor') or 'x'}).values():
+                    self.assertFalse(str(valor).isdigit() and len(str(valor)) > 3, producto['clave'])
+        fotos = sum(len(p['fotos_origen']) for p in catalogo['productos'])
+        self.assertGreater(fotos, 900)
+        base = os.path.dirname(_REAL)
+        faltan = [r for p in catalogo['productos'] for r in p['fotos_origen']
+                  if not os.path.isfile(os.path.join(base, r))]
+        self.assertEqual(faltan, [], 'todas las rutas de fotos existen en la carpeta')
+        self.assertTrue(all(isinstance(c['precio'], float) and c['precio'] > 0
+                            for p in catalogo['productos'] for c in p['variantes']))
+        self.assertEqual(resumen['precio_no_representable'], [], 'todo precio de variante se puede igualar')
