@@ -343,7 +343,7 @@ class TestFase1(ContabilidadCommon):
         arch = vista.arch_db
         marca.sin_rastro_de_dcasa(self, arch, 'cheque.xml')
         self.assertEqual(marca.letra_de_relleno(arch), [])
-        self.assertIn("font-family: 'DCASA Montserrat', Montserrat, Arial, Helvetica, sans-serif", arch)
+        self.assertIn("font-family: 'Tienda Sans', Montserrat, Arial, Helvetica, sans-serif", arch)
         self.assertIn('<tr style="background: #BDBDBD; color: #262626;">', arch)
 
     # ------------------------------------------------------------------

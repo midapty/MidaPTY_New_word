@@ -2,14 +2,14 @@
 
 El QR contiene una dirección corta y estable, sin un solo dato del cliente::
 
-    <web.base.url>/dcasa/doc/<TIPO>/<REFERENCIA>
-    https://…/dcasa/doc/FAC/INV/2026/00001      FAC: factura y nota de crédito de cliente
-    https://…/dcasa/doc/COT/S00007               COT: cotización / pedido de venta
-    https://…/dcasa/doc/COM/P00012               COM: pedido de compra
-    https://…/dcasa/doc/ENT/WH/OUT/00005         ENT: entrega (albarán)
+    <web.base.url>/doc/<TIPO>/<REFERENCIA>
+    https://…/doc/FAC/INV/2026/00001      FAC: factura y nota de crédito de cliente
+    https://…/doc/COT/S00007               COT: cotización / pedido de venta
+    https://…/doc/COM/P00012               COM: pedido de compra
+    https://…/doc/ENT/WH/OUT/00005         ENT: entrega (albarán)
 
 El equipo lo escanea con el Escáner (``dcasa_barras``) o con la cámara del teléfono y se abre ESE documento en el
-sistema (la ruta ``/dcasa/doc/…`` está en ``controllers/documento.py``: pide sesión y comprueba el permiso de quien
+sistema (la ruta ``/doc/…`` está en ``controllers/documento.py``: pide sesión y comprueba el permiso de quien
 escanea). Si el QR llega a manos de un cliente solo le lleva a la pantalla de entrada del sistema.
 
 Todo el código de este archivo es de uso interno de los módulos de Tommalo: ningún método es público (nada se llama por
@@ -21,7 +21,8 @@ from urllib.parse import quote, unquote, urlsplit
 
 from odoo import models
 
-RUTA = '/dcasa/doc'
+RUTA = '/doc'
+RUTA_VIEJA = '/dcasa/doc'   # los QR ya impresos: el servidor los redirige a RUTA (controllers/documento.py)
 LARGO_MAXIMO_REFERENCIA = 64
 
 # tipo → (modelo, nombre para la persona)
@@ -38,16 +39,16 @@ QR_PIXELES = 600
 QR_NIVEL = 'M'
 
 _CONTROL = re.compile(r'[\x00-\x1f\x7f]')
-_FORMA = re.compile(rf'(?:[\w.\-:@]+)?{RUTA}/(?P<tipo>[A-Za-z]{{3}})/(?P<referencia>.+)', re.IGNORECASE)
+_FORMA = re.compile(rf'(?:[\w.\-:@]+)?(?:{RUTA_VIEJA}|{RUTA})/(?P<tipo>[A-Za-z]{{3}})/(?P<referencia>.+)', re.IGNORECASE)
 # Un lector que escribe como teclado con la distribución equivocada cambia los símbolos («/» sale «-», «:» sale «Ñ»…),
-# pero no las letras ni los números: «dcasa», «doc», el tipo y la referencia se reconocen por lo que SÍ llega.
+# pero no las letras ni los números: «doc», el tipo y la referencia se reconocen por lo que SÍ llega.
 _FORMA_TOLERANTE = re.compile(
-    r'dcasa[^0-9a-z]{1,2}doc[^0-9a-z]{1,2}(?P<tipo>[a-z]{3})[^0-9a-z]{1,2}(?P<referencia>[0-9a-z]\S*)', re.IGNORECASE)
+    r'(?<![0-9a-z])(?:dcasa[^0-9a-z]{1,2})?doc[^0-9a-z]{1,2}(?P<tipo>[a-z]{3})[^0-9a-z]{1,2}(?P<referencia>[0-9a-z]\S*)', re.IGNORECASE)
 _NO_ALFANUMERICO = re.compile(r'[^0-9A-Za-z]')
 
 
 def url_del_documento(base, tipo, referencia):
-    """``https://…/dcasa/doc/FAC/INV/2026/00001``; vacío si falta la dirección del sistema o la referencia.
+    """``https://…/doc/FAC/INV/2026/00001``; vacío si falta la dirección del sistema o la referencia.
 
     Las barras de la referencia se dejan tal cual (la ruta las acepta); lo demás raro se escapa.
     """

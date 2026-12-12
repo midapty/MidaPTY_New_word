@@ -64,7 +64,7 @@ class TestPdfConEstilos(HttpCase):
         verde solo de relleno y filete, y nada del azul, del amarillo ni de las letras de D\'CASA. Se comprueba sin
         wkhtmltopdf: corre en cualquier máquina."""
         css, hoja = marca.css_de_la_hoja(self, 'account.report_invoice_with_payments', self._factura(), HOJA)
-        self.assertIn("font-family:'DCASAMontserrat'", hoja.replace(' ', '').replace('"', "'"))
+        self.assertIn("font-family:'TiendaSans'", hoja.replace(' ', '').replace('"', "'"))
         for ruta in MONTSERRAT:
             self.assertIn(ruta, hoja, f'la hoja no declara {ruta}')
             respuesta = self.url_open(ruta)

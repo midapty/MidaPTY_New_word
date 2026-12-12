@@ -19,27 +19,27 @@ $dcasa-salvia-filo: #8C8C8C;    // sage-edge: borde verde que tiene que verse (3
 // Montserrat alojada en dcasa_base, en TTF fijos (wkhtmltopdf no lee woff2 ni fuentes variables y no sale a internet).
 // QtWebKit elige entre normal (400) y negrita (700); 500 y 600 los usa el HTML del informe en el navegador.
 @font-face {
-    font-family: 'DCASA Montserrat';
+    font-family: 'Tienda Sans';
     font-weight: 400;
     src: url('/dcasa_base/static/src/fonts/Montserrat-Regular.ttf') format('truetype');
 }
 @font-face {
-    font-family: 'DCASA Montserrat';
+    font-family: 'Tienda Sans';
     font-weight: 500;
     src: url('/dcasa_base/static/src/fonts/Montserrat-Medium.ttf') format('truetype');
 }
 @font-face {
-    font-family: 'DCASA Montserrat';
+    font-family: 'Tienda Sans';
     font-weight: 600;
     src: url('/dcasa_base/static/src/fonts/Montserrat-SemiBold.ttf') format('truetype');
 }
 @font-face {
-    font-family: 'DCASA Montserrat';
+    font-family: 'Tienda Sans';
     font-weight: 700;
     src: url('/dcasa_base/static/src/fonts/Montserrat-Bold.ttf') format('truetype');
 }
 
-$dcasa-letra: 'DCASA Montserrat', 'Montserrat', Arial, Helvetica, sans-serif;
+$dcasa-letra: 'Tienda Sans', 'Montserrat', Arial, Helvetica, sans-serif;
 
 .o_dcasa_header.header,
 .o_report_layout_dcasa.article,

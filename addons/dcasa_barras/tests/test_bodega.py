@@ -177,11 +177,11 @@ class TestBodegaLista(BodegaCommon):
             Bodega.abrir(entrega.id)
         with self.assertUserError(aviso):
             Bodega.validar(entrega.id, self.marcas(entrega, {self.mesa: 1}))
-        for texto in (f'{BASE}/dcasa/doc/ENT/{entrega.name}', entrega.name, pedido.name):
+        for texto in (f'{BASE}/doc/ENT/{entrega.name}', entrega.name, pedido.name):
             r = Bodega.leer(texto)
             self.assertEqual((r['resultado'], r['mensaje'], r.get('sin_pago')), ('aviso', aviso, True), texto)
         factura = self.cobrar(pedido, 0.6)   # con un abono ya se abre
-        r = self.Bodega.with_user(self.caja).leer(f'{BASE}/dcasa/doc/FAC/{factura.name}')
+        r = self.Bodega.with_user(self.caja).leer(f'{BASE}/doc/FAC/{factura.name}')
         self.assertEqual((r['resultado'], r['entrega']['id'], r['entrega']['pago']), ('entrega', entrega.id, 'abono'))
         self.assertEqual(Bodega.validar(entrega.id, self.marcas(entrega, {self.mesa: 1}))['resultado'], 'hecha')
 
@@ -201,7 +201,7 @@ class TestBodegaLista(BodegaCommon):
     def test_sin_inventario_no_puede_nada(self):
         Bodega = self.Bodega.with_user(self.sin_inventario)
         for llamada in (Bodega.pendientes, lambda: Bodega.abrir(self.entrega_envio.id),
-                        lambda: Bodega.leer(f'{BASE}/dcasa/doc/ENT/{self.entrega_envio.name}'),
+                        lambda: Bodega.leer(f'{BASE}/doc/ENT/{self.entrega_envio.name}'),
                         lambda: Bodega.validar(self.entrega_envio.id, self.marcas(self.entrega_envio, {}))):
             with self.assertRaises(AccessError):
                 llamada()
@@ -281,33 +281,33 @@ class TestBodegaAbrirYLeer(BodegaCommon):
 
     def test_el_qr_de_la_nota_de_entrega_la_abre(self):
         nombre = self.entrega_envio.name
-        for texto in (f'{BASE}/dcasa/doc/ENT/{nombre}', f'/dcasa/doc/ent/{nombre.lower()}',
+        for texto in (f'{BASE}/doc/ENT/{nombre}', f'/doc/ent/{nombre.lower()}',
                       f'httpsÑ--x.co-dcasa-doc-ENT-{nombre.replace("/", "_")}'):
             r = self.leer(texto)
             self.assertEqual((r['resultado'], r['entrega']['id']), ('entrega', self.entrega_envio.id), texto)
-        self.assertEqual(self.leer(f'{BASE}/dcasa/doc/ENT/{nombre}', abierta=self.entrega_envio.id)['resultado'],
+        self.assertEqual(self.leer(f'{BASE}/doc/ENT/{nombre}', abierta=self.entrega_envio.id)['resultado'],
                          'misma')
 
     def test_el_qr_de_una_entrega_ya_hecha_o_que_no_existe_solo_avisa(self):
         self.Bodega.with_user(self.bodeguero).validar(
             self.entrega_retiro.id, self.marcas(self.entrega_retiro, {self.mesa: 1}))
-        r = self.leer(f'{BASE}/dcasa/doc/ENT/{self.entrega_retiro.name}')
+        r = self.leer(f'{BASE}/doc/ENT/{self.entrega_retiro.name}')
         self.assertEqual(r['resultado'], 'aviso')
         self.assertIn('ya se entregó', r['mensaje'])
-        r = self.leer(f'{BASE}/dcasa/doc/ENT/WH/OUT/99999')
+        r = self.leer(f'{BASE}/doc/ENT/WH/OUT/99999')
         self.assertEqual(r['resultado'], 'aviso')
         self.assertIn('No encontramos', r['mensaje'])
 
     def test_el_qr_de_la_factura_abre_su_entrega_si_puedes_ver_la_factura(self):
         factura = self.pedido_flete.invoice_ids[:1]   # la factura ya cobrada de la venta de prueba
-        url = f'{BASE}/dcasa/doc/FAC/{factura.name}'
+        url = f'{BASE}/doc/FAC/{factura.name}'
         r = self.leer(url, usuario=self.caja)
         self.assertEqual((r['resultado'], r['entrega']['id']), ('entrega', self.entrega_flete.id))
         r = self.leer(url)   # bodega pura no lee facturas: solo el aviso, nada del documento
         self.assertEqual(r['resultado'], 'aviso')
         self.assertIn('No tienes permiso', r['mensaje'])
         self.assertNotIn('CLIENTE', str(r))
-        r = self.leer(f'{BASE}/dcasa/doc/COT/{self.pedido_retiro.name}', usuario=self.caja)
+        r = self.leer(f'{BASE}/doc/COT/{self.pedido_retiro.name}', usuario=self.caja)
         self.assertEqual((r['resultado'], r['entrega']['id']), ('entrega', self.entrega_retiro.id))
 
     def test_el_qr_con_la_camara_del_telefono_o_el_escaner_abre_bodega(self):
@@ -324,13 +324,13 @@ class TestBodegaAbrirYLeer(BodegaCommon):
             'location_id': self.env.ref('stock.stock_location_suppliers').id,
             'location_dest_id': self.almacen.lot_stock_id.id})
         self.assertTrue(Documento.with_user(self.bodeguero)._dcasa_ruta_odoo(recepcion).startswith('/odoo/action-'))
-        r = self.env['dcasa.barras'].with_user(self.bodeguero).buscar(f'{BASE}/dcasa/doc/ENT/{entrega.name}')
+        r = self.env['dcasa.barras'].with_user(self.bodeguero).buscar(f'{BASE}/doc/ENT/{entrega.name}')
         accion = r['documento']['accion']
         self.assertEqual((r['resultado'], accion['type'], accion['tag'], accion['path'], accion['params']),
                          ('documento', 'ir.actions.client', 'dcasa_barras_bodega', 'bodega',
                           {'entrega_id': entrega.id}))
         factura = self.pedido_envio.invoice_ids[:1]
-        r = self.env['dcasa.barras'].with_user(self.caja).buscar(f'{BASE}/dcasa/doc/FAC/{factura.name}')
+        r = self.env['dcasa.barras'].with_user(self.caja).buscar(f'{BASE}/doc/FAC/{factura.name}')
         self.assertEqual((r['documento']['accion']['res_model'], r['documento']['accion']['res_id']),
                          ('account.move', factura.id), 'la factura sigue abriendo la factura')
 

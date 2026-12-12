@@ -1,6 +1,6 @@
 """El código QR de uso interno: qué dirección lleva, dónde se imprime y que, con el interruptor apagado, no existe.
 
-La ruta que abre el QR (``/dcasa/doc/…``) se prueba en ``test_documento_ruta.py``; el Escáner, en ``dcasa_barras``.
+La ruta que abre el QR (``/doc/…``) se prueba en ``test_documento_ruta.py``; el Escáner, en ``dcasa_barras``.
 """
 import base64
 import io
@@ -54,21 +54,21 @@ class TestQrDocumentos(DocumentosDePrueba):
         factura, pedido, compra = self.factura_completa(), self.cotizacion(), self.compra()
         entrega = self.entrega()
         for registro, tipo in ((factura, 'FAC'), (pedido, 'COT'), (compra, 'COM'), (entrega, 'ENT')):
-            self.assertEqual(registro._dcasa_qr_url(), f'{BASE}/dcasa/doc/{tipo}/{registro.name}', tipo)
-        self.assertRegex(factura._dcasa_qr_url(), r'/dcasa/doc/FAC/[A-Z]*INV/\d{4}/\d{5}$')
-        self.assertRegex(entrega._dcasa_qr_url(), r'/dcasa/doc/ENT/\w+/OUT/\d+$')
+            self.assertEqual(registro._dcasa_qr_url(), f'{BASE}/doc/{tipo}/{registro.name}', tipo)
+        self.assertRegex(factura._dcasa_qr_url(), r'/doc/FAC/[A-Z]*INV/\d{4}/\d{5}$')
+        self.assertRegex(entrega._dcasa_qr_url(), r'/doc/ENT/\w+/OUT/\d+$')
 
     def test_la_nota_de_credito_es_una_factura(self):
         nota = self.factura_completa(abono=0)._reverse_moves([{'invoice_date': '2026-10-14', 'date': '2026-10-14'}])
         nota.action_post()
         self.assertEqual(nota._dcasa_qr_tipo(), 'FAC')
-        self.assertEqual(nota._dcasa_qr_url(), f'{BASE}/dcasa/doc/FAC/{nota.name}')
+        self.assertEqual(nota._dcasa_qr_url(), f'{BASE}/doc/FAC/{nota.name}')
 
     def test_la_direccion_no_lleva_datos_del_cliente(self):
         """Uso interno y cero datos del cliente: solo el tipo y el número del documento."""
         for registro in (self.factura_completa(), self.cotizacion(), self.entrega()):
             url = registro._dcasa_qr_url()
-            resto = url.removeprefix(f'{BASE}/dcasa/doc/')
+            resto = url.removeprefix(f'{BASE}/doc/')
             self.assertEqual(resto, f'{registro._dcasa_qr_tipo()}/{registro.name}')
             for dato in ('CLIENTE', 'PRUEBA', '8-000-0000', '61234567', 'cliente@example.com', 'Balboa', 'Karen',
                          'Ana', '100', '352'):
@@ -83,36 +83,37 @@ class TestQrDocumentos(DocumentosDePrueba):
 
     def test_las_referencias_raras_se_escapan_y_las_barras_se_dejan(self):
         url = documento.url_del_documento
-        self.assertEqual(url(BASE, 'FAC', 'INV/2026/00001'), f'{BASE}/dcasa/doc/FAC/INV/2026/00001')
-        self.assertEqual(url(f'{BASE}/', 'ENT', 'WH/OUT/00005'), f'{BASE}/dcasa/doc/ENT/WH/OUT/00005')
-        self.assertEqual(url(BASE, 'COT', 'S 7?x#y'), f'{BASE}/dcasa/doc/COT/S%207%3Fx%23y')
+        self.assertEqual(url(BASE, 'FAC', 'INV/2026/00001'), f'{BASE}/doc/FAC/INV/2026/00001')
+        self.assertEqual(url(f'{BASE}/', 'ENT', 'WH/OUT/00005'), f'{BASE}/doc/ENT/WH/OUT/00005')
+        self.assertEqual(url(BASE, 'COT', 'S 7?x#y'), f'{BASE}/doc/COT/S%207%3Fx%23y')
         self.assertEqual(url('', 'COT', 'S00007'), '')
         self.assertEqual(url(BASE, 'XXX', 'S00007'), '')
         self.assertEqual(url(BASE, 'COT', ''), '')
 
     def test_leer_la_direccion(self):
         validas = {
-            f'{BASE}/dcasa/doc/FAC/INV/2026/00001': ('FAC', 'INV/2026/00001'),
-            '/dcasa/doc/ENT/WH/OUT/00005': ('ENT', 'WH/OUT/00005'),
-            'http://localhost:8069/dcasa/doc/COT/S00007': ('COT', 'S00007'),
-            'erp.example.com/dcasa/doc/COM/P00012': ('COM', 'P00012'),
-            f'{BASE}/dcasa/doc/cot/S00007?utm=1#x': ('COT', 'S00007'),
-            f'  {BASE}/dcasa/doc/FAC/INV%2F2026%2F00001\r\n': ('FAC', 'INV/2026/00001'),
-            f'{BASE}/dcasa/doc/COT/S00007/': ('COT', 'S00007'),
+            f'{BASE}/doc/FAC/INV/2026/00001': ('FAC', 'INV/2026/00001'),
+            '/doc/ENT/WH/OUT/00005': ('ENT', 'WH/OUT/00005'),
+            'http://localhost:8069/doc/COT/S00007': ('COT', 'S00007'),
+            'erp.example.com/doc/COM/P00012': ('COM', 'P00012'),
+            f'{BASE}/doc/cot/S00007?utm=1#x': ('COT', 'S00007'),
+            f'{BASE}/dcasa/doc/FAC/INV/2026/00001': ('FAC', 'INV/2026/00001'),   # QR impreso con la ruta vieja
+            f'  {BASE}/doc/FAC/INV%2F2026%2F00001\r\n': ('FAC', 'INV/2026/00001'),
+            f'{BASE}/doc/COT/S00007/': ('COT', 'S00007'),
         }
         for texto, esperado in validas.items():
             self.assertEqual(documento.leer_url(texto), esperado, texto)
-        for texto in ('', 'DC0001', 'DC-K7M4PX', 'ZZT-LAMPARA-1', '7501234567890', f'{BASE}/dcasa/doc/',
-                      f'{BASE}/dcasa/doc/FAC', f'{BASE}/dcasa/doc/FAC/', f'{BASE}/dcasa/doc/XXX/S00007',
-                      f'{BASE}/otra/ruta/FAC/S00007', 'una frase /dcasa/doc/FAC/INV/1',
-                      f'{BASE}/dcasa/doc/FAC/' + 'X' * 100, f'{BASE}/' + 'a' * 500, None, 7, ['x']):
+        for texto in ('', 'DC0001', 'DC-K7M4PX', 'ZZT-LAMPARA-1', '7501234567890', f'{BASE}/doc/',
+                      f'{BASE}/doc/FAC', f'{BASE}/doc/FAC/', f'{BASE}/doc/XXX/S00007',
+                      f'{BASE}/otra/ruta/FAC/S00007', 'una frase /doc/FAC/INV/1',
+                      f'{BASE}/doc/FAC/' + 'X' * 100, f'{BASE}/' + 'a' * 500, None, 7, ['x']):
             self.assertIsNone(documento.leer_url(texto), texto)
 
     def test_leer_la_direccion_con_los_simbolos_cambiados_por_el_lector(self):
         """Un lector con la distribución equivocada cambia «/» por «-», «:» por «Ñ»…: letras y números llegan."""
         tolerante = documento.leer_url_tolerante
         self.assertEqual(tolerante('httpsÑ--erp.example.com-dcasa-doc-FAC-INV-2026-00001'), ('FAC', 'INV202600001'))
-        self.assertEqual(tolerante('https://erp.example.com/dcasa/doc/ent/wh/out/00005'), ('ENT', 'WHOUT00005'))
+        self.assertEqual(tolerante('https://erp.example.com/doc/ent/wh/out/00005'), ('ENT', 'WHOUT00005'))
         self.assertEqual(tolerante('httpsÑ--x.co-DCASA_DOC_COT_S00007'), ('COT', 'S00007'))
         for texto in ('', 'DC0001', 'tommalo.example', 'dcasa doc', 'httpsÑ--x.co-dcasa-doc-XXX-S00007',
                       'httpsÑ--x.co-dcasa-doc-FAC-', 'dcasa-doc-FAC-' + 'A' * 100, None, 3):
@@ -197,7 +198,7 @@ class TestQrDocumentos(DocumentosDePrueba):
             contenido = self.html(INFORME_COMPRA, compra, normalizado=False)
             fuentes = qr_del_html(contenido)
             self.assertEqual(len(fuentes), 1, f'interruptor {encendido}')
-            self.assertEqual(self.png(fuentes[0]), self.esperado(f'{BASE}/dcasa/doc/COM/{compra.name}'))
+            self.assertEqual(self.png(fuentes[0]), self.esperado(f'{BASE}/doc/COM/{compra.name}'))
             # El documento del proveedor sigue con lo suyo (la referencia del proveedor es la que él conoce).
             self.assertIn('IM-2001', contenido)
             self.assertIn('Uso interno', contenido)

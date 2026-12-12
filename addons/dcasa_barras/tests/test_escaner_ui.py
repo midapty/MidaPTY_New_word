@@ -500,7 +500,7 @@ class TestEscanerEnElNavegador(HttpCase, BarrasCommon):
             'invoice_line_ids': [(0, 0, {'product_id': self.lampara.id, 'quantity': 1, 'price_unit': 10.0})]})
         factura.action_post()
         base = self.env['ir.config_parameter'].sudo().get_param('web.base.url')
-        return factura, f'{base}/dcasa/doc/FAC/{factura.name}'
+        return factura, f'{base}/doc/FAC/{factura.name}'
 
     def test_el_qr_de_un_documento_abre_el_documento(self):
         factura, url = self._factura_con_qr()

@@ -1,4 +1,4 @@
-"""Abrir el documento al que apunta un QR de uso interno (``/dcasa/doc/<TIPO>/<REFERENCIA>``).
+"""Abrir el documento al que apunta un QR de uso interno (``/doc/<TIPO>/<REFERENCIA>``).
 
 Lo usan la ruta web (``controllers/documento.py``, para la cámara del teléfono) y el Escáner (``dcasa_barras``). La
 regla es una sola: se abre SOLO si quien escanea puede leer ese documento con sus permisos de siempre; y quien no puede

@@ -76,7 +76,7 @@ class DcasaBarras(models.AbstractModel):
     def buscar(self, codigo):
         """Lo que leyó el lector → ``{'resultado': 'ok'|'varios'|'no_encontrado'|'vacio', 'productos': [...]}``."""
         self._exigir_inventario()
-        # El QR de un documento (/dcasa/doc/FAC/INV/2026/00001) es largo: se reconoce ANTES de recortar el código.
+        # El QR de un documento (/doc/FAC/INV/2026/00001) es largo: se reconoce ANTES de recortar el código.
         documento = self._documento_de_la_lectura(codigo)
         if documento:
             return documento
@@ -97,7 +97,7 @@ class DcasaBarras(models.AbstractModel):
         }
 
     def _documento_de_la_lectura(self, texto):
-        """Si lo que leyó el lector es el código QR de un documento (``…/dcasa/doc/<TIPO>/<REFERENCIA>``): la acción
+        """Si lo que leyó el lector es el código QR de un documento (``…/doc/<TIPO>/<REFERENCIA>``): la acción
         para abrirlo, si quien escanea puede verlo; si no, un aviso claro y nada del documento. ``None`` si no lo es.
 
         ``resultado``: ``documento`` (trae ``accion``), ``documento_sin_permiso`` o ``documento_no_existe`` (traen
