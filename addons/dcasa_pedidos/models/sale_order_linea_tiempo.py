@@ -171,6 +171,7 @@ class SaleOrder(models.Model):
         omitir = list(orden.sudo().transaction_ids.mapped('reference'))
         ids = self._dcasa_facturas_ids()
         legibles = self._dcasa_legibles('account.move', ids)
+        # ids ya filtrados a out_invoice/out_refund en _dcasa_facturas_ids
         omitir += [f.name for f in self.env['account.move'].sudo().browse(ids)
                    if f not in legibles and f.name and f.name != '/']
         eventos += self._dcasa_lt_mensajes(orden, 'pedido', ref=orden.name, orden=2, omitir=omitir)
@@ -183,6 +184,7 @@ class SaleOrder(models.Model):
         quien lo pidió antes con los permisos de la persona; el botón «Facturas» del pedido lo pide primero, y una
         persona que no ve facturas dejaría la lista vacía para todos los que vienen detrás en la misma petición."""
         self.ensure_one()
+        # ids ya filtrados a out_invoice/out_refund en _dcasa_facturas_ids
         Mov = self.env['account.move'].sudo()
         facturas = Mov.search([('move_type', '=', 'out_invoice'), ('line_ids.sale_line_ids.order_id', '=', self.id)])
         notas = Mov.search([('move_type', '=', 'out_refund'), '|', ('reversed_entry_id', 'in', facturas.ids),
@@ -199,6 +201,7 @@ class SaleOrder(models.Model):
         eventos = []
         ids = self._dcasa_facturas_ids()
         legibles = self._dcasa_legibles('account.move', ids)
+        # ids ya filtrados a out_invoice/out_refund en _dcasa_facturas_ids
         for factura in self.env['account.move'].sudo().browse(ids):
             es_nota = factura.move_type == 'out_refund'
             cosa = 'Nota de crédito' if es_nota else 'Factura'
@@ -219,7 +222,9 @@ class SaleOrder(models.Model):
     def _dcasa_lt_cobros(self):
         eventos = []
         ids = self._dcasa_facturas_ids()
+        # ids ya filtrados a out_invoice/out_refund en _dcasa_facturas_ids
         facturas = self.env['account.move'].sudo().browse(ids)
+        # ids ya filtrados a out_invoice/out_refund en _dcasa_facturas_ids
         pagos = self.env['account.payment'].sudo()
         for factura in facturas:
             pagos |= factura._get_reconciled_payments()
@@ -390,6 +395,7 @@ class SaleOrder(models.Model):
     def _dcasa_resumen_factura(self):
         orden = self
         ids = self._dcasa_facturas_ids()
+        # ids ya filtrados a out_invoice/out_refund en _dcasa_facturas_ids
         facturas = self.env['account.move'].sudo().browse(ids)
         if not facturas:
             if orden.state == 'sale' and orden.invoice_status == 'to invoice':
