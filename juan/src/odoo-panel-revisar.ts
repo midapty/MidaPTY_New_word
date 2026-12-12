@@ -9,11 +9,11 @@
 //     · `precios_ok`: los montos que SÍ pueden aparecer (los de la cotización de Odoo, el catálogo): cifras respaldadas, el texto no se toca.
 //       Un elemento con 7 cifras o más y sin «$» (un teléfono, una cuenta) cuenta como `datos_ok`.
 //     · `precios_producto` (extensión): precios de lista de un mueble. Igual que en Juan, si el texto los dice sin «+ ITBMS» se les agrega.
-//     · `autor` (extensión): «persona» (una vendedora o la persona de la Zona puede decir «soy vendedora de D'CASA») o «agente» (una IA nunca
+//     · `autor` (extensión): «persona» (una vendedora o la persona de la Zona puede decir «soy vendedora de la tienda») o «agente» (una IA nunca
 //       dice que es una persona). Sin dato, «agente»: lo más estricto.
 //     · `zona` (extensión, la llave del contrato C1): con ella, un descuento dicho CON su porcentaje y dentro del tope no se quita. Sin ella el
 //       tope es «ningún descuento»: lo escrito a mano SIEMPRE pasa por las reglas estrictas de la Zona (revisión adversarial, hallazgo A4).
-//     · `datos_ok`: los teléfonos y cuentas de D'CASA que se pueden decir (cualquier otro número de teléfono o de cuenta se quita).
+//     · `datos_ok`: los teléfonos y cuentas de la tienda que se pueden decir (cualquier otro número de teléfono o de cuenta se quita).
 //     · `disponibilidad_ok`, `apartado_ok`, `gratis_ok`: lo que una herramienta respaldó («pocas»; existe un apartado; hay una promoción gratis).
 //   Los enlaces solo pueden ser del sitio (`URL_SITIO`), de sus subdominios o de los dominios que Odoo agregue en `dominios_permitidos`; los nombres
 //   de `competidores` (Ajustes de Juan) y hablar mal de otros se quitan. Un texto con algo sin completar («[CONFIRMAR…]», «[PENDIENTE…]»,
@@ -54,7 +54,7 @@ export interface PeticionRevisar {
   preciosOk: number[];
   preciosProducto: number[];
   existenciasOk: number[];
-  /** Los teléfonos y cuentas de D'CASA que se pueden decir, ya normalizados (`datosNormalizados`). */
+  /** Los teléfonos y cuentas de la tienda que se pueden decir, ya normalizados (`datosNormalizados`). */
   datosOk: string[];
   /** Las etiquetas de existencias que una herramienta dijo («pocas»). */
   disponibilidadOk: string[];
@@ -115,7 +115,7 @@ export function validarRevisar(c: Record<string, unknown>): PeticionRevisar | st
     existenciasOk = c.existencias_ok as number[];
   }
   if (c.autor !== undefined && c.autor !== null && c.autor !== "persona" && c.autor !== "agente") return "autor debe ser «persona» o «agente»";
-  // Los teléfonos y cuentas de D'CASA: `datos_ok`, y lo que venga en `precios_ok` con forma de teléfono o cuenta. Lo que no se entiende no respalda nada.
+  // Los teléfonos y cuentas de la tienda: `datos_ok`, y lo que venga en `precios_ok` con forma de teléfono o cuenta. Lo que no se entiende no respalda nada.
   const crudosDeDatos = [...(Array.isArray(c.datos_ok) ? c.datos_ok.slice(0, MAX_MONTOS) : []), ...(Array.isArray(c.precios_ok) ? c.precios_ok : [])];
   if (c.datos_ok !== undefined && c.datos_ok !== null && !Array.isArray(c.datos_ok)) return "datos_ok debe ser una lista de teléfonos o cuentas";
   const datosOk = [...new Set(crudosDeDatos.filter((x): x is string => typeof x === "string" && x.length <= 60).flatMap((x) => datosNormalizados(x)))];
@@ -144,7 +144,7 @@ function contextoDeRevision(p: PeticionRevisar, cfg: Config, urlSitio?: string):
     palabrasProhibidas: cfg.palabras_prohibidas,
     nombresHerramientas: [...HERRAMIENTAS_DEL_CONTRATO, ...NOMBRES_DE_HERRAMIENTAS_LOCALES],
     textoDelPrompt: p.zona ? promptParaFugasZona(cfg) : promptParaFugas(cfg),
-    // Una persona puede decir «soy vendedora de D'CASA»; una IA nunca dice que es una persona.
+    // Una persona puede decir «soy vendedora de la tienda»; una IA nunca dice que es una persona.
     escribePersona: p.autor === "persona",
     // Lo que se escribe en la Zona de Ataque (la llave `zona`) conserva sus emojis; sin la llave rige la voz de siempre, sin ellos.
     emojisOk: p.zona !== null,

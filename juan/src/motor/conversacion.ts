@@ -329,7 +329,7 @@ export interface SolicitudEnviar {
   /** «Responder» desde Odoo: el id en el canal del mensaje del cliente que se cita. */
   responde_a?: string;
   /**
-   * «bot» (2026-11-25, docs/UBICACION.md): Odoo escribe a nombre del asistente (la zona y el precio del envío cuando la clienta confirma su
+   * «bot» (2026-11-25, docs/UBICACION.md): Odoo escribe a nombre del asistente (la zona y el precio del envío cuando el cliente confirma su
    * punto con el enlace de un solo uso). No calla al bot ni corta lo que traiga, y queda en la historia como del asistente (el modelo lo
    * ve en el siguiente turno). Sin esto, una vendedora.
    */
@@ -574,8 +574,8 @@ export class MotorConversacion {
   }
 
   /** ¿Alguien del equipo (el asistente o una persona) ya se presentó con la firma de la Zona en lo último de la conversación? */
-  private yaSePresentoLaZona(zona: ZonaEstado): boolean {
-    return yaSePresento(zona, this.mensajes.ultimos(HISTORIAL_PARA_EL_MODELO).filter((f) => f.rol !== "cliente").map((f) => f.texto));
+  private yaSePresentoLaZona(zona: ZonaEstado, marca: string): boolean {
+    return yaSePresento(zona, this.mensajes.ultimos(HISTORIAL_PARA_EL_MODELO).filter((f) => f.rol !== "cliente").map((f) => f.texto), marca);
   }
 
   /** La pausa que pusimos nosotros (una persona acaba de escribir o Odoo acaba de avisar): es exacta, vale por su hora. */
@@ -1840,7 +1840,7 @@ export class MotorConversacion {
 
   /**
    * Los puntos de entrega que esperan en la memoria del objeto van a Odoo (`POST /ubicacion`, docs/UBICACION.md) apenas se conoce la
-   * conversación: uno por mensaje y UNA sola vez (sin reintentos: lo que no se guardó se le pide otra vez a la clienta). Con el mensaje
+   * conversación: uno por mensaje y UNA sola vez (sin reintentos: lo que no se guardó se le pide otra vez al cliente). Con el mensaje
    * queda solo el resultado, sin coordenadas (`UbicacionLocal`). Si Odoo no contestó en esta pasada o la conversación todavía no está
    * registrada, el punto espera a la siguiente alarma, como mucho `ESPERA_UBICACION_MS`.
    *
@@ -2003,8 +2003,8 @@ export class MotorConversacion {
       await this.alFallarLaIA(cfg, ids, new Error("ningún proveedor de IA tiene clave"), true);
       return;
     }
-    // Lo que la clienta compartió en esta ráfaga se resuelve ANTES de llamar al modelo: guardado (y con el envío cotizado) o no.
-    // Un error aquí nunca deja a la clienta sin respuesta: lo que no se resolvió, el modelo lo ve como «no se pudo guardar».
+    // Lo que el cliente compartió en esta ráfaga se resuelve ANTES de llamar al modelo: guardado (y con el envío cotizado) o no.
+    // Un error aquí nunca deja al cliente sin respuesta: lo que no se resolvió, el modelo lo ve como «no se pudo guardar».
     await this.guardarUbicaciones(pend).catch((e) => this.log("error", "ubicación de entrega", e instanceof Error ? e.name : "error"));
     try {
       await this.turnoDeIA(cfg, pend, ids, epoca0);
@@ -2248,7 +2248,7 @@ export class MotorConversacion {
         campanaDeCorreo: this.kv.texto("campana_correo") ?? undefined,
         permisoDeCorreo: this.kv.texto("permiso_correo") ?? undefined,
         contextoPrevio: this.kv.texto("contexto_previo") ?? undefined,
-        ...(zona ? { zona: { zona, yaSePresento: this.yaSePresentoLaZona(zona), saludo: saludoDeLaHora(cfg.horario.zona, ahora) } } : {}),
+        ...(zona ? { zona: { zona, yaSePresento: this.yaSePresentoLaZona(zona, marcaDe(cfg.nombre_publico)), saludo: saludoDeLaHora(cfg.horario.zona, ahora) } } : {}),
         atencion: { ultimaPersonaTs: this.mensajes.ultimoTsDe("vendedora") },
       }) + bloqueDeUbicacion + (op.extraDinamico ?? "") + extra;
     const mensajes = this.mensajesParaElModelo(ids, cfg.horario.zona);
@@ -2859,7 +2859,7 @@ export class MotorConversacion {
     try {
       r = await this.correrConRespaldo(plan, {
         sistemaEstable: zona
-          ? promptSeguimientoZona(cfg, { numero, interes: s.contexto?.interes ?? "", ahora, nombreCliente: this.kv.texto("nombre") ?? undefined, zona, yaSePresento: this.yaSePresentoLaZona(zona) })
+          ? promptSeguimientoZona(cfg, { numero, interes: s.contexto?.interes ?? "", ahora, nombreCliente: this.kv.texto("nombre") ?? undefined, zona, yaSePresento: this.yaSePresentoLaZona(zona, marcaDe(cfg.nombre_publico)) })
           : promptSeguimiento(cfg, { numero, interes: s.contexto?.interes ?? "", ahora, nombreCliente: this.kv.texto("nombre") ?? undefined }),
         sistemaDinamico: "Redacta el mensaje de seguimiento ahora.",
         mensajes: reciente.length ? reciente : [{ role: "user", content: "(sin mensajes)" }],

@@ -13,8 +13,8 @@
 //   · nunca negar un producto («no lo manejamos») que la herramienta dijo que sí se vende aunque no esté publicado
 //   · uno o dos emojis como mucho (nunca un «visto»), sin signos dobles, sin «remate» ni «¡corre!»
 //
-// La voz es de usted (Tommalo, 2026-11-24): las promesas se reconocen dichas de usted («se lo enviamos mañana», «lo recibe
-// mañana», «no le cuesta nada», «acumula puntos», «lea las políticas») igual que de tú.
+// La voz es de tú: las promesas se reconocen dichas de tú («te lo enviamos mañana», «lo recibes mañana», «no te cuesta nada»,
+// «acumulas puntos», «lee las políticas») y también de usted («se lo enviamos mañana», «lo recibe mañana»).
 //
 // Lo que se arregla sin ambigüedad (forma, ITBMS) se arregla. Lo que cambiaría el SENTIDO
 // (una cifra inventada, una promesa) se le devuelve al modelo una vez para que lo redacte bien;
@@ -149,9 +149,9 @@ export interface RespaldoDeEnvio {
 
 // ── Textos de reemplazo ─────────────────────────────────────────────────────
 
-// De usted, siempre (Tommalo, 2026-11-24): «le», «su», «indíquenos».
-export const TEXTO_FUGA = "Eso no se lo puedo compartir. Indíqueme qué busca y con gusto le ayudo.";
-export const TEXTO_SIN_DATO = "Ese dato se lo confirma una vendedora. Si desea, le paso su consulta.";
+// De tú, siempre: «te», «tu», «cuéntanos».
+export const TEXTO_FUGA = "Eso no te lo puedo compartir. Cuéntame qué buscas y con gusto te ayudo.";
+export const TEXTO_SIN_DATO = "Ese dato te lo confirma una vendedora. Si quieres, le paso tu consulta.";
 
 // ── Dinero ──────────────────────────────────────────────────────────────────
 
@@ -1439,8 +1439,8 @@ export function notaDeCorreccion(graves: readonly Problema[], zona?: ReglasDeZon
     "usa solo cifras que devolvieron las herramientas (los precios, tal cual los da precio_texto), nunca digas cuántas unidades hay, " +
     "el costo del envío solo tal cual lo dio cotizar_envio (o agregar_envio) en esta respuesta (lo que la tienda abona o regala, solo como ahorro; " +
     "si la promoción depende de la compra, con su condición en la misma oración), " +
-    "y lo demás de entregas (la fecha), flete, financiamiento, apartados y descuentos queda en «se lo confirma una vendedora». " +
-    "De usted, siempre (nunca tutees), con uno o dos emojis como mucho, en 2 a 4 líneas."
+    "y lo demás de entregas (la fecha), flete, financiamiento, apartados y descuentos queda en «te lo confirma una vendedora». " +
+    "De tú, siempre (nunca de usted), con uno o dos emojis como mucho, en 2 a 4 líneas."
   );
 }
 

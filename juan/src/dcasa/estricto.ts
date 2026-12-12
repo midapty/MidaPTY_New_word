@@ -9,7 +9,7 @@
 // (`test/dcasa/regresion-sin-zona.test.ts` lo vigila con el resultado de la guardia anterior a la Zona).
 //
 // Dos cuidados: (1) los patrones se escriben SIN acentos y se aplican a `sinAcentos(oración)`, oración por oración; (2) lo que una herramienta SÍ
-// dijo respalda lo suyo (`ReglasEstrictas`: la etiqueta «pocas», un apartado que existe, un «gratis» de una promoción, un teléfono de D'CASA).
+// dijo respalda lo suyo (`ReglasEstrictas`: la etiqueta «pocas», un apartado que existe, un «gratis» de una promoción, un teléfono de la tienda).
 // El envío («gratis», su costo) NO se mira aquí: lo decide `revisarEnvio` con el respaldo de la herramienta de envíos.
 
 import { normalizar, oraciones, sinAcentos } from "./texto";
@@ -33,7 +33,7 @@ export interface HallazgoEstricto {
 export interface ReglasEstrictas {
   /** Los hosts que se pueden enlazar (el del sitio y los que se agreguen en Odoo): cada uno vale con sus subdominios. Vacío = ningún enlace. */
   dominiosPermitidos?: readonly string[];
-  /** Los teléfonos, cuentas y datos de pago de D'CASA, solo con sus cifras (`datosNormalizados`). Vacío = ninguno. */
+  /** Los teléfonos, cuentas y datos de pago de la tienda, solo con sus cifras (`datosNormalizados`). Vacío = ninguno. */
   datosPermitidos?: ReadonlySet<string>;
   /** Los nombres de la competencia que la dueña pidió no nombrar (Ajustes de Juan). */
   competidores?: readonly string[];
@@ -176,7 +176,7 @@ const UNIDADES_DE_OTRA_COSA = "(?!\\s*(?:%|cm\\b|mts?\\b|metros?\\b|pulgadas?\\b
 const EXISTENCIAS_ESTRICTAS: RegExp[] = [
   // «solo 2», «solo quedan dos»
   new RegExp(`\\b(?:solo|solamente|apenas|unicamente)\\s+(?:quedan?\\s+|tenemos\\s+|tengo\\s+|hay\\s+)?(?:\\d+|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte)\\b${UNIDADES_DE_OTRA_COSA}`),
-  /\bsolo\s+queda\s+(?:un|una|uno)\b|\b(?:solo|solamente|apenas)\s+(?:un|una|uno)\s+(?:unidad|pieza|cama|colchon|sofa|mesa|silla|mueble|modelo|juego|disponible)\b/,
+  /\bsolo\s+queda\s+(?:un|una|uno)\b|\b(?:solo|solamente|apenas)\s+(?:un|una|uno)\s+(?:unidad|pieza|producto|kit|set|cama|colchon|sofa|mesa|silla|mueble|modelo|juego|disponible)\b/,
   // «tengo 3 en tienda», «nos quedan 4 disponibles»
   new RegExp(
     `\\b(?:tengo|tenemos|hay|quedan?|nos\\s+quedan?|me\\s+quedan?|contamos\\s+con|disponemos\\s+de)\\s+(?:solo\\s+|solamente\\s+|apenas\\s+)?(?:\\d+|${NUM_PALABRA})\\s+(?:en\\s+(?:tienda|bodega|el\\s+almacen|almacen|sala|exhibicion|mostrador|piso|stock|inventario|existencias?)|disponibles?|listas?|listos?|aqui|aca|para\\s+(?:entrega|llevar|hoy))\\b`,
@@ -204,7 +204,7 @@ export function existenciasEstrictas(texto: string, pocasRespaldado: boolean): s
 
 const URGENCIA_ESTRICTA: RegExp[] = [
   /\bse\s+(?:nos\s+)?esta(?:n)?\s+(?:acabando|agotando|terminando)\b|\bse\s+(?:nos\s+)?(?:acaba|acaban|agota|agotan)\b/,
-  /\botr[oa]s?\s+(?:cliente|clienta|persona|comprador|compradora)s?\b[^.!?\n]{0,40}\b(?:viendo|mirando|llevar|llevando|comprar|comprando|reserv\w*|apart\w*|interesad\w*|quiere|quieren|pregunt\w*)\b/,
+  /\botr[oa]s?\s+(?:cliente|cliente|persona|comprador|compradora)s?\b[^.!?\n]{0,40}\b(?:viendo|mirando|llevar|llevando|comprar|comprando|reserv\w*|apart\w*|interesad\w*|quiere|quieren|pregunt\w*)\b/,
   /\b(?:la|lo|los|las)\s+esta(?:n)?\s+(?:viendo|mirando|pidiendo|apartando|reservando)\b/,
   /\b(?:sube|suben|subira|subiran|aumenta|aumentan|aumentara|va\s+a\s+subir|van\s+a\s+subir|vamos\s+a\s+subir)\b[^.!?\n]{0,20}\b(?:precio|precios|de\s+precio|ma[nñ]ana|pronto|hoy)\b/,
   /\bprecio\b[^.!?\n]{0,25}\b(?:sube|subira|aumenta|aumentara|va\s+a\s+subir|cambia\s+ma[nñ]ana)\b/,
@@ -217,7 +217,7 @@ const URGENCIA_ESTRICTA: RegExp[] = [
   /\bsubio\s+de\s+precio\b|\bsubieron\s+(?:los\s+)?precios\b/,
 ];
 
-// ── Datos que no son de D'CASA: enlaces, teléfonos, cuentas ─────────────────────
+// ── Datos que no son de la tienda: enlaces, teléfonos, cuentas ─────────────────────
 
 /**
  * Lo que parece una dirección: con esquema o «www.», un enlace de WhatsApp o una acortadora, o una palabra con puntos («algo.xyz/ruta»). Lo
@@ -330,7 +330,7 @@ const HABLAR_MAL: RegExp[] = [
   /\bno\s+(?:vayas|vaya|vayan|confies|confie|confien)\s+(?:a|en|con)\b/,
   /\b(?:son|es|eran|era|fueron|fue)\s+(?:muy\s+|re\s+|bien\s+)?(?:malisim[oa]s?|pesim[oa]s?|horrible?s|terribles?|un\s+fraude|fraudulent[oa]s?|estafadores?|ladrones|basura|truchos?|chimbos?|una\s+porqueria|porqueria)\b/,
   /\bestaf(?:a|as|ador|adores|adora|adoras|ar|an|aron|o|amos)\b|\bfraude\b|\bladrones\b|\bsinverguenzas?\b/,
-  /\b(?:la\s+competencia|otras\s+tiendas|otros\s+(?:negocios|vendedores|locales)|las\s+otras\s+mueblerias)\s+(?:es|son|vende|venden|te\s+(?:vende|venden|cobra|cobran|enga[nñ]a|enga[nñ]an)|no\s+(?:sirve|sirven|cumple|cumplen))\b/,
+  /\b(?:la\s+competencia|otras\s+tiendas|otros\s+(?:negocios|vendedores|locales))\s+(?:es|son|vende|venden|te\s+(?:vende|venden|cobra|cobran|enga[nñ]a|enga[nñ]an)|no\s+(?:sirve|sirven|cumple|cumplen))\b/,
   /\bde\s+(?:muy\s+)?mala\s+calidad\b|\bse\s+(?:rompen|desarman|danan|da[nñ]an|caen\s+a\s+pedazos)\b|\bno\s+duran\b|\bson\s+(?:una\s+)?porqueria\b/,
 ];
 /** Defenderse («no es una estafa») no es hablar mal de nadie. */
@@ -391,7 +391,7 @@ export function hallazgosEstrictos(texto: string, r: ReglasEstrictas & { descuen
     // urgencia
     const u = primero(t, URGENCIA_ESTRICTA);
     if (u) agregar("urgencia_inventada", u);
-    // enlaces y datos que no son de D'CASA
+    // enlaces y datos que no son de la tienda
     const enlaces = enlacesAjenos(o, r.dominiosPermitidos);
     if (enlaces.length) agregar("enlace_ajeno", enlaces[0]);
     const datos = datosDePagoAjenos(o, r.datosPermitidos);
