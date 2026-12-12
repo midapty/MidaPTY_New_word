@@ -595,7 +595,8 @@ class TestContraEntrega(ContraEntregaComun, TransactionCase):
         normal = self.pedido()
         normal.action_confirm()
         html = self.nota(self.salida(contra))
-        self.assertIn('Cobrar al entregar: ' + monto_como_en_la_tienda(self.env, 219, self.env.company.currency_id), html)
+        self.assertIn('Cobrar al entregar: ' + monto_como_en_la_tienda(self.env, 219, self.env.company.currency_id).replace('\xa0', ' '),
+                      html.replace('\xa0', ' '))
         self.assertNotIn('Cobrar al entregar', self.nota(self.salida(normal)))
         # Ni el costo ni precios de lista en la nota.
         for prohibido in ('37.77', '37,77'):
