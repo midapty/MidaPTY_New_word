@@ -73,6 +73,43 @@
             </header>
 
             <div class="o_dcasa_inicio_cuerpo">
+                <!-- Las cifras del día, estilo Shopify: tarjetas con el número grande y de dónde sale. Cada una abre la
+                     lista que la explica (las que no tienen lista, no abren nada). Todo sale de datos reales del servidor
+                     (inicio.js › kpis); ninguna cifra se inventa. -->
+                <section t-if="kpis.length" class="o_dcasa_kpis" aria-label="Cifras de hoy">
+                    <t t-foreach="kpis" t-as="k" t-key="k.clave">
+                        <button t-if="k.accion or k.abrir" type="button" t-attf-class="o_dcasa_kpi o_dcasa_kpi_{{k.clave}}"
+                                t-on-click="() => this.abrirKpi(k)">
+                            <span class="o_dcasa_kpi_titulo"><i t-attf-class="fa {{k.icono}}" aria-hidden="true"/><t t-out="k.titulo"/></span>
+                            <span class="o_dcasa_kpi_valor"><span class="o_dcasa_sube" t-att-data-formato="k.formato" t-att-data-valor="k.valor" t-out="k.texto"/></span>
+                            <span class="o_dcasa_kpi_detalle" t-out="k.detalle"/>
+                        </button>
+                        <div t-else="" t-attf-class="o_dcasa_kpi o_dcasa_kpi_{{k.clave}}">
+                            <span class="o_dcasa_kpi_titulo"><i t-attf-class="fa {{k.icono}}" aria-hidden="true"/><t t-out="k.titulo"/></span>
+                            <span class="o_dcasa_kpi_valor"><span class="o_dcasa_sube" t-att-data-formato="k.formato" t-att-data-valor="k.valor" t-out="k.texto"/></span>
+                            <span class="o_dcasa_kpi_detalle" t-out="k.detalle"/>
+                        </div>
+                    </t>
+                </section>
+
+                <!-- Por hacer: lo que pide acción hoy, con cuántos hay de verdad y un clic a la lista con la pestaña ya
+                     puesta (inicio.js › TAREAS). Si no hay nada, lo dice. -->
+                <section t-if="porHacer.length or (state.tareas !== null and state.tareasPermitidas)" class="o_dcasa_tareas"
+                         aria-label="Por hacer">
+                    <h2>Por hacer</h2>
+                    <ul t-if="porHacer.length" class="o_dcasa_tareas_lista">
+                        <li t-foreach="porHacer" t-as="tarea" t-key="tarea.clave">
+                            <button type="button" t-attf-class="o_dcasa_tarea o_dcasa_tarea_{{tarea.clave}}"
+                                    t-on-click="tarea.abrir">
+                                <span t-attf-class="o_dcasa_tarea_icono o_dcasa_insignia o_tono_{{tarea.tono}}" aria-hidden="true"><i t-attf-class="fa {{tarea.icono}}"/></span>
+                                <span class="o_dcasa_tarea_texto"><strong t-if="tarea.cuenta" t-out="tarea.cuenta"/> <t t-out="tarea.texto"/></span>
+                                <i class="fa fa-angle-right o_dcasa_tarea_flecha" aria-hidden="true"/>
+                            </button>
+                        </li>
+                    </ul>
+                    <p t-else="" class="o_dcasa_tareas_vacio"><i class="fa fa-check-circle" aria-hidden="true"/> Todo al día: nada urgente por hacer.</p>
+                </section>
+
                 <!-- En el celular, el tamaño de los accesos directos lo elige cada quien (aprobado por la dueña,
                      2026-11-11): «Compactos» (tres por fila, como los íconos del teléfono), «Detalle» (dos por fila) o
                      «Grandes» (uno por fila, como siempre). Se recuerda en ese aparato. En la computadora y la tableta

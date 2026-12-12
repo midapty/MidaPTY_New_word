@@ -327,7 +327,8 @@ class TestMasDatosEnElNavegador(HttpCase):
             const abiertos = medidas();
             nadaSeSale('abierto');
             console.log('MEDIDAS ' + JSON.stringify({ ancho: window.innerWidth, cerrado, abiertos }));
-            if (!(cerrado.pestanas < abiertos.pestanas) || !(cerrado.producto < abiertos.producto)) {
+            // En pantalla ancha el pedido va en dos columnas: los datos del cliente quedan al lado, no encima de los productos.
+            if (celular && (!(cerrado.pestanas < abiertos.pestanas) || !(cerrado.producto < abiertos.producto))) {
                 throw new Error('cerrado, los productos van más arriba: ' + JSON.stringify([cerrado, abiertos]));
             }
             if (celular) {
