@@ -12,7 +12,7 @@
          Variables: o (la entrega, ya armada por ``_dcasa_para_imprimir``). -->
 
     <!-- Una fila de producto. Variables: l (la línea), con_casilla. -->
-    <template id="dcasa_entrega_facil_fila" name="Tommalo: fila de la nota de entrega fácil">
+    <template id="dcasa_entrega_facil_fila" name="dcasa: fila de la nota de entrega fácil">
         <tr class="o_df_linea">
             <td class="o_df_c_marca">
                 <div t-if="con_casilla" class="o_df_casilla"/>
@@ -46,7 +46,7 @@
         </tr>
     </template>
 
-    <template id="dcasa_entrega_facil" name="Tommalo: nota de entrega fácil de leer">
+    <template id="dcasa_entrega_facil" name="dcasa: nota de entrega fácil de leer">
         <t t-set="df_lineas" t-value="o._dcasa_lineas_entrega_facil()"/>
         <t t-set="df_pendientes" t-value="o._dcasa_lineas_entrega_facil(pendientes=True)"/>
         <t t-set="df_facturas" t-value="o._dcasa_facturas_para_entrega()"/>

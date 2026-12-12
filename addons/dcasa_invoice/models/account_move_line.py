@@ -45,7 +45,7 @@ class AccountMoveLine(models.Model):
         return lineas.etiqueta_impuestos(self.tax_ids)
 
     def _dcasa_etiqueta(self):
-        """Un distintivo corto junto a la descripción («Premio Socios Tommalo»). Otros módulos lo llenan."""
+        """Un distintivo corto junto a la descripción («Premio Socios»). Otros módulos lo llenan."""
         self.ensure_one()
         return ''
 

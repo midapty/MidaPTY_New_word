@@ -5,7 +5,7 @@
          invitación, solo la nota «Uso interno». Plano, navy sobre blanco, al final del documento.
          Variable: registro (factura, cotización, compra o entrega). Si el documento no debe llevarlo (interruptor de
          la empresa apagado, factura en borrador), no se imprime NADA. -->
-    <template id="dcasa_qr_documento" name="Tommalo: código QR de uso interno">
+    <template id="dcasa_qr_documento" name="dcasa: código QR de uso interno">
         <t t-set="dcasa_qr_src" t-value="registro._dcasa_qr_src()"/>
         <div t-if="dcasa_qr_src" class="o_dcasa_qr avoid-page-break-inside" name="dcasa_qr">
             <img class="o_dcasa_qr_img" t-att-src="dcasa_qr_src" alt="Código QR de uso interno"

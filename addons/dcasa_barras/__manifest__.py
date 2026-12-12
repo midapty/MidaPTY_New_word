@@ -1,8 +1,8 @@
 {
-    'name': "Tommalo — Lector de códigos de barras",
+    'name': "Lector de códigos de barras",
     'summary': "Escanea un código y ve el producto, su precio y sus existencias; cuenta el inventario con el lector",
     'description': """
-El «Escáner de códigos de barras» de Odoo es de pago (Enterprise). Esto es lo que Tommalo necesita con lo que sí trae
+El «Escáner de códigos de barras» de Odoo es de pago (Enterprise). Esto es lo que la tienda necesita con lo que sí trae
 Odoo Community:
 
 * Inventario › Escáner: se escanea (o se escribe) un código y sale la foto, el nombre, la referencia, el precio
@@ -24,8 +24,7 @@ Odoo Community:
 """,
     'version': '19.0.1.3.0',
     'category': 'Inventory/Inventory',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_catalogo', 'dcasa_interfaz', 'dcasa_invoice', 'stock', 'stock_delivery'],
     'data': [

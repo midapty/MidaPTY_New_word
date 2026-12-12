@@ -8,7 +8,7 @@
          cada reporte arma en la variable «address» (si un reporte trae además un
          «information_block», se imprime a su lado).
          Pie: dos líneas de contacto con altura fija para que nunca se corte. -->
-    <template id="external_layout_dcasa" name="Tommalo">
+    <template id="external_layout_dcasa" name="dcasa: documento">
         <div t-attf-class="header o_company_#{company.id}_layout o_dcasa_header">
             <div class="d-flex justify-content-between align-items-start">
                 <img t-if="company.logo" class="o_dcasa_logo" t-att-src="image_data_uri(company.logo)" alt="Logo"/>

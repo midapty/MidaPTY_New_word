@@ -1,9 +1,9 @@
 {
-    'name': "Tommalo — Condiciones de abono",
+    'name': "Condiciones de abono",
     'summary': "La hoja «Condiciones de abono» en dos copias (cliente y empresa) con la marca de las facturas",
     'description': """
 La hoja que la tienda entrega con el abono, impresa desde el sistema con la misma placa, banda y pie de las facturas
-de Tommalo (dcasa_invoice):
+de la tienda (dcasa_invoice):
 
 * Dos páginas por factura: **COPIA CLIENTE** y **COPIA EMPRESA**. Cada una con el cliente (y su cédula o RUC si la
   ficha la tiene), el número de factura, la fecha de inicio del abono y la de vencimiento, los productos con su código
@@ -13,7 +13,7 @@ de Tommalo (dcasa_invoice):
   se achica la tabla de los productos, lo justo; en una factura enorme la lista se corta y la hoja dice cuántos
   más hay (están todos en la factura). Las condiciones, los totales y las firmas nunca se achican.
 * Las cifras salen de ``account.move._dcasa_estado_abono`` (la misma fuente del papel de ABONO y de «Mi cuenta»).
-* Las condiciones se escriben en Ajustes › Empresas › pestaña «Documentos Tommalo» (una por renglón; vacías, la hoja
+* Las condiciones se escriben en Ajustes › Empresas › pestaña «Documentos de la tienda» (una por renglón; vacías, la hoja
   no se imprime; si el texto es tan largo que ya no caben ni cinco productos sin achicar, sale un aviso). Nacen
   VACÍAS (PENDIENTE: la política la escribe la dueña con su abogado); sin política escrita, la tienda en línea no
   ofrece abono (dcasa_abono_precio).
@@ -27,8 +27,7 @@ de Tommalo (dcasa_invoice):
 """,
     'version': '19.0.1.1.0',
     'category': 'Accounting/Accounting',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_invoice'],
     'data': [

@@ -1,4 +1,4 @@
-"""Conciliación bancaria de Tommalo.
+"""Conciliación bancaria de la tienda.
 
 Cada movimiento del extracto (account.bank.statement.line) nace con su contrapartida
 en la cuenta transitoria del diario. Conciliar es reemplazar esa contrapartida por lo
@@ -6,7 +6,7 @@ que de verdad es: el cobro de una o varias facturas, el pago a un proveedor o un
 (comisión del banco, cargo por Yappy…), y cruzar los apuntes. Todo queda en asientos
 publicados y se puede deshacer con «Deshacer conciliación».
 
-Se asume la moneda de la empresa (USD), que es la de todos los bancos de Tommalo.
+Se asume la moneda de la empresa (USD), que es la de todos los bancos de la tienda.
 """
 import re
 from datetime import timedelta
@@ -293,7 +293,7 @@ class AccountJournal(models.Model):
     _inherit = 'account.journal'
 
     def open_action(self):
-        """«Transacciones» de un banco, Yappy, tarjeta o caja abre la conciliación de Tommalo."""
+        """«Transacciones» de un banco, Yappy, tarjeta o caja abre la conciliación de la tienda."""
         if (len(self) == 1 and self.type in ('bank', 'cash', 'credit')
                 and not self.env.context.get('action_name')
                 and self.env.user.has_group('account.group_account_user')):
@@ -310,7 +310,7 @@ class DcasaConciliacion(models.AbstractModel):
     """API de la pantalla «Conciliación bancaria». Pública (la llama el JS), pero cada método
     exige ``account.group_account_user`` en el servidor: es un AbstractModel sin ACL."""
     _name = 'dcasa.conciliacion'
-    _description = "Conciliación bancaria de Tommalo"
+    _description = "Conciliación bancaria de la tienda"
 
     @api.model
     def _apunte(self, apunte):

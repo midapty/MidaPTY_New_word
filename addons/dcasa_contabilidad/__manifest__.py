@@ -1,8 +1,8 @@
 {
-    'name': "Tommalo — Contabilidad",
+    'name': "Contabilidad",
     'summary': "Contabilidad a medida: resumen, reportes con comparativos, conciliación con reglas, cierre de mes",
     'description': """
-El sistema contable de Tommalo, construido sobre la contabilidad de Odoo Community
+El sistema contable de la tienda, construido sobre la contabilidad de Odoo Community
 (partida doble, plan contable de Panamá, ITBMS):
 
 * Resumen para la dueña: dinero en bancos, quién te debe, cuánto debes, ITBMS y
@@ -28,8 +28,7 @@ El sistema contable de Tommalo, construido sobre la contabilidad de Odoo Communi
 """,
     'version': '19.0.1.3.0',
     'category': 'Accounting/Accounting',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'dcasa_invoice', 'dcasa_interfaz', 'account', 'analytic', 'account_check_printing'],
     'data': [

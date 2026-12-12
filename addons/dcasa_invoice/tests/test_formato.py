@@ -22,4 +22,4 @@ class TestFormato(TransactionCase):
     def test_url_local_no_se_imprime(self):
         self.assertTrue(formato.url_es_local('http://localhost:8069'))
         self.assertTrue(formato.url_es_local('http://192.168.1.10'))
-        self.assertFalse(formato.url_es_local('https://tommalo.example'))
+        self.assertFalse(formato.url_es_local('https://midapty.example'))

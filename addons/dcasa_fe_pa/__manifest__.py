@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Factura electrónica DGI (preparación)",
+    'name': "Factura electrónica DGI (preparación)",
     'summary': "Terreno listo para la factura electrónica de la DGI: datos fiscales, documento rFE con CUFE, "
                "cola con reintentos y contingencia, PAC simulado. Apagado por defecto.",
     'description': """
@@ -23,8 +23,7 @@ Fuentes, lo verificado y lo pendiente: docs/FACTURA_ELECTRONICA.md.
 """,
     'version': '19.0.1.0.0',
     'category': 'Accounting/Accounting',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'dcasa_invoice', 'account', 'l10n_pa'],
     'data': [

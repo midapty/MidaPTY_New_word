@@ -22,7 +22,7 @@ def datos_minimos(**cambios):
         'emisor': {'tipo_ruc': '2', 'ruc': '100000001-2-2026', 'dv': '07', 'nombre': "Tommalo",
                    'sucursal': '0000', 'direccion': 'Calle de Prueba 123, Penonomé',
                    'ubicacion': {'codigo': '8-8-8', 'corregimiento': 'X', 'distrito': 'Y', 'provincia': 'Z'},
-                   'telefonos': ['6000-0001'], 'correos': ['info@tommalo.example']},
+                   'telefonos': ['6000-0001'], 'correos': ['info@midapty.example']},
         'receptor': {'tipo': '02', 'nombre': 'Ana Gómez', 'pais': 'PA', 'telefonos': [], 'correos': []},
         'items': [{'secuencia': 1, 'descripcion': 'LÁMPARA GRANDE', 'codigo': '1062010735N', 'cantidad': 1.0,
                    'precio_unitario': 158.02, 'descuento_unitario': 0.0, 'precio_item': 158.02,

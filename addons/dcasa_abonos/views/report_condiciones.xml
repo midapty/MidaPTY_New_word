@@ -25,19 +25,19 @@
          esta hoja: sus dos copias van en un mismo PDF, pero cada una es una hoja que se entrega sola). Sin la
          variable, el pie de todos los demás documentos queda exactamente como siempre. -->
     <template id="external_layout_dcasa_sin_numero_de_pagina" inherit_id="dcasa_invoice.external_layout_dcasa"
-              name="Tommalo: pie sin número de página en las condiciones de abono">
+              name="dcasa: pie sin número de página en las condiciones de abono">
         <xpath expr="//div[@t-if=&quot;report_type == 'pdf'&quot;][hasclass('text-nowrap')]" position="attributes">
             <attribute name="t-if">report_type == 'pdf' and not dcasa_sin_numero_de_pagina</attribute>
         </xpath>
     </template>
 
     <!-- Una copia: el rótulo va en el título (variable «copia»: 'cliente' o 'empresa'). -->
-    <template id="condiciones_rotulo" name="Tommalo: rótulo de la copia">
+    <template id="condiciones_rotulo" name="dcasa: rótulo de la copia">
         <span t-out="dcasa_titulo"/>
         <span class="o_dcasa_copia_rotulo" name="dcasa_rotulo"><t t-if="copia == 'empresa'">COPIA EMPRESA</t><t t-else="">COPIA CLIENTE</t></span>
     </template>
 
-    <template id="condiciones_copia" name="Tommalo: una copia de las condiciones de abono">
+    <template id="condiciones_copia" name="dcasa: una copia de las condiciones de abono">
         <div t-attf-class="o_dcasa_condiciones o_dcasa_condiciones_#{copia}" t-att-name="'dcasa_copia_' + copia">
             <!-- Cliente | Factura y fechas -->
             <div class="row o_dcasa_rejilla" name="dcasa_condiciones_cabecera">
@@ -131,7 +131,7 @@
         </div>
     </template>
 
-    <template id="report_condiciones_abono_documento" name="Tommalo: condiciones de abono (una factura)">
+    <template id="report_condiciones_abono_documento" name="dcasa: condiciones de abono (una factura)">
         <t t-set="o" t-value="o.with_context(lang=lang)"/>
         <t t-set="dcasa_estado" t-value="o._dcasa_estado_abono()"/>
         <t t-set="dcasa_titulo" t-value="o.company_id._dcasa_abono_condiciones_titulo()"/>
@@ -155,7 +155,7 @@
         </t>
     </template>
 
-    <template id="report_condiciones_abono" name="Tommalo: condiciones de abono">
+    <template id="report_condiciones_abono" name="dcasa: condiciones de abono">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
                 <!-- En español aunque el contacto tenga otro idioma, igual que la factura. -->

@@ -111,7 +111,7 @@ class DocumentosDePrueba(TransactionCase):
         cls.company.write({
             'name': "Tommalo", 'street': 'Calle de Prueba 123',
             'street2': 'Frente a la Plaza de Prueba', 'city': 'Penonomé', 'country_id': pais.id,
-            'vat': '100000001-2-2026', 'phone': '+507 6000-0001', 'email': 'info@tommalo.example',
+            'vat': '100000001-2-2026', 'phone': '+507 6000-0001', 'email': 'info@midapty.example',
             'report_header': 'Lema de prueba.',
             'dcasa_factura_garantia': 'Garantía de prueba.', 'dcasa_factura_cambios': 'Cambios de prueba.',
             'dcasa_factura_terminos': 'Términos de prueba.',
@@ -123,7 +123,7 @@ class DocumentosDePrueba(TransactionCase):
             'date_format': '%m/%d/%Y', 'time_format': '%I:%M:%S %p', 'decimal_point': '.', 'thousands_sep': ',',
             'grouping': '[3,0]'})
         cls.enterClassContext(patch.object(ResCompany, '_dcasa_whatsapp', lambda self: '+507 6000-0001'))
-        cls.enterClassContext(patch.object(ResCompany, '_dcasa_url_publica', lambda self: 'https://tommalo.example'))
+        cls.enterClassContext(patch.object(ResCompany, '_dcasa_url_publica', lambda self: 'https://midapty.example'))
         cls.enterClassContext(patch.object(
             cls.registry['account.move'], '_dcasa_idioma_factura', lambda self: 'en_US'))
         cls.cliente = cls.env['res.partner'].create({
