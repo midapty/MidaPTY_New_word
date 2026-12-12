@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- «Mis entregas» (controllers/main.py): la pantalla móvil de los choferes. Una página por pantalla, sin script (los
-         formularios son formularios), sin el sitio ni el panel de Odoo. Marca: azul #1340B1 y amarillo #FED00F (el amarillo
+         formularios son formularios), sin el sitio ni el panel de Odoo. Marca: azul marino #0F1E3D y dorado claro #F3E3A6 (el amarillo
          solo sobre el azul), Anton / Oswald / Inter, plano (sin degradados ni sombras). Estilos con el nonce de la CSP.
          De ningún dato de la lista blanca (motor/reglas.py) sale dinero, factura, chat ni el número de la venta. -->
 
@@ -12,7 +12,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="robots" content="noindex, nofollow"/>
     <meta name="referrer" content="no-referrer"/>
-    <meta name="theme-color" content="#1340B1"/>
+    <meta name="theme-color" content="#0F1E3D"/>
     <meta t-if="refrescar" http-equiv="refresh" t-att-content="refrescar"/>
     <title><t t-out="titulo"/> · Mis entregas</title>
     <style t-att-nonce="nonce"><![CDATA[
@@ -24,8 +24,8 @@
                      src: url('/web/static/fonts/google/Oswald/Oswald-SemiBold.ttf') format('truetype'); }
         @font-face { font-family: 'Inter'; font-weight: 400 700; font-display: swap;
                      src: url('/website_dcasa/static/src/fonts/inter-latin-var.woff2') format('woff2'); }
-        :root { --azul: #1340B1; --amarillo: #FED00F; --navy: #0B2160; --tinta: #1B2540; --gris: #55607A;
-                --borde: #D6DEF3; --claro: #EEF2FC; --rojo: #A3201A; --rojo-claro: #FBEAE9; }
+        :root { --azul: #0F1E3D; --amarillo: #F3E3A6; --navy: #0F1E3D; --tinta: #1B2540; --gris: #55607A;
+                --borde: #D9DCE5; --claro: #F4F1E6; --rojo: #A3201A; --rojo-claro: #FBEAE9; }
         *, *::before, *::after { box-sizing: border-box; }
         html { -webkit-text-size-adjust: 100%; }
         body { margin: 0; background: #fff; color: var(--tinta); overflow-wrap: anywhere;

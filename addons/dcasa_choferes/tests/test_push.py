@@ -708,7 +708,7 @@ class TestRutasDeLosAvisos(PushComun, HttpCase):
         self.assertEqual((manifiesto['start_url'], manifiesto['scope'], manifiesto['display']),
                          ('/choferes', '/choferes', 'standalone'))
         self.assertTrue(manifiesto['start_url'].startswith(manifiesto['scope']))
-        self.assertEqual((manifiesto['theme_color'], manifiesto['lang']), ('#1340B1', 'es'))
+        self.assertEqual((manifiesto['theme_color'], manifiesto['lang']), ('#0F1E3D', 'es'))
         self.assertIn('Mis entregas', manifiesto['name'])
         propositos = {(i['sizes'], i['purpose']) for i in manifiesto['icons']}
         self.assertTrue({('192x192', 'any'), ('512x512', 'any'), ('512x512', 'maskable')} <= propositos)
