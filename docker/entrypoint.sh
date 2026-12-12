@@ -38,7 +38,7 @@
 #   DCASA_ADJUNTOS        «r2» (por defecto) o «db»: dónde se guardan los adjuntos NUEVOS.
 #                         Con «db» Odoo sigue leyendo los que están en R2 y un cron los
 #                         trae de vuelta a la base por lotes (emergencia).
-#   CANONICAL_HOST        dominio público (tommalo.example): fija web.base.url.
+#   CANONICAL_HOST        dominio público (midapty.example): fija web.base.url.
 #   DB_NAME               nombre de la base (por defecto dcasa).
 #   DB_MODO               «local» (por defecto si no hay DB_HOST) o «externo»: PostgreSQL
 #                         ajeno en DB_HOST/DB_USER/DB_PASSWORD (CI y vista previa).
@@ -529,7 +529,7 @@ fi
 # DCASA_COBRA_ITBMS=0 (Tommalo, docker/negocio.env: ver «1b»): la empresa sin impuesto de venta por
 # defecto y los productos sin ITBMS (addons/dcasa_base: aplicar_sin_itbms). Sin la variable (o "1") no se toca nada:
 # así se comporta D'CASA y así corren las pruebas. Una vez por versión, como las existencias de prueba. Volver a
-# cobrarlo no es automático: se ponen los impuestos a mano (docs/TOMMALO.md).
+# cobrarlo no es automático: se ponen los impuestos a mano (docs/MIDAPTY.md).
 if [[ "${DCASA_COBRA_ITBMS:-1}" == "0" ]] && [[ "${NO_BAJAR:-0}" != "1" ]] \
   && [[ "$(sql "SELECT state FROM ir_module_module WHERE name = 'dcasa_base'")" == "installed" ]] \
   && [[ "$(sql "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.sin_itbms_version'")" != "$APP_VERSION" ]]; then
@@ -587,7 +587,7 @@ PY
 fi
 
 # --- 2c''. Conocimiento inicial del negocio (addons/dcasa_conversaciones/conocimiento_inicial.py) --
-# DCASA_CONOCIMIENTO_INICIAL=tommalo siembra las fichas de «Conocimiento del bot» que nunca se cargaron en esta
+# DCASA_CONOCIMIENTO_INICIAL=midapty siembra las fichas de «Conocimiento del bot» que nunca se cargaron en esta
 # base (cada una UNA vez: lo que el equipo cambie, apague, archive o borre en el panel no se vuelve a pisar ni a
 # crear). Sin la variable, nada: el conocimiento de fábrica es cero. Una vez por versión.
 if [[ -n "${DCASA_CONOCIMIENTO_INICIAL:-}" ]] && [[ "${NO_BAJAR:-0}" != "1" ]] \

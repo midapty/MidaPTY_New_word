@@ -28,9 +28,10 @@ SKIP_EJECUCION_ARCHIVOS = ('test_*.py', '*.test.ts', '*.test.mjs', 'CLAUDE.md', 
 
 # Nombres propios del negocio ajeno (visibles). Armado en pedazos: este archivo no debe contener el nombre completo.
 _D = "d"
+_T = "to"  # el nombre provisional anterior de la tienda («To» + «mmalo»): tampoco debe verse
 PAT = re.compile(
     r"((?<![A-Za-z])" + _D + r"['’´`]?\s?casa(?!\w)|\b" + _D + r"casapty\b|\b" + _D + r"-casa\b"
-    r"|baby\s?caleb|babycaleb)", re.I)
+    r"|baby\s?caleb|babycaleb|" + _T + r"mmalo)", re.I)
 # Identificadores técnicos que se ignoran dentro de la línea.
 TEC = re.compile(
     r"(dcasa_\w+|dcasa\.\w+|DCASA_\w+|website_dcasa\w*|/dcasa/?\w*|dcasa-\w+|X-Dcasa-[\w-]+"

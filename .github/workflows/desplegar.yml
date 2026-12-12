@@ -87,7 +87,7 @@ jobs:
       IMAGEN_ID: ${{ inputs.imagen_id }}
       IMAGEN_DIGEST: ${{ inputs.imagen_digest }}
       RESPALDO_PREVIO: ${{ inputs.respaldo_previo }}
-      REPO_IMAGEN: tommalo-odoo
+      REPO_IMAGEN: midapty-odoo
       WRANGLER_SEND_METRICS: "false"
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -285,7 +285,7 @@ jobs:
           set -euo pipefail
           # Sin CANONICAL_HOST a mano, el dominio canónico es donde el sitio de verdad responde (el de URL_SITIO). Si no, Odoo arma sus
           # direcciones (fotos de productos, PDF de cotizaciones, webhooks) con un dominio que todavía no existe —p. ej.
-          # staging.tommalo.example mientras staging vive en workers.dev— y Telegram, WhatsApp y los clientes no pueden abrirlas.
+          # staging.midapty.example mientras staging vive en workers.dev— y Telegram, WhatsApp y los clientes no pueden abrirlas.
           if [ -z "${CANONICAL_HOST:-}" ] && [ -n "${URL_SITIO:-}" ]; then
             anfitrion="${URL_SITIO#*://}"
             anfitrion="${anfitrion%%/*}"
