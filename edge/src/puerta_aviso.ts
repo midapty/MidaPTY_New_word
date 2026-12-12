@@ -22,6 +22,8 @@ export interface ContextoAviso {
   entorno?: string;
   /** `https://<equipo>.cloudflareaccess.com` que espera el sitio (no es secreto: es la página del PIN). */
   equipo?: string;
+  /** El nombre del negocio (`NEGOCIO_NOMBRE`) para el título de la página; sin él, el título no lo lleva. */
+  negocio?: string;
   /** Para pruebas. */
   ahora?: () => number;
 }
@@ -69,7 +71,7 @@ function explicar(rechazo: RechazoAccess, host: string, ctx: ContextoAviso): Exp
           `En Cloudflare › ${b("Zero Trust")} › ${b("Access controls")} › ${b("Applications")}, abre la aplicación del ` +
             `equipo de este sitio («Master (${ctx.entorno === "staging" ? "staging" : "producción"})»).`,
           `En ${b("Public hostname")} tiene que estar exactamente ${b(host)} y en ${b("Path")} ${b(ctx.ruta.slice(1))}. ` +
-            "Si dice otro dominio (por ejemplo tommalo.example mientras el sitio vive en otra dirección), agrega este y guarda.",
+            "Si dice otro dominio (por ejemplo midapty.example mientras el sitio vive en otra dirección), agrega este y guarda.",
           `Vuelve a abrir ${b(direccion)}: antes de esta página te tiene que pedir el correo y mandarte el PIN.`,
         ],
         boton: reintentar,
@@ -157,8 +159,8 @@ function mientrasTanto(modo: ModoPuerta, entorno?: string): string {
   return "Mientras tanto, el equipo entra al panel como hasta ahora (clave y código de la app).";
 }
 
-function pagina(titulo: string, cuerpo: string, pie: string): string {
-  // Marca Tommalo (docs/MARCA_TOMMALO.md): crema, tarjeta en «surface» con su filo, letra navy, titulares como
+function pagina(titulo: string, cuerpo: string, pie: string, negocio?: string): string {
+  // Marca del negocio (docs/MARCA_MIDAPTY.md): crema, tarjeta en «surface» con su filo, letra navy, titulares como
   // frase en Montserrat 700, antetítulos en el naranja de texto (#595959) y el botón en pastilla naranja con letra navy.
   return `<!doctype html>
 <html lang="es">
@@ -166,7 +168,7 @@ function pagina(titulo: string, cuerpo: string, pie: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Tommalo · Acceso del equipo</title>
+<title>${negocio?.trim() ? `${esc(negocio.trim())} · ` : ""}Acceso del equipo</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:#FAFAFA;color:#262626;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -226,7 +228,7 @@ export function respuestaPuertaNoAbre(request: Request, rechazo: RechazoAccess, 
   const pie =
     `Código: <code>${esc(rechazo.motivo)}</code> · ${esc(host + ctx.ruta)} · ${esc(fecha(ctx))}. ` +
     "Guía paso a paso: docs/PUERTA_MASTER.md.";
-  return new Response(request.method === "HEAD" ? null : pagina(x.titulo, cuerpo, pie), { status: 403, headers: cabeceras() });
+  return new Response(request.method === "HEAD" ? null : pagina(x.titulo, cuerpo, pie, ctx.negocio), { status: 403, headers: cabeceras() });
 }
 
 /** 503: la puerta está apagada porque le falta configuración. Dice QUÉ falta (nombres, nunca valores). */
@@ -248,7 +250,7 @@ export function respuestaPuertaIncompleta(request: Request, estado: EstadoPuerta
   const pie =
     `Código: <code>puerta_incompleta</code> · ${esc(host + estado.ruta)} · ${esc(fecha({ ...ctx, ruta: estado.ruta, modo: estado.modo }))}. ` +
     "Guía paso a paso: docs/PUERTA_MASTER.md.";
-  return new Response(request.method === "HEAD" ? null : pagina("La puerta del equipo está apagada", cuerpo, pie), {
+  return new Response(request.method === "HEAD" ? null : pagina("La puerta del equipo está apagada", cuerpo, pie, ctx.negocio), {
     status: 503,
     headers: cabeceras(),
   });

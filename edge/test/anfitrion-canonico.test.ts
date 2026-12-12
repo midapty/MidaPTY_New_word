@@ -1,6 +1,6 @@
 /**
  * El dominio canónico (CANONICAL_HOST) es el que Odoo usa para armar sus direcciones: fotos de productos, el PDF de una cotización,
- * los webhooks. Si apunta a un dominio que todavía no existe (staging.tommalo.example mientras staging vive en workers.dev) esas
+ * los webhooks. Si apunta a un dominio que todavía no existe (staging.midapty.example mientras staging vive en workers.dev) esas
  * direcciones no abren y Telegram no puede bajar la foto ni el PDF. El despliegue lo toma de URL_SITIO cuando nadie lo fijó a mano.
  */
 import { describe, expect, it } from "vitest";

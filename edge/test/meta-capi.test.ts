@@ -40,15 +40,15 @@ describe("META_CAPI_TOKEN (Conversions API de Meta, docs/META_EVENTOS.md)", () =
     const respuestas: Response[] = [
       respuestaSalud({ contenedor: "stopped", faltan: secretosFaltantes({ ...env, R2_BUCKET: "" }) }),
       respuestaSalud({ contenedor: "healthy", faltan: secretosFaltantes(env), odoo: { status: 200, cuerpo: '{"base":"ok"}' } }),
-      respuestaArrancando(new Request("https://tommalo.example/shop")),
+      respuestaArrancando(new Request("https://midapty.example/shop")),
     ];
     const forward = vi.fn(async () => new Response("<html>tienda</html>", { status: 200 }));
     respuestas.push(
-      await handleRequest(new Request("https://tommalo.example/__edge/health"), {
+      await handleRequest(new Request("https://midapty.example/__edge/health"), {
         forward,
         salud: async () => ({ contenedor: "healthy", faltan: secretosFaltantes(env), odoo: { status: 200 } }),
       }),
-      await handleRequest(new Request("https://tommalo.example/shop"), { forward }),
+      await handleRequest(new Request("https://midapty.example/shop"), { forward }),
     );
     for (const respuesta of respuestas) {
       const texto = await respuesta.text();

@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { filtrarAutomatizados, LIMITES, LimitadorMemoria, RUTA_FOTO } from "../src/bots";
 
-const SITIO = "https://tommalo.example";
+const SITIO = "https://midapty.example";
 
 describe("rvf: freno de fotos e IPv6", () => {
   it("cambiar de dirección dentro de la misma /64 no da fotos nuevas", async () => {

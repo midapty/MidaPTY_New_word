@@ -106,7 +106,7 @@ export interface Env {
   YAPPY_ID_COMERCIO?: string;
   /** Secreto: la «Clave secreta» del botón (Yappy la muestra una sola vez). Firma los avisos de pago. */
   YAPPY_CLAVE_SECRETA?: string;
-  /** Variable (no secreta): el dominio que se registró en el botón, letra por letra (ej. «tommalo.example»). */
+  /** Variable (no secreta): el dominio que se registró en el botón, letra por letra (ej. «midapty.example»). */
   YAPPY_DOMINIO?: string;
   /** Opcionales: Google Maps para la ubicación de entrega (addons/dcasa_ubicacion, docs/UBICACION.md). */
   GOOGLE_MAPS_CLAVE_NAVEGADOR?: string;
@@ -244,6 +244,7 @@ export class OdooContainer extends Container<Env> {
       arrancar: () => this.iniciarArranque(),
       reenviar: (upstream) => this.containerFetch(upstream),
       faltantes: () => secretosFaltantes(this.env),
+      env: this.env,
     });
   }
 
@@ -451,7 +452,7 @@ function registrarRespaldo(resultado: ResultadoRespaldo, origen: string): Result
  * Punto de entrada para el service binding del Worker `juan` (el asistente de clientes).
  *
  * El Worker `juan` declara en su wrangler: `{ "binding": "DCASA", "service": "dcasa", "entrypoint": "JuanEntrada" }`
- * (en staging, `"service": "tommalo-staging"`) y llama `env.DCASA.fetch(new Request("https://dcasa/dcasa/juan/v1/mensaje", …))`.
+ * (en staging, `"service": "midapty-staging"`) y llama `env.DCASA.fetch(new Request("https://dcasa/dcasa/juan/v1/mensaje", …))`.
  * Solo reenvía `/dcasa/juan/**` al contenedor de Odoo (src/juan.ts); desde internet esas rutas dan 404 (routing.ts).
  */
 export class JuanEntrada extends WorkerEntrypoint<Env> {
@@ -483,6 +484,7 @@ export default {
       // Si el Durable Object no responde, tampoco respondería Odoo: se trata como «no listo».
       odooListo: () => odoo(env).listo().catch(() => false),
       entorno: env.DCASA_ENTORNO,
+      env,
       puerta: depsPuerta(env),
       puertaEstado: estadoPuerta(env),
       limitadores: { acceso: env.LIMITE_ACCESO, formulario: env.LIMITE_FORMULARIOS, carrito: env.LIMITE_CARRITO, foto: env.LIMITE_FOTO, pdf: env.LIMITE_PDF },

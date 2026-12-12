@@ -108,6 +108,9 @@ export function isBlockedPath(pathname: string): boolean {
  * - `/previsualiza-tu-cuarto`: «Previsualiza tu cuarto» (addons/dcasa_cuarto). La foto del cuarto del cliente y el
  *   resultado viven bajo una clave secreta en la ruta (`/imagen/<clave>/…`, `/resultado/<clave>`) y se borran a las 24
  *   horas; la página cambia con el modo (apagado / solo administradores / público). Jamás se guarda nada de esto.
+ * - `/doc/<TIPO>/<REF>`: el QR de uso interno de un documento (factura, cotización, entrega; addons/dcasa_invoice,
+ *   controllers/documento.py). Pide sesión y muestra datos de una venta: jamás se guarda. La ruta vieja `/dcasa/doc/…` (los QR ya
+ *   impresos) redirige a la nueva y tampoco se guarda. Odoo además responde `no-store`.
  * - `/choferes`: «Mis entregas», la pantalla de los choferes (addons/dcasa_choferes, docs/CHOFERES.md). Entra con celular y
  *   PIN y cada página lleva la dirección y el teléfono de un cliente solo para el chofer que tomó ese pedido; el código del
  *   pedido va en la ruta. Jamás se guarda nada de esto. Odoo además responde `no-store`.
@@ -123,6 +126,8 @@ const NEVER_CACHE_PREFIXES = [
   "/repartidor/",
   "/previsualiza-tu-cuarto",
   "/choferes",
+  "/doc/",
+  "/dcasa/doc/",
 ];
 
 /**
@@ -264,7 +269,7 @@ export function notModifiedResponse(response: Response): Response {
 }
 
 /** Cabecera de diagnóstico: permite medir si la caché del borde de verdad acierta. */
-export const CACHE_STATUS_HEADER = "X-Dcasa-Cache";
+export const CACHE_STATUS_HEADER = "X-Tienda-Cache";
 /** STALE: página guardada de hace más de una hora, servida mientras se pide otra a Odoo. */
 export type CacheStatus = "HIT" | "MISS" | "STALE" | "BYPASS";
 
@@ -280,7 +285,7 @@ export function forwardedHeaders(request: Request, puerta?: { acceso?: string; m
   const url = new URL(request.url);
   const headers = new Headers(request.headers);
   // Solo el borde habla con Odoo por esta cabecera (caché de páginas, con el secreto).
-  headers.delete("X-Dcasa-Borde");
+  headers.delete("X-Tienda-Borde");
   // Igual la de la puerta del equipo: nunca la que mande el visitante; solo la que el borde firma tras
   // verificar la cookie de la puerta (src/puerta.ts). La cookie misma tampoco viaja a Odoo.
   headers.delete(CABECERA_PUERTA);
@@ -313,7 +318,7 @@ const SECURITY_HEADERS: Record<string, string> = {
 };
 
 /** Cabeceras que solo se dicen el borde y Odoo (la prueba de la caché, la puerta del equipo): no salen al navegador. */
-const CABECERAS_INTERNAS = ["X-Dcasa-Borde", CABECERA_PUERTA, CABECERA_MODO];
+const CABECERAS_INTERNAS = ["X-Tienda-Borde", CABECERA_PUERTA, CABECERA_MODO];
 
 export function withSecurityHeaders(response: Response): Response {
   // Las respuestas de WebSocket (101) no se pueden reconstruir.

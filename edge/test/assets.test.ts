@@ -4,12 +4,12 @@ import { esAssetCacheable, esAssetVersionado } from "../src/routing";
 import { assetsDe, esAssetGuardable, MAX_ASSETS_POR_PAGINA, metaDeAsset, RETOCAR_TRAS_MS, TTL_ASSET_S } from "../src/tienda/assets";
 import { TTL_PAGINA_S } from "../src/tienda/paginas";
 
-const ORIGEN = new URL("https://tommalo.example/shop");
+const ORIGEN = new URL("https://midapty.example/shop");
 
 describe("qué assets referencia una página de Odoo (sin DOM)", () => {
   it("estilos y JS (src y data-src del cargador perezoso) son críticos; precargas, logo y LCP no; lo perezoso y lo ajeno se ignora", () => {
     const html = `<!DOCTYPE html><html><head>
-      <link rel="canonical" href="https://tommalo.example/shop"/>
+      <link rel="canonical" href="https://midapty.example/shop"/>
       <link rel="alternate" type="application/rss+xml" href="/blog/feed"/>
       <link rel="preconnect" href="https://fonts.gstatic.com/"/>
       <link rel="preload" href="/website_dcasa/static/src/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin=""/>
@@ -53,8 +53,8 @@ describe("qué assets referencia una página de Odoo (sin DOM)", () => {
 
   it("URLs absolutas del mismo origen cuentan; las de otro host, no; sin assets, listas vacías", () => {
     const html =
-      `<link rel="stylesheet" href="https://tommalo.example/web/assets/1234567/a.min.css">` +
-      `<link rel="stylesheet" href="https://staging.tommalo.example/web/assets/1234567/a.min.css">` +
+      `<link rel="stylesheet" href="https://midapty.example/web/assets/1234567/a.min.css">` +
+      `<link rel="stylesheet" href="https://staging.midapty.example/web/assets/1234567/a.min.css">` +
       `<script src="/socios/algo.js"></script>`; // ruta que el borde no guarda
     expect(assetsDe(html, ORIGEN)).toEqual({ criticos: ["/web/assets/1234567/a.min.css"], otros: [] });
     expect(assetsDe("<html><body>hola</body></html>", ORIGEN)).toEqual({ criticos: [], otros: [] });

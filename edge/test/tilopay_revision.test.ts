@@ -20,9 +20,9 @@ describe("rv_tilopay: rutas de Tilopay frente al borde", () => {
   it("ninguna variante se vuelve cacheable ni cae en una ruta bloqueada", () => {
     for (const ruta of raras) {
       for (const metodo of ["GET", "HEAD", "POST"]) {
-        const url = new URL(`https://tommalo.example${ruta}`);
+        const url = new URL(`https://midapty.example${ruta}`);
         expect(isBlockedPath(url.pathname), ruta).toBe(false);
-        const decision = route(url, metodo, "tommalo.example");
+        const decision = route(url, metodo, "midapty.example");
         expect(decision, `${metodo} ${ruta}`).toEqual({ kind: "origin", cacheable: false });
       }
     }
@@ -34,7 +34,7 @@ describe("rv_tilopay: rutas de Tilopay frente al borde", () => {
       async () => new Response("ok", { status: 200, headers: { "Cache-Control": "public, max-age=3600" } }),
     );
     for (const ruta of ["/payment/tilopay/return?code=1&order=X", "/payment/tilopay/return.png"]) {
-      const r = await handleRequest(new Request(`https://tommalo.example${ruta}`), { forward, cache, canonicalHost: "tommalo.example" });
+      const r = await handleRequest(new Request(`https://midapty.example${ruta}`), { forward, cache, canonicalHost: "midapty.example" });
       expect(r.status).toBe(200);
     }
     expect(cache.put).not.toHaveBeenCalled();

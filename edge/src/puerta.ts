@@ -9,9 +9,9 @@
  *      simplemente no abre.
  *   2. La clave de Odoo (o la llave de acceso).   3. El código de la app (Google Authenticator).
  *
- * Con el token verificado, el Worker pone su PROPIA cookie firmada (`__Host-dcasa_puerta`, 12 h por defecto,
+ * Con el token verificado, el Worker pone su PROPIA cookie firmada (`__Host-tienda_puerta`, 12 h por defecto,
  * nunca más que la sesión de Access). En cada petición con esa cookie válida, el Worker le manda a Odoo la
- * cabecera `X-Dcasa-Puerta: <correo>|<vence>|<firma>` (firmada con `DCASA_PUERTA_SECRETO`, que Odoo también
+ * cabecera `X-Tienda-Puerta: <correo>|<vence>|<firma>` (firmada con `DCASA_PUERTA_SECRETO`, que Odoo también
  * tiene): Odoo solo deja entrar o seguir dentro al personal (usuarios internos) cuando la cabecera es válida
  * (addons/dcasa_seguridad). Los clientes y los socios no pasan por aquí.
  *
@@ -20,16 +20,16 @@
  */
 
 /** Cookie de la puerta. `__Host-`: solo HTTPS, sin dominio, ruta `/`. */
-export const NOMBRE_COOKIE = "__Host-dcasa_puerta";
+export const NOMBRE_COOKIE = "__Host-tienda_puerta";
 /** Cabecera hacia Odoo. El borde SIEMPRE la borra de lo que manda el visitante. */
-export const CABECERA_PUERTA = "X-Dcasa-Puerta";
+export const CABECERA_PUERTA = "X-Tienda-Puerta";
 /**
  * Qué exige Odoo en ESTA petición: `<modo>|<exigir correo 0/1>|<vence>|<firma>`. La decide el Worker en cada petición
  * (su variable cambia en cuanto se despliega, sin reiniciar el contenedor: así el rescate funciona al instante) y la
  * firma con el mismo secreto. Una petición sin esta cabecera (las que nacen dentro del contenedor, p. ej. la que arma
  * un PDF) no exige nada. También se borra siempre de lo que manda el visitante.
  */
-export const CABECERA_MODO = "X-Dcasa-Puerta-Modo";
+export const CABECERA_MODO = "X-Tienda-Puerta-Modo";
 const VIDA_CABECERA_MODO_S = 300;
 /** A dónde va la persona al pasar la puerta. */
 export const DESTINO_PANEL = "/odoo";
@@ -69,7 +69,7 @@ export interface EntornoPuerta {
 const RUTA_VALIDA = /^\/[a-z0-9][a-z0-9-]{2,63}$/;
 /** Rutas que ya son del sitio o de Odoo: la entrada no puede taparlas. */
 const RESERVADAS = new Set([
-  "odoo", "web", "shop", "my", "mi-cuenta", "socios", "choferes", "brian", "dcasa", "website", "mail", "auth", "report", "contactus",
+  "odoo", "web", "shop", "my", "mi-cuenta", "socios", "choferes", "brian", "dcasa", "doc", "website", "mail", "auth", "report", "contactus",
   "privacidad", "terminos", "visitanos", "whatsapp", "sitemap", "robots", "favicon", "longpolling", "websocket",
   "calendar", "survey", "blog", "forum", "event", "slides", "helpdesk", "api", "json", "jsonrpc", "xmlrpc",
 ]);
@@ -207,7 +207,7 @@ export function depsPuerta(env: EntornoPuerta): Pick<DepsPuerta, "config" | "mod
   return { config, modo: modoPedido(env), exigirCorreo: limpio(env.DCASA_PUERTA_EXIGIR_CORREO) === "1" };
 }
 
-/** Valor de `X-Dcasa-Puerta-Modo`: el modo y el amarre del correo, firmados y con vencimiento corto. */
+/** Valor de `X-Tienda-Puerta-Modo`: el modo y el amarre del correo, firmados y con vencimiento corto. */
 export async function cabeceraDeModo(
   cfg: Pick<ConfigPuerta, "secreto">,
   modo: ModoPuerta,
@@ -528,7 +528,7 @@ export async function leerCookie(request: Request, cfg: ConfigPuerta, ahoraMs: n
   return CORREO_VALIDO.test(email) ? { email, exp } : null;
 }
 
-/** Valor de `X-Dcasa-Puerta` para Odoo: `<correo>|<vence>|<firma>`. Odoo lo verifica con el mismo secreto. */
+/** Valor de `X-Tienda-Puerta` para Odoo: `<correo>|<vence>|<firma>`. Odoo lo verifica con el mismo secreto. */
 export async function cabeceraParaOdoo(cfg: ConfigPuerta, puerta: PuertaAbierta): Promise<string> {
   const firma = await hmacHex(cfg.secreto, `cabecera|${puerta.email}|${puerta.exp}`);
   return `${puerta.email}|${puerta.exp}|${firma}`;
@@ -631,14 +631,14 @@ export function conCookieDePuerta(respuesta: Response, setCookie: string): Respo
 
 /**
  * ¿Es el login PÚBLICO al que Odoo manda a quien perdió la sesión del panel (`/web/login?redirect=/odoo…` o
- * `redirect=/dcasa/doc/…`, el QR de un documento)? El
+ * `redirect=/doc/…` o la ruta vieja `/dcasa/doc/…`, el QR de un documento)? El
  * personal ya no inicia sesión ahí: se le lleva a la página del equipo. El segundo paso del código (`/web/login/totp`)
  * y el login de clientes (sin `redirect` hacia el panel) no se tocan.
  */
 export function esLoginPublicoDelPanel(request: Request, rutaNormalizada: string): boolean {
   if (request.method !== "GET" || rutaNormalizada !== "/web/login") return false;
   const destino = new URL(request.url).searchParams.get("redirect") ?? "";
-  // `/dcasa/doc/…` es el QR de un documento (uso interno): quien lo escanea sin sesión llega a este login y, si es del
-  // equipo, debe ir a la página del equipo igual que con `/odoo…`.
-  return /^\/(?:odoo|dcasa\/doc)(?:[/?#]|$)/i.test(destino);
+  // `/doc/<TIPO>/…` (y la ruta vieja `/dcasa/doc/…`, de los QR ya impresos) es el QR de un documento (uso interno): quien
+  // lo escanea sin sesión llega a este login y, si es del equipo, debe ir a la página del equipo igual que con `/odoo…`.
+  return /^\/(?:(?:odoo|dcasa\/doc)(?:[/?#]|$)|doc\/)/i.test(destino);
 }

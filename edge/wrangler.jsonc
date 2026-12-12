@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tommalo",
+  "name": "midapty",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-01",
   "observability": { "enabled": true },
@@ -71,7 +71,7 @@
     "DCASA_BLACK_WEEKEND": "0",
     "DCASA_BLACK_WEEKEND_INICIO": "",
     "DCASA_BLACK_WEEKEND_FIN": "",
-    "R2_BUCKET": "tommalo-production",
+    "R2_BUCKET": "midapty-production",
     // Vacío = 24/7 (el contenedor no se duerme nunca).
     "ODOO_DORMIR_TRAS": "",
     // Caché de páginas: "off" en producción hasta que la dueña la apruebe en staging (todo lo
@@ -122,12 +122,12 @@
 
   "env": {
     // Entorno de prueba para los simulacros de caída y restauración (Fase 1, punto 3).
-    // `wrangler deploy --env staging`: otro Worker (tommalo-staging), por tanto otro
+    // `wrangler deploy --env staging`: otro Worker (midapty-staging), por tanto otro
     // Durable Object, otra app de contenedor y otra instancia; otro bucket de R2 y sus
     // propios secretos (`wrangler secret put … --env staging`). Nunca comparte R2 con
     // producción: dos PostgreSQL en el mismo repositorio = contabilidad corrupta.
     "staging": {
-      "name": "tommalo-staging",
+      "name": "midapty-staging",
       "containers": [
         {
           "class_name": "OdooContainer",
@@ -173,7 +173,7 @@
         "DCASA_BLACK_WEEKEND": "0",
         "DCASA_BLACK_WEEKEND_INICIO": "",
         "DCASA_BLACK_WEEKEND_FIN": "",
-        "R2_BUCKET": "tommalo-staging",
+        "R2_BUCKET": "midapty-staging",
         // 24/7 como producción (decisión de la dueña, 2026-10-02): dormido, la página cacheada
         // en el borde salía sin estilos (los assets los sirve Odoo) y /socios tardaba ~1 min en
         // despertar y restaurar desde R2. Para abaratar una pausa larga, poner "1h".
