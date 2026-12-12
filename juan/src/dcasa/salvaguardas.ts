@@ -65,7 +65,7 @@ export interface ContextoRevision {
   /** Datos que el cliente dio y no deben repetirse en la respuesta (p. ej. el PIN de Socios). */
   secretos?: readonly string[];
   /**
-   * El texto lo escribió una persona o un agente de la Zona de Ataque (`/odoo/revisar` con la llave `zona`): conserva sus emojis. La voz del bot
+   * El texto lo escribió una persona o un agente del Seguimiento de ventas (`/odoo/revisar` con la llave `zona`): conserva sus emojis. La voz del bot
    * los limita a uno o dos; esto solo aplica a lo que se escribe a mano o con un agente (pedido de la dueña, 2026-12-10). El «visto» (✓ ✔ ✅ ☑)
    * se quita igual.
    */
@@ -88,7 +88,7 @@ export interface ContextoRevision {
    */
   frasesDeLaTienda?: readonly string[];
   /**
-   * Juan en modo Zona de Ataque (docs/ZONA_DE_ATAQUE.md, contrato C1). Sin esta llave, la guardia es la de siempre; con ella se
+   * Juan en modo Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md, contrato C1). Sin esta llave, la guardia es la de siempre; con ella se
    * agregan las reglas propias de la Zona (tope de descuento, existencias reales, nunca confirmar pagos, urgencia solo real).
    */
   zona?: ReglasDeZona;
@@ -100,7 +100,7 @@ export interface ContextoRevision {
   paseHecho?: boolean;
 }
 
-/** Lo que la guardia de salida cambia cuando Juan atiende un chat de la Zona de Ataque. */
+/** Lo que la guardia de salida cambia cuando Juan atiende un chat del Seguimiento de ventas. */
 export interface ReglasDeZona extends ReglasEstrictas {
   /**
    * El descuento más alto (en %) que puede ofrecer; `null` = ningún descuento. Un porcentaje de descuento solo pasa si es ≤ al tope Y la
@@ -368,7 +368,7 @@ const PROMESAS: { r: RegExp; que: string }[] = [
 /** «20% de descuento» solo es una promesa si el 20 NO salió de una herramienta (p. ej. el catálogo). */
 const PORCENTAJE = /\b(\d+(?:[.,]\d+)?)\s*%\s*(?:de\s+)?(?:descuento|menos|off|rebaja)\b|\bdescuento\s+(?:de|del)\s+(\d+(?:[.,]\d+)?)\s*%/g;
 
-// ── Modo Zona de Ataque (docs/ZONA_DE_ATAQUE.md, contrato C1): lo que la guardia agrega, solo con `ctx.zona` ──────────────────────────
+// ── Modo Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md, contrato C1): lo que la guardia agrega, solo con `ctx.zona` ──────────────────────────
 // Un cierre de ventas toca el dinero: el cliente puede preguntar por el pago, por el descuento y por cuántos quedan. Tres cosas que Juan
 // NUNCA hace aunque el prompt se lo pida: confirmar un pago (solo Caja), dar más descuento que el tope de la Zona y crear urgencia con
 // algo que ninguna herramienta dijo.
@@ -1019,7 +1019,7 @@ function emojisConMedida(texto: string, frasesDeLaTienda: readonly string[] = []
 /**
  * Forma: uno o dos emojis como mucho (nunca un «visto»), sin signos dobles, sin markdown de documento. WhatsApp usa *un* asterisco.
  * `frasesDeLaTienda`: las líneas que el modelo copia tal cual de una frase de Odoo conservan sus íconos (ver `ContextoRevision`).
- * `emojisOk` (la Zona de Ataque): los emojis se conservan; el «visto» se quita siempre.
+ * `emojisOk` (el Seguimiento de ventas): los emojis se conservan; el «visto» se quita siempre.
  */
 export function limpiarForma(texto: string, frasesDeLaTienda?: readonly string[], emojisOk = false): string {
   return (emojisOk ? texto.replace(VISTO, "") : emojisConMedida(texto, frasesDeLaTienda))

@@ -37,6 +37,15 @@ TEC = re.compile(
     r"(dcasa_\w+|dcasa\.\w+|DCASA_\w+|website_dcasa\w*|/dcasa/?\w*|dcasa-\w+|X-Dcasa-[\w-]+"
     r"|\w*Dcasa\w*"
     r"|\bdcasa\b(?=[\"'\]\)\s:=,/.-]))", re.I)
+# Rastros del molde que NO son un nombre propio pero que una persona ve: nombres de archivo que baja el cliente
+# (``cotizacion-<molde>.pdf``), el nombre de un servidor MCP, la jerga de otro negocio en un menú. Se buscan en la línea
+# ENTERA (sin quitar identificadores técnicos: ``cotizacion-dcasa.pdf`` parecería uno) y solo en modo ``--ejecucion``.
+# Armado en pedazos para que este archivo no los lleve escritos de corrido.
+_P = "dca" + "sa"
+RASTROS = re.compile(
+    r"((?:cotizacion|mi-cuarto|envios|brian|factura|comprobante)-" + _P + r"\b"
+    r"|Zona de " + "Ata" + r"que"
+    r"|camas y colchones)", re.I)
 COMENTARIO = re.compile(r"^\s*(#|//|/\*|\*|<!--|-->)")
 
 
@@ -125,7 +134,7 @@ def main(argv=None):  # noqa: PLR0912, PLR0915
                 l2 = TEC.sub('', linea)
                 for rx in tokens_ok:
                     l2 = rx.sub('', l2)
-                if not PAT.search(l2):
+                if not PAT.search(l2) and not (a.ejecucion and RASTROS.search(linea)):
                     continue
                 if any(rx.search(linea) for rx in reglas):
                     continue

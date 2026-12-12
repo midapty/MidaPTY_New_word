@@ -174,7 +174,7 @@ class TestRutasDeChoferes(ChoferesComun, HttpCase):
         return self.url_open(url, data=datos, headers={'Content-Type': 'application/json'})
 
     def assertNoExiste(self, respuesta):
-        self.assertEqual((respuesta.status_code, respuesta.text), (404, 'Not Found'))
+        self.assertEqual((respuesta.status_code, respuesta.text), (404, 'No encontrado'))
         self.assertTrue(respuesta.headers['Content-Type'].startswith('text/plain'))
         self.assertEqual(respuesta.headers['Cache-Control'], 'no-store')
         self.assertNotIn('Set-Cookie', respuesta.headers)

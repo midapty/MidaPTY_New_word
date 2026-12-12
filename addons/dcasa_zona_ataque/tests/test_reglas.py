@@ -1,4 +1,4 @@
-"""Las reglas puras de la Zona de Ataque: sin base de datos."""
+"""Las reglas puras del Seguimiento de ventas: sin base de datos."""
 from odoo.addons.dcasa_zona_ataque.models import reglas as R
 from odoo.tests import BaseCase, tagged
 

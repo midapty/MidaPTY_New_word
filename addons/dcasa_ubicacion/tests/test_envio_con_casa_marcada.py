@@ -10,7 +10,7 @@ promoción borraba una y luego se leía la borrada.
 En D'CASA pasaba igual (las dos primeras pruebas daban ``MissingError`` y la de Juan «Record does not exist» antes del
 arreglo con ``PONIENDO_ENVIO``). Estas pruebas fijan que sumar el envío con la casa marcada deja UNA línea de envío (la
 del lugar que se pidió) y UNA de promoción: por el camino completo de Juan y por ``_dcasa_envio_poner``, el método que
-usan también Andrés (la tienda) y la Zona de Ataque.
+usan también Andrés (la tienda) y el Seguimiento de ventas.
 """
 from datetime import timedelta
 from unittest.mock import patch

@@ -1,4 +1,4 @@
-"""Los montos que un mensaje de la Zona de Ataque dice CON su ITBMS (piezas puras, sin base de datos).
+"""Los montos que un mensaje del Seguimiento de ventas dice CON su ITBMS (piezas puras, sin base de datos).
 
 La guardia de salida de Juan (``/odoo/revisar``) solo deja pasar un monto si Odoo lo declara en ``precios_ok``. Hasta
 ahora Odoo declaraba solo los de la cotización o el apartado del caso, y un precio real del catálogo escrito a mano

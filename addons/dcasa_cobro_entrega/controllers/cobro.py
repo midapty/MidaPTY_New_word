@@ -82,7 +82,7 @@ def _no_encontrado(en_json):
     """La misma respuesta para todo lo que falle (no existe / no es tuyo / no hay cookie)."""
     if en_json:
         return _json(NO_ENCONTRADO, 404)
-    return request.make_response('Not Found', status=404, headers=_cabeceras(**{
+    return request.make_response('No encontrado', status=404, headers=_cabeceras(**{
         'Content-Type': 'text/plain; charset=utf-8'}))
 
 

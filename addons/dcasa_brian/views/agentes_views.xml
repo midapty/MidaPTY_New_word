@@ -329,7 +329,7 @@
                         <field name="vence"/>
                     </group>
                     <div class="o_ag_nota" role="note" invisible="tipo != 'zona'">
-                        <strong>Agente de la Zona de Ataque.</strong> Trabaja solo la cola de la Zona y solo por el
+                        <strong>Agente del Seguimiento de ventas.</strong> Trabaja solo la cola de la Zona y solo por el
                         WhatsApp de seguimiento (el QR). No tiene Caja ni Gerencia.
                     </div>
                     <div class="o_ag_nota" role="note" invisible="tipo != 'gerencia'">

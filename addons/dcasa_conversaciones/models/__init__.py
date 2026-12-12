@@ -16,7 +16,7 @@ from . import seguimiento_qr_caida, envio_conciliar
 from . import cliente_worker_panel, panel_juan, panel_reparto, telegram_consola
 # La serie día por día (o mes por mes) del Resumen, para el gráfico de barras (2026-12-11).
 from . import panel_serie
-# La guardia de salida y las tres versiones (Zona de Ataque, contrato C2 de docs/ZONA_DE_ATAQUE.md).
+# La guardia de salida y las tres versiones (Seguimiento de ventas, contrato C2 de docs/ZONA_DE_ATAQUE.md).
 from . import cliente_worker_revisar
 # Comentarios de Instagram y Facebook que atendió Juan (2026-11-12).
 from . import comentario

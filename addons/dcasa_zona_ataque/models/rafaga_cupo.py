@@ -93,7 +93,7 @@ class ZaCupo(models.Model):
                 self._liberar(hora, cantidad)
             transaccion.confirmar(self.env)
         except Exception:   # noqa: BLE001 — el error de verdad es el del envío, que quien llama vuelve a lanzar
-            _logger.exception('Zona de Ataque: no pude devolver el lugar de la hora %s tras un envío fallido; queda '
+            _logger.exception('Seguimiento de ventas: no pude devolver el lugar de la hora %s tras un envío fallido; queda '
                               'gastado.', hora)
 
     @api.private

@@ -1,4 +1,4 @@
-"""El envío masivo de la Zona de Ataque: la lista que arma Sofía cada mañana y que la persona aprueba ella sola.
+"""El envío masivo del Seguimiento de ventas: la lista que arma Sofía cada mañana y que la persona aprueba ella sola.
 
 Sofía arma, en la corrida de la mañana (``dcasa_sofia/models/manana.py``), un lote en BORRADOR por cada persona de la
 Zona con los casos de su cola que tocan hoy (ver ``_armar``): clientes a los que nadie les ha escrito todavía, a los
@@ -51,7 +51,7 @@ CASOS_POR_TANDA_DE_REVISION = 50
 
 class ZaLote(models.Model):
     _name = 'dcasa.za.lote'
-    _description = 'Envío masivo de la Zona de Ataque'
+    _description = 'Envío masivo del Seguimiento de ventas'
     _order = 'id desc'
 
     name = fields.Char('Envío', compute='_compute_name', store=True)
@@ -165,7 +165,7 @@ class ZaLote(models.Model):
             valores = self._valores_de(caso, orden, apartado)
             texto = Plantilla._armar(clave, valores, textos)
             if not texto:
-                _logger.warning('Zona de Ataque: no se pudo armar el mensaje del envío masivo del caso %s (%s).',
+                _logger.warning('Seguimiento de ventas: no se pudo armar el mensaje del envío masivo del caso %s (%s).',
                                 caso.id, clave)
                 continue
             referencia = apartado or orden

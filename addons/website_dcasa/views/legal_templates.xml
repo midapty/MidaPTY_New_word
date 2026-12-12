@@ -3,8 +3,9 @@
     <!-- Páginas legales.
          Texto provisional: lo revisa la asesoría legal de Tommalo antes de producción. Conserva la estructura de las
          plantillas de origen y describe lo que el sistema hace de verdad. No promete plazos, garantías ni condiciones
-         que Tommalo no haya fijado. Lo que Tommalo todavía no dio (RUC, dirección, correo, proveedor de inteligencia
-         artificial) dice PENDIENTE, a la vista: no se inventa. -->
+         que el negocio no haya fijado. Lo que la dueña todavía no escribió (RUC, dirección, correo, zonas de pago contra
+         entrega) NO se imprime: la frase o la línea se omite y no se inventa nada. Quien trabaja en el sistema ve, solo
+         él, un aviso con lo que falta (variable ``faltan``, ver controllers/main.py). -->
 
     <!-- El nombre de una plantilla que se dibuja como página sale en og:title y twitter:title («<nombre> | <sitio>»): sin
          marca, para que no diga la de otra empresa. -->
@@ -22,6 +23,11 @@
                 <section class="container o_dcasa_legal_cuerpo">
                     <div class="row">
                         <div class="col-lg-8 offset-lg-2">
+                            <p t-if="faltan" class="alert alert-warning o_dcasa_aviso_equipo" role="note">
+                                <strong>Aviso solo para el equipo (el cliente no lo ve):</strong> falta escribir en
+                                Ajustes › Empresas: <t t-out="', '.join(faltan)"/>. Mientras no esté, esa frase no se
+                                muestra en esta página.
+                            </p>
                             <p class="o_dcasa_muted">Última actualización: <t t-out="actualizado"/></p>
                             <t t-call="{{ cuerpo }}"/>
                         </div>
@@ -37,7 +43,8 @@
         <!-- Texto provisional: lo revisa la asesoría legal de Tommalo. -->
 
             <h2>Quiénes somos</h2>
-            <p><t t-out="website.name"/>, RUC PENDIENTE, dirección PENDIENTE. Correo: PENDIENTE.
+            <p><t t-out="website.name"/><t t-if="ruc">, RUC <t t-out="ruc"/></t><t t-if="direccion">, <t t-out="direccion"/></t>.
+                <t t-if="correo">Correo: <a t-att-href="'mailto:' + correo" t-out="correo"/>.</t>
                 Tratamos tus datos conforme a la Ley 81 de 2019 de Protección de Datos Personales de Panamá.</p>
 
             <h2>Qué datos guardamos</h2>
@@ -77,10 +84,6 @@
                 cotizaciones, buscar productos, ordenar el catálogo y leer documentos. Para eso, el contenido
                 que el equipo le pide revisar (por ejemplo, una conversación o una cotización con tu nombre)
                 se envía a un proveedor de inteligencia artificial.</p>
-            <ul>
-                <li>Proveedor de inteligencia artificial y si puede usar ese contenido para entrenar sus modelos:
-                    PENDIENTE (lo decide <t t-out="website.name"/>).</li>
-            </ul>
             <p>Tu ubicación exacta (el punto en el mapa) no pasa por la inteligencia artificial: Juan solo recibe la
                 zona y el precio del envío. Lo que le escribes, como tu número de casa o tus indicaciones, sí pasa,
                 igual que el resto de la conversación.</p>
@@ -91,7 +94,6 @@
             <ul>
                 <li><strong>Cloudflare</strong>: aloja el sitio, el sistema y sus respaldos, y pasa a texto las notas de voz
                     y lee las fotos que nos envías.</li>
-                <li><strong>Proveedor de inteligencia artificial</strong>: PENDIENTE (lo decide <t t-out="website.name"/>), como se explica arriba.</li>
                 <li><strong>WhatsApp</strong> (de Meta): cuando nos escribes por ahí.</li>
                 <li><strong>Google</strong> (Google Maps y Waze): muestra el mapa cuando marcas tu casa, pone el nombre de
                     la calle a tu punto y le da la ruta al motorizado.</li>
@@ -107,8 +109,8 @@
             <h2>Tus derechos</h2>
             <p>Puedes pedirnos <strong>acceso</strong> a tus datos, <strong>corregirlos</strong>,
                 <strong>borrarlos</strong> (cancelación), <strong>oponerte</strong> a un uso (por ejemplo, la
-                inteligencia artificial) y llevártelos (<strong>portabilidad</strong>). Escríbenos al correo
-                PENDIENTE o por
+                inteligencia artificial) y llevártelos (<strong>portabilidad</strong>). Escríbenos <t t-if="correo">al correo
+                <a t-att-href="'mailto:' + correo" t-out="correo"/> o </t>por
                 <a href="/whatsapp" target="_blank" rel="noopener nofollow">WhatsApp</a>. Si no quedas conforme, puedes
                 acudir a la Autoridad Nacional de Transparencia y Acceso a la Información (ANTAI).</p>
 
@@ -137,7 +139,7 @@
                 <p><strong>A quién y dónde.</strong> A Meta Platforms, fuera de Panamá (Estados Unidos).</p>
                 <p><strong>Base.</strong> Tu consentimiento, con fecha registrada.</p>
                 <p><strong>Cómo retirarlo.</strong> En «Preferencias de cookies», en el pie de página; en la tienda, o
-                    escribiendo al correo PENDIENTE o por <a href="/whatsapp" target="_blank" rel="noopener nofollow">WhatsApp</a>. Ahí mismo ejerces tus
+                    escribiéndonos <t t-if="correo">al correo <a t-att-href="'mailto:' + correo" t-out="correo"/> o </t>por <a href="/whatsapp" target="_blank" rel="noopener nofollow">WhatsApp</a>. Ahí mismo ejerces tus
                     derechos de acceso, rectificación, cancelación, oposición y portabilidad.</p>
                 <p><strong>Conservación.</strong> Los datos técnicos se guardan en nuestro sistema solo hasta enviarlos, y
                     como máximo 30 días.</p>
@@ -161,8 +163,8 @@
                     Google tiene servidores).</p>
                 <p><strong>Base.</strong> Tu consentimiento: sin aceptar el aviso de cookies, la etiqueta de Google ni
                     se descarga.</p>
-                <p><strong>Cómo retirarlo.</strong> En «Preferencias de cookies», en el pie de página, o escribiendo al
-                    correo PENDIENTE o por <a href="/whatsapp" target="_blank" rel="noopener nofollow">WhatsApp</a>. Ahí mismo ejerces tus derechos de
+                <p><strong>Cómo retirarlo.</strong> En «Preferencias de cookies», en el pie de página, o escribiéndonos
+                    <t t-if="correo">al correo <a t-att-href="'mailto:' + correo" t-out="correo"/> o </t>por <a href="/whatsapp" target="_blank" rel="noopener nofollow">WhatsApp</a>. Ahí mismo ejerces tus derechos de
                     acceso, rectificación, cancelación, oposición y portabilidad.</p>
             </div>
 
@@ -174,7 +176,7 @@
         <!-- Texto provisional: lo revisa la asesoría legal de Tommalo. -->
 
             <h2>Quiénes somos</h2>
-            <p>Este sitio es de <t t-out="website.name"/>, RUC PENDIENTE, dirección PENDIENTE.</p>
+            <p>Este sitio es de <t t-out="website.name"/><t t-if="ruc">, RUC <t t-out="ruc"/></t><t t-if="direccion">, <t t-out="direccion"/></t>.</p>
 
             <h2>Precios</h2>
             <p>Los precios del sitio están en dólares y <strong>no incluyen el ITBMS</strong>: se muestran como
@@ -192,8 +194,7 @@
             <p><strong>Pago contra entrega.</strong> Si tu pedido va a domicilio y nos diste tu ubicación de entrega,
                 puedes elegir pagar al recibirlo. Tu pedido queda apartado y una persona de <t t-out="website.name"/> lo confirma contigo
                 por WhatsApp antes de entregarlo; el pago se hace a quien te lo entrega y queda registrado por el equipo.
-                Si no recibes el pedido, se anula y no se te cobra. En qué zonas, hasta qué monto, quién entrega y cobra
-                y cómo se paga: PENDIENTE (lo decide <t t-out="website.name"/>).</p>
+                Si no recibes el pedido, se anula y no se te cobra.</p>
 
             <h2>Programa Socios <t t-out="website.name"/></h2>
             <p>Sus reglas están en <a href="/socios/terminos">términos del programa Socios</a>.</p>

@@ -1,4 +1,4 @@
-// Zona de Ataque — la pantalla de trabajo. Marca D'CASA: sistema plano (sin degradados ni sombras dramáticas), azul
+// Seguimiento de ventas — la pantalla de trabajo. Marca MidaPTY: sistema plano (sin degradados ni sombras dramáticas), azul
 // #0F1E3D como ACENTO (botones primarios, el chip de identidad, un borde, un número) y no como superficie, el amarillo
 // #FED00F SOLO sobre azul (nunca toca el blanco), Anton en los títulos, Oswald en lo que destaca e Inter en el cuerpo.
 // Tarjetas blancas con borde fino sobre el hueso de la marca. Los colores, radios y espacios son las variables `--za-*` de
@@ -120,11 +120,14 @@
             align-self: end;
             min-width: 0;
             font-family: var(--za-f-titulo);
-            font-size: 1.5rem;
+            font-size: 1.25rem;
             font-weight: 400;
             line-height: 1.1;
             letter-spacing: 0.02em;
             text-transform: uppercase;
+            white-space: nowrap;    // «Seguimiento de ventas» es más largo que el nombre de antes: una sola línea
+            overflow: hidden;
+            text-overflow: ellipsis;
             color: var(--za-marino);
         }
 

@@ -67,7 +67,7 @@ class TestBrianMCP(HttpCase):
         self.assertTrue(respuesta.headers.get('Mcp-Session-Id'))
         resultado = respuesta.json()['result']
         self.assertEqual(resultado['protocolVersion'], '2025-06-18')
-        self.assertEqual(resultado['serverInfo']['name'], 'brian-dcasa')
+        self.assertEqual(resultado['serverInfo']['name'], 'brian')
         self.assertEqual(resultado['capabilities'], {'tools': {'listChanged': False}})
         self.assertIn('español', resultado['instructions'])
         # Versión desconocida: el servidor propone la suya.

@@ -231,7 +231,7 @@ class TestPagoUnicoIgualADosPagos(DineroCase):
         _p, _caso, _orden, factura = self.vender('Aviso Calculado', '61040024')
         self.cobra_caja(factura)
         self.Atribucion._cron_medicion()
-        textos = [texto for _chat, texto in enviados if 'Venta de la Zona de Ataque' in texto]
+        textos = [texto for _chat, texto in enviados if 'Venta del Seguimiento de ventas' in texto]
         self.assertEqual(len(textos), 1)
         self.assertIn('Comisión de la Zona: $7.50', textos[0])
 

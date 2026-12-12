@@ -1,4 +1,4 @@
-"""Zona de Ataque, contrato C2 (docs/ZONA_DE_ATAQUE.md): el cliente de Odoo hacia ``POST /odoo/revisar`` (la guardia de
+"""Seguimiento de ventas, contrato C2 (docs/ZONA_DE_ATAQUE.md): el cliente de Odoo hacia ``POST /odoo/revisar`` (la guardia de
 salida de Juan, que FALLA CERRADO) y hacia ``POST /odoo/sugerir`` con ``versiones: true`` (tres versiones del mensaje).
 
 El Worker es el doble de siempre (``configurar_worker``: parche de ``requests.request``)."""

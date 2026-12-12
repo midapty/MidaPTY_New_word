@@ -263,7 +263,7 @@ class SaleOrder(models.Model):
     def set_delivery_line(self, carrier, amount):
         # «Agregar envío» / «Actualizar costo» del panel: con el precio del punto, la línea queda como la del sistema
         # (con su lugar y la promoción de hoy), igual que en la web (auditoría 1: quedaba sin promoción y «de persona»).
-        # Con el envío que pone ``_dcasa_envio_poner`` (Juan, Andrés, la Zona de Ataque) no: lo marca con el lugar que
+        # Con el envío que pone ``_dcasa_envio_poner`` (Juan, Andrés, el Seguimiento de ventas) no: lo marca con el lugar que
         # se pidió y le suma la promoción ese método (``test_envio_con_casa_marcada``).
         resultado = super().set_delivery_line(carrier, amount)
         if carrier and carrier.dcasa_por_cotizar and self.env.context.get(PONIENDO_ENVIO) is not PONIENDO:

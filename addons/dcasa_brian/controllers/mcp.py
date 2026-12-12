@@ -261,7 +261,7 @@ class BrianMCP(http.Controller):
         return {
             'protocolVersion': pedida if pedida in VERSIONES else VERSION_ACTUAL,
             'capabilities': {'tools': {'listChanged': False}},
-            'serverInfo': {'name': 'brian-dcasa', 'title': "Brian", 'version': '19.0.1.0.0'},
+            'serverInfo': {'name': 'brian', 'title': "Brian", 'version': '19.0.1.0.0'},
             'instructions': INSTRUCCIONES,
         }
 
@@ -330,7 +330,7 @@ class BrianMCP(http.Controller):
             aviso = self._avisar_telegram(resultado)
             if request.env.user._brian_es_agente():
                 donde = 'en el panel de Odoo' + (' (ya le avisamos por Telegram a quien confirma)' if aviso else '')
-                quien = 'Una persona de la Zona de Ataque, de Gerencia o un administrador (tú no puedes)'
+                quien = 'Una persona del Seguimiento de ventas, de Gerencia o un administrador (tú no puedes)'
             else:
                 donde = 'en Telegram (te llegó el aviso) o en el panel' if aviso else 'en el panel de Odoo'
                 quien = 'Una persona'

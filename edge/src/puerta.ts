@@ -19,6 +19,8 @@
  * se comporta exactamente como antes.
  */
 
+import { respuestaNoEncontrada } from "./paginas_error";
+
 /** Cookie de la puerta. `__Host-`: solo HTTPS, sin dominio, ruta `/`. */
 export const NOMBRE_COOKIE = "__Host-tienda_puerta";
 /** Cabecera hacia Odoo. El borde SIEMPRE la borra de lo que manda el visitante. */
@@ -576,8 +578,8 @@ export function esPanel(rutaNormalizada: string): boolean {
 }
 
 /** 404 igual al de una página que no existe: la ruta de la entrada no se delata. */
-export function respuestaNoExiste(): Response {
-  return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+export function respuestaNoExiste(request?: Request | null, env?: { NEGOCIO_NOMBRE?: string } | null): Response {
+  return respuestaNoEncontrada(request, env);
 }
 
 export interface PasoPorLaPuerta {

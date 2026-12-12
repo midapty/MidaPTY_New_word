@@ -158,7 +158,7 @@
         </xpath>
         <xpath expr="//span[@t-field='website.logo']" position="after">
             <img t-else="" class="o_dcasa_marca o_dcasa_logo_img" src="/website_dcasa/static/src/img/logo-principal.svg"
-                 width="178" height="40" t-att-alt="website.name" decoding="async"/>
+                 width="178" height="40" t-att-alt="website.name" decoding="async" loading="eager"/>
         </xpath>
     </template>
 

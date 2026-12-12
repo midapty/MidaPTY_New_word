@@ -40,5 +40,5 @@ class ZaProtegido(models.AbstractModel):
     def write(self, vals):
         if not self._za_escribe_el_sistema() and any(campo in vals for campo in self._za_protegidos):
             raise AccessError(self.env._(
-                'Eso lo pone el sistema de la Zona de Ataque: no se cambia a mano.'))
+                'Eso lo pone el sistema del Seguimiento de ventas: no se cambia a mano.'))
         return super().write(vals)

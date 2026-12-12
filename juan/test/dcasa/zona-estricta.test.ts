@@ -1,5 +1,5 @@
 /**
- * Las reglas ESTRICTAS de la guardia de salida (revisión adversarial de la Zona de Ataque, hallazgo A4): lo que un AGENTE (o una persona) escribe y lo
+ * Las reglas ESTRICTAS de la guardia de salida (revisión adversarial del Seguimiento de ventas, hallazgo A4): lo que un AGENTE (o una persona) escribe y lo
  * que Juan contesta en modo Zona no puede traer descuentos, entregas, existencias, urgencia, apartados ni pagos «con otras palabras», enlaces o datos
  * de pago ajenos, pedirle al cliente su clave, hablar de la competencia ni dejar marcadores sin completar.
  *

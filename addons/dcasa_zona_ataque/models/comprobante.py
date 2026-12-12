@@ -1,7 +1,7 @@
 """El comprobante de pago que mandó un cliente de la Zona por el chat (docs/ZONA_DE_ATAQUE.md, «Comprobantes»).
 
 La persona de la Zona NO confirma pagos: cuando el cliente manda el comprobante por el QR, la persona lo manda a Caja
-(``za_enviar_comprobante_a_caja``, en ``cierre_api.py``), que lo ve en CRM › Zona de Ataque › Comprobantes (o en
+(``za_enviar_comprobante_a_caja``, en ``cierre_api.py``), que lo ve en CRM › Seguimiento de ventas › Comprobantes (o en
 Facturación › Clientes) con la imagen al lado del pedido y el monto esperado, y lo VALIDA (registra el pago con lo que
 Caja ya usa) o lo RECHAZA con su motivo. Un agente de IA solo deja su propuesta: «cuadra» o «no cuadra», con una nota.
 
@@ -198,7 +198,7 @@ class ZaComprobante(models.Model):
     def _exigir_caja(self):
         if not self.env.su and not es_caja(self.env.user):
             raise AccessError(self.env._(
-                'Solo Caja valida o rechaza un comprobante. La Zona de Ataque no confirma pagos: pídele a Caja.'))
+                'Solo Caja valida o rechaza un comprobante. El Seguimiento de ventas no confirma pagos: pídele a Caja.'))
         # Revisión de dinero B2: quien lo mandó a Caja no lo valida ni lo rechaza, aunque también tenga Caja.
         if not self.env.su and self.env.user in self.sudo().enviado_por:
             raise AccessError(self.env._(
@@ -277,7 +277,7 @@ class ZaComprobante(models.Model):
                 if aviso:
                     caso._za_avisar_a(caso.persona_id or self.env['res.users']._za_personas()[:1], aviso)
         except Exception:   # noqa: BLE001 — el aviso es un extra: lo que Caja hizo ya quedó
-            _logger.exception('Zona de Ataque: no se pudo dejar dicho lo del comprobante %s', self.id)
+            _logger.exception('Seguimiento de ventas: no se pudo dejar dicho lo del comprobante %s', self.id)
 
     @api.private
     def _proponer(self, cuadra, nota, usuario):

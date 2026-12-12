@@ -595,7 +595,7 @@ export class DcasaCuartoCompartir extends Interaction {
     async willStart() {
         try {
             const blob = await (await fetch(this.el.dataset.imagen, { credentials: "same-origin" })).blob();
-            this.archivo = new File([blob], "mi-cuarto-dcasa.jpg", { type: blob.type || "image/jpeg" });
+            this.archivo = new File([blob], "mi-cuarto.jpg", { type: blob.type || "image/jpeg" });
         } catch {
             this.archivo = null;
         }

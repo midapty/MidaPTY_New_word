@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Envíos › Entregas de los choferes: qué pedidos están disponibles, quién lleva cada uno y cómo salió. Gerencia y la
-         persona de la Zona de Ataque asignan, sueltan y vuelven a ofrecer; los demás miran. Nadie edita el estado a mano:
+         persona del Seguimiento de ventas asignan, sueltan y vuelven a ofrecer; los demás miran. Nadie edita el estado a mano:
          todo cambio queda en el libro de la entrega. -->
 
     <record id="vista_chofer_entrega_lista" model="ir.ui.view">

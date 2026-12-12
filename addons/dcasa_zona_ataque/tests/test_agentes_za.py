@@ -1,4 +1,4 @@
-"""Los agentes de IA de la Zona de Ataque (docs/ZONA_DE_ATAQUE.md, «Agentes de IA»): quién ve qué herramientas y lo
+"""Los agentes de IA del Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md, «Agentes de IA»): quién ve qué herramientas y lo
 que se les cierra SIEMPRE: descuento sobre el tope de la Zona, precios a mano, clientes que Sofía no pasó, confirmar
 ventas y pagos, y escribir con la Zona pausada."""
 from datetime import timedelta
@@ -52,7 +52,7 @@ class TestComoEstanDeclaradas(AgenteZaCase):
                          ('construccion', 'ventas', ['conversacion_id', 'texto'], True, True))
         self.assertEqual(set(ficha['parametros']), {'conversacion_id', 'texto', 'programar_para'})
         self.assertEqual(ficha['grupos'], (('sales_team.group_sale_manager', 'base.group_system'),))
-        self.assertIn('Zona de Ataque', ficha['descripcion'])
+        self.assertIn('Seguimiento de ventas', ficha['descripcion'])
 
 
 @tagged('post_install', '-at_install')

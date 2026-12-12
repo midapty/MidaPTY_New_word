@@ -50,11 +50,27 @@ def _sin_disponibilidad(datos):
     return datos
 
 
+def datos_legales_de_la_empresa(env, website):
+    """RUC, dirección y correo que la dueña escribió en la empresa (``ruc``, ``direccion``, ``correo``). Lo que no
+    escribió queda vacío y la página omite esa frase: nada de «PENDIENTE» frente al cliente ni datos inventados.
+    ``faltan``: lo que falta, solo si quien mira es del equipo (un usuario interno); al cliente le sale vacío."""
+    empresa = website.company_id if website else env.company
+    ruc = (empresa.vat or '').strip()
+    direccion = ', '.join(p.strip() for p in (empresa.street, empresa.street2, empresa.city) if p and p.strip())
+    correo = (empresa.email or '').strip()
+    faltan = []
+    if env.user._is_internal():
+        faltan = [etiqueta for etiqueta, valor in (('RUC', ruc), ('dirección', direccion), ('correo', correo))
+                  if not valor]
+    return {'ruc': ruc, 'direccion': direccion, 'correo': correo, 'faltan': faltan}
+
+
 def _pagina_legal(ruta):
     """Los datos de una página legal, con el nombre del negocio (el del sitio) en su descripción."""
     pagina = dict(PAGINAS_LEGALES[ruta])
     negocio = nombre_del_negocio(request.env, request.website) or 'el negocio'
     pagina['descripcion'] = pagina['descripcion'].format(negocio=negocio)
+    pagina.update(datos_legales_de_la_empresa(request.env, request.website))
     return pagina
 
 

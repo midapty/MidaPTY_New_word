@@ -429,7 +429,7 @@ class BrianHerramientasVentas(models.AbstractModel):
             'periodo': c.PARAM_PERIODO,
             'origen': {'type': 'string', 'enum': ['chatbot', 'web', 'zona', 'vendedora'],
                        'description': 'Opcional: chatbot (la armó Juan), web (tienda en línea), zona (la armó el '
-                                      'agente de la Zona de Ataque) o vendedora.'},
+                                      'agente del Seguimiento de ventas) o vendedora.'},
             'limite': c.PARAM_LIMITE,
         },
         nivel='lectura', categoria='ventas', grupos=VENDEDOR,

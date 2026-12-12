@@ -4,7 +4,7 @@
          envío masivo que todavía tienen su plantilla. Un cliente que falle no frena a los demás; si Juan está apagado o
          falla seguido, la vuelta se detiene y lo que falta sale con la plantilla de respaldo. -->
     <record id="ir_cron_za_redactar_lote" model="ir.cron">
-        <field name="name">Zona de Ataque: la IA redacta los mensajes del envío masivo</field>
+        <field name="name">Seguimiento de ventas: la IA redacta los mensajes del envío masivo</field>
         <field name="model_id" ref="model_dcasa_za_lote_linea"/>
         <field name="state">code</field>
         <field name="code">model._cron_redactar_con_ia()</field>

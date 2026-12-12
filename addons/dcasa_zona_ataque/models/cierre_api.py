@@ -118,7 +118,7 @@ class ZaCasoCierre(models.Model):
         env = caso.env
         Conversacion = env['dcasa.conversacion']
         if env['dcasa.za.ajustes'].obtener().pausada:
-            raise UserError(env._('La Zona de Ataque está pausada (botón rojo): nada se envía hasta que Gerencia la '
+            raise UserError(env._('El Seguimiento de ventas está pausada (botón rojo): nada se envía hasta que Gerencia la '
                                   'reanude.'))
         caso._za_exigir_turno(usuario)
         chat = caso.conversacion_id
@@ -447,7 +447,7 @@ class ZaCasoCierre(models.Model):
         if not resultado['ya_estaba']:
             caso = self._za_como(self._za_caso_para(caso_id), usuario, brian_accion)
             factura.with_env(caso.env).message_post(
-                body=self.env._('Enviada por el WhatsApp de seguimiento (QR) por %s, desde la Zona de Ataque.',
+                body=self.env._('Enviada por el WhatsApp de seguimiento (QR) por %s, desde el Seguimiento de ventas.',
                                 usuario.name), subtype_xmlid='mail.mt_note')
         return {**resultado, 'factura': {'id': factura.id, 'numero': factura.name}}
 
@@ -530,7 +530,7 @@ class ZaCasoCierre(models.Model):
         orden = comprobante.sudo().orden_id
         texto = self.env._(
             '💵 Comprobante por validar: %(cliente)s, pedido %(orden)s, esperado $%(monto)s. Ábrelo en Facturación › '
-            'Clientes › Comprobantes de la Zona.', cliente=self.partner_id.display_name, orden=orden.name,
+            'Clientes › Comprobantes del seguimiento.', cliente=self.partner_id.display_name, orden=orden.name,
             monto=f'{comprobante.sudo().monto_esperado:,.2f}')
         enviados = self._za_avisar_a(cajas, texto)
         if enviados:
@@ -543,9 +543,9 @@ class ZaCasoCierre(models.Model):
                         'mail.mail_activity_data_todo', user_id=caja.id, summary=self.env._(
                             'Validar el comprobante de %s', self.partner_id.display_name)[:200],
                         note=self.env._('La Zona mandó un comprobante de pago: míralo en Facturación › Clientes › '
-                                        'Comprobantes de la Zona.'))
+                                        'Comprobantes del seguimiento.'))
         except Exception:   # noqa: BLE001 — el aviso es un extra
-            _logger.warning('Zona de Ataque: no se pudo dejar la tarea para Caja.', exc_info=True)
+            _logger.warning('Seguimiento de ventas: no se pudo dejar la tarea para Caja.', exc_info=True)
         return 0
 
     @api.model

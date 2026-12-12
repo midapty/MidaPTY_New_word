@@ -104,7 +104,7 @@ class ZaCasoCierre(models.Model):
                     Enlace._enviar(chat_id, texto)
                     enviados += 1
             except Exception:   # noqa: BLE001
-                _logger.warning('Zona de Ataque: no se pudo avisar por Telegram.', exc_info=True)
+                _logger.warning('Seguimiento de ventas: no se pudo avisar por Telegram.', exc_info=True)
         return enviados
 
     def _za_avisar_despues(self, usuarios, texto):
@@ -125,9 +125,9 @@ class ZaCasoCierre(models.Model):
                         try:
                             Enlace._enviar(chat_id, texto)
                         except Exception:   # noqa: BLE001 — un aviso que falla no afecta nada
-                            _logger.warning('Zona de Ataque: no se pudo avisar por Telegram.', exc_info=True)
+                            _logger.warning('Seguimiento de ventas: no se pudo avisar por Telegram.', exc_info=True)
             except Exception:   # noqa: BLE001
-                _logger.warning('Zona de Ataque: no se pudieron mandar los avisos de Telegram.', exc_info=True)
+                _logger.warning('Seguimiento de ventas: no se pudieron mandar los avisos de Telegram.', exc_info=True)
         self.env.cr.postcommit.add(mandar)
         return len(chats)
 
@@ -233,7 +233,7 @@ class ZaCasoCierre(models.Model):
             except (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
                 raise
             except Exception:   # noqa: BLE001 — una venta rara no frena a las demás
-                _logger.exception('Zona de Ataque: no se pudo reintentar la entrega de la venta %s', orden.id)
+                _logger.exception('Seguimiento de ventas: no se pudo reintentar la entrega de la venta %s', orden.id)
         return devueltas
 
     # ------------------------------------------------------------------
@@ -251,7 +251,7 @@ class ZaCasoCierre(models.Model):
         except (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
             raise
         except Exception:   # noqa: BLE001 — la entrega no puede deshacer el cierre ni el pago
-            _logger.exception('Zona de Ataque: no se pudo dar la entrega de la venta %s', orden.id)
+            _logger.exception('Seguimiento de ventas: no se pudo dar la entrega de la venta %s', orden.id)
             if primera_vez:
                 self._za_avisar_sin_entrega(orden)
             return self.env['res.users']
@@ -333,7 +333,7 @@ class ZaCasoCierre(models.Model):
         orden.with_context(mail_activity_quick_update=True).activity_schedule(
             'mail.mail_activity_data_todo', user_id=vendedora.id,
             summary=self.env._('Coordinar la entrega de %s', cliente)[:200],
-            note=self.env._('La Zona de Ataque cerró esta venta y Caja confirmó el pago. Coordina la entrega con el '
+            note=self.env._('El Seguimiento de ventas cerró esta venta y Caja confirmó el pago. Coordina la entrega con el '
                             'cliente.'))
         caso._za_avisar_despues(vendedora, self.env._(
             '📦 Te tocó la entrega de %(cliente)s (%(orden)s). Caja ya confirmó el pago: coordina con el cliente '

@@ -32,7 +32,7 @@ LLAVE_DE_NUMERACION = 731_900_377
 
 class ZaComisionReglas(models.Model):
     _name = 'dcasa.za.comision.reglas'
-    _description = 'Versión de las cifras de la comisión de la Zona de Ataque'
+    _description = 'Versión de las cifras de la comisión del Seguimiento de ventas'
     _order = 'vigente_desde desc, numero desc'
     _rec_name = 'nombre'
 
@@ -148,7 +148,7 @@ class ZaComisionReglas(models.Model):
         try:
             version = self._vigentes(ahora)
         except Exception:   # noqa: BLE001 — una venta no se frena por no poder leer una cifra
-            _logger.exception('Zona de Ataque: no se pudieron leer las cifras de la comisión.')
+            _logger.exception('Seguimiento de ventas: no se pudieron leer las cifras de la comisión.')
             version = self.browse()
         return {'numero': version.numero or 0, 'comision_pct': version.comision_pct or 0.0,
                 'reparto_pct': version.reparto_pct or 0.0, 'bono_pct': version.bono_pct or 0.0,

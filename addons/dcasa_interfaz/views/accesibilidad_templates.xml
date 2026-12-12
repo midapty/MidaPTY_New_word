@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Accesibilidad del panel (WCAG 1.4.4 y 3.1.1, auditoría 2026-12-12):
+         · el panel no bloquea el zoom: sin «user-scalable=no» en la etiqueta viewport (una persona con baja visión puede
+           ampliar la pantalla del celular);
+         · <html> lleva su idioma (lang), para que el lector de pantalla lea en español y no en inglés. -->
+    <template id="webclient_accesible_dcasa" inherit_id="web.webclient_bootstrap" name="dcasa: zoom e idioma del panel">
+        <xpath expr="//meta[@name='viewport']" position="attributes">
+            <attribute name="content">width=device-width, initial-scale=1</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='web.layout']" position="inside">
+            <t t-set="html_data" t-value="{'lang': (request.env.lang or 'es').replace('_', '-')}"/>
+        </xpath>
+    </template>
+</odoo>

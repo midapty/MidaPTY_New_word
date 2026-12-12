@@ -1,4 +1,4 @@
-"""Las herramientas MCP del CIERRE de ventas de la Zona de Ataque (``POST /brian/mcp``).
+"""Las herramientas MCP del CIERRE de ventas del Seguimiento de ventas (``POST /brian/mcp``).
 
 Son la cara MCP de la API del cierre (``cotizacion_api.py``, ``cierre_api.py``, ``comprobante.py``): NO duplican lógica;
 cada una llama al método ``_za_*`` que ya tiene su rol, el candado de turno, el botón rojo, el tope de descuento de la

@@ -73,7 +73,7 @@
                 </table>
             </div>
             <p class="o_dcj_p_nota">* Cada cliente y cada conversación cuenta una sola vez en el periodo, aunque haya escrito varios días: el total no es la suma de los días.</p>
-            <p class="o_dcj_p_nota">Lo facturado son facturas pagadas, sin ITBMS, por el día de la factura (el asistente: clientes que hablaron con él en los <t t-out="serie.ventana_dias"/> días antes de la factura, o una cotización que armó él).<t t-if="serie.zona_visible"> La Zona de Ataque cuenta lo cobrado de sus ventas, con las devoluciones restadas, el día en que se terminó de pagar. Una misma venta puede ser del asistente y de la Zona a la vez: esas dos columnas no se suman.</t> Los días son de Panamá y los días sin movimiento se ven en cero.<t t-if="serie.agrupado === 'mes'"> Como el periodo pasa de <t t-out="serie.dias_en_barras"/> días, cada barra es un mes.</t></p>
+            <p class="o_dcj_p_nota">Lo facturado son facturas pagadas, sin ITBMS, por el día de la factura (el asistente: clientes que hablaron con él en los <t t-out="serie.ventana_dias"/> días antes de la factura, o una cotización que armó él).<t t-if="serie.zona_visible"> El Seguimiento de ventas cuenta lo cobrado de sus ventas, con las devoluciones restadas, el día en que se terminó de pagar. Una misma venta puede ser del asistente y de la Zona a la vez: esas dos columnas no se suman.</t> Los días son de Panamá y los días sin movimiento se ven en cero.<t t-if="serie.agrupado === 'mes'"> Como el periodo pasa de <t t-out="serie.dias_en_barras"/> días, cada barra es un mes.</t></p>
         </section>
     </t>
 </templates>

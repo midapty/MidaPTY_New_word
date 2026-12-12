@@ -1,5 +1,5 @@
 /**
- * Ayudas PURAS de la pantalla de resultados de la Zona de Ataque (sin Odoo ni OWL): los periodos que se eligen con un toque,
+ * Ayudas PURAS de la pantalla de resultados del Seguimiento de ventas (sin Odoo ni OWL): los periodos que se eligen con un toque,
  * cómo se escriben los dólares y los porcentajes y el ancho de las barras. Todos los días son de Panamá (UTC-5 todo el año).
  *
  * El servidor decide cada cifra (``za_resultados``); aquí solo se muestran.

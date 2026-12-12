@@ -38,7 +38,7 @@ class ZaAtribucionComision(models.Model):
                 with self.env.cr.savepoint():
                     venta._calcular_comision()
             except Exception:   # noqa: BLE001 — una comisión nunca hace fallar una venta
-                _logger.exception('Zona de Ataque: no se pudo calcular la comisión de la venta atribuida %s', venta.id)
+                _logger.exception('Seguimiento de ventas: no se pudo calcular la comisión de la venta atribuida %s', venta.id)
 
     def _calcular_comision(self):
         """La comisión por primera vez: busca las cifras de ese día, las congela en la venta y asienta lo que toca."""
@@ -156,5 +156,5 @@ class ZaAtribucionComision(models.Model):
                 with self.env.cr.savepoint():
                     hechas += 1 if venta._calcular_comision() else 0
             except Exception:   # noqa: BLE001
-                _logger.exception('Zona de Ataque: sigue sin poder calcularse la venta atribuida %s', venta.id)
+                _logger.exception('Seguimiento de ventas: sigue sin poder calcularse la venta atribuida %s', venta.id)
         return hechas

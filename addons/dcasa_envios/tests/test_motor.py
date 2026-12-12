@@ -1,6 +1,6 @@
 """El motor de envíos, sin base de datos: da lo mismo que el JavaScript del HTML de la propuesta.
 
-Los esperados (``datos/esperados_motor.json``) salieron de correr el JavaScript del propio ``envios-dcasa.html`` en node
+Los esperados (``datos/esperados_motor.json``) salieron de correr el JavaScript del propio el .html de la calculadora de envíos en node
 sobre el fixture sintético (``node scripts/envios/paridad.mjs``, ver docs/ENVIOS.md): las búsquedas (los primeros 10
 lugares, el total y las sugerencias), cada tarjeta (chips, zona, precio, desglose, ruta y texto para el cliente), una
 tabla de km → precio con 8 tarifas distintas, los tramos y los textos de la regla."""

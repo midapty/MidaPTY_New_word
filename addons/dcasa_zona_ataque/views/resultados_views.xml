@@ -222,12 +222,12 @@
 
     <!-- La pantalla de resultados de Gerencia (OWL: static/src/resultados) -->
     <record id="accion_za_resultados" model="ir.actions.client">
-        <field name="name">Resultados de la Zona de Ataque</field>
+        <field name="name">Resultados del Seguimiento de ventas</field>
         <field name="tag">dcasa_zona_ataque.resultados</field>
         <field name="path">zona-de-ataque-resultados</field>
     </record>
 
-    <!-- CRM › Zona de Ataque › Resultados (solo Gerencia y administración). Con un hijo, «Zona de Ataque» pasa a ser un menú
+    <!-- CRM › Seguimiento de ventas › Resultados (solo Gerencia y administración). Con un hijo, «Seguimiento de ventas» pasa a ser un menú
          desplegable: «Trabajo» deja a la persona de la Zona y a Gerencia la misma puerta de siempre (la pantalla de
          trabajo). -->
     <menuitem id="menu_za_trabajo" name="Trabajo" parent="dcasa_zona_ataque.menu_za" sequence="1"

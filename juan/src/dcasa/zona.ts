@@ -1,6 +1,6 @@
-// Juan en modo Zona de Ataque (docs/ZONA_DE_ATAQUE.md, contrato C1).
+// Juan en modo Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md, contrato C1).
 //
-// La Zona de Ataque es el equipo que se dedica a cerrar ventas por el WhatsApp de seguimiento. Cuando una conversación es de un caso abierto
+// El Seguimiento de ventas es el equipo que se dedica a cerrar ventas por el WhatsApp de seguimiento. Cuando una conversación es de un caso abierto
 // de la Zona, Odoo (`_estado_para_worker`) agrega la llave `zona` a lo que le dice al Worker:
 //
 //   "zona": { "activo": true, "firma": "Hillary", "descuento_max_pct": 5.0, "puede_confirmar_pagos": false,
@@ -160,8 +160,8 @@ export function lineasDeZonaParaElChat(d: DatosDeZonaEnElChat): string {
     ? "Ya alguien del equipo se presentó antes en esta conversación: no te vuelvas a presentar ni a saludar con otro «hola»; ve directo a ayudar con lo que escribió la persona."
     : `Todavía nadie se presentó en esta conversación: empieza tu mensaje con «${d.saludo}, ${presentacionDeZona(d.zona, marca)}.» y sigue con lo que escribió la persona. Esa frase es lo único que dices de quién escribe.`;
   const cabecera = d.paraBorrador
-    ? `MODO ZONA DE ATAQUE: el mensaje lo enviará una persona (o un agente) de la Zona de Ataque, el seguimiento y cierre de ventas de ${marca}, con el nombre de la vendedora original. Valen las reglas de <modo_zona> y lo que sigue; en lo que choquen con lo anterior, mandan estas.`
-    : "MODO ZONA DE ATAQUE: este chat es de seguimiento y cierre de ventas. Valen las reglas de <modo_zona> y lo que sigue; en lo que choquen con lo anterior, mandan estas.";
+    ? `MODO SEGUIMIENTO DE VENTAS: el mensaje lo enviará una persona (o un agente) del Seguimiento de ventas, el seguimiento y cierre de ventas de ${marca}, con el nombre de la vendedora original. Valen las reglas de <modo_zona> y lo que sigue; en lo que choquen con lo anterior, mandan estas.`
+    : "MODO SEGUIMIENTO DE VENTAS: este chat es de seguimiento y cierre de ventas. Valen las reglas de <modo_zona> y lo que sigue; en lo que choquen con lo anterior, mandan estas.";
   return [
     cabecera,
     `${d.paraBorrador ? "La firma del mensaje" : "Tu firma en este chat"}: ${firma}. ${presentarse}`,

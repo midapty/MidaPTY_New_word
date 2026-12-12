@@ -180,7 +180,7 @@
                          Sale uno por cada panel que la persona ve. Los números van en azul: el fondo es blanco. -->
                     <nav class="o_dcasa_saltos" aria-label="Ir a cada panel">
                         <button t-if="d.cotizaciones" type="button" class="o_dcasa_salto o_dcasa_salto_cotizaciones"
-                                t-att-aria-label="'Cotizaciones abiertas en tienda: ' + d.cotizaciones.cantidad + '. Bajar a ese panel'"
+                                t-att-aria-label="'Cotizaciones abiertas: ' + d.cotizaciones.cantidad + '. Bajar a ese panel'"
                                 t-on-click="() => this.irAlPanel('cotizaciones')">
                             <strong t-out="d.cotizaciones.cantidad"/>
                             <span>En tienda</span>
@@ -202,9 +202,9 @@
                     <t t-if="d.cotizaciones" t-call="dcasa_interfaz.InicioCotizaciones">
                         <t t-set="lista" t-value="d.cotizaciones"/>
                         <t t-set="clave" t-value="'cotizaciones'"/>
-                        <t t-set="titulo" t-value="'Cotizaciones abiertas en tienda'"/>
+                        <t t-set="titulo" t-value="'Cotizaciones abiertas'"/>
                         <t t-set="icono" t-value="'fa-file-text-o'"/>
-                        <t t-set="vacio" t-value="'No hay cotizaciones abiertas en tienda.'"/>
+                        <t t-set="vacio" t-value="'No hay cotizaciones abiertas.'"/>
                     </t>
                     <t t-if="d.cotizaciones_en_linea" t-call="dcasa_interfaz.InicioCotizaciones">
                         <t t-set="lista" t-value="d.cotizaciones_en_linea"/>

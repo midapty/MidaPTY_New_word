@@ -324,7 +324,7 @@ describe("la revisión como función", () => {
   });
 });
 
-describe("lo que escribe la Zona de Ataque: emojis y precios del catálogo (pedido de la dueña, 2026-12-10)", () => {
+describe("lo que escribe el Seguimiento de ventas: emojis y precios del catálogo (pedido de la dueña, 2026-12-10)", () => {
   const MENSAJE = "El combo de Reyes te queda en $171.19 con ITBMS 🎁";
 
   it("con la llave `zona`, el mensaje del combo de Reyes llega completo, con su emoji (Odoo declara el precio del catálogo)", async () => {

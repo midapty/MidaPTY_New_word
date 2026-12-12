@@ -485,10 +485,10 @@ class TestResponderConversacion(AgentesCase):
 
     def test_el_punto_de_extension_puede_cerrar_una_conversacion_con_su_motivo(self):
         conv = self.abierta()
-        cerrada = lambda s, usuario, c, accion: ('La Zona de Ataque está pausada.' if accion == 'responder'  # noqa: E731
+        cerrada = lambda s, usuario, c, accion: ('El Seguimiento de ventas está pausada.' if accion == 'responder'  # noqa: E731
                                                   else True)
         with patch.object(type(self.env['brian.herramientas']), '_brian_conv_permitida', cerrada):
-            self.assertIn('La Zona de Ataque está pausada.', self.no_sale(conv))
+            self.assertIn('El Seguimiento de ventas está pausada.', self.no_sale(conv))
             self.assertTrue(self.correr(self.agente, 'ver_conversacion', {'conversacion_id': conv.id})['ok'])
         negada = lambda s, usuario, c, accion: False  # noqa: E731
         with patch.object(type(self.env['brian.herramientas']), '_brian_conv_permitida', negada):

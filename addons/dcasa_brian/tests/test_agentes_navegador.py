@@ -113,7 +113,7 @@ nombre.value = "Hark de Prueba";
 nombre.dispatchEvent(new Event("input", { bubbles: true }));
 nombre.dispatchEvent(new Event("change", { bubbles: true }));
 await espera(300);
-for (const frase of ["Agente de la Zona de Ataque", "Agente de gerencia o administración"]) {
+for (const frase of ["Agente del Seguimiento de ventas", "Agente de gerencia o administración"]) {
     if (!document.querySelector(".modal").textContent.includes(frase)) { falla("el tipo «" + frase + "» no se ve"); }
 }
 await pulsar(document.querySelector(".modal-footer"), "Crear agente y su llave");
@@ -274,7 +274,7 @@ class TestAgentesEnElNavegador(HttpCase):
                       groups='base.group_user,sales_team.group_sale_manager', password=GERENTE)
         cls.gerente = cls.env['res.users'].search([('login', '=', GERENTE)])
         if not cls.env.ref('dcasa_zona_ataque.group_za_agente', raise_if_not_found=False):
-            grupo = cls.env['res.groups'].create({'name': 'Agente de Zona de Ataque (prueba)',
+            grupo = cls.env['res.groups'].create({'name': 'Agente de Seguimiento de ventas (prueba)',
                                                   'implied_ids': [(4, cls.env.ref('base.group_user').id)]})
             cls.env['ir.model.data'].create({'module': 'dcasa_zona_ataque', 'name': 'group_za_agente',
                                              'model': 'res.groups', 'res_id': grupo.id})

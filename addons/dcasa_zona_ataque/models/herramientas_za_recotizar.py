@@ -9,7 +9,7 @@ haya armado la Zona). Ahora:
 
 * La cotización nueva sale con ``cotizar`` (``_za_cotizar``: el turno, el candado, el libro, el caso sube a
   «Cotizado»): los PRECIOS salen del catálogo de hoy (lista, campaña y combo de la campaña), igual que si se armara de
-  cero. Sale con el origen «Zona de Ataque» (``dcasa_za_armada``, así que NO cae en «Cotizaciones abiertas en tienda»)
+  cero. Sale con el origen «Seguimiento de ventas» (``dcasa_za_armada``, así que NO cae en «Cotizaciones abiertas»)
   y con la vendedora del caso (Hillary) como vendedora.
 * Nada de dinero nuevo: sin descuentos (la anterior pudo tenerlos; la nueva va a precio de catálogo y se avisa), sin
   precios a mano. Si un producto ya no tiene precio vigente (no se vende o cuesta 0), no se cotiza nada y se dice
@@ -144,16 +144,16 @@ class ZaCasoRecotizar(models.Model):
 
     def _za_nueva_cotizacion_vacia(self):
         """La cotización de borrador del caso, vacía, con lo mismo que le pone ``cotizar`` al crearla (el cliente y su
-        oportunidad, la vendedora del caso, el origen «Zona de Ataque»). ``cotizar`` sin ``orden_id`` actualiza la
+        oportunidad, la vendedora del caso, el origen «Seguimiento de ventas»). ``cotizar`` sin ``orden_id`` actualiza la
         última abierta del caso; aquí se crea aparte y se le pasa su número para que nunca pise otra."""
         self.ensure_one()
         env = self.env
         persona = self.persona_id if self.persona_id.active else env['res.users']
         valores = {
             'partner_id': self.partner_id.id, 'opportunity_id': self.lead_id.id or False,
-            'user_id': persona.id or False, 'origin': env._('Zona de Ataque'), 'dcasa_za_caso_id': self.id,
+            'user_id': persona.id or False, 'origin': env._('Seguimiento de ventas'), 'dcasa_za_caso_id': self.id,
             'dcasa_za_armada': True}
-        # La vigencia de las cotizaciones de la Zona (Ajustes de la Zona), si la dueña puso la cifra: la misma que
+        # La vigencia de las cotizaciones de la Zona (Ajustes del seguimiento), si la dueña puso la cifra: la misma que
         # ``cotizar`` le pone a una cotización nueva.
         vigencia_de = getattr(env['dcasa.za.ajustes'].obtener(), 'vigencia_de_la_cotizacion', None)
         vigencia = vigencia_de() if vigencia_de else None
@@ -255,7 +255,7 @@ class ZaCasoRecotizar(models.Model):
         env = self.env
         vieja._action_cancel()
         cuerpo_vieja = env._(
-            'La Zona de Ataque la rehízo a los precios de hoy: la reemplaza %(nueva)s (productos sin ITBMS: antes '
+            'El Seguimiento de ventas la rehízo a los precios de hoy: la reemplaza %(nueva)s (productos sin ITBMS: antes '
             '%(antes)s, hoy %(hoy)s). Esta quedó cancelada.', nueva=nueva.name, antes=f'{antes:,.2f}',
             hoy=f'{hoy:,.2f}')
         cuerpo_nueva = env._(

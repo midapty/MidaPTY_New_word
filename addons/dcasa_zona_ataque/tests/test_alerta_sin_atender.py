@@ -1,5 +1,5 @@
 """La alerta de «caso sin atender» (pedido de la dueña, 2026-12-11): si un caso asignado a una persona lleva más de N
-horas (Ajustes de la Zona, 24 de fábrica, 0 = apagado) sin que ella haga nada, se le avisa UNA sola vez por caso: una
+horas (Ajustes del seguimiento, 24 de fábrica, 0 = apagado) sin que ella haga nada, se le avisa UNA sola vez por caso: una
 tarea en Odoo y un Telegram. Sin ruido: no avisa lo que ya estaba atrasado, tiene tope por corrida y un solo Telegram
 por persona."""
 from datetime import timedelta

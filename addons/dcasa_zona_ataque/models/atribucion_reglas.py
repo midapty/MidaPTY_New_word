@@ -1,4 +1,4 @@
-"""Reglas PURAS de la atribución de ventas a la Zona de Ataque (sin base de datos, sin reloj).
+"""Reglas PURAS de la atribución de ventas al Seguimiento de ventas (sin base de datos, sin reloj).
 
 Lo que decidió la dueña (docs/ZONA_DE_ATAQUE.md, «Cómo se mide»): una venta es de la Zona si se PAGÓ (completa: los
 abonos cuentan al completar el pago) hasta 30 DÍAS después del último mensaje de la Zona o, si nunca le escribió, desde

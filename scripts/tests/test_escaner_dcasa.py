@@ -56,6 +56,29 @@ class EscanerTest(unittest.TestCase):
         self.assertEqual(correr(self.raiz, '--ejecucion', '--permitidos', self.permitidos)[0], 0)
         self.assertEqual(correr(self.raiz, '--permitidos', self.permitidos)[0], 1)   # sin --ejecucion sí cuentan
 
+    def test_vigila_los_rastros_del_molde_que_una_persona_ve(self):
+        """Nombres de archivo que baja el cliente, el nombre de un servidor MCP y la jerga de otro negocio: aunque el
+        identificador técnico («dcasa») no cuente por sí solo, pegado a esos nombres sí es un rastro visible."""
+        molde = 'dca' + 'sa'
+        visibles = [
+            f'NOMBRE = "cotizacion-{molde}.pdf"\n',
+            f'NOMBRE = "mi-cuarto-{molde}.jpg"\n',
+            f'AYUDA = "Sube el envios-{molde}.html"\n',
+            f'NOMBRE = "brian-{molde}"\n',
+            'MENU = "Zona de ' + 'Ataque"\n',
+            'MENU = "Precios en combo (camas y colchones)"\n',
+        ]
+        for texto in visibles:
+            with self.subTest(texto=texto):
+                self.escribir('addons/x/models/a.py', texto)
+                codigo, salida = correr(self.raiz, '--ejecucion', '--permitidos', self.permitidos)
+                self.assertEqual(codigo, 1, texto)
+                self.assertIn('addons/x/models/a.py:1', salida)
+
+    def test_los_rastros_neutros_pasan(self):
+        self.escribir('addons/x/models/a.py', 'NOMBRES = ["cotizacion.pdf", "mi-cuarto.jpg", "brian", "Seguimiento de ventas"]\n')
+        self.assertEqual(correr(self.raiz, '--ejecucion', '--permitidos', self.permitidos)[0], 0)
+
     def test_excepcion_con_motivo(self):
         self.escribir('addons/x/models/a.py', f'TEXTO = "{MOLDE}"\n')
         with open(self.permitidos, 'w') as f:

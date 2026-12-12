@@ -4,7 +4,7 @@
         <field name="name">dcasa.za.ajustes.form</field>
         <field name="model">dcasa.za.ajustes</field>
         <field name="arch" type="xml">
-            <form string="Ajustes de la Zona de Ataque" create="false" delete="false">
+            <form string="Ajustes del Seguimiento de ventas" create="false" delete="false">
                 <header>
                     <button name="action_pausar" type="object" string="Pausar la Zona (botón rojo)" class="btn-danger"
                             invisible="pausada"
@@ -14,7 +14,7 @@
                 </header>
                 <sheet>
                     <div class="oe_title">
-                        <h1>Zona de Ataque</h1>
+                        <h1>Seguimiento de ventas</h1>
                         <p class="text-muted">Todo vacío de fábrica: aquí pones tú las cifras. Vacío (0) quiere decir «sin
                             tope» o «usa lo de Juan» según el ajuste.</p>
                     </div>
@@ -75,7 +75,7 @@
     </record>
 
     <record id="accion_za_ajustes" model="ir.actions.server">
-        <field name="name">Ajustes de la Zona de Ataque</field>
+        <field name="name">Ajustes del Seguimiento de ventas</field>
         <field name="model_id" ref="model_dcasa_za_ajustes"/>
         <field name="state">code</field>
         <field name="code">action = model.action_abrir()</field>

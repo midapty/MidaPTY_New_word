@@ -1,5 +1,5 @@
 {
- "$comentario": "LO QUE LA ZONA DE ATAQUE DECIDIÓ LA DUEÑA Y NO ES UNA CIFRA DE NEGOCIO (2026-12-06, docs/ZONA_DE_ATAQUE.md). Aquí NO hay porcentajes, descuentos, comisiones ni topes: esas cifras viven vacías en Ajustes (CRM › Configuración › Zona de Ataque) hasta que ella las ponga. Las palabras de «señales de intención de compra» son solo las iniciales: la dueña agrega más desde Ajustes (una por línea) y se suman a estas. Se comparan sin tildes y en minúsculas. «expresiones» son expresiones regulares (también sin tildes y en minúsculas).",
+ "$comentario": "LO QUE EL SEGUIMIENTO DE VENTAS DECIDIÓ LA DUEÑA Y NO ES UNA CIFRA DE NEGOCIO (2026-12-06, docs/ZONA_DE_ATAQUE.md). Aquí NO hay porcentajes, descuentos, comisiones ni topes: esas cifras viven vacías en Ajustes (CRM › Configuración › Seguimiento de ventas) hasta que ella las ponga. Las palabras de «señales de intención de compra» son solo las iniciales: la dueña agrega más desde Ajustes (una por línea) y se suman a estas. Se comparan sin tildes y en minúsculas. «expresiones» son expresiones regulares (también sin tildes y en minúsculas).",
  "version": 1,
  "seguimientos": 2,
  "senales_de_intencion": [

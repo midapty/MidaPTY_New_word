@@ -1,4 +1,4 @@
-"""Un cliente en la cola de la Zona de Ataque (docs/ZONA_DE_ATAQUE.md).
+"""Un cliente en la cola del Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md).
 
 Lo pasa Sofía solo (el cliente venía por el WhatsApp oficial, ya pasaron 24 horas de verdad y la Zona lo puede cerrar) o
 lo registra la propia persona (un cliente que consiguió ella). La Zona SOLO escribe por el número del QR, nunca por el
@@ -34,7 +34,7 @@ MOTIVO_EN_EL_LIBRO = 'zona'   # el motivo del libro de primeros mensajes (dcasa.
 
 class ZaCaso(models.Model):
     _name = 'dcasa.za.caso'
-    _description = 'Cliente de la Zona de Ataque'
+    _description = 'Cliente del Seguimiento de ventas'
     _order = 'id desc'
     _rec_name = 'name'
 
@@ -107,7 +107,7 @@ class ZaCaso(models.Model):
     cotizacion_vence = fields.Selection(
         [(R.VENCE_HOY, 'Vence hoy'), (R.VENCE_MANANA, 'Vence mañana')], 'La cotización vence', compute='_compute_valor',
         help='Si la cotización abierta vence hoy o mañana (hora de Panamá): sube en el orden de la cola '
-             '(Ajustes de la Zona › peso de «la cotización vence hoy o mañana»). Vacío si vence después o no tiene '
+             '(Ajustes del seguimiento › peso de «la cotización vence hoy o mañana»). Vacío si vence después o no tiene '
              'fecha.')
     apartado_id = fields.Many2one('sale.order', 'Apartado', compute='_compute_valor')
     ultima_interaccion = fields.Datetime('Última interacción', compute='_compute_interaccion')
@@ -441,7 +441,7 @@ class ZaCaso(models.Model):
         siempre)."""
         self.ensure_one()
         if self.env['dcasa.za.ajustes'].obtener().pausada:
-            return self.env._('La Zona de Ataque está pausada (botón rojo): nada se envía hasta que Gerencia la '
+            return self.env._('El Seguimiento de ventas está pausada (botón rojo): nada se envía hasta que Gerencia la '
                               'reanude.')
         if self.etapa not in R.ETAPAS_ABIERTAS:
             return self.env._('El caso ya está cerrado.')
@@ -644,7 +644,7 @@ class ZaCaso(models.Model):
                     chat._programado_ya_no_sale(programado, motivo)
                     cancelados += 1
             except Exception:   # noqa: BLE001 — cerrar el caso no depende de que se pueda avisar
-                _logger.exception('Zona de Ataque: no pude cancelar el mensaje programado %s', programado.id)
+                _logger.exception('Seguimiento de ventas: no pude cancelar el mensaje programado %s', programado.id)
         return cancelados
 
     # ------------------------------------------------------------------
@@ -662,7 +662,7 @@ class ZaCaso(models.Model):
                 with self.env.cr.savepoint():
                     movidos += 1 if caso._sincronizar() else 0
             except Exception:   # noqa: BLE001 — un caso raro no deja a los demás sin revisar
-                _logger.exception('Zona de Ataque: no pude poner al día el caso %s', caso.id)
+                _logger.exception('Seguimiento de ventas: no pude poner al día el caso %s', caso.id)
         return movidos
 
     @api.private

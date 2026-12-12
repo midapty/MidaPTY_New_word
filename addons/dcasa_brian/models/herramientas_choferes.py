@@ -445,7 +445,7 @@ class BrianHerramientasChoferes(models.AbstractModel):
         elif entrega.estado != 'entregada':
             texto += ' No dejó nota.'
         if entrega.estado == 'no_estuvo':
-            texto += ' Gerencia o la Zona de Ataque deciden si se vuelve a ofrecer.'
+            texto += ' Gerencia o el Seguimiento de ventas deciden si se vuelve a ofrecer.'
         elif entrega.estado == 'devuelta':
             texto += ' Bodega y Gerencia recibieron el aviso; esto no movió inventario ni dinero.'
         return texto

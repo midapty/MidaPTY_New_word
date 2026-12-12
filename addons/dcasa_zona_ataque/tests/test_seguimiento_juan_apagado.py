@@ -1,5 +1,5 @@
-"""«Seguimientos automáticos de Juan» apagado (decisión de la dueña, 2026-12-11): el seguimiento lo hace la Zona de
-Ataque, no Juan. Juan sigue como antes MIENTRAS la Zona no pueda atender (botón rojo, QR caído o bloqueado, WhatsApp de
+"""«Seguimientos automáticos de Juan» apagado (decisión de la dueña, 2026-12-11): el seguimiento lo hace el Seguimiento de
+ventas, no Juan. Juan sigue como antes MIENTRAS la Zona no pueda atender (botón rojo, QR caído o bloqueado, WhatsApp de
 seguimiento apagado, nadie que la trabaje): nadie se queda sin seguimiento. El seguimiento de los casos de la Zona
 (el chat del QR) no lo toca este interruptor."""
 from unittest.mock import patch
@@ -12,7 +12,7 @@ from odoo.tests import tagged
 from .common import AHORA
 from .test_conversaciones_zona import ZonaEnElQr
 
-APAGADO = 'Juan ya no hace seguimientos: los hace la Zona de Ataque'
+APAGADO = 'Juan ya no hace seguimientos: los hace el Seguimiento de ventas'
 
 
 @tagged('post_install', '-at_install')
@@ -111,7 +111,7 @@ class TestSeguimientoDeJuanYLaZona(ZonaEnElQr):
     def test_el_seguimiento_de_un_caso_de_la_zona_no_depende_del_interruptor(self):
         _p, _c, _l, caso, chat, _res = self.zona_escribe(nombre='Caso Zona', celular='61009502')
         chat.write({'estado': 'bot', 'pausada_hasta': False})
-        self.assertIsNone(chat._motivo_sin_seguimiento(), 'sigue su propio camino (Ajustes de la Zona)')
+        self.assertIsNone(chat._motivo_sin_seguimiento(), 'sigue su propio camino (Ajustes del seguimiento)')
         self.ajustes.seguimiento_juan_activo = True
         self.assertIsNone(chat._motivo_sin_seguimiento())
 
@@ -121,7 +121,7 @@ class TestSeguimientoDeJuanYLaZona(ZonaEnElQr):
         with patch.object(type(caso.partner_id), '_dcasa_conv_ya_compro', return_value=True):
             self.assertEqual(chat._motivo_sin_seguimiento(), 'ya es cliente: ya compró')
         self.za._pausar(self.persona)
-        self.assertEqual(chat._motivo_sin_seguimiento(), 'la Zona de Ataque está pausada')
+        self.assertEqual(chat._motivo_sin_seguimiento(), 'el Seguimiento de ventas está pausada')
 
     def test_el_interruptor_se_guarda_y_queda_en_la_historia_de_los_ajustes(self):
         self.ajustes.seguimiento_juan_activo = True

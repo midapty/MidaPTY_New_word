@@ -1,13 +1,13 @@
 """La IA redacta los mensajes; la plantilla es el respaldo (docs/SOFIA.md, «Quién escribe cada mensaje»).
 
-Lo que Sofía propone a las vendedoras y lo que la Zona de Ataque manda en su envío masivo nace con el texto de la
+Lo que Sofía propone a las vendedoras y lo que el Seguimiento de ventas manda en su envío masivo nace con el texto de la
 PLANTILLA (rápido y garantizado). Un segundo paso, un cron corto en tandas pequeñas, lo reemplaza por el que redacta
 Juan (``dcasa.juan.cliente.sugerir_versiones``, la versión «medio») leyendo los últimos mensajes de ese cliente. Si la
 IA no está, no contesta, el cliente no tiene mensajes que sirvan de contexto, el texto trae un ``[CONFIRMAR…]`` o una
 llave sin llenar, es muy largo o no pasa la guardia de salida, se queda la plantilla y se anota por qué: es un
 respaldo, no un error.
 
-Este módulo trae lo común (lo usan Sofía aquí y la Zona de Ataque):
+Este módulo trae lo común (lo usan Sofía aquí y el Seguimiento de ventas):
 
 * reglas puras (``texto_de_ia_valido``, ``elegir_version``, ``NOTAS_DE_RESPALDO``);
 * ``dcasa.sofia.redaccion`` (un modelo abstracto): ``_ia_pedir`` (una llamada al Worker, ya validada),

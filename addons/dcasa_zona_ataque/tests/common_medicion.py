@@ -1,4 +1,4 @@
-"""Lo común de las pruebas de la medición de la Zona de Ataque: facturas pagadas en el día que se quiera, cifras de la
+"""Lo común de las pruebas de la medición del Seguimiento de ventas: facturas pagadas en el día que se quiera, cifras de la
 comisión, notas de crédito, pedidos con su factura y mensajes de la Zona en una fecha.
 
 Todo con el reloj congelado (``AHORA``: lunes 7 de diciembre de 2026, 10:00 a. m. en Panamá). Los cobros llevan su

@@ -69,7 +69,7 @@ class BrianAccion(models.Model):
              'persona.')
     confirmado_por = fields.Many2one(
         'res.users', 'Permitida por', readonly=True, copy=False, ondelete='set null',
-        help='La persona (de la Zona de Ataque, de Gerencia o un administrador) que permitió la acción sensible de '
+        help='La persona (del Seguimiento de ventas, de Gerencia o un administrador) que permitió la acción sensible de '
              'un agente. Solo la escribe el sistema, al confirmar.')
 
     # ------------------------------------------------------------------
@@ -180,7 +180,7 @@ class BrianAccion(models.Model):
 
     def action_permitir_de_agente(self):
         """«Permitir» la acción sensible que propuso un agente de IA: la corre como el agente y queda
-        ``confirmado_por``. Lo comprueba el servidor (``confirmar_de_agente``): solo una persona de la Zona de Ataque,
+        ``confirmado_por``. Lo comprueba el servidor (``confirmar_de_agente``): solo una persona del Seguimiento de ventas,
         de Gerencia o un administrador, y nunca el propio agente."""
         self.ensure_one()
         self.check_access('read')

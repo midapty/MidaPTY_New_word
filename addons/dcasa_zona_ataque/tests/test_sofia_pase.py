@@ -1,4 +1,4 @@
-"""Sofía pasa SOLA a la Zona de Ataque (docs/ZONA_DE_ATAQUE.md): sin mandar nada, con su porqué en el historial."""
+"""Sofía pasa SOLA al Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md): sin mandar nada, con su porqué en el historial."""
 from unittest.mock import patch
 
 from freezegun import freeze_time

@@ -33,7 +33,7 @@ class ZaAtribucionTelegram(models.Model):
                 if cron:
                     cron.sudo()._trigger()
         except Exception:   # noqa: BLE001 — el aviso es un extra
-            _logger.warning('Zona de Ataque: no se pudo pedir el aviso de la venta.', exc_info=True)
+            _logger.warning('Seguimiento de ventas: no se pudo pedir el aviso de la venta.', exc_info=True)
 
     def _texto_del_aviso(self):
         """El mensaje de una venta: cuánto, de quién, por dónde compró y el camino que hizo el cliente."""
@@ -52,7 +52,7 @@ class ZaAtribucionTelegram(models.Model):
                            'si hay que reabrir el caso.')])
         camino = ' → '.join([r['nombre'] for r in ruta] + [self.env._('Compró (%s)', canal)])
         lineas = [
-            self.env._('🎯 Venta de la Zona de Ataque: %(monto)s (sin ITBMS).',
+            self.env._('🎯 Venta del Seguimiento de ventas: %(monto)s (sin ITBMS).',
                        monto=monto(venta.neto_centavos / 100.0)),
             self.env._('%(cliente)s · factura %(factura)s · %(canal)s.', cliente=venta.partner_id.display_name,
                        factura=venta.name or '', canal=canal),
@@ -93,7 +93,7 @@ class ZaAtribucionTelegram(models.Model):
                     self.env['dcasa.za.ajustes'].obtener()._avisar_a_gerencia(venta._texto_del_aviso())
                     mandados += 1
             except Exception:   # noqa: BLE001 — el aviso es un extra
-                _logger.warning('Zona de Ataque: no se pudo avisar la venta %s.', venta.id, exc_info=True)
+                _logger.warning('Seguimiento de ventas: no se pudo avisar la venta %s.', venta.id, exc_info=True)
         return mandados
 
     # ------------------------------------------------------------------
@@ -111,7 +111,7 @@ class ZaAtribucionTelegram(models.Model):
         neto = sum(ventas.mapped('neto_final_centavos')) / 100.0
         por_canal = {c: sum(ventas.filtered(lambda v, c=c: v.canal_de_compra == c).mapped(
             'neto_final_centavos')) / 100.0 for c, _n in AR.CANALES_DE_COMPRA}
-        lineas = [self.env._('🌙 Resumen de la Zona de Ataque · %s', dia.strftime('%d/%m/%Y'))]
+        lineas = [self.env._('🌙 Resumen del Seguimiento de ventas · %s', dia.strftime('%d/%m/%Y'))]
         if self.env['dcasa.za.ajustes'].obtener().pausada:
             lineas.append(self.env._('🛑 La Zona está pausada (botón rojo).'))
         lineas.append(self.env._(
@@ -151,6 +151,6 @@ class ZaAtribucionTelegram(models.Model):
                 self.env['dcasa.za.ajustes'].obtener()._avisar_a_gerencia(self._texto_del_resumen(hoy))
                 return True
         except Exception:   # noqa: BLE001 — el resumen es un extra
-            _logger.warning('Zona de Ataque: no se pudo mandar el resumen de la noche.', exc_info=True)
+            _logger.warning('Seguimiento de ventas: no se pudo mandar el resumen de la noche.', exc_info=True)
             return False
 

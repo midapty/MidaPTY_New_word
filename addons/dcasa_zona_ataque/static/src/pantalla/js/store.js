@@ -1,5 +1,5 @@
 /**
- * El estado compartido de la pantalla de la Zona de Ataque: la cola, el filtro, el botón rojo, las cifras del día, el
+ * El estado compartido de la pantalla del Seguimiento de ventas: la cola, el filtro, el botón rojo, las cifras del día, el
  * cliente abierto y el reloj que la mantiene al día. Es una clase simple (sin OWL): la pantalla la envuelve con
  * ``useState`` y la pasa a sus hijos por el entorno (``env.za``).
  *

@@ -310,7 +310,7 @@ class DcasaJuanPanel(models.AbstractModel):
     @api.model
     def _mensajes_que_no_cuentan(self, alias=''):
         """Condición SQL extra (texto fijo, nunca datos de afuera) para dejar fuera del Resumen los mensajes que no son
-        del trabajo de Juan y las vendedoras. Vacío aquí; la Zona de Ataque quita sus mensajes escondidos."""
+        del trabajo de Juan y las vendedoras. Vacío aquí; el Seguimiento de ventas quita sus mensajes escondidos."""
         return ''
 
     @api.model

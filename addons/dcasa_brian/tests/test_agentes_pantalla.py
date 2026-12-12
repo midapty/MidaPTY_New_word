@@ -54,7 +54,7 @@ class _Base:
         if grupo:
             return grupo
         grupo = cls.env['res.groups'].create({
-            'name': 'Agente de Zona de Ataque (prueba)', 'implied_ids': [(4, cls.env.ref('base.group_user').id)]})
+            'name': 'Agente de Seguimiento de ventas (prueba)', 'implied_ids': [(4, cls.env.ref('base.group_user').id)]})
         cls.env['ir.model.data'].create({'module': 'dcasa_zona_ataque', 'name': 'group_za_agente',
                                          'model': 'res.groups', 'res_id': grupo.id})
         return grupo
@@ -637,10 +637,10 @@ class TestLaPantalla(_Base, TransactionCase):
         base = (self.env['ir.config_parameter'].sudo().get_param('web.base.url') or '').rstrip('/')
         self.assertEqual(panel.url_mcp, f'{base}/brian/mcp')
         ejemplo = json.loads(panel.ejemplo_json)
-        servidor = ejemplo['mcpServers']['brian-dcasa']
+        servidor = ejemplo['mcpServers']['brian']
         self.assertEqual((servidor['type'], servidor['url']), ('http', panel.url_mcp))
         self.assertEqual(servidor['headers']['Authorization'], 'Bearer PEGA_AQUI_LA_LLAVE')
-        self.assertIn(f'--transport http brian-dcasa {panel.url_mcp}', panel.comando_claude)
+        self.assertIn(f'--transport http brian {panel.url_mcp}', panel.comando_claude)
         self.assertIn('Bearer PEGA_AQUI_LA_LLAVE', panel.comando_claude)
         # Un texto de ejemplo, nunca una llave de verdad.
         self.assertNotRegex(panel.comando_claude + panel.ejemplo_json, r'[0-9a-f]{40}')

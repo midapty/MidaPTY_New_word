@@ -224,7 +224,7 @@ class BrianHerramientasJuan(models.AbstractModel):
     @api.model
     def _j_unidades_reales(self, plantilla, variante=None):
         """PUNTO DE EXTENSIÓN: las unidades libres de verdad (un entero) que Juan puede decir como «quedan 2», o
-        ``None`` (siempre, de fábrica: a un cliente nunca se le da el número). Solo el módulo de la Zona de Ataque lo
+        ``None`` (siempre, de fábrica: a un cliente nunca se le da el número). Solo el módulo del Seguimiento de ventas lo
         sobrescribe, y solo para la conversación de un cliente de la Zona (modo Zona, ``urgencia_solo_con_stock``):
         ahí el número viaja en la llave ``unidades_reales`` de la herramienta, que es lo único que el Worker deja decir
         como urgencia."""
