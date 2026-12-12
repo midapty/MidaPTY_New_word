@@ -15,11 +15,10 @@
     </record>
 
     <!-- Los ajustes que edita la dueña: un solo registro con las decisiones de la dueña como valores por defecto.
-         El horario es el de Tommalo: «Lunes a
+         El nombre público sale de la empresa (dcasa_base/negocio.py). El horario es: «Lunes a
          Sábado: 9:00 - 18:00», domingo cerrado. Es el único lugar del horario: lo usan Juan y el sitio (Contacto y el
          pie, models/horario_sitio.py). -->
     <record id="ajustes_juan" model="dcasa.juan.ajustes">
-        <field name="nombre_publico">Tommalo</field>
         <field name="responsable_id" ref="base.user_admin"/>
         <field name="horario_inicio">9.0</field>
         <field name="horario_fin">18.0</field>

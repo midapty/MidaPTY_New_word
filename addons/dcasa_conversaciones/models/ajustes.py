@@ -15,6 +15,7 @@ import re
 
 from odoo import api, fields, models
 from odoo.addons.dcasa_base import sin_itbms
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from . import horario as H
@@ -145,7 +146,8 @@ class JuanAjustes(models.Model):
     _rec_name = 'nombre_publico'
 
     nombre_publico = fields.Char(
-        'Nombre público', required=True, default='Tommalo', tracking=True,
+        'Nombre público', required=True, tracking=True,
+        default=lambda self: nombre_del_negocio(self.env),
         help="Cómo se presenta el asistente ante los clientes. «Juan» es solo el nombre interno.")
 
     # --- Encendido -----------------------------------------------------------------------------

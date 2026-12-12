@@ -29,7 +29,7 @@ from odoo.http import request
 from odoo.tools.json import scriptsafe as json_scriptsafe
 from odoo.tools.misc import file_path
 
-from .website import COBERTURA, MARCA
+from .website import COBERTURA
 
 _logger = logging.getLogger(__name__)
 
@@ -334,7 +334,7 @@ class Website(models.Model):
 
     def _dcasa_bw_whatsapp(self, producto, codigo):
         nombre = producto._dcasa_nombre_cliente()
-        texto = f'Hola {MARCA}, me interesa {self._dcasa_campana_de()}: {nombre}'
+        texto = f'Hola {self._dcasa_marca()}, me interesa {self._dcasa_campana_de()}: {nombre}'
         return self._dcasa_whatsapp_url(f'{texto} (código {codigo})' if codigo else texto)
 
     def _dcasa_bw_marcado(self, producto):
@@ -348,7 +348,7 @@ class Website(models.Model):
         fechas = self._dcasa_bw_fechas()
         nombre = self._dcasa_campana_nombre()
         # La misma frase para todas las campañas.
-        return (f"{nombre} en {MARCA}{(' ' + fechas) if fechas else ''}: {len(items)} productos "
+        return (f"{nombre} en {self._dcasa_marca()}{(' ' + fechas) if fechas else ''}: {len(items)} productos "
                 f'seleccionados (+ ITBMS). {COBERTURA}. Escríbenos por WhatsApp.')
 
     def _dcasa_bw_json_ld(self, items):
@@ -363,7 +363,7 @@ class Website(models.Model):
         datos = {
             '@context': 'https://schema.org',
             '@type': 'ItemList',
-            'name': f'{self._dcasa_campana_nombre()} | {MARCA}',
+            'name': f'{self._dcasa_campana_nombre()} | {self._dcasa_marca()}',
             'numberOfItems': len(lista),
             'itemListElement': lista,
         }
