@@ -331,6 +331,48 @@ LISTA_BLANCA = {
     ('dcasa_abonos', 'account.move', 'action_dcasa_abono_whatsapp'):
         'Botón «WhatsApp» de Abonos por vencer: check_access("read") de la factura y solo devuelve un enlace de '
         'WhatsApp con el texto; no escribe nada ni usa sudo().',
+    ('dcasa_abono_precio', 'dcasa.abono.ajustes', 'action_guardar'):
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'dcasa.abono.ajustes', 'action_historial'):
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'dcasa.abono.ajustes', 'action_sin_abono'):
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'dcasa.abono.ajustes', 'default_get'):
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'dcasa.abono.rango', 'create'):
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'dcasa.abono.rango', 'write'):
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'dcasa.abono.rango', 'unlink'):
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'dcasa.abono.reglas', 'create'):
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'dcasa.abono.reglas', 'write'):
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'dcasa.abono.reglas', 'unlink'):
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'res.config.settings', 'action_dcasa_abono_abrir'):
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'res.config.settings', 'set_values'):
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'sale.order', 'create'):
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'sale.order', 'write'):
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_contabilidad', 'dcasa.saldos.centavos', 'action_cerrar'):
         ASISTENTE + ' (account.group_account_user). Además exige Gerencia o contabilidad en el servidor; sin sudo(): '
                     'crea y cruza el asiento de redondeo con los permisos de la persona.',
