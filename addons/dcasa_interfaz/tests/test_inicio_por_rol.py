@@ -583,8 +583,9 @@ class TestInicioEnElNavegador(VentasMixin, HttpCase):
             }
             // El botón principal (azul) es el de cotizar.
             const principal = document.querySelector('.o_dcasa_inicio_accesos .btn-primary');
-            if (!principal || !principal.textContent.includes('Nueva cotización')) {
-                throw new Error('el botón principal de la vendedora debe ser «Nueva cotización»');
+            // Con dcasa_venta_guiada instalado el principal es «Nueva venta» y «Nueva cotización» queda al lado.
+            if (!principal || !(principal.textContent.includes('Nueva cotización') || principal.textContent.includes('Nueva venta'))) {
+                throw new Error('el botón principal de la vendedora debe ser «Nueva cotización» o «Nueva venta»');
             }
             if (document.querySelector('.o_dcasa_panel')) { throw new Error('sin barras ni paneles de la tienda'); }
             // Ni el interruptor, ni el selector de vendedora, ni «Comparar», ni los ⓘ, ni «N de M salieron de un

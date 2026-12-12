@@ -92,14 +92,14 @@ class TestCatalogo(BaseCase):
                 self.assertIn('contador', (tarea.get('nota') or '') + tarea['logras'])
 
     def test_un_abono_se_registra_desde_la_factura(self):
-        """El abono se anota con «Pagar» en la factura (así queda unido y sale el papel de ABONO); un cobro suelto no
+        """El abono se anota con «Cobrar» en la factura (así queda unido y sale el papel de ABONO); un cobro suelto no
         se une solo a la factura, y la Guía ya no dice que sí."""
         tareas = {t['id']: t for t in self.tareas}
         abono = tareas['registrar-abono']
         self.assertEqual(abono['titulo'], 'Registrar un abono de un cliente')
         self.assertEqual(abono['categoria'], 'vender')
         pasos = ' '.join(p['texto'] for p in abono['pasos'])
-        for texto in ('Abre la factura', '«Pagar»', 'monto del abono', 'ABONO', 'saldo'):
+        for texto in ('Abre la factura', '«Cobrar»', 'monto del abono', 'ABONO', 'saldo'):
             self.assertIn(texto, pasos)
         self.assertIn('La factura es la misma de siempre', abono['logras'])
         self.assertIn('abono', abono['palabras'])

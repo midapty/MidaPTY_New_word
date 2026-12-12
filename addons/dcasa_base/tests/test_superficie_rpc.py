@@ -1912,6 +1912,29 @@ LISTA_BLANCA = {
     ('dcasa_pedidos', 'dcasa.pedido.reembolsar', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',  # noqa: E501
     ('dcasa_pedidos', 'dcasa.pedido.pagar', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',  # noqa: E501
     ('dcasa_pedidos', 'dcasa.pedido.devuelto', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',  # noqa: E501
+    # --- dcasa_venta_guiada ---------------------------------------------------------------------------------------------
+    ('dcasa_venta_guiada', 'dcasa.cobro.rapido', 'action_cobrar'): (
+        ASISTENTE + ' ACL: Caja, contabilidad y administradores; exigir_cobro (A5) también en el servidor ANTES de '
+        'cualquier cosa. Toma el pedido y la factura con SELECT … FOR UPDATE, vuelve a revisar el saldo ya con el '
+        'candado y no repite lo hecho; el dinero lo registra el asistente de Odoo como quien pulsa, con los permisos '
+        'de Caja y Gerencia (primer abono mínimo y saldo a favor incluidos). La factura que falta se crea y publica en '
+        'la misma operación, solo después de exigir_cobro.'),
+    ('dcasa_venta_guiada', 'dcasa.cobro.rapido', 'default_get'): (
+        OVERRIDE + ' Solo trae los ids del pedido o de la factura del contexto y comprueba que quien abre el asistente '
+        'pueda leerlos (check_access).'),
+    ('dcasa_venta_guiada', 'dcasa.venta.nueva', 'action_crear_cotizacion'): (
+        ASISTENTE + ' Crea el pedido como quien pulsa (sin sudo): lo frenan el ACL y las reglas de Ventas.'),
+    ('dcasa_venta_guiada', 'dcasa.venta.nueva', 'action_enviar_whatsapp'): (
+        ASISTENTE + ' Crea la cotización como quien pulsa (sin sudo) y devuelve el enlace de WhatsApp del pedido.'),
+    ('dcasa_venta_guiada', 'dcasa.venta.nueva', 'action_facturar'): (
+        ASISTENTE + ' Confirma y factura con los mismos métodos del pedido (permisos de Ventas); todo o nada.'),
+    ('dcasa_venta_guiada', 'dcasa.venta.nueva', 'action_cobrar'): (
+        ASISTENTE + ' Exige Caja, Gerencia o contabilidad (cobro del servidor) antes de crear nada; luego usa el '
+        'asistente «Cobrar», con su candado; todo o nada.'),
+    ('dcasa_venta_guiada', 'sale.order', 'action_dcasa_cobrar'): (
+        ACCION_VENTANA + ' El asistente que abre exige el permiso de Caja (ACL y exigir_cobro).'),
+    ('dcasa_venta_guiada', 'account.move', 'action_dcasa_cobrar'): (
+        ACCION_VENTANA + ' El asistente que abre exige el permiso de Caja (ACL y exigir_cobro).'),
     ('dcasa_pedidos', 'account.move', 'write'): OVERRIDE + ' Niega pasar a borrador o anular una factura publicada con documento electronico vivo (el camino es la nota de credito); no abre nada nuevo.',  # noqa: E501
     ('dcasa_pedidos', 'dcasa.reembolso', 'create'): (
         'Solo BLOQUEA: el libro de reembolsos lo escriben únicamente los asistentes (llave interna que el RPC no puede '

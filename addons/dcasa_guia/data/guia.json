@@ -84,6 +84,49 @@
  ],
  "tareas": [
   {
+   "id": "venta-nueva",
+   "categoria": "vender",
+   "grupo": "Vender",
+   "titulo": "Hacer una venta de principio a fin (Nueva venta)",
+   "logras": "Una sola pantalla guiada: eliges el cliente, agregas los productos (con su variante), dices cómo se entrega y ves el total por partes: productos, envío e ITBMS. Al final, un botón: «Crear cotización», «Enviar por WhatsApp», «Confirmar y crear factura» o, si eres de Caja, «Cobrar».",
+   "destino": {
+    "menu": "dcasa_venta_guiada.menu_venta_nueva"
+   },
+   "pasos": [
+    {
+     "texto": "Toca «Nueva venta» (en Pedidos, en el Inicio o en «+ Crear»).",
+     "destino": {
+      "menu": "dcasa_venta_guiada.menu_venta_nueva"
+     }
+    },
+    {
+     "texto": "Elige el cliente. Si es nuevo, marca «Es un cliente nuevo» y escribe su nombre y su celular."
+    },
+    {
+     "texto": "Agrega los productos: escribe el nombre o el código y elige la variante que quiere el cliente."
+    },
+    {
+     "texto": "Elige cómo se entrega: «Retira en la tienda» o «Entrega a domicilio» (con la dirección). Si ya sabes cuánto cuesta el envío, escríbelo."
+    },
+    {
+     "texto": "Mira «Cómo queda»: el total sale separado en productos, envío e ITBMS. Si falta algo, un aviso amarillo te dice qué."
+    },
+    {
+     "texto": "Toca el botón que corresponde. Si solo quieres guardarla, «Crear cotización»."
+    }
+   ],
+   "nota": "Solo Caja y Gerencia cobran: a las demás personas el paso «Cobro» les dice que pasen la factura a Caja. «Más datos» guarda lo que casi nadie toca (nota para el pedido y hasta cuándo vale la cotización). La cifra de «abono mínimo» sale de la tabla de abonos que escribió la dueña; si no hay tabla, no aparece.",
+   "palabras": [
+    "nueva venta",
+    "vender",
+    "venta guiada",
+    "crear venta",
+    "pedido nuevo",
+    "cotizar y facturar",
+    "facturar y cobrar"
+   ]
+  },
+  {
    "id": "cotizacion-nueva",
    "categoria": "vender",
    "grupo": "Vender",
@@ -412,7 +455,7 @@
      }
     },
     {
-     "texto": "Toca «Pagar».",
+     "texto": "Toca «Cobrar».",
      "destino": null
     },
     {
@@ -862,7 +905,7 @@
    "categoria": "vender",
    "grupo": "Facturar",
    "titulo": "Marcar un pedido como pagado",
-   "logras": "Desde el pedido tocas «Marcar como pagado», eliges dónde entró el dinero y registras el cobro de la factura. Si el pago ya llegó por Tilopay o Yappy, te lo dice y no hace nada.",
+   "logras": "Desde el pedido tocas «Cobrar» (antes «Marcar como pagado»), eliges cómo pagó el cliente y registras el cobro de la factura. Si el pago ya llegó por Tilopay o Yappy, te lo dice y no hace nada.",
    "destino": {
     "menu": "sale.menu_sale_order"
    },
@@ -878,6 +921,53 @@
     "cobrar pedido",
     "pago en efectivo",
     "pago recibido"
+   ]
+  },
+  {
+   "id": "cobrar-en-un-paso",
+   "categoria": "vender",
+   "grupo": "Cobrar",
+   "titulo": "Cobrar un pedido o una factura (un solo botón)",
+   "logras": "Desde el pedido o desde la factura tocas «Cobrar», eliges cómo pagó el cliente (efectivo, Yappy, tarjeta o transferencia) y si paga todo o solo un abono. El resto se llena solo. Si el pedido todavía no tiene factura, se crea y se publica en ese mismo paso.",
+   "destino": {
+    "menu": "sale.menu_sale_order"
+   },
+   "pasos": [
+    {
+     "texto": "Abre el pedido o la factura y toca «Cobrar».",
+     "destino": {
+      "menu": "sale.menu_sale_order"
+     }
+    },
+    {
+     "texto": "Elige cómo pagó el cliente."
+    },
+    {
+     "texto": "Deja «Todo lo que falta» o elige «Solo un abono» y escribe cuánto dejó."
+    },
+    {
+     "texto": "Si quieres, escribe el número de confirmación de Yappy, de la tarjeta o de la transferencia: ayuda a no cobrar dos veces lo mismo."
+    },
+    {
+     "texto": "Toca «Cobrar». Si algo no deja avanzar, el aviso rojo de arriba dice qué es."
+    }
+   ],
+   "nota": "Lo hacen Caja, Gerencia y contabilidad. No deja cobrar más de lo que falta ni dos veces el mismo pago de hace pocos minutos (si de verdad es otro, marca «Sí, es otro pago distinto»). El abono mínimo de la tabla de abonos solo se muestra como aviso. Dejarle saldo a favor a un cliente sigue siendo de Gerencia.",
+   "grupos": [
+    "dcasa_base.group_caja",
+    "account.group_account_user",
+    "base.group_system"
+   ],
+   "palabras": [
+    "cobrar",
+    "registrar pago",
+    "pagar factura",
+    "abono",
+    "pago parcial",
+    "efectivo",
+    "yappy",
+    "tarjeta",
+    "transferencia"
    ]
   },
   {
