@@ -41,6 +41,19 @@ APPS_SIN_PAGO = "[('to_buy', '=', False)]"
 # Ícono propio de una app de Odoo que puede no estar instalada (tests/test_menus_sin_odoo.py vigila los íconos).
 ICONOS_DE_APPS_OPCIONALES = {
     'spreadsheet_dashboard.spreadsheet_dashboard_menu_root': 'dcasa_interfaz,static/src/img/iconos/tableros.svg',
+    # Apps de módulos que se instalan DESPUÉS de este: su ícono azul marino y dorado se pone en cada actualización
+    # (el panel las muestra todas de la misma familia; scripts/generar_iconos_apps.py los dibuja).
+    'dcasa_guia.menu_guia': 'dcasa_interfaz,static/src/img/iconos/guia.svg',
+    'dcasa_brian.menu_brian_raiz': 'dcasa_interfaz,static/src/img/iconos/brian.svg',
+    'dcasa_marketing.menu_marketing': 'dcasa_interfaz,static/src/img/iconos/marketing.svg',
+    'dcasa_nomina.menu_nomina_raiz': 'dcasa_interfaz,static/src/img/iconos/nomina.svg',
+    'dcasa_nomina.menu_mis_reembolsos': 'dcasa_interfaz,static/src/img/iconos/reembolsos.svg',
+    'dcasa_conversaciones.menu_dcasa_conversaciones_root': 'dcasa_interfaz,static/src/img/iconos/conversaciones.svg',
+}
+# Íconos de apps de Odoo que otro módulo nuestro puede dejar con ícono propio (dcasa_equipo: Empleados). Aquí van de
+# respaldo: se ponen solo si el menú todavía trae el de Odoo, para que ninguna base se vea con un ícono ajeno.
+ICONOS_DE_RESPALDO = {
+    'hr.menu_hr_root': 'dcasa_interfaz,static/src/img/iconos/empleados.svg',
 }
 PERIODOS = ('hoy', 'semana', 'mes', 'rango')
 MAXIMO_DIAS_DE_RANGO = 366
@@ -744,6 +757,11 @@ class DcasaTablero(models.AbstractModel):
         for xmlid, icono in ICONOS_DE_APPS_OPCIONALES.items():
             menu = self.env.ref(xmlid, raise_if_not_found=False)
             if menu and menu.web_icon != icono:
+                menu.web_icon = icono
+        for xmlid, icono in ICONOS_DE_RESPALDO.items():
+            menu = self.env.ref(xmlid, raise_if_not_found=False)
+            propio = (menu.web_icon or '').split(',')[0] if menu else ''
+            if menu and not (propio.startswith('dcasa_') or propio == 'website_dcasa'):
                 menu.web_icon = icono
         apps = self.env.ref('base.open_module_tree', raise_if_not_found=False)
         if apps and apps.domain != APPS_SIN_PAGO:
