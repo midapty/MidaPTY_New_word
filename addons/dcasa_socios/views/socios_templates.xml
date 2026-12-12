@@ -9,12 +9,12 @@
 
     <template id="socios_layout" name="Socios: marco">
         <t t-call="website.layout">
-            <t t-set="additional_title">Socios Tommalo</t>
+            <t t-set="additional_title">Socios <t t-out="website.name"/></t>
             <div id="wrap" class="o_dcasa_socios">
                 <div class="o_dcasa_socios_head o_cc o_cc4">
                     <div class="container py-4">
                         <p class="o_dcasa_kicker mb-1">Programa de socios</p>
-                        <h1 class="o_dcasa_display mb-0" t-out="titulo or 'Socios Tommalo'"/>
+                        <h1 class="o_dcasa_display mb-0" t-out="titulo or ('Socios ' + website.name)"/>
                     </div>
                 </div>
                 <div class="o_dcasa_band" aria-hidden="true"/>
@@ -35,7 +35,7 @@
 
     <template id="socios_inicio" name="Socios: entrar">
         <t t-call="dcasa_socios.socios_layout">
-            <t t-set="titulo">Tus puntos Tommalo</t>
+            <t t-set="titulo">Tus puntos <t t-out="website.name"/></t>
             <div t-if="ficha_sin_celular" class="alert alert-info">
                 Tienes cuenta en la tienda, pero tu ficha no tiene un celular de Panamá o ese celular ya es de otra
                 cuenta de socio. Si ya eres socio, entra abajo con tu celular y tu PIN; si no, escríbenos por WhatsApp
@@ -58,7 +58,7 @@
                         <p class="mt-3 mb-0"><a href="/socios/pin/olvide">¿Olvidaste tu PIN?</a> ·
                             <a href="/socios/pin/codigo">Tengo un código de la tienda</a></p>
                         <p class="mt-3 mb-0">¿Primera vez? <a href="/socios/registro">Regístrate con tu celular</a>.<t
-                            t-if="programa_disponible"> Si ya compraste en Tommalo, tus puntos te están esperando.</t></p>
+                            t-if="programa_disponible"> Si ya compraste en <t t-out="website.name"/>, tus puntos te están esperando.</t></p>
                     </div>
                 </div>
                 <div class="col-lg-7">
@@ -404,7 +404,7 @@
                     <div>
                         <h2 class="h5">¿Ya eres socio?</h2>
                         <p t-if="canje_disponible" class="mb-0">Entra con tu celular y tu PIN para pedir un premio. Si todavía no, regístrate: tus compras en
-                            Tommalo ya pueden estar sumando puntos.</p>
+                            <t t-out="website.name"/> ya pueden estar sumando puntos.</p>
                         <p t-else="" class="mb-0" t-out="no_disponible"/>
                     </div>
                     <div class="o_dcasa_premios_entrar_botones">
@@ -602,7 +602,7 @@
                        class="btn btn-outline-primary w-100 mt-3 o_dcasa_mc_btn"><i class="fa fa-whatsapp me-2" aria-hidden="true"/>Escríbenos por WhatsApp</a>
                     <p class="mt-3 mb-0 o_dcasa_mc_nota">¿Tu cuenta no tiene un correo verificado? Escríbenos por WhatsApp o
                         pasa por la tienda con tu celular: te mandamos el enlace a tu WhatsApp al momento. Tu PIN lo eliges
-                        tú: nadie de Tommalo te lo va a pedir.</p>
+                        tú: nadie de <t t-out="website.name"/> te lo va a pedir.</p>
                     <p class="mt-3 mb-0"><a t-att-href="volver">Volver a entrar</a></p>
                 </section>
             </div>
@@ -610,7 +610,7 @@
             <!-- 2. Siempre la misma respuesta, exista o no ese celular. -->
             <section t-elif="paso == 'enviado'" class="o_dcasa_socios_card o_dcasa_mc_tarjeta o_dcasa_pin_una" aria-labelledby="pin_enviado">
                 <h2 id="pin_enviado" class="h4 o_dcasa_mc_h2">Si ese celular tiene un correo verificado, ya te mandamos el enlace</h2>
-                <p>Búscalo en tu correo (mira también en spam): se llama <strong>«Elige tu PIN de Tommalo»</strong>. Vale
+                <p>Búscalo en tu correo (mira también en spam): se llama <strong>«Elige tu PIN de <t t-out="website.name"/>»</strong>. Vale
                     <t t-out="minutos"/> minutos y sirve una sola vez.</p>
                 <p class="o_dcasa_mc_nota">¿No te llega? Puede que tu cuenta no tenga un correo verificado o que el celular
                     esté mal escrito (escribiste <strong t-out="celular_fmt"/>). Te ayudamos por WhatsApp.</p>
@@ -641,7 +641,7 @@
             <!-- 4. «Elige tu PIN»: con el enlace o el código ya comprobados. -->
             <section t-elif="paso == 'nuevo'" class="o_dcasa_socios_card o_dcasa_mc_tarjeta o_dcasa_pin_una" aria-labelledby="pin_nuevo">
                 <h2 id="pin_nuevo" class="h4 o_dcasa_mc_h2">Elige un PIN de 6 números</h2>
-                <p>Con tu celular y este PIN entras a ver tus puntos y tus compras. Lo eliges tú: nadie de Tommalo te lo
+                <p>Con tu celular y este PIN entras a ver tus puntos y tus compras. Lo eliges tú: nadie de <t t-out="website.name"/> te lo
                     va a pedir.</p>
                 <form action="/socios/pin/nuevo" method="post" class="o_dcasa_socios_form o_dcasa_mc_form">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>

@@ -51,10 +51,10 @@
     <template id="pagina" name="Busca con una foto">
         <t t-call="website.layout">
             <t t-set="additional_title" t-value="titulo"/>
-            <t t-set="meta_description">Toma una foto de un producto o sube una captura y te mostramos lo que se le parece en la tienda de Tommalo.</t>
+            <t t-set="meta_description">Toma una foto de un producto o sube una captura y te mostramos lo que se le parece en la tienda de <t t-out="website.name"/>.</t>
             <div id="wrap" t-attf-class="o_dcasa_foto_pagina o_dcasa_foto_{{ estado }}" t-att-data-estado="estado">
                 <section class="o_dcasa_container o_dcasa_foto_cabeza">
-                    <p class="o_dcasa_kicker"><t t-if="estado == 'resultados'">Busca con una foto</t><t t-else="">Catálogo Tommalo</t></p>
+                    <p class="o_dcasa_kicker"><t t-if="estado == 'resultados'">Busca con una foto</t><t t-else="">Catálogo <t t-out="website.name"/></t></p>
                     <h1 class="o_dcasa_h2" t-out="titulo"/>
                     <t t-if="estado == 'inicio'">
                         <p class="o_dcasa_lead">Toma una foto de un producto o sube una captura (también de Instagram) y te

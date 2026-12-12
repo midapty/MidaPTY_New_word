@@ -117,7 +117,7 @@
          aquí). Un solo botón: «Ver el catálogo». -->
     <template id="hero_texto" name="Tommalo: texto del hero">
         <div class="o_dcasa_hero_texto" data-anim-entrada="">
-            <p class="o_dcasa_kicker o_dcasa_kicker_pildora">Tommalo</p>
+            <p class="o_dcasa_kicker o_dcasa_kicker_pildora" t-out="website.name"/>
             <h1 t-att-id="hero_id" class="o_dcasa_display">PENDIENTE: titular de la portada</h1>
             <p class="o_dcasa_hero_sub">PENDIENTE: subtítulo de la portada.</p>
             <div class="o_dcasa_ctas">
@@ -170,7 +170,7 @@
             <div class="o_dcasa_container">
                 <div class="o_dcasa_socios_tarjeta o_dcasa_split_grid">
                     <div class="o_dcasa_socios_band_text" data-anim-cascada="izquierda">
-                        <p class="o_dcasa_kicker">Socios Tommalo</p>
+                        <p class="o_dcasa_kicker">Socios <t t-out="website.name"/></p>
                         <h2 id="dcasa-socios-titulo" class="o_dcasa_h2" data-titular="">Suma puntos y gana invitando</h2>
                         <ul class="o_dcasa_socios_facts" role="list">
                             <t t-set="por_dolar" t-value="reglas['acumulacion'].get('puntosPorDolar')"/>
@@ -236,7 +236,7 @@
                     <div class="o_dcasa_cobertura_tarjeta">
                         <h3><span class="o_dcasa_icono_circulo" aria-hidden="true"><i class="fa fa-truck"/></span>Delivery</h3>
                         <dl class="o_dcasa_cobertura_zonas">
-                            <div><dt>Zonas de entrega</dt><dd>PENDIENTE (lo decide Tommalo)</dd></div>
+                            <div><dt>Zonas de entrega</dt><dd>PENDIENTE (lo decide <t t-out="website.name"/>)</dd></div>
                             <div><dt>Costo del envío</dt><dd>Se cotiza por WhatsApp</dd></div>
                         </dl>
                     </div>
@@ -245,7 +245,7 @@
                         <p>Vendemos únicamente en línea. Elige en el catálogo y agrégalo al carrito. Al hacer tu
                             pedido te escribimos por WhatsApp para coordinar el pago y el costo del delivery, que depende de
                             tu zona. Si tu pedido va a domicilio, también puedes pagar al recibirlo (zonas, monto y cómo se entrega:
-                            PENDIENTE, lo decide Tommalo). Si prefieres que te ayudemos a elegir, escríbenos por WhatsApp.</p>
+                            PENDIENTE, lo decide <t t-out="website.name"/>). Si prefieres que te ayudemos a elegir, escríbenos por WhatsApp.</p>
                     </div>
                 </div>
             </div>
@@ -260,7 +260,7 @@
             <t t-set="pageName" t-value="'visitanos'"/>
             <t t-set="dcasa_header_overlay" t-value="True"/>
             <t t-set="additional_title">Contacto</t>
-            <t t-set="meta_description">Tommalo: venta 100% en línea con entrega a domicilio en Panamá. Horario y cómo escribirnos.</t>
+            <t t-set="meta_description"><t t-out="website.name"/>: venta 100% en línea con entrega a domicilio en Panamá. Horario y cómo escribirnos.</t>
             <t t-set="dcasa_whatsapp_visible" t-value="website.dcasa_whatsapp_number or website.company_id.phone"/>
             <div id="wrap" class="o_dcasa_pagina_visita">
                 <t t-call="website_dcasa.cabecera_pagina">
@@ -271,7 +271,7 @@
                 <section class="o_dcasa_visita_detalle">
                     <div class="o_dcasa_container o_dcasa_visita_detalle_inner">
                         <div class="o_dcasa_visita_datos o_dcasa_cobertura_tarjeta">
-                            <h2 class="o_dcasa_kicker">Tommalo</h2>
+                            <h2 class="o_dcasa_kicker" t-out="website.name"/>
                             <p class="o_dcasa_visita_direccion">Venta 100% en línea con entrega a domicilio en Panamá. PENDIENTE: zonas de entrega.</p>
                             <ul class="list-unstyled o_dcasa_visita_lista">
                                 <!-- El número abre WhatsApp (decisión de 2026-11-15): es el canal donde se atiende. Es el
@@ -346,7 +346,7 @@
                 <t t-call="website_dcasa.seccion_black_weekend"/>
                 <t t-call="website_dcasa.carrusel_productos">
                     <t t-set="items" t-value="website._dcasa_productos()"/>
-                    <t t-set="antetitulo">Catálogo Tommalo</t>
+                    <t t-set="antetitulo">Catálogo <t t-out="website.name"/></t>
                     <t t-set="titulo">Lo más buscado</t>
                     <t t-set="enlace" t-value="'/shop'"/>
                 </t>

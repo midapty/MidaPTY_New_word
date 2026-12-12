@@ -23,7 +23,7 @@
             <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border-collapse:separate;background-color:#FFFFFF;border-radius:12px;">
                 <tr>
                     <td align="center" style="padding:28px 24px 4px 24px;">
-                        <a t-att-href="marca['base'] or None" style="text-decoration:none;"><img t-att-src="marca['logo']" width="150" height="68" alt="Tommalo" class="o_dcasa_logo" style="display:block;width:150px;max-width:150px;height:auto;border:0;font-family:Inter, Arial, Helvetica, sans-serif;font-size:22px;line-height:1.2;font-weight:bold;color:#1340B1;text-align:center;"/></a>
+                        <a t-att-href="marca['base'] or None" style="text-decoration:none;"><img t-att-src="marca['logo']" width="150" height="68" t-att-alt="marca['pie']['nombre']" class="o_dcasa_logo" style="display:block;width:150px;max-width:150px;height:auto;border:0;font-family:Inter, Arial, Helvetica, sans-serif;font-size:22px;line-height:1.2;font-weight:bold;color:#1340B1;text-align:center;"/></a>
                     </td>
                 </tr>
                 <tr>
@@ -98,7 +98,7 @@
                 <t t-else="">Nos pediste entrar a Mi cuenta porque olvidaste tu PIN.</t>
                 Toca el botón y elige un PIN de 6 números: con tu celular y ese PIN ves tus puntos y tus compras.</p>
             <p style="margin:0 0 12px 0;font-size:14px;color:#4A5163;">El enlace sirve una sola vez y vence en
-                <t t-out="minutos"/> minutos. Tu PIN lo eliges tú: nadie de Tommalo te lo va a pedir.</p>
+                <t t-out="minutos"/> minutos. Tu PIN lo eliges tú: nadie de <t t-out="marca['pie']['nombre']"/> te lo va a pedir.</p>
             <p style="margin:0;font-size:14px;color:#4A5163;">Si no pediste esto, ignora este correo: tu PIN de siempre
                 sigue igual.</p>
         </t>
@@ -112,7 +112,7 @@
             <t t-set="boton_texto">Entrar a Mi cuenta</t>
             <t t-set="boton_url" t-value="(marca['base'] or '') + '/mi-cuenta'"/>
             <p style="margin:0 0 12px 0;"><t t-if="nombre">¡Hola, <t t-out="nombre"/>!</t><t t-else="">¡Hola!</t>
-                En la tienda de Tommalo se dio acceso a tu cuenta de Socios para elegir un PIN nuevo (o se reinició tu
+                En la tienda de <t t-out="marca['pie']['nombre']"/> se dio acceso a tu cuenta de Socios para elegir un PIN nuevo (o se reinició tu
                 PIN). Por seguridad, tu correo quedó sin verificar: lo verificas otra vez desde Mi cuenta.</p>
             <p style="margin:0;font-size:14px;color:#4A5163;">Si fuiste tú, no tienes que hacer nada. Si no fuiste tú,
                 escríbenos por WhatsApp y lo revisamos enseguida.</p>

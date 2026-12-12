@@ -8,7 +8,7 @@
     <template id="seccion_cta_final" name="Tommalo: banda final">
         <section class="o_dcasa_cta_final" aria-labelledby="dcasa-cta-final-titulo">
             <div class="o_dcasa_container o_dcasa_cta_final_inner" data-anim-cascada="">
-                <h2 id="dcasa-cta-final-titulo" class="o_dcasa_cta_final_titulo">Explora el catálogo de Tommalo.</h2>
+                <h2 id="dcasa-cta-final-titulo" class="o_dcasa_cta_final_titulo">Explora el catálogo de <t t-out="website.name"/>.</h2>
                 <div><a href="/shop" class="btn btn-primary btn-lg o_dcasa_btn_hero">Ver el catálogo</a></div>
             </div>
         </section>

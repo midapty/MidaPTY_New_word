@@ -16,7 +16,7 @@
             <div id="wrap" class="o_dcasa_legal">
                 <!-- La cabecera de página del sitio: el antetítulo en píldora y el título. -->
                 <t t-call="website_dcasa.cabecera_pagina">
-                    <t t-set="cabecera_kicker">Tommalo</t>
+                    <t t-set="cabecera_kicker" t-value="website.name"/>
                     <t t-set="cabecera_titulo" t-value="titulo"/>
                 </t>
                 <section class="container o_dcasa_legal_cuerpo">
@@ -37,7 +37,7 @@
         <!-- Texto provisional: lo revisa la asesoría legal de Tommalo. -->
 
             <h2>Quiénes somos</h2>
-            <p>Tommalo, RUC PENDIENTE, dirección PENDIENTE. Correo: PENDIENTE.
+            <p><t t-out="website.name"/>, RUC PENDIENTE, dirección PENDIENTE. Correo: PENDIENTE.
                 Tratamos tus datos conforme a la Ley 81 de 2019 de Protección de Datos Personales de Panamá.</p>
 
             <h2>Qué datos guardamos</h2>
@@ -46,8 +46,8 @@
                     correo y lo que nos cuentas.</li>
                 <li><strong>Cuando compras</strong>: nombre, celular, dirección de entrega y, si pides factura,
                     los datos fiscales (RUC o cédula).</li>
-                <li><strong>Si eres Socio Tommalo</strong>: tu celular (es tu usuario), tu nombre, tus compras y tus
-                    puntos. Tu PIN se guarda cifrado: nadie en Tommalo puede leerlo.</li>
+                <li><strong>Si eres Socio <t t-out="website.name"/></strong>: tu celular (es tu usuario), tu nombre, tus compras y tus
+                    puntos. Tu PIN se guarda cifrado: nadie en <t t-out="website.name"/> puede leerlo.</li>
                 <li><strong>Tu punto de entrega</strong> (cuando marcas tu casa en el mapa al comprar, en el enlace
                     que te mandamos o compartiendo tu ubicación por el chat): el punto en el mapa, la zona, el número de
                     casa y las indicaciones para el motorizado y, si nos los das, quién recibe, un teléfono de respaldo
@@ -64,7 +64,7 @@
                     los pocos días de entregado el pedido (y nunca dura más de 90 días desde la compra). Si eliges
                     pagar contra entrega, esa misma página le dice cuánto cobrar.</li>
                 <li>Emitir facturas y llevar la contabilidad, como exige la ley.</li>
-                <li>Llevar tus puntos del programa Socios Tommalo, si te inscribiste.</li>
+                <li>Llevar tus puntos del programa Socios <t t-out="website.name"/>, si te inscribiste.</li>
             </ul>
             <p>No vendemos tus datos.</p>
 
@@ -79,7 +79,7 @@
                 se envía a un proveedor de inteligencia artificial.</p>
             <ul>
                 <li>Proveedor de inteligencia artificial y si puede usar ese contenido para entrenar sus modelos:
-                    PENDIENTE (lo decide Tommalo).</li>
+                    PENDIENTE (lo decide <t t-out="website.name"/>).</li>
             </ul>
             <p>Tu ubicación exacta (el punto en el mapa) no pasa por la inteligencia artificial: Juan solo recibe la
                 zona y el precio del envío. Lo que le escribes, como tu número de casa o tus indicaciones, sí pasa,
@@ -91,7 +91,7 @@
             <ul>
                 <li><strong>Cloudflare</strong>: aloja el sitio, el sistema y sus respaldos, y pasa a texto las notas de voz
                     y lee las fotos que nos envías.</li>
-                <li><strong>Proveedor de inteligencia artificial</strong>: PENDIENTE (lo decide Tommalo), como se explica arriba.</li>
+                <li><strong>Proveedor de inteligencia artificial</strong>: PENDIENTE (lo decide <t t-out="website.name"/>), como se explica arriba.</li>
                 <li><strong>WhatsApp</strong> (de Meta): cuando nos escribes por ahí.</li>
                 <li><strong>Google</strong> (Google Maps y Waze): muestra el mapa cuando marcas tu casa, pone el nombre de
                     la calle a tu punto y le da la ruta al motorizado.</li>
@@ -174,7 +174,7 @@
         <!-- Texto provisional: lo revisa la asesoría legal de Tommalo. -->
 
             <h2>Quiénes somos</h2>
-            <p>Este sitio es de Tommalo, RUC PENDIENTE, dirección PENDIENTE.</p>
+            <p>Este sitio es de <t t-out="website.name"/>, RUC PENDIENTE, dirección PENDIENTE.</p>
 
             <h2>Precios</h2>
             <p>Los precios del sitio están en dólares y <strong>no incluyen el ITBMS</strong>: se muestran como
@@ -190,17 +190,17 @@
             <p>Se acuerdan contigo al confirmar la compra y se rigen por la Ley 45 de 2007 de protección al
                 consumidor de Panamá.</p>
             <p><strong>Pago contra entrega.</strong> Si tu pedido va a domicilio y nos diste tu ubicación de entrega,
-                puedes elegir pagar al recibirlo. Tu pedido queda apartado y una persona de Tommalo lo confirma contigo
+                puedes elegir pagar al recibirlo. Tu pedido queda apartado y una persona de <t t-out="website.name"/> lo confirma contigo
                 por WhatsApp antes de entregarlo; el pago se hace a quien te lo entrega y queda registrado por el equipo.
                 Si no recibes el pedido, se anula y no se te cobra. En qué zonas, hasta qué monto, quién entrega y cobra
-                y cómo se paga: PENDIENTE (lo decide Tommalo).</p>
+                y cómo se paga: PENDIENTE (lo decide <t t-out="website.name"/>).</p>
 
-            <h2>Programa Socios Tommalo</h2>
+            <h2>Programa Socios <t t-out="website.name"/></h2>
             <p>Sus reglas están en <a href="/socios/terminos">términos del programa Socios</a>.</p>
 
             <h2>Inteligencia artificial</h2>
             <p>Nuestro equipo se apoya en un asistente de inteligencia artificial. Si un texto preparado con su ayuda
-                no coincide con lo que te confirmó una persona de Tommalo, vale lo que te confirmó la persona. Cómo
+                no coincide con lo que te confirmó una persona de <t t-out="website.name"/>, vale lo que te confirmó la persona. Cómo
                 tratamos tus datos con inteligencia artificial está en la
                 <a href="/privacidad#inteligencia-artificial">política de privacidad</a>.</p>
 
