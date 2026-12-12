@@ -109,7 +109,7 @@ class DocumentosDePrueba(TransactionCase):
         pais = cls.env.ref('base.pa')
         cls.company.partner_id.write({'l10n_pa_dv': '7'})
         cls.company.write({
-            'name': "Tommalo", 'street': 'Calle de Prueba 123',
+            'name': "Negocio de Prueba", 'street': 'Calle de Prueba 123',
             'street2': 'Frente a la Plaza de Prueba', 'city': 'Penonomé', 'country_id': pais.id,
             'vat': '100000001-2-2026', 'phone': '+507 6000-0001', 'email': 'info@midapty.example',
             'report_header': 'Lema de prueba.',
