@@ -917,35 +917,34 @@ html.o_dcasa_refraccion #wrapwrap > header#top .o_main_nav::before {
 }
 
 // ---------------------------------------------------------------------------
-// 1b. Hero con los productos que elige Gerencia (models/portada.py, website_dcasa.hero_carrusel; static/src/js/
-// portada.js): el mismo hero claro, con las fotos fundiéndose en el marco redondeado de la derecha. Sin degradado ni
-// velo sobre las fotos: el texto va sobre el claro.
+// 1b. Hero con el carrusel de fotos reales (models/portada.py, website_dcasa.hero_carrusel; static/src/js/portada.js):
+// el mismo hero claro, con el carrusel en el marco redondeado de la derecha (foto entera sobre blanco y, debajo, la
+// categoría, el nombre y el precio del producto). Un fundido corto y nada más: sin zoom ni sombras animadas, para no
+// gastar. Sin degradado ni velo sobre las fotos.
 // ---------------------------------------------------------------------------
 
-// Lo que dura cada foto de fábrica (2 a 3 segundos). Gerencia lo cambia en el panel
-// (Sitio web › Carrusel de la portada, de 2 a 15 s) y la plantilla lo escribe en el hero como --vitrina-tiempo; este
-// valor solo vale si esa variable no llega. El fundido y el zoom se calculan con ella: nada de abajo lleva segundos fijos.
-$dcasa-vitrina-tiempo: 3s;
-$dcasa-vitrina-fundido: .35;   // el fundido dura esta parte de lo que dura cada foto (con 3 s: 1,05 s)
-$dcasa-vitrina-fundido-tope: 2.4s;   // y nunca más que esto, aunque cada foto dure 15 s
-$dcasa-vitrina-zoom-vueltas: 6;      // el zoom tarda esto × lo que dura cada foto en ir (y otro tanto en volver)
+// Lo que dura cada foto de fábrica. Gerencia lo cambia en el panel (Sitio web › Carrusel de la portada, de 0,8 a 15 s)
+// y la plantilla lo escribe en el hero como --vitrina-tiempo; este valor solo vale si esa variable no llega.
+$dcasa-vitrina-tiempo: 1s;
+$dcasa-vitrina-fundido: .4;          // el fundido dura esta parte de lo que dura cada foto (con 1 s: 0,4 s)
+$dcasa-vitrina-fundido-tope: .6s;    // y nunca más que esto, aunque cada foto dure 15 s
 
 .o_dcasa_vitrina {
     --vitrina-tiempo: #{$dcasa-vitrina-tiempo};
     position: relative;
     display: grid;
-    grid-template-areas: 'texto' 'fotos';
-    gap: 2.5rem;
+    grid-template-areas: 'texto' 'escena';
+    gap: 2rem;
     align-items: center;
 
     @media (min-width: 768px) {
-        grid-template-areas: 'texto fotos';
+        grid-template-areas: 'texto escena';
         grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     }
 
     @media (min-width: 992px) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 2rem;
+        gap: 3rem;
     }
 }
 
@@ -955,58 +954,279 @@ $dcasa-vitrina-zoom-vueltas: 6;      // el zoom tarda esto × lo que dura cada f
     z-index: 1;
 }
 
-// El marco de las fotos: 4:5, esquinas de 24 px, la sombra larga de la foto del hero.
-.o_dcasa_vitrina_fotos {
-    grid-area: fotos;
-    position: relative;
-    width: 100%;
-    max-width: 28rem;
-    margin-inline: auto;
-    aspect-ratio: 4 / 5;
-    overflow: hidden;
-    border-radius: $bc-r-lg;
-    background: $bc-surface;
-    box-shadow: $bc-sombra-foto;
+.o_dcasa_hero_categorias {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+}
 
-    @media (min-width: 768px) {
-        max-width: none;
+.o_dcasa_hero_categoria {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.75rem;
+    padding: .25rem .9rem;
+    border: 1px solid $bc-line;
+    border-radius: 999px;
+    background: #fff;
+    color: $bc-fg;
+    font-weight: 700;
+    font-size: .9375rem;
+    text-decoration: none;
+    transition: border-color .2s, background-color .2s;
+
+    &:hover,
+    &:focus-visible {
+        border-color: $bc-fg;
+        background: #fcf8e9;
+        color: $bc-fg;
     }
 }
 
-// Apiladas en el mismo sitio; la activa aparece con un fundido largo. Nada de «imagen quieta, salto, imagen quieta»:
-// el fundido dura poco más de la tercera parte del tiempo de cada foto (con el de fábrica, 3 s: un segundo) y el
-// zoom no para nunca. Los dos escalan con --vitrina-tiempo: si Gerencia lo cambia en el panel, el movimiento se ve
-// igual de suave (a 2 s el fundido es de 0,7 s; a 15 s, de 2,4 s).
+.o_dcasa_hero_categoria_n {
+    padding: .05rem .5rem;
+    border-radius: 999px;
+    background: $bc-fg;
+    color: #fff;
+    font-size: .75rem;
+}
+
+.o_dcasa_vitrina_escena {
+    grid-area: escena;
+    width: 100%;
+    max-width: 31rem;
+    margin-inline: auto;
+}
+
+// El marco: la foto cuadrada y su pie, esquinas de 24 px y la sombra larga del hero.
+.o_dcasa_vitrina_fotos {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1.16;
+    overflow: hidden;
+    border-radius: $bc-r-lg;
+    // El fondo del pie es del marco (fijo): al cambiar de foto solo se funde su texto, no la franja.
+    background: linear-gradient(#fff, #fff) top / 100% calc(100% - 5.5rem) no-repeat, $bc-fg;
+    box-shadow: $bc-sombra-foto;
+    touch-action: pan-y;
+    animation: dcasa-foto-entrada 1.4s $dcasa-curva both;
+}
+
+// Apiladas en el mismo sitio; la activa aparece con un fundido corto que escala con --vitrina-tiempo (a 1 s: 0,4 s; a
+// 15 s: 0,6 s). Solo cambia `opacity`: lo más barato para el navegador.
 .o_dcasa_vitrina_foto {
     position: absolute;
     inset: 0;
     opacity: 0;
-    transition: opacity clamp(.5s, calc(var(--vitrina-tiempo, #{$dcasa-vitrina-tiempo}) * #{$dcasa-vitrina-fundido}),
-        #{$dcasa-vitrina-fundido-tope}) ease-in-out;
+    visibility: hidden;
+    transition:
+        opacity clamp(.15s, calc(var(--vitrina-tiempo, #{$dcasa-vitrina-tiempo}) * #{$dcasa-vitrina-fundido}),
+            #{$dcasa-vitrina-fundido-tope}) ease-out,
+        visibility 0s linear clamp(.15s, calc(var(--vitrina-tiempo, #{$dcasa-vitrina-tiempo}) * #{$dcasa-vitrina-fundido}),
+            #{$dcasa-vitrina-fundido-tope});
 
     &.is-activa {
         opacity: 1;
+        visibility: visible;
+        transition-delay: 0s;
+        z-index: 1;
     }
+}
+
+.o_dcasa_vitrina_imagen {
+    position: absolute;
+    inset: 0 0 5.5rem;
+    padding: 1.25rem;
 
     img {
         display: block;
         width: 100%;
         height: 100%;
-        object-fit: cover;
-        // El zoom lento y continuo. Va a un ritmo fijo POR FOTO (6 veces lo que dura cada una en ir, otro tanto en
-        // volver): lo que se alcanza a ver del zoom mientras una foto está a la vista es siempre el mismo, dure
-        // 2 s o 15 s, sin saltos. Cada foto arranca en un punto distinto del recorrido (--i) para que dos seguidas
-        // no se muevan igual.
-        animation: dcasa-vitrina-zoom calc(var(--vitrina-tiempo, #{$dcasa-vitrina-tiempo}) * #{$dcasa-vitrina-zoom-vueltas})
-            ease-in-out infinite alternate;
-        animation-delay: calc(var(--i, 0) * var(--vitrina-tiempo, #{$dcasa-vitrina-tiempo}) * -1);
-        will-change: transform;
+        object-fit: contain;
     }
 }
 
-@keyframes dcasa-vitrina-zoom {
-    from { transform: scale(1.02); }
-    to   { transform: scale(1.12); }
+.o_dcasa_vitrina_insignia {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: .25rem .65rem;
+    border-radius: 999px;
+    background: #c62828;
+    color: #fff;
+    font-weight: 700;
+    font-size: .875rem;
+}
+
+.o_dcasa_vitrina_pie {
+    position: absolute;
+    inset: auto 0 0;
+    height: 5.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'cat ir' 'nombre ir' 'precio ir';
+    align-content: center;
+    column-gap: 1rem;
+    padding: .5rem 1.25rem;
+    color: #fff;
+
+    p {
+        margin: 0;
+    }
+}
+
+.o_dcasa_vitrina_cat {
+    grid-area: cat;
+    position: relative;
+    z-index: 2;
+    justify-self: start;
+    color: #f3e3a6;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+        color: #fff;
+        text-decoration: underline;
+    }
+}
+
+.o_dcasa_vitrina_nombre {
+    grid-area: nombre;
+    font-weight: 700;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+#wrapwrap .o_dcasa_vitrina_enlace {
+    color: #fff;
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; }
+    // El aro de foco rodea toda la diapositiva (el enlace se extiende sobre ella).
+    &:focus-visible { outline: 3px solid #f3e3a6; outline-offset: -3px; }
+}
+
+.o_dcasa_vitrina_precio {
+    grid-area: precio;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 .4rem;
+    font-size: 1rem;
+
+    strong { font-size: 1.25rem; }
+}
+
+#wrapwrap .o_dcasa_vitrina_pie .o_dcasa_mas_itbms,
+#wrapwrap .o_dcasa_vitrina_lista { color: #fff; }
+
+.o_dcasa_vitrina_desde,
+.o_dcasa_vitrina_precio .o_dcasa_mas_itbms,
+.o_dcasa_vitrina_lista {
+    font-size: .75rem;
+    opacity: .85;
+}
+
+.o_dcasa_vitrina_ir {
+    grid-area: ir;
+    align-self: center;
+    padding: .5rem 1rem;
+    border-radius: 999px;
+    background: #f3e3a6;
+    color: $bc-fg;
+    font-weight: 700;
+    font-size: .875rem;
+    white-space: nowrap;
+}
+
+// Los mandos: «Pausar», los puntos y las flechas, debajo del marco.
+.o_dcasa_vitrina_mandos {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-top: 1rem;
+
+    &[hidden] { display: none; }
+}
+
+.o_dcasa_vitrina_pausa,
+.o_dcasa_vitrina_paso {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 2.75rem;
+    border: 1px solid #7b8394;
+    border-radius: 999px;
+    background: #fff;
+    color: $bc-fg;
+    font-weight: 700;
+    font-size: .875rem;
+    cursor: pointer;
+    transition: background-color .2s;
+
+    &:hover { background: #fcf8e9; }
+    &:focus-visible { outline: 3px solid $bc-fg; outline-offset: 2px; }
+}
+
+.o_dcasa_vitrina_pausa { padding: 0 1rem; }
+.o_dcasa_vitrina_paso { width: 2.75rem; }
+.o_dcasa_vitrina_icono_play { display: none; }
+.o_dcasa_vitrina_pausa.is-pausado {
+    .o_dcasa_vitrina_icono_pausa { display: none; }
+    .o_dcasa_vitrina_icono_play { display: inline; }
+}
+
+.o_dcasa_vitrina_puntos {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0;
+}
+
+// El punto se ve chico (10 px) pero se toca grande (24 px, WCAG 2.5.8).
+.o_dcasa_vitrina_punto {
+    position: relative;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: .4rem;
+        border-radius: 50%;
+        background: #fff;
+        border: 2px solid #7b8394;
+    }
+
+    &[aria-current='true']::before {
+        background: $bc-fg;
+        border-color: $bc-fg;
+    }
+
+    &:focus-visible { outline: 3px solid $bc-fg; outline-offset: 0; border-radius: 50%; }
+}
+
+// Con pantalla chica los puntos se juntan: solo el botón, las flechas y los puntos que caben.
+@media (max-width: 575.98px) {
+    .o_dcasa_vitrina_pausa_texto { font-size: .8125rem; }
+    .o_dcasa_vitrina_puntos { gap: 0; }
+    .o_dcasa_vitrina_punto { width: 1.25rem; }
 }
 
 // ---------------------------------------------------------------------------
@@ -1626,13 +1846,13 @@ $dcasa-vitrina-zoom-vueltas: 6;      // el zoom tarda esto × lo que dura cada f
     background: $bc-sage;
     color: $bc-fg;
     text-align: center;
-    padding-block: clamp(4rem, 9vw, 7.5rem);
+    padding-block: clamp(3rem, 6vw, 5rem);
 }
 
 .o_dcasa_cta_final_titulo {
     max-width: 56rem;
-    margin: 0 auto 2.5rem;
-    font-size: clamp(2.25rem, calc(1.3rem + 4vw), 4.5rem);
+    margin: 0 auto 2rem;
+    font-size: clamp(2rem, calc(1.2rem + 3vw), 3.5rem);
     color: $bc-fg;
     text-wrap: balance;
 }
@@ -1788,21 +2008,117 @@ $dcasa-vitrina-zoom-vueltas: 6;      // el zoom tarda esto × lo que dura cada f
 // «Contacto» en columnas, y los legales y el copyright abajo, en `muted`.
 // ---------------------------------------------------------------------------
 
+// El pie de página: azul marino con detalles dorados (docs/MARCA_MIDAPTY.md). Letra blanca (16.5 sobre el azul) y de apoyo
+// al 80 % (10.4); enlaces al pasar el puntero en dorado claro (12.8). Franja de contacto arriba (dinámica), cuatro
+// columnas (editables) y, debajo, formas de pago y horario (dinámicos), legales y copyright.
+$pie-fondo: $bc-fg;
+$pie-apoyo: rgba(255, 255, 255, .8);
+$pie-linea: rgba(255, 255, 255, .16);
+
 #wrapwrap footer#bottom {
-    background-color: $bc-bg !important;
-    border-top: 1px solid $bc-line;
+    background-color: $pie-fondo !important;
+    box-shadow: inset 0 4px 0 #c9a227;   // el filo dorado es relleno, no borde ni letra (contrato de la marca)
+    color: #fff;
+}
+
+// La franja de contacto: titular a la izquierda, el botón de WhatsApp y los datos en el centro, las redes a la derecha.
+.o_dcasa_pie_contacto {
+    border-bottom: 1px solid $pie-linea;
+    background: rgba(255, 255, 255, .04);
+}
+
+.o_dcasa_pie_contacto_interior {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem 2.5rem;
+    padding-block: 1.75rem;
+}
+
+.o_dcasa_pie_contacto_texto { flex: 1 1 16rem; }
+
+.o_dcasa_pie_contacto_titulo {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    color: #fff;
+}
+
+.o_dcasa_pie_contacto_sub {
+    margin: .25rem 0 0;
+    font-size: .9375rem;
+    color: $pie-apoyo;
+}
+
+.o_dcasa_pie_contacto_lista {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: .9375rem;
+    color: $pie-apoyo;
+
+    li { display: inline-flex; align-items: center; gap: .5rem; }
+    .fa { color: #c9a227; }
+}
+
+#wrapwrap .o_dcasa_pie_wa.btn {
+    gap: .5rem;
+    background: #f3e3a6;
+    border-color: #f3e3a6;
     color: $bc-fg;
+    font-weight: 700;
+
+    .fa { color: $bc-fg; }
+    &:hover, &:focus-visible { background: #f5e9b8; border-color: #f5e9b8; color: $bc-fg; }
+}
+
+.o_dcasa_pie_redes {
+    display: flex;
+    gap: .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 1px solid rgba(255, 255, 255, .4);
+        border-radius: 50%;
+        font-size: 1.125rem;
+    }
+}
+
+#wrapwrap .o_dcasa_pie_franja_contacto a:not(.btn) {
+    color: #fff;
+    text-decoration: none;
+
+    &:hover, &:focus-visible { color: #fff; background-color: transparent; text-decoration: underline; }
+}
+
+#wrapwrap .o_dcasa_pie_redes a:hover,
+#wrapwrap .o_dcasa_pie_redes a:focus-visible {
+    border-color: #f3e3a6;
+    background-color: rgba(243, 227, 166, .12);
+    text-decoration: none;
 }
 
 .o_dcasa_pie {
-    padding-block: clamp(3rem, 6vw, 5rem) 0;
+    padding-block: clamp(2.5rem, 5vw, 4rem) 0;
 }
 
 .o_dcasa_pie_rejilla {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2.5rem 1.5rem;
-    margin-bottom: 2.5rem;
+    margin-bottom: 2rem;
 
     // La marca a todo el ancho en el teléfono; las columnas de enlaces, de a dos.
     .o_dcasa_pie_marca {
@@ -1821,31 +2137,42 @@ $dcasa-vitrina-zoom-vueltas: 6;      // el zoom tarda esto × lo que dura cada f
 
 .o_dcasa_pie_nombre {
     margin: 0 0 .75rem;
-    font-size: 1.5rem;
+    font-size: 1.75rem;
     font-weight: 700;
     letter-spacing: -.025em;
-    color: $bc-fg;
+    color: #fff;
+
+    // Un filete dorado corto bajo el nombre, como el destello del logo.
+    &::after {
+        content: '';
+        display: block;
+        width: 2.5rem;
+        height: 3px;
+        margin-top: .5rem;
+        border-radius: 2px;
+        background: #c9a227;
+    }
 }
 
 .o_dcasa_pie_lema {
     max-width: 24rem;
     margin: 0;
-    font-size: .875rem;
-    color: $bc-muted;
+    font-size: .9375rem;
+    color: $pie-apoyo;
 }
 
 .o_dcasa_pie_cobertura {
     max-width: 24rem;
     margin: 1rem 0 0;
-    font-size: .75rem;
-    color: $bc-muted;
+    font-size: .8125rem;
+    color: $pie-apoyo;
 }
 
 .o_dcasa_pie_titulo {
     margin: 0 0 .75rem;
-    font-size: 1rem !important;
-    letter-spacing: 0 !important;
-    color: $bc-fg;
+    font-size: .875rem !important;
+    font-weight: 700;
+    color: #fff !important;
 }
 
 .o_dcasa_footer {
@@ -1862,16 +2189,16 @@ $dcasa-vitrina-zoom-vueltas: 6;      // el zoom tarda esto × lo que dura cada f
     }
 }
 
-// Enlaces del pie en `muted` (4.95 sobre el claro), accent-strong al pasar. #wrapwrap sube la especificidad por encima
-// de las reglas de o_cc de Odoo.
+// Enlaces del pie en blanco al 80 %, dorado claro al pasar. #wrapwrap sube la especificidad por encima de las reglas de
+// o_cc de Odoo.
 #wrapwrap .o_dcasa_footer a:not(.btn) {
-    font-size: .875rem;
-    color: $bc-muted;
+    font-size: .9375rem;
+    color: $pie-apoyo;
     text-decoration: none;
 
     &:hover,
     &:focus-visible {
-        color: $bc-accent-strong;
+        color: #fff;
         text-decoration: underline;
     }
 }
@@ -1880,45 +2207,63 @@ $dcasa-vitrina-zoom-vueltas: 6;      // el zoom tarda esto × lo que dura cada f
     display: flex;
     flex-wrap: wrap;
     gap: 0 1.5rem;
-    padding: .75rem 0;
-    border-top: 1px solid $bc-line;
+    padding: .5rem 0;
+    border-top: 1px solid $pie-linea;
 
     #wrapwrap & a:not(.btn) {
-        font-size: .75rem;
+        font-size: .8125rem;
     }
 }
 
-// El horario en el pie: su propia franja, fuera de la zona que guarda el constructor (views/layout_templates.xml).
-.o_dcasa_pie_horario_banda .container {
+// El horario y las formas de pago: franjas propias, fuera de la zona que guarda el constructor (views/layout_templates.xml).
+.o_dcasa_pie_horario_banda .container,
+.o_dcasa_pie_pagos .container {
     padding-bottom: .5rem;
 }
 
-.o_dcasa_pie_horario {
+.o_dcasa_pie_horario,
+.o_dcasa_pie_pagos_fila {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: .25rem 1.5rem;
     margin: 0;
     padding-top: .75rem;
-    border-top: 1px solid $bc-line;
+    border-top: 1px solid $pie-linea;
     font-size: .875rem;
-    color: $bc-muted;
+    color: $pie-apoyo;
 }
 
-.o_dcasa_pie_horario_titulo {
+.o_dcasa_pie_horario_titulo,
+.o_dcasa_pie_pagos_titulo {
     font-weight: 700;
-    color: $bc-fg;
+    color: #fff;
 }
 
-// El copyright: mismo claro, letra `muted` de 12 px.
+.o_dcasa_pie_pagos_fila { align-items: center; gap: .5rem; }
+
+.o_dcasa_pie_pagos_titulo { margin-right: .5rem; }
+
+.o_dcasa_pie_pago {
+    padding: .2rem .75rem;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 999px;
+    color: #fff;
+    font-size: .8125rem;
+}
+
+// El copyright: mismo azul, letra de apoyo de 12 px.
 #wrapwrap .o_footer .o_footer_copyright {
-    background-color: $bc-bg !important;
-    color: $bc-muted;
+    background-color: $pie-fondo !important;
+    color: $pie-apoyo;
     border-top: 0;
 
     .o_footer_copyright_name {
         font-size: .75rem;
+        color: $pie-apoyo !important;
     }
+
+    a { color: $pie-apoyo; }
 }
 
 // Mismo borde izquierdo que la portada en las páginas de Odoo y en el pie.
@@ -1926,6 +2271,8 @@ $dcasa-vitrina-zoom-vueltas: 6;      // el zoom tarda esto × lo que dura cada f
     #wrapwrap .oe_website_sale > .container,
     #wrapwrap .oe_website_sale .o_wsale_products_main_row,
     #wrapwrap .o_dcasa_footer .container,
+    #wrapwrap .o_dcasa_pie_contacto .container,
+    #wrapwrap .o_dcasa_pie_pagos .container,
     #wrapwrap .o_dcasa_pie_horario_banda .container,
     #wrapwrap .o_footer_copyright .container {
         max-width: 80rem;
@@ -2251,10 +2598,6 @@ body.editor_enable .o_dcasa_wa_float {
     to {
         transform: none;
     }
-}
-
-.o_dcasa_vitrina_fotos {
-    animation: dcasa-foto-entrada 1.4s $dcasa-curva both;
 }
 
 .o_dcasa_anim {
@@ -2610,13 +2953,12 @@ a[class='mt-2 mt-lg-0 text-center'] {
     }
 
     [data-anim-entrada] > *,
-    .o_dcasa_vitrina_fotos,
-    .o_dcasa_vitrina_foto img {
+    .o_dcasa_vitrina_fotos {
         animation: none;
         transform: none;
     }
 
-    // Las fotos del hero: quietas del todo. Ni zoom, ni fundido, ni cambio de foto (el JavaScript tampoco lo programa).
+    // Las fotos del hero: sin fundido (el JavaScript tampoco avanza solo; se pasan con las flechas).
     .o_dcasa_vitrina_foto,
     .o_dcasa_vitrina_foto.is-activa {
         transition: none;

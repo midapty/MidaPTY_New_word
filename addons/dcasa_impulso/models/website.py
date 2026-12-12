@@ -148,6 +148,18 @@ class Website(models.Model):
         pct = int(round(ahorro * 100 / lista)) if lista else 0
         return {'lista': lista, 'ahorro': ahorro, 'pct': pct} if pct >= 1 else None
 
+    def _dcasa_hero_extra(self, producto, precio):
+        """El ahorro REAL en el carrusel de la portada (website_dcasa): precio de lista contra lo que cobra la tarifa, igual
+        que en las tarjetas. Solo con las tarjetas encendidas, con un precio único (con «Desde» no hay un solo precio
+        que comparar) y si de verdad hay diferencia; si no, nada."""
+        extra = super()._dcasa_hero_extra(producto, precio)
+        if (precio['precio'] and not precio['desde'] and self._impulso_on('tarjetas')
+                and request and hasattr(request, 'pricelist')):
+            ahorro = self._impulso_ahorro(producto, precio['precio'])
+            if ahorro:
+                extra['ahorro'] = ahorro
+        return extra
+
     def _impulso_estrellas(self, plantillas):
         """``{plantilla_id: (promedio, total)}`` solo de opiniones publicadas."""
         if not plantillas:

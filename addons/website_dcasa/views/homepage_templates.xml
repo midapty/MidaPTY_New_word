@@ -126,37 +126,103 @@
         </div>
     </template>
 
-    <!-- Hero con los productos que Gerencia elige (Sitio web › Carrusel de la portada, models/portada.py; vacío = el
-         hero de solo texto). El texto va a la izquierda
-         y, a la derecha, el marco redondeado de la foto, donde las fotos de los productos se funden unas en otras con un
-         zoom lento. El visitante no maneja nada: ni nombres, ni enlaces, ni flechas, ni barras, ni pausa. Como no se
-         maneja ni aporta información, la pila de fotos es decorativa: aria-hidden y alt vacío.
-         Sin JavaScript se ve la primera, quieta; static/src/js/portada.js solo decide cuándo cambiar de foto, y con
-         movimiento reducido no cambia. La primera foto es la imagen LCP: «eager», prioridad alta y precargada desde
-         la cabecera (layout_templates.xml, layout_precarga_hero). -->
-    <template id="hero_carrusel" name="dcasa: hero con fondo en movimiento">
+    <!-- Hero con el carrusel de fotos reales (Sitio web › Carrusel de la portada, models/portada.py; vacío o apagado = el
+         hero de solo texto). A la izquierda el titular y los botones; a la derecha el carrusel: una foto de producto
+         a la vez con su categoría, su nombre y su precio real, que cambia cada tiempo de la vitrina (1 s de fábrica), con
+         flechas, puntos, «Pausar», teclado y deslizar. Cada diapositiva lleva a su producto (enlace extendido sobre
+         toda la diapositiva) y la categoría, a su categoría. La foto lleva su nombre como alt.
+         Sin JavaScript se ve la primera, quieta (los mandos nacen escondidos). Las demás diapositivas llevan `inert`
+         hasta que les toca. static/src/js/portada.js solo decide cuándo cambiar; con «reducir movimiento» no avanza
+         solo. La primera foto es la imagen LCP: «eager», prioridad alta y precargada desde la cabecera
+         (layout_templates.xml, layout_precarga_hero); las demás, perezosas. -->
+    <template id="hero_carrusel" name="dcasa: hero con carrusel de fotos">
         <t t-set="dcasa_total" t-value="len(dcasa_vitrina)"/>
         <section class="o_dcasa_hero_vitrina" aria-labelledby="dcasa-hero-titulo">
             <t t-call="website_dcasa.hero_manchas"/>
             <div class="o_dcasa_vitrina o_dcasa_container" t-att-data-total="dcasa_total"
                  t-attf-style="--vitrina-tiempo: {{ website._dcasa_hero_tiempo() }};">
-                <div class="o_dcasa_vitrina_fotos" aria-hidden="true">
-                    <div t-foreach="dcasa_vitrina" t-as="diapo" t-attf-style="--i: {{ diapo_index }};"
-                         t-attf-class="o_dcasa_vitrina_foto {{ 'is-activa' if diapo_first else '' }}">
-                        <picture>
-                            <source t-if="diapo['srcset']" type="image/webp" t-att-srcset="diapo['srcset']"
-                                    t-att-sizes="diapo['sizes']"/>
-                            <img t-att-src="diapo['src']" alt="" width="1200" height="1600"
-                                 t-att-srcset="diapo['srcset_respaldo']" t-att-sizes="diapo['sizes']"
-                                 t-att-loading="'eager' if diapo_first else 'lazy'"
-                                 t-att-fetchpriority="'high' if diapo_first else 'low'"
-                                 t-att-decoding="None if diapo_first else 'async'"/>
-                        </picture>
+                <div class="o_dcasa_vitrina_panel">
+                    <div class="o_dcasa_hero_texto" data-anim-entrada="">
+                        <p class="o_dcasa_kicker o_dcasa_kicker_pildora" t-out="website.name"/>
+                        <h1 id="dcasa-hero-titulo" class="o_dcasa_display">Belleza, hogar y salud</h1>
+                        <p class="o_dcasa_hero_sub">Elige lo que te gusta y te lo llevamos a domicilio en Panamá.</p>
+                        <div class="o_dcasa_ctas">
+                            <a href="/shop" class="btn btn-primary btn-lg o_dcasa_btn_hero">Ver el catálogo</a>
+                            <a t-if="website._dcasa_black_weekend_activo()" href="/promociones"
+                               class="btn btn-lg o_dcasa_btn_contorno">Ver promociones</a>
+                        </div>
+                        <ul class="o_dcasa_hero_categorias" role="list" aria-label="Categorías">
+                            <li t-foreach="website._dcasa_categorias()" t-as="cat" t-if="cat['cantidad']">
+                                <a t-att-href="cat['url']" class="o_dcasa_hero_categoria">
+                                    <span t-out="cat['nombre']"/> <span class="o_dcasa_hero_categoria_n" t-out="cat['cantidad']"/>
+                                </a>
+                            </li>
+                        </ul>
                     </div>
                 </div>
 
-                <div class="o_dcasa_vitrina_panel">
-                    <t t-call="website_dcasa.hero_texto"><t t-set="hero_id" t-value="'dcasa-hero-titulo'"/></t>
+                <div class="o_dcasa_vitrina_escena" role="region" aria-roledescription="carrusel"
+                     aria-label="Productos de la tienda">
+                    <div class="o_dcasa_vitrina_fotos" aria-live="off">
+                        <div t-foreach="dcasa_vitrina" t-as="diapo" t-attf-style="--i: {{ diapo_index }};"
+                             t-attf-class="o_dcasa_vitrina_foto {{ 'is-activa' if diapo_first else '' }}"
+                             role="group" aria-roledescription="diapositiva"
+                             t-attf-aria-label="{{ diapo_index + 1 }} de {{ dcasa_total }}"
+                             t-att-inert="None if diapo_first else ''">
+                            <div class="o_dcasa_vitrina_imagen">
+                                <picture>
+                                    <source t-if="diapo['srcset']" type="image/webp" t-att-srcset="diapo['srcset']"
+                                            t-att-sizes="diapo['sizes']"/>
+                                    <img t-att-src="diapo['src']" t-att-alt="diapo['nombre']" width="1024" height="1024"
+                                         t-att-srcset="diapo['srcset_respaldo']" t-att-sizes="diapo['sizes']"
+                                         t-att-loading="'eager' if diapo_first else 'lazy'"
+                                         t-att-fetchpriority="'high' if diapo_first else 'low'"
+                                         t-att-decoding="None if diapo_first else 'async'"/>
+                                </picture>
+                                <span t-if="diapo['extra'].get('ahorro')" class="o_dcasa_vitrina_insignia">
+                                    <span aria-hidden="true">-<t t-out="diapo['extra']['ahorro']['pct']"/>%</span>
+                                    <span class="visually-hidden">Ahorras el <t t-out="diapo['extra']['ahorro']['pct']"/> por ciento</span>
+                                </span>
+                            </div>
+                            <div class="o_dcasa_vitrina_pie">
+                                <a t-if="diapo['categoria']" t-att-href="diapo['categoria_url']" class="o_dcasa_vitrina_cat"
+                                   t-out="diapo['categoria']"/>
+                                <p class="o_dcasa_vitrina_nombre">
+                                    <a t-att-href="diapo['url']" class="o_dcasa_vitrina_enlace stretched-link" t-out="diapo['nombre']"/>
+                                </p>
+                                <p t-if="diapo['precio']" class="o_dcasa_vitrina_precio">
+                                    <span t-if="diapo['desde']" class="o_dcasa_vitrina_desde">Desde</span>
+                                    <strong t-out="diapo['precio']" t-options="{'widget': 'monetary', 'display_currency': diapo['moneda']}"/>
+                                    <t t-call="website_dcasa.mas_itbms"><t t-set="producto_itbms" t-value="diapo['producto']"/></t>
+                                    <del t-if="diapo['extra'].get('ahorro')" class="o_dcasa_vitrina_lista"><span class="visually-hidden">Antes: </span><t t-out="diapo['extra']['ahorro']['lista']" t-options="{'widget': 'monetary', 'display_currency': diapo['moneda']}"/></del>
+                                </p>
+                                <span class="o_dcasa_vitrina_ir" aria-hidden="true">Ver producto →</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="o_dcasa_vitrina_mandos" hidden="">
+                        <button type="button" class="o_dcasa_vitrina_pausa">
+                            <svg class="o_dcasa_vitrina_icono_pausa" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"
+                                  aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+                            <svg class="o_dcasa_vitrina_icono_play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"
+                                  aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>
+                            <span class="o_dcasa_vitrina_pausa_texto">Pausar</span>
+                        </button>
+                        <div class="o_dcasa_vitrina_puntos">
+                            <button t-foreach="dcasa_vitrina" t-as="diapo" type="button" class="o_dcasa_vitrina_punto"
+                                    t-att-data-vitrina="diapo_index" t-att-aria-current="'true' if diapo_first else None"
+                                    t-attf-aria-label="Ir a la foto {{ diapo_index + 1 }} de {{ dcasa_total }}: {{ diapo['nombre'] }}"/>
+                        </div>
+                        <button type="button" class="o_dcasa_vitrina_paso" data-vitrina="-1" aria-label="Foto anterior">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                 stroke-linejoin="round" aria-hidden="true" focusable="false" width="18" height="18"><path d="M15 5l-7 7 7 7"/></svg>
+                        </button>
+                        <button type="button" class="o_dcasa_vitrina_paso" data-vitrina="1" aria-label="Foto siguiente">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                 stroke-linejoin="round" aria-hidden="true" focusable="false" width="18" height="18"><path d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
