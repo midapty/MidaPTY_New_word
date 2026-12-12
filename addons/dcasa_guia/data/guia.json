@@ -622,24 +622,24 @@
    "id": "pedidos-estado-y-busqueda",
    "categoria": "vender",
    "grupo": "Vender",
-   "titulo": "Saber en qué va un pedido y encontrarlo rápido",
-   "logras": "Cada pedido muestra una sola palabra de estado (Por pagar, Abono recibido, Por enviar, En camino, Entregado, Devuelto, Reembolsado o Cancelado) y una caja de búsqueda que encuentra por número de pedido o de factura, cliente, teléfono, referencia de pago o producto.",
+   "titulo": "Ver todos los pedidos, saber en qué van y encontrarlos rápido",
+   "logras": "El menú «Pedidos» junta todos: los de la tienda en línea, los de mostrador y las cotizaciones. Cada pedido muestra una sola palabra de estado (Por pagar, Abono recibido, Por enviar, En camino, Entregado, Devuelto, Reembolsado o Cancelado), cuánto se cobró, cuánto falta y qué lleva con su color o talla.",
    "destino": {
-    "menu": "sale.menu_sale_order"
+    "menu": "dcasa_pedidos.menu_dcasa_pedidos_todos"
    },
    "pasos": [
     {
-     "texto": "Abre Pedidos y escribe en la caja de búsqueda lo que tengas a la mano: el número del pedido o de la factura, el nombre o el teléfono del cliente, la referencia del pago o el producto (con su color o talla).",
+     "texto": "Abre Pedidos. Debajo hay entradas ya hechas: Por pagar, Por enviar, En camino, Entregados, Pagados por la web, Con abono, Contra entrega por cobrar y Cancelados y reembolsados.",
      "destino": {
-      "menu": "sale.menu_sale_order"
+      "menu": "dcasa_pedidos.menu_dcasa_pedidos_todos"
      }
     },
     {
-     "texto": "Toca «Favoritos» para usar una vista ya hecha: Pagados por la web, Por despachar, Contra entrega por cobrar, Con abono, Pendientes de pago, Por facturar, Cancelados y reembolsados, o Variantes con poco stock.",
+     "texto": "Escribe en la caja de búsqueda lo que tengas a la mano: el número del pedido o de la factura, el nombre o el teléfono del cliente, la referencia del pago o el producto (con su color o talla), y elige «Todo».",
      "destino": null
     },
     {
-     "texto": "Para ver la lista por estado, toca «Agrupar por» y elige «Estado».",
+     "texto": "Toca «Favoritos» para usar otras vistas ya hechas (por ejemplo, Por facturar o Variantes con poco stock). Para ver la lista por estado, toca «Agrupar por» y elige «Estado».",
      "destino": null
     }
    ],
@@ -654,7 +654,49 @@
     "por despachar",
     "contra entrega por cobrar",
     "con abono",
-    "vistas guardadas de pedidos"
+    "vistas guardadas de pedidos",
+    "menu pedidos",
+    "pedidos por pagar",
+    "pedidos por enviar",
+    "todos los pedidos",
+    "pedidos entregados"
+   ]
+  },
+  {
+   "id": "pedido-linea-de-tiempo",
+   "categoria": "vender",
+   "grupo": "Vender",
+   "titulo": "Ver todo lo que pasó con un pedido (pago, factura y entrega)",
+   "logras": "Al abrir un pedido ves en una sola pantalla el estado, el pago, la factura y la entrega, y abajo la línea de tiempo: cuándo se creó, se pagó, se facturó, salió de bodega y qué dijo cada persona. Quien no puede ver facturas o cobros ve que pasaron, pero sin números ni montos.",
+   "destino": {
+    "menu": "dcasa_pedidos.menu_dcasa_pedidos_todos"
+   },
+   "pasos": [
+    {
+     "texto": "Abre Pedidos y toca el pedido. Arriba salen tres tarjetas: Pago, Factura y Entrega, cada una con su estado. Toca «Abrir» en una tarjeta para ir a la factura, al pago o a la entrega.",
+     "destino": {
+      "menu": "dcasa_pedidos.menu_dcasa_pedidos_todos"
+     }
+    },
+    {
+     "texto": "Baja hasta «Línea de tiempo»: lo más nuevo va primero. Toca «Ver todo» si hay más eventos.",
+     "destino": null
+    },
+    {
+     "texto": "Las líneas del pedido y de la factura traen la columna «Variante» (color, talla…) separada del nombre del producto.",
+     "destino": null
+    }
+   ],
+   "nota": "La línea de tiempo solo lee: no cobra, no cancela ni cambia nada. Los papeles impresos (cotización, factura, nota de entrega) no cambian.",
+   "palabras": [
+    "linea de tiempo",
+    "historial del pedido",
+    "que paso con el pedido",
+    "pedido pagado y entregado",
+    "variante en el pedido",
+    "color y talla en la factura",
+    "ver factura del pedido",
+    "ver pago del pedido"
    ]
   },
   {

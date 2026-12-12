@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La pantalla «Pedido»: en UNA sola hoja se ve el estado, el pago, la factura y la entrega, y abajo qué pasó con
+         el pedido (la línea de tiempo). Se AGREGA al formulario de Odoo (herencia): nada se quita ni se mueve, solo se
+         esconde la barra de estados de Odoo cuando el pedido ya es una venta (el estado simple dice lo mismo en
+         palabras sencillas). -->
+    <record id="sale_order_form_dcasa_pedido" model="ir.ui.view">
+        <field name="name">sale.order.form.dcasa.pedido</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <!-- Los botones seguros (cancelar, devolver, reembolsar, marcar pagado…) los pone views/sale_order_botones.xml
+                 dentro del mismo encabezado (grupo «dcasa_acciones»): esta pantalla no los toca. -->
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="invisible">state in ('sale', 'cancel')</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="inside">
+                <div class="mt-1 mb-2 o_dcasa_ped_estado">
+                    <field name="dcasa_estado_simple" widget="dcasa_estado_insignia" readonly="1" nolabel="1"
+                           invisible="not id"/>
+                </div>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <field name="dcasa_resumen" widget="dcasa_pedido_resumen" readonly="1" nolabel="1"
+                       invisible="not id"/>
+            </xpath>
+            <xpath expr="//sheet/notebook" position="after">
+                <field name="dcasa_linea_tiempo" widget="dcasa_linea_tiempo" readonly="1" nolabel="1"
+                       invisible="not id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

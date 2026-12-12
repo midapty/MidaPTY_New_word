@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La lista «Pedidos»: lo que doña Luz necesita ver de un vistazo, sin abrir cada pedido. -->
+    <record id="sale_order_list_dcasa_pedidos" model="ir.ui.view">
+        <field name="name">sale.order.list.dcasa.pedidos</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <list string="Pedidos" default_order="date_order desc, id desc" decoration-muted="state == 'cancel'"
+                  decoration-warning="dcasa_reembolso_pendiente" sample="1">
+                <field name="name" string="Pedido" decoration-bf="1"/>
+                <field name="date_order" string="Fecha" widget="date" optional="show" width="110px"/>
+                <field name="partner_id" string="Cliente"/>
+                <field name="dcasa_origen_web" string="Web" widget="boolean" optional="show" width="60px"/>
+                <field name="dcasa_estado_simple" string="Estado" widget="dcasa_estado_insignia" width="150px"/>
+                <field name="dcasa_variantes_txt" string="Qué lleva" optional="show"/>
+                <field name="amount_total" string="Total" sum="Total" widget="monetary" decoration-bf="1"/>
+                <field name="dcasa_cobrado" string="Cobrado" sum="Cobrado" widget="monetary"
+                       groups="account.group_account_invoice,account.group_account_readonly" optional="show"/>
+                <field name="dcasa_por_cobrar" string="Por cobrar" sum="Por cobrar" widget="monetary"
+                       groups="account.group_account_invoice,account.group_account_readonly" optional="show"/>
+                <field name="user_id" string="Vendedora" widget="many2one_avatar_user" optional="hide"/>
+                <field name="state" column_invisible="1"/>
+                <field name="dcasa_reembolso_pendiente" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Una tarjeta por pedido para el celular (se usa solo si se elige la vista de tarjetas). -->
+    <record id="sale_order_kanban_dcasa_pedidos" model="ir.ui.view">
+        <field name="name">sale.order.kanban.dcasa.pedidos</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <kanban class="o_dcasa_ped_kanban" sample="1">
+                <field name="currency_id"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div class="fw-bold fs-5"><field name="name"/></div>
+                            <field name="dcasa_estado_simple" widget="dcasa_estado_insignia"/>
+                        </div>
+                        <div class="text-muted"><field name="partner_id"/></div>
+                        <div class="o_dcasa_ped_que_lleva"><field name="dcasa_variantes_txt"/></div>
+                        <div class="d-flex justify-content-between mt-2">
+                            <span><field name="date_order" widget="date"/></span>
+                            <span class="fw-bold"><field name="amount_total" widget="monetary"/></span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_dcasa_pedidos" model="ir.actions.act_window">
+        <field name="name">Pedidos</field>
+        <field name="res_model">sale.order</field>
+        <field name="path">pedidos</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="sale.view_sales_order_filter"/>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay pedidos</p>
+            <p>Aquí aparecen todos: los de la tienda en línea, los de mostrador y las cotizaciones.</p>
+        </field>
+    </record>
+    <record id="action_dcasa_pedidos_lista" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="sale_order_list_dcasa_pedidos"/>
+        <field name="act_window_id" ref="action_dcasa_pedidos"/>
+    </record>
+    <record id="action_dcasa_pedidos_kanban" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="sale_order_kanban_dcasa_pedidos"/>
+        <field name="act_window_id" ref="action_dcasa_pedidos"/>
+    </record>
+</odoo>

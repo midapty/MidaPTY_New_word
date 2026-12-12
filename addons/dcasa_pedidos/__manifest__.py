@@ -1,13 +1,19 @@
 {
-    'name': "Pedidos: estado simple, campos y filtros",
-    'summary': "Un estado en español sencillo para cada pedido (Por pagar, Abono recibido, Por enviar, En camino, "
-               "Entregado…), vistas guardadas y una búsqueda única. Solo lee: no mueve dinero ni existencias.",
+    'name': "Pedidos: estado simple, pantalla Pedido y línea de tiempo",
+    'summary': "Un estado en español sencillo para cada pedido, vistas guardadas, una búsqueda única, la pantalla "
+               "Pedido (pago, factura y entrega juntos) y su línea de tiempo. Solo lee: no mueve dinero ni existencias.",
     'description': """
-Pedidos: la base de la pantalla «Pedido» (paquete A)
-====================================================
+Pedidos: estado simple (paquete A), pantalla «Pedido» y línea de tiempo (paquete B)
+====================================================================================
 
 Los campos y las vistas guardadas son de solo lectura; los botones seguros mueven dinero y existencias solo por los
 caminos de Odoo y con los permisos de Caja y Gerencia.
+
+* Paquete B: menú «Pedidos» (todos, por pagar, por enviar…), lista con estado, cobrado, por cobrar y variantes; en el
+  pedido, tres tarjetas (pago, factura, entrega) y la línea de tiempo (``sale.order._dcasa_linea_tiempo()``: el
+  chatter, las facturas, los cobros, la pasarela y las entregas con chofer, en orden y con los permisos de quien mira);
+  columna «Variante» en las líneas del pedido y de la factura. Los botones seguros (paquete C) van en el mismo
+  encabezado, en su propio grupo: esta pantalla no los toca.
 
 * ``sale.order.dcasa_estado_simple`` (calculado y guardado, para poder filtrar): Por pagar, Abono recibido, Pagado, Por
   enviar, En camino, Entrega parcial, Entregado, Devuelto, Reembolsado o Cancelado. Se lee de la factura, los pagos (de
@@ -36,7 +42,21 @@ caminos de Odoo y con los permisos de Caja y Gerencia.
         'views/sale_order_botones.xml',
         'views/sale_order_search.xml',
         'data/filtros.xml',
+        'views/variante_views.xml',
+        'views/sale_order_pedido_form.xml',
+        'views/pedidos_lista_views.xml',
+        'views/menus.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'dcasa_pedidos/static/src/scss/*.scss',
+            'dcasa_pedidos/static/src/js/*.js',
+            'dcasa_pedidos/static/src/xml/*.xml',
+        ],
+        'web.assets_tests': [
+            'dcasa_pedidos/static/tests/tours/*.js',
+        ],
+    },
     'installable': True,
     'application': False,
 }

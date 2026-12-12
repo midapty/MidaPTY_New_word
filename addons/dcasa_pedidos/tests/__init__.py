@@ -8,3 +8,5 @@ from . import test_pagado
 from . import test_acciones_extra
 from . import test_adversarial
 from . import test_concurrencia_real
+from . import test_linea_tiempo
+from . import test_navegador
