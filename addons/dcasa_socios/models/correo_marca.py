@@ -4,7 +4,7 @@ Se ven igual que los de dcasa_correo (``layout_correo``: logo arriba, titular en
 letra blanca, «¿Dudas? Escríbenos por WhatsApp» y un pie corto), pero el marco se dibuja aquí
 (``views/correo_templates.xml``, ``correo_marco``): dcasa_correo depende de dcasa_socios, no al revés.
 
-Cada correo sale marcado con su clase en la cabecera ``X-Dcasa-Correo`` (la lee la política de dcasa_correo: mismo
+Cada correo sale marcado con su clase en la cabecera ``X-Tienda-Correo`` (la lee la política de dcasa_correo: mismo
 interruptor que las facturas, nunca en staging) y se borra de la cola al enviarse, porque lleva un enlace secreto.
 
 Todos los métodos son privados: nada de esto se llama por RPC.
@@ -21,7 +21,7 @@ from odoo.tools import email_normalize
 from . import reglas as R
 
 # La marca que lee la política de correos (dcasa_correo/models/politica.py).
-CABECERA_CORREO = 'X-Dcasa-Correo'
+CABECERA_CORREO = 'X-Tienda-Correo'
 TEXTO_WHATSAPP = "Hola Tommalo, te escribo por el correo que me mandaron."
 
 
@@ -49,7 +49,7 @@ class ResPartner(models.Model):
             'base': base,
             'logo': f'{base}/dcasa_base/static/img/logo_correo.png',   # el chico (300 px) para correos
             'whatsapp': whatsapp.enlace(digitos, TEXTO_WHATSAPP) if digitos else '',
-            'pie': {'nombre': compania.name or "Tommalo", 'direccion': compania._dcasa_direccion_corta(),
+            'pie': {'nombre': compania.name or '', 'direccion': compania._dcasa_direccion_corta(),
                     'whatsapp': numero},
         }
 
