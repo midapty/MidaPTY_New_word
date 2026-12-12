@@ -1,0 +1,22 @@
+// MODO OSCURO — los tonos de las insignias de estado (los mismos nombres que scss/insignias.scss).
+// Fondo oscuro teñido del tono y letra clara del mismo tono: todos pasan el AA (4.5:1) sobre la superficie oscura.
+:root {
+    --dc-tono-exito-fondo: #173A28;
+    --dc-tono-exito-texto: #B7E8C7;
+    --dc-tono-exito-punto: #4FBF7F;
+    --dc-tono-aviso-fondo: #4A3510;
+    --dc-tono-aviso-texto: #F5D68A;
+    --dc-tono-aviso-punto: #E6B03A;
+    --dc-tono-critico-fondo: #4F1D1D;
+    --dc-tono-critico-texto: #F7B8B8;
+    --dc-tono-critico-punto: #F0605E;
+    --dc-tono-info-fondo: #1B2F58;
+    --dc-tono-info-texto: #BBD0F7;
+    --dc-tono-info-punto: #6B9BF0;
+    --dc-tono-neutro-fondo: #2A3142;
+    --dc-tono-neutro-texto: #D5DAE5;
+    --dc-tono-neutro-punto: #8B93A6;
+    --dc-tono-dorado-fondo: #3B3417;
+    --dc-tono-dorado-texto: #F3E3A6;
+    --dc-tono-dorado-punto: #C9A227;
+}
