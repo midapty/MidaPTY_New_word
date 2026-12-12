@@ -39,7 +39,7 @@ describe("evaluarAlerta", () => {
     expect(a?.tipo).toBe("caida");
     expect(a?.texto).toContain("está trabajando");
     expect(a?.texto).toContain("NO lo reinicies");
-    expect(a?.texto).toContain("D'CASA");
+    expect(a?.texto).toContain("el puente por QR");
     // antes de los minutos, ocupado tampoco avisa (no hace falta alarmar por un rato de trabajo)
     expect(evaluarAlerta(caido(5), "ocupado", T0, CFG)).toBe(null);
   });

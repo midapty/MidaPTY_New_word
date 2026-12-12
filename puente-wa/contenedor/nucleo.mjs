@@ -216,7 +216,7 @@ export function crearNucleo(deps) {
   const { baileys, puente, qr: generadorQr, logger, descargar } = deps;
   const ritmo = deps.config?.ritmo ?? RITMO_POR_DEFECTO;
   const hostsPermitidos = deps.config?.hostsPermitidos ?? [];
-  const navegador = deps.config?.navegador ?? ["Tommalo Panama", "Chrome", "1.0.0"];
+  const navegador = deps.config?.navegador ?? ["Tienda Panama", "Chrome", "1.0.0"];
   const vigilanteMs = deps.config?.vigilanteMs ?? VIGILANTE_MS;
   const graciaIntentoMs = deps.config?.graciaIntentoMs ?? GRACIA_INTENTO_MS;
   const dormir = deps.dormir ?? ((/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms)));

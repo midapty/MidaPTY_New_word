@@ -1178,7 +1178,7 @@ describe("blindaje: «escribiendo…» y primer contacto", () => {
       return jsonResp({});
     };
     await d.vigilar();
-    await d.enviar(JSON.stringify({ para: "61112222", chunks: ["Hola, te escribe Tommalo"] }));
+    await d.enviar(JSON.stringify({ para: "61112222", chunks: ["Hola, te escribe la tienda"] }));
     await d.marcarEntrante("50760000001");
     await d.enviar(JSON.stringify({ para: "60000001", chunks: ["¡Claro!"] }));
     expect(cabeceras).toEqual(["1", null]);
@@ -1389,7 +1389,7 @@ describe("detector de «conectado pero sordo» (src/sordera.ts)", () => {
     expect(d.arranques.map((a: any) => a.envVars.PUENTE_EPOCA)).toEqual(["1", "2"]); // reinicio con época nueva
     expect(avisos()).toHaveLength(1);
     expect(avisos()[0]).toContain("NO puede abrir los mensajes");
-    expect(avisos()[0]).toContain("Tommalo");
+    expect(avisos()[0]).toContain("el puente");
     expect((await d.diario()).sordera).toMatchObject({ reinicios: 1 });
 
     avanzar(2 * MIN);
@@ -1744,7 +1744,7 @@ describe("alarmas (src/alarmas.ts) desde la vigilancia", () => {
     expect(aviso).toBeDefined();
     expect(aviso).toContain("137");
     expect(aviso).toContain("248 MB");
-    expect(aviso).toContain("Tommalo");
+    expect(aviso).toContain("el puente");
   });
 
   it("los arranques de más de una hora ya no cuentan", async () => {

@@ -98,7 +98,7 @@ export interface AvisoSordera {
   texto: string;
 }
 
-const CANAL = "WhatsApp por QR (el puente de D'CASA)";
+const CANAL = "WhatsApp por QR (el puente)";
 
 /**
  * @param lectura  Lo contado desde `inicioDeLaVentana(…)`: mensajes ilegibles y legibles (entrantes abiertos).

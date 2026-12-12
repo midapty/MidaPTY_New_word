@@ -495,7 +495,7 @@ export class PuenteWa extends Container<Env> {
         console.log(`poda automática de pre-keys (${motivoPoda}): ${borradas} al respaldo, quedan las ${PRE_KEYS_A_CONSERVAR} más nuevas`);
         if (motivoPoda === "emergencia") {
           avisos.push(
-            `Para destrabar WhatsApp (el puente de Tommalo) se limpiaron ${borradas} pre-keys viejas: quedan las ${PRE_KEYS_A_CONSERVAR} ` +
+            `Para destrabar WhatsApp (el puente por QR) se limpiaron ${borradas} pre-keys viejas: quedan las ${PRE_KEYS_A_CONSERVAR} ` +
               "más nuevas y lo borrado quedó respaldado 14 días (se puede deshacer). No hay que escanear el QR. Si en 15 minutos " +
               "no vuelven a entrar mensajes, revisa docs/JUAN_PUENTE.md («Si WhatsApp se atasca»).",
           );
