@@ -7,12 +7,12 @@
     <t t-inherit="web.FormView" t-inherit-mode="extension">
         <xpath expr="//t[@t-set-slot='control-panel-additional-actions']" position="inside">
             <button t-if="dcasaHayActividad" type="button"
-                    t-attf-class="btn btn-secondary o_dcasa_actividad_boton {{ dcasaActividad.visible ? 'active' : '' }}"
-                    t-att-aria-pressed="dcasaActividad.visible ? 'true' : 'false'"
+                    t-attf-class="btn btn-secondary o_dcasa_actividad_boton {{ dcasaActividadVisible ? 'active' : '' }}"
+                    t-att-aria-pressed="dcasaActividadVisible ? 'true' : 'false'"
                     title="Mostrar u ocultar los mensajes y las notas de este documento"
-                    aria-label="Actividad"
+                    t-att-aria-label="dcasaTextoActividad"
                     t-on-click="dcasaAlternarActividad">
-                <i class="fa fa-comments-o" aria-hidden="true"/><span class="o_dcasa_actividad_texto ms-1">Actividad</span>
+                <i class="fa fa-comments-o" aria-hidden="true"/><span class="o_dcasa_actividad_texto ms-1" t-out="dcasaTextoActividad"/>
             </button>
         </xpath>
     </t>
