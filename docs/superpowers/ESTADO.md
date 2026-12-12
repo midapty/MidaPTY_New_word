@@ -4,7 +4,7 @@ Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actua
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
 ## Hecho
-- Moldes clonados (solo lectura) y SHA base anotados (docs/TOMMALO.md). Revisión de D'CASA vs Baby Caleb: Baby Caleb ya
+- Moldes clonados (solo lectura) y SHA base anotados (docs/MIDAPTY.md). Revisión de D'CASA vs Baby Caleb: Baby Caleb ya
   incluye todo lo de D'CASA posterior a `d2ba8caf`, salvo un aumento de versión de despliegue que no aplica.
 - Base copiada de Baby Caleb sin historial, sin fotos, catálogo, `fuentes/`, `up media/`, informes ni historia de otros negocios.
 - Nombres de Cloudflare propios (`tommalo*`, buckets, imagen), sin dominio, subdominio `subdominio-pendiente`.

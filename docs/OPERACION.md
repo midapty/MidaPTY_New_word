@@ -530,7 +530,7 @@ de lo incluido en el plan de Workers (estimación en `edge/CONTRATO_CONTENEDOR.m
 2. El token de despliegue de Cloudflare necesita además el permiso **Workers KV Storage: Edit**
    (el primer despliegue crea solo el almacén «TIENDA» de cada entorno).
 3. Desplegar. Staging viene con `TIENDA_ESTATICA = "on"`: abrir `https://<staging>/`, `/shop` y una
-   ficha en una ventana privada; la cabecera `X-Dcasa-Cache: HIT` (o `MISS` la primera vez) confirma
+   ficha en una ventana privada; la cabecera `X-Tienda-Cache: HIT` (o `MISS` la primera vez) confirma
    que salió del borde, también en el CSS (`/web/assets/…`) y las fuentes de la pestaña Red. Con
    sesión iniciada la página debe decir `BYPASS`. Staging nunca se indexa en Google (`X-Robots-Tag:
    noindex` en todas sus respuestas). Prueba de fuego: reiniciar el contenedor (o desplegar) y abrir

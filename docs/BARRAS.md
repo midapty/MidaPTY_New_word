@@ -174,12 +174,12 @@ número del documento.
 **Qué contiene.** Una dirección corta y estable:
 
 ```
-<dirección del sistema>/dcasa/doc/<TIPO>/<REFERENCIA>
+<dirección del sistema>/doc/<TIPO>/<REFERENCIA>
 
-FAC  factura y nota de crédito de cliente   …/dcasa/doc/FAC/INV/2026/00001
-COT  cotización o pedido de venta           …/dcasa/doc/COT/S00007
-COM  pedido de compra                       …/dcasa/doc/COM/P00012
-ENT  entrega (albarán)                      …/dcasa/doc/ENT/WH/OUT/00005
+FAC  factura y nota de crédito de cliente   …/doc/FAC/INV/2026/00001
+COT  cotización o pedido de venta           …/doc/COT/S00007
+COM  pedido de compra                       …/doc/COM/P00012
+ENT  entrega (albarán)                      …/doc/ENT/WH/OUT/00005
 ```
 
 La «dirección del sistema» es la de *Ajustes › Técnico › Parámetros del sistema › `web.base.url`*. Si algún día cambia
@@ -230,7 +230,7 @@ cómo averiguar si un documento existe).
 que pedir nada más al servidor, así que sale igual en el PDF, en la vista previa y en las pruebas. Nivel de corrección
 «M» (aguanta un doblez o una mancha). La ruta es `dcasa_invoice/controllers/documento.py`; la lectura de la dirección y la
 búsqueda con permisos, `dcasa_invoice/models/documento.py` y `documento_abrir.py` (los usa también el Escáner:
-`dcasa_barras` depende de `dcasa_invoice`). El Worker del borde no bloquea `/dcasa/doc/*` y no lo guarda en caché (solo
+`dcasa_barras` depende de `dcasa_invoice`). El Worker del borde no bloquea `/doc/*` y no lo guarda en caché (solo
 guarda assets públicos). Este QR **no** es el de la factura electrónica de la DGI (`dcasa_fe_pa`, que no se toca) ni el
 `/codigo/MP-K7M4PX` del producto para el cliente (ver [CATALOGO.md](CATALOGO.md)): son otras cosas.
 
@@ -279,7 +279,7 @@ el arreglo del iPhone de `camara.js`): el QR de la nota abre **esa entrega** en 
 número de la entrega o del pedido escrito a mano. Los permisos son los del Escáner (`dcasa.documento`): quien no puede
 ver facturas recibe «No tienes permiso…» y nada del documento. Una entrega ya hecha avisa «ya se entregó el …» y dónde
 quedó lo que faltó. **Fuera del panel también** (decisión de la dueña, 2026-10-22): el QR de la nota leído con la
-**cámara normal del teléfono** (`/dcasa/doc/ENT/…`) o con el **Escáner** abre la entrega en Bodega (`/odoo/bodega/<id>`)
+**cámara normal del teléfono** (`/doc/ENT/…`) o con el **Escáner** abre la entrega en Bodega (`/odoo/bodega/<id>`)
 para quien usa Inventario; quien no lo usa, una recepción, la factura y el pedido siguen abriendo su formulario de
 Odoo.
 

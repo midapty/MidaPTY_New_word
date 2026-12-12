@@ -21,4 +21,4 @@ Las técnicas (despliegue, arranque, borde, imágenes) están en [CONTEXTO_AGENT
 
 | Fecha | Qué se hizo |
 |---|---|
-| 2026-11-27 | Base de Tommalo creada desde Baby Caleb (SHA en [TOMMALO.md](TOMMALO.md)), limpia de datos de otros negocios, con catálogo vacío. |
+| 2026-11-27 | Base de Tommalo creada desde Baby Caleb (SHA en [MIDAPTY.md](MIDAPTY.md)), limpia de datos de otros negocios, con catálogo vacío. |

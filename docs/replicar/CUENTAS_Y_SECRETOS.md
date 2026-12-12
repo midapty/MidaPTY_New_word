@@ -198,7 +198,7 @@ Solo la del proveedor elegido en Odoo (*Ajustes de Juan › proveedor*) y la del
 Las variables que sí van en el código (y se cambian con un despliegue de Juan): `ENTORNO`, `URL_SITIO`,
 `BUFFER_SEGUNDOS`, `TOPE_DIARIO`, `TRANSCRIBIR_AUDIO`, `RECONOCER_IMAGENES` (`juan/wrangler.jsonc:47-56,78-85`).
 
-## 5. Panel de Cloudflare: Worker `tommalo-puente-wa` (opcional)
+## 5. Panel de Cloudflare: Worker `midapty-puente-wa` (opcional)
 
 El puente de WhatsApp por QR **nunca se desplegó en producción** en D'CASA y con la API oficial no hace falta. Si se
 usa: obligatorios `WA_TOKEN` (el mismo de Juan) y **`WA_SESION_CLAVE`** (cifra la sesión; se genera una vez y no se
@@ -212,7 +212,7 @@ cambia salvo con la rotación de [JUAN_PUENTE.md §C](../JUAN_PUENTE.md)); opcio
 |---|---|
 | `JUAN_ODOO_TOKEN` | `dcasa` y `dcasa-juan` (y sus pares de staging, con otro valor) |
 | `JUAN_WORKER_TOKEN` | `dcasa` y `dcasa-juan` |
-| `WA_TOKEN` | `dcasa-juan` y `tommalo-puente-wa` |
+| `WA_TOKEN` | `dcasa-juan` y `midapty-puente-wa` |
 
 Son contraseñas que inventa quien instala (32 caracteres al azar, letras y números: `openssl rand -hex 32` sirve).
 Nunca el mismo valor para dos secretos distintos, ni entre entornos ([JUAN.md, Parte 2 §5](../JUAN.md)).

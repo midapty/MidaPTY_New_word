@@ -34,7 +34,7 @@ Para traer mejoras futuras: comparar contra estos SHA (`git diff <SHA base>..<SH
 - **Páginas de marketing de Baby Caleb** (beneficios, historia, tips, cómo comprar, FAQ, testimonios) quitadas: eran
   su contenido. Tommalo las escribe cuando decida su mensaje.
 - **Marca provisional neutra**: los valores de marca (nombre, colores, tipografías, logo) están centralizados y
-  marcados `PENDIENTE` (docs/MARCA_TOMMALO.md). No hay logo: no se inventa.
+  marcados `PENDIENTE` (docs/MARCA_MIDAPTY.md). No hay logo: no se inventa.
 - **Identidad del negocio** (`docker/negocio.env`): ITBMS, tienda física y conocimiento del bot quedan en un valor
   seguro y reversible hasta que el cliente decida (ver docs/PENDIENTES_DEL_CLIENTE.md).
 

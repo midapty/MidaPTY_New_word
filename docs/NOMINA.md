@@ -145,7 +145,7 @@ confirmar sale con la marca **BORRADOR** y no se envía.
 El correo va al **correo personal** del colaborador (o, si no tiene, al de trabajo) y **respeta el interruptor de los
 correos de D'CASA** (`dcasa_correo`): sin clave de Resend, apagado, en staging o en un servidor que no dice que es
 producción, **no sale nada** y la pantalla dice por qué (se imprimen y se entregan en mano). Sale con la cabecera
-`X-Dcasa-Correo: nomina`; la política de `dcasa_correo` lo deja salir solo con el interruptor encendido. Quien no
+`X-Tienda-Correo: nomina`; la política de `dcasa_correo` lo deja salir solo con el interruptor encendido. Quien no
 tiene correo en su ficha queda nombrado en el aviso. La planilla anota a quién se le mandó y la línea guarda cuándo.
 
 ## Bono por meta de ventas

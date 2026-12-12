@@ -166,7 +166,7 @@ además como módulo de todo el servidor (`server_wide_modules = base,web,dcasa_
 - **Depende de (Odoo):** `account`, `sale`, `stock`, `sale_stock`, `purchase`.
 - **Modelos:** `dcasa.impresion.paquete` (asistente de impresión), `dcasa.facturas.panel`, `dcasa.documento`,
   `dcasa.qr.mixin`; hereda `account.move`, `sale.order`, `purchase.order`, `stock.picking`, `res.company`.
-- **Rutas web:** `/dcasa/doc/<tipo>/<referencia>` (el QR del documento) y `/dcasa/paquete.pdf`.
+- **Rutas web:** `/doc/<tipo>/<referencia>` (el QR del documento) y `/dcasa/paquete.pdf`.
 - **Apagado de fábrica:** no.
 
 ## `dcasa_abonos` — Condiciones de abono

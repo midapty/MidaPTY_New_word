@@ -40,7 +40,7 @@ entrega. Mapa: **Google Maps**.
     lugares y los dos precios, y Juan pasa la conversación a una vendedora. Con el mismo precio no cambia nada.
   - **Un enlace de Google Maps o de Waze** pegado en cualquier chat también sirve: Juan saca el punto del enlace.
   - **Instagram y Messenger** (no comparten ubicación): Juan manda un **enlace de un solo uso**
-    (`https://tommalo.example/u/…`) amarrado a esa conversación. El cliente marca su punto en el mapa y Juan le escribe
+    (`https://midapty.example/u/…`) amarrado a esa conversación. El cliente marca su punto en el mapa y Juan le escribe
     solo con el precio: **no copia ni pega nada**. Si el envío ya está en su cotización, el enlace va amarrado a ella:
     con el mismo precio Juan le dice «🚚 Ya quedó para el chofer: el envío ya está en tu cotización S…» (nunca «¿Te lo
     sumamos?»), con otro precio la corrige como con el clip, y si no se puede tocar, a una vendedora.
@@ -252,9 +252,9 @@ persona responsable (2026-11-26) el punto de entrega **sí se guarda**, porque s
 
 ## Las claves de Google
 
-| Nombre (Cloudflare, Worker `tommalo` y `tommalo-staging`) | Para qué | Límites que se le ponen en Google Cloud |
+| Nombre (Cloudflare, Worker `midapty` y `midapty-staging`) | Para qué | Límites que se le ponen en Google Cloud |
 |---|---|---|
-| `GOOGLE_MAPS_CLAVE_NAVEGADOR` | El mapa en el navegador (se ve en la página: es normal) | Sitios: `tommalo.example/*`, `www.tommalo.example/*`, `tommalo.SUBDOMINIO-PENDIENTE.workers.dev/*` (producción hasta el día del dominio), `tommalo-staging.SUBDOMINIO-PENDIENTE.workers.dev/*` · APIs: Maps JavaScript |
+| `GOOGLE_MAPS_CLAVE_NAVEGADOR` | El mapa en el navegador (se ve en la página: es normal) | Sitios: `midapty.example/*`, `www.midapty.example/*`, `midapty.SUBDOMINIO-PENDIENTE.workers.dev/*` (producción hasta el día del dominio), `midapty-staging.SUBDOMINIO-PENDIENTE.workers.dev/*` · APIs: Maps JavaScript |
 | `GOOGLE_MAPS_CLAVE_SERVIDOR` | La dirección de calle a partir del punto (Geocoding), desde Odoo | APIs: solo Geocoding |
 
 Las claves las crea la persona responsable (con Claude en Chrome) en un proyecto de Google Cloud de Tommalo con facturación,

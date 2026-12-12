@@ -6,17 +6,17 @@
 > Chrome: se le escriben las instrucciones.
 
 > **Esta es la base de la tienda** (copia limpia, sin historial, de un molde de otras tiendas). Antes que
-> nada, leer `docs/TOMMALO.md`: de dónde sale, qué se quitó, qué está decidido y qué falta. Lo que ahí no esté, no está
+> nada, leer `docs/MIDAPTY.md`: de dónde sale, qué se quitó, qué está decidido y qué falta. Lo que ahí no esté, no está
 > decidido. **No se despliega nada hasta que el cliente tenga su Cloudflare pagado y dé el «sí».**
 
 ## Proyecto
 
-ERP + sitio web de **Tommalo** (tienda en línea de Panamá: belleza, hogar y salud; la mercadería la surte un
+ERP + sitio web de **MidaPTY** (tienda en línea de Panamá: belleza, hogar y salud; la mercadería la surte un
 proveedor de Dropi) sobre **Odoo 19 Community**, preparado para desplegarse en **Cloudflare** (Worker + Container).
 
 ## Al empezar una sesión
 
-Leer `docs/TOMMALO.md`, `docs/PENDIENTES_DEL_CLIENTE.md` y `docs/superpowers/ESTADO.md` (qué está hecho, probado y qué
+Leer `docs/MIDAPTY.md`, `docs/PENDIENTES_DEL_CLIENTE.md` y `docs/superpowers/ESTADO.md` (qué está hecho, probado y qué
 sigue). Si vas a instalar este sistema para otro negocio, sigue docs/REPLICAR.md. Antes de desplegar o tocar el
 arranque, el borde o los flujos de GitHub, leer `docs/CONTEXTO_AGENTICO.md` (cada incidente y falla con su causa y su
 arreglo; viene de D'CASA y sigue valiendo). Al terminar la sesión, poner al día `docs/superpowers/ESTADO.md`.
@@ -33,7 +33,7 @@ arreglo; viene de D'CASA y sigue valiendo). Al terminar la sesión, poner al dí
 - `puente-wa/` — puente de WhatsApp por QR para Juan (Worker + Container).
 - `docker/` — imagen de producción; `entrypoint.sh` instala/actualiza módulos.
 - `scripts/` — pruebas, importación del catálogo, respaldos y simulacro de restauración.
-- `fuentes/` y `up media/` — vacías (con su LEEME): el catálogo de Tommalo todavía no se sube.
+- `fuentes/` y `up media/` — vacías (con su LEEME): el catálogo de MidaPTY todavía no se sube.
 - `docs/` — documentación; el índice es `docs/README.md`.
 
 ## Comandos
@@ -69,8 +69,10 @@ prefijo técnico `dcasa_` (módulos, ids, clases) se queda: no lo ve el cliente.
 3. **Las migraciones viejas** que reconocen un texto del molde lo arman en pedazos y escriben el nombre de la propia base.
 4. **Lo vigila una puerta**: `scripts/escaner_dcasa.py --ejecucion` (dentro de `scripts/revisar_datos_ajenos.sh`, `make
    revisar` y el primer trabajo del CI). Un hallazgo nuevo falla el CI. Los identificadores técnicos que de verdad se
-   quedan se permiten en `scripts/escaner_permitidos.txt`, cada uno con su motivo; las líneas «PENDIENTE» son deuda de
-   otros paquetes y se borran al limpiarla.
+   quedan se permiten en `scripts/escaner_permitidos.txt`, cada uno con su motivo. Ya no quedan líneas «PENDIENTE»: no
+   se vuelven a abrir. El escáner marca también «Tommalo» (el nombre previo de la tienda).
+   El nombre de fábrica de los datos XML es «Mi negocio»; cookies y cabeceras técnicas son neutras (`tienda_personal`,
+   `__Host-tienda_puerta`, `X-Tienda-*`) y el QR del documento vive en `/doc/<TIPO>/<REF>`.
 5. **Y una prueba**: `addons/dcasa_base/tests/test_cero_dcasa.py` crea un negocio «Zeta» y comprueba que la factura, las
    condiciones, los correos de un pedido y la portada dicen «Zeta» y nada del molde. Al añadir un documento o correo
    nuevo, súmalo ahí.
@@ -109,5 +111,5 @@ Reglas heredadas del programa de puntos de la plantilla, no negociables:
 
 ## Datos reales de la empresa
 
-Tommalo · Panamá · RUC, dirección, teléfono y correo: **PENDIENTE** (los escribe el dueño en *Ajustes › Empresas*;
+MidaPTY · Panamá · RUC, dirección, teléfono y correo: **PENDIENTE** (los escribe el dueño en *Ajustes › Empresas*;
 el repositorio es público: ahí no van datos de personas ni de contacto).
