@@ -185,6 +185,16 @@ class TestMiCuentaHttp(MiCuentaComun, HttpCase):
         html = self.url_open(f'/mi-cuenta/compras/{self.pedido.id}').text
         self.assertIn(f'Entregado el {fecha_corta(max(salidas.mapped("date_done")))}', html)
 
+    def test_la_linea_de_tiempo_no_marca_lista_si_no_esta_pagada(self):
+        """Apartado sin pagar (todavía sin factura): «Lista» no puede salir hecho sin «Pagada»."""
+        mc = self.env['dcasa.mi.cuenta']
+        listo = {'estado': 'listo', 'fecha': False, 'con_chofer': False}
+        sin_pagar = mc._mc_pasos(None, listo)
+        self.assertEqual([p['nombre'] for p in sin_pagar], ['Compra hecha', 'Pagada', 'Lista', 'Entregada'])
+        self.assertEqual([p['estado'] for p in sin_pagar], ['hecho', 'actual', 'pendiente', 'pendiente'])
+        pagado = {'por_pagar': False, 'saldo_fmt': '$0.00'}
+        self.assertEqual([p['estado'] for p in mc._mc_pasos(pagado, listo)], ['hecho', 'hecho', 'hecho', 'actual'])
+
     def test_con_saldo_no_se_anuncia_lista_hasta_pagar_completo(self):
         """El articulo se entrega pagado completo (decisión de la dueña, 2026-10-17): aunque ya esté apartado en la
         bodega, con saldo la compra no dice «Listo» ni marca el paso «Lista»."""
