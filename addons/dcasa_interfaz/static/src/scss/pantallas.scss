@@ -852,7 +852,7 @@ button.o_dcasa_mv_frase {
 // al formulario del pedido (pago, origen, WhatsApp, ruta del chofer…) cae solo en su tarjeta. En el celular y la tableta
 // vertical queda en UNA columna, en el orden de siempre.
 .o_form_view.o_sale_order {
-    .o_form_sheet_bg { background: var(--dc-perla); }
+    @include media-breakpoint-up(lg) { .o_form_sheet_bg { background: var(--dc-perla); } }
 
     .o_dcasa_pedido_insignias {
         display: flex;
@@ -864,40 +864,47 @@ button.o_dcasa_mv_frase {
         .o_field_widget { display: inline-flex !important; flex: 0 0 auto; width: auto !important; margin: 0 !important; }
     }
 
-    // Las tarjetas (en todos los tamaños): la hoja deja de ser una tarjeta para que las de adentro lo sean.
-    .o_form_sheet {
-        border: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-
-        > .o_group > .o_inner_group,
-        > .o_inner_group,
-        > .o_notebook {
-            margin-bottom: 12px;
-            padding: 14px 18px 12px;
-            border: 1px solid var(--dc-linea);
-            border-radius: var(--dc-r-md);
-            background: var(--dc-blanco);
-        }
-
-        > .o_notebook { padding-top: 4px; }
-        .o_inner_group > .o_horizontal_separator {
-            margin: 0 0 8px !important;
-            padding: 0 0 8px;
-            border-bottom: 1px solid var(--dc-linea);
-            color: var(--dc-tinta);
-            font-size: .9375rem;
-            font-weight: 700;
-            letter-spacing: 0;
-            text-transform: none !important;
-        }
+    @include media-breakpoint-down(lg) {
+        // Los títulos «Cliente» y «Pedido» son de las tarjetas de la pantalla ancha: en una columna no hacen falta.
+        .o_form_sheet > .o_group > .o_inner_group > :has(> .o_horizontal_separator) { display: none; }
     }
 
+    // En el celular y la tableta vertical el formulario queda como siempre (una columna, la hoja blanca): los productos
+    // tienen que quedar a poco más de una pantalla (test_mas_datos). Las tarjetas son de la pantalla ancha.
     @include media-breakpoint-up(lg) {
+        // Las tarjetas: la hoja deja de ser una tarjeta para que las de adentro lo sean.
+        .o_form_sheet {
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+
+            > .o_group > .o_inner_group,
+            > .o_inner_group,
+            > .o_notebook {
+                margin-bottom: 12px;
+                padding: 14px 18px 12px;
+                border: 1px solid var(--dc-linea);
+                border-radius: var(--dc-r-md);
+                background: var(--dc-blanco);
+            }
+
+            > .o_notebook { padding-top: 4px; }
+            .o_inner_group > .o_horizontal_separator {
+                margin: 0 0 8px !important;
+                padding: 0 0 8px;
+                border-bottom: 1px solid var(--dc-linea);
+                color: var(--dc-tinta);
+                font-size: .9375rem;
+                font-weight: 700;
+                letter-spacing: 0;
+                text-transform: none !important;
+            }
+        }
+
         .o_form_sheet {
             display: grid;
             grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
-            grid-template-rows: auto min-content min-content min-content min-content 1fr;
+            grid-template-rows: auto auto min-content min-content min-content min-content 1fr;
             gap: 16px 20px;
             align-items: start;
             max-width: 1480px;
@@ -906,12 +913,13 @@ button.o_dcasa_mv_frase {
             > .o_group > .o_inner_group, > .o_inner_group, > .o_notebook { margin-bottom: 0; }
             > .oe_title { grid-column: 1 / -1; grid-row: 1; margin-bottom: 0; }
             > .o_group { display: contents; }
-            > .o_group > .o_inner_group:nth-child(1) { grid-column: 2; grid-row: 2; width: auto; max-width: none; }
+            > .o_group > .o_inner_group:nth-child(1) { grid-column: 2; grid-row: 3; width: auto; max-width: none; }
             // «Pago, entrega y origen» (dcasa_pago_yappy) va justo debajo del cliente: lo primero que se mira después de quién compra.
-            > .o_inner_group { grid-column: 2; grid-row: 3; }
-            > .o_group > .o_inner_group:nth-child(2) { grid-column: 2; grid-row: 4; width: auto; max-width: none; }
-            > .o_widget_dcasa_mas_datos { grid-column: 2; grid-row: 5; margin: 0; }
-            > .o_notebook { grid-column: 1; grid-row: 2 / 7; width: auto; }
+            > .o_inner_group { grid-column: 2; grid-row: 4; }
+            > .o_group > .o_inner_group:nth-child(2) { grid-column: 2; grid-row: 5; width: auto; max-width: none; }
+            // «Más datos» va antes de las pestañas (lo exige test_mas_datos): arriba, a todo el ancho.
+            > .o_widget_dcasa_mas_datos { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+            > .o_notebook { grid-column: 1; grid-row: 3 / 8; width: auto; }
         }
     }
 
