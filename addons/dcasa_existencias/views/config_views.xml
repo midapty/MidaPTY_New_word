@@ -24,6 +24,10 @@
                         <field name="mermas_diario_id" options="{'no_create': True}"/>
                         <field name="mermas_tope_pct"/>
                     </group>
+                    <group string="Costo y ventas sin existencias (decide la dueña)">
+                        <field name="politica_costo" widget="radio"/>
+                        <field name="vender_sin_stock" widget="radio"/>
+                    </group>
                     <group string="Alertas diarias por Telegram a Gerencia">
                         <div colspan="2" class="text-muted">
                             Vienen apagadas. Cada alerta sale solo si la enciendes y pones tu umbral; si un día no hay

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Aviso en palabras cuando la cotización pide más de lo que hay (Ajustes de bodega decide si se puede confirmar). -->
+    <record id="venta_aviso_stock_form" model="ir.ui.view">
+        <field name="name">sale.order.form.dcasa.aviso.stock</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0 o_dcasa_aviso_stock" role="alert" invisible="not dcasa_aviso_stock">
+                    <strong>Ojo con las existencias:</strong>
+                    <field name="dcasa_aviso_stock" nolabel="1" class="d-block" readonly="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
