@@ -25,6 +25,7 @@
  */
 import { onWillUnmount, useEffect } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
+import { localization } from "@web/core/l10n/localization";
 
 // Cuánto tarda una cifra en subir hasta su valor (el Inicio, desde siempre).
 export const DURACION_SUBIDA = 700;
@@ -40,6 +41,21 @@ export function curvaDeSubida(avance) {
     return 1 - (1 - avance) ** 3;
 }
 
+/**
+ * Un formateador de números con el formato de la tienda (el idioma de la persona: la coma o el punto decimal y el separador
+ * de miles que se ven en las listas y formularios del panel). Antes estaba fijo en inglés («1,234.50»).
+ * Se usa como ``formatoTienda({ maximumFractionDigits: 2 }).format(valor)``.
+ */
+export function formatoTienda(opciones) {
+    const base = new Intl.NumberFormat("en-US", opciones);
+    return {
+        format: (valor) =>
+            base
+                .format(valor)
+                .replace(/[,.]/g, (c) => (c === "," ? localization.thousandsSep || "" : localization.decimalPoint || ".")),
+    };
+}
+
 const formatos = new Map();
 
 function numeroConDecimales(minimo, maximo) {
@@ -47,7 +63,7 @@ function numeroConDecimales(minimo, maximo) {
     if (!formatos.has(clave)) {
         formatos.set(
             clave,
-            new Intl.NumberFormat("en-US", { minimumFractionDigits: minimo, maximumFractionDigits: maximo })
+            formatoTienda({ minimumFractionDigits: minimo, maximumFractionDigits: maximo })
         );
     }
     return formatos.get(clave);

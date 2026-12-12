@@ -10,7 +10,7 @@ import { ConnectionLostError } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
-import { sinMovimiento, useCifrasQueSuben } from "./cifras_que_suben";
+import { sinMovimiento, useCifrasQueSuben, formatoTienda } from "./cifras_que_suben";
 
 const ICONOS = {
     ventas_hoy: "fa-shopping-bag",
@@ -315,7 +315,7 @@ export class DcasaInicio extends Component {
                 icono: "fa-inbox",
                 valor: this.state.pedidosHoy,
                 formato: "entero",
-                texto: new Intl.NumberFormat("en-US").format(this.state.pedidosHoy),
+                texto: formatoTienda().format(this.state.pedidosHoy),
                 detalle: "Confirmados desde la medianoche",
                 abrir: () => this.action.doAction("sale.action_orders"),
             });
@@ -663,11 +663,11 @@ export class DcasaInicio extends Component {
 
     /** Unidades vendidas: «12» o «1.5» (hasta dos decimales). */
     unidades(valor) {
-        return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(valor);
+        return formatoTienda({ maximumFractionDigits: 2 }).format(valor);
     }
 
     numero(valor, decimales) {
-        return new Intl.NumberFormat("en-US", {
+        return formatoTienda({
             minimumFractionDigits: decimales,
             maximumFractionDigits: decimales,
         }).format(valor);
@@ -766,7 +766,7 @@ export class DcasaInicio extends Component {
     /** «$1.5 mil», «$600», «$2 M»: los montos de la escala, cortos. */
     dineroCorto(valor) {
         const { simbolo, antes } = this.state.datos.moneda;
-        const decimales = (maximo) => new Intl.NumberFormat("en-US", { maximumFractionDigits: maximo });
+        const decimales = (maximo) => formatoTienda({ maximumFractionDigits: maximo });
         let numero;
         if (valor >= 1e6) {
             numero = `${decimales(1).format(valor / 1e6)} M`;
@@ -775,7 +775,7 @@ export class DcasaInicio extends Component {
         } else {
             numero = decimales(valor >= 10 || !valor ? 0 : 2).format(valor);
         }
-        return antes ? `${simbolo}${numero}` : `${numero} ${simbolo}`;
+        return antes ? `${simbolo}\u00a0${numero}` : `${numero}\u00a0${simbolo}`;
     }
 
     /** Qué parte de la barra fina se llena (0 a 100): un valor frente al mayor de su lista. */
@@ -800,15 +800,15 @@ export class DcasaInicio extends Component {
 
     dinero(valor) {
         const { simbolo, antes } = this.state.datos.moneda;
-        const numero = new Intl.NumberFormat("en-US", {
+        const numero = formatoTienda({
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
         }).format(valor || 0);
-        return antes ? `${simbolo}${numero}` : `${numero} ${simbolo}`;
+        return antes ? `${simbolo}\u00a0${numero}` : `${numero}\u00a0${simbolo}`;
     }
 
     cifra(c) {
-        return c.formato === "moneda" ? this.dinero(c.valor) : new Intl.NumberFormat("en-US").format(c.valor);
+        return c.formato === "moneda" ? this.dinero(c.valor) : formatoTienda().format(c.valor);
     }
 
     abrirCifra(c) {

@@ -11,7 +11,7 @@ import { Dialog } from "@web/core/dialog/dialog";
 import { registry } from "@web/core/registry";
 import { debounce } from "@web/core/utils/timing";
 import { useService } from "@web/core/utils/hooks";
-import { useCifrasQueSuben } from "./cifras_que_suben";
+import { useCifrasQueSuben, formatoTienda } from "./cifras_que_suben";
 
 const DIAS_POR_MES = 30;
 const MESES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -283,7 +283,7 @@ export class DcasaReponer extends Component {
     }
 
     numero(valor) {
-        return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(valor || 0);
+        return formatoTienda({ maximumFractionDigits: 2 }).format(valor || 0);
     }
 
     abrirProducto(fila) {
