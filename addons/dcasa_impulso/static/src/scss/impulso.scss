@@ -438,3 +438,9 @@ body:has(.o_impulso_barra_movil) #product_detail #o_wsale_cta_wrapper > div:firs
 
 // Con una ventana abierta (la búsqueda, el filtro, el menú) la barra de anuncios se aparta: no tapa la caja ni su X.
 body.modal-open .o_impulso_anuncios, html:has(.offcanvas.show) .o_impulso_anuncios { visibility: hidden; }
+
+// Línea del descuento de la promo en el resumen: un ícono de etiqueta del tamaño de una foto, no un cuadro vacío.
+.o_impulso_promo_icono {
+    display: inline-flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; border-radius: .5rem;
+    background: $im-gold-lt; color: $im-navy; font-size: 1.5rem;
+}

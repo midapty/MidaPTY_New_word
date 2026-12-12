@@ -109,6 +109,19 @@ class TestPromosNxM(_Base, TransactionCase):
     def _descuento(self, orden):
         return -sum(orden.order_line.filtered('dcasa_promo_id').mapped('price_subtotal'))
 
+    def test_la_linea_del_descuento_lleva_icono_y_no_un_cuadro_de_foto_vacio(self):
+        from odoo.addons.dcasa_impulso.models.website import _MEMO
+        from odoo.addons.website_sale.tests.common import MockRequest
+        self._promo(2, 1)
+        orden = self._carrito((self.p10, 2))
+        self.assertTrue(orden.order_line.filtered('dcasa_promo_id'))
+        with MockRequest(self.sitio.env, website=self.sitio, sale_order_id=orden.id) as peticion:
+            setattr(peticion, _MEMO, {})
+            html = str(self.env['ir.qweb']._render('website_sale.cart_summary_content', {
+                'website_sale_order': orden, 'website': self.sitio, 'request': peticion}))
+        self.assertIn('o_impulso_promo_icono', html)
+        self.assertEqual(html.count('o_impulso_promo_icono'), 1, 'Solo la línea del descuento lleva el ícono.')
+
     def test_dos_por_uno(self):
         self._promo(2, 1)
         orden = self._carrito((self.p10, 2))
