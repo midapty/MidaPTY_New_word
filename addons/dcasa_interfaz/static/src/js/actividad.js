@@ -8,10 +8,14 @@
  *
  * Solo cambia dónde se pinta el panel (``mailLayout``): los mensajes, notas y seguidores siguen existiendo.
  *
- * LÍNEA DE TIEMPO (panel estilo Shopify): en un PEDIDO o una FACTURA ya guardados el panel arranca MOSTRADO, debajo del
- * formulario y nunca a un lado (el pedido va en dos columnas), porque ahí está lo que pasó con el pedido: quién lo
- * confirmó, cuándo se cobró, notas del equipo. Si la persona lo oculta con el botón, se respeta su elección. En un
- * registro nuevo, o en cualquier otra pantalla, sigue como siempre: oculto.
+ * LÍNEA DE TIEMPO (panel estilo Shopify): en una FACTURA ya guardada el panel arranca MOSTRADO, debajo del formulario,
+ * porque ahí está lo que pasó con ella. Si la persona lo oculta con el botón, se respeta su elección. En un registro
+ * nuevo, o en cualquier otra pantalla, sigue como siempre: oculto.
+ *
+ * El PEDIDO no usa este panel como línea de tiempo: la suya (pago, factura, entrega, chofer y las notas del equipo,
+ * con los permisos de cada quien) la dibuja dcasa_pedidos dentro del formulario. Aquí el pedido solo sigue con su
+ * botón «Actividad» para escribir notas o mensajes, y el panel, si se abre, va debajo (nunca al lado: el pedido ya usa
+ * el ancho para sus dos columnas).
  */
 import { reactive, useState } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
@@ -21,7 +25,9 @@ import { FormRenderer } from "@web/views/form/form_renderer";
 
 export const CLAVE_ACTIVIDAD = "dcasa.actividad_visible";
 /** Los formularios donde el panel es la «Línea de tiempo» y arranca a la vista. */
-export const CON_LINEA_DE_TIEMPO = ["sale.order", "account.move"];
+export const CON_LINEA_DE_TIEMPO = ["account.move"];
+/** Los formularios donde el panel, si se abre, va debajo y no a un lado. */
+export const PANEL_ABAJO = ["sale.order", "account.move"];
 
 function leerGuardado() {
     try {
@@ -71,12 +77,12 @@ patch(FormRenderer.prototype, {
     /** El panel solo se pinta (al lado o abajo) si la persona lo pidió; el visor de adjuntos («COMBO») no se toca. */
     mailLayout() {
         const disposicion = super.mailLayout(...arguments);
-        const enLineaDeTiempo = CON_LINEA_DE_TIEMPO.includes(this.props.record?.resModel);
+        const abajo = PANEL_ABAJO.includes(this.props.record?.resModel);
         if (!actividadVisibleEn(this.props.record, this.dcasaActividad, this.dcasaEleccion) && (disposicion === "SIDE_CHATTER" || disposicion === "BOTTOM_CHATTER")) {
             return "NONE";
         }
-        // La línea de tiempo del pedido va debajo (el formulario ya usa el ancho para sus dos columnas).
-        if (enLineaDeTiempo && disposicion === "SIDE_CHATTER") {
+        // Debajo del formulario del pedido y de la factura (el pedido ya usa el ancho para sus dos columnas).
+        if (abajo && disposicion === "SIDE_CHATTER") {
             return "BOTTOM_CHATTER";
         }
         return disposicion;

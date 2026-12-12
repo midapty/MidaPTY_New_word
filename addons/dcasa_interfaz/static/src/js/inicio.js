@@ -27,7 +27,8 @@ const ICONOS = {
  * «Por hacer» (panel estilo Shopify): lo que pide acción HOY, con cuántos hay de verdad. Cada tarea cuenta con `search_count`
  * (respeta lo que esa persona puede ver) y abre la pantalla de siempre con la pestaña ya puesta (`filtro`: el filtro de
  * pestaña de views/sale_order_views.xml o forma_pago_views.xml, nombre `dcasa_tab_*`; el dominio de aquí es el MISMO que el
- * de ese filtro: tests/test_pestanas_pedidos.py los compara). Lo que no tiene dato hoy (por ejemplo «en camino») no está.
+ * de ese filtro: tests/test_pestanas_pedidos.py los compara). Estos dominios son los de Odoo; con dcasa_pedidos instalado,
+ * él los cambia por los del estado simple del pedido (dcasa_pedidos/static/src/js/inicio_por_hacer.js).
  */
 export const TAREAS = [
     {

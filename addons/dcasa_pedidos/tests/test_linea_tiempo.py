@@ -1,12 +1,18 @@
 """La línea de tiempo, el resumen (pago, factura, entrega) y la columna «Variante», con pedidos REALES de prueba
 (contabilidad, pagos, pasarela y entregas de verdad)."""
 import json
+import re
 from datetime import datetime, timedelta
+from pathlib import Path
+
+from lxml import etree
 
 from odoo import Command, fields
 from odoo.addons.dcasa_pedidos.motor import linea_tiempo as motor
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
+from odoo.tools import file_path
+from odoo.tools.safe_eval import safe_eval
 
 from .test_estado_pedidos import Comun, TOTAL
 
@@ -387,50 +393,80 @@ class TestPantallaYMenus(Comun, TransactionCase):
 
     def test_el_formulario_trae_los_botones_seguros_y_la_pantalla_nueva(self):
         arch = self.env['sale.order'].get_view(self.env.ref('sale.view_order_form').id, 'form')['arch']
-        for pieza in ('name="dcasa_acciones"', 'widget="dcasa_pedido_resumen"',
-                      'widget="dcasa_linea_tiempo"', 'widget="dcasa_estado_insignia"', 'name="dcasa_variante"'):
+        for pieza in ('widget="dcasa_pedido_resumen"', 'widget="dcasa_linea_tiempo"', 'widget="dcasa_estado_insignia"',
+                      'name="dcasa_variante"'):
             self.assertIn(pieza, arch)
-        # Los botones seguros (paquete C) y la pantalla nueva conviven en el mismo encabezado.
-        self.assertRegex(arch, r'(?s)<header>.*name="dcasa_acciones".*</header>')
+        # Los botones seguros (paquete C) y la pantalla nueva conviven en el mismo encabezado, directo bajo el <header>.
+        self.assertRegex(arch, r'(?s)<header>.*name="action_dcasa_cancelar_pedido".*</header>')
 
-    def test_el_menu_pedidos_y_sus_ocho_entradas(self):
-        raiz = self.env.ref('dcasa_pedidos.menu_dcasa_pedidos')
-        hijos = raiz.child_id.sorted('sequence')
-        self.assertEqual(hijos.mapped('name'), [
-            'Todos los pedidos', 'Por pagar', 'Por enviar', 'En camino', 'Entregados', 'Pagados por la web',
-            'Con abono', 'Contra entrega por cobrar', 'Cancelados y reembolsados'])
-        buscar = self.vista('sale.view_sales_order_filter', 'search')
-        for menu in hijos:
-            accion = menu.action
-            self.assertEqual(accion.res_model, 'sale.order')
-            self.assertEqual(accion.view_mode, 'list,kanban,form')
-            for nombre in __import__('re').findall(r"search_default_(\w+)", accion.context or ''):
-                self.assertIn(f'name="{nombre}"', buscar, f'el filtro {nombre} de «{menu.name}» existe')
+    def test_el_formulario_no_repite_bloques(self):
+        """Una sola línea de tiempo, un solo estado, y los botones de Odoo que los nuestros reemplazan, escondidos."""
+        raiz = etree.fromstring(self.env['sale.order'].get_view(self.env.ref('sale.view_order_form').id, 'form')['arch'])
+        self.assertEqual(len(raiz.xpath('//field[@widget="dcasa_linea_tiempo"]')), 1)
+        self.assertEqual(len(raiz.xpath('//field[@widget="dcasa_estado_insignia"]')), 1)
+        self.assertFalse(raiz.xpath('//*[contains(@class, "o_dcasa_pedido_insignias")]'), 'las insignias de interfaz')
+        for boton in raiz.xpath('//header/button[@name="action_cancel" or @id="create_invoice"]'):
+            self.assertEqual(boton.get('invisible'), '1', 'lo reemplaza un botón de dcasa_pedidos')
+        for nombre in ('action_dcasa_cancelar_pedido', 'action_dcasa_crear_factura'):
+            self.assertEqual(len(raiz.xpath(f'//header/button[@name="{nombre}"]')), 1)
+        # Lo de menos uso va al menú «Acciones».
+        en_acciones = {b.get('name') for b in raiz.xpath('//header/button[contains(@class, "o_dcasa_en_acciones")]')}
+        self.assertTrue({'action_dcasa_duplicar', 'action_dcasa_reembolsar', 'action_dcasa_devolver_stock',
+                         'action_dcasa_cancelar_pedido'} <= en_acciones)
 
-    def test_las_entradas_con_dominio_propio_dicen_lo_mismo_que_su_vista_guardada(self):
-        for filtro, accion in (('dcasa_pedidos.filtro_pagados_web', 'action_dcasa_pedidos_pagados_web'),
-                               ('dcasa_pedidos.filtro_contra_entrega_por_cobrar',
-                                'action_dcasa_pedidos_contra_entrega')):
-            with self.subTest(accion):
-                guardado = self.env.ref(filtro)
-                menu = self.env.ref(f'dcasa_pedidos.{accion}')
-                self.assertEqual(guardado.domain.replace(' ', ''), menu.domain.replace(' ', ''))
+    def test_una_sola_lista_de_pedidos_y_un_solo_menu(self):
+        """El menú «Pedidos» y el grupo «Pedidos» del panel abren la misma lista con pestañas; sin menús repetidos."""
+        menu = self.env.ref('sale.menu_sale_order')
+        self.assertEqual(menu.name, 'Pedidos')
+        self.assertEqual(menu.parent_id, self.env.ref('sale.sale_menu_root'))
+        self.assertEqual(menu.action, self.env.ref('sale.action_orders'))
+        hermanos = self.env.ref('sale.sale_menu_root').child_id.filtered('action').sorted(
+            lambda m: (m.sequence, m.id))
+        self.assertEqual(hermanos[:1], menu, 'es lo primero con acción: tocar «Pedidos» en el panel abre la lista')
+        accion = self.env.ref('sale.action_orders')
+        self.assertEqual(accion.view_ids.filtered(lambda v: v.view_mode == 'list').view_id,
+                         self.env.ref('dcasa_pedidos.sale_order_list_dcasa_pedidos'))
+        for sobra in ('menu_dcasa_pedidos', 'menu_dcasa_pedidos_todos', 'menu_dcasa_pedidos_por_pagar'):
+            self.assertFalse(self.env.ref(f'dcasa_pedidos.{sobra}', raise_if_not_found=False), sobra)
+        # El mapa del panel apunta a la raíz de ventas, cuya primera entrada es esta lista.
+        mapa = json.loads(Path(file_path('dcasa_interfaz/data/mapa_panel.json')).read_text(encoding='utf-8'))
+        grupo = next(g for g in mapa['grupos'] if g['clave'] == 'pedidos')
+        self.assertEqual([a['xmlid'] for a in grupo['apps']], ['sale.sale_menu_root'])
 
-    def test_cada_entrada_encuentra_el_pedido_que_toca(self):
+    def test_las_pestanas_leen_el_estado_simple(self):
+        """Cada pestaña de la lista dice lo mismo que la insignia; un abono no es «Pagado»."""
+        Orden = self.env['sale.order']
+        abono = self.abono_elegido()
+        self.pagar_con_yappy(abono, 20.0)
         pagado = self.pagado_por_la_web()
         sin_pagar = self.pedido()
-        Orden = self.env['sale.order']
+        sin_pagar.action_confirm()
+        arch = etree.fromstring(Orden.get_view(self.env.ref('sale.view_sales_order_filter').id, 'search')['arch'])
+        doms = {f.get('name'): safe_eval(f.get('domain')) for f in arch.xpath("//filter[starts-with(@name,'dcasa_tab_')]")}
+        self.assertIn('dcasa_tab_en_camino', doms)
 
-        def abrir(nombre):
-            accion = self.env.ref(f'dcasa_pedidos.action_dcasa_pedidos_{nombre}')
-            dominio = __import__('odoo.tools.safe_eval', fromlist=['safe_eval']).safe_eval(accion.domain or '[]')
-            return Orden.search(dominio)
-        self.assertIn(pagado, abrir('pagados_web'))
-        self.assertNotIn(sin_pagar, abrir('pagados_web'))
-        self.assertTrue((sin_pagar | pagado) <= Orden.search([]))
-        # Los filtros de la búsqueda que ponen las demás entradas.
-        self.assertIn(sin_pagar, Orden.search([('dcasa_estado_simple', '=', 'por_pagar')]))
-        self.assertIn(pagado, Orden.search([('dcasa_estado_simple', '=', 'por_enviar')]))
+        def en(nombre, orden):
+            return bool(Orden.search([('id', '=', orden.id)] + doms[nombre]))
+        self.assertEqual(abono.dcasa_estado_simple, 'abono')
+        self.assertTrue(en('dcasa_tab_con_abono', abono))
+        self.assertFalse(en('dcasa_tab_pagados', abono), 'un abono parcial NO es pagado')
+        self.assertTrue(en('dcasa_tab_pagados', pagado))
+        self.assertTrue(en('dcasa_tab_por_enviar', pagado))
+        self.assertTrue(en('dcasa_tab_por_pagar', sin_pagar))
+        self.assertFalse(en('dcasa_tab_por_pagar', abono))
+
+    def test_estado_y_tono_una_sola_tabla(self):
+        """El estado simple se pinta con los tonos del panel y la tabla de JS es la de Python."""
+        from odoo.addons.dcasa_pedidos.motor import estado
+        tonos_panel = {'exito', 'aviso', 'critico', 'info', 'neutro'}
+        self.assertTrue(set(estado.TONO_ESTADO.values()) <= tonos_panel)
+        js = Path(file_path('dcasa_pedidos/static/src/js/pedidos.js')).read_text(encoding='utf-8')
+        bloque = js[js.index('export const TONO_ESTADO'):js.index('};', js.index('export const TONO_ESTADO'))]
+        del_js = dict(re.findall(r'(\w+): "(\w+)"', bloque))
+        self.assertEqual(del_js, estado.TONO_ESTADO)
+        scss = Path(file_path('dcasa_interfaz/static/src/scss/insignias.scss')).read_text(encoding='utf-8')
+        for tono in tonos_panel:
+            self.assertIn(f'.o_tono_{tono}', scss)
 
     def test_la_lista_trae_estado_cobrado_por_cobrar_y_variantes(self):
         arch = self.env['sale.order'].get_view(self.env.ref('dcasa_pedidos.sale_order_list_dcasa_pedidos').id,

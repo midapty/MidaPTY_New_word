@@ -11,6 +11,8 @@ Un evento es un diccionario de TEXTO (nunca registros):
 ``ref`` (número del documento) y ``abrir`` (``{'modelo', 'id'}`` si la persona puede abrir ese documento; si no, vacío).
 """
 
+from .estado import TONO_ESTADO  # noqa: F401  (la tabla es de estado.py; se re-exporta para quien ya la importa aquí)
+
 DIAS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']
 MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 
@@ -23,21 +25,9 @@ DOCUMENTOS = {
     'entrega': ('Entrega', 'fa-cube'),
     'chofer': ('Chofer', 'fa-motorcycle'),
 }
-TONOS = ('info', 'ok', 'aviso', 'mal', 'nota')
-
-# El estado simple (A) -> el tono de la insignia. Las clases CSS son ``dcasa_ped_tono_<tono>``.
-TONO_ESTADO = {
-    'por_pagar': 'aviso',
-    'abono': 'abono',
-    'pagado': 'listo',
-    'por_enviar': 'listo',
-    'en_camino': 'camino',
-    'parcial': 'camino',
-    'entregado': 'ok',
-    'devuelto': 'mal',
-    'reembolsado': 'mal',
-    'cancelado': 'gris',
-}
+# Los tonos son los del panel (dcasa_interfaz, scss/insignias.scss: exito verde, aviso ámbar, critico rojo, info azul,
+# neutro gris), más «nota» (blanco con borde) para lo que escribe una persona. Ninguna pantalla inventa otro color.
+TONOS = ('exito', 'aviso', 'critico', 'info', 'neutro', 'nota')
 
 PAGO_DE_FACTURA = {
     'not_paid': 'Sin pagar',
@@ -61,9 +51,9 @@ ESTADO_DE_PASARELA = {
     'draft': ('Pago en línea iniciado', 'nota'),
     'pending': ('Pago en línea en espera', 'aviso'),
     'authorized': ('Pago en línea autorizado', 'aviso'),
-    'done': ('Pago en línea confirmado', 'ok'),
-    'cancel': ('Pago en línea cancelado', 'gris'),
-    'error': ('Pago en línea con error', 'mal'),
+    'done': ('Pago en línea confirmado', 'exito'),
+    'cancel': ('Pago en línea cancelado', 'neutro'),
+    'error': ('Pago en línea con error', 'critico'),
 }
 
 MAX_TEXTO = 400
@@ -94,7 +84,7 @@ def dia_texto(local, hoy):
 def evento(cuando, doc, titulo, *, tono='info', detalle='', quien='', monto='', ref='', abrir=False, icono=None,
            local=None, hoy=None, orden=0):
     """Un evento listo para mostrar. ``cuando``: texto UTC; ``local``: la misma hora en la zona de la tienda."""
-    if tono not in TONOS and tono not in ('abono', 'listo', 'camino', 'gris'):
+    if tono not in TONOS:
         tono = 'info'
     return {
         'cuando': cuando,

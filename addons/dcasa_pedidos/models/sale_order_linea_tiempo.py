@@ -164,7 +164,7 @@ class SaleOrder(models.Model):
             detalle=f"Total {self._dcasa_monto_texto(orden.amount_total)}", orden=0)]
         if orden.state == 'sale' and orden.date_order:
             eventos.append(self._dcasa_evento(
-                orden.date_order, 'pedido', 'Pedido confirmado', tono='ok', ref=orden.name, orden=1,
+                orden.date_order, 'pedido', 'Pedido confirmado', tono='exito', ref=orden.name, orden=1,
                 icono='fa-check-circle'))
         # Los avisos del chatter del pedido que nombran una transacción o una factura que esta persona no puede leer
         # (o que ya salen como su propio evento) no se repiten aquí: ni el número ni el monto se cuelan en un texto.
@@ -235,13 +235,13 @@ class SaleOrder(models.Model):
             if pago not in legibles:
                 eventos.append(self._dcasa_evento(
                     pago.create_date, 'cobro', 'Se registró un pago' if not salida else 'Se devolvió dinero',
-                    tono='ok', orden=5, detalle='No tienes permiso para ver los datos de este pago.'))
+                    tono='exito', orden=5, detalle='No tienes permiso para ver los datos de este pago.'))
                 continue
             partes = [pago.journal_id.name]
             if pago.payment_method_line_id.name != pago.journal_id.name:
                 partes.append(pago.payment_method_line_id.name)
             eventos.append(self._dcasa_evento(
-                pago.create_date, 'cobro', titulo, tono='mal' if salida else 'ok',
+                pago.create_date, 'cobro', titulo, tono='critico' if salida else 'exito',
                 detalle=' · '.join(p for p in partes if p), ref=pago.name or '',
                 monto=self._dcasa_monto_texto(pago.amount, pago.currency_id), quien=pago.create_uid.name or '',
                 abrir={'modelo': 'account.payment', 'id': pago.id}, orden=5))
@@ -256,7 +256,7 @@ class SaleOrder(models.Model):
             proveedor = tx.provider_id.name or ''
             momento = tx.last_state_change or tx.create_date
             if tx.operation == 'refund':
-                titulo, tono = 'Devolución por la pasarela', 'mal'
+                titulo, tono = 'Devolución por la pasarela', 'critico'
                 if tx.state != 'done':
                     titulo += f" ({motor.ESTADO_DE_PASARELA.get(tx.state, ('', ''))[0].replace('Pago en línea ', '').lower()})"
             else:
@@ -289,7 +289,7 @@ class SaleOrder(models.Model):
                 if salida.state == 'done':
                     eventos.append(self._dcasa_evento(
                         salida.date_done, 'entrega', 'Salió de bodega' if not devolucion else 'Volvió a bodega',
-                        tono='ok', orden=8))
+                        tono='exito', orden=8))
                 continue
             abrir = {'modelo': 'stock.picking', 'id': salida.id}
             eventos.append(self._dcasa_evento(
@@ -297,11 +297,11 @@ class SaleOrder(models.Model):
                 orden=7))
             if salida.state == 'done':
                 eventos.append(self._dcasa_evento(
-                    salida.date_done, 'entrega', 'Volvió a bodega' if devolucion else 'Salió de bodega', tono='ok',
+                    salida.date_done, 'entrega', 'Volvió a bodega' if devolucion else 'Salió de bodega', tono='exito',
                     ref=salida.name, abrir=abrir, orden=8, icono='fa-check-circle'))
             elif salida.state == 'cancel':
                 eventos.append(self._dcasa_evento(
-                    salida.write_date, 'entrega', f"{cosa} cancelada", tono='gris', ref=salida.name, abrir=abrir,
+                    salida.write_date, 'entrega', f"{cosa} cancelada", tono='neutro', ref=salida.name, abrir=abrir,
                     orden=8))
         eventos += self._dcasa_lt_chofer()
         return eventos
@@ -314,7 +314,7 @@ class SaleOrder(models.Model):
             return []
         puede_nombre = self.env['dcasa.chofer'].has_access('read')
         tipos = dict(self.env['dcasa.chofer.evento']._fields['tipo'].selection)
-        tonos = {'entrega': 'ok', 'no_estuvo': 'mal', 'devuelve': 'mal', 'cancela': 'gris', 'toma': 'info',
+        tonos = {'entrega': 'exito', 'no_estuvo': 'critico', 'devuelve': 'critico', 'cancela': 'neutro', 'toma': 'info',
                  'asigna': 'info', 'sin_tomar': 'aviso'}
         eventos = []
         entregas = self.env['dcasa.chofer.entrega'].sudo().search([('order_id', '=', self.id)])
@@ -345,7 +345,7 @@ class SaleOrder(models.Model):
         estado = orden.dcasa_estado_simple
         return {
             'estado': {'clave': estado or '', 'texto': dict(orden._fields['dcasa_estado_simple'].selection).get(
-                estado, ''), 'tono': motor.TONO_ESTADO.get(estado, 'gris')},
+                estado, ''), 'tono': motor.TONO_ESTADO.get(estado, 'neutro')},
             'pago': self._dcasa_resumen_pago(),
             'factura': self._dcasa_resumen_factura(),
             'entrega': self._dcasa_resumen_entrega(),
@@ -359,15 +359,15 @@ class SaleOrder(models.Model):
         lineas = []
         abrir = []
         if orden.state == 'cancel':
-            insignia, tono = 'Cancelado', 'gris'
+            insignia, tono = 'Cancelado', 'critico'
         elif orden.dcasa_reembolso_pendiente:
             insignia, tono = 'Reembolso por ejecutar', 'aviso'
         elif orden.dcasa_estado_simple == 'reembolsado':
-            insignia, tono = 'Reembolsado', 'mal'
+            insignia, tono = 'Reembolsado', 'critico'
         elif moneda.compare_amounts(cobrado, orden.amount_total) >= 0 and orden.amount_total:
-            insignia, tono = 'Pagado', 'ok'
+            insignia, tono = 'Pagado', 'exito'
         elif cobrado > 0:
-            insignia, tono = 'Abono recibido', 'abono'
+            insignia, tono = 'Abono recibido', 'aviso'
         elif orden.dcasa_contra_entrega and not orden.dcasa_contra_entrega_por_confirmar:
             insignia, tono = 'Contra entrega', 'aviso'
         else:
@@ -400,7 +400,7 @@ class SaleOrder(models.Model):
         if not facturas:
             if orden.state == 'sale' and orden.invoice_status == 'to invoice':
                 return {'insignia': 'Falta facturar', 'tono': 'aviso', 'lineas': [], 'abrir': []}
-            return {'insignia': 'Sin factura', 'tono': 'gris', 'lineas': [], 'abrir': []}
+            return {'insignia': 'Sin factura', 'tono': 'neutro', 'lineas': [], 'abrir': []}
         legibles = self._dcasa_legibles('account.move', ids)
         lineas, abrir = [], []
         publicadas = facturas.filtered(lambda f: f.state == 'posted' and f.move_type == 'out_invoice')
@@ -423,14 +423,14 @@ class SaleOrder(models.Model):
                     self._dcasa_monto_texto(factura.amount_residual, factura.currency_id))})
             abrir.append({'modelo': 'account.move', 'id': factura.id, 'texto': numero})
         if not publicadas:
-            insignia, tono = ('Cancelada', 'gris') if all(f.state == 'cancel' for f in facturas) else (
+            insignia, tono = ('Cancelada', 'neutro') if all(f.state == 'cancel' for f in facturas) else (
                 'En borrador', 'aviso')
         elif all(f.payment_state == 'paid' for f in publicadas):
-            insignia, tono = 'Pagada', 'ok'
+            insignia, tono = 'Pagada', 'exito'
         elif any(f.payment_state in ('partial', 'in_payment') for f in publicadas):
-            insignia, tono = 'Con abono', 'abono'
+            insignia, tono = 'Con abono', 'aviso'
         else:
-            insignia, tono = 'Publicada', 'listo'
+            insignia, tono = 'Publicada', 'info'
         return {'insignia': insignia, 'tono': tono, 'lineas': lineas, 'abrir': abrir}
 
     def _dcasa_resumen_entrega(self):
@@ -446,19 +446,19 @@ class SaleOrder(models.Model):
             abrir.append({'modelo': 'stock.picking', 'id': salida.id, 'texto': salida.name})
         hechas = salidas.filtered(lambda p: p.state == 'done')
         if self.state == 'cancel' and not hechas:
-            insignia, tono = 'Cancelada', 'gris'
+            insignia, tono = 'Cancelada', 'critico'
         elif not salidas:
-            insignia, tono = 'Sin entrega', 'gris'
+            insignia, tono = 'Sin entrega', 'neutro'
         elif self.dcasa_estado_simple == 'entregado':
-            insignia, tono = 'Entregada', 'ok'
+            insignia, tono = 'Entregada', 'exito'
         elif self.dcasa_estado_simple == 'devuelto':
-            insignia, tono = 'Devuelta', 'mal'
+            insignia, tono = 'Devuelta', 'critico'
         elif self.dcasa_estado_simple == 'en_camino':
-            insignia, tono = 'En camino', 'camino'
+            insignia, tono = 'En camino', 'info'
         elif hechas and len(hechas) < len(salidas):
-            insignia, tono = 'Entrega parcial', 'camino'
+            insignia, tono = 'Entrega parcial', 'info'
         elif self.dcasa_estado_simple == 'por_enviar':
-            insignia, tono = 'Por enviar', 'listo'
+            insignia, tono = 'Por enviar', 'aviso'
         else:
             insignia, tono = 'Por preparar', 'aviso'
         # El chofer: su estado, y su nombre solo a quien puede leerlo.

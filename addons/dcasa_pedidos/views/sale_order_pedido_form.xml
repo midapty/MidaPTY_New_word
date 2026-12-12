@@ -1,19 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- La pantalla «Pedido»: en UNA sola hoja se ve el estado, el pago, la factura y la entrega, y abajo qué pasó con
-         el pedido (la línea de tiempo). Se AGREGA al formulario de Odoo (herencia): nada se quita ni se mueve, solo se
-         esconde la barra de estados de Odoo cuando el pedido ya es una venta (el estado simple dice lo mismo en
-         palabras sencillas). -->
+    <!-- La pantalla «Pedido»: UNA sola hoja. De arriba abajo: el número con su estado en palabras sencillas (grande), las
+         tarjetas Pago, Factura y Entrega, el cliente y las líneas del pedido (con la columna Variante) y, al final, la línea
+         de tiempo. Se AGREGA al formulario de Odoo (herencia) y se acomoda con lo que ya puso dcasa_interfaz (dos columnas):
+         * La barra de estados de Odoo se esconde cuando el pedido ya es una venta (el estado simple dice lo mismo).
+         * Las insignias de entrega y facturación de dcasa_interfaz se quitan: el estado simple ya las resume.
+         * «Pago, entrega y origen» (dcasa_pago_yappy) se esconde: lo dicen las tarjetas Pago y Entrega y el origen va en
+           la tarjeta del cliente; el panel de mensajes y notas de Odoo queda oculto (botón «Actividad»): la línea de tiempo
+           de abajo ya junta las notas. -->
     <record id="sale_order_form_dcasa_pedido" model="ir.ui.view">
         <field name="name">sale.order.form.dcasa.pedido</field>
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <!-- Los botones seguros (cancelar, devolver, reembolsar, marcar pagado…) los pone views/sale_order_botones.xml
-                 dentro del mismo encabezado (grupo «dcasa_acciones»): esta pantalla no los toca. -->
+            <!-- Los botones (cancelar, devolver, reembolsar, marcar pagado…) los acomoda views/sale_order_botones.xml en el
+                 mismo encabezado: esta pantalla no los toca. -->
             <xpath expr="//header/field[@name='state']" position="attributes">
                 <attribute name="invisible">state in ('sale', 'cancel')</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('o_dcasa_pedido_insignias')]" position="replace"/>
+            <xpath expr="//group[@name='dcasa_resumen_web']" position="attributes">
+                <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//div[hasclass('oe_title')]" position="inside">
                 <div class="mt-1 mb-2 o_dcasa_ped_estado">

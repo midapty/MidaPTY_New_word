@@ -32,5 +32,5 @@ class TestNavegadorPedidos(Comun, HttpCase):
         new_test_user(self.env, login='ped_b_tour', name='Gerencia recorrido', password='ped_b_tour',
                       groups='base.group_user,dcasa_base.group_gerencia')
         self.env.flush_all()
-        self.start_tour('/odoo/action-dcasa_pedidos.action_dcasa_pedidos', 'dcasa_pedidos_lista_y_pantalla',
+        self.start_tour('/odoo/action-sale.action_orders', 'dcasa_pedidos_lista_y_pantalla',
                         login='ped_b_tour', timeout=180)

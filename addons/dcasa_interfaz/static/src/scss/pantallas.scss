@@ -942,10 +942,12 @@ button.o_dcasa_mv_frase {
     > .o-mail-Form-chatter { flex: 0 0 auto; }
 }
 
-// --- Línea de tiempo (el panel de mensajes y notas de pedidos y facturas) ------------------------------------------------
+// --- Línea de tiempo de la factura y panel de mensajes del pedido --------------------------------------------------------
 // Una tarjeta con su título, los eventos en orden de más nuevo a más viejo y una raya fina que los une, con un punto por
 // evento: quién, qué y cuándo. Los mensajes y las notas son los de Odoo (nada se inventa): lo que el sistema registra al
-// confirmar, cobrar, entregar o cambiar un dato, más las notas del equipo.
+// confirmar, cobrar, entregar o cambiar un dato, más las notas del equipo. En la FACTURA esta tarjeta es su «Línea de
+// tiempo». En el PEDIDO la línea de tiempo es la de dcasa_pedidos (pago, factura, entrega y chofer juntos); este panel
+// queda como «Mensajes y notas», oculto hasta que alguien pulsa «Actividad», para escribir una nota.
 .o_form_view:is(.o_sale_order, .o_invoice_form) .o-mail-Form-chatter:not(.o-aside) {
     background: transparent;
 
@@ -988,3 +990,6 @@ button.o_dcasa_mv_frase {
         .o-mail-Message-avatar { border: 2px solid var(--dc-blanco); }
     }
 }
+
+// El pedido ya tiene su línea de tiempo en el formulario (dcasa_pedidos): este panel es solo para mensajes y notas.
+.o_form_view.o_sale_order .o-mail-Form-chatter:not(.o-aside) .o-mail-Chatter::before { content: "Mensajes y notas"; }

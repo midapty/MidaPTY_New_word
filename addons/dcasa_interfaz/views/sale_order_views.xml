@@ -64,10 +64,10 @@
          ==================================================================================================================== -->
 
     <!-- Pestañas de la lista (js/filtros_rapidos.js › DcasaPestanas): cada una es un filtro oculto del buscador, para que
-         la pestaña activa se vea como filtro y se pueda guardar como vista. Solo usan campos que existen hoy; «En camino»
-         no tiene pestaña porque todavía no hay un dato que diga que el chofer salió (dcasa_choferes no es parte de esta
-         pantalla). «Por pagar» y «Pagados» miran la factura y el cobro de la pasarela (lo mismo que _dcasa_ya_cobrado):
-         un pedido contra entrega sin cobrar sigue «Por pagar». -->
+         la pestaña activa se vea como filtro y se pueda guardar como vista. Estos dominios solo usan campos de Odoo y son
+         una aproximación (por ejemplo, un abono de la pasarela cuenta aquí como pago). Cuando está instalado dcasa_pedidos,
+         él los reemplaza por los exactos, que leen el estado simple del pedido (`dcasa_estado_simple`), y agrega «En
+         camino» (`dcasa_tab_en_camino`): ver dcasa_pedidos/views/sale_order_search.xml. -->
     <record id="sale_order_search_dcasa_pestanas" model="ir.ui.view">
         <field name="name">sale.order.search.dcasa.pestanas</field>
         <field name="model">sale.order</field>

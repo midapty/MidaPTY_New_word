@@ -53,28 +53,21 @@
         </field>
     </record>
 
-    <record id="action_dcasa_pedidos" model="ir.actions.act_window">
+    <!-- La acción de siempre de los pedidos (`sale.action_orders`, con el filtro de interfaz: confirmados y cancelados) abre
+         ESTA lista y estas tarjetas, con las pestañas de dcasa_interfaz. Es la única lista de pedidos: el menú «Pedidos», el
+         grupo «Pedidos» del panel, los atajos del Inicio y los enlaces desde la factura llegan aquí. -->
+    <record id="sale.sale_order_action_view_order_tree" model="ir.actions.act_window.view">
+        <field name="view_id" ref="sale_order_list_dcasa_pedidos"/>
+    </record>
+    <record id="sale.sale_order_action_view_order_kanban" model="ir.actions.act_window.view">
+        <field name="view_id" ref="sale_order_kanban_dcasa_pedidos"/>
+    </record>
+    <record id="sale.action_orders" model="ir.actions.act_window">
         <field name="name">Pedidos</field>
-        <field name="res_model">sale.order</field>
-        <field name="path">pedidos</field>
-        <field name="view_mode">list,kanban,form</field>
-        <field name="search_view_id" ref="sale.view_sales_order_filter"/>
-        <field name="context">{}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Todavía no hay pedidos</p>
-            <p>Aquí aparecen todos: los de la tienda en línea, los de mostrador y las cotizaciones.</p>
+            <p>Aquí aparecen los pedidos confirmados: los de la tienda en línea y los de mostrador. Las cotizaciones están en
+            Cotizaciones.</p>
         </field>
-    </record>
-    <record id="action_dcasa_pedidos_lista" model="ir.actions.act_window.view">
-        <field name="sequence" eval="1"/>
-        <field name="view_mode">list</field>
-        <field name="view_id" ref="sale_order_list_dcasa_pedidos"/>
-        <field name="act_window_id" ref="action_dcasa_pedidos"/>
-    </record>
-    <record id="action_dcasa_pedidos_kanban" model="ir.actions.act_window.view">
-        <field name="sequence" eval="2"/>
-        <field name="view_mode">kanban</field>
-        <field name="view_id" ref="sale_order_kanban_dcasa_pedidos"/>
-        <field name="act_window_id" ref="action_dcasa_pedidos"/>
     </record>
 </odoo>
