@@ -45,8 +45,8 @@ MANIFIESTO = {
     'scope': RAIZ,
     'display': 'standalone',
     'orientation': 'portrait',
-    'theme_color': '#1340B1',
-    'background_color': '#1340B1',
+    'theme_color': '#0F1E3D',
+    'background_color': '#0F1E3D',
     'icons': [
         {'src': ICONOS + 'chofer-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
         {'src': ICONOS + 'chofer-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},

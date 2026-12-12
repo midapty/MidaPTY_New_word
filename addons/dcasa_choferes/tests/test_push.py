@@ -708,7 +708,7 @@ class TestRutasDeLosAvisos(PushComun, HttpCase):
         self.assertEqual((manifiesto['start_url'], manifiesto['scope'], manifiesto['display']),
                          ('/choferes', '/choferes', 'standalone'))
         self.assertTrue(manifiesto['start_url'].startswith(manifiesto['scope']))
-        self.assertEqual((manifiesto['theme_color'], manifiesto['lang']), ('#1340B1', 'es'))
+        self.assertEqual((manifiesto['theme_color'], manifiesto['lang']), ('#0F1E3D', 'es'))
         self.assertIn('Mis entregas', manifiesto['name'])
         propositos = {(i['sizes'], i['purpose']) for i in manifiesto['icons']}
         self.assertTrue({('192x192', 'any'), ('512x512', 'any'), ('512x512', 'maskable')} <= propositos)
@@ -719,7 +719,7 @@ class TestRutasDeLosAvisos(PushComun, HttpCase):
                 self.assertEqual(icono_http.headers['Content-Type'], 'image/png')
                 imagen = Image.open(io.BytesIO(icono_http.content))
                 self.assertEqual('{}x{}'.format(*imagen.size), icono['sizes'])
-                self.assertEqual(imagen.getpixel((2, 2))[:3], (19, 64, 177), 'fondo azul de la marca, plano')
+                self.assertEqual(imagen.getpixel((2, 2))[:3], (15, 30, 61), 'fondo azul de la marca, plano')
         texto = json.dumps(manifiesto)
         for dato in ('precio', '$', 'ENT-', 'teléfono'):
             self.assertNotIn(dato, texto)
@@ -755,13 +755,13 @@ class TestRutasDeLosAvisos(PushComun, HttpCase):
                 contenido = self.url_open(f'/dcasa_choferes/static/src/img/{nombre}').content
                 imagen = Image.open(io.BytesIO(contenido)).convert('RGB')
                 colores = {color for _, color in imagen.getcolors(maxcolors=10_000) or []}
-                self.assertIn((19, 64, 177), colores)
-                self.assertIn((254, 208, 15), colores)
+                self.assertIn((15, 30, 61), colores)
+                self.assertIn((243, 227, 166), colores)
                 ancho, alto = imagen.size
                 pixeles = imagen.load()
                 for y in range(alto):
                     for x in range(ancho):
-                        if pixeles[x, y] != (254, 208, 15):
+                        if pixeles[x, y] != (243, 227, 166):
                             continue
                         for dx in (-1, 0, 1):
                             for dy in (-1, 0, 1):

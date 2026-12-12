@@ -120,4 +120,19 @@
             </div>
         </xpath>
     </template>
+
+    <!-- Sin ningún método de pago listo, el cliente no lee «contacte al administrador»: se le dice, en tú, qué pasa. -->
+    <template id="sin_metodo_amable" inherit_id="payment.no_pms_available_warning" name="Abono: aviso amable sin métodos de pago">
+        <xpath expr="//div[hasclass('alert-warning')]/div[1]/strong" position="replace">
+            <strong t-if="website_sale_order and website_sale_order.dcasa_abono_elegido">El abono todavía no se puede pagar en línea</strong>
+            <strong t-else="">Por ahora no podemos recibir tu pago en línea</strong>
+        </xpath>
+        <xpath expr="//div[@t-else='']" position="replace">
+            <div t-else="" class="mt-2">
+                <t t-if="website_sale_order and website_sale_order.dcasa_abono_elegido">El abono se paga con tarjeta o Yappy y esas
+                    opciones todavía no están listas en la tienda. Tu pedido sigue guardado: escríbenos y lo resolvemos contigo.</t>
+                <t t-else="">Tu pedido sigue guardado. Escríbenos y te ayudamos a terminarlo.</t>
+            </div>
+        </xpath>
+    </template>
 </odoo>

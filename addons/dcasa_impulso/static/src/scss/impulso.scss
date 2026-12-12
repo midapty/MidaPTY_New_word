@@ -431,3 +431,6 @@ body:has(.o_impulso_barra_movil) #product_detail #o_wsale_cta_wrapper > div:firs
 .o_impulso_anuncios_pausa, .o_impulso_anuncios_cerrar { min-width: 2.75rem; min-height: 2.75rem; }
 .o_impulso_chip { min-height: 2.75rem; display: inline-flex; align-items: center; }
 .o_impulso_btn_agregar, .o_impulso_btn_franja { min-height: 2.75rem; }
+
+// Con una ventana abierta (la búsqueda, el filtro, el menú) la barra de anuncios se aparta: no tapa la caja ni su X.
+body.modal-open .o_impulso_anuncios, html:has(.offcanvas.show) .o_impulso_anuncios { visibility: hidden; }

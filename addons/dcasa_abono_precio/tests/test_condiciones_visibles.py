@@ -22,3 +22,17 @@ class TestCondicionesVisibles(TransactionCase):
                               encoding='unicode')
         self.assertIn('o_dcasa_abono_condiciones', arch)
         self.assertIn('o_dcasa_abono_acepta', arch)
+
+
+@tagged('post_install', '-at_install')
+class TestAvisoSinMetodoDePago(TransactionCase):
+
+    def test_el_aviso_amable_se_arma_en_todos_los_idiomas(self):
+        """La herencia no debe depender del texto en inglés (en español el original ya viene traducido)."""
+        vista = self.env.ref('payment.no_pms_available_warning')
+        for idioma in ('en_US', 'es_419'):
+            with self.subTest(idioma):
+                arch = vista.with_context(lang=idioma)._get_combined_arch()
+                texto = etree.tostring(arch, encoding='unicode')
+                self.assertIn('Escríbenos', texto)
+                self.assertNotIn('contact the website administrator', texto)
