@@ -5691,7 +5691,7 @@
    "grupo": "Envíos",
    "titulo": "Asignar las entregas con un clic, con la propuesta del sistema",
    "logras": "En Envíos › Asignar entregas ves los pedidos que esperan chofer y, al lado de cada uno, el chofer que el sistema propone según la zona y cuántos pedidos lleva ya cada uno. Si te parece bien, tocas «Asignar todo»; si no, cambias el chofer de una fila o tocas «Asignar» solo en esa. Al asignar, el pedido le aparece al chofer en su enlace.",
-   "nota": "Asignan Gerencia y la persona de la Zona de Ataque. Es una propuesta, no una orden: lo que no tiene chofer que cubra su zona se queda sin asignar, con el motivo a la vista. Respeta el tope de pedidos de los ajustes. Cada asignación queda en el libro de la entrega.",
+   "nota": "Asignan Gerencia y la persona de Seguimiento de ventas. Es una propuesta, no una orden: lo que no tiene chofer que cubra su zona se queda sin asignar, con el motivo a la vista. Respeta el tope de pedidos de los ajustes. Cada asignación queda en el libro de la entrega.",
    "destino": {
     "menu": "dcasa_choferes_auto.menu_envios_asignar"
    },
