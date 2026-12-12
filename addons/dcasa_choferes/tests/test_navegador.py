@@ -130,7 +130,7 @@ class TestMisEntregasEnElNavegador(ChoferesComun, HttpCase):
             self._caber_en_el_celular(medidas)
             self.assertIn('Pedidos disponibles', medidas['texto'])
             self.assertIn(entrega.name, medidas['texto'])
-            self.assertIn('Barrio Inventado, Ciudad de Prueba', medidas['texto'])
+            self.assertIn(f'Barrio Inventado, {self.lugar.dist}', medidas['texto'])
             self._marca(browser)
 
     def test_la_lista_con_varios_pedidos_deja_marcarlos_en_el_celular(self):

@@ -122,6 +122,16 @@ frase de fábrica. Detalle en [PLAZO_ENTREGA_WEB.md](PLAZO_ENTREGA_WEB.md).
 
 ## 8. Qué se probó
 
-Ver el informe final de la entrega; los números reales de cada suite (nueva contra base `ola2`) están ahí.
-Lo que **no** se verificó: despliegue real, correo saliente, WhatsApp real, PDF con wkhtmltopdf (falla por el entorno)
-y Chrome en pantalla de celular fuera de las pruebas.
+- **Base limpia** (sin datos de ejemplo), módulos choferes, choferes_cuentas, Brian, Seguimiento de ventas (todos sus
+  tests) más las pruebas nuevas del plazo, pago pendiente, plantillas de Meta, combos, pestañas, guía: 2240 pruebas;
+  6 fallan y 1 da error. Dos eran míos y se arreglaron (colores del Seguimiento de ventas y la ciudad de la prueba de
+  choferes; después pasan: 13 de 13). Quedan: lista blanca de RPC (ya fallaba en `ola2`: `dcasa_barras` `devolver` y
+  `salidas` sin anotar) y 4 de la Guía que solo fallan porque esa corrida no instaló nómina (tareas que se esconden
+  si el módulo no está).
+- **Copia de la base real** (`final_cap`): muchas pruebas fallan igual que en `ola2` por datos de ejemplo (teléfonos
+  repetidos, camas de prueba) o por el Chrome de la máquina; se comparó contra `ola2` y no se agregó ningún fallo
+  nuevo salvo los arreglados.
+- Node: edge 356, Juan 2908 (41 omitidas), puente 1010, todo en verde con tipos. `scripts/tests`: 45 pasan y 2 fallan
+  (ya fallaban en `ola2`). Escáner `--ejecucion`: 0.
+- **No verificado:** despliegue real, correo y WhatsApp reales, PDF (wkhtmltopdf falla por el entorno), la suite
+  completa de todos los módulos sobre la mezcla final, ruff (hay líneas largas nuevas).
