@@ -6,7 +6,7 @@
 
     <!-- La bolsa de lucide (ShoppingBag) en lugar del carrito lleno de FontAwesome. El número sigue siendo el de Odoo
          (lo pone al día su JavaScript); el nombre accesible, en español. -->
-    <template id="cabecera_bolsa" inherit_id="website_sale.header_cart_link" name="Tommalo: la bolsa de la cabecera">
+    <template id="cabecera_bolsa" inherit_id="website_sale.header_cart_link" name="dcasa: la bolsa de la cabecera">
         <xpath expr="//a[@href='/shop/cart']" position="attributes">
             <attribute name="aria-label">Mi carrito</attribute>
             <attribute name="title">Mi carrito</attribute>
@@ -20,7 +20,7 @@
     </template>
 
     <!-- La lupa de lucide (Search) en el botón que abre la búsqueda. -->
-    <template id="cabecera_lupa" inherit_id="website.header_search_box" name="Tommalo: la lupa de la cabecera">
+    <template id="cabecera_lupa" inherit_id="website.header_search_box" name="dcasa: la lupa de la cabecera">
         <xpath expr="//a[@data-bs-target='#o_search_modal']" position="attributes">
             <attribute name="title">Buscar en el catálogo</attribute>
             <attribute name="aria-label">Buscar en el catálogo</attribute>
@@ -31,7 +31,7 @@
     </template>
     <!-- La lupa del botón de enviar de la caja de búsqueda (la de la cabecera, la del menú del celular y la del catálogo):
          la misma de lucide. -->
-    <template id="buscador_lupa" inherit_id="website.website_search_box_input" name="Tommalo: la lupa del buscador">
+    <template id="buscador_lupa" inherit_id="website.website_search_box_input" name="dcasa: la lupa del buscador">
         <xpath expr="//button[@type='submit']//i[hasclass('oi-search')]" position="replace">
             <svg class="o_dcasa_icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/></svg>
         </xpath>

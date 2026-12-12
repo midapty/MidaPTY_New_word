@@ -123,7 +123,7 @@ class DcasaPortadaDiapositiva(models.Model):
                 Diapositiva.create({'website_id': sitio.id, 'product_tmpl_id': producto.id, 'sequence': orden * 10})
                 creadas += 1
         Param.set_param(PARAM_SEMBRADO, fields.Datetime.to_string(fields.Datetime.now()))
-        _logger.info("Tommalo portada: carrusel sembrado con %s diapositiva(s) (%s de %s productos encontrados).",
+        _logger.info("Portada: carrusel sembrado con %s diapositiva(s) (%s de %s productos encontrados).",
                      creadas, len(productos), len(CARRUSEL_INICIAL))
         return creadas
 

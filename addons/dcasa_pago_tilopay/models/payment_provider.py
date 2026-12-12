@@ -251,6 +251,6 @@ class PaymentProvider(models.Model):
         if not diario:
             diario = Diario.create({
                 'name': NOMBRE_DIARIO, 'code': CODIGO_DIARIO, 'type': 'bank', 'company_id': self.company_id.id})
-            _logger.info("Tommalo: diario «%s» creado para los cobros de Tilopay (la contadora revisa su cuenta).",
+            _logger.info("Diario «%s» creado para los cobros de Tilopay (la contadora revisa su cuenta).",
                          NOMBRE_DIARIO)
         return diario

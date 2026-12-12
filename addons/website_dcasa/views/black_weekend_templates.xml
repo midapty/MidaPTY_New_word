@@ -11,12 +11,12 @@
          =================================================================== -->
 
     <!-- Etiqueta de las tarjetas del catálogo y de la portada (navy con letras crema). -->
-    <template id="etiqueta_black_weekend" name="Tommalo: etiqueta Black Weekend">
+    <template id="etiqueta_black_weekend" name="dcasa: etiqueta Black Weekend">
         <span t-if="website._dcasa_bw_marcado(producto_bw)" class="o_dcasa_bw_etiqueta" t-out="website._dcasa_campana_nombre()"/>
     </template>
 
     <!-- Tarjeta de la banda y de /black-weekend: foto limpia, nombre, código, precio, combo y CTA. -->
-    <template id="tarjeta_black_weekend" name="Tommalo: tarjeta Black Weekend">
+    <template id="tarjeta_black_weekend" name="dcasa: tarjeta Black Weekend">
         <t t-set="producto" t-value="item['producto']"/>
         <t t-set="variante" t-value="item['variante']"/>
         <article class="o_dcasa_bw_card">
@@ -65,7 +65,7 @@
     </template>
 
     <!-- Banda de la portada: antes de los carruseles. -->
-    <template id="seccion_black_weekend" name="Tommalo: banda Black Weekend">
+    <template id="seccion_black_weekend" name="dcasa: banda Black Weekend">
         <t t-if="website._dcasa_black_weekend_activo()">
             <t t-set="bw_items" t-value="website._dcasa_bw_productos(limit=8)"/>
             <section t-if="bw_items" class="o_dcasa_bw" aria-labelledby="dcasa-bw-titulo">
@@ -128,7 +128,7 @@
     </template>
 
     <!-- Imagen para compartir de /black-weekend: la de la campaña en lugar del logo. -->
-    <template id="layout_og_black_weekend" inherit_id="website.layout" name="Tommalo: imagen para compartir de Black Weekend">
+    <template id="layout_og_black_weekend" inherit_id="website.layout" name="dcasa: imagen para compartir de Black Weekend">
         <xpath expr="//t[@t-set='opengraph_meta']" position="after">
             <t t-if="dcasa_og_black_weekend and opengraph_meta" t-set="opengraph_meta"
                t-value="website._dcasa_bw_og(opengraph_meta, 'og:image')"/>
@@ -159,7 +159,7 @@
     </record>
 
     <!-- Etiqueta en las tarjetas de /shop. -->
-    <template id="tienda_etiqueta_black_weekend" inherit_id="website_sale.products_item" name="Tommalo: etiqueta Black Weekend en la tienda">
+    <template id="tienda_etiqueta_black_weekend" inherit_id="website_sale.products_item" name="dcasa: etiqueta Black Weekend en la tienda">
         <xpath expr="//span[hasclass('oe_product_image_img_wrapper_primary')]" position="after">
             <t t-call="website_dcasa.etiqueta_black_weekend"><t t-set="producto_bw" t-value="product"/></t>
         </xpath>

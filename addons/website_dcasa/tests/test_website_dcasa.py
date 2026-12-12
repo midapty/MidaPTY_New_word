@@ -23,13 +23,13 @@ class TestWhatsappLink(TransactionCase):
         """El sitio nace con el nombre «Tommalo» y SIN WhatsApp ni redes (PENDIENTE: no se inventan); el saludo ya dice
         «Tommalo». Sin número, el enlace va a /contactus."""
         self.assertFalse(self.website.dcasa_whatsapp_number)
-        self.assertEqual(self.website.name, 'Tommalo')
+        self.assertEqual(self.website.name, 'Mi negocio')
         self.assertFalse(self.website.social_instagram)
         self.assertFalse(self.website.social_tiktok)
         self.assertFalse(self.website.social_facebook)
         self.assertEqual(self.website._dcasa_whatsapp_url(), '/contactus')
         self.website.dcasa_whatsapp_number = '+507 6000-0002'
-        self.assertIn('Hola%20Tommalo', self.website._dcasa_whatsapp_url())
+        self.assertIn('Hola%20Mi%20negocio', self.website._dcasa_whatsapp_url())
 
     def test_whatsapp_url_falls_back_to_company_phone(self):
         self.website.dcasa_whatsapp_number = False
@@ -48,7 +48,7 @@ class TestWebsitePages(HttpCase):
     def setUp(self):
         super().setUp()
         self.env.ref('website.default_website').dcasa_whatsapp_number = '+507 6000-0002'
-        self.env.company.email = 'ventas@tommalo.example'
+        self.env.company.email = 'ventas@midapty.example'
 
     def test_homepage(self):
         # Con «Brian de la tienda» (dcasa_brian_tienda) encendido, la burbuja flotante es la suya: aquí se prueba la de
@@ -60,7 +60,7 @@ class TestWebsitePages(HttpCase):
         self.assertIn('PENDIENTE: titular de la portada', html)
         self.assertIn('https://api.whatsapp.com/send?phone=50760000002', html)
         self.assertIn('o_dcasa_wa_float', html)
-        self.assertIn('ventas@tommalo.example', html, 'La cobertura y el contacto muestran los datos de la empresa')
+        self.assertIn('ventas@midapty.example', html, 'La cobertura y el contacto muestran los datos de la empresa')
         for de_la_tienda_de_origen in ("D'CASA", 'D&#39;CASA', 'dcasapty', 'La Chorrera',
                                        'Baby Caleb', 'Nateen', 'bebé', 'pañal'):
             self.assertNotIn(de_la_tienda_de_origen, html)
@@ -199,7 +199,7 @@ class TestPortadaDinamica(HttpCase):
             'PENDIENTE: titular de la portada',      # 1. hero
             'Lo más buscado',                        # 2. productos
             'Vendemos en línea y te lo llevamos.',   # 3. cobertura
-            'Explora el catálogo de Tommalo.',       # 4. banda final
+            'Explora el catálogo de Mi negocio.',       # 4. banda final
         ]
         posiciones = [portada.index(pieza) for pieza in piezas]
         self.assertEqual(posiciones, sorted(posiciones), 'las secciones en su orden')
@@ -210,7 +210,7 @@ class TestPortadaDinamica(HttpCase):
         como_pedir = re.search(r'Cómo pedir</h3>\s*<p>(.*?)</p>', portada, re.S).group(1)
         self.assertIn('WhatsApp para coordinar el pago', ' '.join(como_pedir.split()))
         self.assertNotIn('en la misma página', como_pedir)
-        self.assertIn('PENDIENTE (lo decide Tommalo)', portada, 'las zonas de entrega dicen PENDIENTE')
+        self.assertIn('PENDIENTE (lo decide Mi negocio)', portada, 'las zonas de entrega dicen PENDIENTE')
         for de_dcasa in ("D'CASA", 'D&#39;CASA', 'dcasapty', '60000001'):
             self.assertNotIn(de_dcasa, portada)
 
@@ -240,14 +240,14 @@ class TestPortadaDinamica(HttpCase):
         self.assertNotIn('por cada dólar', texto)
 
     def test_json_ld_tienda(self):
-        self.env.company.write({'phone': '+507 6000-0001', 'email': 'ventas@tommalo.example'})
+        self.env.company.write({'phone': '+507 6000-0001', 'email': 'ventas@midapty.example'})
         html = self.url_open('/').text
         bloques = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
         datos = next((b for b in bloques if b.get('@type') == 'OnlineStore'), None)
         self.assertTrue(datos, 'La portada publica los datos de la tienda (en línea: Tommalo no tiene local)')
-        self.assertEqual(datos['name'], 'Tommalo')
+        self.assertEqual(datos['name'], 'Mi negocio')
         self.assertEqual(datos['telephone'], '+507 6000-0001')
-        self.assertEqual(datos['email'], 'ventas@tommalo.example')
+        self.assertEqual(datos['email'], 'ventas@midapty.example')
         self.assertEqual(datos['address'], {'@type': 'PostalAddress', 'addressCountry': 'PA'},
                          'Solo lo que la empresa tiene escrito: sin calle, ciudad ni provincia inventadas')
         self.assertNotIn('sameAs', datos, 'sin redes escritas, sin enlaces')
@@ -258,8 +258,8 @@ class TestPortadaDinamica(HttpCase):
 
     def test_seo_de_la_portada(self):
         html = self.url_open('/').text
-        self.assertIn('Tommalo Panamá | Tienda en línea', html)
-        self.assertIn('Tommalo: tienda en línea de belleza, hogar y salud', html)
+        self.assertIn('Mi negocio Panamá | Tienda en línea', html)
+        self.assertIn('Mi negocio: tienda en línea de belleza, hogar y salud', html)
         self.assertIn('name="description"', html)
 
     def test_agregar_al_carrito_en_un_clic(self):
@@ -302,7 +302,7 @@ class TestPortadaDinamica(HttpCase):
 
     def test_tienda_con_descripcion_para_google(self):
         html = self.url_open('/shop').text
-        self.assertIn('<meta name="description" content="Catálogo de Tommalo: belleza, hogar y salud', html)
+        self.assertIn('<meta name="description" content="Catálogo de Mi negocio: belleza, hogar y salud', html)
 
     def _token(self):
         self.authenticate(None, None)
@@ -456,7 +456,7 @@ class TestMarcaYMovimiento(HttpCase):
         correrlo dos veces no duplica nada."""
         website = self.env.ref('website.default_website')
         Menu = self.env['website.menu']
-        for nombre, url in (('Socios Tommalo', '/socios'), ('Contacto', '/visitanos')):
+        for nombre, url in (('Socios Mi negocio', '/socios'), ('Contacto', '/visitanos')):
             Menu.create({'name': nombre, 'url': url, 'parent_id': website.menu_id.id, 'website_id': website.id})
         self.env['website']._dcasa_armar_menu_principal()
         self.env['website']._dcasa_armar_menu_principal()
@@ -476,8 +476,8 @@ class TestMarcaYMovimiento(HttpCase):
         """Tommalo vende 100% en línea: en lugar de la dirección y el mapa, su cobertura, su horario y sus canales."""
         website = self.env.ref('website.default_website')
         website.dcasa_whatsapp_number = '+507 6000-0002'
-        website.social_instagram = 'https://www.instagram.com/tommalo-prueba'
-        self.env.company.email = 'ventas@tommalo.example'
+        website.social_instagram = 'https://www.instagram.com/midapty-prueba'
+        self.env.company.email = 'ventas@midapty.example'
         respuesta = self.url_open('/visitanos')
         self.assertEqual(respuesta.status_code, 200)
         html = respuesta.text
@@ -485,10 +485,10 @@ class TestMarcaYMovimiento(HttpCase):
         self.assertIn('Vendemos en línea y te lo llevamos.', html)
         self.assertRegex(html, r'<a [^>]*href="https://api\.whatsapp\.com/send\?phone=50760000002&amp;text=[^"]*"'
                                r'[^>]*>\+507 6000-0002 ')
-        self.assertIn('href="mailto:ventas@tommalo.example"', html)
-        self.assertIn('href="https://www.instagram.com/tommalo-prueba"', html)
+        self.assertIn('href="mailto:ventas@midapty.example"', html)
+        self.assertIn('href="https://www.instagram.com/midapty-prueba"', html)
         self.assertIn('Escríbenos por WhatsApp', html)
-        self.assertIn('<meta property="og:title" content="Contacto | Tommalo"/>', html)
+        self.assertIn('<meta property="og:title" content="Contacto | Mi negocio"/>', html)
         for sin_tienda in ('data-dcasa-mapa', 'google.com/maps', '<iframe', 'destination=',
                            'La Chorrera', "D'CASA", 'D&#39;CASA', 'dcasapty'):
             self.assertNotIn(sin_tienda, html)
@@ -535,11 +535,11 @@ class TestMarcaYMovimiento(HttpCase):
         self.assertNotIn('o_header_overlay', self.url_open('/shop').text)
 
     def test_contacto_con_datos_reales(self):
-        self.env.company.email = 'ventas@tommalo.example'
+        self.env.company.email = 'ventas@midapty.example'
         html = self.url_open('/contactus').text
         self.assertNotIn('Fake Buena Vista', html)
         self.assertNotIn('555-555-5556', html)
-        self.assertIn('ventas@tommalo.example', html)
+        self.assertIn('ventas@midapty.example', html)
         self.assertIn('Venta 100% en línea con entrega a domicilio en Panamá', html)
         self.assertIn('href="/whatsapp"', html)
 

@@ -5,7 +5,7 @@
          celular del pedido, editable), el botón de Yappy (lo pone nuestro JavaScript desde el script de Yappy, solo con
          esta fila elegida), un mensaje claro si algo falla y «Escríbenos por WhatsApp» si el botón no carga. El script y
          el botón de Yappy NO se piden hasta que la clienta elige «Yappy» (static/src/interactions/payment_form.js). -->
-    <template id="inline_form" name="Tommalo Yappy: número y botón">
+    <template id="inline_form" name="dcasa Yappy: número y botón">
         <t t-set="yappy_pedido" t-value="website_sale_order or sale_order"/>
         <div class="o_dcasa_yappy"
              t-att-data-yappy-script="provider_sudo._dcasa_yappy_cdn()"
@@ -35,14 +35,14 @@
          (o puede haber pagado) y otro intento sería pagar dos veces. El único camino es «Escríbenos por WhatsApp», que pasa
          a ser el botón lleno. -->
     <template id="pago_confirmacion_estado_en_revision" inherit_id="website_dcasa.pago_confirmacion_estado"
-              name="Tommalo Yappy: sin «Intentar de nuevo» mientras Caja revisa el cobro">
+              name="dcasa Yappy: sin «Intentar de nuevo» mientras Caja revisa el cobro">
         <xpath expr="//p[hasclass('o_dcasa_pago_reintentar')]" position="attributes">
             <attribute name="t-if">tx_sudo and tx_sudo.state in ('cancel', 'error') and not (tx_sudo.provider_code == 'yappy' and tx_sudo.dcasa_yappy_revision)</attribute>
         </xpath>
     </template>
 
     <template id="pago_confirmacion_en_revision" inherit_id="website_dcasa.pago_confirmacion"
-              name="Tommalo Yappy: WhatsApp como botón principal mientras Caja revisa el cobro">
+              name="dcasa Yappy: WhatsApp como botón principal mientras Caja revisa el cobro">
         <xpath expr="//a[contains(@t-attf-class, 'o_dcasa_pago_wa')]" position="attributes">
             <attribute name="t-attf-class">btn #{'btn-outline-primary' if tx_sudo and tx_sudo.state in ('cancel', 'error') and not (tx_sudo.provider_code == 'yappy' and tx_sudo.dcasa_yappy_revision) else 'btn-primary'} o_dcasa_pago_wa</attribute>
         </xpath>

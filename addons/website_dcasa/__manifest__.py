@@ -1,11 +1,11 @@
 {
-    'name': "Tommalo — Sitio web",
-    'summary': "Sitio web y tienda con la marca de Tommalo, mantenido desde el código (sin constructor)",
+    'name': "Sitio web",
+    'summary': "Sitio web y tienda con la marca de la tienda, mantenido desde el código (sin constructor)",
     'description': """
-Sitio web sobre el constructor de sitios y el eCommerce de Odoo (base de Tommalo, copiada de la plantilla de origen y
+Sitio web sobre el constructor de sitios y el eCommerce de Odoo (base de la tienda, copiada de la plantilla de origen y
 dejada genérica):
 
-* Marca provisional neutra: blanco, grises y un acento oscuro (PENDIENTE: colores de Tommalo), cargados como paleta del
+* Marca provisional neutra: blanco, grises y un acento oscuro (PENDIENTE: colores de la tienda), cargados como paleta del
   sitio (static/src/scss/primary_variables.scss): se pueden ajustar desde el editor sin tocar código.
 * Portada simple: hero de texto (titular y subtítulo PENDIENTE, editables), carrusel de productos de la tienda con
   precio y «Agregar» en un clic, cobertura y contacto, y la banda final «Ver el catálogo».
@@ -23,7 +23,7 @@ dejada genérica):
   tarjetas de los productos marcados, solo dentro de la ventana de la campaña (models/black_weekend.py).
 * Carrusel del hero con productos propios que Gerencia elige y ordena en Sitio web › Carrusel de la portada (vacío =
   hero de solo texto) (models/portada.py).
-* Páginas legales (privacidad y términos): texto provisional que revisa la asesoría legal de Tommalo.
+* Páginas legales (privacidad y términos): texto provisional que revisa la asesoría legal de la tienda.
 * Pago contra entrega (models/contra_entrega.py): solo con entrega a domicilio y con la ubicación del cliente; el pedido
   aparta las existencias pero no se despacha hasta que el equipo lo confirma; «Cobrar al entregar» y «No se entregó».
 
@@ -32,8 +32,7 @@ Todo el contenido de las páginas es editable con el constructor de Odoo
 """,
     'version': '19.0.1.24.0',
     'category': 'Website/Website',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'dcasa_socios', 'dcasa_contactos', 'website_sale'],
     'data': [
@@ -55,7 +54,7 @@ Todo el contenido de las páginas es editable con el constructor de Odoo
         'views/campana_views.xml',
         'views/portada_views.xml',
         'views/homepage_templates.xml',
-        'views/paginas_tommalo_templates.xml',
+        'views/paginas_marca_templates.xml',
         'views/paginas_templates.xml',
         'views/legal_templates.xml',
         'views/analitica_templates.xml',

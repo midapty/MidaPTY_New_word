@@ -2,7 +2,7 @@
 <odoo>
     <!-- Botón flotante de WhatsApp en todo el sitio: un círculo de 56 px con el ícono (colores: PENDIENTE, colores de
          Tommalo; hoy la paleta neutra de primary_variables.scss). -->
-    <template id="layout_whatsapp_float" inherit_id="website.layout" name="Tommalo: botón de WhatsApp"
+    <template id="layout_whatsapp_float" inherit_id="website.layout" name="dcasa: botón de WhatsApp"
               customize_show="True">
         <xpath expr="//div[@id='wrapwrap']" position="inside">
             <!-- En carrito y checkout no: taparía el botón de confirmar (la página ya ofrece WhatsApp). -->
@@ -20,7 +20,7 @@
     <!-- Cabecera sobre el hero: la portada (pageName) y las plantillas que piden
          `dcasa_header_overlay` (contacto, socios) llevan la misma clase que la opción de Odoo
          «Cabecera sobre el contenido». -->
-    <template id="layout_cabecera_sobre_hero" inherit_id="website.layout" name="Tommalo: cabecera sobre el hero">
+    <template id="layout_cabecera_sobre_hero" inherit_id="website.layout" name="dcasa: cabecera sobre el hero">
         <xpath expr="//div[@id='wrapwrap']" position="attributes">
             <attribute name="t-attf-class" add="#{'o_header_overlay' if dcasa_header_overlay or pageName == 'homepage' else ''}" separator=" "/>
         </xpath>
@@ -28,7 +28,7 @@
 
     <!-- Fuente autoalojada (static/src/scss/fuentes.scss): fuera el preconnect a fonts.gstatic.com y precarga de
          Poppins, la única letra del sitio (Bold pinta el titular del hero, lo primero que se ve). -->
-    <template id="layout_fuentes_locales" inherit_id="website.layout" name="Tommalo: fuentes locales">
+    <template id="layout_fuentes_locales" inherit_id="website.layout" name="dcasa: fuentes locales">
         <xpath expr="//link[@rel='preconnect'][@href='https://fonts.gstatic.com/']" position="replace">
             <link rel="preload" href="/website_dcasa/static/src/fonts/Poppins-Bold-latin.woff2" as="font" type="font/woff2" crossorigin=""/>
             <link rel="preload" href="/website_dcasa/static/src/fonts/Poppins-Regular-latin.woff2" as="font" type="font/woff2" crossorigin=""/>
@@ -44,7 +44,7 @@
          favicon del sitio (un .ico), que el iPhone no acepta y reemplaza por una foto de la página. El iPhone toma
          apple-touch-icon (logo sobre blanco, sin transparencia); Android, el ícono más grande de la página. Sin
          manifiesto a propósito: el acceso directo abre la misma página que se guardó (/master sigue siendo /master). -->
-    <template id="layout_icono_inicio" inherit_id="website.layout" name="Tommalo: ícono de la pantalla de inicio">
+    <template id="layout_icono_inicio" inherit_id="website.layout" name="dcasa: ícono de la pantalla de inicio">
         <xpath expr="//link[@rel='apple-touch-icon']" position="replace">
             <link rel="apple-touch-icon" sizes="180x180" href="/dcasa_base/static/img/icono/apple-touch-icon.png"/>
             <link rel="icon" type="image/png" sizes="192x192" href="/dcasa_base/static/img/icono/logo-192.png"/>
@@ -55,7 +55,7 @@
     <!-- Con el carrusel de la portada (models/portada.py) la imagen LCP es la foto de su primer producto (WebP del
          ancho justo, website_dcasa.hero_carrusel), pedida desde el <head> antes de que el CSS de Odoo termine de bajar.
          Sin carrusel, el hero es solo texto: no hay nada que precargar. -->
-    <template id="layout_precarga_hero" inherit_id="website.layout" name="Tommalo: precarga de la foto de la portada">
+    <template id="layout_precarga_hero" inherit_id="website.layout" name="dcasa: precarga de la foto de la portada">
         <xpath expr="//head" position="inside">
             <t t-if="website and request and request.httprequest.path in ('/', website.homepage_url or '/')">
                 <t t-set="dcasa_primera" t-value="(website._dcasa_hero_carrusel() or [None])[0]"/>
@@ -69,7 +69,7 @@
     </template>
 
     <!-- Datos estructurados de la tienda (Google: ficha local y resultados enriquecidos). -->
-    <template id="layout_json_ld" inherit_id="website.layout" name="Tommalo: datos estructurados">
+    <template id="layout_json_ld" inherit_id="website.layout" name="dcasa: datos estructurados">
         <xpath expr="//head" position="inside">
             <script t-if="website and request and request.httprequest.path in ('/', website.homepage_url or '/')" type="application/ld+json"
                     t-out="website._dcasa_json_ld()"/>
@@ -78,7 +78,7 @@
 
     <!-- JSON-LD «Organization» de website_sale (todas las páginas): el de Odoo escapa el nombre
          para HTML dentro del JSON («D&#39;Nombre») y publica la URL local si no hay dominio. -->
-    <template id="organizacion_json_ld" inherit_id="website_sale.website_sale_layout" name="Tommalo: organización (JSON-LD)">
+    <template id="organizacion_json_ld" inherit_id="website_sale.website_sale_layout" name="dcasa: organización (JSON-LD)">
         <xpath expr="//script[@t-if='res_company and website']" position="replace">
             <script t-if="res_company and website" type="application/ld+json"
                     t-out="website._dcasa_json_ld_organizacion(res_company)"/>
@@ -86,7 +86,7 @@
     </template>
 
     <!-- Descripción para Google de la tienda (las categorías pueden tener la suya propia). -->
-    <template id="products_meta_dcasa" inherit_id="website_sale.products" name="Tommalo: descripción de la tienda">
+    <template id="products_meta_dcasa" inherit_id="website_sale.products" name="dcasa: descripción de la tienda">
         <xpath expr="//t[@t-call='website.layout']" position="inside">
             <t t-set="website_meta_description">Catálogo de <t t-out="website.name"/>: belleza, hogar y salud. Venta en línea con entrega a domicilio en Panamá.</t>
             <!-- Sin categoría, Odoo titula la pestaña con el nombre de la vista («Products»). -->
@@ -96,7 +96,7 @@
 
     <!-- Nombre accesible de la barra de navegación: el de Odoo es «Main» / «Mobile», en inglés
          y sin traducción para el lector de pantalla. -->
-    <template id="navbar_nombre_dcasa" inherit_id="website.navbar" name="Tommalo: nombre del menú en español">
+    <template id="navbar_nombre_dcasa" inherit_id="website.navbar" name="dcasa: nombre del menú en español">
         <xpath expr="//nav[@data-name='Navbar']" position="attributes">
             <attribute name="t-attf-aria-label">#{'Menú del celular' if _navbar_name == 'Mobile' else (_navbar_name or 'Menú principal')}</attribute>
         </xpath>
@@ -106,7 +106,7 @@
          y vuelve al botón que lo abrió»). El offcanvas de Bootstrap ya hace todo
          eso, pero solo si puede ponerle el foco al panel al abrirse: sin tabindex="-1" el foco se quedaba en la
          hamburguesa, DEBAJO del panel, y Escape no cerraba (su tecla la escucha el panel). Y los nombres, en español. -->
-    <template id="menu_movil_accesible" inherit_id="website.template_header_mobile" name="Tommalo: menú del celular accesible">
+    <template id="menu_movil_accesible" inherit_id="website.template_header_mobile" name="dcasa: menú del celular accesible">
         <xpath expr="//div[@id='top_menu_collapse_mobile']" position="attributes">
             <attribute name="tabindex">-1</attribute>
             <attribute name="aria-label">Menú de navegación</attribute>
@@ -122,7 +122,7 @@
     <!-- Ficha de producto: los sellos de confianza van DEBAJO del botón de comprar. WhatsApp ya no es un botón de la
          ficha (queda en el pie y en la atención por chat): el botón principal es «Agregar…». Tommalo vende solo en línea:
          entrega a domicilio y atención por WhatsApp; nada de «te lo llevas hoy» ni «míralo en tienda». -->
-    <template id="product_cta_dcasa" inherit_id="website_sale.cta_wrapper" name="Tommalo: confianza en la ficha">
+    <template id="product_cta_dcasa" inherit_id="website_sale.cta_wrapper" name="dcasa: confianza en la ficha">
         <xpath expr="//div[@id='o_wsale_cta_wrapper']" position="after">
             <ul class="o_dcasa_sellos" role="list">
                 <li><i class="fa fa-truck" aria-hidden="true"/><span><strong>Entrega a domicilio.</strong> Costo y fecha por WhatsApp.</span></li>
@@ -134,7 +134,7 @@
     <!-- Filtro de refracción de la pastilla de vidrio. Lo
          aplica animaciones.js (en línea, con una variable CSS) solo donde backdrop-filter: url() funciona, y le agrega
          el movimiento lento del ruido (18 s), en pausa con la pestaña oculta y nunca con prefers-reduced-motion. -->
-    <template id="layout_filtro_liquido" inherit_id="website.layout" name="Tommalo: filtro de vidrio líquido">
+    <template id="layout_filtro_liquido" inherit_id="website.layout" name="dcasa: filtro de vidrio líquido">
         <xpath expr="//div[@id='wrapwrap']" position="inside">
             <svg class="o_dcasa_filtros" width="0" height="0" aria-hidden="true" focusable="false">
                 <filter id="dcasa-liquido" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB">
@@ -151,7 +151,7 @@
          en trazos: se ve igual sin la fuente), no el nombre escrito. El «alt» sale del nombre del sitio
          (website.name), nunca fijo en la plantilla. Ancho y alto reservan el lugar (sin saltos al cargar). En el editor
          sigue el campo del logo de Odoo, para que se pueda cambiar desde ahí. -->
-    <template id="logo_webp_dcasa" inherit_id="website.option_header_brand_logo" name="Tommalo: logo en imagen">
+    <template id="logo_webp_dcasa" inherit_id="website.option_header_brand_logo" name="dcasa: logo en imagen">
         <xpath expr="//span[@t-field='website.logo']" position="attributes">
             <attribute name="t-if">editable</attribute>
             <attribute name="t-att-aria-label">website.name</attribute>
@@ -165,7 +165,7 @@
     <!-- Botón de la cabecera: el CTA único del ADN en lugar de «Contáctanos». -->
     <!-- Sin «Escríbenos» en el menú. WhatsApp sigue en la portada (la sección de contacto), en las tarjetas, en el chat
          de Brian y en el pie. El enlace queda en la plantilla (las variantes de Odoo se apoyan en él) pero no se dibuja. -->
-    <template id="header_cta_dcasa" inherit_id="website.header_call_to_action" name="Tommalo: WhatsApp en la cabecera">
+    <template id="header_cta_dcasa" inherit_id="website.header_call_to_action" name="dcasa: WhatsApp en la cabecera">
         <xpath expr="//li" position="attributes">
             <attribute name="t-if">False</attribute>
         </xpath>
@@ -177,11 +177,11 @@
 
     <!-- Fuera «Con la tecnología de Odoo»: el sitio es de la empresa. Se quita el bloque del pie
          y se vacía la plantilla, así tampoco aparece en el portal ni en otras páginas. -->
-    <template id="sin_credito_odoo" inherit_id="web.brand_promotion" name="Tommalo: sin crédito de Odoo">
+    <template id="sin_credito_odoo" inherit_id="web.brand_promotion" name="dcasa: sin crédito de Odoo">
         <xpath expr="//div[hasclass('o_brand_promotion')]" position="replace"/>
     </template>
 
-    <template id="sin_credito_odoo_pie" inherit_id="website.layout" name="Tommalo: pie sin crédito de Odoo">
+    <template id="sin_credito_odoo_pie" inherit_id="website.layout" name="dcasa: pie sin crédito de Odoo">
         <xpath expr="//t[@t-call='web.brand_promotion']/.." position="attributes">
             <attribute name="t-if">False</attribute>
         </xpath>
@@ -189,7 +189,7 @@
 
     <!-- Páginas del programa de socios: la misma cabecera de página del resto del sitio (el antetítulo en píldora y el titular;
          website_dcasa.cabecera_pagina). Sin foto. -->
-    <template id="socios_cabecera_dcasa" inherit_id="dcasa_socios.socios_layout" name="Tommalo: cabecera de socios">
+    <template id="socios_cabecera_dcasa" inherit_id="dcasa_socios.socios_layout" name="dcasa: cabecera de socios">
         <!-- Título de pestaña distinto por página y la pastilla de vidrio encima de la cabecera. -->
         <xpath expr="//t[@t-set='additional_title']" position="replace">
             <t t-set="additional_title" t-value="('%s · ' % titulo if titulo else '') + 'Socios ' + website.name"/>
@@ -213,7 +213,7 @@
          `dcasa_header_overlay` (la pastilla va encima), cabecera_kicker y cabecera_titulo. cabecera_imagen,
          cabecera_srcset, cabecera_ancho y cabecera_alto se siguen aceptando (dcasa_mi_cuenta los pasa) pero no se
          dibujan: las cabeceras no llevan foto. -->
-    <template id="cabecera_pagina" name="Tommalo: cabecera de página">
+    <template id="cabecera_pagina" name="dcasa: cabecera de página">
         <section class="o_dcasa_hero o_dcasa_hero_compacto o_dcasa_cabecera_pagina">
             <div class="o_dcasa_container o_dcasa_hero_inner">
                 <div class="o_dcasa_hero_texto" data-anim-entrada="">
@@ -226,7 +226,7 @@
 
     <!-- Entrar, crear cuenta y recuperar la clave: la misma cabecera de página que el resto del sitio y el
          formulario en una tarjeta (antes: formulario suelto bajo la píldora clara). -->
-    <template id="login_cabecera_dcasa" inherit_id="website.login_layout" name="Tommalo: cabecera de la cuenta">
+    <template id="login_cabecera_dcasa" inherit_id="website.login_layout" name="dcasa: cabecera de la cuenta">
         <xpath expr="//div[hasclass('oe_website_login_container')]" position="before">
             <t t-set="dcasa_header_overlay" t-value="True"/>
             <t t-call="website_dcasa.cabecera_pagina">
@@ -243,7 +243,7 @@
 
     <!-- Accesibilidad del formulario de entrar de Odoo (Lighthouse): el botón del ojo no tenía
          nombre y «Restablecer contraseña» llevaba tabindex="1" (rompe el orden del teclado). -->
-    <template id="login_accesible_dcasa" inherit_id="web.login" name="Tommalo: entrar accesible">
+    <template id="login_accesible_dcasa" inherit_id="web.login" name="dcasa: entrar accesible">
         <xpath expr="//button[hasclass('o_show_password')]" position="attributes">
             <attribute name="aria-label">Mostrar u ocultar la contraseña</attribute>
             <attribute name="title">Mostrar u ocultar la contraseña</attribute>
@@ -251,14 +251,14 @@
     </template>
 
     <!-- Ficha: la cantidad no tenía nombre para el lector de pantalla (Lighthouse «label»). -->
-    <template id="ficha_cantidad_accesible_dcasa" inherit_id="website_sale.product_quantity" name="Tommalo: cantidad con nombre">
+    <template id="ficha_cantidad_accesible_dcasa" inherit_id="website_sale.product_quantity" name="dcasa: cantidad con nombre">
         <xpath expr="//input[@name='add_qty']" position="attributes">
             <attribute name="aria-label">Cantidad</attribute>
             <attribute name="inputmode">numeric</attribute>
         </xpath>
     </template>
 
-    <template id="login_orden_teclado_dcasa" inherit_id="auth_signup.login" name="Tommalo: orden del teclado al entrar">
+    <template id="login_orden_teclado_dcasa" inherit_id="auth_signup.login" name="dcasa: orden del teclado al entrar">
         <xpath expr="//a[@tabindex='1']" position="attributes">
             <attribute name="tabindex"/>
         </xpath>
@@ -266,7 +266,7 @@
 
     <!-- El copyright. Sin el año: esta zona la guarda el editor del sitio como texto fijo. PENDIENTE: razón social
          de Tommalo. -->
-    <template id="footer_copyright_dcasa" inherit_id="website.footer_copyright_company_name" name="Tommalo: copyright">
+    <template id="footer_copyright_dcasa" inherit_id="website.footer_copyright_company_name" name="dcasa: copyright">
         <xpath expr="//span[hasclass('o_footer_copyright_name')]" position="replace">
             <span class="o_footer_copyright_name me-2 small">© <span translate="no" t-out="website.name"/>. Todos los derechos reservados.</span>
         </xpath>
@@ -275,7 +275,7 @@
     <!-- «Promociones» en el menú solo mientras la campaña está activa (un enlace sencillo, igual a los demás). Lleva a
          /promociones; se enciende y se apaga con las fechas de la campaña (Sitio web › Campaña del sitio), así que
          fuera de campaña el menú queda igual. -->
-    <template id="menu_promociones" inherit_id="website.navbar_nav" name="Tommalo: Promociones en el menú">
+    <template id="menu_promociones" inherit_id="website.navbar_nav" name="dcasa: Promociones en el menú">
         <xpath expr="//t[@t-out='0']" position="after">
             <li t-if="website and website._dcasa_black_weekend_activo()"
                 t-attf-class="nav-item #{is_mobile and 'border-top border-bottom' or ''}" role="presentation">
@@ -293,7 +293,7 @@
          zona (ir.ui.view.save) y un t-out quedaría como texto fijo. Lo dinámico va fuera, como el horario (pie_horario).
          Lo que heredan otros módulos y no se puede mover: el enlace a /my (dcasa_mi_cuenta lo cambia a /mi-cuenta) y el
          <li> de /terminos (dcasa_meta_eventos pone «Preferencias de cookies» después). -->
-    <template id="footer_dcasa" inherit_id="website.footer_custom" name="Tommalo: pie de página">
+    <template id="footer_dcasa" inherit_id="website.footer_custom" name="dcasa: pie de página">
         <xpath expr="//div[@id='footer']" position="replace">
             <div id="footer" class="oe_structure oe_structure_solo o_dcasa_footer" t-ignore="true" t-if="not no_footer">
                 <section class="s_text_block o_dcasa_pie" data-snippet="s_text_block" data-name="Pie de página">
@@ -345,7 +345,7 @@
          Aquí no es una zona que el editor guarde, así que siempre sale de los Ajustes de Juan
          (website._dcasa_horario_tienda, models/horario_tienda.py). t-ignore: sin las marcas del editor, el constructor
          tampoco la toca. Sin <t> sueltos: elementos de verdad (lección del lote 1 con las marcas del editor). -->
-    <template id="pie_horario" inherit_id="website.layout" name="Tommalo: horario en el pie">
+    <template id="pie_horario" inherit_id="website.layout" name="dcasa: horario en el pie">
         <xpath expr="//div[@id='footer']" position="after">
             <!-- El div de afuera es el que mete la herencia: Odoo le pega las marcas del editor (data-oe-*) aunque
                  lleve t-ignore. Por eso el t-ignore va en el de adentro: así ninguno de los dos queda con marcas. -->

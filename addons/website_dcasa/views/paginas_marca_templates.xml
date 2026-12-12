@@ -5,7 +5,7 @@
          mensaje (docs/PENDIENTES_DEL_CLIENTE.md). -->
 
     <!-- La banda final, genérica: «Ver el catálogo». Cierra la portada. El titular es texto editable por el sitio. -->
-    <template id="seccion_cta_final" name="Tommalo: banda final">
+    <template id="seccion_cta_final" name="dcasa: banda final">
         <section class="o_dcasa_cta_final" aria-labelledby="dcasa-cta-final-titulo">
             <div class="o_dcasa_container o_dcasa_cta_final_inner" data-anim-cascada="">
                 <h2 id="dcasa-cta-final-titulo" class="o_dcasa_cta_final_titulo">Explora el catálogo de <t t-out="website.name"/>.</h2>

@@ -44,11 +44,16 @@ ZONA = pytz.timezone('America/Panama')
 RUTA = '/black-weekend'
 # La página de cualquier campaña (Black Friday, …); /black-weekend lleva aquí (controllers/main.py).
 RUTA_PROMOCIONES = '/promociones'
-# Imagen para compartir (redes) de la campaña. PENDIENTE: Tommalo pone la suya en esta ruta; mientras no exista el
+# Imagen para compartir (redes) de la campaña. PENDIENTE: el negocio pone la suya en esta ruta; mientras no exista el
 # archivo, las redes toman el logo del sitio (``_dcasa_bw_og`` no la anuncia).
 OG_IMAGEN = '/website_dcasa/static/src/img/black_weekend/og.jpg'
 OG_ANCHO, OG_ALTO = 1200, 850
-OG_ALT = 'Campaña de Tommalo'
+
+
+def og_alt(nombre):
+    """El texto alternativo de la imagen para compartir: lleva el nombre del negocio que lee el llamador."""
+    return f'Campaña de {nombre}' if nombre else 'Campaña'
+
 
 _COMBO = re.compile(r'^\s*(Combo con colchón)\s*(.*?)\s*\$\s*([\d,]+(?:\.\d+)?)\s*$', re.I)
 _MESES = ('enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre',
@@ -383,5 +388,5 @@ class Website(models.Model):
         if clave == 'og:image':
             meta['og:image:width'] = str(OG_ANCHO)
             meta['og:image:height'] = str(OG_ALTO)
-            meta['og:image:alt'] = OG_ALT
+            meta['og:image:alt'] = og_alt(self._dcasa_marca())
         return meta

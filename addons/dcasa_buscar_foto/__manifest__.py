@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Busca con una foto",
+    'name': "Busca con una foto",
     'summary': 'En la tienda web: subes la foto de un producto y salen los productos publicados que se le parecen',
     'description': """
 «Busca con una foto» en la tienda web (docs/CATALOGO.md › Busca con una foto). Viene ENCENDIDO (la dueña dijo que sí).
@@ -17,8 +17,7 @@
 """,
     'version': '19.0.1.0.0',
     'category': 'Website/Website',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['website_dcasa', 'dcasa_conversaciones'],
     'data': [

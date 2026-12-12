@@ -7,7 +7,7 @@ entiende sin la palabra, una paleta más profesional). Lo que se fija aquí:
 * Los carriles traen las flechas y la línea de avance escondidas: carril.js las enciende si hay algo que deslizar.
 * En Chrome, en la computadora (1440 × 900) y en un teléfono (390 px): «Lo más buscado» cabe en una pantalla con cinco
   tarjetas a la vista, las flechas mueven el carril, el carrito es redondo de 48 px (una barra ancha en el teléfono), la
-  tarjeta es la de tommalo.example (TarjetaDeArticulo.tsx: crema con filo fino y radio de 16 px, la foto entera en un
+  tarjeta es la de midapty.example (TarjetaDeArticulo.tsx: crema con filo fino y radio de 16 px, la foto entera en un
   plato cuadrado) y nada ensancha la página.
 * (Las categorías «Compra por espacio» y el carril «Para dormir mejor» eran de la plantilla de origen: se quitaron.)
 """

@@ -44,7 +44,7 @@ class TestMarcaMiCuenta(HttpCase):
 
     def test_el_nombre_del_modulo_no_es_el_de_la_plantilla_de_origen(self):
         modulo = self.env['ir.module.module'].search([('name', '=', MODULO.name)])
-        self.assertTrue(modulo.shortdesc.startswith('Tommalo — '), modulo.shortdesc)
+        self.assertNotIn('ommalo', modulo.shortdesc)
         self.assertNotIn("D'CASA", modulo.shortdesc + (modulo.summary or ''))
 
     def test_el_icono_del_modulo_con_los_colores_de_la_marca(self):

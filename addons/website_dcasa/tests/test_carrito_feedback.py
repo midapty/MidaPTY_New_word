@@ -90,7 +90,7 @@ ENLACES = """
             descarga: [{ href: '/x.pdf', download: '' }, {}],
             menuBootstrap: [{ href: '/shop', 'data-bs-toggle': 'dropdown' }, {}],
             otroSitio: [{ href: 'https://example.com/' }, {}],
-            correo: [{ href: 'mailto:contacto@tommalo.example' }, {}],
+            correo: [{ href: 'mailto:contacto@midapty.example' }, {}],
             telefono: [{ href: 'tel:+50760000002' }, {}],
             conCtrl: [{ href: '/socios' }, { ctrlKey: true }],
             conMeta: [{ href: '/socios' }, { metaKey: true }],

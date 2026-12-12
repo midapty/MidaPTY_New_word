@@ -6,7 +6,7 @@
     <!-- Google: las páginas para entrar no se muestran (noindex) y los resultados de búsqueda tampoco, aunque sus
          enlaces a las fichas sí se siguen (noindex, follow). Lo demás, como lo decide Odoo. La misma regla pone la
          cabecera X-Robots-Tag (models/buscador.py). -->
-    <template id="robots_dcasa" inherit_id="website.layout" name="Tommalo: lo que Google no muestra">
+    <template id="robots_dcasa" inherit_id="website.layout" name="dcasa: lo que Google no muestra">
         <xpath expr="//meta[@name='robots'][@t-if='no_index']" position="replace">
             <t t-set="dcasa_robots" t-value="website and website._dcasa_robots()"/>
             <meta t-if="dcasa_robots" name="robots" t-att-content="dcasa_robots"/>
@@ -17,7 +17,7 @@
     <!-- La búsqueda de la cabecera (la caja que abre la lupa, en la computadora y en el celular) busca en el catálogo
          (/shop?search=…): los resultados se ven como la tienda, con fotos grandes, precio con «+ ITBMS» y el botón de
          agregar. La lista que sale mientras se escribe se queda, ahora solo con productos. -->
-    <template id="buscador_cabecera" inherit_id="website.header_search_box_input" name="Tommalo: la búsqueda va al catálogo">
+    <template id="buscador_cabecera" inherit_id="website.header_search_box_input" name="dcasa: la búsqueda va al catálogo">
         <xpath expr="//t[@t-call='website.website_search_box_input']" position="attributes">
             <attribute name="search_type.f">products</attribute>
             <attribute name="action.f">/shop</attribute>
@@ -28,7 +28,7 @@
     <!-- La barra de /shop dice lo mismo que la caja de la cabecera (en una categoría, Odoo dice «Buscar en <categoría>»).
          Lote «legibilidad», arreglo 5: el texto es corto para que no se corte en el celular: «¿Qué buscas?»
          (test_legibilidad mide que cabe entero). -->
-    <template id="tienda_buscador_texto" inherit_id="website_sale.search" name="Tommalo: texto de ayuda de la barra de la tienda">
+    <template id="tienda_buscador_texto" inherit_id="website_sale.search" name="dcasa: texto de ayuda de la barra de la tienda">
         <xpath expr="//t[@t-call='website.website_search_box_input']" position="inside">
             <t t-set="placeholder" t-value="placeholder or '¿Qué buscas?'"/>
         </xpath>
@@ -39,13 +39,13 @@
          (el modal de la lupa y el menú del celular) y la barra de /shop. Para agregar un botón, un módulo hereda esta
          plantilla con position="inside"; tiene a mano `search_type` («products» en la cabecera y en /shop), `action` y
          `search`. Vacía no pinta nada. -->
-    <template id="buscador_botones_extra" name="Tommalo: botones extra del buscador"/>
+    <template id="buscador_botones_extra" name="dcasa: botones extra del buscador"/>
 
     <!-- Va dentro de un <span> que no dibuja caja (display: contents): los botones quedan como hijos de la caja para el
          diseño. Sin el <span>, con el editor del sitio abierto (Gerencia con permiso de editar el sitio) Odoo le
          pegaba sus marcas de edición al t-call y la página daba error 500: esta parte de la plantilla de Odoo no las
          reparte (prueba: test_buscador, «con el editor del sitio»). -->
-    <template id="buscador_con_sitio_extra" inherit_id="website.website_search_box_input" name="Tommalo: sitio para botones del buscador">
+    <template id="buscador_con_sitio_extra" inherit_id="website.website_search_box_input" name="dcasa: sitio para botones del buscador">
         <xpath expr="//button[@type='submit']" position="before">
             <span class="o_dcasa_buscador_extra"><t t-call="website_dcasa.buscador_botones_extra"/></span>
         </xpath>
@@ -54,7 +54,7 @@
     <!-- Lote «legibilidad», arreglo 5: la caja de búsqueda se llamaba solo por su placeholder (sin <label> ni
          aria-label: un lector de pantalla decía «campo de edición») y el botón de enviar «Búsqueda», un sustantivo.
          Ahora el campo dice qué busca y el botón, qué hace. -->
-    <template id="buscador_accesible" inherit_id="website.website_search_box_input" name="Tommalo: el buscador con nombre y verbo">
+    <template id="buscador_accesible" inherit_id="website.website_search_box_input" name="dcasa: el buscador con nombre y verbo">
         <xpath expr="//input[@name='search']" position="attributes">
             <attribute name="t-att-aria-label">'Buscar en el catálogo' if search_type == 'products' else 'Buscar'</attribute>
         </xpath>
@@ -67,7 +67,7 @@
     <!-- Celular: la lupa a la vista, junto al carrito (antes la búsqueda estaba escondida dentro del menú). Abre la
          misma caja que la lupa de la computadora (#o_search_modal; Odoo la saca de la cabecera al cargar la página).
          Sin JavaScript, lleva al catálogo, que tiene su propia barra de búsqueda. -->
-    <template id="lupa_movil" inherit_id="website_sale.template_header_mobile" name="Tommalo: lupa en el celular">
+    <template id="lupa_movil" inherit_id="website_sale.template_header_mobile" name="dcasa: lupa en el celular">
         <xpath expr="//t[@t-call='website_sale.header_cart_link']" position="before">
             <li t-if="is_view_active('website.header_search_box')" class="o_dcasa_lupa_movil_item">
                 <a href="/shop" role="button" class="o_dcasa_lupa_movil o_navlink_background_hover btn rounded-circle border-0 text-reset"
@@ -81,7 +81,7 @@
 
     <!-- Resultados en el catálogo: el aviso de «se muestran los de…» en tuteo (por una tilde ya no sale:
          models/buscador.py) y, sin resultados, algo útil: las categorías con productos y «Escríbenos por WhatsApp». -->
-    <template id="tienda_busqueda_tuteo" inherit_id="website_sale.products" name="Tommalo: búsqueda en el catálogo">
+    <template id="tienda_busqueda_tuteo" inherit_id="website_sale.products" name="dcasa: búsqueda en el catálogo">
         <xpath expr="//div[@t-if='original_search and products']" position="replace">
             <div t-if="original_search and products" class="alert alert-warning mt8 o_dcasa_parecido" role="status">
                 No encontramos «<span t-out="original_search"/>». Te mostramos lo que hay de «<span t-out="search"/>».
@@ -95,7 +95,7 @@
     </template>
 
     <!-- Sin resultados, el filtro de precio de Odoo decía «$ 0.00 – $ 0.00»: no se muestra. -->
-    <template id="tienda_sin_resultados_sin_precio" inherit_id="website_sale.filter_products_price" name="Tommalo: sin rango de precio vacío">
+    <template id="tienda_sin_resultados_sin_precio" inherit_id="website_sale.filter_products_price" name="dcasa: sin rango de precio vacío">
         <xpath expr="//div[@id='o_wsale_price_range_option']" position="attributes">
             <attribute name="t-if">products or not search</attribute>
         </xpath>
@@ -103,7 +103,7 @@
 
     <!-- Lote «legibilidad», arreglo 7: los botones de categoría llevan la clase o_dcasa_brian_no_tapar, el gancho que el
          chat de Andrés ya tiene (brian_tienda.js, NO_TAPAR): la burbuja se aparta mientras quedaría sobre uno de ellos. -->
-    <template id="busqueda_sin_resultados" name="Tommalo: búsqueda sin resultados">
+    <template id="busqueda_sin_resultados" name="dcasa: búsqueda sin resultados">
         <div class="o_dcasa_sin_resultados" role="status">
             <div class="mb-3"><t t-call="website.empty_search_svg"/></div>
             <h2 class="o_dcasa_sin_resultados_titulo">No encontramos “<t t-out="search"/>”</h2>
@@ -126,7 +126,7 @@
 
     <!-- Carrito vacío en la voz de la marca: «Tu carrito está vacío», «Ver el catálogo» y WhatsApp (el botón flotante
          no sale en el carrito). -->
-    <template id="carrito_vacio_tuteo" inherit_id="website_sale.cart_lines" name="Tommalo: carrito vacío">
+    <template id="carrito_vacio_tuteo" inherit_id="website_sale.cart_lines" name="dcasa: carrito vacío">
         <xpath expr="//div[@t-if='not website_sale_order or not website_sale_order.website_order_line']/p[a[@href='/shop']]" position="replace">
             <p class="o_dcasa_carrito_vacio_acciones">
                 <a href="/shop" class="btn btn-primary btn-lg">Ver el catálogo</a>
@@ -143,14 +143,14 @@
 
     <!-- «Reordenado rápido» (traducción de Odoo) no le sirve a quien no tiene cuenta: no se ve. Con cuenta, en tuteo:
          «Volver a pedir». El botón se queda en la página aunque no se vea: el JavaScript del carrito lo usa. -->
-    <template id="carrito_volver_a_pedir" inherit_id="website_sale.cart" name="Tommalo: volver a pedir solo con cuenta">
+    <template id="carrito_volver_a_pedir" inherit_id="website_sale.cart" name="dcasa: volver a pedir solo con cuenta">
         <xpath expr="//t[@t-call='website_sale.quick_reorder_button']/.." position="attributes">
             <attribute name="class"/>
             <attribute name="t-attf-class">ms-3 border-start ps-2 #{'d-none' if request.website.is_public_user() else ''}</attribute>
         </xpath>
     </template>
 
-    <template id="volver_a_pedir" inherit_id="website_sale.quick_reorder_button" name="Tommalo: volver a pedir">
+    <template id="volver_a_pedir" inherit_id="website_sale.quick_reorder_button" name="dcasa: volver a pedir">
         <xpath expr="//button[@id='quick_reorder_button']" position="replace">
             <button id="quick_reorder_button" type="button" class="btn btn-sm btn-link"
                     data-bs-toggle="offcanvas" data-bs-target="#quick_reorder_sidebar" aria-controls="quick_reorder_sidebar"
@@ -160,7 +160,7 @@
         </xpath>
     </template>
 
-    <template id="volver_a_pedir_panel" inherit_id="website_sale.quick_reorder_sidebar" name="Tommalo: volver a pedir (panel)">
+    <template id="volver_a_pedir_panel" inherit_id="website_sale.quick_reorder_sidebar" name="dcasa: volver a pedir (panel)">
         <xpath expr="//h5[hasclass('offcanvas-title')]" position="replace">
             <h5 class="offcanvas-title">Volver a pedir</h5>
         </xpath>
@@ -168,7 +168,7 @@
 
     <!-- Ficha: la foto se ve en grande al tocarla (el visor de Odoo, «Zoom al hacer clic»). Un botón sobre la foto lo
          dice; en el visor se acerca con dos dedos y se mueve con uno (static/src/js/foto_grande.js). -->
-    <template id="ficha_ver_en_grande" inherit_id="website_sale.shop_product_carousel" name="Tommalo: ver la foto en grande">
+    <template id="ficha_ver_en_grande" inherit_id="website_sale.shop_product_carousel" name="dcasa: ver la foto en grande">
         <xpath expr="//div[hasclass('carousel-inner')]" position="after">
             <button type="button" class="o_dcasa_ver_grande" aria-label="Ver la foto en grande" title="Ver la foto en grande">
                 <i class="fa fa-search-plus" aria-hidden="true"/>

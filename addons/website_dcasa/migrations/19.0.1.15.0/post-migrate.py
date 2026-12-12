@@ -14,6 +14,6 @@ def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     sitios = env['website'].search([('salesperson_id', '!=', False)])
     if sitios:
-        _logger.info("Tommalo pedidos web: se vacía el «Vendedor» de %s sitio(s) (antes, usuario id %s).",
+        _logger.info("Pedidos web: se vacía el «Vendedor» de %s sitio(s) (antes, usuario id %s).",
                      len(sitios), sitios.mapped('salesperson_id').ids)
         sitios.salesperson_id = False

@@ -12,7 +12,7 @@
 
     <!-- Ícono «agregar al carrito» (carrito con un +): quien compra en línea lo reconoce sin la palabra (pedido de la
          dueña, 2026-11-15). Trazo fino; el nombre lo da el aria-label. -->
-    <template id="icono_carrito" name="Tommalo: ícono de agregar al carrito">
+    <template id="icono_carrito" name="dcasa: ícono de agregar al carrito">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M3 4h2.2l2.1 10.1a1.6 1.6 0 0 0 1.6 1.3h8.2a1.6 1.6 0 0 0 1.6-1.2L20.4 8H6.1"/>
@@ -24,7 +24,7 @@
 
     <!-- Tarjeta de producto de los carruseles: tarjeta con un filo fino y radio de 16 px, la foto entera sobre un plato
          neutro (las fotos traen su propio fondo), el nombre, el precio grande y abajo el carrito y WhatsApp (contorno). -->
-    <template id="tarjeta_producto" name="Tommalo: tarjeta de producto">
+    <template id="tarjeta_producto" name="dcasa: tarjeta de producto">
         <t t-set="producto" t-value="item['producto']"/>
         <article class="o_dcasa_pcard">
             <a t-att-href="producto.website_url" class="o_dcasa_pcard_media" tabindex="-1" aria-hidden="true">
@@ -73,7 +73,7 @@
 
     <!-- Carril: UNA fila que se desliza, en el celular y en la computadora. Las flechas y la línea de avance nacen
          escondidas y las enciende carril.js solo si hay algo que deslizar (sin JavaScript, se desliza igual). -->
-    <template id="carrusel_productos" name="Tommalo: carrusel de productos">
+    <template id="carrusel_productos" name="dcasa: carrusel de productos">
         <section t-if="items" class="o_dcasa_section o_dcasa_rail" t-att-aria-label="titulo">
             <div class="o_dcasa_container">
                 <div class="o_dcasa_section_head">
@@ -108,14 +108,14 @@
     </template>
 
     <!-- Las dos manchas suaves de color detrás del hero (PENDIENTE: colores de Tommalo; hoy, grises neutros). -->
-    <template id="hero_manchas" name="Tommalo: manchas del hero">
+    <template id="hero_manchas" name="dcasa: manchas del hero">
         <span class="o_dcasa_hero_mancha o_dcasa_hero_mancha_a" aria-hidden="true"/>
         <span class="o_dcasa_hero_mancha o_dcasa_hero_mancha_b" aria-hidden="true"/>
     </template>
 
     <!-- El texto del hero. PENDIENTE: Tommalo escribe su titular y su subtítulo (editables desde Sitio web > Editar, o
          aquí). Un solo botón: «Ver el catálogo». -->
-    <template id="hero_texto" name="Tommalo: texto del hero">
+    <template id="hero_texto" name="dcasa: texto del hero">
         <div class="o_dcasa_hero_texto" data-anim-entrada="">
             <p class="o_dcasa_kicker o_dcasa_kicker_pildora" t-out="website.name"/>
             <h1 t-att-id="hero_id" class="o_dcasa_display">PENDIENTE: titular de la portada</h1>
@@ -134,7 +134,7 @@
          Sin JavaScript se ve la primera, quieta; static/src/js/portada.js solo decide cuándo cambiar de foto, y con
          movimiento reducido no cambia. La primera foto es la imagen LCP: «eager», prioridad alta y precargada desde
          la cabecera (layout_templates.xml, layout_precarga_hero). -->
-    <template id="hero_carrusel" name="Tommalo: hero con fondo en movimiento">
+    <template id="hero_carrusel" name="dcasa: hero con fondo en movimiento">
         <t t-set="dcasa_total" t-value="len(dcasa_vitrina)"/>
         <section class="o_dcasa_hero_vitrina" aria-labelledby="dcasa-hero-titulo">
             <t t-call="website_dcasa.hero_manchas"/>
@@ -162,7 +162,7 @@
         </section>
     </template>
 
-    <template id="seccion_socios" name="Tommalo: banda de socios">
+    <template id="seccion_socios" name="dcasa: banda de socios">
         <!-- Socios (dinámico: las cifras salen de puntos.json; con todo en PENDIENTE no dice ninguna). En una tarjeta
              grande (radio de 24 px), sin foto. -->
         <t t-set="reglas" t-value="website._dcasa_reglas_socios()"/>
@@ -197,7 +197,7 @@
          de los bloques editables: dibuja datos. El pedido se hace en el carrito y el pago y el costo del envío se
          coordinan por WhatsApp (models/tienda.py, PAGOS y ENTREGAS). Lleva el ancla #visitanos y la clase
          o_dcasa_visita_franja (Brian de la tienda la reconoce: dcasa_brian_tienda). -->
-    <template id="seccion_visitanos" name="Tommalo: cobertura">
+    <template id="seccion_visitanos" name="dcasa: cobertura">
         <t t-set="dcasa_whatsapp_visible" t-value="website.dcasa_whatsapp_number or website.company_id.phone"/>
         <t t-set="dcasa_horario" t-value="website._dcasa_horario_tienda()"/>
         <section id="visitanos" class="o_dcasa_section o_dcasa_visita o_dcasa_visita_franja" aria-labelledby="dcasa-cobertura-titulo">
@@ -318,7 +318,7 @@
         </t>
     </template>
 
-    <template id="homepage_dcasa" inherit_id="website.homepage" name="Tommalo: inicio">
+    <template id="homepage_dcasa" inherit_id="website.homepage" name="dcasa: inicio">
         <xpath expr="//div[@id='wrap']" position="replace">
             <div id="wrap" class="o_dcasa_home">
 

@@ -24,7 +24,7 @@ ID_COMERCIO = 'COMERCIO-DE-PRUEBA-0001-NO-ES-REAL'
 CLAVE_TEXTO = 'clave-inventada.segundo.tercer-trozo'
 CLAVE_BASE64 = base64.b64encode(CLAVE_TEXTO.encode()).decode()
 LLAVE_DEL_HASH = CLAVE_TEXTO.split('.', maxsplit=1)[0]
-DOMINIO = 'tommalo.example'
+DOMINIO = 'midapty.example'
 OTRO_DOMINIO = 'otro-sitio.com'
 SECRETOS = (ID_COMERCIO, CLAVE_BASE64, CLAVE_TEXTO, LLAVE_DEL_HASH)
 ENTORNO_DE_PRUEBA = {

@@ -117,8 +117,8 @@ class TestLoQueGoogleNoMuestra(HttpCase):
 
     def test_un_solo_logo_en_los_datos_estructurados(self):
         self.website.domain = False
-        self.env['ir.config_parameter'].sudo().set_param('web.base.url', 'https://tommalo.example')
-        logo = f'https://tommalo.example/web/image/website/{self.website.id}/logo'
+        self.env['ir.config_parameter'].sudo().set_param('web.base.url', 'https://midapty.example')
+        logo = f'https://midapty.example/web/image/website/{self.website.id}/logo'
         bloques = _json_ld(self.url_open('/').text)
         logos = {b['logo'] for b in bloques if isinstance(b, dict) and b.get('logo')}
         self.assertEqual(logos, {logo}, 'Organization y OnlineStore dicen el mismo logo')

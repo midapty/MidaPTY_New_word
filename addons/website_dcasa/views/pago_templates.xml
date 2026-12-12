@@ -10,7 +10,7 @@
          1. Cabecera mínima: el nombre de la tienda, «Pago seguro» y volver. Sin menú de la tienda ni barra de avisos
          (van dentro del <header> de Odoo, que aquí se apaga con `no_header`).
          ======================================================================================================== -->
-    <template id="pago_cabecera" name="Tommalo: cabecera mínima del pago">
+    <template id="pago_cabecera" name="dcasa: cabecera mínima del pago">
         <!-- Parámetros: volver_href / volver_texto (opcional: «Volver al carrito»). -->
         <div class="o_dcasa_pago_cabecera" role="banner">
             <div class="o_dcasa_pago_cabecera_in">
@@ -29,7 +29,7 @@
     </template>
 
     <!-- «¿Dudas? Escríbenos por WhatsApp»: el CTA único de la marca, con el número configurable del sitio. -->
-    <template id="pago_ayuda" name="Tommalo: ayuda por WhatsApp en el pago">
+    <template id="pago_ayuda" name="dcasa: ayuda por WhatsApp en el pago">
         <p class="o_dcasa_pago_ayuda_wa">
             <span>¿Dudas?</span>
             <a t-att-href="website._dcasa_whatsapp_url('Hola %s, tengo una duda para pagar mi pedido' % website.name)"
@@ -41,7 +41,7 @@
          2. La página /shop/payment: la marca para que el diseño la reconozca, y la entrega (con «Editar») ANTES de
          elegir cómo pagar, como el resumen de «contacto y envío» de los checkouts modernos.
          ======================================================================================================== -->
-    <template id="pago_pagina" inherit_id="website_sale.payment" name="Tommalo: pantalla de pago">
+    <template id="pago_pagina" inherit_id="website_sale.payment" name="dcasa: pantalla de pago">
         <xpath expr="//t[@t-call='website_sale.checkout_layout']" position="inside">
             <t t-set="dcasa_pago" t-value="True"/>
             <t t-set="dcasa_volver_href" t-value="'/shop/cart'"/>
@@ -56,7 +56,7 @@
         </xpath>
     </template>
 
-    <template id="pago_layout" inherit_id="website_sale.checkout_layout" name="Tommalo: pago sin distracciones">
+    <template id="pago_layout" inherit_id="website_sale.checkout_layout" name="dcasa: pago sin distracciones">
         <!-- Sin <header> de Odoo (menú, buscador y la barra de avisos que el sitio le pone adentro). -->
         <xpath expr="//t[@t-set='no_footer']" position="after">
             <t t-set="no_header" t-value="bool(dcasa_pago)"/>
@@ -102,7 +102,7 @@
          vuelve a calcular al cambiar entre «abono» y «total»); si no hay monto (pedido en cero o guardar un método de
          pago) queda el texto de Odoo. Si un método se paga luego (p. ej. «Pago en la tienda») el JavaScript de Odoo
          lo cambia a «Confirmar», como siempre. -->
-    <template id="pago_boton" inherit_id="payment.submit_button" name="Tommalo: «Pagar $ monto»">
+    <template id="pago_boton" inherit_id="payment.submit_button" name="dcasa: «Pagar $ monto»">
         <xpath expr="//button[@name='o_payment_submit_button']" position="before">
             <t t-set="dcasa_monto" t-value="amount or (website_sale_order and website_sale_order.amount_total) or 0"/>
             <t t-set="dcasa_moneda" t-value="currency or (website_sale_order and website_sale_order.currency_id) or False"/>
@@ -116,13 +116,13 @@
     <!-- ========================================================================================================
          3. La lista de métodos (la misma en la tienda y en la ventana del portal): filas en un solo contenedor.
          ======================================================================================================== -->
-    <template id="pago_formulario" inherit_id="payment.form" name="Tommalo: lista de métodos de pago">
+    <template id="pago_formulario" inherit_id="payment.form" name="dcasa: lista de métodos de pago">
         <xpath expr="//div[@id='o_payment_methods']/p/t[1]" position="replace">
             <t t-if="not collapse_payment_methods">¿Cómo quieres pagar?</t>
         </xpath>
     </template>
 
-    <template id="pago_metodo" inherit_id="payment.method_form" name="Tommalo: fila de método de pago">
+    <template id="pago_metodo" inherit_id="payment.method_form" name="dcasa: fila de método de pago">
         <!-- El texto de ayuda vive DENTRO de la fila y solo se ve cuando esa fila está elegida (estilos). -->
         <xpath expr="//div[@t-if='not is_html_empty(provider_sudo.pre_msg)']" position="attributes">
             <attribute name="class" add="o_dcasa_pago_ayuda" separator=" "/>
@@ -133,7 +133,7 @@
          y el directo, dcasa_pago_yappy, que comparten el mismo ícono porque nunca se ofrecen a la vez),
          transferencia y pago en la tienda: íconos propios y DISTINTOS (nunca el logo de Yappy). Las imágenes de las
          tarjetas son las que trae Odoo (payment/static/img), sin tocarlas. -->
-    <template id="pago_logo" inherit_id="payment.form_logo" name="Tommalo: íconos de los métodos">
+    <template id="pago_logo" inherit_id="payment.form_logo" name="dcasa: íconos de los métodos">
         <xpath expr="//span[@t-field='logo_pm_sudo.image_payment_form']" position="replace">
             <t t-set="dcasa_icono" t-value="{'yappy': 'yappy', 'yappy_directo': 'yappy', 'wire_transfer': 'transferencia', 'cash_on_delivery': 'tienda', 'contra_entrega': 'entrega'}.get(logo_pm_sudo.code)"/>
             <span t-if="logo_pm_sudo.code == 'tilopay'"
@@ -159,7 +159,7 @@
 
     <!-- «Modo de prueba» / «No publicado» (solo los ve el equipo): una etiqueta con palabras en vez de un triángulo
          amarillo suelto. Conserva el aviso al pasar el mouse. -->
-    <template id="pago_aviso" inherit_id="payment.form_icon" name="Tommalo: avisos del método con palabras">
+    <template id="pago_aviso" inherit_id="payment.form_icon" name="dcasa: avisos del método con palabras">
         <xpath expr="//i" position="replace">
             <span class="o_dcasa_pago_aviso position-relative z-1"
                   t-att-title="title"
@@ -172,7 +172,7 @@
     <!-- ========================================================================================================
          4. La ventana «Pagar orden» del portal del pedido (/my/orders/<id>): el mismo componente, una ventana limpia.
          ======================================================================================================== -->
-    <template id="pago_ventana" inherit_id="sale.sale_order_portal_pay_modal" name="Tommalo: ventana de pago del pedido">
+    <template id="pago_ventana" inherit_id="sale.sale_order_portal_pay_modal" name="dcasa: ventana de pago del pedido">
         <xpath expr="//h4[hasclass('modal-title')]" position="replace">
             <h4 class="modal-title">Pagar tu pedido <span class="o_dcasa_pago_ventana_ref" t-out="sale_order.name"/></h4>
         </xpath>
@@ -193,7 +193,7 @@
          5. El resumen: ITBMS con su nombre (la tienda solo cobra ITBMS), subtotal → entrega → ITBMS → total, y el
          premio de Socios como lo que es (un descuento con su código).
          ======================================================================================================== -->
-    <template id="pago_resumen_lineas" inherit_id="website_sale.cart_summary_content" name="Tommalo: líneas del resumen">
+    <template id="pago_resumen_lineas" inherit_id="website_sale.cart_summary_content" name="dcasa: líneas del resumen">
         <xpath expr="//tr[@t-foreach='website_sale_order.website_order_line']" position="attributes">
             <attribute name="t-att-class">(line_last and 'border-transparent' or '') + (' o_dcasa_pago_premio' if line.dcasa_canje_id else '')</attribute>
         </xpath>
@@ -202,7 +202,7 @@
         </xpath>
     </template>
 
-    <template id="pago_resumen_totales" inherit_id="website_sale.total" name="Tommalo: totales del resumen">
+    <template id="pago_resumen_totales" inherit_id="website_sale.total" name="dcasa: totales del resumen">
         <xpath expr="//tr[@name='o_order_total_untaxed']" position="after">
             <xpath expr="//tr[@name='o_order_delivery']" position="move"/>
         </xpath>
@@ -214,7 +214,7 @@
     <!-- ========================================================================================================
          6. «Estado del pago» (esperando / pago recibido / no se completó): la misma cabecera y familia visual.
          ======================================================================================================== -->
-    <template id="pago_estado" inherit_id="payment.payment_status" name="Tommalo: estado del pago">
+    <template id="pago_estado" inherit_id="payment.payment_status" name="dcasa: estado del pago">
         <xpath expr="//t[@t-call='portal.frontend_layout']" position="inside">
             <t t-set="no_header" t-value="True"/>
             <t t-set="no_footer" t-value="True"/>
@@ -230,7 +230,7 @@
     </template>
 
     <!-- «Omitir» no dice nada: «Seguir sin esperar». Y la espera se llama como lo que es. -->
-    <template id="pago_estado_cabecera" inherit_id="payment.state_header" name="Tommalo: textos del estado del pago">
+    <template id="pago_estado_cabecera" inherit_id="payment.state_header" name="dcasa: textos del estado del pago">
         <!-- Cada estado dice qué es con un título (la pantalla lo pone; el mensaje de abajo dice qué sigue). -->
         <xpath expr="//t[@t-elif=&quot;tx.state == 'done'&quot;]/t[@t-set='alert_style']" position="after">
             <t t-set="status_heading"><p>Pago recibido</p></t>
@@ -253,7 +253,7 @@
     <!-- ========================================================================================================
          7. «Gracias por tu compra» (/shop/confirmation): un mensaje grande y claro con el estado del pago y qué sigue.
          ======================================================================================================== -->
-    <template id="pago_confirmacion" inherit_id="website_sale.confirmation" name="Tommalo: confirmación del pedido">
+    <template id="pago_confirmacion" inherit_id="website_sale.confirmation" name="dcasa: confirmación del pedido">
         <xpath expr="//t[@t-call='website_sale.checkout_layout']" position="inside">
             <t t-set="dcasa_pago" t-value="True"/>
             <t t-set="dcasa_volver_href" t-value="'/shop'"/>
@@ -273,7 +273,7 @@
         </xpath>
     </template>
 
-    <template id="pago_confirmacion_estado" inherit_id="website_sale.payment_confirmation_status" name="Tommalo: estado del pago en la confirmación">
+    <template id="pago_confirmacion_estado" inherit_id="website_sale.payment_confirmation_status" name="dcasa: estado del pago en la confirmación">
         <!-- Título del estado, con su ícono: nunca solo color. -->
         <xpath expr="//div[@name='order_confirmation']/div[1]/div[1]" position="before">
             <p class="o_dcasa_pago_estado_titulo">
@@ -300,7 +300,7 @@
 
     <!-- El código de descuento: la etiqueta SIEMPRE visible arriba del campo (el texto de ejemplo no es etiqueta). Solo en
          la pantalla de pago; en el carrito queda como estaba. -->
-    <template id="pago_codigo" inherit_id="website_sale.coupon_form" name="Tommalo: etiqueta del código de descuento">
+    <template id="pago_codigo" inherit_id="website_sale.coupon_form" name="dcasa: etiqueta del código de descuento">
         <xpath expr="//div[hasclass('input-group')]" position="before">
             <label t-if="dcasa_pago" for="o_dcasa_pago_codigo" class="o_dcasa_pago_etiqueta">Código de descuento</label>
         </xpath>

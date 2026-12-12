@@ -1,4 +1,4 @@
-"""Cargador del catálogo de Tommalo desde el JSON de origen (el del proveedor), sin tocar el formato interno.
+"""Cargador del catálogo de la tienda desde el JSON de origen (el del proveedor), sin tocar el formato interno.
 
 El JSON de origen trae ``productos[]`` con: ``producto_id, sku, nombre, tipo (SIMPLE|VARIABLE), descripcion_html,
 categoria, precio_sugerido, costo_proveedor, stock_total, imagenes, variantes``. Forma REAL (confirmada):
@@ -10,7 +10,7 @@ categoria, precio_sugerido, costo_proveedor, stock_total, imagenes, variantes``.
 * Los productos sin ``sku`` (34 de 183) y las variantes de esos productos (``sku_variante`` = «-0», «-1»…) reciben una
   referencia propia estable: ``DRP-<producto_id>`` y ``DRP-<producto_id>-<variante_id>``.
 
-Reglas de Tommalo para esta carga (la persona dueña las dijo; no se cambian a ojo):
+Reglas de la tienda para esta carga (la persona dueña las dijo; no se cambian a ojo):
 
 * Los productos entran **sin publicar**, salvo que se pida ``publicar``: entonces se publica el que tiene precio de
   venta y recibe su foto principal.
@@ -18,7 +18,7 @@ Reglas de Tommalo para esta carga (la persona dueña las dijo; no se cambian a o
 * Tres precios por variante (decisión de la persona dueña, 2026-11-29):
   - **Costo** (``standard_price``, lo que cuesta cada unidad puesta en Panamá): **queda vacío**; lo llena Gerencia.
   - **Precio para revendedores** (``dcasa_precio_revendedor``): sale del ``costo_proveedor`` del origen (el precio de
-    Dropi a revendedores, NO el costo de Tommalo), por variante o del producto; con solo ``costo_min`` y ``costo_max``
+    Dropi a revendedores, NO el costo de la tienda), por variante o del producto; con solo ``costo_min`` y ``costo_max``
     distintos no se adivina (queda vacío y se anota en el resumen).
   - **Precio de venta** (el público): sale de ``precio_sugerido`` (PENDIENTE: la persona confirma que es el público).
   Sin precio de venta el producto no se crea (el precio no se inventa) y queda en el resumen.
@@ -44,7 +44,7 @@ from .catalogo import CATEGORIA_INTERNA, cargar_catalogo, xmlid_de
 
 _logger = logging.getLogger(__name__)
 
-PREFIJO_CLAVE = 'tommalo-'
+PREFIJO_CLAVE = 'midapty-'
 ATRIBUTO_POR_DEFECTO = 'Opción'
 _CORREO = re.compile(r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}')
 _ENLACE_CORREO = re.compile(r'<a\b[^>]*href\s*=\s*["\']mailto:[^"\']*["\'][^>]*>.*?</a>', re.I | re.S)
@@ -352,7 +352,7 @@ def convertir_origen(origen):
             _registrar_opciones(producto, referencia, nombres, variantes, atributos, resumen)
         producto['variantes'] = [_dato_de(v, nombres) for v in variantes]   # sin «existencias» ni costo, a propósito
         productos.append(producto)
-    catalogo = {'fuente': 'catálogo del proveedor de Tommalo (carga sin existencias)', 'atributos': atributos,
+    catalogo = {'fuente': 'catálogo del proveedor de la tienda (carga sin existencias)', 'atributos': atributos,
                 'productos': productos}
     return catalogo, resumen
 

@@ -4,7 +4,7 @@ Texto provisional (lo revisa la asesoría legal de Tommalo): conserva la estruct
 que Tommalo todavía no dio (RUC, dirección, correo, proveedor de inteligencia artificial)."""
 from odoo.tests import HttpCase, tagged
 
-EMPRESA = 'Tommalo, RUC PENDIENTE, dirección PENDIENTE.'
+EMPRESA = 'Mi negocio, RUC PENDIENTE, dirección PENDIENTE.'
 # Lo de la tienda de origen que no puede quedar en ninguna de las dos páginas.
 DE_LA_TIENDA_DE_ORIGEN = ("D'CASA", 'D&#39;CASA', 'La Chorrera', 'dcasapty')
 
@@ -22,14 +22,14 @@ class TestPaginasLegales(HttpCase):
         self.assertNotIn('mailto:', html, 'sin correo inventado')
         self.assertIn('Ley 81 de 2019', html)
         # Socios, con el nombre de la empresa; el proveedor de IA lo decide Tommalo (PENDIENTE), no el de otro negocio.
-        self.assertIn('Si eres Socio Tommalo', html)
-        self.assertIn('nadie en Tommalo puede leerlo', html)
-        self.assertIn('del programa Socios Tommalo', html)
-        self.assertIn('PENDIENTE (lo decide Tommalo)', html)
+        self.assertIn('Si eres Socio Mi negocio', html)
+        self.assertIn('nadie en Mi negocio puede leerlo', html)
+        self.assertIn('del programa Socios Mi negocio', html)
+        self.assertIn('PENDIENTE (lo decide Mi negocio)', html)
         self.assertNotIn('Anthropic</strong>', html)
         self.assertNotIn('Muse Spark', html)
         # El nombre de la plantilla sale en og:title: sin la marca de otra empresa.
-        self.assertIn('<meta property="og:title" content="Página legal | Tommalo"/>', html)
+        self.assertIn('<meta property="og:title" content="Página legal | Mi negocio"/>', html)
         for dato in DE_LA_TIENDA_DE_ORIGEN:
             self.assertNotIn(dato, html)
         # El uso de IA está dicho en claro; qué proveedor y si entrena sus modelos lo decide Tommalo (PENDIENTE).
@@ -48,7 +48,7 @@ class TestPaginasLegales(HttpCase):
         self.assertIn('Anuncios y medición con Meta', html)
         self.assertIn('Si marcas la casilla', html)
         self.assertIn('Tu consentimiento, con fecha registrada', html)
-        self.assertIn('info@tommalo.example', html)
+        self.assertIn('info@midapty.example', html)
         self.assertNotIn('No usamos cookies de publicidad', html)
         self.assertIn('Solo si las aceptas en el aviso de cookies', html)
 
@@ -58,8 +58,8 @@ class TestPaginasLegales(HttpCase):
         html = respuesta.text
         self.assertIn('Términos y condiciones', html)
         self.assertIn(f'Este sitio es de {EMPRESA}', html)
-        self.assertIn('Programa Socios Tommalo', html)
-        self.assertIn('una persona de Tommalo, vale lo que te confirmó la persona', html)
+        self.assertIn('Programa Socios Mi negocio', html)
+        self.assertIn('una persona de Mi negocio, vale lo que te confirmó la persona', html)
         self.assertIn('no incluyen el ITBMS', html)
         for dato in DE_LA_TIENDA_DE_ORIGEN:
             self.assertNotIn(dato, html)

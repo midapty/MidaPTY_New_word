@@ -380,9 +380,9 @@ class TestCodigoPublico(TransactionCase):
 
     def test_url_del_qr(self):
         producto = self.producto()
-        self.env['ir.config_parameter'].sudo().set_param('web.base.url', 'https://tommalo.example/')
+        self.env['ir.config_parameter'].sudo().set_param('web.base.url', 'https://midapty.example/')
         self.assertEqual(
-            producto._dcasa_url_codigo_publico(), f'https://tommalo.example/codigo/{producto.dcasa_codigo_publico}')
+            producto._dcasa_url_codigo_publico(), f'https://midapty.example/codigo/{producto.dcasa_codigo_publico}')
         self.env.cr.execute('UPDATE product_template SET dcasa_codigo_publico = NULL WHERE id = %s', [producto.id])
         producto.invalidate_recordset()
         self.assertEqual(producto._dcasa_url_codigo_publico(), '')

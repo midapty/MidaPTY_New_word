@@ -195,7 +195,7 @@ class TestDisenoUniforme(HttpCase):
                 self.assertIn('href="/whatsapp"', pie)
                 self.assertIn('href="/privacidad"', pie)
                 self.assertIn('href="/terminos"', pie)
-                self.assertIn('Tommalo</span>. Todos los derechos reservados.', pie)
+                self.assertIn('Mi negocio</span>. Todos los derechos reservados.', pie)
                 for quitada in ('/beneficios', '/historia', '/tips', '/como-comprar', '/faq'):
                     self.assertNotIn(f'href="{quitada}"', pie)
                 self.assertNotIn('dcasapty', pie)
@@ -246,7 +246,7 @@ class TestDisenoUniforme(HttpCase):
                     self.browser_js(ruta, codigo, timeout=120)
 
     def test_la_pastilla_de_vidrio_crema_en_el_navegador(self):
-        """La pastilla de tommalo.example (`.bc-vidrio` de tokens.css): vidrio crema (surface al 50 %; al bajar, al 80 %),
+        """La pastilla de midapty.example (`.bc-vidrio` de tokens.css): vidrio crema (surface al 50 %; al bajar, al 80 %),
         desenfoque y saturación (o la refracción), esquinas de 16 px, el logo en imagen y los enlaces
         oscuro en 500. La misma en la tienda y en /socios: ya no hay vidrio ahumado."""
         codigo = """
