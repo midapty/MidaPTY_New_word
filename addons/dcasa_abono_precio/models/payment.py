@@ -40,6 +40,9 @@ class PaymentTransaction(models.Model):
     def _check_amount_and_confirm_order(self):
         """Después de la revisión de monto de la pasarela y de confirmar el pedido: si lo cobrado fue el abono congelado,
         el pedido queda «Abono recibido». Lo que no cuadró ya lo apartó la pasarela (no llega aquí como «bueno»)."""
+        # ``amount_paid`` de Odoo solo depende de la lista de transacciones, no de su estado: si ya se leyó en esta misma
+        # operación (p. ej. al abrir el pago) queda viejo y el pedido no se confirmaría. Se vuelve a calcular.
+        self.sudo().sale_order_ids.invalidate_recordset(['amount_paid'])
         confirmados = super()._check_amount_and_confirm_order()
         for tx in self.filtered(lambda t: t.state == 'done'):
             for orden in tx.sudo().sale_order_ids.filtered(lambda o: o.dcasa_abono_elegido):
