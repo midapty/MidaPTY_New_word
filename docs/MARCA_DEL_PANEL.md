@@ -6,7 +6,7 @@ que poder cargar su logo y customizar su interfaz con los colores de la empresa�
 esa la programa el equipo (`website_dcasa`), no el usuario.
 
 **De fábrica, el panel es MidaPTY** (marca aprobada, contrato en [MARCA_MIDAPTY.md](MARCA_MIDAPTY.md)): fondo y
-superficie blancos, letra azul marino `#0F1E3D`, el botón principal dorado claro `#F3E3A6` con letra azul marino (12.8 a 1),
+superficie blancos, letra azul marino `#0F1E3D`, el botón principal dorado `#C9A227` con letra azul marino (6.8 a 1),
 el dorado `#C9A227` para bandas e insignias, `#8A6D12` para la letra dorada pequeña (4.9), radio de 14 px y Poppins
 (Bold en titulares, Regular en textos; 500 y 600 se dibujan con Regular y Bold). Antes de la marca aprobada la fábrica era un
 juego de grises provisional (`#262626` / `#D4D4D4`) y, antes, la de D'CASA (azul `#1340B1`, amarillo `#FED00F`, Anton); ya no
@@ -25,7 +25,7 @@ Ajustes). Solo la ven los **administradores**. Por empresa (si hay varias, cada 
 | **Logo del panel** (PNG, JPG o WebP; mejor con fondo transparente) | Arriba de la barra de la izquierda y del menú del celular | El de fábrica |
 | **Ícono del panel** (mejor cuadrado) | La pestaña del navegador (favicon), el ícono del iPhone y los de la app instalable de Android (192 y 512, normales y «maskable») | Sale del logo del panel; si tampoco hay logo, el de fábrica |
 | **Color principal** (la tinta) | La letra, los títulos, los enlaces, los íconos, lo activo, el aro de foco y el cuadro de los íconos de las apps; toda la escala del azul marino del tema (`--dc-azul-600…950`) sale de él | `#0F1E3D` (azul marino) |
-| **Color de acento** (el relleno) | El botón principal, lo elegido (pestañas, pastillas, la etapa de la barra de estado), las barras de las gráficas, las insignias y los puntos, con sus tonos para letra y bordes | `#F3E3A6` (dorado claro) |
+| **Color de acento** (el relleno) | El botón principal, lo elegido (pestañas, pastillas, la etapa de la barra de estado), las barras de las gráficas, las insignias y los puntos, con sus tonos para letra y bordes | `#C9A227` (dorado de la marca) |
 
 Debajo, **«Cómo se va a leer»** se calcula mientras se elige. Al guardar, el panel se recarga y ya se ve. **«Volver a
 la marca de fábrica»** quita el logo y el ícono subidos y vuelve a los colores de fábrica.
@@ -38,8 +38,8 @@ Guía: *Administrar el sistema › Empresa › Poner el logo y los colores de tu
 
 El tema tiene dos pares fijos de letra y fondo, escritos en cientos de reglas de Odoo y de los módulos propios:
 **el principal como letra sobre el blanco** (y la letra blanca encima del principal, donde es relleno) y **el acento de
-relleno con la letra del principal encima** (en MidaPTY, el dorado claro con la letra azul marino: «nunca letra blanca sobre
-el dorado claro», que daría 1.3 a 1). En lugar de calcular un color de letra para cada regla, el servidor **no acepta un color
+relleno con la letra del principal encima** (en MidaPTY, el dorado con la letra azul marino: «nunca letra blanca sobre
+el dorado», que daría 2.4 a 1). En lugar de calcular un color de letra para cada regla, el servidor **no acepta un color
 que rompa esos pares** y propone uno que sí sirve:
 
 - El principal pide **4.5 a 1** con la superficie blanca `#FFFFFF` (WCAG AA; el fondo más oscuro sobre el que va como
@@ -52,7 +52,7 @@ que rompa esos pares** y propone uno que sí sirve:
 ## Cómo funciona por dentro
 
 - **Campos propios en la empresa** (`res.company`): `dcasa_panel_logo`, `dcasa_panel_icono` (imágenes en adjuntos, o
-  sea en R2), `dcasa_panel_color_principal`, `dcasa_panel_color_acento` (de fábrica, el azul marino y el dorado claro) y
+  sea en R2), `dcasa_panel_color_principal`, `dcasa_panel_color_acento` (de fábrica, el azul marino y el dorado) y
   `dcasa_panel_version` (cambia solo cuando la marca cambia de verdad; va en las direcciones para que los navegadores
   pidan lo nuevo). **No se reutilizan** `res.company.logo` ni `primary_color`/`secondary_color`: esos son de las
   facturas, los correos y el sitio, se imprimen sobre papel blanco y no tienen las reglas de lectura del panel; así
@@ -64,7 +64,7 @@ que rompa esos pares** y propone uno que sí sirve:
   fábrica.
 - **Las bases instaladas con una fábrica anterior** guardan en la empresa los colores de entonces: los de D'CASA (`#1340B1` y
   `#FED00F`; migración 19.0.1.4.0) o los grises provisionales (`#262626` y `#D4D4D4`; migración 19.0.1.5.0). Al actualizar
-  (`-u`) pasan a los de MidaPTY (`#0F1E3D` y `#F3E3A6`) sin que nadie toque Ajustes y los navegadores piden la hoja nueva
+  (`-u`) pasan a los de MidaPTY (`#0F1E3D` y `#C9A227`; la 19.0.1.7.0 pasa el dorado claro de antes al dorado) sin que nadie toque Ajustes y los navegadores piden la hoja nueva
   (cambia `dcasa_panel_version`); un color que la empresa sí eligió se queda (y si con el cambio el par dejara de leerse,
   vuelve entera a la fábrica). «Volver a la marca de fábrica» deja MidaPTY.
 - **Colores en caliente, sin recompilar.** Los colores de la marca no viven en un solo lugar: además de `--dc-*`,

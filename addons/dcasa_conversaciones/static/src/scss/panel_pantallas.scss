@@ -397,7 +397,7 @@ $dcj-marino: #151515;
         border: 0;
         border-radius: 0;
         overflow: visible;
-        button { border: 1px solid var(--dc-linea-fuerte, #CBD3E1); border-radius: var(--dc-r-sm, 8px); &.o_activa { border-color: var(--dc-azul-600, #1340B1); } }
+        button { border: 1px solid var(--dc-linea-fuerte, #CBD3E1); border-radius: var(--dc-r-sm, 8px); &.o_activa { border-color: var(--dc-azul-600, #0F1E3D); } }
     }
     .o_dcj_r_campos { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; }
     .o_dcj_r_campo { display: flex; flex-direction: column; gap: 2px; font-size: .8rem; font-weight: 600; color: var(--dc-tinta-2, #44506A); .o_input { min-height: 40px; min-width: 190px; padding: 0 8px; font-weight: 400; color: var(--dc-tinta, #0E1A33); } }
@@ -435,7 +435,7 @@ $dcj-marino: #151515;
         color: var(--dc-tinta-2, #44506A);
         font-weight: 600;
         cursor: pointer;
-        &.o_activa { background: var(--dc-azul-600, #1340B1); border-color: var(--dc-azul-600, #1340B1); color: #FFFFFF; }
+        &.o_activa { background: var(--dc-azul-600, #0F1E3D); border-color: var(--dc-azul-600, #0F1E3D); color: #FFFFFF; }
     }
     .o_dcj_r_ayuda { color: var(--dc-tinta-3, #6B7690); font-size: .8rem; }
     .o_dcj_r_grafico_titulo { font-size: 1.05rem; font-weight: 700; color: var(--dc-tinta, #0E1A33); }
@@ -467,10 +467,10 @@ $dcj-marino: #151515;
         align-items: flex-end;
         justify-content: center;
         padding: 0 1px;   // la separación de 2 px entre barras vecinas
-        .o_dcj_r_barra { display: block; width: 100%; max-width: 24px; min-width: 1px; border-radius: 4px 4px 0 0; background: var(--dc-azul-600, #1340B1); }
+        .o_dcj_r_barra { display: block; width: 100%; max-width: 24px; min-width: 1px; border-radius: 4px 4px 0 0; background: var(--dc-azul-600, #0F1E3D); }
         // Un día en cero existe: una rayita gris sobre la línea de abajo, no un hueco.
         .o_dcj_r_barra.o_cero { height: 2px; border-radius: 0; background: var(--dc-linea-fuerte, #CBD3E1); }
-        &.o_marcada .o_dcj_r_barra:not(.o_cero) { background: var(--dc-azul-800, #0E2A6B); }
+        &.o_marcada .o_dcj_r_barra:not(.o_cero) { background: var(--dc-azul-800, #0A152B); }
         .o_dcj_r_eje_x { position: absolute; top: 100%; margin-top: 8px; left: 50%; transform: translateX(-50%); font-size: .68rem; white-space: nowrap; color: var(--dc-tinta-3, #6B7690); pointer-events: none; }
     }
     .o_dcj_r_globo {

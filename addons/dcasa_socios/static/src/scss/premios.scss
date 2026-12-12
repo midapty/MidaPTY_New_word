@@ -3,9 +3,9 @@
 // barra, el código del ticket); sobre blanco, azul o navy. Móvil primero: todo cabe a 390 px sin moverse de lado.
 // Las tarjetas (.o_dcasa_premio…) vienen de socios.scss; aquí va lo nuevo.
 
-$dcasa-azul: #1340B1;
+$dcasa-azul: #0F1E3D;
 $dcasa-amarillo: #FED00F;
-$dcasa-navy: #0B2A6F;
+$dcasa-navy: #0A152B;
 $dcasa-hueso: #F6F5F2;
 $dcasa-gris: #4A5163;        // 7.9:1 sobre blanco
 $dcasa-apagado: #6B7691;     // la placa de un premio con candado (blanco encima: 4.6:1)
@@ -113,7 +113,7 @@ a.o_dcasa_premios_pedido {
 
 .o_dcasa_premios_pedido_ver {
     flex: 0 0 auto;
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     text-transform: uppercase;
     letter-spacing: .04em;
     color: $dcasa-azul;
@@ -143,7 +143,7 @@ a.o_dcasa_premios_pedido {
     border-radius: .75rem;
     background: #FFFFFF;
     color: $dcasa-azul;   // sobre blanco: azul, nunca amarillo
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 1.05rem;
     font-weight: 500;
     letter-spacing: .04em;
@@ -153,7 +153,7 @@ a.o_dcasa_premios_pedido {
     text-transform: uppercase;
 
     small {
-        font-family: 'Inter', sans-serif;
+        font-family: "Poppins", sans-serif;
         font-size: .8rem;
         font-weight: 400;
         letter-spacing: 0;
@@ -177,7 +177,7 @@ a.o_dcasa_premios_pedido {
 }
 
 .o_dcasa_premios_nivel_titulo {
-    font-family: 'Anton', 'Oswald', sans-serif;
+    font-family: "Poppins", 'Poppins', sans-serif;
     font-size: clamp(1.5rem, 6vw, 2rem);
     font-weight: 400;
     line-height: 1.1;
@@ -207,7 +207,7 @@ a.o_dcasa_premios_pedido {
 }
 
 .o_dcasa_premio_nombre {
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 1.05rem;
     font-weight: 500;
     line-height: 1.25;
@@ -323,7 +323,7 @@ a.o_dcasa_premios_pedido {
 }
 
 .o_dcasa_ticket_codigo {
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: clamp(3.25rem, 16vw, 4.75rem);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -336,7 +336,7 @@ a.o_dcasa_premios_pedido {
 }
 
 .o_dcasa_ticket_premio {
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 1.35rem;
     line-height: 1.25;
     text-transform: uppercase;
@@ -357,7 +357,7 @@ a.o_dcasa_premios_pedido {
 }
 
 .o_dcasa_ticket_que {
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 1.3rem;
     font-weight: 500;
     text-transform: uppercase;

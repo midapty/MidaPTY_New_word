@@ -100,7 +100,7 @@ $dcasa-alerta: #D92D20;
     color: var(--dc-en-naranja);
     font-weight: 700;
     &:hover { background-color: var(--dc-naranja-puntero); border-color: var(--dc-naranja-puntero);
-              color: var(--dc-en-naranja); box-shadow: 0 4px 14px -6px rgba(243, 227, 166, .7); }
+              color: var(--dc-en-naranja); box-shadow: 0 4px 14px -6px rgba(201, 162, 39, .5); }
     &:active, &.active { background-color: var(--dc-naranja-pulsado); border-color: var(--dc-naranja-pulsado);
                          color: var(--dc-en-naranja); }
     &:focus-visible { box-shadow: var(--dc-foco); }

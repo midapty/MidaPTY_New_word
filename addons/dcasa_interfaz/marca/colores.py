@@ -2,16 +2,17 @@
 
 Python puro. Contraste y luz según WCAG 2.1 (la luz relativa va de 0, negro, a 1, blanco).
 
-**La fábrica es MidaPTY**: el panel sale de fábrica en blanco, azul marino y dorado claro (con el dorado para las
-bandas y los detalles). Hay dos colores de marca, y cada uno arrastra a su familia:
+**La fábrica es MidaPTY**: el panel sale de fábrica en blanco, azul marino y dorado (el mismo dorado para
+los botones, las bandas y los detalles). Hay dos colores de marca, y cada uno arrastra a su familia:
 
 * **El principal es la tinta** (azul marino ``#0F1E3D``, el ``fg`` de la marca): la letra, los títulos, los enlaces, los
   íconos, el aro de foco y lo oscuro de la marca, con toda su escala (``--dc-azul-600…950`` de ``tokens.scss``: los
   nombres vienen de la plantilla de origen y se quedan). Va como letra sobre el blanco y lleva letra clara encima.
-* **El acento es el relleno** (dorado claro ``#F3E3A6``, el ``accent``): el botón principal, lo elegido, las barras y los
+* **El acento es el relleno** (dorado ``#C9A227``, el ``accent``): el botón principal, lo elegido, las barras y los
   puntos, con sus tonos para letra (``#8A6D12``, 4.9 sobre blanco) y para bordes (``#A8841C``, 3.5). **Nunca es letra ni
-  borde**: encima lleva la letra en el principal (``accent-fg`` es el azul marino). El dorado ``#C9A227`` (bandas e
-  insignias) es de su misma familia y gira con él.
+  borde**: encima lleva la letra en el principal (``accent-fg`` es el azul marino). El dorado claro ``#F3E3A6`` (brillos y
+  fondos
+  suaves) es de su misma familia y gira con él.
 
 **El giro de la paleta** (``Giro`` y ``GiroDelAcento``). Para pintar el panel con los colores de una empresa, cada
 color de la familia del principal de fábrica se lleva a la familia del principal de la empresa, y lo mismo con el
@@ -35,7 +36,7 @@ import colorsys
 import re
 
 FABRICA_PRINCIPAL = '#0F1E3D'   # azul marino: la tinta
-FABRICA_ACENTO = '#F3E3A6'      # dorado claro: el relleno
+FABRICA_ACENTO = '#C9A227'      # dorado de la marca: el relleno (el dorado claro #F3E3A6 queda para brillos)
 BLANCO = '#FFFFFF'
 CREMA = '#FFFFFF'               # el fondo de la página (bg): blanco
 SUPERFICIE = '#FFFFFF'          # tarjetas, barras y hojas (surface): el claro más oscuro sobre el que va letra

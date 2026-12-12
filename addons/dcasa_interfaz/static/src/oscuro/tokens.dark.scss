@@ -10,10 +10,10 @@
     // --- MidaPTY de noche ---------------------------------------------------------------------------------------------
     --dc-crema: #0E1118;            // el fondo de la página
     --dc-superficie: #141821;       // tarjetas, barras, hojas
-    --dc-naranja: #F3E3A6;          // relleno: el botón principal, lo elegido, las barras (azul marino encima, 12.8)
+    --dc-naranja: #C9A227;          // relleno: el botón principal, lo elegido, las barras (azul marino encima, 6.8)
     --dc-en-naranja: #0F1E3D;
-    --dc-naranja-puntero: #F5E9B8;
-    --dc-naranja-pulsado: #DCCF9C;
+    --dc-naranja-puntero: #D1B047;
+    --dc-naranja-pulsado: #B18F22;
     --dc-naranja-fuerte: #F3E3A6;   // letra dorada sobre el oscuro (13 sobre la superficie)
     --dc-naranja-filo: #C9A227;     // bordes e íconos dorados sobre el oscuro (6.4)
     --dc-salvia: #C9A227;           // relleno dorado (azul marino encima, 6.8)
@@ -51,7 +51,7 @@
     --dc-azul-50: #1A1F2A;
 
     // El acento: el dorado claro
-    --dc-amarillo: #F3E3A6;
+    --dc-amarillo: #C9A227;
 
     // Estados escritos sobre la superficie
     --dc-bien: #9CCDB0;
@@ -78,8 +78,8 @@
     // En claro, el navy de la marca hace dos trabajos con un mismo nombre: es TINTA (enlaces, números, íconos) y es
     // RELLENO de lo que antes era un botón azul. De noche la tinta es crema (los `--dc-azul-*` de arriba) y el relleno es
     // el naranja de la marca, con letra navy. Los archivos de esta carpeta pasan cada relleno a estos nombres.
-    --dc-relleno: #F3E3A6;
-    --dc-relleno-2: #F5E9B8;        // el mismo, al pasar el puntero
+    --dc-relleno: #C9A227;
+    --dc-relleno-2: #D1B047;        // el mismo, al pasar el puntero
     --dc-en-relleno: #0F1E3D;
     --dc-en-relleno-2: #0F1E3D;     // texto de apoyo sobre el relleno
     // Las cabezas de los paneles pasan a la superficie levantada.

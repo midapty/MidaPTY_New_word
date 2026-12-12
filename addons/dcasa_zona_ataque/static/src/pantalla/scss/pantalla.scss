@@ -1,5 +1,5 @@
 // Zona de Ataque — la pantalla de trabajo. Marca D'CASA: sistema plano (sin degradados ni sombras dramáticas), azul
-// #1340B1 como ACENTO (botones primarios, el chip de identidad, un borde, un número) y no como superficie, el amarillo
+// #0F1E3D como ACENTO (botones primarios, el chip de identidad, un borde, un número) y no como superficie, el amarillo
 // #FED00F SOLO sobre azul (nunca toca el blanco), Anton en los títulos, Oswald en lo que destaca e Inter en el cuerpo.
 // Tarjetas blancas con borde fino sobre el hueso de la marca. Los colores, radios y espacios son las variables `--za-*` de
 // `static/src/comun/za_marca.scss` (y su noche, `za_marca.dark.scss`): aquí no hay colores sueltos.
@@ -820,7 +820,7 @@
             font-weight: 600;
             cursor: pointer;
         }
-        h3 { margin: 12px 0 4px; font-family: "Oswald", "Inter", sans-serif; font-size: 0.95rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--za-tinta-2); }
+        h3 { margin: 12px 0 4px; font-family: "Poppins", sans-serif; font-size: 0.95rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--za-tinta-2); }
         li { padding: 3px 0; font-size: 0.85rem; }
         .o_za_cuando { display: block; color: var(--za-tinta-2); font-size: 0.78rem; }
     }
@@ -847,7 +847,7 @@
     .o_za_chat_vacio { padding: 16px; text-align: center; color: var(--za-tinta-2); font-size: 0.9rem; }
     .o_za_programados_titulo {
         margin-top: 6px;
-        font-family: "Oswald", "Inter", sans-serif;
+        font-family: "Poppins", sans-serif;
         font-size: 0.85rem;
         font-weight: 500;
         letter-spacing: 0.05em;
@@ -962,7 +962,7 @@
         gap: 8px;
         padding: 8px 8px 8px 16px;
         border-bottom: 1px solid var(--za-linea);
-        h2 { font-family: "Oswald", "Inter", sans-serif; font-size: 1.15rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--za-azul); }
+        h2 { font-family: "Poppins", sans-serif; font-size: 1.15rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--za-azul); }
     }
     .o_za_panel_cuerpo { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 14px; }
     .o_za_pestana_cuerpo { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 14px 24px; }

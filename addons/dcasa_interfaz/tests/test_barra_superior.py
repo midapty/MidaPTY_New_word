@@ -88,7 +88,7 @@ class TestColoresDeLaBarra(TransactionCase):
         self.exige(self.claro, '--dc-naranja-filo', BLANCO, C.MINIMO_DETALLE)
 
     def test_la_fabrica_es_midapty(self):
-        self.assertEqual((C.FABRICA_PRINCIPAL, C.FABRICA_ACENTO), (NAVY, '#F3E3A6'))
+        self.assertEqual((C.FABRICA_PRINCIPAL, C.FABRICA_ACENTO), (NAVY, '#C9A227'))
         self.assertEqual(C.oscuro_de(C.FABRICA_PRINCIPAL), NAVY)
 
 

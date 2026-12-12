@@ -41,3 +41,4 @@ from . import test_menus_sin_odoo
 from . import test_alertas
 from . import test_barra_superior
 from . import test_mapa_panel
+from . import test_panel_moderno
