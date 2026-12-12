@@ -83,7 +83,7 @@ describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
     expect(html).not.toMatch(/D'CASA|Baby Caleb|6000/);
     expect(html).not.toMatch(/gradient/i);
     // Marca Tommalo (docs/MARCA_TOMMALO.md, 2026-11-19): crema, letra navy, botón naranja con letra navy; nada del
-    // azul, del amarillo ni de las letras de D'CASA.
+    // azul, del amarillo ni de las letras de la tienda.
     expect(html).toContain("background:#FAFAFA");
     expect(html).toMatch(/background:#D4D4D4;color:#262626/);
     expect(html).not.toMatch(/1340B1|FED00F|0B2160|Anton|Oswald|uppercase/i);
@@ -513,7 +513,7 @@ describe("wrangler.jsonc (producción y staging)", () => {
     expect(staging.vars.DCASA_ENTORNO).toBe("staging");
     expect(staging.vars.DCASA_STOCK_PRUEBA).toBe("10");
     for (const nombre of IDENTIDAD_DEL_NEGOCIO) expect(staging.vars).not.toHaveProperty(nombre);
-    // Black Weekend era una campaña de D'CASA: en la instalación de Tommalo queda apagado también en staging.
+    // Black Weekend era una campaña de la tienda: en la instalación de Tommalo queda apagado también en staging.
     expect(staging.vars.DCASA_BLACK_WEEKEND).toBe("0");
     // La puerta del equipo arranca apagada en una instalación nueva (incidente 4: "1" sin Access deja a todos afuera).
     expect(staging.vars.DCASA_PUERTA_OBLIGATORIA).toBe("0");

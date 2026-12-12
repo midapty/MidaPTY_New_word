@@ -1,7 +1,7 @@
 /**
  * Las páginas que sirve el borde por su cuenta (mientras Odoo arranca y la de la puerta del equipo) llevan la marca
  * Tommalo (docs/MARCA_TOMMALO.md, 2026-11-19): crema, letra navy, titulares como frase, el naranja solo de
- * relleno con letra navy encima, y nada del azul, del amarillo ni de las letras de D'CASA.
+ * relleno con letra navy encima, y nada del azul, del amarillo ni de las letras de la tienda.
  */
 import { describe, expect, it } from "vitest";
 import { respuestaArrancando } from "../src/arranque";

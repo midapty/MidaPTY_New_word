@@ -1,7 +1,7 @@
 {
   "name": "dcasa-edge",
   "private": true,
-  "description": "Borde de Cloudflare para D'CASA: Worker que sirve Odoo desde un Cloudflare Container",
+  "description": "Borde de Cloudflare para la tienda: Worker que sirve Odoo desde un Cloudflare Container",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",

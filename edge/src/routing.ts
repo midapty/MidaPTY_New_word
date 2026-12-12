@@ -21,7 +21,7 @@ export type Route =
  *   El cuerpo no se inspecciona en el borde, así que se bloquea completo.
  * - `/xmlrpc/*` (incluye `/xmlrpc/db` y `/xmlrpc/2/db`): la misma API en XML-RPC.
  * - `/json/2/*` y `/doc-bearer/*`: API externa de Odoo 19 con clave de API. Nada de
- *   D'CASA la usa hoy; cuando Brian en el borde la necesite (fase posterior) se
+ *   la tienda la usa hoy; cuando Brian en el borde la necesite (fase posterior) se
  *   abrirá con su propia protección, no desde internet abierto.
  *
  * - `/dcasa/juan/*`: la API que el Worker `juan` (el asistente de clientes) usa para registrar mensajes, pedir
@@ -390,7 +390,7 @@ const LECTURAS_ODOO = new Set([
   "onchange",
 ]);
 
-/** Lecturas propias de D'CASA (modelo/método), revisadas una por una: no escriben nada que no se pueda repetir. */
+/** Lecturas propias de la tienda (modelo/método), revisadas una por una: no escriben nada que no se pueda repetir. */
 const LECTURAS_DCASA = new Set([
   "dcasa.tablero/obtener_datos",
   "dcasa.facturas.panel/obtener_datos",
