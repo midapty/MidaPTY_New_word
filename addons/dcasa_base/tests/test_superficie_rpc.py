@@ -1919,6 +1919,117 @@ LISTA_BLANCA = {
     ('dcasa_pedidos', 'dcasa.reembolso', 'write'): (
         'Solo BLOQUEA: el libro de reembolsos no se edita (UserError) salvo desde los asistentes con la llave interna.'),  # noqa: E501
     ('dcasa_pedidos', 'dcasa.reembolso', 'unlink'): 'Solo BLOQUEA: el libro de reembolsos no se borra, con nadie.',
+    # --- Cobro del chofer con Yappy o tarjeta (dcasa_cobro_entrega) --------------------------------------------------
+    ('dcasa_cobro_entrega', 'dcasa.cobro.entrega', 'create'): (
+        'Solo BLOQUEA: el libro de cobros del chofer lo abre el sistema con una llave interna del contexto que el RPC '
+        '(JSON) no puede traer; sin ella, AccessError con cualquier usuario, administrador incluido. Monto, método y '
+        'estado salen de la transacción de pago, nunca de la petición.'),
+    ('dcasa_cobro_entrega', 'dcasa.cobro.entrega', 'write'): (
+        'Solo BLOQUEA: el libro de cobros del chofer no se edita (UserError) salvo con la llave interna del sistema '
+        '(_escribir), que el RPC no puede traer; el estado solo lo mueve _sincronizar, siguiendo a la transacción.'),
+    ('dcasa_cobro_entrega', 'dcasa.cobro.entrega', 'unlink'): 'Solo BLOQUEA: el libro de cobros del chofer no se borra, con nadie.',
+    ('dcasa_cobro_entrega', 'dcasa.cobro.entrega', 'action_revisado'): (
+        'Botón «Ya lo revisé»: exige Caja, contabilidad o administrador en el servidor (AccessError) ANTES de cualquier '
+        'sudo; solo cierra un cobro que ya está en revisión y no mueve dinero (anota quién y cuándo); el estado y el '
+        'monto no cambian.'),
+    ('dcasa_cobro_entrega', 'sale.order', 'action_dcasa_no_se_entrego'): (
+        OVERRIDE + ' Exige una persona del equipo con permiso de escribir ESE pedido (AccessError) ANTES del candado y '
+                   'de mirar los cobros con sudo; con un cobro de Yappy o tarjeta en curso o con dinero, se niega '
+                   '(UserError): no cancela nada por su cuenta.'),
+    ('dcasa_cobro_entrega', 'sale.order.line', 'create'): (
+        OVERRIDE + ' Solo NIEGA (UserError) agregar líneas a un pedido confirmado con un cobro de Yappy o tarjeta en '
+                   'curso; no escribe nada propio, sin sudo().'),
+    ('dcasa_cobro_entrega', 'sale.order.line', 'write'): (
+        OVERRIDE + ' Solo NIEGA (UserError) cambiar producto, cantidad, precio, descuento o impuestos con un cobro de '
+                   'Yappy o tarjeta en curso; no escribe nada propio, sin sudo().'),
+    ('dcasa_cobro_entrega', 'sale.order.line', 'unlink'): (
+        OVERRIDE + ' Solo NIEGA (UserError) quitar líneas con un cobro de Yappy o tarjeta en curso; no escribe nada '
+                   'propio, sin sudo().'),
+    # --- Tienda de impulso (dcasa_impulso): ajustes de texto; el ACL del CSV los limita a Gerencia y administrador ---
+    ('dcasa_impulso', 'dcasa.impulso', 'action_abrir'): (
+        'Botón del menú: abre (y si falta crea, apagado de fábrica) el ajuste del sitio actual con los permisos de la '
+        'persona, sin sudo(): solo Gerencia y administradores tienen ACL sobre dcasa.impulso (sin él, AccessError al '
+        'buscar); no recibe ningún dato.'),
+    ('dcasa_impulso', 'dcasa.impulso', 'create'): (
+        OVERRIDE + ' Solo avisa al borde que la tienda cambió; sin sudo(). El ACL del CSV lo limita a Gerencia y '
+                   'administrador; no hay precios ni cifras que escribir (salen del sistema).'),
+    ('dcasa_impulso', 'dcasa.impulso', 'write'): (
+        OVERRIDE + ' Solo avisa al borde que la tienda cambió; sin sudo(). El ACL del CSV lo limita a Gerencia y '
+                   'administrador; el interruptor y los textos son suyos y los números de la tienda no se escriben aquí.'),
+    ('dcasa_impulso', 'dcasa.impulso', 'unlink'): (
+        OVERRIDE + ' Solo avisa al borde; sin sudo(). Borrar ajustes lo permite el ACL solo al administrador.'),
+    ('dcasa_impulso', 'dcasa.impulso.anuncio', 'create'): (
+        OVERRIDE + ' Solo avisa al borde; sin sudo(). El ACL del CSV lo limita a Gerencia y administrador; el enlace '
+                   'tiene que empezar por «/» (constraint).'),
+    ('dcasa_impulso', 'dcasa.impulso.anuncio', 'write'): (
+        OVERRIDE + ' Solo avisa al borde; sin sudo(). El ACL del CSV lo limita a Gerencia y administrador; el enlace '
+                   'tiene que empezar por «/» (constraint).'),
+    ('dcasa_impulso', 'dcasa.impulso.banner', 'create'): (
+        OVERRIDE + ' Solo avisa al borde; sin sudo(). El ACL del CSV lo limita a Gerencia y administrador; el enlace '
+                   'tiene que empezar por «/» (constraint).'),
+    ('dcasa_impulso', 'dcasa.impulso.banner', 'write'): (
+        OVERRIDE + ' Solo avisa al borde; sin sudo(). El ACL del CSV lo limita a Gerencia y administrador; el enlace '
+                   'tiene que empezar por «/» (constraint).'),
+    # --- Pago contra entrega, efectivo del chofer y transportistas (website_dcasa) ----------------------------------
+    ('website_dcasa', 'dcasa.efectivo.movimiento', 'create'): (
+        'Solo BLOQUEA: el libro del efectivo solo lo escribe el servidor con sudo (_registrar, action_corregir); '
+        'cualquier usuario, administrador incluido, recibe AccessError por RPC. Quien escribe sale de la sesión, no '
+        'de la petición.'),
+    ('website_dcasa', 'dcasa.efectivo.movimiento', 'write'): (
+        'Solo BLOQUEA: el libro del efectivo no se edita (UserError) salvo con una llave interna del contexto que el '
+        'RPC (JSON) no puede traer; ni el monto ni el transportista ni el tipo se cambian: se corrige con un asiento '
+        'contrario.'),
+    ('website_dcasa', 'dcasa.efectivo.movimiento', 'unlink'): (
+        'Solo BLOQUEA: el libro del efectivo no se borra, con nadie (UserError).'),
+    ('website_dcasa', 'dcasa.efectivo.movimiento', 'action_corregir'): (
+        'Botón «Corregir»: exige Caja, Gerencia o administrador en el servidor (_exigir_caja, AccessError) ANTES de '
+        'tocar nada; pide un motivo; el asiento contrario sale del movimiento original (mismo monto en negativo, nunca '
+        'un monto de la petición), toma la fila de la entrega (FOR UPDATE) y cada movimiento se corrige una sola vez '
+        '(también lo asegura UNIQUE(reversa_id)); el sudo solo escribe ese asiento.'),
+    ('website_dcasa', 'dcasa.efectivo.registrar', 'action_registrar'): (
+        ASISTENTE + ' Además, dcasa.efectivo.movimiento._registrar exige Caja, Gerencia o administrador en el '
+                    'servidor ANTES del sudo con que escribe el libro; valida el monto (finito, mayor que cero, '
+                    'redondeado), que la entrega sea contra entrega con transportista, que lo entregado no pase de lo '
+                    'cobrado y pide nota si el cobrado pasa de lo que se debía; toma la fila de la entrega y el doble '
+                    'clic no registra dos veces.'),
+    ('website_dcasa', 'dcasa.transportista', 'create'): (
+        OVERRIDE + ' Quita el secreto del enlace de lo que llegue y lo genera el servidor; crear lo permite el ACL '
+                   'solo a Caja, Gerencia y administrador; el sudo solo escribe ese secreto.'),
+    ('website_dcasa', 'dcasa.transportista', 'write'): (
+        OVERRIDE + ' Niega escribir el secreto del enlace (UserError) sin la llave interna que el RPC no puede traer; '
+                   'el ACL del CSV limita escribir a Caja, Gerencia y administrador; sin sudo().'),
+    ('website_dcasa', 'dcasa.transportista', 'action_nuevo_enlace'): (
+        'Botón «Crear un enlace nuevo»: exige Caja, Gerencia o administrador en el servidor (AccessError) ANTES del '
+        'sudo que escribe el secreto; el valor lo sortea el servidor (token_urlsafe), nunca viene de la petición.'),
+    ('website_dcasa', 'payment.transaction', 'create'): (
+        OVERRIDE + ' Después de crear, una transacción de pago contra entrega se valida (proveedor encendido, un solo '
+                   'pedido que aplique, monto mayor que cero y no mayor que el total del pedido, tope); si no cumple, '
+                   'ValidationError y no queda nada. Crearla sin sudo lo niega dcasa_base a quien no es Caja, Gerencia, '
+                   'contabilidad o administrador; la tienda la crea con sudo desde sus rutas.'),
+    ('website_dcasa', 'sale.order', 'action_confirm'): (
+        OVERRIDE + ' Exige poder escribir el pedido (check_access, AccessError) ANTES de revalidar el pago contra '
+                   'entrega, que cancela la transacción pendiente y quita las marcas con sudo cuando el pedido ya no '
+                   'aplica; después, Odoo y sus reglas de registro como siempre.'),
+    ('website_dcasa', 'sale.order', 'action_dcasa_confirmar_contra_entrega'): (
+        'Botón «Confirmar contra entrega»: exige un usuario interno y check_access("write") de ESE pedido '
+        '(_dcasa_exigir_persona_del_equipo, AccessError; una vendedora, solo los suyos) y bloquea la fila ANTES del '
+        'sudo que quita la marca; solo sirve en un pedido contra entrega confirmado y todavía por confirmar; quién y '
+        'cuándo lo pone el servidor; no cobra ni cambia montos.'),
+    ('website_dcasa', 'sale.order', 'action_dcasa_no_se_entrego'): (
+        'Botón «No se entregó»: exige un usuario interno y check_access("write") de ESE pedido '
+        '(_dcasa_exigir_persona_del_equipo, AccessError) y bloquea la fila ANTES de anular; se niega (UserError) si la '
+        'salida ya salió, si hay factura publicada, cobro o efectivo anotado; solo cancela el pedido y su pago '
+        'pendiente, nunca mueve dinero.'),
+    ('website_dcasa', 'stock.picking', 'button_validate'): (
+        OVERRIDE + ' Solo NIEGA (UserError) validar la salida de un pedido contra entrega que todavía no confirmó el '
+                   'equipo; el permiso de inventario lo pide Odoo como siempre; el sudo solo lee el pedido.'),
+    ('website_dcasa', 'stock.picking', 'write'): (
+        OVERRIDE + ' Solo NIEGA (UserError) cambiar el transportista de una entrega que ya tiene efectivo anotado en '
+                   'el libro; el libro (dcasa_efectivo_ids) tampoco se escribe por la entrega: sus altas, cambios y '
+                   'bajas los frena el propio libro; sin sudo().'),
+    ('website_dcasa', 'stock.picking', 'action_dcasa_registrar_efectivo'): (
+        'Botón «Registrar efectivo»: exige Caja, Gerencia o administrador en el servidor (_exigir_caja, AccessError) '
+        'y solo devuelve la acción que abre el asistente; no lee ni escribe datos.'),
 }
 
 # Modelos abstractos sin ACL: por RPC no se puede llamar NINGÚN método suyo (S-09).
