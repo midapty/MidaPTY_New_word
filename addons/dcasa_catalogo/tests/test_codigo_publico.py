@@ -1,4 +1,4 @@
-"""Código público del producto (DC-K7M4PX): el que ve el cliente. Vive en dcasa_base; aquí se prueba con el catálogo
+"""Código público del producto (MP-K7M4PX): el que ve el cliente. Vive en dcasa_base; aquí se prueba con el catálogo
 real cargado (Productos, cotizaciones, migración de lo que ya existía).
 
 Pedido del negocio: cada producto nuevo recibe solo un código que el cliente pueda ver y decir; el cliente no conoce los
@@ -18,7 +18,7 @@ from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import file_path, mute_logger
 from odoo.tools.safe_eval import safe_eval
 
-FORMA = re.compile(r'^DC-[23456789BCDFGHJKMNPQRSTVWXYZ]{6}$')
+FORMA = re.compile(r'^MP-[23456789BCDFGHJKMNPQRSTVWXYZ]{6}$')
 
 
 @tagged('post_install', '-at_install')
@@ -51,26 +51,26 @@ class TestCodigoPublico(TransactionCase):
         self.assertEqual(len(CP.ALFABETO), 28)
 
     def test_el_codigo_publico_nunca_se_parece_a_una_etiqueta_del_rollo(self):
-        """Las etiquetas del rollo (docs/BARRAS.md) son ``DC`` + solo números: ``DC0001``…"""
+        """Las etiquetas del rollo (docs/BARRAS.md) son ``MP`` + solo números: ``MP0001``…"""
         for codigo in (CP.generar_codigo_publico() for _ in range(2000)):
             sin_guion = codigo.replace('-', '')
-            self.assertFalse(re.fullmatch(r'DC\d+', sin_guion), codigo)
-        self.assertIsNone(CP.normalizar_codigo_publico('DC0001'))
-        self.assertIsNone(CP.normalizar_codigo_publico('DC1000'))
+            self.assertFalse(re.fullmatch(r'MP\d+', sin_guion), codigo)
+        self.assertIsNone(CP.normalizar_codigo_publico('MP0001'))
+        self.assertIsNone(CP.normalizar_codigo_publico('MP1000'))
 
     def test_normalizar(self):
-        self.assertEqual(CP.normalizar_codigo_publico('dc-k7m4px'), 'DC-K7M4PX')
-        self.assertEqual(CP.normalizar_codigo_publico(' DC K7M4PX '), 'DC-K7M4PX')
-        self.assertEqual(CP.normalizar_codigo_publico('DCK7M4PX'), 'DC-K7M4PX')
-        self.assertEqual(CP.normalizar_codigo_publico('dc_k7m4px'), 'DC-K7M4PX', 'un lector con otro teclado')
-        for malo in ('', None, 'DC-K7M4P', 'DC-K7M4PXX', 'DC-K7M4P0', 'DC-K7M4PA', 'XX-K7M4PX', 'K7M4PX', 123):
+        self.assertEqual(CP.normalizar_codigo_publico('mp-k7m4px'), 'MP-K7M4PX')
+        self.assertEqual(CP.normalizar_codigo_publico(' MP K7M4PX '), 'MP-K7M4PX')
+        self.assertEqual(CP.normalizar_codigo_publico('MPK7M4PX'), 'MP-K7M4PX')
+        self.assertEqual(CP.normalizar_codigo_publico('mp_k7m4px'), 'MP-K7M4PX', 'un lector con otro teclado')
+        for malo in ('', None, 'MP-K7M4P', 'MP-K7M4PXX', 'MP-K7M4P0', 'MP-K7M4PA', 'XX-K7M4PX', 'K7M4PX', 123):
             self.assertIsNone(CP.normalizar_codigo_publico(malo), malo)
-        self.assertTrue(CP.es_codigo_publico('DC-K7M4PX'))
-        for malo in ('DC-K7M4PX\n', ' DC-K7M4PX', 'dc-k7m4px', 'DC-K7M4PX ', None):
+        self.assertTrue(CP.es_codigo_publico('MP-K7M4PX'))
+        for malo in ('MP-K7M4PX\n', ' MP-K7M4PX', 'mp-k7m4px', 'MP-K7M4PX ', None):
             self.assertFalse(CP.es_codigo_publico(malo), repr(malo))
         self.assertEqual(CP.patron_de_busqueda('k7m4'), 'K7M4')
-        self.assertEqual(CP.patron_de_busqueda('dc-k7m'), 'DC-K7M')
-        self.assertIsNone(CP.patron_de_busqueda('dc'), 'muy corto: traería medio catálogo')
+        self.assertEqual(CP.patron_de_busqueda('mp-k7m'), 'MP-K7M')
+        self.assertIsNone(CP.patron_de_busqueda('mp'), 'muy corto: traería medio catálogo')
         self.assertIsNone(CP.patron_de_busqueda('k7m'))
 
     # ------------------------------------------------------------------ se asigna solo
@@ -125,7 +125,7 @@ class TestCodigoPublico(TransactionCase):
         producto = self.producto(dcasa_codigo_publico=nuevo)
         self.assertEqual(producto.dcasa_codigo_publico, nuevo)
         with self.assertRaises(ValidationError):
-            self.producto(dcasa_codigo_publico='DC-ABC123')   # tiene vocal
+            self.producto(dcasa_codigo_publico='MP-ABC123')   # tiene vocal
         with self.assertRaises(ValidationError):
             self.producto(dcasa_codigo_publico=nuevo)       # ya es de otro
         otro = self.Plantilla._dcasa_codigos_libres(1)[0]
@@ -153,8 +153,8 @@ class TestCodigoPublico(TransactionCase):
     def test_el_sorteo_no_repite_un_codigo_que_ya_existe_ni_de_archivados(self):
         existente = self.producto().dcasa_codigo_publico
         archivado = self.producto('Zzarchivado', active=False).dcasa_codigo_publico
-        with patch.object(CP, 'generar_codigo_publico', side_effect=[existente, archivado, existente, 'DC-BCDFG2']):
-            self.assertEqual(self.Plantilla._dcasa_codigos_libres(1), ['DC-BCDFG2'])
+        with patch.object(CP, 'generar_codigo_publico', side_effect=[existente, archivado, existente, 'MP-BCDFG2']):
+            self.assertEqual(self.Plantilla._dcasa_codigos_libres(1), ['MP-BCDFG2'])
 
     def test_si_otro_proceso_toma_el_mismo_codigo_se_vuelve_a_sortear(self):
         """Dos cajas guardan a la vez y sortean el mismo código: la base lo rechaza y el producto sale con otro."""
@@ -174,7 +174,7 @@ class TestCodigoPublico(TransactionCase):
             self.env.cr.execute('UPDATE product_template SET dcasa_codigo_publico = %s WHERE id = %s',
                                 [a.dcasa_codigo_publico, b.id])
         with self.assertRaises(IntegrityError), mute_logger('odoo.sql_db'), self.cr.savepoint():
-            self.env.cr.execute("UPDATE product_template SET dcasa_codigo_publico = 'DC-ABC' WHERE id = %s", [b.id])
+            self.env.cr.execute("UPDATE product_template SET dcasa_codigo_publico = 'MP-ABC' WHERE id = %s", [b.id])
 
     # ------------------------------------------------------------------ no cambia
 
@@ -211,7 +211,7 @@ class TestCodigoPublico(TransactionCase):
         self.env.cr.execute('UPDATE product_template SET dcasa_codigo_publico = NULL WHERE id = %s', [otra.id])
         otra.invalidate_recordset()
         with self.assertRaises(ValidationError):
-            otra.write({'dcasa_codigo_publico': 'DC-ABC123'})
+            otra.write({'dcasa_codigo_publico': 'MP-ABC123'})
 
     def test_solo_un_administrador_regenera_y_queda_nota(self):
         producto = self.producto()
@@ -322,9 +322,9 @@ class TestCodigoPublico(TransactionCase):
 
     def test_texto_corto_no_trae_todo_el_catalogo(self):
         self.producto()
-        # Si «DC-» buscara dentro de los códigos traería los 600 productos: solo el prefijo no es un código.
-        self.assertLess(self.Plantilla.search_count([('display_name', 'ilike', 'DC-')]), 10)
-        self.assertLess(self.Plantilla.search_count([('display_name', '=ilike', 'dc')]), 10)
+        # Si «MP-» buscara dentro de los códigos traería los 600 productos: solo el prefijo no es un código.
+        self.assertLess(self.Plantilla.search_count([('display_name', 'ilike', 'MP-')]), 10)
+        self.assertLess(self.Plantilla.search_count([('display_name', '=ilike', 'mp')]), 10)
         self.assertEqual(self.Plantilla.name_search('zz-no-existe-nunca'), [])
 
     def test_se_encuentra_al_cotizar(self):

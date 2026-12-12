@@ -58,7 +58,7 @@ class TestAppSocio(ConReglasDePrueba, HttpCase):
         self.assertIn(f"Ya eres socio de {self.env.ref('website.default_website').company_id.name}", cuenta.text,
                       'con el nombre de la empresa, no el de la plantilla de origen')
         socio = self.Partner.search([('dcasa_celular', '=', '61234567')])
-        self.assertTrue(socio.dcasa_socio_codigo.startswith('DCA'))
+        self.assertTrue(socio.dcasa_socio_codigo.startswith('MID'))
         self.assertEqual(socio.dcasa_referido_por_id, self.padrino)
         self.assertEqual(socio.dcasa_cumple, '02-14')
         self.assertEqual(socio.dcasa_terminos_version, 1)
@@ -134,7 +134,7 @@ class TestAppSocio(ConReglasDePrueba, HttpCase):
         self.assertIn('código de socio', sin_codigo.text)
         ficha.invalidate_recordset()
         self.assertFalse(ficha.dcasa_reclamada)
-        mal_codigo = self.registrar(codigo='DCA222222')
+        mal_codigo = self.registrar(codigo='MID222222')
         self.assertIn('Ese celular ya está registrado', mal_codigo.text)
         ficha.invalidate_recordset()
         self.assertFalse(ficha.dcasa_reclamada, 'Con un código que no es el suyo, tampoco')

@@ -306,21 +306,25 @@ proveedores.» Ahora cada producto tiene **dos códigos distintos** y no se mezc
 
 | | Referencia interna | **Código público** |
 |---|---|---|
-| Ejemplo | el del proveedor (`XHT022-T-W`…) | `DC-K7M4PX` (así se ve; cada producto tiene el suyo) |
+| Ejemplo | el del proveedor (`XHT022-T-W`…) | `MP-K7M4PX` (así se ve; cada producto tiene el suyo) |
 | Quién lo pone | tú o el importador, a mano | **el sistema, solo**, al crear el producto |
 | Quién lo ve | solo la tienda (Odoo, bodega) | **el cliente**: ficha de la tienda, WhatsApp, Juan |
 | ¿Cambia? | cuando quieras | **nunca** (el cliente ya pudo guardarlo) |
 
-- **Cómo es:** `DC-` y 6 símbolos al azar. Los símbolos son números del 2 al 9 y letras **sin vocales y sin L** (no hay
+- **Cómo es:** `MP-` y 6 símbolos al azar. Los símbolos son números del 2 al 9 y letras **sin vocales y sin L** (no hay
   `0`, `O`, `1`, `I`, `L`, que se confunden, ni palabras que salgan por casualidad). Siempre lleva al menos una letra,
-  así nunca se parece a una etiqueta numerada del rollo (`DC0001`, ver [BARRAS.md](BARRAS.md)): **son cosas distintas**.
+  así nunca se parece a una etiqueta numerada del rollo (`MP0001`, ver [BARRAS.md](BARRAS.md)): **son cosas distintas**.
   Hay más de 480 millones de combinaciones y no se repite jamás, ni con los productos archivados.
+- **El prefijo sale de UNA sola constante** (`PREFIJO` en `addons/dcasa_base/models/codigo_publico.py`): el patrón, el
+  CHECK de SQL, la normalización («mp k7m4px» → `MP-K7M4PX`) y la búsqueda salen de ella. Al pasar de «DC-» a «MP-» (MidaPTY)
+  la migración `dcasa_base/19.0.1.14.0` renombró los existentes conservando los 6 símbolos (suelta y recrea el CHECK).
+  El código de socio pasó de `DCA…` a `MID…` y la marca de campañas de `DCN-` a `MPN-` por la misma razón.
 - **Cuándo se pone:** al crear **cualquier** producto, venga de donde venga: a mano en Odoo, la carga del catálogo, el
   importador, Brian, un combo o al duplicar un producto (la copia recibe otro código). No hay que hacer nada.
 - **Los más de 600 que ya existían** (archivados y combos incluidos) recibieron su código al actualizar el sistema.
   Es seguro repetirlo: no cambia ninguno que ya tenga código y si dos códigos chocan, sortea otro.
 - **Un producto con medidas o colores** (Twin, Full, Queen, King) tiene **un solo código**: es el del mueble. La medida
-  se dice aparte, como siempre («la DC-K7M4PX en Queen»).
+  se dice aparte, como siempre («la MP-K7M4PX en Queen»).
 - **Dónde se ve en la oficina:** en la ficha del producto, junto a la referencia interna; como columna en la lista de
   Productos (se puede esconder desde el selector de columnas); y se **busca** escribiéndolo en el buscador de Productos,
   en el campo «Producto» de una cotización, en el Escáner y en Brian. Sirve en mayúsculas o minúsculas, con o sin guion,
@@ -328,7 +332,7 @@ proveedores.» Ahora cada producto tiene **dos códigos distintos** y no se mezc
   aparte de «Variantes» de Inventario no lo busca todavía: se usa Productos.)
 - **Si de verdad hace falta cambiarlo:** solo un administrador, en la ficha del producto, con el botón **Regenerar**
   junto al código (pide confirmar). El código viejo deja de servir y queda anotado en el historial del producto.
-- **Qué ve el cliente en el sitio:** «Código: DC-K7M4PX» debajo del nombre en la ficha; el botón de WhatsApp de la ficha
+- **Qué ve el cliente en el sitio:** «Código: MP-K7M4PX» debajo del nombre en la ficha; el botón de WhatsApp de la ficha
   ya manda el nombre del mueble **con su código público**; en Black Weekend, igual. La referencia del proveedor **ya no
   sale** en ningún lado del sitio: antes se filtraba, sin verse escrita, en la dirección de la página
   (`/shop/xht022-t-w-cama-…`), en el mensaje de WhatsApp, en el nombre y el texto alternativo de las fotos y en los datos
@@ -336,7 +340,7 @@ proveedores.» Ahora cada producto tiene **dos códigos distintos** y no se mezc
   un producto por su código público.
 - **Juan** (el asistente de los clientes) dice el código público; si el cliente trae el del proveedor (de una foto vieja),
   igual lo entiende.
-- **QR:** la dirección `https://tommalo.example/codigo/DC-K7M4PX` abre la ficha del producto en la tienda. Es lo que debe
+- **QR:** la dirección `https://tommalo.example/codigo/MP-K7M4PX` abre la ficha del producto en la tienda. Es lo que debe
   llevar el QR que se imprima para el cliente (cotizaciones, etiquetas): al escanearlo con el celular se abre el
   mueble. Si el producto no está publicado, o el código ya no existe, lleva a la tienda. El método
   `product.template._dcasa_url_codigo_publico()` da esa dirección completa. (No confundir con el QR de uso interno de los
@@ -363,14 +367,14 @@ plantillas sin querer). **Se encienden solo después de que la dueña apruebe un
 | Interruptor | Qué cambia al encenderlo |
 |---|---|
 | **Mostrar el código QR en la factura y la cotización** | Un QR pequeño de **uso interno** (unos 2 cm, plano, azul marino, con la nota «Uso interno») en la factura, la nota de crédito, la cotización/pedido (a la derecha de los textos de garantía, cambios y términos) y la nota de entrega (al final, a la derecha). El equipo lo escanea y se abre ese documento en el sistema. No lleva datos del cliente. No se mueve nada más. Detalle: [BARRAS.md](BARRAS.md#qr-de-los-documentos-uso-interno). |
-| **Mostrar el código público de los productos en la factura y la cotización, en lugar del código del proveedor** | La columna «Código» de la factura, la cotización/pedido y la nota de entrega muestra el **código público** (`DC-K7M4PX`) en lugar de la referencia del proveedor. Un producto sin código público (flete, servicios) deja la celda **vacía**: nunca se muestra el del proveedor. En la nota de entrega, cada producto sale «[DC-K7M4PX] Nombre» (y se quita la referencia de la descripción de la entrega). Las cotizaciones y facturas **nuevas** dejan de guardar «[referencia] Nombre» en el nombre de la línea (lo que ve el cliente en el portal y en los correos). |
+| **Mostrar el código público de los productos en la factura y la cotización, en lugar del código del proveedor** | La columna «Código» de la factura, la cotización/pedido y la nota de entrega muestra el **código público** (`MP-K7M4PX`) en lugar de la referencia del proveedor. Un producto sin código público (flete, servicios) deja la celda **vacía**: nunca se muestra el del proveedor. En la nota de entrega, cada producto sale «[MP-K7M4PX] Nombre» (y se quita la referencia de la descripción de la entrega). Las cotizaciones y facturas **nuevas** dejan de guardar «[referencia] Nombre» en el nombre de la línea (lo que ve el cliente en el portal y en los correos). |
 
 Lo que **no** cambia, a propósito:
 
 * El **pedido de compra** lleva su QR **siempre** (lo pidió la dueña); no tiene interruptor porque no toca la factura. Su
   texto sigue con la referencia del proveedor (es el documento del proveedor).
-* La **factura electrónica de la DGI** (`dcasa_fe_pa`: CUFE y QR de la DGI) y las **etiquetas en rollo** (`DC0001`) no se
-  tocan. Este QR de uso interno es otra cosa que el QR de la DGI y que el `/codigo/DC-K7M4PX` del producto.
+* La **factura electrónica de la DGI** (`dcasa_fe_pa`: CUFE y QR de la DGI) y las **etiquetas en rollo** (`MP0001`) no se
+  tocan. Este QR de uso interno es otra cosa que el QR de la DGI y que el `/codigo/MP-K7M4PX` del producto.
 * Las pantallas de la oficina siguen mostrando y buscando la **referencia del proveedor** («[IM-2001] Colchón…»): el
   equipo la necesita para pedir, contar y encontrar el producto.
 * Las cotizaciones y facturas **ya hechas** conservan el nombre de línea que guardaron («[IM-2001] Colchón…»). Al
@@ -415,7 +419,7 @@ rayas de firma**, no en una fila aparte, para no quitarle lugar a los productos.
 Cuidados de lectura: letra Inter sin adornos y grande, alineada a la izquierda, sin cursivas, subrayados ni mayúsculas
 largas; frases cortas y literales; el color nunca es lo único que informa (la casilla, los números y los dibujitos
 también lo dicen); el amarillo solo toca el azul. El código sale como en la factura: el del proveedor o, con
-«Mostrar el código público…» encendido, el público (`DC-K7M4PX`): la referencia del proveedor nunca se mezcla. El QR de uso
+«Mostrar el código público…» encendido, el público (`MP-K7M4PX`): la referencia del proveedor nunca se mezcla. El QR de uso
 interno, si está encendido, sigue al final. Sirve igual en «Imprimir documentos» y «Imprimir todo».
 
 Detalle técnico: el campo es `res.company.dcasa_entrega_facil`; las líneas salen de `stock.picking._dcasa_lineas_entrega_facil`
@@ -459,7 +463,7 @@ escondidas:
   (`nombre_para_cliente`): cada palabra con su primera letra en mayúscula, con tildes y Ñ («Baúl», «Muñeca»); los
   tamaños igual («King», «Queen», «Twin», «Full»); preposiciones, artículos y conjunciones en minúscula salvo al empezar
   («Cama de Metal con Baúl»); se dejan como están los códigos y lo que lleva números («DR-1024», «4/6», «3/4»,
-  «[DC-K7M4PX]»), la marca «D'CASA», las siglas («MDF», «PVC», «TV», «LED») y lo que alguien ya escribió con minúsculas;
+  «[MP-K7M4PX]»), la marca «D'CASA», las siglas («MDF», «PVC», «TV», «LED») y lo que alguien ya escribió con minúsculas;
   las medidas quedan «160 x 200 cm». Dónde se aplica: la tienda (tarjetas, ficha, título de la pestaña y al compartir,
   buscador, carrito y pago, Black Weekend y el inicio, datos para Google), el portal del pedido y Mi cuenta, lo que dice
   Juan (fichas, opciones y la cotización) y el pie de foto que la vendedora le manda, la confirmación del pedido y el
@@ -528,7 +532,7 @@ queda en `/shop/foto`, la página para empezar).
    (también si el modelo no la dice: lo prudente) → «Esa foto parece un documento; para buscar, sube la foto de un
    mueble». No se muestra nada parecido ni lo que se vio. Lo que no es un mueble → «No reconocimos un mueble en tu foto».
 6. **Búsqueda, solo entre lo publicado** (`website._dcasa_dominio_publicado`): primero por el código leído (el código
-   público `DC-…` o la referencia exacta, con la misma regla que `buscar_productos` de Juan; la referencia del
+   público `MP-…` o la referencia exacta, con la misma regla que `buscar_productos` de Juan; la referencia del
    proveedor nunca se muestra); si no hay código, por categoría y medida con las mismas palabras y la misma puntuación
    que la búsqueda de Juan («cama queen»; si con la medida no hay nada, «cama»; sofá también busca «sala»; clóset,
    «ropero» y «armario»). Hasta 12 productos. Sin nada: «No encontramos algo parecido en la tienda en línea».

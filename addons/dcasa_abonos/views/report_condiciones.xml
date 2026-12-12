@@ -66,7 +66,7 @@
                 </div>
             </div>
 
-            <!-- Los productos abonados: el código público (DC-…) en las dos; la referencia del proveedor, solo en la de la
+            <!-- Los productos abonados: el código público (MP-…) en las dos; la referencia del proveedor, solo en la de la
                  empresa (el cliente no tiene por qué conocerla). Con muchos productos solo esta tabla se achica lo justo
                  para que la copia quepa en UNA hoja (_dcasa_condiciones_hoja); las condiciones, nunca. -->
             <table class="table table-sm table-borderless o_main_table o_dcasa_condiciones_muebles" name="dcasa_condiciones_muebles"

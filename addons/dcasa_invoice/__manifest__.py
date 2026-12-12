@@ -38,9 +38,9 @@ no se corta y la letra de la marca (Poppins, TTF de dcasa_base).
   cotización y la nota de entrega solo si la empresa enciende «Mostrar el código QR…» (apagado, salen exactamente
   como siempre). El equipo lo escanea y se abre ese documento en el sistema, si tiene permiso para verlo.
 * «Mostrar el código público de los productos…» (apagado de fábrica): la columna «Código» de la factura, la cotización
-  y la nota de entrega muestra DC-K7M4PX en lugar de la referencia del proveedor.
+  y la nota de entrega muestra MP-K7M4PX en lugar de la referencia del proveedor.
 """,
-    'version': '19.0.2.6.0',
+    'version': '19.0.2.7.0',
     'category': 'Accounting/Accounting',
     'author': "Tommalo",
     'website': 'https://tommalo.example',

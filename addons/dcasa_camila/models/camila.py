@@ -700,7 +700,7 @@ class DcasaCamila(models.AbstractModel):
 
     @api.model
     def _con_utm(self, url, campana):
-        """El enlace a la web con UTM (``utm_source=correo``, ``utm_medium=email``, ``utm_campaign=DCN-0007``): Odoo
+        """El enlace a la web con UTM (``utm_source=correo``, ``utm_medium=email``, ``utm_campaign=MPN-0007``): Odoo
         guarda la campaña en el pedido de la web (``campaign_id``) y así se cuentan sus ventas."""
         if not url:
             return ''

@@ -108,7 +108,7 @@ class TestLaFichaEnUnaConsulta(FichaCase):
     def test_dice_si_es_socio_del_programa(self):
         self.assertFalse(self.ficha()['cliente']['es_socio_del_programa'])
         # Con código pero sin PIN todavía es un cliente que no reclamó su cuenta.
-        self.partner.sudo().write({'dcasa_socio_codigo': 'DCA000601'})
+        self.partner.sudo().write({'dcasa_socio_codigo': 'MID000601'})
         self.assertFalse(self.ficha()['cliente']['es_socio_del_programa'])
         # Con su PIN entró al programa: es socio.
         self.partner.sudo().write({'dcasa_pin_hash': 'x', 'dcasa_pin_cambiado_en': fields.Datetime.now()})

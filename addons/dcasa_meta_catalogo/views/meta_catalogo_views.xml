@@ -74,7 +74,7 @@
                         (sin ITBMS, como se ve en la web). Cada medida o color de un producto cuenta como una línea.
                         Para armar un grupo de productos en Meta (Catálogo › Conjuntos de productos) usa las etiquetas
                         personalizadas: 0 = categoría, 1 = campaña, 2 = existencias (disponible, pocas, agotado),
-                        3 = franja de precio, 4 = código DC del producto.
+                        3 = franja de precio, 4 = código MP del producto.
                     </p>
                 </sheet>
                 <chatter/>

@@ -17,7 +17,7 @@ const TOKEN_ODOO = "token-de-odoo-0123456789abcdef";
 const SID = "AAECAwQFBgcICQoLDA0ODw";
 const ORIGEN = "https://tommalo.example";
 
-const DIFUSOR = { producto_id: 456, plantilla_id: 123, codigo: "DC-K7M4PX", nombre: "Difusor de prueba", precio: 278, precio_texto: "$278.00 + ITBMS", mas_itbms: true, disponibilidad: "disponible", url: "https://tommalo.example/shop/colchon-123", ruta: "/shop/colchon-123", foto: null, imagen: "/web/image/product.template/123/image_512", agregable: true, categorias: ["Difusores"] };
+const DIFUSOR = { producto_id: 456, plantilla_id: 123, codigo: "MP-K7M4PX", nombre: "Difusor de prueba", precio: 278, precio_texto: "$278.00 + ITBMS", mas_itbms: true, disponibilidad: "disponible", url: "https://tommalo.example/shop/colchon-123", ruta: "/shop/colchon-123", foto: null, imagen: "/web/image/product.template/123/image_512", agregable: true, categorias: ["Difusores"] };
 
 type BloqueClaude = { type: "text"; text: string } | { type: "tool_use"; id: string; name: string; input: unknown };
 let claude: (cuerpo: any, n: number) => BloqueClaude[];

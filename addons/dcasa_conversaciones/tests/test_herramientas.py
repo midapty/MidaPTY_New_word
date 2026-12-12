@@ -324,7 +324,7 @@ class TestLoQueSeVendeSinPublicar(HerramientasCase):
 
     def test_un_codigo_que_no_aparece_no_es_no_lo_manejamos(self):
         """Puede venir mal copiado de una foto: se pide el nombre o una foto, no se niega."""
-        for consulta in ('DC-BCDFGH', 'ZZ-NOEXISTE-99', 'zq0934xx'):
+        for consulta in ('MP-BCDFGH', 'ZZ-NOEXISTE-99', 'zq0934xx'):
             with self.subTest(consulta=consulta):
                 datos = self.salida('buscar_productos', {'consulta': consulta})
                 self.assertEqual((datos['encontrados'], datos['estado']), (0, 'busca_de_nuevo'))
@@ -361,7 +361,7 @@ class TestLoQueSeVendeSinPublicar(HerramientasCase):
 
 @tagged('post_install', '-at_install')
 class TestCodigoPublicoEnJuan(HerramientasCase):
-    """El cliente conoce el código público (DC-K7M4PX); la referencia del proveedor no sale en lo que Juan dice."""
+    """El cliente conoce el código público (MP-K7M4PX); la referencia del proveedor no sale en lo que Juan dice."""
 
     def test_buscar_por_el_codigo_publico_aunque_lo_escriba_distinto(self):
         codigo = self.lampara.dcasa_codigo_publico
@@ -402,8 +402,8 @@ class TestCodigoPublicoEnJuan(HerramientasCase):
         self.assertEqual(ficha['estado'], 'hay_sin_publicar')
         self.assertNotIn('Borrador', json.dumps(ficha, ensure_ascii=False))
         self.assertFalse({'nombre', 'precio', 'precio_texto', 'disponibilidad', 'galeria'} & set(ficha))
-        inexistente = self.error('ver_producto', {'codigo': 'DC-BCDFGH'})
-        self.assertIn('No encuentro el código «DC-BCDFGH»', inexistente)
+        inexistente = self.error('ver_producto', {'codigo': 'MP-BCDFGH'})
+        self.assertIn('No encuentro el código «MP-BCDFGH»', inexistente)
         self.assertIn('una vendedora se lo confirma', inexistente)
         busqueda = self.salida('buscar_productos', {'consulta': codigo})
         self.assertEqual((busqueda['encontrados'], busqueda['estado']), (0, 'hay_sin_publicar'))

@@ -214,7 +214,7 @@ describe("lo que se vende sin estar publicado no se niega (incidente del 2026-11
     expect(haySinPublicarEn("cotizar", { creada: false, motivo: "producto_no_encontrado", mensaje: "…" })).toBe(false);
     expect(haySinPublicarEn("ver_producto", { estado: "hay_sin_publicar" })).toBe(true);
     // Con productos publicados y otros sin publicar, el aviso `sin_publicar` también respalda («otros modelos, una vendedora»).
-    expect(haySinPublicarEn("buscar_productos", { productos: [{ codigo: "DC-1" }], sin_publicar: { cuantos: 2, categorias: [] } })).toBe(true);
+    expect(haySinPublicarEn("buscar_productos", { productos: [{ codigo: "MP-1" }], sin_publicar: { cuantos: 2, categorias: [] } })).toBe(true);
     expect(haySinPublicarEn("buscar_productos", { productos: [], estado: "no_lo_manejamos" })).toBe(false);
     expect(haySinPublicarEn("buscar_conocimiento", { estado: "hay_sin_publicar" })).toBe(false);
   });

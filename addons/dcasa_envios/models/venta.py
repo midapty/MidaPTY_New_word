@@ -159,7 +159,7 @@ class SaleOrderLine(models.Model):
 
     def _dcasa_es_retiro(self):
         """La línea de «Retiro en tienda» que pone «Agregar envío»: de envío (``is_delivery``), en $0 y con un método de
-        entrega que no es el de domicilio. (El de retiro y el de domicilio usan el mismo producto, DCASA-ENTREGA.)"""
+        entrega que no es el de domicilio. (El de retiro y el de domicilio usan el mismo producto, MID-ENTREGA.)"""
         self.ensure_one()
         transportista = self.order_id.carrier_id
         return bool(self.is_delivery and not self.price_unit and transportista

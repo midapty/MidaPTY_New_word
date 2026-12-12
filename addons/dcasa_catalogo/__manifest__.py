@@ -26,7 +26,7 @@ Carga el catálogo del negocio en Odoo: el mismo producto para el inventario, la
 * Existencias por variante (dcasa_existencias_variantes): lo que hay de cada medida o color, lo mismo que suma el
   Stock, para el interruptor «Existencias: Por variante» de la lista de Productos (dcasa_interfaz). Se lee para toda
   la página de una vez y solo lo lee el personal.
-* Código público (DC-K7M4PX) a la vista en la ficha del producto, columna opcional en la lista y buscable en
+* Código público (MP-K7M4PX) a la vista en la ficha del producto, columna opcional en la lista y buscable en
   Productos y en las cotizaciones (el campo y el sorteo viven en dcasa_base).
 * Combos que se arman en la venta (una pieza base + una pieza que la acompaña): botón «Armar combo» en la
   cotización; cada pieza puede tener su «Precio en combo» por medida, que pone Gerencia en Ventas › Productos ›

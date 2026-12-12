@@ -157,7 +157,7 @@ class StockMove(models.Model):
         self.ensure_one()
         producto = self.product_id
         # La descripción trae el nombre con la referencia del proveedor («[IM-2001] …», si se guardó así) o con el
-        # código público («[DC-K7M4PX] …», si se calculó ahora): se quita lo que haya y después el nombre repetido.
+        # código público («[MP-K7M4PX] …», si se calculó ahora): se quita lo que haya y después el nombre repetido.
         descripcion = lineas.quitar_referencia_delante(self.description_picking, producto.default_code)
         descripcion = lineas.quitar_referencia_delante(descripcion, producto.dcasa_codigo_publico)
         nombre = producto.name or ''

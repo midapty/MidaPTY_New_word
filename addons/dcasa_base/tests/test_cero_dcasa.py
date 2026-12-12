@@ -29,9 +29,8 @@ _D = 'D'
 # por eso no puede ir pegado a una letra, un guion bajo, una barra o un punto por delante.
 AJENO = re.compile(
     r"(?<![\w/.-])" + _D + r"['’´`&#;39]{0,6}\s?casa(?:pty)?(?!\w)|baby\s?caleb|babycaleb", re.IGNORECASE)
-# PENDIENTE (paquete de la factura): el código interno del producto «Flete» sale impreso en la factura con el nombre del
-# molde. Esta prueba lo deja pasar SOLO mientras ese paquete no lo renombre; al renombrarlo, borrar esta línea.
-PENDIENTES = ('DCASA-FLETE',)
+# Lista de excepciones temporales (vacía: el código interno del flete ya no lleva el nombre del molde).
+PENDIENTES = ()
 ATRIBUTOS_VISIBLES = ('alt', 'title', 'content', 'placeholder', 'aria-label', 'value', 'href')
 
 

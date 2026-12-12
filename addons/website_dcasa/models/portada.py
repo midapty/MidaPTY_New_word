@@ -36,7 +36,7 @@ _MEMO = '_dcasa_hero_carrusel'
 SEGUNDOS_HERO_FABRICA = 3.0
 SEGUNDOS_HERO_MINIMO = 2.0
 SEGUNDOS_HERO_MAXIMO = 15.0
-# Productos con que nace el carrusel, por su código público («DC-…», el que sale en la ficha), en este orden. Vacío
+# Productos con que nace el carrusel, por su código público («MP-…», el que sale en la ficha), en este orden. Vacío
 # en la base de Tommalo: Gerencia elige y ordena los suyos en Sitio web › Carrusel de la portada. Nace UNA sola vez
 # (``_dcasa_sembrar``); lo que no exista en la base se salta.
 CARRUSEL_INICIAL = ()

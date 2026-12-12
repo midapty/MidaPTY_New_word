@@ -346,14 +346,14 @@ class TestRevision2Baja(Revision2Comun):
 
     def test_vino_del_correo_no_se_escribe_a_mano(self):
         orden = self.env['sale.order'].with_user(self.vendedora).create(
-            {'partner_id': self.beto.id, 'dcasa_camila_correo': 'DCN-0999 · Inventado'})
+            {'partner_id': self.beto.id, 'dcasa_camila_correo': 'MPN-0999 · Inventado'})
         self.assertFalse(orden.dcasa_camila_correo)
-        orden.with_user(self.vendedora).write({'dcasa_camila_correo': 'DCN-0998 · Otro'})
+        orden.with_user(self.vendedora).write({'dcasa_camila_correo': 'MPN-0998 · Otro'})
         self.assertFalse(orden.dcasa_camila_correo)
         orden.with_user(self.vendedora).with_context(dcasa_camila_marcar_correo=True).write(
-            {'dcasa_camila_correo': 'DCN-0997 · Con contexto'})
+            {'dcasa_camila_correo': 'MPN-0997 · Con contexto'})
         self.assertFalse(orden.dcasa_camila_correo, 'Un contexto que llega por RPC tampoco sirve')
-        orden.sudo().write({'dcasa_camila_correo': 'DCN-0996 · Con sudo'})
+        orden.sudo().write({'dcasa_camila_correo': 'MPN-0996 · Con sudo'})
         self.assertFalse(orden.dcasa_camila_correo, 'Solo lo escribe Camila')
 
     def test_la_revision_de_marca_atrapa_lo_que_dejaba_pasar(self):

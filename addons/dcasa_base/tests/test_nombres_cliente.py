@@ -40,7 +40,7 @@ class TestNombreParaCliente(TransactionCase):
         self.assertNombres([
             ('CAMA DR-1024', 'Cama DR-1024'),
             ('JUEGO DE SALA 4/6 Y 3/4', 'Juego de Sala 4/6 y 3/4'),
-            ('[DC-K7M4PX] COLCHÓN KING', '[DC-K7M4PX] Colchón King'),
+            ('[MP-K7M4PX] COLCHÓN KING', '[MP-K7M4PX] Colchón King'),
             ('[ABC] COLCHÓN', '[ABC] Colchón'),
             ('SOFÁ 3 PUESTOS 2X', 'Sofá 3 Puestos 2X'),
             ('A/C TV-LED', 'A/C TV-LED'),   # cortas con guion o barra: parecen código

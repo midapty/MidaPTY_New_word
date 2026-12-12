@@ -149,7 +149,7 @@ export class DcasaEscaner extends Component {
         }
         return this.state.asig?.paso === "confirmar"
             ? "Enter para asignar, o escanea otra etiqueta"
-            : "Etiqueta (por ejemplo DC0001)";
+            : "Etiqueta (por ejemplo MP0001)";
     }
 
     async escanear() {

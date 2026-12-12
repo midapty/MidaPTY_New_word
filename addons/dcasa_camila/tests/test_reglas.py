@@ -80,14 +80,14 @@ class TestRevisionDeMarca(BaseCase):
 class TestMarcaYTope(BaseCase):
 
     def test_la_marca_de_la_campana_va_y_vuelve(self):
-        self.assertEqual(R.marca(7), 'DCN-0007')
+        self.assertEqual(R.marca(7), 'MPN-0007')
         texto = R.texto_whatsapp(7, 'Tienda de Prueba')
-        self.assertEqual(texto, 'Hola, vi el correo de novedades de Tienda de Prueba y me interesa (DCN-0007)',
+        self.assertEqual(texto, 'Hola, vi el correo de novedades de Tienda de Prueba y me interesa (MPN-0007)',
                          'Que suene a persona (decisión de la dueña, etapa 2), con el nombre de la empresa de Ajustes')
-        self.assertEqual(R.texto_whatsapp(7), 'Hola, vi el correo de novedades y me interesa (DCN-0007)')
+        self.assertEqual(R.texto_whatsapp(7), 'Hola, vi el correo de novedades y me interesa (MPN-0007)')
         self.assertEqual(R.campana_de_la_marca(R.texto_whatsapp(7)), 7, 'Odoo la reconoce solo por la marca')
         self.assertEqual(R.campana_de_la_marca(texto), 7)
-        self.assertEqual(R.campana_de_la_marca('hola, ref dcn 12 por favor'), 12)
+        self.assertEqual(R.campana_de_la_marca('hola, ref mpn 12 por favor'), 12)
         self.assertIsNone(R.campana_de_la_marca('Hola, quiero la lámpara de 2 plazas'))
         self.assertIsNone(R.campana_de_la_marca(''))
 

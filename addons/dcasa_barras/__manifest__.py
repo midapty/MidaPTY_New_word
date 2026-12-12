@@ -13,7 +13,7 @@ Odoo Community:
   de su empaque. Tolera guiones y mayúsculas distintos según el teclado del lector.
 * Inventario › Configuración › Códigos de barras: llena el código de barras de los productos que no tienen, a partir
   de su referencia interna. Nunca pisa uno que ya existe, avisa lo repetido y se puede deshacer.
-* Escáner › Asignar: etiquetas numeradas de un rollo (DC0001, DC0002…): se escanea la etiqueta, se elige el producto y
+* Escáner › Asignar: etiquetas numeradas de un rollo (MP0001, MP0002…): se escanea la etiqueta, se elige el producto y
   ese número queda como su código de barras. Se puede pasar a otro producto, reemplazar o quitar; el número viejo queda
   retirado y avisa si alguien lo escanea. Cada cambio queda en el historial. Solo Gerencia.
 * El código QR de uso interno de un documento (factura, cotización, pedido de compra, entrega; ver dcasa_invoice): al

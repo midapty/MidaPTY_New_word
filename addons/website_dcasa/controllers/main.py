@@ -180,7 +180,7 @@ class DcasaTienda(http.Controller):
 
     @http.route('/codigo/<string:codigo>', type='http', auth='public', website=True, sitemap=False)
     def producto_por_codigo(self, codigo, **kwargs):
-        """Lo que abre el QR de un producto: ``/codigo/DC-K7M4PX`` lleva a su ficha en la tienda.
+        """Lo que abre el QR de un producto: ``/codigo/MP-K7M4PX`` lleva a su ficha en la tienda.
 
         Solo productos publicados. Un código que no existe, que se regeneró o de un producto que no está en la
         tienda lleva a la tienda, sin decir cuál de los tres es. Solo redirige a una dirección propia."""

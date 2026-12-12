@@ -103,7 +103,7 @@ class TestQrDocumentos(DocumentosDePrueba):
         }
         for texto, esperado in validas.items():
             self.assertEqual(documento.leer_url(texto), esperado, texto)
-        for texto in ('', 'DC0001', 'DC-K7M4PX', 'ZZT-LAMPARA-1', '7501234567890', f'{BASE}/doc/',
+        for texto in ('', 'MP0001', 'MP-K7M4PX', 'ZZT-LAMPARA-1', '7501234567890', f'{BASE}/doc/',
                       f'{BASE}/doc/FAC', f'{BASE}/doc/FAC/', f'{BASE}/doc/XXX/S00007',
                       f'{BASE}/otra/ruta/FAC/S00007', 'una frase /doc/FAC/INV/1',
                       f'{BASE}/doc/FAC/' + 'X' * 100, f'{BASE}/' + 'a' * 500, None, 7, ['x']):
@@ -115,7 +115,7 @@ class TestQrDocumentos(DocumentosDePrueba):
         self.assertEqual(tolerante('httpsÑ--erp.example.com-dcasa-doc-FAC-INV-2026-00001'), ('FAC', 'INV202600001'))
         self.assertEqual(tolerante('https://erp.example.com/doc/ent/wh/out/00005'), ('ENT', 'WHOUT00005'))
         self.assertEqual(tolerante('httpsÑ--x.co-DCASA_DOC_COT_S00007'), ('COT', 'S00007'))
-        for texto in ('', 'DC0001', 'tommalo.example', 'dcasa doc', 'httpsÑ--x.co-dcasa-doc-XXX-S00007',
+        for texto in ('', 'MP0001', 'tommalo.example', 'dcasa doc', 'httpsÑ--x.co-dcasa-doc-XXX-S00007',
                       'httpsÑ--x.co-dcasa-doc-FAC-', 'dcasa-doc-FAC-' + 'A' * 100, None, 3):
             self.assertIsNone(tolerante(texto), texto)
 

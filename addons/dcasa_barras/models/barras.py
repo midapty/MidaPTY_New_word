@@ -111,19 +111,19 @@ class DcasaBarras(models.AbstractModel):
                 'documento': encontrado}
 
     def _productos_por_codigo(self, codigo):
-        """(productos, cómo se encontró): código de barras, código público (DC-K7M4PX), referencia, código de
+        """(productos, cómo se encontró): código de barras, código público (MP-K7M4PX), referencia, código de
         empaque o parecido sin símbolos."""
         Producto = self.env['product.product']
         escapado = codigo.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
         publico = normalizar_codigo_publico(codigo)   # con o sin guion y en minúsculas, como lo escriba el lector
         intentos = [
             ('codigo_de_barras', [('barcode', '=', codigo)]),
-            # Las etiquetas se guardan en mayúsculas; un lector con las mayúsculas invertidas escribe «dc0001».
+            # Las etiquetas se guardan en mayúsculas; un lector con las mayúsculas invertidas escribe «mp0001».
             ('codigo_de_barras', [('barcode', '=ilike', escapado)]),
         ]
         if publico:
             # El código que ve el cliente es del producto: lo comparten todas sus medidas y colores, por eso pueden
-            # salir «varios» para elegir. Nunca se confunde con una etiqueta del rollo (DC0001…): lleva guion, 6
+            # salir «varios» para elegir. Nunca se confunde con una etiqueta del rollo (MP0001…): lleva guion, 6
             # símbolos y al menos una letra.
             intentos.append(('codigo_publico', [('dcasa_codigo_publico', '=', publico)]))
         intentos += [

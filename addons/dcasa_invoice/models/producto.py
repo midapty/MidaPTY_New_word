@@ -1,4 +1,4 @@
-"""El código público (DC-K7M4PX) en lugar de la referencia del proveedor, en lo que ve el cliente.
+"""El código público (MP-K7M4PX) en lugar de la referencia del proveedor, en lo que ve el cliente.
 
 Solo cuando la empresa enciende «Mostrar el código público de los productos…» (res.company); apagado, NADA de esto
 actúa y Odoo se comporta exactamente como siempre. La referencia interna (``default_code``, la del proveedor) sigue
@@ -10,7 +10,7 @@ Dos caminos:
   (``display_default_code=False``, la manera estándar de Odoo). Lo ya guardado no se reescribe: al imprimir se limpia
   igual (``lineas.codigo_y_descripcion``).
 * Un documento que imprime el nombre del producto tal cual (la nota de entrega): su ``o`` se arma con
-  ``dcasa_codigo_publico=True`` y el nombre sale «[DC-K7M4PX] Jabón…» (ver ``stock.picking._dcasa_para_imprimir``).
+  ``dcasa_codigo_publico=True`` y el nombre sale «[MP-K7M4PX] Jabón…» (ver ``stock.picking._dcasa_para_imprimir``).
 """
 from odoo import api, models
 
@@ -22,7 +22,7 @@ class ProductProduct(models.Model):
 
     @api.depends_context(CLAVE_CONTEXTO)
     def _compute_display_name(self):
-        """Con ``dcasa_codigo_publico`` en el contexto: «[DC-K7M4PX] Nombre» (y sin código público, solo «Nombre»).
+        """Con ``dcasa_codigo_publico`` en el contexto: «[MP-K7M4PX] Nombre» (y sin código público, solo «Nombre»).
 
         El contexto trae también ``display_default_code=False``: Odoo arma el nombre sin la referencia del proveedor y
         aquí solo se le antepone el código público.

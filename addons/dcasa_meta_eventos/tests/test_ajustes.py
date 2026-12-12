@@ -133,7 +133,7 @@ class TestEventoDePrueba(MetaCase):
         self.assertRegex(evento['event_id'], r'^prueba-[0-9a-f-]{36}$')
         self.assertTrue(evento['event_source_url'].endswith('/'))
         self.assertEqual(set(evento['user_data']), {'client_user_agent', 'external_id'})
-        self.assertEqual(evento['user_data']['client_user_agent'], 'DCASA-prueba')
+        self.assertEqual(evento['user_data']['client_user_agent'], 'MID-prueba')
         self.assertNotIn('custom_data', evento)
         # Muestra el resultado y el rastreo de Meta, sin el token.
         mensaje = accion['params']['message']

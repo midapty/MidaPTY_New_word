@@ -88,7 +88,7 @@ class BrianHerramientasJuanCotizacion(models.AbstractModel):
         if not codigo:
             raise BrianError('A cada línea le hace falta el «codigo» del producto (el que devolvió buscar_productos).')
         Variante = self.env['product.product'].sudo()
-        # El código que conoce el cliente es el público (DC-K7M4PX), del producto; la medida o el color va en «opcion».
+        # El código que conoce el cliente es el público (MP-K7M4PX), del producto; la medida o el color va en «opcion».
         publico = normalizar_codigo_publico(codigo)
         plantilla = publicadas.filtered(lambda p: p.dcasa_codigo_publico == publico)[:1] if publico \
             else publicadas.browse()

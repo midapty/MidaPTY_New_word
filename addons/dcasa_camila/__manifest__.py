@@ -27,7 +27,7 @@ Camila (decisiones de la dueña, 2026-11-06; docs/CAMILA.md):
   reglas de ``puntos.json``; a quien le falta un dato no le llega. Públicos nuevos: socios con puntos y socios con
   puntos para un premio. Brian: ``preparar_correo_libre`` (deja un borrador; nunca envía).
 """,
-    'version': '19.0.3.0.0',
+    'version': '19.0.3.1.0',
     'category': 'Marketing',
     'author': "Tommalo",
     'website': 'https://tommalo.example',

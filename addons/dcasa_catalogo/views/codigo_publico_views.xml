@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Código público (DC-K7M4PX): el que ve el cliente. Va junto a la referencia interna (la del proveedor),
+    <!-- Código público (MP-K7M4PX): el que ve el cliente. Va junto a la referencia interna (la del proveedor),
          siempre a la vista y sin poder editarse; solo un administrador lo regenera. -->
     <record id="product_template_form_codigo_publico" model="ir.ui.view">
         <field name="name">product.template.form.dcasa.codigo.publico</field>
@@ -33,7 +33,7 @@
         </field>
     </record>
 
-    <!-- Buscar «DC-K7M4PX» (o un pedazo, como «K7M4») en el cuadro de búsqueda de Productos. -->
+    <!-- Buscar «MP-K7M4PX» (o un pedazo, como «K7M4») en el cuadro de búsqueda de Productos. -->
     <record id="product_template_search_codigo_publico" model="ir.ui.view">
         <field name="name">product.template.search.dcasa.codigo.publico</field>
         <field name="model">product.template</field>

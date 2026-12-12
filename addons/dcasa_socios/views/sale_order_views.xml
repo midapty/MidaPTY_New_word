@@ -17,7 +17,7 @@
                 <field name="dcasa_socio_con_candado" invisible="1"/>
                 <field name="dcasa_socio_canjeable" invisible="not dcasa_socio_con_candado"/>
                 <field name="dcasa_padrino_fijo" invisible="1"/>
-                <field name="dcasa_referido_por_id" placeholder="Código DCA… o nombre de quien lo invitó"
+                <field name="dcasa_referido_por_id" placeholder="Código MID… o nombre de quien lo invitó"
                        options="{'no_create': True}" readonly="dcasa_padrino_fijo or state in ('sale', 'cancel')"/>
             </field>
         </field>

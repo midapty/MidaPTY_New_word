@@ -73,7 +73,7 @@ class TestClavesYFormas(BaseCase):
         self.assertLessEqual(len(api.limpiar('x' * 1000)), api.LARGO_TEXTO)
 
     def test_orden_valida(self):
-        for buena in (ORDEN, 'S00012-1-abcdef12', 'DC-3fa9c2e1', 'A' * 64):
+        for buena in (ORDEN, 'S00012-1-abcdef12', 'MP-3fa9c2e1', 'A' * 64):
             self.assertEqual(api.orden_valida(buena), buena)
         for mala in (None, 123, '', 'corta', '-empieza-mal-123', 'con espacio 123456', "x'; DROP TABLE x;--", 'a' * 65,
                      'á' * 8, 'S00012/1/3fa9', ['S00012-1-3fa9c2e1']):

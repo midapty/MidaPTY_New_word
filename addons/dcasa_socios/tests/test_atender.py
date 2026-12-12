@@ -235,7 +235,7 @@ class TestAtenderSocio(SociosCommon):
         nueva = self.Partner.browse(ficha['id'])
         self.assertEqual(nueva.name.upper(), 'NURIA NUEVA SOTO')
         self.assertEqual((nueva.dcasa_celular, ficha['en_programa'], ficha['tiene_pin']), ('63002020', True, False))
-        self.assertTrue(nueva.dcasa_socio_codigo.startswith('DCA'))
+        self.assertTrue(nueva.dcasa_socio_codigo.startswith('MID'))
         self.assertIn('creó la ficha y la afilió', self.notas(nueva)[-1].body)
         self.assertEqual(self.notas(nueva)[-1].author_id, self.vendedora.partner_id)
         for nombre, celular, dice in (('', '6300-2021', 'nombre y el apellido'), ('Ana', '123', 'no parece de Panamá'),

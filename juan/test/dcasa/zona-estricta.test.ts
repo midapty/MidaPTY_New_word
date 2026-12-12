@@ -382,7 +382,7 @@ describe("las funciones de las reglas estrictas", () => {
 
   it("datosDePagoAjenos: teléfonos y cuentas de 7 cifras o más; no montos, fechas ni códigos", () => {
     for (const t of ["6123-4567", "+507 6999 8888", "0123456789012", "507-6000-0001", "8-123-4567"]) expect(datosDePagoAjenos(t), t).not.toEqual([]);
-    for (const t of ["$1,299.00", "Son 1500 dólares", "el 2026-12-06", "S00123", "DC-K7M4PX", "160 x 200 cm", "1,234,567.89", "Te dejo 5 %"]) expect(datosDePagoAjenos(t), t).toEqual([]);
+    for (const t of ["$1,299.00", "Son 1500 dólares", "el 2026-12-06", "S00123", "MP-K7M4PX", "160 x 200 cm", "1,234,567.89", "Te dejo 5 %"]) expect(datosDePagoAjenos(t), t).toEqual([]);
     expect(datosDePagoAjenos("6000-0001", new Set(["60000001"]))).toEqual([]);
     expect(datosDePagoAjenos("+507 6000 0001", new Set(["60000001"]))).toEqual([]);
   });

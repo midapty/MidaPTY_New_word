@@ -138,8 +138,8 @@ class TestPersonas(BaseCase):
         self.assertNotEqual(R.nuevo_codigo_socio(), R.nuevo_codigo_socio())
 
     def test_codigo_se_lee_como_lo_escribe_una_persona(self):
-        self.assertEqual(R.codigo_normal(' dca-7k3 m9q '), 'DCA7K3M9Q')
-        self.assertFalse(R.es_codigo_valido('DCA7K3M90'))  # tiene un cero
+        self.assertEqual(R.codigo_normal(' mid-7k3 m9q '), 'MID7K3M9Q')
+        self.assertFalse(R.es_codigo_valido('MID7K3M90'))  # tiene un cero
         self.assertFalse(R.es_codigo_valido('XYZ7K3M9Q'))
 
     def test_pin(self):

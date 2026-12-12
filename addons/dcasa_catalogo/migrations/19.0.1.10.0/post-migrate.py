@@ -1,4 +1,4 @@
-"""Código público (DC-K7M4PX) para los productos que ya existen.
+"""Código público (MP-K7M4PX) para los productos que ya existen.
 
 Desde esta versión cada producto nuevo nace con su código (addons/dcasa_base/models/codigo_publico.py). Aquí se le da
 uno a los que ya estaban (archivados y combos incluidos). Es seguro de repetir: no toca

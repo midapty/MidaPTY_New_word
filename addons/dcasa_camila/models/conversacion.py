@@ -1,4 +1,4 @@
-"""Los chats que llegaron por una campaña: la marca («DCN-0007») en el mensaje del cliente al entrar.
+"""Los chats que llegaron por una campaña: la marca («MPN-0007») en el mensaje del cliente al entrar.
 
 * Se mira del lado de Odoo, cuando el mensaje entra a Conversaciones. Un error aquí nunca frena el mensaje: va en un
   savepoint y solo deja una línea en el registro.

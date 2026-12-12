@@ -44,7 +44,7 @@ Las redes sociales las llevan la dueña y su compañero de marketing: Camila no 
 |---|---|
 | El tope de 15 días | **Es por cliente** (por correo), no global: a una misma persona le llega como mucho un correo de campaña cada 15 días. Puede haber **varias campañas y varios borradores** a la vez, cada una con su público. El servidor lo cumple al enviar (también por RPC) y queda **registrado quién recibió qué y cuándo** (`dcasa.camila.destinatario`). |
 | A quién va | **Chips del CRM** que se combinan, con su número en vivo: todos con permiso, compraron (90 días), compraron hace más de 6 meses, cotizaron o preguntaron y no compraron, tibios y calientes del CRM, recién agregados (30 días) y de hace más de un año. Siempre cruzados con el permiso, la baja y el tope por cliente; la pantalla dice cuántos quedan fuera y por qué. |
-| Juan | **Juan sabe que el cliente viene del correo y lo usa**: el mensaje de WhatsApp ya viene escrito con naturalidad («Hola, vi el correo de novedades de <empresa> y me interesa (DCN-0007)», con el nombre de la empresa de Ajustes) y, cuando llega, Juan tiene en su contexto la campaña y sus productos (sin precios: los da Odoo). La conversación queda con la etiqueta «Vino del correo» y la cotización con «Vino del correo: DCN-0007 · asunto». |
+| Juan | **Juan sabe que el cliente viene del correo y lo usa**: el mensaje de WhatsApp ya viene escrito con naturalidad («Hola, vi el correo de novedades de <empresa> y me interesa (MPN-0007)», con el nombre de la empresa de Ajustes) y, cuando llega, Juan tiene en su contexto la campaña y sus productos (sin precios: los da Odoo). La conversación queda con la etiqueta «Vino del correo» y la cotización con «Vino del correo: MPN-0007 · asunto». |
 | Los botones del correo | **El correo puede llevar los dos botones**: «Escríbenos por WhatsApp» y «Visita nuestra tienda en línea» (a la tienda del sitio, `/shop`), o uno solo; se eligen en cada campaña. **Sin ningún botón no sale.** La regla «CTA único» de `CLAUDE.md` es del **sitio web**; para el correo la dueña decidió hoy, **2026-11-06**, que puede llevar los dos. |
 | Enlaces a la tienda | La foto y el nombre de cada producto pueden llevar a su página en la tienda (se elige). Todo enlace a la web lleva `utm_source=correo`, `utm_medium=email` y `utm_campaign=<código de la campaña>` para que Odoo cuente las visitas y ventas de la web con su seguimiento de siempre (UTM); los resultados lo muestran. |
 | Redes sociales | Al pie, **opcional** (se elige en cada campaña): solo las redes que el sitio tiene con enlace (Ajustes del sitio web › redes sociales), en pastillas planas verdes (salvia) con la letra navy. |
@@ -300,9 +300,9 @@ casilla, el botón, el enlace y los crones.
   con «enlaces a cada producto», la foto y el nombre llevan a su página de la tienda. «Precios de la tienda en línea al
   dd/mm/aaaa»; **los botones elegidos** dentro de la banda verde del final: **«Escríbenos por WhatsApp»** en pastilla
   naranja con la letra navy, con el mensaje ya escrito «Hola, vi el correo de novedades de <empresa> y me interesa
-  (DCN-0007)», y/o **«Visita nuestra tienda en línea»** en pastilla de contorno navy, a `<sitio>/shop`. Los dos son texto sobre su
+  (MPN-0007)», y/o **«Visita nuestra tienda en línea»** en pastilla de contorno navy, a `<sitio>/shop`. Los dos son texto sobre su
   color de fondo: se leen aunque no carguen las imágenes. Todo enlace a la
-  web lleva `?utm_source=correo&utm_medium=email&utm_campaign=DCN-0007` (`_con_utm`; la dirección del sitio es la de
+  web lleva `?utm_source=correo&utm_medium=email&utm_campaign=MPN-0007` (`_con_utm`; la dirección del sitio es la de
   `website.domain`, nunca escrita a mano). Al pie, si se eligió, **las redes del sitio** que tienen enlace
   (`website.social_facebook`, `social_instagram`, `social_tiktok`, `social_youtube`, `social_twitter`,
   `social_linkedin`; solo `http(s)`) en pastillas planas verdes con la letra navy (texto, sin imágenes: se ven en
@@ -389,14 +389,14 @@ cliente.
 ### 3.5 Los resultados
 
 - **Chats**: al entrar el mensaje del cliente a Conversaciones (`dcasa.conversacion._despues_de_mensaje`, del lado de
-  Odoo), si **el primer mensaje del cliente desde que salió la campaña** trae su marca «DCN-0007» (de una campaña
+  Odoo), si **el primer mensaje del cliente desde que salió la campaña** trae su marca «MPN-0007» (de una campaña
   **enviada**), ese chat cuenta **una vez** para esa campaña y la conversación queda con la etiqueta **«Vino del
   correo»** (`data/etiqueta.xml`). La conversación de un cliente es una sola, de siempre: un cliente de antes que vuelve
   por el correo cuenta; una marca escrita después de otros mensajes, no. Un error aquí nunca frena el mensaje.
 - **Ventas por el chat**: facturas **pagadas** de esos clientes con el chat en los 30 días antes de la factura (la
   misma ventana de las ventas atribuidas de Conversaciones), sin ITBMS.
 - **Ventas en la web** (etapa 2, `_ventas_web`): pedidos confirmados de la tienda en línea cuyo `campaign_id` (el UTM
-  que Odoo guarda solo cuando alguien llega con `utm_campaign=DCN-0007`) es el código de la campaña, sin ITBMS. Lo
+  que Odoo guarda solo cuando alguien llega con `utm_campaign=MPN-0007`) es el código de la campaña, sin ITBMS. Lo
   cuenta el seguimiento de siempre de Odoo; el informe de UTM de Odoo también lo ve.
 - El rol Marketing ve **cuántas** ventas; **el monto**, Gerencia y administradores.
 - **Entregados, aperturas, clics y bajas**: Resend **sí** los da por API (`GET /broadcasts/{id}/recipients?type=…`); se
@@ -489,7 +489,7 @@ los contacten; sin un correo bien escrito); nunca sus nombres ni correos.
 ### 3.9 Juan sabe que el cliente viene del correo (etapa 2)
 
 - **El mensaje ya escrito** del botón de WhatsApp: «Hola, vi el correo de novedades de <empresa> y me interesa
-  (DCN-0007)» (`reglas.texto_whatsapp`): natural para el cliente y con la marca que Odoo reconoce.
+  (MPN-0007)» (`reglas.texto_whatsapp`): natural para el cliente y con la marca que Odoo reconoce.
 - **El contexto**: cuando entra ese chat (§3.5), Odoo anota la llegada. En los 3 días siguientes, cada respuesta de
   Odoo a Juan (`/dcasa/juan/v1/mensaje` y `/estado`, `dcasa.conversacion._estado_para_worker`) lleva
   `campana_correo`: «Llegó por el correo de novedades de D'CASA «asunto», que le salió el 6 nov 2026. En ese correo
@@ -499,7 +499,7 @@ los contacten; sin un correo bien escrito); nunca sus nombres ni correos.
   interesó; no repitas el código; los precios y existencias los da la herramienta de siempre, nunca de memoria. El
   texto entra neutralizado (sin etiquetas) y recortado a 500 letras.
 - **El origen «Correo»**: la conversación queda con la etiqueta «Vino del correo» y la cotización que se crea en los
-  30 días siguientes, con **«Vino del correo: DCN-0007 · asunto»** (`sale.order.dcasa_camila_correo`, solo lectura,
+  30 días siguientes, con **«Vino del correo: MPN-0007 · asunto»** (`sale.order.dcasa_camila_correo`, solo lectura,
   con su filtro en Ventas; `models/venta.py`). No cambia el «Origen» de siempre (`dcasa_origen`: chatbot, web o
   vendedora), que dice **quién** armó la cotización; el correo dice **por dónde llegó** el cliente. Es texto, no un
   enlace a la campaña: la vendedora lo ve aunque no tenga acceso a Camila.

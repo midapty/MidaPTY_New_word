@@ -28,7 +28,7 @@ class BodegaCommon(BarrasCommon):
         cls.metodo_envio = Carrier.create({
             'name': 'Zz envío de prueba', 'product_id': servicio.id, 'delivery_type': 'fixed', 'fixed_price': 0})
         cls.flete = cls.env.ref('dcasa_invoice.product_flete', raise_if_not_found=False) or \
-            cls.env['product.product'].search([('default_code', '=', 'DCASA-FLETE')], limit=1)
+            cls.env['product.product'].search([('default_code', '=', 'MID-FLETE')], limit=1)
         cls.cliente_envio = cls.cliente('CLIENTE DE PRUEBA ENVIO', telefono='6000-0001', calle='Calle de prueba 1')
         cls.cliente_retiro = cls.cliente('CLIENTE DE PRUEBA RETIRO')
         cls.cliente_flete = cls.cliente('CLIENTE DE PRUEBA FLETE')

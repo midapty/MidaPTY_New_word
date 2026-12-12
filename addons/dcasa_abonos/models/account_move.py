@@ -43,7 +43,7 @@ class AccountMove(models.Model):
         'descripcion_cliente', 'cantidad'}].
 
         Fuera el flete y los servicios (si la factura no tiene nada más, van ellos) y las líneas en negativo (rebajas,
-        premios): no son artículos abonados. ``codigo_publico`` es el DC-… que ve el cliente; ``referencia``, la del
+        premios): no son artículos abonados. ``codigo_publico`` es el MP-… que ve el cliente; ``referencia``, la del
         proveedor (solo para la copia de la empresa); ``descripcion_cliente`` no la repite y va en formato título, como
         lee el cliente los nombres (F5); la copia de la empresa queda con el nombre guardado (MAYÚSCULAS).
         """

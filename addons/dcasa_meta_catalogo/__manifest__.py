@@ -13,7 +13,7 @@ Viene APAGADO: la dirección no entrega nada hasta que Gerencia lo enciende. Ver
   su enlace y sus fotos en JPEG. El ``id`` es el de la variante en Odoo: el mismo que usan el píxel y la Conversions
   API (dcasa_meta_eventos). Nunca la referencia del proveedor, el código de barras ni el costo.
 * Etiquetas para armar conjuntos de productos en Meta: categoría, campaña, existencias (disponible / pocas /
-  agotado), franja de precio y el código público DC del producto.
+  agotado), franja de precio y el código público MP del producto.
 * Campañas para anuncios: Gerencia crea «Navidad», la pone en varios productos a la vez desde Productos y en Meta arma
   el conjunto con «Etiqueta personalizada 1 es igual a navidad».
 * El CSV se guarda y solo se vuelve a armar si cambió algo (o pasó un día). El feed de Google de Odoo (``/gmc.xml``)

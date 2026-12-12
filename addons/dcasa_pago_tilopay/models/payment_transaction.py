@@ -221,7 +221,7 @@ class PaymentTransaction(models.Model):
         self.ensure_one()
         base = re.sub(r'[^A-Za-z0-9-]', '', self.reference or '')[:24].strip('-')
         for _intento in range(10):
-            orden = f'{base or "DC"}-{secrets.token_hex(4)}'
+            orden = f'{base or "MP"}-{secrets.token_hex(4)}'
             if api_tilopay.orden_valida(orden) and not self.sudo().search_count(
                     [('dcasa_tilopay_orden', '=', orden)], limit=1):
                 break
