@@ -369,6 +369,24 @@ $pago-alto-campo: 48px;
     .o_dcasa_pago_marca { height: 2rem; }
     .o_dcasa_pago_seguro, .o_dcasa_pago_volver { font-size: .875rem; }
 }
+// Hasta 459 px (los celulares de verdad): el enlace «Seguir comprando» / «Volver al carrito» es el que cede: se recorta con
+// puntos suspensivos y «Pago seguro» se achica; antes sumaban más que la pantalla y la página se ensanchaba (419 px en
+// /shop/payment y 440 px en /shop/confirmation a 390 px de pantalla).
+@media (max-width: 459.98px) {
+    .o_dcasa_pago_cabecera_in { gap: .5rem; }
+    // «Pago seguro» queda como candado (el texto sigue para lectores de pantalla): así «Volver al carrito» cabe entero.
+    .o_dcasa_pago_seguro { flex: 0 0 auto; }
+    .o_dcasa_pago_seguro_txt {
+        position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+        clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    .o_dcasa_pago_volver {
+        flex: 0 1 auto;
+        min-width: 0;
+        font-size: .8125rem;
+        > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    }
+}
 @media (max-width: 379.98px) {
     .o_dcasa_pago_cabecera_in { gap: .375rem; padding-inline: 1rem; }
     .o_dcasa_pago_marca { height: 1.75rem; }

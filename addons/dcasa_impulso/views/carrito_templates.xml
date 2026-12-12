@@ -91,7 +91,9 @@
         </xpath>
     </template>
     <template id="impulso_confirmacion" inherit_id="website_sale.confirmation" name="Impulso: oferta al confirmar">
-        <xpath expr="//a[@href='/shop/print']/preceding-sibling::h3[1]" position="after">
+        <!-- Después del bloque «Pedido S000xx», nunca dentro de la fila del título (ahí se montaba sobre «¡Gracias por tu
+             compra!» en el celular). -->
+        <xpath expr="//div[@id='order_name']" position="after">
             <t t-call="dcasa_impulso.impulso_franja_turno"/>
         </xpath>
     </template>
