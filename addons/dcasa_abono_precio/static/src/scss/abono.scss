@@ -106,6 +106,12 @@
         }
     }
 
+    // Las condiciones del abono solo se ven cuando está elegido el abono (sin JavaScript también: depende solo del
+    // botón de opción marcado). Con «Pagar todo hoy» no estorban.
+    .o_dcasa_abono_selector:not(:has(input[name=forma][value=abono]:checked)) .o_dcasa_abono_condiciones {
+        display: none;
+    }
+
     .o_dcasa_abono_aviso {
         margin-bottom: .75rem;
     }
