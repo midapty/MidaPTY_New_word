@@ -1,4 +1,4 @@
-"""``dcasa.correo``: la configuración y las piezas que comparten todos los correos de Tommalo.
+"""``dcasa.correo``: la configuración y las piezas que comparten todos los correos de la tienda.
 
 Modelo abstracto SIN ACL y con todos sus métodos privados: por RPC no se llama ninguno (S-09).
 
@@ -13,6 +13,7 @@ from functools import lru_cache
 from markupsafe import Markup
 
 from odoo import api, fields, models
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.exceptions import UserError
 from odoo.tools import email_normalize, format_amount, format_date, str2bool
 from odoo.tools.mail import single_email_re
@@ -33,15 +34,21 @@ P_BIENVENIDA = 'dcasa_correo.bienvenida'
 P_BIENVENIDA_DESDE = 'dcasa_correo.bienvenida_desde'
 P_RECORDATORIO = 'dcasa_correo.recordatorio_abono'
 
-# Tommalo: sale de ventas@tommalo.example con su nombre y, si la clienta contesta,
-# la respuesta llega a clientes@tommalo.example. El remitente tiene que ser del dominio verificado en Resend: hasta que
-# tommalo.example lo esté, Resend rechaza el envío y Ajustes lo dice con sus palabras (docs/TOMMALO.md › «Correo»).
+# El negocio: sale de ventas@midapty.example con su nombre y, si la clienta contesta,
+# la respuesta llega a clientes@midapty.example. El remitente tiene que ser del dominio verificado en Resend: hasta que
+# midapty.example lo esté, Resend rechaza el envío y Ajustes lo dice con sus palabras (docs/MIDAPTY.md › «Correo»).
 # Las dos se cambian en Ajustes › Correo a clientes; si el remitente queda vacío no sale ningún correo (``_estado``).
-REMITENTE = 'ventas@tommalo.example'
-NOMBRE = 'Tommalo'
-RESPONDER_A = 'clientes@tommalo.example'
+REMITENTE = 'ventas@midapty.example'
+RESPONDER_A = 'clientes@midapty.example'
 
-TEXTO_WHATSAPP = 'Hola Tommalo, te escribo por el correo que me mandaron.'
+
+
+def texto_whatsapp(env):
+    """Lo que trae escrito el botón de WhatsApp de un correo: saluda al negocio con su nombre (empresa o sitio)."""
+    nombre = nombre_del_negocio(env)
+    if nombre:
+        return f'Hola {nombre}, te escribo por el correo que me mandaron.'
+    return 'Hola, te escribo por el correo que me mandaron.'
 
 
 @lru_cache(maxsize=20_000)
@@ -80,7 +87,7 @@ def centavos(monto):
 
 class DcasaCorreo(models.AbstractModel):
     _name = 'dcasa.correo'
-    _description = "Correo a clientes de Tommalo (Resend)"
+    _description = "Correo a clientes de la tienda (Resend)"
 
     # ------------------------------------------------------------------
     # Configuración
@@ -108,7 +115,7 @@ class DcasaCorreo(models.AbstractModel):
         return {
             'hay_clave': self._hay_clave(),
             'remitente': (ICP.get_param(P_REMITENTE) or REMITENTE).strip(),
-            'nombre': (ICP.get_param(P_NOMBRE) or NOMBRE).strip(),
+            'nombre': (ICP.get_param(P_NOMBRE) or nombre_del_negocio(self.env)).strip(),
             'responder_a': (ICP.get_param(P_RESPONDER_A) or RESPONDER_A).strip(),
             'enviar_a_clientes': str2bool(ICP.get_param(P_A_CLIENTES) or 'False', False),
             # Al instalar se dejan en True (post_init_hook); apagadas, Odoo borra el parámetro.
@@ -222,7 +229,7 @@ class DcasaCorreo(models.AbstractModel):
     def _whatsapp(self, texto=None):
         """El enlace de «Escríbenos por WhatsApp» (el número que la dueña puso en el sitio), siempre absoluto."""
         website = self.env['website'].sudo().search([], order='sequence, id', limit=1)
-        url = website._dcasa_whatsapp_url(texto or TEXTO_WHATSAPP) if website else ''
+        url = website._dcasa_whatsapp_url(texto or texto_whatsapp(self.env)) if website else ''
         if url.startswith('/'):
             url = self._base() + url
         return url
@@ -247,7 +254,7 @@ class DcasaCorreo(models.AbstractModel):
             return self.env._('¡Te damos la bienvenida!')
         if modelo == 'res.users':
             return self.env._('Correo de prueba')
-        return self.env.company.name or NOMBRE
+        return nombre_del_negocio(self.env)
 
     @api.model
     def _boton(self, registro):
@@ -299,7 +306,7 @@ class DcasaCorreo(models.AbstractModel):
 
     @api.model
     def _postear(self, registro, plantilla, destino, adjuntos=(), tipo='factura', titular=None):
-        """Arma el correo con la plantilla y lo deja en el chatter del registro, con el layout Tommalo.
+        """Arma el correo con la plantilla y lo deja en el chatter del registro, con el layout la tienda.
 
         Nunca manda en el momento (``mail_notify_force_send=False``): queda en la cola de Odoo, que dispara el cron.
         Solo le escribe a ``destino`` (no a los seguidores) y no crea ``access_token`` en el documento.
@@ -442,7 +449,7 @@ class DcasaCorreo(models.AbstractModel):
                 usuario, mensaje, company),
         }, minimal_qcontext=True, raise_if_not_found=False)
         correo = self.env['mail.mail'].sudo().create({
-            'subject': valores.get('subject') or self.env._('Correo de prueba de %s', company.name or NOMBRE),
+            'subject': valores.get('subject') or self.env._('Correo de prueba de %s', nombre_del_negocio(self.env)),
             'body_html': cuerpo,
             'email_to': formataddr((usuario.name or '', destino)),
             'email_from': self._remitente_formateado(),

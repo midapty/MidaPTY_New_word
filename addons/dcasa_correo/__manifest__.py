@@ -1,7 +1,7 @@
 {
-    'name': "Tommalo — Correo a clientes (Resend)",
+    'name': "Correo a clientes (Resend)",
     'summary': 'La factura en PDF al registrar un pago (o el abono con lo que falta), la bienvenida a clientes nuevos '
-               "y «Enviar por correo» con la marca Tommalo, por Resend. Apagado de fábrica.",
+               "y «Enviar por correo» con la marca de la tienda, por Resend. Apagado de fábrica.",
     'description': """
 Correo a clientes por Resend
 ============================
@@ -12,9 +12,9 @@ Correo a clientes por Resend
 * **Al registrar un pago** de una factura de cliente («Pagar», Brian, la conciliación del banco): al cliente le llega
   su factura en PDF nueva. Si queda saldo, el correo dice cuánto pagó, cuánto le falta y hasta cuándo
   (``_dcasa_estado_abono``). Se encola dentro del pago, en un savepoint: nunca hace fallar el pago y no se duplica.
-* **Bienvenida** corta con la marca Tommalo, una sola vez, solo a clientes nuevos (creados desde que se instaló el
+* **Bienvenida** corta con la marca de la tienda, una sola vez, solo a clientes nuevos (creados desde que se instaló el
   módulo) y cuando ya pueden entrar: cómo entran a Mi cuenta y el botón «Entrar a Mi cuenta». Sin cifras.
-* **«Enviar» de la factura** (la casilla de correo de Odoo) y de la cotización con la plantilla Tommalo, y «Enviar por
+* **«Enviar» de la factura** (la casilla de correo de Odoo) y de la cotización con la plantilla de la tienda, y «Enviar por
   correo» en el diálogo de la cotización del panel de Conversaciones. Brian: ``enviar_factura_por_correo`` y
   ``enviar_cotizacion_por_correo``.
 * **Recordatorio del abono** (D3): unos días antes de que venza un abono (5 de fábrica), un correo con lo que falta y
@@ -26,8 +26,7 @@ Paso a paso para la dueña: ``docs/CORREO.md``.
 """,
     'version': '19.0.1.2.0',
     'category': 'Sales/Sales',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['mail', 'account', 'sale', 'sale_management', 'dcasa_base', 'dcasa_invoice', 'dcasa_abonos',
                 'dcasa_socios', 'website_dcasa', 'dcasa_conversaciones'],

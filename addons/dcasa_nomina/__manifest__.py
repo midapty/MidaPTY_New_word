@@ -1,8 +1,8 @@
 {
-    'name': "Tommalo — Nómina",
+    'name': "Nómina",
     'summary': "Planilla quincenal, décimo tercer mes, vacaciones, prima, liquidación y reembolsos en nómina",
     'description': """
-La nómina de Tommalo, hecha para Panamá sobre los empleados de Odoo (módulo ``hr``):
+La nómina de la tienda, hecha para Panamá sobre los empleados de Odoo (módulo ``hr``):
 
 * Fichas de colaboradores: salario mensual (con su historial), fecha de ingreso, cédula, seguro social, cuenta
   bancaria y forma de pago.
@@ -18,15 +18,14 @@ La nómina de Tommalo, hecha para Panamá sobre los empleados de Odoo (módulo `
 * Adelantos y préstamos (G7): se registran con su monto, fecha y en cuántas quincenas se descuentan; Gerencia los
   autoriza, se entregan desde el banco o la caja y cada planilla quincenal descuenta la cuota sola, sin pasar nunca
   de lo que la persona debe; el saldo pendiente se ve en la ficha del colaborador.
-* Comprobante de pago (G4) en PDF con la marca Tommalo, para imprimir o enviar por correo a cada colaborador
-  (respeta el interruptor de correos de Tommalo: apagado, no sale nada).
+* Comprobante de pago (G4) en PDF con la marca de la tienda, para imprimir o enviar por correo a cada colaborador
+  (respeta el interruptor de correos de la tienda: apagado, no sale nada).
 * Bono por meta de ventas: quien está en el departamento de Ventas gana el porcentaje de lo que cobró en el mes si
   llega a la meta; entra solo en la primera planilla del mes siguiente y cada vendedora ve su avance en el Inicio.
 """,
     'version': '19.0.1.1.0',
     'category': 'Human Resources/Payroll',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'dcasa_contabilidad', 'hr', 'account', 'mail'],
     'data': [

@@ -98,7 +98,7 @@ class MisionesCommon(SociosCommon):
         return self.Mov.search(dominio + ([('mision', '=', clave)] if clave else []))
 
     def verificar_correo(self, ficha):
-        url = ficha._dcasa_correo_enlace('https://tommalo.example')
+        url = ficha._dcasa_correo_enlace('https://midapty.example')
         return self.Partner._dcasa_verificar_correo(url.rsplit('/', 1)[1])
 
     def con_misiones(self, **cambios):
@@ -345,7 +345,7 @@ class TestMisionPerfil(MisionesCommon):
 
     def test_el_enlace_sirve_una_sola_vez(self):
         socio = self.nuevo_socio(correo='una.vez@example.com')
-        token = socio._dcasa_correo_enlace('https://tommalo.example').rsplit('/', 1)[1]
+        token = socio._dcasa_correo_enlace('https://midapty.example').rsplit('/', 1)[1]
         self.assertEqual(self.Partner._dcasa_verificar_correo(token), socio)
         socio.write({'dcasa_correo_verificado': False, 'dcasa_correo_verificado_en': False})  # como el superusuario
         self.assertFalse(self.Partner._dcasa_verificar_correo(token), 'Ya se usó')
@@ -353,7 +353,7 @@ class TestMisionPerfil(MisionesCommon):
 
     def test_si_el_revisor_del_correo_lo_abrio_primero_la_persona_ve_listo(self):
         socio = self.nuevo_socio(correo='revisor.enlace@example.com', cumple='03-03')
-        token = socio._dcasa_correo_enlace('https://tommalo.example').rsplit('/', 1)[1]
+        token = socio._dcasa_correo_enlace('https://midapty.example').rsplit('/', 1)[1]
         self.assertEqual(self.Partner._dcasa_verificar_correo(token), socio)   # el revisor de Outlook
         pagadas = len(self.misiones(socio))
         self.assertEqual(self.Partner._dcasa_verificar_correo(token), socio, 'La persona ve «listo»')
@@ -370,7 +370,7 @@ class TestMisionPerfil(MisionesCommon):
 
     def test_el_enlace_vence(self):
         socio = self.nuevo_socio(correo='vence.mision@example.com')
-        token = socio._dcasa_correo_enlace('https://tommalo.example').rsplit('/', 1)[1]
+        token = socio._dcasa_correo_enlace('https://midapty.example').rsplit('/', 1)[1]
         tarde = fields.Datetime.now() + timedelta(hours=R.HORAS_ENLACE_CORREO, minutes=1)
         self.assertFalse(self.Partner._dcasa_verificar_correo(token, ahora=tarde))
         self.assertFalse(socio._dcasa_correo_esta_verificado())
@@ -378,8 +378,8 @@ class TestMisionPerfil(MisionesCommon):
 
     def test_un_enlace_nuevo_mata_al_viejo_y_otro_correo_tambien(self):
         socio = self.nuevo_socio(correo='viejo.enlace@example.com')
-        viejo = socio._dcasa_correo_enlace('https://tommalo.example').rsplit('/', 1)[1]
-        nuevo = socio._dcasa_correo_enlace('https://tommalo.example').rsplit('/', 1)[1]
+        viejo = socio._dcasa_correo_enlace('https://midapty.example').rsplit('/', 1)[1]
+        nuevo = socio._dcasa_correo_enlace('https://midapty.example').rsplit('/', 1)[1]
         self.assertFalse(self.Partner._dcasa_verificar_correo(viejo))
         socio.write({'email': 'otro.enlace@example.com'})
         self.assertFalse(self.Partner._dcasa_verificar_correo(nuevo), 'Era para otro correo')
@@ -387,8 +387,8 @@ class TestMisionPerfil(MisionesCommon):
     def test_un_enlace_mal_copiado_o_de_otra_persona_no_sirve(self):
         socio = self.nuevo_socio(correo='bien.enlace@example.com')
         otro = self.nuevo_socio(nombre='Otro Socio', correo='otro.socio@example.com')
-        token = socio._dcasa_correo_enlace('https://tommalo.example').rsplit('/', 1)[1]
-        otro._dcasa_correo_enlace('https://tommalo.example')
+        token = socio._dcasa_correo_enlace('https://midapty.example').rsplit('/', 1)[1]
+        otro._dcasa_correo_enlace('https://midapty.example')
         _id, vence, firma = token.split('-', 2)
         otra_firma = firma[:-1] + ('1' if firma.endswith('0') else '0')   # una letra cambiada, siempre distinta
         for malo in ('', 'abc', f'{otro.id}-{vence}-{firma}', f'{socio.id}-{int(vence) + 999}-{firma}',
@@ -400,7 +400,7 @@ class TestMisionPerfil(MisionesCommon):
 
     def test_el_correo_de_verificacion_sale_marcado_y_no_se_repite_enseguida(self):
         socio = self.nuevo_socio(correo='correo.sale@example.com')
-        socio._dcasa_enviar_verificacion_correo('https://tommalo.example')
+        socio._dcasa_enviar_verificacion_correo('https://midapty.example')
         correo = self.env['mail.mail'].search([('model', '=', 'res.partner'), ('res_id', '=', socio.id)])
         self.assertEqual(len(correo), 1)
         self.assertIn(CABECERA_CORREO, correo.headers)
@@ -409,10 +409,10 @@ class TestMisionPerfil(MisionesCommon):
         self.assertTrue(correo.auto_delete, 'El enlace es un secreto: no se queda en la cola')
         enlace = re.search(r'https://dcasapty\.com/mi-cuenta/correo/[\w-]+', correo.body_html).group(0)
         with self.assertRaisesRegex(UserError, 'hace un momento'):
-            socio._dcasa_enviar_verificacion_correo('https://tommalo.example')
+            socio._dcasa_enviar_verificacion_correo('https://midapty.example')
         self.assertEqual(self.Partner._dcasa_verificar_correo(enlace.rsplit('/', 1)[1]), socio)
         with self.assertRaisesRegex(UserError, 'ya está verificado'):
-            socio._dcasa_enviar_verificacion_correo('https://tommalo.example', ahora=fields.Datetime.now() +
+            socio._dcasa_enviar_verificacion_correo('https://midapty.example', ahora=fields.Datetime.now() +
                                                     timedelta(hours=1))
 
     def test_desde_la_web_solo_se_llena_lo_vacio(self):

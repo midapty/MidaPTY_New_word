@@ -58,7 +58,7 @@ MAX_PETICIONES_MINUTO = 120
 MAX_FALLOS_IP_MINUTO = 20
 
 INSTRUCCIONES = (
-    "Brian es el asistente del ERP de Tommalo (Odoo). Las herramientas corren con los "
+    "Brian es el asistente del ERP de la tienda (Odoo). Las herramientas corren con los "
     "permisos del usuario dueño de la clave de API. Las de lectura no cambian nada; las de "
     "construcción crean o editan y quedan auditadas; las sensibles no se ejecutan aquí: quedan "
     "por confirmar y las aprueba una persona en el panel o en Telegram. Responde en español."
@@ -261,7 +261,7 @@ class BrianMCP(http.Controller):
         return {
             'protocolVersion': pedida if pedida in VERSIONES else VERSION_ACTUAL,
             'capabilities': {'tools': {'listChanged': False}},
-            'serverInfo': {'name': 'brian-dcasa', 'title': "Brian — Tommalo", 'version': '19.0.1.0.0'},
+            'serverInfo': {'name': 'brian-dcasa', 'title': "Brian", 'version': '19.0.1.0.0'},
             'instructions': INSTRUCCIONES,
         }
 

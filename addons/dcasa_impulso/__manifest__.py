@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Tienda de impulso",
+    'name': "Tienda de impulso",
     'summary': "Tienda de compra por impulso y urgencia (anuncios, ofertas con reloj real, combos, upsells), "
                "apagada de fábrica y con cada número sacado de datos reales",
     'description': """
@@ -24,8 +24,7 @@ Ver ``docs/IMPULSO.md``.
 """,
     'version': '19.0.1.0.0',
     'category': 'Website/Website',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['website_sale', 'website_dcasa', 'dcasa_base', 'dcasa_catalogo', 'dcasa_mi_cuenta'],
     'data': [

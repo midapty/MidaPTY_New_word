@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Catálogo para Meta",
+    'name': "Catálogo para Meta",
     'summary': "El catálogo de la tienda en línea por URL para los anuncios de Facebook e Instagram (Meta)",
     'description': """
 Las bases para anunciar el catálogo en Meta (Facebook e Instagram) con anuncios de catálogo (Advantage+ catalog ads).
@@ -21,8 +21,7 @@ Viene APAGADO: la dirección no entrega nada hasta que Gerencia lo enciende. Ver
 """,
     'version': '19.0.1.0.0',
     'category': 'Website/Website',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['website_sale_stock', 'website_dcasa', 'dcasa_catalogo', 'dcasa_base'],
     'data': [

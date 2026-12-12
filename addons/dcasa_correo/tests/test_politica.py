@@ -28,19 +28,19 @@ class TestPolitica(BaseCase):
                 self.assertEqual(P.clase_de_correo(*argumentos), esperado)
 
     def test_puede_salir(self):
-        equipo = ['duena@tommalo.example', 'ventas1@tommalo.example']
+        equipo = ['duena@midapty.example', 'ventas1@midapty.example']
         cliente = ['ana@example.com']
         casos = (
             # (clase, encendido, entorno, destinos) → (sale, motivo)
-            (('prueba', False, 'produccion', ['duena@tommalo.example']), (True, '')),
-            (('prueba', False, 'staging', ['DUENA@tommalo.example']), (True, '')),
-            (('prueba', True, 'produccion', ['duena@tommalo.example', 'ana@example.com']), (False, P.MOTIVO_PRUEBA)),
+            (('prueba', False, 'produccion', ['duena@midapty.example']), (True, '')),
+            (('prueba', False, 'staging', ['DUENA@midapty.example']), (True, '')),
+            (('prueba', True, 'produccion', ['duena@midapty.example', 'ana@example.com']), (False, P.MOTIVO_PRUEBA)),
             (('factura', False, 'produccion', cliente), (False, P.MOTIVO_APAGADO)),
             (('factura', True, 'staging', cliente), (False, P.MOTIVO_STAGING)),
             # Un servidor que no dice que es producción no le escribe a nadie más que al equipo.
             (('factura', True, '', cliente), (False, P.MOTIVO_NO_PRODUCCION)),
             (('factura', True, 'desarrollo', cliente), (False, P.MOTIVO_NO_PRODUCCION)),
-            (('prueba', False, '', ['duena@tommalo.example']), (True, '')),
+            (('prueba', False, '', ['duena@midapty.example']), (True, '')),
             (('odoo', True, 'produccion', cliente), (False, P.MOTIVO_ODOO)),
             (('odoo', False, 'produccion', cliente), (False, P.MOTIVO_APAGADO)),
             (('factura', True, 'produccion', []), (False, P.MOTIVO_SIN_DESTINO)),

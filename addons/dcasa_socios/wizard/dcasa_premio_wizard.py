@@ -20,7 +20,7 @@ class DcasaPremioWizard(models.TransientModel):
     2. Cuál producto (el nombre, la foto y el costo se llenan solos) o de cuántos dólares es el descuento.
     3. Cuántos puntos pide: se SUGIEREN con la regla de puntos.json (canje.puntosPorDolar) y se pueden cambiar; la
        pantalla explica cuánto tiene que comprar el cliente para ganarlos y avisa si valen menos de lo que el premio
-       le cuesta a Tommalo (avisa, no frena).
+       le cuesta al negocio (avisa, no frena).
     4. Detalles, si hacen falta: pocas unidades, una línea para el cliente, otra foto.
 
     Solo Gerencia (el CSV limita el asistente a ``sales_team.group_sale_manager``) y el premio se crea con los
@@ -42,7 +42,7 @@ class DcasaPremioWizard(models.TransientModel):
         help='Lo que pagaría el cliente por esas unidades, con el ITBMS del producto.')
     valor = fields.Monetary(string='Lo que vale para el cliente', compute='_compute_valor')
     costo = fields.Monetary(
-        string='Lo que le cuesta a Tommalo', compute='_compute_costo', store=True, readonly=False,
+        string='Lo que le cuesta al negocio', compute='_compute_costo', store=True, readonly=False,
         help='Sale del costo del producto (o del descuento, que cuesta lo que descuenta). Corrígelo si no es ese.')
     sin_costo = fields.Boolean(compute='_compute_sin_costo')
     name = fields.Char(string='Nombre del premio', compute='_compute_name', store=True, readonly=False)
@@ -91,7 +91,7 @@ class DcasaPremioWizard(models.TransientModel):
             if asistente.tipo == 'producto':
                 asistente.costo = asistente.product_id.standard_price * max(1, asistente.cantidad or 1)
             else:
-                asistente.costo = asistente.descuento   # un descuento le cuesta a Tommalo lo que descuenta
+                asistente.costo = asistente.descuento   # un descuento le cuesta al negocio lo que descuenta
 
     @api.depends('tipo', 'product_id', 'costo')
     def _compute_sin_costo(self):

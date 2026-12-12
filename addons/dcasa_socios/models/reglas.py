@@ -1,4 +1,4 @@
-"""Las reglas del programa Socios Tommalo, y la aritmética que las aplica.
+"""Las reglas del programa Socios, y la aritmética que las aplica.
 
 Traducción a Python de ``compartido/`` del repositorio DCasa-Referidos (Abrinay).
 Todo lo de aquí es PURO: entra un número y unas reglas, sale un número. No toca

@@ -1,15 +1,15 @@
 """El remitente de las campañas y lo que Resend dice de su dominio (2026-11-07, docs/CAMILA.md §1d).
 
 La tabla de campañas decía 0 «Abrieron» y 0 «Tocaron»: Resend trae el conteo de aperturas y clics **apagado por
-dominio**, y Camila salía del remitente de las facturas (``dcasa_correo.remitente``, ``ventas@tommalo.example``).
-Encenderlo en ``tommalo.example`` pondría el píxel y cambiaría los enlaces también en las facturas; Resend recomienda
+dominio**, y Camila salía del remitente de las facturas (``dcasa_correo.remitente``, ``ventas@midapty.example``).
+Encenderlo en ``midapty.example`` pondría el píxel y cambiaría los enlaces también en las facturas; Resend recomienda
 contar solo en el dominio de las campañas. Decisión: un subdominio de marketing con el conteo encendido
-(``novedades.tommalo.example``, subdominio de seguimiento ``links``) y las facturas, limpias.
+(``novedades.midapty.example``, subdominio de seguimiento ``links``) y las facturas, limpias.
 
 * **«Remitente de las campañas»** (``dcasa_camila.remitente``; lo cambian Gerencia y los administradores, como el resto
   de los ajustes de Camila): vacío, las campañas salen del de las facturas, como antes. Con un correo, el *broadcast* y
   «Enviarme una prueba» salen de ahí, con **el mismo nombre** («Tommalo») y **la misma dirección de respuesta**
-  (``info@tommalo.example``) de siempre. El remitente de las facturas no se toca.
+  (``info@midapty.example``) de siempre. El remitente de las facturas no se toca.
 * **La revisión en Resend** (``_revisar_remitente``): con la clave de campañas y en producción se leen los dominios
   (``GET /domains`` y, para el subdominio de seguimiento y sus registros, ``GET /domains/{id}``) y se guarda lo que
   importa (``dcasa_camila.remitente_revision``): si está verificado y si cuenta aperturas y clics. Se pregunta con el
@@ -150,7 +150,7 @@ class DcasaCamila(models.AbstractModel):
 
     @api.model
     def _mensaje_correo_invalido(self):
-        return self.env._('Escribe un solo correo, sin nombre, por ejemplo novedades@tommalo.example (o déjalo '
+        return self.env._('Escribe un solo correo, sin nombre, por ejemplo novedades@midapty.example (o déjalo '
                           'vacío para que salgan del correo de las facturas).')
 
     # ------------------------------------------------------------------

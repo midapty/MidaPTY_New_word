@@ -24,7 +24,7 @@ Y ``puede_salir`` decide:
 * encendido salen las clases de ``CLASES_A_CLIENTES``; ``odoo`` nunca (lo decide la dueña).
 """
 
-CABECERA_CORREO = 'X-Tienda-Correo'   # la pone Tommalo al armar el correo
+CABECERA_CORREO = 'X-Tienda-Correo'   # la pone la tienda al armar el correo
 CABECERA_CLASE = 'X-Tienda-Clase'     # la pone mail.mail justo antes de enviar; la lee el transporte
 CLASE_ODOO = 'odoo'
 CLASE_PRUEBA = 'prueba'

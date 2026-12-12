@@ -1,9 +1,9 @@
 """Ajustes › Correo a clientes. No existe ningún campo para la clave de Resend: vive solo en el servidor."""
 from odoo import api, fields, models
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.exceptions import AccessError, ValidationError
 
 from .correo import (
-    NOMBRE,
     P_A_CLIENTES,
     P_AL_PAGAR,
     P_BIENVENIDA,
@@ -24,7 +24,8 @@ class ResConfigSettings(models.TransientModel):
         'Remitente', config_parameter=P_REMITENTE, default=REMITENTE,
         help='La dirección desde la que salen los correos. Tiene que ser del dominio verificado en Resend; no '
              'necesita buzón.')
-    dcasa_correo_nombre = fields.Char('Nombre del remitente', config_parameter=P_NOMBRE, default=NOMBRE)
+    dcasa_correo_nombre = fields.Char(
+        'Nombre del remitente', config_parameter=P_NOMBRE, default=lambda self: nombre_del_negocio(self.env))
     dcasa_correo_responder_a = fields.Char(
         'Las respuestas llegan a', config_parameter=P_RESPONDER_A, default=RESPONDER_A,
         help='Si el cliente contesta el correo, la respuesta llega aquí.')

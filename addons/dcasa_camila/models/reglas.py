@@ -203,7 +203,7 @@ def problemas(texto, maximo=None):
         salida.append('Tiene caracteres invisibles.')
     if _EXCLAMACIONES.search(texto):
         salida.append('Sin «¡¡» ni signos repetidos.')
-    if _GRITO.search(texto.replace("Tommalo", '').replace('Tommalo', '')):
+    if _GRITO.search(texto):
         salida.append('Sin palabras en mayúsculas (se lee como un grito).')
     if any(c in texto for c in _PROHIBIDO_LITERAL):
         salida.append('Sin llaves { } ni etiquetas < >.')

@@ -1,6 +1,6 @@
 {
-    'name': "Tommalo — Brian, el asistente",
-    'summary': "Asistente de IA para administrar Tommalo: chat en el panel, Telegram y MCP",
+    'name': "Brian, el asistente",
+    'summary': "Asistente de IA para administrar la tienda: chat en el panel, Telegram y MCP",
     'description': """
 Brian ayuda al administrador a manejar toda la plataforma conversando: consulta ventas,
 inventario, clientes, contabilidad y socios; y con su habilidad «el constructor» crea y
@@ -10,8 +10,7 @@ incluso con modelos pequeños. Ver docs/BRIAN.md.
 """,
     'version': '19.0.1.1.0',
     'category': 'Productivity',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_interfaz', 'dcasa_contabilidad', 'dcasa_catalogo', 'dcasa_socios', 'dcasa_contactos', 'mail',
                 'purchase_stock'],

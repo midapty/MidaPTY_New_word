@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Socios (puntos y referidos)",
+    'name': "Socios (puntos y referidos)",
     'summary': "Programa de puntos y referidos de la tienda dentro de Odoo: puntos automáticos al pagarse "
                "la factura, referidos, premios, canjes, cumpleaños y app del socio con celular + PIN",
     'description': """
@@ -39,8 +39,7 @@ a Odoo para que haya un solo sistema:
 """,
     'version': '19.0.1.4.0',
     'category': 'Sales/Sales',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'dcasa_invoice', 'sale_management', 'account', 'website_sale'],
     'data': [

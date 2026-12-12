@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Contactos sin duplicados",
+    'name': "Contactos sin duplicados",
     'summary': "Un celular, un correo, un RUC o cédula: una sola ficha. Lista de posibles duplicados y fusión",
     'description': """
 Una persona, una ficha:
@@ -22,8 +22,7 @@ Una persona, una ficha:
 """,
     'version': '19.0.1.2.0',
     'category': 'Sales/CRM',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'dcasa_socios', 'hr', 'mail', 'phone_validation', 'sale_management', 'account'],
     'data': [

@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Adjuntos en R2",
+    'name': "Adjuntos en R2",
     'summary': "Guarda el contenido de los adjuntos (fotos, PDF, assets) en Cloudflare R2 en lugar de la base",
     'description': """
 El contenedor de Cloudflare no tiene disco persistente y la base se respalda entera
@@ -18,8 +18,7 @@ Ver docs/OPERACION.md → «Adjuntos en R2».
 """,
     'version': '19.0.1.0.0',
     'category': 'Hidden',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['base'],
     'data': [

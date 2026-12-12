@@ -99,7 +99,7 @@ class ResPartner(models.Model):
         if not R.celular_valido(ficha.dcasa_celular or ''):
             raise UserError(self.env._(
                 'A esa ficha le falta su celular del programa (8 números). Escríbelo en la ficha del cliente, en la '
-                'pestaña «Socio Tommalo», y vuelve a buscarlo.'))
+                'pestaña «Socio», y vuelve a buscarlo.'))
 
     def _dcasa_acceso_crear(self, tipo, origen, ahora=None):
         """Crea el acceso pendiente de la ficha (y con él muere el anterior). Devuelve lo ÚNICO que sirve para usarlo

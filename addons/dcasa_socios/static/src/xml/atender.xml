@@ -7,7 +7,7 @@
         <div class="o_action o_dcasa_atender">
             <header class="o_da_cabecera">
                 <div class="o_da_envoltura o_da_cabecera_dentro">
-                    <div class="o_da_marca">Socios Tommalo · mostrador</div>
+                    <div class="o_da_marca">Socios · mostrador</div>
                     <h1>Atender a un socio</h1>
                     <form class="o_da_buscar" t-on-submit.prevent="buscar">
                         <label for="o_da_celular">Celular del cliente</label>

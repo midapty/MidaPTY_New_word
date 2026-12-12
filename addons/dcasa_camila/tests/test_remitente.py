@@ -1,7 +1,7 @@
 """El remitente propio de las campañas y el aviso cuando Resend no cuenta aperturas ni clics (2026-11-07).
 
 La tabla de campañas decía 0 «Abrieron» y 0 «Tocaron»: Resend trae el conteo APAGADO por dominio y Camila salía del
-remitente de las facturas (``ventas@tommalo.example``). Encenderlo ahí pondría el píxel y cambiaría los enlaces de las
+remitente de las facturas (``ventas@midapty.example``). Encenderlo ahí pondría el píxel y cambiaría los enlaces de las
 facturas; Resend recomienda contar solo en el dominio de las campañas. Por eso:
 
 * **«Remitente de las campañas»** (``dcasa_camila.remitente``, lo cambian Gerencia y los administradores): vacío, todo
@@ -105,7 +105,7 @@ class TestRemitenteDeLasCampanas(ComunRemitente):
 
     def test_sin_ningun_remitente_la_prueba_avisa_claro_y_no_sale(self):
         """Sin remitente de las campañas ni el de los correos de siempre (una instalación sin dominio verificado en
-        Resend: así nació Tommalo el 2026-11-18; desde el 2026-11-25 su fábrica es ventas@tommalo.example, así que
+        Resend: así nació Tommalo el 2026-11-18; desde el 2026-11-25 su fábrica es ventas@midapty.example, así que
         aquí se quita la de fábrica). Antes la prueba salía con «From: Nombre <>» y reventaba con «Malformed
         'Return-Path' or 'From' address»; ahora avisa qué falta y no manda nada."""
         from odoo.addons.dcasa_correo.models import correo as CORREO

@@ -389,7 +389,7 @@
                                 (vacío: el de las facturas, <t t-esc="d.remitente.transaccional"/>)</label>
                             <div class="o_camila_remitente_fila">
                                 <input id="o_camila_remitente_correo" type="email" class="form-control o_camila_remitente_correo"
-                                       maxlength="254" autocomplete="off" placeholder="novedades@novedades.tommalo.example"
+                                       maxlength="254" autocomplete="off" placeholder="novedades@novedades.midapty.example"
                                        t-model="state.remitente"/>
                                 <button type="submit" class="btn btn-secondary o_camila_remitente_guardar"
                                         t-att-disabled="state.ocupado">Guardar</button>

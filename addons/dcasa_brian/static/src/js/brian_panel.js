@@ -367,7 +367,7 @@ export class BrianPanel extends Component {
 
     /** El nombre de la empresa con que entró la persona (la plantilla sirve a cualquiera). */
     get nombreDeLaEmpresa() {
-        return user.activeCompany?.name || "Tommalo";
+        return user.activeCompany?.name || "";
     }
 
     get etiquetaPanel() {

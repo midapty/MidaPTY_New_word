@@ -88,7 +88,7 @@ def partir_texto(texto, limite=LIMITE_MENSAJE):
 
 
 AYUDA = (
-    "Soy Brian, el asistente de Tommalo.\n\n"
+    "Soy Brian, el asistente de la tienda.\n\n"
     "Escríbeme lo que necesitas (por ejemplo: «¿cómo van las ventas de hoy?») o mándame "
     "una foto o un documento.\n\n"
     "Comandos:\n"
@@ -98,7 +98,7 @@ AYUDA = (
 )
 
 INSTRUCCIONES_VINCULAR = (
-    "Hola, soy Brian, el asistente de Tommalo. Este chat todavía no está vinculado a un "
+    "Hola, soy Brian, el asistente de la tienda. Este chat todavía no está vinculado a un "
     "usuario.\n\n"
     "1. Entra al panel de Odoo → tu perfil (Mis preferencias) → «Vincular Telegram».\n"
     "2. Envíame aquí: /vincular 123456 (con el código que te muestra; vence en 10 minutos)."
