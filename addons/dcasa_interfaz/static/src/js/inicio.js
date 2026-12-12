@@ -23,6 +23,82 @@ const ICONOS = {
     socios: "fa-star",
 };
 
+/**
+ * «Por hacer» (panel estilo Shopify): lo que pide acción HOY, con cuántos hay de verdad. Cada tarea cuenta con `search_count`
+ * (respeta lo que esa persona puede ver) y abre la pantalla de siempre con la pestaña ya puesta (`filtro`: el filtro de
+ * pestaña de views/sale_order_views.xml o forma_pago_views.xml, nombre `dcasa_tab_*`; el dominio de aquí es el MISMO que el
+ * de ese filtro: tests/test_pestanas_pedidos.py los compara). Lo que no tiene dato hoy (por ejemplo «en camino») no está.
+ */
+export const TAREAS = [
+    {
+        clave: "por_enviar",
+        modelo: "sale.order",
+        dominio: () => [["state", "=", "sale"], ["delivery_status", "in", ["pending", "started", "partial"]]],
+        accion: "sale.action_orders",
+        filtro: "dcasa_tab_por_enviar",
+        icono: "fa-truck",
+        tono: "aviso",
+        uno: "pedido por enviar",
+        varios: "pedidos por enviar",
+    },
+    {
+        clave: "por_pagar",
+        modelo: "sale.order",
+        dominio: () => [
+            ["state", "=", "sale"],
+            "!",
+            "|",
+            ["invoice_ids.payment_state", "in", ["paid", "in_payment"]],
+            ["transaction_ids.state", "in", ["authorized", "done"]],
+        ],
+        accion: "sale.action_orders",
+        filtro: "dcasa_tab_por_pagar",
+        icono: "fa-credit-card",
+        tono: "aviso",
+        uno: "pedido sin pagar",
+        varios: "pedidos sin pagar",
+    },
+    {
+        clave: "contra_entrega",
+        modelo: "sale.order",
+        dominio: () => [["state", "=", "sale"], ["dcasa_contra_entrega", "=", true]],
+        accion: "sale.action_orders",
+        filtro: "dcasa_tab_contra_entrega",
+        icono: "fa-money",
+        tono: "info",
+        uno: "contra entrega por cobrar",
+        varios: "contra entrega por cobrar",
+    },
+    {
+        clave: "enviadas",
+        modelo: "sale.order",
+        dominio: () => [["state", "=", "sent"]],
+        accion: "sale.action_quotations_with_onboarding",
+        filtro: "dcasa_tab_enviadas",
+        contexto: { search_default_draft: false },
+        icono: "fa-paper-plane-o",
+        tono: "neutro",
+        uno: "cotización enviada esperando respuesta",
+        varios: "cotizaciones enviadas esperando respuesta",
+    },
+    {
+        clave: "vencidas",
+        modelo: "account.move",
+        dominio: (hoy) => [
+            ["state", "=", "posted"],
+            ["payment_state", "in", ["not_paid", "partial"]],
+            ["invoice_date_due", "<", hoy],
+            ["move_type", "!=", "entry"],
+        ],
+        accion: "account.action_move_out_invoice_type",
+        filtro: "dcasa_tab_vencidas",
+        icono: "fa-exclamation-circle",
+        tono: "critico",
+        uno: "factura vencida sin cobrar",
+        varios: "facturas vencidas sin cobrar",
+    },
+];
+
 const PERIODOS = [
     { clave: "hoy", nombre: "Hoy" },
     { clave: "semana", nombre: "Esta semana" },
@@ -80,6 +156,10 @@ export class DcasaInicio extends Component {
             // Mientras llegan las cifras se ve el armazón (saludo y bloques en gris), nunca la pantalla en blanco.
             errorDeCarga: false,
             cargaLenta: false,
+            // «Por hacer»: `null` mientras se cuenta; luego [{clave, cuenta}] de lo que SÍ tiene algo que hacer.
+            tareas: null,
+            tareasPermitidas: false,
+            pedidosHoy: null,
             // Cómo van los accesos directos en el celular: "compacto", "detalle" o "grande".
             atajos: leerTamanoDeAtajos(),
             periodo: "hoy",
@@ -133,6 +213,7 @@ export class DcasaInicio extends Component {
             const datos = await this.orm.call("dcasa.tablero", "obtener_datos", []);
             this.state.base = datos.base || null;
             this.state.datos = datos;
+            this.cargarTareas();
         } catch (error) {
             // Sin conexión o el servidor falló: se dice en la pantalla y se ofrece reintentar (nunca en blanco). Una
             // falla del servidor sigue su camino, para que Odoo muestre su detalle como siempre; la falta de conexión ya
@@ -143,6 +224,115 @@ export class DcasaInicio extends Component {
             }
         } finally {
             browser.clearTimeout(this.avisoDeEspera);
+        }
+    }
+
+    /** Cuenta lo que pide acción (TAREAS) y los pedidos de hoy. Lo que esa persona no puede ver, se omite en silencio. */
+    async cargarTareas() {
+        const hoy = this.hoyIso;
+        const inicioDeHoy = luxon.DateTime.local().startOf("day").toUTC().toFormat("yyyy-MM-dd HH:mm:ss");
+        const contar = (modelo, dominio) =>
+            this.orm.searchCount(modelo, dominio).catch(() => null);
+        const [cuentas, pedidosHoy] = await Promise.all([
+            Promise.all(TAREAS.map((t) => contar(t.modelo, t.dominio(hoy)))),
+            contar("sale.order", [["state", "=", "sale"], ["date_order", ">=", inicioDeHoy]]),
+        ]);
+        this.state.pedidosHoy = pedidosHoy;
+        this.state.tareas = TAREAS.map((t, i) => ({ ...t, cuenta: cuentas[i] })).filter((t) => t.cuenta);
+        this.state.tareasPermitidas = cuentas.some((c) => c !== null);
+    }
+
+    /** Las filas de «Por hacer»: las tareas contadas y los avisos que ya traía el servidor (productos por agotarse…). */
+    get porHacer() {
+        const tareas = (this.state.tareas || []).map((t) => ({
+            clave: t.clave,
+            icono: t.icono,
+            tono: t.tono,
+            cuenta: t.cuenta,
+            texto: t.cuenta === 1 ? t.uno : t.varios,
+            abrir: () => this.abrirTarea(t),
+        }));
+        const avisos = (this.state.datos?.atencion || []).map((a) => ({
+            clave: a.clave,
+            icono: a.icono,
+            tono: "aviso",
+            cuenta: a.cuenta,
+            texto: a.texto.replace(/^\d+\s+/, ""),
+            abrir: () => this.abrirLista(a.accion),
+        }));
+        return [...tareas, ...avisos];
+    }
+
+    /** Abre la pantalla de siempre con la pestaña de esa tarea ya puesta. */
+    abrirTarea(tarea) {
+        this.action.doAction(tarea.accion, {
+            additionalContext: { ...(tarea.contexto || {}), [`search_default_${tarea.filtro}`]: 1 },
+        });
+    }
+
+    /** Las cifras de arriba (estilo Shopify): lo del día con números de verdad, sin inventar ninguno. */
+    get kpis() {
+        const d = this.state.datos;
+        const cifras = new Map(d.cifras.map((c) => [c.clave, c]));
+        const lista = [];
+        const ventas = cifras.get("ventas_hoy");
+        if (ventas) {
+            lista.push({
+                clave: "ventas",
+                titulo: "Ventas de hoy",
+                icono: "fa-shopping-bag",
+                valor: ventas.valor,
+                formato: "moneda",
+                texto: this.dinero(ventas.valor),
+                detalle: [ventas.detalle, ventas.nota].filter(Boolean).join(" · "),
+                accion: ventas.accion,
+            });
+        }
+        if (d.permisos.ver_cobros && d.accion_cobros) {
+            lista.push({
+                clave: "cobrado",
+                titulo: "Cobrado hoy",
+                icono: "fa-money",
+                valor: d.total_cobrado,
+                formato: "moneda",
+                texto: this.dinero(d.total_cobrado),
+                detalle: d.cobros.map((c) => c.forma).join(" · ") || "Todavía sin cobros",
+                accion: d.accion_cobros,
+            });
+        }
+        if (this.state.pedidosHoy !== null && this.state.pedidosHoy !== undefined && d.permisos.completo) {
+            lista.push({
+                clave: "pedidos",
+                titulo: "Pedidos de hoy",
+                icono: "fa-inbox",
+                valor: this.state.pedidosHoy,
+                formato: "entero",
+                texto: new Intl.NumberFormat("en-US").format(this.state.pedidosHoy),
+                detalle: "Confirmados desde la medianoche",
+                abrir: () => this.action.doAction("sale.action_orders"),
+            });
+        }
+        const semanaTotal = (d.semana || []).reduce((suma, dia) => suma + (dia.monto || 0), 0);
+        if (d.permisos.completo && d.semana?.length) {
+            lista.push({
+                clave: "semana",
+                titulo: "Ventas de la semana",
+                icono: "fa-line-chart",
+                valor: semanaTotal,
+                formato: "moneda",
+                texto: this.dinero(semanaTotal),
+                detalle: "Los últimos 7 días · sin ITBMS",
+            });
+        }
+        return lista;
+    }
+
+    abrirKpi(kpi) {
+        if (kpi.abrir) {
+            return kpi.abrir();
+        }
+        if (kpi.accion) {
+            return this.abrirLista(kpi.accion);
         }
     }
 
