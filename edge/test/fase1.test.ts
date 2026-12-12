@@ -83,7 +83,7 @@ describe("503 amable mientras Odoo arranca o restaura (I-07)", () => {
     expect(html).not.toMatch(/D'CASA|Baby Caleb|6000/);
     expect(html).not.toMatch(/gradient/i);
     // Marca Tommalo (docs/MARCA_TOMMALO.md, 2026-11-19): crema, letra navy, botón naranja con letra navy; nada del
-    // azul, del amarillo ni de las letras de D'CASA.
+    // azul, del amarillo ni de las letras de la tienda.
     expect(html).toContain("background:#FAFAFA");
     expect(html).toMatch(/background:#D4D4D4;color:#262626/);
     expect(html).not.toMatch(/1340B1|FED00F|0B2160|Anton|Oswald|uppercase/i);
@@ -425,6 +425,13 @@ describe("alertas por Telegram desde el Worker (caída o arranque fallido del co
     expect(staging).toContain("No se rearranca solo");
     const sinArrancar = mensajeDeArranqueFallido(undefined, 420_500, "x".repeat(400));
     expect(sinArrancar).toContain("producción");
+    // El prefijo es el nombre configurado (NEGOCIO_NOMBRE); sin él, «la tienda»: nunca un nombre fijo.
+    expect(sinArrancar.startsWith("la tienda · ")).toBe(true);
+    expect(caida.startsWith("la tienda · ")).toBe(true);
+    expect(mensajeDeParada({ exitCode: 1, reason: "exit" }, "produccion", true, "Zeta")!.startsWith("Zeta · ")).toBe(true);
+    expect(mensajeDeArranqueFallido("staging", 1000, "x", "Zeta").startsWith("Zeta · ")).toBe(true);
+    expect(mensajeDeParada({ exitCode: 1, reason: "exit" }, "produccion", true, "  ")!.startsWith("la tienda · ")).toBe(true);
+    expect(`${caida}${sinArrancar}`).not.toMatch(/d['’]?casa|tommalo|baby/i);
     expect(sinArrancar).toContain("421 s");
     expect(sinArrancar.length).toBeLessThan(500);
   });
@@ -506,7 +513,7 @@ describe("wrangler.jsonc (producción y staging)", () => {
     expect(staging.vars.DCASA_ENTORNO).toBe("staging");
     expect(staging.vars.DCASA_STOCK_PRUEBA).toBe("10");
     for (const nombre of IDENTIDAD_DEL_NEGOCIO) expect(staging.vars).not.toHaveProperty(nombre);
-    // Black Weekend era una campaña de D'CASA: en la instalación de Tommalo queda apagado también en staging.
+    // Black Weekend era una campaña de la tienda: en la instalación de Tommalo queda apagado también en staging.
     expect(staging.vars.DCASA_BLACK_WEEKEND).toBe("0");
     // La puerta del equipo arranca apagada en una instalación nueva (incidente 4: "1" sin Access deja a todos afuera).
     expect(staging.vars.DCASA_PUERTA_OBLIGATORIA).toBe("0");
@@ -554,13 +561,18 @@ describe("wrangler.jsonc (producción y staging)", () => {
 // estas tres) y staging siguió cobrando ITBMS y ofreciendo pago y retiro en la tienda. Desde entonces viajan en la
 // imagen y mandan sobre el entorno.
 describe("identidad del negocio dentro de la imagen (docker/negocio.env)", () => {
-  const valores = Object.fromEntries(
-    negocioEnv.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#")).map((l) => l.split("=")),
-  );
+  // NEGOCIO_NOMBRE (el nombre de la tienda) lo agrega el paquete de docker/: aquí se ignora; su valor lleva mayúsculas.
+  const lineas = negocioEnv.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#") && !l.startsWith("NEGOCIO_NOMBRE="));
+  const valores = Object.fromEntries(lineas.map((l) => l.split("=")));
 
   it("Tommalo: con ITBMS (por defecto, pendiente de confirmar), sin tienda física y sin conocimiento inicial", () => {
-    expect(valores).toEqual({ DCASA_COBRA_ITBMS: "1", DCASA_TIENDA_FISICA: "0", DCASA_CONOCIMIENTO_INICIAL: "" });
-    for (const linea of negocioEnv.split("\n").filter((l) => l.trim() && !l.startsWith("#"))) {
+    expect(valores).toEqual({
+      DCASA_COBRA_ITBMS: "1",
+      DCASA_TIENDA_FISICA: "0",
+      DCASA_CONOCIMIENTO_INICIAL: "",
+      DCASA_PAGOS_MANUALES: "0",
+    });
+    for (const linea of lineas) {
       expect(linea).toMatch(/^[A-Z_]+=[a-z0-9_]*$/); // el formato que entiende el arranque
     }
   });

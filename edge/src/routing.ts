@@ -21,7 +21,7 @@ export type Route =
  *   El cuerpo no se inspecciona en el borde, así que se bloquea completo.
  * - `/xmlrpc/*` (incluye `/xmlrpc/db` y `/xmlrpc/2/db`): la misma API en XML-RPC.
  * - `/json/2/*` y `/doc-bearer/*`: API externa de Odoo 19 con clave de API. Nada de
- *   D'CASA la usa hoy; cuando Brian en el borde la necesite (fase posterior) se
+ *   la tienda la usa hoy; cuando Brian en el borde la necesite (fase posterior) se
  *   abrirá con su propia protección, no desde internet abierto.
  *
  * - `/dcasa/juan/*`: la API que el Worker `juan` (el asistente de clientes) usa para registrar mensajes, pedir
@@ -120,6 +120,7 @@ const NEVER_CACHE_PREFIXES = [
   "/payment/yappy/",
   "/u/",
   "/entrega/",
+  "/repartidor/",
   "/previsualiza-tu-cuarto",
   "/choferes",
 ];
@@ -311,12 +312,17 @@ const SECURITY_HEADERS: Record<string, string> = {
   "X-Permitted-Cross-Domain-Policies": "none",
 };
 
+/** Cabeceras que solo se dicen el borde y Odoo (la prueba de la caché, la puerta del equipo): no salen al navegador. */
+const CABECERAS_INTERNAS = ["X-Dcasa-Borde", CABECERA_PUERTA, CABECERA_MODO];
+
 export function withSecurityHeaders(response: Response): Response {
   // Las respuestas de WebSocket (101) no se pueden reconstruir.
   if (response.status === 101 || (response as Response & { webSocket?: unknown }).webSocket) {
     return response;
   }
   const secured = new Response(response.body, response);
+  // Marcas internas borde↔Odoo: el navegador nunca las ve, venga la respuesta de Odoo, de la caché o de donde sea.
+  for (const interna of CABECERAS_INTERNAS) secured.headers.delete(interna);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     if (!secured.headers.has(name)) secured.headers.set(name, value);
   }
@@ -384,7 +390,7 @@ const LECTURAS_ODOO = new Set([
   "onchange",
 ]);
 
-/** Lecturas propias de D'CASA (modelo/método), revisadas una por una: no escriben nada que no se pueda repetir. */
+/** Lecturas propias de la tienda (modelo/método), revisadas una por una: no escriben nada que no se pueda repetir. */
 const LECTURAS_DCASA = new Set([
   "dcasa.tablero/obtener_datos",
   "dcasa.facturas.panel/obtener_datos",
@@ -452,6 +458,8 @@ const ENLACE_CHOFERES = /^\/envios\/choferes\/[^/]+/;
 /** La ubicación de entrega (`/u/<secreto>[/zona|/buscar|/guardar]`, `/entrega/<secreto>`): tampoco. */
 const ENLACE_UBICACION = /^\/u\/[^/]+/;
 const ENLACE_ENTREGA = /^\/entrega\/[^/]+/;
+/** La página del repartidor (`/repartidor/<secreto>`, sus entregas): el secreto tampoco va al registro. */
+const ENLACE_REPARTIDOR = /^\/repartidor\/[^/]+/;
 /** El pedido de un chofer (`/choferes/entrega/<código>[/tomar|/marcar|/fachada]`): el código no va al registro. */
 const ENLACE_PEDIDO_CHOFER = /^\/choferes\/entrega\/[^/]+/;
 // La clave de una vista de «Previsualiza tu cuarto» (abre la foto del cuarto de un cliente).
@@ -464,6 +472,7 @@ export function rutaParaRegistro(pathname: string): string {
   if (rutasDeOdoo(pathname).some((ruta) => ENLACE_CHOFERES.test(ruta))) return "/envios/choferes/:token";
   if (rutasDeOdoo(pathname).some((ruta) => ENLACE_UBICACION.test(ruta))) return "/u/:token";
   if (rutasDeOdoo(pathname).some((ruta) => ENLACE_ENTREGA.test(ruta))) return "/entrega/:token";
+  if (rutasDeOdoo(pathname).some((ruta) => ENLACE_REPARTIDOR.test(ruta))) return "/repartidor/:token";
   if (rutasDeOdoo(pathname).some((ruta) => ENLACE_PEDIDO_CHOFER.test(ruta))) return "/choferes/entrega/:codigo";
   const cuarto = rutasDeOdoo(pathname)
     .map((ruta) => ENLACE_CUARTO.exec(ruta))

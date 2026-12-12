@@ -705,6 +705,11 @@ export function debeAvisar(ahora: number, ultimaAlerta?: number): boolean {
   return ultimaAlerta === undefined || ahora - ultimaAlerta >= PAUSA_ALERTA_MS;
 }
 
+/** El nombre del negocio para los avisos: el de `NEGOCIO_NOMBRE`; sin él, un texto neutro (nunca un nombre fijo). */
+export function nombreParaAviso(negocio: string | undefined): string {
+  return negocio?.trim() || "la tienda";
+}
+
 export interface ParadaContenedor {
   exitCode: number;
   reason: string;
@@ -714,7 +719,12 @@ export interface ParadaContenedor {
  * Texto del aviso tras una parada. `null` cuando no hay nada que avisar: salida limpia
  * (código 0: SIGTERM de un despliegue o del sueño de staging).
  */
-export function mensajeDeParada(parada: ParadaContenedor, entorno: string | undefined, rearrancar: boolean): string | null {
+export function mensajeDeParada(
+  parada: ParadaContenedor,
+  entorno: string | undefined,
+  rearrancar: boolean,
+  negocio?: string,
+): string | null {
   if (parada.exitCode === 0) return null;
   const donde = entorno === "staging" ? "staging" : "producción";
   const causa =
@@ -724,13 +734,13 @@ export function mensajeDeParada(parada: ParadaContenedor, entorno: string | unde
   const despues = rearrancar
     ? "Se rearranca solo en 30 s desde el último respaldo en R2."
     : "No se rearranca solo ahora: lo enciende el cron horario o la próxima visita.";
-  return `D'CASA · el contenedor de ${donde} se detuvo con código ${parada.exitCode}: ${causa}. ${despues} Revisar la última factura o pedido (docs/OPERACION.md «Si el sitio se cae»).`;
+  return `${nombreParaAviso(negocio)} · el contenedor de ${donde} se detuvo con código ${parada.exitCode}: ${causa}. ${despues} Revisar la última factura o pedido (docs/OPERACION.md «Si el sitio se cae»).`;
 }
 
 /** Texto del aviso cuando el contenedor no llegó a abrir el puerto (restauración o arranque fallidos). */
-export function mensajeDeArranqueFallido(entorno: string | undefined, duracionMs: number, error: string): string {
+export function mensajeDeArranqueFallido(entorno: string | undefined, duracionMs: number, error: string, negocio?: string): string {
   const donde = entorno === "staging" ? "staging" : "producción";
-  return `D'CASA · el contenedor de ${donde} no arrancó tras ${Math.round(duracionMs / 1000)} s: ${error.slice(0, 300)}. Se reintenta con la próxima visita o el cron horario; si sigue, docs/OPERACION.md «Si el sitio se cae».`;
+  return `${nombreParaAviso(negocio)} · el contenedor de ${donde} no arrancó tras ${Math.round(duracionMs / 1000)} s: ${error.slice(0, 300)}. Se reintenta con la próxima visita o el cron horario; si sigue, docs/OPERACION.md «Si el sitio se cae».`;
 }
 
 /**

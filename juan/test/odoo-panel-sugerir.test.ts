@@ -122,9 +122,9 @@ describe("el borrador", () => {
     expect(prompt).toContain("Cliente: Hola, ¿tienen lámparas de prueba?");
     expect(prompt).toContain("Asistente automático: Sí, tenemos varias.");
     expect(prompt).toContain("Cliente: Para dos. ¿Cuánto cuesta la Milán?");
-    expect(prompt).toContain("De usted, SIEMPRE: «le», «su pedido», «indíquenos», «¿le sirve?». Nunca tutees ni uses voseo, aunque el cliente tutee.");
+    expect(prompt).toContain("Tuteo, SIEMPRE: «te», «tu pedido», «cuéntanos», «¿te sirve?». Nunca uses «usted» ni voseo, aunque el cliente te trate de usted.");
     expect(prompt).toContain("uno o dos como mucho (🙌🏻 🙏🏻 😁 ✨), nunca en lugar de palabras");
-    expect(prompt).not.toMatch(/Tuteo|Cero emojis/);
+    expect(prompt).not.toMatch(/Cero emojis/);
     expect(prompt).toContain("copia el campo precio_texto tal cual: si trae «+ ITBMS», va con eso; si no, sin nada.");
     expect(prompt).not.toMatch(/SIEMPRE con «\+ ITBMS»/);
     expect(prompt).toContain("[CONFIRMAR");
@@ -500,7 +500,7 @@ describe("la revisión de la marca: corrige sin relajar las reglas", () => {
     expect(correccion).toContain("<correccion>");
     expect(correccion).toContain("una promesa de entrega");
     // De usted y con los precios tal cual (Tommalo, 2026-11-24): ya no «Mismo tono» ni «con + ITBMS».
-    expect(correccion).toContain("De usted, siempre (nunca tutees), con uno o dos emojis como mucho, de 2 a 4 líneas.");
+    expect(correccion).toContain("De tú, siempre (nunca de usted), con uno o dos emojis como mucho, de 2 a 4 líneas.");
     expect(correccion).toContain("(tal cual los da precio_texto)");
     expect(correccion).not.toContain("(con «+ ITBMS»)");
   });

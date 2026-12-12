@@ -23,7 +23,7 @@ describe("qué assets referencia una página de Odoo (sin DOM)", () => {
       <script type="application/ld+json">{"@type":"Store"}</script>
       <script src='/web/assets/9f8e7d6/web.assets_frontend_extra.min.js' async></script>
       </head><body>
-      <img src="/website_dcasa/static/src/img/logo-200.webp" srcset="/website_dcasa/static/src/img/logo-200.webp 1x, /website_dcasa/static/src/img/logo-400.webp 2x" loading="eager" alt="D'CASA"/>
+      <img src="/website_dcasa/static/src/img/logo-200.webp" srcset="/website_dcasa/static/src/img/logo-200.webp 1x, /website_dcasa/static/src/img/logo-400.webp 2x" loading="eager" alt="la tienda"/>
       <picture><source type="image/webp" srcset="/dcasa/img/product.template/5/image_1920/256.webp?v=0123456789ab 256w, /dcasa/img/product.template/5/image_1920/512.webp?v=0123456789ab 512w" sizes="50vw"/>
         <img src="/web/image/product.template/5/image_512?unique=abc&amp;x=1" loading="eager" fetchpriority="high" decoding="async"/></picture>
       <picture><source type="image/webp" srcset="/dcasa/img/product.template/6/image_1920/256.webp?v=0123456789ab 256w"/>

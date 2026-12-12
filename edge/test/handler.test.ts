@@ -20,6 +20,35 @@ describe("handleRequest", () => {
     expect(forward).toHaveBeenCalledOnce();
   });
 
+  it("las marcas internas borde↔Odoo nunca salen al navegador (ni en página, ni en caché, ni en secretos)", async () => {
+    const internas = { "X-Dcasa-Borde": "anonimo", "X-Dcasa-Puerta": "a@b|1|firma", "X-Dcasa-Puerta-Modo": "x", "Cache-Control": "public, max-age=31536000" };
+    const cache = memoryCache();
+    const forward = vi.fn(async () => new Response("css", { headers: internas }));
+    const asset = "https://tommalo.example/web/assets/abc/web.assets_frontend.min.css";
+    const respuestas = [
+      await handleRequest(new Request("https://tommalo.example/shop/cart"), { forward }),
+      await handleRequest(new Request(asset), { forward, cache }), // MISS
+      await handleRequest(new Request(asset), { forward, cache }), // HIT
+      await handleRequest(new Request("https://tommalo.example/repartidor/pQrStUvWxYzAbCdEfGhIjK"), { forward }),
+    ];
+    for (const res of respuestas) {
+      for (const nombre of Object.keys(internas).filter((n) => n.startsWith("X-Dcasa"))) {
+        expect(res.headers.has(nombre), nombre).toBe(false);
+      }
+    }
+  });
+
+  it("la página del repartidor y la de entrega llegan a Odoo sin caché del borde", async () => {
+    const cache = memoryCache();
+    const forward = vi.fn(async () => new Response("pagina", { headers: { "Cache-Control": "public, max-age=600" } }));
+    for (const ruta of ["/repartidor/pQrStUvWxYzAbCdEfGhIjK", "/entrega/pQrStUvWxYzAbCdEfGhIjK"]) {
+      await handleRequest(new Request(`https://tommalo.example${ruta}`), { forward, cache });
+      await handleRequest(new Request(`https://tommalo.example${ruta}`), { forward, cache });
+    }
+    expect(forward).toHaveBeenCalledTimes(4);
+    expect(cache.put).not.toHaveBeenCalled();
+  });
+
   it("nunca llega a Odoo con el gestor de bases de datos", async () => {
     const forward = vi.fn();
     const res = await handleRequest(new Request("https://tommalo.example/web/database/manager"), { forward });

@@ -1,9 +1,9 @@
 /**
- * La voz de la plantilla en TODOS los asistentes del Worker (a confirmar por el dueño de Tommalo): de usted, siempre;
+ * La voz del negocio en TODOS los asistentes del Worker: de tú (tuteo), siempre;
  * uno o dos emojis cálidos como mucho; y los precios tal cual los da la herramienta (`precio_texto` dice si lleva ITBMS).
  *
  * Una sola prueba que recorre los prompts de Juan (mensajería y seguimiento), de Andrés (el chat de la web), de las
- * sugerencias del panel y las notas de reintento del guardián: que ninguno vuelva a pedir el tuteo, los cero emojis o el
+ * sugerencias del panel y las notas de reintento del guardián: que ninguno vuelva a pedir el usted, los cero emojis o el
  * «+ ITBMS» siempre. El resumen del panel es para el equipo y se queda sin emojis (test/odoo-panel-resumir.test.ts).
  */
 import { describe, expect, it } from "vitest";
@@ -34,15 +34,15 @@ const PROMPTS: Record<string, string> = {
   "Guardián (nota de reintento)": notaDeCorreccion([{ tipo: "precio_inventado", detalle: "$5.00" }]),
 };
 
-describe("la voz de la plantilla en todos los prompts", () => {
-  it.each(Object.entries(PROMPTS))("%s: no dice «Tuteo» ni «Cero emojis»", (_nombre, p) => {
-    expect(p).not.toMatch(/\btuteo\b/i);
+describe("la voz del negocio en todos los prompts", () => {
+  it.each(Object.entries(PROMPTS))("%s: no dice «Cero emojis»", (_nombre, p) => {
     expect(p).not.toMatch(/cero emojis|sin emojis/i);
   });
 
-  it.each(Object.entries(PROMPTS))("%s: pide «usted» y prohíbe tutear", (_nombre, p) => {
-    expect(p).toMatch(/de usted, siempre/i);
-    expect(p).toMatch(/nunca tutees/i);
+  it.each(Object.entries(PROMPTS))("%s: pide el tuteo y prohíbe el «usted»", (_nombre, p) => {
+    expect(p).toMatch(/tuteo, siempre|de tú, siempre/i);
+    expect(p).toMatch(/nunca (?:uses «usted»|de usted)/i);
+    expect(p).not.toMatch(/de usted, siempre|nunca tutees/i);
   });
 
   it.each(Object.entries(PROMPTS))("%s: uno o dos emojis como mucho", (_nombre, p) => {
@@ -59,7 +59,7 @@ describe("la voz de la plantilla en todos los prompts", () => {
     }
   });
 
-  // Decisión de la plantilla: con la clienta el asistente no tiene nombre propio; habla en nombre de la tienda («Somos Tommalo»). «Juan» y «Andrés» quedan como nombres internos del código y del panel.
+  // Decisión del negocio: con el cliente el asistente no tiene nombre propio; habla en nombre de la tienda («Somos Tommalo»). «Juan» y «Andrés» quedan como nombres internos del código y del panel.
   it.each(Object.entries(PROMPTS))("%s: no le da al asistente un nombre propio («Soy Juan», «Soy Andrés»)", (_nombre, p) => {
     expect(p).not.toMatch(/\bsoy (?:Juan|Andrés|Brian)\b/i);
     expect(p).not.toMatch(/\beres (?:Juan|Andrés|Brian)\b/i);
@@ -67,21 +67,22 @@ describe("la voz de la plantilla en todos los prompts", () => {
   });
 
   it("si preguntan si es un bot: «Soy el asistente virtual de …» (el nombre de Ajustes) y ofrece una persona del equipo", () => {
-    expect(PROMPTS["Juan (mensajería)"]).toContain("Tú: Soy el asistente virtual de Tommalo. Si prefiere, le paso con una persona del equipo.");
-    expect(PROMPTS["Andrés (chat de la web)"]).toContain("Tú (whatsapp=true): Soy el asistente virtual de Tommalo. Si prefiere, una persona del equipo le atiende por WhatsApp.");
+    expect(PROMPTS["Juan (mensajería)"]).toContain("Tú: Soy el asistente virtual de Tommalo. Si prefieres, te paso con una persona del equipo.");
+    expect(PROMPTS["Andrés (chat de la web)"]).toContain("Tú (whatsapp=true): Soy el asistente virtual de Tommalo. Si prefieres, una persona del equipo te atiende por WhatsApp.");
     for (const nombre of ["Juan (mensajería)", "Andrés (chat de la web)"]) expect(PROMPTS[nombre], nombre).toMatch(/no tienes nombre propio/);
     expect(PROMPTS["Juan (seguimiento 1)"]).toMatch(/sin nombre propio \(«somos Tommalo»\)/);
   });
 
-  it("el saludo de respaldo (sin Odoo) tiene la forma de la plantilla: «Buenas, un gusto atenderle. Somos …»", () => {
-    expect(presentacionPorDefecto("Tommalo Panamá")).toBe("Buenas, un gusto atenderle. Somos Tommalo Panamá.");
-    expect(presentacionPorDefecto("el equipo de Tommalo")).toBe("Buenas, un gusto atenderle. Somos Tommalo.");
+  it("el saludo de respaldo (sin Odoo) tiene la forma de la plantilla: «Buenas, un gusto atenderte. Somos …»", () => {
+    expect(presentacionPorDefecto("Tommalo Panamá")).toBe("Buenas, un gusto atenderte. Somos Tommalo Panamá.");
+    expect(presentacionPorDefecto("el equipo de Tommalo")).toBe("Buenas, un gusto atenderte. Somos Tommalo.");
   });
 
   it("con el nombre de fábrica tampoco queda nada de otro negocio", () => {
     for (const p of [promptEstable(CONFIG_POR_DEFECTO), promptTienda(CONFIG_POR_DEFECTO)]) {
-      expect(p).not.toMatch(/\btuteo\b|cero emojis/i);
-      expect(p).toMatch(/de usted, siempre/i);
+      expect(p).not.toMatch(/cero emojis/i);
+      expect(p).toMatch(/tuteo, siempre|de tú, siempre/i);
+      expect(p).not.toMatch(/de usted, siempre/i);
     }
   });
 });
@@ -112,7 +113,7 @@ describe("un precio sin mas_itbms sale de la herramienta sin «+ ITBMS» (lo dic
   it("de punta a punta, el modelo recibe el precio sin «+ ITBMS» y el prompt le pide copiarlo tal cual", async () => {
     const m = crearMundo();
     m.odoo.manejadores.buscar_productos = () => ({ productos: [{ codigo: "CREMA-M", nombre: "Crema de prueba talla M", precio: 45, precio_texto: "$45.00", mas_itbms: false, disponibilidad: "disponible" }] });
-    const g = m.guion([{ llamadas: [{ nombre: "buscar_productos", args: { consulta: "crema" } }] }, { texto: "La crema de prueba talla M está en $45.00. ¿Le sirve?" }]);
+    const g = m.guion([{ llamadas: [{ nombre: "buscar_productos", args: { consulta: "crema" } }] }, { texto: "La crema de prueba talla M está en $45.00. ¿Te sirve?" }]);
     await m.conversar("precio de la crema m");
     expect(g.prompts()[1]).toContain('"precio_texto":"$45.00"');
     expect(g.prompts()[1]).not.toContain('"precio_texto":"$45.00 + ITBMS"');

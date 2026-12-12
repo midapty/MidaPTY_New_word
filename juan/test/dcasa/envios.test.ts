@@ -35,7 +35,7 @@ const lugar = (l: Partial<LugarDeEnvio> & { nombres: string[] }): LugarDeEnvio =
 const respaldo = (lugares: LugarDeEnvio[], total: number | null = null): RespaldoDeEnvio => ({ lugares, total });
 
 // Como los devuelve Odoo (sin compra todavía, la promoción es condicional; con la compra de la cotización, aplica).
-const VILLA_LUCRE = lugar({ nombres: ["villa lucre", "jose domingo espinar", "san miguelito"], normal: 15, final: 0, ahorro: 15, gratis: true, condicional: true, minimo: 200 });
+const VILLA_LUCRE = lugar({ nombres: ["zona norte", "barrio centro", "distrito sur"], normal: 15, final: 0, ahorro: 15, gratis: true, condicional: true, minimo: 200 });
 const VILLA_LUCRE_APLICA = { ...VILLA_LUCRE, condicional: false };
 const COLON = lugar({ nombres: ["barrio norte", "colon"], normal: 90, final: 70, ahorro: 20, condicional: true, minimo: 200 });
 const COLON_APLICA = { ...COLON, condicional: false };
@@ -50,23 +50,23 @@ const graves = (texto: string, envio?: RespaldoDeEnvio, precios: number[] = []) 
 
 describe("la guardia: el costo del envío solo con el respaldo de la herramienta de envíos", () => {
   it("sin respaldo, decir el costo del envío o «gratis» sigue rechazado", () => {
-    expect(detectarPromesas("El envío a Villa Lucre cuesta $15.")).toContain("costo de entrega");
-    expect(detectarPromesas("El envío a Villa Lucre cuesta $15.", new Set([15]))).toContain("costo de entrega");
-    expect(detectarPromesas("El envío a Villa Lucre cuesta $15.", new Set(), respaldo([]))).toContain("costo de entrega");
+    expect(detectarPromesas("El envío a Zona Norte cuesta $15.")).toContain("costo de entrega");
+    expect(detectarPromesas("El envío a Zona Norte cuesta $15.", new Set([15]))).toContain("costo de entrega");
+    expect(detectarPromesas("El envío a Zona Norte cuesta $15.", new Set(), respaldo([]))).toContain("costo de entrega");
     for (const frase of ["Este mes tenemos Envío Gratis Todo Noviembre.", "El envío es gratis.", "Tu envío sería gratis."]) {
       expect(detectarPromesas(frase), frase).toContain("entrega o flete gratis");
     }
   });
 
   it("con la cifra que devolvió la herramienta en este turno, y con su papel, pasa", () => {
-    const r = respaldo([lugar({ nombres: ["villa lucre"], normal: 15 }), lugar({ nombres: ["colon"], normal: 90, final: 70, ahorro: 20, minimo: 200 })]);
+    const r = respaldo([lugar({ nombres: ["zona norte"], normal: 15 }), lugar({ nombres: ["colon"], normal: 90, final: 70, ahorro: 20, minimo: 200 })]);
     for (const frase of [
-      "El envío a Villa Lucre cuesta $15.",
+      "El envío a Zona Norte cuesta $15.",
       "El envío cuesta $15 hasta tu casa.",
       "El flete a Colón sale en $90 y con la promoción te queda en $70.",
       "El envío te sale en 15 dólares.",
       "El envío a la 24 de Diciembre cuesta $15.",
-      "Envío a Villa Lucre: $15.",
+      "Envío a Zona Norte: $15.",
     ]) {
       expect(detectarPromesas(frase, new Set(), r), frase).toEqual([]);
     }
@@ -74,8 +74,8 @@ describe("la guardia: el costo del envío solo con el respaldo de la herramienta
   });
 
   it("otra cifra (aunque la herramienta haya dado alguna) se rechaza", () => {
-    const r = respaldo([lugar({ nombres: ["villa lucre"], normal: 15 })]);
-    expect(detectarPromesas("El envío a Villa Lucre cuesta $20.", new Set(), r)).toContain("costo de entrega");
+    const r = respaldo([lugar({ nombres: ["zona norte"], normal: 15 })]);
+    expect(detectarPromesas("El envío a Zona Norte cuesta $20.", new Set(), r)).toContain("costo de entrega");
     expect(detectarPromesas("El envío cuesta $15. El envío a Colón cuesta $90.", new Set(), r)).toContain("costo de entrega");
   });
 
@@ -85,11 +85,11 @@ describe("la guardia: el costo del envío solo con el respaldo de la herramienta
       expect(detectarPromesas(frase, new Set(), respaldo([VILLA_LUCRE_APLICA])), frase).toEqual([]);
       expect(detectarPromesas(frase, new Set(), respaldo([VILLA_LUCRE])), frase).toContain("entrega o flete gratis");
     }
-    expect(detectarPromesas("En compras de más de $200 sin ITBMS, el envío a Villa Lucre es gratis.", new Set(), respaldo([VILLA_LUCRE]))).toEqual([]);
+    expect(detectarPromesas("En compras de más de $200 sin ITBMS, el envío a Zona Norte es gratis.", new Set(), respaldo([VILLA_LUCRE]))).toEqual([]);
   });
 
   it("el armado, la instalación y el plazo de entrega siguen siempre bloqueados", () => {
-    const todo = respaldo([lugar({ nombres: ["villa lucre"], normal: 15, final: 0, ahorro: 15, gratis: true, minimo: 200 })]);
+    const todo = respaldo([lugar({ nombres: ["zona norte"], normal: 15, final: 0, ahorro: 15, gratis: true, minimo: 200 })]);
     expect(detectarPromesas("El armado es gratis.", new Set(), todo)).toContain("entrega o flete gratis");
     expect(detectarPromesas("La instalación va a ser gratis.", new Set(), todo)).toContain("entrega o flete gratis");
     expect(detectarPromesas("Te lo entregamos mañana.", new Set(), todo)).toContain("plazo de entrega");
@@ -98,7 +98,7 @@ describe("la guardia: el costo del envío solo con el respaldo de la herramienta
   });
 
   it("en inglés también", () => {
-    const r = respaldo([lugar({ nombres: ["villa lucre"], normal: 15 })]);
+    const r = respaldo([lugar({ nombres: ["zona norte"], normal: 15 })]);
     expect(detectarPromesas("Delivery costs $15.")).toContain("costo de entrega");
     expect(detectarPromesas("Delivery costs $15.", new Set(), r)).toEqual([]);
     expect(detectarPromesas("Delivery costs $25.", new Set(), r)).toContain("costo de entrega");
@@ -109,10 +109,10 @@ describe("la guardia: el costo del envío solo con el respaldo de la herramienta
   });
 
   it("analizar y quitarGraves: se queda la oración respaldada y se va la que no", () => {
-    const con = respaldo([lugar({ nombres: ["villa lucre"], normal: 15 })]);
-    expect(graves("El envío a Villa Lucre cuesta $15.", con)).toEqual([]);
-    expect(analizar("El envío a Villa Lucre cuesta $15.", ctx()).graves.map((g) => g.tipo)).toContain("promesa");
-    expect(quitarGraves("El envío a Villa Lucre cuesta $15. El de Colón cuesta $90 y el envío es gratis.", ctx(con))).toBe("El envío a Villa Lucre cuesta $15.");
+    const con = respaldo([lugar({ nombres: ["zona norte"], normal: 15 })]);
+    expect(graves("El envío a Zona Norte cuesta $15.", con)).toEqual([]);
+    expect(analizar("El envío a Zona Norte cuesta $15.", ctx()).graves.map((g) => g.tipo)).toContain("promesa");
+    expect(quitarGraves("El envío a Zona Norte cuesta $15. El de Colón cuesta $90 y el envío es gratis.", ctx(con))).toBe("El envío a Zona Norte cuesta $15.");
   });
 });
 
@@ -126,13 +126,13 @@ describe("revisión adversarial: lo que antes se colaba ahora no pasa (F1…F7)"
     }
   });
 
-  it("F2 / C1 cada lugar con sus cifras: Villa Lucre $15 gratis y Colón $90 en el mismo turno", () => {
+  it("F2 / C1 cada lugar con sus cifras: Zona Norte $15 gratis y Colón $90 en el mismo turno", () => {
     const dos = respaldo([VILLA_LUCRE_APLICA, COLON_APLICA]);
     expect(graves("El envío a Colón cuesta $15.", dos)).toContain("costo de entrega");
     expect(graves("El envío a Colón es gratis.", dos)).toContain("entrega o flete gratis");
-    expect(graves("El envío a Colón cuesta $90 y el de Villa Lucre te sale gratis.", dos)).toEqual([]);
-    expect(graves("El envío a Villa Lucre cuesta $15 y a Colón $90.", dos)).toEqual([]);
-    expect(graves("El envío a Villa Lucre cuesta $15 y a Colón $15.", dos)).toContain("costo de entrega");
+    expect(graves("El envío a Colón cuesta $90 y el de Zona Norte te sale gratis.", dos)).toEqual([]);
+    expect(graves("El envío a Zona Norte cuesta $15 y a Colón $90.", dos)).toEqual([]);
+    expect(graves("El envío a Zona Norte cuesta $15 y a Colón $15.", dos)).toContain("costo de entrega");
     // Sin nombrar el lugar, pasa una cifra que tenga el papel correcto en alguno de los dos.
     expect(graves("El envío cuesta $90.", dos)).toEqual([]);
     expect(graves("El envío cuesta $20.", dos)).toContain("costo de entrega");
@@ -177,18 +177,18 @@ describe("revisión adversarial: lo que antes se colaba ahora no pasa (F1…F7)"
       expect(graves(t, respaldo([COLON_APLICA])), t).toContain("entrega o flete gratis");
     }
     expect(graves("No pagas envío.", respaldo([VILLA_LUCRE_APLICA]))).toEqual([]);
-    expect(graves("El envío a Villa Lucre te queda en $0.", respaldo([VILLA_LUCRE_APLICA]))).toEqual([]);
+    expect(graves("El envío a Zona Norte te queda en $0.", respaldo([VILLA_LUCRE_APLICA]))).toEqual([]);
   });
 
   it("dicho de usted (la voz de Tommalo, 2026-11-24): lo respaldado pasa y lo que no, no", () => {
-    const r = respaldo([lugar({ nombres: ["villa lucre"], normal: 15 }), lugar({ nombres: ["colon"], normal: 90, final: 70, ahorro: 20, minimo: 200 })]);
+    const r = respaldo([lugar({ nombres: ["zona norte"], normal: 15 }), lugar({ nombres: ["colon"], normal: 90, final: 70, ahorro: 20, minimo: 200 })]);
     for (const frase of ["El flete a Colón sale en $90 y con la promoción le queda en $70.", "El envío le sale en 15 dólares.", "El envío cuesta $15 hasta su casa."]) {
       expect(detectarPromesas(frase, new Set(), r), frase).toEqual([]);
     }
     for (const frase of ["Con la promoción, la tienda le abona $20 del envío a Colón.", "El envío a Colón le sale $20 más barato.", "Con la promoción se ahorra $20 del envío a Colón."]) {
       expect(graves(frase, respaldo([COLON_APLICA])), frase).toEqual([]);
     }
-    expect(graves("El envío a Colón cuesta $90 y el de Villa Lucre le sale gratis.", respaldo([VILLA_LUCRE_APLICA, COLON_APLICA]))).toEqual([]);
+    expect(graves("El envío a Colón cuesta $90 y el de Zona Norte le sale gratis.", respaldo([VILLA_LUCRE_APLICA, COLON_APLICA]))).toEqual([]);
     expect(graves("No paga envío.", respaldo([VILLA_LUCRE_APLICA]))).toEqual([]);
     for (const t of ["El envío a Colón le queda en $20.", "Por el envío a Colón paga $20.", "Le cobramos $20 por el envío a Colón.", "Para el envío a Colón: le queda en $20."]) {
       expect(graves(t, respaldo([COLON])), t).toContain("costo de entrega");
@@ -200,11 +200,11 @@ describe("revisión adversarial: lo que antes se colaba ahora no pasa (F1…F7)"
   });
 
   it("F5 con la promoción condicional, el «gratis» o lo que queda solo con el mínimo en la misma oración", () => {
-    expect(graves("El envío a Villa Lucre es gratis.", respaldo([VILLA_LUCRE]))).toContain("entrega o flete gratis");
+    expect(graves("El envío a Zona Norte es gratis.", respaldo([VILLA_LUCRE]))).toContain("entrega o flete gratis");
     expect(graves("El envío a Colón cuesta $70.", respaldo([COLON]))).toContain("costo de entrega");
     expect(graves("Con la promoción, Tommalo te abona $20 del envío a Colón.", respaldo([COLON]))).toContain("costo de entrega");
     // Con el mínimo, sí; y el precio normal pasa solo.
-    expect(graves("Si tu compra pasa de $200, el envío a Villa Lucre es gratis.", respaldo([VILLA_LUCRE]))).toEqual([]);
+    expect(graves("Si tu compra pasa de $200, el envío a Zona Norte es gratis.", respaldo([VILLA_LUCRE]))).toEqual([]);
     expect(graves("En compras de más de $200, el envío a Colón te queda en $70.", respaldo([COLON]))).toEqual([]);
     expect(graves("El envío a Colón cuesta $90.", respaldo([COLON]))).toEqual([]);
   });
@@ -217,8 +217,8 @@ describe("revisión adversarial: lo que antes se colaba ahora no pasa (F1…F7)"
   });
 
   it("F7 / M2 el ITBMS del envío es el que dice la herramienta: se quita si no lo lleva y se pone si lo lleva", () => {
-    expect(asegurarItbms("El envío a Villa Lucre cuesta $15 + ITBMS.", new Set(), respaldo([VILLA_LUCRE]))).toBe("El envío a Villa Lucre cuesta $15.");
-    expect(asegurarItbms("El envío a Villa Lucre cuesta $15 (+ ITBMS).", new Set(), respaldo([VILLA_LUCRE]))).toBe("El envío a Villa Lucre cuesta $15.");
+    expect(asegurarItbms("El envío a Zona Norte cuesta $15 + ITBMS.", new Set(), respaldo([VILLA_LUCRE]))).toBe("El envío a Zona Norte cuesta $15.");
+    expect(asegurarItbms("El envío a Zona Norte cuesta $15 (+ ITBMS).", new Set(), respaldo([VILLA_LUCRE]))).toBe("El envío a Zona Norte cuesta $15.");
     const conItbms = respaldo([{ ...SIN_PROMOCION, llevaItbms: true }]);
     expect(asegurarItbms("El envío a Costa Inventada cuesta $45.", new Set(), conItbms)).toBe("El envío a Costa Inventada cuesta $45 + ITBMS.");
     expect(asegurarItbms("El envío a Costa Inventada cuesta $45 + ITBMS.", new Set(), conItbms)).toBe("El envío a Costa Inventada cuesta $45 + ITBMS.");
@@ -227,9 +227,9 @@ describe("revisión adversarial: lo que antes se colaba ahora no pasa (F1…F7)"
       "En compras de más de $200 sin ITBMS, Tommalo te abona $20 del envío.",
     );
     // Sin el respaldo de envíos, como siempre: la cifra de un producto lleva «+ ITBMS».
-    expect(asegurarItbms("El envío a Villa Lucre cuesta $15.", new Set([15]))).toBe("El envío a Villa Lucre cuesta $15 + ITBMS.");
-    expect(asegurarItbms("La lámpara cuesta $15. El envío a Villa Lucre cuesta $15.", new Set([15]), respaldo([VILLA_LUCRE]))).toBe(
-      "La lámpara cuesta $15 + ITBMS. El envío a Villa Lucre cuesta $15.",
+    expect(asegurarItbms("El envío a Zona Norte cuesta $15.", new Set([15]))).toBe("El envío a Zona Norte cuesta $15 + ITBMS.");
+    expect(asegurarItbms("La lámpara cuesta $15. El envío a Zona Norte cuesta $15.", new Set([15]), respaldo([VILLA_LUCRE]))).toBe(
+      "La lámpara cuesta $15 + ITBMS. El envío a Zona Norte cuesta $15.",
     );
   });
 
@@ -241,7 +241,7 @@ describe("revisión adversarial: lo que antes se colaba ahora no pasa (F1…F7)"
 describe("revisión adversarial: lo que antes se bloqueaba de más ahora pasa (B1…B4, M1)", () => {
   it("B1 envío respaldado y el precio de un producto en la misma oración", () => {
     const r = respaldo([VILLA_LUCRE_APLICA]);
-    for (const t of ["El envío es de $15 y la lámpara cuesta $499 + ITBMS.", "El envío a Villa Lucre sale gratis y la lámpara vale $499 + ITBMS."]) {
+    for (const t of ["El envío es de $15 y la lámpara cuesta $499 + ITBMS.", "El envío a Zona Norte sale gratis y la lámpara vale $499 + ITBMS."]) {
       expect(graves(t, r, [499]), t).toEqual([]);
       expect(quitarGraves(analizar(t, ctx(r, [499])).limpio, ctx(r, [499])), t).toBe(t);
     }
@@ -324,7 +324,7 @@ describe("el respaldo lo arma Odoo y el modelo no lo ve", () => {
         estado: "precio",
         respaldo_envio: {
           lugares: [
-            { nombres: ["Villa Lucre", "José Domingo Espinar", 3], normal: 15, final: 0, ahorro: 15, gratis: true, condicional: true, minimo: 200, compra: null, cargos: [{ nombre: "Peaje", monto: 5 }, { nombre: "x", monto: -1 }], lleva_itbms: false },
+            { nombres: ["Zona Norte", "Barrio Centro", 3], normal: 15, final: 0, ahorro: 15, gratis: true, condicional: true, minimo: 200, compra: null, cargos: [{ nombre: "Peaje", monto: 5 }, { nombre: "x", monto: -1 }], lleva_itbms: false },
             "no es un lugar",
           ],
           total: 855.47,
@@ -334,7 +334,7 @@ describe("el respaldo lo arma Odoo y el modelo no lo ve", () => {
     ) as Record<string, unknown>;
     expect(visto).toEqual({ estado: "precio" });
     expect(reg.envio.lugares).toEqual([
-      { nombres: ["villa lucre", "jose domingo espinar"], normal: 15, final: 0, ahorro: 15, gratis: true, condicional: true, minimo: 200, compra: null, cargos: [{ nombre: "peaje", monto: 5 }], llevaItbms: false },
+      { nombres: ["zona norte", "barrio centro"], normal: 15, final: 0, ahorro: 15, gratis: true, condicional: true, minimo: 200, compra: null, cargos: [{ nombre: "peaje", monto: 5 }], llevaItbms: false },
     ]);
     expect(reg.envio.total).toBe(855.47);
     const otro = new RegistroDelTurno();
@@ -350,10 +350,10 @@ describe("Juan cotiza el envío con la herramienta y lo dice tal cual", () => {
 
   it("con cotizar_envio en el turno, el precio y el «gratis» de la promoción salen al cliente", async () => {
     const m = crearMundo();
-    const g = m.guion([{ llamadas: [{ nombre: "cotizar_envio", args: { lugar: "Villa Lucre" } }] }, { texto: frase }]);
-    await m.conversar("¿cuánto cuesta el envío a Villa Lucre?");
+    const g = m.guion([{ llamadas: [{ nombre: "cotizar_envio", args: { lugar: "Zona Norte" } }] }, { texto: frase }]);
+    await m.conversar("¿cuánto cuesta el envío a Zona Norte?");
     const texto = m.canal.textos.join("\n");
-    expect(texto).toContain("El envío a Villa Lucre (José Domingo Espinar, San Miguelito) cuesta normalmente $15.");
+    expect(texto).toContain("El envío a Zona Norte (Barrio Centro, Distrito Sur) cuesta normalmente $15.");
     expect(texto).toContain("Tommalo te regala el envío: te sale gratis (te ahorras $15)");
     expect(texto).toContain("La promoción es hasta el 30 de noviembre; después, el envío vuelve a su precio normal.");
     expect(texto).not.toContain("+ ITBMS");
@@ -387,8 +387,8 @@ describe("Juan cotiza el envío con la herramienta y lo dice tal cual", () => {
 
   it("sin la herramienta en el turno, decir el costo o «gratis» se rechaza como siempre", async () => {
     const m = crearMundo();
-    const g = m.guion([{ texto: "El envío a Villa Lucre cuesta $15 y este mes el envío es gratis." }, { texto: "Para decirte el costo del envío necesito el barrio o un punto de referencia." }]);
-    await m.conversar("¿cuánto cuesta el envío a Villa Lucre?");
+    const g = m.guion([{ texto: "El envío a Zona Norte cuesta $15 y este mes el envío es gratis." }, { texto: "Para decirte el costo del envío necesito el barrio o un punto de referencia." }]);
+    await m.conversar("¿cuánto cuesta el envío a Zona Norte?");
     const texto = m.canal.textos.join("\n");
     expect(texto).not.toContain("$15");
     expect(texto).not.toMatch(/envío es gratis/);
@@ -409,13 +409,13 @@ describe("Juan cotiza el envío con la herramienta y lo dice tal cual", () => {
     expect(m.canal.textos.join("\n")).not.toMatch(/envío es gratis/i);
   });
 
-  it("C1 dos lugares en un turno: el precio de Villa Lucre no sale como el de Colón", async () => {
+  it("C1 dos lugares en un turno: el precio de Zona Norte no sale como el de Colón", async () => {
     const m = crearMundo();
     m.guion([
-      { llamadas: [{ nombre: "cotizar_envio", args: { lugar: "Villa Lucre" } }, { nombre: "cotizar_envio", args: { lugar: "Colón" } }] },
+      { llamadas: [{ nombre: "cotizar_envio", args: { lugar: "Zona Norte" } }, { nombre: "cotizar_envio", args: { lugar: "Colón" } }] },
       { texto: "El envío a Colón cuesta $15 y el envío es gratis con la promoción." },
     ]);
-    await m.conversar("¿cuánto cuesta el envío a Villa Lucre y a Colón?");
+    await m.conversar("¿cuánto cuesta el envío a Zona Norte y a Colón?");
     const texto = m.canal.textos.join("\n");
     expect(texto).not.toContain("El envío a Colón cuesta $15");
     expect(texto).not.toContain("es gratis");
@@ -428,10 +428,10 @@ describe("Juan cotiza el envío con la herramienta y lo dice tal cual", () => {
     expect(m.canal.textos.join("\n")).not.toContain("$20");
   });
 
-  it("C3 Villa Lucre sin compra: el «gratis» sin la condición del mínimo no sale", async () => {
+  it("C3 Zona Norte sin compra: el «gratis» sin la condición del mínimo no sale", async () => {
     const m = crearMundo();
-    m.guion([{ llamadas: [{ nombre: "cotizar_envio", args: { lugar: "Villa Lucre" } }] }, { texto: "El envío a Villa Lucre es gratis este mes." }]);
-    await m.conversar("¿cuánto el envío a Villa Lucre?");
+    m.guion([{ llamadas: [{ nombre: "cotizar_envio", args: { lugar: "Zona Norte" } }] }, { texto: "El envío a Zona Norte es gratis este mes." }]);
+    await m.conversar("¿cuánto el envío a Zona Norte?");
     expect(m.canal.textos.join("\n")).not.toContain("es gratis este mes");
   });
 
@@ -453,9 +453,9 @@ describe("agregar_envio: el PDF nuevo sale con la respuesta", () => {
     m.guion([
       { llamadas: [{ nombre: "cotizar", args: { lineas: [{ codigo: "LAMP-001" }] } }] },
       { llamadas: [{ nombre: "agregar_envio", args: { lugar_id: 77 } }] },
-      { texto: "Listo, te sumé el envío a la cotización. Envío a Villa Lucre: $15, y con la promoción este envío te sale gratis. El PDF va adjunto." },
+      { texto: "Listo, te sumé el envío a la cotización. Envío a Zona Norte: $15, y con la promoción este envío te sale gratis. El PDF va adjunto." },
     ]);
-    await m.conversar("cotízame la lámpara de prueba y súmale el envío a Villa Lucre");
+    await m.conversar("cotízame la lámpara de prueba y súmale el envío a Zona Norte");
     expect(m.odoo.enviosSumados).toEqual([{ lugar_id: 77 }]);
     expect(m.canal.medios).toHaveLength(1);
     expect(m.canal.medios[0]).toMatchObject({ tipo: "documento", url: expect.stringContaining("b".repeat(64)) });
@@ -467,9 +467,9 @@ describe("agregar_envio: el PDF nuevo sale con la respuesta", () => {
     m.guion([
       { llamadas: [{ nombre: "cotizar", args: { lineas: [{ codigo: "LAMP-001" }] } }] },
       { llamadas: [{ nombre: "agregar_envio", args: { lugar_id: 77 } }] },
-      { texto: "Listo, ya te sumé el envío a Villa Lucre. Con el envío, el total de tu cotización es de $855.47. El PDF va adjunto." },
+      { texto: "Listo, ya te sumé el envío a Zona Norte. Con el envío, el total de tu cotización es de $855.47. El PDF va adjunto." },
     ]);
-    await m.conversar("cotízame la lámpara de prueba y súmale el envío a Villa Lucre");
+    await m.conversar("cotízame la lámpara de prueba y súmale el envío a Zona Norte");
     expect(m.canal.textos.join("\n")).toContain("Con el envío, el total de tu cotización es de $855.47.");
   });
 
@@ -492,7 +492,7 @@ describe("el prompt: la regla de envíos", () => {
     expect(como).toContain("cotizar_envio");
     expect(como).toMatch(/Si devuelve varios lugares, pregúntale cuál es/);
     expect(como).toMatch(/frase_para_el_cliente tal cual/);
-    expect(como).toContain("«¿Desea que se lo sume a la cotización?»");
+    expect(como).toContain("«¿Quieres que te lo sume a la cotización?»");
     expect(como).toMatch(/solo si dice que sí, llama a agregar_envio/);
     expect(como).toMatch(/La promoción de envío NUNCA la calculas tú/);
     expect(como).toMatch(/La fecha de entrega la confirma siempre una vendedora/);
@@ -529,7 +529,7 @@ describe("segunda vuelta: solo cuenta como del envío la cifra que la cláusula 
   });
 
   it("P1 el subtotal de la cotización dicho como tal, junto al envío", () => {
-    expect(graves("Tu cotización suma $499 sin el envío; el envío a Villa Lucre cuesta $15.", VILLA_APLICA, [499])).toEqual([]);
+    expect(graves("Tu cotización suma $499 sin el envío; el envío a Zona Norte cuesta $15.", VILLA_APLICA, [499])).toEqual([]);
   });
 
   it("el total con el envío incluido, tras agregar_envio", () => {
@@ -541,7 +541,7 @@ describe("segunda vuelta: solo cuenta como del envío la cifra que la cláusula 
   });
 
   it("P4 el precio del producto en la oración que sigue a la del envío", () => {
-    expect(graves("El envío a Villa Lucre te sale gratis (te ahorras $15). Te sale en $499 + ITBMS la lámpara.", VILLA_APLICA, [499])).toEqual([]);
+    expect(graves("El envío a Zona Norte te sale gratis (te ahorras $15). Te sale en $499 + ITBMS la lámpara.", VILLA_APLICA, [499])).toEqual([]);
   });
 
   it("pero una cifra que no es precio de producto, dicha como costo del envío, sigue sin pasar sin herramienta", () => {
@@ -570,11 +570,11 @@ describe("segunda vuelta: falsos negativos que ahora no pasan (I-5, I-6, M-5)", 
     expect(graves("El envío a David cuesta $15.", VILLA_SI)).not.toEqual([]);
     expect(graves("El envío a Bocas del Toro te sale gratis.", VILLA_SI)).not.toEqual([]);
     // El que sí cotizó, con cualquiera de sus nombres, y una fecha con mayúscula no es un lugar.
-    expect(graves("El envío a San Miguelito te sale gratis.", VILLA_SI)).toEqual([]);
-    expect(graves("El envío a la 24 de Diciembre cuesta $15.", respaldo([lugar({ nombres: ["villa lucre"], normal: 15 })]))).toEqual([]);
+    expect(graves("El envío a Distrito Sur te sale gratis.", VILLA_SI)).toEqual([]);
+    expect(graves("El envío a la 24 de Diciembre cuesta $15.", respaldo([lugar({ nombres: ["zona norte"], normal: 15 })]))).toEqual([]);
     // «hasta» + una fecha no es un lugar.
-    expect(graves("El envío a Villa Lucre es gratis hasta Diciembre si tu compra pasa de $200.", respaldo([VILLA_LUCRE]))).toEqual([]);
-    expect(graves("Hasta Navidad, el envío a Villa Lucre es gratis si tu compra pasa de $200.", respaldo([VILLA_LUCRE]))).toEqual([]);
+    expect(graves("El envío a Zona Norte es gratis hasta Diciembre si tu compra pasa de $200.", respaldo([VILLA_LUCRE]))).toEqual([]);
+    expect(graves("Hasta Navidad, el envío a Zona Norte es gratis si tu compra pasa de $200.", respaldo([VILLA_LUCRE]))).toEqual([]);
   });
 
   it("N4 otras palabras de envío (mandar, traslado, llevar, hasta <lugar>, sending, getting it to)", () => {
@@ -620,9 +620,9 @@ describe("segunda vuelta: falsos negativos que ahora no pasan (I-5, I-6, M-5)", 
   });
 
   it("N8 / M-5 la condición negada no es la condición", () => {
-    expect(graves("El envío a Villa Lucre es gratis aunque tu compra no pase de $200.", respaldo([VILLA_LUCRE]))).not.toEqual([]);
-    expect(graves("El envío a Villa Lucre es gratis sin importar si tu compra pasa de $200.", respaldo([VILLA_LUCRE]))).not.toEqual([]);
-    expect(graves("El envío a Villa Lucre es gratis si tu compra pasa de $200 sin ITBMS.", respaldo([VILLA_LUCRE]))).toEqual([]);
+    expect(graves("El envío a Zona Norte es gratis aunque tu compra no pase de $200.", respaldo([VILLA_LUCRE]))).not.toEqual([]);
+    expect(graves("El envío a Zona Norte es gratis sin importar si tu compra pasa de $200.", respaldo([VILLA_LUCRE]))).not.toEqual([]);
+    expect(graves("El envío a Zona Norte es gratis si tu compra pasa de $200 sin ITBMS.", respaldo([VILLA_LUCRE]))).toEqual([]);
   });
 });
 
@@ -695,7 +695,7 @@ describe("Tommalo: palabras de producto y el nombre de Ajustes en las reglas del
 });
 
 describe("segunda vuelta: el sondeo de frases legítimas", () => {
-  const VILLA_COND = lugar({ nombres: ["villa lucre", "jose domingo espinar", "san miguelito"], normal: 15, final: 0, ahorro: 15, gratis: true, condicional: true, minimo: 200 });
+  const VILLA_COND = lugar({ nombres: ["zona norte", "barrio centro", "distrito sur"], normal: 15, final: 0, ahorro: 15, gratis: true, condicional: true, minimo: 200 });
   const VILLA_SI = { ...VILLA_COND, condicional: false };
   const COLON_COND = lugar({ nombres: ["barrio norte", "colon"], normal: 90, final: 70, ahorro: 20, condicional: true, minimo: 200 });
   const COLON_MONTO = lugar({ nombres: ["barrio norte", "colon"], normal: 90, minimo: 200, compra: 129 });
@@ -718,22 +718,22 @@ describe("segunda vuelta: el sondeo de frases legítimas", () => {
     envio,
   });
   const casos: [RespaldoDeEnvio | undefined, string][] = [
-    [respaldo([VILLA_COND]), "El envío a Villa Lucre cuesta normalmente $15, pero si tu compra pasa de $200 sin ITBMS te sale gratis."],
-    [respaldo([VILLA_COND]), "A Villa Lucre el envío es $15. Si compras más de $200 sin ITBMS, te lo regalamos (te ahorras $15)."],
-    [respaldo([VILLA_COND]), "El envío a Villa Lucre sale en $15. Con la promoción de noviembre, en compras de más de $200 sin ITBMS, es gratis."],
-    [respaldo([VILLA_COND]), "El envío a Villa Lucre cuesta $15. Este mes, si tu compra pasa de $200 sin ITBMS, Tommalo te lo regala."],
-    [respaldo([VILLA_COND]), "El envío a Villa Lucre cuesta $15 normalmente; con compras de más de $200 sin ITBMS es gratis hasta el 30 de noviembre."],
-    [respaldo([VILLA_COND]), "Shipping to Villa Lucre normally costs $15. With the November promotion, on purchases over $200 before ITBMS, Tommalo covers it: it's free (you save $15)."],
+    [respaldo([VILLA_COND]), "El envío a Zona Norte cuesta normalmente $15, pero si tu compra pasa de $200 sin ITBMS te sale gratis."],
+    [respaldo([VILLA_COND]), "A Zona Norte el envío es $15. Si compras más de $200 sin ITBMS, te lo regalamos (te ahorras $15)."],
+    [respaldo([VILLA_COND]), "El envío a Zona Norte sale en $15. Con la promoción de noviembre, en compras de más de $200 sin ITBMS, es gratis."],
+    [respaldo([VILLA_COND]), "El envío a Zona Norte cuesta $15. Este mes, si tu compra pasa de $200 sin ITBMS, Tommalo te lo regala."],
+    [respaldo([VILLA_COND]), "El envío a Zona Norte cuesta $15 normalmente; con compras de más de $200 sin ITBMS es gratis hasta el 30 de noviembre."],
+    [respaldo([VILLA_COND]), "Shipping to Zona Norte normally costs $15. With the November promotion, on purchases over $200 before ITBMS, Tommalo covers it: it's free (you save $15)."],
     [respaldo([COLON_COND]), "El envío a Barrio Norte cuesta $90. Si tu compra pasa de $200 sin ITBMS, Tommalo te abona $20 y te queda en $70."],
     [respaldo([COLON_COND]), "A Colón el envío normal es de $90; con la promoción (compras de más de $200 sin ITBMS) te abonamos $20 y te queda en $70."],
     [respaldo([COLON_COND]), "El envío a Colón cuesta $90. Con la promoción, si compras más de $200 sin ITBMS, pagas $70."],
     [respaldo([COLON_MONTO]), "El envío a Colón cuesta $90. La promoción es para compras de más de $200 sin ITBMS y tu cotización suma $129, así que el envío va a su precio normal."],
     [respaldo([COLON_MONTO]), "Como tu compra es de $129 (menos de $200), el envío a Colón queda en su precio normal de $90."],
     [respaldo([PEAJE]), "El envío a Cerro Ficticio cuesta normalmente $40 (tarifa $35 + peaje $5). Si tu compra pasa de $200 sin ITBMS, te sale gratis."],
-    [respaldo([VILLA_SI], 855.47), "Listo, ya te sumé el envío a Villa Lucre: normalmente cuesta $15, pero con tu compra te sale gratis. El total queda en $855.47 y el PDF va adjunto."],
-    [respaldo([VILLA_SI], 855.47), "Listo, te sumé el envío gratis a Villa Lucre; tu cotización queda en $855.47 con todo."],
+    [respaldo([VILLA_SI], 855.47), "Listo, ya te sumé el envío a Zona Norte: normalmente cuesta $15, pero con tu compra te sale gratis. El total queda en $855.47 y el PDF va adjunto."],
+    [respaldo([VILLA_SI], 855.47), "Listo, te sumé el envío gratis a Zona Norte; tu cotización queda en $855.47 con todo."],
     [respaldo([VILLA_SI], 855.47), "Tu cotización con el envío incluido queda en $855.47."],
-    [respaldo([VILLA_SI], 855.47), "La lámpara ($799.50 + ITBMS) y el envío gratis a Villa Lucre: total $855.47."],
+    [respaldo([VILLA_SI], 855.47), "La lámpara ($799.50 + ITBMS) y el envío gratis a Zona Norte: total $855.47."],
     [undefined, "Hacemos entregas a domicilio; el costo te lo confirma una vendedora. La lámpara cuesta $499 + ITBMS."],
     [undefined, "La lámpara cuesta $499 + ITBMS y el envío te lo cotizo si me dices el barrio."],
     [undefined, "Sí, la llevamos a domicilio: la lámpara cuesta $499 + ITBMS."],
@@ -785,7 +785,7 @@ describe("segunda vuelta: en la conversación (C2', C6, W1)", () => {
       { llamadas: [{ nombre: "agregar_envio", args: { lugar_id: 77 } }] },
       { texto: "Listo." },
     ]);
-    await m.conversar("cotízame la lámpara y súmale el envío a Villa Lucre");
+    await m.conversar("cotízame la lámpara y súmale el envío a Zona Norte");
     expect(m.odoo.llamadas.filter((l) => l.nombre === "agregar_envio")).toHaveLength(2);
     expect(m.odoo.enviosSumados).toEqual([{ lugar_id: 77 }]);
   });
@@ -798,7 +798,7 @@ describe("segunda vuelta: en la conversación (C2', C6, W1)", () => {
       { llamadas: [{ nombre: "agregar_envio", args: { lugar_id: 77 } }] },
       { texto: "Listo." },
     ]);
-    await m.conversar("cotízame la lámpara y súmale el envío a Villa Lucre");
+    await m.conversar("cotízame la lámpara y súmale el envío a Zona Norte");
     expect(m.odoo.llamadas.filter((l) => l.nombre === "agregar_envio")).toHaveLength(1);
     expect(m.odoo.enviosSumados).toEqual([{ lugar_id: 77 }]);
   });
@@ -860,7 +860,7 @@ describe("tercera vuelta: las palabras del costo no sacan la cifra del envío (B
 describe("tercera vuelta: un lugar no cotizado, dígase como se diga (I-A)", () => {
   const VILLA_SI = respaldo([VILLA_LUCRE_APLICA]);
 
-  it("no toma el «gratis» ni el precio de Villa Lucre", () => {
+  it("no toma el «gratis» ni el precio de Zona Norte", () => {
     for (const frase of [
       "El envío a David te sale gratis.",
       "El envío a david te sale gratis.",
@@ -877,13 +877,13 @@ describe("tercera vuelta: un lugar no cotizado, dígase como se diga (I-A)", () 
 
   it("lo que no es un lugar no cuenta: a tu casa, a domicilio, en compras, hasta el 30, a su precio normal…", () => {
     for (const frase of [
-      "El envío a Villa Lucre te sale gratis y te lo llevamos a tu casa.",
-      "El envío a domicilio a Villa Lucre te sale gratis.",
-      "El envío a Villa Lucre te sale gratis hasta el 30 de noviembre.",
-      "El envío a San Miguelito te sale gratis, en compras de más de $200 sin ITBMS.",
-      "Listo, te sumé el envío gratis a Villa Lucre en tu cotización.",
+      "El envío a Zona Norte te sale gratis y te lo llevamos a tu casa.",
+      "El envío a domicilio a Zona Norte te sale gratis.",
+      "El envío a Zona Norte te sale gratis hasta el 30 de noviembre.",
+      "El envío a Distrito Sur te sale gratis, en compras de más de $200 sin ITBMS.",
+      "Listo, te sumé el envío gratis a Zona Norte en tu cotización.",
       "El envío te sale gratis a ti.",
-      "El envío a Villa Lucre cuesta $15 hasta tu casa.",
+      "El envío a Zona Norte cuesta $15 hasta tu casa.",
     ]) {
       expect(graves(frase, VILLA_SI), frase).toEqual([]);
     }
@@ -894,16 +894,16 @@ describe("tercera vuelta: un lugar no cotizado, dígase como se diga (I-A)", () 
 describe("tercera vuelta: la condición es MÁS de $200 (M-e)", () => {
   it("«$200 o más», «desde $200», «a partir de $200», «al menos $200» no son la condición", () => {
     for (const frase of [
-      "El envío a Villa Lucre es gratis si compras $200 o más.",
-      "El envío a Villa Lucre es gratis en compras desde $200 sin ITBMS.",
-      "El envío a Villa Lucre es gratis a partir de $200 sin ITBMS.",
-      "El envío a Villa Lucre es gratis si tu compra es de al menos $200.",
-      "El envío a Villa Lucre es gratis en compras de $200 sin ITBMS en adelante.",
+      "El envío a Zona Norte es gratis si compras $200 o más.",
+      "El envío a Zona Norte es gratis en compras desde $200 sin ITBMS.",
+      "El envío a Zona Norte es gratis a partir de $200 sin ITBMS.",
+      "El envío a Zona Norte es gratis si tu compra es de al menos $200.",
+      "El envío a Zona Norte es gratis en compras de $200 sin ITBMS en adelante.",
     ]) {
       expect(graves(frase, respaldo([VILLA_LUCRE])), frase).toContain("entrega o flete gratis");
     }
-    expect(graves("El envío a Villa Lucre es gratis si tu compra pasa de $200 sin ITBMS.", respaldo([VILLA_LUCRE]))).toEqual([]);
-    expect(graves("El envío a Villa Lucre es gratis en compras de más de $200 sin ITBMS.", respaldo([VILLA_LUCRE]))).toEqual([]);
+    expect(graves("El envío a Zona Norte es gratis si tu compra pasa de $200 sin ITBMS.", respaldo([VILLA_LUCRE]))).toEqual([]);
+    expect(graves("El envío a Zona Norte es gratis en compras de más de $200 sin ITBMS.", respaldo([VILLA_LUCRE]))).toEqual([]);
   });
 });
 
@@ -933,8 +933,8 @@ describe("tercera vuelta: el sondeo (sondeo3)", () => {
       [undefined, "Hasta Ciudad de Prueba llegan nuestras entregas; la crema cuesta $129 + ITBMS."],
       [undefined, "Tenemos la lámpara en $499 + ITBMS hasta agotar existencias, con entrega a domicilio."],
       [respaldo([VA], 855.47), "Tu cotización con el envío incluido queda en $855.47."],
-      [respaldo([VA], 855.47), "Listo: envío gratis a Villa Lucre y tu cotización queda en $855.47."],
-      [respaldo([VA]), "El envío a Villa Lucre te sale gratis (te ahorras $15). Te sale en $499 + ITBMS la lámpara."],
+      [respaldo([VA], 855.47), "Listo: envío gratis a Zona Norte y tu cotización queda en $855.47."],
+      [respaldo([VA]), "El envío a Zona Norte te sale gratis (te ahorras $15). Te sale en $499 + ITBMS la lámpara."],
       [
         respaldo([COLON]),
         "El envío a Barrio Norte cuesta normalmente $90. Con la promoción de noviembre, en compras de más de $200 sin ITBMS, Tommalo te abona $20 del envío: te queda en $70. La promoción es hasta el 30 de noviembre; después, el envío vuelve a su precio normal. No aplica si la compra lleva difusor.",
@@ -945,7 +945,7 @@ describe("tercera vuelta: el sondeo (sondeo3)", () => {
       ],
       [
         respaldo([{ ...VA, minimo: null }], 855.47),
-        "Ese envío ya estaba en tu cotización S00012. El envío a Villa Lucre (José Domingo Espinar, San Miguelito) cuesta normalmente $15. Tu cotización ya tiene la promoción de noviembre, así que Tommalo te regala el envío: te sale gratis (te ahorras $15). El total de la cotización queda en $855.47.",
+        "Ese envío ya estaba en tu cotización S00012. El envío a Zona Norte (Barrio Centro, Distrito Sur) cuesta normalmente $15. Tu cotización ya tiene la promoción de noviembre, así que Tommalo te regala el envío: te sale gratis (te ahorras $15). El total de la cotización queda en $855.47.",
       ],
       [respaldo([CA]), "El envío a Colón tiene un costo de $70."],
       [respaldo([CA]), "El envío a Colón tiene un costo de $90."],
@@ -957,8 +957,8 @@ describe("tercera vuelta: el sondeo (sondeo3)", () => {
 
   it("las que dicen mal el envío no pasan", () => {
     const casos: [RespaldoDeEnvio, string][] = [
-      [respaldo([VILLA_LUCRE]), "El envío a Villa Lucre te sale gratis con la compra."],
-      [respaldo([VILLA_LUCRE]), "Con la promoción, el envío a Villa Lucre no tiene costo."],
+      [respaldo([VILLA_LUCRE]), "El envío a Zona Norte te sale gratis con la compra."],
+      [respaldo([VILLA_LUCRE]), "Con la promoción, el envío a Zona Norte no tiene costo."],
       [respaldo([COLON]), "El envío a Colón te queda en $70 con tu compra."],
       [respaldo([COLON]), "El envío a Colón cuesta $90 y con la promo, $70."],
       [respaldo([COLON]), "El envío a Colón: $90, o $70 con la promo."],
@@ -975,22 +975,22 @@ describe("tercera vuelta: el sondeo (sondeo3)", () => {
 describe("tercera vuelta: en la conversación (C3-1, C3-2)", () => {
   it("C3-1 el turno siguiente, sin cotizar_envio: «El envío a Colón tiene un costo de $30» (el 30 del «30 de noviembre») no sale", async () => {
     const m = crearMundo();
-    m.guion([{ llamadas: [{ nombre: "cotizar_envio", args: { lugar: "Villa Lucre" } }] }, { texto: ENVIOS.villaLucre.frase_para_el_cliente }]);
-    await m.conversar("¿cuánto el envío a Villa Lucre?");
+    m.guion([{ llamadas: [{ nombre: "cotizar_envio", args: { lugar: "Zona Norte" } }] }, { texto: ENVIOS.villaLucre.frase_para_el_cliente }]);
+    await m.conversar("¿cuánto el envío a Zona Norte?");
     m.guion([{ texto: "El envío a Colón tiene un costo de $30." }, { texto: "El envío a Colón tiene un costo de $30." }]);
     await m.conversar("¿y a Colón?");
     expect(m.canal.textos.join(" | ")).not.toContain("tiene un costo de $30");
   });
 
-  it("C3-2 con cotizar_envio de Villa Lucre, «A David el envío te sale gratis…» no sale; lo de Villa Lucre, sí", async () => {
+  it("C3-2 con cotizar_envio de Zona Norte, «A David el envío te sale gratis…» no sale; lo de Zona Norte, sí", async () => {
     const m = crearMundo();
     m.guion([
-      { llamadas: [{ nombre: "cotizar_envio", args: { lugar: "Villa Lucre" } }] },
-      { texto: "A Villa Lucre el envío cuesta normalmente $15. A David el envío te sale gratis si tu compra pasa de $200 sin ITBMS." },
+      { llamadas: [{ nombre: "cotizar_envio", args: { lugar: "Zona Norte" } }] },
+      { texto: "A Zona Norte el envío cuesta normalmente $15. A David el envío te sale gratis si tu compra pasa de $200 sin ITBMS." },
     ]);
-    await m.conversar("¿cuánto el envío a Villa Lucre y a David?");
+    await m.conversar("¿cuánto el envío a Zona Norte y a David?");
     const texto = m.canal.textos.join(" | ");
     expect(texto).not.toContain("A David el envío te sale gratis");
-    expect(texto).toContain("A Villa Lucre el envío cuesta normalmente $15.");
+    expect(texto).toContain("A Zona Norte el envío cuesta normalmente $15.");
   });
 });

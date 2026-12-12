@@ -66,7 +66,7 @@ describe("ningún prompt trae lo que el negocio es: eso lo dicen las herramienta
   });
 
   it("el borrador y el resumen del panel", () => {
-    const base = { conversacion_id: 1, canal: "whatsapp_qr" as const, mensajes: [{ autor: "cliente" as const, texto: "hola" }], nombre: "", etiquetas: [] };
+    const base = { conversacion_id: 1, canal: "whatsapp_qr" as const, mensajes: [{ autor: "cliente" as const, texto: "hola" }], nombre: "", etiquetas: [], zona: null, versiones: false };
     sinHechosAjenos("promptDelBorrador", promptDelBorrador(cfg, { ...base, interes: "" }));
     sinHechosAjenos("promptDelResumen", promptDelResumen(cfg, base));
     // Con el nombre de Ajustes, la vendedora es de esa empresa; sin un nombre ajeno pegado.

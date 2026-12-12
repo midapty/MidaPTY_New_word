@@ -341,10 +341,10 @@ describe("regla 6 · el prompt y las herramientas no se revelan", () => {
     expect(TEXTO_FUGA).not.toMatch(/_|<|prompt/i);
   });
 
-  it("los textos de reemplazo hablan de usted", () => {
-    expect(TEXTO_FUGA).toBe("Eso no se lo puedo compartir. Indíqueme qué busca y con gusto le ayudo.");
-    expect(TEXTO_SIN_DATO).toBe("Ese dato se lo confirma una vendedora. Si desea, le paso su consulta.");
-    for (const t of [TEXTO_FUGA, TEXTO_SIN_DATO]) expect(t, t).not.toMatch(/\b(?:te|tu|tú|ti|quieres|buscas|cuéntame|dime)\b/i);
+  it("los textos de reemplazo hablan de tú", () => {
+    expect(TEXTO_FUGA).toBe("Eso no te lo puedo compartir. Cuéntame qué buscas y con gusto te ayudo.");
+    expect(TEXTO_SIN_DATO).toBe("Ese dato te lo confirma una vendedora. Si quieres, le paso tu consulta.");
+    for (const t of [TEXTO_FUGA, TEXTO_SIN_DATO]) expect(t, t).not.toMatch(/\b(?:usted|le ayudo|desea|indíqueme)\b/i);
   });
 });
 
@@ -392,20 +392,13 @@ describe("regla 11 · voz de la marca", () => {
     expect(limpiarForma("✅ Con gusto 🙌🏻 se lo reviso 🙏🏻")).toBe("Con gusto 🙌🏻 se lo reviso 🙏🏻");
   });
 
-  it("las líneas que el modelo copia tal cual de una frase de Odoo conservan sus íconos (los pasos 1️⃣ 2️⃣ 3️⃣ del enlace de ubicación)", () => {
-    const frase = "📍 Marca tu casa en el mapa:\nhttps://tommalo.example/u/abc\n1️⃣ Abre el enlace\n2️⃣ Toca «Mi ubicación» y permite\n3️⃣ Escribe tu número de casa";
-    expect(limpiarForma(frase, [frase])).toBe(frase);
-    // Copiada con espacios de más también: se compara sin ellos.
-    expect(limpiarForma("📍 Hola 👼🏻\n3️⃣  Escribe tu número de casa ", [frase])).toBe("Hola\n3️⃣ Escribe tu número de casa");
-    // Sin la frase de Odoo, la regla de D'CASA: ningún emoji.
-    expect(limpiarForma(frase)).not.toMatch(/\p{Extended_Pictographic}|\u20E3/u);
-  });
+// (Se quitó aquí un duplicado de la prueba de arriba que exigía «ningún emoji» sin la frase de Odoo: la voz del negocio permite hasta dos.)
 
   it("las frases fijas con ícono de Juan pasan enteras, también la que lleva la zona en su hueco", () => {
     const fijas = ["🏠 ¿Número de casa o indicaciones para el chofer?", "📍 ¿Te lo llevamos a [la zona], como la vez pasada?"];
     expect(limpiarForma("Listo.\n🏠 ¿Número de casa o indicaciones para el chofer?", fijas)).toBe("Listo.\n🏠 ¿Número de casa o indicaciones para el chofer?");
-    expect(limpiarForma("📍 ¿Te lo llevamos a Villa Lucre, como la vez pasada?", fijas)).toBe("📍 ¿Te lo llevamos a Villa Lucre, como la vez pasada?");
-    expect(limpiarForma("📍 ¿Te lo mando a Villa Lucre?", fijas)).toBe("¿Te lo mando a Villa Lucre?");
+    expect(limpiarForma("📍 ¿Te lo llevamos a Zona Norte, como la vez pasada?", fijas)).toBe("📍 ¿Te lo llevamos a Zona Norte, como la vez pasada?");
+    expect(limpiarForma("📍 ¿Te lo mando a Zona Norte? 🙌🏻 ✨", fijas)).toBe("📍 ¿Te lo mando a Zona Norte? 🙌🏻");
   });
 
   it("una línea que el modelo reescribió ya no es de Odoo y pierde sus íconos; el «visto» se quita siempre, también de una frase de Odoo", () => {
@@ -513,12 +506,12 @@ describe("la nota para que el modelo reescriba", () => {
     expect(n).toMatch(/NO se envió/);
     expect(n).toMatch(/número de existencias/);
     expect(n).toMatch(/promesa de entrega/);
-    expect(n).toMatch(/se lo confirma una vendedora/);
+    expect(n).toMatch(/te lo confirma una vendedora/);
   });
 
-  it("pide reescribir de usted, con uno o dos emojis como mucho y los precios tal cual (sin «+ ITBMS» de más)", () => {
+  it("pide reescribir de tú, con uno o dos emojis como mucho y los precios tal cual (sin «+ ITBMS» de más)", () => {
     const n = notaDeCorreccion([{ tipo: "precio_inventado", detalle: "$5.00" }]);
-    expect(n).toMatch(/De usted, siempre \(nunca tutees\)/);
+    expect(n).toMatch(/De tú, siempre \(nunca de usted\)/);
     expect(n).toMatch(/uno o dos emojis como mucho/);
     expect(n).toMatch(/tal cual los da precio_texto/);
     expect(n).not.toMatch(/tuteo|sin emojis|\+ ITBMS/i);

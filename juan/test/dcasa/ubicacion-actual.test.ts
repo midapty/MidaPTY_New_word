@@ -11,7 +11,7 @@
  *     `confirmar_ubicacion` por la orden de preguntarle su barriada de ahora (en la otra tienda, 2026-12-02, se cotizó con la de antes); desde
  *     la revisión del 2026-12-10, también el precio que Odoo ya dio con el punto guardado (`por_ubicacion`), salvo que ese punto lo haya
  *     compartido en ese mismo turno.
- *   · Con su ubicación, el destino se nombra con SU zona («Envío a Brisas del Golf, San Miguelito: $5.»), no con el lugar de la tabla que
+ *   · Con su ubicación, el destino se nombra con SU zona («Envío a Brisas del Golf, Distrito Sur: $5.»), no con el lugar de la tabla que
  *     pone el precio (un sitio conocido): la guardia lo deja pasar porque Odoo pone esa zona entre los nombres del respaldo.
  */
 import { describe, expect, it } from "vitest";
@@ -35,7 +35,7 @@ const SIN_UBICACION = {
 /** Lo que devuelve Odoo con un punto guardado de antes (dcasa_ubicacion, `_j_envio_confirmar_ubicacion`). */
 const CONFIRMAR = {
   estado: "confirmar_ubicacion",
-  ubicacion_guardada: "Villa Lucre, San Miguelito",
+  ubicacion_guardada: "Zona Norte, Distrito Sur",
   instruccion: "Tenemos guardada su ubicación de antes. Todavía no des ningún precio: pregúntale primero si el envío es ahí, como la vez pasada.",
 };
 
@@ -43,17 +43,17 @@ const CONFIRMAR = {
 const CON_SU_ZONA = {
   estado: "precio",
   por_ubicacion: true,
-  zona_de_entrega: "Brisas del Golf, San Miguelito",
-  lugar: { lugar_id: 501, nombre: "Brisas del Golf, San Miguelito", zona: "Zona: Rufina Alfaro · San Miguelito · Panamá" },
+  zona_de_entrega: "Brisas del Golf, Distrito Sur",
+  lugar: { lugar_id: 501, nombre: "Brisas del Golf, Distrito Sur", zona: "Zona: Rufina Alfaro · Distrito Sur · Panamá" },
   envio_normal: 5,
   envio_normal_texto: "$5",
   envio_lleva_itbms: false,
   promocion: null,
-  frase_para_el_cliente: "Envío a Brisas del Golf, San Miguelito: $5.",
+  frase_para_el_cliente: "Envío a Brisas del Golf, Distrito Sur: $5.",
   cotizacion: null,
   instruccion: "Dile al cliente la frase tal cual.",
   respaldo_envio: {
-    lugares: [{ nombres: ["Super 99 Brisas", "Rufina Alfaro", "San Miguelito", "Brisas del Golf"], normal: 5, final: 5, ahorro: null, gratis: false, condicional: false, minimo: null, compra: null, cargos: [], lleva_itbms: false }],
+    lugares: [{ nombres: ["Super 99 Brisas", "Rufina Alfaro", "Distrito Sur", "Brisas del Golf"], normal: 5, final: 5, ahorro: null, gratis: false, condicional: false, minimo: null, compra: null, cargos: [], lleva_itbms: false }],
     total: null,
   },
 };
@@ -104,9 +104,9 @@ describe("primero la barriada, por texto; la ubicación exacta después (la due�
   it("con la barriada escrita, el precio de la calculadora tal cual", async () => {
     const m = crearMundo();
     conOdoo(m, SIN_UBICACION);
-    m.guion(cotizar({ lugar: "Villa Lucre" }, ENVIOS.villaLucre.frase_para_el_cliente));
-    await m.conversar("en Villa Lucre");
-    expect(m.odoo.de("cotizar_envio").map((l) => l.args)).toEqual([{ lugar: "Villa Lucre" }]);
+    m.guion(cotizar({ lugar: "Zona Norte" }, ENVIOS.villaLucre.frase_para_el_cliente));
+    await m.conversar("en Zona Norte");
+    expect(m.odoo.de("cotizar_envio").map((l) => l.args)).toEqual([{ lugar: "Zona Norte" }]);
     expect(m.canal.textos.join("\n")).toContain("cuesta normalmente $15");
   });
 });
@@ -168,10 +168,10 @@ describe("un punto guardado de antes se confirma antes de cotizar", () => {
   it("sin lugar, Odoo pide confirmarla: el modelo ve la zona de antes (sin precio) y no se pasa a nadie", async () => {
     const m = crearMundo();
     conUbicacionDeAntes(m);
-    m.guion(cotizar({}, "📍 ¿Te lo llevamos a Villa Lucre, San Miguelito, como la vez pasada?"));
+    m.guion(cotizar({}, "📍 ¿Te lo llevamos a Zona Norte, Distrito Sur, como la vez pasada?"));
     await m.conversar("¿y cuánto es el envío?");
     expect(loQueVio(m)).toContain("confirmar_ubicacion");
-    expect(loQueVio(m)).toContain("Villa Lucre, San Miguelito");
+    expect(loQueVio(m)).toContain("Zona Norte, Distrito Sur");
     expect(m.canal.textos.join("\n")).toContain("como la vez pasada?");
     expect(m.odoo.de("pasar_a_vendedora")).toHaveLength(0);
   });
@@ -182,7 +182,7 @@ describe("un punto guardado de antes se confirma antes de cotizar", () => {
     m.guion(cotizar({ confirmada: true }, CON_SU_ZONA.frase_para_el_cliente));
     await m.conversar("sí, ahí mismo");
     expect(m.odoo.de("cotizar_envio").map((l) => l.args)).toEqual([{ confirmada: true }]);
-    expect(m.canal.textos.join("\n")).toContain("Envío a Brisas del Golf, San Miguelito: $5.");
+    expect(m.canal.textos.join("\n")).toContain("Envío a Brisas del Golf, Distrito Sur: $5.");
   });
 
   it("si dice que se mudó, nunca la de antes: sin `confirmada` y con la orden de preguntarle su barriada de ahora", async () => {
@@ -195,7 +195,7 @@ describe("un punto guardado de antes se confirma antes de cotizar", () => {
     expect(visto).toContain("no_esta_ahi");
     expect(visto).toContain("barriada o sector de ahora");
     expect(visto).not.toContain("confirmar_ubicacion");
-    expect(visto).not.toContain("Villa Lucre, San Miguelito");
+    expect(visto).not.toContain("Zona Norte, Distrito Sur");
     expect(m.canal.textos.join("\n")).toContain(PREGUNTA_DE_LA_BARRIADA);
     expect(m.canal.textos.join("\n")).not.toContain("$");
   });
@@ -206,15 +206,15 @@ describe("un punto guardado de antes se confirma antes de cotizar", () => {
     m.guion(cotizar({}, PREGUNTA_DE_LA_BARRIADA));
     await m.conversar("(nota de voz) no estoy allá, envíenlo a mi ubicación actual, ¿cuánto sería hasta donde estoy?");
     expect(loQueVio(m)).toContain("no_esta_ahi");
-    expect(loQueVio(m)).not.toContain("Villa Lucre, San Miguelito");
+    expect(loQueVio(m)).not.toContain("Zona Norte, Distrito Sur");
   });
 
   it("si escribe a dónde va, eso se cotiza como siempre (aunque diga que se mudó)", async () => {
     const m = crearMundo();
     conUbicacionDeAntes(m);
-    m.guion(cotizar({ lugar: "Villa Lucre" }, ENVIOS.villaLucre.frase_para_el_cliente));
-    await m.conversar("me mudé a Villa Lucre, ¿cuánto es el envío?");
-    expect(m.odoo.de("cotizar_envio").map((l) => l.args)).toEqual([{ lugar: "Villa Lucre" }]);
+    m.guion(cotizar({ lugar: "Zona Norte" }, ENVIOS.villaLucre.frase_para_el_cliente));
+    await m.conversar("me mudé a Zona Norte, ¿cuánto es el envío?");
+    expect(m.odoo.de("cotizar_envio").map((l) => l.args)).toEqual([{ lugar: "Zona Norte" }]);
     expect(loQueVio(m)).not.toContain("no_esta_ahi");
   });
 
@@ -225,21 +225,21 @@ describe("un punto guardado de antes se confirma antes de cotizar", () => {
     for (const guardado of [CONFIRMAR, CON_SU_ZONA]) {
       expect(sinLaUbicacionDeAntes(guardado)).toEqual(expect.objectContaining({ estado: "sin_ubicacion", motivo: "no_esta_ahi" }));
     }
-    expect(JSON.stringify(sinLaUbicacionDeAntes(CONFIRMAR))).not.toContain("Villa Lucre");
+    expect(JSON.stringify(sinLaUbicacionDeAntes(CONFIRMAR))).not.toContain("Zona Norte");
     expect(JSON.stringify(sinLaUbicacionDeAntes(CON_SU_ZONA))).not.toContain("Brisas del Golf");
   });
 
   // Revisión del 2026-12-10: con un punto de hoy (o ya confirmado en el chat) Odoo no pide confirmarlo y cotiza con él (`por_ubicacion`).
   it("si dice que se mudó y Odoo ya cotizó con el punto guardado, ese precio no le llega al modelo ni respalda ninguna cifra", async () => {
     const m = crearMundo();
-    const conElPuntoGuardado = { ...ENVIOS.villaLucre, por_ubicacion: true, zona_de_entrega: "Villa Lucre, San Miguelito" };
+    const conElPuntoGuardado = { ...ENVIOS.villaLucre, por_ubicacion: true, zona_de_entrega: "Zona Norte, Distrito Sur" };
     m.odoo.manejadores.cotizar_envio = (a) => (a.lugar || a.lugar_id ? ENVIOS.villaLucre : conElPuntoGuardado);
     conOdooQueDeclaraConfirmada(m);
     m.guion(cotizar({}, PREGUNTA_DE_LA_BARRIADA));
     await m.conversar("me mudé, ¿cuánto sería el envío hasta donde estoy ahora?");
     const visto = loQueVio(m);
     expect(visto).toContain("no_esta_ahi");
-    expect(visto).not.toContain("Villa Lucre, San Miguelito");
+    expect(visto).not.toContain("Zona Norte, Distrito Sur");
     expect(visto).not.toContain("$15");
     expect(m.canal.textos.join("\n")).toContain(PREGUNTA_DE_LA_BARRIADA);
     expect(m.canal.textos.join("\n")).not.toContain("$");
@@ -262,10 +262,10 @@ describe("un punto guardado de antes se confirma antes de cotizar", () => {
 describe("el destino con su zona, no con el lugar conocido que pone el precio", () => {
   const lugar = (nombres: string[]): LugarDeEnvio => ({ nombres, normal: 15, final: 15, ahorro: null, gratis: false, condicional: false, minimo: null, compra: null, cargos: [], llevaItbms: false });
   const ctx = (nombres: string[]) => ({ preciosProducto: new Set<number>(), cifrasConocidas: new Set([15]), envio: { lugares: [lugar(nombres)], total: null } });
-  const DEL_LUGAR_DE_LA_TABLA = ["super 99 brisas", "rufina alfaro", "san miguelito"];
+  const DEL_LUGAR_DE_LA_TABLA = ["super 99 brisas", "rufina alfaro", "distrito sur"];
 
   it("la guardia deja nombrar su zona porque Odoo la pone entre los nombres del lugar; sin ella, la tomaría por otro lugar", () => {
-    for (const frase of ["Envío a Brisas del Golf, San Miguelito: $15.", "El envío a Brisas del Golf, San Miguelito cuesta $15."]) {
+    for (const frase of ["Envío a Brisas del Golf, Distrito Sur: $15.", "El envío a Brisas del Golf, Distrito Sur cuesta $15."]) {
       expect(analizar(frase, ctx([...DEL_LUGAR_DE_LA_TABLA, "brisas del golf"])).graves, frase).toEqual([]);
       expect(analizar(frase, ctx(DEL_LUGAR_DE_LA_TABLA)).graves.map((g) => g.detalle), frase).toContain("costo de entrega");
     }

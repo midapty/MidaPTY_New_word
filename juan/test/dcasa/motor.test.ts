@@ -41,7 +41,7 @@ describe("la presentación y el registro en Odoo", () => {
     m.guion([{ texto: "Claro, te cuento." }]);
     await m.conversar("hola");
     const textos = m.canal.textos.join("\n");
-    expect(m.canal.textos[0]).toBe("Buenas, un gusto atenderle. Somos Tommalo.");
+    expect(m.canal.textos[0]).toBe("Buenas, un gusto atenderte. Somos Tommalo.");
     expect(textos).not.toMatch(/asistente|autom[aá]tico|\bbot\b/i);
     expect(textos).toContain("Claro, te cuento.");
   });
@@ -56,7 +56,7 @@ describe("la presentación y el registro en Odoo", () => {
   });
 
   it("usa la bienvenida que la dueña dejó en Odoo", async () => {
-    const m = crearMundo({ config: { mensaje_bienvenida: "Buenas, un gusto atenderle. Somos Tommalo. ¿Qué buscas?", texto_privacidad_corto: "Guardamos esta conversación para atenderte." } });
+    const m = crearMundo({ config: { mensaje_bienvenida: "Buenas, un gusto atenderte. Somos Tommalo. ¿Qué buscas?", texto_privacidad_corto: "Guardamos esta conversación para atenderte." } });
     m.guion([{ texto: "Dime." }]);
     await m.conversar("hola");
     const primera = m.canal.textos[0];
@@ -74,7 +74,7 @@ describe("la presentación y el registro en Odoo", () => {
       const m = crearMundo({ config: { mensaje_bienvenida: mala } });
       m.guion([{ texto: "Dime." }]);
       await m.conversar("hola");
-      expect(m.canal.textos[0], mala).toBe("Buenas, un gusto atenderle. Somos Tommalo.");
+      expect(m.canal.textos[0], mala).toBe("Buenas, un gusto atenderte. Somos Tommalo.");
     }
   });
 
@@ -82,7 +82,7 @@ describe("la presentación y el registro en Odoo", () => {
     const m = crearMundo({ config: { mensaje_bienvenida: "   " } });
     m.guion([{ texto: "Dime." }]);
     await m.conversar("hola");
-    expect(m.canal.textos[0]).toBe("Buenas, un gusto atenderle. Somos Tommalo.");
+    expect(m.canal.textos[0]).toBe("Buenas, un gusto atenderte. Somos Tommalo.");
   });
 
   it("registra en Odoo el mensaje del cliente y la respuesta del bot, con el celular como llave", async () => {

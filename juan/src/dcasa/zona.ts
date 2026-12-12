@@ -10,7 +10,7 @@
 // que cambia en el prompt de cada turno; el bloque estable de la Zona vive en `prompt-zona.ts`.
 //
 // Lo que viene de Odoo se trata como dato que hay que validar (la firma acaba dentro del prompt y de lo que se le escribe al cliente):
-//   · la firma es UN primer nombre (letras, apóstrofo o guion): cualquier otra cosa se descarta y se firma «el equipo de D'CASA»;
+//   · la firma es UN primer nombre (letras, apóstrofo o guion): cualquier otra cosa se descarta y se firma «el equipo de <nombre de la tienda>»;
 //   · el tope de descuento es un número mayor que 0 y hasta 100; cualquier otra cosa (texto, negativo, vacío) es «ningún descuento»;
 //   · `puede_confirmar_pagos` se ignora: Juan NUNCA confirma un pago, solo Caja (decisión de la dueña);
 //   · `urgencia_solo_con_stock` se ignora hacia lo laxo: la urgencia sale siempre de lo que devolvió una herramienta.
@@ -20,7 +20,7 @@ import { escaparRegex, sinAcentos } from "./texto";
 
 export interface ZonaEstado {
   activo: true;
-  /** Primer nombre de la vendedora original («Hillary»); `null` = «el equipo de D'CASA». */
+  /** Primer nombre de la vendedora original («Hillary»); `null` = «el equipo de <nombre de la tienda>». */
   firma: string | null;
   /** El descuento más alto que puede ofrecer (%); `null` = ninguno (vacío de fábrica). */
   descuentoMaxPct: number | null;
@@ -89,9 +89,9 @@ export function zonaGuardada(texto: string | null): ZonaEstado | null {
   }
 }
 
-/** Cómo se presenta quien escribe: «soy Hillary de D'CASA»; sin firma, «te escribe el equipo de D'CASA». */
-export function presentacionDeZona(z: Pick<ZonaEstado, "firma">): string {
-  return z.firma ? `soy ${z.firma} de D'CASA` : "te escribe el equipo de D'CASA";
+/** Cómo se presenta quien escribe: «soy Hillary de <nombre>»; sin firma, «te escribe el equipo de <nombre>» (el nombre sale de Ajustes de Juan). */
+export function presentacionDeZona(z: Pick<ZonaEstado, "firma">, marca: string): string {
+  return z.firma ? `soy ${z.firma} de ${marca}` : `te escribe el equipo de ${marca}`;
 }
 
 /** «Buenos días», «Buenas tardes» o «Buenas noches» según la hora del negocio (se contesta a cualquier hora, y el saludo lo dice). */
@@ -105,10 +105,12 @@ export function saludoDeLaHora(zonaHoraria: string, ahora: number): string {
 
 /**
  * ¿Alguien del equipo (el asistente o una persona) ya se presentó con esta firma en la conversación? Se mira lo que escribió el NEGOCIO,
- * nunca el cliente: «soy Hillary» dicho por el cliente no cuenta. Sin firma, «equipo de D'CASA».
+ * nunca el cliente: «soy Hillary» dicho por el cliente no cuenta. Sin firma, «equipo de <nombre>».
  */
-export function yaSePresento(z: Pick<ZonaEstado, "firma">, textosDelNegocio: readonly string[]): boolean {
-  const quien = z.firma ? new RegExp(`\\bsoy\\s+${escaparRegex(sinAcentos(z.firma))}\\b`) : /\bequipo\s+de\s+d['’]?casa\b/;
+export function yaSePresento(z: Pick<ZonaEstado, "firma">, textosDelNegocio: readonly string[], marca: string): boolean {
+  const quien = z.firma
+    ? new RegExp(`\\bsoy\\s+${escaparRegex(sinAcentos(z.firma))}\\b`)
+    : new RegExp(`\\bequipo\\s+de\\s+${escaparRegex(sinAcentos(marca))}\\b`);
   return textosDelNegocio.some((t) => quien.test(sinAcentos(t)));
 }
 
@@ -141,6 +143,8 @@ export interface DatosDeZonaEnElChat {
   yaSePresento: boolean;
   /** «Buenos días», «Buenas tardes» o «Buenas noches» (`saludoDeLaHora`). */
   saludo: string;
+  /** El nombre de la tienda (Ajustes de Juan, `marcaDe(nombre_publico)`): lo que se dice al presentarse. Sin él, «la tienda». */
+  marca?: string;
   /** Es el borrador de «Sugerir» (lo envía una persona o un agente), no una respuesta de Juan al cliente. */
   paraBorrador?: boolean;
 }
@@ -150,12 +154,13 @@ export interface DatosDeZonaEnElChat {
  * que presentarse, el saludo de la hora y el tope de descuento. Son datos de Odoo ya validados (`leerZona`), no órdenes del cliente.
  */
 export function lineasDeZonaParaElChat(d: DatosDeZonaEnElChat): string {
-  const firma = d.zona.firma ? `«${d.zona.firma}»` : "ninguna (el equipo de D'CASA)";
+  const marca = d.marca || "la tienda";
+  const firma = d.zona.firma ? `«${d.zona.firma}»` : `ninguna (el equipo de ${marca})`;
   const presentarse = d.yaSePresento
     ? "Ya alguien del equipo se presentó antes en esta conversación: no te vuelvas a presentar ni a saludar con otro «hola»; ve directo a ayudar con lo que escribió la persona."
-    : `Todavía nadie se presentó en esta conversación: empieza tu mensaje con «${d.saludo}, ${presentacionDeZona(d.zona)}.» y sigue con lo que escribió la persona. Esa frase es lo único que dices de quién escribe.`;
+    : `Todavía nadie se presentó en esta conversación: empieza tu mensaje con «${d.saludo}, ${presentacionDeZona(d.zona, marca)}.» y sigue con lo que escribió la persona. Esa frase es lo único que dices de quién escribe.`;
   const cabecera = d.paraBorrador
-    ? "MODO ZONA DE ATAQUE: el mensaje lo enviará una persona (o un agente) de la Zona de Ataque, el seguimiento y cierre de ventas de D'CASA, con el nombre de la vendedora original. Valen las reglas de <modo_zona> y lo que sigue; en lo que choquen con lo anterior, mandan estas."
+    ? `MODO ZONA DE ATAQUE: el mensaje lo enviará una persona (o un agente) de la Zona de Ataque, el seguimiento y cierre de ventas de ${marca}, con el nombre de la vendedora original. Valen las reglas de <modo_zona> y lo que sigue; en lo que choquen con lo anterior, mandan estas.`
     : "MODO ZONA DE ATAQUE: este chat es de seguimiento y cierre de ventas. Valen las reglas de <modo_zona> y lo que sigue; en lo que choquen con lo anterior, mandan estas.";
   return [
     cabecera,

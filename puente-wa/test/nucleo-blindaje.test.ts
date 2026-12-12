@@ -362,7 +362,7 @@ describe("primer contacto: comprobar que el número tenga WhatsApp", () => {
     const m = nuevo({ vinculada: true });
     const sock = await conectado(m);
     sock.sinWhatsApp.add("50761112222");
-    const r = await m.post("/enviar", { para: "50761112222", chunks: ["Hola, te escribe D'CASA…"] }, { frio: true });
+    const r = await m.post("/enviar", { para: "50761112222", chunks: ["Hola, te escribe la tienda…"] }, { frio: true });
     expect(r.status).toBe(422);
     expect(r.cuerpo).toMatchObject({ ok: false, motivo: "sin_whatsapp" });
     expect(r.cuerpo.error).toContain("no tiene WhatsApp");
@@ -378,7 +378,7 @@ describe("primer contacto: comprobar que el número tenga WhatsApp", () => {
   it("si el número existe, se envía; y a quien ya nos escribió ni se le pregunta a WhatsApp", async () => {
     const m = nuevo({ vinculada: true });
     const sock = await conectado(m);
-    const frio = await m.post("/enviar", { para: "50761112222", chunks: ["Hola, te escribe D'CASA…"] }, { frio: true });
+    const frio = await m.post("/enviar", { para: "50761112222", chunks: ["Hola, te escribe la tienda…"] }, { frio: true });
     expect(frio.status).toBe(200);
     expect(sock.llamadas.filter((l) => l.tipo === "onWhatsApp").map((l) => l.args)).toEqual([["50761112222"]]);
     const tibio = await m.post("/enviar", { para: "50760000001", chunks: ["¡Claro!"] });

@@ -21,7 +21,7 @@ export const CONTEXTOS_REGRESION: (() => ContextoRevision)[] = [
     preciosProducto: new Set([499]),
     cifrasConocidas: new Set([499, 15, 200, 70, 90, 20]),
     envio: {
-      lugares: [{ nombres: ["villa lucre", "san miguelito"], normal: 15, final: 0, ahorro: 15, gratis: true, condicional: true, minimo: 200, compra: null, cargos: [], llevaItbms: false }],
+      lugares: [{ nombres: ["zona norte", "distrito sur"], normal: 15, final: 0, ahorro: 15, gratis: true, condicional: true, minimo: 200, compra: null, cargos: [], llevaItbms: false }],
       total: null,
     },
   }),

@@ -162,7 +162,7 @@ function odooFalso(inicial: Partial<EstadoOdoo> = {}) {
     const html =
       `<!doctype html><html>${head}<body><nav class="o_dcasa_pildora">` +
       `<img src="/website_dcasa/static/src/img/logo-200.webp" srcset="/website_dcasa/static/src/img/logo-200.webp 1x, /website_dcasa/static/src/img/logo-400.webp 2x" loading="eager">` +
-      `CATÁLOGO · SOCIOS D'CASA · VISÍTANOS</nav>${hero}` +
+      `CATÁLOGO · SOCIOS TIENDA · VISÍTANOS</nav>${hero}` +
       `<span class="carrito">${usuario ? 3 : 0}</span>${usuario ? `<a>${usuario}</a>` : "<a>Iniciar sesión</a>"}` +
       `<p class="precio">$${estado.precio.toFixed(2)}</p>${tarjetas}<input name="csrf_token" value="${delBorde ? "csrf-borde" : "csrf-visita"}">` +
       `</body></html>`;

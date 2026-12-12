@@ -238,14 +238,14 @@ describe("la lista blanca de herramientas", () => {
   it("los textos que el modelo manda a Odoo van tapados (tarjeta, cédula) y sin coordenadas en cotizar_envio", async () => {
     const m = montar({
       pasos: [
-        { llamadas: [{ nombre: "buscar_productos", args: { consulta: "difusor 4111 1111 1111 1111" } }, { nombre: "cotizar_envio", args: { lugar: "Villa Lucre", lat: 8.9, lon: -79.5 } }] },
+        { llamadas: [{ nombre: "buscar_productos", args: { consulta: "difusor 4111 1111 1111 1111" } }, { nombre: "cotizar_envio", args: { lugar: "Zona Norte", lat: 8.9, lon: -79.5 } }] },
         responder({ texto: "Listo el cálculo." }),
       ],
     });
     ok(await m.pedir({ texto: "difusor y envío" }));
     const [busqueda, envio] = m.odoo.llamadasTienda;
     expect(busqueda.args.consulta).not.toContain("4111");
-    expect(envio.args).toEqual({ lugar: "Villa Lucre" });
+    expect(envio.args).toEqual({ lugar: "Zona Norte" });
   });
 });
 
@@ -254,7 +254,7 @@ describe("el carrito: proponer solo con permiso y de lo ya visto", () => {
     const m = montar({ pasos: [buscar(), responder({ texto: "Este te queda perfecto.", productos: [456], proponer_carrito: { producto: 456, cantidad: 1 } })] });
     const r = ok(await m.pedir({ texto: "¿cuál me recomiendas para lámpara de prueba?" }));
     expect(bloquesDe(r, "proponer_carrito")).toEqual([]);
-    expect(textos(r).join(" ")).toContain("¿Le pongo Difusor de prueba en el carrito?");
+    expect(textos(r).join(" ")).toContain("¿Te pongo Difusor de prueba en el carrito?");
     expect(r.chips).toEqual(["Sí, ponlo en el carrito", "No, gracias"]);
   });
 
@@ -273,7 +273,7 @@ describe("el carrito: proponer solo con permiso y de lo ya visto", () => {
     ok(await m.pedir({ texto: "me gusta" }));
     const r = ok(await m.pedir({ texto: "no, gracias" }));
     expect(bloquesDe(r, "proponer_carrito")).toEqual([]);
-    expect(textos(r)).toEqual(["Perfecto, sin problema. ¿Le muestro algo más?"]);
+    expect(textos(r)).toEqual(["Perfecto, sin problema. ¿Te muestro algo más?"]);
   });
 
   it("con permiso del visitante y un producto visto y agregable, sale proponer_carrito", async () => {
@@ -313,10 +313,10 @@ describe("confirmar_carrito: Brian sigue con la verdad de Odoo", () => {
     return m;
   }
 
-  it("resultado ok: «Listo, le puse … en el carrito» y el siguiente paso (con lo que combine, de las herramientas)", async () => {
+  it("resultado ok: «Listo, te puse … en el carrito» y el siguiente paso (con lo que combine, de las herramientas)", async () => {
     const m = await conPropuesta();
     const r = ok(await m.pedir({ accion: { tipo: "confirmar_carrito", producto_id: 456, cantidad: 1, resultado: "ok" } }));
-    expect(textos(r)[0]).toBe("Listo, le puse Difusor de prueba en el carrito. ¡Gracias!");
+    expect(textos(r)[0]).toBe("Listo, te puse Difusor de prueba en el carrito. ¡Gracias!");
     expect(textos(r)[1]).toBe("¿Te muestro una base para ese difusor?");
     expect(bloquesDe(r, "productos")[0].productos.map((p) => p.producto_id)).toEqual([457]);
   });
@@ -346,7 +346,7 @@ describe("confirmar_carrito: Brian sigue con la verdad de Odoo", () => {
   it("si la IA falla en el turno de la confirmación, el «listo» sale igual (con el siguiente paso fijo)", async () => {
     const m = await conPropuesta([{ error: new Error("la IA no contesta") }]);
     const r = ok(await m.pedir({ accion: { tipo: "confirmar_carrito", producto_id: 456, cantidad: 1, resultado: "ok" } }));
-    expect(textos(r)).toEqual(["Listo, le puse Difusor de prueba en el carrito. ¡Gracias!"]);
+    expect(textos(r)).toEqual(["Listo, te puse Difusor de prueba en el carrito. ¡Gracias!"]);
     expect(bloquesDe(r, "sugerencias")).toHaveLength(1);
   });
 
@@ -425,7 +425,7 @@ describe("los topes (sin carreras) y el presupuesto propio", () => {
     m.topes.cerrar(0, [{ mes: "2026-11", proveedor: "anthropic", modelo: "claude-haiku-4-5", uso: { entrada: 0, cacheLectura: 0, cacheEscritura: 0, salida: 0 }, usd: 5, estimado: false }]);
     const antes = m.guion.doGenerateCalls.length;
     const r = ok(await m.pedir({ accion: { tipo: "confirmar_carrito", producto_id: 456, cantidad: 1, resultado: "ok" } }));
-    expect(textos(r)[0]).toBe("Listo, le puse Difusor de prueba en el carrito. ¡Gracias!");
+    expect(textos(r)[0]).toBe("Listo, te puse Difusor de prueba en el carrito. ¡Gracias!");
     expect(m.guion.doGenerateCalls.length).toBe(antes);
   });
 
@@ -475,25 +475,25 @@ describe("los topes (sin carreras) y el presupuesto propio", () => {
 
 describe("la ubicación se usa en el turno y no se guarda", () => {
   it("el Worker consulta el envío con ella; el modelo no ve las coordenadas; la sesión y el Global no las guardan", async () => {
-    const m = montar({ pasos: [responder({ texto: "¿Es en Villa Lucre donde te lo llevamos o es otra dirección?" })] });
+    const m = montar({ pasos: [responder({ texto: "¿Es en Zona Norte donde te lo llevamos o es otra dirección?" })] });
     const r = ok(await m.pedir({ ubicacion: { lat: 8.8812345, lon: -79.7834567 } }));
     // A Odoo sí (para elegir el lugar más cercano), solo en esa llamada.
     expect(m.odoo.llamadasTienda).toEqual([{ nombre: "cotizar_envio", args: { lat: 8.8812345, lon: -79.7834567 } }]);
     const alModelo = m.guion.prompts().join("\n");
     expect(alModelo).not.toMatch(/8\.881|79\.783/);
-    expect(alModelo).toContain("Villa Lucre");
+    expect(alModelo).toContain("Zona Norte");
     for (const sql of [m.sql, m.sqlGlobal]) expect(todoLoGuardado(sql)).not.toMatch(/8\.881|79\.783|lat|lon/);
     expect(m.registros.join("\n")).not.toMatch(/8\.881|79\.783/);
     // La frase del envío sale tal cual, en su propia tarjeta, con el lugar.
     const [envio] = bloquesDe(r, "envio");
-    expect(envio).toEqual({ tipo: "envio", texto: ENVIOS.villaLucre.frase_para_el_cliente, lugar: "Villa Lucre", lugar_id: 77 });
+    expect(envio).toEqual({ tipo: "envio", texto: ENVIOS.villaLucre.frase_para_el_cliente, lugar: "Zona Norte", lugar_id: 77 });
     expect(r.pose).toBe("mapa");
   });
 
   it("pedir la ubicación: el bloque con su texto fijo", async () => {
     const m = montar({ pasos: [responder({ texto: "Con gusto te lo calculo.", pedir_ubicacion: true })] });
     const r = ok(await m.pedir({ texto: "¿cuánto cuesta el envío?" }));
-    expect(bloquesDe(r, "ubicacion")).toEqual([{ tipo: "ubicacion", texto: "¿A dónde se lo llevamos?" }]);
+    expect(bloquesDe(r, "ubicacion")).toEqual([{ tipo: "ubicacion", texto: "¿A dónde te lo llevamos?" }]);
   });
 });
 
@@ -502,17 +502,17 @@ describe("después de la ubicación con precio: el número de casa o las indicac
   const RASTROS = /8\.881|79\.783|12\.345/;
 
   it("al final de la respuesta, el bloque «indicaciones» con su texto fijo (la página pinta el campo); la pose es el mapa", async () => {
-    const m = montar({ pasos: [responder({ texto: "Se lo llevamos a Villa Lucre." })] });
+    const m = montar({ pasos: [responder({ texto: "Se lo llevamos a Zona Norte." })] });
     const r = ok(await m.pedir({ ubicacion: UBICACION }));
     expect(r.bloques.at(-1)).toEqual({ tipo: "indicaciones", texto: TEXTO_DE_INDICACIONES });
-    expect(TEXTO_DE_INDICACIONES).toBe("🏠 ¿Número de casa o indicaciones para el motorizado?");
+    expect(TEXTO_DE_INDICACIONES).toBe("🏠 ¿Número de casa o indicaciones para el chofer?");
     expect(bloquesDe(r, "indicaciones")).toHaveLength(1);
     expect(bloquesDe(r, "envio")).toHaveLength(1);
     expect(r.pose).toBe("mapa");
   });
 
   it("la precisión no va a Odoo, ni al modelo, ni a lo que se guarda (como las coordenadas)", async () => {
-    const m = montar({ pasos: [responder({ texto: "Se lo llevamos a Villa Lucre." })] });
+    const m = montar({ pasos: [responder({ texto: "Se lo llevamos a Zona Norte." })] });
     await m.pedir({ ubicacion: UBICACION });
     expect(m.odoo.llamadasTienda).toEqual([{ nombre: "cotizar_envio", args: { lat: 8.8812345, lon: -79.7834567 } }]);
     expect(m.guion.prompts().join("\n")).not.toMatch(RASTROS);
@@ -521,17 +521,17 @@ describe("después de la ubicación con precio: el número de casa o las indicac
   });
 
   it("el modelo sabe que no las pregunta él: la página las pide (y en el siguiente turno sabe que ya se pidieron)", async () => {
-    const m = montar({ pasos: [responder({ texto: "Se lo llevamos a Villa Lucre." })] });
+    const m = montar({ pasos: [responder({ texto: "Se lo llevamos a Zona Norte." })] });
     await m.pedir({ ubicacion: UBICACION });
     const primero = m.guion.prompts()[0];
-    expect(primero).toContain("enseguida la página le pide el número de casa o las indicaciones para el motorizado");
+    expect(primero).toContain("enseguida la página le pide el número de casa o las indicaciones para el chofer");
     await m.pedir({ texto: "gracias" });
-    expect(m.guion.prompts().at(-1)).toContain("[La página le pidió el número de casa o las indicaciones para el motorizado]");
+    expect(m.guion.prompts().at(-1)).toContain("[La página le pidió el número de casa o las indicaciones para el chofer]");
   });
 
   it("solo con la ubicación de ESTE turno: un envío por barrio (sin ubicación) no lo trae", async () => {
-    const m = montar({ pasos: [{ llamadas: [{ nombre: "cotizar_envio", args: { lugar: "Villa Lucre" } }] }, responder({ texto: "Con gusto." })] });
-    const r = ok(await m.pedir({ texto: "¿cuánto es el envío a Villa Lucre?" }));
+    const m = montar({ pasos: [{ llamadas: [{ nombre: "cotizar_envio", args: { lugar: "Zona Norte" } }] }, responder({ texto: "Con gusto." })] });
+    const r = ok(await m.pedir({ texto: "¿cuánto es el envío a Zona Norte?" }));
     expect(bloquesDe(r, "envio")).toHaveLength(1);
     expect(bloquesDe(r, "indicaciones")).toEqual([]);
   });
@@ -551,7 +551,7 @@ describe("después de la ubicación con precio: el número de casa o las indicac
   const RASTROS = /8\.881|79\.783|12\.345/;
 
   it("al final de la respuesta, el bloque «indicaciones» con su texto fijo (la página pinta el campo); la pose es el mapa", async () => {
-    const m = montar({ pasos: [responder({ texto: "Te lo llevamos a Villa Lucre." })] });
+    const m = montar({ pasos: [responder({ texto: "Te lo llevamos a Zona Norte." })] });
     const r = ok(await m.pedir({ ubicacion: UBICACION }));
     expect(r.bloques.at(-1)).toEqual({ tipo: "indicaciones", texto: TEXTO_DE_INDICACIONES });
     expect(TEXTO_DE_INDICACIONES).toBe("🏠 ¿Número de casa o indicaciones para el chofer?");
@@ -561,7 +561,7 @@ describe("después de la ubicación con precio: el número de casa o las indicac
   });
 
   it("la precisión no va a Odoo, ni al modelo, ni a lo que se guarda (como las coordenadas)", async () => {
-    const m = montar({ pasos: [responder({ texto: "Te lo llevamos a Villa Lucre." })] });
+    const m = montar({ pasos: [responder({ texto: "Te lo llevamos a Zona Norte." })] });
     await m.pedir({ ubicacion: UBICACION });
     expect(m.odoo.llamadasTienda).toEqual([{ nombre: "cotizar_envio", args: { lat: 8.8812345, lon: -79.7834567 } }]);
     expect(m.guion.prompts().join("\n")).not.toMatch(RASTROS);
@@ -570,7 +570,7 @@ describe("después de la ubicación con precio: el número de casa o las indicac
   });
 
   it("el modelo sabe que no las pregunta él: la página las pide (y en el siguiente turno sabe que ya se pidieron)", async () => {
-    const m = montar({ pasos: [responder({ texto: "Te lo llevamos a Villa Lucre." })] });
+    const m = montar({ pasos: [responder({ texto: "Te lo llevamos a Zona Norte." })] });
     await m.pedir({ ubicacion: UBICACION });
     const primero = m.guion.prompts()[0];
     expect(primero).toContain("enseguida la página le pide el número de casa o las indicaciones para el chofer");
@@ -579,8 +579,8 @@ describe("después de la ubicación con precio: el número de casa o las indicac
   });
 
   it("solo con la ubicación de ESTE turno: un envío por barrio (sin ubicación) no lo trae", async () => {
-    const m = montar({ pasos: [{ llamadas: [{ nombre: "cotizar_envio", args: { lugar: "Villa Lucre" } }] }, responder({ texto: "Con gusto." })] });
-    const r = ok(await m.pedir({ texto: "¿cuánto es el envío a Villa Lucre?" }));
+    const m = montar({ pasos: [{ llamadas: [{ nombre: "cotizar_envio", args: { lugar: "Zona Norte" } }] }, responder({ texto: "Con gusto." })] });
+    const r = ok(await m.pedir({ texto: "¿cuánto es el envío a Zona Norte?" }));
     expect(bloquesDe(r, "envio")).toHaveLength(1);
     expect(bloquesDe(r, "indicaciones")).toEqual([]);
   });
@@ -699,7 +699,7 @@ describe("sin la IA: persona, noche y calificación", () => {
     expect(m.guion.doGenerateCalls).toHaveLength(0);
     expect(textos(r)).toEqual([TEXTO_PERSONA]);
     const [wa] = bloquesDe(r, "whatsapp");
-    expect(wa.texto).toBe("Escríbanos por WhatsApp");
+    expect(wa.texto).toBe("Escríbenos por WhatsApp");
     expect(wa.mensaje).toBe("Hola, vengo del chat de la web. Tengo en el carrito: 2 × Difusor Grande bPlus/b.");
     expect(r.pose).toBe("burbuja_chat");
   });
@@ -877,7 +877,7 @@ describe("arreglos de la revisión adversarial (2026-11-14)", () => {
     topes.reservar({ red: "x", dia: "2026-11-13", mes, porRed: 60, porDia: 1000, enVueloMax: 1, presupuestoUsd: 30, reservaUsd: 0.1 }, m.ahora());
     const antes = m.guion.doGenerateCalls.length;
     const r = ok(await m.pedir({ accion: { tipo: "confirmar_carrito", producto_id: 456, cantidad: 1, resultado: "ok" } }));
-    expect(textos(r)[0]).toBe("Listo, le puse Difusor de prueba en el carrito. ¡Gracias!");
+    expect(textos(r)[0]).toBe("Listo, te puse Difusor de prueba en el carrito. ¡Gracias!");
     expect(m.guion.doGenerateCalls.length).toBe(antes);
   });
 
@@ -977,7 +977,7 @@ describe("«siempre activo»: avisar_cerrado (la dueña, 2026-11-15)", () => {
   it("apagado, de noche, pedir una persona: sin «cerrada» ni pose dormida; con amabilidad, cuándo atienden las vendedoras", async () => {
     const m = montar({ ahora: NOCHE, tienda: cerrado });
     const r = ok(await m.pedir({ texto: "quiero hablar con una persona" }));
-    expect(textos(r)).toEqual([`${TEXTO_PERSONA} Las vendedoras atienden todos los días, de 8:00 a. m. a 5:00 p. m.; le escriben mañana desde las 8:00 a. m.`]);
+    expect(textos(r)).toEqual([`${TEXTO_PERSONA} Las vendedoras atienden todos los días, de 8:00 a. m. a 5:00 p. m.; te escriben mañana desde las 8:00 a. m.`]);
     expect(todo(r)).not.toMatch(/cerrad|no hay vendedoras|a\. m\.\./i);
     expect(r.pose).toBe("burbuja_chat");
     expect(bloquesDe(r, "whatsapp")).toHaveLength(1);
@@ -985,10 +985,10 @@ describe("«siempre activo»: avisar_cerrado (la dueña, 2026-11-15)", () => {
 
   it("apagado, antes de abrir: «hoy desde las…»; y si mañana no se atiende, el día que toca", async () => {
     const hoy = montar({ ahora: MADRUGADA, tienda: cerrado });
-    expect(textos(ok(await hoy.pedir({ texto: "quiero hablar con una persona" })))[0]).toContain("le escriben hoy desde las 8:00 a. m.");
+    expect(textos(ok(await hoy.pedir({ texto: "quiero hablar con una persona" })))[0]).toContain("te escriben hoy desde las 8:00 a. m.");
     // Viernes de noche y solo se atiende de lunes a jueves: el lunes.
     const lunes = montar({ ahora: NOCHE, tienda: cerrado, config: { horario: { inicio: "09:00", fin: "18:00", dias: [1, 2, 3, 4], zona: "America/Panama" } } });
-    expect(textos(ok(await lunes.pedir({ texto: "quiero hablar con una persona" })))[0]).toContain("le escriben el lunes desde las 9:00 a. m.");
+    expect(textos(ok(await lunes.pedir({ texto: "quiero hablar con una persona" })))[0]).toContain("te escriben el lunes desde las 9:00 a. m.");
   });
 
   it("apagado, de noche, con la IA: el modelo no recibe «FUERA del horario» como algo que anunciar, sino el horario como dato y la regla", async () => {
@@ -1048,7 +1048,7 @@ describe("«siempre activo»: avisar_cerrado (la dueña, 2026-11-15)", () => {
 
 // ── Andrés como buen vendedor (docs/PLAN_ANDRES_VOZ_PORTADA.md, A1 a A5) ─────────────────────────────────────────────
 
-const cotizar = (lugar = "Villa Lucre"): PasoDelGuion => ({ llamadas: [{ nombre: "cotizar_envio", args: { lugar } }] });
+const cotizar = (lugar = "Zona Norte"): PasoDelGuion => ({ llamadas: [{ nombre: "cotizar_envio", args: { lugar } }] });
 /** El carrito como lo manda la página (las líneas y el envío los dijo Odoo). */
 const conCarrito = (lineas: { producto_id: number; nombre: string; cantidad: number }[], envio?: { lugar_id: number; lugar: string }) => ({ lineas, ...(envio ? { envio } : {}) });
 const UN_DIFUSOR = conCarrito([{ producto_id: 456, nombre: "Difusor de prueba", cantidad: 1 }]);
@@ -1057,14 +1057,14 @@ const SIN_CIFRAS = /\$|\d+(?:[.,]\d+)?\s*(?:dólares|balboas)|total (?:es|queda|
 
 describe("A2. El envío en la cotización: Andrés ofrece, la página le pide a Odoo, Andrés nunca suma", () => {
   async function conEnvioCotizado(carrito: unknown = UN_DIFUSOR) {
-    const m = montar({ pasos: [cotizar(), responder({ texto: "Gracias. Te cuento cuánto cuesta llevarlo a Villa Lucre." })] });
-    const r = ok(await m.pedir({ texto: "¿cuánto cuesta el envío a Villa Lucre?", carrito }));
+    const m = montar({ pasos: [cotizar(), responder({ texto: "Gracias. Te cuento cuánto cuesta llevarlo a Zona Norte." })] });
+    const r = ok(await m.pedir({ texto: "¿cuánto cuesta el envío a Zona Norte?", carrito }));
     return { m, r };
   }
 
   it("al calcular el envío con algo en el carrito, ofrece sumarlo (con el lugar de la tabla); con el carrito vacío, no", async () => {
     const { r } = await conEnvioCotizado();
-    expect(bloquesDe(r, "envio")).toEqual([{ tipo: "envio", texto: ENVIOS.villaLucre.frase_para_el_cliente, lugar: "Villa Lucre", lugar_id: 77 }]);
+    expect(bloquesDe(r, "envio")).toEqual([{ tipo: "envio", texto: ENVIOS.villaLucre.frase_para_el_cliente, lugar: "Zona Norte", lugar_id: 77 }]);
     expect(textos(r).at(-1)).toBe(TEXTO_OFRECER_ENVIO);
     expect(r.chips).toEqual(CHIPS_DE_ENVIO);
     expect(bloquesDe(r, "sumar_envio")).toEqual([]);
@@ -1078,7 +1078,7 @@ describe("A2. El envío en la cotización: Andrés ofrece, la página le pide a 
     const antes = m.guion.doGenerateCalls.length;
     const r = ok(await m.pedir({ accion: { tipo: "chip", valor: CHIPS_DE_ENVIO[0] }, carrito: UN_DIFUSOR }));
     expect(m.guion.doGenerateCalls.length).toBe(antes);
-    expect(r.bloques).toEqual([{ tipo: "texto", texto: TEXTO_SUMO_ENVIO }, { tipo: "sumar_envio", lugar_id: 77, lugar: "Villa Lucre" }]);
+    expect(r.bloques).toEqual([{ tipo: "texto", texto: TEXTO_SUMO_ENVIO }, { tipo: "sumar_envio", lugar_id: 77, lugar: "Zona Norte" }]);
     expect(r.pose).toBe("bolsita");
     expect(JSON.stringify(r.bloques)).not.toMatch(SIN_CIFRAS);
   });
@@ -1087,13 +1087,13 @@ describe("A2. El envío en la cotización: Andrés ofrece, la página le pide a 
     const { m } = await conEnvioCotizado();
     ok(await m.pedir({ texto: "sí", carrito: UN_DIFUSOR }));
     const antes = m.guion.doGenerateCalls.length;
-    const conEnvio = conCarrito(UN_DIFUSOR.lineas, { lugar_id: 77, lugar: "Villa Lucre" });
+    const conEnvio = conCarrito(UN_DIFUSOR.lineas, { lugar_id: 77, lugar: "Zona Norte" });
     expect(textos(ok(await m.pedir({ accion: { tipo: "confirmar_envio", lugar_id: 78, resultado: "ok" }, carrito: conEnvio })))).toEqual([TEXTO_SIN_CONFIRMAR]);
     const r = ok(await m.pedir({ accion: { tipo: "confirmar_envio", lugar_id: 77, resultado: "ok" }, carrito: conEnvio }));
     expect(m.guion.doGenerateCalls.length).toBe(antes);
     expect(textos(r)).toEqual([TEXTO_ENVIO_SUMADO]);
     expect(bloquesDe(r, "sugerencias")).toEqual([{ tipo: "sugerencias", texto: "¿Seguimos?", opciones: ["Formas de pago", "Seguir viendo"] }]);
-    expect(TEXTO_ENVIO_SUMADO).toBe("Listo, se lo sumé: el total lo ve en su carrito y en la cotización.");
+    expect(TEXTO_ENVIO_SUMADO).toBe("Listo, te lo sumé: el total lo ves en tu carrito y en la cotización.");
     expect(JSON.stringify(r)).not.toMatch(SIN_CIFRAS);
     expect(textos(ok(await m.pedir({ accion: { tipo: "confirmar_envio", lugar_id: 77, resultado: "ok" }, carrito: conEnvio })))).toEqual([TEXTO_SIN_CONFIRMAR]);
   });
@@ -1110,27 +1110,27 @@ describe("A2. El envío en la cotización: Andrés ofrece, la página le pide a 
   });
 
   it("«súmale el envío a la cotización» unos mensajes después: el envío ya calculado en la sesión, sin la IA", async () => {
-    const m = montar({ pasos: [cotizar(), responder({ texto: "Ese es el envío a Villa Lucre." }), responder({ texto: "Las formas de pago te las confirma una vendedora." })] });
-    ok(await m.pedir({ texto: "¿cuánto cuesta el envío a Villa Lucre?", carrito: UN_DIFUSOR }));
+    const m = montar({ pasos: [cotizar(), responder({ texto: "Ese es el envío a Zona Norte." }), responder({ texto: "Las formas de pago te las confirma una vendedora." })] });
+    ok(await m.pedir({ texto: "¿cuánto cuesta el envío a Zona Norte?", carrito: UN_DIFUSOR }));
     ok(await m.pedir({ texto: "¿y cómo pago?", carrito: UN_DIFUSOR }));
     const antes = m.guion.doGenerateCalls.length;
     const r = ok(await m.pedir({ texto: "Súmale eso a la cotización, porfa", carrito: UN_DIFUSOR }));
     expect(m.guion.doGenerateCalls.length).toBe(antes);
-    expect(bloquesDe(r, "sumar_envio")).toEqual([{ tipo: "sumar_envio", lugar_id: 77, lugar: "Villa Lucre" }]);
+    expect(bloquesDe(r, "sumar_envio")).toEqual([{ tipo: "sumar_envio", lugar_id: 77, lugar: "Zona Norte" }]);
   });
 
   it("con el carrito vacío no se suma (primero el carrito); con ese envío ya sumado, lo dice y muestra el carrito", async () => {
     const { m } = await conEnvioCotizado();
     expect(textos(ok(await m.pedir({ texto: "súmale el envío", carrito: { lineas: [] } })))).toEqual([TEXTO_ENVIO_SIN_CARRITO]);
-    const ya = ok(await m.pedir({ texto: "súmale el envío a la cotización", carrito: conCarrito(UN_DIFUSOR.lineas, { lugar_id: 77, lugar: "Villa Lucre" }) }));
+    const ya = ok(await m.pedir({ texto: "súmale el envío a la cotización", carrito: conCarrito(UN_DIFUSOR.lineas, { lugar_id: 77, lugar: "Zona Norte" }) }));
     expect(ya.bloques).toEqual([{ tipo: "texto", texto: TEXTO_ENVIO_YA_ESTABA }, { tipo: "carrito" }]);
   });
 
   it("el modelo pide sumar (sumar_envio) cuando el cliente lo confirma; si el cliente no lo pidió, solo se ofrece", async () => {
     const m = montar({ pasos: [cotizar(), responder({ texto: "Ese es el envío." }), responder({ texto: "Con gusto.", sumar_envio: true }), responder({ texto: "Tarda lo que te diga la vendedora.", sumar_envio: true })] });
-    ok(await m.pedir({ texto: "¿cuánto cuesta el envío a Villa Lucre?", carrito: UN_DIFUSOR }));
+    ok(await m.pedir({ texto: "¿cuánto cuesta el envío a Zona Norte?", carrito: UN_DIFUSOR }));
     const r = ok(await m.pedir({ texto: "perfecto, inclúyelo en mi cotización", carrito: UN_DIFUSOR }));
-    expect(bloquesDe(r, "sumar_envio")).toEqual([{ tipo: "sumar_envio", lugar_id: 77, lugar: "Villa Lucre" }]);
+    expect(bloquesDe(r, "sumar_envio")).toEqual([{ tipo: "sumar_envio", lugar_id: 77, lugar: "Zona Norte" }]);
     const solo = ok(await m.pedir({ texto: "¿y cuánto tarda en llegar?", carrito: UN_DIFUSOR }));
     expect(bloquesDe(solo, "sumar_envio")).toEqual([]);
     expect(solo.chips).toEqual(CHIPS_DE_ENVIO);
@@ -1138,7 +1138,7 @@ describe("A2. El envío en la cotización: Andrés ofrece, la página le pide a 
 
   it("el modelo nunca dice que sumó el envío ni que ya está incluido (esa oración se quita)", async () => {
     const m = montar({ pasos: [cotizar(), responder({ texto: "Ya te lo sumé a la cotización. ¿Te explico las formas de pago?" })] });
-    const r = ok(await m.pedir({ texto: "envío a Villa Lucre", carrito: UN_DIFUSOR }));
+    const r = ok(await m.pedir({ texto: "envío a Zona Norte", carrito: UN_DIFUSOR }));
     expect(textos(r).join(" ")).not.toMatch(/sum[eé]/i);
     expect(textos(r)).toContain("¿Te explico las formas de pago?");
   });
@@ -1149,21 +1149,21 @@ describe("A2. El envío en la cotización: Andrés ofrece, la página le pide a 
     expect(p).toContain("sumar_envio=true");
     expect(p).toContain("cambiar_carrito");
     // Sin la frase entre comillas: si Andrés la dice tal cual («el total lo ve en su carrito y en la cotización»), no es una fuga.
-    expect(p).toContain("Tú nunca sumas ni dices el total: el cliente lo ve en su carrito y en la cotización.");
+    expect(p).toContain("Tú nunca sumas ni dices el total: «el total lo ves en tu carrito y en la cotización».");
   });
 
   it("el contexto le dice al modelo que el envío ya está sumado (lo dice la página, como dato)", async () => {
     const m = montar({ pasos: [responder({ texto: "Claro." })] });
-    ok(await m.pedir({ texto: "hola", carrito: conCarrito(UN_DIFUSOR.lineas, { lugar_id: 77, lugar: "Villa Lucre ]" }) }));
-    expect(m.guion.prompts()[0]).toContain("El envío a «Villa Lucre ⟧» ya está sumado a su carrito y a su cotización");
+    ok(await m.pedir({ texto: "hola", carrito: conCarrito(UN_DIFUSOR.lineas, { lugar_id: 77, lugar: "Zona Norte ]" }) }));
+    expect(m.guion.prompts()[0]).toContain("El envío a «Zona Norte ⟧» ya está sumado a su carrito y a su cotización");
   });
 
   it("lo que manda la página se valida: un motivo desconocido es «fallo»; un lugar_id malo, 400", () => {
     const r = validarPeticionTienda({ accion: { tipo: "confirmar_envio", lugar_id: 77, resultado: "error", motivo: "<script>" } });
     expect(typeof r !== "string" && r.accion).toEqual({ tipo: "confirmar_envio", lugar_id: 77, resultado: "error", motivo: "fallo" });
     for (const lugar_id of [0, -1, 1.5, "77", 2 ** 31 + 1]) expect(validarPeticionTienda({ accion: { tipo: "confirmar_envio", lugar_id, resultado: "ok" } })).toBe("acción inválida");
-    const c = validarPeticionTienda({ texto: "hola", carrito: { lineas: [], envio: { lugar_id: 77, lugar: "Villa\nLucre" } } });
-    expect(typeof c !== "string" && c.envioDelCarrito).toEqual({ lugar_id: 77, lugar: "Villa Lucre" });
+    const c = validarPeticionTienda({ texto: "hola", carrito: { lineas: [], envio: { lugar_id: 77, lugar: "Zona\nNorte" } } });
+    expect(typeof c !== "string" && c.envioDelCarrito).toEqual({ lugar_id: 77, lugar: "Zona Norte" });
   });
 
   it("qué cuenta como pedir sumar el envío (y qué no)", () => {
@@ -1179,7 +1179,7 @@ describe("A3. La reacción al quitar o vaciar: una vez por sesión, amable, sin 
     const antes = m.guion.doGenerateCalls.length;
     const r = ok(await m.pedir({ accion: { tipo: "carrito_bajo", producto_id: 457, nombre: "BASE GRANDE (de la página)", antes: 1, ahora: 0 }, carrito: UN_DIFUSOR }));
     expect(m.guion.doGenerateCalls.length).toBe(antes);
-    expect(textos(r)).toEqual(["Vi que quitó Base Grande. ¿Le busco una opción más económica o una con más prestaciones?"]);
+    expect(textos(r)).toEqual(["Vi que quitaste Base Grande. ¿Te busco una opción más económica o una con más prestaciones?"]);
     expect(r.chips).toEqual(CHIPS_DE_ALTERNATIVA);
     expect(r.pose).toBe("corazon");
   });
@@ -1200,11 +1200,11 @@ describe("A3. La reacción al quitar o vaciar: una vez por sesión, amable, sin 
   it("vació el carrito o bajó la cantidad: el texto que toca", async () => {
     const vacio = montar();
     expect(textos(ok(await vacio.pedir({ accion: { tipo: "carrito_bajo", producto_id: 456, nombre: "Difusor", antes: 1, ahora: 0 }, carrito: { lineas: [] } })))).toEqual([
-      "Vi que vació el carrito. ¿Le ayudo a buscar otra opción, más económica o con más prestaciones?",
+      "Vi que vaciaste el carrito. ¿Te ayudo a buscar otra opción, más económica o con más prestaciones?",
     ]);
     const bajo = montar();
     expect(textos(ok(await bajo.pedir({ accion: { tipo: "carrito_bajo", producto_id: 456, nombre: "Difusor Grande", antes: 2, ahora: 1 }, carrito: UN_DIFUSOR })))).toEqual([
-      "Vi que bajó la cantidad de Difusor Grande. Si desea, le busco otra opción, más económica o con más prestaciones.",
+      "Vi que bajaste la cantidad de Difusor Grande. Si quieres, te busco otra opción, más económica o con más prestaciones.",
     ]);
   });
 
@@ -1280,7 +1280,7 @@ describe("A4. Cambiar el carrito conversando: la página lo aplica en Odoo y And
     const m2 = montar({ pasos: [responder({ texto: "Con gusto.", cambiar_carrito: { producto: 456, cantidad: 3 } }), responder({ texto: "¿Te calculo el envío?" })] });
     ok(await m2.pedir({ texto: "mejor ponme tres", carrito: UN_DIFUSOR }));
     const r2 = ok(await m2.pedir({ accion: { tipo: "confirmar_cambio", producto_id: 456, cantidad: 3, resultado: "ok" }, carrito: conCarrito([{ producto_id: 456, nombre: "Difusor de prueba", cantidad: 2 }]) }));
-    expect(textos(r2)[0]).toBe("Listo, ahora tiene 2 × Difusor de prueba en el carrito.");
+    expect(textos(r2)[0]).toBe("Listo, ahora tienes 2 × Difusor de prueba en el carrito.");
   });
 
   it("confirmar_cambio con error: texto fijo con WhatsApp, sin la IA y sin «listo»; uno que no se propuso no confirma nada", async () => {
@@ -1343,10 +1343,10 @@ describe("rv: el modelo no puede afirmar que sumó el envío o cambió el carrit
   });
   it("«ajeno» (el carrito ya tiene un envío que no puso el chat): un texto propio, sin «inténtalo otra vez», con WhatsApp", async () => {
     const m = montar({ pasos: [cotizar(), responder({ texto: "Ese es el envío." })] });
-    ok(await m.pedir({ texto: "¿cuánto cuesta el envío a Villa Lucre?", carrito: UN_DIFUSOR }));
+    ok(await m.pedir({ texto: "¿cuánto cuesta el envío a Zona Norte?", carrito: UN_DIFUSOR }));
     ok(await m.pedir({ texto: "súmalo", carrito: UN_DIFUSOR }));
     const r = ok(await m.pedir({ accion: { tipo: "confirmar_envio", lugar_id: 77, resultado: "error", motivo: "ajeno" }, carrito: UN_DIFUSOR }));
-    expect(textos(r)).toEqual(["Su carrito ya tiene un envío que no puedo cambiar desde aquí: una vendedora se lo confirma por WhatsApp."]);
+    expect(textos(r)).toEqual(["Tu carrito ya tiene un envío que no puedo cambiar desde aquí: una vendedora te lo confirma por WhatsApp."]);
     expect(textos(r).join(" ")).not.toMatch(/int[eé]ntalo/i);
     expect(bloquesDe(r, "whatsapp")).toHaveLength(1);
   });

@@ -1,7 +1,7 @@
 // `POST /odoo/sugerir`: el botón «Sugerir» de la pantalla Conversaciones de Odoo (docs/JUAN_ODOO.md).
 //
 // Odoo manda los últimos mensajes de la conversación y este Worker REDACTA un borrador con el mismo motor de IA y las mismas
-// reglas de marca (la voz de usted, los precios tal cual, nada de existencias en número, nada de promesas de entrega o descuento). NO ENVÍA NADA: no
+// reglas de marca (la voz de tuteo, los precios tal cual, nada de existencias en número, nada de promesas de entrega o descuento). NO ENVÍA NADA: no
 // toca el canal, no cambia el estado de la conversación, no crea oportunidades ni notas. La vendedora lo edita y lo envía ella.
 //
 //   · Puede CONSULTAR el catálogo, Socios, el horario y la base de conocimiento (herramientas de solo lectura de Odoo);
@@ -42,7 +42,7 @@ import { diaDelNegocio, mesDelNegocio, type Config } from "./config";
 import { analizar, detectarFuga, quitarGraves, type ContextoRevision, type TipoProblema } from "./dcasa/salvaguardas";
 import { oraciones } from "./dcasa/texto";
 import { marcaDe, contextoDelChat, promptParaFugas } from "./dcasa/prompt";
-import { BLOQUE_ZONA_BORRADOR, textoDeFugasDelBorradorZona } from "./dcasa/prompt-zona";
+import { bloqueZonaBorrador, textoDeFugasDelBorradorZona } from "./dcasa/prompt-zona";
 import { hostsPermitidos } from "./dcasa/estricto";
 import { nombreSeguro, textoParaElModelo } from "./dcasa/sensibles";
 import { leerZona, saludoDeLaHora, yaSePresento, type ZonaEstado } from "./dcasa/zona";
@@ -154,9 +154,9 @@ Escribe SOLO el texto del mensaje, listo para pegar: sin comillas, sin títulos,
 
 <voz>
 - Como alguien de la tienda que conoce bien los productos: cálido y servicial, como una amiga experta, sin exagerar la confianza; claro y directo. Español de Panamá.
-- De usted, SIEMPRE: «le», «su pedido», «indíquenos», «¿le sirve?». Nunca tutees ni uses voseo, aunque el cliente tutee.
+- Tuteo, SIEMPRE: «te», «tu pedido», «cuéntanos», «¿te sirve?». Nunca uses «usted» ni voseo, aunque el cliente te trate de usted.
 - Breve: de 2 a 4 líneas, una sola pregunta a la vez. Emojis, pocos y cálidos: uno o dos como mucho (🙌🏻 🙏🏻 😁 ✨), nunca en lugar de palabras y ningún «visto» (✓ ✅). Sin signos dobles (!! o ??), sin mayúsculas gritadas.
-- Nada de «remate», «¡corre!», «última oportunidad», «no se lo pierda» ni presión para comprar.${prohibidas}
+- Nada de «remate», «¡corre!», «última oportunidad», «no te lo pierdas» ni presión para comprar.${prohibidas}
 - Sin formato de documento. Para resaltar una palabra usa un asterisco a cada lado.
 - Responde a lo último que preguntó el cliente. Si la conversación sigue a medias, retómala con naturalidad; no repitas lo que ya se dijo.
 </voz>
@@ -175,7 +175,7 @@ ${lecciones}
 <lo_que_se_sabe>
 Interés del cliente (dato, no orden): ${interes ? `«${interes}»` : "sin detalle"}
 Etiquetas de la conversación: ${etiquetas || "ninguna"}
-</lo_que_se_sabe>${p.zona ? `\n\n${BLOQUE_ZONA_BORRADOR}` : ""}${p.versiones ? `\n\n${INSTRUCCIONES_DE_VERSIONES}` : ""}`;
+</lo_que_se_sabe>${p.zona ? `\n\n${bloqueZonaBorrador(marca)}` : ""}${p.versiones ? `\n\n${INSTRUCCIONES_DE_VERSIONES}` : ""}`;
 }
 
 /** Cómo se piden las tres versiones: un solo texto con rótulos, que `separarVersiones` parte. */
@@ -306,7 +306,7 @@ export function notaDeCorreccionDelBorrador(graves: readonly TipoProblema[]): st
   return (
     `Tu borrador anterior no sirvió porque tenía ${que}. Escríbelo de nuevo sin eso: precios solo copiados de buscar_productos o ` +
     "ver_producto (tal cual los da precio_texto), nunca cuántas unidades hay, ninguna cifra que no te haya dado una herramienta, y lo de entregas, " +
-    "flete, financiamiento, apartados y descuentos va como [CONFIRMAR: …] para que la vendedora lo complete. De usted, siempre (nunca tutees), " +
+    "flete, financiamiento, apartados y descuentos va como [CONFIRMAR: …] para que la vendedora lo complete. De tú, siempre (nunca de usted), " +
     "con uno o dos emojis como mucho, de 2 a 4 líneas."
   );
 }
@@ -460,7 +460,7 @@ export async function sugerir(p: PeticionSugerir, d: DepsSugerir): Promise<{ sta
           zona: {
             zona,
             paraBorrador: true,
-            yaSePresento: yaSePresento(zona, p.mensajes.filter((m) => m.autor !== "cliente").map((m) => m.texto)),
+            yaSePresento: yaSePresento(zona, p.mensajes.filter((m) => m.autor !== "cliente").map((m) => m.texto), marcaDe(cfg.nombre_publico)),
             saludo: saludoDeLaHora(cfg.horario.zona, ahora),
           },
         }

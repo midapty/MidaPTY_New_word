@@ -186,12 +186,12 @@ describe("hallazgo 1b: con esas notas, 90 peticiones de 2 conexiones apagan a An
       if (res.status !== 429) enviadas++;
     }
     expect(enviadas).toBeGreaterThan(80);
-    // Una clienta de verdad, desde otra conexión: su mensaje ya no cabe en el presupuesto del mes.
-    const clienta = topes.reservar(
+    // Una cliente de verdad, desde otra conexión: su mensaje ya no cabe en el presupuesto del mes.
+    const cliente = topes.reservar(
       { red: "otra-red", dia: "2026-11-16", mes: "2026-11", porRed: 60, porDia: 1000, presupuestoUsd: config.tienda.presupuesto_mes_usd, proveedor: "anthropic", reservaUsd: 0.02 },
       AHORA,
     );
-    expect(clienta).toMatchObject({ ok: true });
+    expect(cliente).toMatchObject({ ok: true });
   }, 120_000);
 });
 
@@ -208,7 +208,7 @@ describe("hallazgo 2: una nota cortada a medias ocupa un lugar «en vuelo» 3 mi
     }
     // Ninguna nota legítima dura más que PLAZO_VOZ_MS (20 s): un minuto después esos lugares deberían estar libres.
     const despues = AHORA + 3 * PLAZO_VOZ_MS;
-    const cliente = topes.reservar({ ...base, red: "red-de-una-clienta", proveedor: "anthropic", reservaUsd: 0.02 }, despues);
+    const cliente = topes.reservar({ ...base, red: "red-de-una-cliente", proveedor: "anthropic", reservaUsd: 0.02 }, despues);
     expect(cliente).toMatchObject({ ok: true });
   });
 });

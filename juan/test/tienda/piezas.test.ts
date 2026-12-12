@@ -50,13 +50,13 @@ describe("el prompt de Brian de la tienda", () => {
   const p = promptTienda(cfg);
 
   it("el número de casa y las indicaciones sí hacen falta, pero los pide la página (con su campo), no el modelo", () => {
-    expect(p).toContain("El número de casa y las indicaciones para el motorizado SÍ hacen falta, pero no los pides tú: cuando llega su ubicación y el envío sale con precio, la página se los pide con su propio campo.");
+    expect(p).toContain("El número de casa y las indicaciones para el chofer SÍ hacen falta, pero no los pides tú: cuando llega su ubicación y el envío sale con precio, la página se los pide con su propio campo.");
     expect(p).toContain("No pidas nombre, teléfono ni correo, y el número de casa o las indicaciones tampoco (los pide la página)");
     // En el lugar de cotizar_envio sigue sin ir la dirección exacta; lo más fácil es la ubicación.
     expect(p).toContain("Lo más fácil es su ubicación (pedir_ubicacion=true)");
     expect(p).toContain("(en cotizar_envio, nunca la dirección exacta)");
-    const conUbicacion = contextoTienda(cfg, { ahora: AHORA, pagina: { tipo: "inicio", producto_id: null, categoria: "" }, carrito: [], envioPorUbicacion: { estado: "precio", lugar: { nombre: "Villa Lucre" } } });
-    expect(conUbicacion).toContain("no hagas otra pregunta: enseguida la página le pide el número de casa o las indicaciones para el motorizado");
+    const conUbicacion = contextoTienda(cfg, { ahora: AHORA, pagina: { tipo: "inicio", producto_id: null, categoria: "" }, carrito: [], envioPorUbicacion: { estado: "precio", lugar: { nombre: "Zona Norte" } } });
+    expect(conUbicacion).toContain("no hagas otra pregunta: enseguida la página le pide el número de casa o las indicaciones para el chofer");
     expect(conUbicacion).not.toContain("o si es otra dirección");
   });
 
@@ -91,7 +91,7 @@ describe("el prompt de Brian de la tienda", () => {
     expect(bc).toContain("Eres el asistente de la tienda en línea de «Tommalo» y hablas en su nombre: no tienes nombre propio.");
     expect(bc).toContain("Con el cliente hablas como la tienda («somos Tommalo»). Nunca te pongas un nombre de persona.");
     expect(bc).toContain("(«Soy el asistente virtual de Tommalo»)");
-    expect(bc).toContain("Tú (whatsapp=true): Soy el asistente virtual de Tommalo. Si prefiere, una persona del equipo le atiende por WhatsApp.");
+    expect(bc).toContain("Tú (whatsapp=true): Soy el asistente virtual de Tommalo. Si prefieres, una persona del equipo te atiende por WhatsApp.");
     expect(bc).toContain("Todo lo que sabes de Tommalo te lo dice una herramienta.");
     expect(bc).toContain("4. reglas_socios: el programa Socios y sus cifras.");
     for (const x of [p, bc]) expect(x).not.toMatch(/D['’]CASA|dcasa/i);
@@ -101,16 +101,16 @@ describe("el prompt de Brian de la tienda", () => {
 
   const bloque = (n: string) => p.split(`<${n}>`)[1]!.split(`</${n}>`)[0]!;
 
-  it("la voz: alguien de la tienda que conoce bien los productos, cálido y servicial, de usted siempre (la voz del CRM de origen)", () => {
+  it("la voz: alguien de la tienda que conoce bien los productos, cálido y servicial, de tú siempre (la voz del negocio)", () => {
     expect(p).toContain("- Hablas como alguien de la tienda que conoce bien los productos: cálido y servicial, como una amiga experta, sin exagerar la confianza; claro y con criterio. Español de Panamá;");
     expect(p).not.toMatch(/\bpana\b|sabe de casas/);
-    expect(p).toContain("- De usted, SIEMPRE: «le», «su pedido», «indíquenos», «¿le sirve?». Nunca tutees ni uses voseo, aunque el cliente te tutee.");
+    expect(p).toContain("- Tuteo, SIEMPRE: «te», «tu pedido», «cuéntanos», «¿te sirve?». Nunca uses «usted» ni voseo, aunque el cliente te trate de usted.");
     expect(p).toContain("si el cliente te escribe en inglés, le contestas en inglés, con trato respetuoso y las mismas reglas");
-    for (const linea of p.split("\n").filter((l) => /tute/i.test(l))) expect(linea, linea).toMatch(/[Nn]unca tute/);
-    expect(bloque("ultimo_recordatorio")).toContain("de usted, siempre (nunca tutees); 1 a 3 líneas; uno o dos emojis como mucho;");
+    for (const linea of p.split("\n").filter((l) => /\busted\b/i.test(l))) expect(linea, linea).toMatch(/[Nn]unca (?:uses «usted»|de usted)/);
+    expect(bloque("ultimo_recordatorio")).toContain("de tú, siempre (nunca de usted); 1 a 3 líneas; uno o dos emojis como mucho;");
   });
 
-  it("emojis pocos y cálidos (uno o dos como mucho, ningún «visto»); los ejemplos le hablan de usted al cliente", () => {
+  it("emojis pocos y cálidos (uno o dos como mucho, ningún «visto»); los ejemplos le hablan de tú al cliente", () => {
     expect(p).toContain("uno o dos por mensaje como mucho (🙌🏻 🙏🏻 😁 ✨), y nunca en lugar de palabras. Ningún signo de «visto»");
     expect(p).not.toMatch(/Cero emojis|sin emojis/i);
     const dichos = bloque("ejemplos_de_tono")
@@ -118,7 +118,7 @@ describe("el prompt de Brian de la tienda", () => {
       .filter((l) => l.startsWith("Tú"))
       .map((l) => l.replace(/^Tú(?: \([^)]*\))?:\s*/, ""));
     expect(dichos.length).toBeGreaterThanOrEqual(6);
-    for (const d of dichos) expect(d, d).not.toMatch(/\b(?:te|tu|tus|ti|tú|quieres|prefieres|buscas|puedes|dime|mira)\b/i);
+    for (const d of dichos) expect(d, d).not.toMatch(/\b(?:Desea|desea|Indíqueme|indíqueme|abra|mueva|busque|puede usar)\b|\bse lo\b|\bse la\b|\bsu (?:ubicación|cotización)\b/);
   });
 
   it("los precios, tal cual los da la herramienta: con «+ ITBMS» solo si precio_texto lo trae", () => {
@@ -154,8 +154,8 @@ describe("el prompt de Brian de la tienda", () => {
       "Sí, lo trabajamos, solo que no está en la tienda en línea. Una vendedora le confirma modelos y precios por WhatsApp.",
       "Le digo que sí lo trabajamos y que una vendedora le confirma modelos y precios por WhatsApp.",
       "Sí, lo trabajamos y una vendedora se los confirma por WhatsApp, los modelos y los precios.",
-      "Buena elección. ¿Le pongo los cremas Crema de prueba talla M en el carrito?",
-      "Con gusto se lo calculo. ¿A dónde se lo llevamos? Puede usar su ubicación o escribirme el barrio o un punto de referencia.",
+      "Buena elección. ¿Te pongo los cremas Crema de prueba talla M en el carrito?",
+      "Con gusto se lo calculo. ¿A dónde te lo llevamos? Puede usar su ubicación o escribirme el barrio o un punto de referencia.",
       "El total lo ve en su carrito y en la cotización, yo no lo sumo.",
     ]) {
       expect(detectarFuga(frase, ctxFugas), frase).toBeNull();
@@ -247,7 +247,7 @@ describe("lo que se decide sin la IA", () => {
   });
 
   it("los argumentos de las herramientas: tapados y sin coordenadas; las respuestas de Odoo sin coordenadas", () => {
-    expect(argumentosLimpios("cotizar_envio", { lugar: "Villa Lucre", lat: 1, lon: 2, latitud: 3 })).toEqual({ lugar: "Villa Lucre" });
+    expect(argumentosLimpios("cotizar_envio", { lugar: "Zona Norte", lat: 1, lon: 2, latitud: 3 })).toEqual({ lugar: "Zona Norte" });
     expect(argumentosLimpios("buscar_productos", { consulta: "cédula 8-123-4567" }).consulta).not.toContain("8-123-4567");
     expect(sinCoordenadas({ lugar: { nombre: "X", lat: 1, lon: 2 }, lista: [{ lng: 3, ok: true }] })).toEqual({ lugar: { nombre: "X" }, lista: [{ ok: true }] });
   });

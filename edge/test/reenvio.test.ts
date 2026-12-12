@@ -223,6 +223,19 @@ describe("qué se puede repetir", () => {
     expect(rutaParaRegistro(`/es_419/entrega/${secreto}`)).toBe("/entrega/:token");
   });
 
+  it("el secreto de la página del repartidor (/repartidor/<secreto>) nunca va al registro", () => {
+    const secreto = "pQrStUvWxYzAbCdEfGhIjK";
+    for (const sufijo of ["", "/", "/algo"]) {
+      for (const prefijo of ["", "/es", "/es_419"]) {
+        const registro = rutaParaRegistro(`${prefijo}/repartidor/${secreto}${sufijo}`);
+        expect(registro).toBe("/repartidor/:token");
+        expect(registro).not.toContain(secreto);
+      }
+    }
+    expect(rutaParaRegistro(`/Repartidor/${secreto}`)).not.toContain(secreto);
+    expect(rutaParaRegistro(`/repartidor/%73${secreto.slice(1)}`)).not.toContain(secreto.slice(1));
+  });
+
   it("el código del pedido de un chofer (/choferes/entrega/<código>) nunca va al registro", () => {
     const codigo = "aBcDeFgHiJkL"; // 12 letras: TRAMO_TOKEN (16 o más) no lo tapaba
     for (const sufijo of ["", "/tomar", "/marcar", "/fachada"]) {

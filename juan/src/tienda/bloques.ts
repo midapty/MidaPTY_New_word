@@ -10,7 +10,7 @@
 //   · `proponer_cambio_carrito` (A4) solo con un producto que YA está en el carrito (lo dice la página), cantidad de 0 a 20 (0 =
 //     quitar), y solo si el visitante pidió el cambio en ese mensaje o dijo que sí a la pregunta. La página lo aplica en Odoo.
 //   · `indicaciones` (2026-11-25) solo en el turno en que llegó la ubicación y `cotizar_envio` dio precio con ella: al final, con el
-//     texto fijo. La página pide ahí el número de casa o las indicaciones para el motorizado.
+//     texto fijo. La página pide ahí el número de casa o las indicaciones para el chofer.
 
 import { PREGUNTA_DE_INDICACIONES } from "../dcasa/prompt";
 import { normalizar, sinAcentos } from "../dcasa/texto";
@@ -44,7 +44,7 @@ export type Bloque =
   | { tipo: "sugerencias"; texto: string; opciones: string[] }
   | { tipo: "ubicacion"; texto: string }
   /**
-   * El número de casa o las indicaciones para el motorizado (plantilla de origen, 2026-11-25): sale al final cuando el visitante acaba de dar su
+   * El número de casa o las indicaciones para el chofer (plantilla de origen, 2026-11-25): sale al final cuando el visitante acaba de dar su
    * ubicación y el envío salió con precio. La página lo pinta con un campo y un botón y se lo manda a Odoo; Andrés no lo pregunta.
    */
   | { tipo: "indicaciones"; texto: string }
@@ -63,8 +63,8 @@ export interface RespuestaTienda {
   chips: string[];
 }
 
-export const TEXTO_DEL_BOTON_DE_WHATSAPP = "Escríbanos por WhatsApp";
-export const TEXTO_DE_UBICACION = "¿A dónde se lo llevamos?";
+export const TEXTO_DEL_BOTON_DE_WHATSAPP = "Escríbenos por WhatsApp";
+export const TEXTO_DE_UBICACION = "¿A dónde te lo llevamos?";
 /** La misma pregunta que hace Juan en los chats (dcasa/prompt.ts): un solo texto para las dos. */
 export const TEXTO_DE_INDICACIONES = PREGUNTA_DE_INDICACIONES;
 export const MAX_TARJETAS = 6;
@@ -276,7 +276,7 @@ export function esUnNo(textoDelVisitante: string): boolean {
 /**
  * «Te lo puse en el carrito», «ya está en tu carrito», «lo agregué»: el modelo NUNCA pone nada en el carrito (lo hace el navegador con
  * Odoo y avisa). Solo el turno en que Odoo confirmó, y con el texto del Worker, se dice. Se revisa por oración, sin acentos. Dicho de
- * usted también («le puse dos en el carrito», «ya está en su carrito», «ya lo tiene en su cotización»): la voz de Tommalo (2026-11-24).
+ * usted también («le puse dos en el carrito», «ya está en su carrito», «ya lo tiene en su cotización»), por si el modelo se pasa a usted.
  */
 const AFIRMA_CARRITO = [
   /\b(?:te |ya )?(?:lo|la|los|las) (?:puse|agregue|a[nñ]adi|meti)\b/,

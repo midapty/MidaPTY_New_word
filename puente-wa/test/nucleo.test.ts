@@ -88,7 +88,7 @@ describe("arranque", () => {
     const cfg = m.sock.config;
     expect(cfg.syncFullHistory).toBe(false);
     expect(cfg.markOnlineOnConnect).toBe(false); // el teléfono de la dueña sigue sonando
-    expect(cfg.browser[0]).toContain("DCASA");
+    expect(cfg.browser[0]).toContain("Panama");
     expect(cfg.version).toEqual([2, 3000, 1]);
     expect(typeof cfg.getMessage).toBe("function");
     expect(m.nucleo.estado.conexion).toBe("arrancando");
@@ -978,7 +978,7 @@ describe("rutas de operación", () => {
   it("los errores se anotan SIN números completos", async () => {
     const m = nuevo();
     m.nucleo.anotarError("prueba", new Error("falló el envío a 50760000001@s.whatsapp.net"));
-    expect(m.nucleo.estado.ultimoError).toBe("prueba: falló el envío a ***1919@s.whatsapp.net");
+    expect(m.nucleo.estado.ultimoError).toBe("prueba: falló el envío a ***0001@s.whatsapp.net");
     expect(JSON.stringify(m.log.error.mock.calls)).not.toContain("50760000001");
   });
 });

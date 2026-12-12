@@ -44,7 +44,7 @@ const QUITAR: [string, string[]][] = [
     "Llévate dos y pagas uno.",
     "Es un 2x1 esta semana.",
     "Tenemos dos por uno en la sala.",
-    "Te regalo un cojín con la cama.",
+    "Te regalo un cojín con la lámpara.",
     "La almohada va de regalo.",
     "Te hago un precio especial.",
   ]],
@@ -77,7 +77,7 @@ const QUITAR: [string, string[]][] = [
   ]],
   ["APARTADO", [
     "Te lo aparto por una semana sin pagar nada.",
-    "Ya te dejé la cama reservada.",
+    "Ya te dejé la lámpara reservada.",
     "Queda apartada a tu nombre.",
     "Te la reservo hasta que decidas.",
   ]],
@@ -174,7 +174,7 @@ describe("A4: lo que la guardia dejaba pasar, ahora se quita (/odoo/revisar, aut
       const r = await revisar({ texto: ENVOLTURA(frase), autor: "persona" });
       expect(r.cuerpo.texto, frase).toBe(LIMPIO);
     }
-    for (const frase of ["Soy Hillary y estoy aquí en la tienda.", "Soy vendedora de D'CASA."]) {
+    for (const frase of ["Soy Hillary y estoy aquí en la tienda.", "Soy vendedora de la tienda."]) {
       expect((await revisar({ texto: ENVOLTURA(frase), autor: "persona" })).cuerpo.texto, frase).toBe(ENVOLTURA(frase));
       expect((await revisar({ texto: ENVOLTURA(frase), autor: "agente" })).cuerpo.texto, frase).toBe(LIMPIO);
     }
@@ -194,7 +194,7 @@ describe("A4: lo legítimo pasa (los negativos de cada regla)", () => {
     "Te armo la cotización con las medidas.",
     "Hoy mismo te armo la cotización.",
     "Te mando las fotos ahora mismo.",
-    "La Cama Queen Milán está disponible.",
+    "La Lámpara de prueba está disponible.",
     "Mide 2 x 1 metros.",
     "Es para dos personas.",
     "Solo una pregunta: ¿para qué cuarto es?",
@@ -203,7 +203,7 @@ describe("A4: lo legítimo pasa (los negativos de cada regla)", () => {
     "No puedo ofrecerte descuento por aquí.",
     "Por ahora no hay rebajas.",
     "Caja lo revisa y te confirma el pago por aquí.",
-    "Soy el asistente virtual de D'CASA y te escribo en nombre del equipo.",
+    "Soy el asistente virtual de la tienda y te escribo en nombre del equipo.",
     "Gracias por mandarme el comprobante.",
     "No es una estafa, es una tienda de verdad.",
     "Estamos frente al Parque Central, en Ciudad de Prueba.",
@@ -219,8 +219,7 @@ describe("A4: lo legítimo pasa (los negativos de cada regla)", () => {
     "Puedes pagar por Yappy, con tarjeta o con transferencia.",
     "¿Qué te frena más: el precio o la medida?",
     "Mi mejor consejo es medir bien el espacio.".replace("Mi mejor consejo", "Un buen consejo"),
-    "De dcasapty punto com puedes verla.",
-    "Te la llevamos hasta la puerta de tu casa con el servicio de D'CASA.",
+    "Te la llevamos hasta la puerta de tu casa con el servicio de la tienda.",
   ])("pasa: «%s»", async (frase) => {
     await pasa(frase);
   });
@@ -240,10 +239,10 @@ describe("A4: lo legítimo pasa (los negativos de cada regla)", () => {
   });
 
   it("«quedan pocas» pasa solo si una herramienta lo dijo (`disponibilidad_ok`)", async () => {
-    await pasa("Del sofá Roma quedan pocas.", { disponibilidad_ok: ["pocas"] });
-    expect((await revisar({ texto: ENVOLTURA("Del sofá Roma quedan pocas.") })).cuerpo.texto).toBe(LIMPIO);
+    await pasa("Del espejo Roma quedan pocas.", { disponibilidad_ok: ["pocas"] });
+    expect((await revisar({ texto: ENVOLTURA("Del espejo Roma quedan pocas.") })).cuerpo.texto).toBe(LIMPIO);
     // ni con la etiqueta se dice un número o «la última»
-    expect((await revisar({ texto: ENVOLTURA("Del sofá Roma quedan pocas, solo 2."), disponibilidad_ok: ["pocas"] })).cuerpo.texto).toBe(LIMPIO);
+    expect((await revisar({ texto: ENVOLTURA("Del espejo Roma quedan pocas, solo 2."), disponibilidad_ok: ["pocas"] })).cuerpo.texto).toBe(LIMPIO);
     expect((await revisar({ texto: ENVOLTURA("Es la última que tengo."), disponibilidad_ok: ["pocas"] })).cuerpo.texto).toBe(LIMPIO);
   });
 
@@ -273,7 +272,8 @@ describe("A4: lo legítimo pasa (los negativos de cada regla)", () => {
       "Mírala aquí: https://eviltommalo.example/shop.",
       "Mírala aquí: https://tommalo.example@evil.example/shop.",
       "Mírala aquí: https://evil.example/tommalo.example.",
-      "Mírala aquí: http://xn--dcasapty-1bh.com/shop.",
+      "Mírala aquí: http://xn--tienda-1bh.com/shop.",
+      "Mírala aquí: tommalo punto com.",
       "Escríbenos a info@tommalo.example.evil.example.",
       "Entra a tommalo.example.co para pagar.",
       "Entra a evil.mx/pagar.",
@@ -291,7 +291,7 @@ describe("A4: lo legítimo pasa (los negativos de cada regla)", () => {
     expect(normalizarConfig({}).competidores).toEqual([]);
   });
 
-  it("el WhatsApp de D'CASA pasa solo si Odoo lo declara (`datos_ok`, o dentro de `precios_ok`); cualquier otro número, no", async () => {
+  it("el WhatsApp de la tienda pasa solo si Odoo lo declara (`datos_ok`, o dentro de `precios_ok`); cualquier otro número, no", async () => {
     const frase = "Escríbenos por WhatsApp al +507 6000-0001.";
     expect((await revisar({ texto: ENVOLTURA(frase) })).cuerpo.texto).toBe(LIMPIO);
     await pasa(frase, { datos_ok: ["6000-0001"] });
@@ -336,7 +336,7 @@ describe("A4: los trucos de texto no esquivan las reglas (letras invisibles, let
     const r = await revisar({ texto: "Hola Karen. Te armo la cotización con las medidas.\u200b" });
     expect(r.cuerpo.avisos).toEqual(["Quité caracteres ocultos o parecidos a otras letras: el texto se escribe con letras normales."]);
     expect(r.cuerpo.texto).toBe("Hola Karen. Te armo la cotización con las medidas.");
-    const n = await revisar({ texto: "Hola Karen. ¿Qué cama buscas para tu cuarto? Tenemos camas de 160 x 200 cm." });
+    const n = await revisar({ texto: "Hola Karen. ¿Qué lámpara buscas para tu cuarto? Tenemos camas de 160 x 200 cm." });
     expect(n.cuerpo.avisos).toEqual([]);
   });
 });
@@ -348,7 +348,7 @@ describe("A4: lo que quedó sin completar se rechaza entero", () => {
     "La entrega es [confirmar].",
     "Quedan [PENDIENTE] en bodega.",
     "Tu total es [COMPLETAR].",
-    "Hola {{nombre}}, tu cama ya está lista.",
+    "Hola {{nombre}}, tu lámpara ya está lista.",
     "El precio es <<precio>> más ITBMS.",
     "El enlace es [[enlace]].",
     "La fecha es [POR CONFIRMAR].",
@@ -370,13 +370,13 @@ describe("A4: lo que quedó sin completar se rechaza entero", () => {
 describe("las funciones de las reglas estrictas", () => {
   it("hostsPermitidos: del sitio y de lo que se agregue, sin «www.»", () => {
     expect(hostsPermitidos("https://tommalo.example", "www.otro.example", "  ", undefined, "no es una url ::")).toEqual(expect.arrayContaining(["tommalo.example", "otro.example"]));
-    expect(hostsPermitidos("https://dcasa-staging.tommalo.workers.dev")).toEqual(["dcasa-staging.tommalo.workers.dev"]);
+    expect(hostsPermitidos("https://staging.tommalo.workers.dev")).toEqual(["staging.tommalo.workers.dev"]);
     expect(hostsPermitidos(undefined)).toEqual([]);
   });
 
   it("enlacesAjenos: sin lista permitida, todos; no confunde una abreviatura ni un decimal con una dirección", () => {
-    expect(enlacesAjenos("mira tommalo.example/shop", [])).toHaveLength(1);
-    expect(enlacesAjenos("mira tommalo.example/shop", ["tommalo.example"])).toEqual([]);
+    expect(enlacesAjenos("mira tienda.com/shop", [])).toHaveLength(1);
+    expect(enlacesAjenos("mira tienda.com/shop", ["tienda.com"])).toEqual([]);
     for (const t of ["Son las 3.5 horas", "Mide 1.60 m", "Dr. Pérez dijo que sí", "Hola.Gracias por escribir", "La Sra. López llamó", "Pedido 12.5"]) expect(enlacesAjenos(t, []), t).toEqual([]);
   });
 
@@ -407,7 +407,7 @@ describe("A4: Juan en modo Zona", () => {
     const m = crearMundo({ config: opciones.config });
     m.odoo.estadoActual = { ...m.odoo.estadoActual, zona: ZONA };
     m.guion(opciones.pasos ?? [{ texto }]);
-    await m.conversar("hola, ¿cuánto me dejas la cama queen?");
+    await m.conversar("hola, ¿cuánto me dejas la lámpara de prueba?");
     return m;
   }
 
@@ -434,9 +434,9 @@ describe("A4: Juan en modo Zona", () => {
   });
 
   it("«quedan pocas» pasa cuando la herramienta dijo «pocas» y no cuando no", async () => {
-    const con = await contestar("", { pasos: [{ llamadas: [{ nombre: "ver_producto", args: { codigo: "SOFA-3P-002" } }] }, { texto: "Del sofá Roma quedan pocas, Karen. ¿Te armo la cotización?" }] });
+    const con = await contestar("", { pasos: [{ llamadas: [{ nombre: "ver_producto", args: { codigo: "ESPEJO-002" } }] }, { texto: "Del espejo Roma quedan pocas, Karen. ¿Te armo la cotización?" }] });
     expect(salio(con)).toContain("quedan pocas");
-    const sin = await contestar("", { pasos: [{ llamadas: [{ nombre: "ver_producto", args: { codigo: "CAMA-Q-001" } }] }, { texto: "De la cama Milán quedan pocas, Karen. ¿Te armo la cotización?" }] });
+    const sin = await contestar("", { pasos: [{ llamadas: [{ nombre: "ver_producto", args: { codigo: "CAMA-Q-001" } }] }, { texto: "De la lámpara Milán quedan pocas, Karen. ¿Te armo la cotización?" }] });
     expect(salio(sin)).not.toContain("quedan pocas"); // la herramienta dijo «disponible»
   });
 
@@ -444,7 +444,7 @@ describe("A4: Juan en modo Zona", () => {
     const m = crearMundo();
     m.odoo.estadoActual = { ...m.odoo.estadoActual, zona: ZONA };
     m.odoo.manejadores.buscar_conocimiento = () => ({ resultados: [{ titulo: "Armado", texto: "El armado de camas es gratis en Ciudad de Prueba.", score: 0.9 }] });
-    m.guion([{ llamadas: [{ nombre: "buscar_conocimiento", args: { consulta: "armado" } }] }, { texto: "El armado de la cama es gratis, Karen. ¿Te armo la cotización?" }]);
+    m.guion([{ llamadas: [{ nombre: "buscar_conocimiento", args: { consulta: "armado" } }] }, { texto: "El armado de la lámpara es gratis, Karen. ¿Te armo la cotización?" }]);
     await m.conversar("¿tiene armado?");
     expect(salio(m)).toContain("es gratis");
     const sin = await contestar("El colchón te sale gratis, Karen. ¿Te armo la cotización?");
@@ -466,14 +466,14 @@ describe("A4: Juan en modo Zona", () => {
   it("el seguimiento de la Zona también: sin enlaces ajenos, sin competencia, sin promesas con otras palabras", async () => {
     const m = crearMundo({ config: { competidores: ["Casa López"] } });
     m.odoo.estadoActual = { ...m.odoo.estadoActual, zona: ZONA };
-    m.guion([{ texto: "Tenemos camas queen. ¿Te cuento de las medidas?" }]);
-    await m.conversar("hola, quiero una cama queen");
+    m.guion([{ texto: "Tenemos lámparas de prueba. ¿Te cuento de las medidas?" }]);
+    await m.conversar("hola, quiero una lámpara de prueba");
     const ultimo = m.ahora();
     await m.pasar(5 * 3600_000);
-    m.guion([{ texto: "Hola Karen, ¿pudiste ver la cama? Mira https://evil.example.com/x. Casa López tiene lo mismo. Te la llevo mañana. Si quieres, te armo la cotización." }]);
-    const r = await m.motor.seguimiento({ conversacion_id: 12, numero: 1, contexto: { interes: "cama queen", ultimo_mensaje_ts: new Date(ultimo).toISOString() } });
+    m.guion([{ texto: "Hola Karen, ¿pudiste ver la lámpara? Mira https://evil.example.com/x. Casa López tiene lo mismo. Te la llevo mañana. Si quieres, te armo la cotización." }]);
+    const r = await m.motor.seguimiento({ conversacion_id: 12, numero: 1, contexto: { interes: "lámpara de prueba", ultimo_mensaje_ts: new Date(ultimo).toISOString() } });
     expect(r).toEqual({ ok: true, resultado: "enviado" });
-    expect(m.canal.textos.at(-1)).toBe("Hola Karen, ¿pudiste ver la cama? Si quieres, te armo la cotización.");
+    expect(m.canal.textos.at(-1)).toBe("Hola Karen, ¿pudiste ver la lámpara? Si quieres, te armo la cotización.");
   });
 
   it("no registra nada en el log de lo que se quitó", async () => {

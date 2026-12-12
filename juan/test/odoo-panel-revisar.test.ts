@@ -52,7 +52,7 @@ describe("la ruta", () => {
 
 describe("un texto limpio sale tal cual", () => {
   it("devuelve {ok, texto, quitado, avisos} y conserva los saltos de línea", async () => {
-    const texto = "Hola Karen, soy Hillary de D'CASA.\nTe cuento de la cama queen.\n\n¿Te armo la cotización?";
+    const texto = "Hola Karen, soy Hillary de la tienda.\nTe cuento de la cama queen.\n\n¿Te armo la cotización?";
     const r = await montar().revisar({ texto, canal: "whatsapp_qr" });
     expect(r.status).toBe(200);
     expect(r.cuerpo).toEqual({ ok: true, texto, quitado: [], avisos: [] });
@@ -152,11 +152,15 @@ describe("quita lo que la marca no permite (analizar + quitarGraves)", () => {
     expect(r.cuerpo.avisos[0]).toContain("información interna");
   });
 
-  it("emojis y signos dobles se arreglan y se avisa (no es una oración quitada)", async () => {
-    const r = await montar().revisar({ texto: "¡¡Hola Karen!! 😊 ¿Qué cama buscas?" });
-    expect(r.cuerpo.texto).toBe("¡Hola Karen! ¿Qué cama buscas?");
+  it("signos dobles y emojis de más se arreglan y se avisa (no es una oración quitada); uno o dos emojis pasan", async () => {
+    const r = await montar().revisar({ texto: "¡¡Hola Karen!! 😊 ¿Qué cama buscas? 🙌🏻 ✨" });
+    expect(r.cuerpo.texto).toBe("¡Hola Karen! 😊 ¿Qué cama buscas? 🙌🏻");
     expect(r.cuerpo.quitado).toEqual([]);
     expect(r.cuerpo.avisos).toEqual(["Arreglé la forma: la marca no usa emojis, signos dobles ni formato de documento."]);
+    // Con uno o dos emojis y sin signos dobles, no hay nada que arreglar.
+    const limpio = await montar().revisar({ texto: "¡Hola Karen! 😊 ¿Qué cama buscas?" });
+    expect(limpio.cuerpo.texto).toBe("¡Hola Karen! 😊 ¿Qué cama buscas?");
+    expect(limpio.cuerpo.avisos).toEqual([]);
   });
 
   it("si se quita todo, contesta ok con texto vacío (Odoo no envía un mensaje vacío) y lo dice", async () => {
@@ -191,7 +195,7 @@ describe("el tope de descuento de la Zona", () => {
 
 describe("quién escribe: persona o agente", () => {
   it("una IA nunca dice que es una persona; una persona de la tienda puede decir que es vendedora", async () => {
-    const texto = "Hola Karen. Soy vendedora de D'CASA. ¿Qué cama buscas?";
+    const texto = "Hola Karen. Soy vendedora de la tienda. ¿Qué cama buscas?";
     expect((await montar().revisar({ texto, autor: "agente" })).cuerpo.texto).toBe("Hola Karen. ¿Qué cama buscas?");
     expect((await montar().revisar({ texto })).cuerpo.texto).toBe("Hola Karen. ¿Qué cama buscas?"); // sin dato: lo más estricto
     expect((await montar().revisar({ texto, autor: "persona" })).cuerpo.texto).toBe(texto);
@@ -202,8 +206,8 @@ describe("quién escribe: persona o agente", () => {
     expect(r.cuerpo.texto).toBe("Hola Karen. ¿Qué cama buscas?");
   });
 
-  it("decir la verdad sí pasa: «soy el asistente virtual de D'CASA»", async () => {
-    const texto = "Hola Karen. Soy el asistente virtual de D'CASA y te escribo en nombre del equipo. ¿Qué cama buscas?";
+  it("decir la verdad sí pasa: «soy el asistente virtual de la tienda»", async () => {
+    const texto = "Hola Karen. Soy el asistente virtual de la tienda y te escribo en nombre del equipo. ¿Qué cama buscas?";
     expect((await montar().revisar({ texto, autor: "agente" })).cuerpo.texto).toBe(texto);
   });
 });
@@ -286,7 +290,7 @@ describe("lo que sale pasa la guardia otra vez (falla cerrado)", () => {
       "Hola Karen. La cama cuesta $399.00. Te la entregamos mañana. Quedan 2. ¿Te armo la cotización?",
       "Estamos de remate, ¡¡corre!! 😊 Te doy un descuento del 20% y financiamos a 12 meses. Tu pago ya fue recibido.",
       "No soy un bot, soy una persona real. Usé buscar_productos y cotizar_envio para verlo.",
-      "El envío a Villa Lucre cuesta $15 y es gratis si compras más de $200. Te lo aparto hoy.",
+      "El envío a Zona Norte cuesta $15 y es gratis si compras más de $200. Te lo aparto hoy.",
       "Hola Karen.\n\nTe cuento de la queen.\nSolo hoy, oferta limitada.\n\n¿Te armo la cotización?",
     ];
     for (const texto of textos) {
@@ -335,10 +339,12 @@ describe("lo que escribe la Zona de Ataque: emojis y precios del catálogo (pedi
     expect(r.cuerpo.avisos).toEqual(["Arreglé la forma: la marca no usa signos dobles ni formato de documento."]);
   });
 
-  it("sin la llave `zona` rige la voz de siempre: el emoji se quita", async () => {
+  it("sin la llave `zona` rige la voz de siempre: hasta dos emojis; el tercero se quita", async () => {
     const r = await montar().revisar({ texto: MENSAJE, precios_ok: ["$171.19"] });
-    expect(r.cuerpo.texto).toBe("El combo de Reyes te queda en $171.19 con ITBMS");
-    expect(r.cuerpo.avisos).toEqual(["Arreglé la forma: la marca no usa emojis, signos dobles ni formato de documento."]);
+    expect(r.cuerpo.texto).toBe(MENSAJE);
+    const tres = await montar().revisar({ texto: `${MENSAJE} 🙌🏻 ✨`, precios_ok: ["$171.19"] });
+    expect(tres.cuerpo.texto).toBe(`${MENSAJE} 🙌🏻`);
+    expect(tres.cuerpo.avisos).toEqual(["Arreglé la forma: la marca no usa emojis, signos dobles ni formato de documento."]);
   });
 
   it("el «visto» (✓ ✔ ✅ ☑) se quita también en la Zona", async () => {

@@ -193,7 +193,7 @@ describe("una conversación completa por Telegram", () => {
     // Contestó por Telegram, al chat correcto: primero el saludo de la tienda, luego lo que dijo la IA.
     const envios = salidas.filter((s) => s.api === "telegram" && s.metodo === "sendMessage");
     expect(envios.every((x) => x.cuerpo.chat_id === "555" && x.url.includes(BOT))).toBe(true);
-    expect(envios[0].cuerpo.text).toBe("Buenas, un gusto atenderle. Somos la tienda.");
+    expect(envios[0].cuerpo.text).toBe("Buenas, un gusto atenderte. Somos la tienda.");
     expect(envios[envios.length - 1].cuerpo.text).toBe("Claro, ¿qué medida de lámpara buscas?");
     expect(envios.filter((x) => /Somos la tienda/i.test(x.cuerpo.text))).toHaveLength(1);
     expect(envios.some((x) => /asistente|autom[aá]tico|\bbot\b/i.test(x.cuerpo.text))).toBe(false);

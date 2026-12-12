@@ -34,7 +34,7 @@ export function seccionContrato(e: Escena) {
       expect(cfg.presupuesto_ia_mensual_usd).toBe(30);
       expect(cfg.pausa_por_defecto_minutos).toBe(120);
       expect(cfg.palabras_prohibidas).toEqual(["remate", "corre", "¡¡", "!!"]);
-      expect(cfg.mensaje_bienvenida).toBe("Buenas, un gusto atenderle. Somos Tommalo Panamá 🙌🏻");
+      expect(cfg.mensaje_bienvenida).toBe("Buenas, un gusto atenderte. Somos Tommalo Panamá 🙌🏻");
       expect(typeof cfg.texto_privacidad_corto).toBe("string"); // vacío por defecto: el primer mensaje es corto
       // Lecciones: una por línea en Odoo, lista en el Worker.
       expect(cfg.lecciones).toEqual(["Si preguntan por Yappy, di que una vendedora lo confirma.", "Saluda por el nombre."]);

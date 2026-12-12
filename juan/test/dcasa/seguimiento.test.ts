@@ -55,8 +55,8 @@ describe("el seguimiento se redacta con el motor y se envía", () => {
     const visto = g.prompts()[0];
     expect(visto).toContain("lámpara de prueba LAMP-001");
     expect(visto).toMatch(/Sin presión/);
-    expect(visto).toMatch(/De usted, siempre/);
-    expect(visto).not.toMatch(/tuteo/i);
+    expect(visto).toMatch(/Tuteo, siempre/);
+    expect(visto).not.toMatch(/de usted, siempre|usted, siempre/i);
     expect(visto).toMatch(/NO menciones precios/);
   });
 

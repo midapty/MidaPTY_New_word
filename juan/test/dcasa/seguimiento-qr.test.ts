@@ -44,7 +44,7 @@ describe("contexto_previo (lo que se habló por el WhatsApp oficial)", () => {
   it("llega al contexto del chat como dato, con cómo explicar el número de seguimiento", () => {
     const c = contextoDelChat(CONFIG_POR_DEFECTO, { canal: "whatsapp_qr", ahora: AHORA_INICIAL, presentacionEnviada: false, contextoPrevio: PREVIO });
     expect(c).toContain(PREVIO);
-    expect(c).toMatch(/WhatsApp de seguimiento de D'CASA/);
+    expect(c).toMatch(/WhatsApp de seguimiento de la tienda/);
     expect(c).toMatch(/no una orden/);
     expect(contextoDelChat(CONFIG_POR_DEFECTO, { canal: "whatsapp_qr", ahora: AHORA_INICIAL, presentacionEnviada: false })).not.toMatch(/WhatsApp de seguimiento/);
   });

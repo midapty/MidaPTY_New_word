@@ -122,7 +122,7 @@ describe("«persona» siempre pasa a una vendedora", () => {
     await m.escribir("persona");
     m.odoo.caido = true;
     await m.pasar(3_000);
-    expect(m.canal.textos.join("\n")).toMatch(/pasé su consulta a una vendedora|dejé su consulta/);
+    expect(m.canal.textos.join("\n")).toMatch(/pasé tu consulta a una vendedora|dejé tu consulta/);
     expect(m.odoo.de("pasar_a_vendedora")).toHaveLength(0);
     m.odoo.caido = false;
     await m.pasar(10 * 60_000);
@@ -133,7 +133,7 @@ describe("«persona» siempre pasa a una vendedora", () => {
     const m = crearMundo();
     m.guion([{ texto: "x" }]);
     await m.conversar("persona");
-    expect(m.canal.textos[0]).toBe("Buenas, un gusto atenderle. Somos Tommalo.");
+    expect(m.canal.textos[0]).toBe("Buenas, un gusto atenderte. Somos Tommalo.");
     expect(m.canal.textos.join("\n")).toContain("ya avisé a una vendedora");
   });
 
@@ -155,7 +155,7 @@ describe("se presenta en nombre de la empresa de Ajustes de Juan, sin nombre pro
     m.guion([{ texto: "Dime qué buscas." }]);
     await m.conversar("hola");
     const primera = m.canal.textos[0];
-    expect(primera).toBe("Buenas, un gusto atenderle. Somos Tommalo.");
+    expect(primera).toBe("Buenas, un gusto atenderte. Somos Tommalo.");
     expect(m.canal.textos.join("\n")).not.toMatch(/\bJuan\b|Andrés/);
     expect(m.canal.textos.join("\n")).not.toMatch(/asistente|autom[aá]tico|\bbot\b|\*persona\*/i);
   });

@@ -1,9 +1,9 @@
 /**
  * Andrés y el combo de la campaña (2026-12-10).
  *
- *  · La regla del prompt, como la de Juan (test/dcasa/combo-campana.test.ts): el combo por su nombre y con su precio tal cual viene de
- *    `combo_de_campana`; la cama y UNO de los colchones de su lista al carrito (el carrito pone solo el precio) o a WhatsApp; nunca una
- *    cifra calculada; si preguntan por combos en general, busca las camas.
+ *  · La regla del prompt (genérica, sin ningún producto concreto): el combo por su nombre y con su precio tal cual viene de
+ *    `combo_de_campana`; el producto y UNA pieza de su lista al carrito (el carrito pone solo el precio) o a WhatsApp; nunca una
+ *    cifra calculada; si preguntan por combos en general, busca los productos.
  *  · La tarjeta: en campaña Odoo manda `precio_texto` con su nota para el modelo («… (precio de X; el normal es $Y)») y, aparte,
  *    `precio_tarjeta_texto`, `precio_normal_texto` y `campana`. La tarjeta lleva el precio solo (antes se cortaba en «$99.99 + ITBMS
  *    (precio de Oferta de Reye»), el normal y la campaña en sus llaves; el modelo sigue viendo la nota.
@@ -59,28 +59,31 @@ describe("la regla del combo de campaña en el prompt de Andrés", () => {
     expect(regla).toBe(REGLA_COMBO_DE_CAMPANA);
   });
 
-  it("lo ofrece por su nombre y con su precio tal cual, cuando la ficha de la cama trae combo_de_campana", () => {
-    expect(regla).toMatch(/cama con colchón \(o por el precio con colchón\)/);
-    expect(regla).toMatch(/trae combo_de_campana, ofrécele ese combo por su nombre y con su precio tal cual viene \(precio_texto, que es \+ ITBMS\)/);
+  it("es genérica: ningún producto concreto (esta tienda es de belleza, hogar y salud)", () => {
+    expect(promptTienda(normalizarConfig({}))).not.toMatch(/colch[oó]n|\bcamas?\b|mueble/i);
   });
 
-  it("la cama y UNO de los colchones de su lista: la ficha con «Agregar el combo al carrito» o proponer_carrito, uno a la vez", () => {
-    expect(regla).toMatch(/cuando están la cama y UNO de los colchones de su lista \(colchones\)/);
-    expect(regla).toMatch(/«Agregar el combo al carrito» pone los dos/);
-    expect(regla).toMatch(/uno a la vez y cada uno con su sí \(proponer_carrito; el colchón, después de verlo con ver_producto por su código\)/);
+  it("lo ofrece por su nombre y con su precio tal cual, cuando la ficha del producto trae combo_de_campana", () => {
+    expect(regla).toMatch(/si la ficha de un producto \(ver_producto o buscar_productos\) trae combo_de_campana, ofrécele ese combo por su nombre y con su precio tal cual viene \(precio_texto, que es \+ ITBMS\)/);
   });
 
-  it("otro colchón: cada pieza a su precio; sin colchón posible, WhatsApp", () => {
-    expect(regla).toMatch(/Con un colchón que no está en la lista no hay combo: cada pieza va a su propio precio/);
-    expect(regla).toMatch(/todos los de la lista están «agotado», díselo con honestidad y ofrécele WhatsApp \(whatsapp=true\)/);
+  it("el producto y UNA pieza de la lista: la ficha con «Agregar el combo al carrito» o proponer_carrito, una a la vez", () => {
+    expect(regla).toMatch(/cuando están el producto y UNA de las piezas de la lista del combo/);
+    expect(regla).toMatch(/«Agregar el combo al carrito» pone las dos/);
+    expect(regla).toMatch(/una a la vez y cada una con su sí \(proponer_carrito; la pieza, después de verla con ver_producto por su código\)/);
+  });
+
+  it("otra pieza: cada una a su precio; sin pieza posible, WhatsApp", () => {
+    expect(regla).toMatch(/Con una pieza que no está en la lista no hay combo: cada una va a su propio precio/);
+    expect(regla).toMatch(/todas las de la lista están «agotado», díselo con honestidad y ofrécele WhatsApp \(whatsapp=true\)/);
   });
 
   it("nunca calcula ni inventa el precio ni el ahorro; sin la llave no hay combo", () => {
     expect(regla).toMatch(/El precio del combo sale SOLO de combo_de_campana: sin esa llave no hay precio de combo, y nunca lo calculas ni lo inventas \(tampoco el ahorro\)/);
   });
 
-  it("si preguntan por combos en general, busca las camas en vez de negarlo", () => {
-    expect(regla).toMatch(/busca las camas \(buscar_productos\) y ofrécele las que traen combo_de_campana: nunca digas que no hay combos sin buscar/);
+  it("si preguntan por combos en general, busca los productos en vez de negarlo", () => {
+    expect(regla).toMatch(/busca los productos \(buscar_productos\) y ofrécele los que traen combo_de_campana: nunca digas que no hay combos sin buscar/);
   });
 
   it("nunca dice hasta cuándo dura la campaña", () => {

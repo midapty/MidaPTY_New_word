@@ -201,7 +201,7 @@ export const VIDA_DE_UNA_RESERVA_MS = 3 * 60_000;
 /**
  * Lo apartado para una nota de voz vence mucho antes (revisión adversarial, 2026-11-16): ninguna dura más que el plazo de Whisper
  * (PLAZO_VOZ_MS, 20 s) y, si el visitante corta la conexión y el cierre no llega, un lugar «en vuelo» no puede quedar tomado 3
- * minutos (con 8 notas cortadas, todas las clientas recibían «hay mucha gente»).
+ * minutos (con 8 notas cortadas, todas los clientes recibían «hay mucha gente»).
  */
 export const VIDA_DE_UNA_RESERVA_DE_VOZ_MS = 30_000;
 /**

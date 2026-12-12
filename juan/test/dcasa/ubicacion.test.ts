@@ -1,7 +1,7 @@
 /**
  * La ubicación de entrega en el motor de los canales (docs/UBICACION.md, «Contrato entre Odoo y el Worker de Juan»):
  *
- *   · cuando la clienta la comparte, el Worker llama `POST /ubicacion` ANTES de llamar al modelo (y aunque el bot no conteste);
+ *   · cuando el cliente la comparte, el Worker llama `POST /ubicacion` ANTES de llamar al modelo (y aunque el bot no conteste);
  *   · si quedó guardada, el modelo ve el envío ya cotizado como consulta previa de `cotizar_envio` y una nota con la zona; si no es de
  *     Panamá, que pida otra; si Odoo no contestó, que pida el barrio;
  *   · las coordenadas NUNCA llegan al modelo, ni a lo que guarda el Durable Object, ni al registro, ni al texto que va a Odoo.
@@ -29,10 +29,10 @@ function todoLoDemas(m: Mundo): string {
   return JSON.stringify([m.modelo.prompts(), m.registros, m.odoo.mensajes, m.odoo.llamadas, m.canal.salidas]);
 }
 
-/** La clienta comparte su ubicación por el chat (y no escribe nada más). */
+/** El cliente comparte su ubicación por el chat (y no escribe nada más). */
 const compartir = (m: Mundo, u: UbicacionEntrante = PUNTO) => m.conversar(TEXTO_UBICACION_COMPARTIDA, { ubicacion: u });
 
-describe("la clienta comparte su ubicación por el chat", () => {
+describe("el cliente comparte su ubicación por el chat", () => {
   it("va a Odoo (POST /ubicacion) una sola vez, con la conversación, ANTES de llamar al modelo", async () => {
     const m = crearMundo();
     let guardadasAlPensar = -1;
@@ -126,7 +126,7 @@ describe("la clienta comparte su ubicación por el chat", () => {
     const g = m.guion([{ texto: "¿Me indica el barrio?" }]);
     await compartir(m);
     await m.pasar(30 * 60_000);
-    expect(g.prompts()[0]).toContain("no se pudo guardar ahora: pídale el barrio");
+    expect(g.prompts()[0]).toContain("no se pudo guardar ahora: pídele el barrio");
     expect(g.prompts()[0]).not.toContain("<envio_por_ubicacion>");
     expect(m.odoo.ubicaciones).toHaveLength(1);
     // Al registro solo va el estado, nunca el punto.
@@ -144,7 +144,7 @@ describe("la clienta comparte su ubicación por el chat", () => {
     expect(JSON.parse(m.motor.mensajes.buscar("wamid-1")!.contexto!).ubicacion).toEqual({ origen: "whatsapp", estado: "no_guardada" });
     m.odoo.caido = false;
     await m.pasar(30 * 60_000);
-    // Lo que no se guardó a tiempo no se manda después: la clienta ya recibió la pregunta por el barrio.
+    // Lo que no se guardó a tiempo no se manda después: el cliente ya recibió la pregunta por el barrio.
     expect(m.odoo.ubicaciones).toEqual([]);
     expect(todoLoGuardado(m)).not.toMatch(RASTROS);
   });

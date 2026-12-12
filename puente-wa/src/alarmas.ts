@@ -187,7 +187,7 @@ export interface Aviso {
   texto: string;
 }
 
-const CANAL = "WhatsApp por QR (el puente de Tommalo)";
+const CANAL = "WhatsApp por QR (el puente)";
 
 /**
  * A partir de cuánta memoria (MB, el pico del contenedor) un 137 en el aviso de «bucle» se lee como «la caja se quedó chica»: ~78 %
