@@ -1,5 +1,5 @@
 """«Mandar al chofer» (tanda 5, 2026-12-11): de fábrica, un pedido listo y pagado NO aparece solo en la lista del
-chofer: aparece cuando la Zona de Ataque o Gerencia lo manda. Con un solo chofer con PIN queda asignado a él; si
+chofer: aparece cuando la Seguimiento de ventas o Gerencia lo manda. Con un solo chofer con PIN queda asignado a él; si
 falta algo, se dice qué en palabras sencillas; el aviso por WhatsApp es solo un enlace con un texto fijo (sin nada
 del cliente, ni dinero, ni dirección); mandar dos veces no repite nada; y el chofer sigue sin ver facturas, chats,
 ventas ni saldo."""

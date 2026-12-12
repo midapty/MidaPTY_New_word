@@ -74,7 +74,7 @@ MAX_MOTIVO = 200
 MENSAJE_MOTIVO = 'Cuéntanos en pocas palabras por qué lo dejas (por ejemplo: «se me dañó el carro»).'
 
 # --- Qué pedidos ven los choferes (decisión de la dueña, 2026-12-11) ------------------------------------------------
-# «zona»: un pedido NO aparece solo en la lista del chofer: aparece cuando la Zona de Ataque o Gerencia lo MANDA (y de
+# «zona»: un pedido NO aparece solo en la lista del chofer: aparece cuando la Seguimiento de ventas o Gerencia lo MANDA (y de
 # fábrica es lo que decidió la dueña). «todos»: como hasta ahora, todo lo que está listo y pagado completo.
 MODO_ZONA = 'zona'
 MODO_TODOS = 'todos'

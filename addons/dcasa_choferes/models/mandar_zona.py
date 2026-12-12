@@ -1,4 +1,4 @@
-"""«Mandar al chofer» en la pantalla de la Zona de Ataque: la función que se enchufa al detalle de cada cliente
+"""«Mandar al chofer» en la pantalla de la Seguimiento de ventas: la función que se enchufa al detalle de cada cliente
 (``static/src/zona``) y los dos métodos del servidor que la sirven (``za_chofer_estado`` y ``za_mandar_al_chofer``).
 
 El módulo de la Zona no cambia: las funciones de su pantalla se registran en ``dcasa_za_funciones`` y se encienden

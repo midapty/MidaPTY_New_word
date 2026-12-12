@@ -21,7 +21,7 @@ Decisiones de la dueña (2026-12-11), que esto cumple:
 * Un error de aquí **nunca** frena una venta, un pago ni un chat: el envío de una plantilla es una acción aparte que
   quien la pide ve fallar; lo demás no se entera.
 
-Sin métodos públicos: todo lo que hace algo es privado (``_``) y lo llaman las herramientas de la Zona de Ataque,
+Sin métodos públicos: todo lo que hace algo es privado (``_``) y lo llaman las herramientas de la Seguimiento de ventas,
 que ya comprobaron quién es quien pide."""
 import logging
 import re

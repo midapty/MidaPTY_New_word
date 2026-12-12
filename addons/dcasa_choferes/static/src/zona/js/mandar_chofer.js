@@ -1,5 +1,5 @@
 /**
- * «Mandar al chofer» (Zona de Ataque, tanda 5): la persona de la Zona (o Gerencia) manda al chofer el pedido ya cerrado y
+ * «Mandar al chofer» (Seguimiento de ventas, tanda 5): la persona de la Zona (o Gerencia) manda al chofer el pedido ya cerrado y
  * con el pago validado, y le avisa por WhatsApp con un enlace.
  *
  * Se enchufa a la pantalla de la Zona como una función más (lugar ``caso``: se abre al lado del cliente), sin tocar el
