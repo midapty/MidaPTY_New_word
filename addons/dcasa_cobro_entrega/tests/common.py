@@ -157,3 +157,8 @@ class HttpCobro(CobroComun):
         resultado = tx._dcasa_yappy_aplicar_aviso(aviso)
         self.env.flush_all()
         return resultado
+
+    def sin_espera(self, tx):
+        """Que Tilopay pueda volver a preguntarse ya (el tope real es de una pregunta cada 5 s por transacción)."""
+        self.env.cr.execute('UPDATE payment_transaction SET dcasa_tilopay_consulta = NULL WHERE id = %s', [tx.id])
+        self.env.invalidate_all()
