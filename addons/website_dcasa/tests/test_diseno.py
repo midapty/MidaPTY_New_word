@@ -228,6 +228,13 @@ class TestDisenoUniforme(HttpCase):
             self.assertEqual(respuesta.status_code, 200, archivo)
             self.assertTrue(respuesta.content.startswith(comienzo), archivo)
 
+    def test_el_logo_del_encabezado_no_es_perezoso(self):
+        """El logo esta arriba del pliegue: con loading=lazy se pinta tarde (auditoria de rendimiento)."""
+        logo = re.search(r'<img[^>]*o_dcasa_logo_img[^>]*>', _cabecera(self.url_open('/shop').text))
+        self.assertTrue(logo, 'No se encontro el logo del encabezado')
+        self.assertIn('loading="eager"', logo.group(0))
+        self.assertNotIn('loading="lazy"', logo.group(0))
+
     def test_la_marca_en_el_navegador(self):
         """Medido en Chrome, elemento por elemento, en la portada, la tienda, la ficha, el contacto, la cuenta y una
         legal: el crema, el oscuro, Poppins, el botón principal de acento con letra oscuro en pastilla, el aro de foco

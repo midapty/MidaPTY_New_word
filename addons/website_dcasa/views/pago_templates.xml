@@ -18,7 +18,7 @@
                      nombre del sitio como «alt». -->
                 <a href="/" class="o_dcasa_pago_logo" t-attf-aria-label="#{website.name}, ir al inicio">
                     <img class="o_dcasa_pago_marca o_dcasa_logo_img" src="/website_dcasa/static/src/img/logo-principal.svg"
-                         width="158" height="36" t-att-alt="website.name" decoding="async"/>
+                         width="158" height="36" t-att-alt="website.name" decoding="async" loading="eager"/>
                 </a>
                 <span class="o_dcasa_pago_seguro"><i class="fa fa-lock" aria-hidden="true"/>Pago seguro</span>
                 <a t-if="volver_href" t-att-href="volver_href" class="o_dcasa_pago_volver">
