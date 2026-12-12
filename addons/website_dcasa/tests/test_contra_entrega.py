@@ -17,6 +17,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 from odoo.tests.common import JsonRpcException
 from odoo.tools.misc import mute_logger
+from odoo.addons.website_dcasa.models.contra_entrega import monto_como_en_la_tienda
 
 DOMICILIO = 'Entrega a domicilio: te cotizamos por WhatsApp'
 RETIRO = 'Retiro en tienda'
@@ -299,7 +300,7 @@ class TestContraEntrega(ContraEntregaComun, TransactionCase):
         self.assertEqual(orden.amount_tax, 14.0)
         self.assertEqual(orden.amount_total, 219.0)
         self.assertEqual(orden.dcasa_cobrar_al_entregar, 219.0)
-        self.assertEqual(orden._dcasa_cobrar_texto(), 'Cobrar al entregar: $\xa0219,00')
+        self.assertEqual(orden._dcasa_cobrar_texto(), 'Cobrar al entregar: ' + monto_como_en_la_tienda(self.env, 219, self.env.company.currency_id))
         # Si el equipo cotiza el envío (cambia el total) el monto sigue al pedido, nunca queda uno viejo.
         linea = orden.order_line.filtered('is_delivery')
         linea.price_unit = 8.0
@@ -441,7 +442,7 @@ class TestContraEntrega(ContraEntregaComun, TransactionCase):
             active_model='account.move', active_ids=factura.ids).create({
                 'payment_date': fields.Date.context_today(self), 'amount': 100.0})._create_payments()
         self.assertEqual(orden.dcasa_cobrar_al_entregar, 119.0)
-        self.assertEqual(orden._dcasa_cobrar_texto(), 'Cobrar al entregar: $\xa0119,00')
+        self.assertEqual(orden._dcasa_cobrar_texto(), 'Cobrar al entregar: ' + monto_como_en_la_tienda(self.env, 119, self.env.company.currency_id))
 
     # --- El barrido de apartados no lo anula ---------------------------------------------------------------------
 
@@ -594,7 +595,7 @@ class TestContraEntrega(ContraEntregaComun, TransactionCase):
         normal = self.pedido()
         normal.action_confirm()
         html = self.nota(self.salida(contra))
-        self.assertIn('Cobrar al entregar: $\xa0219,00', html)
+        self.assertIn('Cobrar al entregar: ' + monto_como_en_la_tienda(self.env, 219, self.env.company.currency_id), html)
         self.assertNotIn('Cobrar al entregar', self.nota(self.salida(normal)))
         # Ni el costo ni precios de lista en la nota.
         for prohibido in ('37.77', '37,77'):

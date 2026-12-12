@@ -4,6 +4,7 @@ from datetime import timedelta
 from odoo import fields
 from odoo.addons.website_dcasa.tests import test_contra_entrega as base
 from odoo.tests import HttpCase, tagged
+from odoo.addons.website_dcasa.models.contra_entrega import monto_como_en_la_tienda
 
 
 @tagged('post_install', '-at_install')
@@ -35,7 +36,7 @@ class TestRepartidor(base.ContraEntregaComun, HttpCase):
         self.assertEqual(pagina.status_code, 200)
         self.assertIn(mia.name, pagina.text)
         self.assertNotIn(ajena.name, pagina.text, 'no ve entregas de otro')
-        self.assertIn('Cobrar al entregar: $\xa0219,00', pagina.text)
+        self.assertIn('Cobrar al entregar: ' + monto_como_en_la_tienda(self.env, 219, self.env.company.currency_id), pagina.text)
         self.assertIn('Casa verde', pagina.text)
         for prohibido in ('37.77', '37,77', '100.00', 'Crema de prueba', 'standard_price', 'Precio para revendedores',
                           'Repartidor Dos'):

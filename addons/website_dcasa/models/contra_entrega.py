@@ -65,6 +65,13 @@ def dias_para_confirmar(env):
         return 0
 
 
+
+def monto_como_en_la_tienda(env, monto, moneda):
+    """El monto escrito con el formato de la tienda (idioma es_419 y sus separadores de la base), igual que lo ve el
+    cliente. Una sola función para el chofer, la nota de entrega y las pruebas."""
+    return format_amount(env(context=dict(env.context, lang='es_419')), monto, moneda)
+
+
 class PaymentProvider(models.Model):
     _inherit = 'payment.provider'
 
@@ -280,7 +287,7 @@ class SaleOrder(models.Model):
         self.ensure_one()
         orden = self.sudo()
         monto = orden._dcasa_por_cobrar() if monto is None else monto
-        return format_amount(self.env(context=dict(self.env.context, lang='es_419')), monto, orden.currency_id)
+        return monto_como_en_la_tienda(self.env, monto, orden.currency_id)
 
     def _dcasa_cobrar_texto(self):
         """«Cobrar al entregar: $ 25.00» para la nota de entrega y la página del motorizado, o ``''`` si el pedido no es
