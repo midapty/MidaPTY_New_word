@@ -2160,3 +2160,8 @@ body.editor_enable .o_dcbt {
     letter-spacing: -.02em;
     color: var(--o-dcbt-fg);
 }
+
+// Compra en el celular: la burbuja del asistente no tapa el Total, «Aplicar» ni el botón fijo (auditoría móvil).
+@media (max-width: 767.98px) {
+    body:has(.oe_cart, #o_dcasa_pago_resumen, .o_wsale_checkout, form[name="o_wsale_confirm_order"], .o_dcasa_pago) .o_dcbt_burbuja { display: none; }
+}

@@ -87,6 +87,7 @@ Todo el contenido de las páginas es editable con el constructor de Odoo
             'website_dcasa/static/src/js/mapa.js',
             'website_dcasa/static/src/js/portada.js',
             'website_dcasa/static/src/js/pago_contra_entrega.js',
+            'website_dcasa/static/src/js/filtros.js',
         ],
     },
     'installable': True,
