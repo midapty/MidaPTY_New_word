@@ -90,3 +90,10 @@ inventados con esa forma.
 3. Repetir la corrida completa de Odoo y los Workers; actualizar este archivo con los números.
 4. Revisión de seguridad de lo agregado y de los valores de marca centralizados.
 5. Decisiones del cliente: [PENDIENTES_DEL_CLIENTE.md](../PENDIENTES_DEL_CLIENTE.md); orden hasta producción: [LISTO_PARA_PRODUCCION.md](../LISTO_PARA_PRODUCCION.md).
+
+## Paquete flujo-simple (cotización → pedido → factura → cobro)
+- Módulo nuevo `dcasa_venta_guiada`: pantalla «Nueva venta» (cliente, productos, entrega, cobro; total por partes antes de guardar; avisos de qué falta)
+  y el botón «Cobrar» (asistente de un paso, desde el pedido y desde la factura; avisa por qué no deja avanzar; candado contra doble cobro).
+- En el pedido, «Confirmar» (cotización) o «Cobrar» (Caja) es el primer botón, el que se ve en el celular. «Registrar cobro» del Inicio lleva a la lista de pedidos por cobrar.
+- Pendiente de decidir: el estado «Por pagar» para una cotización en borrador (lo fija `dcasa_pedidos/motor/estado.py` y sus pruebas); descuentos y precios a mano solo en la cotización de Odoo.
+- Pruebas: 36 del módulo (más 3 de carreras reales con `DCASA_PRUEBA_CONCURRENCIA=1`). Capturas en `/home/user/wt/flujo-simple-capturas/`.
