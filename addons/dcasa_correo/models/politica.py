@@ -1,16 +1,16 @@
 """Qué correos pueden salir por Resend (funciones puras, sin base de datos).
 
-Cada correo que Odoo manda lleva una **clase** (cabecera ``X-Dcasa-Clase``, la pone ``mail.mail`` solo si hay clave):
+Cada correo que Odoo manda lleva una **clase** (cabecera ``X-Tienda-Clase``, la pone ``mail.mail`` solo si hay clave):
 
 ========== ==========================================================================================
 Clase      Cuándo
 ========== ==========================================================================================
-factura,   Los arma Tommalo (cabecera ``X-Dcasa-Correo``): la factura o el abono al pagar, la bienvenida,
+factura,   Los arma Tommalo (cabecera ``X-Tienda-Correo``): la factura o el abono al pagar, la bienvenida,
 abono, …   la cotización, la factura del botón «Enviar», el correo de prueba y el comprobante de pago de la
            planilla a cada colaborador (``nomina``, módulo dcasa_nomina) y el enlace para verificar el
            correo de un socio (``verificacion``, módulo dcasa_socios: misión «completar tus datos»).
 acceso     ``res.users``: cambiar la contraseña o la invitación a la tienda (lo necesita «Mi cuenta»). Y, con la
-           cabecera ``X-Dcasa-Correo: acceso``, el enlace con que un socio elige un PIN nuevo (dcasa_socios:
+           cabecera ``X-Tienda-Correo: acceso``, el enlace con que un socio elige un PIN nuevo (dcasa_socios:
            «Olvidé mi PIN» y «Atender a un socio»).
 documento  Un mensaje que una persona del equipo escribe en una factura o en una venta.
 odoo       Todo lo demás: confirmaciones automáticas de Odoo, pago recibido, carrito abandonado…
@@ -24,11 +24,11 @@ Y ``puede_salir`` decide:
 * encendido salen las clases de ``CLASES_A_CLIENTES``; ``odoo`` nunca (lo decide la dueña).
 """
 
-CABECERA_CORREO = 'X-Dcasa-Correo'   # la pone Tommalo al armar el correo
-CABECERA_CLASE = 'X-Dcasa-Clase'     # la pone mail.mail justo antes de enviar; la lee el transporte
+CABECERA_CORREO = 'X-Tienda-Correo'   # la pone Tommalo al armar el correo
+CABECERA_CLASE = 'X-Tienda-Clase'     # la pone mail.mail justo antes de enviar; la lee el transporte
 CLASE_ODOO = 'odoo'
 CLASE_PRUEBA = 'prueba'
-# Valores de X-Dcasa-Correo que se respetan (otro valor cuenta como «odoo»).
+# Valores de X-Tienda-Correo que se respetan (otro valor cuenta como «odoo»).
 CLASES_DCASA = ('factura', 'abono', 'bienvenida', 'cotizacion', 'documento', 'nomina', 'verificacion', 'acceso',
                 CLASE_PRUEBA)
 # «nomina»: el comprobante de pago que Nómina manda a cada colaborador; sale con el mismo interruptor (apagado de

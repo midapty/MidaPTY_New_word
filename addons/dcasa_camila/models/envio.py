@@ -551,7 +551,7 @@ class DcasaCamila(models.AbstractModel):
             'body_html': self._html(campana, prueba=True),
             'email_to': destino,
             'email_from': formataddr((correo._config()['nombre'], remitente)),
-            'headers': repr({'X-Dcasa-Correo': 'prueba'}),
+            'headers': repr({'X-Tienda-Correo': 'prueba'}),
             'model': 'res.users',
             'res_id': usuario.id,
             'auto_delete': True,

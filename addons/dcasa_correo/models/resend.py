@@ -54,7 +54,7 @@ def mensaje_a_resend(message, smtp_to_list, remitente, nombre, responder_a):
     * ``to`` y ``cc`` salen de las cabeceras, pero solo con quien de verdad recibe (``smtp_to_list``): Odoo pone en
       ``To`` a otros clientes del mismo documento para «responder a todos» y aquí no se exponen;
     * ``bcc``: el resto de ``smtp_to_list`` (Odoo ya borró la cabecera ``Bcc``);
-    * los adjuntos van en base64 con su nombre; las cabeceras ``X-Dcasa-*`` no salen.
+    * los adjuntos van en base64 con su nombre; las cabeceras ``X-Tienda-*`` no salen.
     """
     destinos = []
     for direccion in smtp_to_list or []:

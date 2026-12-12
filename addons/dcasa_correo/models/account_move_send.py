@@ -32,7 +32,7 @@ class AccountMoveSend(models.AbstractModel):
                 tipo = 'abono' if move._dcasa_es_abono() else 'factura'
             else:
                 tipo = 'documento'
-            kwargs['mail_headers'] = {**(kwargs.get('mail_headers') or {}), 'X-Dcasa-Correo': tipo}
+            kwargs['mail_headers'] = {**(kwargs.get('mail_headers') or {}), 'X-Tienda-Correo': tipo}
             move = move.with_context(dcasa_correo_sin_token=True)
         return super()._send_mail(move, mail_template, **kwargs)
 

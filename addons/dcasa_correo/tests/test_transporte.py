@@ -25,13 +25,13 @@ class TestTransporte(CorreoCase):
         valores = {'mail_message_id': mensaje.id, 'email_to': destino, 'body_html': '<p>Hola</p>',
                    'email_from': 'vendedora.correo@example.com', 'state': 'outgoing'}
         if cabecera:
-            valores['headers'] = repr({'X-Dcasa-Correo': cabecera})
+            valores['headers'] = repr({'X-Tienda-Correo': cabecera})
         return self.env['mail.mail'].sudo().create(valores)
 
     def test_sin_clave_no_sale_nada_y_odoo_queda_como_antes(self):
         correo = self.correo(autor=self.vendedora.partner_id)
         (salida,) = correo._prepare_outgoing_list()
-        self.assertNotIn('X-Dcasa-Clase', salida['headers'], 'Sin clave no se marca nada')
+        self.assertNotIn('X-Tienda-Clase', salida['headers'], 'Sin clave no se marca nada')
         base = 'odoo.addons.base.models.ir_mail_server.IrMail_Server._connect__'
         with self.transporte(), patch(base, side_effect=ConnectionRefusedError('sin servidor')) as conectar:
             correo.send()
@@ -70,7 +70,7 @@ class TestTransporte(CorreoCase):
         self.encender()
         correo = self.correo(autor=self.vendedora.partner_id)
         (salida,) = correo._prepare_outgoing_list()
-        self.assertEqual(salida['headers']['X-Dcasa-Clase'], 'documento')
+        self.assertEqual(salida['headers']['X-Tienda-Clase'], 'documento')
         with self.transporte():
             correo.send()
         (llamada,) = self.post.call_args_list
@@ -85,7 +85,7 @@ class TestTransporte(CorreoCase):
         self.encender()
         correo = self.correo(tipo='notification')
         (salida,) = correo._prepare_outgoing_list()
-        self.assertEqual(salida['headers']['X-Dcasa-Clase'], 'odoo')
+        self.assertEqual(salida['headers']['X-Tienda-Clase'], 'odoo')
         with self.transporte():
             correo.send()
         self.post.assert_not_called()

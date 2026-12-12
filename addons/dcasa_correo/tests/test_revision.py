@@ -107,7 +107,7 @@ class TestRevision(CorreoCase):
     def test_una_persona_del_equipo_si_lo_marca(self):
         self.encender()
         (correo,) = self.publicar(self.vendedora, sudo=False)
-        self.assertIn("'X-Dcasa-Correo': 'factura'", correo.headers)
+        self.assertIn("'X-Tienda-Correo': 'factura'", correo.headers)
 
     # ------------------------------------------------------------------
     # El abono sale con el papel de ABONO
