@@ -28,3 +28,4 @@ from . import test_transaccion_de_pago
 from . import test_calentar
 from . import test_cero_dcasa
 from . import test_seguridad_roles
+from . import test_titulos_ventanas

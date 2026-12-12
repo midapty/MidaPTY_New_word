@@ -10,3 +10,4 @@ from . import (  # noqa: F401
     test_concurrencia_real,
     test_menus_guia,
 )
+from . import test_asignar_sin_aviso

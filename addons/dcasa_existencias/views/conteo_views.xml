@@ -77,7 +77,7 @@
         <field name="name">dcasa.conteo.linea.list</field>
         <field name="model">dcasa.conteo.linea</field>
         <field name="arch" type="xml">
-            <list string="Contar" editable="top" create="0" delete="0" decoration-success="contado and not diferencia"
+            <list string="Contar" class="o_dcasa_lista_legible" editable="top" create="0" delete="0" decoration-success="contado and not diferencia"
                   decoration-warning="diferencia != 0">
                 <field name="state" column_invisible="1"/>
                 <field name="contado" column_invisible="1"/>
@@ -124,8 +124,8 @@
                     Los <field name="sin_contar" class="d-inline"/> que no contaste no se tocan.
                     Todavía no se cambió nada: revisa y toca «Aplicar el inventario».
                 </div>
-                <field name="linea_ids" readonly="1" nolabel="1">
-                    <list>
+                <field name="linea_ids" readonly="1" nolabel="1" class="o_dcasa_lista_legible">
+                    <list class="o_dcasa_lista_legible">
                         <field name="nombre"/>
                         <field name="referencia"/>
                         <field name="ubicacion_id"/>

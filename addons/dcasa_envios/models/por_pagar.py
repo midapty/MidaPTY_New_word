@@ -712,3 +712,8 @@ class DcasaEnvioPorPagarAjustes(models.TransientModel):
         return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
             'type': 'success', 'message': self.env._('Ajustes de envíos por pagar guardados.'), 'sticky': False,
             'next': {'type': 'ir.actions.act_window_close'}}}
+
+    def _compute_display_name(self):
+        # Sin campo «name», Odoo pintaba «modelo,id» en el título del formulario.
+        for registro in self:
+            registro.display_name = registro._description

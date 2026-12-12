@@ -304,3 +304,8 @@ class DcasaMigracionCarga(models.TransientModel):
             combos=salida.get('combos'), combos_nombre=salida.get('combos_nombre'),
             con_existencias='inventario' in textos, segundos=time.monotonic() - inicio)
         return html, salida.get('historial', {}).get('faltan', 0)
+
+    def _compute_display_name(self):
+        # Sin campo «name», Odoo pintaba «modelo,id» en el título del formulario.
+        for registro in self:
+            registro.display_name = registro._description

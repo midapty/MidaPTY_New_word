@@ -3,7 +3,7 @@
 «Qué sigue» dice en una frase el próximo paso de ESE documento (y por qué todavía no se puede avanzar). Solo lee.
 """
 from odoo import api, fields, models
-from odoo.addons.dcasa_base.models.cobros import monto
+from odoo.addons.dcasa_base.models.cobros import monto_tienda
 from odoo.addons.dcasa_pedidos.models.reembolso import TOLERANCIA
 
 
@@ -43,8 +43,8 @@ class SaleOrder(models.Model):
         if facturas.filtered(lambda f: f.state == 'draft'):
             return _('La factura está en borrador: ábrela y pulsa «Publicar factura».')
         if self.dcasa_por_cobrar > TOLERANCIA:
-            return (_('Falta cobrar %s: pulsa «Cobrar».', monto(self.dcasa_por_cobrar)) if puede_cobrar
-                    else _('Falta cobrar %s: el cobro lo registra Caja.', monto(self.dcasa_por_cobrar)))
+            return (_('Falta cobrar %s: pulsa «Cobrar».', monto_tienda(self.env, self.dcasa_por_cobrar)) if puede_cobrar
+                    else _('Falta cobrar %s: el cobro lo registra Caja.', monto_tienda(self.env, self.dcasa_por_cobrar)))
         return False
 
     def action_dcasa_cobrar(self):
@@ -70,8 +70,8 @@ class AccountMove(models.Model):
                              else _('Pulsa «Publicar factura»: queda lista para cobrar y ya no se edita.'))
                 elif factura.state == 'posted' and factura.payment_state in ('not_paid', 'partial') \
                         and factura.amount_residual > TOLERANCIA:
-                    texto = (_('Falta cobrar %s: pulsa «Cobrar».', monto(factura.amount_residual)) if puede
-                             else _('Falta cobrar %s: el cobro lo registra Caja.', monto(factura.amount_residual)))
+                    texto = (_('Falta cobrar %s: pulsa «Cobrar».', monto_tienda(self.env, factura.amount_residual)) if puede
+                             else _('Falta cobrar %s: el cobro lo registra Caja.', monto_tienda(self.env, factura.amount_residual)))
             factura.dcasa_siguiente_paso = texto
 
     def action_dcasa_cobrar(self):

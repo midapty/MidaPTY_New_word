@@ -347,3 +347,8 @@ class DcasaImportarExtracto(models.TransientModel):
             'tag': 'dcasa_conciliacion',
             'params': {'journal_id': self.journal_id.id, 'aviso': aviso, 'aviso_tipo': tipo},
         }
+
+    def _compute_display_name(self):
+        # Sin campo «name», Odoo pintaba «modelo,id» en el título del formulario.
+        for registro in self:
+            registro.display_name = registro._description

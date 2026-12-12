@@ -56,6 +56,7 @@ def exigir_gerencia(env):
 class DcasaConocimiento(models.Model):
     _name = 'dcasa.conocimiento'
     _description = 'Conocimiento del asistente'
+    _rec_name = 'titulo'
     _inherit = ['mail.thread']
     _order = 'activo desc, titulo'
 

@@ -160,7 +160,7 @@ class TestCobroRapido(AccionesComun, TransactionCase):
         orden.sudo()._create_invoices()
         self.assertIn('Publicar factura', orden.dcasa_siguiente_paso)
         orden.invoice_ids.action_post()
-        self.assertIn('Falta cobrar $219.00', orden.with_user(self.caja).dcasa_siguiente_paso)
+        self.assertIn('Falta cobrar $\xa0219', orden.with_user(self.caja).dcasa_siguiente_paso)
         self.assertIn('lo registra Caja', orden.with_user(self.vendedora).dcasa_siguiente_paso)
         self.cobro(orden.invoice_ids).action_cobrar()
         self.assertFalse(orden.dcasa_siguiente_paso)

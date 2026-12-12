@@ -93,3 +93,8 @@ class DcasaWebAjuste(models.TransientModel):
             self.empleado_id, 'ajuste', centavos, self.company_id, autor=self.env.user.login,
             concepto=self.concepto, motivo=self.motivo.strip())
         return {'type': 'ir.actions.act_window_close'}
+
+    def _compute_display_name(self):
+        # Sin campo «name», Odoo pintaba «modelo,id» en el título del formulario.
+        for registro in self:
+            registro.display_name = registro._description

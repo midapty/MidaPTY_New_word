@@ -114,6 +114,11 @@ class DcasaProductoMayusculas(models.TransientModel):
             'message': self.env._('Listo: %s nombres quedaron en mayúsculas.', cambiados),
             'next': {'type': 'ir.actions.act_window_close'}}}
 
+    def _compute_display_name(self):
+        # Sin campo «name», Odoo pintaba «modelo,id» en el título del formulario.
+        for registro in self:
+            registro.display_name = registro._description
+
 
 class DcasaProductoMayusculasLinea(models.TransientModel):
     _name = 'dcasa.producto.mayusculas.linea'

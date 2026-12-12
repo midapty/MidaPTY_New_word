@@ -47,6 +47,7 @@ class DcasaBarrasEtiqueta(models.Model):
     """Historial de las etiquetas: solo se agrega, no se edita ni se borra."""
     _name = 'dcasa.barras.etiqueta'
     _description = "Historial de etiquetas de códigos de barras"
+    _rec_name = 'codigo'
     _order = 'id desc'
 
     codigo = fields.Char(string="Etiqueta", required=True, readonly=True, index=True)

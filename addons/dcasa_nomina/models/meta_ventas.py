@@ -143,6 +143,7 @@ class DcasaNominaMetaRegla(models.Model):
 class DcasaNominaMetaBono(models.Model):
     _name = 'dcasa.nomina.meta.bono'
     _description = 'Bono por meta de ventas (una persona, un mes)'
+    _rec_name = 'empleado_id'
     _order = 'mes desc, empleado_id'
 
     empleado_id = fields.Many2one('hr.employee', 'Colaborador', required=True, index=True, readonly=True,

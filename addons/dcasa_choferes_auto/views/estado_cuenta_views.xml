@@ -22,8 +22,8 @@
                             <div class="o_dca_valor"><field name="efectivo_total"/></div></div>
                         <div class="o_dca_cifra"><div class="o_dca_etiqueta">Se le debe por sus envíos</div>
                             <div class="o_dca_valor"><field name="debe_total"/></div></div>
-                        <div class="o_dca_cifra o_dca_neto"><div class="o_dca_etiqueta">Saldo neto (le debemos − él nos debe)</div>
-                            <div class="o_dca_valor"><field name="neto"/></div></div>
+                        <div class="o_dca_cifra o_dca_neto"><div class="o_dca_etiqueta">Saldo neto</div>
+                            <div class="o_dca_valor o_dca_valor_frase"><field name="neto_frase"/></div></div>
                     </div>
                     <div class="o_dca_ojo" invisible="not avisos"><field name="avisos" nolabel="1"/></div>
                     <field name="cuerpo" nolabel="1"/>

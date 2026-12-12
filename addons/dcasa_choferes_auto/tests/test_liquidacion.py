@@ -32,6 +32,25 @@ class TestLiquidacion(AutoComun):
         self.assertTrue(estado.hay_algo)
         self.assertIn(pedido.name, estado.cuerpo)
 
+    def test_el_saldo_neto_se_dice_en_palabras_sin_signo_menos(self):
+        from odoo.addons.dcasa_choferes_auto.models.chofer import frase_saldo
+
+        lang = self.env['res.lang']._activate_lang('es_419')
+        lang.write({'decimal_point': ',', 'thousands_sep': '.'})
+        env = self.env(context=dict(self.env.context, lang='es_419'))
+        self.assertEqual(frase_saldo(env, -31.03), 'El chofer debe $\xa031,03 a la tienda')
+        self.assertEqual(frase_saldo(env, 5), 'La tienda debe $\xa05,00 al chofer')
+        self.assertEqual(frase_saldo(env, 0), 'Están a mano: no se deben nada')
+        self.assertEqual(frase_saldo(env, -4, liquidado=True), 'El chofer puso $\xa04,00')
+        for neto in (-31.03, 5, 0):
+            self.assertNotIn('-', frase_saldo(env, neto))
+        # La pantalla real: el chofer cobró más de lo que se le debe -> «El chofer debe … a la tienda».
+        _pedido, _salida, cobrado = self.caso()
+        estado = self.Estado.with_user(self.ger).create({'chofer_id': self.luis.id})
+        self.assertLess(estado.neto, 0)
+        self.assertTrue(estado.neto_frase.startswith('El chofer debe '))
+        self.assertNotIn('-', estado.neto_frase)
+
     def test_lo_de_otro_chofer_no_se_mezcla(self):
         self.caso(self.mario)
         pendiente = self.luis._cuenta_pendiente()

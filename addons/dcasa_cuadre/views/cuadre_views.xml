@@ -7,9 +7,10 @@
             <form string="Cuadre contable" create="0">
                 <header><button name="action_revisar" type="object" string="Revisar" class="btn-primary"/></header>
                 <sheet>
+                    <h2 class="o_dcasa_titulo_visible">Cuadre contable</h2>
                     <group><field name="desde"/><field name="hasta"/><field name="resumen"/></group>
-                    <field name="linea_ids" readonly="1">
-                        <list decoration-danger="not ok" decoration-success="ok" create="0" delete="0">
+                    <field name="linea_ids" readonly="1" class="o_dcasa_lista_legible">
+                        <list decoration-danger="not ok" decoration-success="ok" create="0" delete="0" class="o_dcasa_lista_legible">
                             <field name="name"/><field name="a_txt"/><field name="a"/><field name="b_txt"/>
                             <field name="b"/><field name="dif"/><field name="ok" widget="boolean"/><field name="detalle"/>
                         </list>

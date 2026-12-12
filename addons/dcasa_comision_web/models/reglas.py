@@ -452,6 +452,7 @@ class DcasaWebReglas(models.Model):
 class DcasaWebReparto(models.Model):
     _name = 'dcasa.web.reparto'
     _description = 'Reparto de la comisión del sitio web (una persona en una versión)'
+    _rec_name = 'empleado_id'
     _order = 'sequence, id'
 
     reglas_id = fields.Many2one('dcasa.web.reglas', required=True, index=True, ondelete='restrict')

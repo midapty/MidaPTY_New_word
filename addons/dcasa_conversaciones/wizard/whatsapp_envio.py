@@ -184,3 +184,8 @@ class DcasaWhatsappEnvio(models.TransientModel):
                                 canal=dict(CANALES_DE_ENVIO)[self.canal], quien=self.env.user.name),
                 subtype_xmlid='mail.mt_note')
         return conv._accion_abrir_en_panel()
+
+    def _compute_display_name(self):
+        # Sin campo «name», Odoo pintaba «modelo,id» en el título del formulario.
+        for registro in self:
+            registro.display_name = registro._description

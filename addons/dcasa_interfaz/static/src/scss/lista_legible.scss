@@ -1,0 +1,20 @@
+// Listas con cabeceras y textos largos que se leen completos (cuadre contable, inventario): la cabecera y las columnas
+// de texto se parten en dos líneas en vez de cortarse con «…» («Qué se rev…», «Dice el siste…»).
+// Se activa con class="o_dcasa_lista_legible" en el <list> o en el <field> de la lista.
+.o_dcasa_lista_legible .o_list_table, .o_list_table.o_dcasa_lista_legible {
+    thead th {
+        white-space: normal !important;
+        vertical-align: bottom;
+        .text-truncate { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.2; }
+    }
+    tbody td.o_data_cell:not(.o_list_number):not(.o_boolean_toggle_cell) {
+        white-space: normal !important;
+        overflow: visible !important;
+        overflow-wrap: anywhere;
+        text-overflow: clip !important;
+        .text-truncate, .o_field_widget, span { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+    }
+}
+
+// En el celular el título de la pantalla no sale arriba (la barra solo trae los botones): se pinta dentro de la hoja.
+.o_dcasa_titulo_visible { margin: 0 0 .75rem; font-weight: 700; @media (min-width: 768px) { display: none; } }

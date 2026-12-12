@@ -45,6 +45,24 @@ def moneda_txt(env, monto):
     return formatLang(env, monto or 0.0, currency_obj=env.company.currency_id)
 
 
+def frase_saldo(env, neto, liquidado=False):
+    """El saldo en palabras, sin signo menos: «El chofer debe $31,03 a la tienda» o «La tienda debe $5,00 al chofer».
+    ``neto`` = lo que se le debe menos el efectivo que tiene que entregar (positivo: la tienda le debe)."""
+    neto = env.company.currency_id.round(neto or 0.0)
+    texto = moneda_txt(env, abs(neto))
+    if liquidado:
+        if neto > 0:
+            return env._('La tienda puso %s', texto)
+        if neto < 0:
+            return env._('El chofer puso %s', texto)
+        return env._('Quedaron a mano')
+    if neto > 0:
+        return env._('La tienda debe %s al chofer', texto)
+    if neto < 0:
+        return env._('El chofer debe %s a la tienda', texto)
+    return env._('Están a mano: no se deben nada')
+
+
 class DcasaChoferAuto(models.Model):
     _name = 'dcasa.chofer'
     _inherit = ['dcasa.chofer', 'mail.activity.mixin']

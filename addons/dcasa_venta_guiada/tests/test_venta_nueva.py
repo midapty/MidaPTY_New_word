@@ -8,8 +8,16 @@ from odoo.tests import TransactionCase, tagged
 @tagged('post_install', '-at_install')
 class TestVentaNueva(AccionesComun, TransactionCase):
 
+    def setUp(self):
+        super().setUp()
+        # El formato lo manda el idioma de la tienda (Ajustes › Idiomas), igual que en las listas del panel. Aquí se
+        # fija coma decimal y miles con punto («$ 2.650,00»); en otra configuración sale con la suya.
+        lang = self.env['res.lang']._activate_lang('es_419')
+        lang.write({'decimal_point': ',', 'thousands_sep': '.'})
+        self.vendedora.lang = 'es_419'
+
     def venta(self, usuario=None, cantidad=2, **valores):
-        venta = self.env['dcasa.venta.nueva'].with_user(usuario or self.vendedora).create(dict({
+        venta = self.env['dcasa.venta.nueva'].with_user(usuario or self.vendedora).with_context(lang='es_419').create(dict({
             'partner_id': self.cliente.id,
             'linea_ids': [Command.create({'product_id': self.producto.id, 'cantidad': cantidad})]}, **valores))
         return venta
@@ -35,8 +43,8 @@ class TestVentaNueva(AccionesComun, TransactionCase):
     def test_la_vista_previa_cuadra_con_el_pedido(self):
         venta = self.venta(entrega='domicilio', direccion='Calle 50', costo_envio=5.0)
         self.assertEqual((venta.subtotal, venta.envio, venta.impuestos, venta.total), (200.0, 5.0, 14.0, 219.0))
-        self.assertIn('$200.00', venta.vista_previa)
-        self.assertIn('$14.00', venta.vista_previa)
+        self.assertIn('$\xa0200,00', venta.vista_previa)
+        self.assertIn('$\xa014,00', venta.vista_previa)
         orden = self.env['sale.order'].browse(venta.action_crear_cotizacion()['res_id'])
         self.assertEqual(orden.state, 'draft')
         self.assertEqual(round(orden.amount_total, 2), venta.total)
@@ -56,7 +64,7 @@ class TestVentaNueva(AccionesComun, TransactionCase):
 
     def test_la_venta_que_cuenta_no_incluye_el_envio(self):
         venta = self.venta(entrega='domicilio', direccion='Calle 50', costo_envio=5.0)
-        self.assertIn('es la de productos ($200.00)', venta.vista_previa)
+        self.assertIn('es la de productos ($\xa0200,00)', venta.vista_previa)
 
     def test_confirmar_y_crear_factura_deja_la_factura_publicada(self):
         venta = self.venta(entrega='retiro')
@@ -134,3 +142,25 @@ class TestVentaNueva(AccionesComun, TransactionCase):
         self.assertEqual([b.get('id') for b in botones[:2]], ['dcasa_confirmar_primero', 'dcasa_cobrar'])
         nativos = [b for b in botones if b.get('name') == 'action_confirm' and b.get('id') != 'dcasa_confirmar_primero']
         self.assertTrue(all(b.get('invisible') in ('1', 'True', 'true') for b in nativos), 'no se repite «Confirmar»')
+
+    def test_formato_de_la_tienda_en_miles_y_cantidades(self):
+        venta = self.venta(entrega='retiro', cantidad=13)   # 13 × $100 = $1.300 (miles con punto)
+        self.assertIn('$\xa01.300,00', venta.vista_previa)
+        self.assertNotIn('1,300.00', venta.vista_previa)
+
+    def test_aviso_de_faltante_sin_punto_cero_y_entero_debajo_de_los_productos(self):
+        self.assertTrue(self.producto.is_storable)
+        hay = int(self.producto.qty_available)
+        venta = self.venta(entrega='retiro', cantidad=hay + 30)
+        aviso = venta.linea_ids.aviso
+        self.assertIn('Solo hay %s en existencia' % hay, aviso)
+        self.assertNotIn('%s.0' % hay, aviso)
+        self.assertTrue(venta.hay_avisos_lineas)
+        self.assertIn('Solo hay %s en existencia' % hay, venta.avisos_lineas)
+
+    def test_la_direccion_del_cliente_no_trae_comas_sobrantes(self):
+        from odoo.addons.dcasa_venta_guiada.models.venta_nueva import limpiar_direccion
+        self.assertEqual(limpiar_direccion('Calle 50, Edificio Ejemplo, , Panamá  , '),
+                         'Calle 50, Edificio Ejemplo, Panamá')
+        self.assertEqual(limpiar_direccion('Calle 50\nPanamá\nPanamá'), 'Calle 50, Panamá')
+        self.assertEqual(limpiar_direccion(False), '')

@@ -72,6 +72,7 @@ DETALLE_FALLIDO = {
 class CobroEntrega(models.Model):
     _name = 'dcasa.cobro.entrega'
     _description = 'Intento de cobro del chofer con Yappy o tarjeta (libro: no se edita ni se borra)'
+    _rec_name = 'codigo'
     _order = 'id desc'
 
     codigo = fields.Char('Código', required=True, readonly=True, copy=False, index=True,

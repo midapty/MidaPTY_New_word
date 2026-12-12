@@ -46,7 +46,10 @@ El envío NO es venta: este módulo no escribe ni ingresos ni gastos; solo usa l
         'views/menus.xml',
     ],
     'assets': {
-        'web.assets_backend': ['dcasa_choferes_auto/static/src/css/choferes_auto.css'],
+        'web.assets_backend': [
+            'dcasa_choferes_auto/static/src/css/choferes_auto.css',
+            'dcasa_choferes_auto/static/src/js/asignar_sin_aviso.js',
+        ],
     },
     'post_init_hook': 'post_init_hook',
     'installable': True,

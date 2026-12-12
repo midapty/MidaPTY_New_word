@@ -457,8 +457,10 @@ class DcasaMiCuenta(models.AbstractModel):
                               'estado': 'actual' if en_camino else (
                                   'hecho' if entregado or entrega['estado'] == 'no_pudimos' else 'pendiente')})
             else:
-                pasos.append({'nombre': 'Lista', 'estado': 'hecho' if entrega['estado'] in ('listo', 'entregado')
-                              else 'pendiente'})
+                # «Lista» no se marca antes que «Pagada»: un pedido apartado sin pagar sigue en «Pagada» (paso actual).
+                pagada = pasos[1]['estado'] == 'hecho'
+                pasos.append({'nombre': 'Lista', 'estado': 'hecho' if (
+                    entregado or (entrega['estado'] == 'listo' and pagada)) else 'pendiente'})
             pasos.append({'nombre': f"Entregada el {entrega['fecha']}" if entregado and entrega.get('fecha')
                           else 'Entregada', 'estado': 'hecho' if entregado else 'pendiente'})
         if not any(paso['estado'] == 'actual' for paso in pasos):

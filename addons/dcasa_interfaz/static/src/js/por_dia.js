@@ -12,7 +12,7 @@
 import { Component, onWillStart, useRef, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { useCifrasQueSuben } from "./cifras_que_suben";
+import { useCifrasQueSuben, formatoTienda } from "./cifras_que_suben";
 
 const SEMANA = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const TITULOS = {
@@ -44,23 +44,23 @@ export const FormatoMixin = (Base) =>
 
         dinero(valor) {
             const moneda = this.state.opciones?.moneda || { simbolo: "$", antes: true };
-            const numero = new Intl.NumberFormat("en-US", {
+            const numero = formatoTienda({
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
             }).format(Math.abs(valor || 0));
             const signo = (valor || 0) < 0 ? "-" : "";
-            return moneda.antes ? `${signo}${moneda.simbolo}${numero}` : `${signo}${numero} ${moneda.simbolo}`;
+            return moneda.antes ? `${signo}${moneda.simbolo}\u00a0${numero}` : `${signo}${numero}\u00a0${moneda.simbolo}`;
         }
 
         numero(valor, decimales = 0) {
-            return new Intl.NumberFormat("en-US", {
+            return formatoTienda({
                 minimumFractionDigits: decimales,
                 maximumFractionDigits: decimales,
             }).format(valor || 0);
         }
 
         unidades(valor) {
-            return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(valor || 0);
+            return formatoTienda({ maximumFractionDigits: 2 }).format(valor || 0);
         }
 
         /** «3 ventas» / «1 factura» según la base. */
