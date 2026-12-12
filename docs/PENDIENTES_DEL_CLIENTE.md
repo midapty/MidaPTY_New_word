@@ -39,7 +39,7 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
 ## 6. Logo y colores
 - **Qué se necesita:** el logo (imagen con fondo transparente) y los colores de la marca. No hay archivo de logo (las fotos
   antiguas llevan la marca «TOMMALO.CO», que no sirve de logo).
-- **Hoy:** una «T» gris como marcador y colores neutros ([MARCA_TOMMALO.md](MARCA_TOMMALO.md)).
+- **Hoy:** una «T» gris como marcador y colores neutros ([MARCA_MIDAPTY.md](MARCA_MIDAPTY.md)).
 - **Recomendamos:** enviar el logo en PNG y dos colores (uno oscuro para letras y uno de acento).
 
 ## 7. ¿El repositorio se queda público o pasa a privado?

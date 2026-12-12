@@ -291,7 +291,7 @@ casilla, el botón, el enlace y los crones.
   un texto que se pudiera leer», o el motivo de la revisión): nunca en silencio. Lo que edita una persona pasa por la
   misma revisión.
 - **El HTML** (`views/correo_templates.xml`, `correo_campana`), con la marca de Tommalo
-  ([MARCA_TOMMALO.md](MARCA_TOMMALO.md)): tablas de 600 px con estilos en línea sobre la página crema; logo; el
+  ([MARCA_MIDAPTY.md](MARCA_MIDAPTY.md)): tablas de 600 px con estilos en línea sobre la página crema; logo; el
   asunto en una banda verde salvia `#91C9A2` con la letra navy (Montserrat → Arial/Helvetica, como frase); la entrada;
   cada producto, en su tarjeta, con su **foto pública de la
   tienda** (`https://<sitio>/dcasa/img/product.template/<id>/image_1920/1024.jpg?v=<versión>`, JPEG para que se vea en

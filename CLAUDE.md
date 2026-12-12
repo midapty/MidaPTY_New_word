@@ -55,8 +55,9 @@ arreglo; viene de D'CASA y sigue valiendo). Al terminar la sesión, poner al dí
 
 ## Reglas de marca
 
-**La marca de Tommalo está PENDIENTE** (logo, colores y tipografía los decide el cliente: `docs/MARCA_TOMMALO.md`).
-Mientras tanto la base usa una paleta neutra provisional (grises) y una «T» como marcador de logo. Reglas fijas:
+**La marca está APROBADA** (`docs/MARCA_MIDAPTY.md`): azul marino `#0F1E3D` (letra y fondos), dorado `#C9A227` (relleno y
+detalles), dorado claro `#F3E3A6` (botones y brillos), blanco, dorado de texto chico `#8A6D12` (el `#A8841C` solo en
+títulos grandes y logo) y Poppins autoalojada (Bold en logo y títulos, Regular en textos). Reglas fijas:
 
 1. **No inventar contenido**: ni precios, ni cifras, ni testimonios, ni promesas de entrega, pago o garantía.
 2. Los valores de marca viven en un solo lugar (variables SCSS de `primary_variables.scss`, `res_company_data.xml`,

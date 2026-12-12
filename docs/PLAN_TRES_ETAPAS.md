@@ -64,7 +64,7 @@ filas, cambia un valor y se aplica a todas; también sirve «Importar» de Odoo 
 1. El **catálogo real** (183 productos, 598 variantes, fotos): se carga con el cargador ya preparado, **cuando la persona
    decida si el repositorio pasa a privado**. Entra sin publicar, sin existencias y sin costo.
 2. Los **datos del negocio**: RUC, dirección, teléfono, correo, WhatsApp, redes (`PENDIENTES_DEL_CLIENTE.md`).
-3. La **marca**: logo, colores, tipografía ([MARCA_TOMMALO.md](MARCA_TOMMALO.md)).
+3. La **marca**: logo, colores, tipografía ([MARCA_MIDAPTY.md](MARCA_MIDAPTY.md)).
 4. El **costo** de cada producto (lo que cuesta traerlo de China, por unidad, puesto en Panamá), que lo escribe la persona
    dueña. El «costo proveedor» que trae Dropi **no es el costo de Tommalo**: es su precio a revendedores, y por eso se
    carga en «Precio para revendedores». Mientras el costo esté vacío, la ganancia no se calcula.

@@ -14,7 +14,7 @@ documento con el detalle. **Nada de esto se ha hecho todavía: no hay despliegue
 4. **Elegir el dominio** (o empezar con la dirección de Cloudflare) — [DOMINIO.md](DOMINIO.md).
 5. **Datos de la empresa:** RUC, dirección, teléfono, correo, WhatsApp y redes (se escriben en Ajustes › Empresas) —
    [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md) §10.
-6. **La marca:** logo, colores y tipografía — [MARCA_TOMMALO.md](MARCA_TOMMALO.md).
+6. **La marca:** logo, colores y tipografía — [MARCA_MIDAPTY.md](MARCA_MIDAPTY.md).
 7. **Textos legales** (privacidad, términos, garantía y cambios), con su asesoría legal, y la **política de ITBMS** con la
    contadora — §3 y §11.
 8. **Entregar el catálogo real** (183 productos) y **escribir el costo de cada producto** puesto en Panamá; confirmar que el

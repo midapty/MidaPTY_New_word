@@ -1,6 +1,6 @@
 # El color de la cantidad del carrito
 
-> **Con la marca Tommalo (2026-11-19, [MARCA_TOMMALO.md](MARCA_TOMMALO.md)) lo de abajo es historia de D'CASA.**
+> **Con la marca Tommalo (2026-11-19, [MARCA_MIDAPTY.md](MARCA_MIDAPTY.md)) lo de abajo es historia de D'CASA.**
 > En el chat de la tienda, la cantidad va en la cabecera naranja como una pastilla navy con el número crema (12.21) y un
 > filo naranja que la despega del círculo; en la barra del carrito del chat, naranja con el número navy (5.56), como la
 > del menú de la web de Tommalo. La del menú del sitio la pinta website_dcasa. Lo cuida

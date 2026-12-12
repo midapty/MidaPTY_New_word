@@ -12,7 +12,7 @@ historia de la plantilla**. Lo propio de Tommalo está en los primeros tres.
 | Ver el **plan de Tommalo en tres etapas** (tienda, vendedores, plataforma de proveedores) | [PLAN_TRES_ETAPAS.md](PLAN_TRES_ETAPAS.md) |
 | Ver qué está hecho, qué se probó y qué sigue | [superpowers/ESTADO.md](superpowers/ESTADO.md) · [diseño](superpowers/specs/2026-11-27-base-tommalo-diseno.md) · [plan](superpowers/plans/2026-11-27-plan-base-tommalo.md) |
 | Crear las cuentas y pegar las claves, paso a paso | [PASO_A_PASO_CLAVES.md](PASO_A_PASO_CLAVES.md) · [replicar/CUENTAS_Y_SECRETOS.md](replicar/CUENTAS_Y_SECRETOS.md) |
-| Cambiar la marca (logo, colores, tipografía) | [MARCA_TOMMALO.md](MARCA_TOMMALO.md) · [MARCA_DEL_PANEL.md](MARCA_DEL_PANEL.md) |
+| Cambiar la marca (logo, colores, tipografía) | [MARCA_MIDAPTY.md](MARCA_MIDAPTY.md) · [MARCA_DEL_PANEL.md](MARCA_DEL_PANEL.md) |
 | Cargar el catálogo (cuando se decida) | [CATALOGO.md](CATALOGO.md) |
 | El dominio propio | [DOMINIO.md](DOMINIO.md) · [DESPLIEGUE.md](DESPLIEGUE.md) |
 | Instalar este sistema para otro negocio | [REPLICAR.md](REPLICAR.md) · [replicar/VALORES_DE_LA_EMPRESA.md](replicar/VALORES_DE_LA_EMPRESA.md) |
