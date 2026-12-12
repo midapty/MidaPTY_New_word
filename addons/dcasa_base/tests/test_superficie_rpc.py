@@ -1892,32 +1892,32 @@ LISTA_BLANCA = {
         'factura EN BORRADOR con _create_invoices (no la publica; el enlace pedido-factura lo pone ese método). '
         + SIN_SUDO),
     ('dcasa_pedidos', 'dcasa.pedido.cancelar', 'action_confirmar'): (
-        ASISTENTE + ' ACL: ventas (grupo vendedora); la nota de crédito y el reembolso exigen Gerencia (A6/A7) en el servidor. Exige motivo, toma el pedido con SELECT … FOR UPDATE y no repite lo ya hecho; '
+        ASISTENTE + ' ACL: ventas (grupo vendedora); la nota de crédito y el reembolso exigen Gerencia (A6/A7) en el servidor. Exige motivo, toma el pedido con SELECT … FOR UPDATE y no repite lo ya hecho; '  # noqa: E501
         'el dinero y las existencias se mueven como quien pulsa, sin sudo(), con los permisos de Caja y Gerencia.'),
     ('dcasa_pedidos', 'dcasa.pedido.devolver', 'action_confirmar'): (
         ASISTENTE + ' ACL: Inventario. Exige motivo, toma el pedido con SELECT … FOR UPDATE y no repite lo ya hecho; '
         'el dinero y las existencias se mueven como quien pulsa, sin sudo(), con los permisos de Caja y Gerencia.'),
     ('dcasa_pedidos', 'dcasa.pedido.reembolsar', 'action_confirmar'): (
-        ASISTENTE + ' ACL: Gerencia (exigir_gerencia, A7) también en el servidor. Exige motivo, toma el pedido con SELECT … FOR UPDATE y no repite lo ya hecho; '
+        ASISTENTE + ' ACL: Gerencia (exigir_gerencia, A7) también en el servidor. Exige motivo, toma el pedido con SELECT … FOR UPDATE y no repite lo ya hecho; '  # noqa: E501
         'el dinero y las existencias se mueven como quien pulsa, sin sudo(), con los permisos de Caja y Gerencia.'),
     ('dcasa_pedidos', 'dcasa.pedido.pagar', 'action_confirmar'): (
-        ASISTENTE + ' ACL: Caja, Gerencia o contabilidad (exigir_cobro, A5) también en el servidor. Exige motivo, toma el pedido con SELECT … FOR UPDATE y no repite lo ya hecho; '
+        ASISTENTE + ' ACL: Caja, Gerencia o contabilidad (exigir_cobro, A5) también en el servidor. Exige motivo, toma el pedido con SELECT … FOR UPDATE y no repite lo ya hecho; '  # noqa: E501
         'el dinero y las existencias se mueven como quien pulsa, sin sudo(), con los permisos de Caja y Gerencia.'),
     ('dcasa_pedidos', 'dcasa.pedido.devuelto', 'action_confirmar'): (
-        ASISTENTE + ' ACL: Gerencia (exigir_gerencia, A7) también en el servidor. Exige motivo, toma el pedido con SELECT … FOR UPDATE y no repite lo ya hecho; '
+        ASISTENTE + ' ACL: Gerencia (exigir_gerencia, A7) también en el servidor. Exige motivo, toma el pedido con SELECT … FOR UPDATE y no repite lo ya hecho; '  # noqa: E501
         'el dinero y las existencias se mueven como quien pulsa, sin sudo(), con los permisos de Caja y Gerencia.'),
-    ('dcasa_pedidos', 'dcasa.pedido.asistente', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',
-    ('dcasa_pedidos', 'dcasa.pedido.cancelar', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',
-    ('dcasa_pedidos', 'dcasa.pedido.devolver', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',
-    ('dcasa_pedidos', 'dcasa.pedido.reembolsar', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',
-    ('dcasa_pedidos', 'dcasa.pedido.pagar', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',
-    ('dcasa_pedidos', 'dcasa.pedido.devuelto', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',
-    ('dcasa_pedidos', 'account.move', 'write'): OVERRIDE + ' Niega pasar a borrador o anular una factura publicada con documento electronico vivo (el camino es la nota de credito); no abre nada nuevo.',
+    ('dcasa_pedidos', 'dcasa.pedido.asistente', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',  # noqa: E501
+    ('dcasa_pedidos', 'dcasa.pedido.cancelar', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',  # noqa: E501
+    ('dcasa_pedidos', 'dcasa.pedido.devolver', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',  # noqa: E501
+    ('dcasa_pedidos', 'dcasa.pedido.reembolsar', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',  # noqa: E501
+    ('dcasa_pedidos', 'dcasa.pedido.pagar', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',  # noqa: E501
+    ('dcasa_pedidos', 'dcasa.pedido.devuelto', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',  # noqa: E501
+    ('dcasa_pedidos', 'account.move', 'write'): OVERRIDE + ' Niega pasar a borrador o anular una factura publicada con documento electronico vivo (el camino es la nota de credito); no abre nada nuevo.',  # noqa: E501
     ('dcasa_pedidos', 'dcasa.reembolso', 'create'): (
         'Solo BLOQUEA: el libro de reembolsos lo escriben únicamente los asistentes (llave interna que el RPC no puede '
         'traer); sin ella, AccessError con cualquier usuario. Vigila el tope y la unicidad.'),
     ('dcasa_pedidos', 'dcasa.reembolso', 'write'): (
-        'Solo BLOQUEA: el libro de reembolsos no se edita (UserError) salvo desde los asistentes con la llave interna.'),
+        'Solo BLOQUEA: el libro de reembolsos no se edita (UserError) salvo desde los asistentes con la llave interna.'),  # noqa: E501
     ('dcasa_pedidos', 'dcasa.reembolso', 'unlink'): 'Solo BLOQUEA: el libro de reembolsos no se borra, con nadie.',
 }
 

@@ -75,7 +75,7 @@ class DevolverStock(models.TransientModel):
                      'elegir cuál lote vuelve.'), []
         dinero = o._dcasa_dinero()
         pendiente = max(dinero['cobrado'] - dinero['reembolsado'], 0.0)
-        cantidad = sum(l.cantidad for l in self.linea_ids)
+        cantidad = sum(ln.cantidad for ln in self.linea_ids)
         lineas = [
             (_('Producto:'), _('vuelven %(n)s unidades a la bodega y quedan disponibles para vender.', n=cantidad)),
             (_('Dinero:'), _('este botón NO devuelve dinero. Cobrado %(cobrado)s, ya reembolsado %(reem)s.',
@@ -110,7 +110,7 @@ class DevolverStock(models.TransientModel):
         pendiente = max(dinero['cobrado'] - dinero['reembolsado'], 0.0)
         orden._dcasa_nota_accion(
             _('Producto devuelto a la bodega'), motivo,
-            [', '.join('%s × %s' % (m.product_id.display_name, c) for m, c in cantidades.items() if c > 1e-9),
+            [', '.join(f'{m.product_id.display_name} × {c}' for m, c in cantidades.items() if c > 1e-9),
              _('Recibido en %(dev)s.', dev=devolucion.name),
              _('Dinero: este paso no lo devolvió. Cobrado %(cobrado)s, reembolsado %(reem)s.',
                cobrado=monto(dinero['cobrado']), reem=monto(dinero['reembolsado']))])

@@ -1,4 +1,5 @@
-"""Devolver al stock: la mercancía que ya salió vuelve a la bodega (devolución de Odoo recibida); no mueve dinero y por eso
+"""Devolver al stock: la mercancía que ya salió vuelve a la bodega (devolución de Odoo recibida); no mueve dinero y
+por eso
 muestra siempre los dos lados."""
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged

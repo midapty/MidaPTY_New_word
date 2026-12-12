@@ -68,8 +68,8 @@ class DcasaReembolso(models.Model):
     @api.depends('order_id.name', 'monto', 'estado')
     def _compute_display_name(self):
         for fila in self:
-            fila.display_name = '%s · %s' % (fila.order_id.name or '', dict(self._fields['estado'].selection).get(
-                fila.estado, ''))
+            estado = dict(self._fields['estado'].selection).get(fila.estado, '')
+            fila.display_name = f"{fila.order_id.name or ''} · {estado}"
 
     # --- Solo escriben los asistentes ------------------------------------------------------------------------------
 

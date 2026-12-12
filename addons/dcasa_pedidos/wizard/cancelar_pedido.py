@@ -91,8 +91,8 @@ class CancelarPedido(models.TransientModel):
         elif dinero > TOLERANCIA:
             plan['camino'] = 'dinero'
         plan['gerencia'] = bool(por_revertir) or dinero > TOLERANCIA
-        if plan['gerencia'] and o._dcasa_motivo_periodo_cerrado():
-            plan['bloqueo'] = o._dcasa_motivo_periodo_cerrado()
+        if plan['gerencia'] and o._dcasa_motivo_dinero_bloqueado():
+            plan['bloqueo'] = o._dcasa_motivo_dinero_bloqueado()
             return plan
         if plan['gerencia'] and not self.env.user._dcasa_es_gerencia():
             plan['bloqueo'] = _(

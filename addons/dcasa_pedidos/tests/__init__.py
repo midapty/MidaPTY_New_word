@@ -6,3 +6,5 @@ from . import test_devolver
 from . import test_reembolsar
 from . import test_pagado
 from . import test_acciones_extra
+from . import test_adversarial
+from . import test_concurrencia_real

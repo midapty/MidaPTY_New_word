@@ -56,7 +56,7 @@ class MarcarPagado(models.TransientModel):
             return mensaje_cobro(self.env), []
         if o.state != 'sale':
             return _('El pedido %s no está confirmado: no se marca como pagado.', o.name), []
-        chofer = o._dcasa_motivo_efectivo_o_cobro_chofer() or o._dcasa_motivo_periodo_cerrado()
+        chofer = o._dcasa_motivo_efectivo_o_cobro_chofer() or o._dcasa_motivo_dinero_bloqueado()
         if chofer:
             return chofer, []
         facturas = o._dcasa_facturas_publicadas()

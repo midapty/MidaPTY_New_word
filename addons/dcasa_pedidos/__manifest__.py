@@ -6,7 +6,8 @@
 Pedidos: la base de la pantalla «Pedido» (paquete A)
 ====================================================
 
-Los campos y las vistas guardadas son de solo lectura; los botones seguros mueven dinero y existencias solo por los caminos de Odoo y con los permisos de Caja y Gerencia.
+Los campos y las vistas guardadas son de solo lectura; los botones seguros mueven dinero y existencias solo por los
+caminos de Odoo y con los permisos de Caja y Gerencia.
 
 * ``sale.order.dcasa_estado_simple`` (calculado y guardado, para poder filtrar): Por pagar, Abono recibido, Pagado, Por
   enviar, En camino, Entrega parcial, Entregado, Devuelto, Reembolsado o Cancelado. Se lee de la factura, los pagos (de

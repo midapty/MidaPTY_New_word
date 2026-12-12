@@ -140,7 +140,7 @@ class AccionesComun(Comun):
             self.env['dcasa.transportista'].sudo().create({'name': 'Chofer de prueba'})
 
     def lineas_de(self, factura):
-        return factura.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
+        return factura.invoice_line_ids.filtered(lambda ln: ln.display_type == 'product')
 
     def linea_producto(self, factura):
-        return self.lineas_de(factura).filtered(lambda l: l.product_id == self.producto)
+        return self.lineas_de(factura).filtered(lambda ln: ln.product_id == self.producto)

@@ -25,8 +25,8 @@ class DineroDevuelto(models.TransientModel):
             return '', []
         if not self.env.user._dcasa_es_gerencia():
             return mensaje_reembolso(self.env), []
-        if o._dcasa_motivo_periodo_cerrado():
-            return o._dcasa_motivo_periodo_cerrado(), []
+        if o._dcasa_motivo_dinero_bloqueado():
+            return o._dcasa_motivo_dinero_bloqueado(), []
         por_nota, sin_nota = o._dcasa_partes_por_hacer()
         if por_nota + sin_nota <= TOLERANCIA:
             return _('Este pedido no tiene dinero por devolver.'), []

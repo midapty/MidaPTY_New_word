@@ -1,4 +1,5 @@
-"""Reembolsar: nota de crédito parcial o total, el tope (lo reembolsado nunca pasa de lo cobrado), nunca dos veces lo mismo,
+"""Reembolsar: nota de crédito parcial o total, el tope (lo reembolsado nunca pasa de lo cobrado), nunca dos veces
+lo mismo,
 y los DOS lados (dinero y producto) a la vista. Contabilidad, entregas y existencias de verdad."""
 from psycopg2 import IntegrityError
 
@@ -75,9 +76,9 @@ class TestReembolsar(AccionesComun, TransactionCase):
         self.assertEqual(sum(orden.dcasa_reembolso_ids.mapped('monto_dinero')), 214.0)
         # La tercera vez no hay producto que reembolsar: solo queda el envío.
         tercero = self.reembolsar(orden)
-        self.assertEqual([l.producto_id for l in tercero.linea_ids if l.pendiente > 0], [
+        self.assertEqual([ln.producto_id for ln in tercero.linea_ids if ln.pendiente > 0], [
             self.lineas_de(factura)[-1].product_id])
-        productos = tercero.linea_ids.filtered(lambda l: l.producto_id == self.producto)
+        productos = tercero.linea_ids.filtered(lambda ln: ln.producto_id == self.producto)
         self.assertFalse(productos, 'las dos unidades ya se reembolsaron')
         tercero.linea_ids.write({'cantidad': 2.0})
         with self.assertRaisesRegex(UserError, 'pasa de lo que queda|solo se pueden reembolsar'):

@@ -35,7 +35,7 @@ class TestDuplicarYFacturar(AccionesComun, TransactionCase):
 
     def test_duplicar_avisa_si_un_precio_cambio(self):
         orden = self.mostrador()
-        orden.order_line.filtered(lambda l: l.product_id == self.producto).price_unit = 120.0
+        orden.order_line.filtered(lambda ln: ln.product_id == self.producto).price_unit = 120.0
         nueva = self.env['sale.order'].browse(orden.with_user(self.vendedora).action_dcasa_duplicar()['res_id'])
         self.assertIn('Precios que cambiaron', self.mensajes(nueva))
         self.assertIn('la lista de precios de hoy dice', self.mensajes(nueva))
@@ -105,7 +105,8 @@ class TestPermisosPorRol(AccionesComun, TransactionCase):
                 self.env[modelo].with_user(v).create({'order_id': orden.id, 'motivo': 'x'})
         with self.assertRaises(AccessError):
             self.env['account.move.reversal'].with_user(v).with_context(
-                active_model='account.move', active_ids=factura.ids).create({'journal_id': factura.journal_id.id}).refund_moves()
+                active_model='account.move', active_ids=factura.ids).create(
+                    {'journal_id': factura.journal_id.id}).refund_moves()
         with self.assertRaises(AccessError):
             factura.with_user(v).button_draft()
         self.assertEqual((len(self.notas(orden)), factura.state), (0, 'posted'))
@@ -177,13 +178,14 @@ class TestCuadreCompleto(AccionesComun, TransactionCase):
 @tagged('post_install', '-at_install')
 class TestVistaDeLosBotones(TransactionCase):
 
-    def test_los_botones_van_en_un_grupo_del_encabezado(self):
+    def test_los_botones_van_directo_en_el_encabezado_para_que_el_celular_los_acomode(self):
         vista = self.env.ref('sale.view_order_form').get_view()  # noqa: F841 - se arma sin errores
         arch = self.env['sale.order'].get_view(self.env.ref('sale.view_order_form').id)['arch']
         raiz = etree.fromstring(arch)
-        grupo = raiz.xpath('//header//div[@name="dcasa_acciones"]')
-        self.assertEqual(len(grupo), 1)
-        botones = [b.get('name') for b in grupo[0].xpath('.//button')]
+        # Directo bajo el encabezado (no en un div): en el celular Odoo mete los botones sueltos del encabezado en
+        # su menú «⋮», y un div los dejaba pegados en una sola línea.
+        self.assertFalse(raiz.xpath('//header//div[@name="dcasa_acciones"]'))
+        botones = [b.get('name') for b in raiz.xpath('//header/button[starts-with(@name, "action_dcasa_")]')]
         self.assertEqual(sorted(botones), sorted([
             'action_dcasa_crear_factura', 'action_dcasa_marcar_pagado', 'action_dcasa_devolver_stock',
             'action_dcasa_reembolsar', 'action_dcasa_registrar_devuelto', 'action_dcasa_duplicar',

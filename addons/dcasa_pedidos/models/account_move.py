@@ -2,7 +2,8 @@
 
 Los botones de la factura ya lo niegan (``dcasa_fe_pa``: ``button_draft`` y ``button_cancel``). Quedaba la puerta de
 atrás: escribir el estado a mano (``write({'state': 'draft'})``, que por RPC puede mandar cualquiera con permiso de
-Gerencia o administrador y que ninguno de esos botones mira). Aquí se cierra: con documento vivo, el estado de la factura
+Gerencia o administrador y que ninguno de esos botones mira). Aquí se cierra: con documento vivo, el estado de la
+factura
 no se escribe a «borrador» ni a «cancelado». El camino correcto es la nota de crédito («Reembolsar»).
 """
 from odoo import models

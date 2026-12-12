@@ -115,10 +115,23 @@ class SaleOrder(models.Model):
         return facturas.sudo().filtered(
             lambda f: f.l10n_pa_fe_documento_ids.filtered(lambda d: d.estado in FE_VIVOS))
 
-    def _dcasa_motivo_periodo_cerrado(self):
+    def _dcasa_motivo_moneda(self):
+        """``''`` o por qué no se mueve dinero: las cuentas de este módulo se probaron en UNA sola moneda (la de la
+        empresa); en otra moneda no se arriesga un reembolso con el cambio mal hecho."""
+        self.ensure_one()
+        if self.currency_id != self.company_id.currency_id:
+            return self.env._(
+                'Este pedido está en %(m)s y la empresa lleva sus cuentas en %(e)s: el cambio de moneda no se '
+                'maneja desde estos botones. Hazlo desde Contabilidad.',
+                m=self.currency_id.name, e=self.company_id.currency_id.name)
+        return ''
+
+    def _dcasa_motivo_dinero_bloqueado(self):
         """``''`` o por qué hoy no se puede escribir en contabilidad: el mes está cerrado (bloqueo de ventas, de
         impuestos o del año). Los botones de dinero se niegan con un mensaje claro en vez de reabrir nada."""
         self.ensure_one()
+        if self._dcasa_motivo_moneda():
+            return self._dcasa_motivo_moneda()
         hoy = fields.Date.context_today(self)
         empresa = self.env['res.company'].browse(self.company_id.id)
         if empresa._get_lock_date_violations(hoy, fiscalyear=True, sale=True, purchase=False, tax=True, hard=True):
@@ -146,19 +159,19 @@ class SaleOrder(models.Model):
         """``{línea de factura: cantidad que todavía se puede reembolsar}``. Las notas de crédito publicadas de la
         factura (también las hechas a mano) gastan la cantidad de las líneas de su mismo producto y precio, en orden."""
         factura = factura.sudo()
-        lineas = factura.invoice_line_ids.filtered(lambda l: l.display_type == 'product').sorted(
-            lambda l: (l.sequence, l.id))
+        lineas = factura.invoice_line_ids.filtered(lambda ln: ln.display_type == 'product').sorted(
+            lambda ln: (ln.sequence, ln.id))
         gastado = {}
         for nota in self._dcasa_notas_de(factura):
-            for l in nota.invoice_line_ids.filtered(lambda x: x.display_type == 'product'):
-                llave = (l.product_id.id, _redondo(l.price_unit), _redondo(l.discount))
-                gastado[llave] = gastado.get(llave, 0.0) + l.quantity
+            for ln in nota.invoice_line_ids.filtered(lambda x: x.display_type == 'product'):
+                llave = (ln.product_id.id, _redondo(ln.price_unit), _redondo(ln.discount))
+                gastado[llave] = gastado.get(llave, 0.0) + ln.quantity
         pendientes = {}
-        for l in lineas:
-            llave = (l.product_id.id, _redondo(l.price_unit), _redondo(l.discount))
-            usa = min(gastado.get(llave, 0.0), l.quantity)
+        for ln in lineas:
+            llave = (ln.product_id.id, _redondo(ln.price_unit), _redondo(ln.discount))
+            usa = min(gastado.get(llave, 0.0), ln.quantity)
             gastado[llave] = gastado.get(llave, 0.0) - usa
-            pendientes[l] = l.quantity - usa
+            pendientes[ln] = ln.quantity - usa
         return pendientes
 
     # ------------------------------------------------------------------------------------------------------------
@@ -166,7 +179,8 @@ class SaleOrder(models.Model):
     # ------------------------------------------------------------------------------------------------------------
 
     def _dcasa_emitir_nota(self, factura, cantidades, motivo):
-        """Crea, publica y cruza con su factura una nota de crédito por ``cantidades`` (``{línea de factura: cantidad}``)
+        """Crea, publica y cruza con su factura una nota de crédito por ``cantidades``
+        (``{línea de factura: cantidad}``)
         con el asistente de Odoo. Corre como quien pulsa: el servidor exige Gerencia (A7) para la nota, para publicarla
         y para cruzarla. Si algo no cuadra, falla y no queda nada. Devuelve ``(nota, dinero)``: el dinero es lo que la
         nota deja por devolver al cliente después de bajarle lo que todavía debía."""
@@ -176,24 +190,24 @@ class SaleOrder(models.Model):
             active_model='account.move', active_ids=factura.ids).create({
                 'journal_id': factura.journal_id.id, 'reason': motivo[:200], 'date': fields.Date.context_today(self)})
         nota = self.env['account.move'].browse(asistente.refund_moves()['res_id'])
-        originales = factura.invoice_line_ids.filtered(lambda l: l.display_type == 'product').sorted(
-            lambda l: (l.sequence, l.id))
-        de_nota = nota.invoice_line_ids.filtered(lambda l: l.display_type == 'product').sorted(
-            lambda l: (l.sequence, l.id))
+        originales = factura.invoice_line_ids.filtered(lambda ln: ln.display_type == 'product').sorted(
+            lambda ln: (ln.sequence, ln.id))
+        de_nota = nota.invoice_line_ids.filtered(lambda ln: ln.display_type == 'product').sorted(
+            lambda ln: (ln.sequence, ln.id))
         if len(originales) != len(de_nota):
             raise UserError(self.env._('No pude armar la nota de crédito de %s: las líneas no coinciden.',
                                        factura.name))
-        for original, copia in zip(originales, de_nota):
+        for original, copia in zip(originales, de_nota, strict=True):
             if original.product_id != copia.product_id or abs(original.price_unit - copia.price_unit) > 1e-6:
                 raise UserError(self.env._('No pude armar la nota de crédito de %s: las líneas no coinciden.',
                                            factura.name))
-        for original, copia in zip(originales, de_nota):
+        for original, copia in zip(originales, de_nota, strict=True):
             cantidad = cantidades.get(original, 0.0)
             if cantidad <= 1e-9:
                 copia.unlink()
             elif abs(cantidad - copia.quantity) > 1e-9:
                 copia.quantity = cantidad
-        if not nota.invoice_line_ids.filtered(lambda l: l.display_type == 'product'):
+        if not nota.invoice_line_ids.filtered(lambda ln: ln.display_type == 'product'):
             raise UserError(self.env._('No hay nada que reembolsar en %s.', factura.name))
         if _redondo(nota.amount_total) > self._dcasa_resto_de(factura) + TOLERANCIA:
             raise UserError(self.env._(
@@ -202,7 +216,7 @@ class SaleOrder(models.Model):
                 resto=monto(self._dcasa_resto_de(factura))))
         nota.action_post()
         por_cruzar = (factura.line_ids | nota.line_ids).filtered(
-            lambda l: l.account_id.account_type == 'asset_receivable' and not l.reconciled)
+            lambda ln: ln.account_id.account_type == 'asset_receivable' and not ln.reconciled)
         if len(por_cruzar.move_id) == 2:
             por_cruzar.reconcile()
         return nota, max(_redondo(abs(nota.amount_residual)), 0.0)
@@ -245,7 +259,7 @@ class SaleOrder(models.Model):
             entrantes = self.sudo().transaction_ids.payment_id.filtered(
                 lambda p: p.state in ('paid', 'in_process') and p.payment_type == 'inbound')
             lineas = (pago | entrantes).move_id.line_ids.filtered(
-                lambda l: l.account_id.account_type == 'asset_receivable' and not l.reconciled)
+                lambda ln: ln.account_id.account_type == 'asset_receivable' and not ln.reconciled)
             if len(lineas.move_id) > 1:
                 lineas.reconcile()
             pagos = pago
@@ -313,7 +327,8 @@ class SaleOrder(models.Model):
         for xmlid in ('dcasa_base.group_gerencia', 'base.group_system'):
             grupo = self.env.ref(xmlid, raise_if_not_found=False)
             if grupo:
-                destino = Usuarios.search([('share', '=', False), ('active', '=', True), ('all_group_ids', 'in', grupo.ids)])
+                destino = Usuarios.search([
+                    ('share', '=', False), ('active', '=', True), ('all_group_ids', 'in', grupo.ids)])
                 if destino:
                     break
         orden = self.sudo()
@@ -373,7 +388,7 @@ class SaleOrder(models.Model):
         self.env['sale.order'].check_access('create')
         nueva = self.copy()
         cambiados = []
-        for linea in nueva.order_line.filtered(lambda l: not l.display_type and l.product_id):
+        for linea in nueva.order_line.filtered(lambda ln: not ln.display_type and ln.product_id):
             hoy = linea._get_pricelist_price()
             if abs(hoy - linea.price_unit) > 0.005:
                 cambiados.append(self.env._(
@@ -399,7 +414,7 @@ class SaleOrder(models.Model):
         if orden.state != 'sale':
             raise UserError(self.env._('El pedido %s no está confirmado: solo se factura un pedido confirmado.',
                                        orden.name))
-        if not orden.order_line.filtered(lambda l: not l.display_type):
+        if not orden.order_line.filtered(lambda ln: not ln.display_type):
             raise UserError(self.env._('El pedido %s no tiene líneas.', orden.name))
         borrador = orden.invoice_ids.filtered(lambda f: f.move_type == 'out_invoice' and f.state == 'draft')
         if borrador:

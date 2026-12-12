@@ -22,7 +22,8 @@ class Reembolsar(models.TransientModel):
     facturas_ids = fields.Many2many('account.move', compute='_compute_facturas')
     linea_ids = fields.One2many('dcasa.pedido.reembolsar.linea', 'wizard_id', 'Qué se reembolsa',
                                 compute='_compute_lineas', store=True, readonly=False)
-    total_nota = fields.Monetary('Valor de la nota de crédito', compute='_compute_totales', currency_field='currency_id')
+    total_nota = fields.Monetary(
+        'Valor de la nota de crédito', compute='_compute_totales', currency_field='currency_id')
     dinero = fields.Monetary('Dinero que se devuelve', compute='_compute_totales', currency_field='currency_id')
     devolver_stock = fields.Boolean('Devolver también el producto a la bodega', default=True)
     sin_devolver_ok = fields.Boolean('Entiendo que el producto NO vuelve a la bodega')
@@ -31,14 +32,19 @@ class Reembolsar(models.TransientModel):
     dinero_cuando = fields.Selection(
         [('despues', 'Después: queda como «Reembolso pendiente»'), ('ahora', 'Ahora: ya devolví el dinero')],
         'Devolver el dinero', default='despues', required=True)
-    diario_id = fields.Many2one('account.journal', 'De dónde salió el dinero', domain="[('type', 'in', ('bank', 'cash'))]")
+    diario_id = fields.Many2one(
+        'account.journal', 'De dónde salió el dinero', domain="[('type', 'in', ('bank', 'cash'))]")
     referencia = fields.Char('Referencia de la devolución')
+
+    def _facturas_con_resto(self):
+        self.ensure_one()
+        orden = self.order_id.sudo()
+        return orden._dcasa_facturas_publicadas().filtered(lambda f: orden._dcasa_resto_de(f) > TOLERANCIA)
 
     @api.depends('order_id')
     def _compute_facturas(self):
         for a in self:
-            o = a.order_id.sudo()
-            a.facturas_ids = o._dcasa_facturas_publicadas().filtered(lambda f: o._dcasa_resto_de(f) > TOLERANCIA)
+            a.facturas_ids = a._facturas_con_resto()
 
     @api.model
     def default_get(self, campos):
@@ -98,7 +104,7 @@ class Reembolsar(models.TransientModel):
     def _compute_resumen(self):
         super()._compute_resumen()
 
-    def _armar(self):
+    def _armar(self):  # noqa: PLR0912 - una lista de negativas seguidas: partirla las esconde
         _ = self.env._
         o = self.order_id.sudo()
         if not o:
@@ -110,8 +116,8 @@ class Reembolsar(models.TransientModel):
         chofer = o._dcasa_motivo_efectivo_o_cobro_chofer()
         if chofer:
             return chofer, []
-        if o._dcasa_motivo_periodo_cerrado():
-            return o._dcasa_motivo_periodo_cerrado(), []
+        if o._dcasa_motivo_dinero_bloqueado():
+            return o._dcasa_motivo_dinero_bloqueado(), []
         facturas = o._dcasa_facturas_publicadas()
         dinero = o._dcasa_dinero()
         if not facturas:
@@ -182,7 +188,7 @@ class Reembolsar(models.TransientModel):
                 por_entrega.setdefault(mov.picking_id, {})[mov] = cantidad
             for entrega, c in por_entrega.items():
                 orden._dcasa_devolver_mercancia(entrega, c, self.ubicacion_id)
-            devueltos = ', '.join('%s × %s' % (m.product_id.display_name, c) for m, c in afuera.items())
+            devueltos = ', '.join(f'{m.product_id.display_name} × {c}' for m, c in afuera.items())
         if fila.estado == 'por_devolver' and self.dinero_cuando == 'ahora':
             orden._dcasa_devolver_dinero(fila, self.diario_id, self.referencia)
         pendiente = fila.monto_dinero if fila.estado == 'por_devolver' else 0.0
@@ -216,12 +222,12 @@ class ReembolsarLinea(models.TransientModel):
 
     @api.depends('cantidad', 'linea_id')
     def _compute_importe(self):
-        for l in self:
-            origen = l.linea_id
-            if origen and l.cantidad > 0:
+        for ln in self:
+            origen = ln.linea_id
+            if origen and ln.cantidad > 0:
                 precio = origen.price_unit * (1 - (origen.discount or 0.0) / 100.0)
-                calculo = origen.tax_ids.compute_all(precio, origen.currency_id, l.cantidad, origen.product_id,
+                calculo = origen.tax_ids.compute_all(precio, origen.currency_id, ln.cantidad, origen.product_id,
                                                      origen.move_id.partner_id)
-                l.importe = calculo['total_included']
+                ln.importe = calculo['total_included']
             else:
-                l.importe = 0.0
+                ln.importe = 0.0

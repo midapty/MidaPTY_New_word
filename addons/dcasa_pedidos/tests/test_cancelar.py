@@ -1,5 +1,5 @@
-"""Cancelar pedido, con contabilidad y existencias de verdad: cada punto en que puede estar el pedido, lo que se niega y por
-qué, el doble clic, dos personas a la vez y que el dinero nunca «desaparezca»."""
+"""Cancelar pedido, con contabilidad y existencias de verdad: cada punto en que puede estar el pedido, lo que se niega
+y por qué, el doble clic, dos personas a la vez y que el dinero nunca «desaparezca»."""
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, tagged
 
