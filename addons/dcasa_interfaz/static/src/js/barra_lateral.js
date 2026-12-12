@@ -44,6 +44,20 @@ function leerModo() {
     return browser.innerWidth >= ANCHO_ABIERTA ? "fija" : "auto";
 }
 
+/** El mismo menú si ya tiene acción; si no, su primer descendiente con acción (en el orden del menú). */
+export function primeroConAccion(item) {
+    if (!item || item.actionID || !item.childrenTree || !item.childrenTree.length) {
+        return item;
+    }
+    for (const hijo of item.childrenTree) {
+        const hallado = primeroConAccion(hijo);
+        if (hallado && hallado.actionID) {
+            return hallado;
+        }
+    }
+    return item;
+}
+
 export class DcasaBarraLateral extends Component {
     static template = "dcasa_interfaz.BarraLateral";
     static props = {};
@@ -286,6 +300,8 @@ export class DcasaBarraLateral extends Component {
             return;
         }
         ev?.preventDefault();
+        // Un menú padre sin acción (p. ej. «Productos» de Ventas) no abre nada: se baja al primer hijo que sí la tiene.
+        item = primeroConAccion(item);
         if (this.esEspecial(item)) {
             this.menusSitio.open(item);
         } else {

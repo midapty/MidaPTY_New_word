@@ -21,6 +21,12 @@ class TestTabla(TransactionCase):
         cls.gerencia = new_test_user(cls.env, login='abono_gerencia', groups='base.group_user,dcasa_base.group_gerencia')
         cls.vendedor = new_test_user(cls.env, login='abono_vend', groups='base.group_user,sales_team.group_sale_salesman')
 
+    def test_el_titulo_de_la_pantalla_de_ajustes_no_es_el_nombre_tecnico(self):
+        """Salía «dcasa.abono.ajustes,NewId_0x…» arriba de la pantalla."""
+        pantalla = self.env['dcasa.abono.ajustes'].with_user(self.gerencia).new({})
+        self.assertEqual(pantalla.display_name, 'Abono mínimo por precio')
+        self.assertNotIn('NewId', pantalla.display_name)
+
     def test_la_fabrica_nace_vacia_sin_cifras(self):
         datos = json.load(open(__import__('odoo.addons.dcasa_abono_precio.models.abono_reglas',
                                            fromlist=['x']).RUTA_FABRICA))

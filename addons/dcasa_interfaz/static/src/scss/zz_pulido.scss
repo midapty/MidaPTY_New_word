@@ -1,0 +1,146 @@
+// Pulido visual del panel (2026-12-12). Va al final a propósito (zz_): afina lo de las demás hojas con las mismas
+// variables --dc-* (el modo oscuro y la marca de cada empresa lo heredan solos). Tarjetas de radio 14 px y sombra suave,
+// un dorado de relleno, letra dorada chica #8A6D12 (AA) y nada de azul de otra marca.
+
+// --- Botones inteligentes (Entrega 1, Facturas 1…): una fila propia bajo el título, sin montarse sobre el paginador ---
+.o_control_panel .o_control_panel_main:has(.o-form-buttonbox) {
+    // Fila 1: el título a la izquierda y el paginador a la derecha. Fila 2: los botones, de borde a borde.
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "titulo pagina" "botones botones";
+    align-items: center;
+    gap: 4px 12px;
+
+    > .o_control_panel_breadcrumbs { grid-area: titulo; min-width: 0; }
+    > .o_control_panel_navigation { grid-area: pagina; }
+    > .o_control_panel_actions {
+        grid-area: botones;
+        width: 100% !important;
+        min-width: 0;
+        margin: 2px 0 4px;
+    }
+}
+
+.o_control_panel .o-form-buttonbox {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+
+    .oe_stat_button {
+        flex: 0 1 auto;
+        min-width: 0;
+        white-space: nowrap;
+        padding: 6px 14px;
+        border: 1px solid var(--dc-linea);
+        border-radius: var(--dc-r-sm);
+        background: var(--dc-blanco);
+        box-shadow: var(--dc-sombra-1);
+        color: var(--dc-tinta);
+        font-size: .85rem;
+        transition: border-color var(--dc-transicion), box-shadow var(--dc-transicion);
+
+        &:hover { border-color: var(--dc-naranja-filo); box-shadow: var(--dc-sombra-2); background: var(--dc-blanco); }
+        .o_button_icon { color: var(--dc-naranja-filo); }
+        // «Entrega 1» en un renglón: el nombre y la cifra juntos, no uno encima del otro.
+        .o_stat_info { flex-direction: row; align-items: baseline; gap: 6px; }
+        .o_stat_value { font-weight: 700; }
+        .o_stat_text { font-weight: 500; color: var(--dc-tinta-2); }
+    }
+}
+.o_control_panel .o_control_panel_actions:has(.o-form-buttonbox) { justify-content: flex-start !important; }
+
+// --- Filtros rápidos: una sola fila que se desliza, no tres renglones de chips -------------------------------------------
+.o_dcasa_filtros_rapidos {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 2px 6px;
+    margin-top: 0;
+    // Un desvanecido a la derecha avisa que hay más.
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+
+    &::-webkit-scrollbar { display: none; }
+    .o_dcasa_chip { flex: 0 0 auto; font-weight: 400; }
+    .o_dcasa_chip.o_activo { font-weight: 600; }
+}
+
+// --- Listas «Cotizaciones abiertas» y «Entregas pendientes» del Inicio: cabecera blanca, un solo dorado ----------------
+.o_dcasa_lista {
+    border-color: var(--dc-linea);
+    border-radius: var(--dc-r-md);
+    box-shadow: var(--dc-sombra-1);
+}
+
+.o_dcasa_lista_cabeza {
+    background: var(--dc-blanco);
+    border-bottom: 1px solid var(--dc-linea);
+}
+
+.o_dcasa_inicio .o_dcasa_lista_cabeza h2 {
+    color: var(--dc-tinta);
+    .fa { color: var(--dc-naranja-fuerte); }
+}
+
+.o_dcasa_lista_numero { background: var(--dc-naranja); color: var(--dc-en-naranja); }
+
+// --- «¿Dónde te entregamos?»: Mapa / Escribir, lo elegido en dorado con letra azul marino (nada de bloque azul) --------
+.o_dcasa_ubicacion .btn-check:checked + .o_dcasa_ubic_modo {
+    background: var(--dc-salvia-claro, #FCF8E9);
+    border-color: var(--dc-naranja-filo, #A8841C);
+    color: var(--dc-tinta, #0F1E3D);
+}
+
+// --- Estados vacíos amables: una tarjeta centrada, no un hueco con un dibujo suelto ---------------------------------------
+.o_action_manager .o_view_nocontent {
+    max-width: 520px;
+    margin: 40px auto;
+    padding: 28px 24px;
+    background: var(--dc-blanco);
+    border: 1px solid var(--dc-linea);
+    border-radius: var(--dc-r-lg);
+    box-shadow: var(--dc-sombra-1);
+    text-align: center;
+    position: static;
+    transform: none;
+
+    .o_nocontent_help { margin: 0 auto; }
+    .o_empty_folder_image, img, svg { max-width: 96px; margin: 0 auto 8px; opacity: .85; }
+    .o_view_nocontent_smiling_face, .o_view_nocontent_empty_folder { color: var(--dc-naranja-filo); }
+    p { margin: 4px 0; color: var(--dc-tinta-2); }
+    p:first-of-type, .o_view_nocontent_title { color: var(--dc-tinta); font-weight: 700; font-size: 1.1rem; }
+}
+.o_dcasa_filtros_titulo { flex: 0 0 auto; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+
+// --- Avisos «info» de los formularios: del celeste de Odoo al dorado suave de la marca (letra azul marino, AA) ------------
+.o_form_view .alert.alert-info {
+    background: var(--dc-salvia-claro);
+    border: 1px solid var(--dc-linea);
+    border-left: 4px solid var(--dc-naranja-filo);
+    border-radius: var(--dc-r-sm);
+    color: var(--dc-tinta);
+}
+
+// --- Tarjetas Pago / Factura / Entrega del pedido en tableta: una columna, sin partir las letras ------------------------
+@media (max-width: 1199.98px) {
+    .dcasa_ped_resumen { grid-template-columns: minmax(0, 1fr); }
+}
+
+.dcasa_ped_lineas dd { overflow-wrap: break-word; word-break: normal; min-width: 0; }
+.dcasa_ped_lineas dt { white-space: nowrap; }
+
+// --- Lo que se toca con el dedo mide 44 px o más (Guardar y Descartar eran de 26 x 18) ------------------------------------
+@media (max-width: 991.98px), (pointer: coarse) {
+    .o_form_status_indicator .o_form_button_save,
+    .o_form_status_indicator .o_form_button_cancel {
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--dc-r-sm);
+    }
+    .o_control_panel .o_cp_pager .btn,
+    .o_control_panel .o_pager_previous,
+    .o_control_panel .o_pager_next { min-width: 44px; min-height: 44px; }
+}

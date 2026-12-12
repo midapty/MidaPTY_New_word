@@ -263,15 +263,8 @@
                     </section>
                 </div>
 
-                <!-- Atención: lo que conviene mirar hoy (productos por agotarse, sin costo cargado…). -->
-                <section t-if="d.atencion.length" class="o_dcasa_atencion" aria-label="Atención">
-                    <button t-foreach="d.atencion" t-as="aviso" t-key="aviso.clave" type="button"
-                            t-attf-class="o_dcasa_aviso o_dcasa_aviso_{{aviso.clave}}"
-                            t-on-click="() => this.abrirLista(aviso.accion)">
-                        <i t-attf-class="fa {{aviso.icono}}" aria-hidden="true"/>
-                        <span t-out="aviso.texto"/>
-                    </button>
-                </section>
+                <!-- Los avisos de atención (productos por agotarse, sin costo cargado, pedidos repetidos…) ya salen en
+                     «Por hacer» (porHacer los suma a las tareas): no se repiten aquí abajo (2026-12-12). -->
 
                 <!-- Ventas por periodo: Hoy · Esta semana · Este mes · un rango. Las cifras de ventas van SIN ITBMS (el
                      ITBMS es de la DGI); el ITBMS y el total van al lado. La ganancia solo la ve Gerencia. -->
