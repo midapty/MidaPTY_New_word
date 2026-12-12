@@ -362,7 +362,7 @@ class TestDescartarYEsfuerzo(ZaCase):
         propuesta = self.propuestas(partner_id=partner.id, tipo='seguir_qr')
         self.assertEqual(propuesta.cola, 'ataque')
         texto = self.Sofia._texto(propuesta, self.persona)
-        self.assertIn('Soy Hillary de D', texto)
+        self.assertIn(f"Soy Hillary de {self.env['dcasa.juan.ajustes'].obtener().nombre_publico}", texto)
         res = self.Sofia.with_user(self.persona).aplicar(propuesta.id, 'seguir_qr', texto=texto)
         self.assertIn('Enviado por el WhatsApp de seguimiento', res['resultado'])
         self.assertEqual((caso.etapa, caso.atiende), ('contactado', 'persona'))

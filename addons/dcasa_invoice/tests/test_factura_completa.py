@@ -311,7 +311,7 @@ class TestTextosIniciales(TransactionCase):
         mig = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mig)
         empresa = self.env.company
-        empresa.write({**mig.TEXTOS_DCASA, 'dcasa_factura_terminos': 'Términos del dueño.'})
+        empresa.write({**mig.TEXTOS_MOLDE, 'dcasa_factura_terminos': 'Términos del dueño.'})
         mig.migrate(self.env.cr, '19.0.2.4.0')
         empresa.invalidate_recordset()
         self.assertEqual(empresa.dcasa_factura_garantia, TEXTOS_INICIALES['dcasa_factura_garantia'])

@@ -122,7 +122,7 @@ class TestReglasDeLaZona(BaseCase):
         self.assertEqual(R.firma(None, "el equipo de D'CASA"), "el equipo de D'CASA")
 
     def test_mascara_de_celular(self):
-        self.assertEqual(R.mascara_de_celular('+507 6000-0001'), '••••1919')
+        self.assertEqual(R.mascara_de_celular('+507 6000-0001'), '••••0001')
         self.assertEqual(R.mascara_de_celular(''), '')
         self.assertEqual(R.mascara_de_celular('12'), '••••')
 

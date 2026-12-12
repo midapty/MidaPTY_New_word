@@ -304,7 +304,7 @@ class TestFase1(ContabilidadCommon):
         self.assertNotIn('<f>', hoja)
         self.assertIn('=HYPERLINK', textos)
 
-    def test_el_excel_lleva_la_marca_de_tommalo(self):
+    def test_el_excel_lleva_la_marca(self):
         """El título en navy y la cabecera de la tabla en el relleno verde con la letra navy (6.96): nada del azul de
         Tommalo ni letra blanca."""
         import io  # noqa: PLC0415
@@ -313,8 +313,8 @@ class TestFase1(ContabilidadCommon):
         datos = self.reportes.obtener('balance_comprobacion', DESDE, HASTA)
         with zipfile.ZipFile(io.BytesIO(libro_excel(datos))) as archivo:
             estilos = archivo.read('xl/styles.xml').decode().upper()
-        self.assertIn('FFBDBDBD', estilos, 'la cabecera en el verde salvia')
-        self.assertIn('FF262626', estilos, 'la letra en navy')
+        self.assertIn('FFC9A227', estilos, 'la cabecera en el dorado de la marca')
+        self.assertIn('FF0F1E3D', estilos, 'la letra en azul marino')
         self.assertNotIn('FF1340B1', estilos, "nada del azul de Tommalo")
         self.assertNotIn('<COLOR RGB="FFFFFFFF"/>', estilos, 'nada de letra blanca')
 

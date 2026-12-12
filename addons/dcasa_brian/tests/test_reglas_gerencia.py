@@ -1,5 +1,6 @@
-"""Brian y las reglas contables de la gerencia (17 oct 2026): la Vendedora no cobra por Brian, el primer abono es al
-menos la mitad (si no, Gerencia) y el vencimiento del abono sale de ``_dcasa_estado_abono`` (30 días continuos)."""
+"""Brian y las reglas contables de la gerencia: la Vendedora no cobra por Brian, el primer abono es al menos el mínimo
+que fija la dueña (si no, Gerencia; aquí 0.5 como DATO DE PRUEBA) y el vencimiento del abono sale de
+``_dcasa_estado_abono`` (aquí 30 días como DATO DE PRUEBA)."""
 from contextlib import contextmanager
 from datetime import date, timedelta
 
@@ -18,7 +19,7 @@ def negado(prueba, excepcion, texto):
     prueba.assertRegex(str(contexto.exception), texto)
 
 
-MENSAJE = 'El primer abono debe ser de al menos la mitad: $100.00. Si es menos, lo registra Gerencia.'
+MENSAJE = 'El primer abono debe ser de al menos $100.00. Si es menos, lo registra Gerencia.'
 
 
 @tagged('post_install', '-at_install')
@@ -28,6 +29,9 @@ class TestBrianReglasGerencia(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         env = cls.env
+        # Dato de prueba: la dueña decide estas cifras (de fábrica no hay ninguna); aquí se fijan para probar la regla.
+        env['ir.config_parameter'].sudo().set_param('dcasa_invoice.abono_dias', '30')
+        env['ir.config_parameter'].sudo().set_param('dcasa_invoice.anticipo_minimo', '0.5')
         cls.vendedora = crear_usuario(env, 'brg_vendedora', 'dcasa_base.group_vendedora')
         cls.caja = crear_usuario(env, 'brg_caja', 'dcasa_base.group_caja')
         cls.gerencia = crear_usuario(env, 'brg_gerencia', 'dcasa_base.group_gerencia')

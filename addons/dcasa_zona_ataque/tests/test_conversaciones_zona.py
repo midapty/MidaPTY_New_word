@@ -71,7 +71,7 @@ class TestEstadoParaElWorker(ZonaEnElQr):
     def test_la_firma_cae_en_el_equipo_sin_vendedora_de_origen(self):
         _p, _c, _l, caso, chat, _res = self.zona_escribe()
         caso.vendedora_origen_id = False
-        self.assertIn('equipo', chat._estado_para_worker()['zona']['firma'].lower())
+        self.assertEqual(chat._estado_para_worker()['zona']['firma'], self.env['dcasa.juan.ajustes'].obtener().nombre_publico)
 
     def test_con_la_zona_pausada_juan_no_contesta(self):
         _p, _c, _l, caso, chat, _res = self.zona_escribe()

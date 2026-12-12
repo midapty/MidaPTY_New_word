@@ -281,7 +281,7 @@ class TestHojaDeCondiciones(DocumentosDePrueba):
         cls.company.dcasa_abono_condiciones = TEXTO_DE_PRUEBA
         cls.company.dcasa_abono_condiciones_titulo = False
 
-    def test_la_hoja_lleva_la_marca_de_tommalo(self):
+    def test_la_hoja_lleva_la_marca(self):
         """El rótulo de la copia es una pastilla naranja con la letra navy (5.56), la letra es Poppins y no queda
         nada del azul ni de Oswald de Tommalo (docs/MARCA_MIDAPTY.md)."""
         hoja = marca.css_de_los_informes(self, '/dcasa_abonos/static/src/scss/condiciones.scss')
@@ -291,7 +291,7 @@ class TestHojaDeCondiciones(DocumentosDePrueba):
         rotulo = re.search(r'\.o_dcasa_copia_rotulo\{([^}]*)\}', plano)
         self.assertTrue(rotulo, 'no encontré el estilo del rótulo de la copia')
         for regla in (f'background-color:#{marca.NARANJA}', f'color:#{marca.NAVY}', 'border-radius:999px',
-                      "font-family:'dcasapoppins'"):
+                      "font-family:'tiendapoppins'"):
             self.assertIn(regla, rotulo.group(1))
 
     def _hoja(self, factura, usuario=None):

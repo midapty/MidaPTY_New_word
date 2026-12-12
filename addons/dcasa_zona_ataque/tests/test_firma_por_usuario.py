@@ -135,7 +135,7 @@ class TestFirmaPorUsuario(ZaCase):
         p, c, le = self.cliente('Sin Nadie', '61009430', temperatura=CRM.CALIENTE, horas=30)
         le.user_id = False
         caso = self.pasar(p, c, le, persona=self.env['res.users'])
-        self.assertIn('equipo', caso.firma.lower())
+        self.assertEqual(caso.firma, self.env['dcasa.juan.ajustes'].obtener().nombre_publico, 'sin nadie, firma el negocio')
         self.assertNotIn('Soy ', caso._za_saludo())
         self.assertIn("Te escribimos de D'CASA", caso._za_saludo())
 
@@ -183,7 +183,7 @@ class TestFirmaPorUsuario(ZaCase):
         self.assertEqual(propuestas.cola, 'ataque')
         nombre = R.nombre_de_pila(caso.persona_id.name)
         texto = self.Sofia._texto(propuestas, self.gerente)
-        self.assertIn(f"Soy {nombre} de D", texto)
+        self.assertIn(f"Soy {nombre} de {self.env['dcasa.juan.ajustes'].obtener().nombre_publico}", texto)
         self.assertNotIn('Hillary', texto, 'ni la vendedora original ni la firma fija')
         otra = self.persona if caso.persona_id == self.persona2 else self.persona2
         self.assertIn(f"Soy {R.nombre_de_pila(otra.name)} de D", self.Sofia._texto(propuestas, otra),

@@ -30,6 +30,10 @@ class CierreCase(ZaCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # DATO DE PRUEBA: el plazo y el primer abono mínimo los decide la dueña (de fábrica no hay cifra); aquí se fijan
+        # para probar la regla. El código lee el parámetro, no una cifra fija.
+        cls.env['ir.config_parameter'].sudo().set_param('dcasa_invoice.abono_dias', '30')
+        cls.env['ir.config_parameter'].sudo().set_param('dcasa_invoice.anticipo_minimo', '0.5')
         cls.empresa = cls.env.ref('base.main_company')
         cls.itbms = cls.empresa.account_sale_tax_id
         cls.tasa = (cls.itbms.amount / 100.0) if cls.itbms and cls.itbms.amount_type == 'percent' else 0.0
