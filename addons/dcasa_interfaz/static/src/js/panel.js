@@ -4,13 +4,12 @@
  *
  * Entrada: `session.dcasa_panel` (lo manda el servidor ya filtrado por permisos; contrato en panel_shopify.md §6):
  *   {visibles_arriba, grupos: [{clave, nombre, icono, apps: [{id, xmlid, nombre, icono}]}], fijos: [{id, xmlid, nombre, icono}]}
- * Sin él (servidor viejo, o falló), cae al mapa provisional (panel_demo.js) y, si tampoco sirve, a una lista plana con las
+ * Sin él (servidor viejo, o falló), cae a una lista plana con las
  * apps de Odoo: la barra nunca queda vacía.
  *
  * Lo que usa de Odoo (contrato, ver docs/MARCA_DEL_PANEL.md): servicio `menu` (getApps, getAll, getMenu, getMenuAsTree).
  */
 import { session } from "@web/session";
-import { PANEL_DEMO } from "./panel_demo";
 
 const MENU_DEL_INICIO = "dcasa_interfaz.menu_dcasa_inicio";
 const POR_DEFECTO = 7;
@@ -63,7 +62,7 @@ function planoDeApps(menu) {
 
 /** `{grupos, visibles}`: los grupos en orden (los fijos de abajo al final, con `fijo: true`) y cuántos van arriba. */
 export function armarPanel(menu, info = session.dcasa_panel) {
-    for (const candidato of [info, PANEL_DEMO]) {
+    for (const candidato of [info]) {
         if (candidato && Array.isArray(candidato.grupos)) {
             const panel = desdeContrato(menu, candidato);
             if (panel.grupos.some((g) => !g.fijo)) {

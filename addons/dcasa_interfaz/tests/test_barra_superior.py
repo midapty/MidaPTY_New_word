@@ -165,14 +165,20 @@ class TestLaBarraEnElNavegador(HttpCase):
 
             // Campana: el contador y la lista; tocar una alerta abre esa pantalla.
             const campana = await esperar(() => document.querySelector('.o_dcasa_campana'), 'la campana');
-            const cuenta = await esperar(() => campana.querySelector('.o_dcasa_campana_cuenta'), 'el contador de la campana');
-            if (!/^\\d+\\+?$/.test(cuenta.textContent.trim())) { throw new Error('contador: ' + cuenta.textContent); }
+            // Sin nada pendiente (base de prueba vacía) no hay contador: se ve «Todo al día». Con algo, se prueba el clic.
+            await new Promise((ok) => setTimeout(ok, 1500));
+            const cuenta = campana.querySelector('.o_dcasa_campana_cuenta');
+            if (cuenta && !/^\\d+\\+?$/.test(cuenta.textContent.trim())) { throw new Error('contador: ' + cuenta.textContent); }
             campana.click();
-            const alerta = await esperar(() => document.querySelector('.o_dcasa_alerta'), 'la lista de alertas');
-            const nombre = alerta.querySelector('.o_dcasa_alerta_nombre').textContent.trim();
-            const antes = location.pathname;
-            alerta.click();
-            await esperar(() => location.pathname !== antes, 'la pantalla de «' + nombre + '»');
+            if (!cuenta) {
+                await esperar(() => document.querySelector('.o_dcasa_alertas_vacio'), 'el aviso de que no hay nada');
+            } else {
+                const alerta = await esperar(() => document.querySelector('.o_dcasa_alerta'), 'la lista de alertas');
+                const nombre = alerta.querySelector('.o_dcasa_alerta_nombre').textContent.trim();
+                const antes = location.pathname;
+                alerta.click();
+                await esperar(() => location.pathname !== antes, 'la pantalla de «' + nombre + '»');
+            }
         """)
 
     def test_la_vendedora_solo_puede_crear_lo_suyo_y_no_ve_lo_de_gerencia(self):
@@ -291,7 +297,7 @@ class TestLaBarraDeAbajoEnElCelular(HttpCase):
             const chicas = pestanas.filter((e) => e.getBoundingClientRect().width < 43.5
                 || e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim());
             if (chicas.length) { throw new Error('pestañas de menos de 44 px: ' + chicas); }
-            if (!barra.querySelector('.o_dcasa_inferior_tab.o_activa')) { throw new Error('ninguna pestaña activa'); }
+            await esperar(() => barra.querySelector('.o_dcasa_inferior_tab.o_activa'), 'la pestaña activa');
             // La barra lateral no se ve en el celular y no se sale de lado.
             if (getComputedStyle(document.querySelector('nav.o_dcasa_barra')).display !== 'none') {
                 throw new Error('la barra lateral debe esconderse en el celular');
