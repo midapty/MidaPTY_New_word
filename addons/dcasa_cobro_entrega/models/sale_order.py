@@ -44,7 +44,9 @@ class SaleOrder(models.Model):
     def _dcasa_cobro_abiertos(self):
         """Los cobros del chofer de este pedido que siguen abiertos (sin cerrar: incluye los que esperan revisión)."""
         self.ensure_one()
-        return self.env['dcasa.cobro.entrega'].sudo().search([('order_id', '=', self.id), ('cerrado_el', '=', False)])
+        return self.env['dcasa.cobro.entrega'].sudo().search([
+            ('order_id', '=', self.id),
+            '|', ('cerrado_el', '=', False), '&', ('estado', '=', 'revision'), ('revisado_el', '=', False)])
 
     def _dcasa_cobro_en_curso(self):
         return bool(self._dcasa_cobro_abiertos())
