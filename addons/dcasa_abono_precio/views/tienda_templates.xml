@@ -50,7 +50,7 @@
                         <li>Cuando recibas tu pedido pagas los
                             <strong t-out="abono['saldo']" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
                             que faltan (el envío y el ITBMS van en ese saldo).</li>
-                        <li t-if="abono.get('despacho')" t-out="abono['despacho']"/>
+                        <li t-if="abono.get('despacho') and not website_sale_order.sudo()._dcasa_plazo_entrega_texto()" t-out="abono['despacho']"/>
                     </ul>
                     <t t-if="abono.get('politica')">
                         <p class="mb-1"><strong>Condiciones del abono</strong></p>
@@ -67,7 +67,7 @@
                 </div>
                 <button type="submit" class="btn btn-secondary o_dcasa_abono_boton">Usar esta opción</button>
             </form>
-            <p t-elif="abono.get('despacho')" class="o_dcasa_abono_confirmacion text-muted" t-out="abono['despacho']"/>
+            <p t-elif="abono.get('despacho') and not website_sale_order.sudo()._dcasa_plazo_entrega_texto()" class="o_dcasa_abono_confirmacion text-muted" t-out="abono['despacho']"/>
         </xpath>
     </template>
 
@@ -116,7 +116,7 @@
                     <span t-out="dcasa_abono_pago['hoy']" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/>.</strong>
                     Al recibir tu pedido pagas
                     <strong t-out="dcasa_abono_pago['saldo']" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/>.</p>
-                <p t-if="dcasa_abono_pago.get('despacho')" class="mb-1" t-out="dcasa_abono_pago['despacho']"/>
+                <p t-if="dcasa_abono_pago.get('despacho') and not order.sudo()._dcasa_plazo_entrega_texto()" class="mb-1" t-out="dcasa_abono_pago['despacho']"/>
             </div>
         </xpath>
     </template>

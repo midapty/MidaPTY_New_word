@@ -23,7 +23,9 @@ las decide la dueña y se escriben en Sitio web › Configuración › «Abono m
   («Cobrar al entregar» = total − cobrado). El chofer lo puede tomar solo cuando una persona confirmó el pedido.
 * **Sin política escrita no hay botón de abono**: las condiciones se escriben en Ajustes › Empresas (dcasa_abonos) y nacen
   PENDIENTES. El cliente las acepta con una casilla y el texto aceptado queda en el pedido.
-* **«Tu pedido se despacha en N días hábiles»**: un solo ajuste (``dcasa_abono_precio.dias_de_despacho``); vacío = no se muestra.
+* **«Tu pedido se despacha en N días hábiles»**: un solo ajuste (``dcasa_abono_precio.dias_de_despacho``); vacío = no se
+  muestra. Es la MISMA fuente que el plazo de la entrega a domicilio de ``website_dcasa`` (el texto que escribe la dueña
+  gana; sin texto, esta frase): una sola frase, sin duplicados y sin días inventados (``models/plazo.py``).
 * Contabilidad: el camino de siempre (factura completa en el primer abono, pagos parciales). Queda marcado para la contadora el
   ITBMS del anticipo y la factura electrónica.
 """,

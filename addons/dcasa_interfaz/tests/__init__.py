@@ -41,3 +41,7 @@ from . import test_menus_sin_odoo
 from . import test_alertas
 from . import test_barra_superior
 from . import test_mapa_panel
+from . import test_insignias
+from . import test_linea_tiempo
+from . import test_pestanas_pedidos
+from . import test_web_pago_pendiente

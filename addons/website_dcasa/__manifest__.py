@@ -27,10 +27,14 @@ dejada genérica):
 * Pago contra entrega (models/contra_entrega.py): solo con entrega a domicilio y con la ubicación del cliente; el pedido
   aparta las existencias pero no se despacha hasta que el equipo lo confirma; «Cobrar al entregar» y «No se entregó».
 
+* Plazo de entrega a domicilio (tanda 5, 2026-12-11): la frase de plazo que escribe el negocio (de fábrica no hay ninguna: no
+  se inventan días) en el paso de entrega, el pago, la confirmación, el correo de confirmación y Mi cuenta; solo con
+  entrega a domicilio. Un ajuste del sitio, vacío = no se muestra (models/plazo_entrega.py).
+
 Todo el contenido de las páginas es editable con el constructor de Odoo
 (Sitio web > Editar), sin programador.
 """,
-    'version': '19.0.1.24.0',
+    'version': '19.0.1.25.0',
     'category': 'Website/Website',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
@@ -45,6 +49,7 @@ Todo el contenido de las páginas es editable con el constructor de Odoo
         'views/contra_entrega_views.xml',
         'views/contra_entrega_reportes.xml',
         'views/transportista_views.xml',
+        'views/pago_web_views.xml',
         'views/resenas_views.xml',
         'views/layout_templates.xml',
         'views/cabecera_templates.xml',
@@ -61,7 +66,9 @@ Todo el contenido de las páginas es editable con el constructor de Odoo
         'views/analitica_ajustes_views.xml',
         'data/website_menu_data.xml',
         'data/tienda_data.xml',
+        'data/plazo_entrega_data.xml',
         'views/tienda_templates.xml',
+        'views/plazo_entrega_templates.xml',
         'views/opiniones_templates.xml',
         'views/buscador_templates.xml',
         'views/nombres_cliente_templates.xml',
@@ -79,6 +86,7 @@ Todo el contenido de las páginas es editable con el constructor de Odoo
             'website_dcasa/static/src/scss/fuentes.scss',
             'website_dcasa/static/src/scss/dcasa.scss',
             'website_dcasa/static/src/scss/pago.scss',
+            'website_dcasa/static/src/scss/plazo_entrega.scss',
             'website_dcasa/static/src/js/animaciones.js',
             'website_dcasa/static/src/js/carrito.js',
             'website_dcasa/static/src/js/carril.js',

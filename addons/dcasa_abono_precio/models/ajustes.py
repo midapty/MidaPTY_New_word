@@ -133,8 +133,10 @@ class ResConfigSettings(models.TransientModel):
 
     dcasa_abono_dias_de_despacho = fields.Integer(
         'Días hábiles para despachar', config_parameter=PARAMETRO_DIAS_DE_DESPACHO,
-        help='Si pones un número, la tienda dice «Tu pedido se despacha en N días hábiles» en el carrito, el pago y la '
-             'confirmación (nunca el mismo día). Vacío o 0 = no se muestra ni se promete nada.')
+        help='Si pones un número, la tienda dice «Tu pedido se despacha en N días hábiles» donde dice el plazo de la '
+             'entrega a domicilio (entrega, pago, confirmación, correo y Mi cuenta) y en el resumen del abono (nunca el '
+             'mismo día). Si además escribes el «Plazo de entrega a domicilio», ese texto gana: es una sola frase. '
+             'Vacío o 0 = no se muestra ni se promete nada.')
 
     def set_values(self):
         for ajuste in self:

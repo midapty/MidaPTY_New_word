@@ -24,7 +24,6 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from . import calculo
-from .ajustes import frase_de_despacho
 
 _logger = logging.getLogger(__name__)
 
@@ -440,6 +439,16 @@ class SaleOrder(models.Model):
     # Lo que ve el cliente (una sola fuente)
     # ------------------------------------------------------------------------
 
+    def _dcasa_abono_despacho(self):
+        """La frase del plazo para el resumen del abono: la MISMA fuente que el plazo de la entrega a domicilio
+        (``website_dcasa``: el texto del sitio o, sin él, «N días hábiles»), nunca una cifra inventada. Vacía si no hay
+        ninguna o si el pedido va a «Retiro en tienda»."""
+        self.ensure_one()
+        orden = self.sudo()
+        if not orden.website_id or (orden.carrier_id and not orden.carrier_id._dcasa_es_domicilio()):
+            return ''
+        return orden.website_id._dcasa_plazo_texto()
+
     def _dcasa_abono_estado(self):
         """Las cifras y los textos del abono de este pedido, para el carrito, el pago, la confirmación y los correos.
 
@@ -449,7 +458,7 @@ class SaleOrder(models.Model):
         orden = self.sudo()
         moneda = orden.currency_id
         vacio = {'ofrece': False, 'elegido': False, 'recibido': False, 'hoy': 0.0, 'saldo': 0.0,
-                 'total': orden.amount_total, 'desglose': [], 'politica': [], 'despacho': frase_de_despacho(self.env),
+                 'total': orden.amount_total, 'desglose': [], 'politica': [], 'despacho': orden._dcasa_abono_despacho(),
                  'texto': '', 'moneda': moneda}
         recibido = bool(orden.dcasa_abono_recibido_el and orden.dcasa_abono_elegido)
         if orden.dcasa_abono_elegido and (recibido or orden._dcasa_abono_vigente()):
