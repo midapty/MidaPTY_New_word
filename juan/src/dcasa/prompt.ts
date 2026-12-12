@@ -349,7 +349,7 @@ export interface DatosDelChat {
    */
   contextoPrevio?: string;
   /**
-   * Modo Zona de Ataque (Odoo: `zona`, docs/ZONA_DE_ATAQUE.md): este chat es de seguimiento y cierre de ventas. Cambia la presentación (la
+   * Modo Seguimiento de ventas (Odoo: `zona`, docs/ZONA_DE_ATAQUE.md): este chat es de seguimiento y cierre de ventas. Cambia la presentación (la
    * firma de la vendedora, no «Juan») y agrega las reglas propias del chat. Sin esto, el contexto es el de siempre.
    */
   zona?: DatosDeZonaEnElChat;

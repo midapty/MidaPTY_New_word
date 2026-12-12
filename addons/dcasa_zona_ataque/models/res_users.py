@@ -1,4 +1,4 @@
-"""Quién trabaja la Zona de Ataque."""
+"""Quién trabaja el Seguimiento de ventas."""
 from odoo import api, models
 
 from .ajustes import GRUPO_AGENTE, GRUPO_PERSONA
@@ -10,7 +10,7 @@ class ResUsers(models.Model):
     @api.private
     @api.model
     def _za_personas(self):
-        """Las personas de la Zona (usuarios internos activos con el rol «Zona de Ataque»)."""
+        """Las personas de la Zona (usuarios internos activos con el rol «Seguimiento de ventas»)."""
         grupo = self.env.ref(GRUPO_PERSONA, raise_if_not_found=False)
         if not grupo:
             return self.browse()
@@ -19,7 +19,7 @@ class ResUsers(models.Model):
     @api.private
     @api.model
     def _za_agentes(self):
-        """Los usuarios de los agentes de IA de la Zona (rol «Agente de Zona de Ataque»)."""
+        """Los usuarios de los agentes de IA de la Zona (rol «Agente de Seguimiento de ventas»)."""
         grupo = self.env.ref(GRUPO_AGENTE, raise_if_not_found=False)
         if not grupo:
             return self.browse()

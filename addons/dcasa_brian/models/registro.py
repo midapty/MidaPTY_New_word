@@ -63,7 +63,7 @@ NIVELES = ('lectura', 'construccion', 'sensible')
 # El «turno» de un cliente MCP (ver ``estado_de_turno_mcp``).
 MINUTOS_TURNO_MCP = 10
 MENSAJE_AGENTE_NO_CONFIRMA = ('Un agente no confirma sus propias acciones sensibles: las confirma una persona de la '
-                              'Zona de Ataque, de Gerencia o un administrador, en el panel de Odoo.')
+                              'Seguimiento de ventas, de Gerencia o un administrador, en el panel de Odoo.')
 
 CATEGORIAS = {
     'general': 'Pantalla actual, búsqueda en todo, abrir pantallas, la Guía, ayuda',
@@ -315,7 +315,7 @@ class BrianHerramientas(models.AbstractModel):
     @api.model
     def _grupos_de_agente(self, spec):
         """PUNTO DE EXTENSIÓN. Los grupos que pide la herramienta cuando la usa un usuario agente. Por omisión, los
-        suyos (``spec['grupos']``): un agente de Gerencia usa las de Gerencia. El módulo de la Zona de Ataque lo
+        suyos (``spec['grupos']``): un agente de Gerencia usa las de Gerencia. El módulo del Seguimiento de ventas lo
         sobrescribe para que su agente (sin Gerencia) vea las herramientas de conversaciones: devuelve el mismo formato
         de ``grupos`` (una tupla; una tupla dentro pide ALGUNO de sus grupos)."""
         return spec['grupos']
@@ -621,7 +621,7 @@ class BrianHerramientas(models.AbstractModel):
         if agente == persona:
             return None, MENSAJE_AGENTE_NO_CONFIRMA
         if not persona._brian_puede_confirmar_agentes():
-            return None, ('Las acciones de un agente las confirma una persona de la Zona de Ataque, de Gerencia o '
+            return None, ('Las acciones de un agente las confirma una persona del Seguimiento de ventas, de Gerencia o '
                           'un administrador: tú no.')
         return accion, None
 

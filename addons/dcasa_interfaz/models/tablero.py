@@ -63,7 +63,7 @@ FILAS_DE_LISTA = 5
 # Lo que se lee de cada entrega para su fila del panel «Entregas pendientes» (``_fila_de_entrega``).
 CAMPOS_DE_ENTREGA = ['name', 'partner_id', 'origin', 'scheduled_date', 'state']
 # La etiqueta de origen en las listas del Inicio (las de la tienda no llevan: son todas de una vendedora).
-ORIGEN_EN_LA_LISTA = {'chatbot': 'Chatbot', 'web': 'Web', 'zona': 'Zona de Ataque'}
+ORIGEN_EN_LA_LISTA = {'chatbot': 'Chatbot', 'web': 'Web', 'zona': 'Seguimiento de ventas'}
 # «Lo más vendido»: los últimos 30 días corridos (más hoy).
 DIAS_DE_LO_MAS_VENDIDO = 30
 # Las bases de las ventas (``ventas_bases.py``). ``vendido`` es la de la vendedora (pedidos facturados por completo). El
@@ -480,8 +480,8 @@ class DcasaTablero(models.AbstractModel):
         """Las cotizaciones abiertas, con las más antiguas primero para cerrarlas.
 
         * ``en_linea=False``: las de la tienda (las arma una vendedora).
-        * ``en_linea=True``: las del chatbot (Juan), las de la página web y las que arma el agente de la Zona de
-          Ataque, en su propio panel (nunca en el de la tienda física). Un carrito vacío o de un visitante que no se
+        * ``en_linea=True``: las del chatbot (Juan), las de la página web y las que arma el agente del Seguimiento de
+          ventas, en su propio panel (nunca en el de la tienda física). Un carrito vacío o de un visitante que no se
           identificó (el cliente «público» del sitio) no es una cotización: no sale.
         """
         Order = self.env['sale.order']
@@ -494,7 +494,7 @@ class DcasaTablero(models.AbstractModel):
             titulo = self.env._('Cotizaciones del chatbot, la web y la Zona')
         else:
             abiertas.append(('dcasa_origen', '=', 'vendedora'))
-            titulo = self.env._('Cotizaciones abiertas en tienda')
+            titulo = self.env._('Cotizaciones abiertas')
         total = Order.search_read(abiertas, ['amount_untaxed', 'amount_total'])
         filas = Order.search_read(abiertas, ['name', 'partner_id', 'amount_total', 'user_id', 'date_order',
                                              'dcasa_origen'],
@@ -507,7 +507,7 @@ class DcasaTablero(models.AbstractModel):
             'filas': [{
                 'id': o['id'], 'nombre': o['name'], 'cliente': o['partner_id'] and o['partner_id'][1] or '',
                 'total': o['amount_total'], 'vendedora': o['user_id'] and o['user_id'][1] or '',
-                # De dónde salió: «Chatbot» (la armó Juan), «Web» o «Zona de Ataque»; en la lista de la tienda, nada.
+                # De dónde salió: «Chatbot» (la armó Juan), «Web» o «Seguimiento de ventas»; en la lista de la tienda, nada.
                 'origen': ORIGEN_EN_LA_LISTA.get(o['dcasa_origen'], ''),
                 'origen_clave': o['dcasa_origen'] if o['dcasa_origen'] in ORIGEN_EN_LA_LISTA else '',
                 'dias': max((hoy - fields.Datetime.context_timestamp(self, o['date_order']).date()).days, 0)

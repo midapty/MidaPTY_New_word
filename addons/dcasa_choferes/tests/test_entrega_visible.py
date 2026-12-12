@@ -1,4 +1,4 @@
-"""La entrega a domicilio del último pedido, visible (solo lectura) en el caso de la Zona de Ataque y en la venta
+"""La entrega a domicilio del último pedido, visible (solo lectura) en el caso del Seguimiento de ventas y en la venta
 (pedido de la dueña, 2026-12-11): las MISMAS palabras de Mi cuenta (preparando, en camino, entregada, no pudimos
 entregarla), sin el nombre ni el teléfono del chofer, sin sus notas y sin que nada se pueda cambiar desde ahí."""
 import importlib.util

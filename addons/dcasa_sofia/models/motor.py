@@ -171,12 +171,12 @@ class Sofia(models.AbstractModel):
         return salida
 
     # ------------------------------------------------------------------
-    # Ganchos para la Zona de Ataque (``dcasa_zona_ataque``; por defecto no hacen nada)
+    # Ganchos para el Seguimiento de ventas (``dcasa_zona_ataque``; por defecto no hacen nada)
     # ------------------------------------------------------------------
 
     @api.model
     def _antes_de_proponer(self, leads, ctx):
-        """Antes de proponer nada: la Zona de Ataque pasa aquí a su cola a los clientes que cumplen su regla (queda ya
+        """Antes de proponer nada: el Seguimiento de ventas pasa aquí a su cola a los clientes que cumplen su regla (queda ya
         aplicado en el historial, sin mandar ningún mensaje) y deja en ``ctx`` quiénes ya son de la Zona."""
 
     @api.model
@@ -191,7 +191,7 @@ class Sofia(models.AbstractModel):
 
     @api.model
     def _seguir_qr_permitido(self, partner, ctx):
-        """¿Se le propone «Seguir por WhatsApp de seguimiento» a este cliente? Con la Zona de Ataque trabajando, el
+        """¿Se le propone «Seguir por WhatsApp de seguimiento» a este cliente? Con el Seguimiento de ventas trabajando, el
         QR es de la Zona: solo se propone para sus clientes (en su cola), no a las vendedoras."""
         return True
 
@@ -583,7 +583,7 @@ class Sofia(models.AbstractModel):
         if not seguir:
             return candidatas
         cupo = self._cupo_qr_de_hoy(ctx)
-        # Lo de la Zona de Ataque tiene otro tope (el ajuste de la Zona, que puede quedar sin tope): no gasta este cupo.
+        # Lo del Seguimiento de ventas tiene otro tope (el ajuste de la Zona, que puede quedar sin tope): no gasta este cupo.
         de_la_zona = {id(c) for c in seguir if c.get('cola', 'ventas') != 'ventas'}
         seguir = [c for c in seguir if id(c) not in de_la_zona]
         # Estable: con la misma temperatura, en el orden de la revisión (quien espera respuesta, su cotización vence…).

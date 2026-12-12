@@ -1,4 +1,4 @@
-"""La Zona de Ataque en el «Día por día» del Resumen de Juan (2026-12-11): ``Facturado por la Zona`` por día, solo para
+"""El Seguimiento de ventas en el «Día por día» del Resumen de Juan (2026-12-11): ``Facturado por la Zona`` por día, solo para
 Gerencia, con la MISMA cuenta de ``za_resultados`` (lo cobrado de lo que la Zona atribuye, sin ITBMS y con las
 devoluciones restadas, el día en que se terminó de pagar)."""
 from freezegun import freeze_time

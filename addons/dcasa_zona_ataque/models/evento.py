@@ -1,4 +1,4 @@
-"""El libro de la Zona de Ataque: cada cosa que pasa con un cliente de la cola. No se edita ni se borra.
+"""El libro del Seguimiento de ventas: cada cosa que pasa con un cliente de la cola. No se edita ni se borra.
 
 Es la auditoría que ve Gerencia y el embudo de lo que sigue: ingreso, descarte, primer mensaje, respuesta, traspaso,
 tomar, devolver, resultado y venta. Dice quién (el usuario), por qué canal (MCP, pantalla, Sofía, Juan o el sistema) y,
@@ -18,7 +18,7 @@ CLAVE_ACCION_DE_BRIAN = 'dcasa_za_accion_de_brian'
 
 class ZaEvento(models.Model):
     _name = 'dcasa.za.evento'
-    _description = 'Libro de la Zona de Ataque'
+    _description = 'Libro del Seguimiento de ventas'
     _order = 'id desc'
     _rec_name = 'tipo'
 
@@ -35,10 +35,10 @@ class ZaEvento(models.Model):
     cuando = fields.Datetime('Cuándo', required=True, readonly=True, default=fields.Datetime.now, index=True)
 
     def write(self, vals):
-        raise UserError(self.env._('El libro de la Zona de Ataque no se edita: se corrige con otro asiento.'))
+        raise UserError(self.env._('El libro del Seguimiento de ventas no se edita: se corrige con otro asiento.'))
 
     def unlink(self):
-        raise UserError(self.env._('El libro de la Zona de Ataque no se borra.'))
+        raise UserError(self.env._('El libro del Seguimiento de ventas no se borra.'))
 
     @api.private
     @api.model

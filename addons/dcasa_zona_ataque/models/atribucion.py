@@ -1,4 +1,4 @@
-"""La venta atribuida a la Zona de Ataque: ``dcasa.za.atribucion`` (docs/ZONA_DE_ATAQUE.md, «Cómo se mide»).
+"""La venta atribuida al Seguimiento de ventas: ``dcasa.za.atribucion`` (docs/ZONA_DE_ATAQUE.md, «Cómo se mide»).
 
 REGLA DE LA DUEÑA (2026-12-06): una venta es de la Zona si se pagó (completa: los abonos cuentan al completar el pago)
 hasta 30 DÍAS después del último mensaje de la Zona o, si nunca le escribió, desde que el cliente cayó en la zona
@@ -40,7 +40,7 @@ def a_centavos(valor):
 
 class ZaAtribucion(models.Model):
     _name = 'dcasa.za.atribucion'
-    _description = 'Venta atribuida a la Zona de Ataque'
+    _description = 'Venta atribuida al Seguimiento de ventas'
     _order = 'pagada_el desc, id desc'
     _rec_name = 'name'
 
@@ -228,7 +228,7 @@ class ZaAtribucion(models.Model):
         try:
             return move.sudo()._dcasa_factor_online().get(move.id, 0.0) > 0.5
         except Exception:   # noqa: BLE001 — sin esa medida, la venta se trata como no online
-            _logger.exception('Zona de Ataque: no se pudo medir si la factura %s es online.', move.id)
+            _logger.exception('Seguimiento de ventas: no se pudo medir si la factura %s es online.', move.id)
             return False
 
     # ------------------------------------------------------------------
@@ -441,7 +441,7 @@ class ZaAtribucion(models.Model):
             with self.env.cr.savepoint():
                 return hacer()
         except Exception:   # noqa: BLE001 — lo que se anota alrededor de la venta nunca la pierde
-            _logger.exception('Zona de Ataque: falló «%s» en la venta atribuida %s', que, self.id)
+            _logger.exception('Seguimiento de ventas: falló «%s» en la venta atribuida %s', que, self.id)
             return None
 
     def _anotar_la_venta(self, ordenes, move):
@@ -528,7 +528,7 @@ class ZaAtribucion(models.Model):
                         continue
                     anuladas += 1
             except Exception:   # noqa: BLE001 — una venta rara no frena a las demás
-                _logger.exception('Zona de Ataque: no pude revisar la venta atribuida %s', venta.id)
+                _logger.exception('Seguimiento de ventas: no pude revisar la venta atribuida %s', venta.id)
         return anuladas
 
     # ------------------------------------------------------------------
@@ -560,7 +560,7 @@ class ZaAtribucion(models.Model):
                 with self.env.cr.savepoint():
                     hechas += 1 if self._atribuir_factura(move, en_vivo=False) else 0
             except Exception:   # noqa: BLE001 — una factura rara no frena a las demás
-                _logger.exception('Zona de Ataque: no pude atribuir la factura %s', move.id)
+                _logger.exception('Seguimiento de ventas: no pude atribuir la factura %s', move.id)
         return hechas
 
     @api.model
@@ -577,7 +577,7 @@ class ZaAtribucion(models.Model):
                 with self.env.cr.savepoint():
                     resumen[nombre] = paso()
             except Exception:   # noqa: BLE001
-                _logger.exception('Zona de Ataque: falló el paso «%s» de la medición.', nombre)
+                _logger.exception('Seguimiento de ventas: falló el paso «%s» de la medición.', nombre)
                 resumen[nombre] = None
         return resumen
 

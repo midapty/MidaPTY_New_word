@@ -1,6 +1,6 @@
 """«Días de vigencia de las cotizaciones de la Zona» (pedido de Grok, 2026-12-11, para la campaña de Reyes): hasta hoy
 las cotizaciones que arma el agente con «cotizar» salían con la vigencia de la empresa; ahora la dueña puede poner
-cuántos días en los Ajustes de la Zona. De fábrica vacío (0) = igual que siempre, y solo cuenta para las que arma
+cuántos días en los Ajustes del seguimiento. De fábrica vacío (0) = igual que siempre, y solo cuenta para las que arma
 «cotizar»."""
 from datetime import date, timedelta
 

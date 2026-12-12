@@ -17,13 +17,13 @@ BLOQUES_LEGALES = [
 ]
 
 
-# Se escriben UNA vez (parámetro TEXTOS_PUESTOS) y solo en campos vacíos: lo que el administrador
-# cambie o borre después no se vuelve a pisar al actualizar el módulo. Revisarlos con un abogado.
-# Tommalo: PENDIENTE. El cliente aún no decide su garantía, sus cambios ni sus términos: no se inventan. Cuando los
-# decida, el administrador los escribe en Ajustes → Empresas → Documentos (o se cambian aquí).
-# Los de D'CASA (muebles, colchones, flete, «el ITBMS se suma») quedan en migrations/19.0.2.5.0, que los reemplaza
-# si nadie los cambió.
-TEXTOS_INICIALES = {
+# Garantía, cambios y términos los escribe SOLO la dueña (Ajustes → Empresas → Documentos de la tienda). Mientras no
+# los escriba, el papel no lleva ese bloque: nada de «PENDIENTE» impreso al cliente y nada inventado. Por eso no hay
+# textos iniciales (el diccionario queda vacío a propósito; lo usa la migración 2.5.0 y la siembra de una sola vez).
+TEXTOS_INICIALES = {}
+# Lo que antes se sembraba y que una base ya instalada puede traer: la migración 2.8.0 lo vacía y, por si acaso, el
+# papel tampoco lo imprime nunca.
+TEXTOS_PENDIENTE_ANTERIOR = {
     'dcasa_factura_garantia': "PENDIENTE: garantía de la tienda.",
     'dcasa_factura_cambios': "PENDIENTE: cambios y devoluciones de la tienda.",
     'dcasa_factura_terminos': "PENDIENTE: términos de la tienda.",
@@ -126,7 +126,7 @@ class ResCompany(models.Model):
         bloques = []
         for campo, titulo in BLOQUES_LEGALES:
             texto = (self[campo] or '').strip()
-            if texto:
+            if texto and not texto.upper().startswith('PENDIENTE'):
                 bloques.append((titulo, texto))
         return bloques
 

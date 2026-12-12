@@ -1,5 +1,5 @@
 """«Cotización que vence hoy o mañana» como señal explícita en el orden de la cola (pedido de la dueña, 2026-12-11,
-tanda 4): sube en la puntuación con un peso que Gerencia cambia en Ajustes de la Zona (1.0 de fábrica, 0 = apagado),
+tanda 4): sube en la puntuación con un peso que Gerencia cambia en Ajustes del seguimiento (1.0 de fábrica, 0 = apagado),
 pero NUNCA pasa por encima de quien acaba de contestar ni de lo que ya manda la cola (a quien ya se le escribió y
 espera, al final). Reglas puras, el ajuste, el orden de la cola y lo que ven la pantalla, ``ver_caso`` y
 ``ficha_del_caso``."""

@@ -17,7 +17,7 @@ def fixture():
 
 
 def como_html(datos):
-    """El fixture con la forma del envios-dcasa.html (los tres bloques ``<script type="application/json">``)."""
+    """El fixture con la forma del envios.html (los tres bloques ``<script type="application/json">``)."""
     def bloque(ident, valor):
         texto = json.dumps(valor, ensure_ascii=False).replace('<', '\\u003c')
         return f'<script id="{ident}" type="application/json">{texto}</script>'
@@ -26,7 +26,7 @@ def como_html(datos):
             + bloque('lugares', datos['lugares']) + '<script>(() => {})();</script></body></html>')
 
 
-def importar(env, usuario, datos=None, formato='html', lugares=True, tarifa=True, nombre='envios-dcasa.html'):
+def importar(env, usuario, datos=None, formato='html', lugares=True, tarifa=True, nombre='envios.html'):
     """Carga el fixture (o ``datos``) con el asistente, como ``usuario`` (Gerencia)."""
     datos = fixture() if datos is None else datos
     contenido = como_html(datos) if formato == 'html' else json.dumps(datos, ensure_ascii=False)
@@ -51,7 +51,7 @@ class EnviosComun(TransactionCase):
                                    groups='base.group_portal')
 
     @classmethod
-    def importar(cls, datos=None, usuario=None, formato='html', lugares=True, tarifa=True, nombre='envios-dcasa.html'):
+    def importar(cls, datos=None, usuario=None, formato='html', lugares=True, tarifa=True, nombre='envios.html'):
         return importar(cls.env, usuario or cls.gerencia, datos=datos, formato=formato, lugares=lugares,
                         tarifa=tarifa, nombre=nombre)
 

@@ -49,7 +49,7 @@ class CasoReintento(models.Model):
 
     def _estado_de_seguimiento(self, chat, za, horario, ahora):
         """``(se_puede, por_qué_no, cuándo_sí)`` de un cliente al que ya se le escribió por el QR y no ha contestado: el
-        primer seguimiento a las 48 horas (o las de los Ajustes de la Zona), el segundo 72 horas después, y de ahí no
+        primer seguimiento a las 48 horas (o las de los Ajustes del seguimiento), el segundo 72 horas después, y de ahí no
         pasa (la dueña, 2026-12-10: «esperar 30 días es mucho para vender»). Lo mismo que exige el servidor al
         mandar (``_za_exigir_que_no_se_insista``): lo que aquí se dice que se puede, sale."""
         self.ensure_one()

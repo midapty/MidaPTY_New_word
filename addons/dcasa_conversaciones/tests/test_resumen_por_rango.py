@@ -481,7 +481,7 @@ class TestResumenPorRango(JuanCase):
         self.assertEqual((todo['facturado_asistente'], todo['facturado_total']), (390.0, 390.0))
 
     def test_la_zona_no_aparece_sin_su_modulo_o_sin_ser_gerencia(self):
-        """Sin la Zona de Ataque (o para quien no es de Gerencia): sin métrica y sin columna de la Zona."""
+        """Sin el Seguimiento de ventas (o para quien no es de Gerencia): sin métrica y sin columna de la Zona."""
         serie = self.panel.serie_por_dia('7_dias')
         self.assertFalse(serie['zona_visible'])
         self.assertNotIn('facturado_zona', [m['clave'] for m in serie['metricas']])

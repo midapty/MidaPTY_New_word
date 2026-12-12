@@ -161,6 +161,12 @@ class DcasaPortadaAjustes(models.Model):
 
     _sitio_unico = models.Constraint('unique(website_id)', 'Cada sitio tiene un solo juego de ajustes del carrusel.')
 
+    @api.depends('website_id')
+    def _compute_display_name(self):
+        """El título de la pestaña y de las migas: «Carrusel de la portada», no el nombre técnico del modelo."""
+        for ajustes in self:
+            ajustes.display_name = self.env._('Carrusel de la portada')
+
     @api.model
     def _dcasa_normalizar_segundos(self, valor):
         """Los segundos como número entre el mínimo y el máximo, o ``ValidationError`` en palabras sencillas.

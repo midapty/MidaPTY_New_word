@@ -17,6 +17,7 @@ import {
   withSecurityHeaders,
 } from "./routing";
 import { REINTENTO_SEGUNDOS, respuestaArrancando } from "./arranque";
+import { respuestaNoEncontrada } from "./paginas_error";
 import { type Cubeta, filtrarAutomatizados, type Limitador } from "./bots";
 import {
   cabeceraDeModo,
@@ -148,12 +149,12 @@ async function atender(request: Request, deps: EdgeDeps): Promise<Response> {
       return respuestaSalud(salud, tienda, deps.puertaEstado);
     }
     case "respaldo":
-      if (!deps.respaldo) return new Response("Not Found", { status: 404 });
+      if (!deps.respaldo) return respuestaNoEncontrada(request, deps.env);
       return manejarRespaldo(request, deps.respaldo);
     case "tienda_regenerar":
       return manejarRegenerarTienda(request, depsPaginas(deps));
     case "blocked":
-      return new Response("Not Found", { status: 404 });
+      return respuestaNoEncontrada(request, deps.env);
     case "redirect":
       return Response.redirect(decision.location, decision.status);
   }
@@ -174,7 +175,7 @@ async function atender(request: Request, deps: EdgeDeps): Promise<Response> {
       // La entrada es la página de login del equipo: Access ya pidió el PIN; aquí se verifica y se abre la puerta.
       // Si no abre, se dice por qué (Access en otra dirección, el AUD de otra aplicación…): nunca deja pasar.
       const paso = await intentarPuerta(request, config, jwt);
-      if (!paso) return withSecurityHeaders(respuestaNoExiste());
+      if (!paso) return withSecurityHeaders(respuestaNoExiste(request, deps.env));
       if ("rechazo" in paso) {
         return withSecurityHeaders(
           respuestaPuertaNoAbre(request, paso.rechazo, {
@@ -187,7 +188,7 @@ async function atender(request: Request, deps: EdgeDeps): Promise<Response> {
     } else {
       abierta = await leerCookie(request, config, ahora);
       if (modo === "1") {
-        if (!abierta && esPanel(rutaNormalizada)) return withSecurityHeaders(respuestaNoExiste());
+        if (!abierta && esPanel(rutaNormalizada)) return withSecurityHeaders(respuestaNoExiste(request, deps.env));
         if (esLoginPublicoDelPanel(request, rutaNormalizada)) {
           return withSecurityHeaders(new Response(null, { status: 302, headers: { Location: config.ruta, "Cache-Control": "no-store" } }));
         }
@@ -873,7 +874,7 @@ export async function manejarRespaldo(
   request: Request,
   deps: { token?: string; respaldar: () => Promise<ResultadoRespaldo> },
 ): Promise<Response> {
-  if (!deps.token || deps.token.length < LARGO_MINIMO_TOKEN) return new Response("Not Found", { status: 404 });
+  if (!deps.token || deps.token.length < LARGO_MINIMO_TOKEN) return respuestaNoEncontrada(request);
   if (request.method !== "POST") {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST" } });
   }
@@ -898,7 +899,7 @@ export async function manejarRespaldo(
  * invalidar, 503: Odoo reintenta.
  */
 export async function manejarRegenerarTienda(request: Request, paginas: DepsPaginas | null): Promise<Response> {
-  if (!paginas) return new Response("Not Found", { status: 404 });
+  if (!paginas) return respuestaNoEncontrada(request);
   if (request.method !== "POST") {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST" } });
   }

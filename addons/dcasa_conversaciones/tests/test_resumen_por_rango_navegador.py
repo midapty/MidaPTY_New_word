@@ -47,7 +47,7 @@ class TestResumenPorRangoEnElNavegador(PanelUiCase):
 
     // Las métricas: una por vez y con su título; la Zona no aparece (no es de Gerencia).
     const metricas = [...document.querySelectorAll(".o_dcj_r_metrica")].map((b) => b.textContent.trim());
-    if (metricas.includes("Facturado por la Zona")) { throw new Error("la Zona de Ataque es solo de Gerencia"); }
+    if (metricas.includes("Facturado por la Zona")) { throw new Error("el Seguimiento de ventas es solo de Gerencia"); }
     for (const nombre of ["Clientes únicos", "Resueltas sin una persona", "Facturado por el asistente", "Total facturado", "Mensajes"]) {
         [...document.querySelectorAll(".o_dcj_r_metrica")].find((b) => b.textContent.trim() === nombre).click();
         await esperar(() => document.querySelector(".o_dcj_r_grafico_titulo").textContent === nombre + " por día", "el título «" + nombre + "»");

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Envíos › Choferes: las fichas de quienes entran a /choferes con su celular y un PIN (sin usuario de Odoo).
-         Alta, PIN, desbloqueo y suspensión: Gerencia y administradores. La persona de la Zona de Ataque solo mira. -->
+         Alta, PIN, desbloqueo y suspensión: Gerencia y administradores. La persona del Seguimiento de ventas solo mira. -->
 
     <record id="vista_chofer_lista" model="ir.ui.view">
         <field name="name">dcasa.chofer.lista</field>

@@ -183,7 +183,7 @@ describe("cuándo NO se envía (y qué se le dice a Odoo)", () => {
     await m.pasar(5 * 3600_000);
     const g = m.guion([{ texto: SEGUIMIENTO_1 }]);
     const r = await pedir(m, ultimo);
-    expect(r).toMatchObject({ ok: true, resultado: "pospuesto", motivo: expect.stringMatching(/apagados.*Zona/) });
+    expect(r).toMatchObject({ ok: true, resultado: "pospuesto", motivo: expect.stringMatching(/apagados.*Seguimiento de ventas/) });
     expect(g.doGenerateCalls.length).toBe(0);
     expect(m.odoo.hechos).toHaveLength(0);
     expect(m.canal.textos.filter((t) => t === SEGUIMIENTO_1)).toHaveLength(0);

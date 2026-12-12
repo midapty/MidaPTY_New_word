@@ -2,7 +2,7 @@
 
 Cuando un caso que le tocó a una persona de la Zona lleva más de N horas sin que la persona (o su agente de IA) haga
 nada con él, la Zona le avisa UNA sola vez por caso, como los demás avisos de la Zona: una tarea en Odoo («Mis
-actividades») y, si tiene su Telegram vinculado, un mensaje. N sale de los Ajustes de la Zona
+actividades») y, si tiene su Telegram vinculado, un mensaje. N sale de los Ajustes del seguimiento
 (``horas_alerta_sin_atender``: 24 de fábrica, 0 = apagado).
 
 Qué cuenta como «hacer algo»: cualquier asiento del libro que salga de la pantalla o del MCP (tomar, escribir,
@@ -113,7 +113,7 @@ class ZaCasoAlerta(models.Model):
                     return 0
                 return self._za_alertar_sin_atender(ahora)
         except Exception:   # noqa: BLE001 — la alerta es un extra
-            _logger.warning('Zona de Ataque: no se pudo revisar la alerta de casos sin atender.', exc_info=True)
+            _logger.warning('Seguimiento de ventas: no se pudo revisar la alerta de casos sin atender.', exc_info=True)
             return 0
 
     @api.private
@@ -148,7 +148,7 @@ class ZaCasoAlerta(models.Model):
                     caso._za_avisar_que_esta_sin_atender(persona, horas, ahora)
                 avisados.setdefault(persona, []).append(caso)
             except Exception:   # noqa: BLE001 — un caso raro no deja a los demás sin avisar
-                _logger.warning('Zona de Ataque: no se pudo avisar del caso %s sin atender.', caso.id, exc_info=True)
+                _logger.warning('Seguimiento de ventas: no se pudo avisar del caso %s sin atender.', caso.id, exc_info=True)
         for persona, casos in avisados.items():
             self._za_telegram_sin_atender(persona, casos, horas)
         return sum(len(casos) for casos in avisados.values())
@@ -163,8 +163,8 @@ class ZaCasoAlerta(models.Model):
             'mail.mail_activity_data_todo', persona,
             self.env._('Atender a %(cliente)s: lleva más de %(horas)s h sin atender', cliente=cliente,
                        horas=f'{horas:g}'),
-            self.env._('Nadie ha hecho nada con este caso en más de %(horas)s horas.%(espera)s Ábrelo en CRM › Zona de '
-                       'Ataque.', horas=f'{horas:g}', espera=espera),
+            self.env._('Nadie ha hecho nada con este caso en más de %(horas)s horas.%(espera)s Ábrelo en CRM › Seguimiento de '
+                       'ventas.', horas=f'{horas:g}', espera=espera),
             ahora.date())
         self.env['dcasa.za.evento']._anotar(
             self, 'nota', 'sistema',
@@ -185,10 +185,10 @@ class ZaCasoAlerta(models.Model):
         lineas = [f'• {nombre}' for nombre in nombres[:MAX_NOMBRES_EN_TELEGRAM]]
         if len(nombres) > MAX_NOMBRES_EN_TELEGRAM:
             lineas.append(self.env._('… y %s más.', len(nombres) - MAX_NOMBRES_EN_TELEGRAM))
-        texto = '\n'.join([encabezado, *lineas, self.env._('Ábrelos en CRM › Zona de Ataque.')])
+        texto = '\n'.join([encabezado, *lineas, self.env._('Ábrelos en CRM › Seguimiento de ventas.')])
         try:
             with self.env.cr.savepoint():
                 return self.env['dcasa.conversacion']._avisar_por_telegram(texto, usuarios=persona)
         except Exception:   # noqa: BLE001 — el aviso es un extra
-            _logger.warning('Zona de Ataque: no se pudo mandar el Telegram de casos sin atender.', exc_info=True)
+            _logger.warning('Seguimiento de ventas: no se pudo mandar el Telegram de casos sin atender.', exc_info=True)
             return 0

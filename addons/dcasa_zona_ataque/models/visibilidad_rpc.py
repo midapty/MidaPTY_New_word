@@ -314,7 +314,7 @@ class CrmLeadVisibilidad(models.Model):
 
 class PanelJuanSinLaZona(models.AbstractModel):
     """Revisión de permisos B8: el Resumen de Juan (que ven las vendedoras) no cuenta los mensajes que la Zona escondió;
-    su trabajo se mide en la pantalla de Resultados de la Zona."""
+    su trabajo se mide en la pantalla de Resultados del seguimiento."""
     _inherit = 'dcasa.juan.panel'
 
     @api.model

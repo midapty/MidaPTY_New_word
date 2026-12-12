@@ -42,5 +42,5 @@ class WebsiteZona(models.Model):
             if codigo and self.env['dcasa.za.caso']._por_codigo(codigo):
                 carrito.sudo()._za_escribir_medicion(dcasa_za_codigo=codigo_normal(codigo))
         except Exception:   # noqa: BLE001 — la medición nunca impide abrir un carrito
-            _logger.exception('Zona de Ataque: no se pudo anotar el código del enlace en el carrito.')
+            _logger.exception('Seguimiento de ventas: no se pudo anotar el código del enlace en el carrito.')
         return carrito

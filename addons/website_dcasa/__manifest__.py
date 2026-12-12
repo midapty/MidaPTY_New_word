@@ -70,6 +70,8 @@ Todo el contenido de las páginas es editable con el constructor de Odoo
         'data/black_weekend_data.xml',
         'data/ir_cron_data.xml',
         'data/portada_data.xml',
+        'data/titulos_es_data.xml',
+        'views/errores_templates.xml',
     ],
     'assets': {
         'web._assets_primary_variables': [

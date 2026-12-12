@@ -1,4 +1,4 @@
-"""Lo común de las pruebas de la Zona de Ataque: las personas, el QR conectado, la guardia de salida simulada y los
+"""Lo común de las pruebas del Seguimiento de ventas: las personas, el QR conectado, la guardia de salida simulada y los
 clientes.
 
 Sin reloj propio: cada prueba congela el reloj (``freeze_time``). El puente real NO está conectado: todo se prueba con
@@ -36,18 +36,18 @@ class ZaCase(SofiaQrCase):
     La espera de 48 y 72 horas entre un seguimiento y el siguiente (pedido de la dueña, 2026-12-10) está APAGADA aquí:
     casi todas las pruebas mandan dos mensajes seguidos para probar otra cosa (la pausa de Juan, un freno, la firma, el
     dinero) y no tratan de la espera. La clase que sí trata de ella pone ``CON_ESPERA_DE_SEGUIMIENTO = True``, y una
-    prueba suelta usa ``with self.con_la_espera_de_fabrica():``. Un valor puesto en los Ajustes de la Zona
+    prueba suelta usa ``with self.con_la_espera_de_fabrica():``. Un valor puesto en los Ajustes del seguimiento
     (``horas_seguimiento_1/2``) manda siempre, tampoco aquí se toca.
     """
 
     CON_ESPERA_DE_SEGUIMIENTO = False
-    # «Escribir sin esperas ni topes de insistencia» (Ajustes de la Zona, 2026-12-11) viene ENCENDIDO de fábrica, y
+    # «Escribir sin esperas ni topes de insistencia» (Ajustes del seguimiento, 2026-12-11) viene ENCENDIDO de fábrica, y
     # encendido quita justo las reglas que muchas pruebas de aquí ejercitan (el tope de tres, la espera, el «un solo
     # intento»): por eso se APAGA en la preparación de cada prueba (las reglas de antes, intactas). Las clases de
     # ``test_escribir_sin_esperas`` ponen ``True`` para probarlo encendido, o ``None`` para dejar el valor tal como lo
     # instala el módulo.
     ESCRIBIR_SIN_ESPERAS = False
-    # «Firmar con el nombre del usuario que atiende el caso» (Ajustes de la Zona, 2026-12-11) viene ENCENDIDO de
+    # «Firmar con el nombre del usuario que atiende el caso» (Ajustes del seguimiento, 2026-12-11) viene ENCENDIDO de
     # fábrica; casi todas las pruebas de aquí fijan la firma de antes (la vendedora original: «Hillary Gómez» → «soy
     # Hillary»), así que se APAGA en la preparación de cada prueba. ``test_firma_por_usuario`` pone ``True`` para
     # probar la regla nueva (o ``None`` para dejar el valor tal como lo instala el módulo).
@@ -101,7 +101,7 @@ class ZaCase(SofiaQrCase):
         self.worker.side_effect = lambda *a, **k: respuesta_http({'ok': True, 'id_mensaje': f'wamid.za.{next(ids)}'})
 
     def _apagar_la_espera_de_seguimiento(self):
-        """Las horas de fábrica de la espera quedan en cero (con los Ajustes de la Zona vacíos): no hay mínimo entre un
+        """Las horas de fábrica de la espera quedan en cero (con los Ajustes del seguimiento vacíos): no hay mínimo entre un
         mensaje y el siguiente. ``HORAS_ESPERANDO_RESPUESTA`` (qué hay en la cola «Ya escritos») no se toca."""
         for nombre in ('HORAS_DEL_PRIMER_SEGUIMIENTO', 'HORAS_DEL_SEGUNDO_SEGUIMIENTO'):
             parche = patch.object(R, nombre, 0)

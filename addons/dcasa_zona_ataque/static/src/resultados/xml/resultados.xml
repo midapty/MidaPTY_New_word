@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
-    <!-- Resultados de la Zona de Ataque (Gerencia): los tres números estrella arriba, la tienda antes y con la Zona, el embudo,
+    <!-- Resultados del Seguimiento de ventas (Gerencia): los tres números estrella arriba, la tienda antes y con la Zona, el embudo,
          las ventas con su ruta, el esfuerzo y la comisión. Primero el celular: una columna, todo a un toque. -->
     <t t-name="dcasa_zona_ataque.Resultados">
         <div class="o_action o_zr">
             <header class="o_zr_cabeza">
                 <div class="o_zr_titulo">
                     <span class="o_zr_marca" aria-hidden="true"/>
-                    <h1>Resultados de la Zona</h1>
-                    <p class="o_zr_lema">Lo que vendió la Zona de Ataque y cuánto se nota en la tienda. Elige el periodo.</p>
+                    <h1>Resultados del seguimiento</h1>
+                    <p class="o_zr_lema">Lo que vendió el Seguimiento de ventas y cuánto se nota en la tienda. Elige el periodo.</p>
                 </div>
                 <button type="button" class="o_zr_actualizar" t-on-click="cargar" t-att-disabled="state.cargando"
                         t-att-aria-busy="state.cargando ? 'true' : 'false'">

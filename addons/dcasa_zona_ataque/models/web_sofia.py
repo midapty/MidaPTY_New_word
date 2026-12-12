@@ -57,15 +57,15 @@ class SofiaZonaWeb(models.AbstractModel):
                 if Param.get_param(clave) == hoy:
                     continue
                 cuantos = len(nuevos.filtered(lambda c, persona=persona: c.persona_id == persona))
-                texto = self.env._('📥 Sofía pasó %(cuantos)s a tu cola de la Zona de Ataque. Míralos en CRM › Zona de '
-                                   'Ataque.', cuantos=self.env._('1 cliente') if cuantos == 1 else self.env._(
+                texto = self.env._('📥 Sofía pasó %(cuantos)s a tu cola del Seguimiento de ventas. Míralos en CRM › Seguimiento de '
+                                   'ventas.', cuantos=self.env._('1 cliente') if cuantos == 1 else self.env._(
                                        '%s clientes', cuantos))
                 if Caso._za_avisar_a(persona, texto):
                     Param.set_param(clave, hoy)
         except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:
             raise
         except Exception:   # noqa: BLE001 — el aviso es un extra
-            _logger.warning('Zona de Ataque: no se pudo avisar de los clientes que Sofía pasó.', exc_info=True)
+            _logger.warning('Seguimiento de ventas: no se pudo avisar de los clientes que Sofía pasó.', exc_info=True)
 
     # ------------------------------------------------------------------
     # Quiénes podrían pasar
@@ -91,7 +91,7 @@ class SofiaZonaWeb(models.AbstractModel):
                 with self.env.cr.savepoint():
                     pasados += 1 if self._za_resolver_web(fila, ctx, ajustes_za) else 0
             except Exception:   # noqa: BLE001 — lo de un cliente nunca tumba la revisión
-                _logger.exception('Zona de Ataque: no pude decidir qué hacer con %s', fila['clave'])
+                _logger.exception('Seguimiento de ventas: no pude decidir qué hacer con %s', fila['clave'])
                 ctx['omitidas']['errores'] = ctx['omitidas'].get('errores', 0) + 1
             if pasados >= MAX_PASES_POR_REVISION:
                 ctx['omitidas']['pasar_za_web'] = len(candidatos) - i - 1
@@ -224,7 +224,7 @@ class SofiaZonaWeb(models.AbstractModel):
         Propuesta = self.env['dcasa.sofia.propuesta'].sudo()
         if decision == R.DESCARTAR:
             Propuesta.create({**base, 'partner_id': partner.id or False, 'estado': 'descartada',
-                              'titulo': self.env._('No pasa a la Zona de Ataque'), 'motivo': por_que,
+                              'titulo': self.env._('No pasa al Seguimiento de ventas'), 'motivo': por_que,
                               'resultado': self.env._('Sofía no lo pasó: %s', por_que)[:300],
                               'accion': 'descartar_za'})
             return False
@@ -236,8 +236,8 @@ class SofiaZonaWeb(models.AbstractModel):
             caso, 'nota', 'sofia', self.env._('Vino del sitio web sin chat: nunca escribió por WhatsApp.'), None)
         ctx['za_partners'].add(partner.id)
         Propuesta.create({**base, 'partner_id': partner.id, 'estado': 'aplicada',
-                          'titulo': self.env._('Pasó a la Zona de Ataque'), 'motivo': por_que,
-                          'resultado': self.env._('Sofía lo pasó a la Zona de Ataque (caso %s).', caso.id)[:300],
+                          'titulo': self.env._('Pasó al Seguimiento de ventas'), 'motivo': por_que,
+                          'resultado': self.env._('Sofía lo pasó al Seguimiento de ventas (caso %s).', caso.id)[:300],
                           'accion': 'pasar_za'})
         return True
 

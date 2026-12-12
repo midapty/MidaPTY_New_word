@@ -119,7 +119,7 @@ class BrianPolitica(models.AbstractModel):
     @api.model
     def exige_persona(self, spec, argumentos):
         """PUNTO DE EXTENSIÓN. ¿Esta llamada de un AGENTE de IA la decide siempre una persona (queda por confirmar
-        aunque el agente no haya leído nada de un cliente)? De fábrica ninguna; la Zona de Ataque dice que descartar a
+        aunque el agente no haya leído nada de un cliente)? De fábrica ninguna; el Seguimiento de ventas dice que descartar a
         un cliente sí."""
         return False
 
@@ -127,7 +127,7 @@ class BrianPolitica(models.AbstractModel):
     @api.model
     def sin_permiso_aunque_haya_leido(self, spec, argumentos):
         """PUNTO DE EXTENSIÓN. ¿Esta llamada de un AGENTE de IA se hace SOLA aunque en este turno haya leído texto de un
-        cliente (que de otro modo pide el visto bueno de una persona)? De fábrica ninguna. La Zona de Ataque dice que sí
+        cliente (que de otro modo pide el visto bueno de una persona)? De fábrica ninguna. El Seguimiento de ventas dice que sí
         para descartar a un cliente con un motivo claro (decisión de la dueña, 2026-12-10); ``exige_persona`` manda
         sobre esto: si una llamada exige persona, pide el permiso aunque aquí diga que sí."""
         return False
@@ -138,7 +138,7 @@ class BrianPolitica(models.AbstractModel):
         """Lo que se muestra cuando una acción de construcción espera el visto bueno de una persona: el ``resumen`` de
         la acción y el porqué de la pregunta. Con un archivo en el mensaje, o texto de clientes leído hace un momento.
         Cuando la pide un agente de IA va en su voz (no en la de Brian: «acabo de leer»); una herramienta que arma su
-        propio texto completo (la Zona de Ataque) sobrescribe esto."""
+        propio texto completo (el Seguimiento de ventas) sobrescribe esto."""
         if por_adjuntos:
             return resumen + ('\n(Te lo pregunto porque en este mensaje hay un archivo o una foto: lo que sale de un '
                               'adjunto no se aplica sin tu visto bueno.)')

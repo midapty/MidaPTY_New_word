@@ -63,12 +63,12 @@ export class RegistroDelTurno {
    */
   readonly frases: string[] = [];
   /**
-   * Modo Zona de Ataque (docs/ZONA_DE_ATAQUE.md): las unidades que una herramienta de existencias devolvió en este turno. Solo con ellas
+   * Modo Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md): las unidades que una herramienta de existencias devolvió en este turno. Solo con ellas
    * puede Juan decir «quedan 2»; la guardia de salida (`ContextoRevision.zona.existenciasReales`) quita cualquier otro número.
    */
   readonly existenciasReales = new Set<number>();
   /**
-   * Zona de Ataque: los teléfonos y cuentas que dijeron las herramientas en este turno (sus cifras, normalizadas): los únicos que Juan puede decir
+   * Seguimiento de ventas: los teléfonos y cuentas que dijeron las herramientas en este turno (sus cifras, normalizadas): los únicos que Juan puede decir
    * (el WhatsApp de la tienda de `horario_y_tienda`, por ejemplo). Cualquier otro número de teléfono o de cuenta se quita.
    */
   readonly datosDeContacto = new Set<string>();
@@ -281,7 +281,7 @@ export function procesarResultado(
   for (const [k, v] of Object.entries(valor)) {
     // El modelo nunca ve un número de existencias, aunque Odoo lo mande por error.
     if (CLAVES_DE_EXISTENCIAS.test(k) && (typeof v === "number" || (typeof v === "string" && /^\s*\d+([.,]\d+)?\s*$/.test(v)))) {
-      // …salvo en un chat de la Zona de Ataque: ahí la urgencia («quedan 2») sale de lo que dijo la herramienta de existencias.
+      // …salvo en un chat del Seguimiento de ventas: ahí la urgencia («quedan 2») sale de lo que dijo la herramienta de existencias.
       if (reg.opciones.existenciasReales && CLAVES_DE_UNIDADES_REALES.test(k)) {
         const n = typeof v === "number" ? v : Number(v.trim().replace(",", "."));
         if (Number.isInteger(n) && n >= 0 && n <= 100_000) unidades.push(n);

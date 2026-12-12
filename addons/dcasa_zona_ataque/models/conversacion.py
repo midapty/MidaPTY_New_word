@@ -1,4 +1,4 @@
-"""Las conversaciones de la Zona de Ataque (docs/ZONA_DE_ATAQUE.md, «Traspasos»).
+"""Las conversaciones del Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md, «Traspasos»).
 
 Una conversación está «en la Zona» cuando pertenece a un caso ABIERTO: el chat del QR de ese cliente
 (``dcasa_za_oculta``)
@@ -43,7 +43,7 @@ CLAVE_PROGRAMAR = 'dcasa_za_programar'
 SIN_TOPE = 10 ** 6
 MOTIVO_ZONA = 'zona'
 if MOTIVO_ZONA not in dict(MOTIVOS):   # el motivo del libro de primeros mensajes para lo que escribe la Zona
-    MOTIVOS.append((MOTIVO_ZONA, 'Zona de Ataque'))
+    MOTIVOS.append((MOTIVO_ZONA, 'Seguimiento de ventas'))
 
 
 CAMPOS_DE_AJUSTES_QUE_SE_COPIAN = (
@@ -70,7 +70,7 @@ class ProgramadoPor:
 class DcasaPrimerContacto(models.Model):
     _inherit = 'dcasa.primer.contacto'
 
-    motivo = fields.Selection(selection_add=[(MOTIVO_ZONA, 'Zona de Ataque')], ondelete={MOTIVO_ZONA: 'set null'})
+    motivo = fields.Selection(selection_add=[(MOTIVO_ZONA, 'Seguimiento de ventas')], ondelete={MOTIVO_ZONA: 'set null'})
 
 
 class DcasaConversacion(models.Model):
@@ -125,7 +125,7 @@ class DcasaConversacion(models.Model):
             with self.env.cr.savepoint():
                 return hacer()
         except Exception:   # noqa: BLE001
-            _logger.exception('Zona de Ataque: falló «%s» en la conversación %s', que, self.id)
+            _logger.exception('Seguimiento de ventas: falló «%s» en la conversación %s', que, self.id)
             return None
 
     # ------------------------------------------------------------------
@@ -252,7 +252,7 @@ class DcasaConversacion(models.Model):
         ahora = ahora or fields.Datetime.now()
         ajustes = ajustes or self.env['dcasa.juan.ajustes'].obtener()
         if self.env['dcasa.za.ajustes'].obtener().pausada:
-            return 'la Zona de Ataque está pausada'
+            return 'el Seguimiento de ventas está pausada'
         if not ajustes.canal_activo(self.canal):
             return 'el asistente está apagado'
         if ajustes.seguimiento_maximo <= 0:
@@ -360,7 +360,7 @@ class DcasaConversacion(models.Model):
             Evento._anotar(caso, 'respuesta', 'sistema', self.env._('El cliente contestó por el QR.'), None,
                            datos={'mensaje_id': mensaje.id})
             self._za_avisar_a_la_persona(self.env._(
-                '💬 %(cliente)s te contestó por el WhatsApp de seguimiento. Ábrelo en CRM › Zona de Ataque.',
+                '💬 %(cliente)s te contestó por el WhatsApp de seguimiento. Ábrelo en CRM › Seguimiento de ventas.',
                 cliente=caso.partner_id.display_name), caso)
         elif self == caso.conversacion_oficial_id.sudo() and mensaje.ts and mensaje.ts > caso.pasado_en:
             caso.sudo().write({'volvio_oficial_en': mensaje.ts})
@@ -370,7 +370,7 @@ class DcasaConversacion(models.Model):
 
     def _texto_espera(self, minutos, para_quien_lo_tiene):
         """«Un cliente te espera» en un chat de la Zona: no se «atiende» con un botón de las vendedoras; se abre desde
-        la Zona de Ataque."""
+        el Seguimiento de ventas."""
         if not (self.sudo().dcasa_za_caso_id and self._za_chat_qr()):
             return super()._texto_espera(minutos, para_quien_lo_tiene)
         cliente, cuanto = self._aviso_cliente(), self._cuanto_tiempo(minutos)
@@ -379,14 +379,14 @@ class DcasaConversacion(models.Model):
                 self.env._('⏰ Un cliente te espera'),
                 self.env._('%(cliente)s te escribe por el WhatsApp de seguimiento y lleva %(cuanto)s sin respuesta.',
                            cliente=cliente, cuanto=cuanto),
-                self.env._('Ábrelo en CRM › Zona de Ataque para contestarle.'))
+                self.env._('Ábrelo en CRM › Seguimiento de ventas para contestarle.'))
         atiende = self.sudo().asignada_a
         return armar(
             self.env._('⏰ Un cliente espera respuesta'),
             self.env._('%(cliente)s escribe por el WhatsApp de seguimiento y lleva %(cuanto)s sin respuesta.',
                        cliente=cliente, cuanto=cuanto),
             self.env._('Lo atiende %s.', atiende.name) if atiende else self.env._('Nadie lo tiene todavía.'),
-            self.env._('Ábrelo en CRM › Zona de Ataque si lo vas a contestar tú.'))
+            self.env._('Ábrelo en CRM › Seguimiento de ventas si lo vas a contestar tú.'))
 
     def _za_avisar_a_la_persona(self, texto, caso=None):
         """Un aviso corto por Telegram a la persona de la Zona de ese caso (nunca a una vendedora)."""
@@ -435,7 +435,7 @@ class DcasaConversacion(models.Model):
             # Zona. La propuesta de Sofía que aprueba la persona de la Zona (su cola «ataque») sí sale, con sus frenos.
             # Se dice ANTES de tocar nada (ni conversación ni asiento del libro a medias).
             raise UserError(self.env._(
-                '%s es cliente de la Zona de Ataque: se le escribe desde CRM › Zona de Ataque, no desde aquí.',
+                '%s es cliente del Seguimiento de ventas: se le escribe desde CRM › Seguimiento de ventas, no desde aquí.',
                 partner.sudo().display_name))
         if caso and motivo == 'factura':
             return self._za_factura_por_el_qr(caso, partner, texto, origen, adjuntos, resumen, tomar_de, base_legal)
@@ -444,7 +444,7 @@ class DcasaConversacion(models.Model):
                                                 resumen=resumen, tomar_de=tomar_de, base_legal=base_legal)
         za = self.env['dcasa.za.ajustes'].obtener()
         if za.pausada:
-            raise UserError(self.env._('La Zona de Ataque está pausada (botón rojo): nada se envía hasta que Gerencia '
+            raise UserError(self.env._('El Seguimiento de ventas está pausada (botón rojo): nada se envía hasta que Gerencia '
                                        'la reanude.'))
         if caso._volvio_por_el_oficial():
             raise UserError(self.env._(
@@ -505,10 +505,10 @@ class DcasaConversacion(models.Model):
         usuario = self.env.user
         if not (es_gerencia(usuario) or es_persona(usuario) or es_agente(usuario) or caso.sudo().entrega_id == usuario):
             raise AccessError(self.env._(
-                'Este cliente es de la Zona de Ataque: su factura la manda la persona de la Zona o la vendedora de su '
+                'Este cliente es del Seguimiento de ventas: su factura la manda la persona de la Zona o la vendedora de su '
                 'entrega.'))
         if self.env['dcasa.za.ajustes'].obtener().pausada:
-            raise UserError(self.env._('La Zona de Ataque está pausada (botón rojo): nada se envía hasta que Gerencia '
+            raise UserError(self.env._('El Seguimiento de ventas está pausada (botón rojo): nada se envía hasta que Gerencia '
                                        'la reanude.'))
         chat = caso.sudo().conversacion_id
         repetido = self.env['dcasa.za.caso']._za_ya_salio(chat, (texto or '').strip(), usuario) if chat else None
@@ -554,7 +554,7 @@ class DcasaConversacion(models.Model):
         """Un primer mensaje programado de la Zona no sale si la Zona se pausó o el caso ya se cerró."""
         if asiento.motivo in (MOTIVO_ZONA, 'seguir_qr'):
             if self.env['dcasa.za.ajustes'].obtener().pausada and self._za_hay_caso_de_la_zona():
-                return self.env._('la Zona de Ataque está pausada')
+                return self.env._('el Seguimiento de ventas está pausada')
             if asiento.motivo == MOTIVO_ZONA and not self._za_caso_del_cliente(asiento.partner_id):
                 return self.env._('el caso de la Zona ya se cerró')
         return super()._dcasa_por_que_ya_no_sale(asiento)
@@ -705,10 +705,10 @@ class DcasaConversacion(models.Model):
         if es_persona(usuario) or es_agente(usuario):
             if conv == caso.conversacion_oficial_id:
                 raise AccessError(self.env._(
-                    'La Zona de Ataque no escribe en el WhatsApp oficial: ese chat es de Juan y de las vendedoras. '
-                    'Escríbele por el QR desde la Zona de Ataque.'))
+                    'El Seguimiento de ventas no escribe en el WhatsApp oficial: ese chat es de Juan y de las vendedoras. '
+                    'Escríbele por el QR desde el Seguimiento de ventas.'))
             raise AccessError(self.env._(
-                'Los chats de la Zona se escriben desde la pantalla de la Zona de Ataque, donde están los frenos '
+                'Los chats de la Zona se escriben desde la pantalla del Seguimiento de ventas, donde están los frenos '
                 '(botón rojo, guardia de salida, candado de turno).'))
         raise AccessError(self.env._('Este chat quedó en solo lectura.'))
 
@@ -834,7 +834,7 @@ class DcasaConversacion(models.Model):
             conv.with_context(mail_activity_quick_update=True).activity_schedule(
                 'mail.mail_activity_data_todo', summary=resumen[:200], note=(motivo or '')[:1000] or False,
                 user_id=persona.id)
-        donde = self.env._('Ábrelo en CRM › Zona de Ataque.') if por_el_qr else self.env._(
+        donde = self.env._('Ábrelo en CRM › Seguimiento de ventas.') if por_el_qr else self.env._(
             'Lo pidió por el WhatsApp oficial y la Zona no escribe ahí: llámalo, o espera a que se cierre la ventana '
             'de 24 horas para escribirle por el QR.')
         self._avisar_por_telegram(

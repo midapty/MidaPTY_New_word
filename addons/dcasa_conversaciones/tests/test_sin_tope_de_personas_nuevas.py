@@ -1,4 +1,4 @@
-"""«Primeros mensajes por día» = 0 es SIN TOPE (Zona de Ataque, docs/ZONA_DE_ATAQUE.md contrato C4).
+"""«Primeros mensajes por día» = 0 es SIN TOPE (Seguimiento de ventas, docs/ZONA_DE_ATAQUE.md contrato C4).
 
 Con 0 el tope del día no difiere ningún primer mensaje (ni calcula «cuándo sale» por él); con un valor positivo todo
 sigue como antes. Los demás frenos (minutos entre uno y otro, un solo intento, «No contactar») no cambian. Y si el

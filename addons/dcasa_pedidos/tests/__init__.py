@@ -11,3 +11,4 @@ from . import test_concurrencia_real
 from . import test_linea_tiempo
 from . import test_navegador
 from . import test_salida_devuelto
+from . import test_consultas_lista

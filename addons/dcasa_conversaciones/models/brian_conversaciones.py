@@ -34,7 +34,7 @@ Los frenos de ``responder_conversacion`` están en el servidor y son los de siem
 Queda dicho a quién se le atribuye: el autor es el usuario dueño de la llave, el mensaje queda marcado
 (``dcasa_brian_ia``), la conversación lleva una línea de aviso y todo está en ``brian.accion``.
 
-PUNTO DE EXTENSIÓN para el módulo de la Zona de Ataque (sin copiar código): ``_brian_conv_permitida``. Se sobrescribe
+PUNTO DE EXTENSIÓN para el módulo del Seguimiento de ventas (sin copiar código): ``_brian_conv_permitida``. Se sobrescribe
 con ``_inherit = 'brian.herramientas'`` para que el perfil «agente de la Zona» solo toque su cola y solo el QR.
 """
 import re
@@ -188,14 +188,14 @@ class BrianHerramientasConversacionesAgentes(models.AbstractModel):
         agente) si no.
 
         De fábrica todo es ``True``: Gerencia y administración leen y contestan todas las conversaciones. El módulo de
-        la Zona de Ataque lo sobrescribe (``_inherit = 'brian.herramientas'``) para el perfil «agente de la Zona»::
+        el Seguimiento de ventas lo sobrescribe (``_inherit = 'brian.herramientas'``) para el perfil «agente de la Zona»::
 
             def _brian_conv_permitida(self, usuario, conversacion, accion):
                 if usuario.has_group('dcasa_zona_ataque.group_za_agente'):
                     if conversacion.canal != 'whatsapp_qr' or not caso_abierto(conversacion):
-                        return 'Solo la cola de la Zona de Ataque, por el WhatsApp de seguimiento.'
+                        return 'Solo la cola del Seguimiento de ventas, por el WhatsApp de seguimiento.'
                     if zona_pausada():
-                        return 'La Zona de Ataque está pausada.'
+                        return 'El Seguimiento de ventas está pausada.'
                 return super()._brian_conv_permitida(usuario, conversacion, accion)
 
         Para que ese agente (sin Gerencia) vea las tres herramientas, el módulo también sobrescribe

@@ -1,5 +1,5 @@
 /**
- * Resultados de la Zona de Ataque — la pantalla de Gerencia (CRM › Zona de Ataque › Resultados).
+ * Resultados del Seguimiento de ventas — la pantalla de Gerencia (CRM › Seguimiento de ventas › Resultados).
  *
  * Todo lo decide el servidor (``dcasa.za.caso.za_resultados``: solo Gerencia y administración); aquí solo se elige el periodo
  * y el filtro de ventas, se muestran las cifras y se anota un pago. Los tres números estrella arriba (dólares vendidos, tasa

@@ -1,5 +1,5 @@
 /**
- * «Armar combo cama + colchón» (mecanismo de combos).
+ * «Armar combo» (mecanismo de combos).
  *
  * Panel que se abre encima de la cotización: escoges la cama (buscador con foto, medida, precio y existencia) y te
  * muestra los colchones de su medida con existencia, con su precio normal, su precio en combo y el ahorro. Un toque y

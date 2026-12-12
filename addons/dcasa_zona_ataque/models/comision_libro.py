@@ -28,7 +28,7 @@ CON_MOTIVO = ('reverso', 'ajuste', 'pago')
 
 class ZaComisionMovimiento(models.Model):
     _name = 'dcasa.za.comision.movimiento'
-    _description = 'Libro de la comisión de la Zona de Ataque'
+    _description = 'Libro de la comisión del Seguimiento de ventas'
     _order = 'ocurrido_en desc, id desc'
     _rec_name = 'motivo'
 

@@ -23,7 +23,7 @@
 //     motivo. Las reglas de marca no se relajan: lo que no pasa no sale.
 //   · Cada pedido deja UNA línea de diagnóstico (`[juan] sugerir {...}`): causa, tiempos y modelos; nunca textos ni teléfonos.
 //
-// Zona de Ataque (2026-12-06, docs/ZONA_DE_ATAQUE.md, contrato C2). Dos ampliaciones, las dos opcionales (sin ellas, todo es como arriba):
+// Seguimiento de ventas (2026-12-06, docs/ZONA_DE_ATAQUE.md, contrato C2). Dos ampliaciones, las dos opcionales (sin ellas, todo es como arriba):
 //   · `zona` (la llave del contrato C1, en el pedido o dentro de `estado`): el borrador sigue el modo Zona: voz de pana, persuasivo y de
 //     cierre, firmado con el nombre de la vendedora original, descuento solo hasta el tope, nunca confirma un pago, urgencia solo con lo que
 //     dijo una herramienta.
@@ -79,7 +79,7 @@ export interface PeticionSugerir {
   nombre: string;
   interes: string;
   etiquetas: string[];
-  /** La Zona de Ataque (la llave `zona` de Odoo, ya validada): `null` = el borrador de siempre. */
+  /** El Seguimiento de ventas (la llave `zona` de Odoo, ya validada): `null` = el borrador de siempre. */
   zona: ZonaEstado | null;
   /** `versiones: true`: tres versiones (suave, medio, directo) en una sola llamada. */
   versiones: boolean;
@@ -454,7 +454,7 @@ export async function sugerir(p: PeticionSugerir, d: DepsSugerir): Promise<{ sta
     nombreCliente: nombreSeguro(p.nombre),
     ahora,
     presentacionEnviada: true,
-    // Zona de Ataque: la firma, el saludo de la hora, si ya alguien se presentó y el tope de descuento de ESTA conversación.
+    // Seguimiento de ventas: la firma, el saludo de la hora, si ya alguien se presentó y el tope de descuento de ESTA conversación.
     ...(zona
       ? {
           zona: {
@@ -580,7 +580,7 @@ export async function sugerir(p: PeticionSugerir, d: DepsSugerir): Promise<{ sta
     textoDelPrompt: zona ? textoDeFugasDelBorradorZona(cfg) : promptParaFugas(cfg),
     escribePersona: true, // el borrador lo revisa, lo edita y lo envía una vendedora: ahí «soy vendedora» es cierto
     marca: marcaDe(cfg.nombre_publico),
-    // Zona de Ataque: tope de descuento, unidades que dijo la herramienta de existencias, nunca confirmar pagos ni inventar urgencia.
+    // Seguimiento de ventas: tope de descuento, unidades que dijo la herramienta de existencias, nunca confirmar pagos ni inventar urgencia.
     ...(zona
       ? {
           zona: {

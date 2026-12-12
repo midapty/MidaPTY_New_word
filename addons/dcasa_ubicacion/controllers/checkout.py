@@ -45,8 +45,8 @@ ORIGENES_WEB = ('gps', 'pin', 'busqueda')
 # El punto que ya tenía guardado (lo compartió por el chat o pegó un enlace de mapa): el checkout abre con él.
 ORIGENES_GUARDADOS = ('whatsapp', 'enlace')
 MISMO_PUNTO_GRADOS = 1e-6          # ≈ 10 cm: el mismo punto que está guardado
-FALTA_EL_PUNTO = 'Marque su casa en el mapa y toque «Sí, aquí es» (o elija «Escribir»).'
-FALTAN_INDICACIONES = 'Escriba el número de casa y las indicaciones para el motorizado.'
+FALTA_EL_PUNTO = 'Marca tu casa en el mapa y toca «Sí, aquí es» (o elige «Escribir»).'
+FALTAN_INDICACIONES = 'Escribe el número de casa y las indicaciones para el motorizado.'
 CAMPOS_CASA = ('dcasa_recibe', 'dcasa_tel_respaldo')
 SIN_PENDIENTE = {'dcasa_ubic_pend_lat': 0.0, 'dcasa_ubic_pend_lon': 0.0, 'dcasa_ubic_pend_precision': 0,
                  'dcasa_ubic_pend_referencia': False}

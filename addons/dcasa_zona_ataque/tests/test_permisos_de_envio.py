@@ -91,7 +91,7 @@ class TestLaFacturaPorElQrDeUnClienteDeLaZona(FrenosCase):
         chats = self.Conversacion.sudo().search_count([('canal', '=', 'whatsapp_qr')])
         asientos = Libro.search_count([])
         for usuario in (self.vendedora, self.persona):
-            with self.assertRaisesRegex(UserError, 'Zona de Ataque'):
+            with self.assertRaisesRegex(UserError, 'Seguimiento de ventas'):
                 self.Conversacion.with_user(usuario)._dcasa_iniciar_en_qr(partner, SALUDO, 'manual', origen=conv)
         self.assertEqual(self.Conversacion.sudo().search_count([('canal', '=', 'whatsapp_qr')]), chats,
                          'no quedó una conversación a medias')

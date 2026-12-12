@@ -170,8 +170,8 @@ class DcasaJuanAjustesCaidaQr(models.Model):
                 n=por_enviar, cada=MINUTOS_ENTRE_REINTENTOS, tope=MAX_INTENTOS * MINUTOS_ENTRE_REINTENTOS)
         return armar(
             self.env._('🔌 El WhatsApp de seguimiento se desconectó'),
-            self.env._('Lleva %(cuanto)s sin conexión: ahora no sale ningún mensaje por ese número (ni los de la Zona '
-                       'de Ataque, ni los programados).', cuanto=cuanto),
+            self.env._('Lleva %(cuanto)s sin conexión: ahora no sale ningún mensaje por ese número (ni los del Seguimiento '
+                       'de ventas, ni los programados).', cuanto=cuanto),
             self.env._('Lo que dice el puente: %s.', detalle) if detalle else '',
             pendientes,
             self._que_hacer_con_el_qr(detalle, bloqueado))
@@ -210,7 +210,7 @@ class DcasaJuanAjustesCaidaQr(models.Model):
 
     @api.private
     def _destinatarios_del_aviso_del_qr(self):
-        """Gerencia de ventas y las personas de la Zona de Ataque: los mismos que reciben el aviso de bloqueo."""
+        """Gerencia de ventas y las personas del Seguimiento de ventas: los mismos que reciben el aviso de bloqueo."""
         gerencia = self.env['dcasa.reparto']._gerencia_que_recibe_avisos()
         grupo = self.env.ref(GRUPO_PERSONA_DE_LA_ZONA, raise_if_not_found=False)
         personas = self.env['res.users'].sudo().search(

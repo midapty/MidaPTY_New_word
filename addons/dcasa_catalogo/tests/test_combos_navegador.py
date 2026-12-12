@@ -1,4 +1,4 @@
-"""«Armar combo cama + colchón» en un navegador de verdad, a tamaño celular y computadora: armar, cambiar el colchón y
+"""«Armar combo» en un navegador de verdad, a tamaño celular y computadora: armar, cambiar el colchón y
 quitar el combo, sin scroll de lado. Y la página que ve el cliente (el enlace de la cotización) dice «Combo»."""
 import re
 from html import unescape
@@ -180,7 +180,7 @@ class TestArmarComboEnElNavegador(HttpCase):
         respuesta = self.url_open(orden.get_portal_url())
         self.assertEqual(respuesta.status_code, 200)
         texto = ' '.join(unescape(re.sub(r'<[^>]+>', ' ', respuesta.text)).replace('\xa0', ' ').split())
-        self.assertEqual(texto.count('Combo cama + colchón'), 2, 'Las dos piezas')
-        self.assertIn('Descuento combo cama + colchón −$ 40.00', texto)
+        self.assertEqual(texto.count('Combo'), 2, 'Las dos piezas')
+        self.assertIn('Descuento del combo −$ 40.00', texto)
         self.assertIn('$ 300.00', texto, 'El colchón a su precio normal')
         self.assertNotIn('ahorras', texto)

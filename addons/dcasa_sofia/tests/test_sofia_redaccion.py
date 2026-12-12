@@ -323,7 +323,7 @@ class TestRedactarDeNuevoYLoQueSeVe(RedaccionCase):
             self.redactar(sin_mensaje)
         partner2, conv2, lead2 = self.cliente('Ana Pérez', '61007203', horas=5)
         de_la_zona = self.propuesta_de(partner2, conv2, lead2, cola='ataque')
-        with self.assertRaisesRegex(UserError, 'Zona de Ataque'):
+        with self.assertRaisesRegex(UserError, 'Seguimiento de ventas'):
             self.redactar(de_la_zona, self.gerente)
         self.assertEqual(self.pedidos_a_la_ia(), [])
 

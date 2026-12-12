@@ -62,6 +62,7 @@ La interfaz de trabajo de la tienda, hecha a medida:
         'views/reponer_views.xml',
         'views/login_templates.xml',
         'views/layout_templates.xml',
+        'views/accesibilidad_templates.xml',
         'views/marca_views.xml',
         'data/iconos_data.xml',
         'data/avisos_data.xml',

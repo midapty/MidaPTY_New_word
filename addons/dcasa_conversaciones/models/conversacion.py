@@ -619,14 +619,14 @@ class DcasaConversacion(models.Model):
 
     def _motivo_ajustes_sin_seguimiento(self, ajustes):
         """Lo que los Ajustes de Juan apagan: el canal, el seguimiento entero (máximo 0) o los seguimientos automáticos
-        de Juan (los hace la Zona de Ataque, salvo que la Zona no pueda atender: ver ``_seguimiento_juan_efectivo``)."""
+        de Juan (los hace el Seguimiento de ventas, salvo que la Zona no pueda atender: ver ``_seguimiento_juan_efectivo``)."""
         self.ensure_one()
         if not ajustes.canal_activo(self.canal):
             return 'el asistente está apagado'
         if ajustes.seguimiento_maximo <= 0:
             return 'el seguimiento está apagado'
         if not ajustes._seguimiento_juan_efectivo():
-            return 'Juan ya no hace seguimientos: los hace la Zona de Ataque'
+            return 'Juan ya no hace seguimientos: los hace el Seguimiento de ventas'
         return None
 
     def _motivo_sin_seguimiento(self, ahora=None, ajustes=None):
@@ -1125,7 +1125,7 @@ class DcasaConversacion(models.Model):
     def _usuarios_que_ven_en_vivo(self, todos=None):
         """PUNTO DE EXTENSIÓN. A quién le llegan por el bus (mensajes nuevos, palomitas, presencia) los avisos de esta
         conversación: por omisión, a todo el equipo de ventas (``todos``: ``_usuarios_del_panel()``, para no
-        buscarlo una vez por conversación). La Zona de Ataque lo recorta en los chats que la vendedora no ve."""
+        buscarlo una vez por conversación). El Seguimiento de ventas lo recorta en los chats que la vendedora no ve."""
         return self._usuarios_del_panel() if todos is None else todos
 
     def _notificar_panel(self, evento, mensaje=None, activo=None):

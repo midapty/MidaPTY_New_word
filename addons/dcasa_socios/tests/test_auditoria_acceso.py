@@ -430,7 +430,7 @@ class TestAccesoEnLaWeb(HttpCase):
         self.assertEqual(self.aviso(self.registrar()), YA_ESTA,
                          'Sin el código: le dice qué hacer, sin decir de quién es')
         self.assertIn('código de socio que aparece en tu factura', YA_ESTA)
-        self.assertIn('Pasa por la tienda', YA_ESTA)
+        self.assertIn('Escríbenos por WhatsApp', YA_ESTA)
         self.assertIn('Ya eres socio', self.registrar(codigo=codigo.lower()).text)
         cliente.invalidate_recordset()
         self.assertEqual(cliente.dcasa_celular, '65001001')
