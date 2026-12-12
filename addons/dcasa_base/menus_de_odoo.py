@@ -1,7 +1,7 @@
-"""Menús raíz de Odoo (Discuss, Calendario, Aplicaciones…): no son de D'CASA; quién los ve y cómo se llaman."""
+"""Menús raíz de Odoo (Discuss, Calendario, Aplicaciones…): no son de la tienda; quién los ve y cómo se llaman."""
 DCASA_LANG = 'es_419'
 
-# Menús raíz de Odoo (no son del desarrollo de D'CASA) y quién los ve. Cada uno trae sus grupos; el resto de los
+# Menús raíz de Odoo (no son del desarrollo de la tienda) y quién los ve. Cada uno trae sus grupos; el resto de los
 # usuarios no los ve NI EN MODO DESARROLLADOR (2026-12-11, pedido de la dueña: a una vendedora le salían los íconos de
 # Odoo). OJO con ``base.group_no_one``: Odoo se lo da a TODO usuario interno (lo implica ``base.group_user``) y solo
 # lo «apaga» fuera del modo desarrollador, así que un menú dejado en ese grupo lo ve cualquiera que abra una dirección
@@ -18,9 +18,17 @@ MENUS_DE_ODOO = {
     'base.menu_tests': (GRUPO_ADMIN_TECNICO,),
     'base.menu_management': (GRUPO_ADMIN_TECNICO,),
 }
-# Nombre de la tienda para un menú de Odoo: hay DOS «Conversaciones» (la de Odoo y la de D'CASA, la de Juan y los
-# clientes). La de Odoo se llama «Chat interno».
-MENUS_RENOMBRADOS = {'mail.menu_root_discuss': 'Chat interno'}
+# Nombre de la tienda para un menú: hay DOS «Conversaciones» (la de Odoo y la de la tienda, la de Juan y los clientes);
+# la de Odoo se llama «Chat interno». El resto son los nombres del panel al estilo Shopify, en español sencillo
+# (paquete panel A): «Ventas» pasa a ser «Pedidos», «Contactos» a «Clientes» y «Estadísticas» a «Análisis». Solo cambia
+# el NOMBRE: el xmlid no se toca (la Guía y los permisos enlazan por xmlid). Los grupos del panel («Productos»,
+# «Descuentos», «Finanzas»…) viven en ``dcasa_interfaz/data/mapa_panel.json``.
+MENUS_RENOMBRADOS = {
+    'mail.menu_root_discuss': 'Chat interno',
+    'sale.sale_menu_root': 'Pedidos',
+    'contacts.menu_contacts': 'Clientes',
+    'dcasa_interfaz.menu_estadisticas': 'Análisis',
+}
 # Los menús de Odoo que se reasignan (la lista de siempre).
 MENUS_OCULTOS = list(MENUS_DE_ODOO)
 

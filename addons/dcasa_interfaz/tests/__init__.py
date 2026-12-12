@@ -38,3 +38,4 @@ from . import test_cobros_navegador_segunda_vuelta
 from . import test_revision_forma_pago
 from . import test_variantes_en_lista
 from . import test_menus_sin_odoo
+from . import test_mapa_panel
