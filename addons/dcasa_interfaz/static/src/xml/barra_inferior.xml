@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="web.WebClient" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='!state.fullscreen']" position="before">
+            <DcasaBarraInferior t-if="!state.fullscreen"/>
+        </xpath>
+    </t>
+
+    <t t-name="dcasa_interfaz.BarraInferior">
+        <nav class="o_dcasa_inferior d-print-none" aria-label="Navegación rápida">
+            <a t-foreach="pestanas" t-as="pestana" t-key="pestana.clave" class="o_dcasa_inferior_tab"
+               t-att-href="enlace(pestana.grupo.entradas[0].menu)"
+               t-att-class="{'o_activa': esGrupoActual(pestana.grupo)}"
+               t-att-aria-current="esGrupoActual(pestana.grupo) ? 'page' : undefined"
+               t-on-click="(ev) => this.elegir(pestana, ev)">
+                <span class="o_dcasa_ico" t-out="iconoSvg(pestana.icono)"/>
+                <span class="o_dcasa_inferior_texto" t-out="pestana.nombre"/>
+            </a>
+            <button type="button" class="o_dcasa_inferior_tab o_dcasa_inferior_buscar" t-on-click="buscar">
+                <span class="o_dcasa_ico" t-out="iconoSvg('search')"/>
+                <span class="o_dcasa_inferior_texto">Buscar</span>
+            </button>
+            <button type="button" class="o_dcasa_inferior_tab o_dcasa_inferior_mas" t-on-click="abrirMas">
+                <span class="o_dcasa_ico" t-out="iconoSvg('ellipsis')"/>
+                <span class="o_dcasa_inferior_texto">Más</span>
+            </button>
+        </nav>
+    </t>
+</templates>

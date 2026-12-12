@@ -50,7 +50,7 @@
     // Superficies (los «blancos») y líneas
     --dc-blanco: #FFFFFF;           // superficie: lo que antes era blanco (tarjetas, listas, hojas, botones claros)
     --dc-nieve: #FFFFFF;            // crema (blanco)
-    --dc-niebla: #FFFFFF;           // crema: el fondo de la página (blanco)
+    --dc-niebla: #F4F5F8;           // el fondo de la página: un gris frío muy claro, para que las tarjetas blancas se despeguen (azul marino 15.1)
     --dc-perla: #F5F6F7;            // la superficie con un 4 % de azul marino: lo hundido (cabeceras de tabla, al pasar el puntero)
     --dc-linea: #E2E4E8;            // line: el azul marino al 12 % sobre blanco, los filos que separan
     --dc-linea-fuerte: #7B8394;     // control: el borde de los campos y de los botones de contorno (3:1)
@@ -80,9 +80,18 @@
     // Letra: Poppins para todo (titulares en 700; cuerpo en 400; 500 se dibuja con Regular y 600 con Bold)
     --dc-letra: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-    // Barra lateral
-    --dc-barra-w: 256px;
-    --dc-barra-w-colapsada: 68px;
+    // Barra lateral y barra superior (panel_shopify.md §3.5): lateral clara de 240 px (64 px recogida), superior azul
+    // marino de 56 px con letra blanca, el dorado claro para lo que se toca y el dorado para el aviso de la campana.
+    --dc-barra-w: 240px;
+    --dc-barra-w-colapsada: 64px;
+    --dc-topbar-h: 56px;
+    --dc-barra-fondo: #0F1E3D;      // la barra superior (azul marino de la marca)
+    --dc-barra-texto: #FFFFFF;      // letra e íconos sobre ella (16.5)
+    --dc-barra-texto-2: #C5CCDA;    // letra de apoyo sobre ella: el buscador, el «Ctrl K» (10.2)
+    --dc-barra-campo: #1D2C4D;      // el campo de búsqueda sobre ella: el azul marino con un 6 % de blanco (letra de apoyo 8.6)
+    --dc-barra-borde: #4A5778;      // su borde (2.3 sobre la barra: es un adorno; el campo se ve por su letra y su ícono)
+    --dc-barra-aviso: #C9A227;      // el contador de la campana: dorado con letra azul marino encima (6.8)
+    --dc-barra-activa: #FCF8E9;     // el fondo de lo elegido en la barra lateral (el dorado claro al 25 %)
     --dc-transicion: 200ms cubic-bezier(.2, .8, .2, 1);
     --dc-curva: cubic-bezier(.2, .8, .2, 1);   // la misma curva, para las animaciones cortas del Inicio
 }

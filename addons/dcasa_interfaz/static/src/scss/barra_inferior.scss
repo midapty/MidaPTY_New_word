@@ -1,0 +1,62 @@
+// La barra de abajo del celular (menos de 768 px): Inicio · Pedidos · Productos · Buscar · Más (js/barra_inferior.js).
+// Fija abajo, blanca, con un filo fino; lo elegido en azul marino con una rayita dorada arriba. Cada pestaña mide 44 px o más.
+// Respeta la franja del gesto de inicio del iPhone (safe-area).
+
+.o_dcasa_inferior { display: none; }
+
+@include media-breakpoint-down(md) {
+    .o_dcasa_inferior {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1040;
+        display: flex;
+        align-items: stretch;
+        height: calc(60px + env(safe-area-inset-bottom, 0px));
+        padding: 0 4px env(safe-area-inset-bottom, 0px);
+        background: var(--dc-blanco);
+        border-top: 1px solid var(--dc-linea);
+    }
+
+    // El contenido no queda tapado por la barra.
+    body.o_dcasa_con_barra.o_web_client { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+
+    .o_dcasa_inferior_tab {
+        flex: 1 1 0;
+        min-width: 44px;
+        min-height: 44px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        position: relative;
+        border: 0;
+        background: none;
+        color: var(--dc-tinta-3);
+        font-size: .68rem;
+        font-weight: 500;
+        line-height: 1.1;
+        text-decoration: none;
+
+        .o_dcasa_ico { width: 22px; height: 22px; }
+        &:focus-visible { outline: none; box-shadow: inset var(--dc-foco); border-radius: var(--dc-r-sm); }
+
+        &.o_activa {
+            color: var(--dc-tinta);
+            font-weight: 600;
+
+            &::before {
+                content: "";
+                position: absolute;
+                top: -1px;
+                left: 26%;
+                right: 26%;
+                height: 3px;
+                border-radius: 0 0 3px 3px;
+                background: var(--dc-salvia);
+            }
+        }
+    }
+}

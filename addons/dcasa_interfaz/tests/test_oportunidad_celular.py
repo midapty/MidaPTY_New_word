@@ -21,7 +21,7 @@ class TestOportunidadEnElCelular(HttpCase):
             const fila = await esperar(() => document.querySelector('.o_lead_opportunity_form .o_form_sheet h2'),
                                        'el renglón del monto');
             const monto = await esperar(() => fila.querySelector('[name="expected_revenue"]'), 'el ingreso esperado');
-            const atajo = document.querySelector('.o_dcasa_barra kbd');
+            const atajo = document.querySelector('.o_dcasa_barra_buscar kbd');
             if (atajo && parseFloat(getComputedStyle(atajo).fontSize) < 11.5) {
                 throw new Error('el «Ctrl K» de la barra se lee muy chico: ' + getComputedStyle(atajo).fontSize);
             }

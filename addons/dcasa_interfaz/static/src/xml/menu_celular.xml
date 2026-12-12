@@ -21,41 +21,62 @@
         <div class="o_dcasa_cajon_cuerpo" t-ref="raiz">
             <!-- Fijo arriba aunque la lista se deslice: volver al Inicio y buscar una pantalla. -->
             <div class="o_dcasa_cajon_fijo">
-                <a t-if="inicio" class="o_dcasa_cajon_inicio o_app" t-att-href="enlace(inicio)"
-                   t-att-data-menu-xmlid="inicio.xmlid" t-att-class="{'o_activa': esAppActual(inicio)}"
-                   t-att-aria-current="esAppActual(inicio) ? 'true' : undefined"
-                   t-on-click="(ev) => this.elegirApp(inicio, ev)">
-                    <i class="fa fa-home" aria-hidden="true"/>
-                    <span t-out="inicio.name"/>
+                <a t-if="inicio" class="o_dcasa_cajon_inicio o_app" t-att-href="enlace(inicio.menu)"
+                   t-att-data-menu-xmlid="inicio.xmlid" t-att-class="{'o_activa': esEntradaActual(inicio)}"
+                   t-att-aria-current="esEntradaActual(inicio) ? 'true' : undefined"
+                   t-on-click="(ev) => this.elegirEntrada(inicio, ev)">
+                    <span class="o_dcasa_ico" t-out="iconoSvg('house')"/>
+                    <span t-out="inicio.nombre"/>
                 </a>
                 <button type="button" class="o_dcasa_cajon_buscar" t-on-click="buscar">
-                    <i class="fa fa-search" aria-hidden="true"/>
+                    <span class="o_dcasa_ico" t-out="iconoSvg('search')"/>
                     <span>Buscar</span>
                 </button>
             </div>
             <ul class="o_dcasa_cajon_lista">
-                <li t-foreach="otrasApps" t-as="app" t-key="app.id" class="o_dcasa_cajon_item"
-                    t-att-class="{'o_activa': esAppActual(app)}">
+                <li t-foreach="grupos" t-as="grupo" t-key="grupo.clave" class="o_dcasa_cajon_item"
+                    t-att-class="{'o_activa': esGrupoActual(grupo), 'o_dcasa_cajon_fijo_grupo': grupo.fijo}">
                     <div class="o_dcasa_cajon_fila">
-                        <a class="o_dcasa_cajon_app o_app" t-att-href="enlace(app)" t-att-data-menu-xmlid="app.xmlid"
-                           t-att-aria-current="esAppActual(app) ? 'true' : undefined"
-                           t-on-click="(ev) => this.elegirApp(app, ev)">
-                            <img t-if="icono(app)" class="o_dcasa_cajon_icono" t-att-src="icono(app)" alt=""/>
-                            <span t-out="app.name"/>
+                        <a class="o_dcasa_cajon_app o_app" t-att-href="enlace(grupo.entradas[0].menu)"
+                           t-att-data-menu-xmlid="grupo.entradas[0].xmlid"
+                           t-att-aria-current="esGrupoActual(grupo) ? 'true' : undefined"
+                           t-on-click="(ev) => this.elegirGrupo(grupo, ev)">
+                            <span class="o_dcasa_ico" t-if="iconoSvg(grupo.icono)" t-out="iconoSvg(grupo.icono)"/>
+                            <span class="o_dcasa_ico o_dcasa_ico_archivo" t-elif="grupo.icono" t-att-style="estiloIcono(grupo.icono)"/>
+                            <img t-elif="grupo.imagen and icono(grupo.entradas[0].menu)" class="o_dcasa_cajon_icono"
+                                 t-att-src="icono(grupo.entradas[0].menu)" alt=""/>
+                            <span t-out="grupo.nombre"/>
                         </a>
-                        <button t-if="secciones(app).length" type="button" class="o_dcasa_cajon_flecha"
-                                t-att-aria-expanded="estaDesplegada(app) ? 'true' : 'false'"
-                                t-att-aria-label="(estaDesplegada(app) ? 'Ocultar las secciones de ' : 'Ver las secciones de ') + app.name"
-                                t-on-click="() => this.desplegar(app)">
-                            <i class="fa fa-angle-down" aria-hidden="true"/>
+                        <button t-if="tieneHijos(grupo)" type="button" class="o_dcasa_cajon_flecha"
+                                t-att-aria-expanded="estaDesplegado(grupo) ? 'true' : 'false'"
+                                t-att-aria-label="(estaDesplegado(grupo) ? 'Ocultar ' : 'Ver ') + grupo.nombre"
+                                t-on-click="() => this.desplegar(grupo)">
+                            <span class="o_dcasa_ico o_dcasa_ico_chico" t-out="iconoSvg('chevron-down')"/>
                         </button>
                     </div>
-                    <ul t-if="estaDesplegada(app) and secciones(app).length" class="o_dcasa_cajon_secciones"
-                        t-att-aria-label="'Secciones de ' + app.name">
-                        <t t-call="dcasa_interfaz.MenuCelular.nodos">
-                            <t t-set="nodos" t-value="secciones(app)"/>
-                        </t>
-                    </ul>
+                    <t t-if="estaDesplegado(grupo)">
+                        <ul t-if="grupo.entradas.length === 1 and secciones(grupo.entradas[0]).length"
+                            class="o_dcasa_cajon_secciones" t-att-aria-label="'Secciones de ' + grupo.nombre">
+                            <t t-call="dcasa_interfaz.MenuCelular.nodos">
+                                <t t-set="nodos" t-value="secciones(grupo.entradas[0])"/>
+                            </t>
+                        </ul>
+                        <ul t-if="grupo.entradas.length > 1" class="o_dcasa_cajon_secciones"
+                            t-att-aria-label="'Pantallas de ' + grupo.nombre">
+                            <li t-foreach="grupo.entradas" t-as="entrada" t-key="entrada.id">
+                                <a class="o_dcasa_cajon_seccion o_dcasa_cajon_entrada" t-att-href="enlace(entrada.menu)"
+                                   t-att-data-menu-xmlid="entrada.xmlid"
+                                   t-att-class="{'o_activa': esEntradaActual(entrada)}"
+                                   t-att-aria-current="esEntradaActual(entrada) ? 'true' : undefined"
+                                   t-on-click="(ev) => this.elegirEntrada(entrada, ev)" t-out="entrada.nombre"/>
+                                <ul t-if="esEntradaActual(entrada) and secciones(entrada).length" class="o_dcasa_cajon_hijos">
+                                    <t t-call="dcasa_interfaz.MenuCelular.nodos">
+                                        <t t-set="nodos" t-value="secciones(entrada)"/>
+                                    </t>
+                                </ul>
+                            </li>
+                        </ul>
+                    </t>
                 </li>
             </ul>
         </div>
@@ -75,7 +96,7 @@
                         t-att-aria-expanded="abierto(seccion) ? 'true' : 'false'"
                         t-on-click="() => this.alternar(seccion, nodos)">
                     <span t-out="seccion.name"/>
-                    <i class="fa fa-angle-down" aria-hidden="true"/>
+                    <span class="o_dcasa_ico o_dcasa_ico_chico" t-out="iconoSvg('chevron-down')"/>
                 </button>
                 <ul t-if="abierto(seccion)" class="o_dcasa_cajon_hijos">
                     <t t-call="dcasa_interfaz.MenuCelular.nodos">
