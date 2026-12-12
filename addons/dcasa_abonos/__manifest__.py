@@ -14,8 +14,9 @@ de Tommalo (dcasa_invoice):
   más hay (están todos en la factura). Las condiciones, los totales y las firmas nunca se achican.
 * Las cifras salen de ``account.move._dcasa_estado_abono`` (la misma fuente del papel de ABONO y de «Mi cuenta»).
 * Las condiciones se escriben en Ajustes › Empresas › pestaña «Documentos Tommalo» (una por renglón; vacías, la hoja
-  no se imprime; si el texto es tan largo que ya no caben ni cinco productos sin achicar, sale un aviso). El texto
-  inicial es la hoja que la tienda ya entrega, puesto una sola vez sin pisar lo que se cambie.
+  no se imprime; si el texto es tan largo que ya no caben ni cinco productos sin achicar, sale un aviso). Nacen
+  VACÍAS (PENDIENTE: la política la escribe la dueña con su abogado); sin política escrita, la tienda en línea no
+  ofrece abono (dcasa_abono_precio).
 * Se imprime desde el menú «Imprimir» de una factura de cliente publicada con al menos un abono, o desde el cuadro
   «Imprimir documentos» (casilla «Condiciones de abono (2 copias)», marcada en el primer abono), justo después de la
   factura del cliente.
@@ -24,7 +25,7 @@ de Tommalo (dcasa_invoice):
   ya vencieron, con lo que falta y un botón para escribirle al cliente por WhatsApp desde el teléfono. El vencimiento
   se guarda en la factura (``dcasa_abono_vence``) y se recalcula con cada pago y cada noche.
 """,
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.1.0',
     'category': 'Accounting/Accounting',
     'author': "Tommalo",
     'website': 'https://tommalo.example',

@@ -21,7 +21,7 @@ def negado(prueba, excepcion, texto):
     prueba.assertRegex(str(contexto.exception), texto)
 
 
-MENSAJE = 'El primer abono debe ser de al menos la mitad: $100.00. Si es menos, lo registra Gerencia.'
+MENSAJE = 'El primer abono debe ser de al menos $100.00. Si es menos, lo registra Gerencia.'
 
 
 @tagged('post_install', '-at_install')
@@ -31,6 +31,8 @@ class TestPrimerAbono(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         env = cls.env
+        # DATO DE PRUEBA: la tienda no trae un mínimo de fábrica; aquí se prueba con la mitad.
+        env['ir.config_parameter'].sudo().set_param('dcasa_invoice.anticipo_minimo', '0.5')
         cls.caja = crear_usuario(env, 'pa_caja', 'dcasa_base.group_caja')
         cls.gerencia = crear_usuario(env, 'pa_gerencia', 'dcasa_base.group_gerencia')
         cls.contador = crear_usuario(env, 'pa_contador', 'account.group_account_user')
@@ -70,7 +72,7 @@ class TestPrimerAbono(TransactionCase):
                 with self.assertRaises(UserError) as error:
                     self._pagar(self.caja, factura, monto)
                 self.assertEqual(str(error.exception.args[0]), MENSAJE)
-                with negado(self, UserError, 'al menos la mitad'):
+                with negado(self, UserError, 'al menos'):
                     self._asistente(self.caja, factura, monto).action_create_payments()
         self.assertEqual(factura.payment_state, 'not_paid')
         self.assertFalse(self.env['account.payment'].search([('partner_id', '=', self.cliente.id)]))
@@ -78,7 +80,7 @@ class TestPrimerAbono(TransactionCase):
     def test_tampoco_al_contador(self):
         """«Solo Gerencia (o un administrador)»: contabilidad cobra, pero un primer abono bajo no."""
         factura = self._factura()
-        with negado(self, UserError, 'al menos la mitad'):
+        with negado(self, UserError, 'al menos'):
             self._pagar(self.contador, factura, 98.0)
 
     def test_el_asistente_lo_avisa_antes(self):
@@ -98,7 +100,7 @@ class TestPrimerAbono(TransactionCase):
         self.assertEqual((pago.amount, factura.payment_state), (98.0, 'partial'))
         nota = self._notas(factura)
         self.assertEqual(len(nota), 1)
-        self.assertIn('Primer abono de $98.00: es menos de la mitad del total ($200.00).', nota.body)
+        self.assertIn('Primer abono de $98.00: es menos del mínimo (total $200.00).', nota.body)
         self.assertIn('Gerencia', nota.body)
         self.assertEqual(nota.author_id, self.gerencia.partner_id)
         # Lo siguiente lo cobra Caja sin trabas.
@@ -136,7 +138,7 @@ class TestPrimerAbono(TransactionCase):
         otra.with_user(self.gerencia).js_assign_outstanding_line(credito.id)
         self.assertEqual(otra.amount_residual, 50.0)
         self.assertFalse(otra._dcasa_tiene_pagos(), 'una nota de crédito no es un pago')
-        with negado(self, UserError, 'al menos la mitad'):
+        with negado(self, UserError, 'al menos'):
             self._pagar(self.caja, otra, 30.0)
         self._pagar(self.caja, otra, 50.0)
         self.assertIn(otra.payment_state, ('paid', 'in_payment'))
@@ -145,7 +147,7 @@ class TestPrimerAbono(TransactionCase):
         """Un pago agrupado que deja una factura con un primer abono bajo se deshace entero."""
         primera, segunda = self._factura(100.0), self._factura(100.0)
         asistente = self._asistente(self.caja, primera | segunda, 40.0, group_payment=True)
-        with negado(self, UserError, 'al menos la mitad: \\$50.00'):
+        with negado(self, UserError, 'al menos \\$50.00'):
             asistente._create_payments()
         self.env.invalidate_all()
         self.assertEqual((primera.payment_state, segunda.payment_state), ('not_paid', 'not_paid'))

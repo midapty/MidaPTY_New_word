@@ -1,8 +1,7 @@
 """La hoja «Condiciones de abono» sin base de datos: el texto inicial y cómo se lee lo que escribe la dueña.
 
-El texto inicial es la hoja que la tienda ya entrega en papel («CONDICIONES DE ABONO — COPIA CLIENTE»), transcrita tal
-cual, una condición por renglón y sin el número (la hoja las numera sola). La dueña lo cambia en Ajustes cuando quiera;
-el sistema nunca calcula ni cobra las penalidades ni los recargos que la hoja menciona: solo las imprime.
+Las condiciones nacen VACÍAS (PENDIENTE): las escribe la dueña en Ajustes, una por renglón y sin el número (la hoja las
+numera sola). El sistema nunca calcula ni cobra las penalidades ni los recargos que la hoja mencione: solo los imprime.
 
 Cada copia (cliente y empresa) tiene que caber en UNA hoja carta: ``ajuste_a_una_hoja`` calcula, antes de pintar, cuánto
 hay que achicar la hoja cuando la factura trae muchos productos o descripciones largas.
@@ -12,17 +11,10 @@ import re
 
 TITULO_POR_DEFECTO = 'Condiciones de abono'
 
-CONDICIONES_INICIALES = '\n'.join([
-    'Deberá presentar la factura original para poder retirar la mercancía abonada.',
-    'Los artículos abonados no podrán ser cambiados por ningún otro artículo.',
-    'En el caso de no poder retirar su abono en el tiempo estipulado, la mercancía será colocada nuevamente a la '
-    'venta y se le penalizará con el 10% del valor total de la factura.',
-    'En caso que desista del abono realizado, deberá pagar una penalidad del 10% del monto total de la factura, y de '
-    'haber un excedente se devolverá a través de una nota de crédito que deberá usarse en la misma sucursal donde se '
-    'realizó el abono y en un periodo de tiempo no mayor a 3 meses.',
-    'El atraso en el pago mayor al tiempo de vencimiento generará un recargo sobre el valor de la factura del 15%.',
-    'No hay devolución de dinero.',
-])
+# PENDIENTE: la política del abono (devolución, retención, qué pasa si no recibe o no completa, plazos) la escribe la dueña
+# con su abogado en Ajustes › Empresas › «Documentos». De fábrica NO hay texto: sin política escrita no hay hoja impresa
+# ni botón de abono en la tienda (dcasa_abono_precio). Nunca se instalan cifras ni cláusulas ajenas.
+CONDICIONES_INICIALES = ''
 
 # Condiciones que ya no rigen y que la migración quita del texto guardado (solo ese renglón, tal cual: lo demás que haya
 # escrito alguien se queda). Decisión de la dueña (2026-12-09): lo que está en oferta, en promoción o con descuento

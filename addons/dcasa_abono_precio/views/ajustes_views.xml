@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= La pantalla de Gerencia: Sitio web › Configuración › Abono mínimo por precio ================= -->
+    <record id="view_dcasa_abono_ajustes_form" model="ir.ui.view">
+        <field name="name">dcasa.abono.ajustes.form</field>
+        <field name="model">dcasa.abono.ajustes</field>
+        <field name="arch" type="xml">
+            <form string="Abono mínimo por precio" class="o_dcasa_abono_ajustes" create="false" delete="false">
+                <header>
+                    <button name="action_guardar" type="object" string="Guardar" class="btn-primary" data-hotkey="s"/>
+                    <button name="action_sin_abono" type="object" string="Volver a sin abono" icon="fa-undo"
+                            confirm="Esto crea una versión nueva SIN abono: la tienda vuelve a cobrar solo el pago completo. El historial queda y los pedidos que ya eligieron abono conservan su monto. ¿Seguir?"/>
+                    <button name="action_historial" type="object" string="Ver los cambios anteriores" icon="fa-history"/>
+                </header>
+                <sheet>
+                    <field name="version_vista" invisible="1"/>
+                    <field name="politica_escrita" invisible="1"/>
+                    <field name="despacho_dias" invisible="1"/>
+                    <div class="alert alert-info" role="alert">
+                        <strong>Qué rige ahora: </strong><field name="estado" nolabel="1" readonly="1" class="d-inline"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="politica_escrita">
+                        <strong>Falta la política del abono.</strong> Sin política escrita (Ajustes › Empresas › «Documentos»:
+                        «Condiciones de abono») la tienda NO ofrece el botón «Reservar con abono», aunque haya rangos.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="activo"/>
+                            <field name="motivo" placeholder="Ej.: la dueña decidió los rangos"/>
+                            <field name="vigente_desde"/>
+                        </group>
+                        <group>
+                            <div class="text-muted">
+                                <p><strong>Cómo se lee la tabla.</strong> El precio que se mira es el de cada artículo que paga el
+                                cliente, sin ITBMS y con la oferta ya aplicada. «Desde» está incluido y «hasta» no (el último rango
+                                incluye también su «hasta»). Un artículo que no cae en ningún rango se paga completo. El envío y el
+                                ITBMS se pagan al recibir. Si ningún artículo del carrito cae en un rango, no hay abono.</p>
+                                <p>El abono mínimo tiene que ser menor que el «desde» de su rango. Un cambio solo rige hacia
+                                adelante: lo que ya se cobró y los pedidos que ya eligieron abono no cambian.</p>
+                            </div>
+                        </group>
+                    </group>
+                    <field name="rango_ids" nolabel="1">
+                        <list editable="bottom" string="Rangos">
+                            <field name="precio_desde"/>
+                            <field name="precio_hasta"/>
+                            <field name="abono_min"/>
+                            <field name="porcentaje" string="% del «desde»" readonly="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_dcasa_abono_ajustes" model="ir.actions.act_window">
+        <field name="name">Abono mínimo por precio</field>
+        <field name="res_model">dcasa.abono.ajustes</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="view_id" ref="view_dcasa_abono_ajustes_form"/>
+        <field name="context">{'bin_size': False}</field>
+    </record>
+
+    <menuitem id="menu_dcasa_abono_ajustes" name="Abono mínimo por precio" parent="website.menu_website_configuration"
+              action="action_dcasa_abono_ajustes" sequence="47"
+              groups="dcasa_base.group_gerencia,base.group_system"/>
+
+    <!-- ================= El historial de versiones (solo lectura) ================= -->
+    <record id="view_dcasa_abono_reglas_list" model="ir.ui.view">
+        <field name="name">dcasa.abono.reglas.list</field>
+        <field name="model">dcasa.abono.reglas</field>
+        <field name="arch" type="xml">
+            <list string="Historial del abono mínimo" create="false" delete="false" edit="false">
+                <field name="numero"/>
+                <field name="vigente_desde"/>
+                <field name="rige_ahora"/>
+                <field name="autor"/>
+                <field name="motivo"/>
+                <field name="resumen"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dcasa_abono_reglas_form" model="ir.ui.view">
+        <field name="name">dcasa.abono.reglas.form</field>
+        <field name="model">dcasa.abono.reglas</field>
+        <field name="arch" type="xml">
+            <form string="Versión del abono mínimo" create="false" delete="false" edit="false">
+                <sheet>
+                    <group>
+                        <field name="numero"/>
+                        <field name="vigente_desde"/>
+                        <field name="tipo"/>
+                        <field name="activo"/>
+                        <field name="autor"/>
+                        <field name="motivo"/>
+                    </group>
+                    <field name="rango_ids">
+                        <list>
+                            <field name="precio_desde"/>
+                            <field name="precio_hasta"/>
+                            <field name="abono_min"/>
+                            <field name="porcentaje"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_dcasa_abono_reglas" model="ir.actions.act_window">
+        <field name="name">Historial del abono mínimo</field>
+        <field name="res_model">dcasa.abono.reglas</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no se ha guardado ninguna tabla de abono</p>
+            <p>La tabla nace vacía: solo se cobra el pago completo. Cuando Gerencia guarde los rangos, aquí queda quién,
+                cuándo y qué había. Este historial no se edita ni se borra.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_dcasa_abono_reglas" name="Historial del abono mínimo" parent="website.menu_website_configuration"
+              action="action_dcasa_abono_reglas" sequence="48"
+              groups="dcasa_base.group_gerencia,base.group_system"/>
+
+    <!-- ================= Dentro de Ajustes › Sitio web: los días de despacho y el enlace a la tabla ================= -->
+    <record id="res_config_settings_view_form_dcasa_abono" model="ir.ui.view">
+        <field name="name">res.config.settings.form.dcasa.abono.precio</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="website.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='website_info_settings']" position="inside">
+                <setting id="dcasa_abono_despacho" string="Días hábiles para despachar"
+                         help="Si pones un número, la tienda dice «Tu pedido se despacha en N días hábiles» en el carrito, el pago y la confirmación (nunca el mismo día). Vacío o 0 = no se muestra ni se promete nada.">
+                    <field name="dcasa_abono_dias_de_despacho"/>
+                </setting>
+                <setting id="dcasa_abono_tabla" string="Abono mínimo por precio"
+                         help="La tabla «precio → abono mínimo». Nace vacía: sin rangos solo hay pago completo. Cada cambio es una versión nueva que rige hacia adelante."
+                         groups="dcasa_base.group_gerencia,base.group_system">
+                    <div class="mt8">
+                        <button name="action_dcasa_abono_abrir" type="object" string="Abrir la tabla" icon="fa-arrow-right"
+                                class="btn-link p-0"/>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

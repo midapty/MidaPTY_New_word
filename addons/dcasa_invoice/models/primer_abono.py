@@ -1,14 +1,15 @@
-"""El primer abono: al menos la mitad del total (decisión de la gerencia A3, 17 oct 2026; docs/DECISIONES_CONTABLES.md).
+"""El primer abono mínimo de una factura de mostrador. La cifra la decide la dueña: ``dcasa_invoice.anticipo_minimo``
+(fracción del total; PENDIENTE: sin valor no hay mínimo y esto no frena nada).
 
 * En el asistente «Pagar» (y en todo lo que lo usa: Brian ``registrar_pago``, «Registrar cobro» del Inicio…), el
-  primer pago de una factura de cliente que todavía no tiene pagos tiene que ser al menos la mitad de su total
-  (``ANTICIPO_MINIMO``). Si es menos, solo Gerencia (o un administrador) lo registra; a los demás les sale el mensaje
-  «El primer abono debe ser de al menos la mitad: $X. Si es menos, lo registra Gerencia.», y el asistente lo avisa
+  primer pago de una factura de cliente que todavía no tiene pagos tiene que ser al menos esa fracción de su total
+  (``anticipo_minimo``). Si es menos, solo Gerencia (o un administrador) lo registra; a los demás les sale el mensaje
+  «El primer abono debe ser de al menos $X. Si es menos, lo registra Gerencia.», y el asistente lo avisa
   antes de pulsar el botón.
-* Nunca frena un pago completo (aunque sea menos de la mitad del total, porque una nota de crédito ya bajó lo que
+* Nunca frena un pago completo (aunque sea menos del mínimo, porque una nota de crédito ya bajó lo que
   falta) ni los pagos siguientes de un abono (libres).
 * La conciliación bancaria (o aplicar a la factura un cobro que ya estaba) NO se frena: el dinero ya entró. Si así
-  entra un primer abono menor a la mitad, queda una nota en la factura para que Gerencia lo revise. Cuando Gerencia lo
+  entra un primer abono menor al mínimo, queda una nota en la factura para que Gerencia lo revise. Cuando Gerencia lo
   registra con «Pagar», la nota dice quién lo autorizó. Lo que corre con ``sudo`` (la tienda web, la carga del sistema
   anterior) no deja notas.
 """
@@ -65,15 +66,15 @@ class AccountMove(models.Model):
     _inherit = 'account.move'
 
     def _dcasa_primer_abono_por_debajo(self):
-        """Las facturas (de las que no tenían pagos antes) que quedaron con un primer abono menor a la mitad."""
+        """Las facturas (de las que no tenían pagos antes) que quedaron con un primer abono menor al mínimo."""
         return self.filtered(
             lambda f: f._dcasa_tiene_pagos() and f.currency_id.compare_amounts(f.amount_residual, 0) > 0
             and f.currency_id.compare_amounts(_pagado(f), f._dcasa_minimo_primer_abono()) < 0)
 
     def _dcasa_avisar_primer_abono_bajo(self, por_pagar=False):
-        """Deja una nota en cada factura cuyo primer abono quedó por debajo de la mitad (solo lee y escribe la nota)."""
+        """Deja una nota en cada factura cuyo primer abono quedó por debajo del mínimo (solo lee y escribe la nota)."""
         for factura in self._dcasa_primer_abono_por_debajo():
-            texto = self.env._('Primer abono de %(pagado)s: es menos de la mitad del total (%(total)s).',
+            texto = self.env._('Primer abono de %(pagado)s: es menos del mínimo (total %(total)s).',
                                pagado=formato.dinero(_pagado(factura)), total=formato.dinero(factura.amount_total))
             if por_pagar and self.env.user._dcasa_es_gerencia():
                 texto += ' ' + self.env._('Lo autorizó y lo registró %s (Gerencia).', self.env.user.name)
@@ -91,11 +92,11 @@ class AccountPaymentRegister(models.TransientModel):
 
     dcasa_aviso_primer_abono = fields.Char(
         'Aviso del primer abono', compute='_compute_dcasa_aviso_primer_abono',
-        help='El primer abono de una factura de cliente es al menos la mitad del total; si es menos, lo registra '
-             'Gerencia.')
+        help='El primer abono de una factura de cliente es al menos el mínimo que fijó la dueña; si es menos, lo '
+             'registra Gerencia.')
 
     def _dcasa_factura_con_primer_abono_bajo(self):
-        """La factura de cliente cuyo primer abono (este pago) queda por debajo de la mitad, o una vacía.
+        """La factura de cliente cuyo primer abono (este pago) queda por debajo del mínimo, o una vacía.
 
         Solo cuando el asistente paga una sola factura con un monto que se puede cambiar (si no, Odoo paga cada factura
         completa). Varias facturas en un solo pago se revisan después de pagar (``_create_payments``)."""
@@ -125,7 +126,7 @@ class AccountPaymentRegister(models.TransientModel):
                 wizard.dcasa_aviso_primer_abono = False
             elif gerencia:
                 wizard.dcasa_aviso_primer_abono = self.env._(
-                    'Es el primer abono y es menos de la mitad (%s). Como eres Gerencia, puedes registrarlo: queda una '
+                    'Es el primer abono y es menos del mínimo (%s). Como eres Gerencia, puedes registrarlo: queda una '
                     'nota en la factura.', formato.dinero(factura._dcasa_minimo_primer_abono()))
             else:
                 wizard.dcasa_aviso_primer_abono = factura._dcasa_mensaje_primer_abono()
