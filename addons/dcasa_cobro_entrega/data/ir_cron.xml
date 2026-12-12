@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Cada 5 minutos: pone al día los cobros del chofer abiertos (los vence) y los cerrados sin pagar de los últimos
+         dos días (por si entró dinero que no se vio al momento). No paga ni cancela nada por su cuenta. -->
+    <record id="cron_cobro_entrega_sincronizar" model="ir.cron">
+        <field name="name">Cobros del chofer: poner al día</field>
+        <field name="model_id" ref="model_dcasa_cobro_entrega"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_sincronizar()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+
+</odoo>

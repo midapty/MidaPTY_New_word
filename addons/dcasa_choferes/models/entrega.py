@@ -650,7 +650,10 @@ class DcasaChoferEntrega(models.Model):
 
         def lista(salida):
             pedido = salida.sale_id
-            return (pedido and pagos.get(pedido.id) == 'pagada'
+            # Una salida que Caja ya le asignó a un repartidor/transportista (contra entrega cobrado por él con
+            # Yappy o tarjeta, dcasa_cobro_entrega) NO se ofrece a los choferes: la mercancía ya la lleva otra
+            # persona y se ofrecería dos veces. ``dcasa_transportista_id`` lo pone website_dcasa.
+            return (pedido and not salida.dcasa_transportista_id and pagos.get(pedido.id) == 'pagada'
                     and Bodega._estado(Bodega._movimientos(salida)) == 'lista'
                     and Bodega._como(salida, pedido, flete) == 'envio')
         return pendientes.filtered(lista)

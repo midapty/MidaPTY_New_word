@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="dcasa_cobro_entrega_view_list" model="ir.ui.view">
+        <field name="name">dcasa.cobro.entrega.list</field>
+        <field name="model">dcasa.cobro.entrega</field>
+        <field name="arch" type="xml">
+            <list string="Cobros del chofer" create="0" edit="0" delete="0"
+                  decoration-success="estado == 'pagado'" decoration-danger="estado == 'revision'"
+                  decoration-muted="estado in ('fallido', 'anulado')">
+                <field name="create_date" string="Cuándo"/>
+                <field name="order_id"/>
+                <field name="transportista_id"/>
+                <field name="metodo"/>
+                <field name="monto"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="estado"/>
+                <field name="motivo" optional="show"/>
+                <field name="es_prueba" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="dcasa_cobro_entrega_view_form" model="ir.ui.view">
+        <field name="name">dcasa.cobro.entrega.form</field>
+        <field name="model">dcasa.cobro.entrega</field>
+        <field name="arch" type="xml">
+            <form string="Cobro del chofer" create="0" edit="0" delete="0">
+                <header>
+                    <button type="object" name="action_revisado" string="Ya lo revisé" class="oe_highlight"
+                            invisible="estado != 'revision' or revisado_el"
+                            groups="dcasa_base.group_caja,account.group_account_user,base.group_system"
+                            confirm="¿Ya miraste el dinero de este pedido (en Yappy Comercial o en Tilopay) y quedó resuelto? Esto solo cierra la revisión: no mueve dinero."/>
+                    <field name="estado" widget="statusbar" statusbar_visible="abierto,esperando,pagado"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not es_prueba">
+                        Cobro de PRUEBA: la pasarela está en modo de pruebas, no es dinero real.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="codigo"/>
+                            <field name="order_id"/>
+                            <field name="picking_id"/>
+                            <field name="transportista_id"/>
+                            <field name="metodo"/>
+                        </group>
+                        <group>
+                            <field name="monto"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="transaction_id"/>
+                            <field name="motivo" invisible="not motivo"/>
+                            <field name="cerrado_el"/>
+                            <field name="revisado_por" invisible="not revisado_por"/>
+                            <field name="revisado_el" invisible="not revisado_el"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="nota"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="dcasa_cobro_entrega_view_search" model="ir.ui.view">
+        <field name="name">dcasa.cobro.entrega.search</field>
+        <field name="model">dcasa.cobro.entrega</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="order_id"/>
+                <field name="transportista_id"/>
+                <filter name="para_revisar" string="Para revisar" domain="[('estado', '=', 'revision'), ('revisado_el', '=', False)]"/>
+                <filter name="en_curso" string="En curso" domain="[('cerrado_el', '=', False)]"/>
+                <filter name="pagados" string="Pagados" domain="[('estado', '=', 'pagado')]"/>
+                <group>
+                    <filter name="por_metodo" string="Método" context="{'group_by': 'metodo'}"/>
+                    <filter name="por_estado" string="Estado" context="{'group_by': 'estado'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cobros_chofer" model="ir.actions.act_window">
+        <field name="name">Cobros del chofer</field>
+        <field name="res_model">dcasa.cobro.entrega</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_para_revisar': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_neutral_face">Todavía no hay cobros del chofer</p>
+            <p>Cuando un chofer cobre con Yappy o tarjeta al entregar, cada intento queda aquí: quién, cuándo, cuánto y
+               cómo terminó. Los que dicen «Para revisar» necesitan que Caja mire el dinero.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cobros_chofer" name="Cobros del chofer" action="action_cobros_chofer"
+              parent="account.menu_finance_receivables" sequence="96"
+              groups="dcasa_base.group_caja,account.group_account_user"/>
+
+</odoo>

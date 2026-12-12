@@ -349,6 +349,26 @@
    "nota": "Para los días anteriores, la semana, la quincena o el mes por forma de pago: Ventas por día (toca un día y mira la tarjeta «Cobrado por forma de pago») o Estadísticas."
   },
   {
+   "id": "cobros-chofer",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Revisar los cobros del chofer con Yappy o tarjeta",
+   "logras": "Cada intento de cobro que hizo un chofer al entregar: quién, cuándo, cuánto, con Yappy o tarjeta y cómo terminó. Los que dicen «Para revisar» tienen dinero que no cuadra: mira Yappy Comercial o Tilopay, devuelve lo que sobre y pulsa «Ya lo revisé».",
+   "destino": {
+    "menu": "dcasa_cobro_entrega.menu_cobros_chofer"
+   },
+   "palabras": [
+    "chofer",
+    "cobro",
+    "yappy",
+    "tarjeta",
+    "contra entrega",
+    "revisar",
+    "entrega"
+   ],
+   "nota": "El cobro del chofer nace apagado: se enciende en Ajustes › Ventas › «Cobrar contra entrega con Yappy o tarjeta»."
+  },
+  {
    "id": "cobrar-cliente",
    "categoria": "vender",
    "grupo": "Cobrar",

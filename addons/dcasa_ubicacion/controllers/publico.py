@@ -7,7 +7,8 @@
   después de usar el enlace). El secreto autentica: sin sesión ni cookie (``save_session=False``), sin CSRF.
   Vencido o inventado: la misma página de «este enlace ya no sirve», con «Pedir otro enlace por WhatsApp»; usado,
   «Ya la tenemos» con «Cambiar» (también por WhatsApp). Con la venta ya confirmada, ``…/zona`` no da precio.
-* ``GET /entrega/<secreto>``: la página del motorizado (el QR del comprobante). Solo lee; vence a los 30 días. Sin
+* ``GET /entrega/<secreto>``: la página del motorizado (el QR del comprobante). Solo lee (los botones de cobrar, si el
+  módulo de cobro está encendido, salen SOLO con la cookie firmada del repartidor); vence a los 30 días. Sin
   punto, primero «Llamar» y «Buscar la dirección en Google Maps» (con lo que escribió la clienta).
   ``GET …/fachada``: la foto de la casa, con el mismo secreto (nunca por ``/web/content``).
 * ``POST /tienda/ubicacion/zona`` (JSON-RPC del sitio): la vista previa del checkout (zona, precio y el aviso si lo
@@ -353,7 +354,9 @@ class UbicacionPublica(http.Controller):
         datos = entrega._para_el_chofer()
         if not datos['tiene_punto']:
             datos['buscar_en_maps'] = buscar_en_google_maps(datos)
-        return _pagina('dcasa_ubicacion.entrega_pagina', {'empresa': empresa.name, 'datos': datos})
+        # Cobrar desde aquí: solo con la cookie firmada del repartidor (dcasa_cobro_entrega); sin ella, ``{}``.
+        cobro = entrega._para_cobrar_aqui(request.httprequest.cookies)
+        return _pagina('dcasa_ubicacion.entrega_pagina', {'empresa': empresa.name, 'datos': datos, 'cobro': cobro})
 
     @http.route('/entrega/<string:token>/fachada', type='http', auth='public', methods=['GET'], csrf=False,
                 save_session=False)

@@ -390,6 +390,7 @@ instruccion}`; el Worker las trata como escritura (dos llamadas iguales en un tu
 | El punto en la ficha | `models/res_partner.py` |
 | Enlace de un solo uso | `models/enlace.py` (`dcasa.ubicacion.enlace`), página `/u/<secreto>` en `controllers/publico.py` y `views/paginas_templates.xml` |
 | Entrega y QR del chofer | `models/entrega.py` (`dcasa.ubicacion.entrega`), `views/reporte_templates.xml`, página `/entrega/<secreto>` |
+| Cobrar desde el QR (cookie del repartidor, apagado de fábrica) | ganchos `_cookie_para_cobrar` (`models/repartidor.py`) y `_para_cobrar_aqui` (`models/entrega.py`); todo lo demás vive en `dcasa_cobro_entrega` ([COBRO_ENTREGA.md](COBRO_ENTREGA.md)). **Sin ese módulo encendido la página del QR sigue siendo de solo lectura y `/repartidor/<secreto>` no pone ninguna cookie.** |
 | Precio en el checkout | `models/delivery.py`, `controllers/checkout.py`, `views/checkout_templates.xml`, `static/src/interactions/checkout_ubicacion.js` |
 | El mapa (navegador) | `static/src/lib/mapa_entrega.js` |
 | Juan y Brian | `models/herramientas.py`, `models/herramientas_casa.py`, `controllers/juan.py`; la auditoría tapada en `dcasa_brian/models/{registro,accion}.py` |

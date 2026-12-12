@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Los botones de cobrar en la página del QR (/entrega/<secreto>, dcasa_ubicacion). SOLO salen si el controlador
+         trae ``cobro`` lleno: con la cookie firmada del repartidor, en un pedido contra entrega sin pagar que ESE
+         repartidor lleva (models/entrega.py). Van al final, debajo de la ubicación, Waze, Google Maps, llamar y chatear. -->
+    <template id="entrega_cobrar" inherit_id="dcasa_ubicacion.entrega_pagina" name="Cobro: botones en la página del QR">
+        <xpath expr="//main/t[@t-else]" position="inside">
+            <t t-if="cobro">
+                <t t-call="dcasa_cobro_entrega.cobro_estilos"/>
+                <section class="cobrar-aqui" id="o_dcasa_cobrar_aqui" aria-labelledby="o_dcasa_cobrar_titulo">
+                    <t t-if="cobro.get('puede')">
+                        <h2 class="cobrar-titulo" id="o_dcasa_cobrar_titulo">Cobrar aquí</h2>
+                        <a t-if="cobro.get('yappy')" class="boton" id="o_dcasa_cobrar_yappy" t-att-href="cobro['ruta_yappy']">
+                            Cobrar con Yappy</a>
+                        <a t-if="cobro.get('tarjeta')" t-att-class="'boton contorno' if cobro.get('yappy') else 'boton'"
+                           id="o_dcasa_cobrar_tarjeta" t-att-href="cobro['ruta_tarjeta']">Cobrar con tarjeta</a>
+                        <p class="cobrar-aviso">Si el cliente ya te pagó en efectivo, no cobres aquí.</p>
+                    </t>
+                    <t t-elif="cobro.get('abierto_url')">
+                        <h2 class="cobrar-titulo" id="o_dcasa_cobrar_titulo">Cobro en marcha</h2>
+                        <a class="boton" id="o_dcasa_cobrar_seguir" t-att-href="cobro['abierto_url']">Seguir con el cobro</a>
+                    </t>
+                    <t t-elif="cobro.get('mensaje')">
+                        <h2 class="cobrar-titulo" id="o_dcasa_cobrar_titulo">Cobrar aquí</h2>
+                        <p class="ojo" id="o_dcasa_cobrar_mensaje" t-esc="cobro['mensaje']"/>
+                    </t>
+                    <t t-elif="cobro.get('sin_cookie')">
+                        <h2 class="cobrar-titulo" id="o_dcasa_cobrar_titulo">Cobrar aquí</h2>
+                        <p class="cobrar-aviso" id="o_dcasa_cobrar_sin_cookie">Para cobrar desde aquí, abre antes tu enlace de
+                            repartidor en este celular.</p>
+                    </t>
+                </section>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dcasa_cobro_entrega_ventas,dcasa.cobro.entrega ventas,model_dcasa_cobro_entrega,sales_team.group_sale_salesman,1,0,0,0
+access_dcasa_cobro_entrega_facturacion,dcasa.cobro.entrega facturacion,model_dcasa_cobro_entrega,account.group_account_invoice,1,0,0,0
+access_dcasa_cobro_entrega_caja,dcasa.cobro.entrega caja,model_dcasa_cobro_entrega,dcasa_base.group_caja,1,0,0,0
