@@ -120,11 +120,14 @@
             align-self: end;
             min-width: 0;
             font-family: var(--za-f-titulo);
-            font-size: 1.5rem;
+            font-size: 1.25rem;
             font-weight: 400;
             line-height: 1.1;
             letter-spacing: 0.02em;
             text-transform: uppercase;
+            white-space: nowrap;    // «Seguimiento de ventas» es más largo que el nombre de antes: una sola línea
+            overflow: hidden;
+            text-overflow: ellipsis;
             color: var(--za-marino);
         }
 

@@ -54,7 +54,7 @@
     <!-- Arriba: el sello, el título con un saludo, las cifras de hoy, el sonido y el botón rojo (un encabezado claro). -->
     <t t-name="dcasa_zona_ataque.Encabezado">
         <header class="o_za_encabezado">
-            <span class="o_za_avatar" aria-hidden="true">Z</span>
+            <span class="o_za_avatar" aria-hidden="true">S</span>
             <h1>Seguimiento de ventas</h1>
             <p class="o_za_lema" t-esc="saludo"/>
             <ul class="o_za_cifras" aria-label="Tu día de hoy">
