@@ -159,6 +159,19 @@ describe("route", () => {
     }
   });
 
+  it("lleva la página del repartidor (/repartidor/<secreto>) a Odoo, sin caché ni bloqueo", () => {
+    const secreto = "pQrStUvWxYzAbCdEfGhIjK"; // token_urlsafe puede salir sin dígitos
+    const rutas = [`/repartidor/${secreto}`, `/repartidor/${secreto}/`, `/es/repartidor/${secreto}`, `/REPARTIDOR/${secreto}`,
+      `/repartidor/%73ecreto`, `//repartidor//${secreto}`];
+    for (const path of rutas) {
+      expect(isBlockedPath(path), path).toBe(false);
+      for (const method of ["GET", "HEAD", "POST"]) {
+        expect(route(u(path), method), `${method} ${path}`).toEqual({ kind: "origin", cacheable: false });
+        expect(rutaEstatica(u(path), method), `${method} ${path}`).toBeNull();
+      }
+    }
+  });
+
   it("lleva «Mis entregas» de los choferes (/choferes) a Odoo, sin caché ni bloqueo", () => {
     const codigo = "aBcDeFgHiJkL";
     const rutas = ["/choferes", "/choferes/entrar", "/choferes/entregas", "/choferes/pin", `/choferes/entrega/${codigo}`,
@@ -296,5 +309,15 @@ describe("withSecurityHeaders", () => {
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(res.headers.get("Strict-Transport-Security")).toContain("max-age=");
     expect(res.headers.get("X-Frame-Options")).toBe("DENY");
+  });
+
+  it("quita las marcas internas del borde (cualquier mayúscula) antes de responder al navegador", () => {
+    const res = withSecurityHeaders(
+      new Response("ok", { headers: { "x-dcasa-borde": "anonimo", "X-DCASA-PUERTA": "a", "X-Dcasa-Puerta-Modo": "m", "X-Otra": "se queda" } }),
+    );
+    expect(res.headers.has("X-Dcasa-Borde")).toBe(false);
+    expect(res.headers.has("X-Dcasa-Puerta")).toBe(false);
+    expect(res.headers.has("X-Dcasa-Puerta-Modo")).toBe(false);
+    expect(res.headers.get("X-Otra")).toBe("se queda");
   });
 });

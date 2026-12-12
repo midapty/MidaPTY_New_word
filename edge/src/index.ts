@@ -30,6 +30,8 @@ export interface Env {
   APP_VERSION?: string;
   /** "produccion" o "staging": el contenedor lo usa para no mezclar respaldos. */
   DCASA_ENTORNO?: string;
+  /** Nombre del negocio para los avisos de Telegram (lo agrega wrangler; sin él, «la tienda»). */
+  NEGOCIO_NOMBRE?: string;
   /** Unidades de prueba por producto sin existencias: "10" en staging, "0" en producción. */
   DCASA_STOCK_PRUEBA?: string;
   /** Black Weekend: "1" visible sin mirar fechas (staging), "0" solo dentro de la ventana. */
@@ -266,7 +268,7 @@ export class OdooContainer extends Container<Env> {
       .catch(async (error: unknown) => {
         this.ultimoFalloArranque = Date.now();
         console.error(JSON.stringify({ evento: "arranque_fallido", duracionMs: Date.now() - inicio, error: String(error) }));
-        await this.alertar(mensajeDeArranqueFallido(this.env.DCASA_ENTORNO, Date.now() - inicio, String(error)));
+        await this.alertar(mensajeDeArranqueFallido(this.env.DCASA_ENTORNO, Date.now() - inicio, String(error), this.env.NEGOCIO_NOMBRE ?? 'la tienda'));
         throw error;
       })
       .finally(() => {
@@ -296,7 +298,7 @@ export class OdooContainer extends Container<Env> {
       await this.schedule(30, "rearrancar");
     }
     // Caída (código ≠ 0): aviso por Telegram desde aquí, porque Odoo ya no está para avisar.
-    const aviso = mensajeDeParada({ exitCode: params.exitCode, reason: params.reason }, this.env.DCASA_ENTORNO, rearrancar);
+    const aviso = mensajeDeParada({ exitCode: params.exitCode, reason: params.reason }, this.env.DCASA_ENTORNO, rearrancar, this.env.NEGOCIO_NOMBRE ?? 'la tienda');
     if (aviso) await this.alertar(aviso);
   }
 
