@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Los correos de Camila con la marca Tommalo (docs/MARCA_TOMMALO.md, «Documentos y correos»): tablas de 600 px
+<!-- Los correos de Camila con la marca Tommalo (docs/MARCA_MIDAPTY.md, «Documentos y correos»): tablas de 600 px
      con estilos en línea, sin <style>, sin JS, sin @font-face ni woff2, sin degradados ni sombras. Página crema
-     (#FAFAFA), la tarjeta en la superficie (#FFFFFF) con radio de 24 px, y dos bandas en el verde salvia (#BDBDBD) con la
-     letra navy (#262626, 6.96): la del titular y la de los botones. Montserrat si el cliente de correo la tiene; si no,
-     Arial o Helvetica. El naranja (#D4D4D4) es solo relleno: el botón; el precio y los enlaces de acción van en el naranja
-     de letra (#595959, 4.90 sobre el crema).
+     (#FFFFFF), la tarjeta en la superficie (#FFFFFF) con radio de 24 px, y dos bandas en el verde salvia (#C9A227) con la
+     letra navy (#0f1e3d, 6.96): la del titular y la de los botones. Poppins si el cliente de correo la tiene; si no,
+     Arial o Helvetica. El naranja (#F3E3A6) es solo relleno: el botón; el precio y los enlaces de acción van en el naranja
+     de letra (#8a6d12, 4.90 sobre el crema).
      Los botones (decisión de la dueña, 2026-11-06: el «CTA único» de CLAUDE.md es para el sitio; el correo puede llevar
      los dos), en pastilla y como celdas con su color de fondo, para que se lean aunque no se carguen las imágenes:
      «Escríbenos por WhatsApp» (naranja con la letra navy, con la marca de la campaña en el mensaje), «Visita nuestra
@@ -20,55 +20,55 @@
     <meta name="supported-color-schemes" content="light"/>
     <title t-out="asunto"/>
 </head>
-<body style="margin:0;padding:0;background-color:#FAFAFA;">
-<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#FAFAFA;opacity:0;"><t t-out="entrada"/>&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FAFAFA" style="width:100%;background-color:#FAFAFA;">
+<body style="margin:0;padding:0;background-color:#FFFFFF;">
+<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#FFFFFF;opacity:0;"><t t-out="entrada"/>&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="width:100%;background-color:#FFFFFF;">
     <tr>
         <td align="center" style="padding:20px 10px;">
-            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="o_camila_correo" bgcolor="#FFFFFF" style="width:100%;max-width:600px;border-collapse:separate;background-color:#FFFFFF;border:1px solid #E0E0E0;border-radius:24px;">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="o_camila_correo" bgcolor="#FFFFFF" style="width:100%;max-width:600px;border-collapse:separate;background-color:#FFFFFF;border:1px solid #E2E4E8;border-radius:24px;">
                 <tr t-if="prueba">
-                    <td bgcolor="#BDBDBD" style="padding:10px 20px;background-color:#BDBDBD;border-radius:24px 24px 0 0;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:13px;line-height:1.45;color:#262626;">
+                    <td bgcolor="#C9A227" style="padding:10px 20px;background-color:#C9A227;border-radius:24px 24px 0 0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:13px;line-height:1.45;color:#0f1e3d;">
                         <strong>Prueba:</strong> así le llega al cliente. En la campaña real, «Date de baja aquí» lo pone Resend.
                     </td>
                 </tr>
                 <tr>
                     <td align="center" style="padding:24px 24px 18px 24px;">
-                        <a t-att-href="base or None" style="text-decoration:none;"><img t-att-src="logo" width="150" t-att-alt="empresa" style="display:block;width:150px;max-width:150px;height:auto;border:0;border-radius:16px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;line-height:1.3;color:#262626;"/></a>
+                        <a t-att-href="base or None" style="text-decoration:none;"><img t-att-src="logo" width="150" t-att-alt="empresa" style="display:block;width:150px;max-width:150px;height:auto;border:0;border-radius:16px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;line-height:1.3;color:#0f1e3d;"/></a>
                     </td>
                 </tr>
                 <tr>
-                    <td align="center" bgcolor="#BDBDBD" class="o_camila_banda" style="background-color:#BDBDBD;padding:24px 24px;">
-                        <h1 style="margin:0;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:27px;line-height:1.15;font-weight:bold;letter-spacing:-0.8px;color:#262626;" t-out="asunto"/>
+                    <td align="center" bgcolor="#C9A227" class="o_camila_banda" style="background-color:#C9A227;padding:24px 24px;">
+                        <h1 style="margin:0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:27px;line-height:1.15;font-weight:bold;letter-spacing:-0.8px;color:#0f1e3d;" t-out="asunto"/>
                     </td>
                 </tr>
                 <tr>
-                    <td style="padding:20px 24px 4px 24px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.6;color:#262626;" t-out="entrada"/>
+                    <td style="padding:20px 24px 4px 24px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.6;color:#0f1e3d;" t-out="entrada"/>
                 </tr>
                 <t t-foreach="productos" t-as="producto">
                     <tr>
                         <td style="padding:14px 24px 2px 24px;">
-                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="o_camila_producto" bgcolor="#FAFAFA" style="width:100%;border-collapse:separate;background-color:#FAFAFA;border:1px solid #E0E0E0;border-radius:16px;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="o_camila_producto" bgcolor="#FFFFFF" style="width:100%;border-collapse:separate;background-color:#FFFFFF;border:1px solid #E2E4E8;border-radius:16px;">
                                 <tr>
                                     <td align="center" style="padding:0;">
-                                        <a t-if="producto['url']" t-att-href="producto['url']" target="_blank" class="o_camila_producto_enlace" style="text-decoration:none;"><img t-att-src="producto['imagen']" width="550" t-att-alt="producto['nombre']" style="display:block;width:100%;max-width:550px;height:auto;border:0;border-radius:16px 16px 0 0;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;line-height:1.3;color:#262626;"/></a>
-                                        <img t-else="" t-att-src="producto['imagen']" width="550" t-att-alt="producto['nombre']" style="display:block;width:100%;max-width:550px;height:auto;border:0;border-radius:16px 16px 0 0;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;line-height:1.3;color:#262626;"/>
+                                        <a t-if="producto['url']" t-att-href="producto['url']" target="_blank" class="o_camila_producto_enlace" style="text-decoration:none;"><img t-att-src="producto['imagen']" width="550" t-att-alt="producto['nombre']" style="display:block;width:100%;max-width:550px;height:auto;border:0;border-radius:16px 16px 0 0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;line-height:1.3;color:#0f1e3d;"/></a>
+                                        <img t-else="" t-att-src="producto['imagen']" width="550" t-att-alt="producto['nombre']" style="display:block;width:100%;max-width:550px;height:auto;border:0;border-radius:16px 16px 0 0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;line-height:1.3;color:#0f1e3d;"/>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td style="padding:14px 16px 2px 16px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:19px;line-height:1.3;font-weight:bold;letter-spacing:-0.3px;color:#262626;">
-                                        <a t-if="producto['url']" t-att-href="producto['url']" target="_blank" style="color:#262626;text-decoration:none;" t-out="producto['nombre']"/>
+                                    <td style="padding:14px 16px 2px 16px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:19px;line-height:1.3;font-weight:bold;letter-spacing:-0.3px;color:#0f1e3d;">
+                                        <a t-if="producto['url']" t-att-href="producto['url']" target="_blank" style="color:#0f1e3d;text-decoration:none;" t-out="producto['nombre']"/>
                                         <t t-else="" t-out="producto['nombre']"/>
                                     </td>
                                 </tr>
                                 <tr t-if="producto['texto']">
-                                    <td style="padding:2px 16px 4px 16px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:15px;line-height:1.6;color:#262626;" t-out="producto['texto']"/>
+                                    <td style="padding:2px 16px 4px 16px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:15px;line-height:1.6;color:#0f1e3d;" t-out="producto['texto']"/>
                                 </tr>
                                 <tr>
-                                    <td class="o_camila_precio" t-attf-style="padding:4px 16px {{ '6px' if producto['url'] else '16px' }} 16px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:21px;line-height:1.3;font-weight:bold;color:#595959;"><t t-out="producto['precio']"/><span t-if="producto['mas_itbms']" style="font-size:13px;font-weight:normal;color:#262626;"> + ITBMS</span></td>
+                                    <td class="o_camila_precio" t-attf-style="padding:4px 16px {{ '6px' if producto['url'] else '16px' }} 16px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:21px;line-height:1.3;font-weight:bold;color:#8a6d12;"><t t-out="producto['precio']"/><span t-if="producto['mas_itbms']" style="font-size:13px;font-weight:normal;color:#0f1e3d;"> + ITBMS</span></td>
                                 </tr>
                                 <tr t-if="producto['url']">
-                                    <td style="padding:0 16px 16px 16px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:15px;line-height:1.4;">
-                                        <a t-att-href="producto['url']" target="_blank" class="o_camila_ver_producto" style="color:#595959;font-weight:bold;text-decoration:underline;">Ver este producto</a>
+                                    <td style="padding:0 16px 16px 16px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:15px;line-height:1.4;">
+                                        <a t-att-href="producto['url']" target="_blank" class="o_camila_ver_producto" style="color:#8a6d12;font-weight:bold;text-decoration:underline;">Ver este producto</a>
                                     </td>
                                 </tr>
                             </table>
@@ -76,25 +76,25 @@
                     </tr>
                 </t>
                 <tr>
-                    <td style="padding:12px 24px 20px 24px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#595959;">
+                    <td style="padding:12px 24px 20px 24px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.5;color:#8a6d12;">
                         Precios de la tienda en línea al <t t-out="fecha_precios"/>.
                     </td>
                 </tr>
                 <tr>
-                    <td align="center" bgcolor="#BDBDBD" class="o_camila_banda" style="background-color:#BDBDBD;padding:24px 24px 26px 24px;border-radius:0 0 24px 24px;">
-                        <p t-if="whatsapp" style="margin:0 0 14px 0;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.6;color:#262626;">¿Te gustó algo? Te ayudamos con medidas, colores y la entrega.</p>
-                        <p t-else="" style="margin:0 0 14px 0;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.6;color:#262626;">Mira todo lo que tenemos en la tienda en línea.</p>
+                    <td align="center" bgcolor="#C9A227" class="o_camila_banda" style="background-color:#C9A227;padding:24px 24px 26px 24px;border-radius:0 0 24px 24px;">
+                        <p t-if="whatsapp" style="margin:0 0 14px 0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.6;color:#0f1e3d;">¿Te gustó algo? Te ayudamos con medidas, colores y la entrega.</p>
+                        <p t-else="" style="margin:0 0 14px 0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.6;color:#0f1e3d;">Mira todo lo que tenemos en la tienda en línea.</p>
                         <table t-if="whatsapp" role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;margin:0 auto;">
                             <tr>
-                                <td align="center" bgcolor="#D4D4D4" class="o_camila_boton o_camila_boton_whatsapp" style="background-color:#D4D4D4;border-radius:999px;">
-                                    <a t-att-href="whatsapp" target="_blank" style="display:inline-block;padding:15px 32px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;line-height:1.2;color:#262626;text-decoration:none;border-radius:999px;">Escríbenos por WhatsApp</a>
+                                <td align="center" bgcolor="#F3E3A6" class="o_camila_boton o_camila_boton_whatsapp" style="background-color:#F3E3A6;border-radius:999px;">
+                                    <a t-att-href="whatsapp" target="_blank" style="display:inline-block;padding:15px 32px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;line-height:1.2;color:#0f1e3d;text-decoration:none;border-radius:999px;">Escríbenos por WhatsApp</a>
                                 </td>
                             </tr>
                         </table>
                         <table t-if="tienda" role="presentation" cellpadding="0" cellspacing="0" border="0" t-attf-style="border-collapse:separate;margin:{{ '12px' if whatsapp else '0' }} auto 0 auto;">
                             <tr>
-                                <td align="center" bgcolor="#FAFAFA" class="o_camila_boton o_camila_boton_tienda" style="background-color:#FAFAFA;border:2px solid #262626;border-radius:999px;">
-                                    <a t-att-href="tienda" target="_blank" style="display:inline-block;padding:13px 30px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;line-height:1.2;color:#262626;text-decoration:none;border-radius:999px;">Visita nuestra tienda en línea</a>
+                                <td align="center" bgcolor="#FFFFFF" class="o_camila_boton o_camila_boton_tienda" style="background-color:#FFFFFF;border:2px solid #0f1e3d;border-radius:999px;">
+                                    <a t-att-href="tienda" target="_blank" style="display:inline-block;padding:13px 30px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;line-height:1.2;color:#0f1e3d;text-decoration:none;border-radius:999px;">Visita nuestra tienda en línea</a>
                                 </td>
                             </tr>
                         </table>
@@ -103,8 +103,8 @@
             </table>
             <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
                 <tr>
-                    <td align="center" style="padding:18px 20px 4px 20px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.6;color:#5C5C5C;">
-                        <span style="font-weight:bold;color:#262626;" t-out="pie['nombre']"/>
+                    <td align="center" style="padding:18px 20px 4px 20px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.6;color:#576277;">
+                        <span style="font-weight:bold;color:#0f1e3d;" t-out="pie['nombre']"/>
                         <t t-if="pie['direccion']"><br/><t t-out="pie['direccion']"/></t>
                         <t t-if="pie['whatsapp']"><br/>WhatsApp <t t-out="pie['whatsapp']"/></t>
                         <t t-if="correo_empresa"><br/><t t-out="correo_empresa"/></t>
@@ -116,7 +116,7 @@
                             <tr>
                                 <t t-foreach="redes" t-as="red">
                                     <td style="padding:0 3px 6px 3px;">
-                                        <a t-att-href="red['url']" target="_blank" class="o_camila_red" style="display:inline-block;padding:7px 14px;background-color:#BDBDBD;border-radius:999px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:12px;font-weight:bold;line-height:1.2;color:#262626;text-decoration:none;" t-out="red['nombre']"/>
+                                        <a t-att-href="red['url']" target="_blank" class="o_camila_red" style="display:inline-block;padding:7px 14px;background-color:#C9A227;border-radius:999px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:12px;font-weight:bold;line-height:1.2;color:#0f1e3d;text-decoration:none;" t-out="red['nombre']"/>
                                     </td>
                                 </t>
                             </tr>
@@ -124,9 +124,9 @@
                     </td>
                 </tr>
                 <tr>
-                    <td align="center" style="padding:8px 20px 22px 20px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.6;color:#5C5C5C;">
+                    <td align="center" style="padding:8px 20px 22px 20px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.6;color:#576277;">
                         Te llega porque nos diste tu correo en <t t-out="empresa"/>. ¿No quieres más?
-                        <a t-att-href="baja" class="o_camila_baja" style="color:#595959;font-weight:bold;text-decoration:underline;">Date de baja aquí</a>
+                        <a t-att-href="baja" class="o_camila_baja" style="color:#8a6d12;font-weight:bold;text-decoration:underline;">Date de baja aquí</a>
                     </td>
                 </tr>
             </table>
@@ -153,25 +153,25 @@
     <meta name="supported-color-schemes" content="light"/>
     <title t-out="asunto"/>
 </head>
-<body style="margin:0;padding:0;background-color:#FAFAFA;">
-<div t-if="preencabezado" style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#FAFAFA;opacity:0;"><t t-out="preencabezado"/>&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#FAFAFA;">
+<body style="margin:0;padding:0;background-color:#FFFFFF;">
+<div t-if="preencabezado" style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#FFFFFF;opacity:0;"><t t-out="preencabezado"/>&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;&#847;&#8204;&#160;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#FFFFFF;">
     <tr>
         <td align="center" style="padding:20px 10px;">
             <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="o_camila_correo o_camila_correo_libre" style="width:100%;max-width:600px;border-collapse:separate;background-color:#FFFFFF;border-radius:12px;">
                 <tr t-if="prueba">
-                    <td class="o_camila_franja_prueba" style="padding:10px 20px;background-color:#EDEDED;border-radius:12px 12px 0 0;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:13px;line-height:1.45;color:#262626;">
+                    <td class="o_camila_franja_prueba" style="padding:10px 20px;background-color:#FCF8E9;border-radius:12px 12px 0 0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:13px;line-height:1.45;color:#0f1e3d;">
                         <strong>Prueba:</strong> así le llega al cliente. En la campaña real, «Date de baja aquí» lo pone Resend.<t t-if="con_ejemplo"> El nombre y los puntos son de ejemplo: a cada quien le llegan los suyos.</t>
                     </td>
                 </tr>
                 <tr>
                     <td align="center" style="padding:24px 24px 18px 24px;">
-                        <a t-att-href="base or None" style="text-decoration:none;"><img t-att-src="logo" width="150" t-att-alt="pie['nombre']" class="o_dcasa_logo" style="display:block;width:150px;max-width:150px;height:auto;border:0;border-radius:16px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;line-height:1.3;color:#262626;"/></a>
+                        <a t-att-href="base or None" style="text-decoration:none;"><img t-att-src="logo" width="150" t-att-alt="pie['nombre']" class="o_dcasa_logo" style="display:block;width:150px;max-width:150px;height:auto;border:0;border-radius:16px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;line-height:1.3;color:#0f1e3d;"/></a>
                     </td>
                 </tr>
                 <tr t-if="titulo">
-                    <td align="center" bgcolor="#BDBDBD" class="o_camila_titulo_libre" style="background-color:#BDBDBD;padding:22px 24px;">
-                        <h1 style="margin:0;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:27px;line-height:1.18;font-weight:bold;letter-spacing:0.5px;color:#262626;" t-out="titulo"/>
+                    <td align="center" bgcolor="#C9A227" class="o_camila_titulo_libre" style="background-color:#C9A227;padding:22px 24px;">
+                        <h1 style="margin:0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:27px;line-height:1.18;font-weight:bold;letter-spacing:0.5px;color:#0f1e3d;" t-out="titulo"/>
                     </td>
                 </tr>
                 <tr t-if="imagen">
@@ -183,27 +183,27 @@
                     <td style="padding:22px 24px 0 24px;">
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="o_camila_placa" style="width:100%;border-collapse:separate;">
                             <tr>
-                                <td align="center" bgcolor="#BDBDBD" style="background-color:#BDBDBD;border-radius:10px;padding:20px 16px 20px 16px;">
-                                    <p style="margin:0;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:14px;line-height:1.3;font-weight:bold;letter-spacing:1px;color:#262626;">Socios <t t-out="pie['nombre']"/></p>
-                                    <p class="o_camila_placa_puntos" style="margin:6px 0 0 0;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:48px;line-height:1.1;font-weight:bold;letter-spacing:1px;color:#262626;" t-out="placa['puntos']"/>
-                                    <p style="margin:2px 0 0 0;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:14px;line-height:1.3;font-weight:bold;letter-spacing:1px;color:#262626;">puntos</p>
-                                    <p t-if="placa['equivale']" class="o_camila_placa_equivale" style="margin:8px 0 0 0;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:15px;line-height:1.5;color:#262626;">equivalen a <strong t-out="placa['equivale']"/> en premios</p>
+                                <td align="center" bgcolor="#C9A227" style="background-color:#C9A227;border-radius:10px;padding:20px 16px 20px 16px;">
+                                    <p style="margin:0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:14px;line-height:1.3;font-weight:bold;letter-spacing:1px;color:#0f1e3d;">Socios <t t-out="pie['nombre']"/></p>
+                                    <p class="o_camila_placa_puntos" style="margin:6px 0 0 0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:48px;line-height:1.1;font-weight:bold;letter-spacing:1px;color:#0f1e3d;" t-out="placa['puntos']"/>
+                                    <p style="margin:2px 0 0 0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:14px;line-height:1.3;font-weight:bold;letter-spacing:1px;color:#0f1e3d;">puntos</p>
+                                    <p t-if="placa['equivale']" class="o_camila_placa_equivale" style="margin:8px 0 0 0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:15px;line-height:1.5;color:#0f1e3d;">equivalen a <strong t-out="placa['equivale']"/> en premios</p>
                                 </td>
                             </tr>
                         </table>
                     </td>
                 </tr>
                 <tr>
-                    <td class="o_camila_texto_libre" style="padding:22px 24px 10px 24px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.6;color:#262626;">
+                    <td class="o_camila_texto_libre" style="padding:22px 24px 10px 24px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.6;color:#0f1e3d;">
                         <t t-foreach="parrafos" t-as="parrafo"><p style="margin:0 0 14px 0;" t-out="parrafo"/></t>
                     </td>
                 </tr>
                 <tr t-if="boton">
-                    <td align="center" bgcolor="#BDBDBD" style="background-color:#BDBDBD;padding:26px 24px 28px 24px;border-radius:0 0 12px 12px;">
+                    <td align="center" bgcolor="#C9A227" style="background-color:#C9A227;padding:26px 24px 28px 24px;border-radius:0 0 12px 12px;">
                         <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;margin:0 auto;">
                             <tr>
-                                <td align="center" bgcolor="#262626" t-attf-class="o_camila_boton {{ boton['clase'] }}" style="background-color:#262626;border-radius:8px;">
-                                    <a t-att-href="boton['url']" target="_blank" style="display:inline-block;padding:14px 30px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;line-height:1.2;color:#FAFAFA;text-decoration:none;border-radius:8px;" t-out="boton['texto']"/>
+                                <td align="center" bgcolor="#0f1e3d" t-attf-class="o_camila_boton {{ boton['clase'] }}" style="background-color:#0f1e3d;border-radius:8px;">
+                                    <a t-att-href="boton['url']" target="_blank" style="display:inline-block;padding:14px 30px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;font-weight:bold;line-height:1.2;color:#FFFFFF;text-decoration:none;border-radius:8px;" t-out="boton['texto']"/>
                                 </td>
                             </tr>
                         </table>
@@ -215,7 +215,7 @@
             </table>
             <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
                 <tr>
-                    <td align="center" style="padding:18px 20px 4px 20px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.6;color:#262626;">
+                    <td align="center" style="padding:18px 20px 4px 20px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.6;color:#0f1e3d;">
                         <span style="font-weight:bold;" t-out="pie['nombre']"/>
                         <t t-if="pie['direccion']"><br/><t t-out="pie['direccion']"/></t>
                         <t t-if="pie['whatsapp']"><br/>WhatsApp <t t-out="pie['whatsapp']"/></t>
@@ -228,7 +228,7 @@
                             <tr>
                                 <t t-foreach="redes" t-as="red">
                                     <td style="padding:0 3px 6px 3px;">
-                                        <a t-att-href="red['url']" target="_blank" class="o_camila_red" style="display:inline-block;padding:6px 12px;background-color:#262626;border-radius:999px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:12px;font-weight:bold;line-height:1.2;color:#FAFAFA;text-decoration:none;" t-out="red['nombre']"/>
+                                        <a t-att-href="red['url']" target="_blank" class="o_camila_red" style="display:inline-block;padding:6px 12px;background-color:#0f1e3d;border-radius:999px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:12px;font-weight:bold;line-height:1.2;color:#FFFFFF;text-decoration:none;" t-out="red['nombre']"/>
                                     </td>
                                 </t>
                             </tr>
@@ -236,9 +236,9 @@
                     </td>
                 </tr>
                 <tr>
-                    <td align="center" style="padding:8px 20px 22px 20px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.6;color:#262626;">
+                    <td align="center" style="padding:8px 20px 22px 20px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:12px;line-height:1.6;color:#0f1e3d;">
                         Te llega porque nos diste tu correo en <t t-out="pie['nombre']"/>. ¿No quieres más?
-                        <a t-att-href="baja" class="o_camila_baja" style="color:#595959;text-decoration:underline;">Date de baja aquí</a>
+                        <a t-att-href="baja" class="o_camila_baja" style="color:#8a6d12;text-decoration:underline;">Date de baja aquí</a>
                     </td>
                 </tr>
             </table>
@@ -255,8 +255,8 @@
     <template id="layout_correo_novedades" inherit_id="dcasa_correo.layout_correo" name="Camila: «Sí, quiero» al pie">
         <xpath expr="//span[@t-out=&quot;pie['nombre']&quot;]/../.." position="after">
             <tr t-if="dcasa.get('novedades')">
-                <td align="center" style="padding:8px 24px 4px 24px;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:13px;line-height:1.6;color:#262626;">
-                    ¿Te avisamos de lo nuevo? <a t-att-href="dcasa['novedades']" target="_blank" class="o_camila_si_quiero" style="color:#595959;font-weight:bold;text-decoration:underline;">Sí, quiero</a>
+                <td align="center" style="padding:8px 24px 4px 24px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:13px;line-height:1.6;color:#0f1e3d;">
+                    ¿Te avisamos de lo nuevo? <a t-att-href="dcasa['novedades']" target="_blank" class="o_camila_si_quiero" style="color:#8a6d12;font-weight:bold;text-decoration:underline;">Sí, quiero</a>
                 </td>
             </tr>
         </xpath>

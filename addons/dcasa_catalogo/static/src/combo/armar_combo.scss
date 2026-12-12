@@ -1,27 +1,27 @@
 // «Armar combo cama + colchón»: panel encima de la cotización, con la marca Tommalo del panel
-// (docs/MARCA_TOMMALO.md): el naranja de RELLENO con letra navy (la etiqueta «Ahorra», la medida elegida), el naranja
-// de texto para lo que se toca, el verde salvia claro de fondo para lo elegido, radio de 14 px y Montserrat. Pensado
+// (docs/MARCA_MIDAPTY.md): el naranja de RELLENO con letra navy (la etiqueta «Ahorra», la medida elegida), el naranja
+// de texto para lo que se toca, el verde salvia claro de fondo para lo elegido, radio de 14 px y Poppins. Pensado
 // primero para el celular: sin scroll de lado.
 //
 // Los colores salen de los tokens del panel (dcasa_interfaz: así siguen a Ajustes › Marca del panel y al modo oscuro) y,
 // si un token no está, del valor de Tommalo escrito aquí.
 .o_dcasa_armar_combo {
-    --dcc-acento: var(--dc-naranja, #D4D4D4);              // relleno: nunca letra ni borde
-    --dcc-en-acento: var(--dc-en-naranja, #262626);        // la letra sobre el naranja (5.56)
-    --dcc-acento-fuerte: var(--dc-naranja-fuerte, #595959); // letra naranja sobre crema (4.90)
-    --dcc-acento-filo: var(--dc-naranja-filo, #8A8A8A);    // bordes naranja (3.20)
-    --dcc-salvia-claro: var(--dc-salvia-claro, #EDEDED);   // fondo de lo elegido y de las píldoras (navy 11.3)
-    --dcc-linea: var(--dc-linea, rgba(38, 38, 38, .12));
-    --dcc-control: var(--dc-linea-fuerte, rgba(38, 38, 38, .55));
-    --dcc-tinta: var(--dc-tinta, #262626);
-    --dcc-tinta-2: var(--dc-tinta-2, #404040);
-    --dcc-tinta-3: var(--dc-tinta-3, #5C5C5C);
+    --dcc-acento: var(--dc-naranja, #F3E3A6);              // relleno: nunca letra ni borde
+    --dcc-en-acento: var(--dc-en-naranja, #0f1e3d);        // la letra sobre el naranja (5.56)
+    --dcc-acento-fuerte: var(--dc-naranja-fuerte, #8a6d12); // letra naranja sobre crema (4.90)
+    --dcc-acento-filo: var(--dc-naranja-filo, #A8841C);    // bordes naranja (3.20)
+    --dcc-salvia-claro: var(--dc-salvia-claro, #FCF8E9);   // fondo de lo elegido y de las píldoras (navy 11.3)
+    --dcc-linea: var(--dc-linea, rgba(15, 30, 61, .12));
+    --dcc-control: var(--dc-linea-fuerte, rgba(15, 30, 61, .55));
+    --dcc-tinta: var(--dc-tinta, #0f1e3d);
+    --dcc-tinta-2: var(--dc-tinta-2, #3f4b64);
+    --dcc-tinta-3: var(--dc-tinta-3, #576277);
     --dcc-superficie: var(--dc-blanco, #FFFFFF);
-    --dcc-niebla: var(--dc-niebla, #FAFAFA);
+    --dcc-niebla: var(--dc-niebla, #FFFFFF);
     --dcc-radio: var(--dc-r-md, 14px);
     padding: 16px;
     color: var(--dcc-tinta);
-    font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     min-width: 0;
     overflow-x: hidden;
 
@@ -221,6 +221,6 @@
 }
 
 // El botón de la cotización: que se vea entre «Agregar un producto» y «Catálogo».
-.o_dcasa_btn_armar_combo.btn-link { color: var(--dc-naranja-fuerte, #595959); font-weight: 700; }
+.o_dcasa_btn_armar_combo.btn-link { color: var(--dc-naranja-fuerte, #8a6d12); font-weight: 700; }
 // En el celular, los botones de arriba de las líneas bajan a otra fila en vez de salirse de la pantalla.
 .o_x2m_control_panel .o_cp_buttons:has(.o_dcasa_btn_armar_combo) { flex-wrap: wrap; }

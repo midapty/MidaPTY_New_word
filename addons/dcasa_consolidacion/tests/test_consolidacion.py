@@ -525,7 +525,7 @@ class TestConsolidacion(ConsolidacionCommon):
 
     def test_el_pdf_lleva_la_marca_de_tommalo(self):
         """La hoja (sus estilos van dentro del HTML): letra navy de 12 px (el piso de la marca), la cabecera con el
-        filete naranja, el consolidado en la superficie crema y nada del azul de Tommalo (docs/MARCA_TOMMALO.md)."""
+        filete naranja, el consolidado en la superficie crema y nada del azul de Tommalo (docs/MARCA_MIDAPTY.md)."""
         self.venta_entre_empresas(self.empresa_a, self.empresa_b, 1000.0, pagar=900.0)
         html, _formato = self.env['ir.actions.report']._render_qweb_html(
             'dcasa_consolidacion.reporte_consolidacion', self.consolidacion('balance').ids)

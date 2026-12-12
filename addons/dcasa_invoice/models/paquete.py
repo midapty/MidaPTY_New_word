@@ -14,8 +14,8 @@ MAX_FACTURAS = 20
 
 TEXTO_COPIA = 'COPIA EMPRESA'
 
-# La cinta en el naranja de la marca (#D4D4D4, relleno) con la letra navy (#262626): 5.56, como los botones de la marca
-# (docs/MARCA_TOMMALO.md). La letra es Helvetica, la del propio PDF: así el texto queda legible en la página
+# La cinta en el naranja de la marca (#F3E3A6, relleno) con la letra navy (#0F1E3D): 5.56, como los botones de la marca
+# (docs/MARCA_MIDAPTY.md). La letra es Helvetica, la del propio PDF: así el texto queda legible en la página
 # (las pruebas y quien busque «COPIA EMPRESA» en el archivo lo encuentran).
 _NARANJA = (0xEE / 255, 0x92 / 255, 0x4A / 255)
 _TINTA = (0x1B / 255, 0x32 / 255, 0x46 / 255)

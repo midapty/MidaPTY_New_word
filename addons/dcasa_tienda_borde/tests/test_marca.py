@@ -1,6 +1,6 @@
 """La tienda del borde no sirve nada que se vea con colores o letras propios; lo que un administrador sí ve (el nombre
 del módulo y sus tareas programadas) no dice el nombre de la plantilla de origen (D'CASA): marca Tommalo,
-docs/MARCA_TOMMALO.md."""
+docs/MARCA_MIDAPTY.md."""
 from pathlib import Path
 
 from odoo.tests import TransactionCase, tagged

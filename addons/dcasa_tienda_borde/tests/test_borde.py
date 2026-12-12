@@ -183,7 +183,7 @@ class TestCacheDelBorde(HttpCase):
         self.assertTrue(any(b.endswith('.css') for b in bundles), bundles)
         self.assertTrue(any(b.endswith('.js') for b in bundles), bundles)
         # La fuente que la portada precarga (la del titular: website_dcasa decide cuál; con la marca Tommalo,
-        # Montserrat). Se lee del HTML en vez de fijar un nombre: aquí se prueba que el borde la puede guardar.
+        # Poppins). Se lee del HTML en vez de fijar un nombre: aquí se prueba que el borde la puede guardar.
         precargas = [e for e in re.findall(r'<link\b[^>]*>', html) if 'rel="preload"' in e and 'as="font"' in e]
         fuentes = [re.search(r'href="([^"]+)"', e).group(1) for e in precargas]
         self.assertTrue(fuentes, 'La portada precarga la fuente del titular')

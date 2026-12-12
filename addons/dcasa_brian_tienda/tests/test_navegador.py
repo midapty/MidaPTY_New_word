@@ -3,7 +3,7 @@
 1366 px, el chat de punta a punta (saludo, tarjetas de Odoo, «te lo puse en el carrito», la ubicación, las estrellas),
 la ventana ampliada, Esc, el foco, que no tape la barra de la ficha ni el botón de WhatsApp de la ficha, el movimiento
 reducido y el micrófono de las notas de voz (con el micrófono de prueba de Chrome). Y la marca Tommalo
-(docs/MARCA_TOMMALO.md): la burbuja de acento con el globo oscuro, quieta; la cabecera de acento con todo en oscuro; el
+(docs/MARCA_MIDAPTY.md): la burbuja de acento con el globo oscuro, quieta; la cabecera de acento con todo en oscuro; el
 panel crema; nada del robot ni del azul de D'CASA."""
 import contextlib
 import os
@@ -25,11 +25,11 @@ ALTO = 800
 # Chrome con un micrófono de prueba (un pitido) y el permiso ya dado: MediaRecorder graba de verdad.
 MICROFONO_DE_PRUEBA = ('--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream')
 # Los colores de la marca, como los devuelve getComputedStyle.
-ACENTO = 'rgb(212, 212, 212)'     # accent: relleno
-TEXTO = 'rgb(38, 38, 38)'          # fg y accent-fg: la letra y los íconos sobre el de acento (5.56)
-FONDO = 'rgb(250, 250, 250)'      # bg
+ACENTO = 'rgb(243, 227, 166)'     # accent: relleno
+TEXTO = 'rgb(15, 30, 61)'          # fg y accent-fg: la letra y los íconos sobre el de acento (5.56)
+FONDO = 'rgb(255, 255, 255)'      # bg
 SUPERFICIE = 'rgb(255, 255, 255)'  # surface
-ACENTO_TEXTO = 'rgb(89, 89, 89)'  # accent-strong (#595959)
+ACENTO_TEXTO = 'rgb(138, 109, 18)'  # accent-strong (#8a6d12)
 AZUL_DCASA = 'rgb(19, 64, 177)'
 # Chrome sin pantalla no dice qué puntero tiene (pointer: none, hover: none); con esto dice lo que dice una computadora
 # de verdad: ratón (pointer: fine, hover: hover).
@@ -550,7 +550,7 @@ class TestConElEditor(TiendaCase):
 
 @tagged('post_install', '-at_install')
 class TestBurbujaQuieta(NavegadorCase):
-    """La burbuja de Tommalo es quieta (docs/MARCA_TOMMALO.md): la misma en todas las páginas, al bajar, con el
+    """La burbuja de Tommalo es quieta (docs/MARCA_MIDAPTY.md): la misma en todas las páginas, al bajar, con el
     chat abierto y al cerrarlo. Antes el robot de D'CASA cambiaba de pose con cada sección; se fue con su marca."""
 
     def setUp(self):
@@ -686,7 +686,7 @@ class TestCabeceraDeLaMarca(NavegadorCase):
                 self.assertEqual(m['cabecera'], ACENTO, 'la cabecera de acento de Tommalo')
                 self.assertEqual(m['titulo'], empresa, 'el nombre de la tienda (la empresa del sitio), no D’CASA')
                 self.assertEqual((m['colorTitulo'], m['estado']), (TEXTO, TEXTO), 'en oscuro sobre el de acento (5.56)')
-                self.assertTrue(m['letra'].startswith('Montserrat'), m['letra'])
+                self.assertTrue(m['letra'].startswith('Poppins'), m['letra'])
                 self.assertEqual(m['caja'], 'none', 'el titular como frase, nunca en caja alta')
                 self.assertEqual(set(m['iconos']), {TEXTO}, 'los íconos oscuro')
                 self.assertEqual(m['avatar'], {'fondo': FONDO, 'color': ACENTO_TEXTO, 'redondo': '50%'},

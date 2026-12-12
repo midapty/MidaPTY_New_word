@@ -1,5 +1,5 @@
-"""La puerta del equipo (/master), el doble factor y los avisos con la marca Tommalo (docs/MARCA_TOMMALO.md):
-crema, navy y el naranja de relleno con letra navy, Montserrat, el nombre de la empresa (nunca el de la plantilla de
+"""La puerta del equipo (/master), el doble factor y los avisos con la marca Tommalo (docs/MARCA_MIDAPTY.md):
+crema, navy y el naranja de relleno con letra navy, Poppins, el nombre de la empresa (nunca el de la plantilla de
 origen) y nada del azul, el amarillo ni el Anton de D'CASA."""
 import re
 from pathlib import Path
@@ -24,20 +24,20 @@ class TestMarcaDeLaPuerta(HttpCase):
         for de_origen in DE_DCASA_TEXTO:
             self.assertNotIn(de_origen, main)
         estilo = next(e for e in re.findall(r'<style>(.*?)</style>', html, re.S) if 'o_dcasa_master_tarjeta' in e)
-        self.assertIn('body.o_dcasa_master { background: #FAFAFA; color: #262626;', estilo, 'el fondo crema')
-        self.assertIn('background: #D4D4D4; color: #262626;', estilo, '«Entrar»: naranja con letra navy (5.56)')
+        self.assertIn('body.o_dcasa_master { background: #FFFFFF; color: #0f1e3d;', estilo, 'el fondo crema')
+        self.assertIn('background: #F3E3A6; color: #0f1e3d;', estilo, '«Entrar»: naranja con letra navy (5.56)')
         self.assertIn('border-radius: 999px', estilo, 'botones en pastilla')
-        self.assertIn('Montserrat', estilo)
+        self.assertIn('Poppins', estilo)
         for de_origen in DE_DCASA_ESTILO:
             self.assertNotIn(de_origen, estilo.lower())
 
     def test_el_doble_factor_con_la_marca(self):
         arco = self.env.ref('dcasa_seguridad.enrolar_2fa').arch_db
         estilo = re.search(r'<style>(.*?)</style>', arco, re.S).group(1)
-        self.assertIn('Montserrat', estilo)
+        self.assertIn('Poppins', estilo)
         self.assertIn('.o_dcasa_enrolar_2fa .card-title { font-family: inherit;', estilo,
                       'el título, como frase y sin Oswald')
-        self.assertIn('background: #D4D4D4; color: #262626;', estilo, '«Activar y entrar»: naranja con letra navy')
+        self.assertIn('background: #F3E3A6; color: #0f1e3d;', estilo, '«Activar y entrar»: naranja con letra navy')
         for de_origen in DE_DCASA_ESTILO:
             self.assertNotIn(de_origen, estilo.lower())
 

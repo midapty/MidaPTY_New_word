@@ -149,7 +149,7 @@ class TestContabilidad(ContabilidadCommon):
             self.assertIn(datos['titulo'], html.decode(), reporte)
             # El encabezado de la tabla es la banda verde salvia con la letra navy (marca Tommalo, 6.96) y gana al
             # estilo del layout (que le pone a «thead th» su propio color y su filete): con !important.
-            self.assertIn('background: #BDBDBD; color: #262626 !important', html.decode(), reporte)
+            self.assertIn('background: #C9A227; color: #0f1e3d !important', html.decode(), reporte)
 
     def test_sin_permiso_no_ve_reportes(self):
         usuario = self.env['res.users'].create({

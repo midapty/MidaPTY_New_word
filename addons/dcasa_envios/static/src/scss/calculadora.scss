@@ -1,5 +1,5 @@
-// Calculadora de envíos — la marca de Tommalo (docs/MARCA_TOMMALO.md): sistema plano (sin degradados ni sombras dramáticas), letra navy, el naranja solo
-// de relleno y con letra navy, Montserrat para todo (los titulares en 700, como frase). En el celular: 16 px de margen
+// Calculadora de envíos — la marca de Tommalo (docs/MARCA_MIDAPTY.md): sistema plano (sin degradados ni sombras dramáticas), letra navy, el naranja solo
+// de relleno y con letra navy, Poppins para todo (los titulares en 700, como frase). En el celular: 16 px de margen
 // y sin scroll de lado.
 
 // Odoo pone a todo `.o_action` en columna con `overflow: hidden` (webclient_layout.scss) y esa regla pesa más que una
@@ -10,20 +10,20 @@
     overflow-x: hidden;
     scrollbar-width: thin;
     &::-webkit-scrollbar { display: block; width: 8px; }
-    &::-webkit-scrollbar-thumb { background: var(--dc-linea-fuerte, #8A8A8A); border-radius: 4px; }
+    &::-webkit-scrollbar-thumb { background: var(--dc-linea-fuerte, #7B8394); border-radius: 4px; }
     > * { flex-shrink: 0; }
 }
 
 .o_dcasa_envios {
-    --de-azul: var(--dc-azul-600, #262626);
+    --de-azul: var(--dc-azul-600, #0f1e3d);
     --de-navy: var(--dc-azul-800, #1A1A1A);
     --de-amarillo: var(--dc-naranja);
-    --de-tinta: var(--dc-tinta, #262626);
-    --de-tinta-2: var(--dc-tinta-2, #404040);
-    --de-tinta-3: var(--dc-tinta-3, #5C5C5C);
-    --de-linea: var(--dc-linea, #E0E0E0);
-    --de-suave: var(--dc-perla, #EBEBEB);
-    background: var(--dc-niebla, #FAFAFA);
+    --de-tinta: var(--dc-tinta, #0f1e3d);
+    --de-tinta-2: var(--dc-tinta-2, #3f4b64);
+    --de-tinta-3: var(--dc-tinta-3, #576277);
+    --de-linea: var(--dc-linea, #E2E4E8);
+    --de-suave: var(--dc-perla, #F5F6F7);
+    background: var(--dc-niebla, #FFFFFF);
     color: var(--de-tinta);
     font-family: var(--dc-letra);
     font-size: 15px;
@@ -251,7 +251,7 @@
         margin-left: 2px;
     }
 
-    .o_de_chip_tipo { background: var(--dc-azul-50, #EBEBEB); color: var(--dc-azul-700, #1F1F1F); }
+    .o_de_chip_tipo { background: var(--dc-azul-50, #F5F6F7); color: var(--dc-azul-700, #1F1F1F); }
 
     .o_de_chip_revisar { background: #FDEBD3; color: #7A3E00; }
 
@@ -261,7 +261,7 @@
 
     .o_de_vacio {
         background: #FFFFFF;
-        border: 1px dashed var(--dc-linea-fuerte, #8A8A8A);
+        border: 1px dashed var(--dc-linea-fuerte, #7B8394);
         border-radius: 12px;
         padding: 16px;
         display: grid;
@@ -378,7 +378,7 @@
 
     .o_dcasa_envios_mas { margin: 0 4px; }
 
-    .o_dcasa_envios_mas { color: var(--dc-tinta-3, #5C5C5C); }
+    .o_dcasa_envios_mas { color: var(--dc-tinta-3, #576277); }
 
     .o_dcasa_envios_ajuste { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
@@ -386,7 +386,7 @@
 
     .o_dcasa_envios_efecto {
         display: inline-block;
-        background: var(--dc-perla, #EBEBEB);
+        background: var(--dc-perla, #F5F6F7);
         border-radius: 8px;
         padding: 4px 10px;
         margin: 0 6px 6px 0;
@@ -426,7 +426,7 @@
         gap: 8px;
         padding: 6px 10px;
         border-radius: 8px;
-        background: var(--dc-perla, #EBEBEB);
+        background: var(--dc-perla, #F5F6F7);
         font-variant-numeric: tabular-nums;
         font-size: .85rem;
         white-space: nowrap;

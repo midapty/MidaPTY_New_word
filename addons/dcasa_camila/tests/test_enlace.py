@@ -59,7 +59,7 @@ class TestEnlaceSiQuiero(HttpCase):
         marca.sin_rastro_de_dcasa(self, cuerpo, 'correo de la factura con «Sí, quiero»')
         (si,) = lxml_html.fromstring(cuerpo).xpath("//a[contains(@class, 'o_camila_si_quiero')]")
         self.assertIn(f'color:#{marca.NARANJA_TEXTO}', marca.estilo(si), 'el enlace de acción, en el naranja de letra')
-        self.assertIn('montserrat,arial,helvetica', marca.estilo(si.getparent()))
+        self.assertIn('poppins,arial,helvetica', marca.estilo(si.getparent()))
         bienvenida = self.cuerpo(self.ana, 'dcasa_correo.plantilla_bienvenida', 'bienvenida')
         self.assertRegex(self.enlace(bienvenida), r'/novedades/si\?t=\d+\.b\.')
 

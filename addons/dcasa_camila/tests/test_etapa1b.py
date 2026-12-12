@@ -561,7 +561,7 @@ DESACTIVAR = """
                                   'la casilla');
     if (!casilla.checked) { throw new Error('La casilla tenía que venir activada'); }
     const navy = getComputedStyle(casilla).backgroundColor;
-    if (navy !== 'rgb(38, 38, 38)') { throw new Error('La casilla no está en el navy de la marca: ' + navy); }
+    if (navy !== 'rgb(15, 30, 61)') { throw new Error('La casilla no está en el navy de la marca: ' + navy); }
     if (!cuerpo.textContent.includes('Se le enviarán novedades a carla.zzcm@example.com')) {
         throw new Error('Falta a qué correo le llegarían');
     }

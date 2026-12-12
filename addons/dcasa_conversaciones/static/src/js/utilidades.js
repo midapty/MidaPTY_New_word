@@ -171,7 +171,7 @@ export function iconoDeArchivo(mime, nombre) {
  * categorías que elige la persona (datos, no la marca).
  */
 export const COLORES_DE_ETIQUETA = [
-    { fondo: "#EBEBEB", texto: "#404040" },
+    { fondo: "#F5F6F7", texto: "#3f4b64" },
     { fondo: "#FBE4E4", texto: "#8A1C1C" },
     { fondo: "#FDE9D9", texto: "#8A3B0A" },
     { fondo: "#EFE6D0", texto: "#5C4300" },
@@ -181,8 +181,8 @@ export const COLORES_DE_ETIQUETA = [
     { fondo: "#D9F1EF", texto: "#0C625C" },
     { fondo: "#EBE4F8", texto: "#4B2A8C" },
     { fondo: "#F9E1EE", texto: "#8A1F5B" },
-    { fondo: "#262626", texto: "#FAFAFA" },
-    { fondo: "#E0E0E0", texto: "#262626" },
+    { fondo: "#0f1e3d", texto: "#FFFFFF" },
+    { fondo: "#E2E4E8", texto: "#0f1e3d" },
 ];
 
 export function colorDeEtiqueta(numero) {

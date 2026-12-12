@@ -9,7 +9,7 @@
          la página se puede guardar en el borde. El chat y el carrito los pide el JS (pase, carrito) cuando se abre.
 
          Sin JavaScript sigue siendo útil: es un enlace a WhatsApp. El JS lo cambia por el botón que abre el chat. Con
-         la marca Tommalo (docs/MARCA_TOMMALO.md): el círculo naranja con el globo de chat en navy, como el de
+         la marca Tommalo (docs/MARCA_MIDAPTY.md): el círculo naranja con el globo de chat en navy, como el de
          Tommalo/src/components/Chatbot.tsx (el robot de Tommalo se fue con su marca, 2026-11-19).
          =================================================================== -->
     <template id="burbuja" inherit_id="website.layout" name="Tommalo: Brian de la tienda">

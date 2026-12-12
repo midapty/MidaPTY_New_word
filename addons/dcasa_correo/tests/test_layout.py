@@ -1,6 +1,6 @@
-"""El correo con la marca Tommalo (docs/MARCA_TOMMALO.md) y lo que pidió la dueña el 17/10/2026: limpio, un
+"""El correo con la marca Tommalo (docs/MARCA_MIDAPTY.md) y lo que pidió la dueña el 17/10/2026: limpio, un
 solo botón en pastilla de acento con la letra oscuro, WhatsApp como enlace de texto, nada de D'CASA (ni su azul, ni su
-amarillo, ni sus letras), Montserrat con respaldo Arial/Helvetica, estilos en línea, sistema plano, el logo con la
+amarillo, ni sus letras), Poppins con respaldo Arial/Helvetica, estilos en línea, sistema plano, el logo con la
 dirección pública del sitio y un pie corto que sale de la empresa (nada escrito a mano)."""
 from unittest.mock import patch
 
@@ -42,10 +42,10 @@ class TestLayout(CorreoCase):
                 self.assertIn('name="color-scheme" content="light"', cuerpo)
                 # La página crema y la tarjeta en la superficie, con su radio grande (24 px).
                 cuerpo_html = arbol.find('.//body')
-                self.assertIn('background-color:#fafafa', estilo(cuerpo_html).lower())
+                self.assertIn('background-color:#ffffff', estilo(cuerpo_html).lower())
                 (tarjeta,) = [t for t in arbol.iter('table') if 'background-color:#ffffff' in estilo(t).lower()]
                 self.assertIn('border-radius:24px', estilo(tarjeta))
-                # El texto del correo en oscuro y con Montserrat.
+                # El texto del correo en oscuro y con Poppins.
                 (texto,) = [td for td in arbol.iter('td') if 'line-height:1.6' in estilo(td)
                             and 'font-size:16px' in estilo(td) and td.find('.//table') is None]
                 self.assertIn(f'color:#{marca.NAVY}', estilo(texto))
@@ -63,7 +63,7 @@ class TestLayout(CorreoCase):
                         whatsapp.get('href'))
         self.assertFalse([a for a in whatsapp.iterancestors() if f'bgcolor:#{marca.NARANJA}' in estilo(a)],
                          'Es texto, no botón')
-        # El enlace de acción va en el de acento de letra (#595959: 4.60 sobre la superficie), subrayado.
+        # El enlace de acción va en el de acento de letra (#8a6d12: 4.60 sobre la superficie), subrayado.
         self.assertIn(f'color:#{marca.NARANJA_TEXTO}', estilo(whatsapp))
         self.assertIn('text-decoration:underline', estilo(whatsapp))
         for enlace in arbol.iter('a'):
@@ -118,7 +118,7 @@ class TestLayout(CorreoCase):
         propio = estilo(titular)
         self.assertIn(f'color:#{marca.NAVY}', propio)
         self.assertIn('font-weight:bold', propio)
-        self.assertTrue(propio.startswith('margin:0;font-family:montserrat,arial,helvetica'), propio)
+        self.assertTrue(propio.startswith('margin:0;font-family:poppins,arial,helvetica'), propio)
         self.assertNotIn('text-transform', propio, 'Nunca en caja alta: el titular se escribe como frase')
 
     def test_los_titulares_se_escriben_como_frase(self):

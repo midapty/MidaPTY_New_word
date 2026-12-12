@@ -1,4 +1,4 @@
-"""El bloque «Presentación» de la ficha, con la marca Tommalo (docs/MARCA_TOMMALO.md), medido en Chrome como
+"""El bloque «Presentación» de la ficha, con la marca Tommalo (docs/MARCA_MIDAPTY.md), medido en Chrome como
 teléfono con una ficha de prueba (una presentación por variante, con productos inventados).
 
 Estaba roto: era una rejilla de dos columnas y, con varias presentaciones, el antetítulo y cada línea se
@@ -76,9 +76,9 @@ class TestFichaConPresentacionesEnElCelular(ChromeMovilCase):
                 # La tarjeta de la marca: surface, el filo `line` y radio de 16 px.
                 self.assertEqual(m['fondo'], 'rgb(255, 255, 255)')
                 self.assertEqual(m['radio'], '16px')
-                self.assertEqual(m['filo'], ['1px', 'rgba(38, 38, 38, 0.12)', 'rgba(38, 38, 38, 0.12)'])
-                self.assertEqual(m['antetitulo'], ['rgb(89, 89, 89)', 'uppercase'], 'antetítulo en accent-strong')
-                self.assertEqual(m['letra'], 'Montserrat')
+                self.assertEqual(m['filo'], ['1px', 'rgba(15, 30, 61, 0.12)', 'rgba(15, 30, 61, 0.12)'])
+                self.assertEqual(m['antetitulo'], ['rgb(138, 109, 18)', 'uppercase'], 'antetítulo en accent-strong')
+                self.assertEqual(m['letra'], 'Poppins')
                 # Una línea por renglón, todas a todo el ancho de la tarjeta (nada de dos columnas).
                 self.assertEqual(len(m['lineas']), len(presentaciones))
                 izquierdas = {round(izquierda) for _texto, izquierda, _ancho in m['lineas']}

@@ -204,7 +204,7 @@ class TestPanelFacturas(TransactionCase):
 
 @tagged('post_install', '-at_install')
 class TestPanelFacturasMarca(TransactionCase):
-    """Las tarjetas «Facturas de clientes / de proveedores» con la marca Tommalo (docs/MARCA_TOMMALO.md)."""
+    """Las tarjetas «Facturas de clientes / de proveedores» con la marca Tommalo (docs/MARCA_MIDAPTY.md)."""
 
     def test_las_tarjetas_llevan_la_marca_de_tommalo(self):
         from . import marca  # noqa: PLC0415

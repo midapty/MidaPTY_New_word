@@ -42,9 +42,9 @@ class TestEquipo(TransactionCase):
             svg = f.read()
         # La marca de Tommalo (2026-11-19): el cuadro en el navy de la familia «Socios y equipo», el trazo en crema y
         # el punto en el naranja (relleno, nunca fondo del cuadro). Nada del índigo ni del amarillo de Tommalo.
-        self.assertRegex(svg, r'<rect[^>]*fill="#262626"')
-        self.assertIn('#D4D4D4', svg)
-        self.assertIn('#FAFAFA', svg)
+        self.assertRegex(svg, r'<rect[^>]*fill="#0f1e3d"')
+        self.assertIn('#F3E3A6', svg)
+        self.assertIn('#FFFFFF', svg)
         for de_dcasa in ('#4B3FA8', '#FED00F', '#1340B1'):
             self.assertNotIn(de_dcasa, svg.upper())
         self.assertNotIn('gradient', svg.lower())

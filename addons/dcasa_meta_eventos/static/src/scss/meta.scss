@@ -1,19 +1,19 @@
-// El aviso de cookies con la marca Tommalo (docs/MARCA_TOMMALO.md), como su aviso de Meta
+// El aviso de cookies con la marca Tommalo (docs/MARCA_MIDAPTY.md), como su aviso de Meta
 // (Tommalo/src/components/BannerConsentimiento.tsx): una tarjeta claro (`surface`, filo `line`) abajo y al centro,
 // «Aceptar» en la pastilla de acento con letra oscuro (5.56) y «Solo las necesarias» en la pastilla de contorno, las dos
 // del MISMO tamaño (rechazar tiene que ser igual de fácil que aceptar), y la política como enlace subrayado. Solo se ve
-// con el aviso encendido (lo enciende el píxel de Meta). Montserrat (la @font-face la declara website_dcasa). Los
+// con el aviso encendido (lo enciende el píxel de Meta). Poppins (la @font-face la declara website_dcasa). Los
 // colores van escritos aquí mismo, sin variables de website_dcasa.
 $meta-surface: #FFFFFF;
-$meta-fg: #262626;
-$meta-muted: rgba(38, 38, 38, .7);   // 4.80 sobre surface
-$meta-line: rgba(38, 38, 38, .12);
-$meta-accent: #D4D4D4;               // relleno: nunca texto ni borde
+$meta-fg: #0f1e3d;
+$meta-muted: rgba(15, 30, 61, .7);   // 4.80 sobre surface
+$meta-line: rgba(15, 30, 61, .12);
+$meta-accent: #F3E3A6;               // relleno: nunca texto ni borde
 $meta-accent-hover: #DADADA;
-$meta-accent-fg: #262626;
-$meta-accent-strong: #595959;        // texto en de acento (4.60 sobre surface)
-$meta-accent-edge: #8A8A8A;          // borde de acento (3.01 sobre surface)
-$meta-fuente: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$meta-accent-fg: #0f1e3d;
+$meta-accent-strong: #8a6d12;        // texto en de acento (4.60 sobre surface)
+$meta-accent-edge: #A8841C;          // borde de acento (3.01 sobre surface)
+$meta-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
 #website_cookies_bar.o_dcasa_aviso_cookies {
     // El aire alrededor de la tarjeta va en su margen: Odoo deja el relleno del diálogo en 0.
@@ -28,7 +28,7 @@ $meta-fuente: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-s
         color: $meta-fg;
         border: 1px solid $meta-line;
         border-radius: 16px;
-        box-shadow: 0 4px 20px -2px rgba(38, 38, 38, .08);
+        box-shadow: 0 4px 20px -2px rgba(15, 30, 61, .08);
         font-family: $meta-fuente;
         overflow: hidden;
     }

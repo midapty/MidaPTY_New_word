@@ -1,12 +1,12 @@
 // Hoja «Condiciones de abono» (copia cliente y copia empresa). La placa, la banda, el pie, la rejilla del cliente, la
 // tabla de los productos y los títulos salen de dcasa_invoice (report_dcasa.scss); aquí solo lo propio de la hoja.
-// Marca Tommalo (docs/MARCA_TOMMALO.md): letra navy sobre blanco; el naranja solo de relleno y de filete, con la
-// letra navy encima. Montserrat (la declara report_dcasa.scss). Plano: sin degradados ni sombras.
-$dcasa-abono-tinta: #262626;
-$dcasa-abono-tinta-suave: #5C5C5C;
+// Marca Tommalo (docs/MARCA_MIDAPTY.md): letra navy sobre blanco; el naranja solo de relleno y de filete, con la
+// letra navy encima. Poppins (la declara report_dcasa.scss). Plano: sin degradados ni sombras.
+$dcasa-abono-tinta: #0f1e3d;
+$dcasa-abono-tinta-suave: #576277;
 $dcasa-abono-linea: #E4E6E9;
-$dcasa-abono-naranja: #D4D4D4;
-$dcasa-abono-letra: 'DCASA Montserrat', 'Montserrat', Arial, Helvetica, sans-serif;
+$dcasa-abono-naranja: #F3E3A6;
+$dcasa-abono-letra: 'DCASA Poppins', 'Poppins', Arial, Helvetica, sans-serif;
 
 .o_report_layout_dcasa {
     // El rótulo de la copia, a la derecha del título: una pastilla naranja con la letra navy (5.56).

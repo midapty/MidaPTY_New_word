@@ -1,16 +1,16 @@
 // «¿Dónde te entregamos?» en el checkout (views/checkout_templates.xml). Pedido del dueño (2026-11-25): íconos grandes y
 // pocas palabras («un niño de 5 años pueda comprar»). Marca neutra provisional de Tommalo (colores PENDIENTES): relleno
 // oscuro con letra blanca, el gris claro SOLO sobre oscuro (la burbuja), texto oscuro sobre blanco; la letra del sitio
-// (Montserrat) para todo, sin caja alta; pastillas, plano, sin degradados ni sombras; 48 px o más en lo táctil y 16 px
+// (Poppins) para todo, sin caja alta; pastillas, plano, sin degradados ni sombras; 48 px o más en lo táctil y 16 px
 // en los campos. Valores propios de este archivo (no dependen de las variables de otro módulo); cuando se elija la
 // marca de Tommalo, se cambian solo aquí. Los nombres ``-azul`` y ``-amarillo`` vienen del molde (relleno y detalle).
-$dcasa-ubic-azul: #262626;                  // relleno (letra blanca encima) y enlaces: 14:1 sobre blanco
-$dcasa-ubic-amarillo: #D4D4D4;              // detalle: solo sobre el relleno oscuro
-$dcasa-ubic-navy: #262626;                  // texto oscuro
+$dcasa-ubic-azul: #0f1e3d;                  // relleno (letra blanca encima) y enlaces: 14:1 sobre blanco
+$dcasa-ubic-amarillo: #F3E3A6;              // detalle: solo sobre el relleno oscuro
+$dcasa-ubic-navy: #0f1e3d;                  // texto oscuro
 $dcasa-ubic-superficie: #FFFFFF;
-$dcasa-ubic-linea: #E0E0E0;
-$dcasa-ubic-gris: #5C5C5C;                  // texto secundario: 6.9:1 sobre blanco
-$dcasa-ubic-control: #8A8A8A;               // borde de un campo: 3:1 sobre blanco
+$dcasa-ubic-linea: #E2E4E8;
+$dcasa-ubic-gris: #576277;                  // texto secundario: 6.9:1 sobre blanco
+$dcasa-ubic-control: #7B8394;               // borde de un campo: 3:1 sobre blanco
 
 .o_dcasa_ubicacion {
     .o_dcasa_icono {
@@ -561,7 +561,7 @@ form.o_dcasa_dir_resumida {
 
     h5.text-danger {
         margin: 0 0 10px;
-        font-family: 'Montserrat', sans-serif;
+        font-family: 'Poppins', sans-serif;
         font-size: 1rem;
         font-weight: 600;
         line-height: 1.4;

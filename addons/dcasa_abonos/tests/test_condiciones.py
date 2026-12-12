@@ -148,8 +148,8 @@ class TestCondicionesSinBase(BaseCase):
         self.assertEqual(condiciones.renglones('ESPEJO\nCOLOR GRIS', 60), 2)
         self.assertEqual(condiciones.renglones('', 60), 1)
 
-    def test_las_condiciones_se_miden_con_montserrat(self):
-        """Montserrat (la letra de Tommalo) es más ancha que la de antes: un renglón de condiciones lleva menos
+    def test_las_condiciones_se_miden_con_poppins(self):
+        """Poppins (la letra de Tommalo) es más ancha que la de antes: un renglón de condiciones lleva menos
         letras (de 115 a 109), así que la hoja nunca cuenta como de un renglón lo que en el papel ya ocupa dos."""
         self.assertEqual(condiciones.LETRAS_POR_RENGLON_CONDICION, 109)
         self.assertEqual(condiciones.renglones('a' * 109, condiciones.LETRAS_POR_RENGLON_CONDICION), 1)
@@ -260,8 +260,8 @@ class TestHojaDeCondiciones(DocumentosDePrueba):
         cls.company.dcasa_abono_condiciones_titulo = False
 
     def test_la_hoja_lleva_la_marca_de_tommalo(self):
-        """El rótulo de la copia es una pastilla naranja con la letra navy (5.56), la letra es Montserrat y no queda
-        nada del azul ni de Oswald de Tommalo (docs/MARCA_TOMMALO.md)."""
+        """El rótulo de la copia es una pastilla naranja con la letra navy (5.56), la letra es Poppins y no queda
+        nada del azul ni de Oswald de Tommalo (docs/MARCA_MIDAPTY.md)."""
         hoja = marca.css_de_los_informes(self, '/dcasa_abonos/static/src/scss/condiciones.scss')
         marca.sin_rastro_de_dcasa(self, hoja, 'condiciones.scss')
         self.assertEqual(marca.letra_de_relleno(hoja), [])
@@ -269,7 +269,7 @@ class TestHojaDeCondiciones(DocumentosDePrueba):
         rotulo = re.search(r'\.o_dcasa_copia_rotulo\{([^}]*)\}', plano)
         self.assertTrue(rotulo, 'no encontré el estilo del rótulo de la copia')
         for regla in (f'background-color:#{marca.NARANJA}', f'color:#{marca.NAVY}', 'border-radius:999px',
-                      "font-family:'dcasamontserrat'"):
+                      "font-family:'dcasapoppins'"):
             self.assertIn(regla, rotulo.group(1))
 
     def _hoja(self, factura, usuario=None):

@@ -1,6 +1,6 @@
 /**
  * «Brian de la tienda»: la burbuja y el chat de ventas (docs/BRIAN_TIENDA.md; contrato en scratchpad/brian_tienda/
- * contrato.md y contrato_cambios.md), con la marca Tommalo (docs/MARCA_TOMMALO.md): se ven como el chat de la web
+ * contrato.md y contrato_cambios.md), con la marca Tommalo (docs/MARCA_MIDAPTY.md): se ven como el chat de la web
  * de Tommalo (Tommalo/src/components/Chatbot.tsx).
  *
  *   · La burbuja reemplaza la de WhatsApp. Sin JS es un enlace a WhatsApp; con JS abre el chat. Es la de Tommalo: un

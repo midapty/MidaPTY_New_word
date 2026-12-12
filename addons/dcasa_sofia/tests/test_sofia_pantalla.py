@@ -20,8 +20,8 @@ from odoo.addons.dcasa_conversaciones.models import crm_reglas as CRM
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tests.common import ChromeBrowser
 
-NAVY = 'rgb(38, 38, 38)'          # #262626, la letra de Tommalo
-NARANJA = 'rgb(212, 212, 212)'     # #D4D4D4, el relleno
+NAVY = 'rgb(15, 30, 61)'          # #0f1e3d, la letra de Tommalo
+NARANJA = 'rgb(243, 227, 166)'     # #F3E3A6, el relleno
 SUPERFICIE = 'rgb(255, 255, 255)'   # #FFFFFF
 
 

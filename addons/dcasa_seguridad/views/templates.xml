@@ -16,7 +16,7 @@
     </template>
 
     <!-- La página de entrada del equipo, /master (controllers/master.py). Correo y clave, o llave de acceso; el código
-         de la app se pide después, siempre. Con la marca Tommalo (docs/MARCA_TOMMALO.md): fondo crema, la tarjeta
+         de la app se pide después, siempre. Con la marca Tommalo (docs/MARCA_MIDAPTY.md): fondo crema, la tarjeta
          `surface` con su filo, letra navy, «Entrar» en la pastilla naranja con letra navy (5.56) y la llave de acceso en
          la pastilla de contorno. El nombre es el de la empresa (Ajustes › Empresa). -->
     <template id="master_login" name="Acceso del equipo">
@@ -26,35 +26,35 @@
             <t t-set="title">Acceso del equipo</t>
             <t t-set="body_classname" t-value="'o_dcasa_master'"/>
             <style>
-                body.o_dcasa_master { background: #FAFAFA; color: #262626;
-                    font-family: Montserrat, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-                .o_dcasa_master_tarjeta { max-width: 420px; margin: 8vh auto 4vh; background: #FFFFFF; color: #262626;
-                    border: 1px solid rgba(38, 38, 38, .12); border-radius: 24px; padding: 2rem 1.75rem;
-                    box-shadow: 0 4px 20px -2px rgba(38, 38, 38, .05); }
+                body.o_dcasa_master { background: #FFFFFF; color: #0f1e3d;
+                    font-family: Poppins, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+                .o_dcasa_master_tarjeta { max-width: 420px; margin: 8vh auto 4vh; background: #FFFFFF; color: #0f1e3d;
+                    border: 1px solid rgba(15, 30, 61, .12); border-radius: 24px; padding: 2rem 1.75rem;
+                    box-shadow: 0 4px 20px -2px rgba(15, 30, 61, .05); }
                 .o_dcasa_master_tarjeta .o_dcasa_master_marca { font-size: .75rem; font-weight: 700; letter-spacing: .14em;
-                    text-transform: uppercase; color: #595959; margin: 0 0 .5rem; }
+                    text-transform: uppercase; color: #8a6d12; margin: 0 0 .5rem; }
                 .o_dcasa_master_tarjeta h1 { font-family: inherit; font-weight: 700; letter-spacing: -.03em;
-                    line-height: 1.15; text-transform: none; font-size: 1.75rem; margin: 0 0 .35rem; color: #262626; }
-                .o_dcasa_master_tarjeta .o_dcasa_master_sub { margin: 0 0 1.5rem; color: rgba(38, 38, 38, .7); }
-                .o_dcasa_master_tarjeta label { font-weight: 600; margin-bottom: .25rem; color: #262626; }
-                .o_dcasa_master_tarjeta .form-control { min-height: 48px; font-size: 16px; background: #FAFAFA;
-                    color: #262626; border: 1px solid rgba(38, 38, 38, .55); border-radius: 14px; }
-                .o_dcasa_master_tarjeta .form-control:focus { border-color: #262626; box-shadow: none;
-                    outline: 2px solid #262626; outline-offset: 2px; }
-                .o_dcasa_master_tarjeta .o_dcasa_master_entrar { min-height: 48px; background: #D4D4D4; color: #262626;
+                    line-height: 1.15; text-transform: none; font-size: 1.75rem; margin: 0 0 .35rem; color: #0f1e3d; }
+                .o_dcasa_master_tarjeta .o_dcasa_master_sub { margin: 0 0 1.5rem; color: rgba(15, 30, 61, .7); }
+                .o_dcasa_master_tarjeta label { font-weight: 600; margin-bottom: .25rem; color: #0f1e3d; }
+                .o_dcasa_master_tarjeta .form-control { min-height: 48px; font-size: 16px; background: #FFFFFF;
+                    color: #0f1e3d; border: 1px solid rgba(15, 30, 61, .55); border-radius: 14px; }
+                .o_dcasa_master_tarjeta .form-control:focus { border-color: #0f1e3d; box-shadow: none;
+                    outline: 2px solid #0f1e3d; outline-offset: 2px; }
+                .o_dcasa_master_tarjeta .o_dcasa_master_entrar { min-height: 48px; background: #F3E3A6; color: #0f1e3d;
                     border: 0; border-radius: 999px; font-family: inherit; font-weight: 700; font-size: 1rem;
                     letter-spacing: 0; text-transform: none; padding: .65rem 1rem; margin-top: 1.25rem;
-                    box-shadow: 0 8px 24px -10px rgba(212, 212, 212, .7); }
-                .o_dcasa_master_tarjeta .o_dcasa_master_entrar:hover { background: #DADADA; color: #262626; }
+                    box-shadow: 0 8px 24px -10px rgba(243, 227, 166, .7); }
+                .o_dcasa_master_tarjeta .o_dcasa_master_entrar:hover { background: #DADADA; color: #0f1e3d; }
                 .o_dcasa_master_tarjeta .passkey_login_link { display: flex; align-items: center; justify-content: center;
-                    min-height: 48px; color: #595959; border: 1px solid #8A8A8A; border-radius: 999px; font-weight: 700;
+                    min-height: 48px; color: #8a6d12; border: 1px solid #7B8394; border-radius: 999px; font-weight: 700;
                     padding: .6rem 1rem; text-decoration: none; margin-top: 1rem; }
-                .o_dcasa_master_tarjeta .passkey_login_link:hover { background: #D4D4D4; color: #262626; }
+                .o_dcasa_master_tarjeta .passkey_login_link:hover { background: #F3E3A6; color: #0f1e3d; }
                 .o_dcasa_master_tarjeta a:focus-visible, .o_dcasa_master_tarjeta button:focus-visible {
-                    outline: 2px solid #262626; outline-offset: 2px; box-shadow: none; }
-                .o_dcasa_master_tarjeta .alert-danger { background: #FAFAFA; color: #B42318; border: 1px solid #B42318;
+                    outline: 2px solid #0f1e3d; outline-offset: 2px; box-shadow: none; }
+                .o_dcasa_master_tarjeta .alert-danger { background: #FFFFFF; color: #B42318; border: 1px solid #B42318;
                     border-radius: 14px; margin-top: 1rem; }
-                .o_dcasa_master_tarjeta .o_dcasa_master_nota { font-size: .875rem; color: rgba(38, 38, 38, .7);
+                .o_dcasa_master_tarjeta .o_dcasa_master_nota { font-size: .875rem; color: rgba(15, 30, 61, .7);
                     margin: 1.25rem 0 0; }
             </style>
             <main class="container px-3">
@@ -101,26 +101,26 @@
         <t t-call="web.login_layout">
             <t t-set="disable_footer">1</t>
             <style>
-                .o_dcasa_enrolar_2fa { color: #262626; font-family: Montserrat, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+                .o_dcasa_enrolar_2fa { color: #0f1e3d; font-family: Poppins, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
                 .o_dcasa_enrolar_2fa .card-title { font-family: inherit; font-weight: 700; font-size: 1.375rem;
-                    letter-spacing: -.02em; line-height: 1.2; text-transform: none; color: #262626; }
-                .o_dcasa_enrolar_2fa .text-muted { color: rgba(38, 38, 38, .7) !important; }
+                    letter-spacing: -.02em; line-height: 1.2; text-transform: none; color: #0f1e3d; }
+                .o_dcasa_enrolar_2fa .text-muted { color: rgba(15, 30, 61, .7) !important; }
                 .o_dcasa_enrolar_2fa img { border-radius: 14px; }
-                .o_dcasa_enrolar_2fa .form-control { min-height: 48px; font-size: 16px; color: #262626;
-                    border: 1px solid rgba(38, 38, 38, .55); border-radius: 14px; }
-                .o_dcasa_enrolar_2fa .form-control:focus { border-color: #262626; box-shadow: none;
-                    outline: 2px solid #262626; outline-offset: 2px; }
-                .o_dcasa_enrolar_2fa .o_dcasa_enrolar_entrar { min-height: 48px; background: #D4D4D4; color: #262626;
+                .o_dcasa_enrolar_2fa .form-control { min-height: 48px; font-size: 16px; color: #0f1e3d;
+                    border: 1px solid rgba(15, 30, 61, .55); border-radius: 14px; }
+                .o_dcasa_enrolar_2fa .form-control:focus { border-color: #0f1e3d; box-shadow: none;
+                    outline: 2px solid #0f1e3d; outline-offset: 2px; }
+                .o_dcasa_enrolar_2fa .o_dcasa_enrolar_entrar { min-height: 48px; background: #F3E3A6; color: #0f1e3d;
                     border: 0; border-radius: 999px; font-family: inherit; font-weight: 700; letter-spacing: 0;
-                    text-transform: none; box-shadow: 0 8px 24px -10px rgba(212, 212, 212, .7); }
-                .o_dcasa_enrolar_2fa .o_dcasa_enrolar_entrar:hover { background: #DADADA; color: #262626; }
-                .o_dcasa_enrolar_2fa .btn-link { color: #595959; font-family: inherit; font-weight: 700; min-height: 44px;
+                    text-transform: none; box-shadow: 0 8px 24px -10px rgba(243, 227, 166, .7); }
+                .o_dcasa_enrolar_2fa .o_dcasa_enrolar_entrar:hover { background: #DADADA; color: #0f1e3d; }
+                .o_dcasa_enrolar_2fa .btn-link { color: #8a6d12; font-family: inherit; font-weight: 700; min-height: 44px;
                     text-transform: none; letter-spacing: 0; }
-                .o_dcasa_enrolar_2fa summary { color: #595959; font-weight: 600; min-height: 44px; }
-                .o_dcasa_enrolar_2fa .alert-danger { background: #FAFAFA; color: #B42318; border: 1px solid #B42318;
+                .o_dcasa_enrolar_2fa summary { color: #8a6d12; font-weight: 600; min-height: 44px; }
+                .o_dcasa_enrolar_2fa .alert-danger { background: #FFFFFF; color: #B42318; border: 1px solid #B42318;
                     border-radius: 14px; }
                 .o_dcasa_enrolar_2fa a:focus-visible, .o_dcasa_enrolar_2fa button:focus-visible,
-                .o_dcasa_enrolar_2fa summary:focus-visible { outline: 2px solid #262626; outline-offset: 2px; box-shadow: none; }
+                .o_dcasa_enrolar_2fa summary:focus-visible { outline: 2px solid #0f1e3d; outline-offset: 2px; box-shadow: none; }
             </style>
             <div class="oe_login_form o_dcasa_enrolar_2fa">
                 <h5 class="card-title">Activa tu doble factor</h5>

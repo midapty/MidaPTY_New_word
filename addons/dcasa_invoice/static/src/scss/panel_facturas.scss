@@ -1,14 +1,14 @@
 // Facturación › Tablero: tarjetas «Facturas de clientes» y «Facturas de proveedores».
-// Marca Tommalo (docs/MARCA_TOMMALO.md): letra navy, el filete naranja arriba (relleno, no letra), el canto
+// Marca Tommalo (docs/MARCA_MIDAPTY.md): letra navy, el filete naranja arriba (relleno, no letra), el canto
 // suave y el titular como frase. Plano, sin degradados ni sombras. Los colores van escritos tal cual: Ajustes › Marca
 // del panel los vuelve a pintar con los de cada empresa sobre la hoja ya compilada (dcasa_interfaz/marca/tinte.py).
 // Las tarjetas usan el tamaño de las de los diarios (Ventas, Compras, bancos) para verse como una más.
 .o_account_kanban .o_dcasa_panel_tarjeta {
-    --dcasa-panel-tinta: #262626;
-    --dcasa-panel-suave: rgba(38, 38, 38, .7);
-    --dcasa-panel-linea: rgba(38, 38, 38, .12);
-    --dcasa-panel-naranja: #D4D4D4;
-    --dcasa-panel-crema: #FAFAFA;
+    --dcasa-panel-tinta: #0f1e3d;
+    --dcasa-panel-suave: rgba(15, 30, 61, .7);
+    --dcasa-panel-linea: rgba(15, 30, 61, .12);
+    --dcasa-panel-naranja: #F3E3A6;
+    --dcasa-panel-crema: #FFFFFF;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;

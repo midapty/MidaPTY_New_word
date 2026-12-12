@@ -66,11 +66,11 @@ class TestElLogoParaCorreo(DisenoComun):
         self.assertEqual(imagen.format, 'PNG')
         self.assertEqual(imagen.size[0], 300, 'El doble de los 150 px a los que se muestra')
         self.assertLess(len(crudo), 20_000, 'Pesa mucho menos que el de 56 KB')
-        self.assertEqual(imagen.convert('RGBA').getpixel((0, 0))[3], 0, 'Las esquinas redondas son transparentes')
+        self.assertEqual(imagen.convert('RGBA').getpixel((0, 0))[3], 0, 'El fondo del logo es transparente')
 
     def test_el_logo_de_la_empresa_sigue_donde_estaba(self):
         with file_open('dcasa_base/static/img/logo.png', 'rb') as archivo:
-            self.assertEqual(Image.open(io.BytesIO(archivo.read())).size, (892, 405))
+            self.assertEqual(Image.open(io.BytesIO(archivo.read())).size, (1136, 256))
 
     def test_los_tres_marcos_apuntan_al_logo_de_correo(self):
         enlaces = self.env['dcasa.correo']._enlaces()

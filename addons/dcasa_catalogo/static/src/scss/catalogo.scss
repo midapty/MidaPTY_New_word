@@ -1,15 +1,15 @@
-// Ficha de producto con la marca Tommalo (docs/MARCA_TOMMALO.md). Los colores van escritos aquí mismo, sin
-// variables de website_dcasa; Montserrat (la @font-face la declara website_dcasa).
+// Ficha de producto con la marca Tommalo (docs/MARCA_MIDAPTY.md). Los colores van escritos aquí mismo, sin
+// variables de website_dcasa; Poppins (la @font-face la declara website_dcasa).
 $cat-surface: #FFFFFF;
-$cat-bg: #FAFAFA;
-$cat-fg: #262626;
-$cat-line: rgba(38, 38, 38, .12);   // filos que separan
-$cat-accent: #D4D4D4;           // relleno: nunca texto ni borde
-$cat-accent-strong: #595959;    // texto de acento (4.60 sobre surface)
-$cat-accent-edge: #8A8A8A;      // borde de acento (3.01 sobre surface)
-$cat-sage: #BDBDBD;             // relleno claro: nunca texto ni borde
+$cat-bg: #FFFFFF;
+$cat-fg: #0f1e3d;
+$cat-line: rgba(15, 30, 61, .12);   // filos que separan
+$cat-accent: #F3E3A6;           // relleno: nunca texto ni borde
+$cat-accent-strong: #8a6d12;    // texto de acento (4.60 sobre surface)
+$cat-accent-edge: #A8841C;      // borde de acento (3.01 sobre surface)
+$cat-sage: #C9A227;             // relleno claro: nunca texto ni borde
 $cat-sage-strong: #53735C;
-$cat-fuente: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
 // Ficha de producto: medidas, presentación de cada variante y precio en combo, con etiqueta propia (no compiten con el
 // precio). Una tarjeta de la marca (`surface`, filo `line`, radio 16) con cada grupo apilado a todo el ancho: la
@@ -27,7 +27,7 @@ $cat-fuente: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-se
     border: 1px solid $cat-line;
     border-radius: 16px;
     background: $cat-surface;
-    box-shadow: 0 4px 20px -2px rgba(38, 38, 38, .05);
+    box-shadow: 0 4px 20px -2px rgba(15, 30, 61, .05);
     color: $cat-fg;
     font-family: $cat-fuente;
 

@@ -62,8 +62,8 @@
                             <div class="o_dcasa_ubic_mapa" role="application" aria-label="Mapa: muévelo hasta tu puerta"/>
                             <span class="o_dcasa_ubic_pista"><t t-call="dcasa_ubicacion.icono"><t t-set="icono" t-value="'mover'"/></t>Mueve el mapa</span>
                             <svg class="o_dcasa_ubic_pin" viewBox="0 0 36 48" aria-hidden="true">
-                                <path d="M18 1C8.6 1 1 8.4 1 17.6 1 30 18 47 18 47s17-17 17-29.4C35 8.4 27.4 1 18 1z" fill="#D4D4D4" stroke="#262626" stroke-width="2"/>
-                                <circle cx="18" cy="17" r="6" fill="#262626"/>
+                                <path d="M18 1C8.6 1 1 8.4 1 17.6 1 30 18 47 18 47s17-17 17-29.4C35 8.4 27.4 1 18 1z" fill="#F3E3A6" stroke="#0f1e3d" stroke-width="2"/>
+                                <circle cx="18" cy="17" r="6" fill="#0f1e3d"/>
                             </svg>
                         </div>
                         <p class="o_dcasa_ubic_aviso" aria-live="polite"/>
