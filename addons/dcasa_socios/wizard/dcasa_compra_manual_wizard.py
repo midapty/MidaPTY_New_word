@@ -38,3 +38,8 @@ class DcasaCompraManualWizard(models.TransientModel):
             'res_id': compra.id,
             'view_mode': 'form',
         }
+
+    def _compute_display_name(self):
+        # Sin campo «name», Odoo pintaba «modelo,id» en el título del formulario.
+        for registro in self:
+            registro.display_name = registro._description

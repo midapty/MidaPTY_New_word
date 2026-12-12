@@ -8,6 +8,7 @@ from odoo.exceptions import UserError, ValidationError
 class DcasaNominaVacacion(models.Model):
     _name = 'dcasa.nomina.vacacion'
     _description = 'Vacaciones tomadas'
+    _rec_name = 'empleado_id'
     _inherit = ['mail.thread']
     _order = 'desde desc'
 

@@ -597,6 +597,11 @@ class DcasaCampanaDescuento(models.TransientModel):
         self.env['product.template']._dcasa_campana_sincronizar()
         return {'type': 'ir.actions.act_window_close'}
 
+    def _compute_display_name(self):
+        # Sin campo «name», Odoo pintaba «modelo,id» en el título del formulario.
+        for registro in self:
+            registro.display_name = registro._description
+
 
 class SaleOrder(models.Model):
     _inherit = 'sale.order'

@@ -12,6 +12,7 @@ from odoo.exceptions import ValidationError
 class DcasaConsolidacionMapa(models.Model):
     _name = 'dcasa.consolidacion.mapa'
     _description = 'Mapa de cuentas para consolidar'
+    _rec_name = 'nombre_consolidado'
     _order = 'company_id, codigo_consolidado, id'
 
     company_id = fields.Many2one('res.company', 'Empresa', required=True, index=True,

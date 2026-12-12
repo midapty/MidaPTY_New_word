@@ -281,6 +281,11 @@ class DcasaVendAjustes(models.TransientModel):
         """Botón «Descartar»: vuelve a abrir la pantalla con lo que rige."""
         return self.env['ir.actions.act_window']._for_xml_id('dcasa_socios.action_dcasa_vend_ajustes')
 
+    def _compute_display_name(self):
+        # Sin campo «name», Odoo pintaba «modelo,id» en el título del formulario.
+        for registro in self:
+            registro.display_name = registro._description
+
 
 class ResConfigSettingsVendedores(models.TransientModel):
     """El mismo bloque dentro de Ajustes (solo administradores del sistema)."""

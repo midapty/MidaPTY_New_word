@@ -350,6 +350,11 @@ class VentaNueva(models.TransientModel):
         cobro.action_cobrar()
         return self._abrir(orden)
 
+    def _compute_display_name(self):
+        # Sin campo «name», Odoo pintaba «modelo,id» en el título del formulario.
+        for registro in self:
+            registro.display_name = registro._description
+
 
 class VentaNuevaLinea(models.TransientModel):
     _name = 'dcasa.venta.nueva.linea'

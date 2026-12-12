@@ -177,6 +177,11 @@ class DcasaSaldosCentavos(models.TransientModel):
         apunte.move_id.message_post(body=nota, subtype_xmlid='mail.mt_note')
         return asiento
 
+    def _compute_display_name(self):
+        # Sin campo «name», Odoo pintaba «modelo,id» en el título del formulario.
+        for registro in self:
+            registro.display_name = registro._description
+
 
 class DcasaSaldosCentavosLinea(models.TransientModel):
     _name = 'dcasa.saldos.centavos.linea'

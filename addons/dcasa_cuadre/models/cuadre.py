@@ -277,3 +277,8 @@ class DcasaCuadreRevision(models.TransientModel):
         mal = sum(1 for ln in lineas if not ln['ok'])
         self.resumen = self.env._('Todo cuadra.') if not mal else self.env._('%s revisiones no cuadran.', mal)
         return True
+
+    def _compute_display_name(self):
+        # Sin campo «name», Odoo pintaba «modelo,id» en el título del formulario.
+        for registro in self:
+            registro.display_name = registro._description
