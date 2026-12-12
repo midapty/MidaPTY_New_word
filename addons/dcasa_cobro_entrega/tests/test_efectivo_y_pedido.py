@@ -67,7 +67,7 @@ class TestEfectivoYPedido(HttpCobro, HttpCase):
         self.assertEqual(entrega.dcasa_efectivo_cobrado, 0)
         self.assertEqual(entrega.dcasa_efectivo_entregado, 0)
 
-    # --- carrera: el efectivo gana antes de que llegue la tarjeta ------------------------------------------------------
+    # --- carrera: el efectivo gana antes de que llegue la tarjeta ---------------------------------------------------
 
     def test_efectivo_anotado_con_el_cobro_abierto_a_la_fuerza_manda_el_pago_a_revision(self):
         with Pasarelas():
@@ -123,7 +123,7 @@ class TestEfectivoYPedido(HttpCobro, HttpCase):
                 tx._get_specific_rendering_values({})
             self.assertFalse(p.tilopay.rutas())
 
-    # --- doble pago ----------------------------------------------------------------------------------------------------
+    # --- doble pago -------------------------------------------------------------------------------------------------
 
     def test_dos_pagos_del_mismo_pedido_el_segundo_va_a_revision_y_alerta(self):
         with Pasarelas():
@@ -140,7 +140,7 @@ class TestEfectivoYPedido(HttpCobro, HttpCase):
         self.assertEqual(segundo.estado, 'revision')
         self.assertTrue(self.alertas(self.orden))
 
-    # --- lo que un cobro en curso le impide al pedido ----------------------------------------------------------------------
+    # --- lo que un cobro en curso le impide al pedido ---------------------------------------------------------------
 
     def test_con_cobro_en_curso_no_se_anula_ni_se_marca_no_se_entrego_ni_se_editan_lineas(self):
         with Pasarelas():
@@ -180,13 +180,13 @@ class TestEfectivoYPedido(HttpCobro, HttpCase):
             cobro._sincronizar()
         self.assertEqual(cobro.estado, 'revision')
         self.assertTrue(self.orden._dcasa_cobro_en_curso(), 'una revisión pendiente sigue bloqueando')
-        with self.assertRaises(Exception):
+        with self.assertRaises(UserError):
             cobro.with_user(self.equipo).action_revisado()
         cobro.with_user(self.caja).action_revisado()
         self.assertFalse(self.orden._dcasa_cobro_en_curso())
         self.assertEqual(cobro.revisado_por, self.caja)
 
-    # --- el cron --------------------------------------------------------------------------------------------------------
+    # --- el cron ----------------------------------------------------------------------------------------------------
 
     def test_el_cron_vence_un_cobro_abierto_sin_aviso(self):
         with Pasarelas():
@@ -209,7 +209,7 @@ class TestEfectivoYPedido(HttpCobro, HttpCase):
             self.env.invalidate_all()
         self.assertEqual(cobro.estado, 'pagado')
 
-    # --- ajustes y choferes -------------------------------------------------------------------------------------------------
+    # --- ajustes y choferes -----------------------------------------------------------------------------------------
 
     def test_los_ajustes_nacen_apagados_y_con_limites_tecnicos(self):
         from odoo.addons.dcasa_cobro_entrega.models import ajustes

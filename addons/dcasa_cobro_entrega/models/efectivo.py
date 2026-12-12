@@ -1,4 +1,5 @@
-"""El libro del efectivo NO se toca; solo se le agrega una puerta más: Caja no puede anotar efectivo cobrado de un pedido
+"""El libro del efectivo NO se toca; solo se le agrega una puerta más: Caja no puede anotar efectivo cobrado de un
+pedido
 que tiene un cobro con Yappy o tarjeta abierto, pagado o esperando revisión (sería cobrar dos veces). Lo cobrado por
 Yappy o tarjeta tampoco entra al libro ni a «pendiente de rendir»: ese dinero no pasa por las manos del chofer."""
 from odoo import api, models

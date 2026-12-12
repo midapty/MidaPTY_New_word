@@ -53,8 +53,8 @@ class ResConfigSettings(models.TransientModel):
              'Apagado: no sale nada. Yappy y Tilopay tienen que estar encendidos en Proveedores de pago.')
     dcasa_cobro_entrega_abrir_aqui = fields.Boolean(
         '«Abrir aquí»: que el cliente teclee la tarjeta en el celular del chofer', config_parameter=PARAM_ABRIR_AQUI,
-        help='Apagado de fábrica. Con el QR el cliente paga en SU celular y el chofer nunca ve la tarjeta; «Abrir aquí» '
-             'pone el celular del chofer en medio.')
+        help='Apagado de fábrica. Con el QR el cliente paga en SU celular y el chofer nunca ve la tarjeta; '
+             '«Abrir aquí» pone el celular del chofer en medio.')
     dcasa_cobro_entrega_max_pedido = fields.Integer(
         'Intentos sin pagar por pedido', config_parameter=PARAM_MAX_PEDIDO, default=MAX_PEDIDO_DE_FABRICA,
         help='Pasado este número de cobros cerrados sin pagar en un pedido, el chofer ve «llama a Caja». Es un límite '

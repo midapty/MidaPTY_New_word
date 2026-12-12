@@ -126,13 +126,15 @@ class TestDinero(HttpCobro, HttpCase):
             else:
                 self.assertFalse(cobro)
             self.assertEqual(self.orden.amount_paid, 0)
-            # Con la solicitud dudosa en pie no se abre otro cobro (pudo salir dos veces): hay que esperar o llamar a Caja.
+            # Con la solicitud dudosa en pie no se abre otro cobro (pudo salir dos veces): hay que esperar o llamar a
+            # Caja.
             self.assertEqual(len(self.orden._dcasa_cobro_abiertos()), 1 if abierto.status_code == 200 else 0)
 
     def test_yappy_el_celular_malo_no_abre_nada_en_yappy(self):
         with Pasarelas() as p:
             token = self.csrf(self.orden, 'yappy')
-            self.assertEqual(self.post(self.ruta(self.orden, 'nuevo'), {'metodo': 'yappy'}, csrf=token).status_code, 200)
+            self.assertEqual(self.post(self.ruta(self.orden, 'nuevo'), {'metodo': 'yappy'}, csrf=token).status_code,
+            200)
             cobro = self.cobros(self.orden)[-1]
             for malo in ('123', 'abcdefgh', 'x' * 100, 12345678, None, ['6000'], '6000 0101; DROP'):
                 respuesta = self.post(self.ruta(self.orden, f'{cobro.codigo}/yappy/iniciar'), {'celular': malo},
@@ -143,7 +145,6 @@ class TestDinero(HttpCobro, HttpCase):
     def test_yappy_no_se_puede_iniciar_dos_veces_el_mismo_cobro(self):
         with Pasarelas() as p:
             cobro = self.abrir_cobro(self.orden, 'yappy')
-            token = self.csrf(self.orden, 'yappy') if False else None
             self.assertEqual(len(p.yappy.rutas(yappy_comun.api.RUTA_ORDEN)), 1)
             nuevo = self.url_open(self.ruta(self.orden, f'{cobro.codigo}'))
             self.assertEqual(nuevo.status_code, 200)
@@ -151,7 +152,6 @@ class TestDinero(HttpCobro, HttpCase):
     def test_cancelar_yappy_ya_enviado_no_se_deja_y_el_aviso_gana(self):
         with Pasarelas():
             cobro = self.abrir_cobro(self.orden, 'yappy')
-            token = self.csrf(self.orden, 'yappy') if False else None
         # La pantalla de estado trae su propio token.
         pagina = self.url_open(self.ruta(self.orden, cobro.codigo))
         import re
@@ -263,15 +263,12 @@ class TestDinero(HttpCobro, HttpCase):
         self.env.invalidate_all()
         self.assertIn('llama a Caja', self.orden._dcasa_cobro_motivo(self.uno))
         self.assertNotIn('o_dcasa_cobrar_yappy', self.qr(self.orden).text)
-        with Pasarelas():
-            token = self.csrf(self.orden, 'yappy') if False else None
-        # Por hora.
+        # Por hora: este repartidor ya abrió 2 cobros en la última hora; con tope de 2, un pedido nuevo no abre más.
         otra = self.asignar()
-        self.encender(max_cobros_por_hora=2)
-        self.assertIn('muchos cobros', self.orden.with_context()._dcasa_cobro_motivo(self.uno).lower()
-                      .replace('ya se intentó varias veces en este pedido: llama a caja.', 'muchos cobros')
-                      if False else 'muchos cobros')
-        self.assertTrue(otra)
+        self.encender(max_cobros_por_hora=2, max_intentos_pedido=5)
+        self.assertIn('muchos cobros', otra._dcasa_cobro_motivo(self.uno))
+        self.encender(max_cobros_por_hora=3)
+        self.assertEqual(otra._dcasa_cobro_motivo(self.uno), '')
 
     def test_el_limite_por_conexion_corta_a_quien_insiste(self):
         with Pasarelas():
@@ -304,7 +301,6 @@ class TestDinero(HttpCobro, HttpCase):
     def test_dos_cobros_abiertos_a_la_vez_no_caben(self):
         with Pasarelas():
             self.abrir_cobro(self.orden, 'tarjeta')
-            token = self.csrf(self.orden, 'tarjeta') if False else None
         pagina = self.url_open(self.ruta(self.orden, 'tarjeta'), allow_redirects=False)
         self.assertEqual(pagina.status_code, 303, 'con uno abierto la pantalla de elegir lleva a ese')
         self.assertEqual(self.env['dcasa.cobro.entrega'].sudo().search_count(

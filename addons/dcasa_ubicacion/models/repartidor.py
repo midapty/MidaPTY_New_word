@@ -53,7 +53,6 @@ class Transportista(models.Model):
         le permite cobrar desde la página del QR. Aquí no hay ninguna (el QR solo deja VER); el módulo de cobro la
         devuelve como ``(nombre, valor, opciones)``."""
         self.ensure_one()
-        return None
 
     def _ruta_del_repartidor(self):
         self.ensure_one()

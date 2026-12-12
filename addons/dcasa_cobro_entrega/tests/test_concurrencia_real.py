@@ -5,7 +5,6 @@ import threading
 import unittest
 
 import odoo
-from odoo import Command
 from odoo.tests import TransactionCase, tagged
 
 ACTIVO = bool(os.environ.get('DCASA_PRUEBA_CONCURRENCIA'))

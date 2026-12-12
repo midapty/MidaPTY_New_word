@@ -28,8 +28,7 @@ from odoo.addons.dcasa_envios.controllers.choferes import excede
 from odoo.addons.dcasa_pago_tilopay.controllers.main import TilopayController
 from odoo.addons.dcasa_pago_tilopay.models import tilopay_api as api_tilopay
 from odoo.addons.dcasa_pago_yappy.models import yappy_api as api_yappy
-from odoo.addons.dcasa_ubicacion.controllers.publico import (
-    MAX_CUERPO, _cabeceras, _cuerpo, _demasiado, _json, _limite)
+from odoo.addons.dcasa_ubicacion.controllers.publico import MAX_CUERPO, _cabeceras, _cuerpo, _demasiado, _json, _limite
 from odoo.exceptions import ValidationError
 from odoo.http import request
 from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
@@ -58,7 +57,8 @@ _FIREBASE_DE_YAPPY = ("https://identitytoolkit.googleapis.com https://securetoke
                       "wss://yappy-pa-default-rtdb.firebaseio.com https://firestore.googleapis.com")
 CSP_COBRO_YAPPY = (
     "default-src 'none'; script-src 'self' 'nonce-{nonce}' {cdn} " + _GOOGLE_DEL_BOTON + "; "
-    "style-src 'nonce-{nonce}' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
+    "style-src 'nonce-{nonce}' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' "
+    "https://fonts.gstatic.com; "
     "img-src 'self' data: {cdn} https://www.gstatic.com; "
     "connect-src 'self' {cdn} {api} " + _FIREBASE_DE_YAPPY + " https://www.google.com; "
     "frame-src https://www.google.com https://yappy-pa.firebaseapp.com; "
@@ -100,7 +100,8 @@ def _puerta(token):
     if not orden.dcasa_contra_entrega or orden.state != 'sale':
         return None
     lleva = orden.picking_ids.filtered(
-        lambda p: p.picking_type_code == 'outgoing' and p.state != 'cancel' and p.dcasa_transportista_id == transportista)
+        lambda p: p.picking_type_code == 'outgoing' and p.state != 'cancel' and p.dcasa_transportista_id ==
+        transportista)
     if not lleva:
         return None
     return Puerta(entrega, transportista, orden, galleta)
@@ -225,7 +226,7 @@ class CobroEntrega(http.Controller):
                        nuevo=f'/entrega/{puerta.entrega.token}/cobro/nuevo')
         return _pagina('dcasa_cobro_entrega.cobro_tarjeta_pagina', valores, CSP_COBRO)
 
-    # --- Abrir el cobro ------------------------------------------------------------------------------------------------
+    # --- Abrir el cobro ---------------------------------------------------------------------------------------------
 
     @http.route(RUTA + 'nuevo', type='http', auth='public', methods=['POST'], csrf=False, save_session=False,
                 max_content_length=MAX_CUERPO)
@@ -299,7 +300,7 @@ class CobroEntrega(http.Controller):
         return Cobro._abrir(orden, salida, transportista, 'tarjeta', tx, url_pago=enlace,
                             huella=tx._dcasa_tilopay_huella_de_la_conexion())
 
-    # --- La pantalla del cobro y su estado ------------------------------------------------------------------------------
+    # --- La pantalla del cobro y su estado --------------------------------------------------------------------------
 
     @http.route(RUTA + '<string:codigo>', type='http', auth='public', methods=['GET'], csrf=False, save_session=False)
     def pantalla_del_cobro(self, token, codigo, **_parametros):
@@ -335,7 +336,8 @@ class CobroEntrega(http.Controller):
             return _no_encontrado(True)
         tx = cobro.transaction_id
         cobro._bloquear_transaccion(tx)
-        if cobro.estado in ('abierto', 'esperando') and tx.provider_code == 'tilopay' and tx.state in ('draft', 'pending'):
+        if cobro.estado in ('abierto', 'esperando') and tx.provider_code == 'tilopay' and tx.state in ('draft',
+        'pending'):
             try:
                 with request.env.cr.savepoint():
                     tx._dcasa_tilopay_confirmar('estado')
@@ -347,7 +349,7 @@ class CobroEntrega(http.Controller):
         cobro._sincronizar()
         return _json(cobro._pantalla())
 
-    # --- Mandar la solicitud de Yappy ------------------------------------------------------------------------------------
+    # --- Mandar la solicitud de Yappy -------------------------------------------------------------------------------
 
     @http.route(RUTA + '<string:codigo>/yappy/iniciar', type='http', auth='public', methods=['POST'], csrf=False,
                 save_session=False, max_content_length=MAX_CUERPO)
@@ -381,7 +383,7 @@ class CobroEntrega(http.Controller):
         return _json({'ok': True, 'transactionId': datos['transactionId'], 'token': datos['token'],
                       'documentName': datos['documentName']})
 
-    # --- Cancelar ------------------------------------------------------------------------------------------------------------
+    # --- Cancelar ---------------------------------------------------------------------------------------------------
 
     @http.route(RUTA + '<string:codigo>/cancelar', type='http', auth='public', methods=['POST'], csrf=False,
                 save_session=False, max_content_length=MAX_CUERPO)
@@ -413,7 +415,7 @@ class CobroEntrega(http.Controller):
         cobro._cerrar('anulado', 'repartidor')
         return _json(dict(cobro._pantalla(), ok=True))
 
-    # --- Gracias (la página que ve el CLIENTE al volver de Tilopay) -------------------------------------------------------
+    # --- Gracias (la página que ve el CLIENTE al volver de Tilopay) -------------------------------------------------
 
     @http.route('/entrega/gracias', type='http', auth='public', methods=['GET'], csrf=False, save_session=False)
     def gracias(self, **_parametros):

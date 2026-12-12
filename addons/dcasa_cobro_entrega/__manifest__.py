@@ -6,7 +6,8 @@
 Cobrar contra entrega con Yappy o tarjeta
 =========================================
 
-El enlace del QR de la factura (``/entrega/<secreto>``, de ``dcasa_ubicacion``) solo deja VER: el papel lo puede tener el
+El enlace del QR de la factura (``/entrega/<secreto>``, de ``dcasa_ubicacion``) solo deja VER: el papel lo puede
+tener el
 cliente. Este módulo le agrega, **solo** para un pedido contra entrega que todavía no está pagado y **solo** para quien
 trae la cookie firmada del repartidor (se pone al abrir ``/repartidor/<secreto>``, ``SameSite=Lax``), dos botones:
 

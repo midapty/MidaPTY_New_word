@@ -232,7 +232,8 @@ class CobroEntrega(models.Model):
         return 'error'
 
     def _al_llegar_el_dinero(self, tx):
-        """La pasarela dice que cobró (``_set_done``): el cobro pasa a ``pagado`` SOLO si todo cuadra; si no, ``revision``
+        """La pasarela dice que cobró (``_set_done``): el cobro pasa a ``pagado`` SOLO si todo cuadra; si no,
+        ``revision``
         y una alerta (el dinero ya entró: nunca se oculta)."""
         if self.estado == 'revision':
             return
@@ -249,7 +250,8 @@ class CobroEntrega(models.Model):
 
     def _conflictos(self, tx):
         """Las razones por las que este pago NO puede darse por bueno sin que una persona lo mire (lista vacía = todo
-        cuadra). Es la guarda de dinero doble en los dos sentidos: lo que pagó la pasarela contra el efectivo anotado, la
+        cuadra). Es la guarda de dinero doble en los dos sentidos: lo que pagó la pasarela contra el efectivo
+        anotado, la
         factura ya cobrada, otro cobro en línea y un pedido que cambió o se canceló."""
         self.ensure_one()
         orden = self.order_id.sudo()
@@ -363,7 +365,7 @@ class CobroEntrega(models.Model):
         except Exception:  # noqa: BLE001 - una alerta que no sale no debe tumbar un pago
             _logger.exception('Cobro del chofer: no se pudo dejar la actividad (%s).', self.codigo)
 
-    # --- Caja cierra una revisión ---------------------------------------------------------------------------------------
+    # --- Caja cierra una revisión -----------------------------------------------------------------------------------
 
     def action_revisado(self):
         """«Ya lo revisé»: una persona de Caja o Gerencia resolvió el dinero (devolvió el cobro de más, o confirmó que
@@ -379,7 +381,7 @@ class CobroEntrega(models.Model):
                                      quien=self.env.user.name, codigo=cobro.codigo[:6]))
         return True
 
-    # --- Al día -----------------------------------------------------------------------------------------------------------
+    # --- Al día -----------------------------------------------------------------------------------------------------
 
     @api.model
     def _cron_sincronizar(self, limite=LOTE_DEL_CRON):
@@ -388,7 +390,8 @@ class CobroEntrega(models.Model):
         Devuelve cuántos revisó."""
         desde = fields.Datetime.now() - timedelta(days=2)
         cobros = self.sudo().search([
-            '|', ('cerrado_el', '=', False), '&', ('estado', 'in', ('fallido', 'anulado')), ('create_date', '>=', desde),
+            '|', ('cerrado_el', '=', False), '&', ('estado', 'in', ('fallido', 'anulado')), ('create_date', '>=',
+            desde),
         ], limit=limite, order='id')
         for cobro in cobros:
             try:

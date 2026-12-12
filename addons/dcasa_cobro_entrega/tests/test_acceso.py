@@ -1,6 +1,5 @@
 """Quién puede cobrar y qué ve: apagado de fábrica, solo con la cookie del repartidor correcto, nunca datos de otro
 pedido, y los POST solo desde la propia página."""
-import json
 from datetime import timedelta
 
 from freezegun import freeze_time
@@ -116,7 +115,6 @@ class TestAcceso(HttpCobro, HttpCase):
         self.como(self.uno)
         self.assertIn('o_dcasa_cobrar_yappy', self.qr(orden).text)
         # Se cobró en efectivo (Caja lo anotó): ya no hay nada por cobrar.
-        self.env['dcasa.efectivo.movimiento'].with_user(self.equipo)._registrar
         orden.sudo().with_context(tracking_disable=True)
         # (el cobro por el libro del efectivo se prueba en test_efectivo_y_pedido; aquí, con el pedido cancelado)
         orden.sudo()._action_cancel()

@@ -1,4 +1,5 @@
-"""La página del QR (``/entrega/<secreto>``) gana los botones de cobrar, solo para quien trae la cookie del repartidor."""
+"""La página del QR (``/entrega/<secreto>``) gana los botones de cobrar, solo para quien trae la cookie del
+repartidor."""
 from odoo import models
 
 from . import ajustes, cookie

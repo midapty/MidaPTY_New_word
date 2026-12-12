@@ -65,7 +65,8 @@ class SaleOrder(models.Model):
             and p.dcasa_transportista_id == transportista)[:1]
 
     def _dcasa_cobro_motivo(self, transportista):
-        """``''`` si ESE transportista puede abrir un cobro en este pedido ahora; si no, por qué no (en palabras sencillas,
+        """``''`` si ESE transportista puede abrir un cobro en este pedido ahora; si no, por qué no (en palabras
+        sencillas,
         sin datos de nadie). Se evalúa en el servidor cada vez: lo que diga el navegador no cuenta."""
         self.ensure_one()
         orden = self.sudo()
@@ -104,7 +105,8 @@ class SaleOrder(models.Model):
 
     def _dcasa_cobro_metodos(self):
         """Qué métodos se pueden ofrecer ahora (``{'yappy': bool, 'tarjeta': bool}``): la pasarela tiene que estar
-        «ofrecible» y, como el chofer no es del equipo, no puede ser una de uso interno (modo de prueba sin publicar o en
+        «ofrecible» y, como el chofer no es del equipo, no puede ser una de uso interno (modo de prueba sin publicar
+        o en
         producción), igual que en la tienda. La tarjeta pide el correo del cliente (Tilopay lo exige)."""
         self.ensure_one()
         orden = self.sudo()
