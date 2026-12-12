@@ -187,6 +187,11 @@ def _rutas_de_fotos(item, resumen, referencia):
     return rutas
 
 
+def _a_perdida(precio, costo):
+    """Precio de venta menor o igual al costo del proveedor: casi seguro un error del origen (no se inventa otro)."""
+    return bool(precio and costo and precio <= costo)
+
+
 def _codigo(candidato, usados, propio, resumen, referencia):
     """El código de una variante: el del origen si sirve y no está repetido; si no, la referencia propia ``DRP-…``."""
     candidato = _texto(candidato)
@@ -214,12 +219,15 @@ def _variantes_de(item, referencia, variable, resumen, usados):
             codigo = _codigo(v.get('sku_variante') or v.get('sku'), usados, propio, resumen, referencia)
             if codigo == propio:
                 resumen['referencia_propia'].append(codigo)
+            precio = _precio(v.get('precio_sugerido')) or _precio(item.get('precio_sugerido'))
             variantes.append({
-                'valores': valores, 'codigo': codigo,
-                'precio': _precio(v.get('precio_sugerido')) or _precio(item.get('precio_sugerido')),
+                'valores': valores, 'codigo': codigo, 'precio': precio,
                 'precio_revendedor': _revendedor(v, item, resumen, f'{referencia}#{n}'),
                 'foto_origen': (v.get('imagen') or None),
+                'archivada': _a_perdida(precio, _precio(v.get('costo_proveedor'))),
             })
+            if variantes[-1]['archivada']:
+                resumen['revisar_precio'].append(codigo)
         return variantes, nombres
     unica = crudas[0] if crudas else {}
     propio = f'DRP-{referencia}'
@@ -227,12 +235,15 @@ def _variantes_de(item, referencia, variable, resumen, usados):
                      referencia)
     if codigo == propio:
         resumen['referencia_propia'].append(codigo)
+    precio = _precio(unica.get('precio_sugerido')) or _precio(item.get('precio_sugerido'))
     variantes.append({
-        'codigo': codigo,
-        'precio': _precio(unica.get('precio_sugerido')) or _precio(item.get('precio_sugerido')),
+        'codigo': codigo, 'precio': precio,
         'precio_revendedor': _revendedor(unica, item, resumen, referencia),
         'foto_origen': (unica.get('imagen') or None),
+        'archivada': _a_perdida(precio, _precio(unica.get('costo_proveedor')) or _precio(item.get('costo_proveedor'))),
     })
+    if variantes[-1]['archivada']:
+        resumen['revisar_precio'].append(codigo)
     return variantes, []
 
 
@@ -251,10 +262,11 @@ def _precio_por_opcion(nombres, variantes):
 
     La tienda suma ``price_extra`` por valor: con varias opciones solo se puede igualar el precio exacto de cada
     variante cuando lo decide una sola opción (p. ej. la talla). El precio base es el más bajo."""
-    base = min(v['precio'] for v in variantes)
+    vendibles = [v for v in variantes if not v['archivada']] or variantes   # la que vende a pérdida no cuenta
+    base = min(v['precio'] for v in vendibles)
     for nombre in nombres:
         por_valor = {}
-        if all(por_valor.setdefault(v['valores'][nombre].lower(), v['precio']) == v['precio'] for v in variantes):
+        if all(por_valor.setdefault(v['valores'][nombre].lower(), v['precio']) == v['precio'] for v in vendibles):
             return {(nombre, valor): precio - base for valor, precio in por_valor.items()}
     return None
 
@@ -283,6 +295,8 @@ def _dato_de(variante, nombres):
     """La variante en el formato interno: ``valor`` si hay una sola opción, ``valores`` si hay varias."""
     dato = {'codigo': variante['codigo'], 'precio': variante['precio'],
             'precio_revendedor': variante['precio_revendedor'], 'foto_origen': variante['foto_origen']}
+    if variante.get('archivada'):
+        dato['archivada'] = True   # vende a pérdida según el origen: se carga archivada, la dueña revisa el precio
     if len(nombres) == 1:
         dato['valor'] = variante['valores'][nombres[0]]
     elif nombres:
@@ -295,6 +309,7 @@ def convertir_origen(origen):
     resumen = {'sin_precio': [], 'sin_categoria': [], 'sin_codigo': [], 'sin_nombre': [], 'correos_quitados': 0,
                'revendedor_sin_valor_unico': [], 'clave_repetida': [], 'referencia_propia': [],
                'codigo_repetido': [], 'opciones_unidas': [], 'combinacion_faltante': {}, 'precio_no_representable': [],
+               'revisar_precio': [],
                'iconos_omitidos': 0, 'fotos_repetidas': 0, 'fotos_sin_archivo': []}
     atributos = {}
     productos = []
@@ -380,7 +395,7 @@ def _poner_foto_principal(plantilla, datos, publicar, resumen):
     except Exception:   # noqa: BLE001 (una imagen dañada no detiene la carga: queda pendiente)
         return False
     resumen['fotos_puestas'] += 1
-    if publicar and not plantilla.is_published:
+    if publicar and not plantilla.is_published and plantilla.product_variant_ids:
         plantilla.is_published = True
         resumen['publicados'] += 1
     return True

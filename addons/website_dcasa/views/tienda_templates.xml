@@ -21,6 +21,10 @@
     </template>
 
     <template id="tienda_precio_mas_itbms" inherit_id="website_sale.products_item" name="Tommalo: precio de la tienda + ITBMS">
+        <!-- Si las variantes cuestan distinto, la lista muestra el más bajo con «Desde». -->
+        <xpath expr="//div[hasclass('product_price')]/span[1]" position="before">
+            <small t-if="product._dcasa_precio_varia()" class="o_dcasa_mas_itbms o_dcasa_desde me-1">Desde</small>
+        </xpath>
         <xpath expr="//div[hasclass('product_price')]/span[1]" position="after">
             <t t-if="template_price_vals['price_reduce'] or not website.prevent_zero_price_sale" t-call="website_dcasa.mas_itbms">
                 <t t-set="producto_itbms" t-value="product"/>

@@ -29,16 +29,16 @@ imagen principal); en la base local los adjuntos van en la base de datos (`ir_at
 |---|---|
 | Productos en el origen / cargados | 183 / 183 |
 | Simples / con variantes | 115 / 68 (49 con dos opciones, 19 con una) |
-| Variantes vendibles (activas) | 713 (115 simples + 598 de los 68 con variantes) |
-| Variantes archivadas (combinación que falta en el origen, no se vende) | 1 (producto 12301) |
+| Variantes vendibles (activas) | 711 (de 713 + 1 combinación faltante = 714 posibles) |
+| Variantes archivadas, no vendibles | 3: 1 combinación que falta en el origen (producto 12301) y 2 en «Revisar precio» (producto 10135) |
 | Publicados / sin precio de venta | 183 / 0 |
 | Fotos principales / de galería / adjuntos de foto | 183 / 836 / 1019 |
 | Iconos de descripción omitidos (no son fotos) | 127 |
 | Fotos repetidas en un mismo producto omitidas | 9 |
 | Imágenes sin archivo (error del origen) | 3 (productos 5557 y 9141) |
-| Códigos con referencia propia `DRP-…` | 521 variantes (16 productos simples `DRP-<producto_id>`) |
-| Existencias / costo cargados | 0 / vacío en las 713 |
-| Precio para revendedores cargado | 713 (solo lo ven quienes ven costos) |
+| Códigos con referencia propia `DRP-…` | 519 vendibles (16 productos simples `DRP-<producto_id>`) |
+| Existencias / costo cargados | 0 / vacío en las 711 |
+| Precio para revendedores cargado | 711 (solo lo ven quienes ven costos) |
 
 Categorías (mapa del origen a la tienda): Belleza → Belleza (129), Hogar → Hogar (31), Salud → Salud (13), Otro → Otros (6)
 y los 4 productos **sin categoría** → Otros (3364, 4120, 4123, 4141; la dueña los reubica).
@@ -47,7 +47,9 @@ y los 4 productos **sin categoría** → Otros (3364, 4120, 4123, 4141; la dueñ
 
 - **Tres precios** (sin inventar ninguno): costo vacío (lo llena Gerencia); precio para revendedores = `costo_proveedor`
   (solo quien ve costos; probado que un usuario sin ese permiso recibe error al leerlo y que la tienda no lo trae);
-  precio de venta = `precio_sugerido` de cada variante. Los 8 productos sin precio en la ficha madre traen precio en todas
+  precio de venta = `precio_sugerido` de cada variante (confirmado por la dueña: es el precio de venta por defecto). Dropi muestra
+  variantes más baratas y más caras del mismo producto (1/2/3 unidades, paquetes x30/60/90, tallas de colchón): la ficha madre
+  mezcla mínimos y máximos y no es error; cada variante entra con SU precio y SU costo (`price_extra` por opción). Los 8 productos sin precio en la ficha madre traen precio en todas
   sus variantes, por eso ninguno quedó sin precio. Si un producto no trae precio de venta no se crea ni se publica y sale
   en la lista **«Falta precio de venta»** (resumen de la carga); hoy está vacía.
 - **Códigos:** se usa el del origen si existe y no se repite. Sin código (34 productos; en los simples 16) o con uno
@@ -57,6 +59,15 @@ y los 4 productos **sin categoría** → Otros (3364, 4120, 4123, 4141; la dueñ
   atributo «Tamaño» de los combos). Con dos opciones son dos atributos y la combinación que el origen no trae se crea y
   se **archiva** (no es vendible). Producto 7113: sus dos opciones repiten lo mismo, se juntaron en una. El precio por
   opción solo puede depender de una (se comprobó en todo el archivo).
+- **Revisar precio:** una variante con precio sugerido menor o igual a su costo se carga **archivada** (no vendible) y no se
+  inventa otro precio. Lista para la dueña: **producto 10135 (faja control con cinturilla), variantes «PAQUETEX2 NUDE Y NEGRO»
+  tallas S/M y L/XL** (`DRP-10135-7202` y `DRP-10135-7203`): el sugerido es menor que el costo, probable error del origen.
+  Al confirmar el precio, se reactivan desde Inventario › Variantes (filtro «Archivado») y se les pone el precio. El resto de
+  las variantes de ese producto se vende con su precio.
+- **Tienda:** la ficha muestra cada opción con lo que suma («2 UNIDADES + $7.00») y el precio cambia al elegir; la lista
+  dice «Desde $X» cuando las variantes de un producto cuestan distinto (`website_dcasa`, `_dcasa_precio_varia`).
+- **Existencias:** en producción todo queda en 0. Para ver la tienda en la base local se pusieron 10 unidades por variante
+  solo en esa base (no en el repositorio ni en el volcado).
 - **Publicación:** se publican los 183 con precio y foto principal (decisión de este paquete; antes entraban sin publicar).
   Sin existencias, la tienda los muestra «Agotado».
 - **Fotos:** el icono incrustado en la descripción no es foto; las repetidas se omiten; la primera (rol `principal`) es la
@@ -65,7 +76,7 @@ y los 4 productos **sin categoría** → Otros (3364, 4120, 4123, 4141; la dueñ
 
 ### Pendientes de la dueña
 
-- Confirmar que `precio_sugerido` es el precio público (hoy se usa como precio de venta de todos los productos).
+- Confirmar el precio de las 2 variantes de «Revisar precio» (arriba).
 - Poner el costo de cada producto y las existencias (todo entra en 0, por eso aparece «Agotado»).
 - Elegir categoría de los 4 productos sin categoría y revisar los 3 con imagen faltante (5557, 9141) y las fotos
   marcadas «en negro» por el origen (no se detectan solas).

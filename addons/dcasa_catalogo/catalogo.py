@@ -228,10 +228,11 @@ def _precio_extra_por_valor(item, base):
     si lo decide UN atributo (p. ej. la talla); si no, el archivo no se puede cargar sin adivinar y se detiene.
     """
     nombres = _nombres_de_atributos(item)
+    vendibles = [v for v in item['variantes'] if not v.get('archivada')] or item['variantes']
     for nombre in nombres:
         por_valor = {}
         if all(por_valor.setdefault(_valores_de(item, v)[nombre].lower(), v['precio']) == v['precio']
-               for v in item['variantes']):
+               for v in vendibles):
             return {(nombre, valor): precio - base for valor, precio in por_valor.items()}
     raise _error(item, 'el precio de cada variante no depende de una sola opción: no se puede igualar sin adivinar')
 
@@ -268,7 +269,7 @@ def _poner_opciones(producto, item, registros, base):
 def _crear_producto(env, item, atributos, impuesto, ubicacion, motivo):
     """El producto de un ``item`` del JSON, con sus variantes (código, precio exacto, presentación) y existencias."""
     variantes = item['variantes']
-    base = min(v['precio'] for v in variantes)
+    base = min(v['precio'] for v in ([v for v in variantes if not v.get('archivada')] or variantes))
     vals = valores_producto_nuevo(env, item['nombre'], base, impuesto, item.get('categoria'))
     vals.update({
         'website_sequence': item['orden'] * 10,
@@ -299,8 +300,10 @@ def _crear_producto(env, item, atributos, impuesto, ubicacion, motivo):
         variante.write({'default_code': datos['codigo'], 'dcasa_presentacion': datos.get('texto') or False})
         if datos.get('precio_revendedor'):  # informativo y solo de Gerencia (dcasa_base); el costo no se toca
             variante.dcasa_precio_revendedor = datos['precio_revendedor']
-        if float_compare(variante.lst_price, datos['precio'], precision_digits=2):
+        if not datos.get('archivada') and float_compare(variante.lst_price, datos['precio'], precision_digits=2):
             raise _error(item, f"{datos['codigo']} quedó a {variante.lst_price}; el archivo dice {datos['precio']}")
+        if datos.get('archivada'):
+            variante.active = False   # «Revisar precio»: no se puede vender hasta que la dueña confirme el precio
         if datos.get('existencias') and ubicacion:
             _poner_existencias(env, variante, ubicacion, datos['existencias'], motivo)
     return producto

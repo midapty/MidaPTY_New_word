@@ -44,6 +44,11 @@ class ProductProduct(models.Model):
 class ProductTemplate(models.Model):
     _inherit = 'product.template'
 
+    def _dcasa_precio_varia(self):
+        """¿Sus variantes a la venta tienen precios distintos (1, 2 o 3 unidades; tallas)? La lista dice «Desde»."""
+        self.ensure_one()
+        return len(set(self.product_variant_ids.mapped('lst_price'))) > 1
+
     @api.model
     def _search_get_detail(self, website, order, options):
         """El cuadro de búsqueda de la tienda también encuentra el producto por su código público completo
