@@ -4,7 +4,7 @@ ODOO := $(PYTHON) vendor/odoo/odoo-bin --addons-path=vendor/odoo/addons,vendor/o
 DB ?= dcasa
 MODULES ?= dcasa_base,dcasa_invoice,dcasa_abonos,dcasa_socios,website_dcasa,dcasa_mi_cuenta,dcasa_catalogo,dcasa_interfaz,dcasa_contabilidad,dcasa_brian,dcasa_tienda_borde,dcasa_conversaciones,dcasa_nomina,dcasa_contactos,dcasa_consolidacion,dcasa_equipo,dcasa_barras,dcasa_existencias,dcasa_migracion,dcasa_guia,dcasa_correo,dcasa_meta_catalogo,dcasa_meta_eventos,dcasa_marketing,dcasa_sofia,dcasa_envios,dcasa_camila,dcasa_buscar_foto,dcasa_brian_tienda,dcasa_pago_tilopay,dcasa_pago_yappy,dcasa_comision_web,dcasa_choferes,dcasa_choferes_cuentas
 
-.PHONY: help setup test lint run init update up down edge-test
+.PHONY: help setup test lint run init update up down edge-test revisar
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -34,6 +34,9 @@ up: ## Todo en Docker (PostgreSQL + Odoo)
 
 down: ## Apaga Docker
 	docker compose down
+
+revisar: ## Revisa que no haya datos ni nombres de otros negocios (Cero D'CASA visible)
+	bash scripts/revisar_datos_ajenos.sh
 
 edge-test: ## Tests y typecheck del Worker de Cloudflare
 	cd edge && npm ci && npm run typecheck && npm test

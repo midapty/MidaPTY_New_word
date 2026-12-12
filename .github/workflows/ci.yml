@@ -48,6 +48,10 @@ jobs:
       # ruff fijo: una versión nueva puede traer reglas nuevas y tumbar el lint sin que cambie el código.
       - run: pip install ruff==0.16.9 actionlint-py==1.7.12.25 openpyxl Pillow
       - run: ruff check addons scripts --output-format=github
+      - name: Cero D'CASA visible (datos de otros negocios y nombre del molde en lo que ve un cliente)
+        # scripts/revisar_datos_ajenos.sh: sin datos duros de otros negocios, y scripts/escaner_dcasa.py --ejecucion
+        # sin hallazgos fuera de scripts/escaner_permitidos.txt. Lo mismo, en local: `make revisar`.
+        run: bash scripts/revisar_datos_ajenos.sh
       - name: Tests del procesador de «up media» (sin Odoo)
         run: python -m unittest discover -s scripts/tests -v
       - name: Las versiones estables tienen datos válidos (botón «Volver a una versión estable»)
