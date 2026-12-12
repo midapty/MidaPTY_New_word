@@ -5,7 +5,7 @@
 import { registry } from "@web/core/registry";
 
 registry.category("web_tour.tours").add("dcasa_pedidos_lista_y_pantalla", {
-    url: "/odoo/action-dcasa_pedidos.action_dcasa_pedidos",
+    url: "/odoo/action-sale.action_orders",
     steps: () => [
         // La lista: estado simple y lo que lleva (con su variante).
         { trigger: ".o_list_view .o_data_row [name=dcasa_estado_simple] .dcasa_ped_insignia" },
@@ -19,8 +19,10 @@ registry.category("web_tour.tours").add("dcasa_pedidos_lista_y_pantalla", {
         { trigger: ".dcasa_ped_resumen .dcasa_ped_tarjeta[data-tarjeta=pago] .dcasa_ped_insignia:contains('Pagado')" },
         { trigger: ".dcasa_ped_resumen .dcasa_ped_tarjeta[data-tarjeta=factura] .dcasa_ped_insignia:contains('Pagada')" },
         { trigger: ".dcasa_ped_resumen .dcasa_ped_tarjeta[data-tarjeta=entrega] .dcasa_ped_insignia:contains('Entregada')" },
-        // Los botones seguros conviven con la pantalla nueva en el mismo encabezado.
-        { trigger: ".o_form_statusbar [name=dcasa_acciones] button[name=action_dcasa_duplicar]" },
+        // Los botones conviven con la pantalla nueva en el mismo encabezado: lo de menos uso, en el menú «Acciones».
+        { trigger: ".o_form_statusbar .o_dcasa_acciones_boton", run: "click" },
+        { trigger: ".o-dropdown--menu button[name=action_dcasa_duplicar]" },
+        { trigger: ".o_form_statusbar .o_dcasa_acciones_boton", run: "click" },
         // La línea de tiempo trae los eventos de los cuatro documentos.
         { trigger: ".dcasa_ped_tiempo .dcasa_ped_evento[data-doc=pedido]" },
         { trigger: ".dcasa_ped_tiempo .dcasa_ped_evento[data-doc=factura]" },
