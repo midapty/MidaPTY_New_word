@@ -72,6 +72,20 @@ parcial, devolución total, cancelación, pago duplicado** × la cuenta de los e
 * Cambiados: Inicio y Análisis (`dcasa_interfaz`), Brian, Camila, Juan (panel), comisiones y puntos (`dcasa_socios`),
   nómina (meta), Zona de ataque.
 
+## Pruebas (números reales, base de pruebas aparte)
+
+* `dcasa_cuadre`: **11 pruebas, todas pasan** (140 escenarios de punta a punta, abono + saldo del chofer, devolver un
+  cobro del chofer, envío fuera de ventas/comisiones/puntos/meta/ganancia, interruptor apagado).
+* `dcasa_base` (lista de métodos públicos): 5 de 5.
+* `dcasa_invoice`: 225 pruebas, 8 fallan (6 son PDF: el entorno no pinta las fuentes; 1 es la prueba de migración de textos que
+  busca una constante que ya no existe; ninguna toca el envío).
+* `dcasa_nomina`: 142 de 142.
+* `dcasa_interfaz`: 487 pruebas, 12 fallan (navegador/Chromium, nombres de menú, idioma, hoja oscura); ninguna de ventas.
+* `dcasa_socios`: 634 pruebas, 75 fallan o dan error: por falta de los datos de premios en esta base (`premio_desc_10`) y
+  pantallas web; ninguna menciona el envío. **No se comparó contra la rama de origen**: puede que ya fallaran.
+* **No se corrieron**: `dcasa_envios`, `dcasa_pedidos`, `dcasa_camila`, `dcasa_contabilidad`, `dcasa_zona_ataque`,
+  `dcasa_conversaciones`, `dcasa_brian`, `dcasa_guia` completos (tardan horas): hay que correrlos antes de unir.
+
 ## Qué NO se verificó
 
 * Que «Cuenta por chofer» muestre el chofer cuando el cobro cuelga de un transportista (lo unifica otro paquete).
