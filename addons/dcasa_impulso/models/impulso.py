@@ -167,7 +167,7 @@ class DcasaImpulsoAnuncio(models.Model):
     @api.constrains('enlace')
     def _check_enlace(self):
         for anuncio in self:
-            if anuncio.enlace and not anuncio.enlace.startswith('/'):
+            if anuncio.enlace and (not anuncio.enlace.startswith('/') or anuncio.enlace.startswith(('//', '/\\'))):
                 raise ValidationError(self.env._('El enlace debe ser una dirección del sitio, como /shop.'))
 
     def _avisar(self):
@@ -206,7 +206,7 @@ class DcasaImpulsoBanner(models.Model):
     @api.constrains('enlace')
     def _check_enlace(self):
         for banner in self:
-            if not banner.enlace.startswith('/'):
+            if not banner.enlace.startswith('/') or banner.enlace.startswith(('//', '/\\')):
                 raise ValidationError(self.env._('El enlace debe ser una dirección del sitio, como /shop.'))
 
     @api.model_create_multi

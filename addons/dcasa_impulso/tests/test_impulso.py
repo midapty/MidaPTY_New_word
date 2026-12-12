@@ -106,6 +106,10 @@ class TestImpulsoDatos(_Base, TransactionCase):
         with self.assertRaises(ValidationError):
             self.env['dcasa.impulso.anuncio'].create({'impulso_id': ajuste.id, 'tipo': 'texto', 'texto': 'x',
                                                       'enlace': 'https://otro.com'})
+        for malo in ('//otro.com', '/\\otro.com'):
+            with self.assertRaises(ValidationError):
+                self.env['dcasa.impulso.anuncio'].create({'impulso_id': ajuste.id, 'tipo': 'texto', 'texto': 'x',
+                                                          'enlace': malo})
 
     def test_anuncio_vencido_no_sale(self):
         sitio = self._sitio()
