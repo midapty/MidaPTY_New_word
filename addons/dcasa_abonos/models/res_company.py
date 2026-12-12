@@ -30,9 +30,10 @@ class ResCompany(models.Model):
 
     @api.model
     def _dcasa_abonos_poner_condiciones_iniciales(self):
-        """Llena las condiciones vacías con la hoja que ya entrega la tienda, una sola vez por base."""
+        """Antes llenaba las condiciones con la hoja de otra tienda. Ahora ``CONDICIONES_INICIALES`` está vacío
+        (PENDIENTE: las escribe la dueña): no escribe nada y deja el campo como esté."""
         param = self.env['ir.config_parameter'].sudo()
-        if param.get_param(CONDICIONES_PUESTAS):
+        if param.get_param(CONDICIONES_PUESTAS) or not condiciones.CONDICIONES_INICIALES:
             return
         for empresa in self.sudo().search([]):
             if not empresa.dcasa_abono_condiciones:
