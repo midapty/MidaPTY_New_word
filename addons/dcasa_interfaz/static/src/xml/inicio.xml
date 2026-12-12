@@ -103,6 +103,7 @@
                                     t-on-click="tarea.abrir">
                                 <span t-attf-class="o_dcasa_tarea_icono o_dcasa_insignia o_tono_{{tarea.tono}}" aria-hidden="true"><i t-attf-class="fa {{tarea.icono}}"/></span>
                                 <span class="o_dcasa_tarea_texto"><strong t-if="tarea.cuenta" t-out="tarea.cuenta"/> <t t-out="tarea.texto"/></span>
+                                <span t-if="tarea.boton" class="btn btn-primary btn-sm o_dcasa_tarea_boton" t-out="tarea.boton"/>
                                 <i class="fa fa-angle-right o_dcasa_tarea_flecha" aria-hidden="true"/>
                             </button>
                         </li>
@@ -264,10 +265,10 @@
                 </div>
 
                 <!-- Atención: lo que conviene mirar hoy (productos por agotarse, sin costo cargado…). -->
-                <section t-if="d.atencion.length" class="o_dcasa_atencion" aria-label="Atención">
-                    <button t-foreach="d.atencion" t-as="aviso" t-key="aviso.clave" type="button"
+                <section t-if="avisosAparte.length" class="o_dcasa_atencion" aria-label="Atención">
+                    <button t-foreach="avisosAparte" t-as="aviso" t-key="aviso.clave" type="button"
                             t-attf-class="o_dcasa_aviso o_dcasa_aviso_{{aviso.clave}}"
-                            t-on-click="() => this.abrirLista(aviso.accion)">
+                            t-on-click="() => aviso.accion_xml ? this.action.doAction(aviso.accion_xml) : this.abrirLista(aviso.accion)">
                         <i t-attf-class="fa {{aviso.icono}}" aria-hidden="true"/>
                         <span t-out="aviso.texto"/>
                     </button>
