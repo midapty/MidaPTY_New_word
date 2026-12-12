@@ -266,9 +266,12 @@ class Website(models.Model):
         desde = fields.Datetime.now() - timedelta(days=ajuste.dias_mas_vendidos)
         grupos = self.env['sale.order.line'].sudo()._read_group(
             [('state', 'in', ('sale', 'done')), ('order_id.date_order', '>=', desde),
-             ('order_id.website_id', '=', self.id), ('product_template_id', '!=', False), ('is_delivery', '=', False)],
-            ['product_template_id'], ['product_uom_qty:sum'], order='product_uom_qty:sum desc', limit=60)
-        ids = [p.id for p, _suma in grupos]
+             ('order_id.website_id', '=', self.id), ('product_id', '!=', False), ('is_delivery', '=', False)],
+            ['product_id'], ['product_uom_qty:sum'], order='product_uom_qty:sum desc', limit=120)
+        ids = []
+        for prod, _suma in grupos:
+            if prod.product_tmpl_id.id not in ids:
+                ids.append(prod.product_tmpl_id.id)
         publicados = self.env['product.template'].search(Domain.AND([self._dcasa_dominio_publicado(), [('id', 'in', ids)]]))
         ordenados = publicados.sorted(key=lambda p: ids.index(p.id))[:self._impulso_limite()]
         return self._impulso_items(ordenados)

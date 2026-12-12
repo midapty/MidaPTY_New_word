@@ -47,16 +47,19 @@ class ProductTemplate(models.Model):
         Linea = self.env['sale.order.line'].sudo()
         desde = fields.Datetime.now() - timedelta(days=180)
         pedidos = Linea._read_group(
-            [('product_template_id', '=', self.id), ('state', 'in', ('sale', 'done')),
+            [('product_id.product_tmpl_id', '=', self.id), ('state', 'in', ('sale', 'done')),
              ('order_id.date_order', '>=', desde)], ['order_id'])
         orden_ids = [o.id for (o,) in pedidos]
         if len(orden_ids) < minimo:
             return self.browse()
         grupos = Linea._read_group(
-            [('order_id', 'in', orden_ids), ('product_template_id', 'not in', (self.id, False)),
+            [('order_id', 'in', orden_ids), ('product_id', '!=', False), ('product_id.product_tmpl_id', '!=', self.id),
              ('is_delivery', '=', False)],
-            ['product_template_id'], ['order_id:count_distinct'], order='order_id:count_distinct desc', limit=limite * 3)
-        validos = [p.id for p, pedidos_n in grupos if pedidos_n >= minimo]
+            ['product_id'], ['order_id:count_distinct'], order='order_id:count_distinct desc', limit=limite * 6)
+        validos = []
+        for prod, n in grupos:
+            if n >= minimo and prod.product_tmpl_id.id not in validos:
+                validos.append(prod.product_tmpl_id.id)
         return self._impulso_publicados(website, self.browse(validos), limite).sorted(key=lambda p: validos.index(p.id))
 
     def _impulso_volumen(self, website, variante):

@@ -87,6 +87,11 @@ for i, (clave, nombre, _cat, precio, _e, color) in enumerate(PRODUCTOS, start=1)
     p.write({'image_1920': base64.b64encode(foto(color, i)), 'website_published': True, 'is_published': True})
     por_clave[clave] = p
 
+# La tarifa de la base debe estar disponible en el sitio para que se apliquen los precios de campaña
+tarifa = env['product.pricelist'].search([], limit=1)
+if tarifa and not tarifa.website_id:
+    tarifa.write({'website_id': env['website'].search([], limit=1).id, 'selectable': True})
+
 # Campaña real: empezó ayer y termina en 3 días (hora de Panamá)
 hoy = fields.Date.today()
 campana = env['dcasa.campana'].search([], limit=1) or env['dcasa.campana'].create({})
@@ -124,7 +129,7 @@ pesos = {'audifonos': 9, 'termo': 7, 'serum': 2, 'lampara': 5, 'crema': 6, 'masa
          'vitaminas': 2, 'espejo': 2}
 for clave, veces in pesos.items():
     for _ in range(veces):
-        orden = env['sale.order'].create({'partner_id': cliente.id, 'order_line': [(0, 0, {
+        orden = env['sale.order'].create({'partner_id': cliente.id, 'website_id': env['website'].search([], limit=1).id, 'order_line': [(0, 0, {
             'product_id': por_clave[clave].product_variant_id.id, 'product_uom_qty': 1})]})
         orden.action_confirm()
 
