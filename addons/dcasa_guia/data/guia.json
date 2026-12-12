@@ -549,6 +549,42 @@
    ]
   },
   {
+   "id": "abono-minimo-por-precio",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Decidir cuánto abono se pide según el precio del producto",
+   "logras": "Una tabla de rangos de precio con el abono mínimo de cada uno. Con la tabla encendida, el cliente puede elegir «Reservar con abono» y paga hoy solo el abono; el resto lo paga al recibir.",
+   "destino": {
+    "menu": "dcasa_abono_precio.menu_dcasa_abono_ajustes"
+   },
+   "pasos": [
+    {
+     "texto": "Abre la tabla del abono. Nace vacía: sin rangos solo se paga completo.",
+     "destino": {
+      "menu": "dcasa_abono_precio.menu_dcasa_abono_ajustes"
+     }
+    },
+    {
+     "texto": "Escribe cada rango: precio desde, precio hasta y el abono mínimo. Los rangos no se pueden cruzar y el abono tiene que ser menor que el precio inicial del rango."
+    },
+    {
+     "texto": "Escribe las condiciones del abono en Ajustes (hoja de condiciones). Sin condiciones escritas no aparece el botón de abono."
+    },
+    {
+     "texto": "Toca «Guardar». Cada cambio queda como una versión nueva y no cambia los pedidos que ya eligieron abono."
+    }
+   ],
+   "nota": "Las cifras de los rangos, el texto de las condiciones y los días de despacho los decide la dueña de la tienda: el sistema no trae ninguna. Qué pasa con el abono si el cliente cancela lo decide la política escrita; el sistema no devuelve dinero solo. Cómo se declara el ITBMS del abono se confirma con el contador.",
+   "palabras": [
+    "abono",
+    "reservar con abono",
+    "apartar con abono",
+    "abono minimo",
+    "rangos de precio",
+    "pagar al recibir"
+   ]
+  },
+  {
    "id": "por-facturar",
    "categoria": "vender",
    "grupo": "Facturar",
