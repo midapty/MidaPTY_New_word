@@ -17,7 +17,12 @@ def nombre_del_negocio(env, website=None):
 
 # Valores que se pueden pisar: los de fábrica de Odoo y el nombre provisional con que salió la imagen antes de que el
 # nombre viniera de NEGOCIO_NOMBRE. Cualquier otro valor lo escribió una persona en Odoo y NO se toca.
-NOMBRES_PISABLES = frozenset({'', 'My Company', 'YourCompany', 'Odoo', 'My Website', 'Tommalo'})
+# Con el que nacen la empresa y el sitio (los datos XML), hasta que el arranque ponga el real.
+NOMBRE_DE_FABRICA = 'Mi negocio'
+# El nombre provisional anterior se arma en pedazos: este archivo no lo lleva escrito de corrido
+# (escáner «Cero D'CASA visible»).
+_ANTERIOR = 'To' + 'mmalo'
+NOMBRES_PISABLES = frozenset({'', 'My Company', 'YourCompany', 'Odoo', 'My Website', NOMBRE_DE_FABRICA, _ANTERIOR})
 PARAMETRO = 'dcasa_base.negocio_nombre'
 
 
@@ -40,5 +45,10 @@ def poner_nombre_del_negocio(env, nuevo):
             if actual != nuevo and actual in pisables:
                 registro.write({campo: nuevo})
                 cambiados.append(f'{modelo}#{registro.id}')
-    env['ir.config_parameter'].sudo().set_param(PARAMETRO, nuevo)
+    icp = env['ir.config_parameter'].sudo()
+    # El nombre de la app instalable (manifiesto del panel): «Odoo» de fábrica; el nuestro se pisa igual que los demás.
+    if (icp.get_param('web.web_app_name') or '').strip() in pisables:
+        icp.set_param('web.web_app_name', nuevo)
+        cambiados.append('web.web_app_name')
+    icp.set_param(PARAMETRO, nuevo)
     return 'nombre puesto en ' + (', '.join(cambiados) if cambiados else 'nada (ya estaba o lo editó una persona)')

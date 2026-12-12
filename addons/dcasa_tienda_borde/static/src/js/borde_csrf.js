@@ -9,12 +9,12 @@
  *     y sirve también a los formularios de Odoo que envían por JS con `odoo.csrf_token`);
  *   · y, como garantía, se detiene el envío de un formulario POST con token hasta tenerlo.
  *
- * Solo actúa si la página vino del borde: el Worker manda `Server-Timing: dcasa-borde`. Si el
+ * Solo actúa si la página vino del borde: el Worker manda `Server-Timing: tienda-borde`. Si el
  * navegador no expone Server-Timing, actúa igual (pedir un token de más no rompe nada). En las
  * páginas que dibuja Odoo para quien tiene sesión no hace nada.
  */
 const RUTA = "/dcasa/borde/csrf";
-const MARCA = "dcasa-borde";
+const MARCA = "tienda-borde";
 
 function servidaPorElBorde() {
     try {

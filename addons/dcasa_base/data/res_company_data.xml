@@ -6,7 +6,7 @@
          marca/logo-principal.svg); se cambia en Ajustes › Marca del panel. noupdate: una vez instalados, se editan desde Ajustes › Empresas. -->
     <data noupdate="1">
         <record id="base.main_company" model="res.company">
-            <field name="name">Tommalo</field>
+            <field name="name">Mi negocio</field>
             <field name="country_id" ref="base.pa"/>
             <field name="logo" type="base64" file="dcasa_base/static/img/logo.png"/>
             <!-- Colores de los documentos y correos: la marca aprobada de MidaPTY, azul marino y dorado (docs/MARCA_MIDAPTY.md).

@@ -162,8 +162,8 @@ export function urlPropia(valor, origen = window.location.origin) {
         if (url.origin === propio.origin) {
             return url.pathname + url.search + url.hash;
         }
-        // La ficha que Odoo da con la dirección pública del sitio (tommalo.example, dominio provisional) también es de aquí.
-        if (/^(?:www\.)?tommalo\.example$/.test(url.hostname) && url.protocol === "https:") {
+        // La ficha que Odoo da con la dirección pública del sitio (midapty.example, dominio provisional) también es de aquí.
+        if (/^(?:www\.)?midapty\.example$/.test(url.hostname) && url.protocol === "https:") {
             return url.pathname + url.search;
         }
         return null;

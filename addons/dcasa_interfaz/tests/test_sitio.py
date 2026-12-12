@@ -168,17 +168,17 @@ class TestSitioPorCodigo(TransactionCase):
         self.assertEqual(menu.parent_id, self.env.ref('website.menu_website_configuration'))
         self.assertEqual(menu.action, accion)
 
-        self.env['ir.config_parameter'].sudo().set_param('web.base.url', 'https://tommalo.example')
+        self.env['ir.config_parameter'].sudo().set_param('web.base.url', 'https://midapty.example')
         self.sitio.domain = False
         datos = self.env['dcasa.sitio'].with_user(self.gerencia).vista_previa()
-        self.assertEqual(datos['url'], 'https://tommalo.example')
+        self.assertEqual(datos['url'], 'https://midapty.example')
         self.assertEqual(datos['nombre'], self.sitio.name)
         self.assertEqual(datos['paginas'][0], {'nombre': 'Inicio', 'ruta': '/'})
         self.assertIn('/shop', [p['ruta'] for p in datos['paginas']])
         # Si el sitio tiene dominio propio, manda el dominio (con la barra final fuera).
-        self.sitio.domain = 'https://staging.tommalo.example/'
+        self.sitio.domain = 'https://staging.midapty.example/'
         self.assertEqual(self.env['dcasa.sitio'].with_user(self.vendedora).vista_previa()['url'],
-                         'https://staging.tommalo.example')
+                         'https://staging.midapty.example')
         # La fila de «Páginas» abre esta misma pantalla en la página elegida, no la vista previa de Odoo
         # (que precarga el constructor).
         portada = self.env['website.page'].search([('url', '=', '/')], limit=1)

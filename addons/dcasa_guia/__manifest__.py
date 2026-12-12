@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Guía del negocio",
+    'name': "Guía del negocio",
     'summary': "«¿Qué necesitas hacer hoy?»: atajos en palabras sencillas a lo que hay que hacer en el negocio",
     'description': """
 La Guía para quien administra el negocio sin ser contador:
@@ -20,8 +20,7 @@ La Guía para quien administra el negocio sin ser contador:
 """,
     'version': '19.0.1.0.0',
     'category': 'Hidden',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_interfaz'],
     'data': [

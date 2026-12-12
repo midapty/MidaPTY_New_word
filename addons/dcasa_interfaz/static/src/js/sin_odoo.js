@@ -23,7 +23,7 @@ import { StockActionHelper } from "@stock/views/stock_empty_list_help";
 import { user } from "@web/core/user";
 
 // El nombre de la empresa (la plantilla sirve a cualquiera): el de la compañía con que entró la persona.
-const nombreDeLaEmpresa = () => user.activeCompany?.name || "Tommalo";
+const nombreDeLaEmpresa = () => user.activeCompany?.name || "";
 
 patch(UpgradeBooleanField.prototype, {
     async onChange() {

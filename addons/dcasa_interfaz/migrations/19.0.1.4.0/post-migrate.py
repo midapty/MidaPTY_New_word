@@ -33,6 +33,6 @@ def migrate(cr, version):
                    'dcasa_panel_version = %s WHERE id = %s',
                    (nuevo['dcasa_panel_color_principal'], nuevo['dcasa_panel_color_acento'], secrets.token_hex(4),
                     empresa))
-        _logger.info('Marca del panel: la empresa %s pasa de %s/%s a %s/%s (la fábrica ahora es Tommalo).',
+        _logger.info('Marca del panel: la empresa %s pasa de %s/%s a %s/%s (la fábrica ahora es la del negocio).',
                      empresa, principal, acento, nuevo['dcasa_panel_color_principal'],
                      nuevo['dcasa_panel_color_acento'])

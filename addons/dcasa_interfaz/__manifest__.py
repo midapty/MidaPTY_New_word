@@ -1,8 +1,8 @@
 {
-    'name': "Tommalo — Interfaz",
-    'summary': "Odoo con la cara de Tommalo: tablero de inicio, íconos propios y sin avisos de pago",
+    'name': "Interfaz",
+    'summary': "Odoo con la cara de la tienda: tablero de inicio, íconos propios y sin avisos de pago",
     'description': """
-La interfaz de trabajo de Tommalo, hecha a medida:
+La interfaz de trabajo de la tienda, hecha a medida:
 
 * «Inicio»: tablero del día (ventas, cobros por forma de pago, pedidos web,
   entregas, por cobrar, socios), accesos rápidos y las apps con íconos propios.
@@ -33,7 +33,7 @@ La interfaz de trabajo de Tommalo, hecha a medida:
   cuánto pedir y «Pedir ya»; buscador de proveedores y Excel hecho en el servidor.
 * El sitio se edita por código: nadie tiene el constructor de páginas de Odoo
   (grupos de editor/diseñador retirados en cada actualización), las plantillas de
-  Tommalo no admiten copias por sitio ni ediciones desde el panel, y «Sitio web»
+  la tienda no admiten copias por sitio ni ediciones desde el panel, y «Sitio web»
   queda con lo que sí se usa más una «Vista previa móvil» (390×844, tableta,
   escritorio) del sitio público.
 * Ajustes › Marca del panel (administradores): cada empresa sube su logo y su ícono y elige sus colores; el panel
@@ -42,8 +42,7 @@ La interfaz de trabajo de Tommalo, hecha a medida:
 """,
     'version': '19.0.1.6.0',
     'category': 'Hidden',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': [
         'dcasa_base', 'dcasa_catalogo', 'website', 'sale_management', 'stock', 'stock_delivery', 'account', 'web_tour',
