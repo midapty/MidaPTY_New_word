@@ -916,14 +916,15 @@ pegar nada.
    dirá algo así:
    ```json
    {"ok": false,
-    "mensaje": "Falta ANTHROPIC_API_KEY: el asistente todavía no puede contestar con IA ...",
-    "secretos_faltantes": ["JUAN_ODOO_TOKEN", "JUAN_WORKER_TOKEN", "ANTHROPIC_API_KEY"],
-    "canales": {"telegram": {"activo": true, "configurado": false,
-                             "faltan": ["TELEGRAM_BOT_TOKEN_JUAN", "TELEGRAM_WEBHOOK_SECRET_JUAN"]}, "...": "..."}}
+    "mensaje": "Falta configurar algo. Quien administra lo ve en Odoo (Conexiones) o con el token en /odoo/salud.",
+    "secretos_faltantes": 3,
+    "canales": {"telegram": {"activo": true, "configurado": false, "faltan": 2}, "...": "..."}}
    ```
-   Es **público** pero solo muestra nombres y estados: nunca valores, gasto ni motivos de fallo.
+   Es **público** y por eso solo dice **cuántos** secretos faltan y el estado de cada canal: nunca nombres de secretos,
+   valores, gasto ni motivos de fallo (auditoría de seguridad 2026-12-12, B2). Los nombres que faltan están en la tabla de
+   abajo y, con el token, en `GET /odoo/salud`.
 3. Pega los secretos que falten en **Cloudflare → Workers → `dcasa-juan` → Settings → Variables and
-   Secrets** (tipo *Secret*). Vuelve a abrir `/salud` hasta que `secretos_faltantes` quede vacío.
+   Secrets** (tipo *Secret*). Vuelve a abrir `/salud` hasta que `secretos_faltantes` sea 0.
 4. Mientras faltan secretos: los webhooks responden «no autorizado», `/odoo/*` responde 503 diciendo
    qué nombre falta, y si un cliente llegara a escribir sin la clave de la IA, el bot le dice que una
    vendedora lo atiende (y se lo avisa a la vendedora).
@@ -1279,7 +1280,7 @@ valores por defecto):
 - `/config` puede traer también `proveedor_ia`, `proveedor_respaldo_ia`, `modelo_rapido_respaldo`,
   `modelo_inteligente_respaldo`, `precios_ia` y `lecciones`.
 - `/herramientas` incluye `buscar_conocimiento` y `registrar_pregunta_sin_respuesta` (11 en total).
-- `/salud` es público (solo nombres y estados) además del `GET /odoo/salud` del contrato.
+- `/salud` es público (solo cuántos faltan y estados, sin nombres de secretos) además del `GET /odoo/salud` del contrato.
 - `GET /media/<conversación>/<id>?exp=&sig=`: enlace temporal y firmado (2 días) para que Odoo baje
   los archivos que manda el cliente.
 

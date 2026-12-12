@@ -325,23 +325,25 @@ export async function informeDeSalud(d: DepsSalud): Promise<InformeDeSalud> {
 }
 
 /**
- * Lo único que se muestra sin token: si el Worker está vivo, qué NOMBRES de secretos faltan y el estado de cada canal (en
- * Instagram, además, por qué puerta va y cuándo vence su llave: fechas, nunca la llave). Sin gasto, sin tope, sin motivos de
- * fallo, sin detalles de conexión.
+ * Lo único que se muestra sin token: si el Worker está vivo, CUÁNTOS secretos faltan (nunca sus nombres: cualquiera con la
+ * dirección vería qué le falta al sistema; auditoría de seguridad B2) y el estado de cada canal (en Instagram, además, por qué
+ * puerta va y cuándo vence su llave: fechas, nunca la llave). Sin gasto, sin tope, sin motivos de fallo, sin detalles de
+ * conexión. Los nombres están en `GET /odoo/salud` (con token) y en Odoo › Conexiones.
  */
 export interface InformePublico {
   ok: boolean;
   mensaje: string;
   version: string;
   entorno: string;
-  secretos_faltantes: string[];
+  /** Cuántos secretos faltan (0 = ninguno). */
+  secretos_faltantes: number;
   ia: { proveedor: ProveedorIa; respaldo: ProveedorIa | null; lista: boolean };
   /** Brian de la tienda, sin cifras: ¿listo?, ¿encendido?, ¿de dónde vienen los ajustes?, ¿pase?, ¿IA?, ¿presupuesto? */
   tienda: { listo: boolean; activo: boolean; ajustes: "odoo" | "fabrica"; pase: boolean; ia: boolean; presupuesto: "disponible" | "agotado" | "sin_dato" };
   /** `puerta`, `llave`, `cuenta`, `ignorados` y `suscripcion` solo en los canales que las tienen (Instagram). */
   canales: Record<
     CanalId,
-    { activo: boolean; configurado: boolean; faltan: string[]; puerta?: string; llave?: EstadoDeLlave; cuenta?: string; ignorados?: SaludLocal["ignorados"]; suscripcion?: SaludLocal["suscripcion"] }
+    { activo: boolean; configurado: boolean; faltan: number; puerta?: string; llave?: EstadoDeLlave; cuenta?: string; ignorados?: SaludLocal["ignorados"]; suscripcion?: SaludLocal["suscripcion"] }
   >;
 }
 
@@ -349,10 +351,10 @@ export async function informePublico(d: DepsSalud): Promise<InformePublico> {
   const i = await informeDeSalud({ ...d, consultarConexiones: false });
   return {
     ok: i.ok,
-    mensaje: i.mensaje,
+    mensaje: i.ok ? "Todo en orden." : "Falta configurar algo. Quien administra lo ve en Odoo (Conexiones) o con el token en /odoo/salud.",
     version: i.version,
     entorno: i.entorno,
-    secretos_faltantes: i.secretos_faltantes,
+    secretos_faltantes: i.secretos_faltantes.length,
     ia: { proveedor: i.ia.proveedor, respaldo: i.ia.respaldo, lista: i.ia.con_clave.includes(i.ia.proveedor) || (!!i.ia.respaldo && i.ia.con_clave.includes(i.ia.respaldo)) },
     tienda: {
       listo: i.tienda.listo,
@@ -366,7 +368,7 @@ export async function informePublico(d: DepsSalud): Promise<InformePublico> {
       TODOS_LOS_CANALES.map((c) => {
         const k = i.canales[c];
         const extra = { puerta: k.puerta, llave: k.llave, cuenta: k.cuenta, ignorados: k.ignorados, suscripcion: k.suscripcion };
-        return [c, { activo: k.activo, configurado: k.configurado, faltan: k.faltan ?? [], ...Object.fromEntries(Object.entries(extra).filter(([, v]) => v !== undefined)) }];
+        return [c, { activo: k.activo, configurado: k.configurado, faltan: (k.faltan ?? []).length, ...Object.fromEntries(Object.entries(extra).filter(([, v]) => v !== undefined)) }];
       }),
     ) as InformePublico["canales"],
   };

@@ -142,14 +142,14 @@ function escenario(secretos: Record<string, unknown> = SECRETOS, vars: Record<st
 }
 
 describe("el primer despliegue: sin ningún secreto el Worker NO se cae", () => {
-  it("/health y /salud responden; /salud dice qué NOMBRES faltan; el webhook y /odoo fallan cerrados", async () => {
+  it("/health y /salud responden; /salud dice cuántos faltan, sin nombres; el webhook y /odoo fallan cerrados", async () => {
     const e = escenario({});
     expect((await e.pedir(new Request("https://juan.example/health"))).status).toBe(200);
 
     const salud = await (await e.pedir(new Request("https://juan.example/salud"))).json<any>();
     expect(salud.ok).toBe(false);
-    expect(salud.secretos_faltantes).toEqual(["JUAN_ODOO_TOKEN", "JUAN_WORKER_TOKEN", "ANTHROPIC_API_KEY"]);
-    expect(salud.canales.telegram.faltan).toEqual(["TELEGRAM_BOT_TOKEN_JUAN", "TELEGRAM_WEBHOOK_SECRET_JUAN"]);
+    expect(salud.secretos_faltantes).toBe(3);
+    expect(salud.canales.telegram.faltan).toBe(2);
 
     expect((await e.telegram("hola")).status).toBe(401);
     expect((await e.desdeOdoo("/odoo/estado", { canal: "telegram", id_externo: "1", estado: "bot" })).status).toBe(503);
