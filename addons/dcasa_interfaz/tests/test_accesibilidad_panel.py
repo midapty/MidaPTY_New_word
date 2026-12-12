@@ -2,6 +2,7 @@
 en las listas y el panel de control."""
 import re
 
+from odoo import Command
 from odoo.tests import HttpCase, tagged
 
 from .test_inicio_por_rol import ESPERAR_JS
@@ -23,11 +24,20 @@ class TestAccesibilidadDelPanel(HttpCase):
         self.assertRegex(self.url_open('/web/login').text, r'<html[^>]*\blang="es')
 
     def test_listas_y_panel_de_control_con_nombres_para_el_lector(self):
+        cliente = self.env['res.partner'].create({'name': 'Cliente de accesibilidad'})
+        producto = self.env['product.product'].create({'name': 'Silla de accesibilidad', 'list_price': 10})
+        self.env['sale.order'].create({
+            'partner_id': cliente.id,
+            'order_line': [Command.create({'product_id': producto.id, 'product_uom_qty': 1})]}).action_confirm()
         codigo = '(async () => {' + ESPERAR_JS + """
             await esperar(() => document.querySelector('.o_list_renderer .o_data_row'), 'la lista con filas');
-            await esperar(() => document.querySelector('.o_list_renderer input[type=checkbox]')
-                          && !document.querySelector('.o_list_renderer input[type=checkbox]:not([aria-label])'),
+            await esperar(() => document.querySelector('.o_list_renderer .o_list_record_selector input[aria-label]'),
                           'los nombres de las casillas');
+            for (const caja of document.querySelectorAll('.o_list_renderer input[type=checkbox]')) {
+                if (!caja.getAttribute('aria-label') && !document.querySelector('label[for="' + caja.id + '"]')) {
+                    throw new Error('casilla sin nombre: ' + (caja.closest('th, td') || caja).outerHTML.slice(0, 300));
+                }
+            }
             const casillas = [...document.querySelectorAll('.o_list_renderer .o_list_record_selector input')];
             igual(casillas[0].getAttribute('aria-label'), 'Elegir todas las filas', 'la casilla de arriba');
             igual(casillas[1].getAttribute('aria-label'), 'Elegir esta fila', 'la casilla de una fila');

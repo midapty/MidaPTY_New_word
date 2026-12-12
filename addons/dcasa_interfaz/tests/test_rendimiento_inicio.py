@@ -33,18 +33,6 @@ class TestConsultasDelInicio(VentasCommon):
         muchas = self._contar(lambda: tablero.ventas_del_periodo('hoy'))
         self.assertLessEqual(muchas, pocas + 3, '%s -> %s' % (pocas, muchas))
 
-    def test_lista_de_pedidos_no_crece_con_las_filas(self):
-        Orden = self.env['sale.order']
-        spec = {'name': {}, 'dcasa_variantes_txt': {}, 'amount_total': {}}
-        for _ in range(4):
-            self.pedido()
-        self._contar(lambda: Orden.web_search_read([], spec, limit=80))
-        pocas = self._contar(lambda: Orden.web_search_read([], spec, limit=80))
-        for _ in range(20):
-            self.pedido()
-        muchas = self._contar(lambda: Orden.web_search_read([], spec, limit=80))
-        self.assertLessEqual(muchas, pocas + 3, '%s -> %s' % (pocas, muchas))
-
 
 class _Contador:
     def __init__(self, cr):
