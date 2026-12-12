@@ -18,4 +18,28 @@
         <value model="product.public.category" eval="[ref('website_dcasa.public_category_otro', raise_if_not_found=False)] if ref('website_dcasa.public_category_otro', raise_if_not_found=False) else []"/>
         <value eval="{'dcasa_icono': 'fa-gift'}"/>
     </function>
+
+    <!-- La línea negativa con la que se cobra una promo «Lleva N, paga M» dentro de un pedido (la pone solo el sistema). -->
+    <record id="product_descuento_promo" model="product.product">
+        <field name="name">Descuento por promoción</field>
+        <field name="type">service</field>
+        <field name="invoice_policy">order</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="is_published" eval="False"/>
+        <field name="list_price">0</field>
+        <field name="default_code">PROMO-DESCUENTO</field>
+    </record>
+
+    <!-- Cada hora deja al día la oferta del día (solo hace algo si la dueña la encendió). -->
+    <record id="cron_oferta_diaria" model="ir.cron">
+        <field name="name">Tienda de impulso: oferta del día</field>
+        <field name="model_id" ref="model_dcasa_impulso"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_oferta_diaria()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="True"/>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
 </odoo>

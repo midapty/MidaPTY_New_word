@@ -166,8 +166,8 @@ class Website(models.Model):
 
     def _impulso_existencias(self, producto):
         """«pocas» solo si el inventario real lo dice; si no, ``''``. Nunca devuelve la cifra."""
-        if not self._impulso_on('stock_bajo'):
-            return ''
+        if not (self._impulso_on('stock_bajo') and self._impulso().inventario_confiable):
+            return ''   # sin «mi inventario está al día» no se afirma nada de existencias
         variantes = producto.sudo().product_variant_ids
         if len(variantes) != 1:
             return ''
@@ -194,6 +194,11 @@ class Website(models.Model):
         acceso = con_tarifa and self.has_ecommerce_access()
         estrellas = self._impulso_estrellas(plantillas) if self._impulso_on('tarjetas') else {}
         sello = self._impulso_sello() if self._impulso_on('tarjetas') else ''
+        urgencia = self._impulso_on('tarjetas') and self._impulso_on('insignias')
+        nuevos = self._impulso_nuevos_ids(plantillas) if urgencia else set()
+        ranking = self._impulso_top_ids() if urgencia else set()
+        rapidos = self._impulso_rapidos(plantillas) if (self._impulso_on('tarjetas') and self._impulso_on('vende_rapido')) else {}
+        del_dia = self._impulso_diaria_ids() if self._impulso_on('tarjetas') else set()
         items = []
         for p in plantillas:
             precio = precios.get(p.id, {}).get('price_reduce', p.list_price)
@@ -206,6 +211,10 @@ class Website(models.Model):
                 'ahorro': ahorro, 'estrellas': int(promedio + 0.5) if total else 0, 'promedio': promedio,
                 'opiniones': total, 'sello': sello, 'pocas': self._impulso_existencias(p),
                 'combo_ahorro': p._impulso_ahorro_combo(self) if p.type == 'combo' else None,
+                'nuevo': p.id in nuevos, 'mas_vendido': p.id in ranking, 'vendidas': rapidos.get(p.id, 0),
+                'oferta_diaria': bool(p.id in del_dia and ahorro),
+                'promo': p._impulso_promo(self) if self._impulso_on('promos') else None,
+                'fin': self._impulso_fin_regla(p) if (ahorro and con_tarifa and self._impulso_on('tarjetas')) else None,
             })
         return items
 
@@ -219,6 +228,85 @@ class Website(models.Model):
         if datos is None:
             datos = memo.setdefault(('uno', plantilla.id), (self._impulso_items(plantilla) or [None])[0])
         return datos
+
+    # ------------------------------------------------------------------ urgencia: insignias con datos reales
+    def _impulso_nuevos_ids(self, plantillas):
+        """Ids de los productos creados en los últimos días configurados (la fecha de creación es real)."""
+        desde = fields.Datetime.now() - timedelta(days=self._impulso().dias_nuevos)
+        return {p.id for p in plantillas.sudo() if p.create_date and p.create_date >= desde and p.type != 'combo'}
+
+    def _impulso_ranking(self):
+        """``[(plantilla_id, unidades)]`` de lo más vendido (pedidos confirmados del sitio en los días configurados)."""
+        memo = self._impulso_memo()
+        if ('ranking', self.id) not in memo:
+            ajuste = self._impulso()
+            desde = fields.Datetime.now() - timedelta(days=ajuste.dias_mas_vendidos)
+            grupos = self.env['sale.order.line'].sudo()._read_group(
+                [('state', 'in', ('sale', 'done')), ('order_id.date_order', '>=', desde),
+                 ('order_id.website_id', '=', self.id), ('product_id', '!=', False), ('is_delivery', '=', False),
+                 ('dcasa_promo_id', '=', False)],
+                ['product_id'], ['product_uom_qty:sum'], order='product_uom_qty:sum desc', limit=120)
+            suma = {}
+            for producto, unidades in grupos:
+                suma[producto.product_tmpl_id.id] = suma.get(producto.product_tmpl_id.id, 0) + unidades
+            memo[('ranking', self.id)] = sorted(suma.items(), key=lambda par: -par[1])
+        return memo[('ranking', self.id)]
+
+    def _impulso_top_ids(self):
+        """Los que llevan la insignia «Más vendido»: entre los primeros y con las unidades mínimas reales."""
+        ajuste = self._impulso()
+        if ajuste.minimo_mas_vendido <= 0:
+            return set()
+        return {pid for pid, unidades in self._impulso_ranking()[:ajuste.max_por_seccion]
+                if unidades >= ajuste.minimo_mas_vendido}
+
+    def _impulso_rapidos(self, plantillas):
+        """``{plantilla_id: unidades}`` de los que vendieron al menos lo configurado en los días configurados."""
+        ajuste = self._impulso()
+        desde = fields.Datetime.now() - timedelta(days=ajuste.vende_rapido_dias)
+        productos = plantillas.sudo().product_variant_ids
+        if not productos:
+            return {}
+        grupos = self.env['sale.order.line'].sudo()._read_group(
+            [('product_id', 'in', productos.ids), ('state', 'in', ('sale', 'done')), ('order_id.date_order', '>=', desde),
+             ('order_id.website_id', '=', self.id), ('dcasa_promo_id', '=', False)],
+            ['product_id'], ['product_uom_qty:sum'])
+        suma = {}
+        for producto, unidades in grupos:
+            suma[producto.product_tmpl_id.id] = suma.get(producto.product_tmpl_id.id, 0) + unidades
+        return {pid: int(u) for pid, u in suma.items() if u >= ajuste.vende_rapido_unidades}
+
+    def _impulso_diaria_ids(self):
+        """Los productos que tienen HOY la oferta del día (vacío si está apagada)."""
+        if not self._impulso_on('oferta_diaria'):
+            return set()
+        memo = self._impulso_memo()
+        if ('diaria', self.id) not in memo:
+            memo[('diaria', self.id)] = set(self._impulso()._oferta_diaria_de_hoy().ids)
+        return memo[('diaria', self.id)]
+
+    def _impulso_fin_regla(self, plantilla):
+        """El reloj de la regla de tarifa que rebaja HOY este producto, si esa regla tiene fecha de fin real."""
+        from odoo.http import request as peticion
+        try:
+            variante = plantilla.sudo().product_variant_id
+            _precio, regla_id = peticion.pricelist.sudo()._get_product_price_rule(
+                product=variante, quantity=1, uom=variante.uom_id, currency=self.currency_id)
+        except Exception:   # un adorno nunca rompe la página
+            return None
+        regla = self.env['product.pricelist.item'].sudo().browse(regla_id) if regla_id else None
+        return self._impulso_reloj(regla.date_end) if regla and regla.date_end else None
+
+    def _impulso_oferta_diaria(self):
+        """``(items, reloj)`` de la oferta del día: solo los que de verdad tienen la rebaja para este visitante."""
+        if not self._impulso_on('oferta_diaria'):
+            return [], None
+        ids = self._impulso_diaria_ids()
+        if not ids:
+            return [], None
+        plantillas = self.env['product.template'].browse(sorted(ids)).filtered('website_published')
+        items = [i for i in self._impulso_items(plantillas) if i['ahorro']]
+        return items, (self._impulso_reloj(self._impulso()._oferta_diaria_fin()) if items else None)
 
     # ------------------------------------------------------------------ secciones de la portada
     def _impulso_limite(self):
@@ -266,7 +354,8 @@ class Website(models.Model):
         desde = fields.Datetime.now() - timedelta(days=ajuste.dias_mas_vendidos)
         grupos = self.env['sale.order.line'].sudo()._read_group(
             [('state', 'in', ('sale', 'done')), ('order_id.date_order', '>=', desde),
-             ('order_id.website_id', '=', self.id), ('product_id', '!=', False), ('is_delivery', '=', False)],
+             ('order_id.website_id', '=', self.id), ('product_id', '!=', False), ('is_delivery', '=', False),
+             ('dcasa_promo_id', '=', False)],
             ['product_id'], ['product_uom_qty:sum'], order='product_uom_qty:sum desc', limit=120)
         ids = []
         for prod, _suma in grupos:
@@ -275,6 +364,24 @@ class Website(models.Model):
         publicados = self.env['product.template'].search(Domain.AND([self._dcasa_dominio_publicado(), [('id', 'in', ids)]]))
         ordenados = publicados.sorted(key=lambda p: ids.index(p.id))[:self._impulso_limite()]
         return self._impulso_items(ordenados)
+
+    def _impulso_promos_items(self):
+        """Tarjetas de los productos que alcanzan las promos «Lleva N, paga M» vigentes."""
+        promos = self.env['dcasa.impulso.promo']._vigentes_del_sitio(self)
+        if not promos:
+            return []
+        Plantilla = self.env['product.template']
+        elegidas = Plantilla
+        for promo in promos:
+            if promo.alcance == 'productos':
+                candidatas = promo.producto_ids
+            elif promo.alcance == 'categorias':
+                candidatas = Plantilla.search(Domain.AND([self._dcasa_dominio_publicado(), [
+                    ('public_categ_ids', 'child_of', promo.categoria_ids.ids)]]), limit=60)
+            else:
+                candidatas = Plantilla.search(self._dcasa_dominio_publicado(), order='website_sequence asc', limit=60)
+            elegidas |= promo._plantillas_que_alcanza(candidatas).filtered('website_published')
+        return self._impulso_items(elegidas[:self._impulso_limite()])
 
     def _impulso_nuevos(self):
         ajuste = self._impulso()

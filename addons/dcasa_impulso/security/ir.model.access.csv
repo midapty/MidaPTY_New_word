@@ -5,3 +5,5 @@ access_dcasa_impulso_anuncio_gerencia,dcasa impulso anuncio gerencia,model_dcasa
 access_dcasa_impulso_anuncio_admin,dcasa impulso anuncio admin,model_dcasa_impulso_anuncio,base.group_system,1,1,1,1
 access_dcasa_impulso_banner_gerencia,dcasa impulso banner gerencia,model_dcasa_impulso_banner,dcasa_base.group_gerencia,1,1,1,1
 access_dcasa_impulso_banner_admin,dcasa impulso banner admin,model_dcasa_impulso_banner,base.group_system,1,1,1,1
+access_dcasa_impulso_promo_gerencia,dcasa impulso promo gerencia,model_dcasa_impulso_promo,dcasa_base.group_gerencia,1,1,1,1
+access_dcasa_impulso_promo_admin,dcasa impulso promo admin,model_dcasa_impulso_promo,base.group_system,1,1,1,1
