@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="dcasa_pedidos.EstadoInsignia">
+        <span t-if="texto" t-att-class="clase" t-att-data-estado="clave" t-esc="texto"/>
+    </t>
+
+    <t t-name="dcasa_pedidos.PedidoResumen">
+        <div t-if="tarjetas.length" class="dcasa_ped_resumen" data-dcasa="resumen">
+            <section t-foreach="tarjetas" t-as="t" t-key="t.clave" class="dcasa_ped_tarjeta"
+                     t-att-data-tarjeta="t.clave">
+                <header class="dcasa_ped_tarjeta_cab">
+                    <span class="dcasa_ped_tarjeta_titulo"><i t-att-class="'fa ' + t.icono" aria-hidden="true"/> <t t-esc="t.titulo"/></span>
+                    <span t-att-class="'dcasa_ped_insignia dcasa_ped_tono_' + t.datos.tono" t-esc="t.datos.insignia"/>
+                </header>
+                <dl t-if="t.datos.lineas.length" class="dcasa_ped_lineas">
+                    <t t-foreach="t.datos.lineas" t-as="l" t-key="l_index">
+                        <t t-if="l.valor">
+                            <dt t-esc="l.etiqueta"/>
+                            <dd t-esc="l.valor"/>
+                        </t>
+                        <dt t-else="" class="dcasa_ped_aviso" t-esc="l.etiqueta"/>
+                    </t>
+                </dl>
+                <div t-if="t.datos.abrir.length" class="dcasa_ped_abrir">
+                    <button t-foreach="t.datos.abrir" t-as="a" t-key="a.modelo + a.id" type="button"
+                            class="btn btn-link p-0 dcasa_ped_enlace" t-on-click="() => this.abrir(a)">
+                        Abrir <t t-esc="a.texto or 'documento'"/>
+                    </button>
+                </div>
+            </section>
+        </div>
+    </t>
+
+    <t t-name="dcasa_pedidos.LineaTiempo">
+        <section class="dcasa_ped_tiempo" data-dcasa="linea-tiempo">
+            <h2 class="dcasa_ped_tiempo_titulo">Línea de tiempo</h2>
+            <p t-if="!eventos.length" class="text-muted">Todavía no ha pasado nada con este pedido.</p>
+            <t t-foreach="dias" t-as="d" t-key="d.dia + d_index">
+                <h3 class="dcasa_ped_dia" t-esc="d.dia"/>
+                <ol class="dcasa_ped_eventos">
+                    <li t-foreach="d.eventos" t-as="e" t-key="e_index" t-att-class="'dcasa_ped_evento dcasa_ped_tono_' + e.tono"
+                        t-att-data-doc="e.doc">
+                        <span class="dcasa_ped_punto"><i t-att-class="'fa ' + e.icono" aria-hidden="true"/></span>
+                        <div class="dcasa_ped_evento_cuerpo">
+                            <div class="dcasa_ped_evento_fila">
+                                <span class="dcasa_ped_evento_titulo" t-esc="e.titulo"/>
+                                <span t-if="e.monto" class="dcasa_ped_evento_monto" t-esc="e.monto"/>
+                            </div>
+                            <div class="dcasa_ped_evento_detalle" t-if="e.detalle" t-esc="e.detalle"/>
+                            <div class="dcasa_ped_evento_pie">
+                                <span class="dcasa_ped_etiqueta" t-esc="e.doc_nombre"/>
+                                <span t-if="e.ref" t-esc="e.ref"/>
+                                <span t-if="e.quien" t-esc="e.quien"/>
+                                <span t-esc="e.hora"/>
+                                <button t-if="e.abrir" type="button" class="btn btn-link p-0 dcasa_ped_enlace"
+                                        t-on-click="() => this.abrir(e.abrir)">Abrir</button>
+                            </div>
+                        </div>
+                    </li>
+                </ol>
+            </t>
+            <button t-if="!state.todo and faltan" type="button" class="btn btn-secondary dcasa_ped_ver_todo"
+                    t-on-click="mostrarTodo">Ver todo (<t t-esc="faltan"/> más)</button>
+        </section>
+    </t>
+
+</templates>

@@ -1,0 +1,189 @@
+// La pantalla «Pedido» (marca MidaPTY): azul marino #0F1E3D, dorado #C9A227 y #F3E3A6, dorado de texto chico #8A6D12.
+// Poppins viene de la hoja de la marca (dcasa_base). Las clases propias llevan el prefijo dcasa_ped_.
+
+.dcasa_ped_tono_aviso { --ped-bg: #F3E3A6; --ped-fg: #0F1E3D; --ped-borde: #C9A227; }
+.dcasa_ped_tono_abono { --ped-bg: #FCF8E9; --ped-fg: #8A6D12; --ped-borde: #C9A227; }
+.dcasa_ped_tono_listo { --ped-bg: #0F1E3D; --ped-fg: #F3E3A6; --ped-borde: #0F1E3D; }
+.dcasa_ped_tono_camino, .dcasa_ped_tono_info { --ped-bg: #E6EBF5; --ped-fg: #0F1E3D; --ped-borde: #0F1E3D; }
+.dcasa_ped_tono_ok { --ped-bg: #E3F1E9; --ped-fg: #1B5E3B; --ped-borde: #2E8B57; }
+.dcasa_ped_tono_mal { --ped-bg: #FBE9E7; --ped-fg: #8C1D18; --ped-borde: #C0392B; }
+.dcasa_ped_tono_gris { --ped-bg: #EEF0F3; --ped-fg: #576277; --ped-borde: #C9CDD4; }
+.dcasa_ped_tono_nota { --ped-bg: #FFFFFF; --ped-fg: #576277; --ped-borde: #C9CDD4; }
+
+.dcasa_ped_insignia {
+    display: inline-block;
+    padding: 0.15rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--ped-borde, #C9CDD4);
+    background: var(--ped-bg, #EEF0F3);
+    color: var(--ped-fg, #576277);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+// El título del pedido lleva su insignia más grande.
+.o_dcasa_ped_estado .dcasa_ped_insignia {
+    font-size: 0.9375rem;
+    padding: 0.2rem 0.9rem;
+}
+
+// Los dos campos de pantalla ocupan todo el ancho de la hoja.
+.o_field_widget.o_field_dcasa_pedido_resumen,
+.o_field_widget.o_field_dcasa_linea_tiempo { display: block; width: 100%; }
+
+// --- Las tres tarjetas: pago, factura, entrega ---
+.dcasa_ped_resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0.5rem 0 1.25rem;
+    width: 100%;
+}
+
+.dcasa_ped_tarjeta {
+    background: #fff;
+    border: 1px solid #E2E4E8;
+    border-top: 3px solid #C9A227;
+    border-radius: 0.5rem;
+    padding: 0.75rem 0.9rem;
+    min-width: 0;
+}
+
+.dcasa_ped_tarjeta_cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+}
+
+.dcasa_ped_tarjeta_titulo {
+    font-weight: 700;
+    color: #0F1E3D;
+    text-transform: none;
+    .fa { color: #8A6D12; margin-right: 0.25rem; }
+}
+
+.dcasa_ped_lineas {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+    row-gap: 0.15rem;
+    margin: 0;
+    font-size: 0.875rem;
+
+    dt { font-weight: 400; color: #576277; }
+    dd { margin: 0; text-align: right; color: #0F1E3D; font-weight: 600; overflow-wrap: anywhere; }
+    dt.dcasa_ped_aviso { grid-column: 1 / -1; font-size: 0.8125rem; }
+}
+
+.dcasa_ped_abrir { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+
+.dcasa_ped_enlace {
+    color: #8A6D12;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    text-decoration: underline;
+}
+
+// --- La línea de tiempo ---
+.dcasa_ped_tiempo {
+    margin: 1.5rem 0 0.5rem;
+    padding-top: 0.5rem;
+}
+
+.dcasa_ped_tiempo_titulo {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #0F1E3D;
+    margin: 0 0 0.5rem;
+}
+
+.dcasa_ped_dia {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #8A6D12;
+    margin: 1rem 0 0.35rem;
+}
+
+.dcasa_ped_eventos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+}
+
+.dcasa_ped_evento {
+    display: flex;
+    gap: 0.75rem;
+    position: relative;
+    padding-bottom: 0.9rem;
+
+    &:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        left: 0.95rem;
+        top: 2rem;
+        bottom: 0;
+        width: 2px;
+        background: #E2E4E8;
+    }
+}
+
+.dcasa_ped_punto {
+    flex: 0 0 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ped-bg, #EEF0F3);
+    color: var(--ped-fg, #576277);
+    border: 1px solid var(--ped-borde, #C9CDD4);
+    font-size: 0.875rem;
+}
+
+.dcasa_ped_evento_cuerpo { min-width: 0; flex: 1 1 auto; }
+
+.dcasa_ped_evento_fila {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: baseline;
+}
+
+.dcasa_ped_evento_titulo { font-weight: 600; color: #0F1E3D; }
+.dcasa_ped_evento_monto { font-weight: 700; color: #0F1E3D; white-space: nowrap; }
+.dcasa_ped_evento_detalle { color: #3a4560; font-size: 0.875rem; overflow-wrap: anywhere; }
+
+.dcasa_ped_evento_pie {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.6rem;
+    color: #576277;
+    font-size: 0.75rem;
+    margin-top: 0.1rem;
+}
+
+.dcasa_ped_etiqueta {
+    font-weight: 700;
+    color: #8A6D12;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.dcasa_ped_ver_todo { margin-top: 0.25rem; }
+
+// En la lista, la variante va en letra más suave.
+.dcasa_ped_variante { color: #576277; }
+.o_dcasa_ped_que_lleva { color: #3a4560; font-size: 0.875rem; }
+
+// --- Celular ---
+@media (max-width: 767.98px) {
+    .dcasa_ped_resumen { grid-template-columns: minmax(0, 1fr); }
+    .dcasa_ped_evento_fila { flex-wrap: wrap; gap: 0 0.5rem; }
+}

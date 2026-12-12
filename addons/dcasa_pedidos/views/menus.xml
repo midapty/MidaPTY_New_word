@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- El menú «Pedidos»: todos, por pagar, por enviar… Cada entrada abre la MISMA lista con un filtro ya puesto.
+         Los que tienen cuenta propia (pagados por la web, contra entrega por cobrar) llevan el mismo dominio que su
+         vista guardada de Favoritos (data/filtros.xml); una prueba cuida que no se desparejen. -->
+    <menuitem id="menu_dcasa_pedidos" name="Pedidos" parent="sale.sale_menu_root" sequence="2"
+              groups="sales_team.group_sale_salesman"/>
+    <menuitem id="menu_dcasa_pedidos_todos" name="Todos los pedidos" parent="menu_dcasa_pedidos" sequence="1"
+              action="action_dcasa_pedidos"/>
+
+    <record id="action_dcasa_pedidos_por_pagar" model="ir.actions.act_window">
+        <field name="name">Por pagar</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="sale.view_sales_order_filter"/>
+        <field name="context">{'search_default_dcasa_por_pagar': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('sale_order_list_dcasa_pedidos')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('sale_order_kanban_dcasa_pedidos')})]"/>
+    </record>
+    <menuitem id="menu_dcasa_pedidos_por_pagar" name="Por pagar" parent="menu_dcasa_pedidos" sequence="2"
+              action="action_dcasa_pedidos_por_pagar"/>
+
+    <record id="action_dcasa_pedidos_por_enviar" model="ir.actions.act_window">
+        <field name="name">Por enviar</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="sale.view_sales_order_filter"/>
+        <field name="context">{'search_default_dcasa_por_enviar': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('sale_order_list_dcasa_pedidos')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('sale_order_kanban_dcasa_pedidos')})]"/>
+    </record>
+    <menuitem id="menu_dcasa_pedidos_por_enviar" name="Por enviar" parent="menu_dcasa_pedidos" sequence="3"
+              action="action_dcasa_pedidos_por_enviar"/>
+
+    <record id="action_dcasa_pedidos_en_camino" model="ir.actions.act_window">
+        <field name="name">En camino</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="sale.view_sales_order_filter"/>
+        <field name="context">{'search_default_dcasa_en_camino': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('sale_order_list_dcasa_pedidos')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('sale_order_kanban_dcasa_pedidos')})]"/>
+    </record>
+    <menuitem id="menu_dcasa_pedidos_en_camino" name="En camino" parent="menu_dcasa_pedidos" sequence="4"
+              action="action_dcasa_pedidos_en_camino"/>
+
+    <record id="action_dcasa_pedidos_entregados" model="ir.actions.act_window">
+        <field name="name">Entregados</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="sale.view_sales_order_filter"/>
+        <field name="context">{'search_default_dcasa_entregado': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('sale_order_list_dcasa_pedidos')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('sale_order_kanban_dcasa_pedidos')})]"/>
+    </record>
+    <menuitem id="menu_dcasa_pedidos_entregados" name="Entregados" parent="menu_dcasa_pedidos" sequence="5"
+              action="action_dcasa_pedidos_entregados"/>
+
+    <record id="action_dcasa_pedidos_pagados_web" model="ir.actions.act_window">
+        <field name="name">Pagados por la web</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="sale.view_sales_order_filter"/>
+        <field name="domain">[('dcasa_origen_web', '=', True), ('dcasa_pago_pasarela', '=', True), ('dcasa_estado_simple', 'in', ['pagado', 'por_enviar', 'en_camino', 'parcial', 'entregado'])]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('sale_order_list_dcasa_pedidos')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('sale_order_kanban_dcasa_pedidos')})]"/>
+    </record>
+    <menuitem id="menu_dcasa_pedidos_pagados_web" name="Pagados por la web" parent="menu_dcasa_pedidos" sequence="6"
+              action="action_dcasa_pedidos_pagados_web"/>
+
+    <record id="action_dcasa_pedidos_con_abono" model="ir.actions.act_window">
+        <field name="name">Con abono</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="sale.view_sales_order_filter"/>
+        <field name="context">{'search_default_dcasa_con_abono': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('sale_order_list_dcasa_pedidos')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('sale_order_kanban_dcasa_pedidos')})]"/>
+    </record>
+    <menuitem id="menu_dcasa_pedidos_con_abono" name="Con abono" parent="menu_dcasa_pedidos" sequence="7"
+              action="action_dcasa_pedidos_con_abono"/>
+
+    <record id="action_dcasa_pedidos_contra_entrega" model="ir.actions.act_window">
+        <field name="name">Contra entrega por cobrar</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="sale.view_sales_order_filter"/>
+        <field name="domain">[('dcasa_contra_entrega', '=', True), ('state', '=', 'sale'), ('dcasa_por_cobrar', '&gt;', 0), ('dcasa_estado_simple', 'not in', ['cancelado', 'devuelto', 'reembolsado'])]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('sale_order_list_dcasa_pedidos')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('sale_order_kanban_dcasa_pedidos')})]"/>
+    </record>
+    <menuitem id="menu_dcasa_pedidos_contra_entrega" name="Contra entrega por cobrar" parent="menu_dcasa_pedidos" sequence="8"
+              action="action_dcasa_pedidos_contra_entrega"/>
+
+    <record id="action_dcasa_pedidos_cerrados" model="ir.actions.act_window">
+        <field name="name">Cancelados y reembolsados</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="sale.view_sales_order_filter"/>
+        <field name="context">{'search_default_dcasa_cancelado': 1, 'search_default_dcasa_reembolsado': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('sale_order_list_dcasa_pedidos')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('sale_order_kanban_dcasa_pedidos')})]"/>
+    </record>
+    <menuitem id="menu_dcasa_pedidos_cerrados" name="Cancelados y reembolsados" parent="menu_dcasa_pedidos" sequence="9"
+              action="action_dcasa_pedidos_cerrados"/>
+
+</odoo>
