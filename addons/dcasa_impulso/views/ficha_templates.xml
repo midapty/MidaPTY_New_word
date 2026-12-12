@@ -45,6 +45,27 @@
                     </div>
                 </t>
             </div>
+            <t t-if="website and website._impulso_on('tarjetas') and (website._impulso_on('insignias') or website._impulso_on('vende_rapido') or website._impulso_on('stock_bajo'))">
+                <t t-set="imp_f" t-value="(website._impulso_items(product) or [None])[0]"/>
+                <div t-if="imp_f and (imp_f['pocas'] or imp_f['vendidas'] or imp_f['mas_vendido'] or imp_f['nuevo'])" class="o_impulso_urgencia_ficha">
+                    <span t-if="imp_f['pocas']" class="o_impulso_insignia o_impulso_insignia_pocas">Últimas unidades</span>
+                    <span t-if="imp_f['mas_vendido']" class="o_impulso_insignia o_impulso_insignia_vendido">Más vendido</span>
+                    <span t-if="imp_f['nuevo']" class="o_impulso_insignia o_impulso_insignia_nuevo">Nuevo</span>
+                    <span t-if="imp_f['vendidas']" class="o_impulso_rapido"><i class="fa fa-fire" aria-hidden="true"/> Se vende rápido:
+                        <t t-out="imp_f['vendidas']"/> vendidos en los últimos <t t-out="website._impulso().vende_rapido_dias"/> días</span>
+                </div>
+            </t>
+            <t t-set="imp_promo" t-value="product._impulso_promo(website) if website and website._impulso_on('promos') else None"/>
+            <div t-if="imp_promo" class="o_impulso_promo_ficha">
+                <p class="o_impulso_promo_titulo"><i class="fa fa-gift" aria-hidden="true"/> <strong t-out="imp_promo.nombre"/></p>
+                <p class="o_impulso_promo_texto">Lleva <t t-out="imp_promo.lleva"/> y paga <t t-out="imp_promo.paga"/>. El descuento se calcula
+                    solo y lo ves en tu carrito.</p>
+                <t t-call="dcasa_impulso.impulso_reloj">
+                    <t t-set="reloj" t-value="website._impulso_reloj(imp_promo._fin_utc()) if imp_promo.hasta else None"/>
+                    <t t-set="reloj_clase" t-value="'o_impulso_reloj_ficha'"/>
+                    <t t-set="reloj_recargar" t-value="True"/>
+                </t>
+            </div>
             <t t-set="impulso_umbral" t-value="website._impulso_umbral_envio() if website and website._impulso_on('envio_gratis') else None"/>
             <p t-if="impulso_umbral" class="o_impulso_envio_ficha"><i class="fa fa-truck" aria-hidden="true"/>
                 Envío gratis en compras de más de

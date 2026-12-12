@@ -256,7 +256,160 @@ patch(WebsiteSale.prototype, {
     },
 });
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Lo que cambia por visitante. La página anónima se guarda en el borde, así que esto se pide aparte (nunca guardado) y
+// solo si la dueña encendió alguna de estas funciones (la marca .o_impulso_vivo). Todo sale de datos reales.
+let promesaEstado = null;
+function estadoImpulso() {
+    if (!promesaEstado) {
+        promesaEstado = fetch("/impulso/estado", { cache: "no-store", credentials: "same-origin" })
+            .then((r) => r.json())
+            .catch(() => null);
+    }
+    return promesaEstado;
+}
+
+const enCompra = () => /^\/shop\/(cart|checkout|address|payment|confirmation)/.test(location.pathname)
+    || location.pathname.startsWith("/payment");
+
+function crear(etiqueta, clase, html) {
+    const nodo = document.createElement(etiqueta);
+    nodo.className = clase;
+    if (html) {
+        nodo.innerHTML = html;
+    }
+    return nodo;
+}
+
+function texto(valor) {
+    const d = document.createElement("div");
+    d.textContent = valor;
+    return d.innerHTML;
+}
+
+export class ImpulsoVivo extends Interaction {
+    static selector = ".o_impulso_vivo";
+
+    async start() {
+        this.pide = this.el.dataset;
+        const estado = await this.waitFor(estadoImpulso());
+        if (!estado) {
+            return;
+        }
+        if (this.pide.recordatorio && !enCompra()) {
+            this.recordatorio(estado);
+        }
+        if (this.pide.popup && !enCompra()) {
+            this.salida(estado);
+        }
+        if (this.pide.envio && estado.envio) {
+            this.envioMini(estado.envio);
+        }
+    }
+
+    /** «Dejaste cosas en tu carrito»: solo con un carrito de verdad y pasados los minutos que puso la dueña. */
+    recordatorio(estado) {
+        const c = estado.carrito;
+        if (!c || !c.productos || c.minutos < c.minimo_recordatorio || sessionStorage.getItem("impulso-recordatorio")) {
+            return;
+        }
+        const barra = crear("div", "o_impulso_recordatorio",
+            `<span class="o_impulso_recordatorio_txt"><i class="fa fa-shopping-cart" aria-hidden="true"></i>
+             Dejaste ${c.unidades} ${c.unidades === 1 ? "producto" : "productos"} en tu carrito (${texto(c.total)}).</span>
+             <a class="btn btn-sm o_impulso_btn_franja" href="${c.url}">Terminar mi compra</a>
+             <button type="button" class="o_impulso_recordatorio_cerrar" aria-label="Cerrar el recordatorio"><i class="fa fa-times" aria-hidden="true"></i></button>`);
+        barra.setAttribute("role", "region");
+        barra.setAttribute("aria-label", "Recordatorio de tu carrito");
+        barra.querySelector("button").addEventListener("click", () => {
+            sessionStorage.setItem("impulso-recordatorio", "1");
+            barra.remove();
+        });
+        document.body.appendChild(barra);
+        this.registerCleanup(() => barra.remove());
+    }
+
+    /** Aviso al salir (solo en pantalla con ratón, una vez por visita, y solo con algo real que decir). */
+    salida(estado) {
+        const oferta = estado.oferta;
+        const c = estado.carrito;
+        if (!(oferta || (c && c.productos)) || !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+            || sessionStorage.getItem("impulso-salida")) {
+            return;
+        }
+        const alSalir = (ev) => {
+            if (ev.clientY > 0 || ev.relatedTarget || sessionStorage.getItem("impulso-salida")) {
+                return;
+            }
+            sessionStorage.setItem("impulso-salida", "1");
+            document.removeEventListener("mouseout", alSalir);
+            this.abrirSalida(estado);
+        };
+        document.addEventListener("mouseout", alSalir);
+        this.registerCleanup(() => document.removeEventListener("mouseout", alSalir));
+    }
+
+    abrirSalida(estado) {
+        const c = estado.carrito;
+        const o = estado.oferta;
+        const titulo = c && c.productos ? "Tu carrito te espera" : texto(o.texto);
+        const cuerpo = c && c.productos
+            ? `Tienes ${c.unidades} ${c.unidades === 1 ? "producto" : "productos"} (${texto(c.total)}).`
+            : (o.fin_texto ? `Termina el ${texto(o.fin_texto)}.` : "");
+        const url = c && c.productos ? c.url : o.url;
+        const velo = crear("div", "o_impulso_salida_velo");
+        const caja = crear("div", "o_impulso_salida",
+            `<button type="button" class="o_impulso_salida_cerrar" aria-label="Cerrar"><i class="fa fa-times" aria-hidden="true"></i></button>
+             <h2 id="impulso-salida-titulo">${titulo}</h2><p>${cuerpo}</p>
+             <a class="btn btn-primary" href="${url}">${c && c.productos ? "Terminar mi compra" : "Ver la oferta"}</a>`);
+        caja.setAttribute("role", "dialog");
+        caja.setAttribute("aria-modal", "true");
+        caja.setAttribute("aria-labelledby", "impulso-salida-titulo");
+        velo.appendChild(caja);
+        const cerrar = () => {
+            velo.remove();
+            document.removeEventListener("keydown", teclas);
+        };
+        const teclas = (ev) => ev.key === "Escape" && cerrar();
+        velo.addEventListener("click", (ev) => ev.target === velo && cerrar());
+        caja.querySelector("button").addEventListener("click", cerrar);
+        document.addEventListener("keydown", teclas);
+        document.body.appendChild(velo);
+        caja.querySelector("a").focus();
+        this.registerCleanup(cerrar);
+    }
+
+    /** La barra de envío gratis dentro del aviso que sale al agregar al carrito (mini-carrito de Odoo). */
+    envioMini(envio) {
+        const pintar = () => {
+            const aviso = document.querySelector(".o_notification");
+            if (!aviso || aviso.querySelector(".o_impulso_envio_mini")) {
+                return;
+            }
+            const caja = crear("div", "o_impulso_envio_mini",
+                `<p>${envio.logrado ? "Tu envío es gratis." : `Te faltan ${texto(envio.falta)} para el envío gratis.`}</p>
+                 <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${envio.pct}">
+                     <div class="progress-bar"></div></div>`);
+            caja.querySelector(".progress-bar").style.width = `${envio.pct}%`; // por CSSOM: sin estilo en línea
+            aviso.appendChild(caja);
+        };
+        // El mini-carrito aparece después de agregar: se vuelve a pedir el estado y se pinta cuando sale el aviso.
+        const observador = new MutationObserver(async () => {
+            if (document.querySelector(".o_notification") && !document.querySelector(".o_impulso_envio_mini")) {
+                const nuevo = await fetch("/impulso/estado", { cache: "no-store", credentials: "same-origin" })
+                    .then((r) => r.json()).catch(() => null);
+                if (nuevo && nuevo.envio) {
+                    envio = nuevo.envio;
+                    pintar();
+                }
+            }
+        });
+        observador.observe(document.body, { childList: true, subtree: true });
+        this.registerCleanup(() => observador.disconnect());
+    }
+}
+
 const interacciones = registry.category("public.interactions");
+interacciones.add("dcasa_impulso.vivo", ImpulsoVivo);
 interacciones.add("dcasa_impulso.reloj", ImpulsoReloj);
 interacciones.add("dcasa_impulso.anuncios", ImpulsoAnuncios);
 interacciones.add("dcasa_impulso.volumen", ImpulsoVolumen);
