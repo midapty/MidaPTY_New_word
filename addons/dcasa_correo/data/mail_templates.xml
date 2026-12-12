@@ -114,7 +114,7 @@
             <td align="right" style="padding:4px 0;font-weight:bold;" t-out="v['vence']"/>
         </tr>
     </table>
-    <p style="margin:0;color:#8a6d12;">Puedes pasar por la tienda o escribirnos por WhatsApp para completarlo. Si ya pagaste, no hagas caso a este correo.</p>
+    <p style="margin:0;color:#8a6d12;">Escríbenos por WhatsApp para completarlo. Si ya pagaste, no hagas caso a este correo.</p>
 </div>
             </field>
         </record>
@@ -159,5 +159,51 @@
             </field>
         </record>
 
+
+        <!-- ================= Carrito abandonado (plantilla de Odoo, reescrita) =================
+             La de Odoo llega en «usted» y con el diseño de Odoo («Dejó artículos en su carrito. ¿Quiere completar su
+             compra?»). Aquí la misma plantilla (mismo id, solo sale si la dueña prende «carritos abandonados» en el sitio)
+             queda en tuteo y con la marca. Sin prisas ni presiones. El enlace del botón lleva el acceso del carrito: es
+             lo que hace que el cliente vuelva a su carrito. -->
+        <record id="website_sale.mail_template_sale_cart_recovery" model="mail.template">
+            <field name="subject">Dejaste productos en tu carrito</field>
+            <field name="description">Si el sitio lo tiene prendido, a quien dejó su carrito sin pagar: tuteo y con la marca.</field>
+            <field name="body_html" type="html">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#FFFFFF;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border-collapse:separate;background-color:#FFFFFF;border:1px solid #E2E4E8;border-radius:24px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.6;color:#0f1e3d;">
+    <t t-set="company" t-value="object.company_id or object.user_id.company_id or user.company_id"/>
+    <tr><td style="padding:28px 28px 8px 28px;">
+        <h1 style="margin:0 0 12px 0;font-size:26px;line-height:1.15;font-weight:bold;letter-spacing:-0.8px;color:#0f1e3d;">Dejaste productos en tu carrito</h1>
+        <p style="margin:0;">¿Quieres terminar tu compra? Tus productos te están esperando.</p>
+    </td></tr>
+    <t t-if="object.order_line">
+        <tr><td style="padding:8px 28px 0 28px;">
+            <t t-foreach="object.website_order_line" t-as="line">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-top:1px solid #D6D6D6;">
+                    <tr>
+                        <td style="padding:10px 10px 10px 0;width:100px;">
+                            <img t-attf-src="/web/image/product.product/{{ line.product_id.id }}/image_128" width="100" height="100" style="width:100px;height:100px;object-fit:contain;" t-att-alt="line.product_id._dcasa_nombre_cliente() or ''"/>
+                        </td>
+                        <td style="padding:10px 0;"><strong t-out="line.product_id._dcasa_nombre_cliente() or ''">Producto</strong></td>
+                        <td align="right" style="padding:10px 0;white-space:nowrap;">x <t t-out="int(line.product_uom_qty) or ''">1</t></td>
+                    </tr>
+                </table>
+            </t>
+        </td></tr>
+    </t>
+    <tr><td align="center" style="padding:20px 28px 8px 28px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr>
+            <td align="center" bgcolor="#F3E3A6" style="background-color:#F3E3A6;border-radius:999px;">
+                <a t-attf-href="{{ object.get_base_url() }}/shop/cart?id={{ object.id }}&amp;access_token={{ object.access_token }}" target="_blank" style="display:inline-block;padding:15px 34px;font-size:16px;font-weight:bold;line-height:1.2;color:#0f1e3d;text-decoration:none;border-radius:999px;">Seguir con mi compra</a>
+            </td>
+        </tr></table>
+    </td></tr>
+    <tr><td align="center" style="padding:8px 28px 28px 28px;font-size:14px;color:#576277;">Gracias por comprar en <strong t-out="company.name or ''">MidaPTY</strong>.</td></tr>
+</table>
+</td></tr>
+</table>
+            </field>
+        </record>
     </data>
 </odoo>
