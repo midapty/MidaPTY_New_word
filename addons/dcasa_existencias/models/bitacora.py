@@ -22,6 +22,7 @@ from odoo.exceptions import AccessError, UserError
 GRUPO_AJUSTA = 'stock.group_stock_manager'
 ORIGENES = [
     ('inventario_fisico', 'Inventario físico'),
+    ('conteo', 'Hacer inventario'),
     ('escaner', 'Escáner › Contar'),
     ('brian', 'Brian'),
     ('deshacer', 'Deshacer un ajuste'),

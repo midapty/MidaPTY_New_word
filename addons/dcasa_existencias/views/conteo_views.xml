@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Hacer inventario: el asistente simple del primer conteo (y de cada conteo). Solo Gerencia. -->
+    <record id="conteo_form" model="ir.ui.view">
+        <field name="name">dcasa.conteo.form</field>
+        <field name="model">dcasa.conteo</field>
+        <field name="arch" type="xml">
+            <form string="Hacer inventario" create="0" duplicate="0">
+                <header>
+                    <button name="action_preparar" type="object" string="Preparar la lista para contar"
+                            class="btn-primary" invisible="state != 'preparar'"/>
+                    <button name="action_abrir_lista" type="object" string="Contar"
+                            class="btn-primary" invisible="state != 'contando'"/>
+                    <button name="action_ver_diferencias" type="object" string="Ver diferencias y aplicar"
+                            invisible="state != 'contando'"/>
+                    <button name="action_descargar_hoja" type="object" string="Descargar la hoja"
+                            invisible="state != 'contando'"/>
+                    <button name="action_importar_hoja" type="object" string="Importar la hoja contada"
+                            invisible="state != 'contando'"/>
+                    <button name="action_empezar_de_nuevo" type="object" string="Elegir otra vez qué contar"
+                            invisible="state != 'contando'"
+                            confirm="Se borra la lista y lo que ya escribiste. ¿Seguir?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="preparar,contando,aplicado"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="state == 'aplicado'"/></h1></div>
+                    <div class="alert alert-info" role="status" invisible="state != 'preparar'">
+                        <strong>Tres pasos.</strong> 1) Elige qué vas a contar y toca «Preparar la lista».
+                        2) Escribe la cantidad contada de cada producto (o baja la hoja, llénala e impórtala).
+                        3) Mira las diferencias y aplica. Lo que no cuentes no se toca.
+                    </div>
+                    <group invisible="state != 'preparar'">
+                        <field name="modo" widget="radio"/>
+                        <field name="categoria_ids" widget="many2many_tags" invisible="modo != 'categoria'"
+                               required="modo == 'categoria'" options="{'no_create': True}"/>
+                        <field name="ubicacion_id" options="{'no_create': True}"/>
+                    </group>
+                    <div class="alert alert-success" role="status" invisible="state != 'aplicado'">
+                        <strong>Inventario aplicado.</strong> <field name="resumen" nolabel="1" class="d-inline"/>
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="state == 'aplicado' or not resumen">
+                        <field name="resumen" nolabel="1" readonly="1" class="d-inline"/>
+                    </div>
+                    <group invisible="state == 'preparar'">
+                        <group string="Cómo va">
+                            <field name="total"/>
+                            <field name="contadas"/>
+                            <field name="sin_contar"/>
+                            <field name="cambian" string="Cambian al aplicar"/>
+                        </group>
+                        <group string="Datos">
+                            <field name="modo"/>
+                            <field name="ubicacion_id"/>
+                            <field name="aplicado_el" invisible="state != 'aplicado'"/>
+                            <field name="aplicado_por_id" invisible="state != 'aplicado'"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="conteo_list" model="ir.ui.view">
+        <field name="name">dcasa.conteo.list</field>
+        <field name="model">dcasa.conteo</field>
+        <field name="arch" type="xml">
+            <list string="Inventarios" create="0">
+                <field name="name"/>
+                <field name="state" widget="badge"/>
+                <field name="contadas"/>
+                <field name="aplicado_el"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="conteo_linea_list" model="ir.ui.view">
+        <field name="name">dcasa.conteo.linea.list</field>
+        <field name="model">dcasa.conteo.linea</field>
+        <field name="arch" type="xml">
+            <list string="Contar" editable="top" create="0" delete="0" decoration-success="contado and not diferencia"
+                  decoration-warning="diferencia != 0">
+                <field name="state" column_invisible="1"/>
+                <field name="contado" column_invisible="1"/>
+                <field name="nombre" readonly="1"/>
+                <field name="referencia" readonly="1"/>
+                <field name="categoria_id" optional="hide" readonly="1"/>
+                <field name="ubicacion_id" optional="show" readonly="state == 'aplicado'"/>
+                <field name="en_sistema" readonly="1"/>
+                <field name="contada" readonly="state == 'aplicado'"/>
+                <field name="no_hay" widget="boolean_toggle" readonly="state == 'aplicado'"/>
+                <field name="diferencia"/>
+                <field name="nota" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="conteo_linea_search" model="ir.ui.view">
+        <field name="name">dcasa.conteo.linea.search</field>
+        <field name="model">dcasa.conteo.linea</field>
+        <field name="arch" type="xml">
+            <search string="Buscar producto">
+                <field name="nombre" string="Producto o código"
+                       filter_domain="['|', ('nombre', 'ilike', self), ('referencia', 'ilike', self)]"/>
+                <filter name="sin_contar" string="Sin contar" domain="[('contado', '=', False)]"/>
+                <filter name="contados" string="Ya contados" domain="[('contado', '=', True)]"/>
+                <filter name="con_diferencia" string="Con diferencia" domain="[('diferencia', '!=', 0)]"/>
+                <group>
+                    <filter name="por_categoria" string="Categoría" context="{'group_by': 'categoria_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Vista previa de diferencias y aplicar -->
+    <record id="conteo_aplicar_form" model="ir.ui.view">
+        <field name="name">dcasa.conteo.aplicar.form</field>
+        <field name="model">dcasa.conteo.aplicar</field>
+        <field name="arch" type="xml">
+            <form string="Diferencias del inventario">
+                <field name="conteo_id" invisible="1"/>
+                <div class="alert alert-info" role="status">
+                    <strong><field name="cambian" class="d-inline"/> producto(s) cambian.</strong>
+                    Suben <field name="suben" class="d-inline"/> unidades y bajan <field name="bajan" class="d-inline"/>.
+                    Los <field name="sin_contar" class="d-inline"/> que no contaste no se tocan.
+                    Todavía no se cambió nada: revisa y toca «Aplicar el inventario».
+                </div>
+                <field name="linea_ids" readonly="1" nolabel="1">
+                    <list>
+                        <field name="nombre"/>
+                        <field name="referencia"/>
+                        <field name="ubicacion_id"/>
+                        <field name="en_sistema" string="Antes"/>
+                        <field name="cuenta" string="Contado"/>
+                        <field name="diferencia" string="Cambia"/>
+                    </list>
+                </field>
+                <group><field name="motivo" placeholder="Ej.: primer inventario, conteo de fin de mes…"/></group>
+                <footer>
+                    <button name="action_aplicar" type="object" string="Aplicar el inventario" class="btn-primary"/>
+                    <button special="cancel" string="Seguir contando"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Importar la hoja -->
+    <record id="conteo_importar_form" model="ir.ui.view">
+        <field name="name">dcasa.conteo.importar.form</field>
+        <field name="model">dcasa.conteo.importar</field>
+        <field name="arch" type="xml">
+            <form string="Importar la hoja contada">
+                <field name="conteo_id" invisible="1"/>
+                <field name="hecho" invisible="1"/>
+                <div class="text-muted" invisible="hecho">
+                    Usa la hoja que baja «Descargar la hoja»: llena la columna «Cantidad contada». Las filas que dejes
+                    vacías quedan sin contar. Un 0 cuenta como «no hay». No cambia ninguna existencia: después ves las
+                    diferencias y aplicas.
+                </div>
+                <group invisible="hecho">
+                    <field name="archivo" filename="nombre"/>
+                    <field name="nombre" invisible="1"/>
+                </group>
+                <field name="resultado" invisible="not hecho" readonly="1" nolabel="1"/>
+                <footer>
+                    <button name="action_importar" type="object" string="Importar" class="btn-primary" invisible="hecho"/>
+                    <button name="action_cerrar" type="object" string="Ver la lista" class="btn-primary" invisible="not hecho"/>
+                    <button special="cancel" string="Cerrar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="accion_hacer_inventario" model="ir.actions.server">
+        <field name="name">Hacer inventario</field>
+        <field name="model_id" ref="model_dcasa_conteo"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_abrir()</field>
+        <field name="group_ids" eval="[(6, 0, [ref('stock.group_stock_manager')])]"/>
+    </record>
+
+    <record id="accion_inventarios_hechos" model="ir.actions.act_window">
+        <field name="name">Inventarios hechos</field>
+        <field name="res_model">dcasa.conteo</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_hacer_inventario" name="Hacer inventario" parent="stock.menu_stock_adjustments"
+              action="accion_hacer_inventario" sequence="1" groups="stock.group_stock_manager"/>
+    <menuitem id="menu_inventarios_hechos" name="Inventarios hechos" parent="stock.menu_stock_adjustments"
+              action="accion_inventarios_hechos" sequence="5" groups="stock.group_stock_manager"/>
+</odoo>
