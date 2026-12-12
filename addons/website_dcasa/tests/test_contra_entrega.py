@@ -299,7 +299,7 @@ class TestContraEntrega(ContraEntregaComun, TransactionCase):
         self.assertEqual(orden.amount_tax, 14.0)
         self.assertEqual(orden.amount_total, 219.0)
         self.assertEqual(orden.dcasa_cobrar_al_entregar, 219.0)
-        self.assertEqual(orden._dcasa_cobrar_texto(), 'Cobrar al entregar: $ 219.00')
+        self.assertEqual(orden._dcasa_cobrar_texto(), 'Cobrar al entregar: $\xa0219,00')
         # Si el equipo cotiza el envío (cambia el total) el monto sigue al pedido, nunca queda uno viejo.
         linea = orden.order_line.filtered('is_delivery')
         linea.price_unit = 8.0
@@ -441,7 +441,7 @@ class TestContraEntrega(ContraEntregaComun, TransactionCase):
             active_model='account.move', active_ids=factura.ids).create({
                 'payment_date': fields.Date.context_today(self), 'amount': 100.0})._create_payments()
         self.assertEqual(orden.dcasa_cobrar_al_entregar, 119.0)
-        self.assertEqual(orden._dcasa_cobrar_texto(), 'Cobrar al entregar: $ 119.00')
+        self.assertEqual(orden._dcasa_cobrar_texto(), 'Cobrar al entregar: $\xa0119,00')
 
     # --- El barrido de apartados no lo anula ---------------------------------------------------------------------
 
@@ -594,7 +594,7 @@ class TestContraEntrega(ContraEntregaComun, TransactionCase):
         normal = self.pedido()
         normal.action_confirm()
         html = self.nota(self.salida(contra))
-        self.assertIn('Cobrar al entregar: $ 219.00', html)
+        self.assertIn('Cobrar al entregar: $\xa0219,00', html)
         self.assertNotIn('Cobrar al entregar', self.nota(self.salida(normal)))
         # Ni el costo ni precios de lista en la nota.
         for prohibido in ('37.77', '37,77'):

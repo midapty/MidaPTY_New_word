@@ -55,7 +55,7 @@ class TestContraEntregaUbicacion(base.ContraEntregaComun, TransactionCase):
         contra = self.pedido_confirmado()
         normal = self.pedido()
         normal.action_confirm()
-        self.assertEqual(Entrega._de_la_venta(contra)._para_el_chofer()['cobrar'], 'Cobrar al entregar: $ 219.00')
+        self.assertEqual(Entrega._de_la_venta(contra)._para_el_chofer()['cobrar'], 'Cobrar al entregar: $\xa0219,00')
         self.assertEqual(Entrega._de_la_venta(normal)._para_el_chofer()['cobrar'], '')
 
     def test_el_bloque_del_chofer_en_la_nota_trae_el_monto(self):
@@ -65,7 +65,7 @@ class TestContraEntregaUbicacion(base.ContraEntregaComun, TransactionCase):
         for orden, dice in ((contra, True), (normal, False)):
             self.env['dcasa.ubicacion.entrega']._de_la_venta(orden)
             html = self.env['ir.qweb']._render('dcasa_ubicacion.bloque_chofer', {'registro': self.salida(orden)})
-            self.assertEqual('Cobrar al entregar: $ 219.00' in html, dice)
+            self.assertEqual('Cobrar al entregar: $\xa0219,00' in html, dice)
 
 
 @tagged('post_install', '-at_install')
@@ -86,5 +86,5 @@ class TestContraEntregaPaginaDelChofer(base.ContraEntregaComun, HttpCase):
             self.env.flush_all()
             pagina = self.url_open(f'/entrega/{token}')
             self.assertEqual(pagina.status_code, 200)
-            self.assertEqual('Cobrar al entregar: $ 219.00' in pagina.text, dice)
+            self.assertEqual('Cobrar al entregar: $\xa0219,00' in pagina.text, dice)
             self.assertNotIn('37.77', pagina.text, 'ni el costo')

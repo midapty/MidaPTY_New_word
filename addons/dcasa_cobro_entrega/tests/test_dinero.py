@@ -48,7 +48,7 @@ class TestDinero(HttpCobro, HttpCase):
             self.assertEqual((pantalla['estado'], pantalla['final']), ('pagado', True))
             # El proveedor está en modo de PRUEBA: la pantalla lo dice (nunca «PAGADO» con dinero de mentira).
             self.assertEqual(pantalla['titulo'], 'PRUEBA')
-            self.assertEqual(pantalla['monto'], '$ 219.00')
+            self.assertEqual(pantalla['monto'], '$\xa0219,00')
         tx._post_process()
         self.assertEqual(sum(tx.payment_id.mapped('amount')), TOTAL)
         self.assertFalse(self.orden._dcasa_cobro_abiertos())

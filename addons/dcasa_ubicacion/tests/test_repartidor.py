@@ -35,7 +35,7 @@ class TestRepartidor(base.ContraEntregaComun, HttpCase):
         self.assertEqual(pagina.status_code, 200)
         self.assertIn(mia.name, pagina.text)
         self.assertNotIn(ajena.name, pagina.text, 'no ve entregas de otro')
-        self.assertIn('Cobrar al entregar: $ 219.00', pagina.text)
+        self.assertIn('Cobrar al entregar: $\xa0219,00', pagina.text)
         self.assertIn('Casa verde', pagina.text)
         for prohibido in ('37.77', '37,77', '100.00', 'Crema de prueba', 'standard_price', 'Precio para revendedores',
                           'Repartidor Dos'):
