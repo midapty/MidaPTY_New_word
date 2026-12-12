@@ -18,7 +18,7 @@ ZONA = 'dcasa_zona_ataque/static/src/comun/za_marca.scss'
 ZONA_OSCURA = 'dcasa_zona_ataque/static/src/comun/za_marca.dark.scss'
 # Lo único que la noche de esta pantalla NO copia de la Zona: el relleno «al pasar el puntero» de la noche de la Zona
 # (#4A72DC) no llega a AA con letra blanca (4.44:1); aquí se oscurece un poco, igual que hace la pantalla de resultados.
-DIFERENCIAS_DE_NOCHE = {'relleno-2': '#2F55BE'}
+DIFERENCIAS_DE_NOCHE = {}
 HEX = re.compile(r'#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b')
 
 # (letra, fondo): todo lo que se escribe encima de otra cosa en la pantalla.
@@ -146,11 +146,10 @@ class TestLaMarcaDeAgentes(TransactionCase):
 
     def test_las_letras_la_forma_y_el_ritmo_son_los_de_la_marca(self):
         familia = declaraciones(leer(CLARA), 'ag')
-        self.assertTrue(familia['f-titulo'].startswith('"Anton"'))
-        self.assertTrue(familia['f-sub'].startswith('"Oswald"'))
-        self.assertTrue(familia['f-cuerpo'].startswith('"Inter"'))
+        for nombre in ('f-titulo', 'f-sub', 'f-cuerpo'):
+            self.assertTrue(familia[nombre].startswith('"Poppins"'), f'{nombre}: Poppins, la letra de MidaPTY')
         self.assertEqual((familia['radio'], familia['radio-chico']), ('16px', '14px'))
-        self.assertEqual(familia['relleno'].upper(), '#1340B1', 'el azul de la marca')
+        self.assertEqual(familia['relleno'].upper(), '#0F1E3D', 'el azul marino de la marca')
         self.assertTrue(re.match(r'^1[5-9]0ms ', familia['trans']) or familia['trans'].startswith('200ms'),
                         'las transiciones duran entre 150 y 200 ms')
         scss = sin_comentarios(leer(CLARA))

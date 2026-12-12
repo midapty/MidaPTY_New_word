@@ -1,9 +1,9 @@
-// «Previsualiza tu cuarto» (views/templates.xml). Sistema plano de la marca: azul #1340B1, navy para el texto, el
+// «Previsualiza tu cuarto» (views/templates.xml). Sistema plano de la marca: azul #0F1E3D, navy para el texto, el
 // amarillo NUNCA sobre blanco. Botones de 44 px o más (dedo, no cursor); los campos de 16 px (el iPhone no acerca la
 // pantalla). Sin degradados ni sombras.
 
-$dcasa-cuarto-azul: #1340B1;
-$dcasa-cuarto-navy: #0E2A6B;
+$dcasa-cuarto-azul: #0F1E3D;
+$dcasa-cuarto-navy: #0A152B;
 $dcasa-cuarto-hueso: #F6F5F2;
 $dcasa-cuarto-gris: #4A5163;
 
@@ -49,7 +49,7 @@ body:has(.o_dcasa_cuarto_pagina) .o_dcasa_wa_float {
     margin: 2rem 0 1rem;
     color: $dcasa-cuarto-navy;
     // Subtítulos de la marca: Oswald en caja alta (Anton queda para el titular de la página).
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 1.35rem;
     font-weight: 600;
     text-transform: uppercase;
@@ -110,7 +110,7 @@ body:has(.o_dcasa_cuarto_pagina) .o_dcasa_wa_float {
 
 .o_dcasa_cuarto_elegida_precio {
     color: $dcasa-cuarto-azul;
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-weight: 600;
 }
 
@@ -155,7 +155,7 @@ body:has(.o_dcasa_cuarto_pagina) .o_dcasa_wa_float {
     border-radius: 2rem;
     background: $dcasa-cuarto-hueso;
     color: $dcasa-cuarto-navy;
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-weight: 500;
     letter-spacing: .02em;
     text-transform: uppercase;
@@ -254,7 +254,7 @@ body:has(.o_dcasa_cuarto_pagina) .o_dcasa_wa_float {
 .o_dcasa_cuarto_precio {
     // Como en la tienda (.o_dcasa_pcard_price): Oswald, azul.
     color: $dcasa-cuarto-azul;
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 1.05rem;
     font-weight: 600;
 }
@@ -558,7 +558,7 @@ body:has(.o_dcasa_cuarto_pagina) .o_dcasa_wa_float {
 .o_dcasa_cuarto_resultado_precio {
     margin: -.5rem 0 .75rem;
     color: $dcasa-cuarto-azul;
-    font-family: 'Oswald', sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 1.35rem;
     font-weight: 600;
 }

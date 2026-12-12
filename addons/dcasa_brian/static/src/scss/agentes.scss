@@ -1,6 +1,6 @@
 // Pantalla «Agentes de IA» (Brian › Agentes de IA) — de la misma familia que la Zona de Ataque.
 //
-// Marca Tommalo: el azul #1340B1 es ACENTO (botón primario, una rayita, un número), no la superficie. Fondo hueso suave,
+// Marca Tommalo: el azul #0F1E3D es ACENTO (botón primario, una rayita, un número), no la superficie. Fondo hueso suave,
 // tarjetas BLANCAS de borde fino y 16 px de radio, estados con TINTES suaves (fondo claro + texto oscuro), Anton en los
 // títulos y los números, Oswald en lo que destaca e Inter en el cuerpo. Plano: sin degradados ni sombras. El amarillo de
 // la marca no se usa aquí (nunca toca el blanco). Tuteo, sin «remate».
@@ -12,14 +12,14 @@
 .o_dcasa_agentes,
 .modal:has(.o_dcasa_agentes) {
     // --- Azules -------------------------------------------------------------------------------------------------------
-    --ag-azul: #1340B1;            // el azul como TINTA de acento (enlaces, íconos, números activos)
-    --ag-azul-fuerte: #0F3591;
-    --ag-marino: #0B1F52;          // títulos y números grandes (navy)
-    --ag-azul-borde: #C3D2F6;
-    --ag-azul-100: #E4ECFD;        // tinte azul claro (el tipo de agente)
-    --ag-azul-suave: #F2F6FE;      // tinte azul MUY claro (la franja de «trabajando», la llave)
-    --ag-relleno: #1340B1;         // el azul como RELLENO: solo botones primarios
-    --ag-relleno-2: #0F3591;       // el mismo, al pasar el puntero
+    --ag-azul: #0F1E3D;            // el azul como TINTA de acento (enlaces, íconos, números activos)
+    --ag-azul-fuerte: #183062;
+    --ag-marino: #0A152B;          // títulos y números grandes (navy)
+    --ag-azul-borde: #E2E4E8;
+    --ag-azul-100: #FCF8E9;        // tinte dorado claro (el tipo de agente)
+    --ag-azul-suave: #F5F6F7;      // tinte gris MUY claro (la franja de «trabajando», la llave)
+    --ag-relleno: #0F1E3D;         // el azul como RELLENO: solo botones primarios
+    --ag-relleno-2: #183062;       // el mismo, al pasar el puntero
     --ag-en-relleno: #FFFFFF;      // lo que va escrito sobre el relleno
 
     // --- Superficies y líneas (hueso cálido de fondo; tarjetas blancas con borde fino) ----------------------------------
@@ -52,7 +52,7 @@
     --ag-en-rojo: #FFFFFF;
 
     // --- Foco, forma, ritmo y letras ---------------------------------------------------------------------------------------
-    --ag-foco: #1340B1;
+    --ag-foco: #0F1E3D;
     --ag-radio: 16px;              // tarjetas y paneles
     --ag-radio-chico: 14px;        // cajas, tarjetas chicas, botones
     --ag-radio-pastilla: 999px;    // chips y pastillas
@@ -60,9 +60,9 @@
     --ag-aire-chico: 12px;
     --ag-aire-grande: 28px;
     --ag-trans: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);   // hover, pulsar, abrir y cerrar
-    --ag-f-titulo: "Anton", "Oswald", sans-serif;
-    --ag-f-sub: "Oswald", "Inter", sans-serif;
-    --ag-f-cuerpo: "Inter", system-ui, sans-serif;
+    --ag-f-titulo: "Poppins", sans-serif;
+    --ag-f-sub: "Poppins", sans-serif;
+    --ag-f-cuerpo: "Poppins", system-ui, sans-serif;
 }
 
 // ===== Los botones: primario (azul de marca), secundario (borde fino) y peligro (rojo sobrio) ===========================
