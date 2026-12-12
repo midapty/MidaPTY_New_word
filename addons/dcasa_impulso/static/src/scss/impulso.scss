@@ -308,6 +308,12 @@ $im-r: 16px;
         padding: .6rem .85rem calc(.6rem + env(safe-area-inset-bottom)); background: #fff; border-top: 2px solid $im-gold;
         box-shadow: 0 -10px 30px -12px rgba(15, 30, 61, .45);
     }
+    // Con la barra de impulso activa, el botón fijo de la ficha de website_dcasa vuelve a su sitio (si no, se apilan).
+    body:has(.o_impulso_barra_movil) #product_detail #o_wsale_cta_wrapper {
+        position: static; padding: 0; background: none; border: 0; box-shadow: none; margin-bottom: 1rem !important;
+        #product_option_block { display: flex !important; }
+    }
+    body:has(.o_impulso_barra_movil) #wrapwrap { padding-bottom: 0; }
     body:has(.o_impulso_barra_movil.is-visible) { padding-bottom: 4.5rem; }
     body:has(.o_impulso_barra_movil.is-visible) .o_dcasa_wa_float { bottom: 5.75rem; }
 }
@@ -333,6 +339,7 @@ $im-r: 16px;
 }
 .o_impulso_franja_icono { width: 2rem; height: 2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: $im-gold; color: $im-navy; }
 .o_impulso_franja_texto { flex: 1 1 12rem; }
+.o_impulso_franja_item strong, .o_impulso_franja_item strong * { color: $im-gold-lt !important; }
 .o_impulso_btn_franja { background: $im-gold-lt; color: $im-navy; font-weight: 700; border-radius: 999px; padding: .35rem .9rem;
     &:hover, &:focus-visible { background: #fff; color: $im-navy; } }
 
@@ -365,3 +372,9 @@ $im-r: 16px;
 @keyframes o-impulso-pulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
 @keyframes o-impulso-latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 @keyframes o-impulso-entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+// «Compra rápida» siempre en su propia línea, debajo de cantidad + «Agregar al carrito»
+#o_wsale_cta_wrapper .o_impulso_btn_rapida { flex: 1 1 100% !important; max-width: 100%; }
+#o_wsale_cta_wrapper #add_to_cart_wrap { flex: 1 1 100%; flex-wrap: wrap !important; min-width: 0; }
+#o_wsale_cta_wrapper #add_to_cart_wrap #add_to_cart { flex: 1 1 9rem; min-width: 0; }
+body:has(.o_impulso_barra_movil) #product_detail #o_wsale_cta_wrapper > div:first-child { flex-wrap: wrap !important; }
