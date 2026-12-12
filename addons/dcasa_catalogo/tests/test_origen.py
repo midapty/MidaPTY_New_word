@@ -327,6 +327,45 @@ class TestFormaRealDelOrigen(TransactionCase):
                 variantes.with_user(usuario).read([campo])
 
 
+@tagged('post_install', '-at_install')
+class TestRevisarPrecio(TransactionCase):
+    """Variante con precio sugerido menor o igual a su costo: se carga archivada y se lista; no se inventa otro."""
+
+    def _origen(self):
+        return {'productos': [_real(
+            producto_id=80001, sku='EJ-FAJA', nombre='Faja inventada', precio_sugerido=None,
+            variantes=[_variante(1, 'EJ-FAJA-1', [('COLOR', 'NUDE'), ('TALLA', 'S')], precio=25.0, costo=10.0),
+                       _variante(2, 'EJ-FAJA-2', [('COLOR', 'NUDE'), ('TALLA', 'L')], precio=25.0, costo=10.0),
+                       _variante(3, 'EJ-FAJA-3', [('COLOR', 'PAQ X2'), ('TALLA', 'S')], precio=12.0, costo=18.0),
+                       _variante(4, 'EJ-FAJA-4', [('COLOR', 'PAQ X2'), ('TALLA', 'L')], precio=18.0, costo=18.0)]),
+            _real(producto_id=80002, sku='EJ-PAQ', nombre='Paquetes inventados', precio_sugerido=None,
+                  variantes=[_variante(5, 'EJ-PAQ-1', [('PAQ', 'X 30 UNIDADES')], precio=9.0, costo=4.0),
+                             _variante(6, 'EJ-PAQ-2', [('PAQ', 'X 60 UNIDADES')], precio=15.0, costo=7.0),
+                             _variante(7, 'EJ-PAQ-3', [('PAQ', 'X 90 UNIDADES')], precio=20.0, costo=11.0)])]}
+
+    def test_conversion_lista_y_marca(self):
+        catalogo, resumen = convertir_origen(self._origen())
+        self.assertEqual(resumen['revisar_precio'], ['EJ-FAJA-3', 'EJ-FAJA-4'])
+        marcadas = [v['codigo'] for p in catalogo['productos'] for v in p['variantes'] if v.get('archivada')]
+        self.assertEqual(marcadas, ['EJ-FAJA-3', 'EJ-FAJA-4'])
+
+    def test_carga_la_variante_a_perdida_queda_no_vendible_y_el_resto_con_su_precio(self):
+        from odoo.addons.dcasa_catalogo.origen import cargar_origen
+        cargar_origen(self.env, self._origen(), None)
+        faja = self.env.ref(f'dcasa_catalogo.{xmlid_de("tommalo-80001")}')
+        self.assertEqual(sorted(faja.product_variant_ids.mapped('default_code')), ['EJ-FAJA-1', 'EJ-FAJA-2'])
+        archivadas = faja.with_context(active_test=False).product_variant_ids.filtered(lambda v: not v.active)
+        self.assertEqual(sorted(archivadas.mapped('default_code')), ['EJ-FAJA-3', 'EJ-FAJA-4'],
+                         'no vendibles: quedan en la lista «Revisar precio»')
+        self.assertEqual(faja.product_variant_ids.mapped('lst_price'), [25.0, 25.0])
+        self.assertEqual(faja.list_price, 25.0, 'el precio «desde» no sale de la variante a pérdida')
+        paquetes = self.env.ref(f'dcasa_catalogo.{xmlid_de("tommalo-80002")}')
+        precios = {v.default_code: v.lst_price for v in paquetes.product_variant_ids}
+        self.assertEqual(precios, {'EJ-PAQ-1': 9.0, 'EJ-PAQ-2': 15.0, 'EJ-PAQ-3': 20.0}, 'cada variante, su precio')
+        costos = {v.default_code: v.dcasa_precio_revendedor for v in paquetes.product_variant_ids}
+        self.assertEqual(costos, {'EJ-PAQ-1': 4.0, 'EJ-PAQ-2': 7.0, 'EJ-PAQ-3': 11.0}, 'cada variante, su costo')
+
+
 _REAL = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'fuentes', 'catalogo_tommalo',
                      'CATALOGO_COMPLETO.json')
 
