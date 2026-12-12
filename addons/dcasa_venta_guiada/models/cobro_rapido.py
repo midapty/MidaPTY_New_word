@@ -22,7 +22,7 @@ from datetime import timedelta
 from markupsafe import Markup
 
 from odoo import api, fields, models
-from odoo.addons.dcasa_base.models.cobros import exigir_cobro, mensaje_cobro, monto
+from odoo.addons.dcasa_base.models.cobros import exigir_cobro, mensaje_cobro, monto_tienda
 from odoo.addons.dcasa_pedidos.models.reembolso import TOLERANCIA
 from odoo.exceptions import UserError
 
@@ -209,7 +209,7 @@ class CobroRapido(models.TransientModel):
             return _('Escribe cuánto entró: tiene que ser más de cero.'), '', False
         if moneda.compare_amounts(cuanto, self.saldo) > 0:
             return _('El monto (%(m)s) es mayor que lo que falta (%(f)s). Cobra hasta %(f)s: dejarle saldo a favor al '
-                     'cliente lo autoriza solo Gerencia.', m=monto(cuanto), f=monto(self.saldo)), '', False
+                     'cliente lo autoriza solo Gerencia.', m=monto_tienda(self.env, cuanto), f=monto_tienda(self.env, self.saldo)), '', False
         factura = self.move_id.sudo()
         if factura and self.tipo == 'parcial' and not self.env.su and not self.env.user._dcasa_es_gerencia() \
                 and not factura._dcasa_tiene_pagos() \
@@ -227,14 +227,14 @@ class CobroRapido(models.TransientModel):
             minutos = max(int((fields.Datetime.now() - igual.create_date).total_seconds() // 60), 0)
             return _('Hace %(min)s min ya se registró un cobro igual de %(m)s en %(medio)s (%(p)s). Para no cobrar '
                      'dos veces, revisa la factura. Si de verdad es otro pago, marca «Sí, es otro pago distinto».',
-                     min=minutos, m=monto(cuanto), medio=self.diario_id.name, p=igual.name), '', True
+                     min=minutos, m=monto_tienda(self.env, cuanto), medio=self.diario_id.name, p=igual.name), '', True
         avisos = []
         minimo = self._abono_minimo_de_la_tabla()
         if self.tipo == 'parcial' and minimo and moneda.compare_amounts(cuanto, minimo) < 0:
             avisos.append(_('Es menos del abono mínimo de la tabla de abonos (%s). Puedes registrarlo, pero revisa '
-                            'que la dueña lo permita.', monto(minimo)))
+                            'que la dueña lo permita.', monto_tienda(self.env, minimo)))
         elif self.tipo == 'todo' and minimo and self.pagado <= TOLERANCIA:
-            avisos.append(_('Si el cliente solo deja un abono, el mínimo de la tabla es %s.', monto(minimo)))
+            avisos.append(_('Si el cliente solo deja un abono, el mínimo de la tabla es %s.', monto_tienda(self.env, minimo)))
         if self.factura_nueva:
             avisos.append(_('Este pedido todavía no tiene factura: se crea y se publica al cobrar.'))
         return '', ' '.join(avisos), False
@@ -274,14 +274,14 @@ class CobroRapido(models.TransientModel):
                 continue
             cuanto = cobro._monto_a_cobrar() if not cobro.bloqueo or cobro.diario_id else cobro.saldo
             queda = max(cobro.saldo - (cuanto or 0.0), 0.0)
-            filas = [(cobro.env._('Total'), monto(cobro.total)), ]
+            filas = [(cobro.env._('Total'), monto_tienda(self.env, cobro.total)), ]
             if cobro.pagado > TOLERANCIA:
-                filas.append((cobro.env._('Ya pagado'), monto(cobro.pagado)))
-            filas.append((cobro.env._('Este cobro'), monto(cuanto or 0.0)))
+                filas.append((cobro.env._('Ya pagado'), monto_tienda(self.env, cobro.pagado)))
+            filas.append((cobro.env._('Este cobro'), monto_tienda(self.env, cuanto or 0.0)))
             if cobro.currency_id.compare_amounts(cuanto or 0.0, cobro.saldo) > 0:
                 despues = '—'
             else:
-                despues = monto(queda) if queda > TOLERANCIA else cobro.env._('Nada: queda pagada')
+                despues = monto_tienda(self.env, queda) if queda > TOLERANCIA else cobro.env._('Nada: queda pagada')
             filas.append((cobro.env._('Después falta'), despues))
             cobro.resumen = Markup('<dl class="o_dcasa_vg_resumen">%s</dl>') % Markup('').join(
                 Markup('<dt>%s</dt><dd>%s</dd>') % fila for fila in filas)
@@ -360,14 +360,14 @@ class CobroRapido(models.TransientModel):
         if self.currency_id.compare_amounts(cuanto, factura.amount_residual) > 0:
             raise UserError(self.env._(
                 'El monto (%(m)s) es mayor que lo que falta de la factura %(f)s (%(r)s). Cobra hasta %(r)s.',
-                m=monto(cuanto), f=factura.name, r=monto(factura.amount_residual)))
+                m=monto_tienda(self.env, cuanto), f=factura.name, r=monto_tienda(self.env, factura.amount_residual)))
         siguiente = self._registrar(factura, cuanto)
         factura.invalidate_recordset()
         self.write({'estado': 'hecho'})
         queda = factura.currency_id.round(factura.amount_residual)
-        texto = self.env._('Cobro registrado: %(m)s en %(d)s para la factura %(f)s.', m=monto(cuanto),
+        texto = self.env._('Cobro registrado: %(m)s en %(d)s para la factura %(f)s.', m=monto_tienda(self.env, cuanto),
                            d=self.diario_id.name, f=factura.name)
-        texto += ' ' + (self.env._('Faltan %s.', monto(queda)) if queda > TOLERANCIA
+        texto += ' ' + (self.env._('Faltan %s.', monto_tienda(self.env, queda)) if queda > TOLERANCIA
                         else self.env._('La factura quedó pagada.'))
         if (self.referencia or '').strip():
             texto += ' ' + self.env._('Referencia: %s.', self.referencia.strip())

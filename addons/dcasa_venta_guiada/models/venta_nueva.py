@@ -14,12 +14,23 @@ from markupsafe import Markup, escape
 
 from odoo import Command, api, fields, models
 from odoo.addons.dcasa_abono_precio.models import calculo
-from odoo.addons.dcasa_base.models.cobros import monto
+from odoo.addons.dcasa_base.models.cobros import cantidad_tienda, monto_tienda
 from odoo.addons.dcasa_socios.models import reglas as reglas_socios
 from odoo.exceptions import UserError
 
 ENTREGAS = [('retiro', 'Retira en la tienda'), ('domicilio', 'Entrega a domicilio')]
 COBROS = [('despues', 'Todavía no cobrar'), ('ahora', 'Cobrar ahora')]
+
+
+def limpiar_direccion(texto):
+    """«Calle 50, Edificio Ejemplo, , Panamá  , » → «Calle 50, Edificio Ejemplo, Panamá»: sin comas sobrantes, sin
+    espacios dobles y sin partes repetidas seguidas."""
+    partes = []
+    for trozo in (texto or '').replace('\n', ',').split(','):
+        trozo = ' '.join(trozo.split())
+        if trozo and (not partes or partes[-1].lower() != trozo.lower()):
+            partes.append(trozo)
+    return ', '.join(partes)
 
 
 class VentaNueva(models.TransientModel):
@@ -68,6 +79,8 @@ class VentaNueva(models.TransientModel):
     vista_previa = fields.Html('Cómo queda', compute='_compute_vista', sanitize=False)
     faltan = fields.Html('Qué falta', compute='_compute_faltan', sanitize=False)
     hay_faltantes = fields.Boolean(compute='_compute_faltan')
+    avisos_lineas = fields.Html('Existencias', compute='_compute_avisos_lineas', sanitize=False)
+    hay_avisos_lineas = fields.Boolean(compute='_compute_avisos_lineas')
 
     # ------------------------------------------------------------------------------------------------------------
     # Lo que se ve
@@ -90,7 +103,7 @@ class VentaNueva(models.TransientModel):
     @api.onchange('partner_id')
     def _onchange_partner(self):
         if self.partner_id and not self.direccion:
-            self.direccion = self.partner_id._display_address(without_company=True).replace('\n', ', ') or False
+            self.direccion = limpiar_direccion(self.partner_id._display_address(without_company=True)) or False
 
     def _precio_y_impuestos(self, producto, cantidad):
         """``(base sin ITBMS, ITBMS)`` de ``cantidad`` unidades: el precio de la lista del cliente y los impuestos del
@@ -162,21 +175,21 @@ class VentaNueva(models.TransientModel):
         self.ensure_one()
         _ = self.env._
         filas = [
-            (_('Productos'), monto(self.subtotal), ''),
-            (_('Envío'), (_('Por confirmar') if por_confirmar else monto(self.envio))
+            (_('Productos'), monto_tienda(self.env, self.subtotal), ''),
+            (_('Envío'), (_('Por confirmar') if por_confirmar else monto_tienda(self.env, self.envio))
              if self.entrega == 'domicilio' else (_('Sin envío') if self.entrega else _('Falta elegir')), ''),
-            (_('ITBMS'), monto(self.impuestos), ''),
+            (_('ITBMS'), monto_tienda(self.env, self.impuestos), ''),
         ]
         partes = Markup('').join(Markup('<div class="o_dcasa_vg_fila"><span>%s</span><b>%s</b></div>') % (f[0], f[1])
                                  for f in filas)
         partes += Markup('<div class="o_dcasa_vg_fila o_dcasa_vg_total"><span>%s</span><b>%s</b></div>') % (
-            _('Total'), monto(self.total))
+            _('Total'), monto_tienda(self.env, self.total))
         partes += Markup('<p class="o_dcasa_vg_nota">%s</p>') % _(
             'La venta que cuenta para las cifras es la de productos (%s): el envío y el ITBMS van aparte.',
-            monto(self.subtotal))
+            monto_tienda(self.env, self.subtotal))
         if self.abono_minimo:
             partes += Markup('<p class="o_dcasa_vg_nota">%s</p>') % _(
-                'Si el cliente reserva con abono, el mínimo de la tabla de abonos es %s.', monto(self.abono_minimo))
+                'Si el cliente reserva con abono, el mínimo de la tabla de abonos es %s.', monto_tienda(self.env, self.abono_minimo))
         return Markup('<div class="o_dcasa_vg_vista">%s</div>') % partes
 
     # ------------------------------------------------------------------------------------------------------------
@@ -211,7 +224,7 @@ class VentaNueva(models.TransientModel):
             if self.tipo_cobro == 'parcial' and self.total and self.currency_id.compare_amounts(
                     self.monto_cobro, self.total) >= 0:
                 confirmar.append(_('El abono tiene que ser menor que el total (%s). Si paga todo, elige «Todo».',
-                                   monto(self.total)))
+                                   monto_tienda(self.env, self.total)))
         return cotizar, confirmar
 
     @api.depends('partner_id', 'cliente_nuevo', 'cliente_nombre', 'linea_ids.product_id', 'linea_ids.cantidad',
@@ -233,6 +246,15 @@ class VentaNueva(models.TransientModel):
                 html += Markup('<p class="mb-1"><b>%s</b></p><ul>%s</ul>') % (
                     _('Para confirmar la venta falta:'), Markup('').join(Markup('<li>%s</li>') % f for f in extra))
             venta.faltan = html
+
+    @api.depends('linea_ids.product_id', 'linea_ids.cantidad')
+    def _compute_avisos_lineas(self):
+        """Un aviso entero y legible debajo de los productos (la columna «Aviso» de la lista se corta en el celular)."""
+        for venta in self:
+            avisos = [(ln.product_id.display_name, ln.aviso) for ln in venta.linea_ids if ln.aviso]
+            venta.hay_avisos_lineas = bool(avisos)
+            venta.avisos_lineas = Markup('<ul class="mb-0 ps-3">%s</ul>') % Markup('').join(
+                Markup('<li><b>%s</b>: %s</li>') % (nombre, aviso) for nombre, aviso in avisos) if avisos else Markup('')
 
     # ------------------------------------------------------------------------------------------------------------
     # Crear
@@ -383,5 +405,5 @@ class VentaNuevaLinea(models.TransientModel):
             else:
                 linea.importe = linea.precio = 0.0
             linea.aviso = (
-                self.env._('Solo hay %s en existencia.', linea.disponible)
+                self.env._('Solo hay %s en existencia.', cantidad_tienda(self.env, linea.disponible))
                 if producto and producto.is_storable and linea.cantidad > linea.disponible else False)

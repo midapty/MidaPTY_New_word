@@ -10,6 +10,7 @@
                 <field name="puede_cobrar" invisible="1"/>
                 <field name="diarios_ids" invisible="1"/>
                 <field name="hay_faltantes" invisible="1"/>
+                <field name="hay_avisos_lineas" invisible="1"/>
                 <div class="alert alert-warning" role="alert" invisible="not hay_faltantes" name="aviso_faltan">
                     <field name="faltan" readonly="1" nolabel="1"/>
                 </div>
@@ -32,7 +33,7 @@
                         <div class="o_dcasa_vg_tarjeta">
                             <h5 class="o_dcasa_vg_titulo"><span class="o_dcasa_vg_paso">2</span> Productos</h5>
                             <field name="linea_ids" nolabel="1">
-                                <list editable="bottom">
+                                <list editable="bottom" decoration-warning="aviso">
                                     <field name="currency_id" column_invisible="1"/>
                                     <field name="product_id" options="{'no_create': True}"/>
                                     <field name="variante" optional="show"/>
@@ -40,9 +41,13 @@
                                     <field name="disponible" optional="hide"/>
                                     <field name="precio" optional="show"/>
                                     <field name="importe"/>
-                                    <field name="aviso" optional="show" decoration-warning="1"/>
+                                    <field name="aviso" optional="hide" decoration-warning="1"/>
                                 </list>
                             </field>
+                            <div class="alert alert-warning mt-2 mb-0" role="alert" invisible="not hay_avisos_lineas"
+                                 name="aviso_existencias">
+                                <field name="avisos_lineas" readonly="1" nolabel="1"/>
+                            </div>
                         </div>
                         <div class="o_dcasa_vg_tarjeta">
                             <h5 class="o_dcasa_vg_titulo"><span class="o_dcasa_vg_paso">3</span> Entrega</h5>

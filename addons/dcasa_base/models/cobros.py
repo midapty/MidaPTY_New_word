@@ -90,6 +90,24 @@ def monto(valor):
     return f'${float(valor or 0.0):,.2f}'
 
 
+def monto_tienda(env, valor, moneda=None):
+    """107.5 → «$ 107,50»: el formato de la tienda (idioma de la persona: coma decimal y miles con punto), el MISMO
+    que pintan las listas y los formularios del panel. ``monto()`` se queda para textos fijos en inglés (correos, chat)."""
+    from odoo.tools.misc import formatLang
+    return formatLang(env, float(valor or 0.0), currency_obj=moneda or env.company.currency_id)
+
+
+def cantidad_tienda(env, valor):
+    """10.0 → «10»; 2.5 → «2,5»: las unidades se dicen sin «.0» y con la coma de la tienda."""
+    from odoo.tools.misc import formatLang
+    valor = float(valor or 0.0)
+    if valor.is_integer():
+        return formatLang(env, valor, digits=0)
+    texto = formatLang(env, valor, digits=2)
+    coma = env['res.lang']._lang_get(env.lang or 'en_US').decimal_point
+    return texto.rstrip('0') if coma in texto else texto
+
+
 def exigir_cobro(env):
     """Lanza ``AccessError`` si quien está conectado no registra cobros de clientes (``sudo`` pasa)."""
     if not env.su and not env.user._dcasa_puede_cobrar():
