@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cobro_rapido_caja,cobro rapido caja,model_dcasa_cobro_rapido,dcasa_base.group_caja,1,1,1,1
+access_cobro_rapido_contador,cobro rapido contador,model_dcasa_cobro_rapido,account.group_account_user,1,1,1,1
+access_cobro_rapido_system,cobro rapido admin,model_dcasa_cobro_rapido,base.group_system,1,1,1,1
+access_venta_nueva_vendedora,venta nueva vendedora,model_dcasa_venta_nueva,sales_team.group_sale_salesman,1,1,1,1
+access_venta_nueva_caja,venta nueva caja,model_dcasa_venta_nueva,dcasa_base.group_caja,1,1,1,1
+access_venta_nueva_system,venta nueva admin,model_dcasa_venta_nueva,base.group_system,1,1,1,1
+access_venta_nueva_linea_vendedora,venta nueva linea vendedora,model_dcasa_venta_nueva_linea,sales_team.group_sale_salesman,1,1,1,1
+access_venta_nueva_linea_caja,venta nueva linea caja,model_dcasa_venta_nueva_linea,dcasa_base.group_caja,1,1,1,1
+access_venta_nueva_linea_system,venta nueva linea admin,model_dcasa_venta_nueva_linea,base.group_system,1,1,1,1
