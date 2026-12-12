@@ -92,7 +92,7 @@ class AbonoPago(PaymentPortal):
         })
         moneda = orden_sudo.currency_id
         esperado = orden_sudo._dcasa_monto_a_cobrar_ahora()
-        if not kwargs.get('amount'):
+        if kwargs.get('amount') is None:             # solo si no mandó monto; un 0 o un negativo se rechaza abajo
             kwargs['amount'] = esperado
         if moneda.compare_amounts(kwargs['amount'], esperado):
             raise ValidationError(_('El monto cambió. Actualiza la página.'))
