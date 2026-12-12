@@ -54,11 +54,11 @@ class TestFacturaManual(CorreoCase):
         self.assertNotIn('dcasa_correo_apagado', asistente.alerts or {})
         asistente.action_send_and_print()
         (correo,) = self.correos_de(factura)
-        self.assertIn("'X-Dcasa-Correo': 'factura'", correo.headers)
+        self.assertIn("'X-Tienda-Correo': 'factura'", correo.headers)
         self.assertIn('Escríbenos por WhatsApp', correo.body_html)
         # Tommalo (2026-11-24): no dice «factura», porque no es la fiscal de la DGI.
         self.assertIn('Tu comprobante de compra', correo.body_html)
-        self.assertNotIn('factura', correo.body_html.lower().split('<body', 1)[-1].replace('x-dcasa-correo', ''))
+        self.assertNotIn('factura', correo.body_html.lower().split('<body', 1)[-1].replace('x-tienda-correo', ''))
         self.assertEqual(correo.subject, f'Tu comprobante de compra {factura.name} de {factura.company_id.name}')
         self.assertFalse(factura.access_token, 'Sin access_token: el enlace no da acceso a nadie')
 
@@ -79,7 +79,7 @@ class TestFacturaManual(CorreoCase):
         self.assertIn('(anterior ', viejo.name)
         ultimo = self.correos_de(factura)[-1]
         self.assertEqual(ultimo.attachment_ids.mapped('name'), [nuevo.name], 'Solo el PDF nuevo va en el correo')
-        self.assertIn("'X-Dcasa-Correo': 'abono'", ultimo.headers)
+        self.assertIn("'X-Tienda-Correo': 'abono'", ultimo.headers)
 
 
 @tagged('post_install', '-at_install')
@@ -126,7 +126,7 @@ class TestCotizacionManual(CorreoCase):
             asistente = self.env['mail.compose.message'].with_user(self.vendedora).with_context(contexto).create({})
             asistente.action_send_mail()
         (correo,) = self.correos_de(orden)
-        self.assertIn("'X-Dcasa-Correo': 'cotizacion'", correo.headers)
+        self.assertIn("'X-Tienda-Correo': 'cotizacion'", correo.headers)
         self.assertIn('Tu cotización', correo.body_html)
         self.assertIn(f'te enviamos la cotización <strong>{orden.name}</strong>', correo.body_html)
         self.assertEqual(correo.recipient_ids, self.ana)
@@ -217,7 +217,7 @@ class TestPanelCorreo(CorreoCase):
         (adjunto,) = envio.message_id.attachment_ids
         self.assertTrue(adjunto.raw.startswith(b'%PDF'))
         (correo,) = self.correos_de(orden)
-        self.assertIn("'X-Dcasa-Correo': 'cotizacion'", correo.headers)
+        self.assertIn("'X-Tienda-Correo': 'cotizacion'", correo.headers)
         self.assertTrue(orden.message_ids.filtered(lambda m: 'Enviada por correo por' in (m.body or '')))
         self.assertTrue(orden.opportunity_id, 'Queda ligada a la oportunidad, como al mandarla por el chat')
         self.assertEqual(orden.opportunity_id.stage_id, self.env.ref('crm.stage_lead3'), 'enviada → «Propuesta»')

@@ -38,9 +38,9 @@ export function normalizar(texto) {
         .toLowerCase();
 }
 
-/** ¿Lo que llegó parece la dirección de un QR de documento (…/dcasa/doc/…)? Va directo al servidor. */
+/** ¿Lo que llegó parece la dirección de un QR de documento (…/doc/…, o la ruta vieja …/doc/…)? Va directo al servidor. */
 export function pareceQr(texto) {
-    return /dcasa[^0-9a-z]{1,2}doc[^0-9a-z]/i.test(texto || "");
+    return /(?<![0-9a-z])(?:dcasa[^0-9a-z]{1,2})?doc[^0-9a-z]{1,2}[a-z]{3}[^0-9a-z]/i.test(texto || "");
 }
 
 export function cifra(numero) {

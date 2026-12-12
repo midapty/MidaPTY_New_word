@@ -264,22 +264,25 @@ class DcasaSocioAtencion(models.AbstractModel):
             resultado = {'canal': canal, 'correo': correo, 'minutos': R.MINUTOS_ENLACE_PIN}
             rastro = self.env._(
                 '%(quien)s le mandó a su correo (%(correo)s) un enlace para elegir su PIN. Vale %(minutos)s minutos y '
-                'sirve una sola vez.', quien=quien, correo=correo, minutos=R.MINUTOS_ENLACE_PIN)
+                'sirve una sola vez.', quien=quien, correo=correo, minutos=R.MINUTOS_ENLACE_PIN,
+                tienda=self.env.company.name)
         elif canal == 'whatsapp':
             ficha._dcasa_tienda_toma_el_acceso()
             url = ficha._dcasa_acceso_url(ficha._dcasa_acceso_crear('enlace', quien))
             nombre = ficha._dcasa_primer_nombre()
             texto = self.env._(
-                "%(saludo)s, te escribimos de Tommalo. Con este enlace eliges tu PIN para ver tus puntos y tus "
+                "%(saludo)s, te escribimos de %(tienda)s. Con este enlace eliges tu PIN para ver tus puntos y tus "
                 "compras en Mi cuenta: %(url)s\nVale %(minutos)s minutos y sirve una sola vez. Tu PIN lo eliges tú: "
                 "no lo compartas con nadie.",
-                saludo=f'Hola {nombre}' if nombre else 'Hola', url=url, minutos=R.MINUTOS_ENLACE_PIN)
+                saludo=f'Hola {nombre}' if nombre else 'Hola', url=url, minutos=R.MINUTOS_ENLACE_PIN,
+                tienda=self.env.company.name)
             resultado = {'canal': canal, 'url': whatsapp.enlace(f'507{ficha.dcasa_celular}', texto),
                          'minutos': R.MINUTOS_ENLACE_PIN}
             rastro = self.env._(
                 '%(quien)s preparó un WhatsApp al %(celular)s con un enlace para elegir su PIN. Vale %(minutos)s '
                 'minutos y sirve una sola vez.',
-                quien=quien, celular=R.celular_fmt(ficha.dcasa_celular), minutos=R.MINUTOS_ENLACE_PIN)
+                quien=quien, celular=R.celular_fmt(ficha.dcasa_celular), minutos=R.MINUTOS_ENLACE_PIN,
+                tienda=self.env.company.name)
         else:
             ficha._dcasa_tienda_toma_el_acceso()
             codigo = ficha._dcasa_acceso_crear('codigo', quien)

@@ -175,7 +175,7 @@ class TestMiCuentaAtaques(MiCuentaComun, HttpCase):
         for _intento in range(2):
             respuesta = self.post('/socios/registro', nombre='Intrusa', apellido='Vecina', celular='6100-4004',
                                   pin='739164', pin2='739164', acepta='on')
-            self.assertIn('Ese celular ya está en D', respuesta.text)
+            self.assertIn('Ese celular ya está registrado', respuesta.text)
             self.assertIn('Pasa por la tienda', respuesta.text, 'Le dice qué hacer (antes: un callejón sin salida)')
             self.assertNotIn('CLIENTA A ABONOS', respuesta.text, 'Sin decir de quién es el celular')
             self.assertNotIn('Ya eres socio', respuesta.text)

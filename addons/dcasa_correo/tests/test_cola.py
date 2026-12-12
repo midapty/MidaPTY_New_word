@@ -35,7 +35,7 @@ class TestCola(CorreoCase):
         self.assertEqual(adjunto.name, factura._get_invoice_report_filename())
         (correo,) = self.correos_de(factura)
         self.assertEqual(correo.recipient_ids, self.ana)
-        self.assertIn("'X-Dcasa-Correo': 'factura'", correo.headers)
+        self.assertIn("'X-Tienda-Correo': 'factura'", correo.headers)
         self.assertIn('dcasa_base/static/img/logo_correo.png', correo.body_html)
         self.assertIn('Escríbenos por WhatsApp', correo.body_html)
         self.assertIn('¡Tu compra está pagada!', correo.body_html)

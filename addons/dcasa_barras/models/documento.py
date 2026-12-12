@@ -1,6 +1,6 @@
 """El QR de la nota de entrega abre la entrega en el panel de Bodega (decisión de la dueña, 2026-10-22).
 
-Con la cámara normal del teléfono (``/dcasa/doc/ENT/…`` redirige a ``/odoo/bodega/<id>``) y desde el Escáner: para
+Con la cámara normal del teléfono (``/doc/ENT/…`` redirige a ``/odoo/bodega/<id>``) y desde el Escáner: para
 quien usa Inventario y si es una salida a un cliente (pendiente o ya hecha: la hecha se ve sin poder validarla). Quien
 no usa Inventario, o una recepción, siguen abriendo el formulario de Odoo como siempre. El permiso de ver el documento
 ya lo comprobó ``dcasa.documento`` antes de llegar aquí; el panel vuelve a exigir Inventario y que haya pago o abono.

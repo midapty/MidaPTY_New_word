@@ -1,4 +1,4 @@
-"""``/dcasa/doc/<TIPO>/<REFERENCIA>``: lo que abre el código QR de uso interno de un documento.
+"""``/doc/<TIPO>/<REFERENCIA>``: lo que abre el código QR de uso interno de un documento.
 
 * Sin sesión: manda a la pantalla de entrada y, al entrar, vuelve aquí (lo hace Odoo con ``auth='user'``).
 * Con sesión y permiso de leerlo: redirige al formulario del documento.
@@ -15,7 +15,7 @@ from ..models.documento_abrir import OK, SIN_PERMISO
 
 class DocumentoController(http.Controller):
 
-    @http.route('/dcasa/doc/<string:tipo>/<path:referencia>', type='http', auth='user', methods=['GET'],
+    @http.route('/doc/<string:tipo>/<path:referencia>', type='http', auth='user', methods=['GET'],
                 readonly=True)
     def abrir(self, tipo, referencia, **_kw):
         documentos = request.env['dcasa.documento']
@@ -32,3 +32,14 @@ class DocumentoController(http.Controller):
             'mensaje': documentos._dcasa_mensaje_documento(estado, (tipo or '').upper()),
         }, headers={'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex'}, status=403 if sin_permiso else 404)
 
+
+    @http.route('/dcasa/doc/<string:tipo>/<path:referencia>', type='http', auth='public', methods=['GET'],
+                readonly=True)
+    def abrir_ruta_vieja(self, tipo, referencia, **_kw):
+        """Los QR impresos con la ruta de antes: se mandan a ``/doc/…`` (ahí se pide la sesión y el permiso)."""
+        nueva = f'/doc/{tipo}/{referencia}'
+        if request.httprequest.query_string:
+            nueva += '?' + request.httprequest.query_string.decode('utf8', 'replace')
+        respuesta = request.redirect(nueva, code=301)
+        respuesta.headers['Cache-Control'] = 'no-store'
+        return respuesta

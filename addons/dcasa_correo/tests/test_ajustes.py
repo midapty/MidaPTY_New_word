@@ -191,7 +191,7 @@ class TestRemitenteDeTommalo(CorreoCase):
         mensaje = EmailMessage()
         mensaje['Subject'] = 'Prueba'
         mensaje['To'] = 'admin.correo@example.com'
-        mensaje['X-Dcasa-Clase'] = 'prueba'   # la prueba al equipo sí podría salir: solo la frena el remitente
+        mensaje['X-Tienda-Clase'] = 'prueba'   # la prueba al equipo sí podría salir: solo la frena el remitente
         mensaje.set_content('Hola')
         with self.assertRaises(RuntimeError) as error:
             sesion.send_message(mensaje, smtp_to_list=['admin.correo@example.com'])

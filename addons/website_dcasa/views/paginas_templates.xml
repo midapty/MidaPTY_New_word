@@ -49,7 +49,7 @@
         </xpath>
         <xpath expr="//div[hasclass('offset-lg-1')]" position="replace">
             <div class="col-lg-4 offset-lg-1 mt-4 mt-lg-0">
-                <h2 class="o_dcasa_kicker">Tommalo</h2>
+                <h2 class="o_dcasa_kicker" t-out="website.name"/>
                 <ul class="list-unstyled mb-0 o_dcasa_contacto_datos">
                     <li><i class="fa fa-truck fa-fw me-2" aria-hidden="true"/>Venta 100% en línea con entrega a domicilio en Panamá</li>
                     <li><i class="fa fa-whatsapp fa-fw me-2" aria-hidden="true"/><a href="/whatsapp" target="_blank" rel="noopener nofollow">Escríbenos por WhatsApp</a></li>

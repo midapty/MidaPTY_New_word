@@ -7,7 +7,7 @@
  * numerada del rollo, se elige el producto y ese número queda como su código de barras. Todo lo que se lee o se guarda
  * lo comprueba el servidor (dcasa.barras); aquí no hay reglas de negocio, solo la pantalla.
  *
- * Si lo que se lee es el código QR de un documento (factura, cotización, compra o entrega: …/dcasa/doc/FAC/INV/2026/00001),
+ * Si lo que se lee es el código QR de un documento (factura, cotización, compra o entrega: …/doc/FAC/INV/2026/00001),
  * el servidor dice si quien escanea puede verlo y, si puede, esta pantalla abre el documento.
  */
 import { Component, onMounted, onWillStart, useEffect, useRef, useState } from "@odoo/owl";

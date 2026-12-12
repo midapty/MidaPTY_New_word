@@ -34,7 +34,7 @@ no se corta y la letra de la marca (Montserrat, TTF de dcasa_base).
   impresión sin guardar archivos y «Descargar» lo guarda. Al completar un pago o registrar un abono, el asistente
   lo ofrece (se apaga en la empresa); en un abono la nota de entrega viene sin marcar. Todo lo demás sigue igual.
 * Facturación › Tablero: tarjetas «Facturas de clientes» y «Facturas de proveedores» con sus conteos.
-* Código QR de uso interno (/dcasa/doc/…): el pedido de compra lo lleva siempre; la factura, la nota de crédito, la
+* Código QR de uso interno (/doc/…): el pedido de compra lo lleva siempre; la factura, la nota de crédito, la
   cotización y la nota de entrega solo si la empresa enciende «Mostrar el código QR…» (apagado, salen exactamente
   como siempre). El equipo lo escanea y se abre ese documento en el sistema, si tiene permiso para verlo.
 * «Mostrar el código público de los productos…» (apagado de fábrica): la columna «Código» de la factura, la cotización

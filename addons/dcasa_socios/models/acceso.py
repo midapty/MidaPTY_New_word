@@ -282,7 +282,7 @@ class ResPartner(models.Model):
                 return False
             with self.env.cr.savepoint():
                 ficha._dcasa_encolar_correo(
-                    self.env._("Cambió el acceso a tu cuenta de Tommalo"), 'dcasa_socios.correo_aviso_acceso', {},
+                    self.env._("Cambió el acceso a tu cuenta de %s", self.env.company.name), 'dcasa_socios.correo_aviso_acceso', {},
                     CLASE_ACCESO)
             return True
         except Exception:  # noqa: BLE001 — un aviso que no sale no puede frenar el acceso que ya se dio
@@ -324,7 +324,7 @@ class ResPartner(models.Model):
             raise UserError(self.env._('Ahora no están saliendo los correos a clientes.'))
         token = ficha._dcasa_acceso_crear('enlace', origen, ahora)
         return ficha._dcasa_encolar_correo(
-            self.env._("Elige tu PIN de Tommalo"), 'dcasa_socios.correo_pin',
+            self.env._("Elige tu PIN de %s", self.env.company.name), 'dcasa_socios.correo_pin',
             {'url': ficha._dcasa_acceso_url(token), 'minutos': R.MINUTOS_ENLACE_PIN,
              'de_la_tienda': origen != ORIGEN_CLIENTE}, CLASE_ACCESO)
 

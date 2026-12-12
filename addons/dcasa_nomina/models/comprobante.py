@@ -4,7 +4,7 @@
 * El correo solo se manda de una planilla **confirmada o pagada** y respeta el interruptor de los correos de Tommalo
   (``dcasa_correo``: sin clave de Resend, apagado, en staging o en un servidor que no dice que es producción, no sale
   nada y la pantalla dice por qué). Va a su correo personal (o, si no tiene, al de trabajo) con la cabecera
-  ``X-Dcasa-Correo: nomina``: la política de ``dcasa_correo`` lo deja salir solo con el interruptor encendido.
+  ``X-Tienda-Correo: nomina``: la política de ``dcasa_correo`` lo deja salir solo con el interruptor encendido.
 * Quien no tiene correo bien escrito en su ficha queda en la lista del aviso: el comprobante se imprime.
 """
 from markupsafe import Markup, escape
@@ -98,7 +98,7 @@ class DcasaNominaLinea(models.Model):
                 'body_html': linea._cuerpo_correo_comprobante(),
                 'email_to': destino,
                 'email_from': remitente,
-                'headers': repr({'X-Dcasa-Correo': 'nomina'}),
+                'headers': repr({'X-Tienda-Correo': 'nomina'}),
                 'attachment_ids': [(4, adjunto.id)],
                 'auto_delete': True,
             })

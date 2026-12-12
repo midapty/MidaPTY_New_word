@@ -139,7 +139,7 @@ nada se paga por afiliar…) son **invariantes del código**: se quedan. Están 
 | Meta de ventas y % del bono | `addons/dcasa_nomina/data/meta_ventas_data.xml` | Los suyos, o quitar el registro |
 | Tasas legales de la planilla de Panamá | `addons/dcasa_nomina/data/nomina_data.xml` (el propio archivo dice que no se verificaron contra la Gaceta Oficial) | Las valida quien lleve la contabilidad |
 | Formas de cobro que se crean al instalar (Efectivo, Yappy, Tarjeta) | `addons/dcasa_base/__init__.py:12-16` | Las suyas |
-| Financieras como forma de pago (Tafi, Crediviva) | `addons/dcasa_base/__init__.py:21-24` | Son de D'CASA: quitarlas de la lista o archivarlas en Odoo después de instalar |
+| Financieras como forma de pago | `addons/dcasa_base/__init__.py` (`DIARIOS_FINANCIAMIENTO`, vacía de fábrica) | Agregar solo las que el negocio use |
 | Tope de descuento de la Vendedora | *Ajustes de Ventas* | Lo decide la gerencia |
 | Regla «todo precio termina en .99» de los pedidos del proveedor | `addons/dcasa_catalogo/reglas.py` (`precio_terminado_en_99`), usada por `scripts/importar_catalogo.py` | Solo si el negocio la quiere |
 

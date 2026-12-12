@@ -1,4 +1,4 @@
-"""El Escáner y el código QR de uso interno de un documento (``…/dcasa/doc/<TIPO>/<REFERENCIA>``).
+"""El Escáner y el código QR de uso interno de un documento (``…/doc/<TIPO>/<REFERENCIA>``).
 
 Escaneado (lector o cámara), el QR de una factura, cotización, pedido de compra o entrega abre ESE documento, si quien
 escanea puede verlo. Todo lo que no es un documento se escanea como siempre.
@@ -45,7 +45,7 @@ class TestEscanerDocumentos(BarrasCommon):
         return accion['res_id']
 
     def leer(self, tipo, registro, usuario=None):
-        return self.como(usuario or self.equipo).buscar(f'{BASE}/dcasa/doc/{tipo}/{registro.name}')
+        return self.como(usuario or self.equipo).buscar(f'{BASE}/doc/{tipo}/{registro.name}')
 
     # --- Abre el documento ------------------------------------------------------------------------
 
@@ -74,7 +74,7 @@ class TestEscanerDocumentos(BarrasCommon):
     def test_una_direccion_larga_no_se_recorta(self):
         """Los códigos de producto se recortan a 64 caracteres; la dirección de un documento, no."""
         base = 'https://un-dominio-bastante-largo-del-erp.dcasa-panama.example.workers.dev'
-        texto = f'{base}/dcasa/doc/COT/{self.pedido.name}'
+        texto = f'{base}/doc/COT/{self.pedido.name}'
         self.assertGreater(len(texto), 64)
         r = self.como(self.equipo).buscar(texto)
         self.assertEqual((r['resultado'], r['documento']['accion']['res_id']), ('documento', self.pedido.id))
@@ -82,8 +82,8 @@ class TestEscanerDocumentos(BarrasCommon):
     def test_como_la_escriba_el_lector(self):
         """Con salto de línea al final, en minúsculas o solo la ruta: el mismo documento."""
         nombre = self.entrega.name
-        for texto in (f'{BASE}/dcasa/doc/ENT/{nombre}\r\n', f'{BASE}/dcasa/doc/ent/{nombre.lower()}',
-                      f'/dcasa/doc/ENT/{nombre}', f'{BASE}/dcasa/doc/ENT/{nombre}?x=1'):
+        for texto in (f'{BASE}/doc/ENT/{nombre}\r\n', f'{BASE}/doc/ent/{nombre.lower()}',
+                      f'/doc/ENT/{nombre}', f'{BASE}/doc/ENT/{nombre}?x=1'):
             r = self.como(self.equipo).buscar(texto)
             self.assertEqual((r['resultado'], self.abierto(r['documento']['accion'])), ('documento', self.entrega.id),
                              texto)
@@ -117,21 +117,21 @@ class TestEscanerDocumentos(BarrasCommon):
     def test_sin_permiso_tampoco_se_puede_averiguar_si_existe(self):
         """Quien no puede leer facturas recibe lo mismo con un número que existe y con uno que no."""
         existe = self.leer('FAC', self.factura, self.vendedora)['documento']
-        no_existe = self.como(self.vendedora).buscar(f'{BASE}/dcasa/doc/FAC/INV/2099/99999')['documento']
+        no_existe = self.como(self.vendedora).buscar(f'{BASE}/doc/FAC/INV/2099/99999')['documento']
         self.assertEqual((existe['estado'], existe['mensaje']), (no_existe['estado'], no_existe['mensaje']))
         self.assertEqual(existe['estado'], 'sin_permiso')
 
     def test_un_documento_que_no_existe_avisa(self):
         for tipo, referencia in (('FAC', 'INV/2099/99999'), ('COT', 'S99999'), ('COM', 'P99999'),
                                  ('ENT', 'WH/OUT/99999')):
-            r = self.como(self.equipo).buscar(f'{BASE}/dcasa/doc/{tipo}/{referencia}')
+            r = self.como(self.equipo).buscar(f'{BASE}/doc/{tipo}/{referencia}')
             self.assertEqual(r['resultado'], 'documento_no_existe', tipo)
             self.assertIn('No encontramos ese documento', r['documento']['mensaje'])
             self.assertNotIn('accion', r['documento'])
 
     def test_quien_no_usa_inventario_sigue_sin_poder_usar_el_escaner(self):
         with self.assertRaises(AccessError):
-            self.como(self.sin_inventario).buscar(f'{BASE}/dcasa/doc/COT/{self.pedido.name}')
+            self.como(self.sin_inventario).buscar(f'{BASE}/doc/COT/{self.pedido.name}')
 
     # --- Lo demás se escanea como siempre --------------------------------------------------------------
 
@@ -146,7 +146,7 @@ class TestEscanerDocumentos(BarrasCommon):
         self.assertEqual(self.Barras.buscar('NO-EXISTE-999')['resultado'], 'no_encontrado')
 
     def test_una_direccion_parecida_que_no_es_de_documento_se_busca_como_codigo(self):
-        for texto in (f'{BASE}/dcasa/doc/XXX/S00001', f'{BASE}/dcasa/doc/', f'{BASE}/otra/cosa/COT/S00001'):
+        for texto in (f'{BASE}/doc/XXX/S00001', f'{BASE}/doc/', f'{BASE}/otra/cosa/COT/S00001'):
             self.assertEqual(self.Barras.buscar(texto)['resultado'], 'no_encontrado', texto)
 
     # --- Asignar etiquetas: el QR de un documento no es una etiqueta ----------------------------------------
@@ -156,9 +156,9 @@ class TestEscanerDocumentos(BarrasCommon):
         with self.assertUserError('código QR de un documento'):
             gerencia.etiqueta('httpsÑ--x.co-dcasa-doc-COT-S00001')   # con los símbolos cambiados por el lector
         with self.assertUserError('código QR de un documento'):
-            gerencia.etiqueta(f'{BASE}/dcasa/doc/COT/{self.pedido.name}')
+            gerencia.etiqueta(f'{BASE}/doc/COT/{self.pedido.name}')
         with self.assertUserError('código QR de un documento'):
-            gerencia.asignar_etiqueta(f'{BASE}/dcasa/doc/COT/{self.pedido.name}', self.lampara.id)
+            gerencia.asignar_etiqueta(f'{BASE}/doc/COT/{self.pedido.name}', self.lampara.id)
         self.assertFalse(self.lampara.barcode)
         with self.assertRaises(UserError):
             gerencia.etiqueta('DC9999 con espacio')

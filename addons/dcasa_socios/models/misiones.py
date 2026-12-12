@@ -529,7 +529,7 @@ class ResPartner(models.Model):
         url = ficha._dcasa_correo_enlace(base_url, ahora)
         # Con el marco de la marca, como los demás correos de Socios (models/correo_marca.py).
         return ficha._dcasa_encolar_correo(
-            self.env._("Confirma tu correo en Tommalo"), 'dcasa_socios.correo_verificar',
+            self.env._("Confirma tu correo en %s", self.env.company.name), 'dcasa_socios.correo_verificar',
             {'url': url, 'horas': R.HORAS_ENLACE_CORREO}, CLASE_CORREO)
 
     @api.model

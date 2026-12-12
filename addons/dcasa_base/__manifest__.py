@@ -12,7 +12,7 @@ Módulo raíz del ERP de Tommalo.
   efímero y no tiene disco persistente.
 * Odoo al grano para la tienda: en español y hora de Panamá, precios sin ITBMS
   (el 7 % se suma), descuentos y tamaños visibles, cobros en Efectivo, Yappy y Tarjeta,
-  y las financieras Tafi y Crediviva, menú «Hoy» (ventas y cobros del día) y sin menús que no se usan.
+  menú «Hoy» (ventas y cobros del día) y sin menús que no se usan.
 * Interfaz con la marca: la marca de Tommalo (colores PENDIENTES) en vez del morado de Odoo, letra Inter y
   cantidades enteras (se venden camas, no cuartos de cama).
 * Roles de la tienda «Tommalo / Vendedora» (ve solo lo suyo), «Tommalo / Caja»

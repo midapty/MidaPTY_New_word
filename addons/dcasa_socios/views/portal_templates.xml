@@ -10,7 +10,7 @@
             <div t-if="dcasa_socio" class="col-12 order-0">
                 <div class="o_dcasa_portal_socio">
                     <div class="o_dcasa_portal_socio_texto">
-                        <p class="o_dcasa_kicker mb-1">Socios Tommalo</p>
+                        <p class="o_dcasa_kicker mb-1">Socios <t t-out="website.name"/></p>
                         <t t-if="dcasa_socio['es_socio']">
                             <div class="o_dcasa_portal_socio_saldo"><span t-out="dcasa_socio['saldo_fmt']"/> <small>puntos</small></div>
                             <p class="mb-0">

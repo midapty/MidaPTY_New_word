@@ -1,4 +1,4 @@
-"""``/dcasa/doc/<TIPO>/<REFERENCIA>``: lo que abre el QR de uso interno (con la cámara del teléfono).
+"""``/doc/<TIPO>/<REFERENCIA>``: lo que abre el QR de uso interno (con la cámara del teléfono).
 
 Se comprueba de punta a punta con HTTP de verdad: con sesión y permiso redirige al documento; sin sesión manda a la
 pantalla de entrada y vuelve; sin permiso o si no existe, un aviso claro (403 / 404) que no revela NADA del documento.
@@ -42,7 +42,7 @@ class TestDocumentoRuta(DocumentosDePrueba, HttpCase):
 
     def ir(self, tipo, referencia, **kw):
         kw.setdefault('allow_redirects', False)
-        return self.url_open(f'/dcasa/doc/{tipo}/{referencia}', **kw)
+        return self.url_open(f'/doc/{tipo}/{referencia}', **kw)
 
     def assertNoRevelaNada(self, respuesta, con_numeros=True):
         """Ni el cliente, ni el proveedor, ni los importes, ni los números del documento salen en el aviso."""
@@ -105,7 +105,7 @@ class TestDocumentoRuta(DocumentosDePrueba, HttpCase):
     # --- Sin sesión: login y vuelve --------------------------------------------------------------------------
 
     def test_sin_sesion_manda_al_login_y_vuelve(self):
-        ruta = f'/dcasa/doc/FAC/{self.factura.name}'
+        ruta = f'/doc/FAC/{self.factura.name}'
         respuesta = self.url_open(ruta, allow_redirects=False)
         self.assertIn(respuesta.status_code, (302, 303))
         destino = urlsplit(respuesta.headers['Location'])
@@ -120,8 +120,16 @@ class TestDocumentoRuta(DocumentosDePrueba, HttpCase):
         self.assertEqual(urlsplit(entrada.url).path,
                          f'/odoo/action-{self.env.ref(ACCIONES["FAC"]).id}/{self.factura.id}')
 
+    def test_la_ruta_vieja_del_qr_impreso_redirige_a_la_nueva(self):
+        """Los QR impresos con ``/dcasa/doc/…`` siguen sirviendo: sin pedir nada, mandan a ``/doc/…``."""
+        respuesta = self.url_open(f'/dcasa/doc/FAC/{self.factura.name}?x=1', allow_redirects=False)
+        self.assertEqual(respuesta.status_code, 301)
+        destino = urlsplit(respuesta.headers['Location'])
+        self.assertEqual(destino.path, f'/doc/FAC/{self.factura.name}')
+        self.assertEqual(destino.query, 'x=1')
+
     def test_sin_sesion_no_se_ve_nada_del_documento(self):
-        respuesta = self.url_open(f'/dcasa/doc/COT/{self.pedido.name}', allow_redirects=False)
+        respuesta = self.url_open(f'/doc/COT/{self.pedido.name}', allow_redirects=False)
         self.assertNoRevelaNada(respuesta, con_numeros=False)
 
     # --- Sin permiso -----------------------------------------------------------------------------------------
@@ -196,5 +204,5 @@ class TestDocumentoRuta(DocumentosDePrueba, HttpCase):
 
     def test_solo_se_pide_con_get(self):
         self.authenticate('qr_equipo', 'qr_equipo')
-        respuesta = self.url_open(f'/dcasa/doc/FAC/{self.factura.name}', data={'x': '1'}, allow_redirects=False)
+        respuesta = self.url_open(f'/doc/FAC/{self.factura.name}', data={'x': '1'}, allow_redirects=False)
         self.assertEqual(respuesta.status_code, 405)

@@ -109,7 +109,7 @@ class TestAppSocio(ConReglasDePrueba, HttpCase):
         sin_codigo = self.registrar()
         # Desde la auditoría del 2026-12-03 la respuesta es una sola para toda ficha que no se puede reclamar ahí
         # (no dice si tiene puntos, compras o PIN): pide el código de la factura o pasar por la tienda.
-        self.assertIn('Ese celular ya está en D', sin_codigo.text)
+        self.assertIn('Ese celular ya está registrado', sin_codigo.text)
         self.assertIn('código de socio que aparece en tu factura', sin_codigo.text)
         ficha.invalidate_recordset()
         self.assertFalse(ficha.dcasa_reclamada)
@@ -130,12 +130,12 @@ class TestAppSocio(ConReglasDePrueba, HttpCase):
         factura.action_post()
         self.assertEqual(ficha.dcasa_saldo, 0, 'Sin puntos: antes se reclamaba sin código')
         sin_codigo = self.registrar()
-        self.assertIn('Ese celular ya está en D', sin_codigo.text)
+        self.assertIn('Ese celular ya está registrado', sin_codigo.text)
         self.assertIn('código de socio', sin_codigo.text)
         ficha.invalidate_recordset()
         self.assertFalse(ficha.dcasa_reclamada)
         mal_codigo = self.registrar(codigo='DCA222222')
-        self.assertIn('Ese celular ya está en D', mal_codigo.text)
+        self.assertIn('Ese celular ya está registrado', mal_codigo.text)
         ficha.invalidate_recordset()
         self.assertFalse(ficha.dcasa_reclamada, 'Con un código que no es el suyo, tampoco')
         con_codigo = self.registrar(codigo=ficha.dcasa_socio_codigo.lower())

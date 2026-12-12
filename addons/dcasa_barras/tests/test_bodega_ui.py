@@ -160,11 +160,11 @@ class TestBodegaEnElNavegador(HttpCase, BodegaCommon):
         datos = {
             'envio': self.entrega_envio.name, 'retiro': self.entrega_retiro.name, 'flete': self.entrega_flete.name,
             'pedido_envio': self.pedido_envio.name,
-            'qr_envio': f'{self.base_url()}/dcasa/doc/ENT/{self.entrega_envio.name}',
+            'qr_envio': f'{self.base_url()}/doc/ENT/{self.entrega_envio.name}',
         }
         if getattr(self, 'entrega_sin_pago', None):
             datos.update(sin_pago=self.entrega_sin_pago.name,
-                         qr_sin_pago=f'{self.base_url()}/dcasa/doc/ENT/{self.entrega_sin_pago.name}')
+                         qr_sin_pago=f'{self.base_url()}/doc/ENT/{self.entrega_sin_pago.name}')
         return plantilla.replace('__AYUDAS__', AYUDAS).replace('__DATOS__', json.dumps(datos))
 
     def test_en_la_tablet_busca_abre_por_qr_marca_y_valida(self):
@@ -189,7 +189,7 @@ class TestBodegaEnElNavegador(HttpCase, BodegaCommon):
                                 login='bodega_trabajador', timeout=120)
 
     def test_el_qr_con_la_camara_del_telefono_abre_la_entrega_en_bodega(self):
-        """La cámara normal del teléfono abre /dcasa/doc/ENT/… y, para quien usa Inventario, llega al panel con esa
+        """La cámara normal del teléfono abre /doc/ENT/… y, para quien usa Inventario, llega al panel con esa
         entrega abierta (decisión de la dueña, 2026-10-22)."""
         codigo = """
         (async () => {
@@ -200,5 +200,5 @@ class TestBodegaEnElNavegador(HttpCase, BodegaCommon):
             console.log("test successful");
         })().catch((e) => console.error(e.message || e));
         """.replace('__AYUDAS__', AYUDAS).replace('__DATOS__', json.dumps({'retiro': self.entrega_retiro.name}))
-        self.browser_js(f'/dcasa/doc/ENT/{self.entrega_retiro.name}', codigo, ready='odoo.isReady',
+        self.browser_js(f'/doc/ENT/{self.entrega_retiro.name}', codigo, ready='odoo.isReady',
                         login='bodega_trabajador', timeout=120)

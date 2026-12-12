@@ -98,7 +98,7 @@ class TestRemitenteDeLasCampanas(ComunRemitente):
         # Cualquier otro correo (una factura, la bienvenida…) sigue saliendo del remitente de siempre.
         otro = self.env['mail.mail'].sudo().create({
             'subject': 'Factura ZZCM', 'body_html': '<p>Factura</p>', 'email_to': 'marketing.zzcm@example.com',
-            'headers': repr({'X-Dcasa-Correo': 'prueba'})})
+            'headers': repr({'X-Tienda-Correo': 'prueba'})})
         with self.correo_transaccional() as post:
             otro.send(raise_exception=True)
         self.assertEqual(post.call_args.kwargs['json']['from'], '"Tienda de Prueba" <ventas@tienda.example.com>')
@@ -129,7 +129,7 @@ class TestRemitenteDeLasCampanas(ComunRemitente):
         self.con_remitente()
         otro = self.env['mail.mail'].sudo().with_context(**{REM.MARCA_PRUEBA: REMITENTE}).create({
             'subject': 'Factura ZZCM', 'body_html': '<p>Factura</p>', 'email_to': 'marketing.zzcm@example.com',
-            'headers': repr({'X-Dcasa-Correo': 'prueba'})})
+            'headers': repr({'X-Tienda-Correo': 'prueba'})})
         with self.correo_transaccional() as post:
             otro.send(raise_exception=True)
         self.assertEqual(post.call_args.kwargs['json']['from'], '"Tienda de Prueba" <ventas@tienda.example.com>')

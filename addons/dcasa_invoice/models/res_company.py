@@ -24,9 +24,9 @@ BLOQUES_LEGALES = [
 # Los de D'CASA (muebles, colchones, flete, «el ITBMS se suma») quedan en migrations/19.0.2.5.0, que los reemplaza
 # si nadie los cambió.
 TEXTOS_INICIALES = {
-    'dcasa_factura_garantia': "PENDIENTE: garantía de Tommalo.",
-    'dcasa_factura_cambios': "PENDIENTE: cambios y devoluciones de Tommalo.",
-    'dcasa_factura_terminos': "PENDIENTE: términos de Tommalo.",
+    'dcasa_factura_garantia': "PENDIENTE: garantía de la tienda.",
+    'dcasa_factura_cambios': "PENDIENTE: cambios y devoluciones de la tienda.",
+    'dcasa_factura_terminos': "PENDIENTE: términos de la tienda.",
 }
 TEXTOS_PUESTOS = 'dcasa_invoice.textos_iniciales_puestos'
 

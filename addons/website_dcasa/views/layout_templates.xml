@@ -88,7 +88,7 @@
     <!-- Descripción para Google de la tienda (las categorías pueden tener la suya propia). -->
     <template id="products_meta_dcasa" inherit_id="website_sale.products" name="Tommalo: descripción de la tienda">
         <xpath expr="//t[@t-call='website.layout']" position="inside">
-            <t t-set="website_meta_description">Catálogo de Tommalo: belleza, hogar y salud. Venta en línea con entrega a domicilio en Panamá.</t>
+            <t t-set="website_meta_description">Catálogo de <t t-out="website.name"/>: belleza, hogar y salud. Venta en línea con entrega a domicilio en Panamá.</t>
             <!-- Sin categoría, Odoo titula la pestaña con el nombre de la vista («Products»). -->
             <t t-if="not category" t-set="additional_title">Catálogo</t>
         </xpath>
@@ -190,7 +190,7 @@
     <template id="socios_cabecera_dcasa" inherit_id="dcasa_socios.socios_layout" name="Tommalo: cabecera de socios">
         <!-- Título de pestaña distinto por página y la pastilla de vidrio encima de la cabecera. -->
         <xpath expr="//t[@t-set='additional_title']" position="replace">
-            <t t-set="additional_title" t-value="('%s · ' % titulo if titulo else '') + 'Socios Tommalo'"/>
+            <t t-set="additional_title" t-value="('%s · ' % titulo if titulo else '') + 'Socios ' + website.name"/>
             <t t-set="dcasa_header_overlay" t-value="True"/>
         </xpath>
         <xpath expr="//div[hasclass('o_dcasa_socios_head')]" position="replace">
@@ -198,7 +198,7 @@
                 <div class="o_dcasa_container o_dcasa_hero_inner">
                     <div class="o_dcasa_hero_texto" data-anim-entrada="">
                         <p class="o_dcasa_kicker o_dcasa_kicker_pildora">Programa de socios</p>
-                        <h1 class="o_dcasa_display mb-0" t-out="titulo or 'Socios Tommalo'"/>
+                        <h1 class="o_dcasa_display mb-0" t-out="titulo or ('Socios ' + website.name)"/>
                     </div>
                 </div>
             </section>
@@ -228,7 +228,7 @@
         <xpath expr="//div[hasclass('oe_website_login_container')]" position="before">
             <t t-set="dcasa_header_overlay" t-value="True"/>
             <t t-call="website_dcasa.cabecera_pagina">
-                <t t-set="cabecera_kicker">Tu cuenta Tommalo</t>
+                <t t-set="cabecera_kicker">Tu cuenta <t t-out="website.name"/></t>
                 <t t-set="cabecera_titulo">Mi cuenta</t>
             </t>
         </xpath>
@@ -266,7 +266,7 @@
          de Tommalo. -->
     <template id="footer_copyright_dcasa" inherit_id="website.footer_copyright_company_name" name="Tommalo: copyright">
         <xpath expr="//span[hasclass('o_footer_copyright_name')]" position="replace">
-            <span class="o_footer_copyright_name me-2 small">© <span translate="no">Tommalo</span>. Todos los derechos reservados.</span>
+            <span class="o_footer_copyright_name me-2 small">© <span translate="no" t-out="website.name"/>. Todos los derechos reservados.</span>
         </xpath>
     </template>
 
@@ -298,7 +298,7 @@
                     <div class="container">
                         <div class="o_dcasa_pie_rejilla">
                             <div class="o_dcasa_pie_marca">
-                                <p class="o_dcasa_pie_nombre" translate="no">Tommalo</p>
+                                <p class="o_dcasa_pie_nombre" translate="no" t-out="website.name"/>
                                 <p class="o_dcasa_pie_lema">Tienda en línea de belleza, hogar y salud.</p>
                                 <p class="o_dcasa_pie_cobertura">Venta 100% en línea con entrega a domicilio en Panamá.</p>
                             </div>

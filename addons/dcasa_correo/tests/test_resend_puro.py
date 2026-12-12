@@ -27,8 +27,8 @@ def mensaje(para='Ana <ana@example.com>', copia=None, adjunto=True, clase='factu
     if copia:
         msg['Cc'] = copia
     msg['References'] = '<1@dcasa> <2@dcasa>'
-    msg['X-Dcasa-Correo'] = clase
-    msg['X-Dcasa-Clase'] = clase
+    msg['X-Tienda-Correo'] = clase
+    msg['X-Tienda-Clase'] = clase
     msg['X-Odoo-Objects'] = 'account.move-7'
     msg['MIME-Version'] = '1.0'
     msg.add_alternative('Hola Ana', subtype='plain', charset='utf-8')
@@ -184,7 +184,7 @@ class TestSesionResend(BaseCase):
 
     def test_sin_clase_cuenta_como_correo_de_odoo(self):
         msg = mensaje()
-        del msg['X-Dcasa-Clase']
+        del msg['X-Tienda-Clase']
         with patch('requests.post') as post, self.assertRaisesRegex(RuntimeError, 'Correo automático de Odoo'):
             sesion().send_message(msg, 'x@y', ['ana@example.com'])
         post.assert_not_called()

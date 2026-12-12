@@ -109,7 +109,7 @@ class TestComprobante(NominaCommon):
             aviso = planilla.action_enviar_comprobantes()
         correo = self.env['mail.mail'].search([('email_to', '=', 'ana.prueba.nomina@example.com')])
         self.assertEqual(len(correo), 1)
-        self.assertEqual(ast.literal_eval(correo.headers)['X-Dcasa-Correo'], 'nomina')
+        self.assertEqual(ast.literal_eval(correo.headers)['X-Tienda-Correo'], 'nomina')
         self.assertEqual(correo.attachment_ids.mimetype, 'application/pdf')
         self.assertTrue(correo.attachment_ids.name.endswith('.pdf'))
         self.assertTrue(correo.attachment_ids.raw)

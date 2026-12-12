@@ -322,7 +322,7 @@ class DcasaCorreo(models.AbstractModel):
             email_layout_xmlid=LAYOUT,
             email_from=self._remitente_formateado(),
             author_id=company.partner_id.id,
-            mail_headers={'X-Dcasa-Correo': tipo},
+            mail_headers={'X-Tienda-Correo': tipo},
             notify_skip_followers=True,
         )
         return mensaje
@@ -446,7 +446,7 @@ class DcasaCorreo(models.AbstractModel):
             'body_html': cuerpo,
             'email_to': formataddr((usuario.name or '', destino)),
             'email_from': self._remitente_formateado(),
-            'headers': repr({'X-Dcasa-Correo': 'prueba'}),
+            'headers': repr({'X-Tienda-Correo': 'prueba'}),
             'model': 'res.users',
             'res_id': usuario.id,
             'auto_delete': True,

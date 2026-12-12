@@ -33,7 +33,7 @@ Dos acciones planificadas (``data/ir_cron_data.xml``), ambas el día 1 de madrug
   de ``dcasa.alerta.silencio_h`` horas.
 
 * ``_ajustar_crons_odoo`` (``data/crons_odoo.xml``, en cada instalación o actualización de
-  ``dcasa_base``): apaga o espacia las acciones planificadas de Odoo que no aplican a D'CASA
+  ``dcasa_base``): apaga o espacia las acciones planificadas de Odoo que no aplican a este negocio
   (``CRONS_ODOO``; motivos en docs/OPERACION.md). Idempotente: solo escribe lo que difiere
   y nunca toca los crons propios (``dcasa_*``).
 
@@ -72,7 +72,7 @@ PARAMETROS = {
     'dcasa.alerta.silencio_h': 24,
 }
 
-# Acciones planificadas de Odoo que no aplican a D'CASA: xmlid → valores que se fijan en cada
+# Acciones planificadas de Odoo que no aplican a este negocio: xmlid → valores que se fijan en cada
 # instalación/actualización de dcasa_base, si el cron existe (los módulos sobrantes se
 # desinstalan en el arranque). Motivos en docs/OPERACION.md → «Acciones planificadas de Odoo
 # que se apagan o espacian». Si la tienda activa la función (p. ej. crea un servidor de correo
@@ -82,7 +82,7 @@ CRONS_ODOO = {
     'mail.ir_cron_mail_gateway_action': {'active': False},
     # Manda estadísticas anónimas de la instalación a Odoo S.A. cada semana.
     'mail.ir_cron_module_update_notification': {'active': False},
-    # Asignación de iniciativas por reglas de equipo: D'CASA no usa reglas.
+    # Asignación de iniciativas por reglas de equipo: este negocio no usa reglas.
     'crm.ir_cron_crm_lead_assign': {'active': False},
     # Probabilidad predictiva de las iniciativas: con pocas iniciativas basta una vez por semana.
     'crm.website_crm_score_cron': {'interval_number': 1, 'interval_type': 'weeks'},
@@ -97,7 +97,7 @@ CRONS_ODOO = {
     # SMS y correo postal (IAP): servicios de pago que no se usan.
     'sms.ir_cron_sms_scheduler_action': {'active': False},
     'snailmail.snailmail_print': {'active': False},
-    # Correo de carrito abandonado: el CTA de D'CASA es WhatsApp y la opción está apagada en
+    # Correo de carrito abandonado: el CTA de la tienda es WhatsApp y la opción está apagada en
     # Ajustes del sitio (apagada, el cron no manda nada): basta revisarlo una vez al día.
     'website_sale.ir_cron_send_availability_email': {'interval_number': 1, 'interval_type': 'days'},
 }
@@ -382,7 +382,7 @@ class DcasaMantenimiento(models.AbstractModel):
                 resultado[xmlid] = 'ya estaba'
         ajustados = sorted(x for x, r in resultado.items() if r == 'ajustado')
         if ajustados:
-            _logger.info("Crons de Odoo ajustados para D'CASA: %s", ', '.join(ajustados))
+            _logger.info("Crons de Odoo ajustados: %s", ', '.join(ajustados))
         return resultado
 
     @api.model
