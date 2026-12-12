@@ -2164,4 +2164,6 @@ body.editor_enable .o_dcbt {
 // Compra en el celular: la burbuja del asistente no tapa el Total, «Aplicar» ni el botón fijo (auditoría móvil).
 @media (max-width: 767.98px) {
     body:has(.oe_cart, #o_dcasa_pago_resumen, .o_wsale_checkout, form[name="o_wsale_confirm_order"], .o_dcasa_pago) .o_dcbt_burbuja { display: none; }
+    // Ficha: la burbuja sube sobre la barra fija de «Agregar al carrito» (antes la tapaba: pasaba el 12-dic en la auditoría).
+    body:has(#product_detail) .o_dcbt_burbuja { bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px)); }
 }
