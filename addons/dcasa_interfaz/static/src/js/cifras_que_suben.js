@@ -49,10 +49,17 @@ export function curvaDeSubida(avance) {
 export function formatoTienda(opciones) {
     const base = new Intl.NumberFormat("en-US", opciones);
     return {
-        format: (valor) =>
-            base
-                .format(valor)
-                .replace(/[,.]/g, (c) => (c === "," ? localization.thousandsSep || "" : localization.decimalPoint || ".")),
+        format: (valor) => {
+            let miles = ",";
+            let decimal = ".";
+            try {
+                miles = localization.thousandsSep || "";
+                decimal = localization.decimalPoint || ".";
+            } catch {
+                // Las pruebas sueltas y las pantallas que arrancan antes que el idioma: queda el formato de siempre.
+            }
+            return base.format(valor).replace(/[,.]/g, (c) => (c === "," ? miles : decimal));
+        },
     };
 }
 
