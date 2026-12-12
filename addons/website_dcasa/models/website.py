@@ -111,6 +111,12 @@ class Website(models.Model):
              'Si está vacío se usa el teléfono de la empresa.',
     )
 
+    dcasa_zonas_entrega = fields.Text(
+        string='Zonas de entrega',
+        help='Escribe aquí dónde entregas, con tus palabras. Mientras esté vacío, el sitio no dice nada de zonas '
+             '(no se inventan).',
+    )
+
     # ------------------------------------------------------------------
     # WhatsApp
     # ------------------------------------------------------------------

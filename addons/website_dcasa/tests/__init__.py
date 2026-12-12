@@ -40,3 +40,4 @@ from . import test_analitica
 from . import test_analitica_navegador
 from . import test_nombre_del_sitio
 from . import test_rpc_dinero
+from . import test_pendientes_ocultos

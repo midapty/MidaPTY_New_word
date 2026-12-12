@@ -30,6 +30,7 @@ from datetime import timedelta
 from odoo import SUPERUSER_ID, api, fields, models
 from odoo.addons.payment import utils as payment_utils
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools.misc import format_amount
 
 _logger = logging.getLogger(__name__)
 
@@ -273,6 +274,14 @@ class SaleOrder(models.Model):
         self.ensure_one()
         return self.amount_total
 
+    def _dcasa_monto_txt(self, monto=None):
+        """Un monto escrito igual que en la tienda: «$ 31,03» (coma en los decimales, español de Panamá), nunca «$ 31.03».
+        Sin ``monto`` es lo que falta por cobrar. Lo usan la nota de entrega, la página del chofer y sus cobros."""
+        self.ensure_one()
+        orden = self.sudo()
+        monto = orden._dcasa_por_cobrar() if monto is None else monto
+        return format_amount(self.env(context=dict(self.env.context, lang='es_419')), monto, orden.currency_id)
+
     def _dcasa_cobrar_texto(self):
         """«Cobrar al entregar: $ 25.00» para la nota de entrega y la página del motorizado, o ``''`` si el pedido no es
         contra entrega (o no hay nada por cobrar)."""
@@ -280,9 +289,7 @@ class SaleOrder(models.Model):
         orden = self.sudo()
         if not orden.dcasa_contra_entrega or orden.state != 'sale' or not orden._dcasa_por_cobrar():
             return ''
-        monto = f'{orden._dcasa_por_cobrar():,.2f}'
-        simbolo = orden.currency_id.symbol or '$'
-        return self.env._('Cobrar al entregar: %(simbolo)s %(monto)s', simbolo=simbolo, monto=monto)
+        return self.env._('Cobrar al entregar: %(monto)s', monto=orden._dcasa_monto_txt())
 
     # --- ¿Aplica el pago contra entrega? ----------------------------------------------------------------------------
 

@@ -226,7 +226,7 @@
                             <i class="fa fa-map-marker" aria-hidden="true"/>
                             <div>
                                 <h3>Cobertura</h3>
-                                <p>Venta 100% en línea con entrega a domicilio en Panamá. PENDIENTE: zonas de entrega.</p>
+                                <p>Venta 100% en línea con entrega a domicilio en Panamá.<t t-if="website.dcasa_zonas_entrega"> <t t-out="website.dcasa_zonas_entrega"/></t></p>
                             </div>
                         </li>
                     </ul>
@@ -234,18 +234,17 @@
                 </div>
                 <div class="o_dcasa_cobertura_tarjetas" data-anim-cascada="">
                     <div class="o_dcasa_cobertura_tarjeta">
-                        <h3><span class="o_dcasa_icono_circulo" aria-hidden="true"><i class="fa fa-truck"/></span>Delivery</h3>
+                        <h3><span class="o_dcasa_icono_circulo" aria-hidden="true"><i class="fa fa-truck"/></span>Entrega a domicilio</h3>
                         <dl class="o_dcasa_cobertura_zonas">
-                            <div><dt>Zonas de entrega</dt><dd>PENDIENTE (lo decide <t t-out="website.name"/>)</dd></div>
+                            <div t-if="website.dcasa_zonas_entrega"><dt>Zonas de entrega</dt><dd t-out="website.dcasa_zonas_entrega"/></div>
                             <div><dt>Costo del envío</dt><dd>Se cotiza por WhatsApp</dd></div>
                         </dl>
                     </div>
                     <div class="o_dcasa_cobertura_tarjeta">
                         <h3><span class="o_dcasa_icono_circulo" aria-hidden="true"><i class="fa fa-comment-o"/></span>Cómo pedir</h3>
                         <p>Vendemos únicamente en línea. Elige en el catálogo y agrégalo al carrito. Al hacer tu
-                            pedido te escribimos por WhatsApp para coordinar el pago y el costo del delivery, que depende de
-                            tu zona. Si tu pedido va a domicilio, también puedes pagar al recibirlo (zonas, monto y cómo se entrega:
-                            PENDIENTE, lo decide <t t-out="website.name"/>). Si prefieres que te ayudemos a elegir, escríbenos por WhatsApp.</p>
+                            pedido te escribimos por WhatsApp para coordinar el pago y el costo de la entrega, que depende de
+                            tu zona. Si prefieres que te ayudemos a elegir, escríbenos por WhatsApp.</p>
                     </div>
                 </div>
             </div>
@@ -272,7 +271,7 @@
                     <div class="o_dcasa_container o_dcasa_visita_detalle_inner">
                         <div class="o_dcasa_visita_datos o_dcasa_cobertura_tarjeta">
                             <h2 class="o_dcasa_kicker" t-out="website.name"/>
-                            <p class="o_dcasa_visita_direccion">Venta 100% en línea con entrega a domicilio en Panamá. PENDIENTE: zonas de entrega.</p>
+                            <p class="o_dcasa_visita_direccion">Venta 100% en línea con entrega a domicilio en Panamá.<t t-if="website.dcasa_zonas_entrega"> <t t-out="website.dcasa_zonas_entrega"/></t></p>
                             <ul class="list-unstyled o_dcasa_visita_lista">
                                 <!-- El número abre WhatsApp (decisión de 2026-11-15): es el canal donde se atiende. Es el
                                      mismo número de todos los botones del sitio (Sitio web › Ajustes). -->
