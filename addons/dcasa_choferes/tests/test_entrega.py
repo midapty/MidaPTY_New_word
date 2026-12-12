@@ -40,6 +40,18 @@ class TestCuandoQuedaDisponible(ChoferesComun):
         self.assertFalse(self.entrega_de(self.entrega_sin), 'ni envío ni retiro: no se adivina')
         self.assertEqual(self.libro(self.entrega_de(self.entrega_envio)), [('ofrece', False, 'disponible', 'sistema')])
 
+    def test_una_salida_con_transportista_no_se_ofrece_a_los_choferes(self):
+        """Un contra entrega cobrado por el repartidor (Yappy o tarjeta, dcasa_cobro_entrega) pasa a «pagado» y no debe
+        ofrecerse a todos los choferes mientras la mercancía ya la lleva un transportista."""
+        transportista = self.env['dcasa.transportista'].create({'name': 'Repartidor Inventado', 'tipo': 'externo'})
+        self.entrega_envio.dcasa_transportista_id = transportista
+        self.sincronizar()
+        self.assertFalse(self.entrega_de(self.entrega_envio), 'ya la lleva un transportista: no se ofrece')
+        self.assertEqual(self.entrega_de(self.entrega_flete).estado, 'disponible', 'las demás siguen igual')
+        self.entrega_envio.dcasa_transportista_id = False
+        self.sincronizar()
+        self.assertEqual(self.entrega_de(self.entrega_envio).estado, 'disponible', 'sin transportista, sí')
+
     def test_un_abono_no_basta_y_al_completar_el_pago_aparece(self):
         pedido, salida = self.venta(self.cliente_envio, [(self.mesa, 1)], metodo=self.metodo_envio, pago=0.6)
         self.sincronizar()

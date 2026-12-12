@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Los estilos que se suman a los de dcasa_ubicacion.paginas_estilos (la misma marca: azul marino, dorado claro,
+         Poppins). Van con el nonce de la página (su CSP no deja estilos en línea sin él). -->
+    <template id="cobro_estilos" name="Cobro: estilos">
+        <style t-att-nonce="nonce"><![CDATA[
+            .cobrar-aqui { margin: 22px 0 0; padding: 16px; border: 2px solid var(--naranja); border-radius: 18px;
+                           background: #fff; }
+            .cobrar-titulo { margin: 0 0 4px; font-size: 1.15rem; font-weight: 700; }
+            .cobrar-aviso { margin: 12px 0 0; color: var(--gris); font-size: 15px; }
+            .cobro-monto { margin: 6px 0; font-size: 2.4rem; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+            .cobro-pedido { margin: 0; color: var(--gris); font-weight: 600; }
+            .cobro-resultado { margin: 18px 0 0; padding: 22px 18px; border-radius: 18px; text-align: center;
+                               border: 2px solid var(--control); background: #fff; }
+            .cobro-resultado h2 { margin: 6px 0 4px; font-size: 1.7rem; font-weight: 700; line-height: 1.2; }
+            .cobro-resultado p { margin: 4px 0 0; }
+            .cobro-resultado.bien { background: var(--salvia); border-color: var(--salvia); color: #fff; }
+            .cobro-resultado.mal { border-color: var(--naranja-fuerte); }
+            .cobro-resultado.espera { border-color: var(--naranja); }
+            .cobro-qr { display: block; width: 240px; height: 240px; margin: 14px auto 6px;
+                        image-rendering: pixelated; border: 1px solid var(--linea); border-radius: 14px; padding: 8px;
+                        background: #fff; }
+            .cobro-ayuda { color: var(--gris); font-size: 15px; text-align: center; margin: 4px 0 0; }
+            .cobro-quedan { font-weight: 700; color: var(--naranja-fuerte); }
+            .cobro-confirma { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0 0; font-weight: 600; }
+            .cobro-confirma input { width: 24px; height: 24px; margin-top: 2px; flex-shrink: 0; }
+            .cobro-aviso-js { min-height: 1.4em; margin: 10px 0 0; color: var(--naranja-fuerte); font-weight: 600; }
+            .cobro-aviso-js:empty { display: none; }
+            .cobro-yappy { margin: 14px 0 0; min-height: 56px; display: flex; justify-content: center; }
+            .cobro-yappy[aria-disabled="true"] { opacity: .4; pointer-events: none; }
+        ]]></style>
+    </template>
+
+    <!-- La cabeza y el encabezado de las pantallas del cobro. Variables: empresa, pedido, nonce. -->
+    <template id="cobro_cabeza" name="Cobro: cabeza">
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <meta name="robots" content="noindex, nofollow"/>
+        <meta name="referrer" content="no-referrer"/>
+        <meta name="theme-color" content="#FFFFFF"/>
+        <meta t-if="csrf" name="dcasa-csrf" t-att-content="csrf"/>
+        <t t-call="dcasa_ubicacion.paginas_estilos"/>
+        <t t-call="dcasa_cobro_entrega.cobro_estilos"/>
+    </template>
+
+    <!-- Pantalla 2 (Yappy): confirmar el celular y tocar el botón de Yappy. No lleva dirección ni teléfono del cliente:
+         la política de esta página deja entrar scripts de Yappy y de Google (docs/COBRO_ENTREGA.md). -->
+    <template id="cobro_yappy_pagina" name="Cobro: con Yappy">&lt;!DOCTYPE html&gt;
+<html lang="es">
+<head>
+    <t t-call="dcasa_cobro_entrega.cobro_cabeza"/>
+    <title>Cobrar con Yappy · <t t-esc="empresa"/></title>
+</head>
+<body>
+    <header class="cab"><div class="caja"><p class="marca" t-esc="empresa"/></div></header>
+    <main class="caja" id="o_cobro" data-modo="yappy" t-att-data-nuevo="nuevo" t-att-data-script="script_yappy"
+          t-att-data-token="token" t-att-data-volver="volver">
+        <h1 class="titulo">Cobrar con Yappy</h1>
+        <p class="cobro-pedido">Pedido <t t-esc="pedido"/></p>
+        <p class="cobro-monto" id="o_cobro_monto" t-esc="monto_txt"/>
+        <label class="etiqueta" for="o_cobro_celular">Celular de Yappy del cliente</label>
+        <input class="campo" id="o_cobro_celular" type="tel" inputmode="numeric" autocomplete="off"
+               maxlength="20" t-att-value="celular" placeholder="6123 4567"/>
+        <label class="cobro-confirma" for="o_cobro_confirma">
+            <input type="checkbox" id="o_cobro_confirma"/>
+            <span>Confirmé con el cliente que este es el celular de su app de Yappy.</span>
+        </label>
+        <p class="cobro-ayuda">Toca el botón de Yappy: al cliente le llega la solicitud a su app y la aprueba ahí.</p>
+        <div class="cobro-yappy" id="o_cobro_yappy" aria-disabled="true"></div>
+        <p class="cobro-aviso-js" id="o_cobro_aviso" role="status" aria-live="polite"></p>
+        <div id="o_cobro_resultado" hidden="hidden"></div>
+        <a class="boton contorno chico" id="o_cobro_volver" t-att-href="volver">Volver al pedido</a>
+    </main>
+    <script t-att-nonce="nonce" src="/dcasa_cobro_entrega/static/src/cobro.js"/>
+</body>
+</html>
+    </template>
+
+    <!-- Pantalla 2 (tarjeta): mostrar el monto y generar el código para que el cliente pague en SU celular. -->
+    <template id="cobro_tarjeta_pagina" name="Cobro: con tarjeta">&lt;!DOCTYPE html&gt;
+<html lang="es">
+<head>
+    <t t-call="dcasa_cobro_entrega.cobro_cabeza"/>
+    <title>Cobrar con tarjeta · <t t-esc="empresa"/></title>
+</head>
+<body>
+    <header class="cab"><div class="caja"><p class="marca" t-esc="empresa"/></div></header>
+    <main class="caja" id="o_cobro" data-modo="tarjeta" t-att-data-nuevo="nuevo" t-att-data-volver="volver">
+        <h1 class="titulo">Cobrar con tarjeta</h1>
+        <p class="cobro-pedido">Pedido <t t-esc="pedido"/></p>
+        <p class="cobro-monto" id="o_cobro_monto" t-esc="monto_txt"/>
+        <p class="cobro-ayuda">Te mostramos un código: el cliente lo escanea con su celular y paga en la página de la
+            tarjeta. Tú nunca ves ni tocas la tarjeta.</p>
+        <button type="button" class="boton" id="o_cobro_generar">Mostrar el código de cobro</button>
+        <p class="cobro-aviso-js" id="o_cobro_aviso" role="status" aria-live="polite"></p>
+        <a class="boton contorno chico" id="o_cobro_volver" t-att-href="volver">Volver al pedido</a>
+    </main>
+    <script t-att-nonce="nonce" src="/dcasa_cobro_entrega/static/src/cobro.js"/>
+</body>
+</html>
+    </template>
+
+    <!-- Pantalla 3: el estado del cobro (se actualiza sola). Variables: pantalla (lista blanca), codigo, qr, enlace,
+         abrir_aqui, puede_cancelar, estado_url, cancelar_url. -->
+    <template id="cobro_pagina" name="Cobro: estado">&lt;!DOCTYPE html&gt;
+<html lang="es">
+<head>
+    <t t-call="dcasa_cobro_entrega.cobro_cabeza"/>
+    <title>Cobro · <t t-esc="empresa"/></title>
+</head>
+<body>
+    <header class="cab"><div class="caja"><p class="marca" t-esc="empresa"/></div></header>
+    <main class="caja" id="o_cobro" data-modo="estado" t-att-data-estado="pantalla['estado']"
+          t-att-data-estado-url="estado_url" t-att-data-cancelar-url="cancelar_url" t-att-data-enlace="enlace"
+          t-att-data-volver="volver">
+        <h1 class="titulo">Cobro con <t t-esc="pantalla['metodo']"/></h1>
+        <p class="cobro-pedido">Pedido <t t-esc="pedido"/></p>
+        <p class="cobro-monto" id="o_cobro_monto" t-esc="pantalla['monto']"/>
+        <div t-att-class="'cobro-resultado ' + pantalla['tono']" id="o_cobro_resultado" role="status" aria-live="polite">
+            <h2 id="o_cobro_titulo"><t t-if="pantalla['estado'] == 'pagado' and pantalla['titulo'] == 'PAGADO'">✔ </t><t t-esc="pantalla['titulo']"/></h2>
+            <p id="o_cobro_detalle" t-esc="pantalla['detalle']"/>
+            <p t-if="pantalla['quedan']" class="cobro-quedan" id="o_cobro_quedan"
+               t-att-data-quedan="pantalla['quedan']"></p>
+        </div>
+        <t t-if="qr">
+            <img class="cobro-qr" id="o_cobro_qr" t-att-src="qr" width="240" height="240"
+                 alt="Código para que el cliente pague con su celular"/>
+            <p class="cobro-ayuda">Que el cliente escanee este código con la cámara de su celular y pague en la página
+                de la tarjeta.</p>
+            <div class="fila dos">
+                <button type="button" class="boton contorno chico" id="o_cobro_copiar">Copiar enlace</button>
+                <a t-if="abrir_aqui" class="boton contorno chico" id="o_cobro_abrir" t-att-href="abrir_aqui"
+                   rel="noopener noreferrer" target="_blank">Abrir aquí</a>
+            </div>
+        </t>
+        <p class="cobro-aviso-js" id="o_cobro_aviso" role="status" aria-live="polite"></p>
+        <t t-if="pantalla['estado'] in ('fallido', 'anulado')">
+            <a class="boton" id="o_cobro_otra_vez" t-att-href="volver">Intentar otra vez o cobrar de otra forma</a>
+        </t>
+        <t t-if="pantalla['estado'] == 'pagado'">
+            <a class="boton" id="o_cobro_volver" t-att-href="volver">Volver al pedido</a>
+        </t>
+        <button t-if="puede_cancelar" type="button" class="boton contorno chico" id="o_cobro_cancelar">Cancelar el cobro</button>
+        <p t-if="puede_cancelar" class="cobro-ayuda">Si el cliente ya te pagó en efectivo, toca «Cancelar el cobro». Si
+            alcanza a pagar con la tarjeta, ese dinero queda para que lo revise Caja.</p>
+    </main>
+    <script t-att-nonce="nonce" src="/dcasa_cobro_entrega/static/src/cobro.js"/>
+</body>
+</html>
+    </template>
+
+    <!-- Lo que ve el CLIENTE al volver de la página de pago de la tarjeta, en su celular: nada de pedidos ni montos. -->
+    <template id="cobro_gracias_pagina" name="Cobro: gracias (cliente)">&lt;!DOCTYPE html&gt;
+<html lang="es">
+<head>
+    <t t-call="dcasa_cobro_entrega.cobro_cabeza"/>
+    <title>Gracias · <t t-esc="empresa"/></title>
+</head>
+<body>
+    <header class="cab"><div class="caja"><p class="marca" t-esc="empresa"/></div></header>
+    <main class="caja">
+        <div class="listo" role="status">
+            <span class="check"><t t-call="dcasa_ubicacion.icono"><t t-set="icono" t-value="'listo'"/></t></span>
+            <h1 class="grande">Gracias</h1>
+            <p class="sub">Si tu pago salió bien, quien te entrega verá la confirmación en su pantalla en unos segundos.
+                Puedes cerrar esta página.</p>
+        </div>
+    </main>
+</body>
+</html>
+    </template>
+
+</odoo>

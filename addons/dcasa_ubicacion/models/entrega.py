@@ -135,6 +135,13 @@ class UbicacionEntrega(models.Model):
         })
         return resumen
 
+    def _para_cobrar_aqui(self, galletas):
+        """Gancho de ``dcasa_cobro_entrega``: lo que la página del QR muestra para cobrar (los botones «Cobrar con
+        Yappy» y «Cobrar con tarjeta»), según la cookie firmada del repartidor que trae quien abre la página
+        (``galletas``). Aquí no hay nada que cobrar: el QR solo deja ver. No escribe nada."""
+        self.ensure_one()
+        return {}
+
     def _nombre_de_la_tienda(self):
         """El nombre con que el chofer se presenta: el del sitio de la venta (o el de la compañía)."""
         self.ensure_one()
