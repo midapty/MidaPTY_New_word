@@ -1,7 +1,6 @@
 """Los pares de color del pago, con la fórmula WCAG (la misma de los informes de Feuxui): texto ≥ 4.5:1, borde de un
 campo y ícono ≥ 3:1. Los colores se leen del propio ``pago.scss`` y de los tokens de la marca de ``dcasa.scss`` (no se
-copian aquí): si alguien cambia un tono y el par deja de cumplir, esta prueba lo dice. Y la marca provisional
-neutra de Tommalo: el pago no usa nada de las tiendas de origen (azul, amarillo, Anton, Oswald, Inter), la letra sobre
+copian aquí): si alguien cambia un tono y el par deja de cumplir, esta prueba lo dice. Y la marca de MidaPTY: el pago no usa nada de las tiendas de origen (azul, amarillo, Anton, Oswald, Inter), la letra sobre
 el
 acento es la oscura, y no hay degradados ni sombras."""
 import re
@@ -11,8 +10,8 @@ from odoo.tests import TransactionCase, tagged
 
 SCSS = Path(__file__).resolve().parent.parent / 'static' / 'src' / 'scss'
 BLANCO = '#FFFFFF'
-TEXTO = '#262626'
-ACENTO = '#D4D4D4'
+TEXTO = '#0F1E3D'
+ACENTO = '#F3E3A6'
 
 
 def luminancia(color):
@@ -68,7 +67,7 @@ class TestContrasteDelPago(TransactionCase):
         self.assertEqual((c['pago-tinta'], c['pago-accion'], c['pago-en-accion']), (TEXTO, ACENTO, TEXTO),
                          'el botón de pagar: acento con letra oscura')
         self.assertEqual((c['pago-enlace'], c['pago-filo'], c['pago-panel'], c['pago-elegida']),
-                         ('#595959', '#8A8A8A', '#FFFFFF', '#FAFAFA'))
+                         ('#8A6D12', '#A8841C', '#FFFFFF', '#FCF8E9'))
         # Los ya mezclados son los de la marca: el acento al pasar el puntero es el `$bc-accent-hover` de dcasa.scss
         # (mix al 88 % con el fondo), y `muted`, `line` y `control` son el texto al 70, 12 y 55 % sobre el fondo.
         self.assertEqual(c['pago-accion-encima'], mezcla(ACENTO, c['bc-bg'], .88))
@@ -105,6 +104,26 @@ class TestContrasteDelPago(TransactionCase):
         for nombre, texto, fondo in pares:
             with self.subTest(par=nombre):
                 self.assertGreaterEqual(contraste(texto, fondo), 4.5, f'{nombre}: {texto} sobre {fondo}')
+
+    def test_la_marca_de_midapty_llega_a_aa(self):
+        """Los tokens de la marca de ``dcasa.scss``: la letra azul marino sobre el blanco, el dorado claro (botón) y el dorado
+        (bandas) llega a 4.5; el dorado de TEXTO chico (#8A6D12) llega a 4.5 sobre blanco y sobre lo elegido; el dorado
+        aprobado de la lámina (#A8841C) solo llega a 3 (bordes, íconos y texto grande, nunca letra chica), y los dos
+        rellenos dorados no sirven de letra."""
+        c = self.c
+        for nombre, esperado in (('bc-fg', '#0F1E3D'), ('bc-bg', '#FFFFFF'), ('bc-accent', '#F3E3A6'),
+                                 ('bc-sage', '#C9A227'), ('bc-accent-strong', '#8A6D12'), ('bc-accent-edge', '#A8841C')):
+            self.assertEqual(c[nombre], esperado, nombre)
+        for nombre, texto, fondo in (('letra sobre el fondo', c['bc-fg'], c['bc-bg']),
+                                     ('letra sobre el botón (dorado claro)', c['bc-fg'], c['bc-accent']),
+                                     ('letra sobre la banda (dorado)', c['bc-fg'], c['bc-sage']),
+                                     ('dorado de texto sobre el fondo', c['bc-accent-strong'], c['bc-bg']),
+                                     ('dorado de texto sobre lo elegido', c['bc-accent-strong'], c['pago-elegida'])):
+            self.assertGreaterEqual(contraste(texto, fondo), 4.5, nombre)
+        self.assertGreaterEqual(contraste(c['bc-accent-edge'], c['bc-bg']), 3.0, 'borde e ícono dorados')
+        self.assertLess(contraste(c['bc-accent-edge'], c['bc-bg']), 4.5, 'el aprobado no es para letra chica')
+        for relleno in ('bc-accent', 'bc-sage'):
+            self.assertLess(contraste(c[relleno], c['bc-bg']), 3.0, f'{relleno} es relleno, nunca letra ni borde')
 
     def test_bordes_e_iconos_llegan_a_3_a_1(self):
         c = self.c

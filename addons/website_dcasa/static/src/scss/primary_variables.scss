@@ -1,30 +1,32 @@
-// Tommalo — marca provisional neutra: blanco, grises y un acento oscuro. Se carga como la paleta por defecto del sitio:
-// desde el editor (Sitio web > Editar > Tema) se puede ajustar sin tocar este archivo.
+// MidaPTY — la marca aprobada: azul marino, dorado y dorado claro sobre blanco. Se carga como la paleta por defecto del
+// sitio: desde el editor (Sitio web > Editar > Tema) se puede ajustar sin tocar este archivo (docs/MARCA_MIDAPTY.md).
 //
-// PENDIENTE: colores de Tommalo (el cliente todavía no decidió logo ni colores; docs/MARCA_TOMMALO.md). Es el ÚNICO
-// lugar donde se cambia la paleta del sitio: dcasa.scss y los demás módulos toman estos valores (variables $bc-*).
+// Es el ÚNICO lugar donde se cambia la paleta del sitio: dcasa.scss y los demás módulos toman estos valores (variables
+// $bc-*).
 //
 // Los cinco colores de Odoo y su papel:
-//   o-color-1 gris claro  #D4D4D4 — el botón principal (relleno). NUNCA texto ni borde: sobre el fondo da 1.5.
-//   o-color-2 gris medio  #BDBDBD — bandas e insignias (relleno). Tampoco texto ni borde.
-//   o-color-3 blanco      #FFFFFF — tarjetas y bandas suaves.
-//   o-color-4 casi blanco #FAFAFA — el fondo de la página.
-//   o-color-5 casi negro  #262626 — texto, titulares, enlaces e íconos (>12 sobre el fondo).
+//   o-color-1 dorado claro #F3E3A6 — el botón principal y los brillos (relleno). NUNCA texto ni borde: sobre blanco da 1.3.
+//   o-color-2 dorado       #C9A227 — bandas, insignias y detalles (relleno). Tampoco texto ni borde (2.4).
+//   o-color-3 blanco       #FFFFFF — tarjetas y bandas suaves.
+//   o-color-4 blanco       #FFFFFF — el fondo de la página.
+//   o-color-5 azul marino  #0F1E3D — texto, titulares, enlaces e íconos (16.5 sobre el fondo).
+// El dorado de TEXTO chico (enlaces, «ahorras $X», etiquetas) es #8A6D12 (4.9 sobre blanco; $bc-accent-strong en
+// dcasa.scss). El #A8841C aprobado de la lámina («PTY») solo sirve para el logo, títulos grandes (≥ 24 px) y bordes (3.5).
 //
-// Como el gris claro es el «primary» de Odoo, los enlaces NO pueden quedarse con el color de Odoo por defecto (el
+// Como el dorado claro es el «primary» de Odoo, los enlaces NO pueden quedarse con el color de Odoo por defecto (el
 // primary): cada combinación pone su enlace en el color de texto. Y la letra de los botones de Odoo la decide su
 // contraste automático: dcasa.scss la fija en el color de texto encima del relleno (nunca blanca).
 //
 // Combinaciones de color de Odoo con esta paleta:
-//   o_cc1 fondo · o_cc2 blanco · o_cc3 gris medio (letra oscura) · o_cc4 gris claro (letra oscura) · o_cc5 oscuro
+//   o_cc1 fondo · o_cc2 blanco · o_cc3 dorado (letra azul marino) · o_cc4 dorado claro (letra azul marino) · o_cc5 azul marino
 
 $o-color-palettes: map-merge($o-color-palettes, (
-    'tommalo': (
-        'o-color-1': #D4D4D4, // accent: relleno de acción (PENDIENTE: colores de Tommalo)
-        'o-color-2': #BDBDBD, // relleno de las bandas
+    'midapty': (
+        'o-color-1': #F3E3A6, // accent: relleno de acción (dorado claro)
+        'o-color-2': #C9A227, // relleno de las bandas (dorado)
         'o-color-3': #FFFFFF, // surface
-        'o-color-4': #FAFAFA, // bg: el fondo de la página
-        'o-color-5': #262626, // fg: el color de la letra
+        'o-color-4': #FFFFFF, // bg: el fondo de la página
+        'o-color-5': #0F1E3D, // fg: el color de la letra (azul marino)
 
         'o-cc1-text': 'o-color-5',
         'o-cc1-headings': 'o-color-5',
@@ -53,27 +55,27 @@ $o-color-palettes: map-merge($o-color-palettes, (
     ),
 ));
 
-// Montserrat autoalojada (static/src/scss/fuentes.scss; tipografía provisional, PENDIENTE: la de Tommalo): sin 'url', website.scss de Odoo
-// no hace @import de fonts.googleapis.com. Odoo trae su propia entrada «Montserrat» con la URL de Google: esta la reemplaza
+// Poppins autoalojada (static/src/scss/fuentes.scss; Bold para logo y títulos, Regular para textos): sin 'url', website.scss de Odoo
+// no hace @import de fonts.googleapis.com. Odoo trae su propia entrada «Poppins» con la URL de Google: esta la reemplaza
 // entera.
 $o-theme-font-configs: map-merge($o-theme-font-configs, (
-    'Montserrat': (
-        'family': ('Montserrat', sans-serif),
+    'Poppins': (
+        'family': ('Poppins', sans-serif),
     ),
 ));
 
 $o-website-values-palettes: (
     (
-        'color-palettes-name': 'tommalo',
-        'font': 'Montserrat',
-        'headings-font': 'Montserrat',
-        'h2-font': 'Montserrat',
-        'h3-font': 'Montserrat',
-        'h4-font': 'Montserrat',
-        'h5-font': 'Montserrat',
-        'h6-font': 'Montserrat',
-        'navbar-font': 'Montserrat',
-        'buttons-font': 'Montserrat',
+        'color-palettes-name': 'midapty',
+        'font': 'Poppins',
+        'headings-font': 'Poppins',
+        'h2-font': 'Poppins',
+        'h3-font': 'Poppins',
+        'h4-font': 'Poppins',
+        'h5-font': 'Poppins',
+        'h6-font': 'Poppins',
+        'navbar-font': 'Poppins',
+        'buttons-font': 'Poppins',
 
         // Botones en pastilla y campos de 14 px de radio . En rem: Bootstrap resta
         // el ancho del borde (en rem) a estos radios y no mezcla unidades. 50rem es una pastilla en cualquier botón.

@@ -105,9 +105,11 @@ class TestPaginaDePago(PagoVisualComun):
         # Como la cabecera del sitio (layout_templates.xml): solo el nombre escrito, sin el sello, y lleva a la tienda.
         inicio = cabecera[0].xpath('.//a[@href="/"]')
         self.assertEqual(len(inicio), 1)
-        self.assertEqual(self.texto(inicio[0]), self.website.name, 'el nombre del sitio, nunca uno escrito a mano')
         self.assertEqual(inicio[0].get('aria-label'), f'{self.website.name}, ir al inicio')
-        self.assertFalse(inicio[0].xpath('.//img'), 'sin el sello: solo el nombre')
+        logo = inicio[0].xpath('.//img')
+        self.assertEqual(len(logo), 1, 'el logo de la marca, en imagen')
+        self.assertEqual(logo[0].get('alt'), self.website.name, 'el nombre del sitio, nunca uno escrito a mano')
+        self.assertEqual(logo[0].get('src'), '/website_dcasa/static/src/img/logo-principal.svg')
         self.assertNotIn("D'CASA", texto)
         self.assertNotIn('D&#39;CASA', texto)
         # Sin menú de la tienda, ni barra de avisos, ni botón flotante de WhatsApp.

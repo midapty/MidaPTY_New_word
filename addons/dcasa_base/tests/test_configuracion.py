@@ -160,28 +160,50 @@ class TestConfiguracionTienda(TransactionCase):
         self.assertEqual(self.env.ref('uom.decimal_product_uom').digits, 0)
         self.assertEqual(self.env['res.lang']._lang_get(DCASA_LANG).decimal_point, '.')
 
-    def test_interfaz_con_la_marca_provisional(self):
-        """La marca de Tommalo es PENDIENTE (docs/MARCA_TOMMALO.md): paleta neutra (grises), botón principal con el
-        acento claro y letra oscura, y Montserrat (embebida) para todo; nada del azul, el amarillo ni las letras de
-        los negocios de origen."""
+    def test_interfaz_con_la_marca_de_midapty(self):
+        """La marca de MidaPTY está aprobada (docs/MARCA_MIDAPTY.md): blanco, azul marino de letra, botón principal en
+        dorado claro con letra azul marino (nunca blanca), dorado de texto chico a 4.5:1 y Poppins (embebida, sin Google)
+        para todo; nada del azul, el amarillo ni las letras de los negocios de origen."""
         from odoo.tools.misc import file_open
         with file_open('dcasa_base/static/src/scss/primary_variables.scss') as archivo:
             variables = archivo.read()
-        self.assertRegex(variables, r'\$dc-bc-navy: #262626;')
+        for nombre, valor in (('crema', '#FFFFFF'), ('superficie', '#FFFFFF'), ('navy', '#0F1E3D'),
+                              ('naranja', '#F3E3A6'), ('naranja-fuerte', '#8A6D12'), ('naranja-filo', '#A8841C')):
+            self.assertRegex(variables, rf'\$dc-bc-{nombre}: {valor};', nombre)
         self.assertIn('$o-brand-primary: $dc-bc-navy;', variables)
         self.assertRegex(variables, r'"primary": \(\s*background: \$dc-bc-naranja,\s*border: \$dc-bc-naranja,\s*'
                                     r'color: \$dc-bc-navy,', 'el botón principal: acento con letra oscura')
         self.assertIn('$o-webclient-background-color: $dc-bc-crema;', variables)
-        self.assertRegex(variables, r'\$o-system-fonts: \("Montserrat"')
+        self.assertRegex(variables, r'\$o-system-fonts: \("Poppins"')
         with file_open('dcasa_base/static/src/scss/backend.scss') as archivo:
             letra = archivo.read()
-        self.assertIn('montserrat-latin-var.woff2', letra)
+        for archivo_de_letra in ('Poppins-Regular-latin.woff2', 'Poppins-Bold-latin.woff2'):
+            self.assertIn(archivo_de_letra, letra)
+            with file_open(f'dcasa_base/static/src/fonts/{archivo_de_letra}', 'rb') as fuente:
+                self.assertEqual(fuente.read(4), b'wOF2', archivo_de_letra)
+        self.assertIn('font-weight: 400 500', letra, '500 se dibuja con Regular')
+        self.assertIn('font-weight: 600 700', letra, '600 se dibuja con Bold')
+        self.assertNotIn('fonts.g', letra, 'sin Google Fonts')
         sin_comentarios = '\n'.join(linea.split('//')[0] for linea in (variables + letra).splitlines())
-        for de_otro_negocio in ('#1340B1', '#FED00F', '#0E2A6B', 'Anton', 'Oswald', '"Inter"'):
+        for de_otro_negocio in ('#1340B1', '#FED00F', '#0E2A6B', 'Anton', 'Oswald', '"Inter"', 'Montserrat'):
             self.assertNotIn(de_otro_negocio, sin_comentarios)
+        # Contraste AA de los pares de la marca (la misma cuenta WCAG de las demás pruebas).
+        def luz(color):
+            canales = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            r, g, b = (c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in canales)
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
-    def test_los_colores_de_la_empresa_son_los_provisionales(self):
-        """Los de los documentos y correos (``res_company_data.xml``): gris oscuro de principal (lleva texto encima) y
-        gris claro de secundario (filetes y rellenos). PENDIENTE: los de la marca de Tommalo."""
+        def contraste(uno, otro):
+            claro, oscuro = sorted((luz(uno), luz(otro)), reverse=True)
+            return (claro + 0.05) / (oscuro + 0.05)
+
+        self.assertGreaterEqual(contraste('#0F1E3D', '#FFFFFF'), 4.5)
+        self.assertGreaterEqual(contraste('#0F1E3D', '#F3E3A6'), 4.5, 'la letra del botón principal')
+        self.assertGreaterEqual(contraste('#8A6D12', '#FFFFFF'), 4.5, 'el dorado de texto chico')
+        self.assertGreaterEqual(contraste('#A8841C', '#FFFFFF'), 3, 'bordes e íconos dorados')
+
+    def test_los_colores_de_la_empresa_son_los_de_midapty(self):
+        """Los de los documentos y correos (``res_company_data.xml``): azul marino de principal (lleva texto encima) y
+        dorado de secundario (filetes y rellenos)."""
         self.assertEqual((self.company.primary_color.upper(), self.company.secondary_color.upper()),
-                         ('#262626', '#D4D4D4'))
+                         ('#0F1E3D', '#C9A227'))

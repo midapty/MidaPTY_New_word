@@ -68,7 +68,7 @@ class TestLegibilidadColor(ChromeMovilCase):
                     with self.subTest(ruta=ruta, ancho=ancho):
                         self._abrir(browser, ruta)
                         medida = self._medir(browser, selector, '::placeholder')
-                        self.assertEqual(medida['color'], 'rgba(38, 38, 38, 0.7)', '`muted`: el oscuro al 70 %')
+                        self.assertEqual(medida['color'], 'rgba(15, 30, 61, 0.7)', '`muted`: el oscuro al 70 %')
                         self.assertEqual(medida['opacidad'], 1, 'sin la opacidad que Odoo le baja al placeholder')
                         razon = razon_del_texto(medida)
                         self.assertGreaterEqual(razon, MINIMO, f'placeholder de {ruta}: {razon:.2f}:1 sobre '

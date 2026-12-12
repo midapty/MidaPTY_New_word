@@ -8,7 +8,7 @@
         <xpath expr="//div[@id='informations']" position="after">
             <t t-set="dcasa_cobrar" t-value="o.picking_type_code == 'outgoing' and o.sale_id and o.sale_id.sudo()._dcasa_cobrar_texto() or ''"/>
             <div t-if="dcasa_cobrar" class="o_dcasa_cobrar_al_entregar avoid-page-break-inside" name="dcasa_cobrar"
-                 style="margin: 6px 0 12px; padding: 8px 12px; border: 2px solid #262626; border-radius: 8px; font-size: 16px;">
+                 style="margin: 6px 0 12px; padding: 8px 12px; border: 2px solid #0F1E3D; border-radius: 8px; font-size: 16px;">
                 <strong><t t-out="dcasa_cobrar"/></strong>
                 <span style="font-size: 12px;"> (pago contra entrega: se cobra al recibir)</span>
             </div>

@@ -214,7 +214,7 @@ class TestPortadaV3(HttpCase):
         self.assertTrue(r['carrito']['svg'])
         self.assertTrue(r['carrito']['etiqueta'].startswith('Agregar '))
         self.assertLessEqual(r['paginaAncho'], r['pantalla'], 'nada ensancha la página')
-        self.assertEqual(r['fondo'], 'rgb(250, 250, 250)', 'el crema de Tommalo')
+        self.assertEqual(r['fondo'], 'rgb(255, 255, 255)', 'el crema de Tommalo')
         self._revisar_tarjeta(r)
 
     def test_en_el_telefono_dos_tarjetas_y_media(self):
@@ -237,6 +237,6 @@ class TestPortadaV3(HttpCase):
         """TarjetaDeArticulo.tsx: `surface` con el filo `line`, radio de 16 px, la foto entera en un plato cuadrado
         crema, el precio en 700 y el carrito de acento con el ícono oscuro."""
         self.assertEqual(r['tarjeta'], {
-            'fondo': 'rgb(255, 255, 255)', 'borde': 'rgba(38, 38, 38, 0.12)', 'radio': '16px',
-            'plato': 'rgb(250, 250, 250)', 'cuadrado': True, 'foto': 'contain',
-            'carritoFondo': 'rgb(212, 212, 212)', 'carritoColor': 'rgb(38, 38, 38)', 'precio': '700'})
+            'fondo': 'rgb(255, 255, 255)', 'borde': 'rgba(15, 30, 61, 0.12)', 'radio': '16px',
+            'plato': 'rgb(255, 255, 255)', 'cuadrado': True, 'foto': 'contain',
+            'carritoFondo': 'rgb(243, 227, 166)', 'carritoColor': 'rgb(15, 30, 61)', 'precio': '700'})

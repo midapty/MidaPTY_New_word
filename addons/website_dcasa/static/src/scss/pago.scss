@@ -1,5 +1,5 @@
 // El pago como un checkout moderno (rediseño de Tommalo, 2026-11-20), con la marca de Tommalo
-// (docs/MARCA_TOMMALO.md).
+// (docs/MARCA_MIDAPTY.md).
 //
 // Referencias de estructura (sin copiar marcas): Stripe Checkout, Shopify y WooCommerce moderno.
 //   · pantalla sin distracciones: cabecera mínima (el nombre de la tienda, «Pago seguro», volver) y sin burbujas encima
@@ -10,8 +10,8 @@
 //     el claro de fondo) y enseña su ayuda adentro;
 //   · UN botón primario de ancho completo, alto 52 px, con el monto.
 //
-// Marca (MARCA_TOMMALO.md): claro y superficie de fondo, letra oscuro, el de acento SOLO de relleno y con letra oscuro
-// encima (nunca blanca), los enlaces de acción en `accent-strong`, Montserrat para todo (titulares en 700, como frase,
+// Marca (MARCA_MIDAPTY.md): claro y superficie de fondo, letra oscuro, el de acento SOLO de relleno y con letra oscuro
+// encima (nunca blanca), los enlaces de acción en `accent-strong`, Poppins para todo (titulares en 700, como frase,
 // nunca en caja alta), botones en pastilla, campos de 14 px y el aro de foco oscuro de 2 px. Sin degradados ni sombras
 // (aquí tampoco el resplandor del botón: el pago va plano). Contraste ≥ 4.5:1 en todo texto (lo mide
 // test_pago_contraste.py con estos mismos valores).
@@ -19,26 +19,26 @@
 // Nada de esto toca el JavaScript del formulario de pago de Odoo: solo estilos sobre sus propios nombres
 // (#o_payment_form, [name=o_payment_option], input[name=o_payment_radio], button[name=o_payment_submit_button]).
 
-$pago-tinta: $bc-fg;                       // #262626 oscuro: la letra, los titulares y el radio elegido
-$pago-gris: #666666;                       // muted (oscuro al 70 %) ya mezclado sobre el claro: 5.4 claro · 5.7 superficie
-$pago-enlace: $bc-accent-strong;           // #595959: enlaces de acción y el precio del premio (4.93 claro · 4.63 superficie)
-$pago-accion: $bc-accent;                  // #D4D4D4: RELLENO del botón de pagar. Nunca texto ni borde
-$pago-en-accion: $bc-accent-fg;            // #262626: la letra sobre el de acento (5.56)
-$pago-accion-encima: #D9D9D9;              // $bc-accent-hover (el de acento mezclado al 88 % con el claro): oscuro 6.11
-$pago-filo: $bc-accent-edge;               // #8A8A8A: el borde de la fila elegida (3.20 claro · 3.00 superficie)
-$pago-borde: #E1E1E1;                      // line (oscuro al 12 % sobre el claro): los filos que separan
-$pago-borde-campo: #858585;                // control (oscuro al 55 % sobre el claro): campos y radios (3.5 a 3.8)
-$pago-elegida: $bc-bg;                     // #FAFAFA: la fila elegida, el claro sobre la superficie de la lista
-$pago-encima: #FCFCFC;                     // la fila bajo el puntero: mitad superficie, mitad claro
+$pago-tinta: $bc-fg;                       // #0F1E3D azul marino: la letra, los titulares y el radio elegido
+$pago-gris: #576277;                       // muted (azul marino al 70 %) ya mezclado sobre blanco: 6.1
+$pago-enlace: $bc-accent-strong;           // #8A6D12: enlaces de acción y el precio del premio (4.91 sobre blanco)
+$pago-accion: $bc-accent;                  // #F3E3A6: RELLENO del botón de pagar. Nunca texto ni borde
+$pago-en-accion: $bc-accent-fg;            // #0F1E3D: la letra sobre el de acento (12.8)
+$pago-accion-encima: #F4E6B1;              // $bc-accent-hover (el de acento mezclado al 88 % con blanco): azul marino 13.2
+$pago-filo: $bc-accent-edge;               // #A8841C: el borde de la fila elegida (3.51 sobre blanco)
+$pago-borde: #E2E4E8;                      // line (azul marino al 12 % sobre blanco): los filos que separan
+$pago-borde-campo: #7B8394;                // control (azul marino al 55 % sobre blanco): campos y radios (3.8)
+$pago-elegida: #FCF8E9;                    // la fila elegida: el dorado claro al 25 % sobre blanco (marino 15.5)
+$pago-encima: #FEFCF4;                     // la fila bajo el puntero: mitad superficie, mitad la fila elegida
 $pago-panel: $bc-surface;                  // #FFFFFF: la lista de métodos, el resumen y las tarjetas
 $pago-campo: $bc-blanco;                   // los campos: blancos con borde `control` (MARCA, «Campos»)
-$pago-insignia: $bc-sage;                  // #BDBDBD: la insignia de la cantidad, con letra oscuro (6.96)
-$pago-icono: $bc-sage-strong;              // #595959: candado e íconos de estado (4.89 claro · 4.59 superficie)
-$pago-apagado: #EBEBEB;                    // perla (superficie con un 4 % de oscuro): el botón sin método elegido
-$pago-apagado-letra: #404040;              // el oscuro al 80 % sobre el claro: 5.86 sobre la perla
+$pago-insignia: $bc-sage;                  // #C9A227: la insignia de la cantidad, con letra azul marino (6.8)
+$pago-icono: $bc-sage-strong;              // #8A6D12: candado e íconos de estado (4.91)
+$pago-apagado: #F5F6F7;                    // perla (superficie con un 4 % de azul marino): el botón sin método elegido
+$pago-apagado-letra: #3F4B64;              // el azul marino al 80 %: 8.4 sobre la perla
 $pago-error: #B42318;                      // solo para «no se completó» (junto a un ícono y texto: nunca solo color)
 $pago-error-fondo: #FDECEA;
-$pago-letra: $bc-letra;                    // Montserrat
+$pago-letra: $bc-letra;                    // Poppins
 $pago-radio: $bc-r-campo;                  // 14 px: filas, campos y la ventana
 $pago-radio-panel: $bc-r-md;               // 16 px: la lista y los paneles, como las tarjetas
 $pago-pastilla: $bc-pastilla;              // los botones
@@ -346,7 +346,7 @@ $pago-alto-campo: 48px;
     margin-inline: auto;
     padding: .5rem $dcasa-gutter;
 }
-// El nombre de la tienda, como en la cabecera del sitio (solo el nombre, en Montserrat 700, sin el sello).
+// El nombre de la tienda, como en la cabecera del sitio (solo el nombre, en Poppins 700, sin el sello).
 .o_dcasa_pago_logo {
     display: inline-flex;
     flex: 0 0 auto;
@@ -357,25 +357,21 @@ $pago-alto-campo: 48px;
     &:focus-visible { outline: 2px solid $pago-tinta; outline-offset: 2px; border-radius: 4px; }
 }
 .o_dcasa_pago_marca {
-    font-family: $pago-letra;
-    font-weight: 700;
-    font-size: 1.25rem;
-    line-height: 1;
-    letter-spacing: -.03em;
-    white-space: nowrap;
-    color: $pago-tinta;
+    display: block;
+    height: 2.25rem;     // el logo en imagen (SVG), como el de la cabecera de la tienda
+    width: auto;
 }
-// Celulares (hasta 399 px): menos aire y letra un punto menor, para que el nombre + «Pago seguro» + el enlace quepan en
+// Celulares (hasta 399 px): menos aire y el logo un punto menor, para que el logo + «Pago seguro» + el enlace quepan en
 // una línea (si no, el navegador ensancha la página y se ve como zoom: a 360 px medía 373). Los más angostos (< 380 px)
-// achican un poco más el nombre y el aire entre los tres.
+// achican un poco más el logo y el aire entre los tres.
 @media (max-width: 399.98px) {
     .o_dcasa_pago_cabecera_in { gap: .5rem; }
-    .o_dcasa_pago_marca { font-size: 1.125rem; }
+    .o_dcasa_pago_marca { height: 2rem; }
     .o_dcasa_pago_seguro, .o_dcasa_pago_volver { font-size: .875rem; }
 }
 @media (max-width: 379.98px) {
     .o_dcasa_pago_cabecera_in { gap: .375rem; padding-inline: 1rem; }
-    .o_dcasa_pago_marca { font-size: 1rem; }
+    .o_dcasa_pago_marca { height: 1.75rem; }
 }
 .o_dcasa_pago_seguro {
     display: inline-flex;
