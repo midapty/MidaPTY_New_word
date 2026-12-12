@@ -1,18 +1,24 @@
-"""Portada: el carrusel del hero con productos propios (pedido de la dueña, 2026-11-16).
+"""Portada: el carrusel del hero con productos propios (pedido de la dueña, 2026-11-16; rehecho el 2026-12-12).
 
-* **Carrusel del hero** (``dcasa.portada.diapositiva``): se quieren fotos propias que «se vean muy bien», en
-  carrusel («algo dinámico, interactivo, que cambie»). Qué productos salen y en qué orden se elige en el panel
-  (Sitio web › Carrusel de la portada, Gerencia y administradores), sin tocar código. Vacío = el hero de solo texto.
-  Cada diapositiva es la foto principal del producto, su nombre de cliente y un enlace a su ficha; solo salen los
-  productos que un visitante puede comprar (publicados y a la venta en el sitio) y con foto.
+* **Carrusel del hero** (``dcasa.portada.diapositiva``): fotos reales del catálogo, una por producto, que cambian rápido
+  (de fábrica cada 1 segundo). Qué productos salen y en qué orden se elige en el panel (Sitio web › Carrusel de la
+  portada, Gerencia y administradores), sin tocar código; ahí mismo se enciende o se apaga y se cambian los segundos.
+  Vacío o apagado = el hero de solo texto. Cada diapositiva es la foto principal del producto, su nombre de cliente, su
+  categoría, su precio real («Desde $X» si sus variantes cuestan distinto) y un enlace a su ficha; solo salen los
+  productos que un visitante puede comprar (publicados y a la venta en el sitio) y con foto. Ni ofertas ni precios
+  escritos a mano: todo sale del producto.
 
-Las fotos se funden en el marco redondeado del hero, al lado del texto.
+Las fotos se funden en el marco redondeado del hero, al lado del texto, con flechas, puntos, «Pausar» y deslizar.
 
 La plantilla está en ``views/homepage_templates.xml`` (``hero_carrusel``) y el movimiento en
 ``static/src/js/portada.js``.
 """
+import base64
+import io
 import logging
 import math
+
+from PIL import Image
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
@@ -22,20 +28,24 @@ from odoo.http import request
 _logger = logging.getLogger(__name__)
 
 # Diapositivas que se muestran como mucho: más no se alcanzan a ver y cada una es una foto grande.
-MAX_DIAPOSITIVAS = 8
+MAX_DIAPOSITIVAS = 10
 # Anchos de la foto del hero (WebP de /dcasa/img, models/imagen.py) y el ancho con que se pinta.
 ANCHOS_HERO = (512, 1024, 1600)
-TAMANOS_HERO = '(min-width: 992px) 46vw, 100vw'
+# El marco mide como mucho 31 rem (496 px) en la computadora y todo el ancho en el celular.
+TAMANOS_HERO = '(min-width: 992px) 496px, 100vw'
 
 _MEMO = '_dcasa_hero_carrusel'
 
-# Cuánto dura cada foto del hero (la dueña, 2026-11-19: «demoran tal vez demasiado, 5 a 6 segundos… de unos 2 a 3
-# segundos, o tal vez poderlo definir yo mismo»). De fábrica 3 s; Gerencia lo cambia en el panel, entre el mínimo y
-# el máximo (más corto que 2 s marea; más largo que 15 s ya no se siente un fondo vivo). Se guarda en
-# ``dcasa.portada.ajustes`` (uno por sitio), no en ``website``: así Gerencia no necesita escribir en el sitio.
-SEGUNDOS_HERO_FABRICA = 3.0
-SEGUNDOS_HERO_MINIMO = 2.0
+# Cuánto dura cada foto del hero (la dueña, 2026-12-12: «cambio muy rápido, alrededor de 1 segundo, configurable»).
+# De fábrica 1 s; Gerencia lo cambia en el panel, entre el mínimo y el máximo (más corto que 0,8 s ya no se alcanza a
+# ver la foto; más largo que 15 s ya no se siente vivo). Se guarda en ``dcasa.portada.ajustes`` (uno por sitio), no en
+# ``website``: así Gerencia no necesita escribir en el sitio.
+SEGUNDOS_HERO_FABRICA = 1.0
+SEGUNDOS_HERO_MINIMO = 0.8
 SEGUNDOS_HERO_MAXIMO = 15.0
+# Anchos de la foto del hero y cuántas diapositivas llena «Elegir por mí».
+SUGERIDAS = 9
+SUGERIDA_LADO_MINIMO = 800   # px del lado corto de la foto grande: menos se ve borrosa en el marco
 # Productos con que nace el carrusel, por su código público («MP-…», el que sale en la ficha), en este orden. Vacío
 # en la base de Tommalo: Gerencia elige y ordena los suyos en Sitio web › Carrusel de la portada. Nace UNA sola vez
 # (``_dcasa_sembrar``); lo que no exista en la base se salta.
@@ -137,7 +147,7 @@ class DcasaPortadaDiapositiva(models.Model):
 
 
 class DcasaPortadaAjustes(models.Model):
-    """Los ajustes del carrusel de la portada de un sitio: por ahora, los segundos que dura cada foto.
+    """Los ajustes del carrusel de la portada de un sitio: si se muestra y los segundos que dura cada foto.
 
     Uno por sitio (``website_id`` único). Gerencia y los administradores lo cambian en «Sitio web › Carrusel de la
     portada», que es este formulario con la lista de productos debajo. Va en un modelo propio y no en ``website`` a
@@ -151,10 +161,13 @@ class DcasaPortadaAjustes(models.Model):
 
     website_id = fields.Many2one('website', 'Sitio', required=True, ondelete='cascade', index=True,
                                  default=lambda self: self.env['website'].get_current_website())
+    activo = fields.Boolean(
+        'Mostrar el carrusel', default=True,
+        help='Apagado, la portada muestra el hero de solo texto aunque haya productos en la lista.')
     segundos = fields.Float(
         'Segundos que dura cada foto', default=SEGUNDOS_HERO_FABRICA, digits=(4, 1), required=True,
-        help='Cuánto se queda cada foto de la portada antes de pasar a la siguiente (de 2 a 15 segundos; de fábrica '
-             '3). El fundido y el zoom lento se ajustan solos a este tiempo.')
+        help='Cuánto se queda cada foto de la portada antes de pasar a la siguiente (de 0,8 a 15 segundos; de fábrica '
+             '1). El paso de una foto a otra se ajusta solo a este tiempo.')
     diapositiva_ids = fields.One2many('dcasa.portada.diapositiva', 'ajustes_id', 'Productos del carrusel',
                                       help='Qué productos salen en el fondo de la portada y en qué orden. Vacío = el '
                                            'hero de siempre.')
@@ -218,6 +231,64 @@ class DcasaPortadaAjustes(models.Model):
         return ajustes
 
     @api.model
+    def _dcasa_foto_limpia(self, producto):
+        """¿La foto principal sirve para el carrusel? Grande (lado corto de 800 px o más) y de fondo limpio (casi todo
+        el borde claro y liso). Mira solo el encabezado de la foto grande y los bordes de la miniatura: no decodifica la foto
+        completa."""
+        original = producto.with_context(bin_size=False).image_1920
+        chica = producto.with_context(bin_size=False).image_128
+        if not (original and chica):
+            return False
+        try:
+            with Image.open(io.BytesIO(base64.b64decode(original))) as foto:
+                ancho, alto = foto.size
+            if min(ancho, alto) < SUGERIDA_LADO_MINIMO:
+                return False
+            with Image.open(io.BytesIO(base64.b64decode(chica))) as miniatura:
+                rgb = miniatura.convert('RGB')
+        except (OSError, ValueError):
+            return False
+        w, h = rgb.size
+        pixeles = rgb.load()
+        borde = [pixeles[x, y] for x in range(w) for y in (0, 1, h - 2, h - 1)]
+        borde += [pixeles[x, y] for y in range(h) for x in (0, 1, w - 2, w - 1)]
+        claros = sum(1 for px in borde if min(px) >= 235)
+        return claros / len(borde) >= 0.9
+
+    def action_sugerir(self):
+        """«Elegir por mí»: llena la lista con productos publicados de las tres categorías (Belleza, Hogar y Salud,
+        alternadas), con la foto grande y de fondo limpio, en el orden de la tienda. Solo si la lista está vacía: no pisa
+        lo que Gerencia eligió. Recarga la pantalla para mostrar la lista."""
+        self.ensure_one()
+        self.check_access('write')
+        sitio = self.website_id
+        if self.diapositiva_ids:
+            raise ValidationError(self.env._('La lista ya tiene productos. Quítalos primero si quieres que elija por ti.'))
+        Producto = self.env['product.template'].sudo()
+        por_categoria = []
+        for clave in ('belleza', 'hogar', 'salud'):
+            categoria = sitio._dcasa_categoria(clave)
+            if not categoria:
+                continue
+            dominio = Domain.AND([sitio._dcasa_dominio_publicado(), [('public_categ_ids', 'child_of', categoria.sudo().id)]])
+            elegidos = []
+            for producto in Producto.search(dominio, order='website_sequence asc, id desc', limit=60):
+                if self._dcasa_foto_limpia(producto):
+                    elegidos.append(producto)
+                if len(elegidos) == SUGERIDAS:
+                    break
+            por_categoria.append(elegidos)
+        puestos = []
+        for ronda in range(SUGERIDAS):
+            for lista in por_categoria:
+                if ronda < len(lista) and len(puestos) < SUGERIDAS and lista[ronda] not in puestos:
+                    puestos.append(lista[ronda])
+        for orden, producto in enumerate(puestos, start=1):
+            self.env['dcasa.portada.diapositiva'].sudo().create({
+                'ajustes_id': self.id, 'website_id': sitio.id, 'product_tmpl_id': producto.id, 'sequence': orden * 10})
+        return {'type': 'ir.actions.client', 'tag': 'reload'}
+
+    @api.model
     def action_abrir(self):
         """El menú «Carrusel de la portada»: abre los ajustes del sitio actual (los crea con el valor de fábrica si
         faltan): los segundos arriba y la lista de productos debajo."""
@@ -251,6 +322,13 @@ class Website(models.Model):
         """El tiempo para la plantilla, tal cual lo lee el CSS y el JavaScript (``--vitrina-tiempo: 3s``)."""
         return f'{self._dcasa_hero_segundos():g}s'
 
+    def _dcasa_hero_activo(self):
+        """¿Está encendido el carrusel? Sin ajustes guardados, sí (de fábrica); sin productos en la lista no hay nada
+        que mostrar de todos modos."""
+        self.ensure_one()
+        ajustes = self.env['dcasa.portada.ajustes']._dcasa_del_sitio(self)
+        return bool(ajustes.activo) if ajustes else True
+
     def _dcasa_hero_ids(self):
         """Los productos del carrusel de este sitio, en el orden del panel (sin mirar si se pueden mostrar)."""
         self.ensure_one()
@@ -258,10 +336,37 @@ class Website(models.Model):
             [('website_id', '=', self.id)]).mapped('product_tmpl_id').ids)
 
     def _dcasa_hero_firma(self):
-        """Lo que define el carrusel de este sitio (productos, orden y segundos por foto): va en la clave de la caché
-        de la portada, así cambiar cualquiera de los tres se ve al momento."""
+        """Lo que define el carrusel de este sitio (productos, orden, segundos por foto y si está encendido): va en la
+        clave de la caché de la portada, así cambiar cualquiera se ve al momento."""
         self.ensure_one()
-        return self._dcasa_hero_ids(), self._dcasa_hero_segundos()
+        return self._dcasa_hero_ids(), self._dcasa_hero_segundos(), self._dcasa_hero_activo()
+
+    def _dcasa_hero_precio(self, producto):
+        """El precio real del producto para el visitante: ``{'precio', 'moneda', 'desde'}``.
+
+        Es lo que cobra la tarifa del visitante por su variante más barata; ``desde`` es verdadero solo si sus variantes
+        cuestan distinto («Desde $X»). Un precio cero que la tienda no deja vender no se muestra (``precio`` falso).
+        """
+        self.ensure_one()
+        variantes = producto.sudo().product_variant_ids
+        con_tarifa = bool(request) and hasattr(request, 'pricelist')
+        if con_tarifa:
+            precios = [v._get_combination_info_variant()['price'] for v in variantes]
+            moneda = request.pricelist.currency_id or self.currency_id
+        else:
+            precios = variantes.mapped('lst_price')
+            moneda = self.currency_id
+        if not precios:
+            return {'precio': 0.0, 'moneda': moneda, 'desde': False}
+        minimo = min(precios)
+        if not minimo and self.prevent_zero_price_sale:
+            return {'precio': 0.0, 'moneda': moneda, 'desde': False}
+        return {'precio': minimo, 'moneda': moneda, 'desde': len({round(p, 4) for p in precios}) > 1}
+
+    def _dcasa_hero_extra(self, producto, precio):
+        """Gancho para otros módulos: datos reales de más de una diapositiva (p. ej. el ahorro de ``dcasa_impulso``).
+        ``precio`` es lo que devuelve ``_dcasa_hero_precio``."""
+        return {}
 
     def _dcasa_hero_carrusel(self):
         """Diapositivas del hero, en el orden del panel: el producto, su nombre de cliente, su ficha y su foto grande
@@ -275,7 +380,7 @@ class Website(models.Model):
         memo = getattr(request, _MEMO, None) if request else None
         if memo is not None and self.id in memo:
             return memo[self.id]
-        ids = list(self._dcasa_hero_ids())
+        ids = list(self._dcasa_hero_ids()) if self._dcasa_hero_activo() else []
         diapositivas = []
         if ids:
             dominio = Domain.AND([self._dcasa_dominio_publicado(), [('id', 'in', ids)]])
@@ -285,10 +390,16 @@ class Website(models.Model):
                 webp = self._dcasa_img_srcset(producto, ANCHOS_HERO)
                 if not (webp or producto.with_context(bin_size=True).image_1920):
                     continue
+                categoria = producto.public_categ_ids[:1]
+                precio = self._dcasa_hero_precio(producto)
                 diapositivas.append({
                     'producto': producto,
                     'nombre': producto._dcasa_nombre_cliente(),
                     'url': producto.website_url,
+                    'categoria': categoria.name if categoria else '',
+                    'categoria_url': f'/shop/category/{self.env["ir.http"]._slug(categoria)}' if categoria else '',
+                    **precio,
+                    'extra': self._dcasa_hero_extra(producto, precio),
                     'srcset': webp,
                     'srcset_respaldo': ', '.join(
                         f'{self.image_url(producto, f"image_{ancho}")} {ancho}w' for ancho in (512, 1024, 1920)),

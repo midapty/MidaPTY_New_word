@@ -104,6 +104,13 @@ PREPARAR = """
             new Promise((ok) => setTimeout(ok, 15000)),
         ]);
         document.querySelector('.o_dcasa_filtros')?.pauseAnimations?.();
+        // El carrusel de la portada cambia solo cada segundo: se pausa y se deja en la primera foto para medir y capturar.
+        const pausa = document.querySelector('.o_dcasa_vitrina_pausa');
+        if (pausa) {
+            if (!pausa.classList.contains('is-pausado')) { pausa.click(); }
+            document.querySelector('.o_dcasa_vitrina_punto')?.click();
+            await new Promise((ok) => setTimeout(ok, 300));
+        }
         window.scrollTo(0, 0);
         await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
         return listo();
@@ -194,6 +201,7 @@ MEDIR = """
         if (vitrina) {
             const marco = vitrina.querySelector('.o_dcasa_vitrina_fotos');
             const img = vitrina.querySelector('.o_dcasa_vitrina_foto.is-activa img');
+            const zona = vitrina.querySelector('.o_dcasa_vitrina_foto.is-activa .o_dcasa_vitrina_imagen');
             const panel = vitrina.querySelector('.o_dcasa_vitrina_panel');
             const t = textoDelHero(vitrina);
             const b = marco.getBoundingClientRect();
@@ -211,12 +219,16 @@ MEDIR = """
                 capas: ['::before', '::after'].flatMap((p) => [cs(marco, p).content, cs(panel, p).content,
                                                              cs(vitrina.querySelector('.o_dcasa_vitrina'), p).content]),
                 imagenCubreElMarco: (() => {
+                    // La foto llena el ancho del marco y su zona (la de arriba; abajo va el pie con el nombre y el precio).
                     const i = img.getBoundingClientRect();
-                    return i.left <= b.left + 1 && i.right >= b.right - 1 && i.top <= b.top + 1 && i.bottom >= b.bottom - 1;
+                    const z = zona.getBoundingClientRect();
+                    return z.left <= b.left + 1 && z.right >= b.right - 1 && z.top <= b.top + 1 && i.width > 0
+                        && i.left >= b.left - 1 && i.right <= b.right + 1 && i.bottom <= b.bottom + 1;
                 })(),
                 textoSobreFoto: solapan(t.texto, b),
-                mandos: vitrina.querySelectorAll('.o_dcasa_vitrina_barra, .o_dcasa_vitrina_boton,'
-                    + ' .o_dcasa_vitrina_nombre, .o_dcasa_vitrina_fotos a').length,
+                // Los mandos: «Pausar», un punto por foto y dos flechas, a la vista.
+                mandos: vitrina.querySelectorAll('.o_dcasa_vitrina_mandos button').length,
+                mandosVisibles: vitrina.querySelector('.o_dcasa_vitrina_pausa').getBoundingClientRect().height > 0,
             };
             delete res.vitrina.texto;
         }
@@ -464,8 +476,8 @@ class TestContratoVisual(HttpCase):
                     self.assertIn(capa, ('none', 'normal'), 'ninguna capa encima del texto')
 
     def test_02b_el_hero_con_productos_es_el_mismo_hero(self):
-        """Con productos elegidos (Sitio web › Carrusel de la portada) el hero es el mismo: el texto sobre el fondo y las
-        fotos fundiéndose en el marco redondeado, sin velo, sin degradado y sin nada que el visitante maneje."""
+        """Con productos elegidos (Sitio web › Carrusel de la portada) el hero es el mismo: el texto sobre el fondo y el
+        carrusel de fotos en el marco redondeado, sin velo sobre las fotos y con sus mandos a la vista."""
         medido = self._medir_todo()
         for ancho, _alto in VENTANAS:
             v = medido['portada-carrusel', ancho]['medidas'].get('vitrina')
@@ -476,7 +488,7 @@ class TestContratoVisual(HttpCase):
                 self.assertEqual(v['opacidadDiapositiva'], 1.0)
                 self.assertEqual(v['filtroFoto'], 'none')
                 self.assertEqual(v['mezclaFoto'], 'normal')
-                self.assertEqual(v['marcoFondoImagen'], 'none', 'sin degradado sobre las fotos')
+                # (El fondo del marco pinta el blanco de arriba y el azul del pie; no hay capas sobre las fotos.)
                 for capa in v['capas']:
                     self.assertIn(capa, ('none', 'normal'), 'ninguna capa ::before/::after sobre la foto o el texto')
                 self.assertEqual(v['panelFondo'], 'rgba(0, 0, 0, 0)', 'sin placa detrás del texto')
@@ -484,7 +496,8 @@ class TestContratoVisual(HttpCase):
                 self.assertEqual(v['marcoRadio'], '24px', 'el marco con las esquinas de la foto del hero')
                 self.assertTrue(v['imagenCubreElMarco'], 'la foto llena su marco')
                 self.assertFalse(v['textoSobreFoto'], 'el texto va al lado de las fotos, no encima')
-                self.assertEqual(v['mandos'], 0, 'sin flechas, barras, nombres ni enlaces')
+                self.assertTrue(v['mandosVisibles'], 'el botón Pausar se ve')
+                self.assertGreaterEqual(v['mandos'], 4, 'Pausar, flechas y puntos')
 
     # ------------------------------------------------------------------ 2. píxeles (tolerancia)
     def test_03_capturas_de_referencia(self):

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Carrusel de la portada (models/portada.py): Sitio web › Carrusel de la portada, para Gerencia y administradores.
-         Una sola pantalla con lo que cambia el fondo de la portada: arriba los segundos que dura cada foto y abajo la
-         lista de productos, que se ordena arrastrando (el de arriba sale primero). Lista vacía = el hero de siempre.
+         Una sola pantalla con el carrusel de la portada: el interruptor, los segundos que dura cada foto y abajo la
+         lista de productos, que se ordena arrastrando (el de arriba sale primero). Lista vacía o apagado = el hero de
+         solo texto. «Elegir por mí» llena la lista con productos de Belleza, Hogar y Salud con buena foto.
          Es el formulario de los ajustes del carrusel del sitio actual (``dcasa.portada.ajustes``, uno por sitio): Gerencia
          no escribe nada del sitio mismo (``website``), solo estos ajustes y la lista (models/portada.py). -->
     <record id="view_dcasa_portada_ajustes_form" model="ir.ui.view">
@@ -15,15 +16,21 @@
                         <h1>Carrusel de la portada</h1>
                     </div>
                     <group name="velocidad" string="Velocidad">
+                        <field name="activo"/>
                         <field name="segundos" class="o_dcasa_hero_segundos" widget="float"
-                               options="{'step': 0.5}"/>
-                        <div colspan="2" class="text-muted o_dcasa_hero_segundos_ayuda">
-                            De 2 a 15 segundos; de fábrica 3. El paso de una foto a la otra y el zoom lento se
-                            ajustan solos a este tiempo. Quien tiene activado «reducir movimiento» en su aparato ve
-                            la primera foto quieta.
+                               options="{'step': 0.5}" invisible="not activo"/>
+                        <div colspan="2" class="text-muted o_dcasa_hero_segundos_ayuda" invisible="not activo">
+                            De 0,8 a 15 segundos; de fábrica 1. Quien tiene activado «reducir movimiento» en su aparato
+                            ve la primera foto quieta y la pasa con las flechas. Quien visita puede pausar con el botón
+                            «Pausar».
                         </div>
                     </group>
                     <group name="productos" string="Productos de la portada">
+                        <div colspan="2" invisible="diapositiva_ids">
+                            <button name="action_sugerir" type="object" string="Elegir por mí" class="btn-primary"
+                                    help="Llena la lista con productos de Belleza, Hogar y Salud que tengan buena foto."/>
+                            <span class="text-muted ms-2">Pone hasta 9 productos con foto grande y de fondo limpio.</span>
+                        </div>
                         <field name="diapositiva_ids" nolabel="1" colspan="2">
                             <list editable="bottom" decoration-muted="not en_portada">
                                 <field name="sequence" widget="handle"/>
@@ -36,11 +43,12 @@
                     </group>
                     <div class="alert alert-info mb-0" role="note">
                         <p class="mb-1"><strong>Cómo funciona.</strong> Con «Agregar una línea» eliges un producto
-                            publicado; su foto principal sale de fondo en la portada, una tras otra.
-                            Arrastra para elegir cuál sale primero; las demás van en orden al azar. La columna «Sale en
-                            la portada» dice cuáles se pueden mostrar (publicados, a la venta y con foto).</p>
-                        <p class="mb-0">Mientras la lista esté vacía, la portada muestra la foto de siempre. El cambio se
-                            ve en la página en unos segundos.</p>
+                            publicado; su foto principal sale en la portada con su nombre y su precio de siempre
+                            («Desde» si sus variantes cuestan distinto), una tras otra, en este orden. Cada foto lleva
+                            a su producto. La columna «Sale en la portada» dice cuáles se pueden mostrar (publicados, a
+                            la venta y con foto).</p>
+                        <p class="mb-0">Mientras la lista esté vacía, o con «Mostrar el carrusel» apagado, la portada
+                            muestra solo el texto. El cambio se ve en la página en unos segundos.</p>
                     </div>
                 </sheet>
             </form>

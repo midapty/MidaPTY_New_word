@@ -54,7 +54,7 @@ class TestGerenciaNoEscribeElSitio(TransactionCase):
                 with self.subTest(vals=sorted(vals), sitios=len(sitios)), self.assertRaises(AccessError), \
                         self.cr.savepoint():
                     sitios.with_user(self.gerente).write(vals)
-        self.assertEqual(self.sitio._dcasa_hero_segundos(), 3.0, 'y los segundos siguen como estaban')
+        self.assertEqual(self.sitio._dcasa_hero_segundos(), 1.0, 'y los segundos siguen como estaban')
 
     def test_gerencia_no_crea_ni_copia_ni_borra_sitios(self):
         Sitio = self.env['website'].with_user(self.gerente)
@@ -115,7 +115,7 @@ class TestGerenciaNoEscribeElSitio(TransactionCase):
                 self.env['dcasa.portada.ajustes'].with_user(usuario).create({'website_id': self.sitio.id, 'segundos': 2})
             with self.assertRaises(AccessError), self.cr.savepoint():
                 propios.read(['segundos'])
-        self.assertEqual(ajustes.segundos, 3.0)
+        self.assertEqual(ajustes.segundos, 1.0)
 
     def test_el_acl_de_gerencia_sobre_el_sitio_es_solo_leer(self):
         sitio = self.env['website'].with_user(self.gerente)
@@ -181,7 +181,7 @@ class TestGerenciaNoEscribeElSitio(TransactionCase):
         self.assertEqual((self.sitio._dcasa_hero_tiempo(), otro._dcasa_hero_tiempo()), ('5s', '9s'))
         # Sin ajustes, un sitio trae los 3 segundos de fábrica.
         sin_ajustes = self.env['website'].create({'name': 'Sitio de prueba sin ajustes'})
-        self.assertEqual(sin_ajustes._dcasa_hero_tiempo(), '3s')
+        self.assertEqual(sin_ajustes._dcasa_hero_tiempo(), '1s')
 
     def test_el_disenador_del_sitio_sigue_escribiendo_todo(self):
         disenador = _usuario(self.env, 'ppo_disenador', 'website.group_website_designer')
@@ -203,7 +203,7 @@ class TestGerenciaNoEscribeElSitio(TransactionCase):
 
     def test_cualquier_valor_que_se_guarda_cae_en_el_rango_y_nunca_rompe_la_plantilla(self):
         """Por el ORM (lo que hace el RPC) entra de todo: texto, NaN, infinito, redondeos del límite. Lo que se acepta
-        tiene que estar entre 2 y 15 y salir como «Ns» (nada de «nans», «infs» ni otro texto en el estilo)."""
+        tiene que estar entre 0,8 y 15 y salir como «Ns» (nada de «nans», «infs» ni otro texto en el estilo)."""
         valores = [0, 1, 1.9, 1.94, 1.95, 1.99, 2, 2.04, 2.05, 15, 15.01, 15.04, 15.05, 15.1, -2, -0.0, 1e9, 1e400,
                    float('nan'), float('inf'), float('-inf'), '2.5', ' 3 ', '3,5', '1e1', 'abc', '', None, False,
                    True, [3], {'a': 1}, '3; background:red', '3s}</style>']
@@ -215,7 +215,7 @@ class TestGerenciaNoEscribeElSitio(TransactionCase):
                                  f'{valor!r}: por RPC solo se acepta o da un ValidationError claro')
                 if veredicto[0] == 'ok':
                     aceptados[repr(valor)] = veredicto[1]
-                    self.assertTrue(2.0 <= veredicto[1] <= 15.0, f'se aceptó {valor!r} y quedó {veredicto[1]!r}')
+                    self.assertTrue(0.8 <= veredicto[1] <= 15.0, f'se aceptó {valor!r} y quedó {veredicto[1]!r}')
                     self.assertTrue(math.isfinite(veredicto[1]))
                     tiempo = self.sitio._dcasa_hero_tiempo()
                     self.assertRegex(tiempo, r'^\d{1,2}(\.\d)?s$', f'tiempo con {valor!r}')
@@ -227,7 +227,7 @@ class TestGerenciaNoEscribeElSitio(TransactionCase):
 
     def test_el_estilo_de_la_portada_no_puede_llevar_nada_distinto_de_un_numero(self):
         """Aunque la base trajera basura (SQL a mano), la plantilla escribe solo «--vitrina-tiempo: Ns;»: lo que no
-        sirve (fuera de rango, NaN, infinito) se vuelve los 3 segundos de fábrica."""
+        sirve (fuera de rango, NaN, infinito) se vuelve el segundo de fábrica."""
         ajustes = self.env['dcasa.portada.ajustes']._dcasa_del_sitio(self.sitio, crear=True)
         for suelto in (0.0, 0.2, 1.0, 2.0, 2.5, 7.0, 15.0, 15.4, 99.0, 1e6, 123456789.0):
             self.cr.execute('UPDATE dcasa_portada_ajustes SET segundos = %s WHERE id = %s', (suelto, ajustes.id))
@@ -235,9 +235,9 @@ class TestGerenciaNoEscribeElSitio(TransactionCase):
             with self.subTest(suelto=suelto):
                 tiempo = self.sitio._dcasa_hero_tiempo()
                 self.assertRegex(tiempo, r'^\d{1,2}(\.\d)?s$')
-                self.assertTrue(2 <= float(tiempo[:-1]) <= 15)
-                if not 2 <= suelto <= 15:
-                    self.assertEqual(tiempo, '3s', 'fuera de rango: los 3 segundos de fábrica')
+                self.assertTrue(0.8 <= float(tiempo[:-1]) <= 15)
+                if not 0.8 <= suelto <= 15:
+                    self.assertEqual(tiempo, '1s', 'fuera de rango: el segundo de fábrica')
         # NaN y el infinito solo caben por SQL: la plantilla igual tiene que dar un número.
         for texto in ("'NaN'::numeric", "'Infinity'::float8", "'-Infinity'::float8"):
             try:
@@ -247,7 +247,7 @@ class TestGerenciaNoEscribeElSitio(TransactionCase):
                 continue
             ajustes.invalidate_recordset()
             with self.subTest(texto=texto):
-                self.assertEqual(self.sitio._dcasa_hero_tiempo(), '3s', 'NaN o infinito en la base no llegan al CSS')
+                self.assertEqual(self.sitio._dcasa_hero_tiempo(), '1s', 'NaN o infinito en la base no llegan al CSS')
 
     def test_cambiar_los_segundos_marca_todo_para_regenerar_el_borde(self):
         """El borde se entera: escribir los segundos deja la marca «regenerar todo» (0), también si la deja Gerencia."""
@@ -312,7 +312,7 @@ class TestPantallaDelCarruselEnChrome(HttpCase):
             if (!['4.5', '4.50'].includes(campoDespues.value)) { throw new Error('quedó en ' + campoDespues.value); }
             // La pantalla es solo esto: ni nombre, ni dominio, ni nada más del sitio.
             const etiquetas = [...document.querySelectorAll('.o_form_view .o_field_widget')].map((f) => f.getAttribute('name'));
-            if (etiquetas.some((n) => !['segundos', 'diapositiva_ids'].includes(n))) {
+            if (etiquetas.some((n) => !['activo', 'segundos', 'diapositiva_ids'].includes(n))) {
                 throw new Error('la pantalla trae otros campos del sitio: ' + etiquetas.join(','));
             }
             console.log('test successful');

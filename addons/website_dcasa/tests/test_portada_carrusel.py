@@ -1,23 +1,20 @@
 # ruff: noqa: E501  (JavaScript del navegador embebido en texto)
-"""Portada: el hero con los productos que elige Gerencia (models/portada.py, views/homepage_templates.xml,
+"""Portada: el carrusel del hero con fotos reales (models/portada.py, views/homepage_templates.xml,
 static/src/js/portada.js). Lo que se fija aquí:
 
-* El ajuste: «Sitio web › Carrusel de la portada», una pantalla con los segundos que dura cada foto (3 de fábrica,
-  de 2 a 15) y la lista de productos, que se ordena arrastrando; solo Gerencia y los administradores la ven y la cambian.
-* Vacío = el hero de solo texto, sin foto (también si nada de la lista se puede mostrar: sin publicar o sin
-  foto). Con productos: el mismo hero, y en el marco redondeado de la derecha sus fotos se funden unas en otras,
-  en orden al azar, con un zoom lento que no para. Ni nombres de producto, ni enlaces, ni flechas, ni barras, ni
-  pausa: el visitante no maneja nada, así que las fotos son decorativas (aria-hidden, alt vacío). La primera es la
-  imagen LCP (precargada, «eager», prioridad alta).
-* Sin velo ni degradado sobre las fotos: el texto va sobre el fondo, al lado (encima en el celular).
-* El carrusel nace UNA vez con los productos de CARRUSEL_INICIAL (vacío en Tommalo; aquí se prueba con códigos de
-  PRUEBA): lo que no existe se salta.
-* Con el editor del sitio abierto (quien tiene el grupo de diseñador recibe las plantillas con sus marcas) la portada
-  abre, y un hero guardado con el editor sigue dentro de su condición.
-* La sección «de cine» ya no sale.
-* En Chrome: la foto llena su marco, el zoom corre, la foto cambia sola dentro del tiempo elegido (y quieta con
-  movimiento reducido), el fundido y el zoom van a escala con ese tiempo, no hay NADA que tocar y nada ensancha la
-  página.
+* El ajuste: «Sitio web › Carrusel de la portada»: interruptor, segundos que dura cada foto (1 de fábrica, de 0,8 a 15) y la
+  lista de productos, que se ordena arrastrando; «Elegir por mí» la llena con productos de Belleza, Hogar y Salud.
+  Solo Gerencia y los administradores la ven y la cambian.
+* Vacío o apagado = el hero de solo texto, sin foto (también si nada de la lista se puede mostrar). Con productos: el mismo
+  hero con el carrusel en el marco de la derecha: una foto por producto con su alt, su categoría, su nombre, su precio real
+  («Desde» solo si las variantes cuestan distinto) y su enlace; flechas, puntos y «Pausar» (nacen escondidos: sin
+  JavaScript se ve la primera, quieta). La primera foto es la imagen LCP (precargada, «eager», prioridad alta); las demás
+  son perezosas y llevan `inert` hasta que les toca.
+* El carrusel nace UNA vez con los productos de CARRUSEL_INICIAL (vacío; aquí se prueba con códigos de PRUEBA).
+* Con el editor del sitio abierto la portada abre, y un hero guardado con el editor sigue dentro de su condición.
+* En Chrome: la foto cambia sola cada segundo, se detiene con «Pausar», con el puntero encima, con foco dentro y con la
+  pestaña oculta; con movimiento reducido no avanza solo; las flechas, los puntos y el teclado funcionan; deslizar pasa de
+  foto en el celular; nada ensancha la página.
 """
 import base64
 import contextlib
@@ -143,67 +140,152 @@ class TestCarruselPortada(HttpCase):
         self.assertFalse(arbol.xpath('//div[@id="oe_structure_dcasa_hero"]//img'), 'el hero de solo texto no lleva foto')
         self.assertFalse(arbol.xpath('//head/link[@rel="preload"][@as="image"]'), 'y no hay foto que precargar')
 
-    def test_con_productos_el_fondo_son_las_fotos_y_encima_solo_el_texto(self):
-        """El hero es un fondo: una foto por producto, en el orden del panel, y encima el texto de siempre.
-
-        Nada que el visitante pueda tocar (el visitante no maneja el carrusel ni ve el nombre del producto): ni enlaces, ni nombres, ni flechas,
-        ni barras, ni pausa. Por eso la pila de fotos es decorativa y el lector de pantalla no la lee.
-        """
+    def test_con_productos_el_hero_es_un_carrusel_de_fotos_con_nombre_y_precio(self):
+        """Una foto por producto, en el orden del panel, con su alt, su nombre, su precio real y su enlace; los mandos
+        nacen escondidos (sin JavaScript se ve la primera, quieta) y solo la primera está activa."""
         orden = [self.cremas[2], self.cremas[0], self.cremas[1]]
         self._elegir(orden[0], self.sin_publicar, orden[1], self.sin_foto, orden[2])
         texto, arbol = self._portada()
         vitrina = self._vitrina(arbol)
-        self.assertIsNotNone(vitrina, 'con productos elegidos, el hero es el fondo en movimiento')
-        self.assertFalse(arbol.xpath('//div[@id="oe_structure_dcasa_hero"]'), 'y no el de siempre')
-        self.assertNotIn('hero-bebe', texto)
+        self.assertIsNotNone(vitrina, 'con productos elegidos, el hero es el carrusel')
+        self.assertFalse(arbol.xpath('//div[@id="oe_structure_dcasa_hero"]'), 'y no el de solo texto')
         self.assertEqual(len(arbol.xpath('//h1')), 1, 'un solo titular en la página')
-        self.assertEqual(' '.join(vitrina.xpath('.//h1')[0].text_content().split()),
-                         'PENDIENTE: titular de la portada')
-        self.assertEqual(vitrina.xpath('.//a[contains(@class, "btn-primary")]/@href'), ['/shop'])
+        self.assertEqual(' '.join(vitrina.xpath('.//h1')[0].text_content().split()), 'Belleza, hogar y salud')
+        self.assertNotIn('PENDIENTE', lhtml.tostring(vitrina, encoding='unicode'))
+        self.assertEqual(vitrina.xpath('.//div[contains(@class, "o_dcasa_vitrina_panel")]//a[contains(@class, "btn-primary")]/@href'),
+                         ['/shop'])
 
-        pila = vitrina.xpath('.//div[contains(@class, "o_dcasa_vitrina_fotos")]')[0]
-        self.assertEqual(pila.get('aria-hidden'), 'true', 'el fondo es decorativo: no se lee')
-        fotos = pila.xpath('./div[contains(@class, "o_dcasa_vitrina_foto")]')
+        escena = vitrina.xpath('.//div[contains(@class, "o_dcasa_vitrina_escena")]')[0]
+        self.assertEqual((escena.get('role'), escena.get('aria-roledescription')), ('region', 'carrusel'))
+        self.assertTrue(escena.get('aria-label'))
+        fotos = escena.xpath('.//div[contains(concat(" ", normalize-space(@class), " "), " o_dcasa_vitrina_foto ")]')
         self.assertEqual(len(fotos), len(orden),
                          'una foto por producto que se puede mostrar, sin el sin publicar ni el que no tiene foto')
-        self.assertEqual([f.get('style') for f in fotos], ['--i: 0;', '--i: 1;', '--i: 2;'],
-                         'cada foto arranca en un punto distinto del zoom')
-        imagenes = [f.xpath('.//img')[0] for f in fotos]
-        self.assertEqual([img.get('alt') for img in imagenes], [''] * len(orden),
-                         'alt vacío: el nombre del producto no sale ni para el lector de pantalla')
-        primera, *demas = imagenes
-        self.assertEqual((primera.get('loading'), primera.get('fetchpriority')), ('eager', 'high'), 'la imagen LCP')
-        self.assertTrue(all(img.get('loading') == 'lazy' for img in demas))
+        self.assertEqual([f.get('style') for f in fotos], ['--i: 0;', '--i: 1;', '--i: 2;'])
+        self.assertEqual([f.get('aria-label') for f in fotos], ['1 de 3', '2 de 3', '3 de 3'])
+        self.assertTrue(all(f.get('role') == 'group' and f.get('aria-roledescription') == 'diapositiva' for f in fotos))
         self.assertIn('is-activa', _clases(fotos[0]))
         self.assertFalse(any('is-activa' in _clases(f) for f in fotos[1:]), 'sin JavaScript se ve la primera')
-        # La foto grande: WebP del ancho justo (hasta 1600 px) y, de respaldo, la de Odoo a 1920.
+        self.assertIsNone(fotos[0].get('inert'))
+        self.assertTrue(all(f.get('inert') is not None for f in fotos[1:]), 'las demás no se pueden tocar hasta su turno')
+        imagenes = [f.xpath('.//img')[0] for f in fotos]
+        self.assertEqual([img.get('alt') for img in imagenes], [p._dcasa_nombre_cliente() for p in orden],
+                         'cada foto lleva el nombre de su producto como alt')
+        primera, *demas = imagenes
+        self.assertEqual((primera.get('loading'), primera.get('fetchpriority')), ('eager', 'high'), 'la imagen LCP')
+        self.assertTrue(all(img.get('loading') == 'lazy' for img in demas), 'las demás, perezosas')
+        # La foto: WebP del ancho justo (hasta 1600 px) y, de respaldo, la de Odoo.
         fuente = fotos[0].xpath('.//source[@type="image/webp"]')[0].get('srcset')
-        self.assertIn(f'/dcasa/img/product.template/{orden[0].id}/image_1920/1600.webp', fuente)
+        self.assertIn(f'/dcasa/img/product.template/{orden[0].id}/image_1920/512.webp', fuente)
         self.assertIn('image_1920', primera.get('srcset'))
-
-        # Nada que manejar: ni mandos, ni enlaces, ni nombres, ni el papel de «carrusel».
-        self.assertFalse(vitrina.xpath('.//*[contains(@class, "o_dcasa_vitrina_barra")]'), 'sin barras')
-        self.assertFalse(vitrina.xpath('.//*[contains(@class, "o_dcasa_vitrina_boton")]'), 'sin flechas ni pausa')
-        self.assertFalse(vitrina.xpath('.//*[contains(@class, "o_dcasa_vitrina_nombre")]'), 'sin nombres')
-        self.assertFalse(vitrina.xpath('.//*[contains(@class, "o_dcasa_vitrina_ver")]'), 'sin «Ver detalles»')
-        self.assertFalse(pila.xpath('.//a'), 'el fondo no lleva a ninguna ficha')
-        self.assertFalse(pila.xpath('.//button'))
-        self.assertFalse(vitrina.xpath('.//*[@role="group"] | .//*[@aria-roledescription] | .//*[@aria-live]'),
-                         'no es un carrusel que se recorra: no se anuncia como tal')
-        en_el_hero = lhtml.tostring(vitrina, encoding='unicode')
-        for producto in orden:
-            self.assertNotIn(producto._dcasa_nombre_cliente(), en_el_hero,
-                             'el nombre del producto no sale en el hero (en los carriles de abajo sí: son tarjetas)')
-
-        # El texto va aparte de la pila de fotos, en su propio bloque.
-        panel = vitrina.xpath('.//div[contains(@class, "o_dcasa_vitrina_panel")]')[0]
-        self.assertTrue(panel.xpath('.//h1'), 'el titular va en su bloque')
-        self.assertFalse(panel.xpath('.//img'), 'y ninguna foto dentro del bloque del texto')
+        self.assertEqual(primera.get('sizes'), '(min-width: 992px) 496px, 100vw')
+        # Nombre, enlace y precio reales (45 de lista; un solo precio, así que sin «Desde»).
+        for foto, producto in zip(fotos, orden):
+            enlace = foto.xpath('.//a[contains(@class, "o_dcasa_vitrina_enlace")]')[0]
+            self.assertEqual(enlace.get('href'), producto.website_url)
+            self.assertEqual(enlace.text_content().strip(), producto._dcasa_nombre_cliente())
+            precio = ' '.join(foto.xpath('.//p[contains(@class, "o_dcasa_vitrina_precio")]')[0].text_content().split())
+            self.assertIn('45', precio)
+            self.assertNotIn('Desde', precio)
+        # Los mandos: nacen escondidos; botón «Pausar» con texto; un punto por foto con nombre; flechas.
+        mandos = vitrina.xpath('.//div[contains(@class, "o_dcasa_vitrina_mandos")]')[0]
+        self.assertIsNotNone(mandos.get('hidden'))
+        self.assertEqual(mandos.xpath('.//span[contains(@class, "o_dcasa_vitrina_pausa_texto")]')[0].text, 'Pausar')
+        puntos = mandos.xpath('.//button[contains(@class, "o_dcasa_vitrina_punto")]')
+        self.assertEqual(len(puntos), 3)
+        self.assertEqual(puntos[0].get('aria-current'), 'true')
+        self.assertTrue(all(pt.get('aria-label') for pt in puntos))
+        self.assertEqual(len(mandos.xpath('.//button[contains(@class, "o_dcasa_vitrina_paso")]')), 2)
+        self.assertFalse(vitrina.xpath('.//*[contains(@class, "o_dcasa_vitrina_ahorro")]'), 'sin ofertas inventadas')
 
         precarga = arbol.xpath('//head/link[@rel="preload"][@as="image"]')
-        self.assertEqual(len(precarga), 1, 'se precarga solo la primera foto del fondo')
+        self.assertEqual(len(precarga), 1, 'se precarga solo la primera foto')
         self.assertEqual(precarga[0].get('imagesrcset'), fuente)
+        self.assertEqual(precarga[0].get('imagesizes'), primera.get('sizes'))
         self.assertEqual(precarga[0].get('fetchpriority'), 'high')
+
+    def test_desde_solo_si_las_variantes_cuestan_distinto(self):
+        atributo = self.env['product.attribute'].create({
+            'name': 'ZZCARRUSEL TALLA', 'display_type': 'radio',
+            'value_ids': [Command.create({'name': 'S'}), Command.create({'name': 'L'})]})
+        producto = self.env['product.template'].create({
+            'name': 'ZZCARRUSEL CON VARIANTES', 'type': 'consu', 'sale_ok': True, 'is_published': True, 'list_price': 30.0,
+            'image_1920': _foto((10, 80, 120)),
+            'attribute_line_ids': [Command.create({'attribute_id': atributo.id, 'value_ids': [Command.set(atributo.value_ids.ids)]})]})
+        self.assertEqual(len(producto.product_variant_ids), 2)
+        precio = self.website._dcasa_hero_precio(producto)
+        self.assertEqual((precio['precio'], precio['desde']), (30.0, False), 'mismo precio en las dos: sin «Desde»')
+        producto.attribute_line_ids.product_template_value_ids[1].price_extra = 12.0
+        producto.invalidate_recordset()
+        precio = self.website._dcasa_hero_precio(producto)
+        self.assertEqual((precio['precio'], precio['desde']), (30.0, True), 'la más barata, con «Desde»')
+        self._elegir(producto)
+        _texto, arbol = self._portada()
+        fila = ' '.join(self._vitrina(arbol).xpath('.//p[contains(@class, "o_dcasa_vitrina_precio")]')[0].text_content().split())
+        self.assertTrue(fila.startswith('Desde'), fila)
+        self.assertIn('30', fila)
+
+    def test_precio_cero_no_se_muestra_si_la_tienda_no_deja_venderlo(self):
+        gratis = self.cremas[0]
+        gratis.list_price = 0.0
+        self.website.prevent_zero_price_sale = True
+        self.assertFalse(self.website._dcasa_hero_precio(gratis)['precio'])
+        self._elegir(gratis)
+        _texto, arbol = self._portada()
+        self.assertFalse(self._vitrina(arbol).xpath('.//p[contains(@class, "o_dcasa_vitrina_precio")]'))
+
+    def test_apagado_vuelve_el_hero_de_solo_texto(self):
+        self._elegir(*self.cremas)
+        self.assertIsNotNone(self._vitrina(self._portada()[1]))
+        ajustes = self._ajustes()
+        firma = self.website._dcasa_hero_firma()
+        ajustes.activo = False
+        self.assertNotEqual(self.website._dcasa_hero_firma(), firma, 'encender o apagar va en la clave de la portada guardada')
+        texto, arbol = self._portada()
+        self.assertIsNone(self._vitrina(arbol))
+        self.assertIn('PENDIENTE: titular de la portada', texto)
+        self.assertFalse(arbol.xpath('//head/link[@rel="preload"][@as="image"]'))
+        ajustes.activo = True
+        self.assertIsNotNone(self._vitrina(self._portada()[1]))
+
+    def test_sin_ajustes_ni_productos_la_portada_abre_con_el_hero_de_solo_texto(self):
+        self.Diapositiva.search([]).unlink()
+        self.env['dcasa.portada.ajustes'].sudo().search([]).unlink()
+        self.assertTrue(self.website._dcasa_hero_activo())
+        self.assertEqual(self.website._dcasa_hero_carrusel(), [])
+        texto, arbol = self._portada()
+        self.assertIsNone(self._vitrina(arbol))
+        self.assertIn('o_dcasa_hero_sin_foto', texto)
+
+    def _foto_grande(self, fondo, ancho=1000, alto=1000):
+        return _foto(fondo, ancho, alto)
+
+    def test_elegir_por_mi_llena_la_lista_con_buenas_fotos(self):
+        categoria = self.website._dcasa_categoria('belleza')
+        base = {'type': 'consu', 'sale_ok': True, 'is_published': True, 'list_price': 10.0,
+                'public_categ_ids': [Command.set(categoria.ids)]}
+        Plantilla = self.env['product.template']
+        buena = Plantilla.create({**base, 'name': 'ZZSUGERIR BUENA', 'image_1920': self._foto_grande((255, 255, 255))})
+        chica = Plantilla.create({**base, 'name': 'ZZSUGERIR CHICA', 'image_1920': _foto((255, 255, 255), 600, 700)})
+        oscura = Plantilla.create({**base, 'name': 'ZZSUGERIR OSCURA', 'image_1920': self._foto_grande((30, 30, 30))})
+        # Solo estos tres compiten: los demás de la tienda se quitan de la vista (la prueba se deshace sola).
+        Plantilla.search([('id', 'not in', (buena + chica + oscura).ids)]).write({'is_published': False})
+        self.Diapositiva.search([]).unlink()
+        ajustes = self._ajustes()
+        accion = ajustes.with_user(self.gerente).action_sugerir()
+        self.assertEqual(accion['tag'], 'reload')
+        elegidos = ajustes.diapositiva_ids.product_tmpl_id
+        self.assertIn(buena, elegidos)
+        self.assertNotIn(chica, elegidos, 'foto chica: se ve borrosa en el marco')
+        self.assertNotIn(oscura, elegidos, 'fondo oscuro: no queda limpio')
+        self.assertLessEqual(len(elegidos), 9)
+        # No pisa lo que ya hay.
+        with self.assertRaises(ValidationError):
+            ajustes.action_sugerir()
+        # Quien no es Gerencia no puede.
+        ajustes.diapositiva_ids.unlink()
+        with self.assertRaises(AccessError):
+            ajustes.with_user(self.vendedora).action_sugerir()
 
     def test_el_mismo_hero_con_su_boton_principal(self):
         """Con productos, el hero lleva: el antetítulo en píldora, el titular, el subtítulo y el único botón («Ver el
@@ -232,13 +314,12 @@ class TestCarruselPortada(HttpCase):
         self.assertTrue(arbol.xpath('//div[@id="oe_structure_dcasa_hero"]'))
 
     def test_un_solo_producto_una_foto_quieta(self):
-        """Con un solo producto el fondo es esa foto, con su zoom lento; no hay nada más que enseñar."""
+        """Con un solo producto el carrusel es esa foto; el JavaScript no avanza (no hay otra) ni enseña los mandos."""
         self._elegir(self.cremas[1])
         _texto, arbol = self._portada()
         vitrina = self._vitrina(arbol)
         self.assertEqual(len(vitrina.xpath('.//div[contains(@class, "o_dcasa_vitrina_fotos")]/div')), 1)
-        self.assertFalse(vitrina.xpath('.//div[contains(@class, "o_dcasa_vitrina_barras")]'))
-        self.assertFalse(vitrina.xpath('.//div[contains(@class, "o_dcasa_vitrina_botones")]'))
+        self.assertEqual(vitrina.xpath('.//div[contains(@class, "o_dcasa_vitrina")]/@data-total')[0], '1')
 
     def test_el_cambio_se_ve_al_momento(self):
         """Odoo guarda la portada de los visitantes hasta una hora: el carrusel va en la clave de esa memoria."""
@@ -268,18 +349,18 @@ class TestCarruselPortada(HttpCase):
         fondo = self._vitrina(arbol).xpath('.//div[contains(concat(" ", @class, " "), " o_dcasa_vitrina ")]')[0]
         return fondo.get('style')
 
-    def test_de_fabrica_cada_foto_dura_3_segundos_y_la_plantilla_lo_dice(self):
+    def test_de_fabrica_cada_foto_dura_1_segundo_y_la_plantilla_lo_dice(self):
         self.env['dcasa.portada.ajustes'].sudo().search([]).unlink()
-        self.assertEqual(self.website._dcasa_hero_segundos(), 3.0, 'sin ajustes, 3 segundos por foto')
-        self.assertEqual(self.website._dcasa_hero_tiempo(), '3s')
-        self.assertEqual(self._ajustes().segundos, 3.0, 'y los ajustes nuevos nacen con 3')
+        self.assertEqual(self.website._dcasa_hero_segundos(), 1.0, 'sin ajustes, 1 segundo por foto')
+        self.assertEqual(self.website._dcasa_hero_tiempo(), '1s')
+        self.assertEqual(self._ajustes().segundos, 1.0, 'y los ajustes nuevos nacen con 1')
         self._elegir(*self.cremas)
-        self.assertEqual(self._tiempo_de_la_portada(), '--vitrina-tiempo: 3s;', 'la plantilla lo escribe en el fondo')
+        self.assertEqual(self._tiempo_de_la_portada(), '--vitrina-tiempo: 1s;', 'la plantilla lo escribe en el fondo')
 
-    def test_un_sitio_nuevo_trae_los_3_segundos_de_fabrica_y_los_sitios_no_se_mezclan(self):
+    def test_un_sitio_nuevo_trae_el_segundo_de_fabrica_y_los_sitios_no_se_mezclan(self):
         otro = self.env['website'].create({'name': 'Sitio de prueba del carrusel'})
         self.assertFalse(self.env['dcasa.portada.ajustes'].sudo().search([('website_id', '=', otro.id)]))
-        self.assertEqual(otro._dcasa_hero_tiempo(), '3s', 'un sitio nuevo, sin ajustes, trae el 3 de fábrica')
+        self.assertEqual(otro._dcasa_hero_tiempo(), '1s', 'un sitio nuevo, sin ajustes, trae el 1 de fábrica')
         self._segundos(6)
         self._segundos(9, otro)
         self.assertEqual((self.website._dcasa_hero_tiempo(), otro._dcasa_hero_tiempo()), ('6s', '9s'))
@@ -291,22 +372,22 @@ class TestCarruselPortada(HttpCase):
 
     def test_la_portada_usa_los_segundos_que_se_eligen(self):
         self._elegir(*self.cremas)
-        for valor, texto in ((2, '2s'), (2.5, '2.5s'), (7.5, '7.5s'), (15, '15s')):
+        for valor, texto in ((0.8, '0.8s'), (1, '1s'), (2.5, '2.5s'), (15, '15s')):
             with self.subTest(segundos=valor):
                 self._segundos(valor)
                 self.assertEqual(self.website._dcasa_hero_tiempo(), texto)
                 self.assertEqual(self._tiempo_de_la_portada(), f'--vitrina-tiempo: {texto};')
 
-    def test_los_segundos_van_de_2_a_15(self):
+    def test_los_segundos_van_de_0_8_a_15(self):
         ajustes = self._ajustes()
-        for bueno in (2, 3, 2.5, 15):
+        for bueno in (0.8, 1, 3, 2.5, 15):
             with self.subTest(bueno=bueno):
                 ajustes.segundos = bueno
                 self.assertEqual(ajustes.segundos, bueno)
-        for malo in (0, 1, 1.9, 15.1, 16, 60, -3):
+        for malo in (0, 0.5, 0.7, 15.1, 16, 60, -3):
             with self.subTest(malo=malo), self.assertRaises(ValidationError) as error, self.cr.savepoint():
                 ajustes.segundos = malo
-            self.assertIn('de 2 a 15', str(error.exception), 'el mensaje dice los límites en palabras sencillas')
+            self.assertIn('de 0.8 a 15', str(error.exception), 'el mensaje dice los límites en palabras sencillas')
         self.assertEqual(ajustes.segundos, 15.0, 'un valor fuera de rango no se guarda')
         with self.assertRaises(ValidationError), self.cr.savepoint():
             self.env['dcasa.portada.ajustes'].sudo().create({'website_id': self.website.id, 'segundos': 99})
@@ -321,7 +402,7 @@ class TestCarruselPortada(HttpCase):
                      {'a': 1}, '3; background:red', '3s}</style>'):
             with self.subTest(raro=repr(raro)), self.assertRaises(ValidationError) as error, self.cr.savepoint():
                 ajustes.write({'segundos': raro})
-            self.assertIn('de 2 a 15', str(error.exception))
+            self.assertIn('de 0.8 a 15', str(error.exception))
             with self.subTest(raro=repr(raro), via='create'), self.assertRaises(ValidationError), self.cr.savepoint():
                 self.env['dcasa.portada.ajustes'].sudo().create({'website_id': self.website.id, 'segundos': raro})
         self.assertEqual(ajustes.segundos, 4.0, 'ninguno se guardó')
@@ -331,15 +412,15 @@ class TestCarruselPortada(HttpCase):
 
     def test_un_valor_suelto_en_la_base_no_rompe_la_portada(self):
         """Si alguien dejara en la base un valor que no sirve (SQL a mano: fuera de rango o NaN), la portada sigue y usa
-        los 3 segundos de fábrica."""
+        el segundo de fábrica."""
         self._elegir(*self.cremas)
         ajustes = self._ajustes()
         for suelto in ('0', '0.2', '99', '1000000', "'NaN'"):
             with self.subTest(suelto=suelto):
                 self.cr.execute(f'UPDATE dcasa_portada_ajustes SET segundos = {suelto} WHERE id = %s', (ajustes.id,))
                 ajustes.invalidate_recordset()
-                self.assertEqual(self.website._dcasa_hero_tiempo(), '3s')
-                self.assertEqual(self._tiempo_de_la_portada(), '--vitrina-tiempo: 3s;')
+                self.assertEqual(self.website._dcasa_hero_tiempo(), '1s')
+                self.assertEqual(self._tiempo_de_la_portada(), '--vitrina-tiempo: 1s;')
 
     def test_cambiar_los_segundos_cambia_la_firma_y_la_portada_guardada(self):
         """Odoo guarda la portada de los visitantes hasta una hora: los segundos van en la clave de esa memoria."""
@@ -377,7 +458,7 @@ class TestCarruselPortada(HttpCase):
                          ('dcasa.portada.ajustes', ajustes.id, 'form'), 'abre los ajustes del sitio actual')
         # La pantalla: el campo de los segundos arriba y la lista de productos, como la ve Gerencia.
         with Form(ajustes.with_user(self.gerente), view='website_dcasa.view_dcasa_portada_ajustes_form') as pantalla:
-            self.assertEqual(pantalla.segundos, 3.0)
+            self.assertEqual(pantalla.segundos, 1.0)
             pantalla.segundos = 2.5
             with pantalla.diapositiva_ids.new() as linea:
                 linea.product_tmpl_id = self.cremas[0]
@@ -414,7 +495,7 @@ class TestCarruselPortada(HttpCase):
                         {'product_tmpl_id': self.cremas[0].id})]})
                 with self.assertRaises(AccessError):
                     self.env['dcasa.portada.ajustes'].with_user(usuario).search([])
-        self.assertEqual(ajustes.segundos, 3.0)
+        self.assertEqual(ajustes.segundos, 1.0)
         menu = 'website_dcasa.menu_dcasa_portada_diapositiva'
         accion = self.env.ref('website_dcasa.action_dcasa_portada_carrusel')
         self.assertEqual(self.env.ref(menu).action, accion, 'el menú abre la pantalla con los segundos y la lista')
@@ -530,80 +611,68 @@ class TestCarruselPortada(HttpCase):
         self.assertFalse(res.get('exceptionDetails'), f'JavaScript falló: {res}')
         return res['result']['value']
 
-    def test_en_la_computadora_las_fotos_llenan_su_marco_y_cambian_solas(self):
+    def test_en_la_computadora_cambia_solo_cada_segundo_y_se_detiene_como_debe(self):
         self._elegir(*self.cremas)
         r = self._en_chrome(PASOS_COMPUTADORA)
-        self.assertTrue(r['fotoEnSuMarco'], 'la foto llena el marco redondeado')
+        self.assertTrue(r['mandosVisibles'], 'con JavaScript los mandos aparecen')
+        self.assertEqual(r['tiempo'], '1s')
+        self.assertTrue(r['cambioSolo'], 'la foto cambia sola')
+        self.assertLess(r['msCambio'], 2300, 'con 1 segundo por foto, cambia en menos de 2,3 s')
+        self.assertEqual(r['visiblesAlAsentarse'], 1, 'tras el fundido se ve una sola foto')
+        self.assertEqual(r['inertQuedan'], r['total'] - 1, 'solo la foto a la vista se puede tocar')
+        self.assertTrue(r['fotoCabe'], 'la foto cabe entera en su marco')
         self.assertEqual(r['radioMarco'], '24px')
-        self.assertTrue(r['textoAlLado'], 'el texto va a la izquierda de las fotos, sobre el crema')
-        self.assertEqual(r['zoom'], 'dcasa-vitrina-zoom', 'el zoom lento corre')
-        self.assertEqual(r['zoomEstado'], 'running', 'y no para nunca')
-        self.assertEqual(r['alEmpezar'], 0, 'se ve la primera, la que el navegador precargó')
-        self.assertNotEqual(r['trasEsperar'], 0, 'la foto cambia sola')
-        self.assertEqual(r['visibles'], 1, 'se ve una sola foto a la vez')
-        self.assertTrue(r['sinCapa'], 'sin velo ni degradado sobre las fotos')
-        self.assertEqual(r['nadaQueTocar'], 0, 'no hay flechas, barras, pausa ni enlaces')
-        self.assertFalse(r['whatsappEscondido'], 'el WhatsApp flotante no se esconde (la burbuja de su web siempre está)')
-        self.assertTrue(r['nadaEnsancha'], 'nada ensancha la página')
+        self.assertTrue(r['textoAlLado'], 'el texto va a la izquierda del carrusel')
+        self.assertTrue(r['nadaEnsancha'])
+        # «Pausar» (visible, con texto) detiene; «Reanudar» sigue.
+        self.assertEqual(r['textoPausa'], 'Pausar')
+        self.assertEqual(r['textoReanudar'], 'Reanudar')
+        self.assertFalse(r['cambioEnPausa'], 'pausado no cambia de foto')
+        self.assertEqual(r['liveEnPausa'], 'polite', 'pausado, el lector de pantalla sí anuncia cada foto')
+        self.assertEqual(r['liveCorriendo'], 'off', 'corriendo solo, no')
+        self.assertTrue(r['cambioTrasReanudar'])
+        # El puntero encima, el foco dentro y la pestaña oculta también detienen; al irse, sigue.
+        for motivo in ('puntero', 'foco', 'oculta'):
+            self.assertFalse(r[f'cambioCon_{motivo}'], f'con {motivo} no cambia')
+            self.assertTrue(r[f'cambioSin_{motivo}'], f'sin {motivo} sigue')
 
-    def _ritmo_en_chrome(self, segundos, espera_ms):
-        """Pone los segundos en el sitio, abre la portada en Chrome y mide el ritmo del fondo (PASOS_RITMO)."""
-        self._segundos(segundos)
+    def test_con_los_segundos_que_elige_gerencia_el_ritmo_cambia(self):
+        self._segundos(4)
         self._elegir(*self.cremas)
-        return self._en_chrome(PASOS_RITMO.replace('ESPERA_MAX', str(espera_ms)))['ritmo']
+        r = self._en_chrome(PASOS_RITMO)
+        self.assertEqual(r['tiempo'], '4s')
+        self.assertFalse(r['cambioAntes'], 'con 4 segundos por foto no cambia a los 2,5 s')
+        self.assertTrue(r['cambioDespues'], 'pero sí antes de 6,5 s')
 
-    def _comprobar_escala(self, r, segundos):
-        """El fundido y el zoom escalan con lo que dura cada foto (SCSS: clamp y calc sobre --vitrina-tiempo)."""
-        self.assertEqual(r['tiempo'], f'{segundos:g}s', 'el fondo lleva los segundos que eligió Gerencia')
-        fundido = min(max(0.35 * segundos, 0.5), 2.4)
-        self.assertAlmostEqual(r['fundido'], fundido, delta=0.02, msg='el fundido es una parte del tiempo de la foto')
-        self.assertLessEqual(r['fundido'], 0.4 * segundos, 'y nunca pasa del 40 % de lo que dura la foto')
-        self.assertAlmostEqual(r['zoom'], 6 * segundos, delta=0.05, msg='el zoom va al mismo ritmo por foto')
-        for i, desfase in enumerate(r['desfase']):
-            self.assertAlmostEqual(desfase, -i * segundos, delta=0.05, msg='cada foto arranca en un punto distinto')
-
-    def test_con_2_segundos_la_foto_cambia_dentro_del_tiempo(self):
-        r = self._ritmo_en_chrome(2, 3500)
-        self.assertTrue(r['cambio'], 'con 2 segundos por foto, la foto cambió antes de los 3,5 s (antes tardaba 6,5)')
-        self._comprobar_escala(r, 2)
-
-    def test_con_3_segundos_de_fabrica_la_foto_cambia_dentro_del_tiempo(self):
-        r = self._ritmo_en_chrome(3, 4500)
-        self.assertTrue(r['cambio'], 'con los 3 segundos de fábrica, la foto cambió antes de los 4,5 s')
-        self._comprobar_escala(r, 3)
-
-    def test_con_15_segundos_la_foto_no_cambia_antes_y_sigue_elegante(self):
-        r = self._ritmo_en_chrome(15, 7000)
-        self.assertFalse(r['cambio'], 'con 15 segundos por foto no cambió en 7 s: el valor se respeta hacia los dos lados')
-        self._comprobar_escala(r, 15)
-
-    def test_con_2_segundos_hay_fundido_y_se_ve_una_sola_foto_al_asentarse(self):
-        """A 2 s el fundido (0,7 s) deja pasar a la siguiente foto sin dejar dos a medias para siempre."""
-        self._segundos(2)
+    def test_los_mandos_pasan_de_foto_y_marcan_donde_vas(self):
         self._elegir(*self.cremas)
-        r = self._en_chrome(PASOS_ASENTARSE)
-        self.assertEqual(r['visiblesAlAsentarse'], 1, 'tras el fundido queda una sola foto a la vista')
-        self.assertGreaterEqual(r['cambios'], 2, 'y siguió cambiando de foto a foto, sin quedarse trabada')
+        r = self._en_chrome(PASOS_MANDOS)
+        self.assertEqual(r['trasSiguiente'], 1)
+        self.assertEqual(r['trasAnterior'], 0)
+        self.assertEqual(r['trasAnteriorDesdeCero'], 2, 'da la vuelta')
+        self.assertEqual(r['trasPunto'], 1)
+        self.assertEqual(r['puntoActual'], 1, 'el punto marca la foto que se ve (aria-current)')
+        self.assertEqual(r['trasTeclado'], 2)
+        self.assertEqual(r['inertQuedan'], 2)
 
-    def test_con_movimiento_reducido_nada_se_mueve_solo(self):
+    def test_con_movimiento_reducido_no_avanza_solo(self):
         self._elegir(*self.cremas)
         r = self._en_chrome(PASOS_REDUCIDO, reducido=True)
         self.assertEqual(r['trasEsperar'], 0, 'la foto no cambia sola')
-        self.assertEqual(r['zoom'], 'none', 'y el zoom tampoco se mueve')
-        self.assertTrue(r['fotoEnSuMarco'], 'pero la foto sigue llenando su marco')
-        self.assertEqual(r['nadaQueTocar'], 0, 'sigue sin nada que manejar')
+        self.assertEqual(r['textoPausa'], 'Reanudar', 'el botón dice que está detenido')
+        self.assertEqual(r['trasFlecha'], 1, 'pero las flechas la pasan')
+        self.assertEqual(r['transicion'], '0s', 'sin fundido')
         self.assertTrue(r['nadaEnsancha'])
 
-    def test_en_el_telefono_el_texto_va_arriba_y_las_fotos_debajo(self):
+    def test_en_el_telefono_el_texto_va_arriba_se_desliza_y_nada_ensancha(self):
         self._elegir(*self.cremas)
         r = self._en_chrome(PASOS_TELEFONO, ancho=390, alto=844, movil=True)
-        self.assertTrue(r['fotoEnSuMarco'], 'la foto llena su marco')
-        self.assertTrue(r['textoArriba'], 'en el celular el texto va arriba y las fotos debajo, como en su web')
-        self.assertTrue(r['sinCapa'], 'sin velo ni degradado')
-        self.assertTrue(r['botonVisible'], 'el botón de acento se ve sin bajar')
-        self.assertEqual(r['nadaQueTocar'], 0, 'tampoco en el celular hay nada que manejar')
-        self.assertFalse(r['deslizarCambia'], 'deslizar no cambia la foto: no es un carrusel')
-        self.assertFalse(r['abrioFicha'], 'ni abre ninguna ficha')
+        self.assertTrue(r['textoArriba'], 'en el celular el texto va arriba y el carrusel debajo')
+        self.assertTrue(r['botonVisible'], 'el botón del catálogo se ve sin bajar')
+        self.assertEqual(r['trasDeslizarIzquierda'], 1, 'deslizar a la izquierda pasa a la siguiente')
+        self.assertEqual(r['trasDeslizarDerecha'], 0, 'a la derecha, a la anterior')
+        self.assertEqual(r['trasDeslizarVertical'], 0, 'de arriba abajo no cambia: es desplazar la página')
+        self.assertTrue(r['pausaVisible'], 'el botón Pausar se ve en el celular')
         self.assertTrue(r['nadaEnsancha'])
 
 
@@ -613,115 +682,123 @@ PRUEBA_JS = r"""(async () => {
     for (let i = 0; i < 300 && document.body.getAttribute('is-ready') !== 'true'; i++) { await esperar(50); }
     await esperar(400);
     const vitrina = document.querySelector('.o_dcasa_vitrina');
+    const escena = vitrina.querySelector('.o_dcasa_vitrina_escena');
     const fotos = () => [...vitrina.querySelectorAll('.o_dcasa_vitrina_foto')];
     const actual = () => fotos().findIndex((f) => f.classList.contains('is-activa'));
+    const pausa = vitrina.querySelector('.o_dcasa_vitrina_pausa');
+    const textoPausa = () => pausa.querySelector('.o_dcasa_vitrina_pausa_texto').textContent;
     const pila = vitrina.querySelector('.o_dcasa_vitrina_fotos');
-    const foto = pila.getBoundingClientRect();
-    const panel = vitrina.querySelector('.o_dcasa_vitrina_panel .o_dcasa_hero_texto').getBoundingClientRect();
-    const primera = fotos()[0].querySelector('img');
-    const i = primera.getBoundingClientRect();
-    const sinContenido = (el, p) => ['none', 'normal'].includes(getComputedStyle(el, p).content);
-    const r = {
-        // La foto llena su marco (el zoom solo la agranda: nunca deja un hueco).
-        fotoEnSuMarco: i.left <= foto.left + 1 && i.right >= foto.right - 1 && i.top <= foto.top + 1 && i.bottom >= foto.bottom - 1,
-        radioMarco: getComputedStyle(pila).borderTopLeftRadius,
-        textoAlLado: panel.right <= foto.left + 1,
-        textoArriba: panel.bottom <= foto.top + 1,
-        zoom: getComputedStyle(primera).animationName,
-        zoomEstado: getComputedStyle(primera).animationPlayState,
-        // Ni velo ni degradado: ninguna capa sobre el hero, sobre el marco ni sobre las fotos.
-        sinCapa: ['::before', '::after'].every((p) => sinContenido(vitrina, p) && sinContenido(pila, p))
-            && getComputedStyle(pila).backgroundImage === 'none' && getComputedStyle(primera).filter === 'none',
-        // Ni un solo mando ni enlace dentro del hero, salvo el botón del texto: no se maneja.
-        nadaQueTocar: vitrina.querySelectorAll('a, button, [role="group"], [aria-live], .o_dcasa_vitrina_barra,'
-            + ' .o_dcasa_vitrina_boton, .o_dcasa_vitrina_nombre').length
-            - vitrina.querySelectorAll('.o_dcasa_vitrina_panel a, .o_dcasa_vitrina_panel button').length,
-        whatsappEscondido: document.documentElement.classList.contains('o_dcasa_vitrina_a_la_vista'),
-        nadaEnsancha: document.documentElement.scrollWidth <= window.innerWidth,
+    const clic = (el) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    // ¿Cambia la foto dentro de `ms`? (verdadero y cuánto tardó, o falso)
+    const cambia = async (ms) => {
+        const antes = actual();
+        const t0 = performance.now();
+        while (actual() === antes && performance.now() - t0 < ms) { await esperar(25); }
+        return actual() !== antes ? Math.round(performance.now() - t0) : false;
     };
+    const r = { total: fotos().length, nadaEnsancha: document.documentElement.scrollWidth <= window.innerWidth };
     %s
     return r;
 })()"""
 
-# El primer cambio ya está programado desde que carga la página, con el tiempo de verdad (los 3 s de fábrica de
-# dcasa.portada.ajustes.segundos): acortar --vitrina-tiempo aquí solo vale de la segunda vez en adelante. Por eso se espera
-# hasta 12 s (240 × 50 ms), más que ese primer tiempo.
 PASOS_COMPUTADORA = """
-    r.alEmpezar = actual();
-    vitrina.style.setProperty('--vitrina-tiempo', '0.4s');
-    for (let i = 0; i < 240 && actual() === r.alEmpezar; i++) { await esperar(50); }
-    r.trasEsperar = actual();
-    // Para contar cuántas se ven hay que dejar de cambiar: con 0,4 s entre fotos y varios segundos de fundido siempre
-    // habría dos a medio camino. Se alarga el tiempo (el último cambio ya programado ocurre en menos de 0,4 s y su
-    // fundido, ahora de 2,4 s, tarda lo suyo) y se espera a que se asiente: se cuenta cuando queda una sola, hasta 8 s.
-    vitrina.style.setProperty('--vitrina-tiempo', '600s');
-    const cuantas = () => fotos().filter((f) => parseFloat(getComputedStyle(f).opacity) > 0.01).length;
-    const t1 = performance.now();
-    while (cuantas() !== 1 && performance.now() - t1 < 8000) { await esperar(100); }
-    r.visibles = cuantas();
+    const caja = pila.getBoundingClientRect();
+    const panel = vitrina.querySelector('.o_dcasa_vitrina_panel .o_dcasa_hero_texto').getBoundingClientRect();
+    const imagen = fotos()[0].querySelector('.o_dcasa_vitrina_imagen').getBoundingClientRect();
+    r.mandosVisibles = !vitrina.querySelector('.o_dcasa_vitrina_mandos').hidden && pausa.getBoundingClientRect().height > 0;
+    r.tiempo = getComputedStyle(vitrina).getPropertyValue('--vitrina-tiempo').trim();
+    r.radioMarco = getComputedStyle(pila).borderTopLeftRadius;
+    r.textoAlLado = panel.right <= caja.left + 1;
+    r.fotoCabe = imagen.left >= caja.left - 1 && imagen.right <= caja.right + 1 && imagen.top >= caja.top - 1 && imagen.bottom <= caja.bottom + 1;
+    const ms = await cambia(4000);
+    r.cambioSolo = ms !== false;
+    r.msCambio = ms === false ? 99999 : ms;
+    await esperar(800);
+    r.visiblesAlAsentarse = fotos().filter((f) => parseFloat(getComputedStyle(f).opacity) > 0.01).length;
+    r.inertQuedan = fotos().filter((f) => f.hasAttribute('inert')).length;
+    r.liveCorriendo = pila.getAttribute('aria-live');
+    // Pausar y reanudar con el botón.
+    r.textoPausa = textoPausa();
+    clic(pausa);
+    await esperar(50);
+    r.textoReanudar = textoPausa();
+    r.liveEnPausa = pila.getAttribute('aria-live');
+    r.cambioEnPausa = (await cambia(2300)) !== false;
+    clic(pausa);
+    r.cambioTrasReanudar = (await cambia(3000)) !== false;
+    // Puntero (de ratón) encima, foco dentro y pestaña oculta.
+    const pasos = {
+        puntero: [() => escena.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' })),
+                  () => escena.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }))],
+        foco: [() => escena.dispatchEvent(new FocusEvent('focusin', { bubbles: true })),
+               () => escena.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }))],
+        oculta: [() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+                         document.dispatchEvent(new Event('visibilitychange')); },
+                 () => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }],
+    };
+    for (const [motivo, [poner, quitar]] of Object.entries(pasos)) {
+        poner();
+        await esperar(1300);   // deja pasar un cambio que ya estuviera programado
+        r['cambioCon_' + motivo] = (await cambia(2300)) !== false;
+        quitar();
+        r['cambioSin_' + motivo] = (await cambia(3000)) !== false;
+    }
 """
 
-# Se espera MÁS que el triple del tiempo de verdad de una foto (3 s de fábrica): si con movimiento reducido se hubiera
-# programado el cambio, aquí ya habría pasado.
+PASOS_RITMO = """
+    r.tiempo = getComputedStyle(vitrina).getPropertyValue('--vitrina-tiempo').trim();
+    const t0 = performance.now();
+    const antes = actual();
+    await esperar(2500 - (performance.now() - t0));
+    r.cambioAntes = actual() !== antes;
+    await esperar(4000);
+    r.cambioDespues = actual() !== antes;
+"""
+
+PASOS_MANDOS = """
+    clic(pausa);   // quieto, para contar
+    await esperar(100);
+    const siguiente = vitrina.querySelector('.o_dcasa_vitrina_paso[data-vitrina="1"]');
+    const anterior = vitrina.querySelector('.o_dcasa_vitrina_paso[data-vitrina="-1"]');
+    const alcanza = async (n) => { for (let i = 0; i < 40 && actual() !== n; i++) { await esperar(25); } return actual(); };
+    const empezar = actual();
+    clic(siguiente); r.trasSiguiente = await alcanza((empezar + 1) % 3);
+    clic(anterior); r.trasAnterior = await alcanza(empezar);
+    clic(anterior); r.trasAnteriorDesdeCero = await alcanza((empezar + 2) % 3);
+    clic(vitrina.querySelectorAll('.o_dcasa_vitrina_punto')[1]); r.trasPunto = await alcanza(1);
+    r.puntoActual = [...vitrina.querySelectorAll('.o_dcasa_vitrina_punto')].findIndex((p) => p.getAttribute('aria-current') === 'true');
+    escena.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    r.trasTeclado = await alcanza(2);
+    r.inertQuedan = fotos().filter((f) => f.hasAttribute('inert')).length;
+"""
+
 PASOS_REDUCIDO = """
-    await esperar(9000);
+    await esperar(3500);
     r.trasEsperar = actual();
+    r.textoPausa = textoPausa();
+    r.transicion = getComputedStyle(fotos()[0]).transitionDuration.split(',')[0].trim();
+    clic(vitrina.querySelector('.o_dcasa_vitrina_paso[data-vitrina="1"]'));
+    for (let i = 0; i < 40 && actual() !== 1; i++) { await esperar(25); }
+    r.trasFlecha = actual();
 """
 
 PASOS_TELEFONO = """
-    const boton = document.querySelector('.o_dcasa_hero_vitrina .btn-primary').getBoundingClientRect();
-    r.botonVisible = boton.bottom < window.innerHeight;
-    // Que nadie se quede «arrastrando» el fondo esperando que pase algo: deslizar no cambia la foto ni abre nada.
-    vitrina.style.setProperty('--vitrina-tiempo', '600s');
-    const antes = actual();
+    const panel = vitrina.querySelector('.o_dcasa_vitrina_panel').getBoundingClientRect();
     const caja = pila.getBoundingClientRect();
+    r.textoArriba = panel.bottom <= caja.top + 1;
+    r.botonVisible = document.querySelector('.o_dcasa_hero_vitrina .btn-primary').getBoundingClientRect().bottom < window.innerHeight;
+    r.pausaVisible = pausa.getBoundingClientRect().height > 0 && pausa.getBoundingClientRect().width > 0;
+    clic(pausa);   // quieto, para contar
+    await esperar(100);
     const y = caja.top + caja.height / 2;
-    const deslizar = (desde, hasta) => {
+    const deslizar = async (x0, x1, y1) => {
         const comun = { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, pointerId: 7 };
-        const objetivo = document.elementFromPoint(desde, y);
-        objetivo.dispatchEvent(new PointerEvent('pointerdown', { ...comun, clientX: desde, clientY: y }));
-        objetivo.dispatchEvent(new PointerEvent('pointerup', { ...comun, clientX: hasta, clientY: y + 4 }));
-        return objetivo.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: hasta, clientY: y }));
+        escena.dispatchEvent(new PointerEvent('pointerdown', { ...comun, clientX: x0, clientY: y }));
+        escena.dispatchEvent(new PointerEvent('pointerup', { ...comun, clientX: x1, clientY: y1 }));
+        await esperar(200);
+        return actual();
     };
-    const inicio = location.href;
-    deslizar(caja.left + caja.width * 0.8, caja.left + caja.width * 0.2);
-    await esperar(300);
-    r.deslizarCambia = actual() !== antes;
-    r.abrioFicha = location.href !== inicio;
-"""
-
-# El ritmo del fondo con los segundos que puso Gerencia (el sitio ya trae el valor; no se toca --vitrina-tiempo): lo que
-# el CSS calcula con él (fundido, zoom, desfase de cada foto) y si la foto cambia dentro del tiempo (ESPERA_MAX, en ms).
-PASOS_RITMO = """
-    const una = fotos()[0];
-    const ritmo = {
-        tiempo: getComputedStyle(vitrina).getPropertyValue('--vitrina-tiempo').trim(),
-        fundido: parseFloat(getComputedStyle(una).transitionDuration),
-        zoom: parseFloat(getComputedStyle(una.querySelector('img')).animationDuration),
-        desfase: fotos().map((f) => parseFloat(getComputedStyle(f.querySelector('img')).animationDelay)),
-    };
-    const inicial = actual();
-    const t0 = performance.now();
-    while (actual() === inicial && performance.now() - t0 < ESPERA_MAX) { await esperar(25); }
-    ritmo.cambio = actual() !== inicial;
-    r.ritmo = ritmo;
-"""
-
-# Con 2 s por foto y 0,7 s de fundido: se deja pasar varias fotos y, parando el cambio, se cuenta cuántas quedan a la vista.
-PASOS_ASENTARSE = """
-    let cambios = 0;
-    let previa = actual();
-    const t0 = performance.now();
-    while (cambios < 2 && performance.now() - t0 < 12000) {
-        await esperar(50);
-        if (actual() !== previa) { cambios++; previa = actual(); }
-    }
-    r.cambios = cambios;
-    vitrina.style.setProperty('--vitrina-tiempo', '600s');
-    // El último cambio ya programado ocurre en menos de 2 s y su fundido (ahora de 2,4 s) tarda lo suyo: se cuenta cuando
-    // queda una sola, hasta 8 s.
-    const cuantas = () => fotos().filter((f) => parseFloat(getComputedStyle(f).opacity) > 0.01).length;
-    const t1 = performance.now();
-    while (cuantas() !== 1 && performance.now() - t1 < 8000) { await esperar(100); }
-    r.visiblesAlAsentarse = cuantas();
+    r.trasDeslizarIzquierda = await deslizar(caja.left + 280, caja.left + 80, y);
+    r.trasDeslizarDerecha = await deslizar(caja.left + 80, caja.left + 280, y);
+    r.trasDeslizarVertical = await deslizar(caja.left + 150, caja.left + 150, y + 200);
 """

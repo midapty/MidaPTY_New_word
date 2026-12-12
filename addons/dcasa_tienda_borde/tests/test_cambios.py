@@ -96,6 +96,9 @@ class TestMarcasDeCambio(TransactionCase):
         ajustes.segundos = 2
         self.assertIn(0, self._marcados(), 'cambiar los segundos')
         self.Pendiente.search([]).unlink()
+        ajustes.activo = False
+        self.assertIn(0, self._marcados(), 'apagar el carrusel')
+        self.Pendiente.search([]).unlink()
         ajustes.write({'diapositiva_ids': [(0, 0, {'product_tmpl_id': self.producto.id})]})
         self.assertIn(0, self._marcados(), 'y agregar un producto al carrusel desde la pantalla de los ajustes')
         self.Pendiente.search([]).unlink()

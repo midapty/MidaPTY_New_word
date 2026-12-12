@@ -831,9 +831,13 @@ LISTA_BLANCA = {
         'Abre los ajustes del carrusel del sitio actual; si faltan, los crea como el usuario (ACL: Gerencia y '
         'administradores). ' + SIN_SUDO,
     ('website_dcasa', 'dcasa.portada.ajustes', 'create'):
-        OVERRIDE + ' Revisa que los segundos sean un número finito de 2 a 15 antes de guardar; sin sudo: el ACL manda.',
+        OVERRIDE + ' Revisa que los segundos sean un número finito de 0,8 a 15 antes de guardar; sin sudo: el ACL manda.',
     ('website_dcasa', 'dcasa.portada.ajustes', 'write'):
-        OVERRIDE + ' Revisa que los segundos sean un número finito de 2 a 15 antes de guardar; sin sudo: el ACL manda.',
+        OVERRIDE + ' Revisa que los segundos sean un número finito de 0,8 a 15 antes de guardar; sin sudo: el ACL manda.',
+    ('website_dcasa', 'dcasa.portada.ajustes', 'action_sugerir'):
+        'Botón «Elegir por mí»: llena la lista vacía con productos publicados de Belleza, Hogar y Salud con buena foto; '
+        'crea las diapositivas con sudo solo después de que el ACL de los ajustes dejó pasar al usuario (``check_access`` '
+        'de escritura). ' + SIN_SUDO,
     ('website_dcasa', 'dcasa.portada.diapositiva', 'create'):
         OVERRIDE + ' Si llega el padre (``ajustes_id``) y no el sitio, el sitio es el de esos ajustes; sin sudo salvo '
         'para leer ese padre.',

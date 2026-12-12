@@ -173,17 +173,17 @@ class TestRvWeb2Ajustes(TransactionCase):
         self.assertEqual(nuevo._dcasa_hero_tiempo(), '5s')
         self.assertEqual(creados.website_id, nuevo)
 
-    def test_un_sitio_sin_registro_trae_los_3_segundos_y_su_firma_no_falla(self):
+    def test_un_sitio_sin_registro_trae_el_segundo_de_fabrica_y_su_firma_no_falla(self):
         sin = self.env['website'].create({'name': 'Sitio rv_web2 sin ajustes'})
-        self.assertEqual(sin._dcasa_hero_tiempo(), '3s')
-        self.assertEqual(sin._dcasa_hero_firma(), ((), 3.0))
+        self.assertEqual(sin._dcasa_hero_tiempo(), '1s')
+        self.assertEqual(sin._dcasa_hero_firma(), ((), 1.0, True))
         self.assertFalse(self.Ajustes.sudo().search([('website_id', '=', sin.id)]), 'leer no crea registros')
 
-    def test_borrar_los_ajustes_los_administradores_vuelve_a_los_3_segundos(self):
+    def test_borrar_los_ajustes_los_administradores_vuelve_al_segundo_de_fabrica(self):
         self.del_otro.sudo().segundos = 8
         self.assertEqual(self.otro._dcasa_hero_tiempo(), '8s')
         self.del_otro.with_user(self.env.ref('base.user_admin')).unlink()
-        self.assertEqual(self.otro._dcasa_hero_tiempo(), '3s')
+        self.assertEqual(self.otro._dcasa_hero_tiempo(), '1s')
 
     # ------------------------------------------------------------------ la regeneración del borde
 
@@ -254,7 +254,7 @@ class TestRvWeb2Ajustes(TransactionCase):
                             elif via == 'create':
                                 creado = self.Ajustes.with_user(self.gerente).create({
                                     'website_id': sitio_valores.id, 'segundos': valor})
-                                self.assertTrue(2.0 <= creado.segundos <= 15.0, f'create con {valor!r}: {creado.segundos!r}')
+                                self.assertTrue(0.8 <= creado.segundos <= 15.0, f'create con {valor!r}: {creado.segundos!r}')
                                 creado.sudo().unlink()   # un solo juego por sitio: se quita para la siguiente vuelta
                             else:
                                 self.propios.with_user(self.gerente).web_save({'segundos': valor}, {'segundos': {}})
@@ -265,8 +265,8 @@ class TestRvWeb2Ajustes(TransactionCase):
                     if via == 'create':
                         continue
                     self.propios.invalidate_recordset()
-                    self.assertTrue(2.0 <= self.propios.segundos <= 15.0, f'{via} con {valor!r} dejó {self.propios.segundos!r}')
-                    self.assertRegex(self.sitio._dcasa_hero_tiempo(), r'^\d{1,2}(\.\d)?s$')
+                    self.assertTrue(0.8 <= self.propios.segundos <= 15.0, f'{via} con {valor!r} dejó {self.propios.segundos!r}')
+                    self.assertRegex(self.sitio._dcasa_hero_tiempo(), r'^\d{1,2}(\.\d{1,2})?s$')
 
     def test_la_plantilla_solo_escribe_un_numero_aunque_la_base_tenga_basura(self):
         for sql in ("'NaN'::numeric", "'Infinity'::float8", "'-Infinity'::float8", '0', '1.99', '15.01', '1e300::float8',
@@ -278,4 +278,4 @@ class TestRvWeb2Ajustes(TransactionCase):
                 continue
             self.propios.invalidate_recordset()
             with self.subTest(sql=sql):
-                self.assertRegex(self.sitio._dcasa_hero_tiempo(), r'^\d{1,2}(\.\d)?s$')
+                self.assertRegex(self.sitio._dcasa_hero_tiempo(), r'^\d{1,2}(\.\d{1,2})?s$')
