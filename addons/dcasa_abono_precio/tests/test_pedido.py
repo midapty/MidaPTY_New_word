@@ -65,7 +65,7 @@ class TestPedidoConAbono(AbonoComun, TransactionCase):
         self.assertEqual(orden._dcasa_monto_a_cobrar_ahora(), orden.amount_total, 'el abono viejo no cuadra: se pide el total')
         self.assertGreater(orden.amount_total, total_antes)
         aviso = orden._dcasa_abono_refrescar()
-        self.assertIn('de $20.00 a $40.00', aviso)
+        self.assertIn('hoy pagas $40.00 (antes $20.00)', aviso)
         self.assertEqual(orden.dcasa_abono_monto, 40.0)
 
     def test_sin_politica_no_hay_abono(self):

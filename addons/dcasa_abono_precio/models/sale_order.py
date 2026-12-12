@@ -119,9 +119,12 @@ class SaleOrder(models.Model):
     def _dcasa_abono_firma_actual(self):
         """Una huella del carrito (líneas, precios, cantidades, envío y total): si cambia, el abono congelado ya no vale."""
         self.ensure_one()
-        partes = [self.currency_id.name, self.amount_total, self.carrier_id.id,
-                  [(linea.id, linea.product_id.id, linea.product_uom_qty, linea.price_unit, linea.discount,
-                    linea.price_subtotal, linea.price_total) for linea in self.order_line]]
+        # Sin los ids de las líneas: Odoo borra y vuelve a crear la línea de envío al recalcularlo, y eso no es un cambio
+        # del carrito. Cuentan producto, cantidad, precio, descuento, importes, el envío y el total.
+        lineas = sorted(
+            (linea.product_id.id, bool(getattr(linea, 'is_delivery', False)), linea.product_uom_qty, linea.price_unit,
+             linea.discount, linea.price_subtotal, linea.price_total) for linea in self.order_line if not linea.display_type)
+        partes = [self.currency_id.name, self.amount_total, self.carrier_id.id, lineas]
         return hashlib.sha256(json.dumps(partes, sort_keys=True, default=str).encode()).hexdigest()
 
     def _dcasa_abono_propuesta(self):
@@ -253,8 +256,11 @@ class SaleOrder(models.Model):
         anterior = orden.dcasa_abono_monto
         if not orden._dcasa_abono_motivo_no() and orden.dcasa_abono_politica == orden._dcasa_abono_politica_texto():
             orden._dcasa_abono_congelar()
-            return self.env._('Tu pedido cambió, así que el abono de hoy se actualizó de %(antes)s a %(ahora)s.',
-                              antes=f'${anterior:,.2f}', ahora=f'${orden.dcasa_abono_monto:,.2f}')
+            if orden.currency_id.compare_amounts(anterior, orden.dcasa_abono_monto) == 0:
+                return ''        # se recalculó y el abono es el mismo (el selector ya muestra el saldo al día)
+            return self.env._('Tu pedido cambió: hoy pagas %(ahora)s (antes %(antes)s) y al recibir %(saldo)s.',
+                              antes=f'${anterior:,.2f}', ahora=f'${orden.dcasa_abono_monto:,.2f}',
+                              saldo=f'${orden.dcasa_abono_saldo:,.2f}')
         orden._dcasa_abono_limpiar()
         return self.env._('Tu pedido cambió y ya no admite abono: puedes pagarlo completo.')
 
