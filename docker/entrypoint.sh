@@ -67,7 +67,7 @@
 #   DCASA_2FA_OBLIGATORIO 1 = quien está en el alcance enrola la app de códigos al entrar;
 #                         0 (por defecto) = cada quien decide. Encender SOLO después de que la
 #                         dueña enroló su app.
-#   DCASA_2FA_ALCANCE     «admins» (por defecto) o «internos» (todo el personal).
+#   DCASA_2FA_ALCANCE     «admins» (por defecto), «dinero» (admins + Gerencia + Caja) o «internos» (todo el personal).
 #   DCASA_SESION_ADMIN_HORAS / DCASA_INACTIVIDAD_ADMIN_MIN  cierre de sesión y bloqueo de
 #                         pantalla de los administradores (12 h / 60 min al instalar; 0 = sin).
 #                         Vacías: se respeta lo que haya en Odoo.
@@ -659,7 +659,7 @@ if [[ "$(sql "SELECT state FROM ir_module_module WHERE name = 'dcasa_seguridad'"
     seg_2fa=0
   fi
   seg_alcance="${DCASA_2FA_ALCANCE:-admins}"
-  if [[ "$seg_alcance" != "admins" && "$seg_alcance" != "internos" ]]; then
+  if [[ "$seg_alcance" != "admins" && "$seg_alcance" != "dinero" && "$seg_alcance" != "internos" ]]; then
     echo "⚠ DCASA_2FA_ALCANCE inválido («$seg_alcance»): queda en «admins»." >&2
     seg_alcance=admins
   fi

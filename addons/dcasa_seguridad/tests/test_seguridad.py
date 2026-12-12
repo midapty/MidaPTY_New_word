@@ -75,6 +75,36 @@ class TestSeguridad(TransactionCase):
         self.admin.sudo().totp_secret = _secreto()
         self.assertEqual(self.admin._mfa_url(), '/web/login/totp')
 
+    def test_alcance_dinero_pide_la_app_a_caja_y_gerencia_sin_tocar_a_las_vendedoras(self):
+        """Auditoría de seguridad A2: Caja y Gerencia manejan dinero y entran solo con clave. El cambio está listo tras
+        el parámetro «dinero» (DCASA_2FA_ALCANCE); la dueña decide si se enciende. Por defecto nada cambia."""
+        if not self.env.ref('dcasa_base.group_caja', raise_if_not_found=False):
+            self.skipTest('dcasa_base (los roles de la tienda) no está instalado')
+        caja = new_test_user(self.env, 'seg_caja', groups='base.group_user,dcasa_base.group_caja',
+                             name='Caja Seguridad')
+        gerencia = new_test_user(self.env, 'seg_gerencia', groups='base.group_user,dcasa_base.group_gerencia',
+                                 name='Gerencia Seguridad')
+        vendedora = new_test_user(self.env, 'seg_vendedora_rol', groups='base.group_user,dcasa_base.group_vendedora',
+                                  name='Vendedora Seguridad')
+        # De fábrica («admins»): ni Caja ni Gerencia pasan por la app. Esto no cambia sin que alguien lo decida.
+        self._obligatorio('1', 'admins')
+        for usuario in (caja, gerencia, vendedora):
+            self.assertIsNone(usuario._mfa_url(), usuario.login)
+        self._obligatorio('1', 'dinero')
+        self.assertEqual(self.admin._mfa_url(), RUTA_ENROLAR)
+        self.assertEqual(caja._mfa_url(), RUTA_ENROLAR)
+        self.assertEqual(gerencia._mfa_url(), RUTA_ENROLAR)
+        self.assertIsNone(vendedora._mfa_url())
+        self.assertIsNone(self.vendedora._mfa_url())
+        self.assertIsNone(self.portal._mfa_url())
+        # Con la obligatoriedad apagada, el alcance no hace nada.
+        self._obligatorio('0', 'dinero')
+        self.assertIsNone(caja._mfa_url())
+        # Ya con la app: piden el código, no enrolar de nuevo.
+        self._obligatorio('1', 'dinero')
+        caja.sudo().totp_secret = _secreto()
+        self.assertEqual(caja._mfa_url(), '/web/login/totp')
+
     def test_llave_de_acceso_no_exime_al_entrar_con_clave(self):
         self._obligatorio('1', 'admins')
         self.env['auth.passkey.key'].with_user(self.admin).sudo().create({

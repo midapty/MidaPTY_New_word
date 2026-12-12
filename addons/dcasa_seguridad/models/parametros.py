@@ -8,6 +8,7 @@ defecto prudente: sin parámetro, nada queda más abierto ni nadie queda fuera.
 |-------------------------------------|------------------------------|--------------|
 | dcasa_seguridad.2fa_obligatorio     | DCASA_2FA_OBLIGATORIO        | 0 (apagado)  |
 | dcasa_seguridad.2fa_alcance         | DCASA_2FA_ALCANCE            | admins       |
+|   «admins» · «dinero» (+ Gerencia y Caja) · «internos» (todo el personal)                  |
 | dcasa_seguridad.bloqueo_tope_s      | —                            | 1800 (30 min)|
 | dcasa_seguridad.aviso_telegram      | DCASA_AVISO_LOGIN_TELEGRAM   | 1 (personal) |
 |                                     |   «admins» = solo administradores · «0» = nada              |              |
@@ -20,7 +21,8 @@ from odoo.tools import str2bool
 
 PREFIJO = 'dcasa_seguridad.'
 
-ALCANCES = ('admins', 'internos')
+# «dinero» = administradores + Gerencia + Caja (quienes manejan el dinero); «internos» = todo el personal.
+ALCANCES = ('admins', 'dinero', 'internos')
 
 SESION_ADMIN_HORAS = 12
 INACTIVIDAD_ADMIN_MIN = 60
