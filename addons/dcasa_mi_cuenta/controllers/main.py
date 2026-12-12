@@ -17,16 +17,17 @@ terminar.
 from urllib.parse import urlsplit
 
 from odoo import http
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.addons.dcasa_socios.controllers.main import (
     OLVIDE,
     SESSION_AVISO,
     TITULOS_PIN,
     SociosDcasa,
     socio_por_pin,
+    texto_olvide,
 )
 from odoo.addons.dcasa_socios.models import reglas as R
 from odoo.addons.portal.controllers.portal import CustomerPortal
-from odoo.addons.website_dcasa.models.website import MARCA
 from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.tools import email_normalize
@@ -39,7 +40,6 @@ OPINIONES = '/mi-cuenta/opiniones'
 CORREO = '/mi-cuenta/correo'   # el enlace para verificar el correo (misión «completar tus datos»)
 # Lo que pasaba antes al terminar en /socios: la cuenta del socio vivía en /socios/cuenta.
 CUENTA_VIEJA = '/socios/cuenta'
-TEXTO_OLVIDE = f'Hola {MARCA}, olvidé mi PIN de Mi cuenta. ¿Me ayudan a cambiarlo?'
 # A dónde puede volver quien entra desde la tienda («Entra a tu cuenta» del checkout o del carrito). Solo estas rutas:
 # nada de otro dominio ni del panel (/odoo), que es solo del equipo por /master.
 REGRESOS = ('/shop/checkout', '/shop/cart', '/shop/address', '/shop/payment')
@@ -233,8 +233,9 @@ class MiCuenta(http.Controller):
                 ficha._dcasa_exigir_que_salga_el_correo(correo)   # igual de estricto, sin guardar nada
         except UserError as error:
             return error.args[0]   # se puede pedir otra vez con «Verificar mi correo»
-        return (f'Si ese correo es nuevo en {request.website.name or MARCA}, te mandamos un enlace para verificarlo: ábrelo. Si no te llega en '
-                'unos minutos, revisa la carpeta de spam o escríbenos por WhatsApp.')
+        nombre = nombre_del_negocio(request.env, request.website)
+        return (f'Si ese correo es nuevo en {nombre}, te mandamos un enlace para verificarlo: ábrelo. Si no te llega '
+                'en unos minutos, revisa la carpeta de spam o escríbenos por WhatsApp.')
 
     @http.route(f'{DATOS}/completar', type='http', auth='public', website=True, methods=['POST'], sitemap=False)
     def completar_datos(self, correo='', cumple_mes='', cumple_dia='', **kwargs):
@@ -371,7 +372,7 @@ class SociosMiCuenta(SociosDcasa):
 
     def _whatsapp_de_ayuda(self):
         """El WhatsApp que la dueña puso en el sitio, con el mensaje de «olvidé mi PIN» ya escrito."""
-        url = request.website._dcasa_whatsapp_url(TEXTO_OLVIDE)
+        url = request.website._dcasa_whatsapp_url(texto_olvide(request.website._dcasa_marca()))
         return url if url and not url.startswith('/') else super()._whatsapp_de_ayuda()
 
     def _pagina_pin(self, paso, valores=None):

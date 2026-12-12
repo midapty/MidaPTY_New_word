@@ -5,7 +5,7 @@
 > chat: se le dice *dónde* pegarla (docs/PASO_A_PASO_CLAVES.md). Lo complejo en paneles web se hace con Claude en
 > Chrome: se le escriben las instrucciones.
 
-> **Esta es la base de Tommalo** (copia limpia, sin historial, de Baby Caleb con las mejoras de D'CASA). Antes que
+> **Esta es la base de la tienda** (copia limpia, sin historial, de un molde de otras tiendas). Antes que
 > nada, leer `docs/TOMMALO.md`: de dónde sale, qué se quitó, qué está decidido y qué falta. Lo que ahí no esté, no está
 > decidido. **No se despliega nada hasta que el cliente tenga su Cloudflare pagado y dé el «sí».**
 
@@ -42,6 +42,7 @@ arreglo; viene de D'CASA y sigue valiendo). Al terminar la sesión, poner al dí
 - `make run DB=dcasa` / `make init` / `make update` — ver `Makefile`.
 - `cd edge && npm test && npm run typecheck` (igual en `juan/` y `puente-wa/`).
 - `ruff check addons`.
+- `make revisar` — la revisión «Cero D'CASA visible» (`scripts/revisar_datos_ajenos.sh`); corre también en el CI.
 
 ## Convenciones Odoo 19
 
@@ -52,6 +53,27 @@ arreglo; viene de D'CASA y sigue valiendo). Al terminar la sesión, poner al dí
 - La Guía (`dcasa_guia`, `docs/GUIA.md`): toda pantalla nueva que un administrador deba encontrar se agrega a `data/guia.json` en palabras sencillas; nunca fechas ni montos de impuestos inventados.
 - Adjuntos en R2 (`dcasa_adjuntos_r2`, `ir_attachment.location = r2`; `db` sin credenciales): el contenedor
   no tiene disco persistente. Nunca se borran objetos de R2 al desvincular (lo hace un cron a los 45 días).
+
+## Cero D'CASA visible (regla fija)
+
+Nada del molde (D'CASA, DCASA, Baby Caleb) puede verse en una página, factura, correo, mensaje de un agente ni aviso. El
+prefijo técnico `dcasa_` (módulos, ids, clases) se queda: no lo ve el cliente.
+
+1. **El nombre del negocio sale de UNA sola fuente**: `NEGOCIO_NOMBRE` en `docker/negocio.env` (hoy `MidaPTY`). El
+   arranque (`docker/entrypoint.sh`, paso «2c0») lo escribe en la empresa (`res.company`), en el sitio (`website`) y en
+   el nombre público de Juan; `edge/wrangler.jsonc` trae el mismo valor para la página de «arrancando» (una prueba
+   compara los dos). No se pisa lo que una persona editó a mano.
+2. **El código lee el nombre, nunca lo escribe**: en Odoo, `dcasa_base.negocio.nombre_del_negocio(env, website)` o
+   `website._dcasa_marca()`; en las plantillas, `website.name` / `res_company.name`. Prohibido un nombre fijo en un modelo,
+   controlador, plantilla, dato XML, migración o texto de un agente.
+3. **Las migraciones viejas** que reconocen un texto del molde lo arman en pedazos y escriben el nombre de la propia base.
+4. **Lo vigila una puerta**: `scripts/escaner_dcasa.py --ejecucion` (dentro de `scripts/revisar_datos_ajenos.sh`, `make
+   revisar` y el primer trabajo del CI). Un hallazgo nuevo falla el CI. Los identificadores técnicos que de verdad se
+   quedan se permiten en `scripts/escaner_permitidos.txt`, cada uno con su motivo; las líneas «PENDIENTE» son deuda de
+   otros paquetes y se borran al limpiarla.
+5. **Y una prueba**: `addons/dcasa_base/tests/test_cero_dcasa.py` crea un negocio «Zeta» y comprueba que la factura, las
+   condiciones, los correos de un pedido y la portada dicen «Zeta» y nada del molde. Al añadir un documento o correo
+   nuevo, súmalo ahí.
 
 ## Reglas de marca
 

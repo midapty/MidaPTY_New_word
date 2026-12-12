@@ -10,7 +10,7 @@ le entregan y el catálogo de Meta) pasa por ``nombre_para_cliente``:
 * Las preposiciones, artículos y conjunciones van en minúscula, salvo al empezar: «CAMA DE METAL CON BAÚL» →
   «Cama de Metal con Baúl».
 * Se dejan como están: los códigos y todo lo que lleva números («DR-1024», «4/6», «3/4», «[DC-K7M4PX]»), la marca
-  («D'CASA»), las siglas cortas («MDF», «PVC», «TV», «LED»…) y las palabras cortas con guion o barra que parecen
+  («X'YZ»), las siglas cortas («MDF», «PVC», «TV», «LED»…) y las palabras cortas con guion o barra que parecen
   código («A/C»). Las medidas pierden la mayúscula de la unidad: «160 X 200 CM» → «160 x 200 cm», «1.5M» → «1.5m».
 * Una palabra que ya trae minúsculas no se toca (alguien la escribió así), y una línea escrita en minúsculas con alguna
   palabra en MAYÚSCULAS para resaltarla («Incluye luz NEÓN») se deja como está: la regla es para los nombres que
@@ -19,9 +19,6 @@ le entregan y el catálogo de Meta) pasa por ``nombre_para_cliente``:
 Solo biblioteca estándar: se usa desde los modelos, las plantillas, Juan y el catálogo de Meta, y se prueba sin base.
 """
 import re
-
-MARCA = "D'CASA"
-_MARCAS = frozenset({"D'CASA", 'D’CASA'})
 
 # Siglas que se leen letra por letra o así se conocen. Las palabras sin vocales («MDF», «XL») ya se respetan solas.
 SIGLAS = frozenset({'LED', 'USB', 'PU', 'UV', 'ABS', 'EVA', 'OLED', 'ITBMS', 'USA'})
@@ -63,7 +60,9 @@ def _es_mayuscula(nucleo):
 
 
 def _es_marca(nucleo):
-    return nucleo.upper() in _MARCAS
+    """Una marca con apóstrofo y todo en mayúsculas («X'YZ»): se deja como viene. El nombre del negocio ya no se
+    escribe aquí (dcasa_base/negocio.py): la regla es por la forma, no por el nombre."""
+    return bool(re.fullmatch(r"[A-ZÁÉÍÓÚÜÑ]{1,3}['’][A-ZÁÉÍÓÚÜÑ]{2,}", nucleo))
 
 
 def _es_numerico(token):

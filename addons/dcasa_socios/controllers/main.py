@@ -15,6 +15,7 @@ from urllib.parse import quote
 
 from odoo import fields, http
 from odoo.addons.dcasa_base import whatsapp
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.exceptions import UserError, ValidationError
 from odoo.http import request
 from odoo.tools import consteq
@@ -32,7 +33,12 @@ SESSION_PIN_NUEVO = 'dcasa_pin_nuevo'
 OLVIDE = '/socios/pin/olvide'
 PIN_CODIGO = '/socios/pin/codigo'
 PIN_NUEVO = '/socios/pin/nuevo'
-TEXTO_OLVIDE = "Hola Tommalo, olvidé mi PIN de Mi cuenta. ¿Me ayudan a cambiarlo?"
+TEXTO_OLVIDE = 'olvidé mi PIN de Mi cuenta. ¿Me ayudan a cambiarlo?'
+
+
+def texto_olvide(nombre):
+    """El mensaje de «olvidé mi PIN» con el nombre del negocio (el del sitio o la empresa, nunca escrito a mano)."""
+    return f'Hola {nombre}, {TEXTO_OLVIDE}'
 TITULOS_PIN = {
     'olvide': '¿Olvidaste tu PIN?',
     'enviado': 'Revisa tu correo',
@@ -600,7 +606,7 @@ class SociosDcasa(http.Controller):
         numero = R.solo_digitos(request.env.company.sudo()._dcasa_whatsapp())
         if len(numero) == 8:   # número de Panamá sin el código de país
             numero = f'507{numero}'
-        return whatsapp.enlace(numero, TEXTO_OLVIDE) if numero else ''
+        return whatsapp.enlace(numero, texto_olvide(nombre_del_negocio(request.env, request.website))) if numero else ''
 
     def _pagina_pin(self, paso, valores=None):
         """Una página de «Olvidé mi PIN» (``paso``: olvide, enviado, codigo, abrir, nuevo o no_sirve). Nunca se guarda

@@ -1,8 +1,8 @@
-"""Garantía, cambios y términos del comprobante: fuera los textos de D'CASA (Tommalo, 2026-11-24).
+"""Garantía, cambios y términos del comprobante: fuera los textos del molde (2026-11-24).
 
-Una base ya instalada (staging) tiene los textos iniciales de D'CASA, que hablan de muebles, colchones, flete y «el
-ITBMS se suma». Aquí se cambian por los de Tommalo (``TEXTOS_INICIALES``), pero SOLO donde el texto sigue siendo
-exactamente el de D'CASA: lo que el dueño escribió o borró en Ajustes › Empresas no se toca. Es seguro de repetir.
+Una base ya instalada (staging) tiene los textos iniciales del molde, que hablan de muebles, colchones, flete y «el
+ITBMS se suma». Aquí se cambian por los nuevos (``TEXTOS_INICIALES``), pero SOLO donde el texto sigue siendo
+exactamente el del molde: lo que el dueño escribió o borró en Ajustes › Empresas no se toca. Es seguro de repetir.
 """
 import logging
 
@@ -11,7 +11,7 @@ from odoo.addons.dcasa_invoice.models.res_company import TEXTOS_INICIALES
 
 _logger = logging.getLogger(__name__)
 
-TEXTOS_DCASA = {
+TEXTOS_MOLDE = {
     'dcasa_factura_garantia': (
         "Tus muebles tienen garantía de 30 días desde la entrega contra defectos de fabricación. "
         "No cubre golpes, humedad, mal uso ni armado hecho por terceros. Escríbenos por WhatsApp "
@@ -30,7 +30,7 @@ TEXTOS_DCASA = {
 def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     for empresa in env['res.company'].search([]):
-        cambios = {campo: TEXTOS_INICIALES[campo] for campo, viejo in TEXTOS_DCASA.items() if empresa[campo] == viejo}
+        cambios = {campo: TEXTOS_INICIALES[campo] for campo, viejo in TEXTOS_MOLDE.items() if empresa[campo] == viejo}
         if cambios:
             empresa.write(cambios)
-            _logger.info('Empresa %s: textos del comprobante de Tommalo en %s.', empresa.id, ', '.join(cambios))
+            _logger.info('Empresa %s: textos nuevos del comprobante en %s.', empresa.id, ', '.join(cambios))

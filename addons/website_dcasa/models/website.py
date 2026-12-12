@@ -9,6 +9,7 @@ from markupsafe import Markup
 
 from odoo import api, fields, models
 from odoo.addons.dcasa_base import whatsapp
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.addons.dcasa_socios.models import reglas as reglas_socios
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
@@ -25,14 +26,9 @@ def _sha1_logo_de_fabrica():
         return hashlib.sha1(archivo.read()).hexdigest()
 
 
-# El nombre con que el sitio saluda en los mensajes de WhatsApp ya escritos.
-MARCA = 'Tommalo'
-
 # Tommalo vende 100% en línea, sin tienda física: en lugar de una dirección y un mapa, el sitio dice esta frase. La usan
 # «Contacto» (/visitanos), el pie y la portada. PENDIENTE (lo decide Tommalo): las zonas de entrega reales.
 COBERTURA = 'Venta 100% en línea con entrega a domicilio en Panamá'
-
-DEFAULT_WHATSAPP_MESSAGE = f'Hola {MARCA}, quiero información'
 
 # Hosts que nunca deben salir en los datos estructurados: son de la máquina, no del sitio.
 HOSTS_LOCALES = ('localhost', '0.0.0.0', '::1')
@@ -131,6 +127,12 @@ class Website(models.Model):
             digits = f'507{digits}'
         return digits or ''
 
+    def _dcasa_marca(self):
+        """El nombre con que el sitio saluda en los mensajes de WhatsApp ya escritos: el del sitio o, si no hay, el de la
+        empresa. No hay nombre escrito a mano (dcasa_base/negocio.py)."""
+        self.ensure_one()
+        return nombre_del_negocio(self.env, self)
+
     def _dcasa_whatsapp_url(self, message=None):
         """El enlace de WhatsApp con el mensaje ya escrito (``api.whatsapp.com/send``, no ``wa.me``: en WhatsApp Web
         y en los navegadores de Instagram y Messenger ``wa.me`` cambia los emojis por «�»; dcasa_base/whatsapp.py),
@@ -139,7 +141,7 @@ class Website(models.Model):
         digits = self._dcasa_whatsapp_numero()
         if not digits:
             return '/contactus'
-        return whatsapp.enlace(digits, message or DEFAULT_WHATSAPP_MESSAGE)
+        return whatsapp.enlace(digits, message or f'Hola {self._dcasa_marca()}, quiero información')
 
     def _dcasa_logo_de_fabrica(self):
         """¿El logo del sitio sigue siendo el de fábrica que trae el módulo (dcasa_base)?
@@ -157,7 +159,7 @@ class Website(models.Model):
     def _dcasa_whatsapp_producto(self, product):
         """Mensaje de WhatsApp con el nombre del producto y su código público ya escritos (nunca la referencia del
         proveedor: la vendedora busca ese código en Productos y encuentra el producto)."""
-        texto = f'Hola {MARCA}, me interesa: {product._dcasa_nombre_cliente()}'
+        texto = f'Hola {self._dcasa_marca()}, me interesa: {product._dcasa_nombre_cliente()}'
         codigo = product.dcasa_codigo_publico
         return self._dcasa_whatsapp_url(f'{texto} (código {codigo})' if codigo else texto)
 
@@ -244,7 +246,7 @@ class Website(models.Model):
                 'nombre': nombre,
                 'cantidad': cantidad,
                 'url': self._dcasa_categoria_url(clave) if con_productos else self._dcasa_whatsapp_url(
-                    f'Hola {MARCA}, quiero información de {nombre.lower()}'),
+                    f'Hola {self._dcasa_marca()}, quiero información de {nombre.lower()}'),
                 'whatsapp': not con_productos,
             })
         return tarjetas

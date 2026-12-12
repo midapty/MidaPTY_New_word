@@ -53,5 +53,17 @@ if [[ -n "$imagenes" ]]; then
   echo "$imagenes"
   dura="$dura$imagenes"
 fi
+# Cero D'CASA visible (CLAUDE.md): el escáner busca el nombre del molde en lo que llega a un cliente o a un agente
+# (código, plantillas, textos de los agentes). Los identificadores técnicos y las excepciones con motivo están en
+# scripts/escaner_permitidos.txt. Cualquier hallazgo nuevo es un error.
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "✖ Falta python3: sin él el escáner «Cero D'CASA visible» no revisa nada." >&2
+  exit 2
+fi
+escaner=$(python3 scripts/escaner_dcasa.py --ejecucion 2>&1) || {
+  echo "✖ Cero D'CASA visible: el nombre del molde aparece en el código que ve un cliente o un agente:"
+  echo "$escaner" | cut -c1-200 | head -60
+  dura="$dura$escaner"
+}
 [[ -z "$dura" ]] || exit 1
 echo "✔ Sin datos duros de otros negocios."

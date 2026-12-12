@@ -105,7 +105,7 @@ ODOO_PID=""
 # sobre el entorno: Cloudflare puede encender una imagen nueva con las variables del arranque anterior, y así fue como
 # staging (20a754a, 2026-11-25) arrancó sin ellas y siguió con ITBMS y con pago y retiro en la tienda. Sin el archivo
 # (p. ej. corriendo el guion fuera de la imagen) quedan las del entorno, como antes.
-NEGOCIO_NOMBRES=" DCASA_COBRA_ITBMS DCASA_TIENDA_FISICA DCASA_CONOCIMIENTO_INICIAL DCASA_PAGOS_MANUALES "
+NEGOCIO_NOMBRES=" NEGOCIO_NOMBRE DCASA_COBRA_ITBMS DCASA_TIENDA_FISICA DCASA_CONOCIMIENTO_INICIAL DCASA_PAGOS_MANUALES "
 negocio_archivo=""
 for f in "${DCASA_NEGOCIO_ENV:-}" /usr/local/lib/dcasa/negocio.env "$(dirname "$(readlink -f "$0")")/negocio.env"; do
   if [[ -n "$f" && -r "$f" ]]; then negocio_archivo="$f"; break; fi
@@ -113,7 +113,7 @@ done
 if [[ -n "$negocio_archivo" ]]; then
   while IFS= read -r linea || [[ -n "$linea" ]]; do
     [[ -z "$linea" || "$linea" == \#* ]] && continue
-    if [[ ! "$linea" =~ ^([A-Z_]+)=([a-z0-9_]*)$ ]] || [[ "$NEGOCIO_NOMBRES" != *" ${BASH_REMATCH[1]} "* ]]; then
+    if [[ ! "$linea" =~ ^([A-Z_]+)=([A-Za-z0-9_]*)$ ]] || [[ "$NEGOCIO_NOMBRES" != *" ${BASH_REMATCH[1]} "* ]]; then
       echo "⚠ $negocio_archivo: línea que no entiendo, la salto: ${linea:0:80}" >&2
       continue
     fi
@@ -125,7 +125,7 @@ if [[ -n "$negocio_archivo" ]]; then
     printf -v "$nombre" '%s' "$valor"
     export "${nombre?}"
   done <"$negocio_archivo"
-  echo "▶ Negocio (docker/negocio.env): ITBMS=${DCASA_COBRA_ITBMS:-1}, tienda física=${DCASA_TIENDA_FISICA:-1}, conocimiento=${DCASA_CONOCIMIENTO_INICIAL:-ninguno}"
+  echo "▶ Negocio (docker/negocio.env): nombre=${NEGOCIO_NOMBRE:-sin nombre}, ITBMS=${DCASA_COBRA_ITBMS:-1}, tienda física=${DCASA_TIENDA_FISICA:-1}, conocimiento=${DCASA_CONOCIMIENTO_INICIAL:-ninguno}"
 fi
 VIG_PID=""
 
@@ -500,6 +500,28 @@ PY
     set_param dcasa_catalogo.stock_prueba_version "$APP_VERSION"
   else
     echo "⚠ No se pudieron poner las existencias de prueba: Odoo arranca igual y se reintenta." >&2
+  fi
+fi
+
+# --- 2c0. El nombre del negocio (NEGOCIO_NOMBRE, docker/negocio.env) ------------
+# UNA sola fuente: el nombre se escribe en la empresa, en el sitio y en el nombre público de Juan. Solo donde el valor
+# actual está vacío, es el de fábrica de Odoo o es el nombre anterior de la imagen (el que este mismo paso escribió
+# antes): lo que la dueña editó a mano en Odoo no se pisa. Idempotente: repetirlo no cambia nada. Una vez por valor.
+if [[ -n "${NEGOCIO_NOMBRE:-}" ]] && [[ "$NEGOCIO_NOMBRE" =~ ^[A-Za-z0-9_]+$ ]] && [[ "${NO_BAJAR:-0}" != "1" ]] \
+  && [[ "$(sql "SELECT state FROM ir_module_module WHERE name = 'dcasa_base'")" == "installed" ]] \
+  && [[ "$(sql "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.negocio_nombre'")" != "$NEGOCIO_NOMBRE" ]]; then
+  echo "▶ Nombre del negocio: $NEGOCIO_NOMBRE"
+  if odoo_shell DCASA_NOMBRE_OK <<'PY'; then
+import os
+from odoo.addons.dcasa_base.negocio import poner_nombre_del_negocio
+nuevo = os.environ["NEGOCIO_NOMBRE"]
+print(f'· {poner_nombre_del_negocio(env, nuevo)}')
+env.cr.commit()
+print('DCASA_NOMBRE_OK')
+PY
+    set_param dcasa_base.negocio_nombre "$NEGOCIO_NOMBRE"
+  else
+    echo "⚠ No se pudo poner el nombre del negocio: Odoo arranca igual y se reintenta en el próximo arranque." >&2
   fi
 fi
 

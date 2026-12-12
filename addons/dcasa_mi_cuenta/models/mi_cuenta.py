@@ -28,7 +28,6 @@ from odoo.addons.dcasa_invoice.models import lineas as L
 from odoo.addons.dcasa_socios.models import reglas as R
 from odoo.addons.dcasa_socios.models.dcasa_canje import ESTADOS_CANJE
 from odoo.addons.website_dcasa.models.resena import LARGO_MAXIMO as LARGO_OPINION
-from odoo.addons.website_dcasa.models.website import MARCA
 
 from ..motor import envio as motor_envio
 
@@ -542,12 +541,14 @@ class DcasaMiCuenta(models.AbstractModel):
             'mensaje': mensaje,
             'apartado': apartado,
             'puntos': R.como_puntos(self._mc_puntos_de(pedido.partner_id, facturas)),
-            'whatsapp': self._mc_whatsapp(website, f'Hola {MARCA}, tengo una pregunta sobre mi compra {pedido.name}'),
+            'whatsapp': self._mc_whatsapp(
+                website, f'Hola {website._dcasa_marca()}, tengo una pregunta sobre mi compra {pedido.name}'),
             'whatsapp_factura': self._mc_whatsapp(
-                website, f'Hola {MARCA}, necesito el comprobante de mi compra {pedido.name}'),
+                website, f'Hola {website._dcasa_marca()}, necesito el comprobante de mi compra {pedido.name}'),
             # Si no se pudo entregar: escribirnos, con el mensaje ya armado (el número de SU compra, nada del chofer).
             'whatsapp_entrega': self._mc_whatsapp(
-                website, f'Hola {MARCA}, no pudieron entregar mi compra {pedido.name}. ¿Cómo la coordinamos?')
+                website,
+                f'Hola {website._dcasa_marca()}, no pudieron entregar mi compra {pedido.name}. ¿Cómo la coordinamos?')
             if envio and envio['hay_que_escribir'] else '',
             'pdf': '',
             'pdf_facturas': [],
@@ -603,8 +604,10 @@ class DcasaMiCuenta(models.AbstractModel):
             'mensaje': '',
             'apartado': False,
             'puntos': R.como_puntos(self._mc_puntos_de(factura.partner_id, factura)),
-            'whatsapp': self._mc_whatsapp(website, f'Hola {MARCA}, tengo una pregunta sobre mi compra {factura.name}'),
-            'whatsapp_factura': self._mc_whatsapp(website, f'Hola {MARCA}, necesito mi comprobante {factura.name}'),
+            'whatsapp': self._mc_whatsapp(
+                website, f'Hola {website._dcasa_marca()}, tengo una pregunta sobre mi compra {factura.name}'),
+            'whatsapp_factura': self._mc_whatsapp(
+                website, f'Hola {website._dcasa_marca()}, necesito mi comprobante {factura.name}'),
             'whatsapp_entrega': '',
             'pdf': '',
             'pdf_facturas': [{'nombre': factura.name,

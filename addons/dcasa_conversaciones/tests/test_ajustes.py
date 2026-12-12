@@ -80,7 +80,8 @@ class TestAjustesPorDefecto(JuanCase):
         self.env.flush_all()
         mig.migrate(self.env.cr, '19.0.1.0.1')
         self.ajustes.invalidate_recordset()
-        self.assertEqual(self.ajustes.mensaje_bienvenida, mig.BIENVENIDA_NUEVA)
+        # La migración ya no escribe un nombre fijo: usa el nombre público de la propia base.
+        self.assertEqual(self.ajustes.mensaje_bienvenida, f'Hola, somos {self.ajustes.nombre_publico}.')
         # Editado por la dueña: no se pisa.
         self.ajustes.write({'mensaje_bienvenida': 'Hola, soy Juan. ¿Qué buscas?'})
         self.env.flush_all()
@@ -122,7 +123,8 @@ class TestAjustesPorDefecto(JuanCase):
         self.env.flush_all()     # la migración usa SQL directo: primero se escribe lo pendiente
         mig.migrate(self.env.cr, '19.0.1.0.0')
         self.ajustes.invalidate_recordset()
-        self.assertEqual(self.ajustes.mensaje_bienvenida, mig.BIENVENIDA_NUEVA)
+        self.assertEqual(self.ajustes.mensaje_bienvenida, f'Hola, somos {self.ajustes.nombre_publico}. Si prefieres '
+                         'hablar con una persona, escríbeme *persona* y te atiende una vendedora.')
         self.assertFalse(self.ajustes.texto_privacidad_corto)
         # Lo que la dueña ya editó no se pisa.
         self.ajustes.write({'mensaje_bienvenida': 'Hola, soy el asistente automático. Dime qué buscas.',
