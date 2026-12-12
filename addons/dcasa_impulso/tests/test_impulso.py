@@ -188,7 +188,7 @@ class TestImpulsoYElCarruselDeLaPortada(_Base, HttpCase):
         texto = self.url_open('/').text
         self.assertIn('o_impulso_beneficios', texto)
         self.assertIn('Escríbenos por WhatsApp', texto)
-        self.assertNotIn('fa-truck', texto.split('o_impulso_beneficios', 1)[1].split('o_impulso_chips', 1)[0],
+        self.assertNotIn('fa-truck', texto.split('o_impulso_beneficios_lista', 1)[1].split('</ul>', 1)[0],
                          'sin umbral de envío guardado no se promete envío gratis')
 
     def test_el_ahorro_del_carrusel_sale_solo_con_dato_real(self):
