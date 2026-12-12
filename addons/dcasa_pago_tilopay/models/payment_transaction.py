@@ -167,6 +167,12 @@ class PaymentTransaction(models.Model):
         if total_no_coincide or self.currency_id.compare_amounts(pedidos.sudo().amount_paid, 0) > 0:
             raise ValidationError(self.env._(
                 'Por ahora Tilopay solo paga el pedido completo. Elige otra forma de pago para un abono.'))
+        if pedidos.sudo().invoice_ids.filtered(self._dcasa_tilopay_factura_con_pagos):
+            # Tilopay solo miraba otras transacciones: una factura que Caja ya cobró (efectivo, transferencia) no se
+            # veía y la tarjeta cobraba el pedido dos veces. Yappy ya lo revisa al llegar el aviso; aquí se cierra al
+            # abrir la página de pago.
+            raise ValidationError(self.env._(
+                'Este pedido ya tiene un pago registrado. Si necesitas pagar algo más, escríbenos por WhatsApp.'))
         recientes = self.sudo().search_count([
             ('provider_id', '=', self.provider_id.id), ('dcasa_tilopay_orden', '!=', False), ('id', '!=', self.id),
             ('state', 'in', ('draft', 'pending')), ('sale_order_ids', 'in', pedidos.ids),
@@ -632,6 +638,12 @@ class PaymentTransaction(models.Model):
         except Exception:  # noqa: BLE001
             _logger.warning('Tilopay: no se pudo adelantar el cierre de %s (corre a su hora).', self.reference)
 
+    @staticmethod
+    def _dcasa_tilopay_factura_con_pagos(factura):
+        """¿Es una factura publicada de cliente con pagos registrados (pagada, en pago o pagada en parte)?"""
+        return factura.move_type == 'out_invoice' and factura.state == 'posted' \
+            and factura.payment_state in ('paid', 'in_payment', 'partial')
+
     def _dcasa_tilopay_avisar_si_ya_estaba_pagado(self):
         """Si el cliente abrió dos páginas de pago y pagó las dos, los dos pagos son dinero real y los dos se aceptan;
         pero el equipo tiene que saber que a uno hay que devolverle el dinero (se hace en el panel de Tilopay)."""
@@ -642,6 +654,17 @@ class PaymentTransaction(models.Model):
                 self._dcasa_tilopay_anotar(self.env._(
                     'Este pedido ya estaba pagado y Tilopay confirmó otro pago completo (%(ref)s): hay que devolverle '
                     'uno al cliente desde el panel de Tilopay.', ref=self.reference))
+                return
+            facturas = pedido.invoice_ids.filtered(self._dcasa_tilopay_factura_con_pagos)
+            if facturas:
+                # La factura ya tenía pagos registrados a mano (no es de esta transacción: el cierre de Odoo todavía
+                # no corrió): dinero doble, y Tilopay ya cobró.
+                self._dcasa_tilopay_alertar(self.env._(
+                    'Tilopay cobró %(monto)s %(moneda)s (%(ref)s) de un pedido cuya factura ya tenía pagos registrados '
+                    '(%(facturas)s). Puede ser dinero doble: revísalo y, si el cliente pagó dos veces, devuélvele uno '
+                    'desde el panel de Tilopay.', monto=float_repr(self.amount, 2), moneda=self.currency_id.name,
+                    ref=self.reference, facturas=', '.join(facturas.mapped('name'))),
+                    self.env._('Tilopay: el pedido ya tenía un pago (%s)', self.reference), una_vez=True)
                 return
 
     def _dcasa_tilopay_anotar(self, texto):

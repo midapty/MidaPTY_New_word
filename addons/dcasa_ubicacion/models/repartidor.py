@@ -48,6 +48,13 @@ class Transportista(models.Model):
             })
         return lista
 
+    def _cookie_para_cobrar(self):
+        """Gancho de ``dcasa_cobro_entrega``: la cookie firmada que se pone al abrir ``/repartidor/<secreto>`` y que
+        le permite cobrar desde la página del QR. Aquí no hay ninguna (el QR solo deja VER); el módulo de cobro la
+        devuelve como ``(nombre, valor, opciones)``."""
+        self.ensure_one()
+        return None
+
     def _ruta_del_repartidor(self):
         self.ensure_one()
         return RUTA_REPARTIDOR + self.sudo().token
