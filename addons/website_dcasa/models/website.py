@@ -138,6 +138,46 @@ class Website(models.Model):
             digits = f'507{digits}'
         return digits or ''
 
+    def _dcasa_pie_contacto(self):
+        """Lo que la dueña configuró para la franja de contacto del pie, o ``False`` si no hay nada (la franja no sale).
+
+        ``{'whatsapp', 'whatsapp_url', 'correo', 'direccion', 'redes': [{'nombre', 'icono', 'url'}]}``. Todo viene de
+        Sitio web › Ajustes (WhatsApp, redes) y de la empresa (correo, calle y ciudad); nada se inventa. De las redes
+        solo salen los enlaces que empiezan con http:// o https://."""
+        self.ensure_one()
+        empresa = self.company_id.sudo()
+        whatsapp = self._dcasa_whatsapp_numero()
+        redes = []
+        for campo, nombre, icono in (('social_instagram', 'Instagram', 'fa-instagram'),
+                                     ('social_facebook', 'Facebook', 'fa-facebook'),
+                                     ('social_tiktok', 'TikTok', 'fa-music'),
+                                     ('social_youtube', 'YouTube', 'fa-youtube-play'),
+                                     ('social_twitter', 'X', 'fa-twitter')):
+            url = (self[campo] or '').strip() if campo in self._fields else ''
+            if url.lower().startswith(('http://', 'https://')):
+                redes.append({'nombre': nombre, 'icono': icono, 'url': url})
+        direccion = ', '.join(parte.strip() for parte in (empresa.street, empresa.city) if parte and parte.strip())
+        datos = {
+            'whatsapp': whatsapp,
+            'whatsapp_url': self._dcasa_whatsapp_url() if whatsapp else '',
+            'correo': (empresa.email or '').strip(),
+            'direccion': direccion,
+            'redes': redes,
+        }
+        return datos if (whatsapp or datos['correo'] or direccion or redes) else False
+
+    def _dcasa_metodos_pago(self):
+        """Los nombres de los métodos de pago habilitados y publicados de la empresa del sitio (sin repetir), o ``[]``.
+        Los apagados o en modo de prueba no salen: el pie solo dice lo que de verdad se puede usar."""
+        self.ensure_one()
+        proveedores = self.env['payment.provider'].sudo().search([
+            ('state', '=', 'enabled'), ('is_published', '=', True), ('company_id', '=', self.company_id.id)])
+        nombres = []
+        for nombre in proveedores.mapped('name'):
+            if nombre and nombre not in nombres:
+                nombres.append(nombre)
+        return nombres
+
     def _dcasa_marca(self):
         """El nombre con que el sitio saluda en los mensajes de WhatsApp ya escritos: el del sitio o, si no hay, el de la
         empresa. No hay nombre escrito a mano (dcasa_base/negocio.py)."""

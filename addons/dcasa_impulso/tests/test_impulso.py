@@ -1,5 +1,7 @@
 """La tienda de impulso: apagada de fábrica, y todo número sale de datos reales."""
 from datetime import timedelta
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import ValidationError
@@ -142,3 +144,77 @@ class TestImpulsoWeb(_Base, HttpCase):
             self.assertEqual(r.status_code, 200, ruta)
         # nunca un reloj sin fecha de fin real ni «Quedan» inventado
         self.assertNotIn('data-impulso-fin=""', self.url_open('/').text)
+
+
+@tagged('post_install', '-at_install')
+class TestImpulsoYElCarruselDeLaPortada(_Base, HttpCase):
+    """La portada de impulso va DEBAJO del carrusel de fotos (website_dcasa); la tira de beneficios solo dice lo real; y el
+    carrusel muestra el ahorro solo cuando el precio de lista es de verdad mayor que el cobrado."""
+
+    def _con_carrusel(self):
+        sitio = self._sitio()
+        producto = self.env['product.template'].create({
+            'name': 'ZZIMPULSO CARRUSEL', 'type': 'consu', 'sale_ok': True, 'is_published': True, 'list_price': 10.0,
+            'image_1920': _foto_png()})
+        self.env['dcasa.portada.diapositiva'].search([]).unlink()
+        self.env['dcasa.portada.diapositiva'].create({'website_id': sitio.id, 'product_tmpl_id': producto.id})
+        return sitio, producto
+
+    def test_el_carrusel_va_arriba_y_la_portada_de_impulso_debajo(self):
+        self._con_carrusel()
+        self._encender()
+        texto = self.url_open('/').text
+        self.assertIn('o_dcasa_hero_vitrina', texto)
+        self.assertIn('o_impulso_portada', texto)
+        self.assertLess(texto.index('o_dcasa_hero_vitrina'), texto.index('class="o_impulso_portada"'),
+                        'el hero con las fotos va primero')
+
+    def test_sin_carrusel_la_portada_de_impulso_sigue_igual(self):
+        self.env['dcasa.portada.diapositiva'].search([]).unlink()
+        self._encender()
+        r = self.url_open('/')
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn('o_dcasa_hero_vitrina', r.text)
+        self.assertIn('class="o_impulso_portada"', r.text)
+
+    def test_la_tira_de_beneficios_solo_dice_lo_real(self):
+        sitio = self._sitio()
+        self._encender(usar_tarjetas=False, usar_envio_gratis=False, envio_gratis_desde=0.0)
+        sitio.dcasa_whatsapp_number = False
+        sitio.company_id.phone = False
+        self.env['payment.provider'].sudo().search([]).write({'state': 'disabled'})
+        self.assertNotIn('o_impulso_beneficios', self.url_open('/').text, 'sin ningún dato real no hay tira')
+        sitio.dcasa_whatsapp_number = '+507 6000-0002'
+        texto = self.url_open('/').text
+        self.assertIn('o_impulso_beneficios', texto)
+        self.assertIn('Escríbenos por WhatsApp', texto)
+        self.assertNotIn('fa-truck', texto.split('o_impulso_beneficios', 1)[1].split('o_impulso_chips', 1)[0],
+                         'sin umbral de envío guardado no se promete envío gratis')
+
+    def test_el_ahorro_del_carrusel_sale_solo_con_dato_real(self):
+        sitio, producto = self._con_carrusel()
+        ahorro = {'lista': 10.0, 'ahorro': 2.0, 'pct': 20}
+        pedido = SimpleNamespace(pricelist=object())
+        self._encender()
+        with patch.object(type(sitio), '_impulso_ahorro', return_value=ahorro), \
+                patch('odoo.addons.dcasa_impulso.models.website.request', pedido):
+            self.assertEqual(sitio._dcasa_hero_extra(producto, {'precio': 8.0, 'desde': False}), {'ahorro': ahorro})
+            self.assertEqual(sitio._dcasa_hero_extra(producto, {'precio': 8.0, 'desde': True}), {}, 'con «Desde» no hay un solo precio')
+            self.assertEqual(sitio._dcasa_hero_extra(producto, {'precio': 0.0, 'desde': False}), {})
+            self._ajuste(usar_tarjetas=False)
+            self.assertEqual(sitio._dcasa_hero_extra(producto, {'precio': 8.0, 'desde': False}), {})
+        # Sin diferencia real entre la lista y lo cobrado, la página no muestra insignia ni tachado.
+        self._encender()
+        texto = self.url_open('/').text
+        self.assertNotIn('o_dcasa_vitrina_insignia', texto)
+        self.assertNotIn('o_dcasa_vitrina_lista', texto)
+
+
+def _foto_png():
+    import base64
+    import io
+
+    from PIL import Image
+    salida = io.BytesIO()
+    Image.new('RGB', (600, 600), (240, 240, 240)).save(salida, 'PNG')
+    return base64.b64encode(salida.getvalue())

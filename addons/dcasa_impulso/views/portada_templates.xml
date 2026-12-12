@@ -14,8 +14,10 @@
                         <a t-att-href="enlace or '/shop'" class="o_impulso_ver_todo">Ver todo<span class="visually-hidden">: <t t-out="titulo"/></span> <span aria-hidden="true">→</span></a>
                     </div>
                 </header>
+                <!-- Filas completas: en la computadora van de a cuatro, así que de 4 en adelante se muestran de a 4 (5 → 4,
+                     7 → 4, 8 → 8): sin una última fila con un solo producto y un hueco enorme al lado. -->
                 <div class="o_impulso_rejilla" role="list">
-                    <div t-foreach="items" t-as="item" class="o_impulso_rejilla_item" role="listitem">
+                    <div t-foreach="items[:(len(items) // 4 * 4) or len(items)]" t-as="item" class="o_impulso_rejilla_item" role="listitem">
                         <t t-call="dcasa_impulso.impulso_tarjeta"><t t-set="eager" t-value="False"/></t>
                     </div>
                 </div>
@@ -26,6 +28,25 @@
     <template id="impulso_portada" name="Impulso: portada">
         <t t-set="imp_banners" t-value="website._impulso_banners() if website._impulso_on('banners') else []"/>
         <div class="o_impulso_portada">
+            <!-- Beneficios reales: el sello de envío gratis (solo con umbral guardado), las formas de pago habilitadas y el
+                 WhatsApp (solo si está configurado). Sin dato, la pieza no sale; sin ninguna, la tira tampoco. -->
+            <t t-set="imp_sello" t-value="website._impulso_sello() if website._impulso_on('tarjetas') else ''"/>
+            <t t-set="imp_pagos" t-value="website._dcasa_metodos_pago()"/>
+            <t t-set="imp_wa" t-value="website._dcasa_whatsapp_numero()"/>
+            <section t-if="imp_sello or imp_pagos or imp_wa" class="o_impulso_beneficios" aria-label="Por qué comprar aquí">
+                <div class="o_impulso_contenedor">
+                    <ul class="o_impulso_beneficios_lista" role="list">
+                        <li t-if="imp_sello" class="o_impulso_beneficio"><i class="fa fa-truck" aria-hidden="true"/>
+                            <div><strong t-out="imp_sello"/><span class="o_impulso_beneficio_sub">Entrega a domicilio en Panamá</span></div></li>
+                        <li t-if="imp_pagos" class="o_impulso_beneficio"><i class="fa fa-credit-card" aria-hidden="true"/>
+                            <div><strong>Formas de pago</strong><span class="o_impulso_beneficio_sub" t-out="', '.join(imp_pagos)"/></div></li>
+                        <li t-if="imp_wa" class="o_impulso_beneficio"><i class="fa fa-whatsapp" aria-hidden="true"/>
+                            <div><strong>¿Dudas? Te ayudamos</strong>
+                                <a class="o_impulso_beneficio_sub" t-att-href="website._dcasa_whatsapp_url()" target="_blank" rel="noopener">Escríbenos por WhatsApp<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a></div></li>
+                    </ul>
+                </div>
+            </section>
+
             <!-- Banners: el de la campaña (con reloj) y los de la dueña. -->
             <section t-if="imp_banners" class="o_impulso_banners" aria-label="Promociones">
                 <div class="o_impulso_contenedor">
@@ -155,9 +176,10 @@
         </div>
     </template>
 
-    <!-- En la portada, antes de todo lo demás; con banners, el hero de texto de la base se esconde. -->
+    <!-- En la portada, justo después del hero (el carrusel de fotos de website_dcasa, si lo hay; el hero de solo texto se
+         esconde con la portada de impulso, ver impulso.scss). -->
     <template id="impulso_homepage" inherit_id="website_dcasa.homepage_dcasa" name="Impulso: portada de impulso">
-        <xpath expr="//div[@id='wrap']/t[@t-set='dcasa_vitrina']" position="before">
+        <xpath expr="//div[@id='wrap']/t[@t-call='website_dcasa.seccion_black_weekend']" position="before">
             <t t-if="website._impulso_on('portada')" t-call="dcasa_impulso.impulso_portada"/>
         </xpath>
         <xpath expr="//div[@id='wrap']" position="attributes">

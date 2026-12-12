@@ -1,0 +1,109 @@
+"""El pie de página (views/layout_templates.xml, models/website.py ``_dcasa_pie_contacto`` y ``_dcasa_metodos_pago``).
+
+* Lo fijo (marca, lema, enlaces a Mi cuenta, Socios, pagos y envíos, términos y privacidad) sale siempre y con el nombre
+  del sitio: nada del molde (D'CASA, DCASA, Baby Caleb, Tommalo).
+* La franja de contacto (WhatsApp, correo, dirección y redes) solo sale con lo que la dueña configuró: sin nada, no existe;
+  nunca un dato inventado. Un enlace de red que no empieza con http(s) no sale.
+* Las formas de pago son las habilitadas y publicadas; las apagadas o en prueba no salen.
+"""
+import re
+
+from lxml import html as lhtml
+
+from odoo.tests import HttpCase, tagged
+
+MOLDE = ("D'CASA", "D&#39;CASA", 'DCASA', 'Baby Caleb', 'Tommalo', 'dcasapty')
+
+
+@tagged('post_install', '-at_install')
+class TestPie(HttpCase):
+
+    def setUp(self):
+        super().setUp()
+        self.website = self.env.ref('website.default_website')
+        self.empresa = self.website.company_id
+
+    def _sin_contacto(self):
+        self.website.write({'dcasa_whatsapp_number': False, 'social_instagram': False, 'social_facebook': False,
+                            'social_tiktok': False, 'social_youtube': False, 'social_twitter': False})
+        self.empresa.write({'phone': False, 'email': False, 'street': False, 'city': False})
+
+    def _pie(self, ruta='/'):
+        texto = self.url_open(ruta).text
+        return texto, lhtml.fromstring(texto)
+
+    def test_sin_configuracion_la_franja_de_contacto_no_existe_y_el_pie_sigue_completo(self):
+        self._sin_contacto()
+        self.assertFalse(self.website._dcasa_pie_contacto())
+        for ruta in ('/', '/shop', '/privacidad'):
+            with self.subTest(ruta=ruta):
+                texto, arbol = self._pie(ruta)
+                pie = re.search(r'<footer.*?</footer>', texto, re.S).group(0)
+                self.assertNotIn('o_dcasa_pie_contacto"', texto, 'sin datos no hay franja de contacto')
+                self.assertNotIn('mailto:', pie)
+                self.assertNotIn('instagram', pie.lower())
+                for fijo in ('href="/mi-cuenta"', 'href="/socios"', 'href="/terminos#pagos-y-entregas"', 'href="/terminos"',
+                             'href="/privacidad"', 'href="/visitanos"', 'href="/whatsapp"',
+                             'Tienda en línea de belleza, hogar y salud.'):
+                    self.assertIn(fijo, pie)
+
+    def test_con_configuracion_sale_solo_lo_configurado(self):
+        self._sin_contacto()
+        self.website.dcasa_whatsapp_number = '+507 6000-0002'
+        self.empresa.email = 'hola@midapty.example'
+        self.website.social_instagram = 'https://instagram.example/tienda'
+        self.website.social_tiktok = 'javascript:alert(1)'   # no es un enlace web: no sale
+        datos = self.website._dcasa_pie_contacto()
+        self.assertEqual(datos['whatsapp'], '50760000002')
+        self.assertEqual(datos['correo'], 'hola@midapty.example')
+        self.assertEqual([r['nombre'] for r in datos['redes']], ['Instagram'])
+        texto, arbol = self._pie()
+        franja = arbol.xpath('//div[contains(@class, "o_dcasa_pie_contacto")]')
+        self.assertTrue(franja, 'con datos, la franja sale')
+        enlaces = franja[0].xpath('.//a/@href')
+        self.assertTrue(any('50760000002' in h for h in enlaces), 'el botón de WhatsApp lleva el número configurado')
+        self.assertIn('mailto:hola@midapty.example', enlaces)
+        self.assertIn('https://instagram.example/tienda', enlaces)
+        self.assertNotIn('javascript', texto.split('<footer', 1)[-1])
+        self.assertFalse(arbol.xpath('//footer//a[contains(@aria-label, "Facebook")]'), 'lo que no se configuró no sale')
+
+    def test_solo_el_whatsapp_basta_y_la_direccion_sale_si_la_empresa_la_tiene(self):
+        self._sin_contacto()
+        self.empresa.write({'street': 'Calle de prueba 1', 'city': 'Ciudad de prueba'})
+        datos = self.website._dcasa_pie_contacto()
+        self.assertEqual(datos['direccion'], 'Calle de prueba 1, Ciudad de prueba')
+        self.assertIn('Calle de prueba 1, Ciudad de prueba', self.url_open('/').text)
+
+    def test_el_nombre_sale_del_sitio_y_nada_del_molde(self):
+        nombre = self.website.name
+        self.website.name = 'Zeta Tienda'
+        self.addCleanup(setattr, self.website, 'name', nombre)
+        texto, arbol = self._pie()
+        pie = re.search(r'<footer.*?</footer>', texto, re.S).group(0)
+        self.assertIn('Zeta Tienda', pie)
+        for molde in MOLDE:
+            self.assertNotIn(molde, pie)
+
+    def test_formas_de_pago_solo_las_habilitadas_y_publicadas(self):
+        Proveedor = self.env['payment.provider'].sudo()
+        proveedor = Proveedor.search([('code', '=', 'none'), ('company_id', '=', self.empresa.id)], limit=1)
+        self.assertTrue(proveedor, 'hay un proveedor para probar')
+        proveedor.write({'name': 'ZZ Forma de prueba', 'state': 'disabled', 'is_published': True})
+        self.assertNotIn('ZZ Forma de prueba', self.website._dcasa_metodos_pago())
+        proveedor.state = 'test'
+        self.assertNotIn('ZZ Forma de prueba', self.website._dcasa_metodos_pago(), 'en prueba no sale')
+        proveedor.state = 'enabled'
+        proveedor.is_published = False
+        self.assertNotIn('ZZ Forma de prueba', self.website._dcasa_metodos_pago(), 'sin publicar no sale')
+        proveedor.is_published = True
+        self.assertIn('ZZ Forma de prueba', self.website._dcasa_metodos_pago())
+        texto, arbol = self._pie()
+        pagos = arbol.xpath('//footer//span[contains(@class, "o_dcasa_pie_pago")]/text()')
+        nombres = arbol.xpath('//footer//span[@class="o_dcasa_pie_pago"]/text()')
+        self.assertEqual(len(nombres), len(self.website._dcasa_metodos_pago()), 'el pie dice los mismos métodos')
+        self.assertEqual(len(nombres), len(set(nombres)), 'sin repetir')
+
+    def test_sin_formas_de_pago_la_franja_no_existe(self):
+        self.env['payment.provider'].sudo().search([]).write({'state': 'disabled'})
+        self.assertEqual(self.website._dcasa_metodos_pago(), [])
+        self.assertNotIn('o_dcasa_pie_pagos"', self.url_open('/').text)

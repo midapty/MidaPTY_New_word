@@ -29,6 +29,7 @@ from . import test_resenas_mision
 from . import test_portada_v3
 from . import test_campana
 from . import test_portada_carrusel
+from . import test_pie
 from . import test_paginas_tommalo
 from . import test_accesibilidad
 from . import test_portada_permisos

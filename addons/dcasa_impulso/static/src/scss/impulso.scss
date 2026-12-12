@@ -107,6 +107,27 @@ $im-r: 16px;
 
 .o_impulso_portada { padding-top: 5.5rem; padding-bottom: .5rem; background: #fff; }
 .o_impulso_con_portada .o_dcasa_hero_sin_foto { display: none; }
+// Con la portada de impulso, las categorías ya salen en sus chips: las del hero sobran.
+.o_impulso_con_portada .o_dcasa_hero_categorias { display: none; }
+.o_impulso_con_portada .o_dcasa_hero_vitrina { padding-bottom: 2rem; min-height: 0; }
+
+// Los beneficios reales (envío gratis, formas de pago, WhatsApp), en una tira bajo el hero.
+.o_impulso_beneficios { margin: 0 0 1.25rem; }
+.o_impulso_beneficios_lista {
+    display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none;
+    @media (min-width: 768px) { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+}
+.o_impulso_beneficio {
+    display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border: 1px solid $im-line; border-radius: $im-r;
+    background: #fff; font-size: .9rem; color: $im-navy;
+    .fa { flex: none; width: 2.25rem; height: 2.25rem; display: inline-flex; align-items: center; justify-content: center;
+          border-radius: 50%; background: #fcf8e9; color: #8a6d12; font-size: 1.05rem; }
+    strong { display: block; }
+    span.o_impulso_beneficio_sub { color: #576277; font-size: .8125rem; }
+}
+
+// Con el carrusel de fotos arriba, la portada de impulso ya no necesita el hueco de la cabecera flotante.
+.o_dcasa_hero_vitrina + .o_impulso_portada { padding-top: 2rem; }
 
 // Banners: en el celular una tira que se desliza; en pantalla grande, rejilla con uno grande
 .o_impulso_banners { margin-bottom: 1rem; }
@@ -216,7 +237,8 @@ $im-r: 16px;
 .o_impulso_rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
 @media (min-width: 576px) { .o_impulso_rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; } }
 @media (min-width: 992px) { .o_impulso_rejilla { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
-@media (min-width: 1280px) { .o_impulso_rejilla { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+// Cuatro columnas también en pantalla ancha: con 8 productos por sección son dos filas completas (con cinco quedaba una fila de
+// tres sola y vacía a su lado).
 
 .o_impulso_card {
     height: 100%; display: flex; flex-direction: column; background: #fff; border-radius: $im-r; overflow: hidden;

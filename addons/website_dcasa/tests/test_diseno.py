@@ -104,9 +104,9 @@ REVISAR_MARCA = r"""
             }
             enlace.blur();
         }
-        // El pie: crema, sin imágenes, filtros ni velos.
+        // El pie: azul marino (2026-12-12, pie oscuro como el del molde pero con la marca), sin imágenes, filtros ni velos.
         const pie = document.querySelector('footer#bottom');
-        if (cs(pie).backgroundColor !== '%(crema)s') fallar('el pie no es crema: ' + cs(pie).backgroundColor);
+        if (cs(pie).backgroundColor !== '%(oscuro)s') fallar('el pie no es azul marino: ' + cs(pie).backgroundColor);
         for (const el of [pie, ...pie.querySelectorAll('*')]) {
             const e = cs(el);
             if (e.backgroundImage !== 'none' || e.filter !== 'none' || parseFloat(e.opacity) < 1) {

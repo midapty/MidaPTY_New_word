@@ -3,6 +3,12 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Portada y pie (2026-12-12, paquete `portada-carrusel`)
+- Carrusel del hero con fotos reales (1 s por foto, configurable, encendido/apagado, «Elegir por mí»), pie de página nuevo con
+  franja de contacto y formas de pago, y portada de impulso con beneficios reales. Ver docs/IMPULSO.md. Referencias visuales
+  `hero-portada-carrusel-*.webp` y `cabecera-portada-carrusel-*.webp` de `website_dcasa/tests/referencia/`: **por regenerar**
+  con `scripts/actualizar_referencias_visuales.sh` (el test de píxeles se salta sin todos los módulos).
+
 ## Hecho
 - Moldes clonados (solo lectura) y SHA base anotados (docs/MIDAPTY.md). Revisión de D'CASA vs Baby Caleb: Baby Caleb ya
   incluye todo lo de D'CASA posterior a `d2ba8caf`, salvo un aumento de versión de despliegue que no aplica.

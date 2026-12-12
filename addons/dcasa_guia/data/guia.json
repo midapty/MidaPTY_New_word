@@ -3847,24 +3847,47 @@
    "id": "carrusel-portada",
    "categoria": "tienda",
    "grupo": "Tienda en línea",
-   "titulo": "Elegir los productos y la velocidad del carrusel de la portada",
-   "logras": "Eliges qué productos salen de fondo arriba en la portada, una foto tras otra, y cuántos segundos dura cada una (arriba, en «Segundos que dura cada foto»: de 2 a 15, de fábrica 3). Con «Agregar una línea» pones un producto publicado y arrastrando eliges cuál sale primero; las demás van en orden al azar. Si dejas la lista vacía, la portada muestra la foto de siempre.",
+   "titulo": "Elegir los productos, la velocidad y el encendido del carrusel de la portada",
+   "logras": "Arriba en la portada salen fotos reales de tus productos, una tras otra, cada una con su nombre, su categoría, su precio de siempre («Desde» si el producto tiene variantes con precios distintos) y un enlace a su ficha. Aquí enciendes o apagas el carrusel («Mostrar el carrusel»), pones cuántos segundos dura cada foto (de 0,8 a 15; de fábrica 1) y eliges los productos: con «Elegir por mí» se llena sola con productos de Belleza, Hogar y Salud que tengan buena foto, o con «Agregar una línea» pones uno publicado y arrastrando eliges cuál sale primero. Si dejas la lista vacía o lo apagas, la portada muestra solo el texto.",
    "destino": {
     "menu": "website_dcasa.menu_dcasa_portada_diapositiva"
    },
-   "nota": "Solo salen los productos publicados en la tienda y con foto; la columna «Sale en la portada» dice cuáles. El cambio, de productos o de segundos, se ve en la página en unos segundos. El paso de una foto a la otra y el zoom lento se ajustan solos al tiempo que pongas. Lo ven y lo cambian Gerencia y los administradores.",
+   "nota": "Solo salen los productos publicados en la tienda y con foto; la columna «Sale en la portada» dice cuáles. El cambio se ve en la página en unos segundos. Quien visita puede pausarlo con el botón «Pausar», pasar las fotos con las flechas, los puntos o deslizando; se detiene solo si pone el puntero encima o si cambia de pestaña, y no avanza solo si su aparato pide «reducir movimiento». Los precios y los nombres salen del producto: no se escribe nada a mano. Lo ven y lo cambian Gerencia y los administradores.",
    "palabras": [
     "carrusel",
     "velocidad de la portada",
     "segundos de cada foto",
     "cambiar más rápido las fotos",
+    "apagar el carrusel",
+    "encender el carrusel",
     "portada",
     "inicio de la página",
     "foto de la portada",
     "fotos de arriba",
     "banner",
     "productos de la portada",
-    "productos destacados"
+    "productos destacados",
+    "elegir por mí"
+   ]
+  },
+  {
+   "id": "pie-de-pagina",
+   "categoria": "tienda",
+   "grupo": "Tienda en línea",
+   "titulo": "Qué sale en el pie de página de la tienda y dónde se cambia",
+   "logras": "El pie de la tienda (abajo en todas las páginas) muestra el nombre de la tienda, enlaces a Mi cuenta, Socios, pagos y envíos, términos y privacidad. Además, una franja con tu WhatsApp, correo, dirección y redes sociales, pero solo con lo que tú configures: el WhatsApp en Sitio web › Ajustes, las redes en esos mismos ajustes, y el correo y la dirección en Ajustes › Empresas. Las formas de pago que ves ahí son las que tienes habilitadas, y el horario sale de los ajustes de Juan.",
+   "destino": {
+    "menu": "website.menu_website_website_settings"
+   },
+   "nota": "Si no escribes un dato, esa parte no sale: nada se inventa. Un enlace de red social debe empezar con https://. El nombre sale del nombre del sitio.",
+   "palabras": [
+    "pie de página",
+    "footer",
+    "pie",
+    "redes sociales",
+    "whatsapp del pie",
+    "formas de pago",
+    "contacto abajo"
    ]
   },
   {

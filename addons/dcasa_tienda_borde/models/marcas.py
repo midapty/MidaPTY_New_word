@@ -353,8 +353,8 @@ class DcasaPortadaDiapositiva(models.Model):
 
 
 class DcasaPortadaAjustes(models.Model):
-    """Los segundos que dura cada foto del hero (website_dcasa, models/portada.py): van en el HTML de la portada que
-    guarda el borde, así que cambiarlos la regenera (como elegir o reordenar sus productos)."""
+    """Los segundos que dura cada foto del hero y si se muestra (website_dcasa, models/portada.py): van en el HTML de la
+    portada que guarda el borde, así que cambiarlos la regenera (como elegir o reordenar sus productos)."""
     _inherit = 'dcasa.portada.ajustes'
 
     @api.model_create_multi
@@ -365,7 +365,7 @@ class DcasaPortadaAjustes(models.Model):
 
     def write(self, vals):
         resultado = super().write(vals)
-        if {'segundos', 'website_id'} & set(vals):
+        if {'segundos', 'activo', 'website_id'} & set(vals):
             _marcar(self.env, [0], 'carrusel de la portada')
         return resultado
 
