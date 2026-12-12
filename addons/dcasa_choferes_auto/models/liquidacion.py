@@ -28,7 +28,7 @@ from odoo.addons.dcasa_envios.models.por_pagar import puede_pagar
 from odoo.addons.website_dcasa.models.transportista import es_de_caja
 from odoo.exceptions import AccessError, UserError
 
-from .chofer import moneda_txt
+from .chofer import frase_saldo, moneda_txt
 
 _logger = logging.getLogger(__name__)
 
@@ -67,8 +67,14 @@ class DcasaChoferLiquidacion(models.Model):
         help='Lo que se le pagó menos el efectivo que entregó. Positivo: la tienda puso dinero; '
         'negativo: el chofer puso dinero.',
     )
+    neto_frase = fields.Char('Saldo neto', compute='_compute_neto_frase')
     nota = fields.Text('Lo que no se pudo', readonly=True)
     linea_ids = fields.One2many('dcasa.chofer.liquidacion.linea', 'liquidacion_id', 'Detalle', readonly=True)
+
+    @api.depends('neto')
+    def _compute_neto_frase(self):
+        for liquidacion in self:
+            liquidacion.neto_frase = frase_saldo(self.env, liquidacion.neto, liquidado=True)
 
     @api.model_create_multi
     def create(self, vals_list):

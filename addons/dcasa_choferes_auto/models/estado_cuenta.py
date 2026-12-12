@@ -11,7 +11,7 @@ tomada, así que nunca liquida con una foto vieja.
 
 from odoo import api, fields, models
 
-from .chofer import exigir_el_dinero, moneda_txt
+from .chofer import exigir_el_dinero, frase_saldo, moneda_txt
 from .liquidacion import exigir_para_liquidar
 
 
@@ -28,6 +28,7 @@ class DcasaChoferEstado(models.TransientModel):
     efectivo_total = fields.Monetary('Efectivo que tiene que entregar', readonly=True)
     debe_total = fields.Monetary('Se le debe', readonly=True)
     neto = fields.Monetary('Saldo neto', readonly=True)
+    neto_frase = fields.Char('Saldo neto en palabras', readonly=True)
     hay_algo = fields.Boolean(readonly=True)
     avisos = fields.Text('Ojo', readonly=True)
     cuerpo = fields.Html('Detalle', readonly=True, sanitize=False)
@@ -51,6 +52,7 @@ class DcasaChoferEstado(models.TransientModel):
                     'efectivo_total': efectivo,
                     'debe_total': debe,
                     'neto': moneda.round(debe - efectivo),
+                    'neto_frase': frase_saldo(self.env, debe - efectivo),
                     'hay_algo': bool(pendiente['efectivo'] or pendiente['envios']),
                     'avisos': '\n'.join(pendiente['avisos']) or False,
                     'cuerpo': self.env['ir.qweb']._render(

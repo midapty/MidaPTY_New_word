@@ -11,7 +11,7 @@
                 <field name="chofer_id"/>
                 <field name="efectivo_total" sum="Total"/>
                 <field name="envios_total" sum="Total"/>
-                <field name="neto" sum="Total"/>
+                <field name="neto_frase" string="Saldo"/>
                 <field name="usuario_id" optional="show"/>
                 <field name="currency_id" column_invisible="True"/>
             </list>
@@ -34,7 +34,7 @@
                         <group>
                             <field name="efectivo_total"/>
                             <field name="envios_total"/>
-                            <field name="neto"/>
+                            <field name="neto_frase"/>
                             <field name="currency_id" invisible="True"/>
                         </group>
                     </group>
