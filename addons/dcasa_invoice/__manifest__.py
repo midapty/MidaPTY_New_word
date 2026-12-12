@@ -44,7 +44,7 @@ no se corta y la letra de la marca (Poppins, TTF de dcasa_base).
     'category': 'Accounting/Accounting',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
-    'depends': ['dcasa_base', 'account', 'sale', 'stock', 'sale_stock', 'purchase'],
+    'depends': ['dcasa_base', 'account', 'sale', 'stock', 'sale_stock', 'purchase', 'delivery'],
     'data': [
         'security/ir.model.access.csv',
         'views/report_layout.xml',
@@ -56,6 +56,7 @@ no se corta y la letra de la marca (Poppins, TTF de dcasa_base).
         'views/res_company_views.xml',
         'views/paquete_views.xml',
         'views/abono_views.xml',
+        'views/ventas_sin_envio_views.xml',
         'data/report_layout_data.xml',
         'data/paperformat_data.xml',
         'data/product_data.xml',

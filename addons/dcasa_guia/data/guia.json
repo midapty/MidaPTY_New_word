@@ -1460,6 +1460,29 @@
    ]
   },
   {
+   "id": "cuadre-contable",
+   "categoria": "reportes",
+   "grupo": "Cerrar",
+   "titulo": "Revisar que todo cuadre (ventas, caja, clientes y choferes)",
+   "logras": "Con un toque ves si las ventas (sin el envío) del Inicio son las mismas de las facturas y de Contabilidad, si la caja es igual a los pagos, si lo que deben los clientes cuadra con sus facturas, cuánto efectivo tienen los choferes por entregar y cuánto se les debe por el envío. Lo que no cuadre sale en rojo con la diferencia. Solo mira: no cambia nada.",
+   "destino": {
+    "menu": "dcasa_cuadre.menu_cuadre"
+   },
+   "palabras": [
+    "cuadre",
+    "cuadrar",
+    "conciliar",
+    "ventas",
+    "caja",
+    "chofer",
+    "envio",
+    "por rendir",
+    "itbms",
+    "auditoria"
+   ],
+   "nota": "Lo que depende de la contadora (la cuenta de los envíos por pagar, si el envío lleva ITBMS) sale marcado como pendiente."
+  },
+  {
    "id": "cierre-mes",
    "categoria": "reportes",
    "grupo": "Cerrar",

@@ -374,7 +374,7 @@ class ZaAtribucion(models.Model):
         existente = self.sudo().search([('move_id', '=', move.id), ('estado', '=', 'activa')], limit=1)
         if existente:
             return existente
-        neto = a_centavos(move.amount_untaxed_signed)
+        neto = a_centavos(move._dcasa_neto_sin_envio_signed()[move.id])   # el envío no es venta
         if neto <= 0 or self._devuelto_de(move, neto) >= neto:   # una venta devuelta por completo no es una venta
             return self.browse()
         ordenes = self._ordenes_de(move)
@@ -431,7 +431,7 @@ class ZaAtribucion(models.Model):
         for nota, monto in conciliado.items():
             total = abs(nota.amount_total_signed)
             notas[nota.id] = (nota, min(1.0, monto / total) if total else 0.0)
-        devuelto = sum(a_centavos(nota.amount_untaxed_signed * parte) for nota, parte in notas.values())
+        devuelto = sum(a_centavos(nota._dcasa_neto_sin_envio_signed()[nota.id] * parte) for nota, parte in notas.values())
         return min(neto, devuelto)
 
     def _seguro(self, que, hacer):

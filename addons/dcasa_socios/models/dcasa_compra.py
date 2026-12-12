@@ -160,7 +160,7 @@ class DcasaCompra(models.Model):
         # Los puntos son de lo que el cliente de verdad pagó: lo que ya se devolvió con notas de crédito publicadas
         # ANTES del pago no cuenta (factura de 1,070, nota de 963 aplicada, el cliente paga 107: ganaba 1,070 puntos,
         # diez veces lo justo; revisión adversarial, 2026-12-04). Las notas de DESPUÉS del pago las descuenta ``_post``.
-        monto = R.a_centavos(move.amount_total_signed) - move.sudo()._dcasa_centavos_devueltos()
+        monto = R.a_centavos(move._dcasa_total_sin_envio_signed()[move.id]) - move.sudo()._dcasa_centavos_devueltos()
         if monto <= 0:
             return self.browse()
         vendedor = move.invoice_user_id or self.env.user
@@ -294,7 +294,7 @@ class DcasaCompra(models.Model):
     def _devolucion_parcial(self, nota_credito, autor):
         """Una nota de crédito parcial descuenta la parte proporcional de los puntos."""
         self.ensure_one()
-        devuelto = R.a_centavos(abs(nota_credito.amount_total_signed))
+        devuelto = R.a_centavos(abs(nota_credito._dcasa_total_sin_envio_signed()[nota_credito.id]))
         puntos = -(self.puntos * devuelto // self.monto_centavos)
         motivo = f'Devolución parcial ({nota_credito.name}) de la compra {self.name}'
         # Una nota se descuenta UNA vez: si se pasa a borrador y se publica otra vez, el asiento ya está en el libro

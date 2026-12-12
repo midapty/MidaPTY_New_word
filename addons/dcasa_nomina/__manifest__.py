@@ -27,7 +27,7 @@ La nómina de la tienda, hecha para Panamá sobre los empleados de Odoo (módulo
     'category': 'Human Resources/Payroll',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
-    'depends': ['dcasa_base', 'dcasa_contabilidad', 'hr', 'account', 'mail'],
+    'depends': ['dcasa_base', 'dcasa_invoice', 'dcasa_contabilidad', 'hr', 'account', 'mail'],
     'data': [
         'security/nomina_security.xml',
         'security/ir.model.access.csv',
