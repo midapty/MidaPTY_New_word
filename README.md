@@ -17,8 +17,9 @@ equipo, dentro del panel), **Juan** (para los clientes: WhatsApp por la API ofic
 Instagram, listos para conectar) y **Sofía** (la asistente del CRM: propone y una persona aprueba). Hecha sobre el
 código abierto de **Odoo 19 Community**; corre en **Cloudflare** (Workers, Containers, Durable Objects, R2 y KV).
 
-El sistema viene de D'CASA Panamá (original) y Baby Caleb (copia con ubicación exacta de entrega con mapa). Tommalo
-conserva el prefijo técnico `dcasa_` de los módulos para poder traer mejoras; el cliente no lo ve.
+El sistema parte de un molde de otras tiendas, del que se conserva el prefijo técnico `dcasa_` de los módulos para poder
+traer mejoras; el cliente no lo ve. El nombre del negocio sale de una sola fuente (`NEGOCIO_NOMBRE` en
+`docker/negocio.env`) y nada del molde puede verse: ver «Cero D'CASA visible» en `CLAUDE.md` y `make revisar`.
 
 - Odoo viene como submódulo (`vendor/odoo`) y **no se modifica nunca**; todo lo propio está en módulos de `addons/`.
 - Odoo y PostgreSQL corren en **un** contenedor; la base se respalda sin parar en R2 y se restaura sola al arrancar.
