@@ -4,6 +4,10 @@
 > hasta que el cliente tenga su cuenta de Cloudflare pagada; cuando decida, se **traspasa a su cuenta**
 > ([docs/TRASPASO.md](docs/TRASPASO.md)). Lo que falta, en orden: [docs/LISTO_PARA_PRODUCCION.md](docs/LISTO_PARA_PRODUCCION.md). Antes de tocar nada, lee [`CLAUDE.md`](CLAUDE.md) y
 > [docs/TOMMALO.md](docs/TOMMALO.md). Lo que falta que decida el cliente: [docs/PENDIENTES_DEL_CLIENTE.md](docs/PENDIENTES_DEL_CLIENTE.md).
+>
+> **¿Te pasaron este link para instalar el sistema en otro negocio?** Sigue [docs/REPLICAR.md](docs/REPLICAR.md) de
+> principio a fin. Con el plan gratis de GitHub, un repositorio privado ignora los secretos de los *environments*: corregir
+> algo en producción pide plan de pago o hacerlo público un momento.
 
 ## Qué es
 

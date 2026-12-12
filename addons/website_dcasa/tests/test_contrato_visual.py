@@ -35,6 +35,8 @@ from odoo.addons.website_dcasa.models.black_weekend import PARAM_ACTIVO, PARAM_F
 from odoo.tests import HttpCase, tagged
 from odoo.tests.common import ChromeBrowser, save_test_file
 
+from .contraste import contraste as _contraste
+
 _logger = logging.getLogger(__name__)
 
 REFERENCIAS = pathlib.Path(__file__).parent / 'referencia'

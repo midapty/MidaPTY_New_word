@@ -2942,17 +2942,23 @@ a[class='mt-2 mt-lg-0 text-center'] {
     font-size: 1rem;
 }
 
-// Ficha: «Agregar al carrito» es la opción secundaria (de contorno); WhatsApp va primero y lleno.
+// Ficha: «Agregar…» es el botón principal, relleno de acento (WhatsApp ya no es un botón de la ficha: queda en el pie y
+// en el chat de la tienda). Al pasar el puntero o enfocarlo, el acento más claro.
 #product_detail #add_to_cart {
-    background-color: transparent;
-    color: $bc-fg;
-    border: 1.5px solid $bc-control;
+    background-color: $bc-accent;
+    color: $bc-accent-fg;
+    border: 2px solid $bc-accent;
 
     &:hover,
     &:focus-visible {
-        background-color: $bc-surface;
-        border-color: $bc-fg;
-        color: $bc-fg;
+        background-color: $bc-accent-hover;
+        border-color: $bc-accent-hover;
+        color: $bc-accent-fg;
+    }
+
+    &:focus-visible {
+        outline: 3px solid $bc-fg;
+        outline-offset: 3px;
     }
 }
 
@@ -3011,8 +3017,11 @@ a[class='mt-2 mt-lg-0 text-center'] {
         margin-bottom: .5rem !important;
     }
 
+    // La barra fija vive dentro de #product_details, que tiene su propio z-index (0): la foto (z-index 1) la tapaba al
+    // pasar por debajo. Por encima de la foto la barra siempre se ve entera.
     #product_detail #product_details {
         padding-top: .5rem !important;
+        z-index: 2;
     }
 
     #product_detail .o_wsale_product_details_content_section_title {

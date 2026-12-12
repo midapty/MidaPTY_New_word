@@ -1,6 +1,6 @@
 # Despliegue en Cloudflare
 
-Arquitectura elegida (opción A, `docs/auditoria/DECISION_Y_PLAN.md`): **un Container (`standard-1` en producción, `basic` en staging) de
+Arquitectura elegida (opción A, `docs/auditoria/DECISION_Y_PLAN.md`): **un Container (a la medida en producción: 1 vCPU, 4 GiB, 8 GB desde 2026-12-08, antes `standard-1`; `basic` en staging) de
 Cloudflare con Odoo y PostgreSQL 16 adentro**. El disco del contenedor es efímero, así que la base
 vive protegida por **pgBackRest**, que manda el WAL (cada cambio) a un bucket de **R2** de forma
 continua (RPO aceptado ≈ 1 min), más un respaldo lógico diario (`pg_dump` cifrado, 03:17 de Panamá)
@@ -95,8 +95,10 @@ Los dos despliegues usan `.github/workflows/desplegar.yml`, que en este orden:
    vieja, luego el contenedor nuevo restaura desde R2 y corre la actualización de módulos).
 8. Deja en el resumen de la ejecución el **digest de la imagen** y el SHA, para poder volver atrás.
 
-Acciones de GitHub fijadas por SHA; `.github/dependabot.yml` propone cada lunes las actualizaciones de
-acciones, de `edge/` (npm) y de la imagen base (docker). Esos PR pasan por todo el CI.
+Acciones de GitHub fijadas por SHA. **Desde el 2026-11-29 no hay actualizaciones automáticas** (se quitó `.github/dependabot.yml` por
+decisión de la gerencia: desarrollo cerrado, nada que se mueva solo): las acciones, `edge/`, `juan/`, `puente-wa/` y la imagen base solo
+cambian a mano, con su prueba. Para volver a encenderlas, recrear `.github/dependabot.yml` (la versión anterior está en el historial de
+`main`, commit `1ac632f1` y anteriores).
 
 `.github/workflows/preview.yml` (a mano) levanta la misma imagen con datos de demostración y un túnel
 temporal; no toca ningún entorno.
@@ -271,7 +273,12 @@ viejos que la base puede romper vistas y datos.
    siguiente arranque. Se repite en cada versión porque instalar un módulo nuevo puede volver
    a instalar los `auto_install` (p. ej. `account_edi_ubl_cii`). Para desactivarlo:
    `ODOO_DESINSTALAR_SOBRANTES=0`.
-5. Arranca Odoo.
+5. **Calienta los paquetes de recursos** (JS y CSS del equipo y del sitio) una vez por versión, antes de abrir el puerto
+   (`dcasa_base/models/calentar.py`, marcador `dcasa.paquetes_version`): sin esto, la primera persona en entrar tras un
+   despliegue compilaba el paquete del backend (~9 s al menú contra ~1,7 s con todo caliente, medido en local con 1 núcleo).
+   Tope de 90 s (`DCASA_CALENTAR_MAX_S`), no corre si el arranque ya lleva más de 240 s (`DCASA_CALENTAR_HASTA_S`; el Worker
+   espera el puerto 420 s) y un fallo solo avisa. `DCASA_CALENTAR=0` lo apaga sin tocar código.
+6. Arranca Odoo.
 
 La **contraseña maestra** (`admin_passwd`) es distinta de la de `admin`: viene de
 `ODOO_MASTER_PASSWORD` o, si falta (o es igual a la de `admin`), se genera aleatoria y no se

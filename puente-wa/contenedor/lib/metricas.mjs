@@ -2,9 +2,9 @@
 // Lo que el contenedor dice de sí mismo en /estado: memoria, procesador, si el proceso está
 // trabado, y contadores por ventana de tiempo.
 //
-// Existe por la caída del CRM de origen (24-nov-2026): el contenedor moría con el código
-// 137 y NO se pudo saber si era por falta de memoria o porque lo mataba el vigilante, porque
-// Cloudflare no muestra la memoria ni el procesador por dentro. Ahora el propio proceso lo
+// Existe por la caída de otra instalación de este mismo puente (24-nov-2026): el contenedor moría
+// con el código 137 y NO se pudo saber si era por falta de memoria o porque lo mataba el vigilante,
+// porque Cloudflare no muestra la memoria ni el procesador por dentro. Ahora el propio proceso lo
 // cuenta, y el Durable Object guarda la última lectura (sobrevive a la muerte del contenedor).
 //
 // Todo llega inyectado (el proceso, el sistema operativo, la lectura de archivos, el medidor

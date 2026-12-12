@@ -161,7 +161,7 @@ function pedir(request, url, lookup, timeoutMs, maxBytes) {
         lookup,
         // Sin reutilizar conexiones: cada descarga hace su propia comprobación.
         agent: false,
-        headers: { accept: "*/*", "accept-encoding": "identity", "user-agent": "dcasa-puente-wa/1" },
+        headers: { accept: "*/*", "accept-encoding": "identity", "user-agent": "tommalo-puente-wa/1" },
       },
       (res) => {
         const estado = res.statusCode ?? 0;

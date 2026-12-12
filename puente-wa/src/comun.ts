@@ -2,7 +2,7 @@
 //
 // Vive aparte del Worker a propósito. Todo lo de aquí es determinista y sin red,
 // así que se puede probar en CI — y cada función existe porque un fallo real nos
-// costó una tarde en el CRM de origen (docs/bitacora-whatsapp-qr.md del CRM de origen).
+// costó una tarde en el CRM de origen (docs/JUAN_PUENTE.md, apéndice F).
 
 /** Espera base entre latidos del Durable Object, con el contenedor sano. */
 export const LATIDO_MS = 60_000;
@@ -12,52 +12,50 @@ export const VIGILANTE_MS = 30_000;
 
 // ── La paciencia del vigilante ─────────────────────────────────────────────
 //
-// Lección de la caída del CRM de origen (24-nov-2026). Su vigilante daba por muerto al
-// puente si el /estado tardaba más de 4 s, le pedía reconectar cada 30 s y lo destruía a los
-// 2,5 min. Un puente LENTO porque estaba procesando lo que se acumuló mientras estuvo caído
-// nunca terminaba: lo cortaban antes, y cada vuelta encontraba todavía más pendiente. Una caída
-// de un rato se volvió un bucle de 14 horas. Aquí el martillo (destruir el contenedor) solo cae
+// Lección de la caída de otra instalación de este puente (24-nov-2026). Su vigilante daba por muerto al puente si el
+// /estado tardaba más de 4 s, le pedía reconectar cada 30 s y lo destruía a los 2,5 min. Un puente LENTO porque estaba
+// procesando lo que se acumuló mientras estuvo caído nunca terminaba: lo cortaban antes, y cada vuelta encontraba todavía
+// más pendiente. Una caída de un rato se volvió un bucle de 14 horas. Aquí el martillo (destruir el contenedor) solo cae
 // cuando NO hay progreso, y cada vez espera más.
 
 /**
- * Gracia después de cada arranque del contenedor (incluido un reinicio forzado): ni se le pide
- * reconectar ni se le destruye. Arrancar Node, leer la sesión, iniciar sesión en WhatsApp,
- * reponer pre-keys y empezar a recibir lo atrasado toma minutos en un `lite` (1/16 de CPU).
+ * Gracia después de cada arranque del contenedor (incluido un reinicio forzado): ni se le pide reconectar ni se le
+ * destruye. Arrancar Node, leer la sesión, iniciar sesión en WhatsApp, reponer pre-keys y empezar a recibir lo atrasado toma
+ * minutos en un `lite` (1/16 de CPU).
  */
 export const GRACIA_TRAS_ARRANQUE_MS = 10 * 60_000;
 
 /**
- * Cuánto vale una señal de trabajo para decir «está ocupado, no caído». Trabajo = la sesión
- * escribió llaves de tráfico (sesiones, identidades, LID, pre-keys USADAS) o se le entregó un
- * mensaje de una clienta a Juan. Reponer pre-keys NO cuenta: era justo lo que hacía el bucle.
+ * Cuánto vale una señal de trabajo para decir «está ocupado, no caído». Trabajo = la sesión escribió llaves de tráfico
+ * (sesiones, identidades, LID, pre-keys USADAS) o se le entregó un mensaje de un cliente a Juan. Reponer pre-keys NO cuenta:
+ * era justo lo que hacía el bucle.
  */
 export const PROGRESO_VIGENTE_MS = 5 * 60_000;
 
 /**
- * Sin conexión y sin progreso durante esto, la primera vez se destruye el contenedor y se levanta
- * de cero. Antes eran 5 vigilancias (≈2,5 min). Se cuenta desde lo último que pasó: la caída, el
- * último progreso o el último reinicio forzado.
+ * Sin conexión y sin progreso durante esto, la primera vez se destruye el contenedor y se levanta de cero. Antes eran 5
+ * vigilancias (≈2,5 min). Se cuenta desde lo último que pasó: la caída, el último progreso o el último reinicio forzado.
  */
 export const REINICIAR_SIN_PROGRESO_MS = 10 * 60_000;
 
 /**
- * Cada reinicio forzado SEGUIDO (sin un rato sano en medio) duplica la espera para el siguiente:
- * 10 → 20 → 40 → 60 min y ahí se queda. Si reiniciar no lo arregló, reiniciar más rápido tampoco
- * lo va a arreglar; lo que hace es cortar el trabajo a la mitad.
+ * Cada reinicio forzado SEGUIDO (sin un rato sano en medio) duplica la espera para el siguiente: 10 → 20 → 40 → 60 min y
+ * ahí se queda. Si reiniciar no lo arregló, reiniciar más rápido tampoco lo va a arreglar (y cada contenedor nuevo son
+ * varios intentos de conexión contra WhatsApp: con una sesión rota eran miles al día, que es justo lo que hace que bloqueen
+ * un número); lo que hace es cortar el trabajo a la mitad.
  */
 export const REINICIO_ESPERA_MAX_MS = 60 * 60_000;
 
 /**
- * «Ocupado» (no contesta o no conecta, pero hay progreso) no se cree para siempre: si dura más que
- * esto sin llegar a conectar, se trata como caído. Es la red para algo que escribe llaves sin parar
- * pero nunca termina.
+ * «Ocupado» (no contesta o no conecta, pero hay progreso) no se cree para siempre: si dura más que esto sin llegar a
+ * conectar, se trata como caído. Es la red para algo que escribe llaves sin parar pero nunca termina.
  */
 export const OCUPADO_MAXIMO_MS = 60 * 60_000;
 
 /**
- * Cuánto espera la vigilancia la respuesta del /estado del contenedor. El CRM de origen esperaba
- * 4 s y con eso lo daba por muerto; aquí no contestar a tiempo NO es morir (con progreso es
- * «ocupado»), y el tope solo evita que una vigilancia se quede colgada.
+ * Cuánto espera la vigilancia la respuesta del /estado del contenedor. Antes se esperaban 4 s y con eso se lo daba por
+ * muerto; aquí no contestar a tiempo NO es morir (con progreso es «ocupado»), y el tope solo evita que una vigilancia se
+ * quede colgada.
  */
 export const TOPE_ESTADO_VIGILANCIA_MS = 20_000;
 
@@ -168,7 +166,7 @@ export async function derivarTokenContenedor(waToken: string): Promise<string> {
     false,
     ["sign"],
   );
-  const firma = await crypto.subtle.sign("HMAC", llave, codificador.encode("dcasa-puente-wa/contenedor/v1"));
+  const firma = await crypto.subtle.sign("HMAC", llave, codificador.encode("tommalo-puente-wa/contenedor/v1"));
   return aHex(firma);
 }
 
@@ -186,18 +184,26 @@ export type Veredicto = "sano" | "esperando-a-una-persona" | "ocupado" | "caido"
  *
  * `esperando-a-una-persona` no es un estado sano, pero TAMPOCO es un fallo que se
  * arregle reiniciando: si nadie ha escaneado el QR, reiniciar solo genera un código
- * nuevo y le tumba al dueño el que está mirando.
+ * nuevo y le tumba al dueño el que está mirando. Entran aquí también:
  *
- * `ocupado` (caída del 24-nov): no está conectado —o no contestó a tiempo— PERO hay progreso
- * reciente (la sesión escribe llaves de tráfico o se le entregan mensajes a Juan). Está
- * trabajando en lo atrasado: se le deja en paz.
+ *   · `bloqueada`: WhatsApp restringió o cerró la cuenta. Reconectar o reiniciar es insistir contra un
+ *     bloqueo, lo peor que se puede hacer; espera a que una persona decida.
+ *   · `vinculando`: el contenedor dice que no hay sesión vinculada o que hay un QR mostrado hace poco.
+ *     Entre el escaneo y la conexión el estado pasa unos segundos por «cerrada» (WhatsApp pide reconectar,
+ *     cierre 515): si justo ahí la vigilancia pedía «reconecta» o destruía el contenedor, el teléfono
+ *     quedaba a medio vincular (auditoría del 2026-12-02).
+ *
+ * `ocupado` (caída del 24-nov): no está conectado —o no contestó a tiempo— PERO hay progreso reciente (la sesión escribe
+ * llaves de tráfico o se le entregan mensajes a Juan). Está trabajando en lo atrasado: se le deja en paz. Un contenedor que
+ * no contesta (`conexion` null) sin progreso sigue siendo `caido`.
  */
 export function veredictoDeSalud(
   conexion: string | null | undefined,
-  { progresoReciente = false }: { progresoReciente?: boolean } = {},
+  { progresoReciente = false, vinculando = false }: { progresoReciente?: boolean; vinculando?: boolean } = {},
 ): Veredicto {
   if (conexion === "conectada") return "sano";
-  if (conexion === "esperando-qr" || conexion === "desvinculada") return "esperando-a-una-persona";
+  if (conexion === "esperando-qr" || conexion === "desvinculada" || conexion === "bloqueada") return "esperando-a-una-persona";
+  if (vinculando && typeof conexion === "string" && conexion !== "") return "esperando-a-una-persona";
   return progresoReciente ? "ocupado" : "caido";
 }
 
@@ -222,8 +228,8 @@ export interface ReinicioPedido {
  * Cómo queda el diario cuando una PERSONA pide «Reiniciar». Un reinicio pedido es un
  * punto y aparte, no la continuación de la racha de fallos anterior: si heredara el
  * conteo, el siguiente tropiezo lo destruiría de inmediato (en el CRM de origen el
- * botón «Reiniciar» tampoco reiniciaba nada por heredar el castigo del retroceso).
- * Tampoco hereda la espera creciente entre reinicios forzados.
+ * botón «Reiniciar» tampoco reiniciaba nada por heredar el castigo del retroceso). Tampoco hereda la espera creciente entre
+ * reinicios forzados.
  */
 export function reinicioPedido(ahora: Date): ReinicioPedido {
   return { ultimaMuerteVista: ahora.toISOString(), desconectadoSeguidos: 0, reiniciosSeguidos: 0, ocupadoDesde: null };

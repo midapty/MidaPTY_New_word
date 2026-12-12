@@ -2,8 +2,9 @@
 
 La tarjeta y Yappy en línea los ofrece Tilopay (módulo ``dcasa_pago_tilopay``, apagado de fábrica: solo sale con las
 claves cargadas en Cloudflare y encendido por Gerencia; docs/TILOPAY.md) y esta configuración nunca lo enciende. Sin él,
-se cobra con Yappy o transferencia (los datos se mandan por WhatsApp; nunca se escriben aquí números de cuenta) o en la
-tienda. «Pago contra entrega» (models/contra_entrega.py) deja pagar al recibir, solo con entrega a domicilio y con la
+se cobra con Yappy (el número se manda por WhatsApp; nunca se escriben aquí números de cuenta) o en la tienda. La
+transferencia bancaria ya no se ofrece: ``PAGOS_RETIRADOS`` la deja apagada y sin publicar, y nada de aquí la vuelve a
+encender. «Pago contra entrega» (models/contra_entrega.py) deja pagar al recibir, solo con entrega a domicilio y con la
 ubicación del cliente; «Pago en la tienda» aparta el pedido por la página web los días de apartado
 (models/sale_order.py) para que pase a pagarlo.
 La entrega a domicilio se cotiza por WhatsApp, como promete el sitio; no hay «envío gratis».
@@ -19,9 +20,6 @@ IDIOMA = 'es_419'
 
 # (xmlid o None, nombre, modo, mensaje al terminar el pedido)
 PAGOS = [
-    ('payment.payment_provider_transfer', 'Transferencia bancaria', 'wire_transfer',
-     'Te escribimos por WhatsApp con los datos de la cuenta para que transfieras. '
-     'Apenas veamos el pago, confirmamos tu pedido y coordinamos la entrega.'),
     (None, 'Yappy', 'wire_transfer',
      'Te escribimos por WhatsApp con el número de Yappy para que pagues. '
      'Apenas veamos el pago, confirmamos tu pedido y coordinamos la entrega.'),
@@ -33,6 +31,11 @@ PAGOS = [
      'Tu pedido queda apartado y te escribimos por WhatsApp para confirmarlo y coordinar la entrega. '
      'Pagas al recibirlo (cómo y cuánto, te lo confirmamos en ese mensaje).'),
 ]
+
+# Formas de pago que la tienda ya no ofrece: quedan apagadas y sin publicar (no se borran: los pedidos viejos las
+# nombran). La transferencia bancaria. El proveedor de Odoo se sigue usando
+# como molde para crear el «Yappy» de arriba en una base nueva: copiarlo no lo enciende.
+PAGOS_RETIRADOS = ['payment.payment_provider_transfer']
 
 ENTREGAS = [
     # (nombre, por cotizar). Sin dirección de Tommalo todavía (PENDIENTE), el retiro no dice ningún lugar.
@@ -100,7 +103,7 @@ class Website(models.Model):
     @api.model
     def _dcasa_pagos(self):
         Provider = self.env['payment.provider'].sudo().with_context(active_test=False)
-        transferencia = self.env.ref('payment.payment_provider_transfer')
+        molde = self.env.ref('payment.payment_provider_transfer')
         idiomas = [codigo for codigo, _n in self.env['res.lang'].get_installed()]
         sin_tienda = sin_tienda_fisica(self.env)
         for xmlid, nombre, modo, mensaje in PAGOS:
@@ -118,8 +121,8 @@ class Website(models.Model):
                 proveedor = base.sudo().copy({
                     'name': nombre, 'dcasa_contra_entrega': True, 'payment_method_ids': [(6, 0, [])]})
             elif nuevo:
-                proveedor = transferencia.copy({
-                    'name': nombre, 'payment_method_ids': [(6, 0, transferencia.payment_method_ids.ids)]})
+                proveedor = molde.copy({
+                    'name': nombre, 'payment_method_ids': [(6, 0, molde.payment_method_ids.ids)]})
             if sin_tienda and xmlid == PAGO_EN_TIENDA:
                 proveedor.write({'state': 'disabled', 'is_published': False})
             elif pagos_manuales_apagados(self.env) and nombre in PAGOS_MANUALES:
@@ -139,6 +142,20 @@ class Website(models.Model):
                 _nombrar(metodo, nombre)
             for idioma in idiomas:
                 proveedor.with_context(lang=idioma).pending_msg = Markup('<p>%s</p>') % mensaje
+        self._dcasa_retirar_pagos()
+
+    @api.model
+    def _dcasa_retirar_pagos(self):
+        """Apaga y despublica las formas de pago que ya no se ofrecen (``PAGOS_RETIRADOS``). Se puede volver a correr;
+        devuelve cuántas apagó."""
+        retirados = self.env['payment.provider'].sudo()
+        for xmlid in PAGOS_RETIRADOS:
+            proveedor = self.env.ref(xmlid, raise_if_not_found=False)
+            if proveedor and (proveedor.state != 'disabled' or proveedor.is_published):
+                retirados |= proveedor.sudo()
+        if retirados:
+            retirados.write({'state': 'disabled', 'is_published': False})
+        return len(retirados)
 
     @api.model
     def _dcasa_sin_restos_de_dcasa(self):
@@ -169,11 +186,15 @@ class Website(models.Model):
             return propio
         if modo == 'cash_on_delivery':
             return self.env.ref('delivery.payment_method_cash_on_delivery', raise_if_not_found=False)
-        transferencia = self.env.ref('payment_custom.payment_method_wire_transfer')
+        # Yappy: su propio método, hecho una vez con el de la transferencia de Odoo como molde. Odoo no deja encender
+        # un método sin un proveedor encendido que lo use, y la transferencia ya no lo está: primero se le une el suyo.
+        molde = self.env.ref('payment_custom.payment_method_wire_transfer')
         if nombre != 'Yappy':
-            return transferencia
-        yappy = Method.search([('code', '=', 'yappy')], limit=1) or transferencia.copy({
-            'name': 'Yappy', 'code': 'yappy', 'sequence': transferencia.sequence - 1, 'provider_ids': [(5, 0, 0)]})
+            return molde
+        yappy = Method.search([('code', '=', 'yappy')], limit=1) or molde.copy({
+            'name': 'Yappy', 'code': 'yappy', 'sequence': molde.sequence - 1, 'provider_ids': [(6, 0, proveedor.ids)]})
+        if proveedor not in yappy.provider_ids:
+            yappy.provider_ids = [(4, proveedor.id)]
         if not yappy.active and proveedor.state != 'disabled':
             yappy.active = True   # con el proveedor apagado Odoo no deja activar el método
         return yappy

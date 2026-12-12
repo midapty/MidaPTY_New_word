@@ -235,7 +235,7 @@
                     no se transfieren y no se heredan.<t t-if="can.get('puntosMinimosParaCanjear')"> El canje mínimo es de
                     <t t-out="fmt_puntos(can['puntosMinimosParaCanjear'])"/> puntos.</t> Pides el premio desde tu panel,
                     te sale un código y lo recoges en la tienda<t t-if="can.get('vigenciaDelCodigoHoras')"> en
-                    <t t-out="can['vigenciaDelCodigoHoras']"/> horas</t>; si no, vence y te devolvemos los puntos.</p>
+                    <t t-out="'%g' % can['vigenciaDelCodigoHoras']"/> horas</t>; si no, vence y te devolvemos los puntos.</p>
                 <h2>Tus responsabilidades</h2>
                 <p>Vendes por tu cuenta y no eres empleado de Tommalo por ser vendedor del programa (si ya lo eres, tu
                     relación laboral sigue siendo la misma). Eres responsable de lo que digas a tus clientes: no

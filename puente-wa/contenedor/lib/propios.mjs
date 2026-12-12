@@ -3,7 +3,7 @@
 // una persona desde el teléfono del negocio, lo mandó el propio puente (eco), o
 // no es nada que atender (estados, grupos, historial viejo, reacciones…)?
 //
-// Heredado del CRM de origen (puente-wa/contenedor/propios.mjs) y ampliado:
+// Heredado del CRM de origen de este puente (puente-wa/contenedor/propios.mjs) y ampliado:
 // ahora también clasifica el contenido (texto, imagen, audio, documento, video…)
 // para el contrato con Juan. Vive aparte del socket para probarse sin abrir uno.
 //
@@ -13,6 +13,7 @@
 // Tiene que ser antes: Baileys emite el eco de lo enviado en el mismo tick en que
 // termina `sendMessage`, y anotar el id que devuelve llegaría tarde a su eco.
 
+import { esIlegible } from "./ilegibles.mjs";
 import { esChatDeUnaPersona, sinDispositivo } from "./numeros.mjs";
 
 /** Cuánto se recuerda un envío del bot. El eco llega en milisegundos; tras un reinicio, en minutos. */
@@ -56,19 +57,6 @@ export const RESPUESTA_VIGENTE_MS = 15 * 60 * 1000;
 
 /** Un mensaje de un cliente más viejo que esto no se contesta (historial). */
 export const ENTRANTE_VIGENTE_MS = 24 * 60 * 60 * 1000;
-
-/**
- * Lo que una clienta escribió MIENTRAS el puente estaba desconectado y que, al volver, sí se
- * atiende. Baileys 7 entrega eso como `append` (lo «atrasado» que WhatsApp guardó), no como
- * historial: antes se tiraba todo, y un corte de 10 segundos dejaba sin respuesta a quien
- * escribió justo en ese momento.
- *
- * El mismo margen que una respuesta de la dueña (`RESPUESTA_VIGENTE_MS`) a propósito: todo lo
- * atrasado que se le pasa a Juan llega junto con lo que la dueña haya contestado desde el
- * teléfono en ese rato, así el bot no le contesta encima. Lo más viejo NO se contesta solo
- * (sería responder tarde y quizá encima de una persona): se cuenta y se avisa para hacerlo a mano.
- */
-export const ATRASADO_VIGENTE_MS = RESPUESTA_VIGENTE_MS;
 
 /**
  * El contenido del mensaje, sin las envolturas de «temporal» o «ver una vez».
@@ -217,7 +205,7 @@ export function contenidoDe(msg) {
 }
 
 /**
- * @typedef {{ accion: "entrante", atrasado?: boolean } | { accion: "propio" } | { accion: "ignorar", motivo: string }} Decision
+ * @typedef {{ accion: "entrante" | "propio" } | { accion: "ignorar", motivo: string }} Decision
  */
 
 /**
@@ -226,11 +214,16 @@ export function contenidoDe(msg) {
  *   · estados, difusiones, grupos, canales y bots de Meta → ignorar
  *   · `fromMe` → eco del propio puente (ignorar) o una persona desde el teléfono
  *     (`propio`), solo si es reciente
- *   · de otros, en vivo (`notify`): se atiende si no tiene más de 24 h
- *   · de otros, atrasado (`append`: llegó mientras el puente estaba desconectado): se
- *     atiende solo si no tiene más de `ATRASADO_VIGENTE_MS` (`atrasado: true`); lo más
- *     viejo es «historial» y NO se contesta (se cuenta y se avisa)
- *   · sin contenido que atender y stickers → ignorar
+ *   · de otros: en vivo (`notify`) Y los que llegaron mientras el puente estaba
+ *     desconectado (`append`): Baileys entrega así lo que WhatsApp guardó durante
+ *     una reconexión, un reinicio o un despliegue. NO es historial (el historial
+ *     llega por otro evento, `messaging-history.set`, que aquí no se escucha).
+ *     Antes se descartaban como «historial» y el cliente que escribió justo en
+ *     esos segundos —o minutos— se quedaba sin respuesta y sin registro. Qué tan
+ *     tarde se contesta lo decide Juan (lo «vencido» lo deja para una persona).
+ *   · de otros, que llegó pero no se pudo descifrar (stub CIPHERTEXT) → ignorar como `ilegible`, NO como
+ *     `sin_contenido`: es la señal de un puente sordo (lib/ilegibles.mjs)
+ *   · sin contenido que atender, stickers y mensajes de más de 24 h → ignorar
  *
  * @param {any} msg
  * @param {string} type  `notify` o `append` (Baileys).
@@ -253,15 +246,17 @@ export function decidirUpsert(msg, type, ctx) {
     return { accion: "propio" };
   }
 
+  // Ni `notify` ni `append`: un tipo que Baileys no usa hoy. No se adivina.
+  if (type !== "notify" && type !== "append") return { accion: "ignorar", motivo: "historial" };
+  // Llegó pero no se pudo descifrar (el «stub» CIPHERTEXT): NO es «sin_contenido», es la señal de un puente sordo
+  // (lib/ilegibles.mjs; el Worker lo vigila en src/sordera.ts).
+  if (esIlegible(msg)) return { accion: "ignorar", motivo: "ilegible" };
   const contenido = contenidoDe(msg);
   if (contenido.clase === null) return { accion: "ignorar", motivo: "sin_contenido" };
   if (contenido.clase === "sticker") return { accion: "ignorar", motivo: "sticker" };
   const ts = aNumero(msg.messageTimestamp) * 1000;
-  if (type !== "notify") {
-    // Sin fecha no se puede saber si es de hace un minuto o de hace un mes: no se contesta.
-    if (!ts || ahora - ts > ATRASADO_VIGENTE_MS) return { accion: "ignorar", motivo: "historial" };
-    return { accion: "entrante", atrasado: true };
-  }
   if (ts && ahora - ts > ENTRANTE_VIGENTE_MS) return { accion: "ignorar", motivo: "viejo" };
+  // Un atrasado sin fecha no se puede saber de cuándo es: no se contesta a ciegas.
+  if (type === "append" && !ts) return { accion: "ignorar", motivo: "atrasado_sin_fecha" };
   return { accion: "entrante" };
 }

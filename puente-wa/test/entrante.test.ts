@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { armarEntrante, elegirDe } from "../contenedor/lib/entrante.mjs";
+import { Readable } from "node:stream";
+import { armarEntrante, descargarConTope, DescargaDemasiadoGrande, DescargaLenta, elegirDe } from "../contenedor/lib/entrante.mjs";
 import { validarWebhook } from "../contenedor/lib/contrato.mjs";
 import { LIMITE_ENTRANTE } from "../contenedor/lib/medios.mjs";
 import {
@@ -42,13 +43,13 @@ describe("elegirDe (el número del cliente en la forma del contrato)", () => {
 
 describe("armarEntrante: del mensaje de Baileys al JSON del contrato", () => {
   it("texto", async () => {
-    const r = await armar(msgTexto("Hola, ¿tienen lámparas de prueba?", { id: "A1", ts: Math.floor(AHORA / 1000), pushName: "Karen" }));
+    const r = await armar(msgTexto("Hola, ¿tienen camas queen?", { id: "A1", ts: Math.floor(AHORA / 1000), pushName: "Karen" }));
     expect(r!.payload).toEqual({
       id_mensaje: "A1",
       de: "50760000001",
       nombre: "Karen",
       tipo: "texto",
-      texto: "Hola, ¿tienen lámparas de prueba?",
+      texto: "Hola, ¿tienen camas queen?",
       ts: new Date(Math.floor(AHORA / 1000) * 1000).toISOString(),
       propio: false,
       jid: CLIENTE,
@@ -96,22 +97,22 @@ describe("armarEntrante: del mensaje de Baileys al JSON del contrato", () => {
     expect(validarWebhook(r!.payload)).toEqual([]);
   });
 
-  it("ubicación de una clienta: el punto viaja aparte (para Odoo) y el texto no lleva coordenadas", async () => {
+  it("ubicación de un cliente: el punto viaja aparte (para Odoo) y el texto no lleva coordenadas", async () => {
     const r = await armar(msgUbicacion());
     expect(r!.payload).toMatchObject({
       tipo: "texto",
-      texto: "(la clienta compartió su ubicación de entrega)",
-      ubicacion: { lat: 8.8801, lon: -79.7834, nombre: "Casa", direccion: "Ciudad de Prueba" },
+      texto: "(el cliente compartió su ubicación de entrega)",
+      ubicacion: { lat: 8.8801, lon: -79.7834, nombre: "Casa", direccion: "La Chorrera" },
     });
     expect(String(r!.payload.texto)).not.toMatch(/\d/);
     expect(validarWebhook(r!.payload)).toEqual([]);
     const enVivo = await armar(msgUbicacionEnVivo());
-    expect(enVivo!.payload).toMatchObject({ texto: "(la clienta compartió su ubicación de entrega)", ubicacion: { lat: 9.0012345, lon: -79.5123456 } });
+    expect(enVivo!.payload).toMatchObject({ texto: "(el cliente compartió su ubicación de entrega)", ubicacion: { lat: 9.0012345, lon: -79.5123456 } });
   });
 
   it("una ubicación con números basura no lleva punto: el texto dice que no llegó bien", async () => {
     const r = await armar(msgUbicacion({ punto: { degreesLatitude: 200, degreesLongitude: -79.5 } }));
-    expect(r!.payload).toMatchObject({ tipo: "texto", texto: "(la clienta intentó compartir una ubicación, pero no llegó bien)" });
+    expect(r!.payload).toMatchObject({ tipo: "texto", texto: "(el cliente intentó compartir una ubicación, pero no llegó bien)" });
     expect(r!.payload).not.toHaveProperty("ubicacion");
     expect(validarWebhook(r!.payload)).toEqual([]);
   });
@@ -173,5 +174,66 @@ describe("armarEntrante: del mensaje de Baileys al JSON del contrato", () => {
   it("con un LID sin número, el cliente se identifica por el jid completo", async () => {
     const r = await armar(msgTexto("hola", { de: "987654321098765@lid" }), { candidatos: ["987654321098765@lid"] });
     expect(r!.payload).toMatchObject({ de: "987654321098765@lid", jid: "987654321098765@lid" });
+  });
+});
+
+describe("armarEntrante: el tope de la descarga", () => {
+  it("la descarga recibe el tope de su clase, y si lo pasa a mitad de camino se omite con los bytes vistos", async () => {
+    const bajar = vi.fn(async (_m: unknown, o: { maxBytes: number }) => {
+      throw new DescargaDemasiadoGrande(o.maxBytes + 1);
+    });
+    const r = await armar(msgVideo({ tam: 1000 }), { descargarMedio: bajar });
+    expect(bajar).toHaveBeenCalledWith(expect.anything(), { maxBytes: LIMITE_ENTRANTE.video });
+    expect(r!.payload).toMatchObject({ medio_omitido: { motivo: "tamano", bytes: LIMITE_ENTRANTE.video + 1 } });
+    expect(validarWebhook(r!.payload)).toEqual([]);
+  });});
+
+describe("descargarConTope: bajar un archivo entrante sin comerse la memoria ni la cola", () => {
+  const flujo = (trozos: number[], destruido: { si: boolean }) => {
+    const r = Readable.from(trozos.map((n) => Buffer.alloc(n, 1)));
+    const destroy = r.destroy.bind(r);
+    r.destroy = ((e?: Error) => {
+      destruido.si = true;
+      return destroy(e);
+    }) as any;
+    return r;
+  };
+
+  it("lee el flujo por trozos y devuelve los bytes", async () => {
+    const d = { si: false };
+    const bytes = await descargarConTope(async () => flujo([3, 4], d), { maxBytes: 10 });
+    expect(bytes.length).toBe(7);
+  });
+
+  it("corta en cuanto pasa el tope: no sigue bajando lo que sobra", async () => {
+    const d = { si: false };
+    const e = await descargarConTope(async () => flujo([6, 6, 6, 6], d), { maxBytes: 10 }).catch((x) => x);
+    expect(e).toBeInstanceOf(DescargaDemasiadoGrande);
+    expect(e.bytes).toBe(12);
+    expect(d.si).toBe(true);
+  });
+
+  it("un Buffer entero (el doble de Baileys) también se mide", async () => {
+    await expect(descargarConTope(async () => Buffer.alloc(11), { maxBytes: 10 })).rejects.toBeInstanceOf(DescargaDemasiadoGrande);
+    expect((await descargarConTope(async () => Buffer.alloc(10), { maxBytes: 10 })).length).toBe(10);
+  });
+
+  it("una descarga que no termina se corta al tiempo tope (no deja la cola esperando)", async () => {
+    vi.useFakeTimers();
+    try {
+      const d = { si: false };
+      const colgado = new Readable({ read() {} }); // nunca entrega nada
+      const destroy = colgado.destroy.bind(colgado);
+      colgado.destroy = ((e?: Error) => {
+        d.si = true;
+        return destroy(e);
+      }) as any;
+      const p = descargarConTope(async () => colgado, { maxBytes: 10, tiempoMaxMs: 1000 }).catch((x) => x);
+      await vi.advanceTimersByTimeAsync(1001);
+      expect(await p).toBeInstanceOf(DescargaLenta);
+      expect(d.si).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

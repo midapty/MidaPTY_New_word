@@ -97,14 +97,20 @@ export function isBlockedPath(pathname: string): boolean {
  *   resultado de un pago: jamás se guardan. Son públicas a propósito (las manda Tilopay, sin cookies, y el navegador del
  *   cliente al volver), no están en las rutas bloqueadas ni en los frenos de ritmo, y Odoo no se fía de lo que traen: le
  *   pregunta a Tilopay (docs/TILOPAY.md).
- * - `/u/` y `/entrega/`: el enlace de un solo uso para que la clienta marque su punto de entrega y la página del
- *   motorizado (el QR del comprobante; addons/dcasa_ubicacion, docs/UBICACION.md). El secreto va en la ruta, la página
- *   cambia al usarse o al vencer y lleva datos de la clienta: jamás se guardan. Odoo además responde `no-store`.
+ * - `/u/` y `/entrega/`: el enlace de un solo uso para que el cliente marque su punto de entrega y la página del
+ *   chofer (el QR del comprobante; addons/dcasa_ubicacion, docs/UBICACION.md). El secreto va en la ruta, la página
+ *   cambia al usarse o al vencer y lleva datos del cliente: jamás se guardan. Odoo además responde `no-store`.
  * - `/payment/yappy/`: el arranque del pago (`/iniciar`, JSON-RPC del navegador) y el aviso del servidor de Yappy
  *   (`/ipn`, un GET abierto con la orden, el estado y la firma; addons/dcasa_pago_yappy). Llevan el resultado de un pago:
  *   jamás se guardan, ni el GET del aviso ni la respuesta del arranque (que trae un token de un solo pago). Son públicas a
  *   propósito (las manda Yappy, sin cookies), no están en las rutas bloqueadas ni en los frenos de ritmo, y Odoo no se fía
  *   del navegador: solo la firma HMAC del aviso marca un pago (docs/YAPPY.md).
+ * - `/previsualiza-tu-cuarto`: «Previsualiza tu cuarto» (addons/dcasa_cuarto). La foto del cuarto del cliente y el
+ *   resultado viven bajo una clave secreta en la ruta (`/imagen/<clave>/…`, `/resultado/<clave>`) y se borran a las 24
+ *   horas; la página cambia con el modo (apagado / solo administradores / público). Jamás se guarda nada de esto.
+ * - `/choferes`: «Mis entregas», la pantalla de los choferes (addons/dcasa_choferes, docs/CHOFERES.md). Entra con celular y
+ *   PIN y cada página lleva la dirección y el teléfono de un cliente solo para el chofer que tomó ese pedido; el código del
+ *   pedido va en la ruta. Jamás se guarda nada de esto. Odoo además responde `no-store`.
  */
 const NEVER_CACHE_PREFIXES = [
   "/brian/",
@@ -114,6 +120,8 @@ const NEVER_CACHE_PREFIXES = [
   "/payment/yappy/",
   "/u/",
   "/entrega/",
+  "/previsualiza-tu-cuarto",
+  "/choferes",
 ];
 
 /**
@@ -444,6 +452,10 @@ const ENLACE_CHOFERES = /^\/envios\/choferes\/[^/]+/;
 /** La ubicación de entrega (`/u/<secreto>[/zona|/buscar|/guardar]`, `/entrega/<secreto>`): tampoco. */
 const ENLACE_UBICACION = /^\/u\/[^/]+/;
 const ENLACE_ENTREGA = /^\/entrega\/[^/]+/;
+/** El pedido de un chofer (`/choferes/entrega/<código>[/tomar|/marcar|/fachada]`): el código no va al registro. */
+const ENLACE_PEDIDO_CHOFER = /^\/choferes\/entrega\/[^/]+/;
+// La clave de una vista de «Previsualiza tu cuarto» (abre la foto del cuarto de un cliente).
+const ENLACE_CUARTO = /^\/previsualiza-tu-cuarto\/(resultado|imagen|ir)\/[^/]+/;
 
 /** La ruta para el registro: entera si es una llamada a Odoo (modelo/método), si no solo el principio, sin tokens. */
 export function rutaParaRegistro(pathname: string): string {
@@ -452,6 +464,11 @@ export function rutaParaRegistro(pathname: string): string {
   if (rutasDeOdoo(pathname).some((ruta) => ENLACE_CHOFERES.test(ruta))) return "/envios/choferes/:token";
   if (rutasDeOdoo(pathname).some((ruta) => ENLACE_UBICACION.test(ruta))) return "/u/:token";
   if (rutasDeOdoo(pathname).some((ruta) => ENLACE_ENTREGA.test(ruta))) return "/entrega/:token";
+  if (rutasDeOdoo(pathname).some((ruta) => ENLACE_PEDIDO_CHOFER.test(ruta))) return "/choferes/entrega/:codigo";
+  const cuarto = rutasDeOdoo(pathname)
+    .map((ruta) => ENLACE_CUARTO.exec(ruta))
+    .find((m) => m);
+  if (cuarto) return `/previsualiza-tu-cuarto/${cuarto[1]}/:token`;
   return pathname
     .split("/")
     .slice(0, 4)

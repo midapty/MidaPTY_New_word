@@ -57,6 +57,8 @@
     color: var(--dc-en-relleno);
 }
 .o_dcasa_interruptor_opcion { border-color: var(--dc-linea-fuerte); }
+// «Existencias: Por variante» encendido (variantes_en_lista.scss): la bolita, blanca sobre el relleno como de día.
+.o_dcasa_interruptor_variantes.o_activo .o_dcasa_interruptor_bola { background: var(--dc-en-relleno); }
 .o_dcasa_comparar_rango .o_dcasa_libre .form-check-input:checked {
     background-color: var(--dc-relleno);
     border-color: var(--dc-relleno);
@@ -86,6 +88,7 @@
 .o_dcasa_meta { border-color: var(--dc-linea); }
 .o_dcasa_meta_barra { background: var(--dc-cabeza); }
 .o_dcasa_origen.o_dcasa_origen_web { background: var(--dc-perla); color: var(--dc-tinta-2); }
+.o_dcasa_origen.o_dcasa_origen_zona { background: var(--dc-relleno); color: var(--dc-en-relleno); }
 
 // === pantallas.scss: Por día, Estadísticas, Movimientos, Cobros por forma de pago =============================================
 .o_dcasa_por_dia .o_dcasa_error,

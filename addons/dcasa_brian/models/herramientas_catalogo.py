@@ -44,9 +44,36 @@ class BrianHerramientasCatalogo(models.AbstractModel):
                 'precio_sin_itbms': c.moneda(calculo['total_excluded'])}
 
     @api.model
+    def _b_campana(self, plantilla):
+        """``(precio de campaña, nombre de la campaña, rebaja)`` si la campaña del sitio rige ahora para este producto
+        (el precio que cobran la tienda y las cotizaciones de hoy); ``(None, None, 0.0)`` si no. Antes Brian decía
+        siempre el precio de lista y, en plena oferta, la vendedora leía un precio que ese día no se cobraba."""
+        sitio = self.env['website'].sudo().get_current_website()
+        rebaja = sitio._dcasa_campana_rebaja_vigente(plantilla) if sitio else 0.0
+        if not rebaja:
+            return None, None, 0.0
+        return round(plantilla.list_price + rebaja, 2), sitio._dcasa_campana_nombre(), rebaja
+
+    @api.model
+    def _b_combo_de_campana(self, plantilla):
+        """El combo de la campaña de una cama si rige ahora: total cama + colchón (sin y con ITBMS) y los colchones."""
+        oferta = plantilla.sudo()._dcasa_oferta_de_combo_vigente()
+        if not oferta:
+            return None
+        return {'total_sin_itbms': c.moneda(oferta['precio']), 'total_con_itbms': c.moneda(oferta['con_itbms']),
+                'colchones': [{'colchon': colchon.display_name, 'codigo': colchon.default_code or '',
+                               'disponibles': c.cantidad(colchon.free_qty) if colchon.is_storable else None}
+                              for colchon in oferta['colchones']],
+                'nota': 'Cama + un colchón de la lista. En la cotización se pone solo: agrega la cama y el colchón.'}
+
+    @api.model
     def _b_fila_producto(self, plantilla):
         fila = {'producto': plantilla.display_name, 'codigo': plantilla.default_code or '',
                 'categoria': plantilla.categ_id.name or '', 'precio': c.moneda(plantilla.list_price)}
+        campana, nombre, _rebaja = self._b_campana(plantilla)
+        if campana:
+            fila.update({'precio': c.moneda(campana), 'precio_normal': c.moneda(plantilla.list_price),
+                         'campana': nombre})
         if plantilla.is_storable:
             fila['existencias'] = c.cantidad(plantilla.qty_available)
         return fila
@@ -59,16 +86,24 @@ class BrianHerramientasCatalogo(models.AbstractModel):
 
     @api.model
     def _b_ficha_producto(self, plantilla):
+        campana, nombre, rebaja = self._b_campana(plantilla)
         ficha = {
             'producto': plantilla.display_name,
             'codigo': plantilla.default_code or '',
             'categoria': plantilla.categ_id.complete_name or '',
-            **self._b_precios(plantilla),
+            **self._b_precios(plantilla, campana),
             'medidas': plantilla.dcasa_medidas or '',
             'publicado_en_web': bool(plantilla.is_published),
             'tiene_foto': bool(plantilla.image_1920),
         }
-        if plantilla.dcasa_combo:
+        if campana:
+            # El precio de arriba es el de la campaña (el que se cobra hoy); el de lista, aparte.
+            ficha['campana'] = nombre
+            ficha['precio_normal'] = self._b_precios(plantilla)
+        combo_de_campana = self._b_combo_de_campana(plantilla)
+        if combo_de_campana:
+            ficha['combo_de_campana'] = combo_de_campana
+        elif plantilla.dcasa_combo:
             ficha['combo'] = plantilla.dcasa_combo
         if plantilla.product_variant_count == 1 and plantilla.product_variant_id.dcasa_precio_par > 0:
             # La promoción «2 por…» (dcasa_catalogo, precio_par.py); con tallas, va en cada variante.
@@ -78,7 +113,7 @@ class BrianHerramientasCatalogo(models.AbstractModel):
         if plantilla.product_variant_count > 1:
             ficha['variantes'] = [{
                 'variante': v.display_name, 'codigo': v.default_code or '',
-                'precio': c.moneda(v.lst_price),
+                'precio': c.moneda(v.lst_price + rebaja),
                 'existencias': c.cantidad(v.qty_available) if plantilla.is_storable else None,
                 **({'promocion': self._b_promocion(v)} if v.dcasa_precio_par > 0 else {}),
             } for v in plantilla.product_variant_ids[:c.MAX_FILAS]]
@@ -109,7 +144,7 @@ class BrianHerramientasCatalogo(models.AbstractModel):
             'disponibilidad': {'type': 'string', 'enum': ['todos', 'disponibles', 'agotados'],
                                'description': 'Solo con existencias o solo agotados. Por defecto «todos».'},
         },
-        nivel='lectura', categoria='catalogo', grupos=INTERNO,
+        nivel='lectura', categoria='catalogo', grupos=INTERNO, agentes=True,
         ejemplos=['jabones de menos de $300 → categoria=Jabones, precio_max=300', '¿qué espejos están agotados?'],
     )
     def _h_buscar_productos(self, texto=None, categoria=None, precio_min=None, precio_max=None,
@@ -139,11 +174,59 @@ class BrianHerramientasCatalogo(models.AbstractModel):
         descripcion='Ficha de un producto: precio con y sin ITBMS, medidas, variantes, si está en la web y '
                     'existencias por almacén.',
         parametros={'producto': PARAM_PRODUCTO}, requeridos=['producto'],
-        nivel='lectura', categoria='catalogo', grupos=INTERNO,
+        nivel='lectura', categoria='catalogo', grupos=INTERNO, agentes=True,
         ejemplos=['¿cuánto mide el espejo LAM-001?', '¿cuántos jabones grande hay?'],
     )
     def _h_ver_producto(self, producto):
         return self._b_ficha_producto(self._b_plantilla(producto))
+
+    @herramienta(
+        nombre='ver_existencias_por_variante',
+        descripcion='Cuánto hay de cada medida o color: lo mismo que la lista de Productos con «Por variante». '
+                    'De un producto, o de los que tienen variantes (por categoría).',
+        parametros={'producto': {'type': 'string',
+                                 'description': 'Nombre o código del producto, p. ej. «cama 6220» o «6877KBE». Sin '
+                                                'él, todos los que tienen variantes.'},
+                    'categoria': PARAM_CATEGORIA,
+                    'limite': c.PARAM_LIMITE},
+        nivel='lectura', categoria='catalogo', grupos=INTERNO,
+        ejemplos=['¿cuánto hay de cada medida de la cama 6220? → producto=6220', '¿qué medidas se están acabando?'],
+    )
+    def _h_ver_existencias_por_variante(self, producto=None, categoria=None, limite=10):
+        """Las mismas cifras de la pantalla (``product.template._dcasa_existencias_por_variante``, dcasa_catalogo):
+        todas las bodegas, una lectura para todos los productos. La suma de las variantes es la columna Stock. Solo
+        unidades: los precios los dicen ``ver_producto`` y ``buscar_productos`` (con la campaña del sitio)."""
+        if producto:
+            plantillas = self._b_plantilla(producto)
+            encontrados = 1
+        else:
+            dominio = [('is_storable', '=', True)]
+            if categoria:
+                dominio.append(('categ_id', 'child_of', self._b_categoria(categoria).id))
+            # Las que tienen dos variantes activas o más, contadas de una vez (sin leer producto por producto).
+            grupos = self.env['product.product']._read_group(dominio, ['product_tmpl_id'], having=[('__count', '>', 1)])
+            todas = self.env['product.template'].browse([plantilla.id for (plantilla,) in grupos]).sorted('name')
+            encontrados = len(todas)
+            plantillas = todas[:c.limite(limite)]
+        por_variante = plantillas._dcasa_existencias_por_variante()
+        filas = []
+        for plantilla in plantillas:
+            fila = {'producto': plantilla.display_name, 'codigo': plantilla.default_code or ''}
+            if not plantilla.is_storable:
+                fila['nota'] = 'No controla inventario: no tiene existencias que contar.'
+            elif plantilla.id not in por_variante:
+                fila['existencias'] = c.cantidad(plantilla.dcasa_stock)
+                fila['nota'] = 'Tiene una sola variante: lo que hay es su total.'
+            else:
+                variantes = por_variante[plantilla.id]
+                fila['existencias_total'] = c.cantidad(sum(v['stock'] for v in variantes))
+                fila['variantes'] = [{'variante': v['nombre'], 'codigo': v['codigo'],
+                                      'existencias': c.cantidad(v['stock'])} for v in variantes]
+                fila['sin_existencias'] = [v['nombre'] for v in variantes if v['stock'] <= 0]
+            filas.append(fila)
+        return {'encontrados': encontrados, 'mostrados': len(filas), 'productos': filas,
+                'como_se_cuenta': 'Unidades en todas las bodegas, como la columna Stock de Productos; la suma de las '
+                                  'variantes es el total del producto.'}
 
     @herramienta(
         nombre='existencias_bajas',
@@ -168,7 +251,7 @@ class BrianHerramientasCatalogo(models.AbstractModel):
     @herramienta(
         nombre='listar_categorias',
         descripcion='Las categorías de productos con cuántos productos tiene cada una.',
-        nivel='lectura', categoria='catalogo', grupos=INTERNO,
+        nivel='lectura', categoria='catalogo', grupos=INTERNO, agentes=True,
         ejemplos=['¿qué categorías hay?'],
     )
     def _h_listar_categorias(self):
@@ -303,7 +386,7 @@ class BrianHerramientasCatalogo(models.AbstractModel):
 
     @herramienta(
         nombre='publicar_producto_web',
-        descripcion='Publica o despublica un producto en la tienda web de D\'CASA.',
+        descripcion='Publica o despublica un producto en la tienda web de Tommalo.',
         parametros={'producto': PARAM_PRODUCTO,
                     'publicar': {'type': 'boolean',
                                  'description': 'true para publicar, false para retirarlo de la web.'}},

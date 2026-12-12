@@ -12,10 +12,15 @@
 //   · de `enlace_de_ubicacion` se toma `boton_whatsapp` (Odoo lo pone en el WhatsApp de la API oficial): con él, la respuesta lleva
 //     al final el botón nativo «Enviar ubicación» (`RegistroDelTurno.pedirUbicacion`). Es una señal para el Worker: el modelo no la ve.
 //     Con `para_otra_casa` (un parámetro del Worker: el pedido va a otra persona u otro lugar) no hay botón.
+//   · `cotizar_envio` sin lugar con un punto guardado de antes devuelve `confirmar_ubicacion` (Odoo, 2026-12-10): si en este turno el
+//     cliente dijo que se mudó o pide «mi ubicación actual», el Worker quita `confirmada` y cambia esa respuesta por la de preguntarle
+//     su barriada de ahora (`diceQueNoEstaAhi`): la de antes nunca se usa.
 
 import { jsonSchema, tool, type ToolSet } from "ai";
 import type { DefHerramienta, OdooApi, ResultadoHerramienta } from "../odoo/cliente";
 import type { MedioSaliente } from "../canales/tipos";
+import { extraerDatos } from "../dcasa/estricto";
+import { diceQueNoEstaAhi } from "../dcasa/intencion";
 import { extraerMontos, parseMonto, type LugarDeEnvio } from "../dcasa/salvaguardas";
 import { sinAcentos } from "../dcasa/texto";
 
@@ -57,6 +62,23 @@ export class RegistroDelTurno {
    * salida deja sus íconos tal cual cuando el modelo las copia (`ContextoRevision.frasesDeLaTienda`).
    */
   readonly frases: string[] = [];
+  /**
+   * Modo Zona de Ataque (docs/ZONA_DE_ATAQUE.md): las unidades que una herramienta de existencias devolvió en este turno. Solo con ellas
+   * puede Juan decir «quedan 2»; la guardia de salida (`ContextoRevision.zona.existenciasReales`) quita cualquier otro número.
+   */
+  readonly existenciasReales = new Set<number>();
+  /**
+   * Zona de Ataque: los teléfonos y cuentas que dijeron las herramientas en este turno (sus cifras, normalizadas): los únicos que Juan puede decir
+   * (el WhatsApp de la tienda de `horario_y_tienda`, por ejemplo). Cualquier otro número de teléfono o de cuenta se quita.
+   */
+  readonly datosDeContacto = new Set<string>();
+  /** Las etiquetas de existencias que dijeron las herramientas en este turno («disponible», «pocas», «agotado»): sin «pocas» no se dice «quedan pocas». */
+  readonly disponibilidades = new Set<string>();
+  /** Una herramienta (que no sea la de envíos) dijo «gratis» o «regalo» en este turno: solo así Juan puede decir «gratis». */
+  mencionaGratis = false;
+
+  /** `existenciasReales: true` (solo en un chat de la Zona): el número de unidades llega al modelo como `unidades_reales` en vez de quitarse. */
+  constructor(readonly opciones: { existenciasReales?: boolean } = {}) {}
 }
 
 /**
@@ -74,19 +96,55 @@ function declara(def: DefHerramienta, parametro: string): boolean {
   return esObjeto(def.parametros) && esObjeto(def.parametros.properties) && parametro in def.parametros.properties;
 }
 
-/** El esquema de `enlace_de_ubicacion` con `para_otra_casa` (si Odoo no lo trae). */
-function esquemaConOtraCasa(def: DefHerramienta): unknown {
-  if (declara(def, PARAMETRO_OTRA_CASA)) return def.parametros;
+/** El esquema de la herramienta con un parámetro del Worker (si Odoo no lo trae ya: entonces vale el de Odoo). */
+function esquemaCon(def: DefHerramienta, parametro: string, definicion: Record<string, unknown>): unknown {
+  if (declara(def, parametro)) return def.parametros;
   const base = esObjeto(def.parametros) ? def.parametros : {};
   const propiedades = esObjeto(base.properties) ? base.properties : {};
-  return {
-    ...base,
-    type: "object",
-    properties: {
-      ...propiedades,
-      [PARAMETRO_OTRA_CASA]: { type: "boolean", description: "true si el pedido va a otra persona u otro lugar (un regalo, la abuela, el trabajo), no a donde está ella ahora." },
-    },
-  };
+  return { ...base, type: "object", properties: { ...propiedades, [parametro]: definicion } };
+}
+
+/** El esquema de `enlace_de_ubicacion` con `para_otra_casa` (si Odoo no lo trae). */
+function esquemaConOtraCasa(def: DefHerramienta): unknown {
+  return esquemaCon(def, PARAMETRO_OTRA_CASA, {
+    type: "boolean",
+    description: "true si el pedido va a otra persona u otro lugar (un regalo, la abuela, el trabajo), no a donde está ella ahora.",
+  });
+}
+
+/**
+ * `confirmada` de `cotizar_envio` (2026-12-10): sin lugar, true solo después de que el cliente dijo que el envío va a la ubicación que
+ * teníamos guardada (la herramienta devolvió `confirmar_ubicacion`). Odoo lo declara; con un Odoo de antes, el Worker lo pone en el esquema
+ * y lo quita antes de llamar (como `para_otra_casa`).
+ */
+export const PARAMETRO_CONFIRMADA = "confirmada";
+function esquemaConConfirmada(def: DefHerramienta): unknown {
+  return esquemaCon(def, PARAMETRO_CONFIRMADA, {
+    type: "boolean",
+    description: "Sin lugar: true solo después de que el cliente confirmó que el envío va a la ubicación que ya teníamos (estado «confirmar_ubicacion»). Nunca si dijo que se mudó o que está en otro sitio.",
+  });
+}
+
+/** El esquema que ve el modelo: el de Odoo, más los parámetros del Worker. */
+function esquemaDe(def: DefHerramienta): unknown {
+  if (def.nombre === "enlace_de_ubicacion") return esquemaConOtraCasa(def);
+  if (def.nombre === "cotizar_envio") return esquemaConConfirmada(def);
+  return def.parametros;
+}
+
+const INSTRUCCION_NO_ESTA_AHI =
+  "El cliente dijo que ya no está en la ubicación que teníamos guardada (se mudó, está en otro sitio o pide el envío a su ubicación actual): no se la ofrezcas ni des un precio con ella. Pregúntale por texto su barriada o sector de ahora (la pregunta de la barriada del contexto del chat) y cotiza con cotizar_envio con lo que escriba; la ubicación exacta para la persona que entrega (como dice el contexto del chat para este canal), cuando ya diga que sí.";
+
+/**
+ * El cliente dijo en este turno que no está en la ubicación guardada: si Odoo pidió confirmarla (`confirmar_ubicacion`), no se le pregunta
+ * «¿como la vez pasada?», y si Odoo ya cotizó con ella (`por_ubicacion`: un punto de hoy o ya confirmado), ese precio no se le da
+ * (revisión del 2026-12-10: «me mudé, ¿cuánto hasta donde estoy?» recibía el precio del punto de antes): se le pregunta su barriada de
+ * ahora. Un lugar escrito pasa igual, y el punto que compartió en este mismo turno (`puntoDeEsteTurno`) también: ese es el de ahora.
+ */
+export function sinLaUbicacionDeAntes(resultado: unknown, puntoDeEsteTurno = false): unknown {
+  if (!esObjeto(resultado)) return resultado;
+  if (resultado.estado !== "confirmar_ubicacion" && (resultado.por_ubicacion !== true || puntoDeEsteTurno)) return resultado;
+  return { estado: "sin_ubicacion", motivo: "no_esta_ahi", instruccion: INSTRUCCION_NO_ESTA_AHI };
 }
 
 /**
@@ -152,8 +210,15 @@ export function busquedaFlojaDe(resultado: unknown): boolean {
   return false;
 }
 
-const CLAVES_DE_EXISTENCIAS = /^(existencias?|stock|qty_available|free_qty|virtual_available|incoming_qty|outgoing_qty|cantidad(_disponible)?|unidades(_disponibles)?|inventario|disponible_cantidad|en_bodega|saldo_stock)$/i;
+const CLAVES_DE_EXISTENCIAS = /^(existencias?|stock|qty_available|free_qty|virtual_available|incoming_qty|outgoing_qty|cantidad(_disponible)?|unidades(_disponibles|_reales)?|inventario|disponible_cantidad|en_bodega|saldo_stock)$/i;
+/** De las claves de existencias, las que son unidades que se pueden vender (las demás —entrantes, salientes, virtuales— no se dicen nunca). */
+const CLAVES_DE_UNIDADES_REALES = /^(existencias?|stock|qty_available|free_qty|cantidad_disponible|unidades_disponibles|unidades_reales|disponible_cantidad|en_bodega)$/i;
 const CLAVES_DE_PRECIO = /precio|price|importe/i;
+/**
+ * Un precio que ya trae el ITBMS adentro (`precio_con_itbms_texto` del combo de campaña: «$171.19»). Respalda la cifra, pero no es un precio
+ * «+ ITBMS»: si contara como precio de producto, la guardia le pegaría otro «+ ITBMS» al total.
+ */
+const CLAVES_CON_ITBMS = /con_itbms|itbms_incluido|with_itbms/i;
 const CLAVES_DE_FOTO = ["foto", "foto_url", "imagen", "imagen_url", "image", "image_url", "url_foto", "url_imagen"];
 const CLAVES_DE_URL = /^(url|foto|imagen|image|galeria|enlace|link)|(_url|_foto|_imagen)$/i;
 const CLAVES_SIN_CIFRAS = /(^|_)(id|ids|conversacion_id|partner_id|product_id|template_id)$/i;
@@ -197,20 +262,39 @@ export function procesarResultado(
       if (enPrecio) reg.preciosProducto.add(m.valor);
     }
     // Direcciones de fotos y rutas llevan números que no son datos (ids): no cuentan.
-    if (!CLAVES_DE_URL.test(clave) && !/^(?:https?:)?\/|^data:/i.test(valor.trim())) for (const n of cifrasDeTexto(valor)) reg.numerosEnTexto.add(n);
+    if (!CLAVES_DE_URL.test(clave) && !/^(?:https?:)?\/|^data:/i.test(valor.trim())) {
+      for (const n of cifrasDeTexto(valor)) reg.numerosEnTexto.add(n);
+      // Un teléfono o una cuenta que dijo una herramienta (el WhatsApp de la tienda) es de la tienda.
+      for (const formas of extraerDatos(valor)) for (const f of formas) reg.datosDeContacto.add(f);
+    }
     return valor;
   }
 
   if (!esObjeto(valor)) return valor;
 
+  if (typeof valor.disponibilidad === "string") reg.disponibilidades.add(valor.disponibilidad.trim().toLowerCase());
   const salida: Record<string, unknown> = {};
   // Un producto sin ITBMS (`mas_itbms: false`): sus precios (también los de sus variantes) son cifras conocidas, pero no se
   // marcan para «+ ITBMS».
   const sinItbms = sinItbmsHeredado || valor.mas_itbms === false;
+  const unidades: number[] = [];
   for (const [k, v] of Object.entries(valor)) {
     // El modelo nunca ve un número de existencias, aunque Odoo lo mande por error.
-    if (CLAVES_DE_EXISTENCIAS.test(k) && (typeof v === "number" || (typeof v === "string" && /^\s*\d+([.,]\d+)?\s*$/.test(v)))) continue;
-    salida[k] = procesarResultado(v, reg, sitio, k, (enPrecio || CLAVES_DE_PRECIO.test(k)) && !sinItbms, sinItbms);
+    if (CLAVES_DE_EXISTENCIAS.test(k) && (typeof v === "number" || (typeof v === "string" && /^\s*\d+([.,]\d+)?\s*$/.test(v)))) {
+      // …salvo en un chat de la Zona de Ataque: ahí la urgencia («quedan 2») sale de lo que dijo la herramienta de existencias.
+      if (reg.opciones.existenciasReales && CLAVES_DE_UNIDADES_REALES.test(k)) {
+        const n = typeof v === "number" ? v : Number(v.trim().replace(",", "."));
+        if (Number.isInteger(n) && n >= 0 && n <= 100_000) unidades.push(n);
+      }
+      continue;
+    }
+    salida[k] = procesarResultado(v, reg, sitio, k, !CLAVES_CON_ITBMS.test(k) && (enPrecio || CLAVES_DE_PRECIO.test(k)) && !sinItbms, sinItbms);
+  }
+  // Si hay varias (existencias y libres), la menor: es la que de verdad se puede vender.
+  if (unidades.length > 0) {
+    const n = Math.min(...unidades);
+    salida.unidades_reales = n;
+    reg.existenciasReales.add(n);
   }
 
   // Un producto: código + foto. Es lo único que `enviar_foto_producto` puede mandar.
@@ -301,6 +385,10 @@ export interface OpcionesHerramientas {
   alEmpezar?: () => void;
   /** Lo último que escribió el cliente (texto plano): `crear_oportunidad` solo anota la zona y el «para cuándo» que están ahí. */
   textoDelCliente?: () => string;
+  /** Lo que escribió el cliente en ESTE turno: si dice que se mudó o pide «mi ubicación actual», la guardada no se usa. */
+  textoDeEsteTurno?: () => string;
+  /** El cliente compartió su ubicación en ESTE turno: ese punto es el de ahora y su precio vale aunque diga que se mudó. */
+  compartioSuUbicacion?: () => boolean;
   /**
    * La respuesta no puede llevar archivos (la respuesta privada a un comentario: Meta deja UN mensaje de texto): no se ofrecen las
    * herramientas que mandan una foto o un PDF (`enviar_foto_producto`, `cotizar`, `agregar_envio`).
@@ -396,6 +484,8 @@ export function haySinPublicarEn(nombre: string, resultado: unknown): boolean {
 /** Procesa el resultado para el modelo y anota si la consulta sirvió o salió floja. */
 function anotarConsulta(nombre: string, resultado: unknown, reg: RegistroDelTurno, sitio: string | undefined): unknown {
   if (haySinPublicarEn(nombre, resultado)) reg.haySinPublicar = true;
+  // «Gratis» o «regalo» en lo que dijo una herramienta que no es la de envíos: respalda decirlo (el de los envíos lo respalda `respaldo_envio`).
+  if (!HERRAMIENTAS_DE_ENVIO.has(nombre) && /\b(?:gratis|gratuit[oa]|regalo|regala|regalamos)\b/i.test(JSON.stringify(resultado) ?? "")) reg.mencionaGratis = true;
   if (esObjeto(resultado) && typeof resultado.frase_para_el_cliente === "string" && resultado.frase_para_el_cliente.trim()) reg.frases.push(resultado.frase_para_el_cliente);
   if (nombre === "buscar_conocimiento" && busquedaFlojaDe(resultado)) {
     reg.busquedasFlojas++;
@@ -514,12 +604,16 @@ export function construirHerramientas(op: OpcionesHerramientas): ToolSet {
     if (op.sinArchivos && HERRAMIENTAS_CON_ARCHIVO.has(def.nombre)) continue;
     tools[def.nombre] = tool({
       description: def.descripcion,
-      inputSchema: jsonSchema((def.nombre === "enlace_de_ubicacion" ? esquemaConOtraCasa(def) : def.parametros) as never),
+      inputSchema: jsonSchema(esquemaDe(def) as never),
       execute: unaVezPorTurno(def.nombre, async (args: unknown) => {
         const argumentos = esObjeto(args) ? { ...args } : {};
         // El pedido va a otra casa: sin botón «Enviar ubicación». El parámetro es del Worker: a Odoo no le llega si no lo declara.
         const otraCasa = def.nombre === "enlace_de_ubicacion" && (argumentos[PARAMETRO_OTRA_CASA] === true || argumentos[PARAMETRO_OTRA_CASA] === "true");
         if (def.nombre === "enlace_de_ubicacion" && !declara(def, PARAMETRO_OTRA_CASA)) delete argumentos[PARAMETRO_OTRA_CASA];
+        // Sin lugar, la ubicación guardada: si en este turno dijo que se mudó o pide la de ahora, nunca la de antes (ni confirmada).
+        const sinLugar = def.nombre === "cotizar_envio" && !(typeof argumentos.lugar === "string" && argumentos.lugar.trim()) && (argumentos.lugar_id === undefined || argumentos.lugar_id === null);
+        const noEstaAhi = sinLugar && !!op.textoDeEsteTurno && diceQueNoEstaAhi(op.textoDeEsteTurno());
+        if (def.nombre === "cotizar_envio" && (noEstaAhi || !declara(def, PARAMETRO_CONFIRMADA))) delete argumentos[PARAMETRO_CONFIRMADA];
         // Un cliente (o un mensaje manipulado) no puede pedir el saldo de otro número.
         if (def.nombre === "saldo_puntos" && op.celularDeLaConversacion) argumentos.celular = op.celularDeLaConversacion;
         if (def.nombre === "saldo_puntos" && typeof argumentos.pin === "string") registro.pines.push(argumentos.pin);
@@ -575,6 +669,8 @@ export function construirHerramientas(op: OpcionesHerramientas): ToolSet {
         if (def.nombre === "registrar_pregunta_sin_respuesta") registro.preguntaRegistrada = true;
         if (clave) op.cache!.guardar(clave, r.resultado);
         let resultado = def.nombre === "cotizar" ? tomarDocumentoDeLaCotizacion(r.resultado, registro) : r.resultado;
+        // Antes del respaldo: el precio de la ubicación de antes no respalda ninguna cifra si el cliente dijo que ya no está ahí.
+        if (noEstaAhi) resultado = sinLaUbicacionDeAntes(resultado, op.compartioSuUbicacion?.() ?? false);
         if (HERRAMIENTAS_DE_ENVIO.has(def.nombre)) resultado = tomarRespaldoDeEnvio(resultado, registro);
         if (def.nombre === "agregar_envio") resultado = tomarDocumentoDeLaCotizacion(resultado, registro, true);
         if (def.nombre === "enlace_de_ubicacion") resultado = tomarBotonDeUbicacion(resultado, registro, otraCasa);

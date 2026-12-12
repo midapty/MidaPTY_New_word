@@ -27,7 +27,7 @@ export function leerConfigAlerta(env: { ALERTA_MINUTOS?: string; ALERTA_REAVISO_
   };
 }
 
-export type Alerta = { tipo: "caida" | "necesita_qr" | "recuperado"; texto: string };
+export type Alerta = { tipo: "caida" | "necesita_qr" | "recuperado" | "bloqueo"; texto: string };
 
 /**
  * ¿Hay que avisar ahora? Función pura: no envía nada ni toca el diario (quien llama
@@ -38,12 +38,15 @@ export type Alerta = { tipo: "caida" | "necesita_qr" | "recuperado"; texto: stri
  *  · Avisa una vez cuando se cumplen `minutos` sin conexión, y vuelve a avisar cada
  *    `reavisoMinutos` mientras siga igual.
  *  · Avisa UNA vez la recuperación, solo si antes se había avisado la caída.
+ *  · Un BLOQUEO (WhatsApp restringió o cerró la cuenta) se avisa ENSEGUIDA, sin esperar los minutos y aunque
+ *    el canal nunca haya llegado a conectar: es lo único en lo que insistir empeora las cosas.
  */
 export function evaluarAlerta(
-  d: Pick<Diario, "sinConexionDesde" | "ultimaConexionVista" | "avisoActivo" | "ultimoAvisoEn">,
+  d: Pick<Diario, "sinConexionDesde" | "ultimaConexionVista" | "avisoActivo" | "ultimoAvisoEn"> & { ultimoAvisoTipo?: string | null },
   veredicto: Veredicto,
   ahora: number,
   cfg: ConfigAlerta,
+  bloqueo: { codigo: number } | null = null,
 ): Alerta | null {
   if (veredicto === "sano") {
     if (!d.avisoActivo) return null;
@@ -51,7 +54,20 @@ export function evaluarAlerta(
     const min = Math.max(1, Math.round((ahora - (d.sinConexionDesde ?? antes)) / 60_000));
     return {
       tipo: "recuperado",
-      texto: `WhatsApp (el puente por QR) volvió a conectarse. Estuvo sin conexión unos ${min} min. Ya no hay que hacer nada.`,
+      texto: `WhatsApp (el puente de Tommalo) volvió a conectarse. Estuvo sin conexión unos ${min} min. Ya no hay que hacer nada.`,
+    };
+  }
+
+  if (bloqueo) {
+    // Solo calla si lo último que se avisó ya fue ESTE bloqueo: un aviso de «caída» de hace un rato no lo tapa.
+    const yaAvisado = d.avisoActivo && d.ultimoAvisoTipo === "bloqueo";
+    if (yaAvisado && d.ultimoAvisoEn !== null && ahora - d.ultimoAvisoEn < cfg.reavisoMinutos * 60_000) return null;
+    return {
+      tipo: "bloqueo",
+      texto:
+        `${yaAvisado ? "Sigue igual. " : ""}ATENCIÓN: WhatsApp restringió o cerró la sesión del puente por QR (código ${bloqueo.codigo}). ` +
+        "El puente se quedó quieto y NO va a reintentar solo. No lo reinicies ni vuelvas a vincular varias veces: primero abre WhatsApp " +
+        "en el teléfono de ese número y mira si muestra un aviso. Pasos en docs/JUAN_PUENTE.md («Si WhatsApp lo desconecta»).",
     };
   }
 
@@ -65,7 +81,7 @@ export function evaluarAlerta(
     return {
       tipo: "necesita_qr",
       texto:
-        `${sigue}WhatsApp (el puente por QR) quedó desvinculado hace ${min} min: hay que escanear un código QR nuevo ` +
+        `${sigue}WhatsApp (el puente de Tommalo) quedó desvinculado hace ${min} min: hay que escanear un código QR nuevo ` +
         "desde el teléfono del negocio. Mientras tanto el asistente no contesta por WhatsApp. Pasos en docs/JUAN_PUENTE.md.",
     };
   }
@@ -73,23 +89,23 @@ export function evaluarAlerta(
     return {
       tipo: "caida",
       texto:
-        `${sigue}WhatsApp (el puente de Tommalo) lleva ${min} min sin contestar a clientas, pero está trabajando: ` +
+        `${sigue}WhatsApp (el puente de Tommalo) lleva ${min} min sin contestar a los clientes, pero está trabajando: ` +
         "procesa los mensajes que se acumularon mientras estuvo desconectado. NO lo reinicies (lo cortarías a la mitad); " +
-        "el sistema lo deja terminar. Si pasa una hora así, revisa docs/JUAN_PUENTE.md («Si WhatsApp se atasca»).",
+        "el sistema lo deja terminar. Si pasa una hora así, revisa docs/JUAN_PUENTE.md («Qué hacer si se cae»).",
     };
   }
   return {
     tipo: "caida",
     texto:
-      `${sigue}WhatsApp (el puente por QR) lleva ${min} min sin conexión y el asistente no está contestando por ahí. ` +
+      `${sigue}WhatsApp (el puente de Tommalo) lleva ${min} min sin conexión y el asistente no está contestando por ahí. ` +
       "El sistema intenta reconectar solo; si no se arregla, revisa docs/JUAN_PUENTE.md («Si WhatsApp lo desconecta»).",
   };
 }
 
 /**
- * El chat de Telegram de los avisos. El puente usa `ALERTA_TELEGRAM_CHAT`; el Worker `juan` usa
- * `ALERTA_TELEGRAM_CHAT_ID` para lo mismo. Se acepta cualquiera de los dos para que la dueña no
- * tenga que cargar dos nombres distintos con el mismo valor (manda el del puente si están los dos).
+ * El chat de Telegram de los avisos. El puente usa `ALERTA_TELEGRAM_CHAT`; el Worker `juan` usa `ALERTA_TELEGRAM_CHAT_ID`
+ * para lo mismo. Se acepta cualquiera de los dos para que la dueña no tenga que cargar dos nombres distintos con el mismo
+ * valor (manda el del puente si están los dos).
  */
 export function chatDeAvisos(env: { ALERTA_TELEGRAM_CHAT?: string; ALERTA_TELEGRAM_CHAT_ID?: string }): string | null {
   const propio = env.ALERTA_TELEGRAM_CHAT?.trim();
@@ -103,9 +119,9 @@ export function despuesDeAvisar(
   d: Pick<Diario, "avisoActivo" | "ultimoAvisoEn">,
   alerta: Alerta,
   ahora: number,
-): Pick<Diario, "avisoActivo" | "ultimoAvisoEn"> {
-  if (alerta.tipo === "recuperado") return { avisoActivo: false, ultimoAvisoEn: null };
-  return { avisoActivo: true, ultimoAvisoEn: ahora };
+): Pick<Diario, "avisoActivo" | "ultimoAvisoEn" | "ultimoAvisoTipo"> {
+  if (alerta.tipo === "recuperado") return { avisoActivo: false, ultimoAvisoEn: null, ultimoAvisoTipo: null };
+  return { avisoActivo: true, ultimoAvisoEn: ahora, ultimoAvisoTipo: alerta.tipo };
 }
 
 /**

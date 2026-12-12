@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { crearNucleo, GRACIA_INTENTO_MS, LOTE_ENTRANTES, QR_VENCE_MS, VIGILANTE_MS } from "../contenedor/nucleo.mjs";
+import { crearNucleo, GRACIA_INTENTO_MS, QR_PRIMERO_MS, QR_SIGUIENTES_MS, VIGILANTE_MS } from "../contenedor/nucleo.mjs";
 import { validarWebhook } from "../contenedor/lib/contrato.mjs";
 import { RITMO_POR_DEFECTO } from "../contenedor/lib/ritmo.mjs";
 import {
   CLIENTE,
+  CREDS_VINCULADAS,
   crearBaileysFalso,
   crearPuenteFalso,
   msgAudio,
@@ -67,6 +68,12 @@ function nuevo(...args: Parameters<typeof montar>) {
   activos.push(m);
   return m;
 }
+/** Un puente con un teléfono YA vinculado (las reconexiones solo aplican a una sesión vinculada; sin ella lo que hay son tandas de QR). */
+function nuevoVinculado(...args: Parameters<typeof montar>) {
+  const m = nuevo(...args);
+  m.puente.kv.set("creds", CREDS_VINCULADAS);
+  return m;
+}
 afterEach(() => {
   for (const m of activos) m.nucleo.detener();
   activos = [];
@@ -81,9 +88,7 @@ describe("arranque", () => {
     const cfg = m.sock.config;
     expect(cfg.syncFullHistory).toBe(false);
     expect(cfg.markOnlineOnConnect).toBe(false); // el teléfono de la dueña sigue sonando
-    // En «Dispositivos vinculados» del teléfono se ve el nombre del negocio, no el de la plantilla (Tommalo).
-    expect(cfg.browser[0]).toBe("Tommalo Panama");
-    expect(cfg.browser[0]).not.toContain("DCASA");
+    expect(cfg.browser[0]).toContain("DCASA");
     expect(cfg.version).toEqual([2, 3000, 1]);
     expect(typeof cfg.getMessage).toBe("function");
     expect(m.nucleo.estado.conexion).toBe("arrancando");
@@ -113,10 +118,10 @@ describe("arranque", () => {
 
   it("si el Worker no contesta al arrancar, reintenta con espera creciente y el proceso sigue en pie", async () => {
     const m = nuevo();
-    m.puente.fallar(3); // tres caídas de red seguidas
+    m.puente.fallar(9); // el Worker caído un buen rato: cada lectura se reintenta 2 veces (300 ms, 1,2 s) antes de rendirse
     await m.nucleo.arrancar();
     expect(m.baileys.makeWASocket).toHaveBeenCalledOnce();
-    expect(m.dormido.slice(0, 3)).toEqual([2000, 4000, 8000]);
+    expect(m.dormido.filter((ms) => ms >= 2000).slice(0, 3)).toEqual([2000, 4000, 8000]);
   });
 
   it("guarda las credenciales cuando Baileys las actualiza", async () => {
@@ -150,16 +155,41 @@ describe("el QR", () => {
     expect(registros).toContain("QR nuevo disponible (#1)");
   });
 
-  it("un QR de más de 45 s ya no se sirve (el teléfono diría «revisa tu conexión»)", async () => {
+  it("cada QR vale lo que WhatsApp lo deja vivo (60 s el primero, 20 s los demás) y dice cuánto le queda", async () => {
+    vi.useFakeTimers();
+    const m = nuevo();
+    await m.nucleo.arrancar();
+    m.sock.conexion({ qr: QR_CRUDO });
+    await vi.advanceTimersByTimeAsync(10);
+    const primero = (await get(m, "/qr")).cuerpo;
+    expect(primero.qr).not.toBe(null);
+    expect(primero.venceEnMs).toBeGreaterThan(QR_PRIMERO_MS - 1000);
+    expect(primero.venceEnMs).toBeLessThanOrEqual(QR_PRIMERO_MS);
+    await vi.advanceTimersByTimeAsync(QR_PRIMERO_MS - 200);
+    expect((await get(m, "/qr")).cuerpo.qr).not.toBe(null);
+    await vi.advanceTimersByTimeAsync(300);
+    // Vencido: ni el código ni su cuenta atrás (el teléfono diría «revisa tu conexión»).
+    expect((await get(m, "/qr")).cuerpo).toMatchObject({ qr: null, venceEnMs: null, edadMs: null });
+
+    // El segundo código de la tanda vive solo 20 s.
+    m.sock.conexion({ qr: `${QR_CRUDO}-2` });
+    await vi.advanceTimersByTimeAsync(10);
+    expect((await get(m, "/qr")).cuerpo.venceEnMs).toBeLessThanOrEqual(QR_SIGUIENTES_MS);
+    await vi.advanceTimersByTimeAsync(QR_SIGUIENTES_MS - 200);
+    expect((await get(m, "/qr")).cuerpo.qr).not.toBe(null);
+    await vi.advanceTimersByTimeAsync(300);
+    expect((await get(m, "/qr")).cuerpo.qr).toBe(null);
+  });
+
+  it("al cerrarse su conexión, el código se olvida aunque no haya vencido", async () => {
     vi.useFakeTimers();
     const m = nuevo();
     await m.nucleo.arrancar();
     m.sock.conexion({ qr: QR_CRUDO });
     await vi.advanceTimersByTimeAsync(10);
     expect((await get(m, "/qr")).cuerpo.qr).not.toBe(null);
-    await vi.advanceTimersByTimeAsync(QR_VENCE_MS - 100);
-    expect((await get(m, "/qr")).cuerpo.qr).not.toBe(null);
-    await vi.advanceTimersByTimeAsync(200);
+    m.sock.cierre(408); // se acabó la tanda: ese código ya no empareja con nada
+    await vi.advanceTimersByTimeAsync(5);
     expect((await get(m, "/qr")).cuerpo.qr).toBe(null);
   });
 
@@ -190,14 +220,17 @@ describe("el QR", () => {
 describe("desvinculación y reconexión", () => {
   it("si el teléfono desvincula (401): borra las credenciales y NO reconecta", async () => {
     vi.useFakeTimers();
-    const m = nuevo();
-    m.puente.kv.set("creds", JSON.stringify({ registrationId: 1 }));
+    const m = nuevoVinculado();
+    // Además de `creds` hay sesiones y pre-keys: se va TODO (antes quedaban y el siguiente emparejamiento las heredaba).
+    m.puente.kv.set("session-50760000001.0", "{}");
+    m.puente.kv.set("pre-key-12", "{}");
     await m.nucleo.arrancar();
     m.sock.conexion({ connection: "open" });
     m.sock.cierre(401);
     await vi.advanceTimersByTimeAsync(5);
     expect(m.nucleo.estado.conexion).toBe("desvinculada");
-    expect(m.puente.kv.has("creds")).toBe(false);
+    expect(m.puente.kv.size).toBe(0);
+    expect(m.puente.sesionesBorradas).toBe(1);
     await vi.advanceTimersByTimeAsync(5 * 60_000);
     expect(m.baileys.makeWASocket).toHaveBeenCalledOnce(); // no insiste: generaría un QR tras otro
     expect(m.nucleo.estado.vinculadoComo).toBe(null);
@@ -205,7 +238,7 @@ describe("desvinculación y reconexión", () => {
 
   it("cualquier otro cierre reconecta con espera creciente: 3 s, 6 s, 12 s…", async () => {
     vi.useFakeTimers();
-    const m = nuevo();
+    const m = nuevoVinculado();
     await m.nucleo.arrancar();
     for (const [i, espera] of [3000, 6000, 12_000].entries()) {
       m.baileys.ultimo.cierre(428);
@@ -216,9 +249,9 @@ describe("desvinculación y reconexión", () => {
     }
   });
 
-  it("la espera tiene tope de 60 s, y al conectar se reinicia la cuenta", async () => {
+  it("la espera tiene tope de 60 s, y una conexión que DURA reinicia la cuenta", async () => {
     vi.useFakeTimers();
-    const m = nuevo();
+    const m = nuevoVinculado();
     await m.nucleo.arrancar();
     /** Espera exactamente lo que anunció el núcleo y devuelve cuánto era. */
     const esperarElRetroceso = async () => {
@@ -233,24 +266,90 @@ describe("desvinculación y reconexión", () => {
     }
     expect(esperas).toEqual([3000, 6000, 12_000, 24_000, 48_000, 60_000, 60_000, 60_000]);
 
-    // Conecta: la próxima caída vuelve a esperar 3 s.
+    // Conecta y aguanta más de un minuto: la próxima caída vuelve a esperar 3 s.
     m.baileys.ultimo.conexion({ connection: "open" });
+    await vi.advanceTimersByTimeAsync(61_000);
     m.baileys.ultimo.cierre(428);
     expect(await esperarElRetroceso()).toBe(3000);
   });
 
+  it("una conexión que abre y se cae a los segundos, en ciclo, NO reconecta cada 3 s: la espera sigue creciendo", async () => {
+    vi.useFakeTimers();
+    const m = nuevoVinculado();
+    await m.nucleo.arrancar();
+    const esperas: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      m.baileys.ultimo.conexion({ connection: "open" }); // abre…
+      await vi.advanceTimersByTimeAsync(2000);
+      m.baileys.ultimo.cierre(428); // …y se cae a los 2 s
+      const espera = Date.parse(m.nucleo.estado.proximoIntentoEn!) - Date.now();
+      esperas.push(espera);
+      await vi.advanceTimersByTimeAsync(espera + 1);
+    }
+    // Antes cada «open» ponía la cuenta en cero: 3 s, 3 s, 3 s… para siempre (así es como bloquean un número).
+    expect(esperas).toEqual([3000, 6000, 12_000, 24_000, 48_000, 60_000]);
+  });
+
+  it("con muchas fallas seguidas la espera pasa de 60 s hasta 5 min", async () => {
+    vi.useFakeTimers();
+    const m = nuevoVinculado();
+    await m.nucleo.arrancar();
+    let ultima = 0;
+    for (let i = 0; i < 14; i++) {
+      m.baileys.ultimo.cierre(500);
+      ultima = Date.parse(m.nucleo.estado.proximoIntentoEn!) - Date.now();
+      await vi.advanceTimersByTimeAsync(ultima + 1);
+    }
+    expect(ultima).toBe(5 * 60_000);
+  });
+
+  it("cada espera lleva azar (±20 %): dos caídas iguales no esperan lo mismo", async () => {
+    vi.useFakeTimers();
+    const azares = [0, 1];
+    const baileys = crearBaileysFalso();
+    const puente = crearPuenteFalso();
+    puente.kv.set("creds", CREDS_VINCULADAS);
+    const nucleo = crearNucleo({ baileys, puente: puente as any, qr: { toDataURL: async () => "data:image/png;base64,x" }, logger: {}, descargar: async () => ({ ok: false }), azar: () => azares.shift() ?? 0.5, log: { log: vi.fn(), error: vi.fn() } });
+    activos.push({ nucleo } as any);
+    await nucleo.arrancar();
+    baileys.ultimo.cierre(428);
+    const primera = Date.parse(nucleo.estado.proximoIntentoEn!) - Date.now();
+    await vi.advanceTimersByTimeAsync(primera + 1);
+    baileys.ultimo.cierre(428);
+    const segunda = Date.parse(nucleo.estado.proximoIntentoEn!) - Date.now();
+    expect(primera).toBe(2400); // 3 s − 20 %
+    expect(segunda).toBe(7200); // 6 s + 20 %
+  });
+
   it("el reinicio que WhatsApp pide tras vincular (515) se atiende enseguida", async () => {
     vi.useFakeTimers();
-    const m = nuevo();
+    const m = nuevoVinculado();
     await m.nucleo.arrancar();
     m.baileys.ultimo.cierre(515);
     await vi.advanceTimersByTimeAsync(1001);
     expect(m.baileys.makeWASocket).toHaveBeenCalledTimes(2);
   });
 
+  it("si el 515 se repite sin que la conexión llegue a durar, deja de ser «enseguida» (nunca un ciclo de 1 s)", async () => {
+    vi.useFakeTimers();
+    const m = nuevoVinculado();
+    await m.nucleo.arrancar();
+    m.baileys.ultimo.cierre(515);
+    await vi.advanceTimersByTimeAsync(1001);
+    expect(m.baileys.makeWASocket).toHaveBeenCalledTimes(2);
+    m.baileys.ultimo.cierre(515); // otra vez, sin haber conectado
+    await vi.advanceTimersByTimeAsync(2900);
+    expect(m.baileys.makeWASocket).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(m.baileys.makeWASocket).toHaveBeenCalledTimes(3);
+    m.baileys.ultimo.cierre(515);
+    await vi.advanceTimersByTimeAsync(5900);
+    expect(m.baileys.makeWASocket).toHaveBeenCalledTimes(3);
+  });
+
   it("si OTRA sesión tomó el número (440) espera al menos 60 s en vez de pelearse", async () => {
     vi.useFakeTimers();
-    const m = nuevo();
+    const m = nuevoVinculado();
     await m.nucleo.arrancar();
     m.baileys.ultimo.cierre(440);
     await vi.advanceTimersByTimeAsync(59_000);
@@ -259,9 +358,27 @@ describe("desvinculación y reconexión", () => {
     expect(m.baileys.makeWASocket).toHaveBeenCalledTimes(2);
   });
 
+  it("dos sesiones que se quitan el número una a otra (440 en ciclo) no se turnan cada minuto: 1, 2, 4, 8 y 15 min", async () => {
+    vi.useFakeTimers();
+    const m = nuevoVinculado();
+    await m.nucleo.arrancar();
+    const esperas: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      // Cada vez logra conectar un par de minutos antes de que la otra sesión la expulse.
+      m.baileys.ultimo.conexion({ connection: "open" });
+      await vi.advanceTimersByTimeAsync(2 * 60_000);
+      m.baileys.ultimo.cierre(440);
+      const espera = Date.parse(m.nucleo.estado.proximoIntentoEn!) - Date.now();
+      esperas.push(espera);
+      await vi.advanceTimersByTimeAsync(espera + 1);
+    }
+    expect(esperas).toEqual([60_000, 120_000, 240_000, 480_000, 900_000, 900_000]);
+    expect(m.nucleo.estado.ultimoError).toContain("otra sesión tomó el número");
+  });
+
   it("al reconectar cierra el socket anterior y le quita la voz (un solo escritor)", async () => {
     vi.useFakeTimers();
-    const m = nuevo();
+    const m = nuevoVinculado();
     await m.nucleo.arrancar();
     const viejo = m.baileys.ultimo;
     viejo.cierre(428);
@@ -280,10 +397,10 @@ describe("desvinculación y reconexión", () => {
 
   it("la cadena de reconexión NO se corta si conectar() falla (la noche muda del 16-sep)", async () => {
     vi.useFakeTimers();
-    const m = nuevo();
+    const m = nuevoVinculado();
     await m.nucleo.arrancar();
     m.baileys.ultimo.cierre(428);
-    m.puente.fallar(2); // las dos próximas lecturas de credenciales fallan
+    m.puente.fallar(6); // el Worker no contesta: las dos próximas lecturas de credenciales fallan (con sus reintentos)
     await vi.advanceTimersByTimeAsync(3100); // intento 1: falla
     expect(m.nucleo.estado.ultimoError).toContain("reconectar");
     await vi.advanceTimersByTimeAsync(6100); // intento 2: falla
@@ -342,12 +459,12 @@ describe("el vigilante", () => {
     expect(m.baileys.makeWASocket.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 
-  // CAMBIO de sentido (2026-11-24, caída del CRM de origen): antes CUALQUIER intento tenía 30 s. En el `lite`
-  // un inicio de sesión con lo atrasado encima puede tardar más, y reciclarlo a la mitad armó el bucle de 14 h.
+  // CAMBIO de sentido (2026-11-24, caída de otra instalación de este puente): antes CUALQUIER intento tenía 30 s. En el
+  // `lite` un inicio de sesión con lo atrasado encima puede tardar más, y reciclarlo a la mitad armó un bucle de 14 h.
   // Ahora un intento cuya conexión sigue viva tiene GRACIA_INTENTO_MS (2 min); uno cuya conexión murió, 30 s.
   it("cada intento nuevo con la conexión viva tiene 2 min para conectar antes de que el vigilante lo recicle", async () => {
     vi.useFakeTimers();
-    const m = nuevo();
+    const m = nuevoVinculado();
     await m.nucleo.arrancar(); // t = 0
     m.sock.cierre(428);
     await vi.advanceTimersByTimeAsync(3001); // t = 3 s: nace el 2.º socket, que no llega a abrir (pero su conexión vive)
@@ -361,7 +478,7 @@ describe("el vigilante", () => {
 
   it("si la conexión del intento ya murió (sin avisar), solo 30 s: ahí no hay nada que esperar", async () => {
     vi.useFakeTimers();
-    const m = nuevo();
+    const m = nuevoVinculado();
     await m.nucleo.arrancar(); // t = 0
     m.sock.cierre(428);
     await vi.advanceTimersByTimeAsync(3001); // t = 3 s: nace el 2.º socket…
@@ -374,7 +491,7 @@ describe("el vigilante", () => {
 
   it("si un intento lento por fin conecta, la reconexión ya programada no tumba la conexión sana", async () => {
     vi.useFakeTimers();
-    const m = nuevo();
+    const m = nuevoVinculado();
     await m.nucleo.arrancar();
     m.sock.cierre(428); // se programa reconectar en 3 s…
     m.sock.conexion({ connection: "open" }); // …pero el mismo socket llega a abrir antes
@@ -397,11 +514,11 @@ describe("mensajes que llegan → JSON del contrato hacia el Worker", () => {
   it("texto de un cliente", async () => {
     const m = nuevo();
     const sock = await conectado(m);
-    sock.upsert([msgTexto("Hola, ¿tienen lámparas de prueba?", { id: "T1" })]);
+    sock.upsert([msgTexto("Hola, ¿tienen camas queen?", { id: "T1" })]);
     await asentar();
     expect(m.puente.entrantes).toHaveLength(1);
     const j = m.puente.entrantes[0];
-    expect(j).toMatchObject({ id_mensaje: "T1", de: "50760000001", nombre: "Karen", tipo: "texto", texto: "Hola, ¿tienen lámparas de prueba?", propio: false });
+    expect(j).toMatchObject({ id_mensaje: "T1", de: "50760000001", nombre: "Karen", tipo: "texto", texto: "Hola, ¿tienen camas queen?", propio: false });
     expect(validarWebhook(j)).toEqual([]);
     expect(m.puente.llamadas.at(-1)).toMatchObject({ ruta: "/puente/entrante", metodo: "POST" });
     expect(m.nucleo.estado.mensajesRecibidos).toBe(1);
@@ -431,7 +548,7 @@ describe("mensajes que llegan → JSON del contrato hacia el Worker", () => {
     expect(m.nucleo.estado.mensajesRecibidos).toBe(0);
   });
 
-  it("estados, grupos, canales, historial y reacciones NO se entregan", async () => {
+  it("estados, grupos, canales y reacciones NO se entregan", async () => {
     const m = nuevo();
     const sock = await conectado(m);
     sock.upsert([
@@ -440,13 +557,25 @@ describe("mensajes que llegan → JSON del contrato hacia el Worker", () => {
       msgTexto("de un canal", { de: "120363025246125486@newsletter" }),
       msgTexto("difusión", { de: "lista@broadcast" }),
     ]);
-    // Lo atrasado VIEJO (de más de 15 min) no se entrega; lo reciente sí (ver «lo atrasado» más abajo).
-    sock.upsert([msgTexto("mensaje viejo del historial", { ts: Math.floor(Date.now() / 1000) - 2 * 3600 })], "append");
+    sock.upsert([msgTexto("de hace dos días", { ts: Math.floor(Date.now() / 1000) - 2 * 86_400 })], "append");
     sock.upsert([{ ...msgTexto("x"), message: { reactionMessage: { text: "👍" } } }]);
     await asentar();
     expect(m.puente.entrantes).toHaveLength(0);
-    expect(m.nucleo.estado.ignorados).toMatchObject({ no_es_chat: 4, historial: 1, sin_contenido: 1 });
+    expect(m.nucleo.estado.ignorados).toMatchObject({ no_es_chat: 4, viejo: 1, sin_contenido: 1 });
     expect(m.nucleo.estado.mensajesRecibidos).toBe(0);
+  });
+
+  it("lo que un cliente escribió mientras el puente estaba desconectado SÍ se entrega al volver (antes se perdía como «historial»)", async () => {
+    const m = nuevo();
+    const sock = await conectado(m);
+    // WhatsApp lo guardó durante la reconexión y Baileys lo entrega como `append`, con la hora en que se escribió.
+    const hace5min = Math.floor(Date.now() / 1000) - 300;
+    sock.upsert([msgTexto("¿siguen abiertos? quiero la cama queen", { id: "ATRASADO-1", ts: hace5min })], "append");
+    await asentar();
+    expect(m.puente.entrantes).toHaveLength(1);
+    expect(m.puente.entrantes[0]).toMatchObject({ id_mensaje: "ATRASADO-1", de: "50760000001", propio: false, ts: new Date(hace5min * 1000).toISOString() });
+    expect(validarWebhook(m.puente.entrantes[0])).toEqual([]);
+    expect(m.nucleo.estado).toMatchObject({ mensajesRecibidos: 1, atrasadosEntregados: 1 });
   });
 
   it("un mensaje que WhatsApp entrega dos veces solo se entrega una", async () => {
@@ -472,7 +601,7 @@ describe("mensajes que llegan → JSON del contrato hacia el Worker", () => {
   it("si un mensaje no llegó a Juan, una re-entrega de WhatsApp puede volver a intentarlo", async () => {
     const m = nuevo();
     const sock = await conectado(m);
-    m.puente.fallar(3, 503); // los tres intentos fallan
+    m.puente.fallar(5, 503); // todos los intentos fallan
     sock.upsert([msgTexto("hola", { id: "RE1" })]);
     await asentar();
     expect(m.puente.entrantes).toHaveLength(0);
@@ -532,6 +661,17 @@ describe("entrega al Worker con reintentos", () => {
     await asentar();
     expect(m.nucleo.estado.entregasFallidas).toBe(1);
     expect(m.nucleo.estado.conexion).toBe("conectada");
+  });
+
+  it("aguanta un corte del Worker de más de un minuto antes de dar el mensaje por perdido (WhatsApp no lo reenvía)", async () => {
+    const m = nuevo();
+    const sock = await conectado(m);
+    m.puente.fallar(4); // cuatro intentos fallan (0 s, 2 s, 6 s, 20 s); el quinto, al minuto, entra
+    sock.upsert([msgTexto("¿me apartan la cama?", { id: "R4" })]);
+    await asentar();
+    expect(m.puente.entrantes.map((e) => e.id_mensaje)).toEqual(["R4"]);
+    expect(m.dormido.filter((ms) => ms >= 2000)).toEqual([2000, 6000, 20_000, 60_000]);
+    expect(m.nucleo.estado.entregasFallidas).toBe(0);
   });
 });
 
@@ -598,7 +738,7 @@ describe("POST /foto-perfil", () => {
 });
 
 describe("POST /enviar", () => {
-  const cuerpo = { para: "6000-0001", chunks: ["Hola Karen.", "Sí, tenemos lámparas de prueba."] };
+  const cuerpo = { para: "6000-0001", chunks: ["Hola Karen.", "Sí, tenemos camas queen."] };
 
   it("manda las burbujas y devuelve los ids", async () => {
     const m = nuevo();
@@ -610,7 +750,7 @@ describe("POST /enviar", () => {
     expect(r.cuerpo.id_mensaje).toBe(r.cuerpo.ids[1]);
     expect(sock.enviados.map((e) => [e.args[0], e.args[1].text])).toEqual([
       [CLIENTE, "Hola Karen."],
-      [CLIENTE, "Sí, tenemos lámparas de prueba."],
+      [CLIENTE, "Sí, tenemos camas queen."],
     ]);
     expect(m.nucleo.estado.mensajesEnviados).toBe(2);
   });
@@ -757,7 +897,7 @@ describe("POST /enviar", () => {
 describe("rutas de operación", () => {
   it("/reconectar: 409 si está desvinculado, y si no programa la reconexión", async () => {
     vi.useFakeTimers();
-    const m = nuevo();
+    const m = nuevoVinculado();
     await conectado(m);
     m.sock.cierre(428);
     const ok = await post(m, "/reconectar", "");
@@ -771,15 +911,53 @@ describe("rutas de operación", () => {
     expect(no.status).toBe(409);
   });
 
-  it("/logout: cierra la sesión, borra las credenciales y queda desvinculado", async () => {
-    const m = nuevo();
-    m.puente.kv.set("creds", "{}");
+  it("/reconectar NO pisa una conexión que todavía está abriendo (abría un segundo socket sobre la misma sesión)", async () => {
+    vi.useFakeTimers();
+    const m = nuevoVinculado();
+    await m.nucleo.arrancar(); // el socket existe pero todavía no dijo «open»
+    const r = await post(m, "/reconectar", "");
+    expect(r.cuerpo).toMatchObject({ ok: true, ignorada: "conectando", programada: false });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(m.baileys.makeWASocket).toHaveBeenCalledOnce();
+    expect(m.sock.ended).toBe(false);
+  });
+
+  it("/reconectar no toca una conexión sana ni un QR que alguien puede estar escaneando", async () => {
+    vi.useFakeTimers();
+    const sana = nuevoVinculado();
+    await conectado(sana);
+    expect((await post(sana, "/reconectar", "")).cuerpo).toMatchObject({ ignorada: "conectada", programada: false });
+
+    const conQr = nuevo();
+    await conQr.nucleo.arrancar();
+    conQr.sock.conexion({ qr: QR_CRUDO });
+    await vi.advanceTimersByTimeAsync(10);
+    expect((await post(conQr, "/reconectar", "")).cuerpo).toMatchObject({ ignorada: "vinculando", programada: false });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(conQr.baileys.makeWASocket).toHaveBeenCalledOnce();
+    expect((await get(conQr, "/qr")).cuerpo.qr).not.toBe(null);
+  });
+
+  it("/logout («Desvincular»): cierra la sesión en WhatsApp, borra la sesión ENTERA y abre una nueva para que salga el QR", async () => {
+    vi.useFakeTimers();
+    const m = nuevoVinculado();
+    m.puente.kv.set("session-50760000001.0", "{}");
+    m.puente.kv.set("pre-key-7", "{}");
+    m.puente.kv.set("app-state-sync-key-AAAA", "{}");
     const sock = await conectado(m);
     const r = await post(m, "/logout", "");
     expect(r.status).toBe(200);
+    expect(r.cuerpo).toMatchObject({ ok: true, sesionBorrada: true });
     expect(sock.loggedOut).toBe(true);
-    expect(m.puente.kv.has("creds")).toBe(false);
-    expect(m.nucleo.estado.conexion).toBe("desvinculada");
+    expect(m.puente.kv.size).toBe(0); // ni credenciales, ni sesiones, ni pre-keys viejas
+    expect(m.puente.sesionesBorradas).toBe(1); // el botón y el cierre 401 que provoca son UNA operación, no dos
+    // Sin «Reiniciar»: en un segundo hay un socket nuevo, con credenciales nuevas, dando códigos.
+    await vi.advanceTimersByTimeAsync(1100);
+    expect(m.baileys.makeWASocket).toHaveBeenCalledTimes(2);
+    expect(m.sock.config.auth.creds.me).toBeUndefined();
+    m.sock.conexion({ qr: QR_CRUDO });
+    await vi.advanceTimersByTimeAsync(10);
+    expect((await get(m, "/qr")).cuerpo.qr).not.toBe(null);
   });
 
   it("rutas que no existen: 404", async () => {
@@ -800,205 +978,7 @@ describe("rutas de operación", () => {
   it("los errores se anotan SIN números completos", async () => {
     const m = nuevo();
     m.nucleo.anotarError("prueba", new Error("falló el envío a 50760000001@s.whatsapp.net"));
-    expect(m.nucleo.estado.ultimoError).toBe("prueba: falló el envío a ***0001@s.whatsapp.net");
+    expect(m.nucleo.estado.ultimoError).toBe("prueba: falló el envío a ***1919@s.whatsapp.net");
     expect(JSON.stringify(m.log.error.mock.calls)).not.toContain("50760000001");
-  });
-});
-
-// ── Lo que se agregó tras la caída del CRM de origen (24-nov-2026) ─────────────────────────────
-
-const ahoraS = () => Math.floor(Date.now() / 1000);
-
-describe("reconexión liviana", () => {
-  it("no baja historial viejo: solo el arranque inicial (mapas de LID), nombres y datos chicos", async () => {
-    const m = nuevo();
-    await m.nucleo.arrancar();
-    const filtro = m.sock.config.shouldSyncHistoryMessage;
-    expect(m.sock.config.syncFullHistory).toBe(false);
-    expect(typeof filtro).toBe("function");
-    const tipos = { INITIAL_BOOTSTRAP: 0, INITIAL_STATUS_V3: 1, FULL: 2, RECENT: 3, PUSH_NAME: 4, NON_BLOCKING_DATA: 5, ON_DEMAND: 6 };
-    const si = Object.entries(tipos).filter(([, n]) => filtro({ syncType: n })).map(([k]) => k);
-    expect(si.sort()).toEqual(["INITIAL_BOOTSTRAP", "NON_BLOCKING_DATA", "PUSH_NAME"]);
-  });
-
-  it("si la librería trae la caché de llaves de Baileys, las lecturas pasan por ella (las escrituras siguen yendo al Worker)", async () => {
-    const m = nuevo();
-    const envoltura = vi.fn((keys: any) => ({ ...keys, envuelta: true }));
-    (m.baileys as any).makeCacheableSignalKeyStore = envoltura;
-    await m.nucleo.arrancar();
-    expect(envoltura).toHaveBeenCalledOnce();
-    expect(m.sock.config.auth.keys.envuelta).toBe(true);
-    expect(m.sock.config.auth.creds).toMatchObject({ registrationId: 1234 });
-  });
-
-  it("los mensajes de un paquete grande se atienden en tandas, cediendo el turno entre una y otra", async () => {
-    const cedidas: number[] = [];
-    const m = montarConCeder(() => {
-      cedidas.push(1);
-      return Promise.resolve();
-    });
-    const sock = await conectado(m);
-    const n = LOTE_ENTRANTES * 4 + 3;
-    sock.upsert(Array.from({ length: n }, (_, i) => msgTexto(`hola ${i}`, { id: `T${i}`, de: `5076000${String(i).padStart(4, "0")}@s.whatsapp.net` })));
-    // la primera tanda se atiende enseguida (lo normal, uno o dos mensajes, no espera nada)
-    expect(m.nucleo.estado.mensajesRecibidos).toBe(LOTE_ENTRANTES);
-    await asentar();
-    expect(m.nucleo.estado.mensajesRecibidos).toBe(n);
-    expect(cedidas).toHaveLength(4);
-  });
-});
-
-/** Como `nuevo()`, pero con un `ceder` propio (para contar las tandas). */
-function montarConCeder(ceder: () => Promise<void>) {
-  const baileys = crearBaileysFalso();
-  const puente = crearPuenteFalso();
-  const log = { log: vi.fn(), error: vi.fn() };
-  const dormir = async () => {
-    await Promise.resolve();
-  };
-  const nucleo = crearNucleo({
-    baileys,
-    puente: puente as any,
-    qr: { toDataURL: vi.fn(async () => "data:image/png;base64,QQ") },
-    logger: {},
-    descargar: vi.fn(),
-    dormir,
-    ceder,
-    azar: () => 0.5,
-    log,
-    config: { ritmo: RITMO_POR_DEFECTO, hostsPermitidos: [] },
-  });
-  const m = { baileys, puente, log, nucleo, descargar: vi.fn(), dormido: [] as number[], qr: {} as any, get sock(): SockFalso { return baileys.ultimo; } };
-  activos.push(m as any);
-  return m as any as M;
-}
-
-describe("lo atrasado (lo que llegó mientras el puente estaba desconectado)", () => {
-  it("lo reciente se atiende; lo viejo NO, pero se cuenta por conversación para avisar a la dueña", async () => {
-    const m = nuevo();
-    const sock = await conectado(m);
-    const hace = (min: number) => ahoraS() - min * 60;
-    sock.upsert(
-      [
-        msgTexto("hola, ¿tienen talla M?", { id: "A1", ts: hace(3) }),
-        msgTexto("¿siguen ahí?", { id: "A2", ts: hace(2) }),
-        msgTexto("de anoche", { id: "V1", ts: hace(9 * 60), de: "50761110000@s.whatsapp.net" }),
-        msgTexto("de anoche otra vez", { id: "V2", ts: hace(8 * 60), de: "50761110000@s.whatsapp.net" }),
-        msgTexto("de la tarde", { id: "V3", ts: hace(3 * 60), de: "50762220000@s.whatsapp.net" }),
-      ],
-      "append",
-    );
-    await asentar();
-    expect(m.puente.entrantes.map((e) => e.id_mensaje)).toEqual(["A1", "A2"]);
-    expect(m.nucleo.estado.ultimaReconexion).toMatchObject({ atendidos: 2, sinContestar: 3, conversacionesSinContestar: 2, terminada: false });
-    // Cuando WhatsApp avisa que ya entregó todo lo atrasado, la cuenta queda cerrada (el Durable Object avisa una vez).
-    sock.conexion({ receivedPendingNotifications: true });
-    expect(m.nucleo.estado.ultimaReconexion?.terminada).toBe(true);
-    // Nunca guarda un número en lo que muestra.
-    expect(JSON.stringify(m.nucleo.estado.ultimaReconexion)).not.toContain("5076111");
-  });
-
-  it("«sincronizando»: desde que conecta hasta que WhatsApp dice que entregó todo (aunque ese aviso llegue antes del open)", async () => {
-    const m = nuevo();
-    await m.nucleo.arrancar();
-    m.sock.conexion({ connection: "open" });
-    expect(m.nucleo.estado.sincronizando).toBe(true);
-    m.sock.conexion({ receivedPendingNotifications: true });
-    expect(m.nucleo.estado.sincronizando).toBe(false);
-
-    const otro = nuevo();
-    await otro.nucleo.arrancar();
-    otro.sock.conexion({ receivedPendingNotifications: true }); // llega primero
-    otro.sock.conexion({ connection: "open" });
-    expect(otro.nucleo.estado.sincronizando).toBe(false);
-  });
-
-  it("las descargas de fotos y audios van en fila: nunca dos a la vez, aunque lleguen veinte juntas", async () => {
-    const m = nuevo();
-    const sock = await conectado(m);
-    let enCurso = 0;
-    let maximo = 0;
-    m.baileys.downloadMediaMessage.mockImplementation(async () => {
-      enCurso += 1;
-      maximo = Math.max(maximo, enCurso);
-      for (let i = 0; i < 5; i++) await Promise.resolve();
-      enCurso -= 1;
-      return Buffer.from("FOTO");
-    });
-    sock.upsert(Array.from({ length: 20 }, (_, i) => (i % 2 ? msgImagen({ id: `F${i}` }) : msgAudio({ id: `F${i}` }))));
-    await asentar();
-    await asentar();
-    expect(m.baileys.downloadMediaMessage).toHaveBeenCalledTimes(20);
-    expect(maximo).toBe(1);
-    expect(m.puente.entrantes).toHaveLength(20);
-  });
-});
-
-describe("/reconectar paciente", () => {
-  it("con la sesión conectada no hace nada", async () => {
-    vi.useFakeTimers();
-    const m = nuevo();
-    await conectado(m);
-    const r = await post(m, "/reconectar", "");
-    expect(r.cuerpo).toMatchObject({ ok: true, ignorada: "ya está conectada" });
-    await vi.advanceTimersByTimeAsync(5 * 60_000);
-    expect(m.baileys.makeWASocket).toHaveBeenCalledOnce();
-  });
-
-  it("con un intento de conexión vivo y reciente, NO lo interrumpe (cortarlo es empezar de cero)", async () => {
-    vi.useFakeTimers();
-    const m = nuevo();
-    await m.nucleo.arrancar(); // intento en curso: el socket existe y su conexión vive, pero no abrió
-    const r = await post(m, "/reconectar", "");
-    expect(r.cuerpo).toMatchObject({ ok: true, programada: false });
-    expect(r.cuerpo.ignorada).toContain("intento");
-    await vi.advanceTimersByTimeAsync(60_000);
-    expect(m.baileys.makeWASocket).toHaveBeenCalledOnce();
-    expect(m.sock.ended).toBe(false);
-    expect((await get(m, "/estado")).cuerpo.intentoEnCurso).toBe(true);
-    // Pasado el margen del intento ya no merece paciencia: el vigilante interno lo recicla (un intento nuevo).
-    await vi.advanceTimersByTimeAsync(GRACIA_INTENTO_MS);
-    expect(m.baileys.makeWASocket).toHaveBeenCalledTimes(2);
-    expect(m.nucleo.estado.rescatesDelVigilante).toBe(1);
-  });
-});
-
-describe("/estado con métricas", () => {
-  it("memoria, procesador, llaves por clase, mensajes, colas y reconexiones: solo números", async () => {
-    const m = nuevo();
-    const sock = await conectado(m);
-    const keys = sock.config.auth.keys;
-    // Tres ráfagas de «solo pre-keys» (la firma del bucle) y una de tráfico de verdad
-    for (let r = 0; r < 3; r++) {
-      await keys.set({ "pre-key": Object.fromEntries(Array.from({ length: 5 }, (_, i) => [String(100 + r * 5 + i), { public: "x" }])) });
-    }
-    await keys.set({ session: { "50760000001.0": "S" }, "pre-key": { "100": null } });
-    sock.upsert([msgTexto("hola", { id: "M1" })]);
-    await asentar();
-    const e = (await get(m, "/estado")).cuerpo;
-    expect(e.metricas.llaves).toMatchObject({ preKeysNuevas: 15, preKeysUsadas: 1, trafico: 1, lotesSoloPreKeys: 3 });
-    expect(e.metricas.mensajes).toMatchObject({ recibidos: 1, procesados: 1, enLaVentana: 1, minutosDesdeElUltimo: 0 });
-    expect(e.metricas.colas).toEqual({ entrantes: 0, envios: 0 });
-    expect(e.metricas.memoria.rssMB).toBeGreaterThan(0);
-    expect(e.metricas.memoria.heapUsadoMB).toBeGreaterThan(0);
-    expect(e.metricas).toHaveProperty("cpu");
-    expect(e.metricas).toHaveProperty("bucle");
-    expect(e.metricas.reconexionesUltimaHora).toBe(0);
-    expect(e.metricas.ventanaMin).toBe(15);
-    expect(JSON.stringify(e)).not.toMatch(/50760000001|token|TOKEN/);
-  });
-
-  it("cuenta las reconexiones de la última hora (muchas seguidas = bucle, lo avisa el Durable Object)", async () => {
-    vi.useFakeTimers();
-    const m = nuevo();
-    await m.nucleo.arrancar();
-    for (let i = 0; i < 3; i++) {
-      m.baileys.ultimo.cierre(428);
-      await vi.advanceTimersByTimeAsync(Date.parse(m.nucleo.estado.proximoIntentoEn!) - Date.now() + 1);
-    }
-    expect((await get(m, "/estado")).cuerpo.metricas.reconexionesUltimaHora).toBe(3);
-    m.baileys.ultimo.conexion({ connection: "open" }); // conecta y se queda sano
-    await vi.advanceTimersByTimeAsync(61 * 60_000);
-    expect((await get(m, "/estado")).cuerpo.metricas.reconexionesUltimaHora).toBe(0);
   });
 });

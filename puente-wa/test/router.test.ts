@@ -7,7 +7,7 @@ import { construirWebhook } from "../contenedor/lib/contrato.mjs";
 // Valores de PRUEBA: no son ningún secreto real.
 const TOKEN = "token-de-prueba-0123456789-abcdefghij";
 const CLAVE = "clave-de-prueba-para-la-sesion-0123456789";
-const BASE = "https://dcasa-puente-wa.test";
+const BASE = "https://tommalo-puente-wa.test";
 
 function stubFalso(sobre: Partial<Record<keyof PuenteStub, any>> = {}) {
   const f = (v: unknown) => vi.fn(async () => v);
@@ -18,7 +18,13 @@ function stubFalso(sobre: Partial<Record<keyof PuenteStub, any>> = {}) {
     kvDel: f({ ok: true }),
     kvLote: f({ ok: true, leidas: 0, escritas: 0, borradas: 0, valores: {} }),
     enviadosRecientes: f([]),
+    borrarSesion: f({ ok: true, borradas: 4, copia: "2026-10-09T03-17-00Z" }),
+    presencia: f({ status: 200, cuerpo: { ok: true, mostrado: true } }),
     marcarEntrante: f(undefined),
+    apartados: f([{ id: 4, llego_hace_min: 30, apartado_hace_min: 12, intentos: 5, vencido: false }]),
+    reintentarApartados: f({ devueltos: 1, vencidos: 0, sin_lugar: 0, quedan_apartados: 0, pendientes: 1, mensaje: "1 mensaje(s) volvieron a la fila." }),
+    anotarIlegibles: f({ ok: true }),
+    anotarEntregado: f(undefined),
     encolarPendiente: f(7),
     estadoPublico: f({ ok: true, estado: "conectado", conectado: true }),
     qr: f({ status: 200, cuerpo: { qr: "data:image/png;base64,QQQ" } }),
@@ -30,8 +36,8 @@ function stubFalso(sobre: Partial<Record<keyof PuenteStub, any>> = {}) {
     listarCopias: f([{ copia: "c1", creada: "x", filas: 3 }]),
     exportarCopia: f({ version: 1, copia: "c1", creada: "x", filas: [] }),
     restaurar: f({ status: 200, cuerpo: { ok: true } }),
-    podar: f({ borradas: 1, conservadas: 1000 }),
-    deshacerPoda: f({ restauradas: 1, podadaEn: "2026-11-24T19:00:00.000Z" }),
+    podar: f({ borradas: 1, conservadas: 1000, respaldo: { llaves: 1, ultimaPodaEn: "2026-12-10T12:00:00.000Z" } }),
+    deshacerPoda: f({ restauradas: 1, podadaEn: "2026-12-10T12:00:00.000Z" }),
     recifrar: f({ revisadas: 2, recifradas: 2 }),
     ...sobre,
   };
@@ -119,6 +125,8 @@ describe("autenticación de /api/* (WA_TOKEN, en tiempo constante)", () => {
     ["POST", "/api/podar"],
     ["POST", "/api/podar/deshacer"],
     ["POST", "/api/recifrar"],
+    ["GET", "/api/apartados"],
+    ["POST", "/api/apartados/reintentar"],
   ];
 
   it.each(rutas)("%s %s sin token → 401, y nada llega al Durable Object", async (metodo, ruta) => {
@@ -126,6 +134,20 @@ describe("autenticación de /api/* (WA_TOKEN, en tiempo constante)", () => {
     const r = await api(envBase(), stub, ruta, { method: metodo, token: null });
     expect(r.status).toBe(401);
     for (const fn of Object.values(stub)) expect(fn).not.toHaveBeenCalled();
+  });
+
+  it("apartados: verlos (sin el mensaje) y reintentarlos a mano, cada uno con su método", async () => {
+    const stub = stubFalso();
+    const lista = await cuerpo(await api(envBase(), stub, "/api/apartados"));
+    expect(lista).toEqual({ ok: true, total: 1, apartados: [{ id: 4, llego_hace_min: 30, apartado_hace_min: 12, intentos: 5, vencido: false }] });
+    const r = await api(envBase(), stub, "/api/apartados/reintentar", { method: "POST" });
+    expect(r.status).toBe(200);
+    expect(await cuerpo(r)).toMatchObject({ ok: true, devueltos: 1, quedan_apartados: 0, pendientes: 1 });
+    expect(stub.reintentarApartados).toHaveBeenCalledTimes(1);
+    // Un GET no reintenta nada, ni un POST lista.
+    expect((await api(envBase(), stub, "/api/apartados/reintentar")).status).toBe(404);
+    expect((await api(envBase(), stub, "/api/apartados", { method: "POST" })).status).toBe(404);
+    expect(stub.reintentarApartados).toHaveBeenCalledTimes(1);
   });
 
   it("token equivocado → 401, y la respuesta no revela nada del esperado", async () => {
@@ -217,6 +239,15 @@ describe("/api/*: lo que ve Juan", () => {
     expect(r.headers.get("retry-after")).toBe(esperado);
   });
 
+  it("POST /api/presencia: «escribiendo…» pasa al Durable Object tal cual; sin token, 401", async () => {
+    const stub = stubFalso();
+    const r = await api(envBase(), stub, "/api/presencia", { method: "POST", body: JSON.stringify({ para: "50760000001" }) });
+    expect(r.status).toBe(200);
+    expect(await cuerpo(r)).toEqual({ ok: true, mostrado: true });
+    expect(stub.presencia).toHaveBeenCalledWith(JSON.stringify({ para: "50760000001" }));
+    expect((await api(envBase(), stubFalso(), "/api/presencia", { method: "POST", body: "{}", token: null })).status).toBe(401);
+  });
+
   it("desvincular y reiniciar", async () => {
     const stub = stubFalso();
     expect((await api(envBase(), stub, "/api/desvincular", { method: "POST" })).status).toBe(200);
@@ -274,9 +305,11 @@ describe("/api/*: lo que ve Juan", () => {
 
   it("podar y recifrar", async () => {
     const stub = stubFalso();
-    expect(await cuerpo(await api(envBase(), stub, "/api/podar", { method: "POST" }))).toMatchObject({ borradas: 1 });
+    expect(await cuerpo(await api(envBase(), stub, "/api/podar", { method: "POST" }))).toMatchObject({ borradas: 1, respaldo: { llaves: 1 } });
     expect(await cuerpo(await api(envBase(), stub, "/api/podar/deshacer", { method: "POST" }))).toMatchObject({ ok: true, restauradas: 1 });
     expect(await cuerpo(await api(envBase(), stub, "/api/recifrar", { method: "POST" }))).toMatchObject({ recifradas: 2 });
+    // «deshacer» es solo POST
+    expect((await api(envBase(), stub, "/api/podar/deshacer")).status).toBe(404);
   });
 });
 
@@ -343,9 +376,51 @@ describe("/puente/*: lo que llama el contenedor", () => {
     expect((await puente(env, stub, "/puente/kv-lote", { method: "POST", body: "no json" })).status).toBe(400);
   });
 
+  it("DELETE /puente/sesion: borra la sesión entera, con la época; un escritor obsoleto recibe 409", async () => {
+    const stub = stubFalso();
+    const r = await puente(envBase(), stub, "/puente/sesion", { method: "DELETE", epoca: "3" });
+    expect(r.status).toBe(200);
+    expect(await cuerpo(r)).toMatchObject({ ok: true, borradas: 4 });
+    expect(stub.borrarSesion).toHaveBeenCalledWith("3");
+
+    const viejo = stubFalso({ borrarSesion: vi.fn(async () => ({ ok: false, status: 409, error: "Escritor obsoleto" })) });
+    expect((await puente(envBase(), viejo, "/puente/sesion", { method: "DELETE", epoca: "2" })).status).toBe(409);
+    // Con el WA_TOKEN (el de Juan) NO se puede borrar la sesión por esta ruta.
+    expect((await pedir(envBase(), stubFalso(), "/puente/sesion", { method: "DELETE" })).status).toBe(401);
+  });
+
   it("enviados recientes", async () => {
     const stub = stubFalso({ enviadosRecientes: vi.fn(async () => [{ id: "A", ts: 1 }]) });
     expect(await cuerpo(await puente(envBase(), stub, "/puente/enviados"))).toEqual({ ids: [{ id: "A", ts: 1 }] });
+  });
+
+  describe("ilegibles: el contenedor cuenta lo que no pudo abrir", () => {
+    it("pasa la cuenta y la época al Durable Object", async () => {
+      const stub = stubFalso();
+      const r = await puente(envBase(), stub, "/puente/ilegibles", { method: "POST", body: JSON.stringify({ n: 3 }), epoca: "7" });
+      expect(r.status).toBe(200);
+      expect(stub.anotarIlegibles).toHaveBeenCalledWith(3, "7");
+    });
+    it("una cuenta inválida es 400 (y no se anota)", async () => {
+      const stub = stubFalso();
+      for (const n of [0, -1, 1.5, 1001, "3", null]) {
+        const r = await puente(envBase(), stub, "/puente/ilegibles", { method: "POST", body: JSON.stringify({ n }) });
+        expect(r.status, String(n)).toBe(400);
+      }
+      expect((await puente(envBase(), stub, "/puente/ilegibles", { method: "POST", body: "no es json" })).status).toBe(400);
+      expect(stub.anotarIlegibles).not.toHaveBeenCalled();
+    });
+    it("de un contenedor que ya no es el vigente: 409", async () => {
+      const stub = stubFalso({ anotarIlegibles: vi.fn(async () => ({ ok: false, status: 409, error: "Escritor obsoleto" })) });
+      const r = await puente(envBase(), stub, "/puente/ilegibles", { method: "POST", body: JSON.stringify({ n: 1 }) });
+      expect(r.status).toBe(409);
+    });
+    it("sin el token del contenedor no se acepta", async () => {
+      const stub = stubFalso();
+      const r = await pedir(envBase(), stub, "/puente/ilegibles", { method: "POST", body: JSON.stringify({ n: 1 }), token: null });
+      expect(r.status).toBe(401);
+      expect(stub.anotarIlegibles).not.toHaveBeenCalled();
+    });
   });
 
   describe("entrante: del contenedor hacia el Worker juan", () => {
@@ -364,12 +439,26 @@ describe("/puente/*: lo que llama el contenedor", () => {
       expect(enviada.headers.get("x-wa-token")).toBe(TOKEN);
       expect(await enviada.text()).toBe(c);
       expect(stub.marcarEntrante).toHaveBeenCalledWith("50760000001");
+      expect(stub.anotarEntregado).toHaveBeenCalledOnce(); // la mitad «sí le llegó» del detector de sordera
     });
 
-    it("lo que escribe la vendedora (propio:true) NO marca al cliente", async () => {
+    it("lo que escribe la vendedora (propio:true) NO marca al cliente ni cuenta como entregado de cliente", async () => {
       const stub = stubFalso();
       await puente(envBase(), stub, "/puente/entrante", { method: "POST", body: mensaje({ propio: true, nombre: null }) });
       expect(stub.marcarEntrante).not.toHaveBeenCalled();
+      expect(stub.anotarEntregado).not.toHaveBeenCalled();
+    });
+
+    it("si contar lo entregado falla, la entrega a Juan sale igual (contar es una ayuda)", async () => {
+      const stub = stubFalso({ anotarEntregado: vi.fn(async () => { throw new Error("sql roto"); }) });
+      const r = await puente(envBase(), stub, "/puente/entrante", { method: "POST", body: mensaje() });
+      expect(r.status).toBe(200);
+    });
+
+    it("si Juan no recibe el mensaje, no cuenta como entregado", async () => {
+      const stub = stubFalso();
+      await puente(envBase({ JUAN: juanQue(500) }), stub, "/puente/entrante", { method: "POST", body: mensaje() });
+      expect(stub.anotarEntregado).not.toHaveBeenCalled();
     });
 
     it("si Juan no está disponible, el mensaje NO se pierde: se guarda y se responde 202", async () => {
@@ -420,11 +509,11 @@ describe("prepararPendiente: una fila de SQLite admite 2 MB", () => {
   });
 
   it("el punto de entrega NUNCA se guarda en la cola: sale como ubicacion_omitida y Juan la pide otra vez", () => {
-    const payload = { id_mensaje: "A", de: "507", tipo: "texto", texto: "(la clienta compartió su ubicación de entrega)", ts: "x", propio: false, ubicacion: { lat: 9.0012345, lon: -79.5123456, nombre: "Casa" } };
+    const payload = { id_mensaje: "A", de: "507", tipo: "texto", texto: "(el cliente compartió su ubicación de entrega)", ts: "x", propio: false, ubicacion: { lat: 9.0012345, lon: -79.5123456, nombre: "Casa" } };
     const guardado = prepararPendiente(JSON.stringify(payload), payload);
     expect(guardado).not.toContain("9.0012345");
     expect(guardado).not.toContain("-79.5123456");
-    expect(JSON.parse(guardado)).toEqual({ id_mensaje: "A", de: "507", tipo: "texto", texto: "(la clienta compartió su ubicación de entrega)", ts: "x", propio: false, ubicacion_omitida: true });
+    expect(JSON.parse(guardado)).toEqual({ id_mensaje: "A", de: "507", tipo: "texto", texto: "(el cliente compartió su ubicación de entrega)", ts: "x", propio: false, ubicacion_omitida: true });
   });
 
   it("un archivo enorme se guarda sin el archivo, diciendo que lo hubo", () => {

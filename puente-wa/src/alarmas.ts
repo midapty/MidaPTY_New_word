@@ -1,19 +1,16 @@
 // Las alarmas que avisan ANTES de que alguien note que WhatsApp no contesta.
 //
-// Nacen de la caída del CRM de origen (24-nov-2026): el puente pasó 14 horas en bucle y nadie
-// lo supo hasta la mañana. Las tres señales que la habrían delatado temprano:
+// Nacen de la caída de otra instalación de este puente (24-nov-2026): pasó 14 horas en bucle y nadie lo supo hasta la
+// mañana. Las tres señales que la habrían delatado temprano:
 //
-//   solo_prekeys  la sesión solo repone pre-keys (de 5 en 5) y no procesa NINGÚN mensaje: la firma
-//                 exacta de esa caída. Se ve en lo que escribe la sesión, sin abrir el contenedor.
-//   sin_mensajes  en horario de atención, pasan X minutos sin que entre un solo mensaje de clienta:
-//                 la falla muda (dice «conectado» pero no recibe nada).
+//   solo_prekeys  la sesión solo repone pre-keys (de 5 en 5) y no procesa NINGÚN mensaje: la firma exacta de esa caída. Se
+//                 ve en lo que escribe la sesión, sin abrir el contenedor.
+//   sin_mensajes  en horario de atención, pasan X minutos sin que entre un solo mensaje de un cliente: la falla muda (dice
+//                 «conectado» pero no recibe nada). APAGADA de fábrica en Tommalo (ver ALARMAS_POR_DEFECTO).
 //   bucle         el contenedor arranca una y otra vez, o reconecta sin parar: algo lo tumba.
 //
-// Además, un aviso de una sola vez: al volver de una caída, cuántas conversaciones quedaron con
-// mensajes atrasados que el asistente NO contesta solo (para que la dueña las conteste a mano).
-//
-// Funciones puras: dicen QUÉ avisar y cómo queda el estado; quien llama envía (por Telegram, el
-// canal que ya usa el puente) y guarda. Los textos nunca llevan números de teléfono, QR ni claves.
+// Funciones puras: dicen QUÉ avisar y cómo queda el estado; quien llama envía (por Telegram, el canal que ya usa el puente) y
+// guarda. Los textos nunca llevan números de teléfono, QR ni claves.
 
 import type { ResumenActividad } from "./almacen";
 
@@ -34,7 +31,7 @@ export interface ConfigAlarmas {
   soloPreKeysMinutos: number;
   /** Cuántas ráfagas de solo pre-keys dentro de la ventana hacen falta para avisar. */
   rafagasSoloPreKeys: number;
-  /** Minutos sin un mensaje de clienta, en horario, para avisar. 0 = apagada. */
+  /** Minutos sin un mensaje de un cliente, en horario, para avisar. 0 = apagada. */
   sinMensajesMinutos: number;
   /** El horario de atención; null = la alarma «sin mensajes» no se evalúa. */
   horario: Horario | null;
@@ -47,20 +44,22 @@ export interface ConfigAlarmas {
 }
 
 /**
- * Valores por defecto. Ninguno es una cifra de dinero: son umbrales de operación que se cambian
- * desde `wrangler.jsonc` (vars) sin tocar código.
+ * Valores por defecto. Ninguno es una cifra de dinero: son umbrales de operación que se cambian desde `wrangler.jsonc` (vars)
+ * sin tocar código.
  *
- *  · 15 min y 3 ráfagas: en el bucle del 24-nov el puente reponía pre-keys cada 1 a 5 minutos;
- *    un arranque sano repone UNA vez y enseguida escribe sesiones (tráfico).
- *  · 60 min sin mensajes en horario: el CRM de origen recibe entre 1.200 y 1.800 mensajes por
- *    semana; una hora entera en silencio en horario de atención no es normal.
- *  · 4 arranques o 6 reconexiones en una hora: con la paciencia nueva, un arranque sano no se
- *    repite más de una o dos veces por hora.
+ *  · 15 min y 3 ráfagas: en el bucle del 24-nov el puente reponía pre-keys cada 1 a 5 minutos; un arranque sano repone UNA
+ *    vez y enseguida escribe sesiones (tráfico).
+ *  · «Sin mensajes» viene APAGADA (0). Si el número del QR es solo de seguimiento (le escriben únicamente los clientes que
+ *    contestan un primer mensaje), horas enteras sin un mensaje son lo normal y la alarma avisaría todos los días. Si este
+ *    número es un canal de entrada, se enciende con `ALERTA_SIN_MENSAJES_MINUTOS` (y su horario, `HORARIO_*`) sin tocar
+ *    código. PENDIENTE: Tommalo aún no decidió para qué usará el número (docs/PENDIENTES_DEL_CLIENTE.md).
+ *  · 4 arranques o 6 reconexiones en una hora: con la paciencia nueva, un arranque sano no se repite más de una o dos veces
+ *    por hora.
  */
 export const ALARMAS_POR_DEFECTO: Omit<ConfigAlarmas, "horario" | "reavisoMinutos"> = {
   soloPreKeysMinutos: 15,
   rafagasSoloPreKeys: 3,
-  sinMensajesMinutos: 60,
+  sinMensajesMinutos: 0,
   bucleArranquesHora: 4,
   bucleReconexionesHora: 6,
 };
@@ -169,7 +168,7 @@ export interface Senales {
   caidaAvisada: boolean;
   /** Lo que escribió la sesión dentro de la ventana de «solo pre-keys». */
   ventana: Pick<ResumenActividad, "lotesSoloPreKeys" | "preKeysNuevas" | "preKeysUsadas" | "trafico" | "entrantes">;
-  /** Cuándo escribió la última clienta (ms), o null. */
+  /** Cuándo escribió el último cliente (ms), o null. */
   ultimoEntranteEn: number | null;
   /** Arranques del contenedor en la última hora. */
   arranquesUltimaHora: number;
@@ -182,13 +181,13 @@ export interface Senales {
 }
 
 export interface Aviso {
-  tipo: TipoAlarma | "atrasados";
+  tipo: TipoAlarma;
   /** `recuperado` = el aviso que dice que la situación terminó. */
   recuperado: boolean;
   texto: string;
 }
 
-const CANAL = "WhatsApp por QR (el puente)";
+const CANAL = "WhatsApp por QR (el puente de Tommalo)";
 
 function condiciones(s: Senales, ahora: number, cfg: ConfigAlarmas): Record<TipoAlarma, { se_cumple: boolean; minutos?: number }> {
   const v = s.ventana;
@@ -219,14 +218,14 @@ function textoDeAviso(tipo: TipoAlarma, s: Senales, cfg: ConfigAlarmas, extra: {
   if (tipo === "solo_prekeys") {
     return (
       `${prefijo}${CANAL} lleva ${cfg.soloPreKeysMinutos} min solo reponiendo llaves de seguridad (pre-keys) sin procesar ` +
-      "ningún mensaje. Es la señal de que está atascado en bucle, como en la caída del 24 de noviembre. El sistema no lo " +
-      "reinicia a la carrera. Si sigue así, la salida es limpiar las pre-keys viejas (se hace sola a los 30 min si hay " +
-      "demasiadas, y deja respaldo). Detalle: docs/JUAN_PUENTE.md («Si WhatsApp se atasca»)."
+      "ningún mensaje. Es la firma de un bucle: intenta conectar una y otra vez sin avanzar. El sistema no lo reinicia a la " +
+      "carrera. Si sigue así, la salida es limpiar las pre-keys viejas (se hace sola a los 30 min si hay demasiadas, y deja " +
+      "respaldo). Detalle: docs/JUAN_PUENTE.md («Si WhatsApp se atasca»)."
     );
   }
   if (tipo === "sin_mensajes") {
     return (
-      `${prefijo}No entra ningún mensaje de clientas por ${CANAL} desde hace ${extra.minutos} min, en horario de atención. ` +
+      `${prefijo}No entra ningún mensaje de clientes por ${CANAL} desde hace ${extra.minutos} min, en horario de atención. ` +
       "Puede ser un rato tranquilo o que el puente dejó de recibir sin darse cuenta. Para salir de la duda, escríbele al " +
       "número desde otro teléfono: el asistente tiene que contestar."
     );
@@ -245,7 +244,7 @@ function textoDeAviso(tipo: TipoAlarma, s: Senales, cfg: ConfigAlarmas, extra: {
 
 function textoDeRecuperado(tipo: TipoAlarma): string {
   if (tipo === "solo_prekeys") return `${CANAL} volvió a procesar mensajes: ya no está solo reponiendo pre-keys.`;
-  if (tipo === "sin_mensajes") return `Volvieron a entrar mensajes de clientas por ${CANAL}.`;
+  if (tipo === "sin_mensajes") return `Volvieron a entrar mensajes de clientes por ${CANAL}.`;
   return `${CANAL} ya no se está reiniciando en bucle (lleva una hora estable).`;
 }
 
@@ -279,36 +278,4 @@ export function evaluarAlarmas(s: Senales, previo: EstadoAlarmas, ahora: number,
     estado[tipo] = { activo: false, desde: null, ultimoAvisoEn: null };
   }
   return { avisos, estado };
-}
-
-/** Lo que el contenedor cuenta de la última reconexión (ver `ultimaReconexion` en nucleo.mjs). */
-export interface ReconexionDelContenedor {
-  id: string;
-  terminada: boolean;
-  atendidos: number;
-  sinContestar: number;
-  conversacionesSinContestar: number;
-}
-
-/**
- * El aviso de UNA vez por reconexión: cuántas conversaciones quedaron con mensajes atrasados viejos
- * que el asistente no contesta solo. Solo cuando WhatsApp terminó de entregar lo atrasado (si no, el
- * número todavía sube) y solo si hay alguna.
- */
-export function avisoDeAtrasados(r: Partial<ReconexionDelContenedor> | null | undefined, yaAvisadoDe: string | null, vigenteMin: number): Aviso | null {
-  if (!r || typeof r.id !== "string" || r.terminada !== true) return null;
-  if (r.id === yaAvisadoDe) return null;
-  const conversaciones = Number(r.conversacionesSinContestar ?? 0);
-  if (!(conversaciones > 0)) return null;
-  const mensajes = Number(r.sinContestar ?? conversaciones);
-  const atendidos = Number(r.atendidos ?? 0);
-  return {
-    tipo: "atrasados",
-    recuperado: false,
-    texto:
-      `Al volver la conexión de ${CANAL} llegaron ${mensajes} mensajes atrasados de ${conversaciones} ` +
-      `${conversaciones === 1 ? "conversación" : "conversaciones"} que el asistente NO contesta solo (llevaban más de ` +
-      `${vigenteMin} min esperando). Revísalos y contéstalos desde el teléfono.` +
-      (atendidos > 0 ? ` Los ${atendidos} más recientes sí los atendió el asistente.` : ""),
-  };
 }

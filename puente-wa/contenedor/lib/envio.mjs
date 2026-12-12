@@ -24,21 +24,60 @@ import { esperaEntreBurbujas, pausaMedio, pausaPensar, tiempoEscribiendo } from 
  *   azar: () => number,
  *   ultimoEntrante?: { key: any } | null,
  *   alEnviar?: (id: string, contenido: any) => void,
+ *   plazos?: { textoMs: number, medioMs: number },
+ *   fallosDeLlaves?: () => number,
  * }} Peticion
+ *
+ * `fallosDeLlaves`: cuántos lotes de llaves no se pudieron guardar hasta ahora (lib/auth-remoto.mjs). Sirve para el envío
+ * DUDOSO (2026-12-10): Baileys cifra, manda el mensaje a WhatsApp y recién DESPUÉS guarda las llaves que usó (todo dentro de
+ * una «transacción» de su almacén). Si lo que falla es ese guardado, `sendMessage` lanza con el mensaje ya entregado. Decir
+ * «falló» ahí hace que quien llama lo reintente y el cliente lo reciba dos, tres, seis veces.
  */
+
+/** Un envío que no terminó dentro de su plazo. */
+class EnvioColgado extends Error {
+  /** @param {number} ms */
+  constructor(ms) {
+    super(`el mensaje no salió en ${Math.round(ms / 1000)} s (la conexión con WhatsApp no responde)`);
+    this.name = "EnvioColgado";
+  }
+}
+
+/**
+ * `sendMessage` con tope. Baileys puede quedarse esperando sin fin (una consulta de dispositivos, la subida
+ * de un archivo) cuando el socket está enfermo; sin tope, esa petición colgaba la fila entera de envíos y a
+ * quien la esperaba (Juan y, detrás, Odoo).
+ * @template T
+ * @param {Promise<T>} promesa @param {number | undefined} ms
+ * @returns {Promise<T>}
+ */
+function conTope(promesa, ms) {
+  if (!ms || ms <= 0) return promesa;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let reloj;
+  const tope = new Promise((_, rechazar) => {
+    reloj = setTimeout(() => rechazar(new EnvioColgado(ms)), ms);
+  });
+  return /** @type {Promise<T>} */ (Promise.race([promesa, tope]).finally(() => clearTimeout(reloj)));
+}
 
 /**
  * Manda todo, en orden. Si algo falla a mitad, devuelve lo que SÍ salió (ids)
- * para que quien llama no repita lo ya enviado.
+ * para que quien llama no repita lo ya enviado. Y si el que falló probablemente
+ * salió igual (falló el guardado de sus llaves, no el envío), lo dice en `dudoso`
+ * (su id): ése NO se debe reintentar.
  *
  * @param {Peticion} p
- * @returns {Promise<{ ok: boolean, ids: string[], enviados: { chunks: number, medios: number }, error?: string }>}
+ * @returns {Promise<{ ok: boolean, ids: string[], enviados: { chunks: number, medios: number }, error?: string, colgado?: boolean, dudoso?: string }>}
  */
 export async function enviarSecuencia(p) {
   const { sock, jid, ritmo, dormir, azar } = p;
   /** @type {string[]} */
   const ids = [];
   const enviados = { chunks: 0, medios: 0 };
+  /** El id del mensaje que se está entregando a Baileys ahora mismo, y cuántos lotes de llaves habían fallado antes. */
+  let enVuelo = /** @type {string | null} */ (null);
+  let fallosAntes = 0;
 
   /** @type {({ clase: "texto", texto: string } | { clase: "medio", medio: MedioListo })[]} */
   const items = [
@@ -92,7 +131,10 @@ export async function enviarSecuencia(p) {
       // este mensaje de una respuesta escrita por una persona desde el teléfono.
       const messageId = p.generarId(sock.user?.id);
       p.registro.anotar(messageId);
-      await sock.sendMessage(jid, contenido, { messageId });
+      enVuelo = messageId;
+      fallosAntes = p.fallosDeLlaves?.() ?? 0;
+      await conTope(sock.sendMessage(jid, contenido, { messageId }), item.clase === "texto" ? p.plazos?.textoMs : p.plazos?.medioMs);
+      enVuelo = null;
       ids.push(messageId);
       if (item.clase === "texto") enviados.chunks += 1;
       else enviados.medios += 1;
@@ -100,6 +142,15 @@ export async function enviarSecuencia(p) {
     }
     return { ok: true, ids, enviados };
   } catch (e) {
-    return { ok: false, ids, enviados, error: e instanceof Error ? e.message : String(e) };
+    // Falló el guardado de llaves mientras salía este mensaje: WhatsApp ya lo tiene, casi seguro.
+    const dudoso = enVuelo !== null && (p.fallosDeLlaves?.() ?? 0) > fallosAntes ? enVuelo : null;
+    return {
+      ok: false,
+      ids,
+      enviados,
+      error: e instanceof Error ? e.message : String(e),
+      ...(e instanceof EnvioColgado ? { colgado: true } : {}),
+      ...(dudoso ? { dudoso } : {}),
+    };
   }
 }

@@ -1,7 +1,7 @@
 """La página del repartidor externo (``/repartidor/<secreto>``): SUS entregas y lo mínimo del cliente.
 
 Solo lo que necesita para llegar y cobrar: pedido, nombre de pila, teléfono, zona y dirección, cómo reconocer el sitio,
-cuánto cobrar y la página del motorizado de esa entrega (``/entrega/<secreto>``: ruta en Waze o Google Maps). Nunca
+cuánto cobrar y la página del chofer de esa entrega (``/entrega/<secreto>``: ruta en Waze o Google Maps). Nunca
 productos, precios, costos, el precio para revendedores ni entregas de otro transportista.
 """
 from odoo import api, models
@@ -33,7 +33,7 @@ class Transportista(models.Model):
             enlace = Entrega._de_la_venta(entrega.sale_id, crear=False)
             if enlace and not enlace._abierta():
                 enlace = Entrega.browse()
-            datos = enlace._para_el_motorizado() if enlace else {}
+            datos = enlace._para_el_chofer() if enlace else {}
             lista.append({
                 'pedido': entrega.sale_id.name,
                 'nombre': datos.get('nombre', ''),

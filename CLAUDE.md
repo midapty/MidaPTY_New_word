@@ -63,6 +63,7 @@ Mientras tanto la base usa una paleta neutra provisional (grises) y una «T» co
    `website_data.xml`): cambiar la marca es cambiar esos valores.
 3. Sistema plano, accesible (contraste AA), tipografías autoalojadas (sin Google Fonts).
 4. Tuteo, voz cercana; nada de «remate» ni «¡¡CORRE!!».
+5. CTA principal de compra: **«Agregar al carrito»** y luego **«Ir a pagar»**. WhatsApp (el número se configura en el sitio) vive en el pie de página y en el asistente, no en cada pantalla.
 
 ## Programa de puntos Socios (`dcasa_socios`)
 

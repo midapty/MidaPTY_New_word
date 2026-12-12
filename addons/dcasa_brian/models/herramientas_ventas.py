@@ -164,6 +164,10 @@ class BrianHerramientasVentas(models.AbstractModel):
                 'itbms': c.moneda(actual['itbms']),
                 'total_con_itbms': c.moneda(actual['total']),
             }
+            # El envío aparte (la dueña, 2026-12-10): lo que se cobró por envío se le debe al chofer, no es venta.
+            if actual.get('envios'):
+                respuesta['ventas_de_hoy']['productos_sin_itbms'] = c.moneda(actual['productos'])
+                respuesta['ventas_de_hoy']['envios_sin_itbms'] = c.moneda(actual['envios'])
             if panel['base'] == BASE_FACTURADO:
                 respuesta['ventas_de_hoy']['de_un_pedido'] = self._b_de_un_pedido(actual)
             if actual.get('notas'):
@@ -421,8 +425,9 @@ class BrianHerramientasVentas(models.AbstractModel):
             'estado': {'type': 'string', 'enum': ['cotizacion', 'confirmada', 'cancelada', 'todas'],
                        'description': 'Filtrar por estado. Por defecto «todas».'},
             'periodo': c.PARAM_PERIODO,
-            'origen': {'type': 'string', 'enum': ['chatbot', 'web', 'vendedora'],
-                       'description': 'Opcional: chatbot (la armó Juan), web (tienda en línea) o vendedora.'},
+            'origen': {'type': 'string', 'enum': ['chatbot', 'web', 'zona', 'vendedora'],
+                       'description': 'Opcional: chatbot (la armó Juan), web (tienda en línea), zona (la armó el '
+                                      'agente de la Zona de Ataque) o vendedora.'},
             'limite': c.PARAM_LIMITE,
         },
         nivel='lectura', categoria='ventas', grupos=VENDEDOR,
@@ -436,8 +441,8 @@ class BrianHerramientasVentas(models.AbstractModel):
                 raise BrianError('Estado desconocido. Usa cotizacion, confirmada, cancelada o todas.')
             dominio.append(('state', 'in', ESTADOS[estado]))
         if origen:
-            if origen not in ('chatbot', 'web', 'vendedora'):
-                raise BrianError('Origen desconocido. Usa chatbot, web o vendedora.')
+            if origen not in ('chatbot', 'web', 'zona', 'vendedora'):
+                raise BrianError('Origen desconocido. Usa chatbot, web, zona o vendedora.')
             dominio.append(('dcasa_origen', '=', origen))
         if texto:
             dominio += ['|', ('name', 'ilike', texto), ('partner_id', 'ilike', texto)]

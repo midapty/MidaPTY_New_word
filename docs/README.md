@@ -25,12 +25,12 @@ historia de la plantilla**. Lo propio de Tommalo está en los primeros tres.
 
 ## Por tema
 
-- **Ventas y bodega:** [CATALOGO.md](CATALOGO.md) · [BARRAS.md](BARRAS.md) · [EXISTENCIAS.md](EXISTENCIAS.md) · [ENVIOS.md](ENVIOS.md) · [UBICACION.md](UBICACION.md) · [ROTACION.md](ROTACION.md) · [MOVIMIENTO.md](MOVIMIENTO.md)
-- **Clientes y programas:** [CONTACTOS.md](CONTACTOS.md) · [SOCIOS.md](SOCIOS.md) · [VENDEDORES.md](VENDEDORES.md) · [COMISION_WEB.md](COMISION_WEB.md)
+- **Ventas y bodega:** [CATALOGO.md](CATALOGO.md) · [BARRAS.md](BARRAS.md) · [EXISTENCIAS.md](EXISTENCIAS.md) · [ENVIOS.md](ENVIOS.md) · [UBICACION.md](UBICACION.md) · [CHOFERES.md](CHOFERES.md) · [ROTACION.md](ROTACION.md) · [MOVIMIENTO.md](MOVIMIENTO.md)
+- **Clientes y programas:** [CONTACTOS.md](CONTACTOS.md) · [SOCIOS.md](SOCIOS.md) · [VENDEDORES.md](VENDEDORES.md) · [COMISION_WEB.md](COMISION_WEB.md) · [ZONA_DE_ATAQUE.md](ZONA_DE_ATAQUE.md)
 - **Asistentes:** [BRIAN.md](BRIAN.md) · [BRIAN_TIENDA.md](BRIAN_TIENDA.md) · [JUAN.md](JUAN.md) · [JUAN_ODOO.md](JUAN_ODOO.md) · [JUAN_CANALES.md](JUAN_CANALES.md) · [JUAN_PUENTE.md](JUAN_PUENTE.md) · [SOFIA.md](SOFIA.md) · [CAMILA.md](CAMILA.md) · [GUIA.md](GUIA.md)
 - **Pagos y correo:** [TILOPAY.md](TILOPAY.md) · [YAPPY.md](YAPPY.md) · [CORREO.md](CORREO.md) · [META_CATALOGO.md](META_CATALOGO.md) · [META_EVENTOS.md](META_EVENTOS.md)
 - **Contabilidad y personal:** [CONTABILIDAD.md](CONTABILIDAD.md) · [DECISIONES_CONTABLES.md](DECISIONES_CONTABLES.md) · [CONSOLIDACION.md](CONSOLIDACION.md) · [NOMINA.md](NOMINA.md) · [FACTURA_ELECTRONICA.md](FACTURA_ELECTRONICA.md) · [EQUIPO.md](EQUIPO.md) · [MIGRACION.md](MIGRACION.md)
-- **Interfaz:** [MARKETING.md](MARKETING.md) · [COLOR_CANTIDAD_CARRITO.md](COLOR_CANTIDAD_CARRITO.md)
+- **Interfaz:** [MARKETING.md](MARKETING.md) · [COLOR_CANTIDAD_CARRITO.md](COLOR_CANTIDAD_CARRITO.md) · [PREVISUALIZAR_CUARTO.md](PREVISUALIZAR_CUARTO.md) · [ANALITICA.md](ANALITICA.md)
 
 ## Cómo se mantiene
 

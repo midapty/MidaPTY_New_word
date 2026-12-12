@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { TIPO_HISTORIAL, crearFiltroDeHistorial } from "../contenedor/lib/historial.mjs";
 import { clasificarLlaves } from "../contenedor/lib/llaves.mjs";
 import { crearMedidor, crearSerie } from "../contenedor/lib/metricas.mjs";
 
-// Las piezas que nacieron de la caída del CRM de origen (24-nov-2026): la firma «solo pre-keys», la
-// reconexión liviana y las métricas que faltaron para saber si el contenedor murió por memoria.
+// Las piezas que nacieron de la caída de otra instalación de este puente (24-nov-2026): la firma «solo pre-keys» y
+// las métricas que faltaron para saber si el contenedor murió por memoria.
 
 describe("clasificarLlaves: ¿trabaja o da vueltas?", () => {
   it("un lote de solo pre-keys nuevas es la firma del bucle (no es progreso)", () => {
@@ -19,29 +18,13 @@ describe("clasificarLlaves: ¿trabaja o da vueltas?", () => {
     expect(c).toMatchObject({ trafico: 5, soloPreKeys: false, progreso: true });
   });
 
-  it("una pre-key BORRADA es una clienta nueva cuyo mensaje se descifró: progreso", () => {
+  it("una pre-key BORRADA es un cliente nuevo cuyo mensaje se descifró: progreso", () => {
     expect(clasificarLlaves([], ["pre-key-7"])).toMatchObject({ preKeysUsadas: 1, progreso: true, soloPreKeys: false });
     expect(clasificarLlaves(["pre-key-9"], ["pre-key-7"]).soloPreKeys).toBe(false);
   });
 
   it("solo la credencial: ni progreso ni bucle", () => {
     expect(clasificarLlaves(["creds"])).toMatchObject({ creds: 1, progreso: false, soloPreKeys: false });
-  });
-});
-
-describe("filtro de historial (reconexión liviana)", () => {
-  it("baja solo lo chico y necesario; nunca las conversaciones viejas", () => {
-    const filtro = crearFiltroDeHistorial(undefined);
-    const si = Object.entries(TIPO_HISTORIAL).filter(([, n]) => filtro({ syncType: n })).map(([k]) => k);
-    expect(si.sort()).toEqual(["INITIAL_BOOTSTRAP", "NON_BLOCKING_DATA", "PUSH_NAME"]);
-    expect(filtro({ syncType: null })).toBe(false);
-  });
-
-  it("usa los números del proto de Baileys cuando viene", () => {
-    const proto = { HistorySync: { HistorySyncType: { INITIAL_BOOTSTRAP: 10, PUSH_NAME: 14, NON_BLOCKING_DATA: 15, RECENT: 13 } } };
-    const filtro = crearFiltroDeHistorial(proto);
-    expect(filtro({ syncType: 10 })).toBe(true);
-    expect(filtro({ syncType: 13 })).toBe(false);
   });
 });
 

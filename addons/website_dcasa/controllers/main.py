@@ -28,7 +28,7 @@ PAGINAS_LEGALES = {
         'titulo': 'Política de privacidad',
         'descripcion': 'Qué datos guarda Tommalo, para qué los usa, con quién los comparte '
                        '(incluida la inteligencia artificial) y cómo ejercer tus derechos.',
-        'actualizado': '27 de noviembre de 2026',
+        'actualizado': '5 de diciembre de 2026',  # sección de Meta (píxel y ventas); la fecha solo avanza
         'cuerpo': 'website_dcasa.privacidad_cuerpo',
     },
     '/terminos': {

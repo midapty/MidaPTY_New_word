@@ -2,7 +2,7 @@
 
 El secreto es la llave (192 bits al azar; Caja lo cambia en el transportista). Secreto malo, vencido o de un
 transportista archivado: el mismo 404 de texto plano. Sin sesión ni cookie, sin caché, sin indexar, 60 peticiones por
-minuto por IP (como la página del motorizado).
+minuto por IP (como la página del chofer).
 """
 from odoo import http
 from odoo.http import request

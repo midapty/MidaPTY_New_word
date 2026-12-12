@@ -1,5 +1,5 @@
 """Pago contra entrega con la ubicación de entrega (website_dcasa/models/contra_entrega.py): solo se ofrece con la
-ubicación que el checkout exige, y la página del motorizado y la nota con su QR dicen cuánto cobrar."""
+ubicación que el checkout exige, y la página del chofer y la nota con su QR dicen cuánto cobrar."""
 from odoo.addons.website_dcasa.tests import test_contra_entrega as base
 from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, TransactionCase, tagged
@@ -30,7 +30,7 @@ class TestContraEntregaUbicacion(base.ContraEntregaComun, TransactionCase):
         cliente = self.sin_ubicacion()
         orden = self.pedido(cliente=cliente)
         cliente._dcasa_poner_escrita(referencia='')
-        self.assertTrue(orden._dcasa_contra_entrega_motivo(), 'escrita, pero sin indicaciones para el motorizado')
+        self.assertTrue(orden._dcasa_contra_entrega_motivo(), 'escrita, pero sin indicaciones para el chofer')
         cliente._dcasa_poner_escrita(referencia='Casa verde, portón negro')
         self.assertEqual(orden._dcasa_contra_entrega_motivo(), '')
         self.assertIn(self.proveedor, self.ofrecidos(orden))
@@ -50,33 +50,33 @@ class TestContraEntregaUbicacion(base.ContraEntregaComun, TransactionCase):
         tx._post_process()
         self.assertEqual((tx.state, orden.state), ('cancel', 'draft'))
 
-    def test_el_motorizado_ve_cuanto_cobrar_solo_si_es_contra_entrega(self):
+    def test_el_chofer_ve_cuanto_cobrar_solo_si_es_contra_entrega(self):
         Entrega = self.env['dcasa.ubicacion.entrega']
         contra = self.pedido_confirmado()
         normal = self.pedido()
         normal.action_confirm()
-        self.assertEqual(Entrega._de_la_venta(contra)._para_el_motorizado()['cobrar'], 'Cobrar al entregar: $ 219.00')
-        self.assertEqual(Entrega._de_la_venta(normal)._para_el_motorizado()['cobrar'], '')
+        self.assertEqual(Entrega._de_la_venta(contra)._para_el_chofer()['cobrar'], 'Cobrar al entregar: $ 219.00')
+        self.assertEqual(Entrega._de_la_venta(normal)._para_el_chofer()['cobrar'], '')
 
-    def test_el_bloque_del_motorizado_en_la_nota_trae_el_monto(self):
+    def test_el_bloque_del_chofer_en_la_nota_trae_el_monto(self):
         contra = self.pedido_confirmado()
         normal = self.pedido()
         normal.action_confirm()
         for orden, dice in ((contra, True), (normal, False)):
             self.env['dcasa.ubicacion.entrega']._de_la_venta(orden)
-            html = self.env['ir.qweb']._render('dcasa_ubicacion.bloque_motorizado', {'registro': self.salida(orden)})
+            html = self.env['ir.qweb']._render('dcasa_ubicacion.bloque_chofer', {'registro': self.salida(orden)})
             self.assertEqual('Cobrar al entregar: $ 219.00' in html, dice)
 
 
 @tagged('post_install', '-at_install')
-class TestContraEntregaPaginaDelMotorizado(base.ContraEntregaComun, HttpCase):
+class TestContraEntregaPaginaDelChofer(base.ContraEntregaComun, HttpCase):
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.preparar()
 
-    def test_la_pagina_del_motorizado_dice_cuanto_cobrar(self):
+    def test_la_pagina_del_chofer_dice_cuanto_cobrar(self):
         contra = self.pedido_confirmado()
         normal = self.pedido()
         normal.action_confirm()

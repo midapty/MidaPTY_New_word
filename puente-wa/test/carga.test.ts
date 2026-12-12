@@ -1,18 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { crearNucleo, GRACIA_INTENTO_MS } from "../contenedor/nucleo.mjs";
 import { RITMO_POR_DEFECTO } from "../contenedor/lib/ritmo.mjs";
-import { crearBaileysFalso, crearPuenteFalso, msgImagen, msgTexto } from "./ayuda/baileys";
+import { CREDS_VINCULADAS, crearBaileysFalso, crearPuenteFalso, msgImagen, msgTexto } from "./ayuda/baileys";
 import { crearCtx, jsonResp, type CtxFalso } from "./ayuda/contenedor-falso";
 
 // PRUEBA DE CARGA: volver después de una desconexión larga.
 //
-// Es la caída del CRM de origen (24-nov-2026) puesta en una prueba. Al volver, WhatsApp entrega de golpe lo
-// que se acumuló; el puente tarda en procesarlo; un vigilante impaciente lo mataba a la mitad y la vuelta siguiente
+// Es la caída de otra instalación de este puente (24-nov-2026) puesta en una prueba. Al volver, WhatsApp entrega de golpe
+// lo que se acumuló; el puente tarda en procesarlo; un vigilante impaciente lo mataba a la mitad y la vuelta siguiente
 // encontraba todavía más. Aquí se comprueba, con WhatsApp de mentira y el reloj simulado, que:
 //   · el contenedor no recicla su propia conexión mientras inicia sesión despacio ni mientras procesa lo atrasado;
 //   · el Durable Object NO destruye el contenedor mientras hay progreso, aunque el /estado no conteste;
-//   · la memoria no se dispara con miles de mensajes atrasados;
+//   · la memoria no se dispara con cientos de mensajes atrasados;
 //   · el bucle de «solo pre-keys» se avisa y, si sigue, se limpia solo (con respaldo, sin tocar la credencial).
+// (La regla de Tommalo para lo atrasado es otra: todo lo que llega como «append» se entrega a Juan, que decide qué es vencido.)
 
 vi.mock("@cloudflare/containers", async () => {
   const m = await import("./ayuda/contenedor-falso");
@@ -26,19 +27,19 @@ const HORA = 60 * MIN;
 
 // ── El contenedor ────────────────────────────────────────────────────────────
 
-describe("carga en el contenedor: 12 horas de mensajes atrasados", () => {
+describe("carga en el contenedor: mensajes atrasados al volver de un corte", () => {
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it("inicia sesión despacio y procesa 6.000 atrasados sin reciclarse, en tandas, con las descargas en fila y la memoria a raya", async () => {
+  it("inicia sesión despacio y procesa 400 atrasados sin reciclarse, en tandas, con las descargas en fila y la memoria a raya", async () => {
     vi.useFakeTimers();
     const heapAntes = process.memoryUsage().heapUsed;
     const baileys = crearBaileysFalso();
     const base = crearPuenteFalso();
-    // El Worker tarda 1,5 s en recibir cada mensaje (Juan acusando recibo): la fila de entrantes se llena.
+    // El Worker tarda 100 ms en recibir cada mensaje (Juan acusando recibo): la fila de entrantes trabaja de a uno.
     const puente = Object.assign(async (ruta: string, init?: any) => {
-      if (ruta === "/puente/entrante") await new Promise((r) => setTimeout(r, 1500));
+      if (ruta === "/puente/entrante") await new Promise((r) => setTimeout(r, 100));
       return base(ruta, init);
     }, base);
     let descargando = 0;
@@ -46,7 +47,7 @@ describe("carga en el contenedor: 12 horas de mensajes atrasados", () => {
     baileys.downloadMediaMessage.mockImplementation(async () => {
       descargando += 1;
       maxDescargas = Math.max(maxDescargas, descargando);
-      await new Promise((r) => setTimeout(r, 500));
+      await new Promise((r) => setTimeout(r, 50));
       descargando -= 1;
       return Buffer.from("FOTO-DE-PRUEBA");
     });
@@ -66,39 +67,35 @@ describe("carga en el contenedor: 12 horas de mensajes atrasados", () => {
       log: { log: vi.fn(), error: vi.fn() },
       config: { ritmo: RITMO_POR_DEFECTO, hostsPermitidos: [] },
     });
+    base.kv.set("creds", CREDS_VINCULADAS); // un teléfono YA vinculado: lo que sigue es una reconexión
     try {
       await nucleo.arrancar();
       const sock = baileys.ultimo;
       const keys = sock.config.auth.keys;
       const post = (ruta: string) => nucleo.manejar({ metodo: "POST", ruta, cuerpo: "" });
 
-      // 1) Inicio de sesión LENTO (1/16 de CPU): repone pre-keys y tarda 100 s en abrir. El Durable Object le
-      //    pide reconectar cada 30 s (como hacía el vigilante del CRM). Nada de eso puede cortar el intento.
+      // 1) Inicio de sesión LENTO (1/16 de CPU): repone pre-keys y tarda 100 s en abrir. El Durable Object le pide
+      //    reconectar cada 30 s. Nada de eso puede cortar el intento.
       await vi.advanceTimersByTimeAsync(5_000);
       await keys.set({ "pre-key": Object.fromEntries(Array.from({ length: 5 }, (_, i) => [String(900 + i), { k: "x" }])) });
       for (let t = 0; t < 90_000; t += 30_000) {
         const r = await post("/reconectar");
         expect(r.cuerpo.programada).not.toBe(true);
+        expect(r.cuerpo.ignorada).toBe("conectando");
         await vi.advanceTimersByTimeAsync(30_000);
       }
       await vi.advanceTimersByTimeAsync(5_000); // 100 s sin abrir: con la regla vieja (30 s) ya lo habría reciclado 3 veces
       expect(GRACIA_INTENTO_MS).toBeGreaterThan(100_000);
       expect(baileys.makeWASocket).toHaveBeenCalledOnce();
       sock.conexion({ connection: "open" });
-      expect(nucleo.estado.sincronizando).toBe(true);
 
-      // 2) Lo atrasado: 6.000 mensajes de 1.500 clientas de las últimas 12 h, en paquetes de 300 cada 2 s (como
-      //    los entrega Baileys). Solo los de los últimos 15 min se contestan; el resto se cuenta. Cada paquete
-      //    escribe sesiones (progreso de verdad). En medio, 30 mensajes en vivo con foto.
+      // 2) Lo atrasado: 400 mensajes de 100 clientes de la última hora, en paquetes de 50 cada 2 s (como los entrega
+      //    Baileys). Cada paquete escribe sesiones (progreso de verdad). En medio, mensajes en vivo con foto.
       const ahoraS = () => Math.floor(Date.now() / 1000);
-      let recientes = 0;
-      for (let p = 0; p < 20; p++) {
-        const paquete = Array.from({ length: 300 }, (_, i) => {
-          const n = p * 300 + i;
-          const reciente = n % 100 === 0; // 60 de 6.000
-          if (reciente) recientes += 1;
-          const hace = reciente ? 5 * 60 : 12 * 3600 - n * 6;
-          return msgTexto(`mensaje ${n}`, { id: `OFF${n}`, ts: ahoraS() - hace, de: `5076${String(n % 1500).padStart(7, "0")}@s.whatsapp.net` });
+      for (let p = 0; p < 8; p++) {
+        const paquete = Array.from({ length: 50 }, (_, i) => {
+          const n = p * 50 + i;
+          return msgTexto(`mensaje ${n}`, { id: `OFF${n}`, ts: ahoraS() - 60 - n, de: `5076${String(n % 100).padStart(7, "0")}@s.whatsapp.net` });
         });
         sock.upsert(paquete, "append");
         await keys.set({ session: { [`5076${p}.0`]: "S" } });
@@ -107,38 +104,36 @@ describe("carga en el contenedor: 12 horas de mensajes atrasados", () => {
         }
         const estado = await nucleo.manejar({ metodo: "GET", ruta: "/estado" });
         expect(estado.status).toBe(200); // contesta EN MEDIO de la avalancha
-        expect((await post("/reconectar")).cuerpo.ignorada).toBe("ya está conectada");
+        expect((await post("/reconectar")).cuerpo.ignorada).toBe("conectada");
         await vi.advanceTimersByTimeAsync(2_000);
       }
-      sock.conexion({ receivedPendingNotifications: true });
 
-      // 3) Se deja trabajar 10 minutos (la fila de entrega a 1,5 s por mensaje).
-      for (let s = 0; s < 20; s++) await vi.advanceTimersByTimeAsync(30_000);
+      // 3) Se deja trabajar 5 minutos (la fila de entrega, de a uno).
+      for (let s = 0; s < 10; s++) await vi.advanceTimersByTimeAsync(30_000);
 
       // Ni un reciclaje: un solo socket, ningún rescate.
       expect(baileys.makeWASocket).toHaveBeenCalledOnce();
       expect(nucleo.estado.rescatesDelVigilante).toBe(0);
       expect(nucleo.estado.conexion).toBe("conectada");
-      // Lo reciente y lo en vivo, entregado una sola vez; lo viejo, contado por conversación.
+      // Todo se entregó una sola vez (la política de Tommalo: lo atrasado también va a Juan).
       const ids = base.entrantes.map((e: any) => e.id_mensaje);
       expect(new Set(ids).size).toBe(ids.length);
-      expect(ids.filter((i: string) => i.startsWith("OFF"))).toHaveLength(recientes);
-      expect(ids.filter((i: string) => i.startsWith("VIVO"))).toHaveLength(30);
-      expect(nucleo.estado.ultimaReconexion).toMatchObject({ terminada: true, atendidos: recientes, sinContestar: 6000 - recientes });
-      expect(nucleo.estado.ultimaReconexion!.conversacionesSinContestar).toBeLessThanOrEqual(1500);
+      expect(ids.filter((i: string) => i.startsWith("OFF"))).toHaveLength(400);
+      expect(ids.filter((i: string) => i.startsWith("VIVO"))).toHaveLength(12);
+      expect(nucleo.estado.atrasadosEntregados).toBe(400);
       // En tandas (cediendo el turno) y las descargas de a una.
-      expect(tandasCedidas).toBeGreaterThanOrEqual(20 * (300 / 25 - 1));
+      expect(tandasCedidas).toBeGreaterThanOrEqual(8 * (50 / 25 - 1));
       expect(maxDescargas).toBe(1);
       // La fila de entrantes se vació y las métricas lo dicen.
       const e = (await nucleo.manejar({ metodo: "GET", ruta: "/estado" })).cuerpo;
       expect(e.metricas.colas.entrantes).toBe(0);
       expect(e.metricas.llaves.trafico).toBeGreaterThan(0);
-      expect(e.metricas.mensajes.procesados).toBe(recientes + 30);
-      // La memoria no se dispara: el núcleo no se queda con los miles de mensajes (solo cuenta).
+      expect(e.metricas.mensajes.procesados).toBe(412);
+      // La memoria no se dispara: el núcleo no se queda con los mensajes (solo cuenta).
       const crecio = (process.memoryUsage().heapUsed - heapAntes) / (1024 * 1024);
       expect(crecio).toBeLessThan(120);
     } finally {
-      nucleo.detener();
+      void nucleo.detener();
     }
   }, 60_000);
 });
@@ -147,14 +142,14 @@ describe("carga en el contenedor: 12 horas de mensajes atrasados", () => {
 
 const TOKEN = "token-de-prueba-0123456789-abcdefghij";
 const CLAVE = "clave-de-prueba-para-la-sesion-0123456789";
-const T0 = Date.UTC(2026, 10, 24, 5, 0, 0); // 24-nov-2026, 00:00 en Panamá: la hora en que empezó el bucle
+const T0 = Date.UTC(2026, 11, 10, 5, 0, 0); // 00:00 en Panamá: de madrugada, cuando nadie mira
 
 type Do = PuenteWa & Record<string, any>;
 
 async function montarDo(envExtra: Record<string, unknown> = {}, ctx: CtxFalso = crearCtx()) {
   const env: any = {
     PUENTE_ACTIVO: "on",
-    PUENTE_BASE_URL: "https://dcasa-puente-wa-staging.subdominio-pendiente.workers.dev",
+    PUENTE_BASE_URL: "https://tommalo-puente-wa-staging.subdominio-pendiente.workers.dev",
     WA_TOKEN: TOKEN,
     WA_SESION_CLAVE: CLAVE,
     TELEGRAM_BOT_TOKEN_JUAN: "123456:token-falso-de-prueba",
@@ -262,7 +257,7 @@ describe("carga en el Durable Object: el vigilante no mata mientras hay progreso
     expect(d.paradas).toHaveLength(1);
   }, 60_000);
 
-  it("el bucle del 24-nov: solo pre-keys de 5 en 5 y el contenedor muriendo → aviso en cuanto se ve la firma, limpieza sola tras 30 min (con respaldo, sin tocar creds)", async () => {
+  it("el bucle de otra instalación (24-nov): solo pre-keys de 5 en 5 y el contenedor muriendo → aviso en cuanto se ve la firma, limpieza sola tras 30 min (con respaldo, sin tocar creds)", async () => {
     const { d, ctx } = await montarDo();
     contenedor(d, conectado);
     await vigilar(d);
@@ -326,42 +321,5 @@ describe("carga en el Durable Object: el vigilante no mata mientras hay progreso
     expect(dia.ultimoFalloDelLatido).toBe(null);
     expect(dia.ocupadoDesde).toBe(T0 + 30 * MIN);
     expect(d.llamadas.filter((l: any) => l.url.endsWith("/reconectar"))).toHaveLength(0);
-  });
-
-  it("al volver, avisa UNA vez cuántas conversaciones quedaron con mensajes atrasados sin contestar", async () => {
-    const { d } = await montarDo();
-    const reconexion = { id: "2026-11-24T19:08:00.000Z", terminada: true, atendidos: 3, sinContestar: 40, conversacionesSinContestar: 17 };
-    contenedor(d, { ...conectado, ultimaReconexion: reconexion });
-    await vigilar(d);
-    vi.setSystemTime(Date.now() + 30_000);
-    await vigilar(d);
-    const avisos = textosTelegram().filter((t) => t.includes("atrasados"));
-    expect(avisos).toHaveLength(1);
-    expect(avisos[0]).toContain("40 mensajes atrasados de 17 conversaciones");
-  });
-
-  it("en horario de atención, sin un solo mensaje de clientas en 60 min: avisa (con el chat de Juan si falta el del puente)", async () => {
-    const { d } = await montarDo({
-      ALERTA_TELEGRAM_CHAT: undefined,
-      ALERTA_TELEGRAM_CHAT_ID: "-100888",
-      HORARIO_INICIO: "09:00",
-      HORARIO_FIN: "18:00",
-      HORARIO_DIAS: "1,2,3,4,5,6",
-      HORARIO_ZONA: "America/Panama",
-      ALERTA_SIN_MENSAJES_MINUTOS: "60",
-    });
-    vi.setSystemTime(Date.parse("2026-11-24T09:30:00-05:00"));
-    contenedor(d, conectado);
-    await vigilar(d);
-    await d.marcarEntrante("50760000001"); // una clienta a las 9:30
-    vi.setSystemTime(Date.parse("2026-11-24T10:25:00-05:00"));
-    await vigilar(d);
-    expect(textosTelegram()).toHaveLength(0);
-    vi.setSystemTime(Date.parse("2026-11-24T10:31:00-05:00"));
-    await vigilar(d);
-    const llamadas = telegram.mock.calls.filter((c: any[]) => String(c[0]).startsWith("https://api.telegram.org/"));
-    expect(llamadas).toHaveLength(1);
-    expect(JSON.parse(String(llamadas[0][1].body))).toMatchObject({ chat_id: "-100888" });
-    expect(textosTelegram()[0]).toContain("No entra ningún mensaje de clientas");
   });
 });

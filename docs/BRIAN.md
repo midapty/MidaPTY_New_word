@@ -424,6 +424,22 @@ precio normal. Brian corre como quien le habla (tope de descuento y «solo lo su
 | `cambiar_combo(venta, cama_nueva? / colchon_nuevo?, cama_actual?)` | Cambia la cama o el colchón del combo (con varios combos, `cama_actual` dice cuál); el precio se vuelve a calcular | construcción | Ventas |
 | `poner_precio_en_combo(colchon, precio)` | El precio en combo de un colchón en una medida (sin ITBMS, menor que el normal; 0 lo quita) | construcción | Gerencia |
 | `poner_precio_por_par(producto, precio)` | La promoción «2 por…» de un producto: lo que cuestan 2 juntas, sin ITBMS (menor que 2 sueltas y partible en dos al centavo; 0 la quita). Cada par va a ese precio y una suelta a su precio normal (`docs/CATALOGO.md` › «La promoción por pares») | construcción | Gerencia |
+| `poner_combo_de_campana(cama, precio, colchones?)` | El combo de la campaña de una cama: el total cama + un colchón del anuncio (sin ITBMS) y los colchones de su medida que entran (0 lo quita). Dice si ya rige | construcción | Gerencia |
+| `poner_precios_de_hoy(venta)` | Una cotización hecha antes de una oferta: pasa a los precios de hoy las líneas que hoy salen más baratas (nunca sube un precio, no toca uno puesto a mano) | construcción | Ventas |
+
+En plena campaña del sitio, `buscar_productos`, `ver_producto` y `colchones_para_cama` dicen el precio que se cobra
+hoy (el de campaña, con el normal aparte y el nombre de la campaña) y, si la cama tiene combo de la campaña, su total y
+sus colchones (`combo_de_campana`). Antes decían el de lista.
+
+**Existencias por variante (2026-12-10, `herramientas_catalogo.py`).** Lo mismo que la lista de Productos con el
+interruptor «Existencias: Por variante» ([CATALOGO.md](CATALOGO.md), «Stock ordenable en Productos»):
+
+| Herramienta | Qué hace | Nivel | Quién |
+|---|---|---|---|
+| `ver_existencias_por_variante(producto? / categoria?, limite?)` | Cuánto hay de cada medida o color de un producto (por nombre o por el código de cualquiera de sus variantes), en el orden de la tienda (Twin, Full, Queen, King), con `existencias_total` (la columna Stock) y `sin_existencias`. Sin producto, los que tienen dos variantes o más (de una categoría, si se dice). Un producto de una sola variante o que no controla inventario lo dice en `nota`. Solo unidades, de todas las bodegas: los precios los dan `ver_producto` y `buscar_productos` | lectura | Interno |
+
+Ejemplo: «¿cuánto hay de cada medida de este producto?» → `ver_existencias_por_variante(producto=…)`. No está abierta
+a los agentes de IA (`agentes` en `False`).
 
 `crear_cotizacion` con una cama y un colchón de la misma medida ya da el precio en combo, y el resumen de cualquier
 cotización (`ver_venta`, `crear_cotizacion`…) marca las líneas que van en combo (`combo`: «Combo · ahorras $40.00»).
@@ -445,13 +461,17 @@ descripción de menos de 260 letras; la prueba ahora revisa **todas** las catego
 | `abrir_pantalla(pantalla)` | Abre con un botón una pantalla propia: Inicio, Conversaciones, Resumen y Reparto de Juan, Sofía, Camila, Marketing, Envíos, Valor del inventario, Ventas por día, Estadísticas, Movimientos, Bodega, Reponer, Posibles duplicados o la Guía; dice dónde queda en el menú. Solo si quien pregunta ve ese menú (los mismos permisos que la Guía) y solo listas o pantallas propias (nunca una acción de servidor ni un enlace) | lectura | Interno | `dcasa_brian` (`herramientas_pantallas.py`) |
 | `propuestas_de_sofia(grupo?, limite?)` | Lo que Sofía propone y espera visto bueno, por grupo (escribir, mantener, datos, repartir), con la última revisión y el botón a su pantalla. De «Guarda sus datos» dice **qué** dato dio el cliente, no el dato (ni el título de Sofía, que lo lleva escrito: se manda «Guarda sus datos» a secas). La vendedora ve las suyas; Gerencia, todas (la regla de registro de Sofía) | lectura (texto de clientes) | Ventas | `dcasa_brian` (`herramientas_asistentes.py`; Sofía no es dependencia: si falta, lo dice) |
 | `revisar_con_sofia()` | El «Revisar ahora» de Sofía: deja sus propuestas al día. No le escribe a nadie ni toca el CRM; si alguien revisó hace menos de un minuto, no repite. Corre en una **transacción corta y propia** (si no, el candado de Sofía y sus propuestas quedaban tomados todo el turno de Brian, hasta 150 s, y fallaban «Revisar ahora», aprobar y la revisión de la mañana). A Gerencia le da las cuentas de la revisión; a una vendedora, cuántas de las suyas dejó | construcción | Ventas | `dcasa_brian` (`herramientas_asistentes.py`) |
-| `resumen_de_conversaciones(periodo?)` | El Resumen de Juan: mensajes, clientes, lo que Juan resolvió solo, oportunidades, ventas atribuidas en tres (solo Juan, Juan y una persona, solo personas; sin ITBMS), tasa de cierre del periodo y de todos los periodos, primera respuesta, cuántos esperan a una persona y los comentarios de Instagram y Facebook que atendió (respondidos y quejas) | lectura | Ventas | `dcasa_conversaciones` (`herramientas_conversaciones.py`) |
+| `resumen_de_conversaciones(periodo?, desde?, hasta?, por_dia?)` | El Resumen de Juan (de hoy, ayer, los últimos días, este mes, el mes pasado o cualquier «desde / hasta» de hasta 366 días, con la comparación contra el periodo anterior; con `por_dia`, también día por día, o mes por mes si pasa de 62 días): mensajes, clientes, lo que Juan resolvió solo, oportunidades, ventas atribuidas en tres (solo Juan, Juan y una persona, solo personas; sin ITBMS), tasa de cierre del periodo y de todos los periodos, primera respuesta, cuántos esperan a una persona y los comentarios de Instagram y Facebook que atendió (respondidos y quejas) | lectura | Ventas | `dcasa_conversaciones` (`herramientas_conversaciones.py`) |
 | `reparto_de_conversaciones(periodo?)` | El Reparto: el modo, las reglas (activa en N minutos, pasar a otra), y por vendedora si recibe o no (disponible, «No disponible», sin actividad, fuera del reparto), cuántas recibió y cuántos clientes le esperan; los que esperan sin dueña; el tope de clientes esperándole a la vez; a Gerencia, los clientes que cambiaron de mano (total y los 10 más recientes: cuándo, de quién, a quién y cómo; sin nombres de clientes). La vendedora ve solo lo suyo | lectura | Ventas | `dcasa_conversaciones` |
 | `costos_de_juan()` | Cuánto se le debe a Meta de la IA de Juan: **por pagar** (lo consumido desde el último pago; sin pagos, lo del mes; «aprox.» si a algún mes le faltan fotos), el último pago (monto y fecha) y el gasto del mes frente al tope. Si el Worker no responde, no da cifras de hoy (sí el último pago, que está en Odoo). **No marca pagos**: eso se hace con «Pagar» en Conversaciones › Costos de IA (decisión de la dueña, 2026-11-12) | lectura | Gerencia y administradores | `dcasa_conversaciones` (`herramientas_conversaciones.py`) |
 | `cotizaciones_que_vencen(dias?, limite?)` | Las cotizaciones del chatbot y de la web que se cancelarán solas en los próximos días (sin las que el cron no toca: bloqueadas, con factura, pago en curso o apartado), los días de Ajustes de Juan y cómo darles más días | lectura (texto de clientes) | Ventas | `dcasa_conversaciones` |
+| `ver_conocimiento(buscar?, incluir_apagadas?)` | El Conocimiento del bot (lo que sabe Juan): lista o busca entradas (con las mismas palabras y pesos que la búsqueda de Juan) con id, título, activa o no, fuente (manual, socios, tienda), etiquetas, última revisión y el contenido que usa Juan (`contenido_vigente`). Hasta 15 por respuesta y 300 letras de contenido cada una (lo dice si recortó); con un id (`12`, `#12`) o un título exacto (sin mirar mayúsculas ni acentos), la entrada entera con su nota interna. Solo las activas, salvo `incluir_apagadas` | lectura | Gerencia de ventas | `dcasa_conversaciones` (`herramientas_conocimiento.py`, 2026-12-08, traída de Baby Caleb) |
+| `ensenar_a_juan(tema, respuesta, como_preguntan?)` | Le enseña un tema a Juan: `tema` es el título, `respuesta` el contenido (reemplaza al de antes; hasta 2.000 letras, lo que Juan alcanza a leer de cada entrada; **sin cifras del programa Socios**: puntos, canjes o referidos con un número al lado se rechazan, porque salen solas de `puntos.json`) y `como_preguntan` las etiquetas (texto con comas o lista; se **suman** a las que ya tenía, sin repetir). Si ya hay una entrada del mismo tema (sin mirar mayúsculas ni acentos, **activa o apagada**) la actualiza y la enciende; si no, crea una manual activa. Responde `accion`: `creada`, `actualizada` o `sin_cambios` (no escribe). Con varias del mismo tema usa la única activa o pide el id; las automáticas (`socios`, `tienda`) no se pisan. Al actualizar devuelve `contenido_anterior` (para volver atrás) y `aviso` si la nota interna dice «PENDIENTE» (p. ej. Garantía y Compra de fábrica) | construcción | Gerencia de ventas | `dcasa_conversaciones` (2026-12-08) |
+| `cambiar_conocimiento(entrada, titulo?, contenido?, etiquetas?, activo?)` | Corrige una entrada (por id o título exacto): título, contenido, etiquetas (las reemplaza) o `activo` (apagar/encender). Las automáticas (`socios`, `tienda`) se arman solas: su contenido no se cambia (error claro), pero se apagan, se encienden y se les cambia título o etiquetas. Si nada cambia, lo dice sin escribir; no deja dos activas con el mismo título. El contenido sigue las reglas de `ensenar_a_juan` (2.000 letras, sin cifras de Socios); devuelve `contenido_anterior` y el `aviso` de «PENDIENTE» | construcción | Gerencia de ventas | `dcasa_conversaciones` (2026-12-08) |
+| `borrar_conocimiento(entrada)` | Quita una entrada (por id o título exacto) **apagándola**: Juan deja de usarla al instante, pero el registro no se borra de la base y se vuelve a encender con `cambiar_conocimiento(entrada=<id>, activo=true)` (la respuesta lo dice). Si ya estaba apagada, lo dice sin escribir. Sirve también para las automáticas. Las cuatro del conocimiento corren como quien pide (sin sudo, con `check_access`), dejan una nota «… (por Brian)» en el historial de la entrada y valen al instante, sin despliegue. **Un agente de IA solo lee**: enseñar, cambiar o quitar le está cerrado siempre (`brian.agentes`, aunque se le abra en `dcasa_brian.herramientas_agentes`) | construcción | Gerencia de ventas | `dcasa_conversaciones` (2026-12-08) |
 | `clientes_repetidos(tipo?, limite?)` | Las fichas que comparten celular, correo o RUC (Posibles duplicados): cuántas, quiénes y cómo se unen. Brian **no** fusiona | lectura (texto de clientes) | Gerencia de ventas | `dcasa_brian` (`herramientas_clientes.py`) |
 | `estado_del_correo(dias?)` | Si sale correo a los clientes o por qué no, qué se manda (al pagar, bienvenida, recordatorio de abono) y la cola de los últimos días por tipo y estado, con los que no salieron y su motivo. La clave de Resend nunca se lee (ni sus últimas letras). Fechas en hora de Panamá | lectura (texto de clientes) | Gerencia y administradores | `dcasa_correo` |
-| `estado_de_meta()` | El catálogo para anuncios (encendido, cuántos productos entran y cuántos quedan fuera) y el píxel y las ventas a Meta (interruptores, si la clave está cargada —nunca su valor—, eventos de 30 días y el último error). No enciende ni apaga nada | lectura | Gerencia de ventas y administradores | `dcasa_brian` (`herramientas_meta.py`; los módulos de Meta no son dependencia) |
+| `estado_de_meta()` | El catálogo para anuncios (encendido, cuántos productos entran y cuántos quedan fuera) y el píxel y las ventas a Meta (interruptores, si la clave está cargada —nunca su valor—, eventos de 30 días, el último error, las 10 últimas ventas con su estado —«Enviado» con el rastreo de Meta; «No se envía» con su motivo— y los motivos agrupados, y las facturas de la web publicadas sin pagar, que aún no entran porque a Meta se le avisa al quedar pagadas). No enciende ni apaga nada | lectura | Gerencia de ventas y administradores | `dcasa_brian` (`herramientas_meta.py`; los módulos de Meta no son dependencia) |
 
 Además:
 
@@ -471,7 +491,8 @@ revisan en su pantalla), fusionar clientes (mueve facturas y puntos), encender M
 una vendedora del reparto (Gerencia, en la pantalla) y todo lo que escriba dinero (issue #26).
 
 Ejemplos: «¿qué me propone Sofía hoy?» → `propuestas_de_sofia`; «¿cuál es la tasa de cierre de Juan este mes?» →
-`resumen_de_conversaciones(periodo=30_dias)`; «¿qué vendedoras están recibiendo clientes?» →
+`resumen_de_conversaciones(periodo=30_dias)`; «¿cuánto entró cada día de octubre?» →
+`resumen_de_conversaciones(desde=01/10/2026, hasta=31/10/2026, por_dia=true)`; «¿qué vendedoras están recibiendo clientes?» →
 `reparto_de_conversaciones`; «¿qué cotizaciones de la web vencen pronto?» → `cotizaciones_que_vencen`; «¿hay clientes
 repetidos?» → `clientes_repetidos`; «¿qué correos no salieron esta semana?» → `estado_del_correo`; «¿cómo va Meta?» →
 `estado_de_meta`; «ábreme Sofía» → `abrir_pantalla(pantalla=sofia)`.
@@ -502,11 +523,37 @@ usan con clientes» y Brian tiene que decirlo.
 Ejemplos: «¿cuánto cuesta el envío a Villa Lucre?» → `cotizar_envio(lugar=Villa Lucre)`; «¿y a 34 km con peaje?» →
 `cotizar_envio(km=34, peaje=true)`.
 
+### Envíos por pagar al chofer (2026-12-10, `dcasa_envios/models/herramientas_por_pagar.py`)
+
+El envío no es venta: se le debe al chofer externo ([CONTABILIDAD.md](CONTABILIDAD.md#el-envío-no-es-venta-envíos-por-pagar-al-chofer-para-la-contadora)).
+Todas son de la categoría contabilidad y del grupo de contabilidad `account.group_account_user` (o superior): Gerencia y
+contabilidad. Ninguna está abierta a los agentes de IA (`agentes=False`) y `brian.agentes.motivo_bloqueo` les cierra
+además las dos sensibles: un agente nunca paga ni cambia la cuenta.
+
+| Herramienta | Qué hace | Nivel | Quién |
+|---|---|---|---|
+| `envios_por_pagar(todos?)` | Lo que se le debe a los choferes y su total; con `todos`, también lo pagado y a qué chofer | lectura | Gerencia y contabilidad |
+| `pagar_envio_al_chofer(entrega, chofer?)` | Factura del proveedor al chofer (el de siempre o el que se diga) contra la cuenta donde quedó el envío y el pago por el diario; una sola vez por venta; no paga si la factura cambió después del despacho; si faltan el diario o el chofer, dice cuál. `entrega`: la entrega, la venta o el número de registro de la venta (`#26`) | sensible | Gerencia y contabilidad |
+| `ver_ajustes_de_envios_por_pagar()` | La cuenta, el chofer de siempre, el diario y si el envío ya va al pasivo | lectura | Gerencia y contabilidad |
+| `cambiar_ajustes_de_envios_por_pagar(cuenta?, chofer?, diario?, vaciar?)` | Cambia o vacía los ajustes | sensible | Gerencia y contabilidad |
+
+Al despachar (o al publicar la factura de una venta ya despachada), con el chofer y el diario puestos, el sistema
+prepara `pagar_envio_al_chofer` **como cada persona que puede pagar** y le manda la tarjeta por Telegram con «Permitir»
+y «Rechazar»; el mensaje sale **después del commit**, con su propia conexión. Esas acciones van con el canal
+**`sistema`** («Aviso del sistema», nuevo en `brian.accion`): como las del MCP, no nacen en una conversación y se
+confirman con «Permitir» en Telegram. El aviso y el botón «Pagar al chofer» de la pantalla nombran la venta por su
+número de registro (`#26`: dos empresas pueden tener una entrega con el mismo nombre) y pasan por la misma herramienta
+(queda en la bitácora de Brian). Si dos personas pagan a la vez, a la segunda le dice que ya se pagó. En Telegram,
+«Permitir» contesta «Listo, hecho.» solo si se hizo: cuando la herramienta no hizo nada porque ya estaba hecho
+(`repetido` con su `mensaje`), contesta ese mensaje.
+
+`reporte_del_dia` trae además `productos_sin_itbms` y `envios_sin_itbms` cuando hubo envíos en el día.
+
 ### La ubicación exacta de la entrega (2026-11-25, módulo `dcasa_ubicacion`)
 
 Detalle en [UBICACION.md](UBICACION.md). Todas van marcadas `privado=True`: la auditoría (`brian.accion`) guarda sin
-coordenadas, sin secretos de enlaces, sin teléfonos y sin lo que la clienta escribió de su casa. Ninguna le da al
-modelo las coordenadas: para la ruta, el botón «abrir» lleva a la venta («Ruta del motorizado») o a la ficha («Abrir en
+coordenadas, sin secretos de enlaces, sin teléfonos y sin lo que el cliente escribió de su casa. Ninguna le da al
+modelo las coordenadas: para la ruta, el botón «abrir» lleva a la venta («Ruta del chofer») o a la ficha («Abrir en
 Waze / Google Maps»).
 
 | Herramienta | Qué hace | Nivel | Quién |
@@ -517,7 +564,7 @@ Waze / Google Maps»).
 | `poner_quien_recibe(cliente, nombre?, telefono?)` | Quién recibe y un teléfono de respaldo de Panamá | construcción | Interno |
 | `quitar_foto_de_fachada(cliente)` | Quita la foto de la casa de la ficha | construcción | Interno |
 | `pedir_ubicacion_al_cliente(venta)` | Le pide al cliente que marque su casa (por el chat si se puede; si no, devuelve el WhatsApp listo para abrir) | construcción | Ventas |
-| `avisar_que_sale_hoy(venta)` | «🚚 Hoy le llega su pedido… ¿habrá alguien en casa?» (una vez por venta y por día) | construcción | Ventas |
+| `avisar_que_sale_hoy(venta)` | «🚚 Hoy te llega tu pedido… ¿habrá alguien en casa?» (una vez por venta y por día) | construcción | Ventas |
 
 Juan (el asistente de los clientes) tiene además `enlace_de_ubicacion(para_otra_casa?)`, `guardar_indicaciones(texto)`
 y `guardar_quien_recibe(nombre?, telefono?)` ([JUAN.md](JUAN.md)).
@@ -525,11 +572,12 @@ y `guardar_quien_recibe(nombre?, telefono?)` ([JUAN.md](JUAN.md)).
 ## Camila, el correo de novedades (2026-11-06, módulo `dcasa_camila`)
 
 Las mismas cifras de la pantalla **Marketing › Camila** ([CAMILA.md](CAMILA.md)); nada lo calcula el modelo de IA. Brian
-no arma ni envía campañas: eso se aprueba en la pantalla.
+no envía campañas: puede dejar un borrador de correo libre (`preparar_correo_libre`); aprobar y enviar es en la pantalla.
 
 | Herramienta | Qué hace | Nivel | Quién |
 |---|---|---|---|
 | `estado_campanas(cuantas?)` | Las campañas abiertas (desde la etapa 2 pueden ser varias: nombre, estado, asunto, a quién va, a cuántos les llegaría, cuántos quedan fuera y por qué, productos con su precio de la tienda), cuántos clientes tienen permiso, si está la clave de campañas de Resend, el tope (a cada cliente, un correo de campaña cada 15 días), por qué no puede salir ahora y los resultados de las últimas `cuantas` campañas (enviados, chats que llegaron con la marca, ventas por el chat y en la web; el monto solo para Gerencia y administradores; aperturas y clics de Resend) | lectura | Gerencia, administradores y el rol Marketing |
+| `preparar_correo_libre(asunto, texto, publico?, titulo?, tus_puntos?)` | Deja un BORRADOR de correo libre (imagen y texto con la marca) o de «Tus puntos» en Marketing › Camila. No envía: enviar sigue siendo en la pantalla, con una persona. No acepta datos que no existen ni cifras que la persona no escribió | construcción | Gerencia, administradores y rol Marketing |
 
 Ejemplos: «¿cómo va la campaña de correo?» → `estado_campanas`; «¿cuántos clientes reciben las novedades?» →
 `estado_campanas`; «resultados de las últimas 5 campañas» → `estado_campanas(cuantas=5)`.

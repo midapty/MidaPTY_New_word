@@ -284,11 +284,12 @@ class TestPortadaDinamica(HttpCase):
         self.assertTrue(respuesta.headers['Location'].endswith('/shop'))
         self.assertNotIn('PRODUCTO SIN PUBLICAR', self.url_open('/shop/cart').text)
 
-    def test_ficha_de_producto_con_whatsapp_y_sellos(self):
+    def test_ficha_de_producto_con_sellos_y_sin_boton_de_whatsapp(self):
+        # WhatsApp ya no es un botón de la ficha (vive en el pie y en el chat); el botón principal es «Agregar al
+        # carrito». Los sellos de confianza se quedan, debajo del botón.
         html = self.url_open(self.crema.website_url).text
         self.assertIn('o_dcasa_sellos', html)
-        # Formato título (F5).
-        self.assertIn('Hola%20Tommalo%2C%20me%20interesa%3A%20Crema%20de%20Prueba', html)
+        self.assertNotIn('me%20interesa%3A%20Crema%20de%20Prueba', html)
         self.assertIn('Entrega a domicilio.', html)
         self.assertIn('Te ayudamos por WhatsApp a elegir tu producto', html)
         for sin_tienda in ('Míralo en tienda', 'Te lo llevas hoy', 'este mueble', 'talla'):

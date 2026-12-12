@@ -229,7 +229,8 @@ navegador ──(3) /dcasa/brian/v1/carrito/* (sesión, CSRF) ──────
   cerrar la pestaña o a las 2 horas sin actividad), nunca en Odoo. La ubicación no se guarda ni ahí.
 - **Accesible**: foco al abrir (el campo en la computadora, cerrar en el celular) y de vuelta a la burbuja al cerrar,
   Esc (primero vuelve del tamaño ampliado, sin cambiar la elección guardada; después cierra), `aria-*`, botones de 44 px
-  en pantallas táctiles; con movimiento reducido, quieto (ni entradas ni transiciones).
+  en pantallas táctiles; con
+  movimiento reducido, quieto (ni entradas, ni reposo, ni transiciones de pose).
 
 ## Trampas que ya costaron
 

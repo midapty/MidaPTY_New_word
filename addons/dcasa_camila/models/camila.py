@@ -207,6 +207,12 @@ class DcasaCamila(models.AbstractModel):
             salida.append(self.env._(
                 'Todavía no está la clave de campañas de Resend, así que no se puede enviar. Quien administra el '
                 'sistema la crea en Resend y la pega como secreto en Cloudflare (docs/CAMILA.md, paso a paso).'))
+        # El interruptor de siempre de los correos a clientes (Ajustes › Correo a clientes, ``dcasa_correo``): apagado,
+        # tampoco sale ninguna campaña (2026-12-03). «Enviarme una prueba» sí sale: va solo al equipo.
+        if not self.env['dcasa.correo'].sudo()._config()['enviar_a_clientes']:
+            salida.append(self.env._(
+                'Los correos a clientes están apagados (Ajustes › Correo a clientes): así no sale ninguna campaña. '
+                'La prueba a tu correo sí sale.'))
         # Lo guardado de Resend (``remitente.py``): un broadcast desde un dominio sin verificar falla allá. Va antes del
         # permiso y del público: quien llama con ``con_permiso=0`` o ``publico`` toma el último mensaje.
         if self._remitente_no_verificado():
@@ -217,9 +223,18 @@ class DcasaCamila(models.AbstractModel):
             salida.append(self.env._(
                 'Nadie de este público puede recibirla ahora (mira abajo quiénes quedan fuera y por qué: a cada '
                 'cliente le llega como mucho un correo de campaña cada %s días).', R.DIAS_ENTRE_CAMPANAS))
-        if campana is not None and campana and not campana.linea_ids:
+        if campana is not None and campana:
+            salida += self._bloqueos_del_contenido(campana)
+        return salida
+
+    @api.model
+    def _bloqueos_del_contenido(self, campana):
+        """Lo que le falta al correo mismo para poder salir. El de productos: al menos un producto y un botón. El
+        correo libre y «tus puntos» lo dicen en ``libre.py``."""
+        salida = []
+        if not campana.linea_ids:
             salida.append(self.env._('La campaña no tiene productos: agrega al menos uno.'))
-        if campana is not None and campana and not (campana.boton_whatsapp or campana.boton_web):
+        if not (campana.boton_whatsapp or campana.boton_web):
             salida.append(self.env._('El correo necesita al menos un botón: «Escríbenos por WhatsApp», «Visita '
                                      'nuestra tienda en línea» o los dos.'))
         return salida
@@ -279,10 +294,15 @@ class DcasaCamila(models.AbstractModel):
         return salida
 
     @api.model
-    def _imagen(self, website, plantilla):
-        """La foto pública del producto que sirve la tienda (``/dcasa/img``, JPEG para que se vea en todo correo)."""
+    def _imagen(self, website, plantilla, base=None):
+        """La foto pública del producto que sirve la tienda (``/dcasa/img``, JPEG para que se vea en todo correo).
+
+        ``base``: la dirección pública del sitio, ya calculada (medido 2026-12-11: pedirla por cada producto del
+        catálogo hacía ~3 consultas por producto, más de mil al armar una campaña)."""
         ruta = website._dcasa_img_url(plantilla, ANCHO_FOTO, 'jpg')
-        return f"{self.env['dcasa.correo']._base()}{ruta}" if ruta else ''
+        if base is None:
+            base = self.env['dcasa.correo']._base()
+        return f'{base}{ruta}' if ruta else ''
 
     @api.model
     def _elegibles(self, website, ids=None, limite=None):
@@ -292,10 +312,11 @@ class DcasaCamila(models.AbstractModel):
             dominio = Domain.AND([dominio, [('id', 'in', list(ids))]])
         plantillas = self.env['product.template'].sudo().search(dominio, order='website_sequence, id', limit=limite)
         precios = self._precios(plantillas, website)
+        base = self.env['dcasa.correo']._base()   # una vez, no por producto
         salida = {}
         for plantilla in plantillas:
             precio, mas_itbms = precios.get(plantilla.id, (0.0, False))
-            imagen = self._imagen(website, plantilla)
+            imagen = self._imagen(website, plantilla, base)
             if precio > 0 and imagen:
                 salida[plantilla.id] = {'plantilla': plantilla, 'precio': precio, 'mas_itbms': mas_itbms,
                                         'imagen': imagen}
@@ -470,10 +491,16 @@ class DcasaCamila(models.AbstractModel):
         return pedido
 
     @api.model
-    def _textos(self, filas, idea=None, tema=None):
-        """``{asunto, entrada, lineas: {id: texto}, fuente, nota}``. Nunca falla: sin IA queda el texto fijo."""
+    def _textos(self, filas, idea=None, tema=None, sin_ia=False):
+        """``{asunto, entrada, lineas: {id: texto}, fuente, nota}``. Nunca falla: sin IA queda el texto fijo.
+
+        ``sin_ia``: ni siquiera se le pregunta (el texto fijo ya, y la IA escribe después, sin que nadie espere el
+        clic: ``panel.nueva(ia_despues)``)."""
         fijos = {'asunto': R.asunto_fijo(self.env.company.name), 'entrada': R.ENTRADA_FIJA,
                  'lineas': {dato['plantilla'].id: R.linea_fija(grupo) for dato, grupo in filas}}
+        if sin_ia:
+            return {'asunto': fijos['asunto'], 'entrada': fijos['entrada'], 'lineas': fijos['lineas'],
+                    'fuente': 'fija', 'nota': ''}
         datos, nota = {}, ''
         try:
             datos = self._pedir_ia(SISTEMA_IA, self._pedido_campana(filas, idea, tema))
@@ -514,12 +541,12 @@ class DcasaCamila(models.AbstractModel):
         }
 
     @api.model
-    def _armar(self, campana=None, automatica=False, tema=None, productos=None, idea=None):
+    def _armar(self, campana=None, automatica=False, tema=None, productos=None, idea=None, sin_ia=False):
         """Arma (o vuelve a armar) un borrador con lo de hoy. Nunca envía.
 
         ``tema``: de dónde salen los productos (``reglas.TEMAS``; si no, el de la campaña o «mezcla»). ``productos``:
         una lista de ids (el tablero de Marketing o «Sugerir productos»), filtrada a lo que se puede ofrecer. ``idea``:
-        lo que el equipo quiere decir (guía a la IA)."""
+        lo que el equipo quiere decir (guía a la IA). ``sin_ia``: el texto fijo, sin llamar a la IA."""
         website = self._sitio()
         tema = tema or (campana.tema if campana else None) or 'mezcla'
         idea = R.limpiar(idea, R.MAX_IDEA) if isinstance(idea, str) else (campana.idea if campana else '') or ''
@@ -531,7 +558,7 @@ class DcasaCamila(models.AbstractModel):
             raise UserError(self.env._(
                 'No hay productos para la campaña: hacen falta productos en tienda, con foto, con precio y publicados '
                 'en la tienda en línea%s.', self.env._(' (de «%s»)', dict(R.TEMAS)[tema]) if tema != 'mezcla' else ''))
-        textos = self._textos(filas, idea=idea, tema=tema)
+        textos = self._textos(filas, idea=idea, tema=tema, sin_ia=sin_ia)
         lineas = [Command.create(self._valores_linea(dato, grupo, textos['lineas'][dato['plantilla'].id], i))
                   for i, (dato, grupo) in enumerate(filas, start=1)]
         hoy = self._ahora_panama().date()
@@ -542,7 +569,7 @@ class DcasaCamila(models.AbstractModel):
             'asunto': textos['asunto'], 'entrada': textos['entrada'], 'fuente': textos['fuente'],
             'nota': textos['nota'] or False, 'precios_del': fields.Datetime.now(), 'automatica': automatica,
             'armada_por': False if automatica else self.env.uid, 'editada_por': False, 'error': False,
-            'tema': tema, 'idea': idea or False,
+            'tema': tema, 'idea': idea or False, 'ia_pendiente': False,
         }
         if campana:
             campana.sudo().write(dict(valores, linea_ids=[Command.clear()] + lineas))

@@ -1,40 +1,64 @@
 # Ubicación exacta de entrega (`dcasa_ubicacion`)
 
-Pedido del dueño (2026-11-25): «el usuario debería poder poner su ubicación en tiempo real desde el chatbot, desde la
-página web, o responderla en texto, pero en texto se presta a errores humanos […] cuando se emite el comprobante de
-pago, hay un QR para los motorizados que les abre dos botones, uno de Waze y uno de Google Maps […] y tenemos que tener
-algo que confirme que esa dirección está bien puesta y no se preste a confusiones». Mapa: **Google Maps** (decisión del
-dueño, 2026-11-25). La idea viene de Nébula (`nebula-storefront` / `nebula-admin`); aquí se rehace sobre Odoo y se
-corrigen sus fallas (ver «Qué mejora frente a Nébula»).
+Nació en otro negocio (2026-11-25, con la idea de Nébula y sus fallas corregidas) y llegó a Tommalo como parte del molde
+(diseño en [superpowers/specs/2026-11-26-ubicacion-dcasa-diseno.md](superpowers/specs/2026-11-26-ubicacion-dcasa-diseno.md)).
+El pedido de origen: que el cliente ponga su ubicación en tiempo real desde el chat, desde la página o por texto, que haya
+algo que confirme que la dirección está bien puesta y que el comprobante lleve un QR que abra Waze y Google Maps a quien
+entrega. Mapa: **Google Maps**.
+
+## Cómo queda en Tommalo
+
+- **Los datos del negocio de origen no vienen**: ni marca, ni colores, ni tarifas, ni lugares, ni claves de Google. Todo eso
+  lo pone Tommalo (marca neutra provisional, claves y tarifa PENDIENTES).
+- **El nombre de quien entrega** («chofer», «motorizado», «repartidor») y el tuteo o el «usted» en esos textos: **decisión de la
+  dueña** (el molde dice «chofer»; Tommalo ya tiene transportistas y el enlace del repartidor).
+- **Sin corredores.** **No se afirma** que los enlaces de Waze o Google Maps evitan peajes (no se confirmó): quien entrega
+  activa «Evitar peajes» en su teléfono. Los km de la tabla de envíos se midieron en carro, por corredores: volver a
+  medirlos sin corredores está pendiente.
+- **Retiro en tienda.** Tommalo vende solo en línea; si más adelante hubiera retiro, no pide mapa, ni saca QR, ni recibe los
+  avisos de entrega (`models/delivery.py`, `_dcasa_ubic_elegir_domicilio`; `tests/test_retiro_en_tienda.py`).
+- **Avisos encendidos:** pedir la ubicación al confirmar una venta a domicilio y «🚚 Sale hoy».
+- **Juan sin emojis.** El asistente escribe sin emojis; las líneas que copia tal cual de una frase escrita por Odoo
+  (los pasos 1️⃣ 2️⃣ 3️⃣, el 📍) conservan los suyos (`juan/src/dcasa/salvaguardas.ts`, `limpiarForma`).
+- **Tarifa:** hoy «en revisión»: el mapa dice «por cotizar» hasta que Gerencia la apruebe.
 
 ## En palabras sencillas
 
-- **En la web**, al poner la dirección de entrega la clienta elige **«Marcar en el mapa»** (con «Usar mi ubicación» o
+- **En la web**, al poner la dirección de entrega el cliente elige **«Marcar en el mapa»** (con «Usar mi ubicación» o
   moviendo el mapa debajo de un pin fijo, con un buscador de barriadas, PH y lugares conocidos) o **«Escribirla»**. Con el punto, la barriada, el
   corregimiento, el distrito y la provincia se llenan solos con la tabla de la calculadora de envíos y el **precio del
   envío sale solo**. Antes de seguir ve **«¿Es aquí?»** con el mapa de cerca.
-- **En el chat**:
-  - **WhatsApp y Telegram**: la clienta comparte su ubicación con el clip (📎 › Ubicación). Juan la guarda como su punto
-    de entrega y le dice el precio del envío.
+- **En el chat, primero la barriada y la ubicación exacta después** (la dueña, 2026-12-10): para saber cuánto cuesta el
+  envío, Juan le pregunta al cliente por texto su barriada o sector y le da el precio de la calculadora. Cuando dice que
+  sí (lo quiere con ese envío), le pide la ubicación exacta para el chofer, como en cada canal:
+  - **WhatsApp y Telegram**: el cliente comparte su ubicación con el clip (📎 › Ubicación). Juan la guarda como su punto
+    de entrega (si el envío de su barriada ya está sumado, no le repite el precio).
+  - **El punto exacto manda sobre la barriada escrita** (revisión del 2026-12-10): si su punto cae en otro lugar de la
+    tabla con otro precio, la cotización se corrige sola y Juan le dice «Con tu ubicación exacta el envío queda en $X»
+    (el número de la calculadora; la promoción se vuelve a calcular con el punto de verdad). Si la venta ya tiene un pago
+    en curso, ya está confirmada o el envío lo puso una persona, no se toca: queda una nota en la venta con los dos
+    lugares y los dos precios, y Juan pasa la conversación a una vendedora. Con el mismo precio no cambia nada.
   - **Un enlace de Google Maps o de Waze** pegado en cualquier chat también sirve: Juan saca el punto del enlace.
   - **Instagram y Messenger** (no comparten ubicación): Juan manda un **enlace de un solo uso**
-    (`https://tommalo.example/u/…`) amarrado a esa conversación. La clienta marca su punto en el mapa y Juan le escribe
-    solo con el precio: **no copia ni pega nada**.
-- **El comprobante** lleva un **QR para el motorizado**: abre una página con **«Abrir en Waze»**, **«Abrir en Google
+    (`https://tommalo.example/u/…`) amarrado a esa conversación. El cliente marca su punto en el mapa y Juan le escribe
+    solo con el precio: **no copia ni pega nada**. Si el envío ya está en su cotización, el enlace va amarrado a ella:
+    con el mismo precio Juan le dice «🚚 Ya quedó para el chofer: el envío ya está en tu cotización S…» (nunca «¿Te lo
+    sumamos?»), con otro precio la corrige como con el clip, y si no se puede tocar, a una vendedora.
+- **El comprobante** lleva un **QR para el chofer**: abre una página con **«Abrir en Waze»**, **«Abrir en Google
   Maps»**, la dirección, la referencia, quién recibe, la foto de la casa, «Llamar» y «💬 Avisar que llegué». Sirve
   mientras el pedido no se entregue, se cierra 3 días después de entregado (o al cancelar) y no deja cambiar nada.
 - **El panel y Brian (MCP)**: la venta muestra el punto con sus dos botones; Brian da la ubicación de una venta, crea
-  el enlace para mandarlo a mano y guarda un enlace de Google Maps que la clienta mandó por otro lado.
+  el enlace para mandarlo a mano y guarda un enlace de Google Maps que el cliente mandó por otro lado.
 
 ## Cerrar la brecha del envío (2026-11-25, segunda vuelta)
 
-El dueño: «el dolor número uno son los pedidos devueltos». Lo que se agregó:
+Gerencia (negocio de origen): «el dolor número uno son los pedidos devueltos». Lo que se agregó:
 
 - **El número de casa y las indicaciones van siempre**, como en PedidosYa: en el checkout (con el mapa o escrita), en la
   página del enlace y en el chat (Juan las pregunta y las guarda con `guardar_indicaciones`; Andrés muestra un campo
   «🏠 Número de casa e indicaciones»).
 - **Andrés (chat de la web)**: «Usar mi ubicación actual» ahora es precisa (antes, a propósito, unos 100 m: solo para el
-  precio). Si la clienta escribe el número de casa, el punto y las indicaciones se guardan en SU carrito
+  precio). Si el cliente escribe el número de casa, el punto y las indicaciones se guardan en SU carrito
   (`POST /dcasa/brian/v1/carrito/ubicacion`) y el checkout los trae: solo toca «Sí, aquí es».
 - **El link de pago** (la página del pedido) y **«¡Gracias por su compra!»**: si va a domicilio y falta la casa (sin
   punto confiable o sin número de casa), una tarjeta «📍 Marcar mi casa en el mapa» (`/u/pedido/<id>?access_token=…`,
@@ -64,7 +88,7 @@ El dueño: «el dolor número uno son los pedidos devueltos». Lo que se agregó
 | Instagram / Messenger | No | No | No | Sí | Sí |
 | Chat de la web (Andrés) | — | — | «Usar mi ubicación actual» | — | — |
 
-## Lo que vive la clienta en el navegador (2026-11-25, auditoría 2)
+## Lo que vive el cliente en el navegador (2026-11-25, auditoría 2)
 
 - **El aviso de cruce ya no se salta**: si escribió otro distrito (el regalo para la mamá en San Miguelito) y el punto
   cae en otro (tocó «Mi ubicación» en <ciudad>), «Confirmar» baja a la tarjeta con **«📍 Es aquí» / «🏠 Es otra
@@ -91,11 +115,7 @@ El dueño: «el dolor número uno son los pedidos devueltos». Lo que se agregó
 - **El link de pago**: «Marcar mi casa» va antes de «Aceptar y firmar» / «Pagar»; «Cambiar» es un botón de 48 px.
 - **«Escribir»**: la calle se llama «Barriada o calle» (el número va aparte), el número de casa se pide después de la
   ciudad y «Departamento, suite» vacío no sale.
-- **Pago contra entrega**: si el pedido es contra entrega, la página del motorizado y el bloque «Para el motorizado» del
-  comprobante y de la nota de entrega dicen **«Cobrar al entregar: $X»** (el total menos lo ya cobrado). La opción solo se
-  ofrece si la dirección de entrega tiene su ubicación (punto o dirección escrita) y las indicaciones
-  (`sale.order._dcasa_contra_entrega_falta_ubicacion`).
-- **El motorizado**: con un punto aproximado, «Llamar» arriba como sin punto; de usted y sin «tienda».
+- **El chofer**: con un punto aproximado, «Llamar» arriba como sin punto; de usted y sin «tienda».
 - **Lo que encontró la compra en staging (2026-11-26)**: (1) con un punto «Fuera de nuestra lista» (lejos de todos
   los lugares, o sin tabla de lugares) el mapa no llena «Barriada o calle» ni «Ciudad»; «Confirmar» no avanzaba y el
   aviso del navegador quedaba detrás de la barra fija. Ahora la página trae ese campo al centro con el foco. (2) Si
@@ -103,6 +123,26 @@ El dueño: «el dolor número uno son los pedidos devueltos». Lo que se agregó
   «Confirmar» otra vez; ahora sigue sola cuando llega la zona. **Sin la tabla de lugares cargada, todo punto sale
   «Fuera de nuestra lista» y el envío «se lo confirmamos»**: se carga en Envíos › Tarifa › «Cargar lugares y tarifa
   desde el archivo» (`docs/ENVIOS.md`).
+
+## Auditoría de claridad del formulario de dirección (2026-11-28)
+
+La persona responsable pidió revisar qué tan intuitivo es llenar la dirección con el mapa y el pin, en especial para quien no
+está acostumbrado a comprar en línea. Se recorrió a 390 px como un cliente nuevo (carrito → dirección → «Confirmar» con todo
+vacío, sin ubicación, sin número de casa, con correo y celular repetidos, con un punto lejano) y se midió qué decía la página
+en cada paso. **Estaba bien:** los avisos de lo que falta («📍 Toca «Mi ubicación»…», «🏠 Escribe tu número de casa») salen
+junto al campo, a la vista y con el foco; «Confirmar» cuenta como el «Sí»; la zona y el envío salen solos. **Se arregló:**
+
+| Hallazgo | Arreglo |
+|---|---|
+| Lo primero que se veía eran dos pestañas («Mapa» y «Escribir») sin decir cuál usar, y la calle y la ciudad más abajo parecían pendientes | Una instrucción de una línea arriba: «Toca «Mi ubicación» y listo: tu calle y tu ciudad se llenan solas. Solo falta tu número de casa.» (se esconde al llegar el «Listo») |
+| Después del «Listo» seguían a la vista «Barriada o calle», «Ciudad» y el código postal: no se sabía si había que tocarlas | Con el punto confirmado y la calle y la ciudad llenadas por el mapa, esas filas se esconden y un renglón dice «Tu dirección: <barriada>, <ciudad>. Solo falta tu número de casa.» con «Corregir». Nunca esconde un campo vacío ni lo que escribió el cliente, ni en «Escribir» |
+| Un correo o celular repetido salía como dos titulares rojos enormes, sin salida | Un aviso legible (16 px, caja con borde rojo oscuro) y dos botones: «Entrar a mi cuenta» (vuelve al pago) y «Escribirnos por WhatsApp». El texto del mensaje no cambia (privacidad: no dice de quién es el dato) |
+| Un punto a más de 25 km de cualquier lugar de la tabla decía «no está en Panamá (o está en el mar)», falso para un lugar real lejano | «Ese punto queda lejos de donde entregamos (o está en el mar). Revisa el mapa y marca el lugar de entrega; si es correcto, escríbenos por WhatsApp.» |
+
+**Cómo se garantiza que no vuelva a perderse:** las pruebas de navegador a 390 px (`test_auditoria_cliente.py`) fijan el resumen
+y que la calle se esconda con el punto confirmado y se vea sin él; la de modelos fija el texto del punto lejano.
+**Pendiente (no se hizo):** unir en un solo aviso el celular y el correo repetidos; probar con personas reales (una prueba
+con 3 o 4 personas que nunca compraron en línea es lo que mejor dice si algo sigue confuso).
 
 ## De dónde sale cada punto (y qué tan fiable es)
 
@@ -113,11 +153,11 @@ El dueño: «el dolor número uno son los pedidos devueltos». Lo que se agregó
 | `whatsapp` | «Compartida por WhatsApp» (o Telegram) | Sí |
 | `enlace` | «De un enlace de Google Maps o Waze» | Sí |
 | `busqueda` | «Buscada en el mapa» (una dirección de Google sin mover el pin) | Regular: se le pide confirmar |
-| `escrita` | «Escrita a mano» | No: el motorizado llama antes |
+| `escrita` | «Escrita a mano» | No: el chofer llama antes |
 
 ## Cómo se confirma que está bien puesta
 
-1. **«¿Es aquí?»**: el mapa a nivel de calle con el pin, la zona deducida y el precio. Hasta que la clienta toca «Sí,
+1. **«¿Es aquí?»**: el mapa a nivel de calle con el pin, la zona deducida y el precio. Hasta que el cliente toca «Sí,
    aquí es», el punto no cuenta como confirmado.
 2. **Precisión del GPS**: si el teléfono da más de 100 m de error, se le pide mover el mapa hasta su puerta.
 3. **Lo escrito contra el punto**: si escribió una barriada o un distrito y el pin cae en otro distrito, se le avisa
@@ -128,16 +168,16 @@ El dueño: «el dolor número uno son los pedidos devueltos». Lo que se agregó
 
 ## Los avisos de la entrega (2026-11-25, tercera vuelta: `models/avisos.py`)
 
-El dueño: «la gente no lee: íconos y pocas palabras»; «lo que priorizamos es lo más fácil para el cliente».
+Criterio: la gente no lee: íconos y pocas palabras, y lo más fácil para el cliente.
 
 - **Al comprar, si su casa no está en el mapa** (escrita a mano, buscada sin mover el pin, GPS de más de 100 m o sin
   punto) y la venta va a domicilio, al confirmarla se le pide **una vez**: el asistente le escribe «🛍️ ¡Gracias por su
-  compra! 📍 Para que el motorizado llegue directo a su casa, márquela aquí: …» con el enlace de un solo uso ligado a la
+  compra! 📍 Para que el chofer llegue directo a su casa, márquela aquí: …» con el enlace de un solo uso ligado a la
   venta. Si no puede escribirle, la vendedora (o el responsable por defecto de Ajustes de Juan) recibe el pendiente
   «📍 Pedirle la ubicación de entrega» y en la venta tiene **«📲 Pedir ubicación por WhatsApp»** (WhatsApp con el
-  mismo texto). El pendiente se cierra solo cuando la clienta marca un punto confiable. Nunca hace fallar la venta ni el pago.
+  mismo texto). El pendiente se cierra solo cuando el cliente marca un punto confiable. Nunca hace fallar la venta ni el pago.
 - **Con la venta ya confirmada**, el «listo» no habla de precio: «✅ ¡Listo! Ya tenemos su casa: Villa Lucre, San
-  Miguelito. 🏠 Casa 24. 🛵 Su pedido S00042 irá a esa dirección.» Lo cobrado no se cambia: si la tabla da otro envío
+  Miguelito. 🏠 Casa 24. Su pedido S00042 irá a esa dirección.» Lo cobrado no se cambia: si la tabla da otro envío
   para esa zona, queda una nota en la venta para que el equipo decida.
 - **Antes de comprar**, el «listo» del enlace dice el precio de la tabla solo si no hay promoción de envío para esa
   zona; si la promoción ya aplica (con la cotización abierta del chat), no dice cifra («🚚 Su envío tiene promoción:
@@ -148,11 +188,11 @@ El dueño: «la gente no lee: íconos y pocas palabras»; «lo que priorizamos e
   recibirlo? ✅ Sí / 📍 Cambiar» (sin punto, con el enlace del mapa). Una vez por venta y por día. Juan entiende la
   respuesta: si dice que sí, agradece; si no habrá nadie o quiere otro día u hora, la pasa a una vendedora (la fecha la
   confirma siempre una vendedora); si quiere cambiar el lugar, le manda el enlace, que queda ligado a esa venta, y el
-  equipo recibe un pendiente para que el motorizado abra otra vez la ruta. Si el mensaje no se pudo enviar (Worker
+  equipo recibe un pendiente para que el chofer abra otra vez la ruta. Si el mensaje no se pudo enviar (Worker
   caído), se puede volver a avisar ese mismo día.
 - **¿Cuándo le escribe sola?** WhatsApp por QR y Telegram, siempre; WhatsApp de la API oficial, Instagram y Messenger,
   solo dentro de las 24 horas desde su último mensaje (fuera de eso Meta pide una plantilla aprobada, que no hay; se
-  deja una hora de margen). Además: el canal y el asistente encendidos, el Worker configurado y la clienta sin «No
+  deja una hora de margen). Además: el canal y el asistente encendidos, el Worker configurado y el cliente sin «No
   contactar». Si no, la persona lo manda por WhatsApp. El mensaje va a nombre del asistente (`autor: "bot"`) y queda «por
   enviar»: sale con el cron que manda lo pendiente (que se adelanta), nunca dentro de la confirmación de la venta (ni
   dentro de la petición de la página del enlace: antes hacía COMMIT a mitad). Los avisos le escriben a quien compró,
@@ -163,31 +203,31 @@ El dueño: «la gente no lee: íconos y pocas palabras»; «lo que priorizamos e
 ## La casa: quién recibe, otro teléfono, la foto y «para otra casa» (2026-11-25)
 
 - **Quién recibe y un teléfono de respaldo** (opcionales, chicos, debajo del número de casa) en el checkout y en
-  `/u/`; Juan los guarda con `guardar_quien_recibe` solo si la clienta los dice (no los pregunta: más preguntas, más
-  fricción); Brian con `poner_quien_recibe`. Los ve el motorizado (con «Llamar» y WhatsApp al respaldo), el
+  `/u/`; Juan los guarda con `guardar_quien_recibe` solo si el cliente los dice (no los pregunta: más preguntas, más
+  fricción); Brian con `poner_quien_recibe`. Los ve el chofer (con «Llamar» y WhatsApp al respaldo), el
   comprobante, la venta y la ficha.
 - **La foto de la fachada** (opcional, en `/u/`: cámara o galería). El servidor la abre con PIL, rechaza lo que pase de
   12,6 MP antes de decodificar (una «foto» de 190 KB podía ocupar cientos de MB), la endereza, la deja en 1280 px y
-  guarda un JPEG nuevo **sin EXIF ni GPS**; dos a la vez por proceso y cinco por enlace. La ve el motorizado por
+  guarda un JPEG nuevo **sin EXIF ni GPS**; dos a la vez por proceso y cinco por enlace. La ve el chofer por
   `/entrega/<secreto>/fachada` (sin caché, `noindex`, CSP `sandbox`) y el equipo en la ficha («Quitar la foto»).
-- **«💬 Avisar que llegué»** en la página del motorizado: WhatsApp a la clienta con «Hola Rosa, soy el motorizado de
-  Tommalo 🛵. Ya llegué con su pedido S00042 📦». Sin punto, primero «Llamar» y «🔎 Buscar la dirección en Google
+- **«💬 Avisar que llegué»** en la página del chofer: WhatsApp al cliente con «Hola Rosa, soy el chofer de
+  Tommalo. Ya llegué con su pedido S00042 📦». Sin punto, primero «Llamar» y «🔎 Buscar la dirección en Google
   Maps» con lo escrito.
 - **«Para otra casa»** (un regalo, la abuela, el trabajo): `enlace_de_ubicacion(para_otra_casa=true)` crea una
-  **dirección aparte** («Otra casa de Ana», hija de la clienta, **de tipo «otra»** y con `dcasa_otra_casa`) y el punto
-  va ahí: su casa no se toca (antes la pisaba y el QR de su venta ya confirmada mandaba al motorizado a la casa de la
+  **dirección aparte** («Otra casa de Ana», hija del cliente, **de tipo «otra»** y con `dcasa_otra_casa`) y el punto
+  va ahí: su casa no se toca (antes la pisaba y el QR de su venta ya confirmada mandaba al chofer a la casa de la
   mamá). No es de tipo «entrega» a propósito: Odoo la tomaría como la dirección por defecto de toda venta nueva de la
-  clienta. Una por regalo pendiente; al marcarla se llama «Otra casa de Ana (Villa Lucre)». Sin botón nativo (mandaría
+  cliente. Una por regalo pendiente; al marcarla se llama «Otra casa de Ana (Villa Lucre)». Sin botón nativo (mandaría
   la ubicación del teléfono). Durante 24 horas, lo que Juan cotiza sin lugar, el número de casa y quién recibe van a esa
   ficha (`dcasa.conversacion._dcasa_ubic_destino`); un punto nuevo del clip, solo mientras el enlace siga sin usar
   (después, la ubicación que comparte es la suya). El aviso al equipo dice que elijan esa dirección en la venta.
 
-## Privacidad (cambia una regla de D'CASA)
+## Privacidad (cambia una regla de la plantilla de origen)
 
-D'CASA, a propósito, **nunca guardaba la dirección exacta** (issue #25: Juan solo pide el barrio). Ahora el punto de
-entrega **sí se guarda**, porque sin él no hay QR para el motorizado. Reglas:
+La plantilla de origen, a propósito, **nunca guardaba la dirección exacta** (issue #25: Juan solo pide el barrio). Con el «sí» de la
+persona responsable (2026-11-26) el punto de entrega **sí se guarda**, porque sin él no hay QR para el chofer. Reglas:
 
-- Se guarda solo en la **dirección de entrega** de la clienta (`res.partner`) y en la entrega de esa venta
+- Se guarda solo en la **dirección de entrega** del cliente (`res.partner`) y en la entrega de esa venta
   (`dcasa.ubicacion.entrega`). Nunca en el texto de la conversación, en el registro del servidor ni en lo que ve el
   modelo de IA: el modelo solo recibe la zona («Brisas del Golf, San Miguelito») y el precio. El Worker tapa **todo**
   enlace de mapa con el punto escrito y las coordenadas escritas a mano dentro de Panamá antes del modelo.
@@ -196,18 +236,18 @@ entrega **sí se guarda**, porque sin él no hay QR para el motorizado. Reglas:
   guardan pasados por `tapar` (sin coordenadas —también `!3d…!4d…` de Google y el geohash de Waze—, secretos de `/u/` y
   `/entrega/`, teléfonos ni lo escrito de la casa).
   Mientras espera confirmación los argumentos siguen enteros (con ellos se corre). `ubicacion_de_entrega` no le da al
-  modelo los botones de Waze/Maps (llevan el punto) ni la página del motorizado: un «abrir» a la venta.
-- El enlace de un solo uso vence a las 24 horas y hay uno vivo por pedido; la página del motorizado sirve mientras haya
+  modelo los botones de Waze/Maps (llevan el punto) ni la página del chofer: un «abrir» a la venta.
+- El enlace de un solo uso vence a las 24 horas y hay uno vivo por pedido; la página del chofer sirve mientras haya
   una salida sin entregar (nunca más de 90 días desde la compra), se cierra a los 3 días de entregada o al cancelar
   (con secreto nuevo) y, cerrada, no revive. Fotos de la casa: cinco por enlace y diez por ficha y día. El punto que
   dio en el chat de la tienda se borra de un carrito abandonado a los 30 días. Los
   secretos del enlace se guardan como huella (SHA-256); el de la entrega, en un campo que solo lee ventas y contabilidad.
 - `Referrer-Policy: strict-origin` (Google valida la clave del mapa por el dominio y el secreto del camino nunca sale).
-- **La política de privacidad** (`website_dcasa/views/legal_templates.xml`) lo dice desde el 2026-11-25 (el dueño dio
-  su «sí»): qué se guarda del punto de entrega, para qué, que el punto no pasa por la IA (lo que la clienta escribe,
-  como el número de casa, sí) y que lo ve Google.
+- **La política de privacidad** (`website_dcasa/views/legal_templates.xml`) lo dice: qué se guarda del punto de entrega, para
+  qué, que el punto no pasa por la IA (lo que el cliente escribe, como el número de casa, sí) y que lo ve Google (mapa y
+  la calle). El modelo de IA no recibe el punto; Google sí.
 - **Riesgo aceptado**: los registros de invocación de Cloudflare (Workers Logs, 7 días) guardan la URL de cada visita,
-  con el secreto. Solo los ve el dueño de la cuenta y los secretos vencen solos; apagarlos dejaría sin cómo investigar
+  con el secreto. Solo los ve quien administra la cuenta y los secretos vencen solos; apagarlos dejaría sin cómo investigar
   una caída.
 
 ## Las claves de Google
@@ -216,6 +256,11 @@ entrega **sí se guarda**, porque sin él no hay QR para el motorizado. Reglas:
 |---|---|---|
 | `GOOGLE_MAPS_CLAVE_NAVEGADOR` | El mapa en el navegador (se ve en la página: es normal) | Sitios: `tommalo.example/*`, `www.tommalo.example/*`, `tommalo.SUBDOMINIO-PENDIENTE.workers.dev/*` (producción hasta el día del dominio), `tommalo-staging.SUBDOMINIO-PENDIENTE.workers.dev/*` · APIs: Maps JavaScript |
 | `GOOGLE_MAPS_CLAVE_SERVIDOR` | La dirección de calle a partir del punto (Geocoding), desde Odoo | APIs: solo Geocoding |
+
+Las claves las crea la persona responsable (con Claude en Chrome) en un proyecto de Google Cloud de Tommalo con facturación,
+cuota diaria y alerta de presupuesto, y las guarda solo como secretos del Worker en Cloudflare: **nunca por el chat ni en
+el repositorio**. Después de guardarlas hay que desplegar o reiniciar para que el contenedor las lea. **Estado
+(2026-11-27): todavía no están creadas; el mapa real queda sin probar.**
 
 El buscador del mapa **no usa Google**: busca en la tabla de lugares de la calculadora (barriadas, PH, lugares
 conocidos, como los dice la gente). Google ya no da su buscador viejo a proyectos nuevos y el nuevo (Places API New)
@@ -242,7 +287,7 @@ mensaje con ubicación (WhatsApp, Telegram, Messenger) o con un enlace de mapa q
 
 - `origen`: `whatsapp` (también Telegram y Messenger: ubicación compartida en el chat) o `enlace` (un enlace de Google
   Maps, Waze o Apple Maps). `nombre_lugar` y `direccion` (opcionales, hasta 120 y 200 letras) son los que trae WhatsApp
-  cuando la clienta elige un lugar en vez de su ubicación actual.
+  cuando el cliente elige un lugar en vez de su ubicación actual.
 - Respuesta `200`: `{"ok": true, "resultado": {"guardada": true, "zona": "Brisas del Golf · Rufina Alfaro · San
   Miguelito", "envio": {…}}}`. `envio` tiene **la misma forma que el resultado de `cotizar_envio`** (con
   `por_ubicacion: true`): el Worker lo pone como consulta previa de `cotizar_envio` para que el modelo conteste con el
@@ -257,19 +302,58 @@ mensaje con ubicación (WhatsApp, Telegram, Messenger) o con un enlace de mapa q
 Parámetro opcional `para_otra_casa` (booleano); necesita conversación. Devuelve `{"enlace": "https://…/u/<token>",
 "vence_en_horas": 24, "frase_para_el_cliente": "…", "instruccion": "…"}` (los tres pasos, uno por línea) y, en el
 WhatsApp de la API oficial y si no es para otra casa, `"boton_whatsapp": true`: el Worker manda además el botón nativo
-«Enviar ubicación» (`location_request_message`) y el modelo nunca ve esa clave. Cuando la clienta confirma su punto en esa página, **Odoo** le escribe por el mismo canal
+«Enviar ubicación» (`location_request_message`) y el modelo nunca ve esa clave. Cuando el cliente confirma su punto en esa página, **Odoo** le escribe por el mismo canal
 (`POST /odoo/enviar` del Worker con `"autor": "bot"`) con la zona y el precio del envío, y deja el punto guardado.
 Con `autor: "bot"` el Worker lo manda **como el asistente**: no da la conversación por tomada (sin eso, Juan se callaría
 como cuando escribe una vendedora) y lo guarda en la historia como mensaje del asistente, para que el modelo lo vea en el
 siguiente turno. Cualquier otro valor (o ninguno) es una vendedora, como siempre.
 
-### 3. `cotizar_envio` sin lugar
+### 3. `cotizar_envio` sin lugar (primero la barriada; 2026-12-10)
 
-Si la clienta ya tiene un punto de entrega guardado y confirmado (o, en las últimas 24 horas, el de la otra dirección
-que marcó por un enlace de esta conversación), `cotizar_envio()` sin `lugar` ni `lugar_id` cotiza con ese punto
-(`por_ubicacion: true`, y `ubicacion_guardada` con la zona para ofrecer «¿Se lo llevamos a …, como la vez pasada?»).
-Sin punto devuelve `{"estado": "sin_ubicacion"}` (no es un error: que le pida la ubicación según el canal). Así, cuando contesta «sí, súmelo» al mensaje del enlace, el modelo vuelve a
-cotizar sin pedirle nada y llama a `agregar_envio` con el `lugar_id` que sale.
+Si el cliente ya tiene un punto de entrega guardado (o, en las últimas 24 horas, el de la otra dirección que marcó por
+un enlace de esta conversación), `cotizar_envio()` sin `lugar` ni `lugar_id`:
+
+- **Punto de este chat** (puesto hace menos de 24 h —clip, enlace, la web de hoy— o confirmado en el chat en ese
+  tiempo): cotiza con ese punto (`por_ubicacion: true`, `zona_de_entrega` con su barriada y distrito, `geo.donde`). La
+  frase nombra **su zona**, no el lugar de la tabla que pone el precio (que puede ser un hospital o una iglesia
+  cercanos): `motor_tarjeta.con_destino`; el precio y la promoción no cambian y la guardia del Worker acepta esa zona
+  porque va entre los `nombres` del respaldo.
+- **Punto de antes** (más de 24 h): `{"estado": "confirmar_ubicacion", "ubicacion_guardada": "<barriada>, <ciudad>"}`, sin precio ni vendedora. Juan pregunta «¿Te lo llevamos a …, como la vez pasada?» y, con el sí,
+  `cotizar_envio(confirmada=true)` (queda en `dcasa.conversacion.dcasa_ubic_confirmada_el/_para_id` 24 h). Si el cliente
+  dijo en ese turno que se mudó o pide «mi ubicación actual», el Worker quita `confirmada` y cambia la respuesta por
+  `sin_ubicacion` con `motivo: no_esta_ahi` (`sinLaUbicacionDeAntes`). Desde la revisión del 2026-12-10 también cambia
+  un precio con el punto guardado (`por_ubicacion: true`, el de hoy o ya confirmado), antes de registrarlo como
+  respaldo, salvo que ese punto lo haya compartido en ese mismo turno. `diceQueNoEstaAhi` ya no dispara con «ahorita no
+  estoy ahí pero mi mamá lo recibe» ni con «es la misma» / «no tengo otra dirección», y entiende «vivo en otro lado
+  ahora», «nos fuimos a vivir a <ciudad>», «ahora vivo en Arraiján». Decir que se mudó gana a «la misma» («me mudé,
+  pero en la misma barriada»), y «ahora estoy en el trabajo» solo no es mudarse.
+- **Sin punto**: `{"estado": "sin_ubicacion"}` (no es un error) con la orden `PRIMERO_LA_BARRIADA`: Juan pregunta por
+  texto «📍 ¿En qué barriada o sector te lo llevamos?», cotiza con `lugar=` lo que escriba y la ubicación exacta (clip,
+  botón o enlace de este canal) se la pide cuando ya dijo que sí. Si lo retira en la tienda, nada de esto.
+
+`agregar_envio` con un precio que salió de la barriada escrita termina su instrucción con «ya dijo que sí: pídele la
+ubicación exacta para el chofer» (`_j_envio_tras_sumar`, `dcasa_ubicacion`), también si el PDF nuevo no salió. No la
+pide si ya hay un punto de este chat **en el mismo lugar** que se acaba de sumar; un punto de hoy en otro lugar (otra
+casa, otra zona) no cuenta y la pide igual.
+
+**Cuando llega el punto exacto y la cotización ya tiene el envío de un lugar escrito** (revisión del 2026-12-10;
+`sale.order._dcasa_ubic_envio_escrito_al_punto`, por el clip en `POST /ubicacion` y por el enlace en `enlace._confirmar`).
+El clip y el enlace miran la misma cotización: la abierta más reciente de la conversación que ya tiene envío
+(`_ubic_cotizacion_con_envio`), aunque haya otra más nueva sin envío; el enlace de un aviso o de «Sale hoy», su venta.
+
+| Caso | Qué pasa | Lo que ve el modelo / el cliente |
+|------|----------|----------------------------------|
+| El punto cae en el mismo lugar, o en otro con el mismo precio y la misma promoción de hoy con la compra de ahora | Nada cambia | `envio_ya_sumado`: «ya quedó su ubicación para el chofer», sin repetir el precio |
+| Otro precio, u otra promoción (lo escrito no la daba y el punto sí, o al revés), y la cotización se puede tocar (borrador o enviada, sin pago en curso, envío puesto por Juan) | `_dcasa_envio_poner` con el lugar y el precio de su punto; la promoción se recalcula con el punto | `envio_corregido` y la frase «Con tu ubicación exacta el envío queda en $X. [Tarifa $… + peaje $…. Al envío se le suma el ITBMS.] Ya está así en tu cotización S…» (lo de después del precio, como en `cotizar_envio`: `_j_envio_detalle`) |
+| Otro precio y no se puede tocar (pago en curso, envío o flete puesto por una persona, o la tabla no da precio para su punto) | La línea no se toca; nota en la venta con los dos lugares y los dos precios | `envio_sin_cambiar`, sin ningún precio, y a una vendedora (el enlace la pasa él mismo) |
+| Venta ya confirmada (el enlace del aviso o de «Sale hoy») | La venta no se toca; la nota con los dos lugares y precios | Solo «✅ ¡Listo! Ya tenemos tu casa… Tu pedido S… irá a esa dirección.», sin hablar del costo y sin pasar a una persona. Por el clip, una venta confirmada no cuenta: el precio de su punto sale como en una consulta nueva |
+
+En la venta, la nota del punto dice de dónde vino: «desde la página del pedido» solo con ese enlace; con los del chat,
+«con el enlace que le mandamos por el chat».
+
+Se sabe y queda así por ahora: la cotización corregida **no manda un PDF nuevo** (el total está en la cotización y la
+vendedora lo reenvía si hace falta), y si el cliente cambia a **retiro en tienda** después de sumado el envío, el envío
+no se quita solo (lo quita una vendedora).
 
 ### 4. Enlaces de mapa en el texto (lo resuelve el Worker)
 
@@ -305,12 +389,12 @@ instruccion}`; el Worker las trata como escritura (dos llamadas iguales en un tu
 | Zona, precio y calle de Google | `models/zona.py` (`dcasa.ubicacion`) |
 | El punto en la ficha | `models/res_partner.py` |
 | Enlace de un solo uso | `models/enlace.py` (`dcasa.ubicacion.enlace`), página `/u/<secreto>` en `controllers/publico.py` y `views/paginas_templates.xml` |
-| Entrega y QR del motorizado | `models/entrega.py` (`dcasa.ubicacion.entrega`), `views/reporte_templates.xml`, página `/entrega/<secreto>` |
+| Entrega y QR del chofer | `models/entrega.py` (`dcasa.ubicacion.entrega`), `views/reporte_templates.xml`, página `/entrega/<secreto>` |
 | Precio en el checkout | `models/delivery.py`, `controllers/checkout.py`, `views/checkout_templates.xml`, `static/src/interactions/checkout_ubicacion.js` |
 | El mapa (navegador) | `static/src/lib/mapa_entrega.js` |
 | Juan y Brian | `models/herramientas.py`, `models/herramientas_casa.py`, `controllers/juan.py`; la auditoría tapada en `dcasa_brian/models/{registro,accion}.py` |
 | Quién recibe, teléfono, foto y «Avisar que llegué» | `motor/casa.py`, `models/res_partner.py`, `views/casa_views.xml`, `views/casa_iconos_templates.xml` |
-| Pruebas | `tests/` (`test_motor`, `test_modelos`, `test_rutas`, `test_brecha_envio`, `test_avisos`, `test_casa_motorizado`, `test_auditoria_datos`, `test_auditoria_clienta` con el checkout por HTTP y el navegador) |
+| Pruebas | `tests/` (`test_motor`, `test_modelos`, `test_rutas`, `test_brecha_envio`, `test_avisos`, `test_casa_chofer`, `test_auditoria_datos`, `test_auditoria_cliente` con el checkout por HTTP y el navegador) |
 | Los avisos de la entrega (pedir el punto al comprar, «🚚 Sale hoy») | `models/avisos.py`, `models/herramientas_avisos.py`, `views/avisos_views.xml`, `data/avisos_data.xml`; la respuesta en `juan/src/dcasa/prompt.ts` |
 | Borde | `edge/src/routing.ts` (sin caché, secreto fuera del registro), `edge/src/handler.ts` (las dos claves) |
-| Para copiarlo a D'CASA | UBICACION_PARA_DCASA.md |
+| Diseño y plan de esta adaptación | [superpowers/specs/2026-11-26-ubicacion-dcasa-diseno.md](superpowers/specs/2026-11-26-ubicacion-dcasa-diseno.md), [superpowers/plans/2026-11-26-ubicacion-dcasa-plan.md](superpowers/plans/2026-11-26-ubicacion-dcasa-plan.md) |

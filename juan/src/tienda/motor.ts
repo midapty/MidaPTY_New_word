@@ -13,7 +13,7 @@
 import { APICallError, generateText, hasToolCall, jsonSchema, LoadAPIKeyError, stepCountIs, tool, type LanguageModel, type ModelMessage, type ToolSet } from "ai";
 import { dentroDeHorario, diaDelNegocio, mesDelNegocio, type Config } from "../config";
 import { pideUnaPersona } from "../dcasa/intencion";
-import { HERRAMIENTAS_DEL_CONTRATO, marcaDe, NOMBRES_DE_HERRAMIENTAS_LOCALES } from "../dcasa/prompt";
+import { FRASES_FIJAS_CON_ICONO, HERRAMIENTAS_DEL_CONTRATO, marcaDe, NOMBRES_DE_HERRAMIENTAS_LOCALES } from "../dcasa/prompt";
 import { analizar, quitarGraves, type ContextoRevision, type TipoProblema } from "../dcasa/salvaguardas";
 import { CORCHETES, CORCHETES_QUE_CIERRAN, enmascararSensibles, textoParaElModelo } from "../dcasa/sensibles";
 import { normalizar, oraciones } from "../dcasa/texto";
@@ -445,6 +445,13 @@ const QUE_ESTUVO_MAL: Record<TipoProblema, string> = {
   se_hace_pasar_por_persona: "decir que eres una persona o que no eres un bot (eres el asistente virtual de la tienda, sin nombre propio)",
   palabra_prohibida: "una palabra que la marca no usa",
   niega_producto: "decir que no manejamos algo que sí se trabaja aunque no esté en la tienda en línea (di que sí y ofrece WhatsApp)",
+  // Solo la guardia del modo Zona de Ataque lo detecta (Juan); aquí nunca sale, pero el mapa tiene que estar completo.
+  urgencia_inventada: "una urgencia o una presión que ninguna herramienta respalda",
+  enlace_ajeno: "un enlace que no es de la tienda",
+  datos_de_pago: "un dato de pago que no es de la tienda",
+  pide_datos_sensibles: "pedir datos sensibles del cliente",
+  competencia: "hablar de la competencia",
+  pase_sin_herramienta: "decir que una persona del equipo atiende o va a escribir sin haber pasado la conversación",
 };
 
 function notaDeCorreccion(graves: readonly TipoProblema[]): string {
@@ -1043,7 +1050,7 @@ export class MotorTienda {
       envio: registro.envio,
       haySinPublicar: registro.haySinPublicar,
       marca: marcaDe(cfg.nombre_publico),
-      frasesDeLaTienda: registro.frases,
+      frasesDeLaTienda: [...registro.frases, ...FRASES_FIJAS_CON_ICONO],
     });
 
     let respuesta = salida.respuesta ?? leerRespuestaDelModelo({ texto: salida.texto });
@@ -1389,7 +1396,8 @@ function resumenDeLaRespuesta(bloques: readonly Bloque[]): string {
   const partes: string[] = [];
   for (const b of bloques) {
     if (b.tipo === "texto") partes.push(b.texto);
-    else if (b.tipo === "productos") partes.push(`[Tarjetas que mostré: ${b.productos.map((p) => `«${p.nombre}» (id ${p.producto_id ?? "—"}) a ${p.precio_texto || "precio en la ficha"}, ${p.disponibilidad ?? "sin etiqueta"}${p.agregable ? "" : ", se elige en su ficha"}`).join("; ")}]`);
+    // El precio de la tarjeta va sin la nota de la campaña: aquí se le devuelve al modelo («precio de X; el normal es $Y»), como la dio Odoo.
+    else if (b.tipo === "productos") partes.push(`[Tarjetas que mostré: ${b.productos.map((p) => `«${p.nombre}» (id ${p.producto_id ?? "—"}) a ${p.precio_texto || "precio en la ficha"}${p.precio_normal_texto && p.campana ? ` (precio de ${p.campana}; el normal es ${p.precio_normal_texto})` : ""}, ${p.disponibilidad ?? "sin etiqueta"}${p.agregable ? "" : ", se elige en su ficha"}`).join("; ")}]`);
     else if (b.tipo === "proponer_carrito") partes.push(`[Propuse poner en el carrito: ${b.cantidad} × «${b.nombre}»]`);
     else if (b.tipo === "proponer_cambio_carrito") partes.push(`[Propuse cambiar en el carrito: «${b.nombre}» → ${b.cantidad}]`);
     else if (b.tipo === "sumar_envio") partes.push(`[Propuse sumar a la cotización el envío a ${b.lugar}]`);

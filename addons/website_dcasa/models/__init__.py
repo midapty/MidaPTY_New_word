@@ -17,3 +17,5 @@ from . import horario_tienda
 from . import resena
 from . import portada
 from . import transportista
+from . import analitica
+from . import analitica_ajustes

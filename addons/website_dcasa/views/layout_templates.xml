@@ -119,16 +119,11 @@
         </xpath>
     </template>
 
-    <!-- Ficha de producto: WhatsApp con el nombre del producto y sellos de confianza junto al botón de compra. Tommalo
-         vende solo en línea: entrega a domicilio y atención por WhatsApp; nada de «te lo llevas hoy» ni «míralo en
-         tienda». -->
+    <!-- Ficha de producto: los sellos de confianza van DEBAJO del botón de comprar. WhatsApp ya no es un botón de la
+         ficha (queda en el pie y en la atención por chat): el botón principal es «Agregar…». Tommalo vende solo en línea:
+         entrega a domicilio y atención por WhatsApp; nada de «te lo llevas hoy» ni «míralo en tienda». -->
     <template id="product_cta_dcasa" inherit_id="website_sale.cta_wrapper" name="Tommalo: confianza en la ficha">
-        <!-- WhatsApp es el CTA de la marca: botón principal y antes de «Agregar al carrito». -->
-        <xpath expr="//div[@id='o_wsale_cta_wrapper']" position="before">
-            <a t-if="website and product" t-att-href="website._dcasa_whatsapp_producto(product)" target="_blank" rel="noopener"
-               class="btn btn-primary btn-lg w-100 mb-3 o_dcasa_wa_producto">
-                <i class="fa fa-whatsapp me-2" aria-hidden="true"/>Pregunta por este producto por WhatsApp
-            </a>
+        <xpath expr="//div[@id='o_wsale_cta_wrapper']" position="after">
             <ul class="o_dcasa_sellos" role="list">
                 <li><i class="fa fa-truck" aria-hidden="true"/><span><strong>Entrega a domicilio.</strong> Costo y fecha por WhatsApp.</span></li>
                 <li><i class="fa fa-comments" aria-hidden="true"/><span><strong>Atención personal.</strong> Te ayudamos por WhatsApp a elegir tu producto.</span></li>

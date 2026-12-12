@@ -30,7 +30,7 @@ Messenger e Instagram con el nombre público «Tommalo». El motor de IA vive en
 
 Contrato completo: docs/JUAN.md. Guía para la dueña: docs/JUAN_ODOO.md.
 """,
-    'version': '19.0.1.6.0',
+    'version': '19.0.1.8.1',
     'category': 'Sales/CRM',
     'author': "Tommalo",
     'website': 'https://tommalo.example',
@@ -53,6 +53,7 @@ Contrato completo: docs/JUAN.md. Guía para la dueña: docs/JUAN_ODOO.md.
         'views/conocimiento_views.xml',
         'views/etiquetas_views.xml',
         'views/res_partner_views.xml',
+        'views/whatsapp_envio_views.xml',
         'views/menus.xml',
         'views/panel_views.xml',
         'views/crm_lead_views.xml',

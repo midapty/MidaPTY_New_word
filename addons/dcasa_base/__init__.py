@@ -1,6 +1,7 @@
 import logging
 
 from . import excel_seguro, models
+from .menus_de_odoo import MENUS_DE_ODOO, MENUS_OCULTOS, MENUS_RENOMBRADOS, restringir_menus_de_odoo  # noqa: F401
 
 _logger = logging.getLogger(__name__)
 
@@ -23,17 +24,6 @@ DIARIOS_FINANCIAMIENTO = [
     ('CRVIV', 'Crediviva (financiamiento)', 'crediviva'),
 ]
 PARAMETRO_FINANCIAMIENTO = 'dcasa_base.diarios_financiamiento_creados'
-
-# Menús raíz que una mueblería no usa en el día a día: quedan solo en modo desarrollador.
-MENUS_OCULTOS = [
-    'mail.menu_root_discuss',
-    'calendar.mail_menu_calendar',
-    'spreadsheet_dashboard.spreadsheet_dashboard_menu_root',
-    'utm.menu_link_tracker_root',
-    'base.menu_tests',
-    'base.menu_management',
-]
-
 
 def _setup_panama_accounting(env):
     """Plan contable e ITBMS de Panamá (``l10n_pa``) en USD.
@@ -65,7 +55,7 @@ def _setup_panama_accounting(env):
 def _configurar_ventas_panama(env):
     """ITBMS que se suma al precio y las formas de cobro de la tienda. Se puede repetir.
 
-    Decisión de la dueña (2026-10-01): los precios de D'CASA son SIN ITBMS (el Excel dice
+    Decisión de la dueña (2026-10-01): los precios de la tienda son SIN ITBMS (el Excel dice
     «+ITBMS») y el 7 % se suma encima, como en la factura real INV/2026/00821
     (329.99 + 23.10 = 353.09). El impuesto de venta por defecto es el ITBMS 7 % de
     ``l10n_pa``, que se suma al precio: un producto nuevo nace con él, y la cotización, el
@@ -145,13 +135,13 @@ def crear_diarios_financiamiento(env):
         creados |= Journal.create({'name': nombre, 'code': codigo, 'type': 'bank', 'company_id': company.id})
     icp.set_param(PARAMETRO_FINANCIAMIENTO, '1')
     if creados:
-        _logger.info("D'CASA formas de pago nuevas: %s (la contadora revisa su cuenta contable).",
+        _logger.info("Formas de pago nuevas: %s (la contadora revisa su cuenta contable).",
                      ', '.join(creados.mapped('name')))
     return creados
 
 
 def itbms_de_venta(env, company):
-    """El ITBMS de venta que se suma al precio (los precios de D'CASA son sin ITBMS).
+    """El ITBMS de venta que se suma al precio (los precios de la tienda son sin ITBMS).
 
     Es el impuesto de venta por defecto de la empresa; si una base anterior aún tiene por
     defecto el «ITBMS 7% incluido», devuelve su gemelo que se suma (el de ``l10n_pa``).
@@ -211,8 +201,8 @@ def _configurar_interfaz(env):
     - Usuarios internos en español y hora de Panamá, con las traducciones cargadas.
     - Descuentos en la cotización y precios por tamaño (variantes) a la vista.
     - Al entrar se abre Ventas, no el chat.
-    - Menús que no se usan (chat, calendario, tableros…) solo en modo desarrollador.
-    - El almacén con el nombre de la empresa (no el de ejemplo de Odoo).
+    - Menús de Odoo que la tienda no usa (chat, calendario, tableros…) solo para el administrador técnico.
+    - El almacén con el nombre de la tienda.
     """
     if env['res.lang']._activate_lang(DCASA_LANG):
         env['ir.module.module'].search([('state', '=', 'installed')])._update_translations([DCASA_LANG])
@@ -230,11 +220,7 @@ def _configurar_interfaz(env):
         if grupo and grupo not in empleados.implied_ids:
             empleados.implied_ids = [(4, grupo.id)]
 
-    desarrollador = env.ref('base.group_no_one')
-    for xmlid in MENUS_OCULTOS:
-        menu = env.ref(xmlid, raise_if_not_found=False)
-        if menu:
-            menu.group_ids = [(6, 0, desarrollador.ids)]
+    restringir_menus_de_odoo(env)
 
     # Se venden camas, no cuartos de cama: cantidades enteras en ventas, compras e inventario.
     unidades = env.ref('uom.decimal_product_uom', raise_if_not_found=False)

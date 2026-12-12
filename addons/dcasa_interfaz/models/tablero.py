@@ -38,6 +38,10 @@ from odoo.exceptions import AccessError, UserError
 
 DIAS_CORTOS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']
 APPS_SIN_PAGO = "[('to_buy', '=', False)]"
+# Ícono propio de una app de Odoo que puede no estar instalada (tests/test_menus_sin_odoo.py vigila los íconos).
+ICONOS_DE_APPS_OPCIONALES = {
+    'spreadsheet_dashboard.spreadsheet_dashboard_menu_root': 'dcasa_interfaz,static/src/img/iconos/tableros.svg',
+}
 PERIODOS = ('hoy', 'semana', 'mes', 'rango')
 MAXIMO_DIAS_DE_RANGO = 366
 PARAM_STOCK_BAJO = 'dcasa.stock_bajo_umbral'
@@ -46,7 +50,7 @@ FILAS_DE_LISTA = 5
 # Lo que se lee de cada entrega para su fila del panel «Entregas pendientes» (``_fila_de_entrega``).
 CAMPOS_DE_ENTREGA = ['name', 'partner_id', 'origin', 'scheduled_date', 'state']
 # La etiqueta de origen en las listas del Inicio (las de la tienda no llevan: son todas de una vendedora).
-ORIGEN_EN_LA_LISTA = {'chatbot': 'Chatbot', 'web': 'Web'}
+ORIGEN_EN_LA_LISTA = {'chatbot': 'Chatbot', 'web': 'Web', 'zona': 'Zona de Ataque'}
 # «Lo más vendido»: los últimos 30 días corridos (más hoy).
 DIAS_DE_LO_MAS_VENDIDO = 30
 # Las bases de las ventas (``ventas_bases.py``). ``vendido`` es la de la vendedora (pedidos facturados por completo). El
@@ -150,7 +154,7 @@ class DcasaTablero(models.AbstractModel):
         conversaciones = self.env.get('dcasa.conversacion')
         if conversaciones is not None and conversaciones.has_access('read') \
                 and self.env.ref('dcasa_conversaciones.accion_conversaciones', raise_if_not_found=False):
-            sin_leer = len(conversaciones._ids_con_sin_leer())
+            sin_leer = conversaciones._contar_sin_leer()
             atajos.append({
                 'clave': 'conversaciones', 'titulo': 'Conversaciones',
                 # Lo que espera a una persona (lo que atiende Juan no cuenta): decisión de la dueña, 2026-11-03.
@@ -432,12 +436,14 @@ class DcasaTablero(models.AbstractModel):
              ('company_id', 'in', self.env.companies.ids)], ['move_id'], ['balance:sum'])
         de_contabilidad = {asiento.id: -(saldo or 0.0) for asiento, saldo in grupos}
         contables = round(sum(de_contabilidad.values()), 2)
-        diferencia = round(contables - sin_itbms, 2)
+        # Lo que la factura cobra pero no es ingreso (el envío, con su cuenta de pasivo puesta) no es diferencia.
+        fuera = self._fuera_de_ingresos([fila['id'] for fila in filas])
+        diferencia = round(contables - (sin_itbms - sum(fuera.get(fila['id'], 0.0) for fila in filas)), 2)
         if abs(diferencia) < 0.01:
             return None
         del_inicio = {}
         for fila in filas:
-            del_inicio[fila['id']] = del_inicio.get(fila['id'], 0.0) + fila['sin_itbms']
+            del_inicio[fila['id']] = del_inicio.get(fila['id'], 0.0) + fila['sin_itbms'] - fuera.get(fila['id'], 0.0)
         explican = sorted(asiento for asiento in set(de_contabilidad) | set(del_inicio)
                           if abs(de_contabilidad.get(asiento, 0.0) - del_inicio.get(asiento, 0.0)) >= 0.005)
         return {
@@ -455,17 +461,18 @@ class DcasaTablero(models.AbstractModel):
         """Las cotizaciones abiertas, con las más antiguas primero para cerrarlas.
 
         * ``en_linea=False``: las de la tienda (las arma una vendedora).
-        * ``en_linea=True``: las del chatbot (Juan) y las de la página web, en su propio panel. Un carrito vacío o de un
-          visitante que no se identificó (el cliente «público» del sitio) no es una cotización: no sale.
+        * ``en_linea=True``: las del chatbot (Juan), las de la página web y las que arma el agente de la Zona de
+          Ataque, en su propio panel (nunca en el de la tienda física). Un carrito vacío o de un visitante que no se
+          identificó (el cliente «público» del sitio) no es una cotización: no sale.
         """
         Order = self.env['sale.order']
         abiertas = [('state', 'in', ('draft', 'sent'))]
         if en_linea:
-            abiertas += [('dcasa_origen', 'in', ('chatbot', 'web')), ('order_line', '!=', False)]
+            abiertas += [('dcasa_origen', 'in', ('chatbot', 'web', 'zona')), ('order_line', '!=', False)]
             publicos = self.env['website'].sudo().search([]).user_id.partner_id.ids
             if publicos:
                 abiertas.append(('partner_id', 'not in', publicos))
-            titulo = self.env._('Cotizaciones del chatbot y la web')
+            titulo = self.env._('Cotizaciones del chatbot, la web y la Zona')
         else:
             abiertas.append(('dcasa_origen', '=', 'vendedora'))
             titulo = self.env._('Cotizaciones abiertas en tienda')
@@ -481,8 +488,9 @@ class DcasaTablero(models.AbstractModel):
             'filas': [{
                 'id': o['id'], 'nombre': o['name'], 'cliente': o['partner_id'] and o['partner_id'][1] or '',
                 'total': o['amount_total'], 'vendedora': o['user_id'] and o['user_id'][1] or '',
-                # De dónde salió: «Chatbot» (la armó Juan) o «Web»; en la lista de la tienda, nada.
+                # De dónde salió: «Chatbot» (la armó Juan), «Web» o «Zona de Ataque»; en la lista de la tienda, nada.
                 'origen': ORIGEN_EN_LA_LISTA.get(o['dcasa_origen'], ''),
+                'origen_clave': o['dcasa_origen'] if o['dcasa_origen'] in ORIGEN_EN_LA_LISTA else '',
                 'dias': max((hoy - fields.Datetime.context_timestamp(self, o['date_order']).date()).days, 0)
                 if o['date_order'] else 0,
             } for o in filas],
@@ -722,19 +730,21 @@ class DcasaTablero(models.AbstractModel):
 
     @api.model
     def _dcasa_ocultar_lo_que_no_se_usa(self):
-        """Las apps estándar de Odoo que una tienda no usa (Discuss, Calendario, Tableros, Aplicaciones…) quedan
-        solo en modo desarrollador, y el catálogo de apps sin módulos de pago.
+        """Las apps estándar de Odoo (Discuss, Calendario, Tableros, Rastreador de enlaces, Aplicaciones…) quedan solo
+        para quien las necesita (``MENUS_DE_ODOO``: Gerencia y el administrador técnico, o solo este), con su ícono
+        propio y el nombre de la tienda («Chat interno»); el catálogo de apps sin módulos de pago.
 
         ``dcasa_base`` ya lo hace al instalarse. Aquí se repite en cada actualización de este módulo porque
         ``-u all`` (o actualizar ``mail``, ``calendar``…) vuelve a cargar los menús de Odoo con sus grupos de fábrica y
         la vendedora vería de nuevo esos íconos. El despliegue normal solo actualiza los módulos dcasa_*: no los toca.
         """
-        from odoo.addons.dcasa_base import MENUS_OCULTOS
-        desarrollador = self.env.ref('base.group_no_one')
-        for xmlid in MENUS_OCULTOS:
+        from odoo.addons.dcasa_base import restringir_menus_de_odoo
+        restringir_menus_de_odoo(self.env)
+        # El ícono de la mayoría va en data/iconos_data.xml; los de apps que quizá no estén instaladas, aquí.
+        for xmlid, icono in ICONOS_DE_APPS_OPCIONALES.items():
             menu = self.env.ref(xmlid, raise_if_not_found=False)
-            if menu and menu.group_ids != desarrollador:
-                menu.group_ids = [(6, 0, desarrollador.ids)]
+            if menu and menu.web_icon != icono:
+                menu.web_icon = icono
         apps = self.env.ref('base.open_module_tree', raise_if_not_found=False)
         if apps and apps.domain != APPS_SIN_PAGO:
             apps.domain = APPS_SIN_PAGO

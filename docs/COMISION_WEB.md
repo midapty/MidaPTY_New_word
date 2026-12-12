@@ -1,6 +1,6 @@
 # La comisión del sitio web (`dcasa_comision_web`)
 
-Decisión de Gerencia del 2026-11-19. Diseño y razones: PLAN_COMISION_WEB.md. Este documento
+Decisión de Gerencia del 2026-11-19. Diseño y razones: [PLAN_COMISION_WEB.md](PLAN_COMISION_WEB.md). Este documento
 explica **cómo funciona hoy**, en palabras para administración.
 
 > **El módulo nace vacío.** No trae ningún porcentaje, ninguna tarifa ni ninguna persona. Mientras Gerencia no guarde la

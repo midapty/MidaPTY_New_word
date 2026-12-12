@@ -12,7 +12,7 @@ import {
     guardarPreferencia,
     leerPreferencia,
 } from "./preferencias";
-import { cuando, duenaDelError, fusionarMensajes, hayHueco, mensajeDeError } from "./utilidades";
+import { cuando, duenaDelError, esperaConRetroceso, fusionarMensajes, hayHueco, mensajeDeError, pestanaVisible } from "./utilidades";
 
 const MODELO = "dcasa.conversacion";
 /** La lista se puede ensanchar o angostar arrastrando su borde (pedido de la dueña, 2026-11-03), entre estos anchos. */
@@ -23,6 +23,43 @@ const POR_PAGINA = 30;
 const MAX_LISTA = 100;
 const TRAMO_DEL_HILO = 50;
 const ESPERA_DE_EVENTOS = 350;
+// Entre una tanda de avisos y la siguiente pasa al menos esto: en hora pico llegan varios por segundo y cada tanda es una
+// llamada al servidor por pantalla abierta (incidente 9, 2026-12-08).
+const PAUSA_ENTRE_TANDAS = 1500;
+// Si el servidor tarda o responde error, la pausa crece (retroceso) hasta este tope y se reintenta pocas veces: ver
+// `esperaConRetroceso` (utilidades.js). Con el servidor sano la pausa sigue siendo `PAUSA_ENTRE_TANDAS`.
+const TOPE_PAUSA_ENTRE_TANDAS = 30_000;
+const MAX_REINTENTOS_DE_TANDA = 4;
+// El sondeo de la pantalla: UN solo temporizador (`iniciarSondeo`) que corre solo con la pestaña a la vista.
+/** Cada cuánto esta pantalla dice «sigo aquí, viendo esta conversación». */
+const CADA_CUANTO_PULSO = 20_000;
+/** Cada cuánto se refrescan las horas relativas («hace 5 min») y, sin conexión en vivo, se revisa el servidor. */
+const CADA_CUANTO_RELOJ = 30_000;
+/** Al volver a ver la pestaña se pone al día, salvo que se haya sincronizado hace menos de esto. */
+const AL_VOLVER_SIN_PASAR_DE = 20_000;
+/** Al volver a ver la pestaña no se repite el pulso si el último fue hace menos de esto (cambiar de pestaña a cada rato). */
+const PULSO_MINIMO_AL_VOLVER = 10_000;
+/** Dos pulsos iguales con menos de esto entre sí son uno solo (un doble disparo). */
+const PULSO_REPETIDO_MS = 3_000;
+/** Un pulso que lleva más de esto sin respuesta se da por perdido: se deja mandar otro. */
+const PLAZO_DE_UN_PULSO = 45_000;
+const TOPE_DEL_PULSO = 120_000;
+/** Sin conexión en vivo la revisión se alarga, si el servidor falla, hasta esto. */
+const TOPE_DE_LA_REVISION = 240_000;
+/** Reconexiones y vueltas de la red seguidas (la conexión «parpadea») se juntan: una cada tanto, nunca una por parpadeo. */
+const PAUSA_ENTRE_RESINCRONIZACIONES = 5_000;
+// Hasta cuántas conversaciones de un aviso se piden sueltas (lo mismo que acepta el servidor, MAX_FILAS_POR_AVISO).
+const MAX_FILAS_POR_AVISO = 50;
+
+/** El orden de la lista, igual que el del servidor (`_order` de dcasa.conversacion): lo más reciente primero. */
+function vaAntes(a, b) {
+    const x = a.ultima_actividad || "";
+    const y = b.ultima_actividad || "";
+    if (x !== y) {
+        return !y || (!!x && x > y);
+    }
+    return a.id > b.id;
+}
 // La presencia («Ana está viendo») se renueva con cada pulso (cada 20 s); sin pulso en este tiempo, se borra sola.
 const VIDA_DE_PRESENCIA_MS = 55_000;
 const CADA_CUANTO_AVISA_QUE_ESCRIBE_MS = 4_000;
@@ -116,7 +153,30 @@ export class Almacen {
         this._numeroDeListado = 0;
         this._numeroDeHilo = 0;
         this._temporizadorEventos = null;
+        this._atendiendoEventos = false;
+        this._ultimaTanda = 0;
+        this._pausaEntreTandas = PAUSA_ENTRE_TANDAS; // crece si el servidor tarda o falla, y vuelve sola
+        this._fallosDeTanda = 0;
+        this._consultasFallidas = 0; // cuántas consultas de tiempo real fallaron en total (las tandas comparan antes y después)
         this._eventosPendientes = new Set();
+        // El sondeo (ver iniciarSondeo): un solo temporizador, quieto mientras la pestaña está escondida.
+        this._sondeoActivo = false;
+        this._temporizadorSondeo = null;
+        this._alCambiarVisibilidadDeLaPestana = null;
+        this._proximoPulso = 0;
+        this._proximoReloj = 0;
+        this._noRevisarAntesDe = 0;
+        this._ultimoPulso = 0;
+        this._numeroDePulso = 0;
+        this._pulsoClave = null;
+        this._pulsoDesde = 0;
+        this._pulsoPromesa = null;
+        this._fallosDelPulso = 0;
+        this._fallosDeSincronizacion = 0;
+        // Algo cambió mientras la pestaña estaba escondida: no se preguntó nada y al volver se trae todo de una vez.
+        this._atrasadoPorOculta = false;
+        this._ultimoPedidoDeResincronizar = 0;
+        this._temporizadorResincronizar = null;
         // «En vivo» solo lo dice la conexión de verdad (no un deseo): se enciende al conectar y se apaga al caerse.
         this._ultimaSincronizacion = Date.now();
         this._resincronizando = false;
@@ -325,7 +385,7 @@ export class Almacen {
         for (const [tipo, funcion] of this._escuchas.slice(1)) {
             this.bus.addEventListener?.(tipo, funcion);
         }
-        this._alVolverLaRed = () => almacen.resincronizar();
+        this._alVolverLaRed = () => almacen._resincronizarSinRafaga();
         window.addEventListener("online", this._alVolverLaRed);
         this.bus
             .start?.()
@@ -347,26 +407,170 @@ export class Almacen {
         this._escuchas = [];
         window.removeEventListener("online", this._alVolverLaRed);
         clearTimeout(this._temporizadorEventos);
+        this._temporizadorEventos = null;
         clearTimeout(this._temporizadorRecibos);
+        clearTimeout(this._temporizadorResincronizar);
+        this._temporizadorResincronizar = null;
+    }
+
+    // ------------------------------------------------------------------
+    // El sondeo: UN temporizador por pantalla, quieto con la pestaña escondida
+    // ------------------------------------------------------------------
+
+    /**
+     * Arranca el sondeo de la pantalla. Antes eran dos temporizadores sueltos en el componente (el pulso de «Ana está
+     * viendo» y el reloj) más un oyente de la pestaña; ahora es UNO solo, que:
+     *  · corre únicamente con la pestaña a la vista: escondida (otra pestaña encima, ventana minimizada) no hay
+     *    temporizador, ni pulso, ni se le pregunta nada al servidor por los avisos del bus;
+     *  · al volver a verla hace UNA actualización inmediata (la hora, el pulso, lo leído y todo lo que se perdió);
+     *  · se cancela con `detenerSondeo`, al cerrar la pantalla.
+     * Una ventana visible pero sin el foco (otro monitor) sigue en vivo: la persona la está viendo.
+     */
+    iniciarSondeo() {
+        if (this._sondeoActivo) {
+            return; // uno solo por pantalla
+        }
+        // Ojo (igual que en `suscribir`): las funciones que se le dejan al navegador usan `almacen`, el objeto REACTIVO.
+        const almacen = this;
+        this._sondeoActivo = true;
+        this._alCambiarVisibilidadDeLaPestana = () => almacen._alCambiarVisibilidad();
+        if (typeof document !== "undefined") {
+            document.addEventListener("visibilitychange", this._alCambiarVisibilidadDeLaPestana);
+        }
+        const ahora = Date.now();
+        this._proximoPulso = ahora + CADA_CUANTO_PULSO;
+        this._proximoReloj = ahora + CADA_CUANTO_RELOJ;
+        this._programarSondeo();
+    }
+
+    /** Cancela el temporizador y deja de escuchar la pestaña (se llama al cerrar la pantalla). */
+    detenerSondeo() {
+        this._sondeoActivo = false;
+        clearTimeout(this._temporizadorSondeo);
+        this._temporizadorSondeo = null;
+        if (typeof document !== "undefined" && this._alCambiarVisibilidadDeLaPestana) {
+            document.removeEventListener("visibilitychange", this._alCambiarVisibilidadDeLaPestana);
+        }
+        this._alCambiarVisibilidadDeLaPestana = null;
+    }
+
+    /** Deja puesto el único temporizador, para la próxima tarea que toque. Con la pestaña escondida no deja ninguno. */
+    _programarSondeo() {
+        clearTimeout(this._temporizadorSondeo);
+        this._temporizadorSondeo = null;
+        if (!this._sondeoActivo || !pestanaVisible()) {
+            return;
+        }
+        const almacen = this;
+        const espera = Math.max(1000, Math.min(this._proximoPulso, this._proximoReloj) - Date.now());
+        this._temporizadorSondeo = setTimeout(() => almacen._sondear(), espera);
+    }
+
+    _sondear() {
+        this._temporizadorSondeo = null;
+        if (!this._sondeoActivo) {
+            return;
+        }
+        if (pestanaVisible()) {
+            const ahora = Date.now();
+            if (ahora >= this._proximoReloj) {
+                this.ahora = ahora;
+                this._proximoReloj = ahora + CADA_CUANTO_RELOJ;
+                // Sin conexión en vivo no llegan avisos: la pantalla se revisa sola, para que nadie se quede sin ver un
+                // mensaje. Si el servidor falla, la revisión se espacia (retroceso) en vez de insistir cada 30 s.
+                if (!this.enVivo && ahora >= this._noRevisarAntesDe) {
+                    this._noRevisarAntesDe =
+                        ahora + esperaConRetroceso(CADA_CUANTO_RELOJ, { fallos: this._fallosDeSincronizacion, tope: TOPE_DE_LA_REVISION }) - 1000;
+                    this.resincronizar(CADA_CUANTO_RELOJ - 1000);
+                }
+            }
+            if (ahora >= this._proximoPulso) {
+                this._proximoPulso = ahora + CADA_CUANTO_PULSO; // al responder el servidor se ajusta (ver `_enviarPulso`)
+                // Si el pulso anterior sigue sin contestar (servidor lento), no se apila otro encima.
+                if (!this._pulsoPromesa || ahora - this._pulsoDesde >= PLAZO_DE_UN_PULSO) {
+                    this.latido();
+                }
+            }
+        }
+        this._programarSondeo();
+    }
+
+    /** La pestaña se escondió o volvió a verse. */
+    _alCambiarVisibilidad() {
+        if (!pestanaVisible()) {
+            clearTimeout(this._temporizadorSondeo); // escondida: sin temporizador
+            this._temporizadorSondeo = null;
+            return;
+        }
+        // A la vista otra vez: UNA actualización inmediata.
+        const ahora = Date.now();
+        this.ahora = ahora;
+        this.marcarLeida();
+        this.latido(false, { sinPasarDe: PULSO_MINIMO_AL_VOLVER });
+        const atrasada = this._atrasadoPorOculta || this._eventosPendientes.size > 0;
+        this._atrasadoPorOculta = false;
+        if (atrasada) {
+            // Mientras estuvo escondida el servidor avisó de cambios y no se preguntó nada: una sola llamada (la lista y la
+            // conversación abierta) lo trae todo, y los avisos juntados ya no hacen falta.
+            this._eventosPendientes.clear();
+            clearTimeout(this._temporizadorEventos);
+            this._temporizadorEventos = null;
+            clearTimeout(this._temporizadorRecibos);
+            this.resincronizar();
+        } else {
+            // Una pestaña escondida pudo perder avisos (el navegador la duerme): al volver se pone al día.
+            this.resincronizar(AL_VOLVER_SIN_PASAR_DE);
+        }
+        this._proximoReloj = ahora + CADA_CUANTO_RELOJ;
+        this._proximoPulso = ahora + CADA_CUANTO_PULSO;
+        this._programarSondeo();
     }
 
     /** Volvió la conexión en vivo: lo que pasó mientras estuvo caída no llegó por avisos, así que se trae de nuevo. */
     _alReconectar() {
         this.enVivo = true;
+        return this._resincronizarSinRafaga();
+    }
+
+    /**
+     * Como `resincronizar()`, pero si la conexión «parpadea» (reconectar, caerse y reconectar en pocos segundos) no se
+     * pide una vez por parpadeo: la primera va enseguida y las que lleguen antes de `PAUSA_ENTRE_RESINCRONIZACIONES` se
+     * juntan en UNA que se hace al cumplirse la pausa (no se pierde: lo perdido durante el parpadeo se trae igual).
+     */
+    _resincronizarSinRafaga() {
+        const falta = this._ultimoPedidoDeResincronizar + PAUSA_ENTRE_RESINCRONIZACIONES - Date.now();
+        if (falta > 0) {
+            if (!this._temporizadorResincronizar) {
+                const almacen = this;
+                this._temporizadorResincronizar = setTimeout(() => {
+                    almacen._temporizadorResincronizar = null;
+                    almacen._resincronizarSinRafaga();
+                }, falta);
+            }
+            return;
+        }
+        this._ultimoPedidoDeResincronizar = Date.now();
         return this.resincronizar();
     }
 
     /**
      * Pone al día la lista y la conversación abierta con lo que tiene el servidor. Se usa al reconectar, al volver a ver la
      * pestaña y, si no hay conexión en vivo, cada tanto. `sinPasarDe`: si se sincronizó hace menos de esos ms, no hace nada.
+     * Con la pestaña escondida no pregunta: lo deja anotado y se hace al volver a verla.
      */
     async resincronizar(sinPasarDe = 0) {
+        if (!pestanaVisible()) {
+            this._atrasadoPorOculta = true;
+            return;
+        }
         if (this._resincronizando || !this.iniciado || Date.now() - this._ultimaSincronizacion < sinPasarDe) {
             return;
         }
         this._resincronizando = true;
         try {
+            const fallidasAntes = this._consultasFallidas;
             await this.refrescarTodo();
+            this._fallosDeSincronizacion = this._consultasFallidas === fallidasAntes ? 0 : this._fallosDeSincronizacion + 1;
         } finally {
             this._resincronizando = false;
         }
@@ -395,9 +599,39 @@ export class Almacen {
         if (carga.evento === "mensaje" && carga.autor && carga.autor !== "cliente") {
             this.escribiendoBot[carga.conversacion_id] = 0; // ya contestó (el asistente o una persona)
         }
+        if (!pestanaVisible()) {
+            // Pestaña escondida: nadie lo ve, así que no se le pregunta nada al servidor (en hora pico, cada pestaña
+            // abierta pedía lo mismo). Se anota y al volver a verla una sola llamada trae todo (`_alCambiarVisibilidad`).
+            this._atrasadoPorOculta = true;
+            return;
+        }
         this._eventosPendientes.add(JSON.stringify(carga));
-        clearTimeout(this._temporizadorEventos);
-        this._temporizadorEventos = setTimeout(() => this._atenderEventos(), ESPERA_DE_EVENTOS);
+        this._programarEventos();
+    }
+
+    /**
+     * Junta los avisos de un instante en UNA tanda, y entre tanda y tanda deja pasar `_pausaEntreTandas` (1,5 s con el
+     * servidor sano; más si tarda o falla): lo que llega mientras se atiende una tanda espera a la siguiente (nunca dos a
+     * la vez).
+     */
+    _programarEventos() {
+        if (this._temporizadorEventos || this._atendiendoEventos) {
+            return;
+        }
+        if (!pestanaVisible()) {
+            this._atrasadoPorOculta = true; // los avisos juntados esperan a que la pestaña se vea
+            return;
+        }
+        const almacen = this;
+        const espera = Math.max(ESPERA_DE_EVENTOS, this._ultimaTanda + this._pausaEntreTandas - Date.now());
+        this._temporizadorEventos = setTimeout(() => {
+            almacen._temporizadorEventos = null;
+            if (!pestanaVisible()) {
+                almacen._atrasadoPorOculta = true; // se escondió mientras esperaba
+                return;
+            }
+            almacen._atenderEventos();
+        }, espera);
     }
 
     /**
@@ -430,6 +664,10 @@ export class Almacen {
             }
         }
         if (traerHilo) {
+            if (!pestanaVisible()) {
+                this._atrasadoPorOculta = true; // se trae al volver a ver la pestaña
+                return;
+            }
             clearTimeout(this._temporizadorRecibos);
             this._temporizadorRecibos = setTimeout(() => this.refrescarAbierta(), ESPERA_DE_EVENTOS);
         }
@@ -439,11 +677,40 @@ export class Almacen {
     // Quién más está viendo cada conversación, y mi disponibilidad
     // ------------------------------------------------------------------
 
-    /** El pulso de esta pantalla: «tengo abierta esta conversación» (y si estoy escribiéndole al cliente). */
-    async latido(escribiendo = false) {
+    /**
+     * El pulso de esta pantalla: «tengo abierta esta conversación» (y si estoy escribiéndole al cliente).
+     * `sinPasarDe`: si el último pulso salió bien hace menos de esos ms, no se repite (cambiar de pestaña a cada rato).
+     * Dos pulsos iguales casi a la vez (un doble disparo) son uno solo.
+     */
+    async latido(escribiendo = false, { sinPasarDe = 0 } = {}) {
         if (!this.iniciado) {
             return;
         }
+        const inicio = Date.now();
+        if (sinPasarDe && inicio - this._ultimoPulso < sinPasarDe) {
+            return;
+        }
+        const clave = `${this.seleccionadaId || 0}:${escribiendo ? 1 : 0}`;
+        if (this._pulsoPromesa && this._pulsoClave === clave && inicio - this._pulsoDesde < PULSO_REPETIDO_MS) {
+            return this._pulsoPromesa;
+        }
+        const numero = ++this._numeroDePulso;
+        this._pulsoClave = clave;
+        this._pulsoDesde = inicio;
+        const promesa = this._enviarPulso(escribiendo, inicio);
+        this._pulsoPromesa = promesa;
+        const almacen = this;
+        promesa.then(() => {
+            if (numero === almacen._numeroDePulso) {
+                almacen._pulsoPromesa = null;
+                almacen._pulsoClave = null;
+            }
+        });
+        return promesa;
+    }
+
+    async _enviarPulso(escribiendo, inicio) {
+        let bien = false;
         try {
             const r = await this.orm.silent.call(MODELO, "presencia", [this.seleccionadaId || null, escribiendo]);
             const hasta = Date.now() + VIDA_DE_PRESENCIA_MS;
@@ -452,8 +719,20 @@ export class Almacen {
                 mapa[conversacion] = personas.map((p) => ({ ...p, hasta }));
             }
             this.presencia = mapa;
+            bien = true;
         } catch {
             /* es un extra de la pantalla: si no llega, todo lo demás sigue igual */
+        } finally {
+            this._fallosDelPulso = bien ? 0 : this._fallosDelPulso + 1;
+            if (bien) {
+                this._ultimoPulso = Date.now();
+            }
+            if (this._sondeoActivo) {
+                // El próximo pulso de siempre sale 20 s después de este; si el servidor tarda o falla, más tarde (retroceso).
+                this._proximoPulso =
+                    Date.now() +
+                    esperaConRetroceso(CADA_CUANTO_PULSO, { fallos: this._fallosDelPulso, duracion: Date.now() - inicio, tope: TOPE_DEL_PULSO });
+            }
         }
     }
 
@@ -534,21 +813,114 @@ export class Almacen {
     }
 
     async _atenderEventos() {
-        const eventos = [...this._eventosPendientes].map((e) => JSON.parse(e));
-        this._eventosPendientes.clear();
-        const abierta = this.seleccionadaId;
-        const tocaLaAbierta = eventos.some((e) => e.conversacion_id === abierta);
-        const llegoDeCliente = eventos.filter((e) => e.evento === "mensaje" && e.autor === "cliente" && e.conversacion_id !== abierta);
-        if (tocaLaAbierta) {
-            await this.refrescarTodo();
-        } else {
-            await this.cargarLista({ silencioso: true });
-        }
-        for (const evento of llegoDeCliente.slice(0, 2)) {
-            const fila = this.lista.find((c) => c.id === evento.conversacion_id);
-            if (fila) {
-                this.notification.add(`${fila.nombre} escribió.`, { type: "info" });
+        this._atendiendoEventos = true;
+        const inicio = Date.now();
+        this._ultimaTanda = inicio;
+        try {
+            const eventos = [...this._eventosPendientes].map((e) => JSON.parse(e));
+            this._eventosPendientes.clear();
+            const abierta = this.seleccionadaId;
+            const tocaLaAbierta = eventos.some((e) => e.conversacion_id === abierta);
+            const llegoDeCliente = eventos.filter((e) => e.evento === "mensaje" && e.autor === "cliente" && e.conversacion_id !== abierta);
+            const ids = [...new Set(eventos.map((e) => e.conversacion_id))];
+            // Solo las filas que cambiaron (incidente 9: antes, la lista ENTERA en cada aviso y en cada pantalla). La
+            // lista entera queda para cuando no se puede de a pocas: con búsqueda (contarla es lo caro), con una carga
+            // completa en curso (sus resultados mandan) o con avisos raros sin conversación.
+            const sueltas =
+                ids.length > 0 &&
+                ids.length <= MAX_FILAS_POR_AVISO &&
+                ids.every((id) => Number.isInteger(id) && id > 0) &&
+                !this.filtros.busqueda.trim() &&
+                !this.cargandoLista;
+            const fallidasAntes = this._consultasFallidas;
+            if (sueltas) {
+                await this.refrescarFilas(ids, tocaLaAbierta);
+            } else if (tocaLaAbierta) {
+                await this.refrescarTodo();
+            } else {
+                await this.cargarLista({ silencioso: true });
             }
+            const bien = this._consultasFallidas === fallidasAntes;
+            // Retroceso: con el servidor sano la pausa sigue siendo la de siempre (1,5 s); si tardó, se espera el doble de lo
+            // que tardó; si falló, se reintenta lo que no llegó, cada vez más espaciado y pocas veces (sin spam).
+            this._fallosDeTanda = bien ? 0 : this._fallosDeTanda + 1;
+            this._pausaEntreTandas = esperaConRetroceso(PAUSA_ENTRE_TANDAS, {
+                fallos: this._fallosDeTanda,
+                duracion: Date.now() - inicio,
+                tope: TOPE_PAUSA_ENTRE_TANDAS,
+            });
+            if (!bien) {
+                if (this._fallosDeTanda <= MAX_REINTENTOS_DE_TANDA) {
+                    for (const evento of eventos) {
+                        this._eventosPendientes.add(JSON.stringify(evento));
+                    }
+                }
+                return;
+            }
+            for (const evento of llegoDeCliente.slice(0, 2)) {
+                const fila = this.lista.find((c) => c.id === evento.conversacion_id);
+                if (fila) {
+                    this.notification.add(`${fila.nombre} escribió.`, { type: "info" });
+                }
+            }
+        } finally {
+            this._atendiendoEventos = false;
+            if (this._eventosPendientes.size) {
+                this._programarEventos();
+            }
+        }
+    }
+
+    /**
+     * Trae solo las filas `ids` (y, con `conAbierta`, el hilo reciente de la abierta) en UNA llamada, y las pone en su
+     * lugar. Si mientras tanto empezó una carga completa de la lista, la respuesta no se aplica: manda la completa.
+     */
+    async refrescarFilas(ids, conAbierta = false) {
+        const id = conAbierta ? this.seleccionadaId : null;
+        const numeroLista = this._numeroDeListado;
+        const numeroHilo = this._numeroDeHilo;
+        const teniaAntes = this.mensajes.length;
+        try {
+            const r = await this.orm.silent.call(MODELO, "refrescar", [this._filtrosParaElServidor(), POR_PAGINA, id, TRAMO_DEL_HILO, ids]);
+            if (r.filas && numeroLista === this._numeroDeListado) {
+                this._aplicarFilas(r.filas);
+            }
+            if (id && r.hilo && id === this.seleccionadaId && numeroHilo === this._numeroDeHilo) {
+                this._aplicarHiloReciente(r.hilo, teniaAntes);
+            }
+        } catch {
+            /* el tiempo real es un extra: se reintenta con retroceso (ver `_atenderEventos`) o la próxima vez se pone al día */
+            this._consultasFallidas++;
+        }
+    }
+
+    /**
+     * Pone en la lista las filas que cambiaron, en su lugar por la hora de su última actividad, y quita las que ya no van
+     * (`fuera`). Las demás no se tocan. Una fila nueva más vieja que la última cargada, si hay más por cargar, no se
+     * pone: llegará en su página al bajar.
+     */
+    _aplicarFilas(r) {
+        const cambiaron = new Set([...(r.fuera || []), ...r.conversaciones.map((c) => c.id)]);
+        const yaEstaban = new Set(this.lista.filter((c) => cambiaron.has(c.id)).map((c) => c.id));
+        const ultima = this.lista[this.lista.length - 1];
+        const lista = this.lista.filter((c) => !cambiaron.has(c.id));
+        for (const fila of r.conversaciones) {
+            if (!yaEstaban.has(fila.id) && this.hayMas && ultima && !vaAntes(fila, ultima)) {
+                continue;
+            }
+            const donde = lista.findIndex((c) => vaAntes(fila, c));
+            lista.splice(donde < 0 ? lista.length : donde, 0, fila);
+        }
+        this.lista = lista;
+        if (r.total !== null && r.total !== undefined) {
+            this.total = r.total;
+            this.hayMas = lista.length < r.total;
+        }
+        this.sinLeerTotal = r.sin_leer_total;
+        this._ultimaSincronizacion = Date.now();
+        const abierta = lista.find((c) => c.id === this.seleccionadaId);
+        if (abierta) {
+            this.conversacion = abierta;
         }
     }
 
@@ -603,6 +975,7 @@ export class Almacen {
             if (numero === this._numeroDeListado && !silencioso) {
                 this.errorLista = mensajeDeError(error);
             }
+            this._consultasFallidas++;
         } finally {
             if (numero === this._numeroDeListado) {
                 this.cargandoLista = false;
@@ -789,7 +1162,7 @@ export class Almacen {
             this.nuevosSinVer += nuevos.filter((m) => m.autor === "cliente").length;
         }
         this.cargarFicha({ silencioso: true });
-        if (document.visibilityState === "visible") {
+        if (pestanaVisible()) {
             this.marcarLeida();
         }
     }
@@ -816,7 +1189,8 @@ export class Almacen {
                 this._aplicarHiloReciente(r.hilo, teniaAntes);
             }
         } catch {
-            /* el tiempo real es un extra: la próxima vez se pone al día */
+            /* el tiempo real es un extra: se reintenta con retroceso (ver `_atenderEventos`) o la próxima vez se pone al día */
+            this._consultasFallidas++;
         }
     }
 

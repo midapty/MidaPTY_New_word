@@ -57,7 +57,7 @@ class BrianHerramientasImportacion(models.AbstractModel):
                                                                 'encabezado, p. ej. «E» o «Precio lámpara sola». '
                                                                 'Opcional: por defecto la primera que dice «precio».'},
             'modo_itbms': {'type': 'string', 'enum': ['mas_itbms', 'incluido'],
-                           'description': 'mas_itbms (D\'CASA, por defecto): el precio del Excel es sin ITBMS y va '
+                           'description': 'mas_itbms (Tommalo, por defecto): el precio del Excel es sin ITBMS y va '
                                           'tal cual. incluido: el precio ya trae el ITBMS y se le quita.'},
         },
         requeridos=['adjunto'],

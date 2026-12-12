@@ -1,13 +1,16 @@
-// «¿Dónde le entregamos?» en el checkout (views/checkout_templates.xml). Pedido del dueño (2026-11-25): íconos grandes y
-// pocas palabras («un niño de 5 años pueda comprar»). Marca Tommalo (docs/MARCA_TOMMALO.md): crema, letra navy, el
-// naranja de relleno con letra navy, pastillas, plano; 48 px o más en lo táctil y 16 px en los campos.
-$dcasa-ubic-navy: #262626;
-$dcasa-ubic-naranja: #D4D4D4;
-$dcasa-ubic-naranja-fuerte: #595959;
+// «¿Dónde te entregamos?» en el checkout (views/checkout_templates.xml). Pedido del dueño (2026-11-25): íconos grandes y
+// pocas palabras («un niño de 5 años pueda comprar»). Marca neutra provisional de Tommalo (colores PENDIENTES): relleno
+// oscuro con letra blanca, el gris claro SOLO sobre oscuro (la burbuja), texto oscuro sobre blanco; la letra del sitio
+// (Montserrat) para todo, sin caja alta; pastillas, plano, sin degradados ni sombras; 48 px o más en lo táctil y 16 px
+// en los campos. Valores propios de este archivo (no dependen de las variables de otro módulo); cuando se elija la
+// marca de Tommalo, se cambian solo aquí. Los nombres ``-azul`` y ``-amarillo`` vienen del molde (relleno y detalle).
+$dcasa-ubic-azul: #262626;                  // relleno (letra blanca encima) y enlaces: 14:1 sobre blanco
+$dcasa-ubic-amarillo: #D4D4D4;              // detalle: solo sobre el relleno oscuro
+$dcasa-ubic-navy: #262626;                  // texto oscuro
 $dcasa-ubic-superficie: #FFFFFF;
 $dcasa-ubic-linea: #E0E0E0;
-$dcasa-ubic-gris: #5C5C5C;
-$dcasa-ubic-salvia: #4F6B58;
+$dcasa-ubic-gris: #5C5C5C;                  // texto secundario: 6.9:1 sobre blanco
+$dcasa-ubic-control: #8A8A8A;               // borde de un campo: 3:1 sobre blanco
 
 .o_dcasa_ubicacion {
     .o_dcasa_icono {
@@ -29,7 +32,9 @@ $dcasa-ubic-salvia: #4F6B58;
         gap: 12px;
         margin-bottom: 14px;
         font-weight: 700;
-        font-size: 1.25rem;
+        font-size: 1.4rem;
+        line-height: 1.15;
+        letter-spacing: 0;
         color: $dcasa-ubic-navy;
     }
 
@@ -40,8 +45,8 @@ $dcasa-ubic-salvia: #4F6B58;
         width: 48px;
         height: 48px;
         border-radius: 50%;
-        background: $dcasa-ubic-naranja;
-        color: $dcasa-ubic-navy;
+        background: $dcasa-ubic-azul;
+        color: $dcasa-ubic-amarillo;
         flex-shrink: 0;
 
         .o_dcasa_icono {
@@ -78,9 +83,9 @@ $dcasa-ubic-salvia: #4F6B58;
     }
 
     .btn-check:checked + .o_dcasa_ubic_modo {
-        background: $dcasa-ubic-naranja;
-        border-color: $dcasa-ubic-navy;
-        color: $dcasa-ubic-navy;
+        background: $dcasa-ubic-azul;
+        border-color: $dcasa-ubic-azul;
+        color: #fff;
     }
 
     .o_dcasa_ubic_gps,
@@ -124,7 +129,7 @@ $dcasa-ubic-salvia: #4F6B58;
         }
     }
 
-    // «¿Es para otra casa? Búsquela 👇» bajo «Mi ubicación» (como en /u) y cómo permitir la ubicación.
+    // «¿Es para otra casa? Búscala 👇» bajo «Mi ubicación» (como en /u) y cómo permitir la ubicación.
     .o_dcasa_ubic_mini,
     .o_dcasa_ubic_permiso {
         margin: 6px 0 0;
@@ -163,8 +168,8 @@ $dcasa-ubic-salvia: #4F6B58;
         gap: 6px;
         padding: 6px 12px;
         border-radius: 999px;
-        background: rgba(250, 250, 250, .95);
-        border: 1px solid $dcasa-ubic-linea;
+        background: $dcasa-ubic-azul;
+        color: #fff;
         font-size: 14px;
         font-weight: 600;
         pointer-events: none;
@@ -175,7 +180,7 @@ $dcasa-ubic-salvia: #4F6B58;
     .o_dcasa_ubic_cruce {
         min-height: 1.2em;
         margin: 8px 0 0;
-        color: $dcasa-ubic-naranja-fuerte;
+        color: $dcasa-ubic-azul;
         font-weight: 600;
     }
 
@@ -235,7 +240,7 @@ $dcasa-ubic-salvia: #4F6B58;
     .o_dcasa_ubic_tarjeta {
         margin-top: 12px;
         padding: 14px 16px;
-        border: 2px solid $dcasa-ubic-naranja;
+        border: 2px solid $dcasa-ubic-azul;
         border-radius: 18px;
         background: #fff;
     }
@@ -254,7 +259,7 @@ $dcasa-ubic-salvia: #4F6B58;
         font-weight: 700;
     }
 
-    // Con el aviso de cruce: «📍 Es aquí» / «🏠 Es otra casa». Sin señal: «📶 Sin señal. Toque para reintentar».
+    // Con el aviso de cruce: «📍 Es aquí» / «🏠 Es otra casa». Sin señal: «📶 Sin señal. Toca para reintentar».
     .o_dcasa_ubic_cruce_botones,
     .o_dcasa_chat_botones {
         display: flex;
@@ -297,6 +302,49 @@ $dcasa-ubic-salvia: #4F6B58;
         margin: 10px 0 0;
     }
 
+    // La instrucción de arriba: qué tocar y qué se llena solo (auditoría de claridad, 2026-11-28).
+    .o_dcasa_ubic_guia {
+        margin: 0 0 12px;
+        font-size: 16px;
+        line-height: 1.4;
+        color: $dcasa-ubic-navy;
+
+        b {
+            font-weight: 700;
+        }
+    }
+
+    // Ya con el «Listo», la instrucción sobra.
+    .o_dcasa_ubic_marco:has(.o_dcasa_ubic_ok:not(.d-none)) .o_dcasa_ubic_guia {
+        display: none;
+    }
+
+    // Con el punto confirmado, la calle y la ciudad que llenó el mapa se resumen en un renglón.
+    .o_dcasa_ubic_resumen {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 4px 8px;
+        margin: 8px 0 0;
+        font-size: 15px;
+        line-height: 1.35;
+        text-align: center;
+        color: $dcasa-ubic-gris;
+
+        &.d-none {
+            display: none !important;
+        }
+
+        .o_dcasa_ubic_corregir {
+            min-height: 44px;
+            padding: 0 8px;
+            font-weight: 700;
+            color: $dcasa-ubic-azul;
+            text-decoration: underline;
+        }
+    }
+
     .o_dcasa_ubic_ok {
         display: flex;
         align-items: center;
@@ -305,24 +353,25 @@ $dcasa-ubic-salvia: #4F6B58;
         margin: 10px 0 0;
         font-weight: 700;
         font-size: 1.1rem;
-        color: $dcasa-ubic-salvia;
+        color: $dcasa-ubic-navy;
     }
 
     .o_dcasa_ubic_etiqueta {
         display: flex;
         align-items: center;
         gap: 8px;
-        font-weight: 700;
+        font-weight: 600;
+        color: $dcasa-ubic-navy;
     }
 
     // Lo que falta cuando toca «Confirmar» sin el punto o sin el número de casa: en el bloque, a la vista.
     .o_dcasa_ubic_falta {
         margin: 0 0 12px;
         padding: 10px 14px;
-        border: 2px solid $dcasa-ubic-naranja-fuerte;
+        border: 2px solid $dcasa-ubic-azul;
         border-radius: 14px;
         background: #fff;
-        color: $dcasa-ubic-naranja-fuerte;
+        color: $dcasa-ubic-azul;
         font-weight: 700;
 
         &:focus {
@@ -357,10 +406,10 @@ $dcasa-ubic-salvia: #4F6B58;
     }
 }
 
-// /shop/checkout: «¿Le entregamos ahí?» con lo que dio en el chat de la tienda (auditoría 2).
+// /shop/checkout: «¿Te entregamos ahí?» con lo que dio en el chat de la tienda (auditoría 2).
 .o_dcasa_chat_pendiente {
     padding: 16px;
-    border: 2px solid $dcasa-ubic-naranja;
+    border: 2px solid $dcasa-ubic-azul;
     border-radius: 18px;
     background: $dcasa-ubic-superficie;
 
@@ -429,10 +478,10 @@ $dcasa-ubic-salvia: #4F6B58;
     font-weight: 700;
 }
 
-// La página del pedido (el link de pago): la tarjeta «¿Dónde le entregamos?» o la línea con la zona y la casa.
+// La página del pedido (el link de pago): la tarjeta «¿Dónde te entregamos?» o la línea con la zona y la casa.
 .o_dcasa_pedido_ubic {
     padding: 16px;
-    border: 2px solid $dcasa-ubic-naranja;
+    border: 2px solid $dcasa-ubic-azul;
     border-radius: 18px;
     background: $dcasa-ubic-superficie;
 }
@@ -459,7 +508,7 @@ $dcasa-ubic-salvia: #4F6B58;
         min-height: 48px;
         margin: 8px 0;
         padding: 10px 12px;
-        border: 1px solid #8A8A8A;
+        border: 1px solid $dcasa-ubic-control;
         border-radius: 12px;
         background: #fff;
         color: $dcasa-ubic-navy;
@@ -469,7 +518,7 @@ $dcasa-ubic-salvia: #4F6B58;
     .o_dcbt_ind_estado {
         min-height: 1.2em;
         margin: 6px 0 0;
-        color: $dcasa-ubic-naranja-fuerte;
+        color: $dcasa-ubic-azul;
         font-weight: 600;
     }
 
@@ -491,5 +540,59 @@ $dcasa-ubic-salvia: #4F6B58;
     &.o_dcasa_por_cotizar {
         overflow: visible;
         text-overflow: clip;
+    }
+}
+
+// La calle, la ciudad y el código postal que llenó el mapa se esconden mientras el punto esté confirmado: queda el resumen.
+form.o_dcasa_dir_resumida {
+    #div_street,
+    #div_city,
+    #div_zip {
+        display: none !important;
+    }
+}
+
+// Los errores del servidor al enviar la dirección («Ese correo ya está registrado…»): Odoo los pone arriba en un titular
+// enorme y en rojo. Aquí, un aviso legible (16 px, caja con borde) y, si es un dato repetido, dos salidas claras.
+#errors {
+    &:empty {
+        display: none;
+    }
+
+    h5.text-danger {
+        margin: 0 0 10px;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.4;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border: 2px solid #B42318; // rojo oscuro (7:1 sobre blanco): el mismo de los campos con error
+    border-radius: 14px;
+    background: #fff;
+
+    h5.text-danger {
+        color: $dcasa-ubic-navy !important;
+    }
+}
+
+.o_dcasa_errores_ayuda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 16px;
+
+    .btn {
+        flex: 1 1 200px;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        font-weight: 600;
     }
 }

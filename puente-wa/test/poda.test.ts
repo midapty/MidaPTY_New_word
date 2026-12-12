@@ -4,8 +4,8 @@ import { crearCifrador } from "../src/cifrado";
 import { PODA_AUTOMATICA_DESDE, PODA_CADA_MS, PODA_EMERGENCIA_CADA_MS, PODA_EMERGENCIA_TRAS_MS, decidirPoda } from "../src/poda";
 import { sqlDePrueba } from "./ayuda/sql";
 
-// La autolimpieza de pre-keys. Lo que de verdad destrabó el CRM de origen el 24-nov-2026: de 15.934 pre-keys
-// se dejaron 1.005, con respaldo, y sin tocar la credencial del dispositivo (no hubo que escanear el QR).
+// La autolimpieza de pre-keys. Lo que de verdad destrabó a otra instalación de este puente el 24-nov-2026: de 15.934
+// pre-keys se dejaron 1.005, con respaldo, y sin tocar la credencial del dispositivo (no hubo que escanear el QR).
 
 const CLAVE = "clave-de-prueba-para-la-sesion-0123456789";
 const DIA = 24 * 60 * 60_000;
@@ -130,5 +130,37 @@ describe("decidirPoda: cuándo se poda sola", () => {
     expect(PODA_EMERGENCIA_TRAS_MS).toBe(30 * 60_000);
     expect(decidirPoda({ contarPreKeys: muchas, veredicto: "caido", ultimaPodaAutomaticaEn: null, soloPreKeys: enBucle(30), ahora: T })).toBe("emergencia");
     expect(decidirPoda({ contarPreKeys: muchas, veredicto: "caido", ultimaPodaAutomaticaEn: T - PODA_EMERGENCIA_CADA_MS + 1, soloPreKeys: enBucle(90), ahora: T })).toBe(null);
+  });
+});
+
+describe("el respaldo de la poda no sobrevive a un cambio de identidad", () => {
+  it("borrar la sesión entera (desvincular) también borra el respaldo: «deshacer» no devuelve llaves de la identidad vieja", async () => {
+    const a = await montar();
+    await sesionInflada(a, 1300);
+    a.almacen.podarPreKeys();
+    expect(a.almacen.respaldoDePoda().llaves).toBe(300);
+    a.almacen.borrarSesion();
+    expect(a.almacen.respaldoDePoda()).toEqual({ llaves: 0, ultimaPodaEn: null });
+    expect(a.almacen.deshacerUltimaPoda()).toEqual({ restauradas: 0, podadaEn: null });
+    expect(a.almacen.contarPreKeys()).toBe(0);
+  });
+
+  it("restaurar una copia reemplaza la sesión: lo podado de la anterior ya no se puede «deshacer» sobre la nueva", async () => {
+    const a = await montar();
+    await sesionInflada(a, 1300);
+    const { copia } = a.almacen.copiar();
+    a.almacen.podarPreKeys();
+    await a.almacen.restaurar(a.almacen.filasDeCopia(copia));
+    expect(a.almacen.respaldoDePoda().llaves).toBe(0);
+    expect(a.almacen.contarPreKeys()).toBe(1300);
+  });
+
+  it("la poda por número no se confunde con el orden de texto, y deja de mirar `actualizado_en`", async () => {
+    const a = await montar();
+    await a.almacen.lote({ escribir: Object.fromEntries(Array.from({ length: 1005 }, (_, i) => [`pre-key-${i + 1}`, "x"])) });
+    await a.almacen.set("pre-key-3", "reescrita-despues"); // la fecha más nueva es de una de las VIEJAS
+    expect(a.almacen.podarPreKeys()).toBe(5);
+    const leidas = (await a.almacen.lote({ leer: ["pre-key-1", "pre-key-5", "pre-key-6", "pre-key-3"] })).valores;
+    expect(leidas).toEqual({ "pre-key-1": null, "pre-key-5": null, "pre-key-6": "x", "pre-key-3": null });
   });
 });

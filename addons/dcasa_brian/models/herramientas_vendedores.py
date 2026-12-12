@@ -37,7 +37,7 @@ class BrianHerramientasVendedores(models.AbstractModel):
         persona = self._b_contacto(texto, 'vendedor').commercial_partner_id
         if not persona.dcasa_vendedor_codigo:
             raise BrianError(f'{persona.display_name} todavía no es vendedor del programa. Se afilia desde su ficha '
-                             '(pestaña «Vendedor D\'CASA») o con la herramienta afiliar_vendedor.')
+                             '(pestaña «Vendedor Tommalo») o con la herramienta afiliar_vendedor.')
         return persona
 
     def _b_mes_en_curso(self):

@@ -18,8 +18,8 @@
 //   · el nombre de la clave (`creds`, `pre-key-12`…) va como dato autenticado: un
 //     valor cifrado copiado a OTRA fila no descifra (nadie puede intercambiar filas).
 
-const SAL = "dcasa-puente-wa/sesion";
-const INFO = "dcasa-puente-wa/sesion/v1";
+const SAL = "tommalo-puente-wa/sesion";
+const INFO = "tommalo-puente-wa/sesion/v1";
 const codificar = new TextEncoder();
 const decodificar = new TextDecoder();
 

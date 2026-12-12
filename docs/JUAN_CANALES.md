@@ -536,7 +536,7 @@ instalación o como plan de emergencia.
 - **Conectarlo a Juan**, si un día se usa:
   1. Publicar primero el puente (*Actions › Desplegar puente de WhatsApp*): Cloudflare rechaza un binding a un Worker que
      no existe.
-  2. En `juan/wrangler.jsonc`, quitar el `//` de `{ "binding": "PUENTE", "service": "dcasa-puente-wa" }` (y de la línea
+  2. En `juan/wrangler.jsonc`, quitar el `//` de `{ "binding": "PUENTE", "service": "tommalo-puente-wa" }` (y de la línea
      de `env.staging`) y volver a desplegar Juan.
   3. Pegar `WA_TOKEN` (el mismo valor) en Juan y en el puente.
   4. `/salud` debe mostrar `whatsapp_qr` con `configurado: true`; en Odoo, *Conexiones* muestra el QR para vincular el

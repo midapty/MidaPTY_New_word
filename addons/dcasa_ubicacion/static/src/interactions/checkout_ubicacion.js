@@ -1,5 +1,5 @@
 /**
- * Checkout: «¿Dónde le entregamos?» (views/checkout_templates.xml, docs/UBICACION.md).
+ * Checkout: «¿Dónde te entregamos?» (views/checkout_templates.xml, docs/UBICACION.md).
  *
  * Usa el mismo mapa que la página del enlace del chat (static/src/lib/mapa_entrega.js, que va en el paquete del sitio):
  * pin fijo, «Usar mi ubicación», buscador de barriadas y lugares de la tienda. Cuando el punto cambia (y es bueno), el
@@ -9,12 +9,12 @@
  *
  * «Confirmar» (el botón de Odoo, abajo y fijo en el celular) cuenta como el «sí» si el punto es bueno y la zona salió
  * bien. NO cuenta (auditoría 2) y en su lugar baja hasta la tarjeta del punto:
- *   - con el aviso de cruce (escribió San Miguelito y el punto está en Colón): «📍 Es aquí» / «🏠 Es otra casa».
+ *   - con el aviso de cruce (escribió San Miguelito y el punto está en La Chorrera): «📍 Es aquí» / «🏠 Es otra casa».
  *     Solo ese «sí» manda ``dcasa_ubic_cruce_ok`` (y el servidor lo exige: controllers/checkout.py);
- *   - si el pin se movió más de 30 m después de un «Sí» o de un GPS bueno: «👆 Movió el pin. ¿Es aquí?» (un dedo que
+ *   - si el pin se movió más de 30 m después de un «Sí» o de un GPS bueno: «👆 Moviste el pin. ¿Es aquí?» (un dedo que
  *     solo quería bajar la página arrastraba el mapa y cambiaba la casa).
  * Si falta algo, no se envía: la página baja hasta el bloque, dice ahí qué falta y lleva el foco. Sin señal, la zona
- * dice «📶 Sin señal. Toque para reintentar»; «Confirmar» (y volver la conexión) la vuelve a pedir. Si «Confirmar»
+ * dice «📶 Sin señal. Toca para reintentar»; «Confirmar» (y volver la conexión) la vuelve a pedir. Si «Confirmar»
  * solo esperaba la zona («⏳ Un momento»), sigue solo cuando llega. Sin permiso de
  * ubicación, lo que falta es buscar la barriada (o «Escribir») y el foco va al buscador. Si lo que falta es un campo
  * de Odoo (la barriada o calle, la ciudad: el mapa no las llena con un punto «Fuera de nuestra lista»), la página lo
@@ -37,20 +37,20 @@ import { patch } from "@web/core/utils/patch";
 const CASA = "dcasa_referencia";
 const BOTON_DE_ODOO = '[name="website_sale_main_button"]';
 const MOVIDO_M = 30; // más que esto desde el último «sí» (o GPS bueno) ya es otra casa
-const SIN_SENAL = "📶 Sin señal. Toque para reintentar";
-const ESPERA = "⏳ Un momento: estamos viendo su zona";
+const SIN_SENAL = "📶 Sin señal. Toca para reintentar";
+const ESPERA = "⏳ Un momento: estamos viendo tu zona";
 const FALTA_MOTIVO = {
-    lejos: "🔍 Acérquese más en el mapa y ponga el pin en su puerta",
-    buscado: "👆 Ahora mueva el mapa hasta su puerta",
-    impreciso: "👆 Mueva el mapa hasta su puerta",
+    lejos: "🔍 Acércate más en el mapa y pon el pin en tu puerta",
+    buscado: "👆 Ahora mueve el mapa hasta tu puerta",
+    impreciso: "👆 Mueve el mapa hasta tu puerta",
 };
 
 const tactil = () => !!window.DcasaMapaEntrega?.tactil();
 
 function faltaImprecisoSinMapa() {
     return tactil()
-        ? "📍 Su ubicación no es exacta: toque «Mi ubicación» en su puerta o busque su barriada"
-        : "📍 La computadora no da la ubicación exacta: busque su barriada o use su celular";
+        ? "📍 Tu ubicación no es exacta: toca «Mi ubicación» en tu puerta o busca tu barriada"
+        : "📍 La computadora no da la ubicación exacta: busca tu barriada o usa tu celular";
 }
 
 /** ¿El elemento (o uno de sus padres) va fijo en la pantalla? Devuelve ese padre o ``null``. */
@@ -117,6 +117,9 @@ export class CheckoutUbicacion extends Interaction {
         this.botonSi = q(".o_dcasa_ubic_si");
         this.botonGps = q(".o_dcasa_ubic_gps");
         this.ok = q(".o_dcasa_ubic_ok");
+        this.resumen = q(".o_dcasa_ubic_resumen");
+        this.resumenTexto = q(".o_dcasa_ubic_resumen_texto");
+        this.direccionAbierta = false; // «Corregir»: el cliente quiere ver y cambiar la calle y la ciudad
         this.aviso = q(".o_dcasa_ubic_aviso");
         this.referencia = q(`[name=${CASA}]`);
         this.casa = q(".o_dcasa_ubic_casa");
@@ -148,6 +151,7 @@ export class CheckoutUbicacion extends Interaction {
             this.llenadoPorElMapa.add("street");
             this.llenadoPorElMapa.add("city");
         }
+        this.vigilarErrores();
         this.etiquetarCalle(true);
         this.modo();
         const Mapa = window.DcasaMapaEntrega;
@@ -155,6 +159,10 @@ export class CheckoutUbicacion extends Interaction {
         this.addListener(this.botonSi, "click", () => this.confirmar(true));
         this.addListener(this.botonGps, "click", () => {
             this.alinearAlLlegar = true;
+        });
+        this.addListener(q(".o_dcasa_ubic_corregir"), "click", () => {
+            this.direccionAbierta = true;
+            this.resumirDireccion();
         });
         this.addListener(this.cruceSi, "click", () => this.esAqui());
         this.addListener(this.cruceNo, "click", () => this.esOtraCasa());
@@ -186,11 +194,51 @@ export class CheckoutUbicacion extends Interaction {
         }
     }
 
+    /** Los errores que el servidor devuelve al enviar la dirección (``#errors``, arriba de la página): se leen como un aviso
+     *  (rol de alerta, a la vista) y, si es un dato que ya está registrado, con dos salidas claras: entrar a la cuenta o
+     *  escribirnos por WhatsApp (el mensaje solo decía «entra con tu cuenta»). */
+    vigilarErrores() {
+        const errores = document.getElementById("errors");
+        if (!errores) return;
+        errores.setAttribute("role", "alert");
+        errores.setAttribute("aria-live", "assertive");
+        const revisar = () => {
+            document.querySelector(".o_dcasa_errores_ayuda")?.remove();
+            const texto = errores.textContent.trim();
+            if (!texto) return;
+            errores.scrollIntoView({ block: "center", behavior: "smooth" });
+            if (!/ya está registrado/.test(texto)) return;
+            const ayuda = document.createElement("div");
+            ayuda.className = "o_dcasa_errores_ayuda";
+            const entrar = document.createElement("a");
+            entrar.className = "btn btn-primary";
+            entrar.href = "/web/login?redirect=" + encodeURIComponent("/shop/checkout");
+            entrar.textContent = "Entrar a mi cuenta";
+            ayuda.append(entrar);
+            const wa = document.querySelector('a[href*="api.whatsapp.com/send"]')?.href;
+            if (wa) {
+                const escribir = document.createElement("a");
+                escribir.className = "btn btn-outline-primary";
+                escribir.href = wa;
+                escribir.target = "_blank";
+                escribir.rel = "noopener";
+                escribir.textContent = "Escribirnos por WhatsApp";
+                ayuda.append(escribir);
+            }
+            errores.after(ayuda);
+        };
+        this.observadorErrores = new MutationObserver(revisar);
+        this.observadorErrores.observe(errores, { childList: true, subtree: true, characterData: true });
+    }
+
     destroy() {
+        this.observadorErrores?.disconnect();
+        document.querySelector(".o_dcasa_errores_ayuda")?.remove();
         clearTimeout(this.reloj);
         clearTimeout(this.relojBuscar);
         clearTimeout(this.relojTexto);
         this.mapa?.destruir();
+        this.form?.classList.remove("o_dcasa_dir_resumida");
         this.etiquetarCalle(false);
         this.ponerCasa(true);
         this.lugarCasa?.remove();
@@ -207,6 +255,7 @@ export class CheckoutUbicacion extends Interaction {
         this.referencia.required = true;
         this.quitarFalta(this.faltaPunto);
         this.ponerCasa(enMapa);
+        this.resumirDireccion();
     }
 
     /** Con el mapa, el número de casa va en el bloque (debajo de «¿Es aquí?»). Al «Escribir», después de la calle y la
@@ -292,8 +341,25 @@ export class CheckoutUbicacion extends Interaction {
         this.oculto("cruce_ok").value = "";
         this.cruceOk = false;
         this.ok.classList.add("d-none");
+        this.resumirDireccion();
         this.quitarFalta(this.faltaTarjeta);
         this.mostrarBotones();
+    }
+
+    /** Con el punto confirmado y la calle y la ciudad llenadas por el mapa, esas filas se esconden y un renglón dice cómo
+     *  quedó la dirección («Corregir» las abre). Nunca esconde un campo vacío ni uno que escribió el cliente, ni en el
+     *  modo «Escribir»: ahí la dirección es lo que escribe. */
+    resumirDireccion() {
+        const campo = (n) => this.form?.querySelector(`[name=${n}]`);
+        const calle = campo("street"), ciudad = campo("city");
+        const llenas = !!(calle?.value.trim() && ciudad?.value.trim());
+        const delMapa = this.llenadoPorElMapa.has("street") && this.llenadoPorElMapa.has("city");
+        const resumir = this.enMapa() && this.confirmado() && llenas && delMapa && !this.direccionAbierta;
+        this.form?.classList.toggle("o_dcasa_dir_resumida", resumir);
+        this.resumen.classList.toggle("d-none", !(resumir));
+        if (resumir) {
+            this.resumenTexto.textContent = `Tu dirección: ${calle.value.trim()}, ${ciudad.value.trim()}. Solo falta tu número de casa.`;
+        }
     }
 
     /** Con el aviso de cruce, «📍 Es aquí» / «🏠 Es otra casa» en lugar de «Sí, aquí es». */
@@ -309,7 +375,7 @@ export class CheckoutUbicacion extends Interaction {
         this.cruceSi.disabled = !puede;
     }
 
-    /** Lo que escribió la clienta (no lo que llenó el mapa: eso daba un aviso de cruce falso, auditoría 1). */
+    /** Lo que escribió el cliente (no lo que llenó el mapa: eso daba un aviso de cruce falso, auditoría 1). */
     textoEscrito() {
         const valor = (n) =>
             this.llenadoPorElMapa.has(n) ? "" : (this.form?.querySelector(`[name=${n}]`)?.value || "").trim();
@@ -319,6 +385,7 @@ export class CheckoutUbicacion extends Interaction {
     /** Escribió en la calle o la ciudad: si cambia lo que se compara con el punto, se vuelve a ver el cruce. */
     alEscribir(nombre) {
         this.llenadoPorElMapa.delete(nombre);
+        this.resumirDireccion();
         clearTimeout(this.relojTexto);
         this.relojTexto = setTimeout(() => {
             if (this.ultimo?.bueno && this.zonaValida && this.textoEscrito() !== this.textoPrevia) {
@@ -362,7 +429,7 @@ export class CheckoutUbicacion extends Interaction {
             if (this.zonaRed) {
                 this.zonaLinea.classList.add("d-none");
                 this.precioLinea.classList.add("d-none");
-                this.textoRed = r.red ? SIN_SENAL : `⏳ ${r.error} Toque para reintentar`;
+                this.textoRed = r.red ? SIN_SENAL : `⏳ ${r.error} Toca para reintentar`;
                 this.reintentar.querySelector("span").textContent = this.textoRed;
                 this.reintentar.classList.remove("d-none");
             } else {
@@ -376,7 +443,7 @@ export class CheckoutUbicacion extends Interaction {
             }
             this.actualizar();
             if (this.alinearTrasPrevia) {
-                // Que vea «📶 Sin señal. Toque para reintentar» (o por qué no sirve), no la barra de abajo.
+                // Que vea «📶 Sin señal. Toca para reintentar» (o por qué no sirve), no la barra de abajo.
                 this.alinearTrasPrevia = false;
                 this.alinear();
             }
@@ -386,7 +453,7 @@ export class CheckoutUbicacion extends Interaction {
         // De un vistazo: la barriada (o el corregimiento) y el distrito; el precio, grande, con el camión al lado.
         this.zona.textContent = [r.barriada || r.corregimiento, r.distrito].filter(Boolean).join(", ")
             || "Fuera de nuestra lista";
-        this.precio.textContent = r.precio ? `Envío ${r.precio}` : "Envío: se lo confirmamos";
+        this.precio.textContent = r.precio ? `Envío ${r.precio}` : "Envío: te lo confirmamos";
         this.hayCruce = !!r.aviso;
         this.cruce.textContent = r.aviso || "";
         this.llenarSiVacio("city", r.distrito || "");
@@ -444,6 +511,8 @@ export class CheckoutUbicacion extends Interaction {
         this.ancla = { lat: this.ultimo.lat, lon: this.ultimo.lon };
         this.movido = false;
         this.ok.classList.remove("d-none");
+        this.direccionAbierta = false;
+        this.resumirDireccion();
         this.mostrarBotones();
         this.quitarFalta(this.faltaPunto);
         this.quitarFalta(this.faltaTarjeta);
@@ -460,7 +529,7 @@ export class CheckoutUbicacion extends Interaction {
     /** «🏠 Es otra casa» (un regalo: la dirección de la mamá): a buscar esa barriada, o a «Escribir». */
     esOtraCasa() {
         this.desconfirmar();
-        this.aviso.textContent = "🔍 Busque la barriada de esa casa 👇 (o toque «Escribir»)";
+        this.aviso.textContent = "🔍 Busca la barriada de esa casa 👇 (o toca «Escribir»)";
         this.buscar.scrollIntoView({ block: "center", behavior: "smooth" });
         this.buscar.focus({ preventScroll: true });
     }
@@ -475,16 +544,16 @@ export class CheckoutUbicacion extends Interaction {
         const p = this.ultimo;
         if (!p || p.lat === null) {
             if (this.sinPermiso) {
-                return { donde: this.faltaPunto, texto: "🔍 Busque su barriada (o toque «Escribir»)", foco: this.buscar };
+                return { donde: this.faltaPunto, texto: "🔍 Busca tu barriada (o toca «Escribir»)", foco: this.buscar };
             }
-            return { donde: this.faltaPunto, texto: "📍 Toque «Mi ubicación» o busque su barriada", foco: this.botonGps };
+            return { donde: this.faltaPunto, texto: "📍 Toca «Mi ubicación» o busca tu barriada", foco: this.botonGps };
         }
         if (!p.bueno) {
             if (p.motivo === "impreciso_sin_mapa") {
                 return { donde: this.faltaPunto, texto: faltaImprecisoSinMapa(),
                          foco: tactil() ? this.botonGps : this.buscar };
             }
-            return { donde: this.faltaPunto, texto: FALTA_MOTIVO[p.motivo] || "📍 Falta su ubicación",
+            return { donde: this.faltaPunto, texto: FALTA_MOTIVO[p.motivo] || "📍 Falta tu ubicación",
                      foco: this.faltaPunto };
         }
         if (this.zonaError && this.zonaRed) {
@@ -502,7 +571,7 @@ export class CheckoutUbicacion extends Interaction {
             return { donde: null, texto: "", foco: this.cruceSi, destino: this.tarjeta };
         }
         if (this.movido) {
-            return { donde: this.faltaTarjeta, texto: "👆 Movió el pin. ¿Es aquí?", foco: this.botonSi,
+            return { donde: this.faltaTarjeta, texto: "👆 Moviste el pin. ¿Es aquí?", foco: this.botonSi,
                      destino: this.tarjeta };
         }
         return null;
@@ -516,7 +585,7 @@ export class CheckoutUbicacion extends Interaction {
             this.confirmar(false); // «Confirmar» cuenta como «Sí, aquí es»
         }
         if (!this.referencia.value.trim()) {
-            return { donde: this.faltaCasa, texto: "🏠 Escriba su número de casa", foco: this.referencia };
+            return { donde: this.faltaCasa, texto: "🏠 Escribe tu número de casa", foco: this.referencia };
         }
         const campo = this.campoVacio();
         return campo ? { campo } : null;
@@ -524,7 +593,7 @@ export class CheckoutUbicacion extends Interaction {
 
     /** El primer campo de Odoo que el navegador no deja pasar (la barriada o calle, la ciudad, el nombre…), o ``null``.
      *  Con un punto «Fuera de nuestra lista» (o sin la tabla de lugares) el mapa no llena la calle ni la ciudad, y el
-     *  aviso del navegador salía encima de la barra fija de «Confirmar»: la clienta no veía qué le faltaba (staging,
+     *  aviso del navegador salía encima de la barra fija de «Confirmar»: el cliente no veía qué le faltaba (staging,
      *  2026-11-26). Ahora la página lo trae al centro de la pantalla antes de que el navegador lo diga. */
     campoVacio() {
         if (!this.form) return null;
@@ -640,7 +709,7 @@ export class CheckoutUbicacion extends Interaction {
             if (!lugares.length) {
                 const li = document.createElement("li");
                 li.className = "text-muted";
-                li.textContent = r.red || r.error ? "📶 Sin señal. Pruebe otra vez." : "No lo encontramos. Pruebe otro nombre.";
+                li.textContent = r.red || r.error ? "📶 Sin señal. Prueba otra vez." : "No lo encontramos. Prueba otro nombre.";
                 this.lista.appendChild(li);
                 return;
             }

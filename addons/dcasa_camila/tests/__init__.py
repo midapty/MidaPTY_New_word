@@ -13,3 +13,8 @@ from . import test_remitente
 from . import test_conocimiento_en_cero
 from . import test_empresa
 from . import test_marca
+from . import test_texto_libre
+from . import test_libre
+from . import test_libre_navegador
+from . import test_rapido
+from . import test_diseno_correos

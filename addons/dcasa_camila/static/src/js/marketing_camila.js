@@ -22,7 +22,36 @@ patch(DcasaMarketing.prototype, {
             return;
         }
         try {
-            const panel = await this.orm.call("dcasa.camila", "nueva", [{ tema, productos }]);
+            // Sin esperar a la IA: el borrador nace al instante y Camila le pide su texto al abrirse (ia_despues).
+            const panel = await this.orm.call("dcasa.camila", "nueva", [{ tema, productos, ia_despues: true, ligero: true }]);
+            await this.action.doAction({
+                type: "ir.actions.client",
+                tag: "dcasa_camila.panel",
+                name: "Camila",
+                params: { campana_id: panel.campana && panel.campana.id },
+            });
+        } catch (error) {
+            this.avisosCamila.add(mensajeDeError(error), { type: "danger" });
+        }
+    },
+});
+
+// «Movimiento» (comparar periodos): «Crear campaña con los primeros 8» de la lista que se está viendo. El tema de
+// Camila sale de la lista (los que más venden → «vendidos», los quietos → «quietos»…).
+patch(DcasaMovimiento.prototype, {
+    setup() {
+        super.setup(...arguments);
+        this.avisosCamila = useService("notification");
+    },
+
+    async crearCampanaCamila(tema, filas) {
+        const productos = (filas || []).map((fila) => fila.id);
+        if (!productos.length) {
+            return;
+        }
+        try {
+            // Sin esperar a la IA: el borrador nace al instante y Camila le pide su texto al abrirse (ia_despues).
+            const panel = await this.orm.call("dcasa.camila", "nueva", [{ tema, productos, ia_despues: true, ligero: true }]);
             await this.action.doAction({
                 type: "ir.actions.client",
                 tag: "dcasa_camila.panel",

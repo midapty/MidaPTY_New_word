@@ -120,7 +120,7 @@ class TestPuntos(BaseCase):
 
         texto = ' '.join(comentarios(reglas_de_fabrica()))
         self.assertFalse(re.findall(r'\$\s?\d|\d\s?%|\d+[.,]\d+', texto), 'ningún monto ni porcentaje')
-        for prohibida in ("D'CASA", 'D’CASA', 'mueble', 'colch', 'Marcial', '145', '700', 'La Chorrera'):
+        for prohibida in ("Tommalo", 'Tommalo', 'mueble', 'colch', 'Marcial', '145', '700', 'La Chorrera'):
             self.assertNotIn(prohibida, texto)
 
 

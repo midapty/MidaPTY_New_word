@@ -28,12 +28,17 @@ ICONOS = ('yappy', 'transferencia', 'tienda', 'entrega')
 
 class PagoVisualDatos:
     """Un cliente del portal con dirección y un servicio de 100 dólares (sin entrega: el pago no pide transportista).
-    Se mezcla con ``HttpCase`` (aquí) o con ``ChromeMovilCase`` (test_pago_celular.py)."""
+    Se mezcla con ``HttpCase`` (aquí) o con ``ChromeMovilCase`` (test_pago_celular.py).
+
+    Sin entrega no sale «Pago en la tienda», y la transferencia ya no se ofrece: quedaría solo Yappy, ya elegido. Para
+    revisar la lista con varias filas (y cambiar de una a otra), aquí se enciende la transferencia de Odoo SOLO como
+    segunda fila de prueba; la tienda de verdad la deja apagada (test_tienda.py)."""
 
     @classmethod
     def preparar_pago(cls):
         cls.website = cls.env.ref('website.default_website')
         cls.website.dcasa_whatsapp_number = '+507 6000-0002'   # de fábrica va vacío (PENDIENTE)
+        cls.env.ref('payment.payment_provider_transfer').sudo().write({'state': 'enabled', 'is_published': True})
         cls.producto = cls.env['product.product'].create({
             'name': 'SERVICIO DE PRUEBA DEL PAGO', 'type': 'service', 'list_price': 100.0, 'is_published': True,
             'sale_ok': True})
@@ -116,7 +121,7 @@ class TestPaginaDePago(PagoVisualComun):
         self.assertEqual(len(arbol.xpath('//form[@id="o_payment_form"]')), 1)
         filas = arbol.xpath('//form[@id="o_payment_form"]//li[@name="o_payment_option"]')
         radios = arbol.xpath('//form[@id="o_payment_form"]//input[@name="o_payment_radio"]')
-        self.assertGreaterEqual(len(filas), 2, 'Yappy y transferencia por lo menos')
+        self.assertGreaterEqual(len(filas), 2, 'Yappy y la segunda fila de prueba por lo menos')
         self.assertEqual(len(filas), len(radios), 'un radio por fila')
         for radio in radios:
             for atributo in ('data-payment-option-type', 'data-payment-option-id', 'data-provider-id',

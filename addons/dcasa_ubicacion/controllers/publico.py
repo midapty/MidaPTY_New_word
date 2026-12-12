@@ -350,7 +350,7 @@ class UbicacionPublica(http.Controller):
         empresa = request.env.company.sudo()
         if not entrega:
             return _pagina('dcasa_ubicacion.entrega_pagina', {'empresa': empresa.name, 'datos': None}, status=404)
-        datos = entrega._para_el_motorizado()
+        datos = entrega._para_el_chofer()
         if not datos['tiene_punto']:
             datos['buscar_en_maps'] = buscar_en_google_maps(datos)
         return _pagina('dcasa_ubicacion.entrega_pagina', {'empresa': empresa.name, 'datos': datos})

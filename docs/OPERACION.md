@@ -28,7 +28,7 @@ Según `docs/auditoria/ronda3/cf-plataforma.md` (precios oficiales de Cloudflare
 
 | Concepto | Costo al mes |
 |---|---|
-| Producción: plan Workers Paid ($5) + contenedor **`standard-1`** (½ vCPU, 4 GiB) encendido 24/7 | **≈ $31** el contenedor, según ese comentario (la memoria se cobra reservada; la CPU, por uso). Odoo y PostgreSQL en `basic` (1 GiB) iban justos y el panel lento |
+| Producción: plan Workers Paid ($5) + contenedor **a la medida: 1 vCPU, 4 GiB, 8 GB** (desde 2026-12-08; antes `standard-1`, ½ vCPU, con la misma memoria y disco, así que el costo fijo no cambió) encendido 24/7 | **≈ $31** el contenedor, según ese comentario (la memoria se cobra reservada; la CPU, por uso). Odoo y PostgreSQL en `basic` (1 GiB) iban justos y el panel lento |
 | Respaldos y adjuntos en R2 | $0 mientras todo quepa en los 10 GB gratis (hoy la base pesa unos cientos de MB; las fotos y PDF van aparte, en `adjuntos/`, sin copias repetidas en cada respaldo) |
 | Staging (entorno de prueba) | contenedor `basic` (1 GiB). Hoy está configurado **24/7** como producción (`ODOO_DORMIR_TRAS` vacío en `edge/wrangler.jsonc`); con `"1h"` se dormiría tras una hora sin visitas y costaría menos |
 | Brian (inteligencia artificial) | aparte: lo que consuma el proveedor de IA |
@@ -646,7 +646,7 @@ actualización del módulo (`make update` o el despliegue) se lo quita.
 
 | Cada… | Qué |
 |---|---|
-| lunes | revisar los PR de Dependabot (actualizaciones): si el CI está en verde, aprobar. Los que suban PostgreSQL de versión mayor se cierran |
+| lunes | *(Dependabot apagado desde el 2026-11-29: ya no llegan PR de actualizaciones; ver [DESPLIEGUE.md](DESPLIEGUE.md))* |
 | despliegue | aprobarlo fuera del horario de venta y mirar el sitio al terminar |
 | mes | simulacro de restauración en staging; revisar la factura de Cloudflare (*Billable Usage*) y el reporte `DCASA_METRICA` del día 1 (¿la base se acerca a 0,7 GB?) |
 | enero | comprobar con `dcasa-respaldo info` que existe la copia anual del año que cerró |
@@ -1186,12 +1186,125 @@ productos sueltos, por Brian o por Juan), el colchón toma su precio en combo.
   él puede rebajar hasta su tope, como sobre cualquier precio. Escribir a mano el precio en combo en un colchón **sin**
   su cama choca con el tope como cualquier rebaja.
 - **Solo en cotizaciones** (borrador o enviada): el panel no cambia una venta confirmada.
-- **La tienda en línea no arma combos** (su carrito queda como estaba: pendiente de que la dueña lo decida).
+- **La tienda en línea solo arma el combo de la campaña** (2026-12-10, abajo): el combo de siempre no entra al
+  carrito de la web.
 - **Factura directa** (la que hacen quienes cobran, sin cotización): no arma combos; el combo se arma en la cotización
   y la factura que sale de ella lo lleva.
 - **En el papel** (cotización, pedido y factura) cada pieza lleva la marca **«Combo cama + colchón»** (el colchón, con
   «· ahorras $X») y bajo el subtotal sale **«Ahorro por combo cama + colchón (ya incluido en los precios)»**. La página
   que ve el cliente con el enlace de la cotización también lo dice. Las notas de crédito no lo dicen.
+
+**El combo de la campaña** (Oferta de Reyes Magos, 2026-12-09). Una cama de la campaña puede llevar su propio combo:
+en *Sitio web › Campaña del sitio › Productos*, las columnas **Colchones del combo** (los de su medida que entran) y
+**Precio del combo** (el total cama + un colchón del anuncio, **sin ITBMS**). Mientras rige la campaña, si en la
+cotización van esa cama y uno de esos colchones, la cama se queda con su **precio de campaña** y el colchón va a la
+diferencia: el par suma justo el total del anuncio. Ese precio lo autorizó Gerencia (no es rebaja de la vendedora) y
+en el papel sale como el combo de siempre («Descuento combo cama + colchón»). Lo ponen solos la cotización (también
+las de Juan y Brian), el panel «Armar combo» (el colchón de la oferta sale primero), la ficha de la página y
+/promociones (con «Agregar el combo al carrito», abajo), el carrito de la web, la ficha de Juan y la de Andrés
+(`combo_de_campana`) y Brian. Reglas: la cama necesita su precio de campaña; el total tiene que ser mayor que ese
+precio y menor que la cama y el colchón sueltos; el colchón tiene que caer entero en camas de la oferta (si no, va con
+sus reglas de siempre); funciona con el interruptor «La campaña también rebaja los combos» prendido o apagado. «Empezar
+de cero» lo borra. Brian: `poner_combo_de_campana` (Gerencia). Nunca encarece: si el combo de siempre del colchón
+deja el par más barato, se queda ese (Brian lo avisa al ponerlo), y con dos colchones para una sola cama el de la oferta
+no le quita la cama al otro si así la venta sale más cara.
+
+Lo que todavía no hace (revisión adversarial, 2026-12-09; se corrige a mano):
+- **El total se lee en vivo.** Si Gerencia cambia el total o usa «Empezar de cero» mientras rige la campaña, una
+  cotización abierta (o una venta confirmada sin bloquear) que se edite toma el total nuevo. Cambiarlo solo antes de
+  cotizar, o revisar las ventas abiertas de esa cama después.
+- **Una línea de 2 colchones para dos camas de la oferta** no toma el combo de la campaña (sí lo toma con dos líneas
+  de un colchón cada una).
+- **Una línea de 2 camas con un solo colchón de la oferta**: si después Gerencia baja el precio de campaña de la cama,
+  «Poner precios de hoy» no baja esa línea; se cambia a mano o se vuelve a cotizar.
+
+**El combo de la campaña en la tienda en línea** (la dueña, 2026-12-10; ficha rehecha el 2026-12-11, «propuesta B» de la
+auditoría de combos). En la ficha de una cama con combo vigente, **arriba del botón de comprar**, sale **«¿Cómo la
+quieres?»** con dos opciones: **«Solo la cama»** (viene marcada: nadie recibe un colchón que no pidió) y **«Cama +
+colchón»**, cada una con su total + ITBMS (el mismo cálculo del panel «Armar combo» de la cotización, con la tarifa del
+visitante) y, en la segunda, la miniatura del colchón. Debajo, **«Llevas:»** con las miniaturas de lo que se agrega,
+**«Por separado»** y **«Te ahorras $X»** (solo si el ahorro es mayor que cero: nunca «Te ahorras $0.00») y, con el combo
+marcado, **«Cambiar colchón»**: los colchones del combo (del más barato al más caro; viene marcado el más barato) y
+**«Otro colchón»** (los de la misma medida publicados, del más barato al más caro, con el precio primero en la lista;
+«Con otro colchón no aplica el precio del combo: cada pieza va a su precio», sin «Te ahorras»).
+
+- **Un solo botón de comprar** (el de Odoo, `#add_to_cart`) que dice qué agrega: «Agregar la cama · $X» o «Agregar cama +
+  colchón · $Y» (los textos con el monto los escribe el servidor; el navegador solo elige uno). Con «Cama + colchón» el
+  mismo botón envía `/dcasa/carrito/combo`, que solo recibe ids: el precio lo pone el carrito en el servidor.
+- **En el teléfono** el selector queda fijo arriba de la barra de comprar (una sola barra de unos 140 px) y se ve sin
+  bajar; la barra agrega exactamente lo que está marcado.
+- **Cantidad**: el combo es siempre 1 cama y 1 colchón. Con «Cama + colchón» la caja de cantidad se esconde y «Llevas:»
+  lo dice («El combo es 1 cama y 1 colchón. ¿Quieres más? Cámbialo en el carrito.»); con «Solo la cama» sigue como
+  siempre (con más de una, el botón dice «Agregar N camas», sin monto). El servidor ignora cualquier cantidad que mande el
+  navegador al combo.
+- **Colchón agotado** (la misma regla con que la tienda vende, `_is_sold_out`: un producto que se puede vender sin
+  existencias nunca sale «agotado»). La lista **solo ofrece colchones con existencias**; si el destacado se agotó pero hay
+  otros del combo, el combo sigue con el más barato disponible y su precio y ahorro reales. Si **ninguno** tiene
+  existencias, no se ofrece «Cama + colchón»: sale «Los colchones de este combo están agotados por ahora.» y queda «Solo
+  la cama». Si el combo no se agrega por otra razón (colchones sin publicar), lo dice sin culpar al inventario.
+- **Sin WhatsApp en la ficha** (la dueña, 2026-12-11: «ya NO es un botón importante»): quedó en el pie, en la franja de
+  avisos y en Andrés. La ficha ya no lleva «Pregunta por este mueble por WhatsApp» ni el WhatsApp del combo; el botón
+  principal es «Agregar…» (relleno azul) y «Previsualiza tu cuarto», si está abierto, es un contorno discreto debajo.
+  Los sellos de confianza pasaron debajo del botón.
+- **Sin JavaScript**: los radios funcionan solos y, con `@media (scripting: none)`, aparece el botón «Agregar cama +
+  colchón al carrito» que envía el mismo formulario (el botón de Odoo ya necesita JavaScript, como antes).
+- Accesibilidad: grupo de radios con nombre y flechas de teclado; borde sin marcar #7B8499 (3,7 a 1 sobre blanco); cada
+  opción, la lista y «Cambiar colchón» miden 44 px o más; foco de teclado de 3 px; el texto nuevo del botón se anuncia
+  por la región `role="status" aria-live="polite"` del sitio.
+- Si el sitio mostrara los precios con ITBMS incluido, no hay selector (sus números no saldrían en la misma base).
+- La ficha guardada en el borde (`dcasa_tienda_borde`) se renueva al desplegar.
+
+Pruebas: `test_combo_web_selector.py` (el HTML de cada estado), `test_combo_web_navegador.py` (Chrome: teléfono 390 y
+360, computadora, teclado y sin JavaScript) y `test_combo_web.py`.
+
+**El carrito de la web** cobra el combo de la campaña, y solo ese: una cama con combo vigente y uno de los colchones de
+su lista van al total del combo (la cama a su precio de campaña, el colchón a la diferencia), como la cotización; la
+línea del colchón dice **«Combo de la … · te ahorras $X»** y el total es el del anuncio (+ ITBMS). Reglas:
+- **Nunca más caro que las piezas sueltas**: si el combo ya no ahorra (bajó el colchón), cada pieza va a su precio.
+- **Una cama, un colchón.** Dos colchones con una cama: uno en combo y el otro a su precio (la línea se parte sola en
+  dos). Dos camas y un colchón: la segunda cama a su precio de campaña.
+- **Un colchón que no está en la lista**, o sin la cama, va a su precio. El combo de siempre no entra a la web.
+- **Se recalcula** al agregar (por la ficha, /shop, el chat de Andrés o el botón del combo), al cambiar cantidades, al
+  quitar la cama, al recalcular la tarifa, en el checkout y al pagar (Tilopay y Yappy cobran el total del pedido). Si
+  la campaña termina o Gerencia cambia o quita el combo, el carrito abierto vuelve a sus precios en el siguiente
+  recálculo (el cron de la campaña también lo hace: la firma de la campaña incluye ahora los combos).
+- **Un pedido de la web que ya no es carrito** (apartado, confirmado) se queda como lo aceptó el cliente; si alguien
+  le da «Actualizar precios», la cama y el colchón del combo se quedan como estaban (el resto sí se actualiza).
+- **Un carrito con un pago en curso** (transacción pendiente, autorizada o hecha, o en borrador de menos de 2 horas,
+  la misma regla del envío) no lo toca el cron de la campaña: el cliente paga lo que vio. Si vuelve a pagar, el
+  checkout lo pone al día y el pago nuevo cobra el total nuevo.
+- **El colchón se arma contra el precio de la cama en el carrito**: si Gerencia cambia el precio de campaña de la cama
+  con el carrito abierto, el par sigue sumando el total del combo hasta que el checkout ponga las dos piezas al día.
+- **Partir la línea** pasa en cualquier carrito de la web (también el de un empleado o el que toca el cron), menos con
+  una línea de precio puesto a mano.
+- **Andrés y Juan** (`combo_de_campana`) solo ofrecen el combo con las medidas, colores y colchones con que el carrito
+  lo cobra: si un color cuesta más y el combo ya no ahorra, lo dicen («Solo con las variantes…»).
+- **La ficha guardada en el borde** (tienda rápida) se renueva al cambiar el combo de la cama (total o colchones) y al
+  cambiar el precio, la publicación o las existencias de uno de sus colchones.
+- Comisión web y puntos de Socios se calculan sobre lo facturado: el combo no se cuenta dos veces.
+
+Lo que todavía no hace (2026-12-10):
+- **Queen y el combo de siempre**: si un colchón tiene un combo de siempre más barato que el de la campaña, la
+  cotización usa el de siempre y la web el de la campaña (más caro que la cotización, nunca más que las piezas).
+- **Abrir /shop/cart** no recalcula: lo hacen el checkout, el pago, cualquier cambio del carrito y el cron.
+- Tras partir, pueden quedar **dos filas del mismo colchón** (una en combo y otra a su precio).
+- Con el sitio en **precios con ITBMS incluido**, el selector de la ficha no sale.
+- **Un carrito con un pago en curso** se queda con los precios de cuando empezó el pago hasta que el cliente vuelva al
+  checkout (si la campaña terminó en medio, ese pago cobra el precio con el que empezó).
+- **Rapidez del carrito** (pendiente de la revisión, 2026-12-10): los combos se arman una sola vez por cambio de líneas,
+  pero el emparejamiento no se guarda entre cambios y agregar un colchón con la cama en el carrito hace bastantes más
+  consultas que sin ella (la revisión midió 110 contra 35; no se volvió a medir después del arreglo).
+
+Pruebas: `addons/dcasa_catalogo/tests/test_combo_web.py` (carrito, ficha, botón y pago) y
+`addons/dcasa_brian_tienda/tests/test_combo_de_campana.py` (el chat). Capturas:
+[docs/capturas/combo_en_la_web/](capturas/combo_en_la_web/).
+
+**Cotizaciones con precios de antes** (decisión de la dueña, 2026-12-09: se cobran al precio de la oferta). Cada línea
+se calcula con la fecha en que se agregó, así que una cotización hecha antes de una oferta conserva sus precios de
+antes (y Odoo solo ofrece «Actualizar precios» si cambia la tarifa). La cotización lo avisa arriba («Esta cotización
+tiene precios de antes») con el botón **Poner precios de hoy**: las líneas que hoy salen más baratas pasan a la fecha y
+al precio de hoy (con el combo de la campaña si corresponde). Nunca sube un precio, no toca uno puesto a mano ni lo
+facturado, y deja la nota con el antes y el después. Brian: `poner_precios_de_hoy` (Ventas).
 
 **Brian**: `colchones_para_cama`, `armar_combo`, `cambiar_combo` y `poner_precio_en_combo` (Gerencia) —
 [BRIAN.md](BRIAN.md). **Juan**: si el cliente pide la cama y el colchón de la misma medida, su cotización ya trae el

@@ -1,5 +1,5 @@
 {
-  "name": "dcasa-puente-wa",
+  "name": "tommalo-puente-wa",
   "private": true,
   "description": "Puente de WhatsApp por QR para Juan (Tommalo): Worker + Durable Object + Container con Baileys.",
   "type": "module",

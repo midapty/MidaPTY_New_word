@@ -1,4 +1,4 @@
-"""Superficie RPC de los módulos de D'CASA (anti-regresión de la Fase 0 de seguridad).
+"""Superficie RPC de los módulos de la tienda (anti-regresión de la Fase 0 de seguridad).
 
 Odoo expone por ``/web/dataset/call_kw`` y ``/json/2`` TODO método público de un modelo:
 sin ``_`` delante y sin ``@api.private`` (``odoo.service.model.get_public_method``). El ACL
@@ -78,6 +78,23 @@ COMISION_WEB_BLOQUEO = ('Solo BLOQUEA: lo guardado en la comisión web (versione
                         'edita ni se borra, con ningún usuario ni con sudo(); nunca escribe.')
 COMISION_WEB_ACCION = ('Solo devuelve una acción de ventana con lo que rige hoy ya escrito; no lee ni escribe datos '
                        'delicados: abrirla sin el permiso del modelo no muestra nada (ACL de «Administra la nómina»).')
+
+AGENTES_IA = ('Pantalla «Agentes de IA» (Brian): exige Gerencia o administración y nunca un agente (_exigir_jefe, '
+              'AccessError) en el servidor ANTES de tocar nada; el sudo solo escribe el usuario técnico del agente, su '
+              'llave de alcance «brian» y el libro de movimientos (que nadie edita ni borra); la llave se muestra una '
+              'sola vez y no se guarda en ningún campo, mensaje ni registro.')
+
+ZONA_API = ('API de la Zona de Ataque: exige la persona de la Zona, un agente o Gerencia en el servidor (_za_quien) '
+            'ANTES de leer o escribir con sudo; valida cada argumento, trabaja solo con casos de la cola y deja todo '
+            'en el libro.')
+
+CHOFERES_GERENCIA = ('Ficha del chofer (no es un usuario de Odoo): exige Gerencia o administrador en el servidor '
+                     '(exigir_gerencia) ANTES de cualquier sudo(); el PIN temporal se muestra una sola vez y nunca se '
+                     'guarda en claro (ni en el rastro de la ficha); el sudo solo escribe el PIN, su candado y el '
+                     'estado.')
+CHOFERES_ASIGNA = ('Entrega del chofer: exige Gerencia, administrador o la persona de la Zona de Ataque en el servidor '
+                   '(exigir_asignador) ANTES del sudo; el estado solo cambia por _transicion (un UPDATE que compara el '
+                   'estado de antes, con su fila en el libro que nadie edita); nunca toca inventario ni dinero.')
 
 # (módulo, modelo, método): motivo por el que puede llamarse por RPC.
 LISTA_BLANCA = {
@@ -285,6 +302,14 @@ LISTA_BLANCA = {
         OVERRIDE + ' Agrega que el precio en combo, la medida y el precio por par solo los cambia Gerencia; '
                    'sin sudo().',
     ('dcasa_catalogo', 'product.template', 'action_dcasa_precios_combo'): ACCION_VENTANA,
+    # Combo de la campaña por cama y «Poner precios de hoy» (2026-12-09, dcasa_catalogo/models/precios_de_hoy.py).
+    ('dcasa_catalogo', 'dcasa.campana', 'action_empezar_de_cero'):
+        'Extiende el botón de website_dcasa (misma superficie): también borra el combo de la campaña de cada cama; '
+        'exige quien cambia precios (_exigir_precios) ANTES de escribir los productos, sin sudo().',
+    ('dcasa_catalogo', 'sale.order', 'action_dcasa_precios_de_hoy'):
+        'Botón: check_access("write") de la cotización ANTES de nada; solo baja (si el total no baja, se deshace). El '
+        'único sudo() escribe la fecha del precio (= ahora) en líneas de ESA cotización; el precio lo pone el ORM '
+        'con el tope del pedido.',
     # F5: nombres en MAYÚSCULAS y productos repetidos (dcasa_catalogo/models/nombres_productos.py y siguientes).
     ('dcasa_catalogo', 'dcasa.producto.mayusculas', 'default_get'):
         OVERRIDE + ' Arma la vista previa; exige Gerencia (product.group_product_manager) o administrador.',
@@ -701,8 +726,12 @@ LISTA_BLANCA = {
         'El login de /socios usa el privado _dcasa_desbloquear.',
     ('dcasa_socios', 'res.partner', 'action_dcasa_suspender'): 'Botón: exige sales_team.group_sale_manager (S-01).',
     ('dcasa_socios', 'res.partner', 'action_dcasa_activar'): 'Botón: exige sales_team.group_sale_manager (S-01).',
-    ('dcasa_socios', 'dcasa.canje', 'action_entregar'): 'Botón: exige sales_team.group_sale_salesman (S-02).',
-    ('dcasa_socios', 'dcasa.canje', 'action_cancelar'): 'Botón: exige sales_team.group_sale_salesman (S-02).',
+    ('dcasa_socios', 'dcasa.canje', 'action_entregar'):
+        'Botón: exige sales_team.group_sale_salesman (S-02) y solo entrega premios de producto que no son de la tienda '
+        'web (un descuento lo sella la venta que lo cobra).',
+    ('dcasa_socios', 'dcasa.canje', 'action_cancelar'):
+        'Botón: exige Gerencia (sales_team.group_sale_manager) en el servidor (_exigir_gerencia), como lo muestra la '
+        'pantalla.',
     ('dcasa_socios', 'dcasa.compra', 'action_anular'): ACCION_VENTANA + ' El asistente es solo de gerencia.',
     ('dcasa_socios', 'dcasa.movimiento', 'write'): 'Bloquea: el libro de puntos no se edita.',
     ('dcasa_socios', 'dcasa.movimiento', 'unlink'): 'Bloquea: el libro de puntos no se borra.',
@@ -711,14 +740,31 @@ LISTA_BLANCA = {
                    'canjeado; sin sudo().',
     ('dcasa_socios', 'sale.order.line', 'write'):
         OVERRIDE + ' Rechaza (AccessError) que quien no sea Gerencia ni el sistema escriba la marca de premio '
-                   'canjeado; sin sudo().',
+                   'canjeado, y (UserError) que alguien cambie lo que descuenta la línea de un premio (importe, '
+                   'cantidad, descuento, impuesto, producto o canje); sin sudo().',
     ('dcasa_socios', 'sale.order.line', 'unlink'):
         OVERRIDE + ' Al quitar la línea del premio de un carrito web devuelve los puntos (sudo solo sobre el '
                    'canje de esa línea, ya autorizada por el ACL de la línea).',
+    ('dcasa_socios', 'account.move.line', 'write'):
+        OVERRIDE + ' Rechaza (UserError) que alguien cambie lo que descuenta la línea de un premio en la factura '
+                   '(importe, cantidad, descuento, impuesto o producto); las demás líneas pasan; sin sudo().',
     ('dcasa_socios', 'dcasa.ajuste.wizard', 'action_confirmar'): ASISTENTE + ' (gerencia)',
     ('dcasa_socios', 'dcasa.anular.compra.wizard', 'action_confirmar'): ASISTENTE + ' (gerencia)',
     ('dcasa_socios', 'dcasa.compra.manual.wizard', 'action_confirmar'): ASISTENTE + ' (gerencia)',
     ('dcasa_socios', 'dcasa.cobrar.premio.wizard', 'action_confirmar'): ASISTENTE + ' (vendedora)',
+    # Premios fáciles de poner (2026-12-03): el asistente «Nuevo premio», duplicar y «Ofrecer como premio».
+    ('dcasa_socios', 'dcasa.premio.wizard', 'action_elegir_producto'): ASISTENTE + ' (gerencia)',
+    ('dcasa_socios', 'dcasa.premio.wizard', 'action_elegir_descuento'): ASISTENTE + ' (gerencia)',
+    ('dcasa_socios', 'dcasa.premio.wizard', 'action_siguiente'): ASISTENTE + ' (gerencia)',
+    ('dcasa_socios', 'dcasa.premio.wizard', 'action_detalles'): ASISTENTE + ' (gerencia)',
+    ('dcasa_socios', 'dcasa.premio.wizard', 'action_atras'): ASISTENTE + ' (gerencia)',
+    ('dcasa_socios', 'dcasa.premio.wizard', 'action_crear'):
+        ASISTENTE + ' (gerencia) Crea el premio como el usuario, sin sudo: lo frena el ACL de dcasa.premio.',
+    ('dcasa_socios', 'dcasa.premio', 'action_duplicar'): SIN_SUDO + ' Copia el premio (pausado) con copy().',
+    ('dcasa_socios', 'product.template', 'action_dcasa_ofrecer_como_premio'):
+        ACCION_VENTANA + ' Exige poder crear premios (Gerencia) antes de abrir el asistente.',
+    ('dcasa_socios', 'product.product', 'action_dcasa_ofrecer_como_premio'):
+        ACCION_VENTANA + ' Exige poder crear premios (Gerencia) antes de abrir el asistente.',
     ('dcasa_socios', 'account.move', 'button_draft'):
         OVERRIDE + ' Comprueba check_access("write") antes de anular puntos con sudo.',
     ('dcasa_socios', 'account.move', 'button_cancel'):
@@ -726,6 +772,16 @@ LISTA_BLANCA = {
     ('dcasa_socios', 'account.move', 'unlink'):
         OVERRIDE + ' Comprueba check_access("unlink") antes de anular con sudo los puntos y la comisión de un borrador '
                    'que se borra, y solo después de que Odoo aceptó borrarlo.',
+    # Auditoría de puntos (2026-12-03): la factura que deja de estar pagada devuelve sus puntos.
+    ('dcasa_socios', 'account.partial.reconcile', 'unlink'):
+        OVERRIDE + ' Sin sudo() para quitar la conciliación (lo frenan el ACL y las reglas de Odoo); solo DESPUÉS de '
+                   'que Odoo la quitó anula con asientos contrarios los puntos de la factura que dejó de estar pagada.',
+    ('dcasa_socios', 'account.payment', 'write'):
+        OVERRIDE + ' Sin sudo() para escribir el cobro; solo DESPUÉS de que Odoo aceptó el cambio de estado anula los '
+                   'puntos de la factura que dejó de estar pagada (cobros sin asiento contable).',
+    ('dcasa_socios', 'account.payment', 'unlink'):
+        OVERRIDE + ' Sin sudo() para borrar el cobro; solo DESPUÉS de que Odoo lo borró anula los puntos de la factura '
+                   'que dejó de estar pagada.',
     ('website_dcasa', 'sale.order', 'action_quotation_sent'): OVERRIDE + ' Solo agrega la fecha del apartado.',
     # Carrusel de la portada (models/portada.py): los segundos de cada foto viven en dcasa.portada.ajustes (uno por
     # sitio, ACL de Gerencia y administradores); Gerencia no escribe nada en `website`.
@@ -825,6 +881,13 @@ LISTA_BLANCA = {
         'Botón: exige Gerencia o administrador en el servidor ANTES de crear la versión de fábrica (con sudo).',
     ('dcasa_socios', 'dcasa.vend.ajustes', 'action_dcasa_vend_historial'):
         ACCION_VENTANA + ' Exige Gerencia o administrador.',
+    ('dcasa_cuarto', 'dcasa.cuarto.ajustes', 'execute'):
+        'Botón «Guardar» de «Previsualiza tu cuarto»: exige Gerencia o administrador en el servidor (_dcasa_exigir) '
+        'ANTES de escribir; valida el estado y los topes y solo entonces guarda los parámetros (con sudo).',
+    ('dcasa_cuarto', 'dcasa.cuarto.ajustes', 'cancel'): ACCION_VENTANA,
+    ('dcasa_cuarto', 'dcasa.cuarto.ajustes', 'action_marcar_camas'):
+        'Botón: exige Gerencia o administrador en el servidor (_dcasa_exigir) ANTES de marcar las camas aptas (con '
+        'sudo); no toca precios ni existencias.',
     ('dcasa_socios', 'dcasa.vend.ajustes.mixin', 'action_dcasa_vend_fabrica'):
         'Botón del molde de la pantalla de ajustes: exige Gerencia o administrador en el servidor ANTES de escribir.',
     ('dcasa_socios', 'dcasa.vend.ajustes.mixin', 'action_dcasa_vend_historial'):
@@ -916,6 +979,13 @@ LISTA_BLANCA = {
     ('dcasa_brian', 'brian.accion', 'write'): 'Bloquea: la auditoría no se edita.',
     ('dcasa_brian', 'brian.accion', 'unlink'): 'Bloquea: la auditoría no se borra.',
     ('dcasa_brian', 'brian.accion', 'argumentos_dict'): SIN_SUDO,
+    ('dcasa_brian', 'brian.accion', 'action_permitir_de_agente'):
+        'Botón del registro (2026-12-06): check_access("read") (regla: Gerencia ve las acciones de los agentes) y '
+        'luego confirmar_de_agente, que exige a una persona de la Zona, de Gerencia o un administrador, nunca al '
+        'propio agente ni a otro agente, ANTES de correr la acción con los permisos del agente.',
+    ('dcasa_brian', 'brian.accion', 'action_rechazar_de_agente'):
+        'Botón del registro (2026-12-06): check_access("read") y luego rechazar_de_agente, con las mismas '
+        'comprobaciones que permitir; solo cierra la acción, no hace nada más.',
     ('dcasa_brian', 'res.config.settings', 'set_values'): OVERRIDE + ' res.config.settings es solo de administradores.',
     ('dcasa_brian', 'res.config.settings', 'action_dcasa_brian_probar'): 'Exige base.group_system (gasta la clave).',
     ('dcasa_brian', 'brian.telegram.enlace', 'action_vincular'): 'Genera el código del propio usuario interno.',
@@ -926,6 +996,27 @@ LISTA_BLANCA = {
     ('dcasa_brian', 'res.users', 'write'):
         OVERRIDE + ' Después del write estándar (que ya exige permisos), si se archiva al usuario apaga sus chats de '
                    'Telegram; no devuelve datos.',
+    # Pantalla «Agentes de IA» (2026-12-06): crear, ver y quitar agentes y sus llaves.
+    ('dcasa_brian', 'brian.agente.ia', 'action_ver'): AGENTES_IA + ' Solo abre la ficha para mirarla.',
+    ('dcasa_brian', 'brian.agente.ia', 'action_renovar_llave'):
+        AGENTES_IA + ' Solo abre el asistente de la fecha: no cambia nada.',
+    ('dcasa_brian', 'brian.agente.ia', 'action_quitar_llaves'): AGENTES_IA + ' Quita todas las llaves del agente.',
+    ('dcasa_brian', 'brian.agente.ia', 'action_desactivar'):
+        AGENTES_IA + ' Archiva al usuario y quita sus llaves; no borra nada.',
+    ('dcasa_brian', 'brian.agente.ia.evento', 'create'):
+        'Bloquea: el libro de los agentes solo lo escribe el sistema (ACL solo lectura).',
+    ('dcasa_brian', 'brian.agente.ia.evento', 'write'): 'Bloquea: el libro de los agentes no se edita.',
+    ('dcasa_brian', 'brian.agente.ia.evento', 'unlink'): 'Bloquea: el libro de los agentes no se borra.',
+    ('dcasa_brian', 'brian.agente.ia.panel', 'action_abrir'):
+        AGENTES_IA + ' Crea la ficha de los usuarios agente que falten y abre la pantalla.',
+    ('dcasa_brian', 'brian.agente.ia.panel', 'action_crear_agente'):
+        AGENTES_IA + ' Solo abre el asistente de crear agente.',
+    ('dcasa_brian', 'brian.agente.ia.panel', 'action_pausar'): AGENTES_IA + ' Pausar es de Gerencia y administración.',
+    ('dcasa_brian', 'brian.agente.ia.panel', 'action_reanudar'): AGENTES_IA + ' Reanudar es solo de Gerencia.',
+    ('dcasa_brian', 'brian.agente.ia.crear', 'action_crear'):
+        ASISTENTE + ' ' + AGENTES_IA + ' Crea el usuario y UNA llave de alcance «brian».',
+    ('dcasa_brian', 'brian.agente.ia.renovar', 'action_renovar'):
+        ASISTENTE + ' ' + AGENTES_IA + ' Crea la llave nueva y quita las anteriores.',
     # --- dcasa_conversaciones (Juan, el asistente de clientes) ---------------------------------
     # Todo lo que escribe con sudo() (registrar mensajes, estado, seguimiento, tokens) es privado (_ o @api.private)
     # y solo lo llama la API /dcasa/juan/v1 (con token) o el propio módulo. Lo público de abajo:
@@ -990,6 +1081,9 @@ LISTA_BLANCA = {
     ('dcasa_conversaciones', 'dcasa.conversacion', 'subir_adjunto'): PANEL_VENTAS,
     ('dcasa_conversaciones', 'dcasa.conversacion', 'sugerir_respuesta'): PANEL_VENTAS,
     ('dcasa_conversaciones', 'dcasa.juan.panel', 'resumen'): PANEL_VENTAS,
+    # El «Día por día» del Resumen (2026-12-11): mismo permiso que ``resumen`` (_exigir_vendedora en el servidor); solo
+    # agrega números (nunca textos de clientes) y la Zona de Ataque solo para Gerencia.
+    ('dcasa_conversaciones', 'dcasa.juan.panel', 'serie_por_dia'): PANEL_VENTAS,
     ('dcasa_conversaciones', 'dcasa.juan.panel', 'tasas_de_cierre'): PANEL_VENTAS,
     ('dcasa_conversaciones', 'dcasa.juan.panel', 'costos'): PANEL_GERENCIA,
     ('dcasa_conversaciones', 'dcasa.juan.panel', 'por_persona'): PANEL_GERENCIA,
@@ -1030,6 +1124,16 @@ LISTA_BLANCA = {
     ('dcasa_conversaciones', 'dcasa.mensaje', 'marcar_sensible'):
         'Exige sales_team.group_sale_salesman; busca los mensajes SIN sudo, así que solo marca adjuntos de mensajes '
         'que esa persona puede ver; solo escribe la marca de sensible.',
+    # WhatsApp de seguimiento (2026-12-02, docs/SEGUIMIENTO_QR.md).
+    ('dcasa_conversaciones', 'dcasa.primer.contacto', 'write'):
+        'Bloquea: el libro de primeros mensajes (registro de Ley 81) no se edita.',
+    ('dcasa_conversaciones', 'dcasa.primer.contacto', 'unlink'):
+        'Bloquea: el libro de primeros mensajes (registro de Ley 81) no se borra.',
+    ('dcasa_conversaciones', 'dcasa.whatsapp.envio', 'default_get'):
+        OVERRIDE + ' Exige vendedora (_exigir_vendedora) y solo calcula por dónde puede salir; no escribe nada.',
+    ('dcasa_conversaciones', 'dcasa.whatsapp.envio', 'action_enviar'):
+        'Botón «Enviar»: exige vendedora, vuelve a revisar las rutas y los frenos en el servidor y lee la factura '
+        'con los permisos de quien envía (check_access); el envío pasa por enviar_respuesta.',
     ('dcasa_conversaciones', 'dcasa.juan.ajustes', 'create'): 'Bloquea: los ajustes son un solo registro; sin sudo.',
     ('dcasa_conversaciones', 'dcasa.juan.ajustes', 'unlink'): 'Bloquea: los ajustes no se borran.',
     ('dcasa_conversaciones', 'dcasa.juan.ajustes', 'write'):
@@ -1101,7 +1205,226 @@ LISTA_BLANCA = {
                 'cada campo (solo los que Sofía propuso), no pisa lo que la ficha ya tiene y pasa por las reglas de '
                 'Contactos.',
     ('dcasa_sofia', 'dcasa.sofia', 'descartar'): SOFIA,
+    ('dcasa_sofia', 'dcasa.sofia.propuesta', 'write'):
+        OVERRIDE + ' Si Sofía la pone al día con otra plantilla, descarta el texto que había redactado la IA; el '
+                   'ACL es de solo lectura (nadie la escribe por RPC).',
+    ('dcasa_sofia', 'dcasa.sofia', 'redactar_propuesta'):
+        SOFIA + ' «Redactar de nuevo»: la propuesta pasa por la regla de registro (cada vendedora solo las suyas) y '
+                'su candado; le pide el texto a Juan sin enviar nada y, si la IA no sirve, no cambia el mensaje.',
     ('dcasa_sofia', 'crm.lead', 'action_dcasa_sofia'): ACCION_VENTANA,
+    # --- dcasa_zona_ataque (la Zona de Ataque, núcleo, 2026-12-06) -------------------------------------------------
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_cola'): ZONA_API + ' Solo lee.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_tarjeta'): ZONA_API + ' Solo lee.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_mensajes'):
+        ZONA_API + ' Solo lee; a un agente no le da adjuntos sensibles ni su texto.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_enviar'):
+        ZONA_API + ' Escribe SOLO por el QR y con todos los frenos: botón rojo, candado de turno, «No contactar», '
+                   'un solo intento, guardia de salida (falla cerrado) y un envío repetido no sale dos veces.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_tomar'): ZONA_API + ' Candado de turno (FOR UPDATE NOWAIT).',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_devolver_al_asistente'):
+        ZONA_API + ' Solo quien lo tiene o Gerencia; un agente no le quita el caso a una persona.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_descartar'):
+        ZONA_API + ' Motivo de una lista fija; solo quien lo tiene o Gerencia; todo queda en el libro.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_estado'): ZONA_API + ' Solo lee.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_pausar'):
+        ZONA_API + ' Botón rojo: lo pausan Gerencia y la persona de la Zona (un agente no); queda en el libro y se '
+                   'avisa a Gerencia.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_reanudar'): ZONA_API + ' Solo Gerencia reanuda el botón rojo.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_latido'): ZONA_API + ' Solo la persona de la Zona (y Gerencia).',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_esfuerzo'):
+        ZONA_API + ' La persona ve el suyo; Gerencia, el de todas.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_puesta_en_marcha'):
+        'Solo Gerencia y administración (_za_quien con solo_gerencia; un agente no, aunque tenga esos grupos): solo '
+        'lee y arma la lista de qué falta encender; no cambia nada, no sugiere cifras de negocio y no devuelve '
+        'secretos (de la cuenta bancaria solo los últimos números); cada chequeo va en su propio try y lo único que '
+        'sale a la red es una pregunta corta al Worker de Juan.',
+    ('dcasa_zona_ataque', 'dcasa.za.evento', 'write'): 'Bloquea: el libro de la Zona no se edita.',
+    ('dcasa_zona_ataque', 'dcasa.za.evento', 'unlink'): 'Bloquea: el libro de la Zona no se borra.',
+    ('dcasa_zona_ataque', 'dcasa.za.ruta', 'write'): 'Bloquea: la ruta del cliente no se edita.',
+    ('dcasa_zona_ataque', 'dcasa.za.ruta', 'unlink'): 'Bloquea: la ruta del cliente no se borra.',
+    ('dcasa_zona_ataque', 'dcasa.za.ajustes', 'create'): 'Bloquea: los ajustes son un solo registro; sin sudo.',
+    ('dcasa_zona_ataque', 'dcasa.za.ajustes', 'unlink'): 'Bloquea: los ajustes no se borran.',
+    ('dcasa_zona_ataque', 'dcasa.za.ajustes', 'write'):
+        OVERRIDE + ' El botón rojo (pausada, quién y cuándo) solo cambia con sus botones: sin sudo, se niega; lo '
+                   'demás lo cambia Gerencia por el ACL.',
+    ('dcasa_zona_ataque', 'dcasa.za.ajustes', 'action_abrir'): ACCION_VENTANA,
+    ('dcasa_zona_ataque', 'dcasa.za.ajustes', 'action_pausar'):
+        'Botón rojo del formulario: exige Gerencia o la persona de la Zona en el servidor.',
+    ('dcasa_zona_ataque', 'dcasa.za.ajustes', 'action_reanudar'): 'Reanudar la Zona: exige Gerencia en el servidor.',
+    # --- dcasa_zona_ataque: cliente propio, tres versiones, ráfaga y envío masivo (todos exigen el rol) ---------------
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_registrar_cliente'):
+        ZONA_API + ' Solo la persona de la Zona y Gerencia (un agente no): normaliza el celular, no duplica la ficha, '
+                   'rechaza a empleados, a quien pidió que no le escribamos y a quien habla ahora con Juan; la marca '
+                   '«Cliente de la Zona» solo la leen la Zona y Gerencia.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_sugerencias'):
+        ZONA_API + ' Solo lee: pide las tres versiones al Worker (el texto del cliente viaja como dato) y no '
+                   'envía nada; sin Worker devuelve la causa, nunca un texto inventado.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_rafaga_siguiente'):
+        ZONA_API + ' Solo lee: el siguiente de la cola con su mensaje sugerido; apagada si Ajustes no trae el '
+                   'tope por hora.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_rafaga_enviar'):
+        ZONA_API + ' Un toque por _za_enviar (todos los frenos y la guardia de salida) con el límite por hora de '
+                   'Panamá apartado con un UPDATE condicional; un doble clic no sale dos veces.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_rafaga_saltar'):
+        ZONA_API + ' Solo anota en la tanda de quien llama que deja a ese cliente para después.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_rafaga_terminar'): ZONA_API + ' Solo cierra la tanda de quien llama.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_lote_actual'):
+        ZONA_API + ' Solo lee: cada persona ve sus listas; Gerencia y los agentes, todas.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_lote_armar'):
+        ZONA_API + ' Solo la persona de la Zona y Gerencia: arma o completa la lista en BORRADOR con las reglas '
+                   'de Sofía; no envía nada.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_lote_vista_previa'):
+        ZONA_API + ' Solo lee: el mensaje exacto de cada cliente; cada persona ve sus listas.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_lote_quitar'):
+        ZONA_API + ' Solo la persona de la Zona y Gerencia, solo antes de que salga el mensaje; queda en el libro.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_lote_descartar'):
+        ZONA_API + ' Solo la persona de la Zona y Gerencia: deja sin enviar lo que falta; queda en el libro.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_lote_redactar'):
+        ZONA_API + ' Solo la persona de la Zona y Gerencia, solo en una lista en borrador: le pide el mensaje a Juan '
+                   'sin enviar nada; sin IA que sirva el texto no cambia.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_lote_editar'):
+        ZONA_API + ' Solo la persona de la Zona y Gerencia, solo en una lista en borrador: el texto pasa por la '
+                   'guardia de salida antes de guardarse; queda en el libro.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_lote_aprobar'):
+        ZONA_API + ' SOLO la persona de la Zona (ni Gerencia ni un agente) y solo su lista: cada mensaje sale por '
+                   '_za_enviar con todos los frenos, el botón rojo y el límite por hora; sin tope en Ajustes no se '
+                   'aprueba; el candado de la lista (FOR UPDATE NOWAIT) evita aprobar dos veces a la vez.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_lote_resultados'):
+        ZONA_API + ' Solo lee: respuestas, compras (hito «Compró» de la ruta) y bajas de una lista.',
+    # --- dcasa_zona_ataque: el cierre de ventas (cotizar, mandar por el QR, comprobantes para Caja) ---------------
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_buscar_productos'):
+        ZONA_API + ' Solo lee: productos con su precio + ITBMS y sus existencias reales.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_cotizar'):
+        ZONA_API + ' Arma la cotización de borrador del caso: el precio sale del catálogo (uno a mano se rechaza), el '
+                   'descuento no pasa del tope de la Zona (vacío = ninguno) y el envío sale de la calculadora.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_quitar_linea'):
+        ZONA_API + ' Solo quita líneas de las cotizaciones que armó la Zona para ese caso.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_enviar_cotizacion'):
+        ZONA_API + ' Escribe SOLO por el QR y con todos los frenos (botón rojo, candado de turno, «No contactar», '
+                   'guardia de salida que falla cerrado, un envío repetido no sale dos veces).',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_enviar_foto_catalogo'):
+        ZONA_API + ' Escribe SOLO por el QR y con todos los frenos; solo fotos de productos publicados.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_enviar_pago'):
+        ZONA_API + ' Escribe SOLO por el QR y con todos los frenos; solo con lo que ya existe (enlace del pedido, '
+                   'Tilopay, Yappy, cuenta de la empresa): no inventa datos bancarios ni montos.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_enviar_factura'):
+        ZONA_API + ' Escribe SOLO por el QR y con todos los frenos; solo facturas publicadas del cliente del caso.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_enviar_comprobante_a_caja'):
+        ZONA_API + ' Solo la persona o Gerencia (un agente no): manda el comprobante a Caja, lo marca sensible y '
+                   'marca el pedido como pago de la Zona; NO confirma ningún pago.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_proponer_comprobante'):
+        ZONA_API + ' Solo deja la propuesta («cuadra» o «no cuadra»); no valida ni registra ningún pago.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_comprobantes'):
+        ZONA_API + ' Solo lee: la lista SIN imagen ni texto del cliente.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_cerrar_venta'):
+        ZONA_API + ' Solo devuelve al panel de ventas una venta que YA tiene un pago confirmado (lo dice el dinero, no '
+                   'la Zona); no confirma ni calcula nada de dinero.',
+    ('dcasa_zona_ataque', 'dcasa.za.comprobante', 'write'):
+        'Bloquea: el comprobante solo cambia con sus botones (el servidor, con sudo ya comprobado que es Caja).',
+    ('dcasa_zona_ataque', 'dcasa.za.comprobante', 'unlink'): 'Bloquea: los comprobantes no se borran.',
+    ('dcasa_zona_ataque', 'dcasa.za.comprobante', 'action_validar'):
+        'Exige Caja (no un agente) en el servidor y solo devuelve la acción que abre el asistente; no escribe.',
+    ('dcasa_zona_ataque', 'dcasa.za.comprobante', 'action_rechazar'):
+        'Exige Caja (no un agente) en el servidor y solo devuelve la acción que abre el asistente; no escribe.',
+    ('dcasa_zona_ataque', 'dcasa.za.comprobante', 'action_ver_pedido'): ACCION_VENTANA,
+    ('dcasa_zona_ataque', 'dcasa.za.comprobante.validar', 'default_get'):
+        OVERRIDE + ' Exige Caja y un comprobante por validar antes de ofrecer nada.',
+    ('dcasa_zona_ataque', 'dcasa.za.comprobante.validar', 'action_confirmar'):
+        ASISTENTE + ' Exige Caja (no un agente) en el servidor y registra el pago con «Pagar» COMO EL USUARIO, sin '
+                    'sudo: lo que Caja no cobra, aquí tampoco.',
+    ('dcasa_zona_ataque', 'dcasa.za.comprobante.rechazar', 'default_get'):
+        OVERRIDE + ' Exige Caja y un comprobante por validar antes de ofrecer nada.',
+    ('dcasa_zona_ataque', 'dcasa.za.comprobante.rechazar', 'action_confirmar'):
+        ASISTENTE + ' Exige Caja (no un agente) en el servidor; el sudo solo escribe el estado y el motivo.',
+    # --- dcasa_zona_ataque: la medición (atribución de ventas, comisión y resultados), 2026-12-06 -----------------
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_enlace'):
+        ZONA_API + ' Solo crea (una vez) y devuelve el código del enlace a la tienda web de un caso de la cola.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_resultados'):
+        'API de la pantalla de resultados: exige Gerencia o administración en el servidor (_za_quien, solo_gerencia) '
+        'ANTES de leer con sudo; valida periodo y filtro; solo lee.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_mis_resultados'):
+        'Pestaña «Resultados» de la persona: exige persona de la Zona o Gerencia (un agente, no) y solo devuelve SUS '
+        'cifras (nada de las vendedoras ni de otras personas); valida los días; solo lee.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_registrar_pago'):
+        'Exige Gerencia o administración en el servidor ANTES del asiento; solo anota un pago en el libro de la '
+        'comisión (que nadie edita ni borra), sin pasar de lo pendiente y con nota; candado de base por persona.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_ajustar_comision'):
+        'Exige Gerencia o administración en el servidor ANTES del asiento; solo anota un ajuste con motivo en el libro '
+        'de la comisión (otro asiento: lo anterior no se toca).',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'create'):
+        OVERRIDE + ' Solo fija, una vez, cuándo empezó la Zona (ajustes) al abrirse el primer caso; sin sudo().',
+    ('dcasa_zona_ataque', 'dcasa.za.atribucion', 'unlink'):
+        'Bloquea: una venta atribuida no se borra (si se deshizo la venta, queda anulada); ni los permisos de nadie '
+        'la escriben (ACL de solo lectura).',
+    ('dcasa_zona_ataque', 'dcasa.za.comision.movimiento', 'write'): 'Bloquea: el libro de la comisión no se edita.',
+    ('dcasa_zona_ataque', 'dcasa.za.comision.movimiento', 'unlink'): 'Bloquea: el libro de la comisión no se borra.',
+    ('dcasa_zona_ataque', 'dcasa.za.comision.reglas', 'create'):
+        'Exige Gerencia o administración en el servidor (AccessError); numera la versión con candado, solo deja '
+        'cifras hacia adelante y escribe quién la guardó; sin sudo().',
+    ('dcasa_zona_ataque', 'dcasa.za.comision.reglas', 'write'): 'Bloquea: las versiones de las cifras no se editan.',
+    ('dcasa_zona_ataque', 'dcasa.za.comision.reglas', 'unlink'): 'Bloquea: las versiones de las cifras no se borran.',
+    ('dcasa_zona_ataque', 'sale.order', 'create'):
+        OVERRIDE + ' Descarta, al crear, el código del enlace de la Zona y el canal de compra (los pone solo el '
+                   'sistema, con una llave interna que por RPC nunca llega); sin sudo().',
+    ('dcasa_zona_ataque', 'sale.order', 'write'):
+        OVERRIDE + ' Niega escribir a mano el código del enlace de la Zona, el canal de compra y el dato de la venta '
+                   'atribuida (solo el sistema, con una llave interna); lo demás sigue igual; sin sudo().',
+    ('dcasa_zona_ataque', 'sale.order', 'default_get'):
+        OVERRIDE + ' Quita los valores por omisión de los datos de la medición (un default_* del contexto no los '
+                   'fabrica); solo lee.',
+    ('dcasa_zona_ataque', 'account.move', 'button_draft'):
+        OVERRIDE + ' Antes de volver a borrador, anula la venta atribuida a la Zona (con asientos contrarios); nunca '
+                   'frena la factura si la medición falla; sin sudo() sobre la factura.',
+    ('dcasa_zona_ataque', 'account.move', 'button_cancel'):
+        OVERRIDE + ' Antes de cancelar, anula la venta atribuida a la Zona (con asientos contrarios); nunca frena la '
+                   'factura si la medición falla; sin sudo() sobre la factura.',
+    # --- dcasa_zona_ataque: campos que solo escribe el sistema y el pago de la factura (2026-12-07) --
+    ('dcasa_zona_ataque', 'dcasa.za.protegido', 'default_get'):
+        OVERRIDE + ' Quita los valores por omisión de los campos de la Zona (un default_* del contexto no los '
+                   'fabrica); solo lee.',
+    ('dcasa_zona_ataque', 'dcasa.za.protegido', 'create'):
+        OVERRIDE + ' Descarta al crear los campos de la Zona (los pone solo el sistema, con una llave interna que '
+                   'por RPC nunca llega); sin sudo().',
+    ('dcasa_zona_ataque', 'dcasa.za.protegido', 'write'):
+        OVERRIDE + ' Niega (AccessError) escribir a mano los campos de la Zona; lo demás sigue igual; sin sudo().',
+    ('dcasa_zona_ataque', 'res.partner', 'default_get'):
+        OVERRIDE + ' Quita los valores por omisión de los campos de la Zona (un default_* del contexto no los '
+                   'fabrica); solo lee.',
+    ('dcasa_zona_ataque', 'res.partner', 'create'):
+        OVERRIDE + ' Descarta al crear los campos de la Zona (los pone solo el sistema, con una llave interna que '
+                   'por RPC nunca llega); sin sudo().',
+    ('dcasa_zona_ataque', 'res.partner', 'write'):
+        OVERRIDE + ' Niega (AccessError) escribir a mano los campos de la Zona; lo demás sigue igual; sin sudo().',
+    ('dcasa_zona_ataque', 'crm.lead', 'default_get'):
+        OVERRIDE + ' Quita los valores por omisión de los campos de la Zona (un default_* del contexto no los '
+                   'fabrica); solo lee.',
+    ('dcasa_zona_ataque', 'crm.lead', 'create'):
+        OVERRIDE + ' Descarta al crear los campos de la Zona (los pone solo el sistema, con una llave interna que '
+                   'por RPC nunca llega); sin sudo().',
+    ('dcasa_zona_ataque', 'crm.lead', 'write'):
+        OVERRIDE + ' Niega (AccessError) escribir a mano los campos de la Zona; lo demás sigue igual; sin sudo().',
+    ('dcasa_zona_ataque', 'dcasa.conversacion', 'default_get'):
+        OVERRIDE + ' Quita los valores por omisión de los campos de la Zona (un default_* del contexto no los '
+                   'fabrica); solo lee.',
+    ('dcasa_zona_ataque', 'dcasa.conversacion', 'create'):
+        OVERRIDE + ' Descarta al crear los campos de la Zona (los pone solo el sistema, con una llave interna que '
+                   'por RPC nunca llega); sin sudo().',
+    ('dcasa_zona_ataque', 'dcasa.conversacion', 'write'):
+        OVERRIDE + ' Niega (AccessError) escribir a mano los campos de la Zona; lo demás sigue igual; sin sudo().',
+    ('dcasa_zona_ataque', 'dcasa.mensaje', 'default_get'):
+        OVERRIDE + ' Quita los valores por omisión de los campos de la Zona (un default_* del contexto no los '
+                   'fabrica); solo lee.',
+    ('dcasa_zona_ataque', 'dcasa.mensaje', 'create'):
+        OVERRIDE + ' Descarta al crear los campos de la Zona (los pone solo el sistema, con una llave interna que '
+                   'por RPC nunca llega); sin sudo().',
+    ('dcasa_zona_ataque', 'dcasa.mensaje', 'write'):
+        OVERRIDE + ' Niega (AccessError) escribir a mano los campos de la Zona; lo demás sigue igual; sin sudo().',
+    ('dcasa_zona_ataque', 'account.move', 'create'):
+        OVERRIDE + ' Descarta al crear el estado de pago y el saldo que vengan de afuera (el formulario los manda): '
+                   'los calcula el sistema; sin sudo().',
+    ('dcasa_zona_ataque', 'account.move', 'write'):
+        OVERRIDE + ' Niega (AccessError) escribir a mano el estado de pago, el saldo o el pago de origen de una '
+                   'factura (C1); deja «Bloquear pago» de Odoo; sin sudo().',
     # --- dcasa_nomina: adelantos y préstamos (G7) y comprobante de pago por correo (G4), 2026-10-22 ----------------
     ('dcasa_nomina', 'dcasa.nomina.prestamo', 'create'):
         'Exige «Administra la nómina» en el servidor y solo deja escribir los datos del borrador (el estado, la '
@@ -1205,6 +1528,10 @@ LISTA_BLANCA = {
     ('dcasa_envios', 'sale.order', 'copy'):
         OVERRIDE + ' Duplicar de Odoo; la copia (creada como el usuario) no trae la línea de la promoción de envío: se '
                    'vuelve a calcular con sudo con la fecha y la compra de la copia, o queda una nota (M4).',
+    ('dcasa_envios', 'account.move.line', 'copy_data'):
+        OVERRIDE + ' Solo devuelve valores (las reglas de acceso de Odoo, sin sudo): «Duplicar» no copia la cuenta de '
+                   'los envíos por pagar de una línea marcada (vuelve a su cuenta normal); «Revertir» lleva la marca '
+                   '(revisión C2).',
     ('dcasa_envios', 'dcasa.envio.lugar', 'action_marcar_revisado'):
         'Exige Gerencia o administrador y check_access("write") en el servidor; solo enciende «Revisado por '
         'Gerencia» con quién y cuándo (I7: hasta entonces Juan no da el precio de un lugar que agregó el equipo).',
@@ -1243,6 +1570,19 @@ LISTA_BLANCA = {
     ('dcasa_envios', 'dcasa.envio.importar', 'action_cargar'):
         ASISTENTE + ' Además exige Gerencia o administrador en el servidor; escribe los lugares y la tarifa como el '
                     'usuario (sin sudo), valida cada dato del archivo y no toca lo agregado en Odoo.',
+    # El envío no es venta: lo que se le debe al chofer (la dueña, 2026-12-10).
+    ('dcasa_envios', 'dcasa.envio.por.pagar', 'action_abrir_pago'):
+        'Botón «Pagar al chofer»: exige account.group_account_user (Gerencia o contabilidad) y check_access("read") '
+        'en el servidor; solo devuelve la acción de ventana de dcasa.envio.por.pagar.pago (no paga nada).',
+    ('dcasa_envios', 'dcasa.envio.por.pagar.pago', 'action_pagar'):
+        ASISTENTE + ' Exige account.group_account_user en el servidor y check_access("read") del envío y del chofer; '
+                    'paga por la herramienta sensible de Brian pagar_envio_al_chofer (confirmada por quien toca, en la '
+                    'bitácora): factura del proveedor y pago como la persona, sin sudo en la contabilidad, una sola '
+                    'vez por venta (fila bloqueada) y nada si la factura de la venta cambió después del despacho.',
+    ('dcasa_envios', 'dcasa.envio.por.pagar.ajustes', 'action_guardar'):
+        ASISTENTE + ' Exige account.group_account_user (Gerencia o contabilidad) ANTES del sudo con que escribe solo '
+                    'los tres ajustes de envíos por pagar en la empresa en que está la persona (la cuenta solo de '
+                    'pasivo y el diario solo de banco o efectivo, por constraint); deja la nota de quién los cambió.',
     # --- dcasa_camila (Camila, la asistente del mail marketing, 2026-11-06) ------------------------------------------
     ('dcasa_camila', 'dcasa.camila', 'panel'): CAMILA,
     ('dcasa_camila', 'dcasa.camila', 'armar'): CAMILA + ' Nunca envía.',
@@ -1424,10 +1764,10 @@ LISTA_BLANCA = {
         'ficha; devuelve la URL para copiarla.',
     ('dcasa_ubicacion', 'sale.order', 'action_dcasa_abrir_entrega'):
         'Botón: exige poder leer la venta (check_access); arma (en sudo) la entrega de ESA venta confirmada y devuelve '
-        'la URL de la página del motorizado.',
+        'la URL de la página del chofer.',
     ('dcasa_ubicacion', 'sale.order', 'action_confirm'):
         OVERRIDE + ' Después de confirmar (con el permiso de Odoo ya revisado) arma, en sudo, la entrega del '
-                   'motorizado de esa venta si va a domicilio y, si su dirección no tiene un punto confiable, le pide '
+                   'chofer de esa venta si va a domicilio y, si su dirección no tiene un punto confiable, le pide '
                    'una vez la ubicación (mensaje «por enviar» del asistente o un pendiente para la vendedora) en un '
                    'savepoint que nunca hace fallar la confirmación (models/avisos.py).',
     ('dcasa_ubicacion', 'sale.order', 'action_dcasa_pedir_ubicacion_whatsapp'):
@@ -1457,10 +1797,39 @@ LISTA_BLANCA = {
     ('dcasa_ubicacion', 'res.partner', 'action_dcasa_quitar_fachada'):
         'Botón: exige poder escribir en la ficha (check_access) y solo quita, en sudo, la foto de la casa de ESA ficha '
         '(el objeto de R2 lo recoge su limpieza; nunca se borra al momento).',
+    # --- dcasa_choferes («Mis entregas», la pantalla de los choferes, 2026-12-11) -------------------------------
+    ('dcasa_choferes', 'dcasa.chofer', 'create'):
+        OVERRIDE + ' Normaliza el celular y el nombre y NIEGA escribir a mano el PIN, el candado y el estado (solo el '
+                   'sistema, con sudo); el ACL solo deja crear a Gerencia y administradores; sin sudo().',
+    ('dcasa_choferes', 'dcasa.chofer', 'write'):
+        OVERRIDE + ' Normaliza el celular y el nombre y NIEGA escribir a mano el PIN, el candado y el estado (solo el '
+                   'sistema, con sudo); el ACL solo deja escribir a Gerencia y administradores; sin sudo().',
+    ('dcasa_choferes', 'dcasa.chofer', 'action_reiniciar_pin'): CHOFERES_GERENCIA,
+    ('dcasa_choferes', 'dcasa.chofer', 'action_desbloquear'): CHOFERES_GERENCIA,
+    ('dcasa_choferes', 'dcasa.chofer', 'action_suspender'):
+        CHOFERES_GERENCIA + ' Los pedidos que llevaba vuelven a estar disponibles (con su fila en el libro).',
+    ('dcasa_choferes', 'dcasa.chofer', 'action_activar'): CHOFERES_GERENCIA,
+    ('dcasa_choferes', 'dcasa.chofer', 'action_ver_entregas'):
+        'Botón: solo devuelve la acción de ventana de las entregas de ESE chofer; la ficha ya exige su ACL (Gerencia, '
+        'administradores y la persona de la Zona leen) y las entregas, sus reglas de registro; no lee ni escribe.',
+    ('dcasa_choferes', 'dcasa.chofer.entrega', 'action_asignar'):
+        CHOFERES_ASIGNA + ' Solo abre la ventana de escoger chofer: no cambia nada.',
+    ('dcasa_choferes', 'dcasa.chofer.entrega', 'action_liberar'): CHOFERES_ASIGNA + ' Suelta la entrega.',
+    ('dcasa_choferes', 'dcasa.chofer.entrega', 'action_reofrecer'):
+        CHOFERES_ASIGNA + ' Vuelve a ofrecer una entrega que quedó en «no estuvo en casa» (otro intento).',
+    ('dcasa_choferes', 'dcasa.chofer.entrega', 'action_actualizar'):
+        'Botón «Actualizar» de la lista: exige poder leer las entregas (check_access) y solo pone al día qué salidas '
+        'están listas y pagadas completas (el mismo cálculo para cualquiera; nunca falla); no devuelve datos.',
+    ('dcasa_choferes', 'dcasa.chofer.evento', 'write'):
+        'Bloquea: el libro de la entrega del chofer no se edita (ni con sudo); el ACL ni siquiera da escritura.',
+    ('dcasa_choferes', 'dcasa.chofer.evento', 'unlink'):
+        'Bloquea: el libro de la entrega del chofer no se borra (ni con sudo); el ACL ni siquiera da borrado.',
+    ('dcasa_choferes', 'dcasa.chofer.asignar', 'action_asignar'):
+        ASISTENTE + ' ' + CHOFERES_ASIGNA + ' Asigna la entrega al chofer escogido (activo).',
 }
 
 # Modelos abstractos sin ACL: por RPC no se puede llamar NINGÚN método suyo (S-09).
-SIN_SUPERFICIE = ('brian.herramientas', 'brian.proveedores', 'brian.politica', 'dcasa.mantenimiento',
+SIN_SUPERFICIE = ('brian.herramientas', 'brian.proveedores', 'brian.politica', 'brian.agentes', 'dcasa.mantenimiento',
                   'dcasa.fe.pac', 'dcasa.fe.pac.simulado', 'dcasa.correo', 'dcasa.existencias.alertas')
 
 

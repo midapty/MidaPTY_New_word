@@ -25,6 +25,9 @@ SOCIOS_DE_PRUEBA = {
     'canje': {'vigenciaDelCodigoHoras': 72, 'saldoMinimoParaCanjear': 500, 'puntosPorDolar': 100},
     'vencimiento': {'meses': None},
     'cumpleanos': {'puntos': 500},
+    # Las misiones también llegan en null de fábrica (PENDIENTE): estas cifras son de PRUEBA, de nadie.
+    'misiones': {'registro': {'puntos': 250}, 'perfil': {'puntos': 250, 'campos': ['correoVerificado', 'cumpleanos']},
+                 'resena': {'puntos': 500}},
 }
 
 # El programa de vendedores COMPLETO de prueba (con escalera, freno, retención…): lo que leen las pruebas que antes

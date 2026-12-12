@@ -54,6 +54,8 @@ pero sin efecto hasta que alguien lo enciende.
 | `dcasa_comision_web` | La comisión por las ventas del sitio web: mide cada factura online pagada como una sucursal, calcula con un porcentaje fijo y una tarifa fija (reglas por versión, sin cifras de fábrica), libro inmutable y liquidaciones (propuesta, aprobación, pago); una venta online nunca es de una vendedora | base, nomina, invoice, conversaciones, website_sale | 6 | **Sí**: nace sin versión de reglas; sin ella solo mide y nada se calcula ni se paga (nada se paga solo nunca) | [COMISION_WEB.md](COMISION_WEB.md) |
 | `dcasa_correo` | Correo a clientes por Resend (factura, abono, bienvenida) | base, invoice, socios, website_dcasa, conversaciones | 3 | **Sí**: sin `RESEND_API_KEY` y sin encenderlo en Ajustes no sale nada (en producción, encendido desde el 2026-10-27) | [CORREO.md](CORREO.md) |
 | `dcasa_buscar_foto` | **Busca con una foto** en la tienda web: la cámara en la búsqueda, el Worker de Juan lee la foto (solo un registro cerrado) y salen los productos publicados que se le parecen; la foto nunca se guarda | website_dcasa, conversaciones | — | No: nace **encendido** (la dueña dijo que sí); topes por visitante, por conexión y por día, y 5 USD de IA de la foto al mes | [CATALOGO.md › Busca con una foto](CATALOGO.md#busca-con-una-foto) |
+| `dcasa_cuarto` | **Previsualiza tu cuarto** en la tienda web: el cliente sube la foto de su cuarto, elige una cama publicada y ve cómo quedaría (IA de Meta desde el Worker de Juan, revisión liviana, fotos borradas a las 24 h) | website_dcasa, buscar_foto, conversaciones, adjuntos_r2 | — | **Sí: nace APAGADO** (modo apagado / solo administradores / público); topes por persona, conexión, día y gasto del mes (se apaga solo) | [PREVISUALIZAR_CUARTO.md](PREVISUALIZAR_CUARTO.md) |
+| `dcasa_choferes` | **Mis entregas**: la pantalla móvil de los choferes en `/choferes` (celular + PIN, sin usuario de Odoo): ven los pedidos listos y pagados completos (zona, km y qué lleva, sin dinero), toman uno (candado: dos choferes no toman el mismo) y marcan entregado, no estuvo en casa o se devolvió, con nota y foto; libro que no se edita; Gerencia y la persona de la Zona asignan; «se devolvió» avisa a Bodega y Gerencia sin mover inventario ni dinero | base, envios, ubicacion, barras, socios, zona_ataque | — | No (el chofer lo da de alta Gerencia, con su PIN; push y lotes: fase 2) | [CHOFERES.md](CHOFERES.md) |
 | `dcasa_meta_catalogo` | El catálogo de la tienda por URL para los anuncios de Facebook e Instagram | base, catalogo, website_dcasa | (`estado_de_meta` en `dcasa_brian`) | **Sí**: la dirección no entrega nada hasta que Gerencia lo enciende | [META_CATALOGO.md](META_CATALOGO.md) |
 | `dcasa_meta_eventos` | Píxel de Meta con consentimiento y las ventas pagadas por la Conversions API | base, contactos, tienda_borde, website_dcasa | (`estado_de_meta` en `dcasa_brian`) | **Sí**: interruptor, sección de Meta en la política de privacidad, `META_CAPI_TOKEN` y el consentimiento de la persona | [META_EVENTOS.md](META_EVENTOS.md) |
 | `dcasa_fe_pa` | Factura electrónica de la DGI (preparación, PAC simulado) | base, invoice | (1 en `dcasa_brian`) | **Sí**, y además no se instala | [FACTURA_ELECTRONICA.md](FACTURA_ELECTRONICA.md) |
@@ -503,7 +505,7 @@ además como módulo de todo el servidor (`server_wide_modules = base,web,dcasa_
 
 - **Para qué:** decisión de Gerencia del 2026-11-19: medir las ventas por internet como una sucursal, calcular el
   porcentaje fijo y la tarifa fija de quienes reciben (empleados de Nómina) y liquidarlos por el periodo que se elija
-  ([COMISION_WEB.md](COMISION_WEB.md); diseño y decisiones en PLAN_COMISION_WEB.md).
+  ([COMISION_WEB.md](COMISION_WEB.md); diseño y decisiones en [PLAN_COMISION_WEB.md](PLAN_COMISION_WEB.md)).
 - **Depende de:** `dcasa_base`, `dcasa_nomina`, `dcasa_invoice`, `dcasa_conversaciones`, `website_sale`, `delivery`.
 - **La definición de «venta online» vive en `dcasa_base`** (`models/venta_online.py`: `dcasa_nacio_en_web`,
   `dcasa_via_andres`, `dcasa_llevada_por_vendedora`, `dcasa_creada_por_id`, `dcasa_venta_online`, y
@@ -547,7 +549,7 @@ además como módulo de todo el servidor (`server_wide_modules = base,web,dcasa_
   por los métodos de `dcasa.camila`, que exigen el grupo en el servidor. El permiso no se escribe a mano.
 - **Pantallas y menús:** *Marketing › Camila* (y *Marketing › Tablero*, lo de siempre); la casilla «Novedades por
   correo» en la ficha del cliente; la página pública `/novedades/si`.
-- **Herramientas de Brian:** `estado_campanas`.
+- **Herramientas de Brian:** `estado_campanas`, `preparar_correo_libre` (deja un borrador; no envía).
 - **Crons:** «Camila: preparar el borrador de la campaña» (diario; nunca envía) y «Camila: bajas y contactos con Resend»
   (cada hora).
 - **Apagado de fábrica:** **sí** para enviar: sin `RESEND_CAMPANAS_API_KEY` (secreto del panel de Cloudflare, Full

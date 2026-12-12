@@ -28,9 +28,10 @@ Armado el 2026-10-16 a partir de `docs/`, los commits y los registros de GitHub 
    cuenta (total de facturas − total del Inicio = $236.88, una sola factura sin pedido) mostró que sí los contaba, y hubo
    que corregirlo. Una explicación «razonable» sin la resta es una suposición.
 8. **Si después del «sí» de la dueña cambia el código (por ejemplo, por una revisión), decírselo antes de unir a `main`.** El 2026-10-16 el «sí» fue antes de que la revisión independiente encontrara 5 fallas de dinero del bono; se desplegó lo corregido y se le explicó qué cambió antes de cerrar («Sí, termina»).
-9. **Lo que corre en el Inicio o en un sondeo (`setInterval`) se mide en consultas con datos de tamaño real antes de
-   subir, y lleva una prueba de que no crece con los registros.** El 2026-10-23 un acceso nuevo del Inicio y el panel de
-   Bodega (cada minuto) hacían 1.500-1.800 consultas por carga y volvieron lento todo el sistema (incidente 6). En un
+9. **Lo que corre en el Inicio, en un sondeo (`setInterval`) o en cada aviso del bus se mide con datos de tamaño real
+   antes de subir (consultas, filas armadas y cuántas veces se llama por pantalla abierta), y lleva una prueba de que no
+   crece con los registros.** No aplicarla a Conversaciones fue el incidente 9 (2026-12-08). El 2026-10-23 un acceso
+   nuevo del Inicio y el panel de Bodega (cada minuto) hacían 1.500-1.800 consultas por carga y volvieron lento todo el sistema (incidente 6). En un
    servidor de ½ vCPU con un solo proceso de Odoo, una pantalla pesada frena a todas las demás.
 10. **Cuando uno llama a otro (Odoo → Worker → IA), el que llama espera MÁS que el plazo del que contesta, y una prueba
    lo exige.** La varita («Sugerir», 2026-11-06): Odoo se rendía a los 25 s y el Worker no tenía plazo (Meta con
@@ -45,6 +46,36 @@ Armado el 2026-10-16 a partir de `docs/`, los commits y los registros de GitHub 
    pasó 14 h en bucle porque su vigilante lo daba por muerto a los 4 s y lo destruía a los 2,5 min mientras procesaba lo
    atrasado; cada vuelta encontraba más pendiente. Y **medir por dentro** (memoria, CPU) lo que la plataforma no muestra:
    sin eso no se supo si el código 137 fue por memoria o por el vigilante. Ver «WhatsApp por QR» abajo.
+
+## Lo que enseñó encender Meta: la política publicada era la compuerta (2026-12-05)
+- **El píxel y las ventas de Meta no se pueden encender si la política publicada no trae `id="privacidad-meta"`.**
+  `website._dcasa_meta_privacidad_lista` renderiza `website_dcasa.privacidad_cuerpo` y busca esa sección
+  (`SECCION_PRIVACIDAD`). Lo que faltaba para encenderlo era el texto de la política, no el número. El catálogo (`dcasa_meta_catalogo`) no tiene esa compuerta. Hoy la sección vive en
+  `website_dcasa/views/legal_templates.xml`; si alguien la quita, Odoo vuelve a negarse a encender («Todavía no se puede
+  encender…»), que es lo correcto.
+- **Pruebas que suponen «sin sección» se rompen al publicarla.** `retirar_privacidad(env)` (en
+  `dcasa_meta_eventos/tests/common.py`) crea una vista heredada que quita el bloque; `encender()` y las pruebas de
+  «sin la sección» la usan. Al revés, `publicar_privacidad` queda para las pruebas que quieren la sección explícita.
+- **El aviso de cookies enlaza a `/privacidad#cookies`, no a `#privacidad-meta`.** Solo la casilla del checkout (Ventas
+  de la web) enlaza a `#privacidad-meta`. Una prueba mía lo supuso mal y hubo que cancelar un CI de 45 minutos: antes de
+  afirmar un enlace en una prueba nueva, mirar el HTML real.
+- **La fecha de la política solo avanza.** `PAGINAS_LEGALES['/privacidad']['actualizado']` (website_dcasa) se mueve al
+  cambiar el texto; las pruebas de otros módulos comparan fechas (`_fecha(a) >= _fecha(b)`), nunca el texto literal.
+- **Un módulo nuevo tiene que entrar en `ODOO_MODULES`** (`docker/entrypoint.sh`) (2026-12-07): la Zona de Ataque
+  subió a producción sin instalarse y su menú no apareció; las pruebas (que instalan todo con `scripts/test.sh`) no lo
+  notaban. Ahora `scripts/tests/test_modulos_de_arranque.py` (en el lint del CI) falla si falta uno. Al revisar staging,
+  **abrir el menú nuevo**, no solo la salud: la salud estaba en verde y el módulo no existía.
+- **Unir a `main` puede quedar negado por el clasificador del modo automático** (2026-12-07): marcar el PR listo y
+  hacer el *squash* por `gh api …/pulls/N/merge` se rechazó como «acción destructiva» aunque la dueña había dicho «vamos
+  a producción». No se insiste ni se rodea: se le explica y ella une el PR desde GitHub («Ready for review» → «Squash and
+  merge»); después el despliegue con `desplegar.yml` sí se pudo lanzar. Ojo: así el título no lleva `[skip ci]`; esta
+  vez no abrió CI en `main`, pero hay que mirar y cancelar si aparece.
+- **Un CI nuevo en la misma rama: cancelar el viejo antes** (`gh api -X POST …/actions/runs/<id>/cancel`) o se pisan en
+  staging. El `imagen_digest` para Desplegar a producción sale del log del paso «Subir la imagen probada al registro»
+  del job de staging (`REF_DIGEST: registry.cloudflare.com/…/tommalo-odoo@sha256:…`), **no** del `IMAGEN_ID` ni del
+  digest del artefacto. El PR con `[skip ci]` no abrió CI extra esta vez (puede variar: mirar y cancelar si aparece).
+- **Meta nunca ha hablado con el Meta real.** Todo está probado con respuestas falsas. El primer «Enviar evento de
+  prueba» es la prueba de verdad; la lista «Sin verificar con Meta» de `META_EVENTOS.md` es lo que se comprueba ahí.
 
 ---
 
@@ -189,6 +220,96 @@ uno antes:
 - **Cómo se halló:** una revisión del diff `8cd21bf..04d7a2a` en paralelo con una base local con todos los módulos y
   datos de tamaño real, cronometrando cada pantalla lenta del registro (tiempo, CPU y `cr.sql_log_count`) y
   `cProfile` sobre la peor. La pista de la dueña («algo de lo último que implementamos») era correcta.
+
+### 7. 2026-11-30 · Tilopay cobró y el pedido se quedó «sin terminar» (el prefijo de la cuenta)
+
+- **Síntoma:** el cliente pagó con tarjeta (aprobado en el panel de Tilopay, cobrado en su banco) y se quedó en «Estamos
+  confirmando tu pago»; en Odoo la transacción en «Borrador» con «Última respuesta de Tilopay: sin_registro» en cada
+  consulta (retorno, reloj y tarea).
+- **Causa:** la cuenta de Tilopay guarda la orden con un prefijo propio delante («PFC032337-» + la nuestra; se ve en
+  «Número de orden» del panel) y `evaluar_consulta` exigía `orderNumber == orden`. La documentación de Tilopay no habla
+  de prefijos; otras cuentas no lo ponen.
+- **Arreglo:** `es_nuestra_orden` (UN prefijo de letras y números + guion + la nuestra entera), `_dcasa_tilopay_buscar`
+  sin el prefijo, y plan B con `consultTransactions` cuando `consult` no la reconoce (`tests/test_prefijo.py`).
+- **Lección:** ante «cobrado y sin confirmar», comparar el «Número de orden» del panel de Tilopay con «Orden en
+  Tilopay» de la transacción (Facturación › Transacciones de pago, con `?debug=1`). Una transacción vieja «sin registro»
+  se rescata abriendo `/payment/tilopay/return?order=<la orden como la muestra Tilopay>`: no paga nada, solo marca la
+  señal y la tarea la pregunta primero en su siguiente vuelta (hasta 3 días después de creada).
+- **Desplegar con el repositorio privado en plan gratis:** no se puede (los secretos del *environment* no llegan). Se
+  hizo con el repositorio público un rato; volver a ponerlo privado al terminar.
+
+### 8. 2026-12-01 · «¡Vaya! RPC_ERROR» justo después de cobrar (dos procesos cerrando el mismo pago)
+
+- **Síntoma:** dos pedidos de prueba de la gerencia: Tilopay cobró, la página mostró «¡Vaya! Ocurrió un
+  error» y después «¡Gracias por tu compra!»; por unos minutos el pedido seguía como cotización y luego quedó «venta
+  confirmada» (lo cerró la tarea).
+- **Causa (la más probable; el registro del contenedor no se llegó a ver):** al confirmar el pago se despierta la tarea
+  que lo cierra (`_dcasa_tilopay_adelantar_el_cierre`) y, a la vez, la página «Estado del pago» llama a `_post_process`.
+  Los dos confirman el mismo pedido; el segundo choca y, si el error no es de base de datos, Odoo lo muestra como
+  «¡Vaya!» y deshace todo lo de esa petición. **En local, con todos los módulos instalados y sin nada en paralelo, el
+  pago se cierra a la primera** (no se reproduce sin la concurrencia).
+- **Arreglo:** `_post_process` toma la fila de la transacción con `FOR UPDATE NOWAIT`: quien llega segundo recibe un
+  error operativo (`LockNotAvailable` o `SerializationFailure`), que `poll_status` convierte en «retry» y la tarea deja
+  para su próxima vuelta (`test_si_la_tarea_ya_esta_cerrando_el_pago_la_pagina_espera_su_turno`). Y la red de antes:
+  cualquier otro error del cierre con el pago hecho también se vuelve «retry» (`2f0885c7`).
+- **Lección:** el «¡Vaya!» de `/payment/status/poll` deja la traza en el registro del **contenedor**
+  («Encountered an error while post-processing transaction»), no en el del Worker. Y lo que solo pasa en producción
+  suele ser concurrencia: la prueba local de punta a punta lo descarta rápido.
+
+### 9. 2026-12-07/08 · Sistema lento en horas pico (reincidencia del incidente 6: la regla 9 no se aplicó a Conversaciones)
+
+- **Síntoma:** la dueña: «el sistema ha estado bastante lento». CPU del contenedor (½ vCPU) en P99 ~100 % casi a diario
+  en horas pico; P50 10 %, P90 38 % en 7 días. Abrir una conversación ~1,3 s (p90 3,5 s), ponerse al día ~1,2 s (máx.
+  7,7 s), enviar ~1,8 s. Empezó a notarse desde el 4 de diciembre (WhatsApp de seguimiento, Socios y premios: más
+  mensajes).
+- **Cómo se midió (sin tocar código, a pedido de la dueña):** registros del Worker exportados por la dueña
+  (11:01–11:09 a. m. del 7 dic, **antes** de que la Zona de Ataque subiera a las 11:39: no fue la Zona). Ojo: cada
+  petición sale **dos veces** en la exportación (entrada del Worker y `OdooContainer`) y la exportación se corta en
+  2000 (1000 desde el cuadro de descarga). Sumando `wallTimeMs` por ruta (solo `OdooContainer`, sin `/websocket`):
+  `presencia` 130 llamadas, mediana **546 ms**, 122 s en total (lo más caro); `lista` **306 llamadas** en 8 min (en
+  ráfagas de 4–5 por segundo), mediana 124 ms, 113 s; `/dcasa/juan/v1/config` 109 llamadas pero solo 167 ms de mediana
+  (0,6 % del tiempo).
+- **Causa:** (a) cada mensaje o cambio de estado avisa por el bus y **cada pantalla de Conversaciones abierta volvía a
+  pedir la lista ENTERA** (hasta 100 filas armadas una por una, más el conteo de «sin leer» trayendo todos los ids);
+  así funcionaba desde que se hizo la pantalla (2026-11-06). El 2026-11-07 se sacaron las palomitas de ese camino,
+  pero no los mensajes. (b) El pulso de «alguien está viendo» (cada 20 s por pantalla abierta) **avisaba a todo el equipo
+  de ventas aunque nada cambiara**. La regla 9 (de abajo) ya pedía medir lo que corre en un sondeo o en cada aviso: a
+  Conversaciones nunca se le aplicó.
+- **Arreglo (rama `claude/merge-rama-to-main-ty3koz`, 2026-12-08):** `refrescar(..., ids)` trae solo las filas que
+  cambiaron (`_filas`, mismos filtros y permisos, `fuera` para las que ya no van; la Zona esconde lo mismo que en la
+  lista); la pantalla las pone en su lugar (`_aplicarFilas`) y junta los avisos en tandas con al menos 1,5 s entre una
+  y otra, nunca dos a la vez (`PAUSA_ENTRE_TANDAS`). La lista entera queda para abrir, filtrar, reconectar y cuando hay
+  búsqueda. «Sin leer» se cuenta (`_contar_sin_leer`) en vez de traer los ids (también en el Inicio y en el panel de
+  Juan). El pulso solo avisa si cambió la conversación, si empezó o dejó de escribir o si volvió tras desaparecer.
+  Pruebas: `TestRefrescarFilas` (1 fila armada por aviso contra 100; no crece con las conversaciones),
+  `test_un_pulso_que_no_cambia_nada_no_avisa_a_nadie`, `test_las_filas_sueltas_de_un_aviso_esconden_lo_mismo_que_la_lista`
+  (Zona) y 6 en `juan/test/panel/almacen.test.ts` (40 avisos en 10 s → a lo más 6 llamadas, ninguna perdida).
+- **Lo que se midió y se dejó:** Juan pide su configuración por separado en cada isolate (caché de 60 s en memoria);
+  compartirla entre isolates no es fiable (la caché de Cloudflare no sirve dentro de un Durable Object ni en
+  `workers.dev`) y cuesta 0,6 % del tiempo: no se tocó.
+- **Lección:** antes de subir la capacidad, medir qué se repite. La pista estaba en contar llamadas por ruta en los
+  registros, no en la CPU total. Subir de ½ a 1 vCPU (PR #151) alivia, pero sin esto volvería a pasar con más mensajes.
+- **En producción:** 2026-12-08 05:58 UTC, `1413dba87ed5` junto con 1 vCPU (Desplegar 47997906984, ver historial).
+  **Para no volver a caer:** toda pantalla que escuche avisos del bus pide solo lo que cambió (o recarga con un
+  temporizador fijo, nunca por cada aviso), y todo aviso periódico se manda solo si algo cambió. Una prueba que cuente
+  llamadas bajo carga (como la de 40 avisos) acompaña a cada pantalla nueva en vivo.
+- **Seguimiento (2026-12-11, rama `worktree-agent-aa60f458bc1b7f5a6`, SIN desplegar):** ya en producción con lo de arriba,
+  `refrescar` y `presencia` seguían siendo el 59 % de las solicitudes de un día (22 mil), en ráfagas de 3-4 por segundo
+  desde varias pestañas con la misma IP. Causa medida en un Odoo local con 3 pestañas y 1 mensaje de cliente cada 1,2 s durante 30 s:
+  **una pestaña escondida seguía pidiendo `refrescar` por cada aviso del bus** igual que una a la vista (60 llamadas en
+  38 s con las tres pestañas escondidas, 4 por segundo en el pico), y nada frenaba los reintentos si el servidor tardaba
+  o fallaba. Arreglo (`Almacen.iniciarSondeo`, `conversaciones.js`, `utilidades.js`): UN temporizador por pantalla (antes
+  dos `setInterval` y un oyente en el componente), quieto con `visibilityState === "hidden"`; los avisos que llegan con
+  la pestaña escondida no piden nada y al volver a verla UNA llamada trae todo; retroceso (`esperaConRetroceso`: el doble
+  de lo que tardó el servidor, el doble por cada fallo, tope 30 s, 4 reintentos); las reconexiones que «parpadean» se
+  juntan (una cada 5 s); un pulso no se apila si el anterior no contestó; Resumen, Reparto y Conexiones (`setInterval`
+  de 60/60/30 s) pasan a `RefrescoPeriodico` (quieto escondido, una al volver); y en el servidor un pulso repetido a
+  menos de 10 s que no cambia nada ya no escribe (`dcasa.presencia._pulso`). Medido igual antes y después: 1 a la vista
+  + 2 escondidas, 62 → 21 llamadas; 3 escondidas, 60 → 0; 3 a la vista, 66 → 65 (**a la vista no cambia nada**: pulso
+  cada 20 s, aviso a los 0,35 s, pausa de 1,5 s entre tandas; una ventana visible pero sin el foco, en otro monitor,
+  sigue en vivo a propósito). Pruebas: 20 nuevas en `juan/test/panel/almacen.test.ts` (el temporizador con relojes
+  falsos y una «pestaña» de mentira) y 2 en `test_presencia.py`. **Para no volver a caer:** todo temporizador o escucha
+  del bus de una pantalla mira `pestanaVisible()` y se prueba con la pestaña escondida.
 
 ### Incidentes anteriores (staging o antes de producción), en una línea cada uno
 
@@ -852,6 +973,13 @@ provocan a propósito: ruido). El resultado real está en la línea `✖ Fallaro
   `premios_de_prueba()`. Una prueba nueva que necesite que el programa dé puntos usa eso; una que quiera la fábrica tal
   cual pone `CON_CIFRAS_DE_PRUEBA = False`. `side_effect` (no `return_value`) en el parche: cada llamada devuelve una copia
   nueva, como el `cargar_reglas` real.
+- **`staging.tommalo.example` no responde desde la sesión en la nube** (2026-12-08: 502 `connect_unreachable` del
+  proxy) y la API de Cloudflare dio «Authentication error» en ambas cuentas. Para ver staging sano, leer el paso
+  `esperar_salud.sh` del registro del job «Desplegar a staging» (trae la salud y los 600 s de vigilancia). Producción
+  (`tommalo.example`) sí responde.
+- **El aviso «la base pesa … (basic ≈ 1 GB máx.)»** (`_texto_alerta_base`, umbral 0.7 GB) se escribió para el
+  contenedor `basic`; producción tiene hoy 8 GB de disco. No es emergencia si no salta también el aviso de disco; lo
+  que hay que mirar es qué creció (`dcasa.reporte_tamanos`).
 
 - **La línea del premio de Socios no baja la compra por su valor de cara** (2026-11-17): rebaja la BASE sin
   impuesto y el ITBMS va encima (base + ITBMS = el valor del premio). Un premio de $10 baja la compra medida sin
@@ -2067,6 +2195,14 @@ Lo que quedó escrito para no repetirlo:
   el secreto en el panel no basta, y Desplegar con la **misma** imagen tampoco: el contenedor queda «no changes». Hace
   falta un despliegue con imagen nueva (2026-11-06, `RESEND_CAMPANAS_API_KEY` de Camila). Además, el nombre tiene que
   estar en la lista blanca de `variablesDelContenedor` (`edge/src/handler.ts`).
+- **Pruebas con `freeze_time`: `create_date` y `write_date` NO se congelan** (2026-12-07): el ORM los pone con `cr.now()`, la hora de la
+  base de datos. Una prueba que congela «hoy 10:00» y luego mezcla filas con ese reloj (el espacio entre primeros mensajes, lo gastado en
+  la hora) solo pasa mientras la hora real sea anterior a la congelada; pasada esa hora fallaba, y el CI quedaba rojo hasta de un día
+  para otro (CI 47889230188). `ZaCase.setUp` (dcasa_zona_ataque) ya hace que la hora de la base siga al reloj de Python
+  (`patch('odoo.sql_db.BaseCursor.now', …)`); en pruebas nuevas con fechas fijas, no uses la fecha de hoy ni dependas del reloj real.
+- **Un CI que se frena antes de subir la imagen no deja digest** (2026-12-07): *Desplegar* a mano pide el `imagen_digest` de una imagen ya
+  subida; si las pruebas fallan, el despliegue a staging se salta, la imagen queda solo como artefacto de la corrida y no hay nada que
+  desplegar. Hay que arreglar y repetir el CI completo.
 - «Network connection lost.» en `reenvio_fallido` = se cortó el enlace Worker → Durable Object (el evento «stateless»
   no tiene par en `OdooContainer`); no implica que Odoo se cayó. Las lecturas se repiten en `reenviar` (2026-10-23).
 - Cloudflare puede arrancar la imagen nueva con las variables del arranque anterior (`APP_VERSION` atrasada).

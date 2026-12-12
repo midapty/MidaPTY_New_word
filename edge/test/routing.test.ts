@@ -146,10 +146,24 @@ describe("route", () => {
     }
   });
 
-  it("lleva la ubicación de entrega (enlace de la clienta y página del motorizado) a Odoo, sin caché ni bloqueo", () => {
+  it("lleva la ubicación de entrega (enlace del cliente y página del chofer) a Odoo, sin caché ni bloqueo", () => {
     const secreto = "pQrStUvWxYzAbCdEfGhIjK"; // token_urlsafe puede salir sin dígitos
     const rutas = [`/u/${secreto}`, `/u/${secreto}/zona`, `/u/${secreto}/buscar`, `/u/${secreto}/guardar`,
       `/entrega/${secreto}`, `/es/u/${secreto}`, `/es/entrega/${secreto}`];
+    for (const path of rutas) {
+      expect(isBlockedPath(path), path).toBe(false);
+      for (const method of ["GET", "HEAD", "POST"]) {
+        expect(route(u(path), method), `${method} ${path}`).toEqual({ kind: "origin", cacheable: false });
+        expect(rutaEstatica(u(path), method), `${method} ${path}`).toBeNull();
+      }
+    }
+  });
+
+  it("lleva «Mis entregas» de los choferes (/choferes) a Odoo, sin caché ni bloqueo", () => {
+    const codigo = "aBcDeFgHiJkL";
+    const rutas = ["/choferes", "/choferes/entrar", "/choferes/entregas", "/choferes/pin", `/choferes/entrega/${codigo}`,
+      `/choferes/entrega/${codigo}/tomar`, `/choferes/entrega/${codigo}/marcar`, `/choferes/entrega/${codigo}/fachada`,
+      `/es/choferes/entregas`, `/CHOFERES/entregas`];
     for (const path of rutas) {
       expect(isBlockedPath(path), path).toBe(false);
       for (const method of ["GET", "HEAD", "POST"]) {

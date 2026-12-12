@@ -34,6 +34,18 @@
                             <field name="canal_instagram"/>
                         </group>
                     </group>
+                    <group string="WhatsApp de seguimiento (número del QR)" name="qr_seguimiento">
+                        <field name="qr_seguimiento_activo"/>
+                        <field name="qr_primeros_por_dia" invisible="not qr_seguimiento_activo"/>
+                        <field name="qr_minutos_entre_primeros" invisible="not qr_seguimiento_activo"/>
+                        <field name="qr_dias_sin_repetir" invisible="not qr_seguimiento_activo"/>
+                        <div class="text-muted" colspan="2">
+                            Pasadas las 24 horas del WhatsApp oficial, Sofía propone seguir al cliente por este número, y
+                            desde la factura o la ficha se le puede escribir. El primer mensaje siempre dice que es Tommalo.
+                            Si el cliente responde BAJA, «no me escriban» o «no me interesa», queda en «No contactar» y nunca
+                            se le vuelve a escribir. Fuera del horario laboral el mensaje queda programado para la apertura.
+                        </div>
+                    </group>
                     <group string="Comentarios de Instagram y Facebook" name="comentarios">
                         <field name="comentarios_activo"/>
                         <field name="comentarios_instagram" invisible="not comentarios_activo"/>
@@ -155,6 +167,8 @@
                         <field name="mensaje_bienvenida" placeholder="Lo primero que dice el asistente"/>
                         <field name="texto_privacidad_corto"/>
                         <field name="palabras_prohibidas" placeholder="Una palabra por línea"/>
+                        <field name="competidores" placeholder="Una tienda por línea"/>
+                        <field name="dominios_permitidos" placeholder="Una página por línea. Ejemplo: tienda.ejemplo.com"/>
                         <field name="lecciones_aprendidas"
                                placeholder="Una por línea. Ejemplo: cuando pregunten por la garantía, di que una vendedora se la confirma."/>
                     </group>

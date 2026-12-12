@@ -108,7 +108,7 @@ describe("derivarTokenContenedor (el contenedor nunca tiene el WA_TOKEN)", () =>
 
   it("coincide con HMAC-SHA256 calculado aparte (vector de referencia)", async () => {
     const { createHmac } = await import("node:crypto");
-    const esperado = createHmac("sha256", TOKEN).update("dcasa-puente-wa/contenedor/v1").digest("hex");
+    const esperado = createHmac("sha256", TOKEN).update("tommalo-puente-wa/contenedor/v1").digest("hex");
     expect(await derivarTokenContenedor(TOKEN)).toBe(esperado);
   });
 });
@@ -120,12 +120,7 @@ describe("salud", () => {
     expect(veredictoDeSalud("desvinculada")).toBe("esperando-a-una-persona");
     for (const c of ["cerrada", "arrancando", null, undefined, "", "otra-cosa"]) {
       expect(veredictoDeSalud(c)).toBe("caido");
-      // Sin conexión (o sin respuesta) PERO con progreso reciente: está trabajando en lo atrasado.
-      expect(veredictoDeSalud(c, { progresoReciente: true })).toBe("ocupado");
     }
-    // El progreso no cambia nada si está conectado o esperando a una persona.
-    expect(veredictoDeSalud("conectada", { progresoReciente: true })).toBe("sano");
-    expect(veredictoDeSalud("esperando-qr", { progresoReciente: true })).toBe("esperando-a-una-persona");
   });
 
   it("latidoVencido", () => {
@@ -141,7 +136,8 @@ describe("salud", () => {
     expect(reinicioPedido(new Date("2026-10-09T12:00:00Z"))).toEqual({
       ultimaMuerteVista: "2026-10-09T12:00:00.000Z",
       desconectadoSeguidos: 0,
-      reiniciosSeguidos: 0, // tampoco hereda la espera creciente entre reinicios forzados
+      // Un «Reiniciar» pedido por una persona también borra la espera creciente del martillo.
+      reiniciosSeguidos: 0,
       ocupadoDesde: null,
     });
   });

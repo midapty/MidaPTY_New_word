@@ -172,11 +172,26 @@ export function urlPropia(valor, origen = window.location.origin) {
     }
 }
 
-/** «$278.00 + ITBMS» → ["$278.00", "+ ITBMS"]. */
+/** «$278.00 + ITBMS» → ["$278.00", "+ ITBMS"]. Lo que venga después del «+ ITBMS» (una nota) no se pinta. */
 export function partirPrecio(texto) {
     const t = String(texto || "").trim();
-    const m = /^(.*?)\s*(\+\s*ITBMS)$/i.exec(t);
+    const m = /^(.*?)\s*(\+\s*ITBMS)\b/i.exec(t);
     return m ? [m[1], "+ ITBMS"] : [t, ""];
+}
+
+/**
+ * El precio de una tarjeta, sin la nota entre paréntesis que lleva para el modelo durante una campaña («$99.99 + ITBMS (precio
+ * de Oferta de Reyes Magos; el normal es …)»: cortada a 40 letras quedaba «… (precio de Oferta de Reye», 2026-12-10). El
+ * normal y la campaña llegan en sus propias llaves.
+ */
+export function precioDeTarjeta(texto) {
+    return String(texto || "").split("(")[0].replace(/\s+/g, " ").trim().slice(0, 40);
+}
+
+/** «$114.99»: el precio normal tachado de una tarjeta en campaña; cualquier otra cosa, nada. */
+export function precioNormal(texto) {
+    const t = typeof texto === "string" ? texto.trim() : "";
+    return /^\$\d{1,3}(,\d{3})*(\.\d{2})?$/.test(t) ? t : null;
 }
 
 /** El título de un grupo de la vitrina (A5): corto, de una línea, con mayúscula inicial. */
@@ -925,7 +940,7 @@ export class ChatBrian {
     }
 
     lineaPrivacidad() {
-        this.lista.append(el("p", { class: "o_dcbt_privacidad o_dcbt_entra" }, ico("escudo"), el("span", { text: "Su ubicación se usa para el envío; solo se guarda si nos da el número de casa para entregarle." })));
+        this.lista.append(el("p", { class: "o_dcbt_privacidad o_dcbt_entra" }, ico("escudo"), el("span", { text: "Tu ubicación se usa para el envío; solo se guarda si nos das el número de casa para entregarte." })));
         this.alFinal();
     }
 
@@ -966,11 +981,15 @@ export class ChatBrian {
         const [clase, etiqueta] = DISPO[producto.disponibilidad] || DISPO.disponible;
         const url = urlPropia(producto.url) || urlPropia(producto.ruta);
         const [precio, mas] = partirPrecio(producto.precio_texto);
+        // En campaña: el normal, tachado y más chico, y el nombre de la campaña en una etiqueta corta (los dos de Odoo).
+        const normal = precio && producto.precio_normal_texto && producto.precio_normal_texto !== precio ? producto.precio_normal_texto : null;
         const ver = url ? el("a", { class: "o_dcbt_btn o_dcbt_btn_borde o_dcbt_btn_ver", href: url, "aria-label": `Ver ${producto.nombre}`, text: "Ver" }) : null;
         const info = el("div", { class: "o_dcbt_tarjeta_info" },
             DISPO[producto.disponibilidad] ? el("span", { class: `o_dcbt_dispo ${clase}`, text: etiqueta }) : null,
             el("h3", { text: producto.nombre }),
-            precio ? el("p", { class: "o_dcbt_precio" }, el("strong", { text: precio }), mas ? el("small", { text: mas }) : null) : null);
+            precio ? el("p", { class: "o_dcbt_precio" }, el("strong", { text: precio }), mas ? el("small", { text: mas }) : null,
+                normal ? el("s", { class: "o_dcbt_precio_normal" }, el("span", { class: "visually-hidden", text: "Precio normal: " }), normal) : null) : null,
+            normal && producto.campana ? el("span", { class: "o_dcbt_campana", text: producto.campana }) : null);
         if (producto.disponibilidad === "agotado") {
             info.append(el("div", { class: "o_dcbt_tarjeta_fila" },
                 el("a", { class: "o_dcbt_btn o_dcbt_btn_borde o_dcbt_btn_preguntar", href: this.urlWhatsApp(`Quiero preguntar por: ${producto.nombre}.`), target: "_blank", rel: "noopener" }, ico("wa"), el("span", { text: "Preguntar" })),
@@ -995,7 +1014,9 @@ export class ChatBrian {
             producto_id: entero(p.producto_id) && p.producto_id > 0 ? p.producto_id : null,
             plantilla_id: entero(p.plantilla_id) && p.plantilla_id > 0 ? p.plantilla_id : null,
             nombre: p.nombre.trim().slice(0, 160),
-            precio_texto: typeof p.precio_texto === "string" ? p.precio_texto.slice(0, 40) : "",
+            precio_texto: precioDeTarjeta(p.precio_texto),
+            precio_normal_texto: precioNormal(p.precio_normal_texto),
+            campana: typeof p.campana === "string" && p.campana.trim() ? p.campana.replace(/\s+/g, " ").trim().slice(0, 40) : null,
             disponibilidad: ["disponible", "pocas", "agotado"].includes(p.disponibilidad) ? p.disponibilidad : null,
             imagen: typeof p.imagen === "string" ? p.imagen : null,
             url: typeof p.url === "string" ? p.url : null,
@@ -1182,7 +1203,7 @@ export class ChatBrian {
             return;
         }
         const texto = typeof bloque.texto === "string" && bloque.texto.trim() ? bloque.texto.trim().slice(0, 200)
-            : "🏠 ¿Número de casa o indicaciones para el motorizado?";
+            : "🏠 ¿Número de casa o indicaciones para el chofer?";
         const campo = el("input", { class: "o_dcbt_ind_campo", type: "text", maxlength: "200", autocomplete: "off",
             placeholder: "Ej.: casa 24, portón negro", "aria-label": "Número de casa e indicaciones" });
         const boton = el("button", { type: "button", class: "o_dcbt_btn o_dcbt_btn_azul" }, ico("check"), el("span", { text: "Guardar" }));
@@ -1209,7 +1230,7 @@ export class ChatBrian {
             } else if (r && r.motivo === "impreciso") {
                 const metros = Number.isFinite(r.precision) ? ` (±${r.precision} m)` : "";
                 // La casa que escribió sí quedó (dcasa_ubicacion, auditoría 2): no tiene que volver a escribirla.
-                const casa = r.casa_guardada ? " 🏠 Su casa ya quedó anotada." : "";
+                const casa = r.casa_guardada ? " 🏠 Tu casa ya quedó anotada." : "";
                 estado.textContent = `📍 Su teléfono no da la ubicación exacta${metros}. Párese en su puerta, active la ubicación precisa y toque «Probar otra vez».${casa}`;
                 otraVez.hidden = false;
             } else {
@@ -1222,7 +1243,7 @@ export class ChatBrian {
             const nueva = await this.pedirUbicacion(true);
             otraVez.disabled = false;
             if (!nueva) {
-                estado.textContent = "No pude leer su ubicación. Al pagar, márquela en el mapa 📍";
+                estado.textContent = "No pude leer tu ubicación. Al pagar, márcala en el mapa 📍";
                 return;
             }
             this.ultimaUbicacion = nueva;
@@ -1974,8 +1995,8 @@ export class ChatBrian {
             this.campo.placeholder = "Barrio, PH o un punto de referencia";
             return;
         }
-        // La ubicación viaja en este turno y queda solo en la memoria de esta página (nunca en el historial): si la
-        // clienta escribe el número de casa, se guarda con él en su carrito para el pago (bloque «indicaciones»).
+        // La ubicación viaja en este turno y queda solo en la memoria de esta página (nunca en el historial): si el
+        // cliente escribe el número de casa, se guarda con él en su carrito para el pago (bloque «indicaciones»).
         this.ultimaUbicacion = ubicacion;
         await this.enviar({ ubicacion });
     }
@@ -1983,8 +2004,8 @@ export class ChatBrian {
     otraDireccion() {
         this.quitarChips();
         this.cliente("Es otra dirección");
-        // De usted y sin «no necesito la dirección exacta»: la casa sí se pide (al pagar, en el mapa). Auditoría 1.
-        const frase = "Claro. Escríbame el barrio o el PH de esa casa y le digo el envío. Al pagar, la marca en el mapa 📍";
+        // Sin «no necesito la dirección exacta»: la casa sí se pide (al pagar, en el mapa).
+        const frase = "Claro. Escríbeme el barrio o el PH de esa casa y te digo el envío. Al pagar, la marcas en el mapa 📍";
         this.globo(frase);
         this.anotar({ tipo: "cliente", texto: "Es otra dirección" }, { tipo: "brian", texto: frase });
         this.campo.placeholder = "Barrio, PH o un punto de referencia";

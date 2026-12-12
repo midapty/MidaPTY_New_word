@@ -427,19 +427,11 @@ class PaymentTransaction(models.Model):
         if consulta_anterior and (ahora - consulta_anterior).total_seconds() < ESPERA_ENTRE_CONSULTAS:
             return 'espera'
         tx.dcasa_tilopay_consulta = ahora
-        try:
-            cuerpo = proveedor._dcasa_tilopay_cliente(prioritario).consultar(tx.dcasa_tilopay_orden)
-        except api_tilopay.ErrorTilopay as error:
-            if error.tipo == 'ocupado':
+        datos = tx._dcasa_tilopay_preguntar(prioritario, origen, ahora)
+        if isinstance(datos, str):
+            if datos == 'saturada':
                 tx.dcasa_tilopay_consulta = consulta_anterior       # no se preguntó: no cuenta como pregunta
-                return 'saturada'
-            _logger.warning('Tilopay (%s): no se pudo consultar la transacción %s: %s', origen, tx.reference, error)
-            return 'sin_respuesta'
-        monto = Decimal(float_repr(float_round(tx.amount, precision_digits=2), 2))
-        datos = api_tilopay.evaluar_consulta(
-            cuerpo, tx.dcasa_tilopay_orden, monto, tx.currency_id.name, proveedor._dcasa_tilopay_entorno())
-        datos = tx._dcasa_tilopay_coherente_con_su_modo(datos)
-        datos = tx._dcasa_tilopay_coherente_con_el_pedido(datos)
+            return datos
         datos['reference'] = tx.reference
         datos['navegador_cancelo'] = bool(navegador_cancelo)
         tx._process(CODIGO, datos)
@@ -447,6 +439,59 @@ class PaymentTransaction(models.Model):
         if datos['veredicto'] == api_tilopay.APROBADO:
             tx._dcasa_tilopay_adelantar_el_cierre()
         return datos['veredicto']
+
+    def _dcasa_tilopay_preguntar(self, prioritario, origen, ahora):
+        """Le pregunta a Tilopay (``consult`` y, si no reconoce nuestra orden, los movimientos de la cuenta) y devuelve
+        lo evaluado; o ``'saturada'`` (ya hay demasiadas llamadas, u otra petición está bajando los movimientos) o
+        ``'sin_respuesta'`` si no se pudo preguntar."""
+        self.ensure_one()
+        try:
+            cliente = self.provider_id._dcasa_tilopay_cliente(prioritario)
+            cuerpo = cliente.consultar(self.dcasa_tilopay_orden)
+            return self._dcasa_tilopay_evaluar(cliente, cuerpo, ahora)
+        except api_tilopay.ErrorTilopay as error:
+            if error.tipo == 'ocupado':
+                return 'saturada'
+            _logger.warning('Tilopay (%s): no se pudo consultar la transacción %s: %s', origen, self.reference, error)
+            return 'sin_respuesta'
+
+    def _dcasa_tilopay_evaluar(self, cliente, cuerpo, ahora):
+        """Lo que contestó ``consult``, evaluado (con el plan B de los movimientos si no reconoce nuestra orden) y
+        cotejado con el modo en que nació la transacción y con el pedido."""
+        self.ensure_one()
+        monto = Decimal(float_repr(float_round(self.amount, precision_digits=2), 2))
+        entorno = self.provider_id._dcasa_tilopay_entorno()
+        datos = api_tilopay.evaluar_consulta(cuerpo, self.dcasa_tilopay_orden, monto, self.currency_id.name, entorno)
+        if datos['veredicto'] == api_tilopay.SIN_REGISTRO:
+            datos = self._dcasa_tilopay_buscar_en_los_movimientos(cliente, monto, entorno, ahora) or datos
+        datos = self._dcasa_tilopay_coherente_con_su_modo(datos)
+        return self._dcasa_tilopay_coherente_con_el_pedido(datos)
+
+    def _dcasa_tilopay_buscar_en_los_movimientos(self, cliente, monto, entorno, ahora):
+        """El plan B cuando ``consult`` no reconoce nuestra orden: hay cuentas de Tilopay que la guardan con su prefijo
+        delante («PFC…-» + la nuestra) y entonces preguntar por la nuestra no la encuentra (pasó en producción el
+        2026-11-30: cobrado en Tilopay y el pedido sin confirmar). Se piden los movimientos de la cuenta de esos días y
+        se evalúan igual que ``consult``: solo cuentan las filas de ESTA orden (``api_tilopay.es_nuestra_orden``), con
+        el monto, la moneda y el entorno exactos. Devuelve lo evaluado si Tilopay tiene alguna fila de esta orden;
+        ``None`` si tampoco ahí aparece, si la respuesta no tiene la forma esperada o si la pregunta falla (queda lo que
+        dijo ``consult``; nunca se deduce «pagado» de un error)."""
+        self.ensure_one()
+        try:
+            cuerpo = cliente.movimientos_recientes(ahora)
+        except api_tilopay.ErrorTilopay as error:
+            if error.tipo == 'ocupado':
+                raise                   # otra petición los está bajando: esta pregunta queda para después
+            _logger.warning('Tilopay: no se pudieron pedir los movimientos para %s: %s', self.reference, error)
+            return None
+        datos = api_tilopay.evaluar_consulta(cuerpo, self.dcasa_tilopay_orden, monto, self.currency_id.name, entorno)
+        if datos['veredicto'] not in api_tilopay.VEREDICTOS_DE_LOS_MOVIMIENTOS:
+            # «Sin registro», una lista con otra forma (la documentación no dice si pagina) o un rechazo o pendiente
+            # de una lista sin comprobar: no cuenta. Si contara, un carrito abandonado quedaría «inválido», con nota y
+            # sin vencer, o un pago aprobado en un segundo intento se leería como rechazado.
+            return None
+        _logger.info('Tilopay: la transacción %s apareció en los movimientos de la cuenta (%s).', self.reference,
+                     datos['veredicto'])
+        return datos
 
     def _dcasa_tilopay_marcar_senal(self, ahora):
         """Anota que llegó un retorno o un aviso de esta orden (a lo más una vez por minuto). La fila ya está bloqueada
@@ -503,6 +548,25 @@ class PaymentTransaction(models.Model):
         return api_tilopay.DatosVerificados(
             veredicto=api_tilopay.TOTAL_PEDIDO, orden=datos['orden'], entorno_visto=datos.get('entorno_visto'),
             detalle=detalle)
+
+    def _post_process(self):
+        """Override de ``payment``: el cierre de Odoo (confirmar el pedido, el cobro, la factura, los correos) lo hace
+        UNO solo a la vez. Al confirmar un pago se despierta la tarea que lo cierra (``_dcasa_tilopay_adelantar_el_
+        cierre``) y, a la vez, la página «Estado del pago» del cliente intenta cerrarlo: si los dos chocaban, uno de
+        ellos fallaba con un error que no era de base de datos y el cliente veía «¡Vaya! RPC_ERROR» (producción,
+        2026-12-01). Ahora quien llega segundo encuentra la fila ocupada (o ya cambiada) y Odoo lo toma como «inténtalo
+        después»: la página sigue esperando y la tarea lo deja para su próxima vuelta."""
+        self._dcasa_bloquear_para_cerrar()
+        return super()._post_process()
+
+    def _dcasa_bloquear_para_cerrar(self):
+        """Toma la fila de cada transacción sin esperar. Si otro proceso la tiene (o la cambió después de que esta
+        petición empezó), PostgreSQL lanza un error operativo (``LockNotAvailable`` o ``SerializationFailure``), que
+        ``poll_status`` convierte en «retry» y la tarea de Odoo deshace para intentarlo en su próxima vuelta."""
+        ids = tuple(tx_id for tx_id in self.ids if tx_id)
+        if ids:
+            self.flush_recordset()
+            self.env.cr.execute('SELECT id FROM payment_transaction WHERE id IN %s FOR UPDATE NOWAIT', [ids])
 
     def _check_amount_and_confirm_order(self):
         """Override de ``sale``: la última puerta antes de confirmar un pedido pagado con Tilopay. Aunque la consulta
@@ -631,11 +695,19 @@ class PaymentTransaction(models.Model):
 
     @api.model
     def _dcasa_tilopay_buscar(self, orden):
-        """La transacción de Tilopay con esa orden (la nuestra), o vacío. Igualdad exacta, sin armar SQL con texto."""
+        """La transacción de Tilopay con esa orden (la nuestra), o vacío. Igualdad exacta, sin armar SQL con texto. Si
+        la orden llega con el prefijo de la cuenta de Tilopay delante («PFC…-S02065-…»), se busca también sin él (otra
+        vez por igualdad exacta)."""
         orden = api_tilopay.orden_valida(orden)
         if not orden:
             return self.browse()
-        return self.sudo().search([('dcasa_tilopay_orden', '=', orden), ('provider_id.code', '=', CODIGO)], limit=1)
+        Tx = self.sudo()
+        for candidata in (orden, api_tilopay.orden_sin_prefijo(orden)):
+            if candidata:
+                tx = Tx.search([('dcasa_tilopay_orden', '=', candidata), ('provider_id.code', '=', CODIGO)], limit=1)
+                if tx:
+                    return tx
+        return Tx.browse()
 
     # ------------------------------------------------------------------ la tarea programada
 

@@ -80,12 +80,13 @@ class DcasaVendCanje(models.Model):
 
     @api.model
     def _horas_del_codigo(self, canje_reglas):
-        """Cuánto dura el código de un premio de vendedor. Ninguna cifra fuera de puntos.json: sin ella (PENDIENTE)
-        no se inventa una y no se canjea."""
+        """Cuánto dura el código: sale de las reglas (puntos.json y los ajustes de Gerencia). Sin la cifra no se
+        inventa una (antes había un 72 escrito aquí): el canje de vendedores queda apagado hasta que esté."""
         horas = canje_reglas.get('vigenciaDelCodigoHoras')
-        if not horas or horas <= 0:
-            raise UserError(self.env._('Los premios de vendedores todavía no se pueden pedir: falta definir cuántas '
-                                       'horas dura el código.'))
+        if not isinstance(horas, (int, float)) or isinstance(horas, bool) or horas <= 0:
+            raise UserError(self.env._(
+                'El canje de vendedores todavía no está configurado (falta cuánto dura el código). Escríbenos por '
+                'WhatsApp y lo revisamos.'))
         return horas
 
     @api.model
@@ -108,6 +109,7 @@ class DcasaVendCanje(models.Model):
                 'y no se pierden: escríbenos por WhatsApp y te avisamos cuando se abra.'))
         if not premio.para_vendedores or not premio._disponible():
             raise UserError(self.env._('Ese premio se agotó o no está disponible para vendedores. Elige otro.'))
+        horas = self._horas_del_codigo(canje_reglas)
         minimo = canje_reglas.get('puntosMinimosParaCanjear')
         if minimo is not None and premio.puntos < minimo:
             raise UserError(self.env._('El canje mínimo es de %s puntos.', R.como_puntos(minimo)))

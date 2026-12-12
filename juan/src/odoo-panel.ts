@@ -1,10 +1,12 @@
 // El panel de Odoo (la pantalla «Conversaciones» y sus hermanas) llama a estas rutas del Worker con
 // `Authorization: Bearer <JUAN_WORKER_TOKEN>`; rutas.ts ya comprobó el token antes de llegar aquí.
 //
-//   POST /odoo/sugerir     → un borrador de respuesta para la vendedora (odoo-panel-sugerir.ts)
+//   POST /odoo/sugerir     → un borrador de respuesta para la vendedora (odoo-panel-sugerir.ts); con `versiones: true`, tres (suave, medio, directo)
+//   POST /odoo/revisar     → la guardia de salida sobre un texto que escribió una persona o un agente, sin IA (odoo-panel-revisar.ts)
 //   POST /odoo/resumir     → el resumen de una conversación larga para la vendedora (odoo-panel-resumir.ts)
 //   POST /odoo/embeber     → la huella de significado de unos textos, para la búsqueda en el conocimiento (odoo-panel-embeber.ts)
 //   POST /odoo/buscar-foto → «Busca con una foto» de la tienda: solo el registro cerrado de la foto (odoo-panel-buscar-foto.ts)
+//   POST /odoo/cuarto      → «Previsualiza tu cuarto» de la tienda: la cama puesta en la foto del cuarto (odoo-panel-cuarto.ts)
 //   POST /odoo/voz         → una nota de voz de Brian del panel: el audio entra, solo sale el texto (odoo-panel-voz.ts)
 //   GET  /odoo/costos      → gasto de IA del mes por modelo (odoo-panel-costos.ts)
 //   GET  /odoo/qr          → el QR para vincular WhatsApp (odoo-panel-conexiones.ts)
@@ -15,8 +17,10 @@ import type { Env } from "./env";
 import { manejarBuscarFoto } from "./odoo-panel-buscar-foto";
 import { manejarConexiones } from "./odoo-panel-conexiones";
 import { manejarCostos } from "./odoo-panel-costos";
+import { manejarCuarto } from "./odoo-panel-cuarto";
 import { manejarEmbeber } from "./odoo-panel-embeber";
 import { manejarResumir } from "./odoo-panel-resumir";
+import { manejarRevisar } from "./odoo-panel-revisar";
 import { manejarSugerir } from "./odoo-panel-sugerir";
 import { manejarVozPanel } from "./odoo-panel-voz";
 import type { DepsRutas } from "./rutas";
@@ -26,12 +30,16 @@ export async function rutasDelPanel(ruta: string, req: Request, env: Env, d: Dep
   switch (ruta) {
     case "/odoo/sugerir":
       return manejarSugerir(req, env, d);
+    case "/odoo/revisar":
+      return manejarRevisar(req, env, d);
     case "/odoo/resumir":
       return manejarResumir(req, env, d);
     case "/odoo/embeber":
       return manejarEmbeber(req, env, d);
     case "/odoo/buscar-foto":
       return manejarBuscarFoto(req, env, d);
+    case "/odoo/cuarto":
+      return manejarCuarto(req, env);
     case "/odoo/voz":
       return manejarVozPanel(req, env, d);
     case "/odoo/costos":

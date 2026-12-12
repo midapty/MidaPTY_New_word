@@ -54,7 +54,7 @@ flowchart LR
     R2[("R2 dcasa-respaldos<br/>pgbackrest/ · pg_dump/ · adjuntos/")]
     JUAN["Worker dcasa-juan (juan/)<br/>DO Conversacion · DO Global"]
     WAI["Workers AI"]
-    PUENTE["Worker dcasa-puente-wa<br/>DO PuenteWa + Container Baileys<br/>(nunca desplegado)"]
+    PUENTE["Worker tommalo-puente-wa<br/>DO PuenteWa + Container Baileys<br/>(nunca desplegado)"]
   end
 
   IA["Proveedores de IA<br/>(Anthropic, OpenAI, Meta…)"]
@@ -101,7 +101,7 @@ dentro de Odoo.
 |---|---|---|---|---|
 | `dcasa` · `dcasa-staging` | `edge/` | `src/index.ts` | Punto de entrada público: cabeceras de seguridad, rutas bloqueadas, frena bots y limita intentos (`bots.ts`), puerta del equipo (`puerta.ts`), página «estamos abriendo» (`arranque.ts`), caché de páginas anónimas (`tienda/`), respaldo a mano y crons. La lógica probada está en `src/routing.ts` y `src/handler.ts`, sin dependencias de Cloudflare. | Sí, los dos |
 | `dcasa-juan` · `dcasa-juan-staging` | `juan/` | `src/index.ts` | Juan: junta ráfagas de mensajes, corre el bucle de IA con herramientas de Odoo, contesta y hace seguimiento. `workers_dev: true` (Odoo lo llama por esa dirección). | Sí, los dos |
-| `dcasa-puente-wa` · `dcasa-puente-wa-staging` | `puente-wa/` | `src/worker.ts` | Mantiene la sesión de WhatsApp por QR (Baileys) las 24 horas. Aparte de Juan a propósito: si el puente falla, Juan sigue por los demás canales. | **No** (nunca se desplegó: WhatsApp va por la API oficial) |
+| `tommalo-puente-wa` · `tommalo-puente-wa-staging` | `puente-wa/` | `src/worker.ts` | Mantiene la sesión de WhatsApp por QR (Baileys) las 24 horas. Aparte de Juan a propósito: si el puente falla, Juan sigue por los demás canales. | **No** (nunca se desplegó: WhatsApp va por la API oficial) |
 
 `compatibility_date` `2026-09-01` en los tres; `nodejs_compat` en `juan/` y `puente-wa/`; `observability` encendida.
 Wrangler fijado por los `package-lock.json` (2026-11-06: 4.143.0 en `edge/` y `puente-wa/`, 4.149.0 en `juan/`).
@@ -118,7 +118,7 @@ Wrangler fijado por los `package-lock.json` (2026-11-06: 4.143.0 en `edge/` y `p
 | `dcasa` | `7 * * * *` | Si el contenedor está apagado y el entorno es 24/7, lo enciende; si está encendido no hace nada. |
 | `dcasa` | `17 8 * * *` (03:17 Panamá) | Respaldo lógico diario dentro del contenedor (`/usr/local/bin/dcasa-respaldo`). No enciende a Odoo si está apagado. |
 | `dcasa-juan` | `23 * * * *` | ¿Sigue conectado el puente? ¿Se llegó al tope de IA? Avisa por Telegram si hay chat configurado. |
-| `dcasa-puente-wa` | `* * * * *` | Supervisor fuera del Durable Object: reanuda la vigilancia de la conexión de WhatsApp. |
+| `tommalo-puente-wa` | `* * * * *` | Supervisor fuera del Durable Object: reanuda la vigilancia de la conexión de WhatsApp. |
 
 Los dos de `dcasa` tienen que coincidir con `CRON_HORARIO` y `CRON_RESPALDO` de `edge/src/handler.ts` (hay prueba).
 
@@ -133,19 +133,19 @@ Los dos de `dcasa` tienen que coincidir con `CRON_HORARIO` y `CRON_RESPALDO` de 
 | `dcasa-juan` | `AI` | Workers AI | notas de voz, lectura de imágenes y, si Gerencia lo enciende, búsqueda por significado |
 | `dcasa-juan` | `DCASA` | Service binding | Worker `dcasa` (staging: `dcasa-staging`), *entrypoint* `JuanEntrada` |
 | `dcasa-juan` | `PUENTE` | Service binding | **comentado** (`juan/wrangler.jsonc` líneas 33 y 75): se descomenta cuando el puente exista |
-| `dcasa-puente-wa` | `WA` | Durable Object | clase `PuenteWa` |
-| `dcasa-puente-wa` | `JUAN` | Service binding | Worker `dcasa-juan` (staging: `dcasa-juan-staging`) |
-| `dcasa-puente-wa` | `COPIAS` | R2 | **comentado** (copia diaria opcional de la sesión, `COPIA_R2 = off`) |
+| `tommalo-puente-wa` | `WA` | Durable Object | clase `PuenteWa` |
+| `tommalo-puente-wa` | `JUAN` | Service binding | Worker `dcasa-juan` (staging: `dcasa-juan-staging`) |
+| `tommalo-puente-wa` | `COPIAS` | R2 | **comentado** (copia diaria opcional de la sesión, `COPIA_R2 = off`) |
 
 Worker a Worker **siempre por service binding**: Cloudflare rechaza la URL pública entre Workers de la misma cuenta
 (error 1042) y no despliega un Worker que declara un binding a otro que todavía no existe. Orden obligado: `dcasa` →
-`dcasa-juan` → `dcasa-puente-wa`.
+`dcasa-juan` → `tommalo-puente-wa`.
 
 ### 2.2 Containers
 
 | App | Clase | Imagen | Tamaño | Instancias | Región | Política |
 |---|---|---|---|---|---|---|
-| Odoo, producción | `OdooContainer` | `docker/Dockerfile`; al desplegar, la imagen ya probada del registro de Cloudflare (`dcasa-odoo:<SHA>`) | `standard-1` (½ vCPU, 4 GiB) | 1 | `ENAM` | `default` |
+| Odoo, producción | `OdooContainer` | `docker/Dockerfile`; al desplegar, la imagen ya probada del registro de Cloudflare (`dcasa-odoo:<SHA>`) | a la medida: 1 vCPU, 4 GiB, 8 GB (desde 2026-12-08; antes `standard-1`, ½ vCPU) | 1 | `ENAM` | `default` |
 | Odoo, staging | `OdooContainer` | ídem | `basic` | 1 | `ENAM` | `default` |
 | Puente (los dos entornos) | `PuenteWa` | `puente-wa/contenedor/Dockerfile` (wrangler la construye al desplegar) | `lite` | 1 | — | `default` |
 
@@ -163,7 +163,7 @@ Worker a Worker **siempre por service binding**: Cloudflare rechaza la URL públ
 | `dcasa` | `OdooContainer` | una sola, nombre `odoo-main` | SQLite del DO (migración `v1`) usado como llave-valor: `ultimoRearranque`, `ultimaAlerta`. No guarda datos del negocio. |
 | `dcasa-juan` | `Conversacion` | una por conversación, nombre `<canal>:<id_externo>` | SQLite propio: memoria de trabajo de esa conversación (§3.1). |
 | `dcasa-juan` | `Global` | una sola, nombre `juan` | SQLite propio: gasto de IA y salud (§3.2). |
-| `dcasa-puente-wa` | `PuenteWa` | una sola, nombre `unico` | SQLite propio: la sesión de WhatsApp **cifrada** y los topes de envío (§3.3); además `epoca`, `huellaToken` y `diario` como llave-valor. |
+| `tommalo-puente-wa` | `PuenteWa` | una sola, nombre `unico` | SQLite propio: la sesión de WhatsApp **cifrada** y los topes de envío (§3.3); además `epoca`, `huellaToken` y `diario` como llave-valor. |
 
 ### 2.4 KV namespaces
 

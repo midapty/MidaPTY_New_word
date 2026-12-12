@@ -103,7 +103,7 @@ class TestRv2TotalCambiaDespues(BaseRevision):
         reinicia con tx pending/authorized/done). Otra pestaña sube la cantidad: el pedido pasa de 107 a 535. El cliente
         paga los 107 de la página. ``evaluar_consulta`` compara con ``tx.amount`` (107, correcto), pero NADIE
         compara con el total ACTUAL del pedido, y como la empresa no exige pago en línea (``require_payment`` = False,
-        ``portal_confirmation_pay`` no se enciende en ningún módulo de D'CASA) Odoo confirma el pedido con CUALQUIER
+        ``portal_confirmation_pay`` no se enciende en ningún módulo de la tienda) Odoo confirma el pedido con CUALQUIER
         transacción hecha: ``_get_prepayment_required_amount()`` es 0."""
         pedido = self.pedido()
         total_al_abrir = pedido.amount_total

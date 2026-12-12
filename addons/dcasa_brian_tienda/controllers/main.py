@@ -82,8 +82,10 @@ def limpiar_cache_vitrina():
 # de la categoría de la portada (clave → palabra). Vacío: se usa el nombre (Belleza, Hogar, Salud, Otros).
 NOMBRE_SUGERENCIA = {}
 # Lo que la página necesita de cada producto para pintar su tarjeta (lo mismo que valida `productoValido` en el JS).
-CAMPOS_TARJETA = ('producto_id', 'plantilla_id', 'nombre', 'precio_texto', 'disponibilidad', 'imagen', 'ruta',
-                  'agregable')
+# Durante una campaña, ``precio_normal_texto`` (tachado) y ``campana`` (la etiqueta corta); ``precio_texto`` es el de la
+# tarjeta, sin la nota de la campaña que lleva para Juan («… (precio de X; el normal es $Y)»: no cabía, 2026-12-10).
+CAMPOS_TARJETA = ('producto_id', 'plantilla_id', 'nombre', 'precio_texto', 'precio_normal_texto', 'campana',
+                  'disponibilidad', 'imagen', 'ruta', 'agregable')
 # La política de privacidad cambia con este módulo (views/templates.xml, «Brian, el chat de la tienda»): su fecha.
 FECHA_PRIVACIDAD = '16 de noviembre de 2026'   # el chat se llama Andrés y entiende notas de voz (el audio no se guarda)
 MESES = ('enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre',
@@ -286,7 +288,35 @@ class DcasaBrianTiendaAPI(http.Controller):
         en_carrito = set(orden.website_order_line.product_id.product_tmpl_id.ids) if orden else set()
         fichas = [ficha for ficha in self._fichas_de_la_vitrina() if ficha['plantilla_id'] not in en_carrito]
         fichas.sort(key=lambda ficha: ficha.get('disponibilidad') == 'agotado')   # estable: el orden de la portada
-        return [{clave: ficha.get(clave) for clave in CAMPOS_TARJETA} for ficha in fichas[:6]]
+        return [self._tarjeta(ficha) for ficha in fichas[:6]]
+
+    @staticmethod
+    def _tarjeta(ficha):
+        """La tarjeta de una ficha de ``_j_ficha_corta``: el precio de la tarjeta (sin la nota de la campaña) y, en
+        campaña, el normal y el nombre de la campaña aparte."""
+        tarjeta = {clave: ficha.get(clave) for clave in CAMPOS_TARJETA}
+        tarjeta['precio_texto'] = ficha.get('precio_tarjeta_texto') or ficha.get('precio_texto')
+        return tarjeta
+
+    def _fichas_de_la_vitrina(self):
+        """Las fichas de lo más buscado de la portada (hasta 12), iguales para todos los visitantes con el mismo sitio,
+        idioma, tarifa y posición fiscal: se guardan ``SEGUNDOS_CACHE_VITRINA``. Lo que depende de la persona (su
+        carrito) NO está aquí: lo aplica ``_sugeridos`` sobre una lista nueva."""
+        sitio = request.website
+        tarifa = getattr(request, 'pricelist', None)
+        posicion = getattr(request, 'fiscal_position', None)
+        clave = (request.env.cr.dbname, sitio.id, request.lang.code, tarifa.id if tarifa else None,
+                 posicion.id if posicion else None)
+        ahora = time.monotonic()
+        guardado = _CACHE_VITRINA.get(clave)
+        if guardado and guardado[0] > ahora:
+            return guardado[1]
+        herramientas = request.env['brian.herramientas'].sudo()
+        fichas = tuple(herramientas._j_ficha_corta(item['producto'], '') for item in sitio._dcasa_productos(limit=12))
+        if len(_CACHE_VITRINA) >= MAX_CLAVES_CACHE_VITRINA:
+            _CACHE_VITRINA.clear()
+        _CACHE_VITRINA[clave] = (ahora + SEGUNDOS_CACHE_VITRINA, fichas)
+        return fichas
 
     def _fichas_de_la_vitrina(self):
         """Las fichas de lo más buscado de la portada (hasta 12), iguales para todos los visitantes con el mismo sitio,

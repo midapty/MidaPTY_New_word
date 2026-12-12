@@ -1,3 +1,4 @@
+import json
 import re
 
 from odoo import models
@@ -28,8 +29,10 @@ class Website(models.Model):
         pública de Turnstile si el sitio lo tiene. Nada de la sesión."""
         self.ensure_one()
         numero = self._dcasa_whatsapp_numero()
+        horario = self.env['dcasa.juan.ajustes'].sudo().obtener().horario()
         return {
             'whatsapp': numero if RE_NUMERO.match(numero) else '',
             'marca': (self.company_id.name or self.name or '').strip(),
+            'horario': json.dumps(horario.como_json(), separators=(',', ':')),
             'turnstile': self.env['dcasa.brian.tienda'].sudo()._turnstile_clave_publica(),
         }

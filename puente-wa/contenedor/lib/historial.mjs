@@ -5,7 +5,8 @@
 // a veces de varios MB). Baileys, por defecto, los baja y descomprime TODOS menos el «FULL».
 // El puente no los usa para nada —no contesta historial— y en un contenedor `lite` (1/16 de
 // procesador, 256 MiB) bajar y descomprimir historial es justo el trabajo que no se puede
-// permitir mientras hay mensajes de clientas esperando. Lección de la caída del CRM de origen (24-nov-2026): la reconexión tiene que ser LIVIANA.
+// permitir mientras hay mensajes de clientes esperando. Lección de la caída de otra instalación
+// de este puente (24-nov-2026): la reconexión tiene que ser LIVIANA.
 //
 // No se apaga todo: Baileys 7 advierte (y con razón) que sin ningún historial se queda sin
 // los mapas iniciales de LID, y eso trae errores de sesión. Se conserva lo chico y necesario.

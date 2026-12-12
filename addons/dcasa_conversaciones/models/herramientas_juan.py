@@ -26,6 +26,9 @@ filtros (publicados) y en lo que se devuelve (lista blanca de campos), no en los
 import logging
 import re
 from collections import Counter
+from datetime import timedelta
+
+from markupsafe import Markup
 
 from odoo import api, fields, models
 from odoo.addons.dcasa_base.models.codigo_publico import normalizar_codigo_publico
@@ -41,6 +44,7 @@ from . import horario as H
 from . import publico as P
 from .ajustes import CANALES_CON_CELULAR
 from .brian_juan import GRUPO_JUAN
+from .mensaje import CLAVE_SISTEMA as CLAVE_MENSAJE_SISTEMA
 from .reglas_clientes import redactar
 from .tienda import datos_tienda, url_base, website_publico
 
@@ -48,6 +52,16 @@ _logger = logging.getLogger(__name__)
 
 PREFIJO = 'juan_'
 GRUPOS = (GRUPO_JUAN,)
+# El PIN de Socios que un cliente escribe en el chat: la misma marca y los mismos largos que tapa el Worker
+# (juan/src/dcasa/sensibles.ts). Se busca en lo que escribió en las últimas horas, no en todo el historial.
+MARCA_PIN_RETIRADO = '[PIN retirado]'
+PIN_MINIMO, PIN_MAXIMO = 4, 8
+HORAS_PIN_RECIENTE = 24
+MENSAJES_CON_PIN = 20
+# Cuántos mensajes recientes se revisan buscando el PIN: con espacios o guiones entre las cifras ya no sirve un «like».
+MENSAJES_REVISADOS_PIN = 100
+# Lo que se pone entre las cifras de un PIN al escribirlo: espacio, guion o punto («482 915», «482-915»).
+SEPARADOR_DE_PIN = r'[ \u00a0.\-\u2010-\u2015]?'
 MAX_TEXTO = 1000
 MAX_VARIANTES = 10
 MAX_CONOCIMIENTO = 2000
@@ -206,6 +220,23 @@ class BrianHerramientasJuan(models.AbstractModel):
         return plantilla._dcasa_disponibilidad(variante)
 
     @api.model
+    def _j_unidades_reales(self, plantilla, variante=None):
+        """PUNTO DE EXTENSIÓN: las unidades libres de verdad (un entero) que Juan puede decir como «quedan 2», o
+        ``None`` (siempre, de fábrica: a un cliente nunca se le da el número). Solo el módulo de la Zona de Ataque lo
+        sobrescribe, y solo para la conversación de un cliente de la Zona (modo Zona, ``urgencia_solo_con_stock``):
+        ahí el número viaja en la llave ``unidades_reales`` de la herramienta, que es lo único que el Worker deja decir
+        como urgencia."""
+        return None
+
+    @api.model
+    def _j_con_unidades_reales(self, fila, plantilla, variante=None):
+        """Agrega ``unidades_reales`` a ``fila`` solo si ``_j_unidades_reales`` da un número. Devuelve ``fila``."""
+        unidades = self._j_unidades_reales(plantilla, variante)
+        if unidades is not None:
+            fila['unidades_reales'] = unidades
+        return fila
+
+    @api.model
     def _j_mas_itbms(self, plantilla):
         website = self._j_website()
         if website:
@@ -215,6 +246,9 @@ class BrianHerramientasJuan(models.AbstractModel):
     @api.model
     def _j_combo(self, plantilla):
         # También con precio de campaña: el combo es una promoción permanente y no se toca (la dueña, 2026-11-16).
+        # Con combo de la campaña (``combo_de_campana``) ese es el que vale: el texto del catálogo no se dice.
+        if plantilla.sudo()._dcasa_oferta_de_combo_vigente(self._j_website()):
+            return None
         texto = (plantilla.dcasa_combo or '').strip()
         if not texto:
             return None
@@ -236,6 +270,62 @@ class BrianHerramientasJuan(models.AbstractModel):
             'precio_par': precio,
             'precio_par_texto': P.precio_texto(precio, mas_itbms),
             'nota': variante._dcasa_par_nota() + ' En el carrito y en la cotización ya sale así.',
+        }
+
+    @api.model
+    def _j_combo_de_campana(self, plantilla):
+        """El combo de la campaña de esta cama si rige ahora (dcasa_catalogo, la lista de productos de la campaña): el
+        total cama + colchón del anuncio y los colchones que entran. Juan lo dice tal cual; para cotizarlo manda la
+        cama y el colchón a ``cotizar`` y el sistema pone solo el precio del combo. ``None`` si no hay."""
+        website = self._j_website()
+        oferta = plantilla.sudo()._dcasa_oferta_de_combo_vigente(website)
+        if not oferta:
+            return None
+        # Solo lo que el carrito y la cotización cobrarían: una variante cuyo precio de campaña llega al total del combo
+        # (un color que cuesta más) no lo lleva (revisión del combo en la web, 2026-12-10).
+        variantes = plantilla.sudo().product_variant_ids
+        con_combo, en_combo = variantes.browse(), oferta['colchones'].browse()
+        if website:
+            carrito = self.env['product.product']._dcasa_combo_web_carrito(website)
+            for variante in variantes:
+                aplican = variante._dcasa_combo_colchones_que_aplican(carrito)
+                if aplican:
+                    con_combo |= variante
+                    en_combo |= aplican
+            if not con_combo:
+                return None
+        else:
+            con_combo, en_combo = variantes, oferta['colchones']
+        publicadas = self._j_plantillas_publicadas()
+        colchones = []
+        for colchon in oferta['colchones'] & en_combo:
+            de_colchon = colchon.product_tmpl_id
+            colchones.append({
+                'nombre': colchon._dcasa_nombre_cliente(),
+                'codigo': de_colchon.dcasa_codigo_publico or '',
+                'producto_id': colchon.id,
+                'disponibilidad': self._j_existencias(de_colchon, colchon),
+                # Solo lo publicado en la tienda se cotiza (``cotizar``); lo demás, con una vendedora.
+                'cotizable': de_colchon in publicadas,
+            })
+        campana = website._dcasa_campana_nombre() if website else ''
+        solo = {}
+        if con_combo != variantes:
+            solo = {'variantes': [{'producto_id': variante.id, 'nombre': variante._dcasa_nombre_cliente()}
+                                  for variante in con_combo]}
+        return {
+            # El mismo nombre que dicen la ficha y el carrito de la tienda («Combo de la campaña»).
+            'nombre': website._dcasa_campana_combo_nombre() if campana else 'Combo de la oferta',
+            'colchones': colchones,
+            'precio': round(oferta['precio'], 2),
+            'precio_texto': P.precio_texto(oferta['precio'], self._j_mas_itbms(plantilla)),
+            'precio_con_itbms_texto': f"${oferta['con_itbms']:,.2f}",
+            'nota': 'Precio de la cama + UN colchón de la lista, mientras dure la oferta (no digas fecha de fin). '
+                    'Para cotizarlo, cotiza la cama y el colchón con sus códigos: el sistema pone solo el precio del '
+                    'combo. Si el colchón no es cotizable o no está disponible, pasa la conversación a una vendedora.'
+                    + (' Solo con las variantes de la cama de «variantes»: con las demás no aplica y cada pieza va '
+                       'a su precio.' if solo else ''),
+            **solo,
         }
 
     @api.model
@@ -279,10 +369,11 @@ class BrianHerramientasJuan(models.AbstractModel):
         mas_itbms = self._j_mas_itbms(plantilla)
         foto = self._j_foto(plantilla, base)
         precio, normal, campana = self._j_precio(plantilla)
-        precio_texto = P.precio_texto(precio, mas_itbms)
+        precio_corto = P.precio_texto(precio, mas_itbms)
+        precio_texto = precio_corto
         if campana:
             precio_texto += f' (precio de {campana}; el normal es {P.precio_texto(normal, False)})'
-        return {
+        ficha = self._j_con_unidades_reales({
             'nombre': plantilla._dcasa_nombre_cliente(),   # formato título, como lo lee el cliente (F5)
             # El código público (DC-K7M4PX) es el único que ve el cliente: la referencia del proveedor no sale.
             'codigo': plantilla.dcasa_codigo_publico or '',
@@ -295,6 +386,7 @@ class BrianHerramientasJuan(models.AbstractModel):
             # La promoción «2 por…» de un producto de una sola presentación; con tallas, va en cada variante.
             'promocion': self._j_promocion(plantilla.product_variant_id, mas_itbms)
             if plantilla.product_variant_count == 1 else None,
+            'combo_de_campana': self._j_combo_de_campana(plantilla),
             'categorias': plantilla.public_categ_ids.mapped('name'),
             'url': f'{base}{plantilla.website_url}' if plantilla.website_url else None,
             'foto': foto,
@@ -305,7 +397,14 @@ class BrianHerramientasJuan(models.AbstractModel):
             'imagen': f'/web/image/product.template/{plantilla.id}/image_512' if foto else None,
             'ruta': plantilla.website_url or None,
             'agregable': self._j_agregable(plantilla),
-        }
+        }, plantilla)
+        if campana:
+            # Para la tarjeta de Andrés (2026-12-10): ``precio_texto`` sigue con su nota para Juan y Andrés, pero en la
+            # tarjeta no cabe («$99.99 + ITBMS (precio de Oferta de Reye»): la tarjeta pinta el precio solo, el normal
+            # tachado y el nombre de la campaña, cada uno en su llave. Mismas cifras, ninguna nueva.
+            ficha.update({'precio_tarjeta_texto': precio_corto, 'precio_normal_texto': P.precio_texto(normal, False),
+                          'campana': campana})
+        return ficha
 
     @api.model
     def _j_candidatos(self, plantillas):
@@ -345,25 +444,102 @@ class BrianHerramientasJuan(models.AbstractModel):
     # Catálogo (vista pública)
     # ------------------------------------------------------------------
 
+    @api.model
+    def _j_precio_pedido(self, precio):
+        """El parámetro ``precio`` de buscar_productos: None si no vino; si no, dólares, un número mayor que cero."""
+        if precio is None or precio == '':
+            return None
+        if isinstance(precio, str):
+            precio = P.precio_en_texto(precio)[0]
+        if isinstance(precio, bool) or not isinstance(precio, (int, float)) or precio <= 0:
+            raise BrianError('El precio va en dólares y como número, p. ej. 79 o 74.99.')
+        return round(float(precio), 2)
+
+    @api.model
+    def _j_precio_de_la_consulta(self, consulta, precio):
+        """``(precio, palabras)`` para buscar por precio, o ``(None, …)``: el precio que dice el cliente es el del
+        parámetro o uno con «$» en la consulta; ``palabras``, lo demás de la consulta («cama full»). Un número suelto
+        («la de 79») no cuenta aquí: solo se lee como precio si por palabras no sale nada, porque puede ser un modelo
+        («6220»)."""
+        pedido = self._j_precio_pedido(precio)
+        if pedido is None:
+            return P.precio_en_texto(consulta, solo_con_signo=True)
+        # Si la consulta repite el precio («la de 79», precio=79) se quita; otro número («cama 6220») se queda.
+        numero, resto = P.precio_en_texto(consulta)
+        return pedido, resto if numero is not None and P.mismo_precio(pedido, numero) else P.sin_relleno_de_precio(
+            consulta)
+
+    @api.model
+    def _j_resultado(self, plantillas, limite, nota):
+        """La respuesta de buscar_productos con productos: cuántos hay, cuántos se muestran, sus fichas y la nota."""
+        tope = P.limite_seguro(limite)
+        base = self._j_base_url()
+        return {
+            'encontrados': len(plantillas),
+            'mostrados': min(len(plantillas), tope),
+            'productos': [self._j_ficha_corta(p, base) for p in plantillas[:tope]],
+            'nota': nota,
+        }
+
+    @api.model
+    def _j_buscar_por_precio(self, precio, palabras, candidatos, candidatos_sin_publicar, ids_de_la_categoria,
+                             limite):
+        """Los productos publicados (de la categoría, si la hay) que cuestan ``precio``, a ``P.MARGEN_DE_PRECIO`` o
+        menos: el precio de ahora (el de campaña, si rige) o el normal; el más cercano primero. ``palabras`` («cama
+        full») acota; las que no salen en ningún producto («tienes», «busco») no cuentan. Lo no publicado no se busca
+        por precio: su precio no está revisado para clientes."""
+        todos = candidatos + candidatos_sin_publicar
+        acotan = ' '.join(p for p in palabras.split() if any(P.puntuar(p, n, c, e) for _pl, n, c, e in todos))
+        if acotan:
+            plantillas = self._j_puntuados(acotan, candidatos)
+        else:
+            plantillas = [fila[0] for fila in candidatos]
+        cercanos = []
+        for orden, plantilla in enumerate(plantillas):
+            if plantilla.id not in ids_de_la_categoria:
+                continue
+            ahora, normal, _campana = self._j_precio(plantilla)
+            if P.mismo_precio(precio, ahora, normal):
+                distancia = min(abs(v - precio) for v in (ahora, normal) if v is not None)
+                cercanos.append((round(distancia, 2), orden, plantilla))
+        cercanos.sort(key=lambda t: t[:2])
+        buscado = f'de {P.precio_texto(precio, False)}' + (f' con «{acotan}»' if acotan else '')
+        if not cercanos:
+            return {'encontrados': 0, 'mostrados': 0, 'productos': [], 'estado': 'busca_de_nuevo',
+                    'nota': f'No hay productos publicados {buscado} (a un dólar o menos). Pídele al cliente el '
+                            f'nombre, el código o una foto del producto y búscalo así. {NO_NIEGUES}'}
+        return self._j_resultado(
+            [t[2] for t in cercanos], limite,
+            f'Buscados por precio: los {buscado}, a un dólar o menos (el precio de ahora o el normal). '
+            f'{AVISO_PRECIOS}')
+
     @herramienta(
         nombre=PREFIJO + 'buscar_productos',
-        descripcion='Busca productos de la tienda por nombre, código, categoría, tamaño o color: precio (+ ITBMS), '
-                    'disponibilidad, medidas, combo, enlace y foto. Sin resultados, sigue el «estado» '
-                    '(hay_sin_publicar, busca_de_nuevo o no_lo_manejamos).',
+        # Menos de 260 letras (contrato para modelos pequeños, dcasa_brian): el detalle del precio va en su parámetro.
+        descripcion='Busca productos de la tienda por nombre, código, categoría, tamaño, color (español o inglés) o '
+                    'precio: precio (+ ITBMS), disponibilidad, medidas, combo, enlace y foto. Sin resultados, sigue '
+                    'el «estado» (hay_sin_publicar, busca_de_nuevo o no_lo_manejamos).',
         parametros={
             'consulta': PARAM_CONSULTA,
             'categoria': {'type': 'string', 'description': 'Opcional: una categoría de la tienda, tal como la nombra '
                                                             'listar_categorias.'},
             'limite': {'type': 'integer', 'description': f'Cuántos como máximo (1 a {P.LIMITE_MAXIMO}). '
                                                          f'Por defecto {P.LIMITE_POR_DEFECTO}.'},
+            'precio': {'type': 'number', 'description': 'Opcional: el precio que dice el cliente («la de 79»), en '
+                                                        'dólares, p. ej. 79 o 74.99. Salen los que cuestan eso, a un '
+                                                        'dólar o menos (el precio de ahora o el normal); lo demás de '
+                                                        'la consulta («cama full») acota.'},
         },
         requeridos=['consulta'], nivel='lectura', categoria='catalogo', grupos=GRUPOS,
         ejemplos=['«¿tienen [producto] en [tamaño o color]?» → consulta=[producto] [tamaño o color]',
-                  '«¿qué tienen de [una categoría]?» → consulta=[lo que busca], categoria=[esa categoría]'],
+                  '«¿qué tienen de [una categoría]?» → consulta=[lo que busca], categoria=[esa categoría]',
+                  '«el de 79» → consulta=[producto], precio=79',
+                  '«¿todavía tienen el de $74.99?» → consulta=el de 74.99, precio=74.99'],
     )
-    def _juan_buscar_productos(self, consulta, categoria=None, limite=P.LIMITE_POR_DEFECTO):
+    def _juan_buscar_productos(self, consulta, categoria=None, limite=P.LIMITE_POR_DEFECTO, precio=None):
         consulta = str(consulta or '').strip()[:200]
-        if not P.palabras(consulta):
+        por_precio, palabras_del_precio = self._j_precio_de_la_consulta(consulta, precio)
+        if por_precio is None and not P.palabras(consulta):
             raise BrianError('Dime qué producto buscas, con las palabras del cliente, o el código de la ficha (DC-…).')
         publicadas = self._j_plantillas_publicadas()
         en_la_categoria = publicadas
@@ -371,25 +547,27 @@ class BrianHerramientasJuan(models.AbstractModel):
             categorias = self._j_categorias_que_coinciden(str(categoria))
             en_la_categoria = publicadas.filtered(lambda p: p.public_categ_ids & categorias)
         candidatos = self._j_candidatos(publicadas)
-        todos = self._j_puntuados(consulta, candidatos)
         ids_de_la_categoria = set(en_la_categoria.ids)
-        encontrados = [p for p in todos if p.id in ids_de_la_categoria]
         # Lo no publicado se busca igual (las mismas palabras, sin categoría: la pregunta es si Tommalo lo trabaja).
         candidatos_sin_publicar = self._j_candidatos(self._j_plantillas_sin_publicar())
+        if por_precio is not None:
+            return self._j_buscar_por_precio(por_precio, palabras_del_precio, candidatos, candidatos_sin_publicar,
+                                             ids_de_la_categoria, limite)
+        todos = self._j_puntuados(consulta, candidatos)
+        encontrados = [p for p in todos if p.id in ids_de_la_categoria]
         sin_publicar = self._j_puntuados(consulta, candidatos_sin_publicar)
         if encontrados:
-            tope = P.limite_seguro(limite)
-            base = self._j_base_url()
-            resultado = {
-                'encontrados': len(encontrados),
-                'mostrados': min(len(encontrados), tope),
-                'productos': [self._j_ficha_corta(p, base) for p in encontrados[:tope]],
-                'nota': AVISO_PRECIOS,
-            }
+            resultado = self._j_resultado(encontrados, limite, AVISO_PRECIOS)
             if sin_publicar:
                 resultado.update(self._j_sin_publicar(f'«{consulta}»', sin_publicar),
                                  nota_sin_publicar=NOTA_TAMBIEN_SIN_PUBLICAR)
             return resultado
+        numero, palabras_del_numero = P.precio_en_texto(consulta)
+        if numero is not None:   # «la de 79»: por palabras no sale nada; ¿hay algo de ese precio?
+            resultado = self._j_buscar_por_precio(numero, palabras_del_numero, candidatos, candidatos_sin_publicar,
+                                                  ids_de_la_categoria, limite)
+            if resultado['encontrados']:
+                return resultado
         vacio = {'encontrados': 0, 'mostrados': 0, 'productos': []}
         if todos:   # publicados sí hay, pero en otra categoría
             return {**vacio, 'estado': 'busca_de_nuevo',
@@ -467,13 +645,13 @@ class BrianHerramientasJuan(models.AbstractModel):
             # Sin código por variante: el código público es del producto y la medida o el color se elige con «opcion».
             # Con campaña rigiendo, cada medida baja lo mismo (la regla de la tarifa): el precio que cobra el carrito.
             rebaja = self._j_rebaja_de_campana(plantilla)
-            ficha['variantes'] = [{
+            ficha['variantes'] = [self._j_con_unidades_reales({
                 'nombre': v._dcasa_nombre_cliente(),
                 'precio': round(v.lst_price + rebaja, 2),
                 'precio_texto': P.precio_texto(v.lst_price + rebaja, mas_itbms),
                 'disponibilidad': self._j_existencias(plantilla, v),
                 **({'promocion': promocion} if (promocion := self._j_promocion(v, mas_itbms)) else {}),
-            } for v in plantilla.sudo().product_variant_ids[:MAX_VARIANTES]]
+            }, plantilla, v) for v in plantilla.sudo().product_variant_ids[:MAX_VARIANTES]]
         ficha['galeria'] = [f'{base}/web/image/product.image/{i.id}/image_1024'
                             for i in plantilla.product_template_image_ids[:MAX_GALERIA]]
         ficha['nota'] = AVISO_PRECIOS
@@ -536,6 +714,8 @@ class BrianHerramientasJuan(models.AbstractModel):
     )
     def _juan_saldo_puntos(self, celular, pin):
         conversacion = self._j_conversacion()
+        # Antes que nada: lo que el cliente escribió como PIN no se queda legible en el historial (acierte o no).
+        self._j_retirar_pin_del_historial(conversacion, pin)
         if not R.programa_disponible(R.cargar_reglas()):
             # Sin las cifras de puntos.json (PENDIENTE) no hay puntos que consultar: ni se pide el PIN.
             return self._j_no_verificado('programa_no_disponible', R.NO_DISPONIBLE)
@@ -576,16 +756,70 @@ class BrianHerramientasJuan(models.AbstractModel):
         if ficha.sudo().dcasa_socio_estado != 'activo':
             return self._j_no_verificado('suspendido', 'Tu cuenta de Socios está en pausa. Una vendedora te ayuda.')
         puntos = ficha.dcasa_saldo
-        return {
+        resultado = {
             'verificado': True,
             'puntos': puntos,
             'puntos_texto': f'{R.como_puntos(puntos)} {"punto" if puntos == 1 else "puntos"}',
             'enlace_para_invitar': f'{self._j_base_url()}/r/{ficha.sudo().dcasa_socio_codigo}',
         }
+        # Lo que puede USAR hoy no siempre es su saldo: los puntos de misiones esperan a su primera compra con puntos
+        # y quien debe puntos no usa ninguno. Solo se dice cuando no coincide, para no prometerle un premio que
+        # todavía no puede pedir (auditoría 2026-12-03).
+        usar = ficha.sudo()._dcasa_saldo_canjeable()
+        if usar != puntos:
+            resultado['puntos_que_puede_usar'] = usar
+            resultado['puntos_que_puede_usar_texto'] = f'{R.como_puntos(usar)} {"punto" if usar == 1 else "puntos"}'
+            resultado['nota'] = (
+                'Tiene saldo negativo: no puede pedir premios hasta reponer esos puntos con sus compras.'
+                if puntos < 0 else
+                'Sus puntos de misiones se pueden usar después de su primera compra que sume puntos. Dile cuántos '
+                'tiene y cuántos puede usar hoy.')
+        return resultado
 
     @api.model
     def _j_no_verificado(self, motivo, mensaje):
         return {'verificado': False, 'motivo': motivo, 'mensaje': mensaje}
+
+    @api.model
+    def _j_retirar_pin_del_historial(self, conversacion, pin):
+        """El PIN que el cliente escribió en el chat no se queda legible en Odoo, donde las vendedoras leen la
+        conversación (auditoría 2026-12-03). El Worker ya tapa «mi pin es 482913» antes de mandar el mensaje; un
+        código suelto («482913») solo se sabe que es un PIN cuando esta herramienta lo usa: aquí se tapa en los
+        mensajes recientes del cliente en ESTA conversación, en lo que otros mensajes citan de ellos y en su copia en
+        la ficha.
+
+        Solo como número entero (nunca dentro de un celular, un monto o un número de pedido) y nunca si es parte del
+        celular de la conversación. Nunca hace fallar la consulta de puntos."""
+        # El modelo puede pasar «482 915» o «482-915»: lo que cuenta son las cifras.
+        codigo = re.sub(r'[ \u00a0.\-\u2010-\u2015]', '', str(pin or ''))
+        if not codigo.isdigit() or not PIN_MINIMO <= len(codigo) <= PIN_MAXIMO:
+            return 0
+        if codigo in R.solo_digitos(conversacion.id_externo or ''):
+            return 0
+        # El PIN como número entero, con o sin separadores entre sus cifras («482915», «482 915», «482-915»); no
+        # dentro de un celular, un monto o un número de pedido.
+        suelto = re.compile(rf'(?<![\w$.,/#-]){SEPARADOR_DE_PIN.join(codigo)}(?![\w/-]|[.,]\d)')
+        tapados = 0
+        try:
+            with self.env.cr.savepoint():
+                Mensaje = self.env['dcasa.mensaje'].sudo().with_context(**{CLAVE_MENSAJE_SISTEMA: True})
+                desde = fields.Datetime.now() - timedelta(hours=HORAS_PIN_RECIENTE)
+                base = [('conversacion_id', '=', conversacion.id), ('ts', '>=', desde)]
+                for mensaje in Mensaje.search(base + [('direccion', '=', 'entrante')], order='ts desc, id desc',
+                                              limit=MENSAJES_REVISADOS_PIN):
+                    if tapados >= MENSAJES_CON_PIN or not suelto.search(mensaje.texto or ''):
+                        continue
+                    mensaje.write({'texto': suelto.sub(MARCA_PIN_RETIRADO, mensaje.texto)})
+                    tapados += 1
+                    copia = mensaje.chatter_id.sudo()
+                    if copia and suelto.search(str(copia.body or '')):
+                        copia.write({'body': Markup(suelto.sub(MARCA_PIN_RETIRADO, str(copia.body)))})
+                for cita in Mensaje.search(base + [('cita_texto', '!=', False)], limit=MENSAJES_REVISADOS_PIN):
+                    if suelto.search(cita.cita_texto or ''):
+                        cita.write({'cita_texto': suelto.sub(MARCA_PIN_RETIRADO, cita.cita_texto)})
+        except Exception:  # noqa: BLE001 — tapar el PIN nunca frena la consulta de puntos
+            _logger.exception('Juan: no se pudo retirar el PIN del historial de la conversación %s.', conversacion.id)
+        return tapados
 
     # ------------------------------------------------------------------
     # La tienda

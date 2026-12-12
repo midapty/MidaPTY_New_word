@@ -14,6 +14,9 @@ Reglas que no se negocian (docs/TILOPAY.md):
   pendiente. Nunca se deduce «pagado» de un error.
 * Lo único que puede decir «pagado» es ``evaluar_consulta``: una fila **aprobada** de ``consult`` con la orden que
   guardamos, el monto y la moneda exactos del pedido y el entorno que esperamos.
+* Algunas cuentas de Tilopay guardan la orden con un **prefijo de la cuenta** delante («PFC…-» + la nuestra: así sale
+  en su panel). Se reconoce con ``es_nuestra_orden`` (un solo prefijo de letras y números, la nuestra entera al final)
+  y, si ``consult`` con la nuestra no la encuentra, se busca en los movimientos de esos días (``consultTransactions``).
 """
 import base64
 import binascii
@@ -26,6 +29,7 @@ import re
 import threading
 import time
 from collections import namedtuple
+from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 from urllib.parse import urlsplit
 
@@ -43,6 +47,7 @@ HOST = 'https://app.tilopay.com'
 RUTA_LOGIN = '/api/v1/login'
 RUTA_PAGO = '/api/v1/processPayment'
 RUTA_CONSULTA = '/api/v1/consult'
+RUTA_MOVIMIENTOS = '/api/v1/consultTransactions'   # los movimientos de la cuenta entre dos fechas (el plan B)
 
 TIEMPO_ESPERA = (5, 10)        # (conectar, leer) en segundos: corto a propósito, la tienda no se cuelga por Tilopay
 # Llamadas a Tilopay a la vez, por proceso. Con ``workers = 0`` (un solo proceso) es el tope de toda la tienda; si algún
@@ -66,6 +71,10 @@ CAPTURA_VALIDA = frozenset({'capture', 'captura', 'captured', 'capturado'})
 RE_ORDEN = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$')
 
 _CLAVES_DE_ORDEN = ('orderNumber', 'order_number', 'ordernumber', 'orden', 'order')
+
+# El prefijo que algunas cuentas de Tilopay le ponen a la orden («PFC000000-» + la nuestra; visto en producción el
+# 2026-11-30): letras y números, sin guion, y un guion que lo separa. Nada más se acepta delante de la nuestra.
+RE_PREFIJO_DE_LA_CUENTA = re.compile(r'[A-Za-z0-9]{1,24}')
 _ENVOLTURAS = ('data', 'response', 'payload', 'transaction')
 
 # Veredictos de ``evaluar_consulta``.
@@ -80,6 +89,11 @@ CAPTURA = 'captura'              # aprobado pero no capturado
 AMBIGUO = 'ambiguo'              # varias aprobadas, o reembolsos/reversos: lo mira una persona
 INVALIDO = 'invalido'            # la respuesta no tiene la forma esperada
 TOTAL_PEDIDO = 'total_pedido'    # aprobado, pero el pedido ya no vale lo que se cobró (lo decide Odoo, no la consulta)
+
+# De los movimientos (el plan B) solo se toma lo que paga o lo que pide que una persona mire. Un «rechazado» o un
+# «pendiente» de ahí no cuenta: esa lista no se ha comprobado con una respuesta real y podría venir recortada (traer el
+# intento rechazado y no el aprobado); el retorno del navegador y el vencimiento de las 24 horas ya cierran esos casos.
+VEREDICTOS_DE_LOS_MOVIMIENTOS = frozenset({APROBADO, MONTO, MONEDA, ENTORNO, CAPTURA, AMBIGUO})
 
 # Estos veredictos NO cambian el estado de la transacción (se queda como está y se anota).
 VEREDICTOS_SIN_CAMBIO = frozenset({SIN_REGISTRO, PENDIENTE, ENTORNO, CAPTURA, AMBIGUO, INVALIDO})
@@ -194,6 +208,34 @@ def extraer_orden(parametros):
     return encontradas.pop() if len(encontradas) == 1 else None
 
 
+def es_nuestra_orden(valor, orden):
+    """¿``valor`` (el ``orderNumber`` de una fila de Tilopay, o el ``order`` de un retorno) es ``orden``, la nuestra?
+
+    Sí si es igual (sin espacios al borde) o si es **un** prefijo de la cuenta de Tilopay (letras y números), un guion
+    y la nuestra completa: «PFC000000-S02065-2c14921b» es «S02065-2c14921b». Nuestras órdenes llevan 8 caracteres al
+    azar y son únicas para siempre, así que ninguna otra orden de la cuenta termina igual. Mayúsculas y minúsculas
+    cuentan: «s02065-…» no es la nuestra."""
+    if isinstance(valor, bool) or not isinstance(valor, (str, int)) or not isinstance(orden, str) or not orden:
+        return False
+    texto = str(valor).strip()
+    if texto == orden:
+        return True
+    prefijo, guion, resto = texto.partition('-')
+    return bool(guion) and resto == orden and bool(RE_PREFIJO_DE_LA_CUENTA.fullmatch(prefijo))
+
+
+def orden_sin_prefijo(texto):
+    """La orden de un retorno o un aviso sin el prefijo de la cuenta de Tilopay («PFC…-S02065-…» → «S02065-…»), o
+    ``None`` si no tiene esa forma. Solo sirve para BUSCAR la transacción (la búsqueda sigue siendo exacta)."""
+    texto = orden_valida(texto)
+    if not texto:
+        return None
+    prefijo, guion, resto = texto.partition('-')
+    if not guion or not RE_PREFIJO_DE_LA_CUENTA.fullmatch(prefijo):
+        return None
+    return orden_valida(resto)
+
+
 def orden_de_return_data(texto):
     """``returnData`` (lo mandamos en base64) devuelto a texto, o ``None``."""
     if not isinstance(texto, str) or not texto or len(texto) > 200:
@@ -282,6 +324,29 @@ def olvidar_tokens():
     """Vacía la memoria de tokens (pruebas, y si se cambian las claves)."""
     with _CANDADO:
         _TOKENS.clear()
+
+
+# Los movimientos de la cuenta (el plan B de ``consult``) se guardan un minuto por proceso y se piden UNA vez a la vez:
+# una sola descarga sirve para toda una vuelta de la tarea y para las rutas web, y nadie puede convertir cada retorno
+# o cada vuelta del reloj de «Estado del pago» en una descarga de toda la cuenta. La ventana cubre lo que la tarea
+# todavía pregunta (3 días) más un día de margen a cada lado por la zona horaria de Tilopay.
+VIDA_DE_LOS_MOVIMIENTOS = 60          # segundos
+DIAS_HACIA_ATRAS_DE_LOS_MOVIMIENTOS = 4
+_MOVIMIENTOS = {}                     # huella de las claves → (vence en time.monotonic(), cuerpo)
+_CANDADO_MEMORIA_MOVIMIENTOS = threading.Lock()
+_CANDADO_DESCARGA_MOVIMIENTOS = threading.Lock()
+
+
+def olvidar_movimientos():
+    """Vacía la memoria de movimientos (pruebas)."""
+    with _CANDADO_MEMORIA_MOVIMIENTOS:
+        _MOVIMIENTOS.clear()
+
+
+def _movimientos_guardados(huella):
+    with _CANDADO_MEMORIA_MOVIMIENTOS:
+        guardado = _MOVIMIENTOS.get(huella)
+        return guardado[1] if guardado and guardado[0] > time.monotonic() else None
 
 
 class Cliente:
@@ -379,6 +444,39 @@ class Cliente:
             raise ErrorTilopay('claves', 'Tilopay no aceptó el token')
         return cuerpo
 
+    def consultar_movimientos(self, desde, hasta):
+        """El cuerpo de ``consultTransactions``: los movimientos de la cuenta entre dos fechas (``datetime``), aprobados
+        o no. Es el plan B cuando ``consult`` no reconoce nuestra orden porque la cuenta le puso su prefijo: la misma
+        forma (``type`` y la lista ``response``), así que se evalúa igual, con ``evaluar_consulta``."""
+        estado, cuerpo = self._post(RUTA_MOVIMIENTOS, {
+            'key': self._creds.llave, 'startDate': desde.strftime('%Y-%m-%d %H:%M:%S'),
+            'endDate': hasta.strftime('%Y-%m-%d %H:%M:%S'), 'onlyAproved': 0})
+        if estado == 401:
+            raise ErrorTilopay('claves', 'Tilopay no aceptó el token')
+        return cuerpo
+
+    def movimientos_recientes(self, ahora):
+        """Los movimientos de los últimos días (``consultar_movimientos``), guardados un minuto por proceso. Si otra
+        petición ya los está bajando, NO espera: ``ErrorTilopay('ocupado')`` y quien llama lo deja para después. Un
+        error no se guarda (la próxima vez se vuelve a intentar)."""
+        huella = _huella(self._creds)
+        guardado = _movimientos_guardados(huella)
+        if guardado is not None:
+            return guardado
+        if not _CANDADO_DESCARGA_MOVIMIENTOS.acquire(blocking=False):
+            raise ErrorTilopay('ocupado', 'ya se están pidiendo los movimientos')
+        try:
+            guardado = _movimientos_guardados(huella)        # otra petición pudo terminar justo antes
+            if guardado is not None:
+                return guardado
+            cuerpo = self.consultar_movimientos(ahora - timedelta(days=DIAS_HACIA_ATRAS_DE_LOS_MOVIMIENTOS),
+                                                ahora + timedelta(days=1))
+            with _CANDADO_MEMORIA_MOVIMIENTOS:
+                _MOVIMIENTOS[huella] = (time.monotonic() + VIDA_DE_LOS_MOVIMIENTOS, cuerpo)
+            return cuerpo
+        finally:
+            _CANDADO_DESCARGA_MOVIMIENTOS.release()
+
 
 # ------------------------------------------------------------------ la decisión
 
@@ -435,8 +533,9 @@ def _juzgar_fila_aprobada(dato, fila, monto, moneda, entorno):
     captura = str(fila.get('capture') or '').strip().lower()
     if captura and captura not in CAPTURA_VALIDA:
         return dato(CAPTURA, detalle=f'el pago no está capturado ({limpiar(captura)})', entorno_visto=entorno_visto)
+    # ``consult`` trae ``id_tilopay``; ``consultTransactions`` (el plan B), ``id``.
     return dato(APROBADO, detalle='aprobado', entorno_visto=entorno_visto, monto=monto_visto, moneda=moneda_vista,
-                id_tilopay=limpiar(fila.get('id_tilopay')), autorizacion=limpiar(fila.get('auth')))
+                id_tilopay=limpiar(fila.get('id_tilopay') or fila.get('id')), autorizacion=limpiar(fila.get('auth')))
 
 
 def evaluar_consulta(cuerpo, orden, monto, moneda, entorno):
@@ -445,6 +544,8 @@ def evaluar_consulta(cuerpo, orden, monto, moneda, entorno):
     ``monto`` (``Decimal``), ``moneda`` y ``orden`` salen de la transacción de Odoo; ``entorno`` es ``'prueba'`` o
     ``'produccion'`` (lo que declara el Worker). Solo ``APROBADO`` autoriza a marcar pagado, y solo si una (y solo una)
     fila de pago de esa orden trae ``code = 1``, el monto y la moneda **exactos**, el entorno esperado y está capturada.
+    Las filas de esa orden son las de ``es_nuestra_orden`` (igual, o con el prefijo de la cuenta de Tilopay delante):
+    sirve igual para ``consult`` y para los movimientos de ``consultTransactions``, que traen las de otras órdenes.
     """
     def dato(veredicto, **extra):
         return DatosVerificados(veredicto=veredicto, orden=orden, **extra)
@@ -458,7 +559,7 @@ def evaluar_consulta(cuerpo, orden, monto, moneda, entorno):
     filas = cuerpo.get('response')
     if not isinstance(filas, list):
         return dato(INVALIDO, detalle='la consulta no trajo una lista')
-    propias = [f for f in filas if isinstance(f, dict) and str(f.get('orderNumber', '')).strip() == orden]
+    propias = [f for f in filas if isinstance(f, dict) and es_nuestra_orden(f.get('orderNumber'), orden)]
     if not propias:
         return dato(SIN_REGISTRO, detalle='Tilopay no tiene esa orden todavía')
 

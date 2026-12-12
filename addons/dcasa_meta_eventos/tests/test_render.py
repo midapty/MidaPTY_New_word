@@ -10,7 +10,7 @@ from odoo import Command
 from odoo.tests import HttpCase, new_test_user, tagged
 
 from ..models import meta_api
-from .common import PIXEL, TOKEN, entorno, publicar_privacidad
+from .common import PIXEL, TOKEN, entorno, publicar_privacidad, retirar_privacidad
 
 FBP = 'fb.1.1700000000000.1234567890'
 UA = 'Mozilla/5.0 (Prueba Meta)'
@@ -148,7 +148,18 @@ class TestRender(SitioMetaCase):
         # (Odoo sí nombra facebook.com en la lista de dominios que su vigilante bloquea sin consentimiento.)
         self.assertNotIn('Meta (Facebook e Instagram)', ' '.join(html.split()), 'Sin píxel, el aviso no habla de Meta')
 
+    def test_la_pagina_de_privacidad_real_trae_la_seccion_de_meta(self):
+        """Sin vistas de prueba: lo que ve el público en /privacidad (la sección que abre la compuerta)."""
+        html = ' '.join(self.url_open('/privacidad').text.split())
+        self.assertIn('id="privacidad-meta"', html)
+        self.assertIn('Anuncios y medición con Meta', html)
+        self.assertIn('Si marcas la casilla', html)
+        self.assertIn('como máximo 30 días', html)
+        self.assertNotIn('No usamos cookies de publicidad', html)
+        self.assertIn('Solo si las aceptas en el aviso de cookies', html, 'La sección de Cookies habla de Meta')
+
     def test_sin_la_seccion_de_privacidad_no_hay_pixel(self):
+        retirar_privacidad(self.env)
         self.ICP.set_param('dcasa_meta.pixel_id', PIXEL)
         self.ICP.set_param('dcasa_meta.pixel_activo', 'True')
         self.website.cookies_bar = True
@@ -264,3 +275,22 @@ class TestCheckout(SitioMetaCase):
         self.assertEqual(respuesta, {'ok': True, 'ficha': False})
         self.cliente_partner.invalidate_recordset()
         self.assertFalse(self.cliente_partner.dcasa_meta_consentimiento_fecha)
+
+
+@tagged('post_install', '-at_install')
+class TestPaginasSinPixel(SitioMetaCase):
+
+    def test_previsualiza_tu_cuarto_nunca_lleva_pixel(self):
+        """Las páginas del cuarto llevan en la dirección la clave de la foto del cliente: sin píxel."""
+        from werkzeug.test import EnvironBuilder
+        from werkzeug.wrappers import Request
+
+        from ..models.website import pagina_sin_pixel
+
+        def pide(ruta, **args):
+            return Request(EnvironBuilder(path=ruta, query_string=args or None).get_environ())
+
+        self.assertTrue(pagina_sin_pixel(pide('/previsualiza-tu-cuarto')))
+        self.assertTrue(pagina_sin_pixel(pide('/previsualiza-tu-cuarto/resultado/abc123')))
+        self.assertTrue(pagina_sin_pixel(pide('/es/previsualiza-tu-cuarto', producto='7', desde='abc123')))
+        self.assertFalse(pagina_sin_pixel(pide('/shop')))

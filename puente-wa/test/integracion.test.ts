@@ -25,7 +25,7 @@ import { crearBaileysFalso, msgTexto, msgImagen } from "./ayuda/baileys";
 // Valores de PRUEBA: no son ningún secreto real.
 const TOKEN = "token-de-prueba-0123456789-abcdefghij";
 const CLAVE = "clave-de-prueba-para-la-sesion-0123456789";
-const BASE = "https://dcasa-puente-wa-staging.test";
+const BASE = "https://tommalo-puente-wa-staging.test";
 
 function juanFalso(...estados: number[]) {
   let i = 0;

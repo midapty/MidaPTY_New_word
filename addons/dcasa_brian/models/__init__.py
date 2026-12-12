@@ -1,5 +1,5 @@
 # Núcleo: registro de herramientas, política, auditoría, proveedores de IA y conversación.
-from . import registro, politica, accion, uso, proveedores, conversacion, ajustes, telegram, importacion, voz
+from . import registro, agentes, politica, accion, uso, proveedores, conversacion, ajustes, telegram, importacion, voz
 # Herramientas por área (cada archivo agrega métodos @herramienta a brian.herramientas).
 from . import herramientas_generales, herramientas_ventas, herramientas_catalogo, \
     herramientas_contabilidad, herramientas_clientes, herramientas_usuarios, herramientas_importacion, \
@@ -11,3 +11,11 @@ from . import herramientas_generales, herramientas_ventas, herramientas_catalogo
 from . import herramientas_pantallas, herramientas_asistentes, herramientas_meta
 # La marca del panel (2026-11-18, Ajustes › Marca del panel de dcasa_interfaz).
 from . import herramientas_marca
+# Chat interno entre los asistentes de IA y la persona (2026-12-10): el canal «#Agente de Programacion».
+from . import herramientas_chat_interno
+# Agentes de IA por el MCP: pausar y reanudar (2026-12-06, contrato C3 de docs/ZONA_DE_ATAQUE.md).
+from . import herramientas_agentes
+# Pantalla «Agentes de IA»: crear, ver y quitar agentes y sus llaves (2026-12-06).
+from . import agente_ia, agente_ia_asistentes
+# Las llaves de API de un agente de IA: solo con alcance «brian» (no sirven en /json/2, xmlrpc ni call_kw).
+from . import apikeys

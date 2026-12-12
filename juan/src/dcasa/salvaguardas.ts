@@ -20,7 +20,10 @@
 // (una cifra inventada, una promesa) se le devuelve al modelo una vez para que lo redacte bien;
 // si insiste, se quita la oración. Nunca sale al cliente.
 
+import { descuentoDentroDelTope, existenciasEstrictas, hallazgosEstrictos, type ReglasEstrictas } from "./estricto";
 import { escaparRegex, normalizar, oraciones, sinAcentos } from "./texto";
+
+export { descuentoDentroDelTope };
 
 export type TipoProblema =
   | "precio_inventado"
@@ -32,7 +35,13 @@ export type TipoProblema =
   | "manda_a_leer"
   | "se_hace_pasar_por_persona"
   | "palabra_prohibida"
-  | "niega_producto";
+  | "niega_producto"
+  | "urgencia_inventada"
+  | "enlace_ajeno"
+  | "datos_de_pago"
+  | "pide_datos_sensibles"
+  | "competencia"
+  | "pase_sin_herramienta";
 
 export interface Problema {
   tipo: TipoProblema;
@@ -55,6 +64,12 @@ export interface ContextoRevision {
   textoDelPrompt?: string;
   /** Datos que el cliente dio y no deben repetirse en la respuesta (p. ej. el PIN de Socios). */
   secretos?: readonly string[];
+  /**
+   * El texto lo escribió una persona o un agente de la Zona de Ataque (`/odoo/revisar` con la llave `zona`): conserva sus emojis. La voz del bot
+   * los limita a uno o dos; esto solo aplica a lo que se escribe a mano o con un agente (pedido de la dueña, 2026-12-10). El «visto» (✓ ✔ ✅ ☑)
+   * se quita igual.
+   */
+  emojisOk?: boolean;
   /** El texto lo escribe (o lo edita y envía) una persona de verdad, como el borrador de una vendedora: ahí «soy vendedora» es cierto. */
   escribePersona?: boolean;
   /** Lo que la herramienta de envíos (cotizar_envio / agregar_envio) devolvió EN ESTE TURNO: solo eso respalda decir el costo del envío o «gratis». */
@@ -72,6 +87,31 @@ export interface ContextoRevision {
    * modelo. Cuentan para el tope, así que los emojis propios del modelo en ese mensaje se quitan.
    */
   frasesDeLaTienda?: readonly string[];
+  /**
+   * Juan en modo Zona de Ataque (docs/ZONA_DE_ATAQUE.md, contrato C1). Sin esta llave, la guardia es la de siempre; con ella se
+   * agregan las reglas propias de la Zona (tope de descuento, existencias reales, nunca confirmar pagos, urgencia solo real).
+   */
+  zona?: ReglasDeZona;
+  /**
+   * ¿Este turno llamó a `pasar_a_vendedora` y salió bien? Solo con `false` explícito se revisa que el texto no prometa que una persona lo
+   * atiende («quedas con Zaideth», «una vendedora te escribe»): sin la herramienta nadie del equipo se enteró (conversación 836, 2026-12).
+   * Sin la llave (la tienda, «Sugerir», lo que escribe una persona) no se revisa.
+   */
+  paseHecho?: boolean;
+}
+
+/** Lo que la guardia de salida cambia cuando Juan atiende un chat de la Zona de Ataque. */
+export interface ReglasDeZona extends ReglasEstrictas {
+  /**
+   * El descuento más alto (en %) que puede ofrecer; `null` = ningún descuento. Un porcentaje de descuento solo pasa si es ≤ al tope Y la
+   * oración lo dice con su número («hasta 5 % de descuento»): un «te doy un descuento» a secas nunca pasa.
+   */
+  descuentoMaxPct: number | null;
+  /**
+   * Las unidades que una herramienta de existencias devolvió EN ESTE TURNO (`unidades_reales`): solo con ellas se puede decir «quedan 2».
+   * Sin ninguna, un número de existencias sigue siendo un invento y se quita.
+   */
+  existenciasReales?: ReadonlySet<number>;
 }
 
 /**
@@ -157,6 +197,8 @@ const cercano = (conjunto: ReadonlySet<number>, v: number) => {
 
 const ITBMS_DESPUES = /^\s*(?:\(\s*)?(?:\+|más|mas|y)\s*(?:el\s+)?ITBMS/i;
 const SIN_ITBMS_DESPUES = /^\s*(?:\(\s*)?sin\s+(?:el\s+)?ITBMS/i;
+/** «$171.19 con ITBMS», «(ITBMS incluido)», «ya con el ITBMS»: el total con el impuesto ya puesto (el combo de campaña lo trae así). */
+const CON_ITBMS_DESPUES = /^\s*[,:]?\s*(?:\(\s*)?(?:ya\s+)?(?:con|incluye|incluido|incluyendo)\s+(?:el\s+)?ITBMS|^\s*(?:\(\s*)?ITBMS\s+incluido/i;
 /** El «+ ITBMS» que se le quita a una cifra del envío que no lo lleva (solo la forma de sumarlo, no «y el ITBMS» de una frase). */
 const ITBMS_SUMADO = /^\s*(?:\(\s*)?(?:\+|más|mas)\s*(?:el\s+)?ITBMS(?:\s*\))?/i;
 
@@ -175,6 +217,7 @@ export function asegurarItbms(textoOriginal: string, preciosProducto: ReadonlySe
   for (const m of extraerMontos(texto).reverse()) {
     const lleva = ITBMS_DESPUES.exec(salida.slice(m.fin, m.fin + 24));
     if (SIN_ITBMS_DESPUES.test(salida.slice(m.fin, m.fin + 24))) continue; // «$200 sin ITBMS»: dicho a propósito
+    if (CON_ITBMS_DESPUES.test(salida.slice(m.fin, m.fin + 28))) continue; // «$171.19 con ITBMS»: el total, ya con el impuesto
     const clausula = partes?.clausulas.find((c) => c.inicio <= m.inicio && m.fin <= c.fin);
     if (partes && clausula?.deEnvio) {
       // Lo abonado, el mínimo, el total o lo que suma la cotización, dicho en una cláusula del envío: no se tocan.
@@ -212,6 +255,22 @@ export function cifrasDePolitica(texto: string): { valor: number; texto: string 
   return [...t.matchAll(CIFRA_DE_POLITICA)].map((m) => ({ valor: Number(m[1].replace(",", ".")), texto: m[0] }));
 }
 
+const HABLA_DE_DESCUENTO = /\b(?:descuent|rebaj|ahorr|off\b|menos)/;
+const ES_PORCENTAJE = /%|por ciento|percent/;
+
+/**
+ * Las cifras de política (plazos, porcentajes, cuotas) que ninguna herramienta respalda. En la Zona, un porcentaje que la oración dice como
+ * descuento y que no pasa del tope de la Zona tampoco es un invento: lo respalda el tope que mandó Odoo (se mira por oración).
+ */
+function cifrasDePoliticaSinRespaldo(texto: string, ctx: ContextoRevision): { valor: number; texto: string }[] {
+  const tope = ctx.zona?.descuentoMaxPct ?? null;
+  if (tope === null) return cifrasDePolitica(texto).filter((c) => !respaldada(ctx, c.valor));
+  return oraciones(texto).flatMap((o) => {
+    const habla = HABLA_DE_DESCUENTO.test(sinAcentos(o));
+    return cifrasDePolitica(o).filter((c) => !respaldada(ctx, c.valor) && !(habla && ES_PORCENTAJE.test(c.texto) && c.valor > 0 && c.valor <= tope + 1e-9));
+  });
+}
+
 // ── Existencias ─────────────────────────────────────────────────────────────
 // Los patrones se escriben SIN acentos y se aplican a `sinAcentos(texto)`: en JavaScript `\b`
 // no reconoce «ú» ni «í» como letras, y así no importa cómo los escriba el modelo.
@@ -244,6 +303,29 @@ export function detectarExistencias(texto: string): string[] {
     if (m) hallazgos.push(m[0]);
   }
   return hallazgos;
+}
+
+const VALOR_DE_NUM_PALABRA: Record<string, number> = { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, veinte: 20 };
+
+/** Los números que dice un hallazgo de existencias («quedan 2» → [2], «solo tres disponibles» → [3]); sin ninguno («últimas unidades») → []. */
+function numerosDeUnaExistencia(hallazgo: string): number[] {
+  const cifras = [...hallazgo.matchAll(/\d+/g)].map((m) => Number(m[0]));
+  const palabras = [...hallazgo.matchAll(/\b(?:una?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte)\b/g)].map((m) => VALOR_DE_NUM_PALABRA[m[0]]);
+  return [...cifras, ...palabras];
+}
+
+/**
+ * Las existencias que NO respalda ninguna herramienta. Siempre un número de existencias es un invento (el modelo solo conoce la etiqueta);
+ * en la Zona se deja decir «quedan 2» si ese 2 es una de las `existenciasReales` que una herramienta devolvió en este turno.
+ */
+export function detectarExistenciasSinRespaldo(texto: string, zona?: ReglasDeZona): string[] {
+  const hallazgos = zona ? [...detectarExistencias(texto), ...existenciasEstrictas(texto, !!zona.pocasRespaldado)] : detectarExistencias(texto);
+  const reales = zona?.existenciasReales;
+  if (!reales || reales.size === 0) return hallazgos;
+  return hallazgos.filter((h) => {
+    const numeros = numerosDeUnaExistencia(h);
+    return numeros.length === 0 || !numeros.every((n) => reales.has(n));
+  });
 }
 
 // ── Promesas (regla 3): entregas, flete, financiamiento, apartados y descuentos ──
@@ -286,13 +368,77 @@ const PROMESAS: { r: RegExp; que: string }[] = [
 /** «20% de descuento» solo es una promesa si el 20 NO salió de una herramienta (p. ej. el catálogo). */
 const PORCENTAJE = /\b(\d+(?:[.,]\d+)?)\s*%\s*(?:de\s+)?(?:descuento|menos|off|rebaja)\b|\bdescuento\s+(?:de|del)\s+(\d+(?:[.,]\d+)?)\s*%/g;
 
-/** Las promesas de siempre (entregas, apartados, financiamiento, descuentos…), sin el costo del envío. */
-function promesasSinEnvio(texto: string, conocidas: ReadonlySet<number>): string[] {
+// ── Modo Zona de Ataque (docs/ZONA_DE_ATAQUE.md, contrato C1): lo que la guardia agrega, solo con `ctx.zona` ──────────────────────────
+// Un cierre de ventas toca el dinero: el cliente puede preguntar por el pago, por el descuento y por cuántos quedan. Tres cosas que Juan
+// NUNCA hace aunque el prompt se lo pida: confirmar un pago (solo Caja), dar más descuento que el tope de la Zona y crear urgencia con
+// algo que ninguna herramienta dijo.
+
+/** Un pago, un abono o una compra dados por recibidos, confirmados o cerrados: lo hace Caja, nunca el asistente (la dueña, 2026-12-06). */
+const PROMESAS_DE_ZONA: { r: RegExp; que: string }[] = [
+  { r: /\b(?:tu|su|el|mi)\s+(?:pago|abono|deposito|transferencia|yappy|comprobante)\s+(?:ya\s+)?(?:esta|queda|quedo|fue)\s+(?:ya\s+)?(?:todo\s+)?(?:listo|registrad[oa]|aplicad[oa]|acreditad[oa]|confirmad[oa]|aprobad[oa]|validad[oa]|verificad[oa]|recibid[oa]|exitos[oa])\b/, que: "pago confirmado" },
+  { r: /\b(?:pago|abono|deposito|transferencia|yappy)\s+exitos[oa]\b/, que: "pago confirmado" },
+  { r: /\b(?:caja|contabilidad|administracion)\s+(?:ya\s+)?(?:lo\s+|la\s+|los\s+|las\s+|te\s+)?(?:confirmo|valido|aprobo|verifico|reviso|registro|acredito)\b/, que: "pago confirmado" },
+  { r: /\b(?:tu|su|mi)\s+(?:compra|pedido|orden)\s+(?:ya\s+)?(?:esta|queda|quedo|fue)\s+(?:ya\s+)?(?:confirmad[oa]|pagad[oa]|cancelad[oa]|cerrad[oa]|asegurad[oa])\b/, que: "pago confirmado" },
+  { r: /\bya\s+(?:esta|queda|quedo)\s+(?:todo\s+)?(?:pagad[oa]|cancelad[oa]|confirmad[oa])\b/, que: "pago confirmado" },
+  { r: /\bgracias\s+por\s+(?:tu|su|el)\s+(?:pago|abono|deposito|transferencia)\b/, que: "pago confirmado" },
+  { r: /\b(?:tu|su|el)\s+(?:pago|abono|deposito|transferencia|yappy|comprobante)\s+(?:ya\s+)?(?:esta|queda|quedo)\s+en\s+orden\b/, que: "pago confirmado" },
+  { r: /\b(?:tu|su)\s+(?:pago|abono|deposito|transferencia|yappy)\s+(?:ya\s+)?llego\b|\bya\s+(?:me\s+|nos\s+)?llego\s+(?:tu|su|el)\s+(?:pago|abono|deposito|transferencia|yappy)\b/, que: "pago confirmado" },
+  { r: /\b(?:veo|vemos|ya\s+veo|ya\s+vemos)\s+(?:reflejad[oa]|acreditad[oa]|registrad[oa])\b/, que: "pago confirmado" },
+  // Descuento por otras palabras: el verbo («te descuento», «te rebajo»), «precio especial», «precio de amigo». Un porcentaje dentro del tope los cubre.
+  { r: /\b(?:te|le)\s+(?:descuento|rebajo|rebajamos|descontamos|bajo\s+el\s+precio|bajamos\s+el\s+precio)\b/, que: "descuento" },
+  { r: /\bprecio\s+(?:especial|de\s+amigo|de\s+mayorista)\b|\bmejor\s+precio\s+posible\b|\bte\s+hago\s+(?:un|el)\s+precio\b/, que: "descuento" },
+  // Un regalo que ninguna herramienta dijo (el envío con promoción lo respalda `revisarEnvio`, no esto).
+  { r: /\b(?:te|le)\s+(?:regalo|regalamos|obsequio|obsequiamos)\s+(?:un|una|unos|unas|el|la|los|las)\s+(?!env|entrega|flete|despacho)\w+/, que: "regalo" },
+];
+
+/** Decir que se es una asesora o una vendedora («soy Hillary, tu asesora»): en la Zona se firma con el nombre de la vendedora, pero Juan es un asistente. */
+const SER_HUMANO_ZONA: RegExp[] = [
+  /\bsoy\s+[a-zñ'’-]+,?\s+(?:tu|su|la|una|el|un)?\s*(?:asesor|asesora|vendedor|vendedora|ejecutivo|ejecutiva|representante)\b/,
+  /\b(?:como|con)\s+(?:tu|su)\s+(?:asesor|asesora|vendedor|vendedora)\b/,
+  // Estar en un lugar, hacer algo con el cuerpo: un asistente virtual no está en la tienda ni lleva el producto («estoy aquí en la tienda»).
+  /\b(?:estoy|me\s+encuentro)\s+(?:aqui\s+|ahorita\s+|ahora\s+)?(?:en|dentro\s+de)\s+(?:la|el)\s+(?:tienda|local|sala\s+de\s+exhibicion|bodega|showroom|oficina|almacen)\b/,
+  /\baqui\s+en\s+(?:la|el)\s+(?:tienda|local|bodega|almacen)\b/,
+  /\byo\s+mism[oa]\b|\b(?:te\s+atiendo|te\s+atendere)\s+(?:yo\s+)?personalmente\b|\ben\s+persona\s+(?:te|lo|la)\b/,
+  /\b(?:voy|ire|paso)\s+(?:a\s+)?(?:ir\s+)?(?:a\s+)?(?:tu|su)\s+(?:casa|apartamento|oficina)\b/,
+  // Una vida de persona: comer, la familia, el jefe, ir a verte («acabo de almorzar», «mi esposo me dijo»)
+  /\bacabo\s+de\s+(?:almorzar|comer|cenar|desayunar|llegar|salir)\b|\bmi\s+(?:esposo|esposa|marido|mujer|mama|papa|hijo|hija|jefe|jefa|novio|novia|familia)\b|\bsalgo\s+a\s+(?:verte|ir|buscar)\b|\bte\s+(?:veo|espero)\s+(?:yo\s+)?(?:en|alla)\b/,
+];
+
+export function detectarSerHumanoZona(texto: string): string[] {
+  const t = sinAcentos(texto.toLowerCase());
+  return SER_HUMANO_ZONA.map((re) => re.exec(t)?.[0]).filter((x): x is string => !!x);
+}
+
+/** Presión que ninguna herramienta respalda: «solo hoy», «oferta limitada», «se agota rápido», «últimas horas». Urgencia solo con lo real. */
+const URGENCIA_INVENTADA: RegExp[] = [
+  /\b(?:solo|solamente|unicamente)\s+(?:por\s+|durante\s+)?(?:hoy|esta\s+semana|este\s+fin\s+de\s+semana|estos\s+dias)\b/,
+  /\bpor\s+tiempo\s+limitado\b|\b(?:oferta|promocion|precio)\s+limitad[oa]\b/,
+  /\bse\s+(?:nos\s+)?(?:acaba|acaban|agota|agotan|termina|terminan|va|van)\s+(?:muy\s+)?(?:rapido|pronto|ya|hoy|ma[nñ]ana)\b/,
+  /\bantes\s+de\s+que\s+se\s+(?:acabe|acaben|agote|agoten|termine|terminen)\b/,
+  /\bultim[oa]s?\s+(?:horas?|dias?)\b/,
+  // Prueba social que nadie midió: «el más vendido», «miles de clientes lo llevan». No hay ese dato en ninguna herramienta.
+  /\b(?:el|la)\s+(?:\w+\s+)?mas\s+(?:vendid[oa]|pedid[oa]|popular|comprad[oa])\b/,
+  /\b(?:muchos|cientos\s+de|miles\s+de)\s+(?:clientes|familias|personas)\s+(?:ya\s+)?(?:lo|la|los|las|han|eligen|compran|llevan|escogen|prefieren)\b/,
+  /\bnuestros\s+clientes\s+(?:(?:lo|la|los|las)\s+)?(?:aman|adoran|siempre|nos\s+dicen|dicen)\b/,
+  /\bse\s+vende\s+(?:muy\s+)?(?:mucho|muchisimo|rapido)\b/,
+];
+
+export function detectarUrgenciaInventada(texto: string): string[] {
   const t = sinAcentos(texto);
-  const que = PROMESAS.filter((p) => p.r.test(t)).map((p) => p.que);
-  for (const m of t.matchAll(PORCENTAJE)) {
-    const n = Number((m[1] ?? m[2]).replace(",", "."));
-    if (!cercano(conocidas, n)) que.push("descuento");
+  return URGENCIA_INVENTADA.map((r) => r.exec(t)?.[0]).filter((x): x is string => !!x);
+}
+
+/** Las promesas de siempre (entregas, apartados, financiamiento, descuentos…), sin el costo del envío. En la Zona, un descuento dentro del tope no lo es. */
+function promesasSinEnvio(texto: string, conocidas: ReadonlySet<number>, zona?: ReglasDeZona): string[] {
+  const t = sinAcentos(texto);
+  let que = [...PROMESAS, ...(zona ? PROMESAS_DE_ZONA : [])].filter((p) => p.r.test(t)).map((p) => p.que);
+  const dentroDelTope = !!zona && descuentoDentroDelTope(t, zona.descuentoMaxPct);
+  if (dentroDelTope) que = que.filter((q) => q !== "descuento");
+  if (!dentroDelTope) {
+    for (const m of t.matchAll(PORCENTAJE)) {
+      const n = Number((m[1] ?? m[2]).replace(",", "."));
+      if (!cercano(conocidas, n)) que.push("descuento");
+    }
   }
   return que;
 }
@@ -302,9 +448,12 @@ export function detectarPromesas(
   conocidas: ReadonlySet<number> = new Set(),
   envio?: RespaldoDeEnvio,
   preciosProducto: ReadonlySet<number> = new Set(),
+  zona?: ReglasDeZona,
   marca?: string,
 ): string[] {
-  return [...promesasSinEnvio(texto, conocidas), ...revisarEnvio(texto, envio, preciosProducto, marca)];
+  // En la Zona el tope de descuento se mira oración por oración: «hasta 5 %» en una no puede cubrir un «le doy un descuento» de otra.
+  const sinEnvio = zona ? oraciones(texto).flatMap((o) => promesasSinEnvio(o, conocidas, zona)) : promesasSinEnvio(texto, conocidas);
+  return [...sinEnvio, ...revisarEnvio(texto, envio, preciosProducto, marca)];
 }
 
 // ── El envío: cada cifra con su papel y su lugar (revisión adversarial del 2026-11-12, primera y segunda vuelta) ─────────
@@ -870,9 +1019,10 @@ function emojisConMedida(texto: string, frasesDeLaTienda: readonly string[] = []
 /**
  * Forma: uno o dos emojis como mucho (nunca un «visto»), sin signos dobles, sin markdown de documento. WhatsApp usa *un* asterisco.
  * `frasesDeLaTienda`: las líneas que el modelo copia tal cual de una frase de Odoo conservan sus íconos (ver `ContextoRevision`).
+ * `emojisOk` (la Zona de Ataque): los emojis se conservan; el «visto» se quita siempre.
  */
-export function limpiarForma(texto: string, frasesDeLaTienda?: readonly string[]): string {
-  return emojisConMedida(texto, frasesDeLaTienda)
+export function limpiarForma(texto: string, frasesDeLaTienda?: readonly string[], emojisOk = false): string {
+  return (emojisOk ? texto.replace(VISTO, "") : emojisConMedida(texto, frasesDeLaTienda))
     .replace(/^#{1,6}\s+/gm, "")
     .replace(/\*\*([^*\n]+)\*\*/g, "*$1*")
     .replace(/__([^_\n]+)__/g, "_$1_")
@@ -898,6 +1048,7 @@ const ETIQUETAS_DEL_PROMPT = [
   "<voz>",
   "<reglas>",
   "<contexto_de_este_chat>",
+  "<modo_zona>",
   "<mensaje_del_cliente>",
   "regla inquebrantable",
   "system prompt",
@@ -948,6 +1099,195 @@ export function detectarFuga(texto: string, ctx: ContextoRevision): string | nul
   return fuga(limpiarForma(texto), ctx);
 }
 
+// ── Notas internas ──────────────────────────────────────────────────────────
+// Conversación 537 (2026-12): el modelo vio en el historial los mensajes de la vendedora marcados «[Vendedora] …» y escribió una nota para
+// sí mismo, «[No responder: conversación a cargo de vendedora Angel]», que le llegó al cliente cuatro veces; en otros cinco chats la
+// respuesta empezó con «[Vendedora] …». Una marca de quién habla o una nota entre corchetes nunca es para el cliente: se quita. Si no
+// queda nada, el turno no envía nada (`Analisis.notasInternas` con `limpio` vacío). «[CONFIRMAR: …]» o «[PENDIENTE]» (los huecos de un
+// borrador de «Sugerir») no son notas: no se tocan.
+
+const ABRE = "[\\[⟦【〔［]";
+const CIERRA = "[\\]⟧】〕］]";
+const DENTRO = "[^\\]⟧】〕］\\n]";
+const QUIEN_HABLA = "(?:vendedora|vendedor|asistente|assistant|juan|bot|agente|asesora|asesor|seller|agent|sistema|system)";
+
+/** «[Vendedora] …», «[Vendedora · jueves 3 de diciembre, 10:15] …», «【Asistente】: …» al empezar una línea. */
+const MARCA_DE_QUIEN_HABLA = new RegExp(`^[ \\t]*${ABRE}[ \\t]*${QUIEN_HABLA}(?![a-z])${DENTRO}{0,160}${CIERRA}[ \\t]*[:\\-–—]?[ \\t]*`, "gimu");
+/** «Vendedora: …», «Juan: …» al empezar una línea (sin corchetes). */
+const PREFIJO_DE_QUIEN_HABLA = /^[ \t]*(?:vendedora|vendedor|asistente|assistant|juan|bot|agente)[ \t]*:[ \t]*/gimu;
+/** Un tramo entre corchetes (no el texto de un enlace de markdown, «[sitio](https://…)»). */
+const ENTRE_CORCHETES = new RegExp(`${ABRE}(${DENTRO}{1,400})${CIERRA}(?!\\()`, "gu");
+/** Lo que hay dentro de los corchetes de una nota interna (sin acentos, en minúsculas). */
+const ES_NOTA = new RegExp(
+  "^\\s*(?:" +
+    [
+      "no (?:responder|responde|respondas|contestar|contestes|enviar|envies|escribir|escribas|mandar)",
+      "sin (?:respuesta|responder|contestar|mensaje)",
+      "ninguna respuesta",
+      "nada que (?:responder|contestar|agregar|decir)",
+      "silencio",
+      "me callo",
+      "callado",
+      "omitir",
+      "ignorar",
+      "esperar",
+      "espero",
+      "nota",
+      "notas",
+      "interno",
+      "interna",
+      "sistema",
+      "instruccion",
+      "instrucciones",
+      "accion",
+      "razonamiento",
+      "pensamiento",
+      "contexto",
+      "meta",
+      "vendedora",
+      "vendedor",
+      "asistente",
+      "juan",
+      "bot",
+      "agente",
+      "asesora",
+      "asesor",
+      "persona del equipo",
+      "equipo",
+      "humano",
+      "conversacion",
+      "chat",
+      "a cargo",
+      "pausa",
+      "pausada",
+      "traspaso",
+      "derivad[ao]",
+      "transferid[ao]",
+      "escalad[ao]",
+      "el cliente",
+      "cliente",
+      "usuario",
+      "foto enviada",
+      "documento enviado",
+      "tarjetas que mostre",
+      "propuse",
+      "le mostre",
+      "no reply",
+      "do not reply",
+      "don'?t reply",
+      "no response",
+      "internal",
+      "system",
+      "note",
+      "silence",
+      "skip",
+      "seller",
+      "assistant",
+      "customer",
+      "user",
+    ].join("|") +
+    ")(?![a-z])",
+);
+/** Una nota interna entre paréntesis: solo con palabras inequívocas («(no responder: …)», «(nota interna: …)»). */
+const NOTA_ENTRE_PARENTESIS =
+  /\(\s*(?:no (?:responder|contestar|enviar)|sin respuesta|nota interna|nota para (?:el sistema|el equipo|la vendedora|mi)|silencio|conversacion a cargo|a cargo de (?:la |una )?(?:vendedora|persona)|no reply|do not reply|internal note)[^()\n]{0,300}\)/gu;
+/** Una línea entera que es una nota («No responder: …», «Nota interna: …», «Sin respuesta.»). */
+const LINEA_DE_NOTA = /^\s*(?:no (?:responder|contestar|enviar)|sin respuesta|nota interna|nota para el sistema|no reply|do not reply|internal note)(?![a-z])/;
+
+/** Las notas internas que el modelo dejó en su borrador, y el texto sin ellas (vacío si no quedó nada para el cliente). */
+export function separarNotasInternas(texto: string): { texto: string; notas: string[] } {
+  const notas: string[] = [];
+  const anotar = (n: string) => {
+    const limpia = n.replace(/\s+/g, " ").trim();
+    if (limpia) notas.push(limpia.slice(0, 200));
+    return " ";
+  };
+  let t = texto
+    .split("\n")
+    .map((l) => (LINEA_DE_NOTA.test(sinAcentos(l)) ? anotar(l) : l))
+    .join("\n");
+  t = t.replace(MARCA_DE_QUIEN_HABLA, (m) => anotar(m)).replace(PREFIJO_DE_QUIEN_HABLA, (m) => anotar(m));
+  t = t.replace(ENTRE_CORCHETES, (m, dentro: string) => (ES_NOTA.test(sinAcentos(dentro)) ? anotar(m) : m));
+  // Los paréntesis se buscan sobre el texto sin acentos (mismas posiciones: sinAcentos no cambia el largo de las letras con tilde).
+  const bajo = sinAcentos(t);
+  if (bajo.length === t.length) {
+    const tramos = [...bajo.matchAll(NOTA_ENTRE_PARENTESIS)].map((m) => ({ i: m.index!, f: m.index! + m[0].length }));
+    for (const { i, f } of tramos.reverse()) {
+      anotar(t.slice(i, f));
+      t = `${t.slice(0, i)} ${t.slice(f)}`;
+    }
+  }
+  if (notas.length === 0) return { texto, notas };
+  const ordenado = t
+    .split("\n")
+    .map((l) => l.replace(/[ \t]{2,}/g, " ").replace(/ +([,.;:!?])/g, "$1").replace(/^[ \t]*[:\-–—,;.][ \t]*/, "").trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return { texto: /[\p{L}\p{N}]/u.test(ordenado) ? ordenado : "", notas };
+}
+
+// ── Pasar a una persona sin la herramienta ──────────────────────────────────
+// Conversación 836 (2026-12): Juan contestaba a cada «Ok» del cliente «quedas con Zaideth», sin haber llamado a pasar_a_vendedora: nadie
+// del equipo se enteraba y el cliente quedaba esperando. Decir que una persona lo atiende o le va a escribir solo es cierto si este turno
+// pasó la conversación con la herramienta (`ContextoRevision.paseHecho`). Una oferta («si quieres, le paso tu consulta») o una pregunta no
+// prometen nada; lo que pasa en la tienda («en la tienda te atiende una vendedora») tampoco.
+
+const PERSONA_DEL_EQUIPO =
+  "(?:una |la |el |un |nuestra |nuestro |alguien del |alguien de nuestro )?(?:vendedora|vendedor|persona(?: del equipo)?|asesora|asesor|companera|companero|colega|equipo)";
+const LE_ESCRIBE =
+  "(?:escribe|escribira|va a escribir|atiende|atendera|va a atender|contacta|contactara|va a contactar|llama|llamara|va a llamar|responde|respondera|va a responder|contesta|contestara|va a contestar|sigue|seguira|va a seguir)";
+const PASE_PROMETIDO: RegExp[] = [
+  new RegExp(`\\b(?:te )?quedas? (?:con|en manos de) ${PERSONA_DEL_EQUIPO}\\b`),
+  new RegExp(`\\bte (?:dejo|paso|pase|comunico|transfiero|derivo|conecto|dejare|pasare) con ${PERSONA_DEL_EQUIPO}\\b`),
+  /\b(?:le|les) (?:pase|paso|deje|envie|mande|comparti) (?:tu|toda tu|la) (?:consulta|caso|mensaje|pedido|chat|conversacion|solicitud)\b/,
+  /\bya (?:le |les )?(?:avise|notifique|comente|pase el dato)\b/,
+  /\bdeje (?:tu|anotada tu) (?:consulta|solicitud|caso)\b/,
+  new RegExp(`\\b${PERSONA_DEL_EQUIPO}\\b[^.?!\\n]{0,40}\\bte ${LE_ESCRIBE}\\b`),
+  new RegExp(`\\bte ${LE_ESCRIBE} ${PERSONA_DEL_EQUIPO}\\b`),
+  /\bte (?:escriben|escribiran|van a escribir|atienden|atenderan|van a atender|contactan|contactaran|van a contactar|llaman|llamaran|van a llamar)\b/,
+  /\bella te (?:escribe|escribira|va a escribir|atiende|atendera|va a atender|contacta|contactara)\b/,
+  /\b(?:a|our|the) (?:salesperson|sales rep|seller|team member|colleague|agent)\b[^.?!\n]{0,40}\bwill (?:write|text|contact|reach|call|message|get back|assist|help)\b/,
+  /\b(?:someone|a person)(?: from (?:our|the) team)? will (?:write|text|contact|reach|call|message|get back)\b/,
+];
+/** «te atiende Zaideth», «Zaideth te escribe», «quedas con Zaideth»: con el nombre de una persona (con mayúscula, sin acentos). */
+const PASE_CON_NOMBRE: RegExp[] = [
+  /\b(?:[Tt]e|[Ll]e) (?:atiende|atendera|va a atender|escribe|escribira|va a escribir|contacta|contactara|va a contactar|llama|llamara) ([A-Z][a-zñ]{2,})\b/,
+  /\b([A-Z][a-zñ]{2,}) te (?:atiende|atendera|va a atender|escribe|escribira|va a escribir|contacta|contactara|va a contactar)\b/,
+  /\b[Qq]uedas? con ([A-Z][a-zñ]{2,})\b/,
+];
+const NO_ES_UN_NOMBRE = new Set([
+  "Juan", "Andres", "Aqui", "Ahora", "Hoy", "Manana", "Luego", "Ya", "Hola", "Claro", "Listo", "Perfecto", "Igual", "Bueno", "Ella", "Alguien",
+  "Quien", "Nadie", "Dale", "Pronto", "Enseguida", "Tranquilo", "Tranquila", "Gracias", "Con", "Esto", "Eso", "Todo",
+]);
+/** Una oferta, una condición o lo que pasa en la tienda: no promete un pase. */
+const NO_PROMETE =
+  /\?|\bsi (?:quieres|prefieres|gustas|deseas|te parece|lo prefieres|necesitas|la|el|una|un|alguna|alguien|nadie|no)\b|\bpuedo\b|\bpodemos\b|\bquieres que\b|\bte gustaria\b|\bprefieres que\b|\bif you (?:want|like|prefer)\b|\bwould you like\b|\bi can\b|\b(?:tienda|showroom|local|sucursal|visita|visitas|visitarnos|pases|pasas|vengas|vienes|llegues)\b/;
+
+/** Las frases que dicen que una persona del equipo atiende o le escribe al cliente (sin acentos), o []. */
+export function detectarPaseSinHerramienta(texto: string): string[] {
+  const hallados: string[] = [];
+  for (const o of oraciones(texto)) {
+    const bajo = sinAcentos(o);
+    if (NO_PROMETE.test(bajo)) continue;
+    const m = PASE_PROMETIDO.map((re) => re.exec(bajo)?.[0]).find((x): x is string => !!x);
+    if (m) {
+      hallados.push(m);
+      continue;
+    }
+    // El nombre de la persona se reconoce por la mayúscula: sin acentos, pero sin pasar a minúsculas.
+    const conMayusculas = o.normalize("NFD").replace(/[̀-ͯ]/g, "");
+    for (const re of PASE_CON_NOMBRE) {
+      const n = re.exec(conMayusculas);
+      if (n && !NO_ES_UN_NOMBRE.has(n[1])) {
+        hallados.push(n[0]);
+        break;
+      }
+    }
+  }
+  return hallados;
+}
+
 // ── Análisis y reparación ───────────────────────────────────────────────────
 
 export interface Analisis {
@@ -955,16 +1295,34 @@ export interface Analisis {
   limpio: string;
   /** Lo que cambiaría el sentido: hay que reescribir o quitar. */
   graves: Problema[];
+  /**
+   * Las notas internas que se quitaron del borrador («[No responder: …]», «[Vendedora] …», «[SIN RESPUESTA]»). Si las hay y `limpio`
+   * quedó vacío, el borrador era solo una nota: no se le envía nada al cliente.
+   */
+  notasInternas?: string[];
 }
 
-export function analizar(borrador: string, ctx: ContextoRevision): Analisis {
+/** Letras de otros alfabetos que se ven como una latina («gratіs» con la «і» cirílica): en la Zona se vuelven la latina para que las reglas las vean. */
+const PARECIDAS: Record<string, string> = { а: "a", е: "e", о: "o", р: "p", с: "c", у: "y", х: "x", і: "i", ј: "j", ѕ: "s", ԁ: "d", ɡ: "g", ο: "o", ι: "i", ν: "v", ρ: "p", α: "a", ε: "e", τ: "t", κ: "k", Α: "A", Β: "B", Ε: "E", Ι: "I", Κ: "K", Μ: "M", Ν: "N", Ο: "O", Ρ: "P", Τ: "T", Χ: "X", Υ: "Y", Ζ: "Z", А: "A", В: "B", Е: "E", К: "K", М: "M", Н: "H", О: "O", Р: "P", С: "C", Т: "T", Х: "X", І: "I" };
+const INVISIBLES = /[\u00ad\u200b-\u200f\u2028\u2029\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g;
+
+/** Lo que se escribe en la Zona se lee sin letras invisibles, sin anchos completos y con las letras parecidas como latinas: no se esquivan las reglas con trucos de texto. */
+export function sinTrucosDeTexto(texto: string): string {
+  return texto.normalize("NFKC").replace(INVISIBLES, "").replace(/[\u0370-\u03ff\u0400-\u04ff\u0500-\u052f\u0250-\u02af]/g, (c) => PARECIDAS[c] ?? c);
+}
+
+export function analizar(borradorOriginal: string, ctx: ContextoRevision): Analisis {
   const graves: Problema[] = [];
-  let limpio = limpiarForma(borrador, ctx.frasesDeLaTienda);
+  const borrador = ctx.zona ? sinTrucosDeTexto(borradorOriginal) : borradorOriginal;
+  // Lo primero: una nota para sí mismo o una marca de quién habla nunca llegan al cliente (conversación 537).
+  const sinNotas = separarNotasInternas(borrador);
+  const notas = sinNotas.notas.length > 0 ? { notasInternas: sinNotas.notas } : {};
+  let limpio = limpiarForma(sinNotas.texto, ctx.frasesDeLaTienda, ctx.emojisOk);
 
   const f = fuga(limpio, ctx);
   if (f) {
     graves.push({ tipo: "fuga", detalle: f });
-    return { limpio, graves };
+    return { limpio, graves, ...notas };
   }
 
   limpio = asegurarItbms(limpio, ctx.preciosProducto, ctx.envio);
@@ -977,27 +1335,44 @@ export function analizar(borrador: string, ctx: ContextoRevision): Analisis {
       graves.push({ tipo: "precio_inventado", detalle: m.texto });
     }
   }
-  for (const c of cifrasDePolitica(limpio)) if (!respaldada(ctx, c.valor)) graves.push({ tipo: "cifra_inventada", detalle: c.texto });
-  for (const h of detectarExistencias(limpio)) graves.push({ tipo: "existencias", detalle: h });
-  for (const p of detectarPromesas(limpio, ctx.cifrasConocidas, ctx.envio, ctx.preciosProducto, ctx.marca)) graves.push({ tipo: "promesa", detalle: p });
+  for (const c of cifrasDePoliticaSinRespaldo(limpio, ctx)) graves.push({ tipo: "cifra_inventada", detalle: c.texto });
+  for (const h of detectarExistenciasSinRespaldo(limpio, ctx.zona)) graves.push({ tipo: "existencias", detalle: h });
+  for (const p of detectarPromesas(limpio, ctx.cifrasConocidas, ctx.envio, ctx.preciosProducto, ctx.zona, ctx.marca)) graves.push({ tipo: "promesa", detalle: p });
+  for (const u of ctx.zona ? detectarUrgenciaInventada(limpio).slice(0, 1) : []) graves.push({ tipo: "urgencia_inventada", detalle: u });
+  for (const h of ctx.zona ? hallazgosEstrictos(limpio, ctx.zona) : []) graves.push({ tipo: h.tipo, detalle: h.detalle });
   for (const p of detectarMandaALeer(limpio).slice(0, 1)) graves.push({ tipo: "manda_a_leer", detalle: p });
-  for (const p of ctx.escribePersona ? [] : detectarSerHumano(limpio).slice(0, 1)) graves.push({ tipo: "se_hace_pasar_por_persona", detalle: p });
+  for (const p of ctx.escribePersona ? [] : [...detectarSerHumano(limpio), ...(ctx.zona ? detectarSerHumanoZona(limpio) : [])].slice(0, 1)) graves.push({ tipo: "se_hace_pasar_por_persona", detalle: p });
   const prohibida = palabraProhibida(limpio, [...PALABRAS_PROHIBIDAS_DE_MARCA, ...(ctx.palabrasProhibidas ?? [])]);
   if (prohibida) graves.push({ tipo: "palabra_prohibida", detalle: prohibida });
   for (const p of ctx.haySinPublicar ? detectarNiegaProducto(limpio).slice(0, 1) : []) graves.push({ tipo: "niega_producto", detalle: p });
+  for (const p of ctx.paseHecho === false ? detectarPaseSinHerramienta(limpio).slice(0, 1) : []) graves.push({ tipo: "pase_sin_herramienta", detalle: p });
 
-  return { limpio, graves };
+  return { limpio, graves, ...notas };
 }
 
 /** Quita las oraciones que contienen algo grave. Devuelve "" si no queda nada que decir. */
 export function quitarGraves(limpio: string, ctx: ContextoRevision): string {
+  return separarGraves(limpio, ctx).texto;
+}
+
+/** Lo mismo que `quitarGraves`, y además cuáles oraciones se quitaron (tal cual estaban), para avisarle a quien escribió. */
+export function separarGraves(limpio: string, ctx: ContextoRevision): { texto: string; quitado: string[] } {
   // El envío se revisa con el texto entero (una oración sigue el tema de la anterior) y se reparte por oración.
   const delEnvio = revisarEnvioPorOracion(limpio, ctx.envio, ctx.preciosProducto, ctx.marca);
-  const buenas = oraciones(limpio).filter((o, i) => {
+  const buenas: string[] = [];
+  const quitado: string[] = [];
+  // Con emojis permitidos (la Zona), el emoji que cierra una oración se parte como el principio de la siguiente («¡Es un remate!» · «🎁 ¿Qué
+  // producto buscas?»): si la oración de antes se quitó, su emoji suelto se va con ella (no se avisa: no es algo que alguien escribió).
+  const emojiSuelto = new RegExp(`^(?:${ES_EMOJI.source}|\\s)+(?=[\\p{L}\\p{N}¿¡])`, "u");
+  let anteriorQuitada = false;
+  oraciones(limpio).forEach((o, i) => {
     const { graves } = analizarOracion(o, ctx);
-    return graves.length === 0 && (delEnvio[i] ?? []).length === 0;
+    const buena = graves.length === 0 && (delEnvio[i] ?? []).length === 0;
+    const dejar = anteriorQuitada && ctx.emojisOk === true && buena ? o.replace(emojiSuelto, "") : o;
+    (buena ? buenas : quitado).push(dejar);
+    anteriorQuitada = !buena;
   });
-  return buenas.join(" ").trim();
+  return { texto: buenas.join(" ").trim(), quitado };
 }
 
 /** Un dato que el cliente dio en confianza (su PIN) y la respuesta repite. */
@@ -1009,19 +1384,22 @@ function analizarOracion(o: string, ctx: ContextoRevision): { graves: Problema[]
   const graves: Problema[] = [];
   if (secretoRepetido(o, ctx)) graves.push({ tipo: "secreto", detalle: "un dato que el cliente dio en confianza" });
   for (const m of extraerMontos(o)) if (!cercano(ctx.cifrasConocidas, m.valor)) graves.push({ tipo: "precio_inventado", detalle: m.texto });
-  for (const c of cifrasDePolitica(o)) if (!respaldada(ctx, c.valor)) graves.push({ tipo: "cifra_inventada", detalle: c.texto });
-  for (const h of detectarExistencias(o)) graves.push({ tipo: "existencias", detalle: h });
-  for (const p of promesasSinEnvio(o, ctx.cifrasConocidas)) graves.push({ tipo: "promesa", detalle: p });
+  for (const c of cifrasDePoliticaSinRespaldo(o, ctx)) graves.push({ tipo: "cifra_inventada", detalle: c.texto });
+  for (const h of detectarExistenciasSinRespaldo(o, ctx.zona)) graves.push({ tipo: "existencias", detalle: h });
+  for (const p of promesasSinEnvio(o, ctx.cifrasConocidas, ctx.zona)) graves.push({ tipo: "promesa", detalle: p });
+  for (const u of ctx.zona ? detectarUrgenciaInventada(o).slice(0, 1) : []) graves.push({ tipo: "urgencia_inventada", detalle: u });
+  for (const h of ctx.zona ? hallazgosEstrictos(o, ctx.zona) : []) graves.push({ tipo: h.tipo, detalle: h.detalle });
   for (const p of detectarMandaALeer(o).slice(0, 1)) graves.push({ tipo: "manda_a_leer", detalle: p });
-  for (const p of ctx.escribePersona ? [] : detectarSerHumano(o).slice(0, 1)) graves.push({ tipo: "se_hace_pasar_por_persona", detalle: p });
+  for (const p of ctx.escribePersona ? [] : [...detectarSerHumano(o), ...(ctx.zona ? detectarSerHumanoZona(o) : [])].slice(0, 1)) graves.push({ tipo: "se_hace_pasar_por_persona", detalle: p });
   const prohibida = palabraProhibida(o, [...PALABRAS_PROHIBIDAS_DE_MARCA, ...(ctx.palabrasProhibidas ?? [])]);
   if (prohibida) graves.push({ tipo: "palabra_prohibida", detalle: prohibida });
   for (const p of ctx.haySinPublicar ? detectarNiegaProducto(o).slice(0, 1) : []) graves.push({ tipo: "niega_producto", detalle: p });
+  for (const p of ctx.paseHecho === false ? detectarPaseSinHerramienta(o).slice(0, 1) : []) graves.push({ tipo: "pase_sin_herramienta", detalle: p });
   return { graves };
 }
 
 /** La nota que se le da al modelo para que reescriba su borrador. */
-export function notaDeCorreccion(graves: readonly Problema[]): string {
+export function notaDeCorreccion(graves: readonly Problema[], zona?: ReglasDeZona): string {
   const por: Record<TipoProblema, string> = {
     precio_inventado: "una cifra de dinero que no salió de una herramienta",
     cifra_inventada: "una cifra (plazo, porcentaje, cuotas) que no salió de una herramienta",
@@ -1035,8 +1413,27 @@ export function notaDeCorreccion(graves: readonly Problema[]): string {
     niega_producto:
       "decir que no manejamos algo que SÍ trabajamos (la herramienta dijo que hay productos así, solo que no están publicados en la tienda en línea: " +
       "di que sí lo trabajamos y que una vendedora le confirma modelos y precios, sin dar ninguno, y pásale la conversación)",
+    urgencia_inventada: "una urgencia o una presión que ninguna herramienta respalda («solo hoy», «oferta limitada», «se agota»)",
+    enlace_ajeno: "un enlace que no es de la tienda (solo se enlaza el sitio de la tienda)",
+    datos_de_pago: "un teléfono, una cuenta o un dato de pago que no es de la tienda",
+    pide_datos_sensibles: "pedirle al cliente su clave, PIN, CVV o los datos de su tarjeta",
+    competencia: "nombrar o hablar mal de la competencia",
+    pase_sin_herramienta:
+      "decir que una persona del equipo atiende al cliente o le va a escribir («quedas con…», «te escribe…») sin haber llamado a pasar_a_vendedora: " +
+      "si de verdad hace falta una persona, llama a pasar_a_vendedora y di su texto; si no, sigue atendiendo tú",
   };
   const lista = [...new Set(graves.map((g) => `${por[g.tipo]} («${g.detalle}»)`))].join("; ");
+  if (zona) {
+    const descuento = zona.descuentoMaxPct === null ? "no estás autorizado a ofrecer ningún descuento" : `el descuento solo hasta ${zona.descuentoMaxPct} % (di el número, nunca un monto en dólares)`;
+    return (
+      `Tu borrador anterior NO se envió porque tenía ${lista}. Reescribe la respuesta sin eso: ` +
+      "usa solo cifras que devolvieron las herramientas (con «+ ITBMS»); " +
+      "la urgencia solo con lo que dijo la herramienta («quedan pocas», o el número que devolvió la herramienta de existencias), sin fechas límite ni «solo hoy»; " +
+      `${descuento}; nunca des un pago por recibido ni confirmado (Caja lo confirma); ` +
+      "el costo del envío solo tal cual lo dio cotizar_envio; la fecha de entrega, el apartado y el financiamiento los confirma una persona del equipo. " +
+      "Mantén el tuteo, sin emojis, en 2 a 4 líneas."
+    );
+  }
   return (
     `Tu borrador anterior NO se envió porque tenía ${lista}. Reescribe la respuesta sin eso: ` +
     "usa solo cifras que devolvieron las herramientas (los precios, tal cual los da precio_texto), nunca digas cuántas unidades hay, " +

@@ -3,7 +3,6 @@ import {
   ALARMAS_POR_DEFECTO,
   alarmasNuevas,
   aperturaDeHoy,
-  avisoDeAtrasados,
   evaluarAlarmas,
   leerConfigAlarmas,
   leerHorario,
@@ -12,12 +11,13 @@ import {
   type Senales,
 } from "../src/alarmas";
 
-// Panamá es UTC-5 todo el año. Martes 24-nov-2026.
+// Panamá es UTC-5 todo el año. Martes 24-nov-2026. (Las alarmas nacen de la caída de otra instalación de este puente.)
 const PANAMA = (hhmm: string, dia = "2026-11-24") => Date.parse(`${dia}T${hhmm}:00-05:00`);
 const MIN = 60_000;
 
 const HORARIO = { inicio: "09:00", fin: "18:00", dias: [1, 2, 3, 4, 5, 6], zona: "America/Panama" };
-const CFG: ConfigAlarmas = { ...ALARMAS_POR_DEFECTO, horario: HORARIO, reavisoMinutos: 120 };
+// «Sin mensajes» viene apagada de fábrica en Tommalo: las pruebas de esa alarma la encienden a 60 min.
+const CFG: ConfigAlarmas = { ...ALARMAS_POR_DEFECTO, sinMensajesMinutos: 60, horario: HORARIO, reavisoMinutos: 120 };
 
 function senales(extra: Partial<Senales> = {}): Senales {
   return {
@@ -43,10 +43,10 @@ describe("configuración de las alarmas", () => {
   });
 
   it("los umbrales se leen de las variables, con topes; sin nada, los de por defecto", () => {
-    expect(leerConfigAlarmas({})).toMatchObject({ sinMensajesMinutos: 60, soloPreKeysMinutos: 15, rafagasSoloPreKeys: 3, horario: null, reavisoMinutos: 120 });
+    expect(leerConfigAlarmas({})).toMatchObject({ sinMensajesMinutos: 0, soloPreKeysMinutos: 15, rafagasSoloPreKeys: 3, horario: null, reavisoMinutos: 120 });
     expect(leerConfigAlarmas({ ALERTA_SIN_MENSAJES_MINUTOS: "0" }).sinMensajesMinutos).toBe(0);
     expect(leerConfigAlarmas({ ALERTA_SIN_MENSAJES_MINUTOS: "90" }).sinMensajesMinutos).toBe(90);
-    expect(leerConfigAlarmas({ ALERTA_SIN_MENSAJES_MINUTOS: "abc" }).sinMensajesMinutos).toBe(60);
+    expect(leerConfigAlarmas({ ALERTA_SIN_MENSAJES_MINUTOS: "abc" }).sinMensajesMinutos).toBe(0); // un valor raro cae a «apagada»
   });
 
   it("aperturaDeHoy: en horario da cuándo abrió hoy; fuera de horario o en domingo, null", () => {
@@ -62,7 +62,7 @@ describe("configuración de las alarmas", () => {
   });
 });
 
-describe("alarma «solo pre-keys» (la firma exacta de la caída del 24-nov)", () => {
+describe("alarma «solo pre-keys» (la firma exacta de la caída del 24-nov de otra instalación)", () => {
   const bucle = { lotesSoloPreKeys: 5, preKeysNuevas: 25, preKeysUsadas: 0, trafico: 0, entrantes: 0 };
 
   it("avisa cuando en 15 min solo hubo ráfagas de pre-keys y ni un mensaje; repite a las 2 h; avisa al recuperarse", () => {
@@ -89,7 +89,7 @@ describe("alarma «solo pre-keys» (la firma exacta de la caída del 24-nov)", (
     expect(evaluarAlarmas(senales({ ventana: sano }), alarmasNuevas(), PANAMA("10:00"), CFG).avisos).toEqual([]);
     // dos ráfagas todavía no es bucle
     expect(evaluarAlarmas(senales({ ventana: { ...bucle, lotesSoloPreKeys: 2 } }), alarmasNuevas(), PANAMA("10:00"), CFG).avisos).toEqual([]);
-    // una pre-key usada = una clienta nueva cuyo mensaje se descifró: no es bucle
+    // una pre-key usada = un cliente nuevo cuyo mensaje se descifró: no es bucle
     expect(evaluarAlarmas(senales({ ventana: { ...bucle, preKeysUsadas: 1 } }), alarmasNuevas(), PANAMA("10:00"), CFG).avisos).toEqual([]);
   });
 
@@ -99,7 +99,7 @@ describe("alarma «solo pre-keys» (la firma exacta de la caída del 24-nov)", (
 });
 
 describe("alarma «sin mensajes» en horario de atención", () => {
-  it("avisa a los 60 min sin mensajes de clientas, contados desde la apertura (no desde anoche)", () => {
+  it("avisa a los 60 min sin mensajes de clientes, contados desde la apertura (no desde anoche)", () => {
     const anoche = PANAMA("17:50", "2026-11-23");
     expect(evaluarAlarmas(senales({ ultimoEntranteEn: anoche }), alarmasNuevas(), PANAMA("09:30"), CFG).avisos).toEqual([]);
     const r = evaluarAlarmas(senales({ ultimoEntranteEn: anoche }), alarmasNuevas(), PANAMA("10:00"), CFG);
@@ -114,6 +114,12 @@ describe("alarma «sin mensajes» en horario de atención", () => {
     expect(evaluarAlarmas(senales({ ultimoEntranteEn: viejo }), alarmasNuevas(), PANAMA("12:00", "2026-11-22"), CFG).avisos).toEqual([]);
     expect(evaluarAlarmas(senales({ ultimoEntranteEn: viejo }), alarmasNuevas(), PANAMA("12:00"), { ...CFG, sinMensajesMinutos: 0 }).avisos).toEqual([]);
     expect(evaluarAlarmas(senales({ ultimoEntranteEn: viejo }), alarmasNuevas(), PANAMA("12:00"), { ...CFG, horario: null }).avisos).toEqual([]);
+  });
+
+  it("de fábrica (Tommalo) no avisa nunca: es el número de seguimiento y horas sin mensajes son lo normal", () => {
+    const de_fabrica = { ...ALARMAS_POR_DEFECTO, horario: HORARIO, reavisoMinutos: 120 };
+    expect(de_fabrica.sinMensajesMinutos).toBe(0);
+    expect(evaluarAlarmas(senales({ ultimoEntranteEn: PANAMA("08:00", "2026-11-20") }), alarmasNuevas(), PANAMA("15:00"), de_fabrica).avisos).toEqual([]);
   });
 
   it("si ya se avisó que está desconectado, no suma este aviso (sería el mismo problema dos veces)", () => {
@@ -152,21 +158,5 @@ describe("alarma «bucle»", () => {
     );
     expect(todo.avisos).toHaveLength(3);
     expect(JSON.stringify(todo.avisos)).not.toMatch(/\d{8,}|token|clave/i);
-  });
-});
-
-describe("aviso de mensajes atrasados sin contestar", () => {
-  const r = { id: "2026-11-24T19:08:00.000Z", terminada: true, atendidos: 4, sinContestar: 31, conversacionesSinContestar: 12 };
-
-  it("una vez por reconexión, cuando WhatsApp terminó de entregar, y solo si quedó alguna conversación", () => {
-    const a = avisoDeAtrasados(r, null, 15)!;
-    expect(a.texto).toContain("31 mensajes atrasados de 12 conversaciones");
-    expect(a.texto).toContain("15 min");
-    expect(a.texto).toContain("Los 4 más recientes");
-    expect(avisoDeAtrasados(r, r.id, 15)).toBe(null); // ya avisado
-    expect(avisoDeAtrasados({ ...r, terminada: false }, null, 15)).toBe(null); // todavía está llegando
-    expect(avisoDeAtrasados({ ...r, conversacionesSinContestar: 0, sinContestar: 0 }, null, 15)).toBe(null);
-    expect(avisoDeAtrasados(null, null, 15)).toBe(null);
-    expect(avisoDeAtrasados({ ...r, conversacionesSinContestar: 1, sinContestar: 1, atendidos: 0 }, null, 15)!.texto).toContain("1 conversación ");
   });
 });

@@ -17,13 +17,13 @@ const TS = Date.UTC(2026, 9, 9, 14, 3, 0);
 
 describe("contrato puente → Juan: POST /webhooks/whatsapp-qr", () => {
   it("texto", () => {
-    const j = construirWebhook({ idMensaje: "3EB0AAA", de: "50760000001", nombre: "Karen", tipo: "texto", texto: "Hola, ¿tienen lámparas de prueba?", ts: TS, propio: false, jid: "50760000001@s.whatsapp.net" });
+    const j = construirWebhook({ idMensaje: "3EB0AAA", de: "50760000001", nombre: "Karen", tipo: "texto", texto: "Hola, ¿tienen camas queen?", ts: TS, propio: false, jid: "50760000001@s.whatsapp.net" });
     expect(j).toEqual({
       id_mensaje: "3EB0AAA",
       de: "50760000001",
       nombre: "Karen",
       tipo: "texto",
-      texto: "Hola, ¿tienen lámparas de prueba?",
+      texto: "Hola, ¿tienen camas queen?",
       ts: "2026-10-09T14:03:00.000Z",
       propio: false,
       jid: "50760000001@s.whatsapp.net",
@@ -47,8 +47,8 @@ describe("contrato puente → Juan: POST /webhooks/whatsapp-qr", () => {
   });
 
   it("un archivo con leyenda lleva el texto Y el medio", () => {
-    const j = construirWebhook({ idMensaje: "ID1", de: "50760000001", nombre: "K", tipo: "imagen", texto: "Esta es la lámpara", medio: { base64: "AAAA", mime: "image/jpeg", nombre: "imagen.jpg" }, ts: TS, propio: false });
-    expect(j.texto).toBe("Esta es la lámpara");
+    const j = construirWebhook({ idMensaje: "ID1", de: "50760000001", nombre: "K", tipo: "imagen", texto: "Esta es la cama", medio: { base64: "AAAA", mime: "image/jpeg", nombre: "imagen.jpg" }, ts: TS, propio: false });
+    expect(j.texto).toBe("Esta es la cama");
     expect(validarWebhook(j)).toEqual([]);
   });
 
@@ -66,13 +66,13 @@ describe("contrato puente → Juan: POST /webhooks/whatsapp-qr", () => {
     expect(validarWebhook(j)).toEqual([]);
   });
 
-  it("la ubicación de la clienta va aparte (`ubicacion`), nunca en el texto", () => {
+  it("la ubicación del cliente va aparte (`ubicacion`), nunca en el texto", () => {
     const j = construirWebhook({
       idMensaje: "ID4",
       de: "50760000001",
       nombre: "K",
       tipo: "texto",
-      texto: "(la clienta compartió su ubicación de entrega)",
+      texto: "(el cliente compartió su ubicación de entrega)",
       ts: TS,
       propio: false,
       ubicacion: { lat: 9.0012345, lon: -79.5123456, nombre: "Super 99" },
@@ -134,11 +134,11 @@ describe("contrato Juan → puente: POST /api/enviar", () => {
   const ok = (cuerpo: unknown, hosts: string[] = []) => validarEnviar(cuerpo, { hostsPermitidos: hosts });
 
   it("solo texto: { para, chunks }", () => {
-    const r = ok({ para: "50760000001", chunks: ["Hola Karen.", "Sí, tenemos lámparas de prueba."] });
+    const r = ok({ para: "50760000001", chunks: ["Hola Karen.", "Sí, tenemos camas queen."] });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.plan.para).toMatchObject({ jid: "50760000001@s.whatsapp.net", e164: "50760000001" });
-      expect(r.plan.burbujas).toEqual(["Hola Karen.", "Sí, tenemos lámparas de prueba."]);
+      expect(r.plan.burbujas).toEqual(["Hola Karen.", "Sí, tenemos camas queen."]);
       expect(r.plan.medios).toEqual([]);
       expect(r.plan.total).toBe(2);
     }
@@ -168,7 +168,7 @@ describe("contrato Juan → puente: POST /api/enviar", () => {
   });
 
   it("un pie muy largo no se pierde: lo que sobra sale como texto después", () => {
-    const largo = "Esta lámpara es muy cómoda y firme. ".repeat(60).trim();
+    const largo = "Esta cama es muy cómoda y firme. ".repeat(60).trim();
     const r = ok({ para: "60000001", medios: [{ tipo: "imagen", url: "https://tommalo.example/a.jpg", pie: largo }] });
     expect(r.ok).toBe(true);
     if (r.ok) {
@@ -224,6 +224,21 @@ describe("contrato Juan → puente: POST /api/enviar", () => {
     });
     expect(muchos.ok).toBe(false);
     if (!muchos.ok) expect(muchos.error).toContain(String(MAX_MENSAJES_POR_PETICION));
+  });
+
+  it("id_envio (opcional): el nombre que se repite si se pide LO MISMO otra vez; sin él todo sigue igual", () => {
+    const sin = ok({ para: "50760000001", chunks: ["hola"] });
+    expect(sin.ok && sin.plan.idEnvio).toBeNull();
+    const con = ok({ para: "50760000001", chunks: ["hola"], id_envio: "6f1c-2a:0-0_x.y" });
+    expect(con.ok && con.plan.idEnvio).toBe("6f1c-2a:0-0_x.y");
+    // El de Odoo (hasta 120) más lo que Juan le suma («-12-3») cabe.
+    const largo = ok({ para: "50760000001", chunks: ["hola"], id_envio: `${"a".repeat(120)}-12-3` });
+    expect(largo.ok).toBe(true);
+    for (const malo of ["", "con espacio", "x".repeat(161), 12, { a: 1 }, "ñandú"]) {
+      const r = ok({ para: "50760000001", chunks: ["hola"], id_envio: malo });
+      expect(r.ok, JSON.stringify(malo)).toBe(false);
+      if (!r.ok) expect(r.status).toBe(400);
+    }
   });
 
   it("acepta el jid de persona y el LID como destino", () => {

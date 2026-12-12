@@ -5,9 +5,9 @@
 // el diario y qué hay que hacer (nada, esperar, pedir que reconecte, o el martillo de
 // destruir el contenedor). Aparte y puro para poder probarlo a fondo.
 //
-// PACIENTE desde la caída del CRM de origen (24-nov-2026, ver src/comun.ts): el martillo
-// solo cae si lleva un buen rato sin conexión Y sin progreso, nunca en los minutos de gracia
-// tras un arranque, y cada reinicio seguido espera el doble que el anterior.
+// PACIENTE desde la caída de otra instalación de este puente (24-nov-2026, ver src/comun.ts): el martillo solo cae si lleva
+// un buen rato sin conexión Y sin progreso, nunca en los minutos de gracia tras un arranque, y cada reinicio seguido espera
+// el doble que el anterior.
 
 import {
   GRACIA_TRAS_ARRANQUE_MS,
@@ -17,8 +17,9 @@ import {
   type Veredicto,
 } from "./comun";
 import { alarmasNuevas, normalizarAlarmas, type EstadoAlarmas } from "./alarmas";
+import { normalizarSordera, sorderaNueva, type EstadoSordera } from "./sordera";
 
-/** Lo último que el contenedor dijo de su memoria y su procesador (sobrevive a su muerte). */
+/** Lo último que el contenedor dijo de su memoria y su procesador (sobrevive a su muerte: contenedor/lib/metricas.mjs). */
 export interface UltimasMetricas {
   en: string;
   rssMB: number | null;
@@ -50,7 +51,10 @@ export interface Diario {
   sinConexionDesde: number | null;
   /** Cuántas veces hubo que destruir el contenedor para recuperarlo. */
   reiniciosForzados: number;
-  /** Reinicios forzados SEGUIDOS, sin un rato sano en medio: cada uno duplica la espera del siguiente. */
+  /**
+   * Reinicios forzados seguidos SIN haber recuperado la conexión. De aquí sale cuánto espera el siguiente
+   * (cada vez el doble): vuelve a 0 al conectar o cuando una persona pide «Reiniciar».
+   */
   reiniciosSeguidos: number;
   /** Cuándo fue el último reinicio forzado (ms). */
   ultimoReinicioForzadoEn: number | null;
@@ -62,15 +66,13 @@ export interface Diario {
   ultimoFalloDelLatido: string | null;
   /** Por qué murió el contenedor la última vez, según el propio runtime. */
   ultimaSalida: string | null;
-  /** Lo último que el contenedor dijo de su memoria y procesador (para saber de qué murió). */
+  /** Lo último que el contenedor dijo de su memoria y procesador (para saber de qué murió: el código 137 no lo dice). */
   ultimasMetricas: UltimasMetricas | null;
   /** Aviso por Telegram: hay uno enviado y todavía no se avisó la recuperación. */
   avisoActivo: boolean;
   ultimoAvisoEn: number | null;
-  /** Las alarmas nuevas (solo pre-keys, sin mensajes, bucle): ver src/alarmas.ts. */
-  alarmas: EstadoAlarmas;
-  /** La reconexión cuyos mensajes atrasados ya se avisaron (id que da el contenedor). */
-  atrasadosAvisadosDe: string | null;
+  /** De qué fue el último aviso («caida», «necesita_qr», «bloqueo»): un bloqueo se avisa aunque ya se hubiera avisado una caída. */
+  ultimoAvisoTipo: string | null;
   /** Última poda AUTOMÁTICA de pre-keys (ms) y lo que hizo (también las manuales). */
   ultimaPodaAutomaticaEn: number | null;
   ultimaPoda: { en: string; borradas: number; motivo: string } | null;
@@ -78,6 +80,16 @@ export interface Diario {
   ultimaCopiaEn: number | null;
   ultimaCopiaR2: string | null;
   ultimoFalloDeCopia: string | null;
+  /**
+   * Las veces que el contenedor se apagó A PROPÓSITO (contenedor/lib/salida.mjs: llaves sin guardar, memoria alta) y la
+   * última. No son caídas: el propio puente decidió reiniciarse porque seguir era peor.
+   */
+  salidasPropias: number;
+  ultimaSalidaPropia: { codigo: number; motivo: string; en: string } | null;
+  /** El detector de «conectado pero sordo» (src/sordera.ts). */
+  sordera: EstadoSordera;
+  /** Las alarmas nuevas (solo pre-keys, sin mensajes, bucle): ver src/alarmas.ts. */
+  alarmas: EstadoAlarmas;
 }
 
 export function diarioNuevo(ahora = new Date()): Diario {
@@ -101,13 +113,16 @@ export function diarioNuevo(ahora = new Date()): Diario {
     ultimasMetricas: null,
     avisoActivo: false,
     ultimoAvisoEn: null,
-    alarmas: alarmasNuevas(),
-    atrasadosAvisadosDe: null,
+    ultimoAvisoTipo: null,
     ultimaPodaAutomaticaEn: null,
     ultimaPoda: null,
     ultimaCopiaEn: null,
     ultimaCopiaR2: null,
     ultimoFalloDeCopia: null,
+    salidasPropias: 0,
+    ultimaSalidaPropia: null,
+    sordera: sorderaNueva(),
+    alarmas: alarmasNuevas(),
   };
 }
 
@@ -119,8 +134,10 @@ export function normalizarDiario(guardado: Partial<Diario> | undefined | null, a
   const base = diarioNuevo(ahora);
   if (!guardado) return base;
   const d = { ...base, ...guardado };
+  d.sordera = normalizarSordera(guardado.sordera);
   d.alarmas = normalizarAlarmas(guardado.alarmas);
   if (!Array.isArray(d.arranquesRecientes)) d.arranquesRecientes = [];
+  if (typeof d.salidasPropias !== "number" || !Number.isFinite(d.salidasPropias)) d.salidasPropias = 0;
   return d;
 }
 
@@ -135,24 +152,24 @@ export interface ContextoVigilancia {
 
 /** Cuánto hay que esperar antes del próximo martillo, según los reinicios seguidos. */
 export function esperaAntesDeReiniciar(reiniciosSeguidos: number): number {
-  return Math.min(REINICIAR_SIN_PROGRESO_MS * 2 ** Math.max(0, reiniciosSeguidos), REINICIO_ESPERA_MAX_MS);
+  const n = Number.isFinite(reiniciosSeguidos) && reiniciosSeguidos > 0 ? Math.floor(reiniciosSeguidos) : 0;
+  return Math.min(REINICIAR_SIN_PROGRESO_MS * 2 ** Math.min(n, 10), REINICIO_ESPERA_MAX_MS);
 }
 
 /**
  * Aplica lo que dijo el contenedor al diario y decide qué hacer.
  *
  *   sano                    → todo al día; nada que hacer (y se olvida la racha de reinicios).
- *   esperando-a-una-persona → sin vincular o esperando el QR. NO es un fallo y NO se
- *                             reinicia: reiniciar genera un código nuevo y le tumba al
- *                             dueño el que está mirando. Sí cuenta como «sin conexión»
- *                             para el estado y el aviso.
- *   ocupado                 → sin conexión (o sin respuesta) pero con progreso: está
- *                             procesando lo atrasado. Esperar. Si dura más de
- *                             `OCUPADO_MAXIMO_MS` sin conectar, se trata como caído.
- *   caido                   → en los minutos de gracia tras un arranque, esperar. Después,
- *                             pedirle que reconecte (barato; si el contenedor tiene un intento
- *                             en curso, ni eso). El martillo solo cuando lleva
- *                             `esperaAntesDeReiniciar()` sin conexión NI progreso.
+ *   esperando-a-una-persona → sin vincular, esperando el QR o con la cuenta bloqueada. NO es un fallo y NO se
+ *                             reinicia: reiniciar genera un código nuevo y le tumba al dueño el que está mirando
+ *                             (y con un bloqueo, insistir empeora todo). Sí cuenta como «sin conexión» para el
+ *                             estado y el aviso.
+ *   ocupado                 → sin conexión (o sin respuesta) pero con progreso: está procesando lo atrasado. Esperar.
+ *                             Si dura más de `OCUPADO_MAXIMO_MS` sin conectar, se trata como caído.
+ *   caido                   → en los minutos de gracia tras un arranque, esperar. Después, pedirle que reconecte (barato;
+ *                             si el contenedor tiene un intento en curso, ni eso). El martillo solo cuando lleva
+ *                             `esperaAntesDeReiniciar()` sin conexión NI progreso; si no lo arregla, el siguiente espera
+ *                             el doble: nunca un ciclo de reinicios.
  */
 export function aplicarVigilancia(
   diario: Diario,
@@ -164,10 +181,10 @@ export function aplicarVigilancia(
 
   if (veredicto === "sano") {
     d.desconectadoSeguidos = 0;
-    d.sinConexionDesde = null;
-    d.ultimaConexionVista = new Date(ahora).toISOString();
     d.reiniciosSeguidos = 0;
+    d.sinConexionDesde = null;
     d.ocupadoDesde = null;
+    d.ultimaConexionVista = new Date(ahora).toISOString();
     return { diario: d, accion: "nada" };
   }
 
@@ -207,7 +224,7 @@ export function aplicarVigilancia(
   return { diario: d, accion: ctx.conectando ? "esperar" : "pedir_reconexion" };
 }
 
-export type EstadoCanal = "apagado" | "iniciando" | "necesita_qr" | "conectado" | "desconectado";
+export type EstadoCanal = "apagado" | "iniciando" | "necesita_qr" | "conectado" | "desconectado" | "bloqueado";
 
 /**
  * El estado que se le muestra al mundo en `/api/estado`:
@@ -217,10 +234,13 @@ export type EstadoCanal = "apagado" | "iniciando" | "necesita_qr" | "conectado" 
  *   necesita_qr   hay que escanear un código (nunca vinculado, o desvinculado desde el teléfono).
  *   desconectado  estuvo vinculado y ahora no hay conexión (se está reintentando).
  *   iniciando     recién encendido, todavía sin respuesta del contenedor.
+ *   bloqueado     WhatsApp restringió o cerró la cuenta: el puente NO reintenta; lo decide una persona.
  */
 export function resumirEstado(i: {
   activo: boolean;
   conexion: string | null | undefined;
+  /** El contenedor dice que no hay sesión vinculada (o que hay un QR recién mostrado). */
+  vinculando?: boolean;
   vinculadoAlgunaVez: boolean;
   sinConexionDesde: number | null;
   ahora: number;
@@ -228,7 +248,8 @@ export function resumirEstado(i: {
   if (!i.activo) return { estado: "apagado", conectado: false, desconectadoMin: null };
   const min = i.sinConexionDesde === null ? null : Math.max(0, Math.floor((i.ahora - i.sinConexionDesde) / 60_000));
   if (i.conexion === "conectada") return { estado: "conectado", conectado: true, desconectadoMin: null };
-  if (i.conexion === "esperando-qr" || i.conexion === "desvinculada") {
+  if (i.conexion === "bloqueada") return { estado: "bloqueado", conectado: false, desconectadoMin: min };
+  if (i.conexion === "esperando-qr" || i.conexion === "desvinculada" || (i.vinculando === true && typeof i.conexion === "string")) {
     return { estado: "necesita_qr", conectado: false, desconectadoMin: min };
   }
   if (i.vinculadoAlgunaVez && min !== null) return { estado: "desconectado", conectado: false, desconectadoMin: min };

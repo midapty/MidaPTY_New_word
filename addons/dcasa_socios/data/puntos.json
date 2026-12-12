@@ -1,7 +1,8 @@
 {
   "$comentario": "FUENTE ÚNICA DE LA ECONOMÍA DEL PROGRAMA. Ninguna cifra de puntos vive en el código: si el código necesita un valor que no está aquí, ese valor no existe todavía. Una cifra inventada en un programa de puntos es dinero real regalado o negado.",
-  "version": 6,
+  "version": 7,
   "$version6": "2026-11-18: esta copia del sistema es de otra empresa. Todas las cifras quedan en null (PENDIENTE) hasta que el dueño decida las suyas, y el programa de vendedores, apagado. Con las cifras en null no se acredita nada (ni puntos por compra, ni referidos, ni cumpleaños, ni comisiones), no se puede pedir ningún premio y las ventas, las facturas y los pagos funcionan igual. Las versiones 1 a 5 eran las cifras de la empresa de la que se copió el sistema y no aplican aquí.",
+  "$version7": "2026-12-11: se añade la sección «misiones» (registrarse, completar datos y dejar una reseña). Las tres quedan en null (PENDIENTE): la cifra de cada una la decide el dueño de esta tienda; en null la misión está apagada, no se paga y no se enseña. Ninguna otra cifra cambia.",
   "$version": "La versión se guarda con CADA compra (compras.reglas_version). Si estas cifras cambian, las compras viejas siguen explicando los puntos que dieron. Súbela cuando cambies cualquier valor de acumulación o de referido.",
   "$pendiente": "PENDIENTE = null. Un null no se rellena a ojo: lo decide el dueño con un commit que sube la versión. Cada clave dice qué hace el programa mientras siga en null.",
   "moneda": "USD",
@@ -70,6 +71,28 @@
     "puntos": null,
     "$puntos": "PENDIENTE. Puntos de regalo el día del cumpleaños, una vez al año, que acredita el reloj del servidor cada madrugada. En null no se regala nada.",
     "$exigeCompraPrevia": "Exige al menos una compra que haya dado puntos y que no esté anulada, y se entrega una sola vez por año natural. Sin ese candado se abren cuentas solo para cobrar el regalo."
+  },
+
+  "misiones": {
+    "$comentario": "Puntos por hacer algo que ayuda a la tienda, cuya cifra decide el dueño de la tienda (todas PENDIENTE = null). Cada misión se paga UNA sola vez por socio, nunca dos (lo cuida un índice único del libro). Una misión en null está apagada: no se paga y no se enseña. Solo se pagan a un socio que ya entró al programa con su PIN, activo y no suspendido; si hizo la misión antes de entrar, se le paga al entrar. No son retroactivas: cuentan lo que pasa desde que las misiones existen en el servidor (parámetro dcasa_socios.misiones_desde).",
+    "$candado": "Los puntos de misiones se ven en el saldo enseguida, pero NO se pueden canjear hasta que el socio tenga al menos una compra que le dio puntos (una compra activa, que llegó a acumulacion.compraMinimaCentavos). Antes de eso, lo que puede usar es su saldo menos lo que ganó con misiones. Sin ese candado, abrir cuentas para cobrar misiones sería la forma más rentable de usar el programa sin comprar nada: la misma razón por la que bienvenida.puntos no se regala.",
+    "candado": {
+      "diasDeEsperaTrasLaPrimeraCompra": null,
+      "$diasDeEsperaTrasLaPrimeraCompra": "APAGADA (null): HOY NO HAY ESPERA. LA DECIDE EL DUEÑO; NO SE RELLENA A OJO. Cuántos días después de su primera compra que dio puntos puede el socio empezar a usar sus puntos de misiones. En null los usa en cuanto esa compra queda pagada, como desde la versión 7. Existe por lo que encontró la auditoría del 2026-12-03: comprar $20, canjear los puntos de misiones y devolver la compra. Eso ya se cuida de otra forma (al anular la compra, los premios pendientes que ya no alcanzan se cancelan solos, un premio no se entrega si los puntos ya no lo respaldan, y Gerencia recibe un aviso si el socio ya los había gastado); una espera igual a la ventana de devoluciones lo cerraría del todo, a cambio de que el socio nuevo espere para estrenar sus puntos. Si se pone un número (días enteros), lo aplican ya quien pide y quien entrega un premio (dcasa.canje); falta que «Puntos que puedes usar» de Mi cuenta lo lea también (res.partner._dcasa_saldo_canjeable): hacerlo en el mismo cambio y subir la versión."
+    },
+    "registro": {
+      "puntos": null,
+      "$puntos": "PENDIENTE (null = misión apagada). Al entrar al programa: crear la cuenta o reclamar la ficha eligiendo su PIN. NO se suma con el bono por venir invitado (referido.puntosAlAhijado): quien llegó invitado (tiene padrino) gana el bono de invitado con su primera compra y no esta misión. Si el padrino se anota después de que ya ganó esta misión, con su primera compra el padrino cobra lo suyo pero el invitado no recibe el bono: es uno o el otro."
+    },
+    "perfil": {
+      "puntos": null,
+      "campos": ["correoVerificado", "cumpleanos"],
+      "$campos": "PENDIENTE (null = misión apagada). Se paga cuando la ficha tiene TODO lo de la lista: correoVerificado (el socio abrió el enlace que le llegó a su correo; si el correo cambia, deja de estar verificado) y cumpleanos (el día y el mes). Desde la web solo se llenan los datos que están vacíos: un cumpleaños ya puesto no se cambia ahí (si no, se movería para cobrar el regalo de cumpleaños)."
+    },
+    "resena": {
+      "puntos": null,
+      "$puntos": "PENDIENTE (null = misión apagada). Una sola vez por socio, cuando Gerencia PUBLICA una opinión suya de un producto en la tienda (Mi cuenta › Tus opiniones), sean las estrellas que sean. No se paga al escribirla ni si no se publica. Las opiniones de Google no cuentan."
+    }
   },
 
   "vendedores": {

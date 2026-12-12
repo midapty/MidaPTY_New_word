@@ -52,6 +52,7 @@ Más abajo: [roles y grupos](#roles-y-grupos-mapa-completo) · [interruptores](#
 | **Envíos › Calculadora** y **Lugares** (ver precios, cotizar por km) y **agregar un lugar que falta** (queda su nombre y, desde 2026-11-12, «Por revisar»: Juan no da su precio hasta que Gerencia lo revise), 2026-11-06 | Sí | Sí | Sí | Sí | Sí |
 | **Envíos:** editar o archivar lugares (los km y la provincia, solo aquí), **«Marcar revisado»** un lugar, cambiar y **aprobar la tarifa**, cargar el archivo de envíos, y **Envíos › Promoción de envío** (2026-11-12) | No | No | No | Sí | Sí |
 | **Envíos › Tarifa › Enlace para choferes** (2026-11-09): ver, encender, copiar y cambiar el enlace secreto de la calculadora de los choferes (que no tienen usuario) | No | No | No | Sí | Sí |
+| **Envíos › Envíos por pagar** y **Ajustes de envíos por pagar** (2026-12-10): ver lo que se le debe al chofer, pagárselo (factura del proveedor y pago) y cambiar la cuenta, el chofer de siempre y el diario (`account.group_account_user`; el lector de contabilidad no; un administrador, solo si además es contador o Gerencia). Ver [CONTABILIDAD.md](CONTABILIDAD.md#el-envío-no-es-venta-envíos-por-pagar-al-chofer-para-la-contadora) | No | No | Sí | Sí | Si es contador o Gerencia |
 | **Ventas › Hoy › Opiniones por aprobar** (lote 2 de la web, 2026-11-13): leer las opiniones que dejaron los clientes y **«Publicar»** o **«No publicar»** cada una. Nadie las crea ni cambia lo que dijo el cliente (estrellas, texto); borrar una, solo el administrador | No | No | No | Sí | Sí |
 | **Ajustes › Marca del panel** (2026-11-18): subir el logo y el ícono del panel y elegir sus colores (los ve todo el equipo; la página web no cambia). También con Brian. Como los datos de la empresa (*Ajustes › Empresas*): el servidor exige administrador antes de escribir ([MARCA_DEL_PANEL.md](MARCA_DEL_PANEL.md)) | No | No | No | No (si no es administradora) | Sí |
 | **Exportar listas a Excel** (Acción › Exportar; `base.group_allow_export`): pedido del jefe 2026-11-19, para bajar facturas con su forma de pago. Gerencia trae el permiso por su rol (`dcasa_roles.xml`), pero **solo baja facturas y apuntes contables, pagos y ventas (pedidos y sus líneas)**: la lista corta vive en `dcasa_base/models/exportar.py` (2026-11-20). Cualquier otra lista (clientes, empleados, chatter, adjuntos, usuarios, cuentas bancarias de contactos, conversaciones, productos…) da «Ese Excel solo lo bajan los administradores», también por `/web/export/xlsx` y `/web/export/csv`. Se siguen relaciones de una factura (cliente, vendedor, producto), salvo hacia el chatter, los adjuntos, los empleados y las cuentas bancarias; por una relación no se piden identificadores externos. Además el exportador lee con los permisos de quien exporta: no abre lo que solo ven los administradores (clave del PIN de Socios, datos de Meta, parámetros del sistema). El cierre del costo (`costos_cerrados.py`) no cubre `export_data`; es seguro porque quien exporta ya ve los costos y no se le da el permiso a ningún rol que no los vea. El Excel no vuelve fórmula lo que escribió un cliente (`dcasa_base/excel_seguro.py`). Pruebas: `dcasa_base/tests/test_exportar.py` y `test_revision_exportar.py` | No | No | No | Solo finanzas y ventas | Sí, todas |
@@ -565,6 +566,27 @@ Resumen de [`CLAUDE.md`](../CLAUDE.md); el detalle está en [SOCIOS.md](SOCIOS.m
 5. Canje de externos y en efectivo apagados hasta el dictamen; el servidor los ignora aunque alguien los mande.
 6. La escalera de comisión solo cambia hacia adelante; lo ya acreditado no se recalcula.
 
+## Menús de Odoo que no son de D'CASA (2026-12-11)
+
+Pedido de la dueña: a una vendedora le salían Conversaciones (Discuss), Calendario, Rastreador de enlaces y Aplicaciones con los
+íconos de Odoo; «están PROHIBIDOS». Qué pasaba y cómo está ahora:
+
+- **La causa:** esos menús se «ocultaban» en `base.group_no_one` (Características técnicas). Odoo se lo da a **todo usuario
+  interno** y solo lo apaga fuera del modo desarrollador: con `?debug=1` (nadie lo impide) salían todos. «Aplicaciones» es de
+  fábrica solo del administrador técnico (`base.group_system`); dejarla en `group_no_one` abrió la lista de módulos a cualquiera
+  (instalar no podía: Odoo lo niega).
+- **Ahora** (`dcasa_base/menus_de_odoo.py`, tabla `MENUS_DE_ODOO`): **Chat interno** (el Discuss de Odoo, renombrado para no
+  confundirlo con «Conversaciones», la de los clientes) lo ven Gerencia y administradores; Calendario, Tableros, Rastreador de
+  enlaces, Pruebas y Aplicaciones, solo el administrador técnico. Nadie más los ve, **ni con modo desarrollador**. Un límite en
+  `ir.ui.menu._visible_menu_ids` lo garantiza aunque una actualización de Odoo deje esos menús sin grupo.
+- **Íconos:** todo menú raíz que alguien pueda ver lleva un ícono de un módulo `dcasa_*` (los de las apps de Odoo, en
+  `dcasa_interfaz/static/src/img/iconos/` y `data/iconos_data.xml`). `dcasa_interfaz/tests/test_menus_sin_odoo.py` recorre cada rol
+  (vendedor, caja, gerencia, contador, administrador, empleado y «todos los grupos»), con y sin modo desarrollador, y falla si una
+  raíz usa un ícono que no sea de la tienda: **al instalar otra app de Odoo, hay que ponerle ícono propio ahí** (o esconderla en
+  `MENUS_DE_ODOO`). La lista de excepciones (`EXCEPCIONES`) está vacía a propósito.
+- Qué NO cambia: nadie pierde funciones. Una vendedora que abra la dirección del chat (`/odoo/discuss`) o toque la campana de
+  mensajes sigue entrando; solo desaparece el ícono del menú.
+
 ## Superficie RPC (lista blanca)
 
 Odoo deja llamar por `/web/dataset/call_kw` (y `/json/2`) a **todo método público** de un modelo, sin mirar el ACL al
@@ -638,3 +660,34 @@ despachar. Un método público que usa `sudo()` sin exigir grupo sería una puer
 Regla para todas: no prometen plazos, garantías ni condiciones que el dueño no haya fijado; se revisan con un abogado.
 La ficha de producto de Odoo trae promesas propias («devolución de 30 días») que `website_dcasa` apaga en cada
 despliegue.
+
+## Apéndice: la Zona de Ataque (núcleo, 2026-12-06)
+
+Diseño en [ZONA_DE_ATAQUE.md](ZONA_DE_ATAQUE.md); código en `addons/dcasa_zona_ataque/`; pruebas de permisos en
+`tests/test_permisos.py` y `tests/test_visibilidad.py`.
+
+| | Vendedora | Caja | Persona de la Zona | Agente de la Zona | Gerencia | Administración (sistema) |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| Ver CRM › Zona de Ataque (la cola de casos) y usar la API `za_*` | No | No | Sí | Solo la API | Sí | Solo leer los casos |
+| Escribirle a un cliente de la Zona por el QR (`za_enviar`) | No | No | Sí (candado de turno, botón rojo, guardia de salida) | Sí, con las mismas reglas; no si espera a una persona o la tiene una persona | Sí | No |
+| Escribir por el **WhatsApp oficial** a un cliente de la Zona | **No** (su chat queda en solo lectura) | No | **Nunca** | **Nunca** | Sí (como siempre) | — |
+| Ver el chat oficial que tenía: lo de antes del pase | Sí, congelado | Sí | Todo | Todo (por la API) | Todo | — |
+| Ver lo posterior al pase (lo del cliente y lo de la Zona) y el chat del QR de la Zona | **No** | No | Sí | Sí (por la API; sin adjuntos sensibles ni su texto) | Sí | — |
+| Pausar el botón rojo | No | No | Sí | No | Sí | — |
+| Reanudarlo | No | No | No | No | **Solo Gerencia** | — |
+| Cambiar los ajustes de la Zona (descuento, topes, horarios, señales) | No | No | No | No | Sí | Leer |
+| Libro, ruta del cliente y esfuerzo de todas | No | No | El suyo (esfuerzo) | No | Sí | Leer |
+| Confirmar un pago | No | **Sí** | **No** | No | Sí | — |
+
+* La persona **implica Vendedora y no lleva Caja** (`group_za_persona`); el agente (`group_za_agente`) es solo un usuario
+  interno: sin ventas, sin Caja, sin Gerencia. El mismo usuario puede tener los dos. Su clave de API tiene que ser con
+  alcance `brian`.
+* **La vendedora no se entera de la Zona.** Reglas de registro (`security/za_reglas.xml`): los mensajes que nacen en un chat
+  de la Zona (`dcasa_za_oculto`) y el chat del QR de la Zona (`dcasa_za_oculta`) no se ven; el chat oficial se ve hasta el día
+  del pase y su resumen (último mensaje, estado, «sin leer») queda congelado y apagado; y mientras el caso está abierto no se
+  escribe, ni por la pantalla ni por `write`. Lo escondido tampoco se copia al chatter de la ficha, ni los avisos por
+  Telegram llegan a la vendedora (van a la persona o a Gerencia). La vendedora a quien el reparto le da la entrega de una venta
+  cerrada por la Zona (`entrega_id`) sí ve el chat del QR.
+* Los campos `dcasa_za_caso_id` de `crm.lead` y `sale.order` solo los leen la Zona, los agentes y Gerencia.
+* El libro (`dcasa.za.evento`) y la ruta (`dcasa.za.ruta`) no se editan ni se borran, con ningún usuario; el botón rojo
+  (`pausada`) solo cambia con sus botones.

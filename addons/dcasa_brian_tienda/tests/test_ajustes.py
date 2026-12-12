@@ -9,7 +9,7 @@ from unittest.mock import patch
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
 
-from ..controllers.main import FECHA_PRIVACIDAD, _fecha
+from ..controllers.main import _fecha
 from ..models.juan import tienda_de_costos
 from .common import TiendaCase
 
@@ -249,10 +249,10 @@ class TestLaPagina(TiendaCase):
                       'no se usa para imitar tu voz', 'chats, mensajes y notas de voz'):
             self.assertIn(frase, html)
         self.assertIn('Andrés, el chat de la tienda', html)
-        # La fecha de la política nunca es anterior a la de este módulo (si la base ya es más nueva, manda la base).
-        fecha = re.search(r'Última actualización: (\d+ de \w+ de \d{4})', html)
-        self.assertTrue(fecha, 'la política dice cuándo se actualizó')
-        self.assertGreaterEqual(_fecha(fecha.group(1)), _fecha(FECHA_PRIVACIDAD))
+        # La fecha es la de este módulo o una más nueva (otro cambio a la política, como la sección de Meta del
+        # 5 de diciembre, puede haber puesto la suya): nunca una más vieja.
+        fecha = re.search(r'Última actualización: ([^<]+)</p>', html).group(1).strip()
+        self.assertGreaterEqual(_fecha(fecha), _fecha('16 de noviembre de 2026'), fecha)
 
     def test_el_js_no_anida_plantillas_de_texto(self):
         """El minificador de Odoo (rjsmin) no entiende `…${`…`}…`: se come los espacios de la de adentro."""

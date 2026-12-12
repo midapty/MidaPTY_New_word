@@ -1176,8 +1176,9 @@ body.editor_enable .o_dcbt {
 .o_dcbt_precio {
     margin: 0;
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px;
+    gap: 2px 6px;
 
     strong {
         font: 700 20px/1 var(--o-dcbt-fuente);
@@ -1190,6 +1191,30 @@ body.editor_enable .o_dcbt {
         font-size: 12px;
         color: var(--o-dcbt-fg);
     }
+}
+
+// En campaña: el precio normal, tachado y más chico, junto al de la campaña.
+.o_dcbt_precio_normal {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--o-dcbt-muted);
+    text-decoration-thickness: 1px;
+}
+
+// La etiqueta de la campaña: oscuro con letra clara (contraste AA).
+.o_dcbt_campana {
+    align-self: flex-start;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--o-dcbt-fg);
+    color: var(--o-dcbt-surface);
+    font: 500 11px/1.2 var(--o-dcbt-fuente);
+    letter-spacing: .02em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
 // Las insignias de disponibilidad: pastillas de 12 px, 700, en caja alta (como las de Tommalo). «Quedan pocas»

@@ -68,7 +68,7 @@ class TestRepartidor(base.ContraEntregaComun, HttpCase):
         self.env.flush_all()
         self.assertEqual(self.abrir(self.dos).status_code, 404)
 
-    def test_abrir_la_pagina_no_escribe_en_la_entrega_del_motorizado(self):
+    def test_abrir_la_pagina_no_escribe_en_la_entrega_del_chofer(self):
         orden = self.asignar(self.uno)
         entrega = self.env['dcasa.ubicacion.entrega'].sudo().search([('order_id', '=', orden.id)])
         self.assertTrue(entrega)
@@ -90,4 +90,4 @@ class TestRepartidor(base.ContraEntregaComun, HttpCase):
         self.assertIn(cerrada.name, pagina.text)
         self.assertNotIn(f'/entrega/{token}', pagina.text, 'una página cerrada no se ofrece')
         otra.invalidate_recordset()
-        self.assertEqual(otra.token, token, 'un GET no cambia el secreto de la página del motorizado')
+        self.assertEqual(otra.token, token, 'un GET no cambia el secreto de la página del chofer')

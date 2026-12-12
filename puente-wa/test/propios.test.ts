@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ATRASADO_VIGENTE_MS, ENTRANTE_VIGENTE_MS, RESPUESTA_VIGENTE_MS, contenidoDe, crearRegistroDeEnvios, decidirUpsert, puntoDe, textoDe, tipoDe } from "../contenedor/lib/propios.mjs";
+import { ENTRANTE_VIGENTE_MS, RESPUESTA_VIGENTE_MS, contenidoDe, crearRegistroDeEnvios, decidirUpsert, puntoDe, textoDe, tipoDe } from "../contenedor/lib/propios.mjs";
 import {
   CLIENTE,
   NEGOCIO,
@@ -58,7 +58,7 @@ describe("contenidoDe: qué trae cada mensaje", () => {
       mime: null,
       nombre: null,
       tamano: 0,
-      ubicacion: { lat: 8.8801, lon: -79.7834, nombre: "Casa", direccion: "Ciudad de Prueba" },
+      ubicacion: { lat: 8.8801, lon: -79.7834, nombre: "Casa", direccion: "La Chorrera" },
     });
     expect(contenidoDe(msgUbicacion()).texto).not.toMatch(/\d/);
     expect(contenidoDe(msgUbicacionEnVivo())).toMatchObject({ clase: "ubicacion", ubicacion: { lat: 9.0012345, lon: -79.5123456 } });
@@ -97,6 +97,28 @@ describe("contenidoDe: qué trae cada mensaje", () => {
   });
 });
 
+describe("decidirUpsert: los que llegaron y no se pudieron abrir (2026-12-10)", () => {
+  const ilegible = (extra: Record<string, unknown> = {}) => ({
+    key: { remoteJid: CLIENTE, fromMe: false, id: "CIFRADO1" },
+    messageStubType: 2,
+    messageStubParameters: ["Bad MAC"],
+    messageTimestamp: s(AHORA),
+    ...extra,
+  });
+  it("el stub CIPHERTEXT de un cliente se ignora con su propio motivo (ya no se esconde en «sin_contenido»)", () => {
+    expect(decidirUpsert(ilegible(), "notify", ctx())).toEqual({ accion: "ignorar", motivo: "ilegible" });
+    expect(decidirUpsert(ilegible(), "append", ctx())).toEqual({ accion: "ignorar", motivo: "ilegible" });
+  });
+  it("el de un anuncio «clic a WhatsApp» (llegó sin cifrar, el contenido viene después) no es ilegible", () => {
+    const r = decidirUpsert(ilegible({ messageStubParameters: ["Message absent from node"] }), "notify", ctx());
+    expect(r).not.toEqual({ accion: "ignorar", motivo: "ilegible" });
+  });
+  it("uno propio (desde el teléfono del negocio) que no se abre no cuenta como ilegible de un cliente", () => {
+    const r = decidirUpsert(ilegible({ key: { remoteJid: CLIENTE, fromMe: true, id: "P1" } }), "notify", ctx());
+    expect(r).not.toEqual({ accion: "ignorar", motivo: "ilegible" });
+  });
+});
+
 describe("decidirUpsert: ¿cliente, vendedora desde el teléfono, eco o nada?", () => {
   it("un cliente escribe en vivo → entrante", () => {
     expect(decidirUpsert(msgTexto("hola", { ts: s(AHORA) }), "notify", ctx())).toEqual({ accion: "entrante" });
@@ -116,26 +138,16 @@ describe("decidirUpsert: ¿cliente, vendedora desde el teléfono, eco o nada?", 
     expect(decidirUpsert(msgTexto("hola", { de: jid, fromMe: true, ts: s(AHORA) }), "notify", ctx())).toEqual({ accion: "ignorar", motivo: "no_es_chat" });
   });
 
-  // CAMBIO de sentido (2026-11-24, caída del CRM de origen): antes TODO `append` de una clienta se tiraba
-  // como «historial». En Baileys 7 `append` es lo que WhatsApp guardó mientras el puente estaba desconectado,
-  // así que un corte de segundos dejaba sin respuesta a quien escribió justo entonces. Ahora lo atrasado
-  // RECIENTE se atiende y solo lo viejo sigue siendo historial (se cuenta y se avisa).
-  it("ignora lo atrasado viejo (append de hace más de 15 min) de otros", () => {
-    expect(decidirUpsert(msgTexto("viejo", { ts: s(AHORA - ATRASADO_VIGENTE_MS - 1000) }), "append", ctx())).toEqual({ accion: "ignorar", motivo: "historial" });
-    expect(decidirUpsert(msgTexto("de hace 3 h", { ts: s(AHORA - 3 * 3_600_000) }), "append", ctx())).toEqual({ accion: "ignorar", motivo: "historial" });
+  it("lo que llegó mientras el puente estaba desconectado (append) SÍ es un mensaje del cliente", () => {
+    // Baileys entrega como `append` lo que WhatsApp guardó durante una reconexión o un reinicio. No es historial.
+    expect(decidirUpsert(msgTexto("¿siguen abiertos?", { ts: s(AHORA - 5 * 60_000) }), "append", ctx())).toEqual({ accion: "entrante" });
+    expect(decidirUpsert(msgTexto("de hace 3 horas", { ts: s(AHORA - 3 * 3600_000) }), "append", ctx())).toEqual({ accion: "entrante" });
   });
 
-  it("atiende lo atrasado reciente (lo que escribió una clienta durante un corte corto)", () => {
-    expect(decidirUpsert(msgTexto("hola, ¿tienen talla M?", { ts: s(AHORA - 60_000) }), "append", ctx())).toEqual({ accion: "entrante", atrasado: true });
-    expect(decidirUpsert(msgTexto("justo al límite", { ts: s(AHORA - ATRASADO_VIGENTE_MS) }), "append", ctx())).toEqual({ accion: "entrante", atrasado: true });
-  });
-
-  it("lo atrasado sin fecha no se contesta (no se sabe si es de hace un minuto o de hace un mes)", () => {
-    expect(decidirUpsert({ ...msgTexto("sin fecha"), messageTimestamp: undefined }, "append", ctx())).toEqual({ accion: "ignorar", motivo: "historial" });
-  });
-
-  it("el margen de lo atrasado es el mismo que el de una respuesta de la dueña (no se le contesta encima)", () => {
-    expect(ATRASADO_VIGENTE_MS).toBe(RESPUESTA_VIGENTE_MS);
+  it("un atrasado de más de un día, o sin fecha, no se entrega; tampoco un tipo de evento desconocido", () => {
+    expect(decidirUpsert(msgTexto("viejo", { ts: s(AHORA - ENTRANTE_VIGENTE_MS - 5000) }), "append", ctx())).toEqual({ accion: "ignorar", motivo: "viejo" });
+    expect(decidirUpsert(msgTexto("sin fecha", { ts: 0 }), "append", ctx())).toEqual({ accion: "ignorar", motivo: "atrasado_sin_fecha" });
+    expect(decidirUpsert(msgTexto("otro", { ts: s(AHORA) }), "prepend", ctx())).toEqual({ accion: "ignorar", motivo: "historial" });
   });
 
   it("ignora un mensaje de cliente de hace más de un día aunque llegue «en vivo»", () => {
@@ -188,7 +200,7 @@ describe("decidirUpsert: ¿cliente, vendedora desde el teléfono, eco o nada?", 
       expect(decidirUpsert(viejo, "append", ctx())).toEqual({ accion: "ignorar", motivo: "propio_viejo" });
     });
 
-    it("las notas personales (un chat con uno mismo) no son una clienta", () => {
+    it("las notas personales (un chat con uno mismo) no son un cliente", () => {
       const nota = msgTexto("comprar tornillos", { fromMe: true, de: "50760009999@s.whatsapp.net", ts: s(AHORA) });
       expect(decidirUpsert(nota, "notify", ctx())).toEqual({ accion: "ignorar", motivo: "nota_personal" });
       const notaLid = msgTexto("x", { fromMe: true, de: "999999999999999@lid", ts: s(AHORA) });

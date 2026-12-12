@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { leerHorario } from "../src/alarmas";
+import { leerConfigSordera, SORDERA_POR_DEFECTO } from "../src/sordera";
 
 // Guardas de lo que NO se puede probar ejecutándolo (no se despliega nada): la configuración de Cloudflare, el
 // workflow, la imagen del contenedor y la higiene de secretos. Si alguien rompe una de estas reglas, falla aquí.
@@ -72,6 +73,12 @@ describe("wrangler.jsonc: producción y staging", () => {
     expect(wrangler.env.staging.vars.PUENTE_BASE_URL).toBe("https://tommalo-puente-wa-staging.subdominio-pendiente.workers.dev");
   });
 
+  it("la comprobación del número antes de un primer contacto viene ENCENDIDA en los dos entornos", () => {
+    // «off» es la salida de emergencia; desplegado así, se le escribiría a números sin WhatsApp sin saberlo.
+    expect(wrangler.vars.VERIFICAR_NUMERO_FRIO).toBe("on");
+    expect(wrangler.env.staging.vars.VERIFICAR_NUMERO_FRIO).toBe("on");
+  });
+
   it("staging repite TODAS las variables de producción (los entornos no heredan `vars`)", () => {
     expect(Object.keys(wrangler.env.staging.vars).sort()).toEqual(Object.keys(wrangler.vars).sort());
   });
@@ -101,6 +108,14 @@ describe("wrangler.jsonc: producción y staging", () => {
     }
   });
 
+  it("el detector de «conectado pero sordo» viene encendido en los dos entornos, con los umbrales de siempre", () => {
+    for (const v of [wrangler.vars, wrangler.env.staging.vars]) {
+      expect(leerConfigSordera(v)).toMatchObject({ ilegibles: SORDERA_POR_DEFECTO.ilegibles, minutos: SORDERA_POR_DEFECTO.minutos });
+      expect(v.SORDERA_ILEGIBLES).toBe("5");
+      expect(v.SORDERA_MINUTOS).toBe("10");
+    }
+  });
+
   it("PENDIENTE el horario de Tommalo: sin horario decidido, el aviso «sin mensajes» queda apagado (vacío y en 0)", () => {
     for (const v of [wrangler.vars, wrangler.env.staging.vars]) {
       expect(leerHorario(v)).toBeNull();
@@ -112,7 +127,7 @@ describe("wrangler.jsonc: producción y staging", () => {
     for (const v of [wrangler.vars, wrangler.env.staging.vars]) {
       expect(Number(v.LIMITE_POR_MINUTO)).toBeLessThanOrEqual(12);
       expect(Number(v.LIMITE_POR_DIA)).toBeLessThanOrEqual(500);
-      expect(Number(v.LIMITE_FRIOS_DIA)).toBeLessThanOrEqual(20);
+      expect(Number(v.LIMITE_FRIOS_DIA)).toBeLessThanOrEqual(20); // PENDIENTE: quitar el tope (0) es decisión de la dueña de Tommalo
       expect(v.MEDIOS_HOSTS_PERMITIDOS).toBe("tommalo.example,subdominio-pendiente.workers.dev");
       expect(v.PUENTE_ACTIVO).toBe("on"); // el interruptor de emergencia; sin secretos igual no enciende nada
     }
@@ -194,6 +209,19 @@ describe("la imagen del contenedor", () => {
     expect(lineas.join("\n")).not.toMatch(/:latest|ADD http|curl .*\| *sh/);
   });
 
+  it("el heap de JavaScript tiene tope fijo y cabe en el contenedor lite (256 MiB) con margen para lo demás", () => {
+    // Sin tope, V8 lo calcula con la memoria que ve la máquina, no con el tope del contenedor (la salida con 137).
+    const m = /^ENV NODE_OPTIONS=--max-old-space-size=(\d+)$/m.exec(lineas.join("\n"));
+    expect(m, "falta ENV NODE_OPTIONS=--max-old-space-size=… en la imagen final").not.toBeNull();
+    const mb = Number(m![1]);
+    // A lo más la mitad de 256 MiB (lo demás es Node, el young generation y los archivos en tránsito); y no tan poco que
+    // una avalancha de mensajes atrasados lo ahogue.
+    expect(mb).toBeGreaterThanOrEqual(96);
+    expect(mb).toBeLessThanOrEqual(128);
+    // va en la etapa que corre, no en la que instala
+    expect(dockerfile.indexOf("NODE_OPTIONS")).toBeGreaterThan(dockerfile.lastIndexOf("FROM "));
+  });
+
   it("Baileys va fijado exacto y a una versión sin el aviso de seguridad GHSA-qvv5-jq5g-4cgg (≥ rc12)", () => {
     const pkg = JSON.parse(leer("contenedor/package.json"));
     expect(pkg.dependencies["@whiskeysockets/baileys"]).toBe("7.0.0-rc14");
@@ -270,7 +298,7 @@ describe("higiene: ningún valor de secreto en el repositorio ni en los registro
 
   it("el QR se sirve solo por /api/qr (con token), y el único log del QR dice su número de orden", () => {
     const nucleo = leer("contenedor/nucleo.mjs");
-    expect(nucleo).toContain("QR nuevo disponible (#${qrGenerados}).");
+    expect(nucleo).toContain("QR nuevo disponible (#${estado.qrGenerados}).");
     const logs = [...nucleo.matchAll(/log\.(?:log|error)\(([^)]*)\)/g)].map((m) => m[1]);
     expect(logs.join("\n")).not.toMatch(/\bqr\b|toDataURL/);
   });

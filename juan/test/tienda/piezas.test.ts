@@ -62,6 +62,11 @@ describe("el prompt de Brian de la tienda", () => {
 
   it("no trae ningún dato del negocio: ni precios, ni cifras de dinero, ni la dirección", () => {
     expect(p).not.toMatch(/\$\s?\d|\d+\s?(dólares|balboas|USD)|B\/\./i);
+    expect(p).not.toMatch(/\b507\d{8}\b/);
+  });
+
+  it("no trae ningún dato del negocio: ni precios, ni cifras de dinero, ni la dirección", () => {
+    expect(p).not.toMatch(/\$\s?\d|\d+\s?(dólares|balboas|USD)|B\/\./i);
     expect(p).not.toMatch(/info@|gmail/);
   });
 
