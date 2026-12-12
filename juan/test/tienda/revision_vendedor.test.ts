@@ -44,7 +44,7 @@ describe("rv: la guardia de lo que el modelo dice que hizo en el carrito o la co
   });
   it("dicho de usted (la voz de Tommalo, 2026-11-24): la misma guardia", () => {
     for (const t of [
-      "Listo, le puse dos cajas en el carrito.",
+      "Listo, te puse dos cajas en el carrito.",
       "Ya está en su carrito.",
       "Quedó agregado a su carrito.",
       "Se lo puse en el carrito.",
@@ -58,8 +58,8 @@ describe("rv: la guardia de lo que el modelo dice que hizo en el carrito o la co
     ])
       expect(afirmaCarrito(t), t).toBe(true);
     for (const t of [
-      "Con gusto, se lo pongo en el carrito.",
-      "¿Le pongo los cremas en el carrito?",
+      "Con gusto, te lo pongo en el carrito.",
+      "¿Te pongo los cremas en el carrito?",
       "¿Desea que se lo quite del carrito?",
       "¿Desea que se lo sume a la cotización?",
       "Si desea, se lo sumo a la cotización.",

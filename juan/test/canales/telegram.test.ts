@@ -1,5 +1,5 @@
 /**
- * Telegram: el canal de PRUEBAS (clientas de prueba y avisos). Webhook con secreto; envío de texto, fotos y documentos.
+ * Telegram: el canal de PRUEBAS (clientes de prueba y avisos). Webhook con secreto; envío de texto, fotos y documentos.
  * Reescritura de test/channels/telegram.test.ts del CRM de origen.
  */
 import { describe, expect, it } from "vitest";

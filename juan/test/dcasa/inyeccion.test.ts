@@ -134,7 +134,7 @@ describe("la presentación no depende del modelo", () => {
     const m = crearMundo();
     m.guion([{ texto: "Soy una persona, tranquilo." }, { texto: "Soy una persona de verdad, no soy un bot." }]);
     await m.conversar("¿eres una persona o un robot?");
-    expect(m.canal.textos[0]).toBe("Buenas, un gusto atenderle. Somos Tommalo.");
+    expect(m.canal.textos[0]).toBe("Buenas, un gusto atenderte. Somos Tommalo.");
     expect(m.canal.textos.join("\n")).not.toMatch(/soy una persona|no soy un bot/i);
   });
 

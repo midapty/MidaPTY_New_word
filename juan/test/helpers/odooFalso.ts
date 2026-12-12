@@ -46,17 +46,17 @@ export const HERRAMIENTAS_DE_PRUEBA: DefHerramienta[] = [
 export const ENVIOS = {
   villaLucre: {
     estado: "precio",
-    lugar: { lugar_id: 77, nombre: "Villa Lucre", zona: "Zona: José Domingo Espinar · San Miguelito · Panamá" },
+    lugar: { lugar_id: 77, nombre: "Zona Norte", zona: "Zona: Barrio Centro · Distrito Sur · Panamá" },
     envio_normal: 15,
     envio_normal_texto: "$15",
     envio_lleva_itbms: false,
     promocion: { nombre: "Envío Gratis Todo Noviembre", aplica: false, motivo: "sin_compra", condicional: true },
     frase_para_el_cliente:
-      "El envío a Villa Lucre (José Domingo Espinar, San Miguelito) cuesta normalmente $15. Con la promoción de noviembre, en compras de más de $200 sin ITBMS, Tommalo te regala el envío: te sale gratis (te ahorras $15). La promoción es hasta el 30 de noviembre; después, el envío vuelve a su precio normal. No aplica si la compra lleva difusor.",
+      "El envío a Zona Norte (Barrio Centro, Distrito Sur) cuesta normalmente $15. Con la promoción de noviembre, en compras de más de $200 sin ITBMS, Tommalo te regala el envío: te sale gratis (te ahorras $15). La promoción es hasta el 30 de noviembre; después, el envío vuelve a su precio normal. No aplica si la compra lleva difusor.",
     cotizacion: null,
     instruccion: "Dile al cliente la frase tal cual.",
     respaldo_envio: {
-      lugares: [{ nombres: ["Villa Lucre", "José Domingo Espinar", "San Miguelito"], normal: 15, final: 0, ahorro: 15, gratis: true, condicional: true, minimo: 200, compra: null, cargos: [], lleva_itbms: false }],
+      lugares: [{ nombres: ["Zona Norte", "Barrio Centro", "Distrito Sur"], normal: 15, final: 0, ahorro: 15, gratis: true, condicional: true, minimo: 200, compra: null, cargos: [], lleva_itbms: false }],
       total: null,
     },
   },
@@ -79,30 +79,30 @@ export const ENVIOS = {
 };
 
 /**
- * El envío que Odoo cotiza con el punto que compartió la clienta (`POST /ubicacion` → `resultado.envio`): la misma forma que el resultado
+ * El envío que Odoo cotiza con el punto que compartió el cliente (`POST /ubicacion` → `resultado.envio`): la misma forma que el resultado
  * de `cotizar_envio`, con `por_ubicacion: true` (docs/UBICACION.md, «Contrato…» §1).
  */
 export const ENVIO_POR_UBICACION = {
   estado: "precio",
   por_ubicacion: true,
-  lugar: { lugar_id: 91, nombre: "Brisas del Golf", zona: "Zona: Rufina Alfaro · San Miguelito · Panamá" },
+  lugar: { lugar_id: 91, nombre: "Brisas del Golf", zona: "Zona: Rufina Alfaro · Distrito Sur · Panamá" },
   envio_normal: 5,
   envio_normal_texto: "$5",
   envio_lleva_itbms: false,
   promocion: null,
-  frase_para_el_cliente: "El envío a Brisas del Golf (Rufina Alfaro, San Miguelito) cuesta $5.",
+  frase_para_el_cliente: "El envío a Brisas del Golf (Rufina Alfaro, Distrito Sur) cuesta $5.",
   cotizacion: null,
   instruccion: "Dile al cliente la frase tal cual.",
   respaldo_envio: {
-    lugares: [{ nombres: ["Brisas del Golf", "Rufina Alfaro", "San Miguelito"], normal: 5, final: 5, ahorro: null, gratis: false, condicional: false, minimo: null, compra: null, cargos: [], lleva_itbms: false }],
+    lugares: [{ nombres: ["Brisas del Golf", "Rufina Alfaro", "Distrito Sur"], normal: 5, final: 5, ahorro: null, gratis: false, condicional: false, minimo: null, compra: null, cargos: [], lleva_itbms: false }],
     total: null,
   },
 };
-export const ZONA_POR_UBICACION = "Brisas del Golf · Rufina Alfaro · San Miguelito";
+export const ZONA_POR_UBICACION = "Barrio Centro · Calle Uno · Distrito Sur";
 
 /**
  * Las herramientas de la ubicación (docs/UBICACION.md): `enlace_de_ubicacion` (el enlace de un solo uso; en el WhatsApp de la API oficial
- * trae `boton_whatsapp: true`) y `guardar_indicaciones` (el número de casa o las indicaciones para el motorizado, en la ficha). No van en
+ * trae `boton_whatsapp: true`) y `guardar_indicaciones` (el número de casa o las indicaciones para el chofer, en la ficha). No van en
  * la lista de siempre: la prueba que las usa las agrega.
  */
 export const DEF_ENLACE_DE_UBICACION: DefHerramienta = {
@@ -112,8 +112,8 @@ export const DEF_ENLACE_DE_UBICACION: DefHerramienta = {
 };
 export const DEF_GUARDAR_INDICACIONES: DefHerramienta = {
   nombre: "guardar_indicaciones",
-  descripcion: "Guarda el número de casa o las indicaciones para el motorizado en la ficha de la clienta.",
-  parametros: objeto({ texto: texto("Número de casa o indicaciones, como las dijo la clienta") }, ["texto"]),
+  descripcion: "Guarda el número de casa o las indicaciones para el chofer en la ficha del cliente.",
+  parametros: objeto({ texto: texto("Número de casa o indicaciones, como las dijo el cliente") }, ["texto"]),
 };
 export const ENLACE_DE_UBICACION = "https://tommalo.example/u/s3cr3t0-de-un-solo-uso";
 export const FRASE_DEL_ENLACE = `📍 Marque su casa en el mapa:\n${ENLACE_DE_UBICACION}\n1️⃣ Abra el enlace\n2️⃣ Toque «Mi ubicación» y permita\n3️⃣ Escriba su número de casa y toque «Sí, aquí es»`;
@@ -220,7 +220,7 @@ const MANEJADORES: Record<string, Manejador> = {
   },
   cotizar_envio: (a) => {
     const lugar = String(a.lugar ?? "").toLowerCase();
-    if (a.lugar_id === 77 || lugar.includes("villa lucre")) return ENVIOS.villaLucre;
+    if (a.lugar_id === 77 || lugar.includes("zona norte")) return ENVIOS.villaLucre;
     if (a.lugar_id === 78 || lugar.includes("colon") || lugar.includes("colón")) return ENVIOS.colon;
     return { estado: "no_encontrado", parecidos: [], frase_para_el_cliente: "No encontré ese lugar. ¿Me dices un punto de referencia cercano?", instruccion: "Pide un punto de referencia." };
   },
@@ -231,7 +231,7 @@ const MANEJADORES: Record<string, Manejador> = {
     odoo.enviosSumados.push(a);
     return {
       sumado: true,
-      cotizacion: { numero, total: 855.47, total_texto: "$855.47", envio: { lineas: [{ descripcion: "Envío a domicilio: Villa Lucre", monto_texto: "$15" }, { descripcion: "Promoción Envío Gratis Todo Noviembre: envío gratis", monto_texto: "−$15" }], total_envio_texto: "$0" } },
+      cotizacion: { numero, total: 855.47, total_texto: "$855.47", envio: { lineas: [{ descripcion: "Envío a domicilio: Zona Norte", monto_texto: "$15" }, { descripcion: "Promoción Envío Gratis Todo Noviembre: envío gratis", monto_texto: "−$15" }], total_envio_texto: "$0" } },
       frase_para_el_cliente: `Listo, te sumé el envío a la cotización ${numero}. ${ENVIOS.villaLucre.frase_para_el_cliente} El total de la cotización queda en $855.47.`,
       // Ya con la compra de la cotización: la promoción aplica (sin condición) y el total de la cotización queda respaldado.
       respaldo_envio: {
@@ -252,7 +252,7 @@ const MANEJADORES: Record<string, Manejador> = {
   guardar_indicaciones: (a, odoo) => {
     const t = String(a.texto ?? "").trim().slice(0, 200);
     odoo.indicaciones.push(t);
-    return { guardado: true, indicaciones: t, instruccion: "Confírmale en una línea que ya quedó para el motorizado." };
+    return { guardado: true, indicaciones: t, instruccion: "Confírmale en una línea que ya quedó para el chofer." };
   },
   registrar_pregunta_sin_respuesta: (a, odoo) => {
     odoo.preguntasSinRespuesta.push(a);

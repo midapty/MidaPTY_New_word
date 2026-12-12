@@ -329,9 +329,9 @@ describe("guardarUbicacion: POST /ubicacion (docs/UBICACION.md, «Contrato…» 
   const envio = { estado: "precio", por_ubicacion: true, frase_para_el_cliente: "El envío a Brisas del Golf cuesta $3.50." };
 
   it("con Bearer, el cuerpo del contrato y su respuesta: guardada, zona y envío", async () => {
-    const { cliente, llamadas } = dcasaFalso([ok({ ok: true, resultado: { guardada: true, zona: "Brisas del Golf · Rufina Alfaro · San Miguelito", envio } })]);
+    const { cliente, llamadas } = dcasaFalso([ok({ ok: true, resultado: { guardada: true, zona: "Barrio Centro · Calle Uno · Distrito Sur", envio } })]);
     const r = await cliente.guardarUbicacion(cuerpo);
-    expect(r).toEqual({ ok: true, resultado: { guardada: true, zona: "Brisas del Golf · Rufina Alfaro · San Miguelito", envio } });
+    expect(r).toEqual({ ok: true, resultado: { guardada: true, zona: "Barrio Centro · Calle Uno · Distrito Sur", envio } });
     expect(llamadas[0]).toMatchObject({ metodo: "POST", url: "https://dcasa/dcasa/juan/v1/ubicacion", cuerpo });
     expect(llamadas[0].cabeceras.authorization).toBe(`Bearer ${TOKEN}`);
     expect(llamadas[0].tieneSenal).toBe(true);

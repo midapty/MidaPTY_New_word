@@ -83,8 +83,8 @@ describe("2.ª vuelta · I2: el tope del día es de todos", () => {
       }
       t += 3600_000;
     }
-    const clienta = topes.reservar({ ...base, red: "190.140.12.34", red48: null, reservaUsd: 0 }, t);
-    expect(clienta.ok, `una sola /48 consiguió ${delAtacante} de 1000 en 7 horas y la clienta recibió ${JSON.stringify(clienta)}`).toBe(true);
+    const cliente = topes.reservar({ ...base, red: "190.140.12.34", red48: null, reservaUsd: 0 }, t);
+    expect(cliente.ok, `una sola /48 consiguió ${delAtacante} de 1000 en 7 horas y el cliente recibió ${JSON.stringify(cliente)}`).toBe(true);
   });
 
   it("una sola conexión no ocupa los 8 turnos con IA a la vez (con 8 pases, 8 pestañas)", () => {
@@ -92,7 +92,7 @@ describe("2.ª vuelta · I2: el tope del día es de todos", () => {
     const t = Date.UTC(2026, 10, 13, 16, 0);
     for (let i = 0; i < 8; i++) expect(topes.reservar({ ...base, red: "una-sola-ip", reservaUsd: 0.4 }, t + i).ok).toBe(true);
     // HOY: «ocupado» para todos los demás mientras esa IP mantenga sus 8 turnos lentos.
-    expect(topes.reservar({ ...base, red: "clienta-de-verdad", reservaUsd: 0.4 }, t + 100)).toEqual(expect.objectContaining({ ok: true }));
+    expect(topes.reservar({ ...base, red: "cliente-de-verdad", reservaUsd: 0.4 }, t + 100)).toEqual(expect.objectContaining({ ok: true }));
   });
 });
 

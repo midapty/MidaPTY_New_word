@@ -217,7 +217,7 @@ describe("el envío", () => {
 });
 
 describe("el botón «Enviar ubicación» (location_request_message)", () => {
-  const PEDIDO = "📍 O toque «Enviar ubicación» y listo.";
+  const PEDIDO = "📍 O toca «Enviar ubicación» y listo.";
   const salida = { para: "50760000001", burbujas: ["📍 Marque su casa en el mapa:", "https://tommalo.example/u/abc"], medios: [], pedirUbicacion: PEDIDO };
 
   it("sale al final, después de los textos, con la forma de Meta; su id va último y lo dice `ubicacionPedida`", async () => {

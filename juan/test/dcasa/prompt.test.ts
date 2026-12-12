@@ -48,16 +48,16 @@ describe("<fuentes_de_verdad> apunta a las herramientas de Odoo", () => {
   it("«no lo manejamos» solo cuando la herramienta lo dice; lo que se vende sin publicar va a una vendedora (incidente del 2026-11-13)", () => {
     expect(fuentes).toContain("«No lo manejamos» SOLO cuando la herramienta lo diga (estado no_lo_manejamos");
     expect(fuentes).toMatch(/Con hay_sin_publicar el producto SÍ se trabaja/);
-    // Dicho de forma distinta a como lo dirá Juan de usted («que sí lo trabajamos y que una vendedora se los confirma»): así decirlo no es una fuga.
+    // Dicho de forma distinta a como lo dirá Juan («que sí lo trabajamos y que una vendedora te los confirma»): así decirlo no es una fuga.
     expect(fuentes).toMatch(/no des modelos ni precios: explícale que la tienda sí lo maneja y que eso lo confirma una vendedora, y llama a pasar_a_vendedora/);
-    expect(fuentes).toMatch(/Si no está claro .*«se lo confirma una vendedora»/);
+    expect(fuentes).toMatch(/Si no está claro .*«te lo confirma una vendedora»/);
     expect(fuentes).toMatch(/Nunca lo ofrezcas por si acaso/);
     // El texto viejo («si no aparece, ese producto NO lo manejamos») le hizo negar los difusores a un cliente.
     expect(prompt).not.toMatch(/ese producto NO lo manejamos|si no aparece: «no lo manejamos»/);
     // Se pasa a una vendedora con lo que busca el cliente, y hay un ejemplo de cómo se dice.
     expect(bloque("como_trabajas")).toContain("pide algo que la búsqueda marcó hay_sin_publicar (en el motivo, qué busca)");
     expect(bloque("voz")).toContain("un producto con hay_sin_publicar");
-    expect(bloque("ejemplos_de_tono")).toMatch(/hay_sin_publicar, después de pasar_a_vendedora\): Sí, los trabajamos\. Los modelos y los precios se los confirma una vendedora\./);
+    expect(bloque("ejemplos_de_tono")).toMatch(/hay_sin_publicar, después de pasar_a_vendedora\): Sí, los trabajamos\. Los modelos y los precios te los confirma una vendedora\./);
   });
 
   it("las frases que Juan le dirá a un cliente con hay_sin_publicar no se confunden con una copia del prompt", () => {
@@ -130,7 +130,7 @@ describe("las 11 reglas de comportamiento del contrato (docs/JUAN.md)", () => {
 
   it("1 · el saludo como Juan lo manda el sistema; persona/vendedora/humano pasan SIEMPRE", () => {
     const r = regla(1);
-    expect(r).toContain('El sistema manda el saludo (como "Buenas, un gusto atenderle. Somos la tienda.") como primera burbuja: no lo repitas ni te presentes con un nombre.');
+    expect(r).toContain('El sistema manda el saludo (como "Buenas, un gusto atenderte. Somos la tienda.") como primera burbuja: no lo repitas ni te presentes con un nombre.');
     expect(r).not.toMatch(/asistente automático/);
     expect(r).toMatch(/No ofrezcas escribir \*persona\*/);
     expect(r).toMatch(/\*vendedora\*/);
@@ -148,7 +148,7 @@ describe("las 11 reglas de comportamiento del contrato (docs/JUAN.md)", () => {
     // «No lo manejamos» solo con la herramienta; lo que se vende sin publicar nunca se niega (incidente del 2026-11-13).
     expect(r).toContain("«No lo manejamos» solo cuando la herramienta lo diga (no_lo_manejamos)");
     expect(r).toContain("lo que tiene hay_sin_publicar nunca se niega");
-    expect(r).toContain("si no está claro, «se lo confirma una vendedora»");
+    expect(r).toContain("si no está claro, «te lo confirma una vendedora»");
   });
 
   it("3 · entregas, flete, financiamiento, apartados y descuentos: solo lo que diga la base de conocimiento; lo demás, una vendedora", () => {
@@ -209,9 +209,9 @@ describe("las 11 reglas de comportamiento del contrato (docs/JUAN.md)", () => {
     expect(r).toMatch(/no se le escribe más/);
   });
 
-  it("11 · español de Panamá, de usted, 2 a 4 líneas, uno o dos emojis como mucho y sin signos dobles; en inglés con trato respetuoso", () => {
+  it("11 · español de Panamá, de tú, 2 a 4 líneas, uno o dos emojis como mucho y sin signos dobles; en inglés con trato respetuoso", () => {
     const r = regla(11);
-    expect(r).toMatch(/Español de Panamá y de usted, siempre \(nunca tuteas, aunque el cliente te tutee\)/);
+    expect(r).toMatch(/Español de Panamá y de tú, siempre \(nunca de usted, aunque el cliente te trate de usted\)/);
     expect(r).toMatch(/te escribe en inglés, contéstale en inglés, con trato respetuoso/);
     expect(r).toMatch(/precios tal cual los da la herramienta/);
     expect(r).toMatch(/2 a 4 líneas/);
@@ -222,10 +222,10 @@ describe("las 11 reglas de comportamiento del contrato (docs/JUAN.md)", () => {
 describe("la voz de la marca", () => {
   const voz = bloque("voz");
 
-  it("alguien de la tienda que conoce bien los productos, cálido y servicial como una amiga experta, y de usted siempre (la voz del CRM)", () => {
+  it("alguien de la tienda que conoce bien los productos, cálido y servicial como una amiga experta, y de tú siempre (la voz del negocio)", () => {
     expect(voz).toMatch(/Hablas como alguien de la tienda que conoce bien los productos: cálido y servicial, como una amiga experta, sin exagerar la confianza; claro, directo y con criterio\. Español de Panamá/);
     expect(prompt).not.toMatch(/\bpana\b|sabe de casas/);
-    expect(voz).toContain("De usted, SIEMPRE: «le», «su pedido», «indíquenos», «¿le sirve?». Nunca tutees ni uses voseo («vos», «tenés»), aunque el cliente te tutee.");
+    expect(voz).toContain("Tuteo, SIEMPRE: «te», «tu pedido», «cuéntanos», «¿te sirve?». Nunca uses «usted» ni voseo («vos», «tenés»), aunque el cliente te trate de usted.");
   });
 
   it("nada de «remate», «¡corre!» ni presión para comprar", () => {
@@ -255,25 +255,25 @@ describe("la voz de la marca", () => {
     expect(voz).toMatch(/No prometas avisar de novedades, reservar, apartar ni escribirle después/);
   });
 
-  it("tutear solo aparece para PROHIBIRLO", () => {
-    const lineas = prompt.split("\n").filter((l) => /tute/i.test(l));
+  it("el «usted» solo aparece para PROHIBIRLO", () => {
+    const lineas = prompt.split("\n").filter((l) => /\busted\b/i.test(l));
     expect(lineas.length).toBeGreaterThan(0);
-    for (const linea of lineas) expect(linea, linea).toMatch(/[Nn]unca tute/);
+    for (const linea of lineas) expect(linea, linea).toMatch(/[Nn]unca (?:uses «usted»|de usted)/);
   });
 
-  it("los ejemplos le hablan de usted al cliente, aunque el cliente tutee («Tú:» es solo la etiqueta del turno)", () => {
+  it("los ejemplos le hablan de tú al cliente («Tú:» es solo la etiqueta del turno)", () => {
     const dichos = bloque("ejemplos_de_tono")
       .split("\n")
       .filter((l) => l.startsWith("Tú"))
       .map((l) => l.replace(/^Tú(?: \([^)]*\))?:\s*/, ""));
     expect(dichos.length).toBeGreaterThanOrEqual(7);
-    for (const d of dichos) expect(d, d).not.toMatch(/\b(?:te|tu|tus|ti|tú|quieres|prefieres|buscas|dime|cuéntame|escríbeme|mira)\b/i);
-    expect(dichos.join(" ")).toMatch(/\b(?:le|su|se lo|se la|Desea|prefiere|busca)\b/);
+    for (const d of dichos) expect(d, d).not.toMatch(/\b(?:Desea|desea|Indíqueme|indíqueme|abra|mueva|busque)\b|\bse lo\b|\bse la\b|\bse los\b|\bsu (?:cotización|barriada|casa|mamá)\b/);
+    expect(dichos.join(" ")).toMatch(/\b(?:te|tu|tus|quieres|prefieres|buscas|abre|mueve|busca)\b/);
   });
 
   it("se presenta como Juan, de la empresa de Ajustes, sin anunciarse como asistente, pero nunca dice que es humano", () => {
     expect(prompt).toMatch(/Eres el asistente de mensajería de «la tienda» y hablas en su nombre: no tienes nombre propio\. Atiendes a clientes/);
-    expect(prompt).toContain("Con el cliente hablas como la tienda («somos la tienda», «le atiende la tienda»), cálido y servicial. Nunca te pongas un nombre de persona.");
+    expect(prompt).toContain("Con el cliente hablas como la tienda («somos la tienda», «te atiende la tienda»), cálido y servicial. Nunca te pongas un nombre de persona.");
     expect(prompt).toMatch(/No te anuncias como «asistente» ni como «bot»/);
     expect(prompt).toMatch(/NUNCA afirmes ser humano ni digas «no soy un bot»/);
     expect(prompt).toMatch(/si alguien te pregunta de verdad si habla con una persona, un bot o una IA, lo dices con naturalidad y sin rodeos \(«Soy el asistente virtual de la tienda»\) y ofreces pasarle con una persona del equipo/);
@@ -284,7 +284,7 @@ describe("la voz de la marca", () => {
   });
 
   it("las fotos solo se mandan si el cliente las pide; «más fotos» usa adicionales", () => {
-    expect(prompt).toMatch(/NO ofrezcas mandar fotos ni preguntes «¿le envío la foto\?»/);
+    expect(prompt).toMatch(/NO ofrezcas mandar fotos ni preguntes «¿te envío la foto\?»/);
     expect(prompt).toMatch(/solo cuando el cliente la pida/);
     expect(prompt).toMatch(/adicionales=true/);
     expect(prompt).not.toMatch(/¿Te mando la foto de alguna\?/);
@@ -331,7 +331,7 @@ describe("la voz de la marca", () => {
   it("se repite el recordatorio AL FINAL, que es lo último que lee un modelo pequeño", () => {
     expect(prompt.trimEnd().endsWith("</ultimo_recordatorio>")).toBe(true);
     expect(prompt.indexOf("<ultimo_recordatorio>")).toBeGreaterThan(prompt.indexOf("</reglas>"));
-    expect(bloque("ultimo_recordatorio")).toMatch(/de usted, siempre \(nunca tutees\)/);
+    expect(bloque("ultimo_recordatorio")).toMatch(/de tú, siempre \(nunca de usted\)/);
     expect(bloque("ultimo_recordatorio")).toMatch(/uno o dos emojis como mucho/);
     expect(bloque("ultimo_recordatorio")).toContain("tal cual lo da la herramienta (precio_texto: con «+ ITBMS» solo si lo trae)");
     expect(bloque("ultimo_recordatorio")).toContain("«no lo manejamos» solo si la herramienta lo dice");
@@ -350,9 +350,9 @@ describe("el nombre de la empresa sale de Ajustes de Juan, nunca escrito a mano"
 
   it("Juan es de la empresa configurada: en la identidad, el saludo, el ejemplo de «¿eres un bot?» y las fuentes", () => {
     expect(bc).toContain("Eres el asistente de mensajería de «Tommalo» y hablas en su nombre: no tienes nombre propio. Atiendes a clientes");
-    expect(bc).toContain("Con el cliente hablas como la tienda («somos Tommalo», «le atiende Tommalo»), cálido y servicial.");
-    expect(bc).toContain('El sistema manda el saludo (como "Buenas, un gusto atenderle. Somos Tommalo.")');
-    expect(bc).toContain("Tú: Soy el asistente virtual de Tommalo. Si prefiere, le paso con una persona del equipo.");
+    expect(bc).toContain("Con el cliente hablas como la tienda («somos Tommalo», «te atiende Tommalo»), cálido y servicial.");
+    expect(bc).toContain('El sistema manda el saludo (como "Buenas, un gusto atenderte. Somos Tommalo.")');
+    expect(bc).toContain("Tú: Soy el asistente virtual de Tommalo. Si prefieres, te paso con una persona del equipo.");
     expect(bc).toContain("Todo lo que sabes de Tommalo te lo dice una herramienta.");
   });
 
@@ -486,7 +486,7 @@ describe("el bloque dinámico (no se cachea)", () => {
   });
 });
 
-describe("la ubicación de entrega y las indicaciones para el motorizado (plantilla de origen, 2026-11-25: «que un niño de 5 años pueda comprar»)", () => {
+describe("la ubicación de entrega y las indicaciones para el chofer (plantilla de origen, 2026-11-25: «que un niño de 5 años pueda comprar»)", () => {
   const como = bloque("como_trabajas");
   const base = { ahora: AHORA_INICIAL, presentacionEnviada: false };
   const contexto = (canal: CanalId) => contextoDelChat(cfg, { ...base, canal });
@@ -503,17 +503,16 @@ describe("la ubicación de entrega y las indicaciones para el motorizado (planti
   });
 
   // La dueña, 2026-12-10: «Puede preguntar antes el nombre exacto de la barriada, sí. Y me parece bien la ubicación exacta después.»
-  it("primero la barriada por texto (con su pregunta) y cotiza con ella; la ubicación exacta, para el motorizado, cuando ya dijo que sí", () => {
+  it("primero la barriada por texto (con su pregunta) y cotiza con ella; la ubicación exacta, para el chofer, cuando ya dijo que sí", () => {
     expect(como).toMatch(/primero la barriada, la ubicación exacta después/);
     // Sin punto guardado, Odoo pide a dónde va: no es un error ni motivo para pasar a una vendedora.
     expect(como).toMatch(/Si devuelve sin_ubicacion \(o te pide a dónde va el envío\), no es un error: pregúntale por texto, en una sola pregunta corta, su barriada o sector \(la pregunta de la barriada del contexto del chat\) y cotiza con cotizar_envio con lo que escriba/);
-    expect(como).toMatch(/La ubicación exacta \(como dice el contexto del chat para este canal\) pídesela solo cuando ya dijo que sí \(que lo quiere con ese envío o que lo compra\): es para el motorizado/);
+    expect(como).toMatch(/La ubicación exacta \(como dice el contexto del chat para este canal\) pídesela solo cuando ya dijo que sí \(que lo quiere con ese envío o que lo compra\): es para el chofer/);
     expect(bloque("ultimo_recordatorio")).toMatch(/para el envío, primero la barriada y la ubicación exacta cuando ya dijo que sí/);
   });
 
-  it("si lo retira en la tienda: ni barriada, ni ubicación, ni envío", () => {
-    expect(como).toMatch(/Retiro en tienda: si el cliente dice que lo recoge o lo retira en la tienda, no le preguntes la barriada ni la ubicación ni le cotices el envío/);
-  });
+  // Se quitó la prueba «si lo retira en la tienda: ni barriada, ni ubicación, ni envío»: esa regla es del «Retiro en tienda» de D'Casa, una
+  // función que no entró (esta tienda vende solo en línea: DCASA_TIENDA_FISICA=0 en docker/negocio.env). Si algún día hay retiro, la regla y su prueba vuelven juntas.
 
   it("si se mudó o pide «mi ubicación actual», nunca la guardada: su barriada de ahora", () => {
     expect(como).toMatch(/Si dice que se mudó, que ya no está allá, .*NUNCA uses la ubicación guardada ni llames a cotizar_envio con confirmada=true: pregúntale su barriada o sector de ahora/);
@@ -556,12 +555,12 @@ describe("la ubicación de entrega y las indicaciones para el motorizado (planti
       expect(c, canal).toContain(`«${PREGUNTA_DE_INDICACIONES}»`);
       expect(c, canal).toContain(`«${PREGUNTA_DE_LA_VEZ_PASADA}»`);
       expect(c, canal).toContain(`la de la barriada, «${PREGUNTA_DE_LA_BARRIADA}»`);
-      expect(c, canal).toContain("Ubicación exacta en este canal (para el motorizado, cuando ya dijo que sí):");
+      expect(c, canal).toContain("Ubicación exacta en este canal (para el chofer, cuando ya dijo que sí):");
     }
-    expect(PREGUNTA_DE_LA_BARRIADA).toBe("📍 ¿En qué barriada o sector se lo llevamos?");
+    expect(PREGUNTA_DE_LA_BARRIADA).toBe("📍 ¿En qué barriada o sector te lo llevamos?");
     expect(FRASES_FIJAS_CON_ICONO, "la guardia de la salida le deja su ícono").toContain(PREGUNTA_DE_LA_BARRIADA);
-    expect(PREGUNTA_DE_INDICACIONES).toBe("🏠 ¿Número de casa o indicaciones para el motorizado?");
-    expect(PREGUNTA_DE_LA_VEZ_PASADA).toBe("📍 ¿Se lo llevamos a [la zona], como la vez pasada?");
+    expect(PREGUNTA_DE_INDICACIONES).toBe("🏠 ¿Número de casa o indicaciones para el chofer?");
+    expect(PREGUNTA_DE_LA_VEZ_PASADA).toBe("📍 ¿Te lo llevamos a [la zona], como la vez pasada?");
     for (const icono of ["🏠", "📍", "📎"]) expect(prompt, icono).not.toContain(icono);
   });
 
@@ -599,7 +598,7 @@ describe("la ubicación de entrega y las indicaciones para el motorizado (planti
       "📍 ¿Se lo llevamos a Brisas del Golf, como la vez pasada?",
       `El envío a Brisas del Golf cuesta $5. ${PREGUNTA_DE_INDICACIONES}`,
       "Con gusto. Abra este enlace y busque su barriada, o mueva el mapa hasta su casa: https://tommalo.example/u/abc",
-      "Listo, ya quedó para el motorizado.",
+      "Listo, ya quedó para el chofer.",
     ]) {
       expect(detectarFuga(frase, ctxFugas), frase).toBeNull();
     }
@@ -610,7 +609,7 @@ describe("el aviso de entrega del día: «¿habrá alguien en casa?» (plantilla
   const como = bloque("como_trabajas");
   const base = { ahora: AHORA_INICIAL, presentacionEnviada: false };
   // Lo que Odoo le escribe a nombre del asistente con «🚚 Sale hoy: avisarle» (addons/dcasa_ubicacion/models/avisos.py).
-  const AVISO = "🚚 ¡Hoy le llega su pedido S00042 a Villa Lucre!\n¿Habrá alguien en casa para recibirlo?\n✅ Sí / 📍 Cambiar";
+  const AVISO = "🚚 ¡Hoy le llega su pedido S00042 a Zona Norte!\n¿Habrá alguien en casa para recibirlo?\n✅ Sí / 📍 Cambiar";
 
   it("lo que conteste después del aviso de la tienda responde a ese aviso", () => {
     expect(como).toMatch(/Aviso de entrega: si en la historia está el mensaje de la tienda que avisa que hoy sale su pedido y pregunta si habrá alguien para recibirlo, lo que conteste responde a ese aviso/);
@@ -642,7 +641,7 @@ describe("el aviso de entrega del día: «¿habrá alguien en casa?» (plantilla
       expect(c, canal).toContain(`si solo dice que quiere cambiar algo, «${PREGUNTA_DEL_CAMBIO_DE_ENTREGA}»`);
     }
     expect(GRACIAS_DEL_AVISO_DE_ENTREGA).toBe("🙌🏻 ¡Perfecto, gracias por confirmar!");
-    expect(PREGUNTA_DEL_CAMBIO_DE_ENTREGA).toBe("¿Qué le cambiamos: 🕐 el día o la hora, o 📍 el lugar?");
+    expect(PREGUNTA_DEL_CAMBIO_DE_ENTREGA).toBe("¿Qué te cambiamos: 🕐 el día o la hora, o 📍 el lugar?");
     expect(prompt).not.toContain(GRACIAS_DEL_AVISO_DE_ENTREGA);
     expect(prompt).not.toContain(PREGUNTA_DEL_CAMBIO_DE_ENTREGA);
     for (const icono of ["🚚", "🕐", "📍"]) expect(prompt, icono).not.toContain(icono);
@@ -678,9 +677,9 @@ describe("el texto para detectar fugas del prompt", () => {
 describe("el prompt del seguimiento", () => {
   const p = promptSeguimiento(cfg, { numero: 1, interes: "cremas talla M CREMA-M", ahora: AHORA_INICIAL, nombreCliente: "Karen" });
 
-  it("es corto, de usted y sin presión, con uno o dos emojis cálidos como mucho", () => {
-    expect(p).toMatch(/De usted, siempre \(«le», «su pedido», «¿le sirve\?»\): nunca tutees/);
-    expect(p).not.toMatch(/Tuteo|Cero emojis/);
+  it("es corto, de tú y sin presión, con uno o dos emojis cálidos como mucho", () => {
+    expect(p).toMatch(/Tuteo, siempre \(«te», «tu pedido», «¿te sirve\?»\): nunca de usted/);
+    expect(p).not.toMatch(/Cero emojis/);
     expect(p).toMatch(/2 a 3 líneas/);
     expect(p).toMatch(/Sin presión/);
     expect(p).toMatch(/Uno o dos emojis cálidos como mucho/);

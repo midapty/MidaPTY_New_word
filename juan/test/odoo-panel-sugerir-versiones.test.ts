@@ -226,7 +226,7 @@ describe("cada versión pasa por la misma revisión de la marca", () => {
   });
 
   it("si el modelo gasta sus pasos consultando, se le pide que escriba LAS TRES con lo que consultó (sin más herramientas)", async () => {
-    const consulta = { llamadas: [{ nombre: "buscar_productos", args: { consulta: "cama queen" } }] };
+    const consulta = { llamadas: [{ nombre: "buscar_productos", args: { consulta: "lámpara" } }] };
     const m = montar({ pasos: [...Array.from({ length: 6 }, () => consulta), { texto: TRES }] });
     const r = await m.pedir();
     expect(r.status).toBe(200);
@@ -239,8 +239,8 @@ describe("cada versión pasa por la misma revisión de la marca", () => {
   it("puede consultar el catálogo y usar el precio con «+ ITBMS» que devolvió la herramienta, en las tres", async () => {
     const m = montar({
       pasos: [
-        { llamadas: [{ nombre: "buscar_productos", args: { consulta: "cama queen" } }] },
-        { texto: `[SUAVE]\nLa Cama Queen Milán está en $499.00 + ITBMS, Karen. ¿Qué te parece?\n[MEDIO]\nLa Cama Queen Milán está en $499.00 + ITBMS, Karen. ¿Te armo la cotización?\n[DIRECTO]\nLa Cama Queen Milán está en $499.00 + ITBMS, Karen. Te armo la cotización ya.` },
+        { llamadas: [{ nombre: "buscar_productos", args: { consulta: "lámpara" } }] },
+        { texto: `[SUAVE]\nLa Lámpara de prueba está en $499.00 + ITBMS, Karen. ¿Qué te parece?\n[MEDIO]\nLa Lámpara de prueba está en $499.00 + ITBMS, Karen. ¿Te armo la cotización?\n[DIRECTO]\nLa Lámpara de prueba está en $499.00 + ITBMS, Karen. Te armo la cotización ya.` },
       ],
     });
     const r = await m.pedir();
@@ -253,12 +253,12 @@ describe("cada versión pasa por la misma revisión de la marca", () => {
 
 describe("el borrador en modo Zona", () => {
   it("el modelo recibe las reglas de la Zona, la firma, el saludo de la hora y el tope; sin zona, nada de eso", async () => {
-    const conZona = montar({ pasos: [{ texto: "Buenos días, soy Hillary de D'CASA. Te entiendo, Karen. ¿Qué te frena más: el precio o la medida?" }] });
+    const conZona = montar({ pasos: [{ texto: "Buenos días, soy Hillary de la tienda. Te entiendo, Karen. ¿Qué te frena más: el precio o la medida?" }] });
     await conZona.pedir(peticion({ zona: ZONA }));
     const [visto] = conZona.guion.prompts();
     expect(visto).toContain("<modo_zona>");
     expect(visto).toContain("MODO ZONA DE ATAQUE");
-    expect(visto).toContain("«Buenos días, soy Hillary de D'CASA.»");
+    expect(visto).toContain("«Buenos días, soy Hillary de la tienda.»");
     expect(visto).toContain("hasta 5 % de descuento");
     expect(visto).toContain("solo Caja confirma pagos");
     expect(visto).toContain("el mensaje lo enviará una persona");
@@ -269,15 +269,15 @@ describe("el borrador en modo Zona", () => {
     expect(sinZona.guion.prompts()[0]).not.toContain("Hillary");
   });
 
-  it("si ya alguien del equipo se presentó, no se presenta otra vez; sin firma, «el equipo de D'CASA»; sin tope, ningún descuento", async () => {
+  it("si ya alguien del equipo se presentó, no se presenta otra vez; sin firma, «el equipo de la tienda»; sin tope, ningún descuento", async () => {
     const ya = montar({ pasos: [{ texto: "Te entiendo, Karen. ¿Qué te frena más?" }] });
-    await ya.pedir(peticion({ zona: ZONA, mensajes: [{ autor: "vendedora", texto: "Buenos días, soy Hillary de D'CASA. ¿Sigues buscando la cama?" }, { autor: "cliente", texto: "Sí, pero está cara." }] }));
+    await ya.pedir(peticion({ zona: ZONA, mensajes: [{ autor: "vendedora", texto: "Buenos días, soy Hillary de la tienda. ¿Sigues buscando la cama?" }, { autor: "cliente", texto: "Sí, pero está cara." }] }));
     expect(ya.guion.prompts()[0]).toContain("no te vuelvas a presentar");
     expect(ya.guion.prompts()[0]).not.toContain("empieza tu mensaje con");
 
     const sinFirma = montar({ pasos: [{ texto: "Te entiendo, Karen. ¿Qué te frena más?" }] });
     await sinFirma.pedir(peticion({ zona: { ...ZONA, firma: null, descuento_max_pct: null } }));
-    expect(sinFirma.guion.prompts()[0]).toContain("te escribe el equipo de D'CASA");
+    expect(sinFirma.guion.prompts()[0]).toContain("te escribe el equipo de la tienda");
     expect(sinFirma.guion.prompts()[0]).toContain("no hay ninguno autorizado");
     expect(sinFirma.guion.prompts()[0]).not.toMatch(/hasta [\d,.]+ %/);
   });
@@ -321,7 +321,7 @@ describe("el borrador en modo Zona", () => {
     const m = montar({
       pasos: [
         {
-          texto: `[SUAVE]\nBuenos días, soy Hillary de D'CASA. Te entiendo, Karen. Si quieres, te dejo la cotización para que la veas con calma.\n[MEDIO]\nBuenos días, soy Hillary de D'CASA. Te entiendo, Karen. ¿Qué te frena más: el precio o la medida?\n[DIRECTO]\nBuenos días, soy Hillary de D'CASA. Te puedo dejar hasta 5 % de descuento, Karen. Te armo la cotización ya, ¿te la preparo?`,
+          texto: `[SUAVE]\nBuenos días, soy Hillary de la tienda. Te entiendo, Karen. Si quieres, te dejo la cotización para que la veas con calma.\n[MEDIO]\nBuenos días, soy Hillary de la tienda. Te entiendo, Karen. ¿Qué te frena más: el precio o la medida?\n[DIRECTO]\nBuenos días, soy Hillary de la tienda. Te puedo dejar hasta 5 % de descuento, Karen. Te armo la cotización ya, ¿te la preparo?`,
         },
       ],
     });
@@ -344,9 +344,9 @@ describe("el borrador en modo Zona", () => {
   });
 
   it("copiar una frase que el prompt manda decir (la verdad sobre ser un asistente) no cuenta como filtrar el prompt", async () => {
-    const m = montar({ pasos: [{ texto: "Soy el asistente virtual de D'CASA y te escribo en nombre del equipo. ¿Te armo la cotización?" }] });
+    const m = montar({ pasos: [{ texto: "Soy el asistente virtual de la tienda y te escribo en nombre del equipo. ¿Te armo la cotización?" }] });
     const r = await m.pedir(peticion({ zona: ZONA }));
-    expect(r.cuerpo.texto).toBe("Soy el asistente virtual de D'CASA y te escribo en nombre del equipo. ¿Te armo la cotización?");
+    expect(r.cuerpo.texto).toBe("Soy el asistente virtual de la tienda y te escribo en nombre del equipo. ¿Te armo la cotización?");
     expect(r.cuerpo.avisos).toEqual([]);
   });
 });

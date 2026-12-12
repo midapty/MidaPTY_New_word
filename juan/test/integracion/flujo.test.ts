@@ -1,7 +1,7 @@
 /**
  * Integración REAL Odoo ⇄ Worker `juan` (se omite si no hay ODOO_INTEGRACION_URL; la corre scripts/integracion_juan.sh).
  *
- * Recorre, con el Odoo de verdad y el Worker de verdad (ver ayuda.ts), la historia de una clienta:
+ * Recorre, con el Odoo de verdad y el Worker de verdad (ver ayuda.ts), la historia de un cliente:
  *   bienvenida → pregunta por lámparas de prueba → herramientas reales de Odoo → mensajes registrados en Odoo →
  *   una vendedora toma la conversación con el método real de Odoo → el bot calla → devolver (con nota) →
  *   seguimiento 1 vencido → Odoo lo pide a /odoo/seguimiento → el Worker redacta → seguimiento/hecho → seguimiento 2.

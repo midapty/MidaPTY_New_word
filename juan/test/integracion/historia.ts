@@ -40,7 +40,7 @@ export function seccionHistoria(e: Escena) {
 
       // Lo que le llegó al cliente por el puente: el saludo de Juan (sin anunciarse como asistente) y la respuesta, con «+ ITBMS».
       const texto = w.puente.textos().join("\n");
-      expect(texto).toContain("Buenas, un gusto atenderle. Somos Tommalo Panamá 🙌🏻");
+      expect(texto).toContain("Buenas, un gusto atenderte. Somos Tommalo Panamá 🙌🏻");
       expect(texto).not.toMatch(/asistente automático/i);
       expect(texto).toContain("Lámpara Roble de prueba Integración");
       expect(texto).toContain("$349.99 + ITBMS");
@@ -58,7 +58,7 @@ export function seccionHistoria(e: Escena) {
       expect(resultado).toContain("disponible");
       expect(resultado).not.toMatch(/\b25\b/);
 
-      // En Odoo quedó TODO: la ficha de la clienta, la conversación y los mensajes (cliente + asistente).
+      // En Odoo quedó TODO: la ficha del cliente, la conversación y los mensajes (cliente + asistente).
       const conv = (await e.conversacionDe(celular))!;
       expect(conv).toBeTruthy();
       convId = conv.id;
@@ -69,7 +69,7 @@ export function seccionHistoria(e: Escena) {
       expect(ficha.phone).toContain("6");
       expect(await e.textosDe(celular, "cliente")).toEqual(["Hola, ¿tienen lámparas de prueba?"]);
       const delBot = (await e.textosDe(celular, "bot")).join("\n");
-      expect(delBot).toContain("Buenas, un gusto atenderle. Somos Tommalo Panamá 🙌🏻");
+      expect(delBot).toContain("Buenas, un gusto atenderte. Somos Tommalo Panamá 🙌🏻");
       expect(delBot).toContain("$349.99 + ITBMS");
       // La herramienta quedó auditada en Brian como el usuario técnico «juan».
       const acciones = await admin.buscar("brian.accion", [["herramienta", "=", "juan_buscar_productos"], ["canal", "=", "juan"]], ["estado", "usuario_id"]);
@@ -125,7 +125,7 @@ export function seccionHistoria(e: Escena) {
       expect(conFoto.descargas[0].estado).toBe(200);
       expect(conFoto.descargas[0].mime).toMatch(/^image\//);
 
-      // Etiqueta, oportunidad y nota: en Odoo, ligadas a la clienta y a la conversación.
+      // Etiqueta, oportunidad y nota: en Odoo, ligadas al cliente y a la conversación.
       const conv = (await e.conversacionDe(celular))!;
       const etiquetas = await ventas.leer("dcasa.conversacion.etiqueta", conv.etiqueta_ids, ["name"]);
       expect(etiquetas.map((x: any) => x.name)).toContain("Pidió precio");

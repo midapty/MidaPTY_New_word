@@ -6,6 +6,8 @@
  * `zona`, con cuatro contextos distintos (vacío, con herramientas, borrador de «Sugerir» y con el respaldo del envío), y exige que el resultado sea
  * idéntico, letra por letra, al del snapshot sacado de la guardia ANTERIOR a la Zona.
  *
+ * Única excepción deliberada al snapshot original: la regla de voz del negocio permite hasta dos emojis fuera de la Zona, así que las 12 entradas
+ * de «¡¡Hola!! 😊 …» conservan el emoji (antes la guardia lo quitaba).
  * Si falla, una regla de la Zona se escapó a Juan normal. NO se arregla regenerando el snapshot con la guardia actual: se arregla la guardia.
  */
 import { readFileSync } from "node:fs";

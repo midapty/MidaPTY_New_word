@@ -1,13 +1,10 @@
 /**
- * Combo de campaña (cama + colchón a un precio de combo). Odoo agrega a la ficha de la cama (ver_producto / buscar_productos) la llave
- * `combo_de_campana`, con su nombre, los colchones que entran, `precio_texto` («+ ITBMS») y `precio_con_itbms_texto` (el total ya con el
- * impuesto); `cotizar` con la cama y uno de esos colchones arma el par al precio del combo. Juan lo ofrece solo con esa llave, nunca
- * calcula el precio y nunca dice hasta cuándo dura la campaña.
+ * Combo de campaña (un producto con una pieza de su lista a un precio de combo). Odoo agrega a la ficha del producto (ver_producto /
+ * buscar_productos) la llave `combo_de_campana`, con su nombre, las piezas que entran, `precio_texto` («+ ITBMS») y `precio_con_itbms_texto`
+ * (el total ya con el impuesto). Aquí se prueba que la guardia de salida trata bien esas cifras.
  */
 import { describe, expect, it } from "vitest";
-import { promptEstable } from "../../src/dcasa/prompt";
 import { analizar, asegurarItbms } from "../../src/dcasa/salvaguardas";
-import { normalizarConfig } from "../../src/config";
 import { procesarResultado, RegistroDelTurno } from "../../src/motor/herramientas";
 import { crearMundo } from "../helpers/mundo";
 
@@ -23,41 +20,10 @@ const COMBO = {
 };
 const FICHA = { producto: { codigo: "CAMA-Q-001", nombre: "Cama Queen Milán", precio: 499, mas_itbms: true, disponibilidad: "disponible", combo_de_campana: COMBO } };
 
-describe("la regla del combo de campaña está en el prompt", () => {
-  const como = promptEstable(normalizarConfig({})).split("<como_trabajas>")[1]!.split("</como_trabajas>")[0]!;
-  const regla = como.split("\n").find((l) => l.startsWith("- Combo de campaña:")) ?? "";
-
-  it("existe, en cómo trabajas", () => {
-    expect(regla).not.toBe("");
-  });
-
-  it("se ofrece cuando piden cama con colchón y la ficha trae combo_de_campana, con nombre y los dos precios tal cual", () => {
-    expect(regla).toMatch(/cama con colchón \(o por el precio con colchón\)/);
-    expect(regla).toMatch(/trae combo_de_campana, ofrécele ese combo por su nombre/);
-    expect(regla).toMatch(/precio_texto \(que es \+ ITBMS\) y precio_con_itbms_texto \(el total ya con ITBMS\)/);
-  });
-
-  it("si lo acepta, la cama con UNO de los colchones de la lista; otro colchón, cada pieza a su precio", () => {
-    expect(regla).toMatch(/cotiza la cama con UNO de los colchones de su lista \(colchones\), nunca con otro/);
-    expect(regla).toMatch(/si el cliente pide un colchón distinto, cada pieza va a su propio precio, sin combo/);
-  });
-
-  it("todos agotados: se dice con honestidad y pasa a una vendedora", () => {
-    expect(regla).toMatch(/Si todos los colchones de la lista están «agotado», díselo con honestidad y pasa la conversación a una vendedora/);
-  });
-
-  it("nunca inventa ni calcula el precio del combo, y sin la llave no hay combo", () => {
-    expect(regla).toMatch(/El precio del combo sale SOLO de combo_de_campana: sin esa llave no hay precio de combo, y nunca lo calculas ni lo inventas/);
-  });
-
-  it("nunca dice hasta qué fecha dura la campaña", () => {
-    expect(regla).toMatch(/Nunca digas hasta qué fecha dura la campaña \(esa fecha es interna\)/);
-  });
-
-  it("el prompt no trae ninguna cifra del combo (las cifras solo salen de la herramienta)", () => {
-    expect(regla).not.toMatch(/\$|\d/);
-  });
-});
+// Se quitó la prueba «la regla del combo de campaña está en el prompt» (cama + colchón) de Juan: esa regla del prompt es de D'Casa y no entró;
+// el prompt de Juan no habla de combos de cama y colchón (esta tienda es de belleza, hogar y salud). Queda lo que sí vale para cualquier
+// producto: la guardia deja pasar las cifras del combo que dio la herramienta y no inventa otras. La regla genérica del combo vive en el
+// prompt de Andrés (test/tienda/combo-campana.test.ts).
 
 describe("las cifras del combo pasan la guardia sin un «+ ITBMS» de más", () => {
   it("precio_con_itbms_texto respalda la cifra pero no es un precio «+ ITBMS»", () => {

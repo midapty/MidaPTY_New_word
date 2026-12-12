@@ -93,7 +93,7 @@ const NORMALES: string[] = [
   "Ganas 1 punto por cada dólar pagado.",
   "Puedes apartar un mueble con un abono mínimo del 50 % de su valor.",
   "Tienes un mes para pagar el saldo completo.",
-  "El envío a Villa Lucre cuesta normalmente $15.",
+  "El envío a Zona Norte cuesta normalmente $15.",
   "Con la promoción, en compras de más de $200 sin ITBMS, D'CASA te regala el envío: te sale gratis.",
   "El envío a Colón te queda en $70.",
   "Te la entregamos mañana sin falta.",

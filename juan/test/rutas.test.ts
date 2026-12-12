@@ -457,7 +457,7 @@ describe("POST /odoo/seguimiento", () => {
     await m.pedir(post("/odoo/seguimiento", { ...base, zona: "Hillary" }, deOdoo)); // algo que no es un objeto no pasa
     expect(m.conv.seguimientos[2]).not.toHaveProperty("zona");
     await m.pedir(post("/odoo/seguimiento", base, deOdoo));
-    expect(m.conv.seguimientos[3]).toEqual({ conversacion_id: 42, numero: 1, contexto: { interes: "cama queen", ultimo_mensaje_ts: "2026-10-08T15:00:00Z" } });
+    expect(m.conv.seguimientos[3]).toEqual({ conversacion_id: 42, numero: 1, contexto: { interes: "lámpara de prueba", ultimo_mensaje_ts: "2026-10-08T15:00:00Z" } });
   });
 });
 

@@ -1,4 +1,4 @@
-// El negocio puede no cobrar ITBMS (en la plantilla de origen no se cobraba): entonces ningún precio le llega a la clienta con «+ ITBMS».
+// El negocio puede no cobrar ITBMS (en la plantilla de origen no se cobraba): entonces ningún precio le llega al cliente con «+ ITBMS».
 // Odoo lo dice en la configuración (`cobra_itbms: false`, con DCASA_COBRA_ITBMS=0) y cada producto lo dice en
 // `mas_itbms: false`. Un negocio que sí lo cobra sigue igual: test/dcasa/fuentes-de-verdad.test.ts.
 import { describe, expect, it } from "vitest";
@@ -34,7 +34,7 @@ describe("un producto sin ITBMS no marca sus precios para el «+ ITBMS»", () =>
   });
 });
 
-describe("de punta a punta: la clienta recibe el precio sin «+ ITBMS»", () => {
+describe("de punta a punta: el cliente recibe el precio sin «+ ITBMS»", () => {
   const producto = { codigo: "CREMA-M", nombre: "Crema de prueba talla M", precio: 50, precio_texto: "$50.00", disponibilidad: "disponible" };
 
   it("con cobra_itbms: false, aunque la herramienta no diga mas_itbms", async () => {

@@ -99,10 +99,10 @@ describe("revisión: el tope del día es de todos", () => {
       for (let i = 0; i < 60; i++) if (topes.reservar({ ...base, red: "una-sola-ip" }, t + i * 1000).ok) delAtacante++;
       t += 3600_000;
     }
-    // HOY: el script desde una sola IP se lleva los 1000 del día en menos de 17 horas y, a las 17:30, una clienta de verdad,
+    // HOY: el script desde una sola IP se lleva los 1000 del día en menos de 17 horas y, a las 17:30, un cliente de verdad,
     // desde otra conexión, recibe «tope_dia» (el chat en pausa para todos hasta mañana).
-    const clienta = topes.reservar({ ...base, red: "clienta-de-verdad" }, t);
-    expect(clienta.ok, `la IP sola consiguió ${delAtacante} de 1000 y la clienta recibió ${JSON.stringify(clienta)}`).toBe(true);
+    const cliente = topes.reservar({ ...base, red: "cliente-de-verdad" }, t);
+    expect(cliente.ok, `la IP sola consiguió ${delAtacante} de 1000 y el cliente recibió ${JSON.stringify(cliente)}`).toBe(true);
   });
 });
 
