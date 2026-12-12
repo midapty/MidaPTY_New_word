@@ -10,5 +10,5 @@ class CrmLead(models.Model):
     _za_protegidos = ('dcasa_za_caso_id',)
 
     dcasa_za_caso_id = fields.Many2one(
-        'dcasa.za.caso', 'Caso de la Zona de Ataque', readonly=True, copy=False, index='btree_not_null',
+        'dcasa.za.caso', 'Caso del Seguimiento de ventas', readonly=True, copy=False, index='btree_not_null',
         ondelete='set null', groups=GRUPOS_DE_LA_ZONA)

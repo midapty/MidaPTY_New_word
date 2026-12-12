@@ -83,7 +83,7 @@ class TestEstadoParaElWorker(ZonaEnElQr):
         self.assertFalse(estado['bot_activo'])
         self.assertTrue(estado['zona']['activo'])
         self.assertFalse(chat._controla_bot())
-        self.assertEqual(chat._motivo_sin_seguimiento(), 'la Zona de Ataque está pausada')
+        self.assertEqual(chat._motivo_sin_seguimiento(), 'el Seguimiento de ventas está pausada')
 
 
 @tagged('post_install', '-at_install')

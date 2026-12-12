@@ -300,7 +300,7 @@ class TestBrianAlDia(TransactionCase):
         self.assertEqual(self.datos(self.gerencia, 'ver_venta', {'venta': de_la_web.name})['origen'], 'Web')
         self.assertFalse(self.ejecutar(self.gerencia, 'buscar_ventas', {'origen': 'tiktok'})['ok'])
         self.assertTrue(self.ejecutar(self.gerencia, 'buscar_ventas', {'origen': 'zona'})['ok'],
-                        'zona (la armó el agente de la Zona de Ataque) también es un origen')
+                        'zona (la armó el agente del Seguimiento de ventas) también es un origen')
 
     # ------------------------------------------------------------------
     # Meta

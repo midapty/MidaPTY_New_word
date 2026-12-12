@@ -492,7 +492,7 @@ class DcasaEnvioPorPagar(models.Model):
 
     def _mandar_avisos_despues(self, mensajes):
         """Manda ``[(chat_id, texto, accion_id)]`` por Telegram después del commit, con su propia conexión (como la
-        Zona de Ataque): Telegram puede tardar y la entrega no lo espera. Sin commit (se deshizo), no sale nada."""
+        Seguimiento de ventas): Telegram puede tardar y la entrega no lo espera. Sin commit (se deshizo), no sale nada."""
         if not mensajes:
             return
         registro = self.env.registry

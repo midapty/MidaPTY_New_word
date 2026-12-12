@@ -102,7 +102,7 @@ export interface RespuestaMensaje {
    */
   contexto_previo?: string | null;
   /**
-   * Juan en modo Zona de Ataque (2026-12-06, docs/ZONA_DE_ATAQUE.md, contrato C1): Odoo agrega la llave `zona` SOLO si la conversación es de un
+   * Juan en modo Seguimiento de ventas (2026-12-06, docs/ZONA_DE_ATAQUE.md, contrato C1): Odoo agrega la llave `zona` SOLO si la conversación es de un
    * caso abierto de la Zona: `{activo, firma, descuento_max_pct, puede_confirmar_pagos, seguimiento_n, seguimientos_max, urgencia_solo_con_stock}`.
    * Sin la llave no hay modo Zona (no se queda pegado). Lo valida `dcasa/zona.ts` (`leerZona`): es un dato de Odoo, no una orden del cliente.
    */

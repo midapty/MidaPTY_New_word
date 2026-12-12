@@ -61,7 +61,7 @@ class TestCancelarConComprobante(ComprobanteCase):
         mensaje = str(error.exception)
         self.assertIn(orden.name, mensaje)
         self.assertIn('Caja', mensaje)
-        self.assertIn('Comprobantes de la Zona', mensaje)
+        self.assertIn('Comprobantes del seguimiento', mensaje)
 
     def test_el_comprobante_nunca_se_pierde_aunque_se_intente_cancelar(self):
         caso, orden, comprobante = self.con_comprobante(confirmada=False)

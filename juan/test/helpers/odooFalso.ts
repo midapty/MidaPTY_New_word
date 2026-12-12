@@ -141,7 +141,7 @@ export const ESTADO_INICIAL = {
   campana_correo: undefined as string | null | undefined,
   permiso_correo: undefined as string | null | undefined,
   contexto_previo: undefined as string | null | undefined,
-  /** Juan en modo Zona de Ataque (docs/ZONA_DE_ATAQUE.md, C1): Odoo solo manda la llave si la conversación es de un caso de la Zona. */
+  /** Juan en modo Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md, C1): Odoo solo manda la llave si la conversación es de un caso de la Zona. */
   zona: undefined as unknown,
 };
 

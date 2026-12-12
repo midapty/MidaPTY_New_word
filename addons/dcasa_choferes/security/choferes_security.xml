@@ -7,7 +7,7 @@
         * Las entregas y su libro: solo lectura para quien trabaja con Inventario (Bodega, también la Vendedora, que lo
           implica): nadie escribe estado ni chofer por RPC; los cambios van por los métodos del modelo.
         * Con «Cada vendedora ve solo sus documentos» encendido, la Vendedora ve solo las entregas de SUS ventas (y las
-          que no tienen vendedora), igual que sus pedidos. Caja, Gerencia, la persona de la Zona de Ataque y la jefatura de
+          que no tienen vendedora), igual que sus pedidos. Caja, Gerencia, la persona del Seguimiento de ventas y la jefatura de
           Inventario ven todas. Las reglas de grupos distintos se SUMAN; quien no es de ventas no tiene esta restricción.
         * Los choferes (su celular, su PIN) solo los ven Gerencia, los administradores y, para leer, la persona de la Zona.
     -->

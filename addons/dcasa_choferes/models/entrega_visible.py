@@ -1,5 +1,5 @@
 """La entrega a domicilio del último pedido de un cliente, SOLO LECTURA, para la gente del panel (pedido de la dueña,
-2026-12-11): en el caso de la Zona de Ataque (la pantalla, ``ver_caso`` y ``ficha_del_caso``) y en la venta.
+2026-12-11): en el caso del Seguimiento de ventas (la pantalla, ``ver_caso`` y ``ficha_del_caso``) y en la venta.
 
 Las palabras son las de Mi cuenta (``motor/entrega_visible.py``): preparando / en camino / entregada / no pudimos
 entregarla. **Nunca** el nombre, el teléfono ni la foto del chofer, ni las notas del libro, ni el número o el código de

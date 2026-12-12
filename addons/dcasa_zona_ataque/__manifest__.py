@@ -1,12 +1,12 @@
 {
-    'name': "Zona de Ataque (núcleo)",
+    'name': "Seguimiento de ventas (núcleo)",
     'summary': 'La cola de seguimiento y cierre de ventas por el WhatsApp de seguimiento: casos, rol, libros y API',
     'description': """
-La Zona de Ataque (docs/ZONA_DE_ATAQUE.md) es una mesa de trabajo de una o varias personas, con todas las herramientas,
+El Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md) es una mesa de trabajo de una o varias personas, con todas las herramientas,
 que se
 dedican a CERRAR las ventas que se quedaron sin seguimiento. Este módulo es el núcleo del lado de Odoo:
 
-* el rol «Zona de Ataque» (persona) y «Agente de Zona de Ataque» (un usuario para un agente de IA); la persona implica
+* el rol «Seguimiento de ventas» (persona) y «Agente de Seguimiento de ventas» (un usuario para un agente de IA); la persona implica
   Vendedora y NO lleva Caja: solo Caja confirma pagos;
 * los casos de la cola (``dcasa.za.caso``), el libro que no se edita (``dcasa.za.evento``), la ruta del cliente
   (``dcasa.za.ruta``), el esfuerzo de cada persona y los ajustes de la dueña (todos vacíos de fábrica);
@@ -35,13 +35,13 @@ salida);
         'views/menus.xml',
         'data/ir_cron_medicion.xml',
         'views/resultados_views.xml',
-        # CRM › Zona de Ataque › Puesta en marcha (cuelga del menú de la Zona, que ya existe aquí).
+        # CRM › Seguimiento de ventas › Puesta en marcha (cuelga del menú de la Zona, que ya existe aquí).
         'views/pantalla_puesta_en_marcha_views.xml',
         # Envíos especiales: los mensajes del envío masivo, sus listas y la ficha marcada «Cliente de la Zona».
         'data/za_plantillas.xml',
         'data/ir_cron_redaccion.xml',
         'views/lote_views.xml',
-        # El origen «Zona de Ataque» de las cotizaciones que arma su agente: arregla las de antes.
+        # El origen «Seguimiento de ventas» de las cotizaciones que arma su agente: arregla las de antes.
         'data/origen_data.xml',
         # La alerta de «caso sin atender»: su ajuste (en el formulario de ajustes) y su cron.
         'views/ajustes_alerta_views.xml',

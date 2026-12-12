@@ -33,7 +33,7 @@
                 <section t-elif="!hayDatos" class="o_de_sin_datos">
                     <h2>Todavía no hay lugares ni tarifa cargados</h2>
                     <t t-if="datos.es_gerencia">
-                        <p>Sube el archivo de la calculadora (<b>envios-dcasa.html</b>) y aquí aparecen los lugares con
+                        <p>Sube el archivo de la calculadora (el <b>.html</b> de envíos) y aquí aparecen los lugares con
                             su precio. Volver a cargarlo después actualiza sin duplicar.</p>
                         <button type="button" class="btn btn-primary o_de_cargar" t-on-click="cargarArchivo">
                             <i class="fa fa-upload me-1" aria-hidden="true"/>Cargar lugares y tarifa desde el archivo

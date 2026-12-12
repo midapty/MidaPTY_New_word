@@ -1,4 +1,4 @@
-"""«Asignar a un chofer»: Gerencia o la persona de la Zona de Ataque escoge quién lleva una entrega."""
+"""«Asignar a un chofer»: Gerencia o la persona del Seguimiento de ventas escoge quién lleva una entrega."""
 from odoo import fields, models
 from odoo.exceptions import UserError
 

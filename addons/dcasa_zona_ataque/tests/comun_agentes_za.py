@@ -1,4 +1,4 @@
-"""Lo común de las pruebas de los agentes de IA de la Zona de Ataque: los perfiles (agente de la Zona, agente de
+"""Lo común de las pruebas de los agentes de IA del Seguimiento de ventas: los perfiles (agente de la Zona, agente de
 gerencia, un usuario con los dos), un caso con su chat del QR y las ayudas para llamar las herramientas como lo hace
 el MCP.
 

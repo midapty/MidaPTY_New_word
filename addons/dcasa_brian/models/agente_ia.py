@@ -1,6 +1,6 @@
 """Pantalla «Agentes de IA»: crear, ver y quitar agentes y sus llaves (2026-12-06).
 
-La dueña dio su «sí» a la Zona de Ataque y pidió que **las llaves de los agentes las creen y quiten Gerencia y
+La dueña dio su «sí» al Seguimiento de ventas y pidió que **las llaves de los agentes las creen y quiten Gerencia y
 administración**. Esta pantalla es la única forma de hacerlo sin tocar la base de datos: antes solo se podía con
 ``res.users.apikeys._generate('brian', ...)`` siendo el propio usuario agente.
 
@@ -47,7 +47,7 @@ MAX_NOMBRE = 60
 MOVIMIENTOS_A_LA_VISTA = 15
 
 TIPOS_DE_AGENTE = [
-    ('zona', 'Agente de la Zona de Ataque'),
+    ('zona', 'Agente del Seguimiento de ventas'),
     ('gerencia', 'Agente de gerencia o administración'),
 ]
 TIPOS_DE_FICHA = [*TIPOS_DE_AGENTE, ('basico', 'Agente de IA')]

@@ -1,4 +1,4 @@
-"""La API del envío masivo de la Zona de Ataque (para la pantalla OWL y las herramientas del MCP).
+"""La API del envío masivo del Seguimiento de ventas (para la pantalla OWL y las herramientas del MCP).
 
 Sofía arma cada mañana una lista en BORRADOR para cada persona de la Zona (``lote.py``); la persona la mira cliente por
 cliente y la APRUEBA ELLA SOLA. Métodos públicos de ``dcasa.za.caso`` (por RPC): todos exigen el rol EN EL SERVIDOR (la
@@ -46,7 +46,7 @@ _logger = logging.getLogger(__name__)
 
 LINEAS_POR_LLAMADA = 40   # una aprobación no se come la petición: sigue en otra llamada
 LIMITE_DE_VISTA = 300
-SIN_TOPE = ('El envío masivo respeta el límite por hora: pon «clientes por hora» en Ajustes › Zona de Ataque para '
+SIN_TOPE = ('El envío masivo respeta el límite por hora: pon «clientes por hora» en Ajustes › Seguimiento de ventas para '
             'poder aprobarlo.')
 
 
@@ -115,7 +115,7 @@ class ZaCasoLote(models.Model):
         if not ajustes.rafaga_por_hora:
             return False, SIN_TOPE
         if ajustes.pausada:
-            return False, self.env._('La Zona de Ataque está pausada (botón rojo): nada se envía hasta que Gerencia la '
+            return False, self.env._('El Seguimiento de ventas está pausada (botón rojo): nada se envía hasta que Gerencia la '
                                      'reanude.')
         disponible, por_que = self.env['dcasa.conversacion']._dcasa_qr_disponible()
         if not disponible:
@@ -370,7 +370,7 @@ class ZaCasoLote(models.Model):
             motivo = str(error.args[0] if error.args else error)
             return ('para' if self._za_error_de_todos(motivo) else 'salta'), motivo
         except Exception:   # noqa: BLE001 — lo de un cliente nunca tumba a los demás
-            _logger.exception('Zona de Ataque: falló el envío masivo al caso %s', linea.caso_id.id)
+            _logger.exception('Seguimiento de ventas: falló el envío masivo al caso %s', linea.caso_id.id)
             return 'salta', self.env._('No se pudo enviar (error inesperado; quedó anotado para soporte).')
         return 'ok', resultado
 

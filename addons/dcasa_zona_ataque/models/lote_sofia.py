@@ -21,7 +21,7 @@ class SofiaLote(models.AbstractModel):
         super()._despues_de_la_manana(corrida)
         lotes = self.env['dcasa.za.lote'].sudo()._armar(origen='sofia', corrida=corrida)
         for lote in lotes:
-            _logger.info('Zona de Ataque: Sofía armó la lista del envío masivo %s (%s clientes).', lote.id,
+            _logger.info('Seguimiento de ventas: Sofía armó la lista del envío masivo %s (%s clientes).', lote.id,
                          len(lote.linea_ids))
         self._za_avisar_las_listas(lotes)
 
@@ -37,9 +37,9 @@ class SofiaLote(models.AbstractModel):
                 cuantos = self.env._('1 cliente nuevo por revisar') if clientes == 1 else self.env._(
                     '%s clientes nuevos por revisar', clientes)
                 texto = self.env._('☀️ Sofía te armó la lista de hoy: %(cuantos)s. Nada sale hasta que la apruebes tú. '
-                                   'Ábrela en CRM › Zona de Ataque › Envío masivo.', cuantos=cuantos)
+                                   'Ábrela en CRM › Seguimiento de ventas › Envío masivo.', cuantos=cuantos)
                 self.env['dcasa.za.caso']._za_avisar_a(lote.persona_id or self.env['res.users']._za_personas(), texto)
             except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:
                 raise
             except Exception:   # noqa: BLE001 — el aviso es un extra
-                _logger.warning('Zona de Ataque: no se pudo avisar de la lista %s.', lote.id, exc_info=True)
+                _logger.warning('Seguimiento de ventas: no se pudo avisar de la lista %s.', lote.id, exc_info=True)

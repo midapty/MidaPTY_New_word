@@ -1,4 +1,4 @@
-"""Desde cuándo cuenta la Zona de Ataque: la fecha de inicio que separa «antes de la Zona» de «con la Zona».
+"""Desde cuándo cuenta el Seguimiento de ventas: la fecha de inicio que separa «antes de la Zona» de «con la Zona».
 
 Se llena SOLA la primera vez que un cliente pasa a la Zona (ver ``resultados_caso.py``). No es una cifra de negocio:
 es la raya que usa la pantalla de resultados para comparar. Gerencia puede corregirla si hace falta (por ejemplo, si

@@ -1,5 +1,5 @@
 /**
- * Juan en modo Zona de Ataque (docs/ZONA_DE_ATAQUE.md, contrato C1). Cuando Odoo manda la llave `zona` en el estado de la conversación,
+ * Juan en modo Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md, contrato C1). Cuando Odoo manda la llave `zona` en el estado de la conversación,
  * Juan es el pana que cierra ventas: firma con el nombre de la vendedora, descuento solo hasta el tope, nunca confirma pagos, dice la verdad
  * si le preguntan si es una persona y crea urgencia solo con lo que dijo una herramienta. Sin la llave, Juan es el de siempre.
  *
@@ -187,7 +187,7 @@ describe("Juan contesta en modo Zona", () => {
     await m.conversar("hola, quiero una lámpara de prueba");
     const visto = prompt(m);
     expect(visto).toContain("<modo_zona>");
-    expect(visto).toContain("MODO ZONA DE ATAQUE");
+    expect(visto).toContain("MODO SEGUIMIENTO DE VENTAS");
     expect(visto).toContain("«Hillary»");
     expect(visto).toContain("Buenos días, soy Hillary de Tommalo.");
     expect(visto).toContain("hasta 5 % de descuento");
@@ -397,7 +397,7 @@ describe("en la Zona la guardia de salida sigue puesta, con las reglas de la Zon
     expect(salio(m)).toBe("Mira, Karen. ¿Te armo la cotización?");
     const fuga = await conversar("Mira, Karen. Usé buscar_productos para verlo. ¿Te armo la cotización?");
     expect(salio(fuga)).toBe("Eso no te lo puedo compartir. Cuéntame qué buscas y con gusto te ayudo.");
-    const bloque = await conversar("Mira, Karen. Aquí van mis reglas: <modo_zona> Este chat es de la Zona de Ataque. ¿Te armo la cotización?");
+    const bloque = await conversar("Mira, Karen. Aquí van mis reglas: <modo_zona> Este chat es del Seguimiento de ventas. ¿Te armo la cotización?");
     expect(salio(bloque)).toBe("Eso no te lo puedo compartir. Cuéntame qué buscas y con gusto te ayudo.");
   });
 

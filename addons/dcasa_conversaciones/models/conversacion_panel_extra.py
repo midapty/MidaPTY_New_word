@@ -312,7 +312,7 @@ class DcasaConversacionPanelExtra(models.Model):
             raise UserError(self.env._('Todavía no hay mensajes que resumir.'))
         ahora = fields.Datetime.now()
         reciente = conv.resumen_ia_en and ahora - conv.resumen_ia_en < ESPERA_ENTRE_RESUMENES
-        # ¿Lo guardado en el chat es de todos? (Zona de Ataque: si quien pide ve mensajes que la vendedora no ve, su
+        # ¿Lo guardado en el chat es de todos? (Seguimiento de ventas: si quien pide ve mensajes que la vendedora no ve, su
         # resumen no se guarda ni se contesta de lo guardado: lo leería la vendedora.)
         compartido = conv._resumen_ia_compartido()
         if compartido and conv.resumen_ia and ((conv.resumen_ia_hasta_id >= ultimo and not regenerar) or reciente):

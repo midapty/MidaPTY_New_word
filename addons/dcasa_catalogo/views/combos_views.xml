@@ -13,7 +13,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='order_line']/list/control/button[@name='action_add_from_catalog']"
                    position="before">
-                <button string="Armar combo cama + colchón" name="action_dcasa_armar_combo" type="object"
+                <button string="Armar combo" name="action_dcasa_armar_combo" type="object"
                         icon="fa-bed" class="px-4 btn-link fw-bold o_dcasa_btn_armar_combo"
                         context="{'order_id': parent.id}"
                         invisible="parent.state not in ('draft', 'sent')"/>
@@ -75,7 +75,7 @@
         </field>
     </record>
 
-    <!-- Camas y colchones para combos: la lista donde Gerencia pone el precio en combo de cada colchón por medida
+    <!-- Productos para combos: la lista donde Gerencia pone el precio en combo de cada colchón por medida
          (se edita en la misma fila) y revisa las medidas. En el celular, tarjetas (sin scroll de lado) y, al tocar
          una, una ficha corta para cambiar el precio. -->
     <record id="product_product_combos_list" model="ir.ui.view">
@@ -83,7 +83,7 @@
         <field name="model">product.product</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <list string="Camas y colchones para combos" editable="bottom" create="0" delete="0"
+            <list string="Productos para combos" editable="bottom" create="0" delete="0"
                   default_order="dcasa_medida, default_code"
                   class="o_dcasa_lista_combos">
                 <field name="image_128" widget="image" options="{'size': [40, 40]}" string="Foto" readonly="1"
@@ -187,7 +187,7 @@
         <field name="model">product.product</field>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <search string="Camas y colchones">
+            <search string="Productos para combos">
                 <field name="name" string="Nombre o código"
                        filter_domain="['|', ('display_name', 'ilike', self), ('default_code', 'ilike', self)]"/>
                 <filter string="Colchones" name="colchones" domain="[('dcasa_tipo_combo', '=', 'colchon')]"/>
@@ -206,7 +206,7 @@
         </field>
     </record>
     <record id="accion_precios_combo" model="ir.actions.act_window">
-        <field name="name">Precios en combo (camas y colchones)</field>
+        <field name="name">Precios en combo</field>
         <field name="res_model">product.product</field>
         <field name="path">precios-en-combo</field>
         <field name="view_mode">list,kanban,form</field>

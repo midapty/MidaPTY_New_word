@@ -133,7 +133,7 @@ def _moneda(moneda, monto):
 
 def _combo_en_papel(linea, ahorro_unitario, campo_importe):
     """Cómo sale en el papel el colchón de un combo (regla de negocio): a su precio normal y, debajo,
-    en su propio renglón, «Descuento combo cama + colchón −$X». No se rebaja ni la cama ni el colchón: el combo es una
+    en su propio renglón, «Descuento del combo −$X». No se rebaja ni la cama ni el colchón: el combo es una
     promoción. Por dentro el descuento sigue en la línea del colchón (la factura electrónica de la DGI no acepta líneas
     en negativo), así que aquí solo se reparte lo que ya vale la línea: importe normal − descuento = importe de la
     línea, al centavo. ``ahorro_unitario`` y ``price_unit`` van en la misma base; ``campo_importe`` es el de la columna
@@ -1005,7 +1005,7 @@ class SaleOrder(models.Model):
         self._dcasa_combo_exigir_editable()
         return {
             'type': 'ir.actions.client', 'tag': 'dcasa_armar_combo', 'target': 'new',
-            'name': self.env._('Armar combo cama + colchón'),
+            'name': self.env._('Armar combo'),
             'params': {'order_id': self.id},
             'context': {'dialog_size': 'extra-large', 'footer': False},
         }
@@ -1615,12 +1615,12 @@ class SaleOrderLine(models.Model):
         return valores
 
     def _dcasa_texto_combo(self):
-        """«Combo cama + colchón» en las dos piezas, para el papel y la página del cliente (lo que se descuenta va en
+        """«Combo» en las dos piezas, para el papel y la página del cliente (lo que se descuenta va en
         su propio renglón: ``_dcasa_combo_en_papel``)."""
         self.ensure_one()
         if not (self.dcasa_combo_cama_id or self.dcasa_combo_colchon_ids):
             return ''
-        return self.env._('Combo cama + colchón')
+        return self.env._('Combo')
 
     def _dcasa_combo_web_texto(self):
         """Lo que dice el colchón en el carrito y en el resumen del pago de la tienda cuando va en el combo de la
@@ -1707,7 +1707,7 @@ class AccountMoveLine(models.Model):
         etiqueta = super()._dcasa_etiqueta()
         if etiqueta or not self._dcasa_combo_de_su_venta():
             return etiqueta
-        return self.env._('Combo cama + colchón')
+        return self.env._('Combo')
 
     def _dcasa_combo_de_su_venta(self):
         """¿Sigue siendo la pieza del combo que vino de la venta? En un borrador de factura alguien puede cambiarle el

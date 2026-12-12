@@ -84,7 +84,7 @@ AGENTES_IA = ('Pantalla «Agentes de IA» (Brian): exige Gerencia o administraci
               'llave de alcance «brian» y el libro de movimientos (que nadie edita ni borra); la llave se muestra una '
               'sola vez y no se guarda en ningún campo, mensaje ni registro.')
 
-ZONA_API = ('API de la Zona de Ataque: exige la persona de la Zona, un agente o Gerencia en el servidor (_za_quien) '
+ZONA_API = ('API del Seguimiento de ventas: exige la persona de la Zona, un agente o Gerencia en el servidor (_za_quien) '
             'ANTES de leer o escribir con sudo; valida cada argumento, trabaja solo con casos de la cola y deja todo '
             'en el libro.')
 
@@ -92,7 +92,7 @@ CHOFERES_GERENCIA = ('Ficha del chofer (no es un usuario de Odoo): exige Gerenci
                      '(exigir_gerencia) ANTES de cualquier sudo(); el PIN temporal se muestra una sola vez y nunca se '
                      'guarda en claro (ni en el rastro de la ficha); el sudo solo escribe el PIN, su candado y el '
                      'estado.')
-CHOFERES_ASIGNA = ('Entrega del chofer: exige Gerencia, administrador o la persona de la Zona de Ataque en el servidor '
+CHOFERES_ASIGNA = ('Entrega del chofer: exige Gerencia, administrador o la persona del Seguimiento de ventas en el servidor '
                    '(exigir_asignador) ANTES del sudo; el estado solo cambia por _transicion (un UPDATE que compara el '
                    'estado de antes, con su fila en el libro que nadie edita); nunca toca inventario ni dinero.')
 
@@ -1124,7 +1124,7 @@ LISTA_BLANCA = {
     ('dcasa_conversaciones', 'dcasa.conversacion', 'sugerir_respuesta'): PANEL_VENTAS,
     ('dcasa_conversaciones', 'dcasa.juan.panel', 'resumen'): PANEL_VENTAS,
     # El «Día por día» del Resumen (2026-12-11): mismo permiso que ``resumen`` (_exigir_vendedora en el servidor); solo
-    # agrega números (nunca textos de clientes) y la Zona de Ataque solo para Gerencia.
+    # agrega números (nunca textos de clientes) y el Seguimiento de ventas solo para Gerencia.
     ('dcasa_conversaciones', 'dcasa.juan.panel', 'serie_por_dia'): PANEL_VENTAS,
     ('dcasa_conversaciones', 'dcasa.juan.panel', 'tasas_de_cierre'): PANEL_VENTAS,
     ('dcasa_conversaciones', 'dcasa.juan.panel', 'costos'): PANEL_GERENCIA,
@@ -1254,7 +1254,7 @@ LISTA_BLANCA = {
         SOFIA + ' «Redactar de nuevo»: la propuesta pasa por la regla de registro (cada vendedora solo las suyas) y '
                 'su candado; le pide el texto a Juan sin enviar nada y, si la IA no sirve, no cambia el mensaje.',
     ('dcasa_sofia', 'crm.lead', 'action_dcasa_sofia'): ACCION_VENTANA,
-    # --- dcasa_zona_ataque (la Zona de Ataque, núcleo, 2026-12-06) -------------------------------------------------
+    # --- dcasa_zona_ataque (el Seguimiento de ventas, núcleo, 2026-12-06) -------------------------------------------------
     ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_cola'): ZONA_API + ' Solo lee.',
     ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_tarjeta'): ZONA_API + ' Solo lee.',
     ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_mensajes'):

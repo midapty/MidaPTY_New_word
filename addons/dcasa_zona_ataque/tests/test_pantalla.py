@@ -1,6 +1,6 @@
 """La pantalla de trabajo de la Zona (``static/src/pantalla``): lo que hace el servidor por ella.
 
-* El menú «CRM › Zona de Ataque» y su acción solo para la persona de la Zona y Gerencia: la vendedora (y Caja, un
+* El menú «CRM › Seguimiento de ventas» y su acción solo para la persona de la Zona y Gerencia: la vendedora (y Caja, un
   interno, un agente de IA) ni ven el menú.
 * ``za_estado`` también dice qué funciones ``za_*`` trae este servidor (la pantalla enciende un botón solo si su método
   existe) y a qué hora sugiere programar un mensaje (la próxima apertura del horario laboral).
@@ -40,7 +40,7 @@ class TestElMenuYLaAccion(ZaCase):
         menu = self.env.ref('dcasa_zona_ataque.menu_za')
         accion = self.env.ref('dcasa_zona_ataque.accion_za_pantalla')
         self.assertEqual((accion.type, accion.tag), ('ir.actions.client', 'dcasa_zona_ataque.pantalla'))
-        self.assertEqual(menu.action, accion, 'CRM › Zona de Ataque abre la pantalla de trabajo')
+        self.assertEqual(menu.action, accion, 'CRM › Seguimiento de ventas abre la pantalla de trabajo')
         Menu = self.env['ir.ui.menu']
         for usuario in (self.persona, self.persona2, self.gerente):
             self.assertIn(menu.id, Menu.with_user(usuario)._visible_menu_ids(), usuario.name)

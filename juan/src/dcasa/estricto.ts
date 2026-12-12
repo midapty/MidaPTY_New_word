@@ -1,6 +1,6 @@
-// Las reglas ESTRICTAS de la guardia de salida (revisión adversarial de la Zona de Ataque, hallazgo A4, 2026-12-06).
+// Las reglas ESTRICTAS de la guardia de salida (revisión adversarial del Seguimiento de ventas, hallazgo A4, 2026-12-06).
 //
-// Lo que escribe una PERSONA o un AGENTE de IA (`POST /odoo/revisar`) y lo que contesta Juan en modo Zona de Ataque pasa por estas reglas además
+// Lo que escribe una PERSONA o un AGENTE de IA (`POST /odoo/revisar`) y lo que contesta Juan en modo Seguimiento de ventas pasa por estas reglas además
 // de las de siempre. La guardia de siempre cubría las formas «con número» (un porcentaje con «%», un monto con «$», «mañana», «quedan cinco»);
 // un modelo (o una persona con prisa) dice lo mismo con otras palabras: «un veinte por ciento de descuento», «a mitad de precio», «el segundo es
 // gratis», «sale hoy mismo en el camión», «tengo 3 en tienda», «ya te lo aparto», «ya lo marqué como pagado», «paga aquí https://…».

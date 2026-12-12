@@ -447,7 +447,7 @@ describe("POST /odoo/seguimiento", () => {
     expect(m.conv.seguimientos[0]).toMatchObject({ contexto: {} });
   });
 
-  it("modo Zona de Ataque: la llave `zona` (en el pedido o dentro de `contexto`) llega a la conversación; sin ella, el pedido es el de siempre", async () => {
+  it("modo Seguimiento de ventas: la llave `zona` (en el pedido o dentro de `contexto`) llega a la conversación; sin ella, el pedido es el de siempre", async () => {
     const zona = { activo: true, firma: "Hillary", descuento_max_pct: 5, seguimiento_n: 1 };
     const m = montar();
     await m.pedir(post("/odoo/seguimiento", { ...base, zona }, deOdoo));

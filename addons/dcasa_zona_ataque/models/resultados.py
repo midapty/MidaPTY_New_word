@@ -1,4 +1,4 @@
-"""El cálculo de los resultados de la Zona de Ataque (lo que muestran la pantalla de gerencia y la pestaña de la
+"""El cálculo de los resultados del Seguimiento de ventas (lo que muestran la pantalla de gerencia y la pestaña de la
 persona).
 
 Todo sale de lo que Odoo ya sabe (las ventas atribuidas, los casos, el libro de la comisión y el esfuerzo); no hay nada

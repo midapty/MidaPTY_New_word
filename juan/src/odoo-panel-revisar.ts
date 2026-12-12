@@ -1,5 +1,5 @@
 // `POST /odoo/revisar` (docs/ZONA_DE_ATAQUE.md, contrato C2): la guardia de salida de Juan sobre un texto que escribió una PERSONA o un
-// AGENTE de IA (la Zona de Ataque: la pantalla y el MCP de Brian), antes de que Odoo lo envíe al cliente.
+// AGENTE de IA (el Seguimiento de ventas: la pantalla y el MCP de Brian), antes de que Odoo lo envíe al cliente.
 //
 // La guardia de Juan (`dcasa/salvaguardas.ts`: `analizar` + `quitarGraves`) está solo en TypeScript, así que Odoo le pregunta al Worker. Aquí
 // NO se llama a ninguna IA (no cuesta ni cuenta para el tope) y NO se envía nada: se devuelve el texto limpio y lo que se quitó.
@@ -146,7 +146,7 @@ function contextoDeRevision(p: PeticionRevisar, cfg: Config, urlSitio?: string):
     textoDelPrompt: p.zona ? promptParaFugasZona(cfg) : promptParaFugas(cfg),
     // Una persona puede decir «soy vendedora de la tienda»; una IA nunca dice que es una persona.
     escribePersona: p.autor === "persona",
-    // Lo que se escribe en la Zona de Ataque (la llave `zona`) conserva sus emojis; sin la llave rige la voz de siempre, sin ellos.
+    // Lo que se escribe en el Seguimiento de ventas (la llave `zona`) conserva sus emojis; sin la llave rige la voz de siempre, sin ellos.
     emojisOk: p.zona !== null,
     // Lo escrito a mano SIEMPRE pasa por las reglas estrictas de la Zona (A4); sin `zona` el tope de descuento es «ninguno».
     zona: {

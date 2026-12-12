@@ -23,8 +23,8 @@ TIPOS = [
     ('guardar_datos', 'Guardar sus datos'),
     ('asignar', 'Darle una vendedora'),
     ('sincronizar', 'Poner a su vendedora en la oportunidad'),
-    # La Zona de Ataque (2026-12-06): el pase al caso lo hace Sofía sola y queda ya aplicado en su historial.
-    ('pasar_za', 'Pasar a la Zona de Ataque'),
+    # El Seguimiento de ventas (2026-12-06): el pase al caso lo hace Sofía sola y queda ya aplicado en su historial.
+    ('pasar_za', 'Pasar al Seguimiento de ventas'),
 ]
 NOMBRE_TIPO = dict(TIPOS)
 # Cómo se agrupan en la pantalla.
@@ -52,8 +52,8 @@ ACCIONES = {
     'sincronizar': ('asignar',),
     'pasar_za': (),   # ya queda aplicada (o descartada, con su porqué): no hay nada que aprobar
 }
-# De quién es la propuesta: de las vendedoras («ventas») o de la persona de la Zona de Ataque («ataque»).
-COLAS = [('ventas', 'Ventas'), ('ataque', 'Zona de Ataque')]
+# De quién es la propuesta: de las vendedoras («ventas») o de la persona del Seguimiento de ventas («ataque»).
+COLAS = [('ventas', 'Ventas'), ('ataque', 'Seguimiento de ventas')]
 ESTADOS = [
     ('pendiente', 'Pendiente'),
     ('aplicada', 'Aprobada'),
@@ -74,7 +74,7 @@ class SofiaPropuesta(models.Model):
     prioridad = fields.Integer('Prioridad', readonly=True, help='3 = hoy sin falta, 2 = hoy, 1 = cuando puedas.')
     usuario_id = fields.Many2one('res.users', 'Para', readonly=True, index=True, ondelete='set null')
     cola = fields.Selection(COLAS, 'Cola', default='ventas', required=True, readonly=True, index=True,
-                            help='«Zona de Ataque»: la ve la persona de la Zona y la vendedora no (Sofía la deja '
+                            help='«Seguimiento de ventas»: la ve la persona de la Zona y la vendedora no (Sofía la deja '
                                  'ahí cuando el cliente ya pasó a la Zona).')
     solo_gerencia = fields.Boolean('Solo Gerencia', readonly=True)
     lead_id = fields.Many2one('crm.lead', 'Oportunidad', readonly=True, index='btree_not_null', ondelete='cascade')

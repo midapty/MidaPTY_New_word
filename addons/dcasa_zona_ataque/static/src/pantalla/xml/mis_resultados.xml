@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
-    <!-- «Resultados» de la persona de la Zona: solo lo suyo. Gerencia ve los de todas en CRM › Zona de Ataque › Resultados. -->
+    <!-- «Resultados» de la persona de la Zona: solo lo suyo. Gerencia ve los de todas en CRM › Seguimiento de ventas › Resultados. -->
     <t t-name="dcasa_zona_ataque.MisResultados">
         <div class="o_za_mis_resultados">
             <header class="o_za_mr_cabeza">
@@ -31,7 +31,7 @@
             <section t-elif="datos and !esPersona" class="o_za_mr_sin_persona" role="status">
                 <span class="o_za_vacio_icono" aria-hidden="true"><i class="fa fa-bar-chart"/></span>
                 <h3>Estas son las cifras de la persona de la Zona</h3>
-                <p>Tú no trabajas la cola, así que aquí no hay números tuyos. Los de todas las personas están en CRM › Zona de Ataque › Resultados.</p>
+                <p>Tú no trabajas la cola, así que aquí no hay números tuyos. Los de todas las personas están en CRM › Seguimiento de ventas › Resultados.</p>
             </section>
 
             <t t-elif="datos">

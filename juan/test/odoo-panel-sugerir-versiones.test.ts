@@ -1,5 +1,5 @@
 /**
- * `POST /odoo/sugerir` en la Zona de Ataque (docs/ZONA_DE_ATAQUE.md, contrato C2):
+ * `POST /odoo/sugerir` en el Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md, contrato C2):
  *   · `versiones: true` → tres versiones del mismo mensaje (`suave`, `medio`, `directo`) en UNA llamada al modelo; `texto` es la «medio»;
  *   · `zona` (la llave del contrato C1, en el pedido o dentro de `estado`) → el borrador sigue el modo Zona.
  * Sin ninguna de las dos, el borrador es el de siempre (lo prueba `odoo-panel-sugerir.test.ts`).
@@ -257,7 +257,7 @@ describe("el borrador en modo Zona", () => {
     await conZona.pedir(peticion({ zona: ZONA }));
     const [visto] = conZona.guion.prompts();
     expect(visto).toContain("<modo_zona>");
-    expect(visto).toContain("MODO ZONA DE ATAQUE");
+    expect(visto).toContain("MODO SEGUIMIENTO DE VENTAS");
     expect(visto).toContain("«Buenos días, soy Hillary de la tienda.»");
     expect(visto).toContain("hasta 5 % de descuento");
     expect(visto).toContain("solo Caja confirma pagos");

@@ -493,7 +493,7 @@ class TestTextosDeAvisos(FrenosCase):
         _p, _c, _l, caso, chat = self.conversando()
         texto = chat._texto_espera(10, True)
         self.assertNotIn('Atender', texto)
-        self.assertIn('CRM › Zona de Ataque', texto)
+        self.assertIn('CRM › Seguimiento de ventas', texto)
         self.assertIn('WhatsApp de seguimiento', texto)
         otro = chat._texto_espera(10, False)
         self.assertNotIn('Atender', otro)

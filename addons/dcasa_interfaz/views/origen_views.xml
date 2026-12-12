@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- De dónde salió cada cotización y cada factura (pedido de la dueña, 2026-11-03): «Chatbot» (la armó Juan), «Web»
-         (la tienda en línea), «Zona de Ataque» (la armó el agente de la Zona) o «Vendedora». Columna en las listas, etiqueta en el formulario y filtros. -->
+         (la tienda en línea), «Seguimiento de ventas» (la armó el agente de la Zona) o «Vendedora». Columna en las listas, etiqueta en el formulario y filtros. -->
 
     <record id="sale_order_list_dcasa_origen" model="ir.ui.view">
         <field name="name">sale.order.list.dcasa.origen</field>
@@ -9,7 +9,7 @@
         <field name="inherit_id" ref="sale.sale_order_tree"/>
         <field name="arch" type="xml">
             <field name="user_id" position="after">
-                <!-- Ancho fijo: la etiqueta más larga («Zona de Ataque») cabe siempre. Sin él, cuando la tabla va justa la
+                <!-- Ancho fijo: la etiqueta más larga («Seguimiento de ventas») cabe siempre. Sin él, cuando la tabla va justa la
                      columna se encoge y la etiqueta sale «Vended…» (auditoría visual del 2026-11-11). -->
                 <field name="dcasa_origen" widget="badge" optional="show" width="112px"
                        decoration-muted="dcasa_origen in ('chatbot', 'vendedora')"
@@ -45,7 +45,7 @@
                 <separator/>
                 <filter name="dcasa_origen_chatbot" string="Del chatbot" domain="[('dcasa_origen', '=', 'chatbot')]"/>
                 <filter name="dcasa_origen_web" string="De la web" domain="[('dcasa_origen', '=', 'web')]"/>
-                <filter name="dcasa_origen_zona" string="De la Zona de Ataque" domain="[('dcasa_origen', '=', 'zona')]"/>
+                <filter name="dcasa_origen_zona" string="Del Seguimiento de ventas" domain="[('dcasa_origen', '=', 'zona')]"/>
                 <filter name="dcasa_origen_vendedora" string="De una vendedora" domain="[('dcasa_origen', '=', 'vendedora')]"/>
             </filter>
             <filter name="salesperson" position="after">
@@ -91,7 +91,7 @@
                 <separator/>
                 <filter name="dcasa_origen_chatbot" string="Del chatbot" domain="[('dcasa_origen', '=', 'chatbot')]"/>
                 <filter name="dcasa_origen_web" string="De la web" domain="[('dcasa_origen', '=', 'web')]"/>
-                <filter name="dcasa_origen_zona" string="De la Zona de Ataque" domain="[('dcasa_origen', '=', 'zona')]"/>
+                <filter name="dcasa_origen_zona" string="Del Seguimiento de ventas" domain="[('dcasa_origen', '=', 'zona')]"/>
             </filter>
             <filter name="salesperson" position="after">
                 <filter name="dcasa_por_origen" string="Origen" context="{'group_by': 'dcasa_origen'}"/>

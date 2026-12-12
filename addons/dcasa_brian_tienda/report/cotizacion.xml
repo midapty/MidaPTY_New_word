@@ -14,7 +14,7 @@
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">dcasa_brian_tienda.report_cotizacion_carrito</field>
         <field name="report_file">dcasa_brian_tienda.report_cotizacion_carrito</field>
-        <field name="print_report_name">'cotizacion-dcasa'</field>
+        <field name="print_report_name">object.company_id._dcasa_nombre_de_archivo('cotizacion')</field>
     </record>
 
     <template id="report_cotizacion_carrito">

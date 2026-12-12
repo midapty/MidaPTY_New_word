@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
-    <!-- «Zona de Ataque»: la pantalla de trabajo (docs/ZONA_DE_ATAQUE.md, «La pantalla»). Arriba la marca, las cifras de
+    <!-- «Seguimiento de ventas»: la pantalla de trabajo (docs/ZONA_DE_ATAQUE.md, «La pantalla»). Arriba la marca, las cifras de
          hoy y el botón rojo; debajo la barra de funciones (solo las que el servidor ya tiene) y el cuerpo: la cola a la
          izquierda y el cliente abierto a la derecha (en el celular, una cosa a la vez). -->
     <t t-name="dcasa_zona_ataque.Pantalla">
@@ -55,7 +55,7 @@
     <t t-name="dcasa_zona_ataque.Encabezado">
         <header class="o_za_encabezado">
             <span class="o_za_avatar" aria-hidden="true">Z</span>
-            <h1>Zona de Ataque</h1>
+            <h1>Seguimiento de ventas</h1>
             <p class="o_za_lema" t-esc="saludo"/>
             <ul class="o_za_cifras" aria-label="Tu día de hoy">
                 <li class="o_za_cifra o_za_cifra_mensajes">
@@ -174,7 +174,7 @@
 
     <!-- La barra inferior del celular: lo principal, redondeada y en la zona del pulgar. -->
     <t t-name="dcasa_zona_ataque.NavInferior">
-        <nav class="o_za_nav_inferior" aria-label="Zona de Ataque">
+        <nav class="o_za_nav_inferior" aria-label="Seguimiento de ventas">
             <button t-foreach="items" t-as="item" t-key="item.id" type="button" class="o_za_nav_item" t-att-class="{ o_activa: item.activo }"
                     t-att-data-nav="item.id" t-att-aria-current="item.activo ? 'page' : null" t-on-click="item.alTocar">
                 <i t-att-class="'fa ' + item.icono" aria-hidden="true"/>

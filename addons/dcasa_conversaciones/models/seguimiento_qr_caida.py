@@ -210,7 +210,7 @@ class DcasaJuanAjustesCaidaQr(models.Model):
 
     @api.private
     def _destinatarios_del_aviso_del_qr(self):
-        """Gerencia de ventas y las personas de la Zona de Ataque: los mismos que reciben el aviso de bloqueo."""
+        """Gerencia de ventas y las personas del Seguimiento de ventas: los mismos que reciben el aviso de bloqueo."""
         gerencia = self.env['dcasa.reparto']._gerencia_que_recibe_avisos()
         grupo = self.env.ref(GRUPO_PERSONA_DE_LA_ZONA, raise_if_not_found=False)
         personas = self.env['res.users'].sudo().search(

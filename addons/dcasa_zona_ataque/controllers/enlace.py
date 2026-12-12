@@ -1,4 +1,4 @@
-"""``/z/<código>``: el enlace de la Zona de Ataque a la tienda web.
+"""``/z/<código>``: el enlace del Seguimiento de ventas a la tienda web.
 
 Guarda el código en la sesión del visitante y lo lleva a la tienda; el código se anota en su carrito solo si existe (ver
 ``models/atribucion_web.py``). No dice si el código es válido o no: a quien lo prueba a ciegas no se le confirma nada.

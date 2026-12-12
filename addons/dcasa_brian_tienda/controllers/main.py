@@ -492,7 +492,8 @@ class DcasaBrianTiendaAPI(http.Controller):
         es_pdf = tipo == 'pdf'
         return request.make_response(contenido, headers=[
             ('Content-Type', 'application/pdf' if es_pdf else 'text/html; charset=utf-8'),
-            ('Content-Disposition', 'attachment; filename="cotizacion-dcasa.pdf"' if es_pdf else 'inline'),
+            ('Content-Disposition', ('attachment; filename="%s"' % request.env.company._dcasa_nombre_de_archivo(
+                'cotizacion', 'pdf')) if es_pdf else 'inline'),
             ('Cache-Control', 'no-store'), ('X-Robots-Tag', 'noindex'), ('X-Content-Type-Options', 'nosniff')])
 
     @staticmethod

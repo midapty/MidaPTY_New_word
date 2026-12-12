@@ -1,4 +1,4 @@
-"""El modo RÁFAGA de la Zona de Ataque: hasta 20 clientes seguidos, un toque cada uno, con un LÍMITE POR HORA.
+"""El modo RÁFAGA del Seguimiento de ventas: hasta 20 clientes seguidos, un toque cada uno, con un LÍMITE POR HORA.
 
 CONTRATO PARA QUIEN HAGA LA PANTALLA O LAS HERRAMIENTAS (todo exige el rol en el servidor: la persona de la Zona, un
 agente o Gerencia; los errores son ``UserError`` o ``AccessError`` en español):
@@ -31,7 +31,7 @@ from . import reglas as R
 from .ajustes import es_gerencia, es_persona
 from .caso_api import MAX_CASOS_EN_LA_COLA, _entero, _iso
 
-APAGADA = ('La ráfaga está apagada: pon un tope por hora en Ajustes › Zona de Ataque (clientes por hora) para '
+APAGADA = ('La ráfaga está apagada: pon un tope por hora en Ajustes › Seguimiento de ventas (clientes por hora) para '
            'encenderla.')
 CASOS_POR_REVISION = 25   # de a cuántos se les pregunta si se les puede escribir (una pregunta al Worker por tanda)
 MAX_CASOS_A_REVISAR = 200
@@ -86,7 +86,7 @@ class ZaCasoRafaga(models.Model):
             respuesta['aviso'] = APAGADA
             return respuesta
         if ajustes.pausada:
-            respuesta['aviso'] = self.env._('La Zona de Ataque está pausada (botón rojo): nada se envía hasta que '
+            respuesta['aviso'] = self.env._('El Seguimiento de ventas está pausada (botón rojo): nada se envía hasta que '
                                             'Gerencia la reanude.')
             return respuesta
         disponible, por_que = self.env['dcasa.conversacion']._dcasa_qr_disponible()

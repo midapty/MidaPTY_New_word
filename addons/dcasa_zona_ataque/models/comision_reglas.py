@@ -1,4 +1,4 @@
-"""Reglas PURAS de la comisión de la Zona de Ataque (sin base de datos).
+"""Reglas PURAS de la comisión del Seguimiento de ventas (sin base de datos).
 
 Todo en CENTAVOS enteros, redondeando siempre igual (mitad hacia arriba). Las cifras NO están aquí ni en ningún archivo
 de fábrica: las pone Gerencia en Ajustes (``dcasa.za.comision.reglas``, versión y vigencia hacia adelante) y vienen

@@ -22,7 +22,7 @@
                 <sheet>
                     <div class="alert alert-info" role="status" invisible="configurada">
                         <b>Todavía no hay tarifa.</b> Toca «Cargar lugares y tarifa desde el archivo» y sube el
-                        envios-dcasa.html, o escribe abajo el mínimo y los dos puntos.
+                        archivo de la calculadora de envíos (.html), o escribe abajo el mínimo y los dos puntos.
                     </div>
                     <div class="o_dcasa_envios_aviso" role="status" invisible="aprobada or not configurada">
                         <span class="o_dcasa_envios_aviso_chip">En revisión</span>

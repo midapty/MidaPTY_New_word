@@ -24,7 +24,7 @@ class AccountMoveZona(models.Model):
         except (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
             raise
         except Exception:   # noqa: BLE001 — la medición de la Zona nunca hace fallar una factura
-            _logger.exception('Zona de Ataque: falló «%s» en la factura %s', que, self.ids)
+            _logger.exception('Seguimiento de ventas: falló «%s» en la factura %s', que, self.ids)
             return None
 
     def _invoice_paid_hook(self):
