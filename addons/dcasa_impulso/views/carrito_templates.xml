@@ -95,4 +95,13 @@
             <t t-call="dcasa_impulso.impulso_franja_turno"/>
         </xpath>
     </template>
+
+    <!-- Mi cuenta: la oferta de turno también aparece aquí (cada pantalla es una oportunidad de seguir comprando). -->
+    <template id="impulso_mi_cuenta" inherit_id="dcasa_mi_cuenta.marco" name="Impulso: oferta en Mi cuenta">
+        <xpath expr="//div[contains(@t-attf-class, 'o_dcasa_mc_cuerpo')]" position="before">
+            <div class="o_dcasa_container o_impulso_mi_cuenta">
+                <t t-call="dcasa_impulso.impulso_franja_turno"/>
+            </div>
+        </xpath>
+    </template>
 </odoo>

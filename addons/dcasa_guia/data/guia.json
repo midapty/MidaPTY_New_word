@@ -6173,6 +6173,31 @@
     "dcasa_base.group_gerencia",
     "base.group_system"
    ]
+  },
+  {
+   "id": "tienda_impulso",
+   "categoria": "tienda",
+   "grupo": "Ofertas",
+   "titulo": "Tienda de impulso: ofertas, relojes y avisos",
+   "logras": "Enciendes o apagas, una por una, las piezas que empujan a comprar: barra de anuncios, ofertas relámpago, lo más vendido, combos y barra del celular.",
+   "destino": {
+    "menu": "dcasa_impulso.menu_dcasa_impulso"
+   },
+   "nota": "Todo viene apagado. Los relojes salen solo con una fecha de fin real y los ahorros solo con precios reales.",
+   "palabras": [
+    "impulso",
+    "ofertas",
+    "relampago",
+    "cuenta regresiva",
+    "anuncios",
+    "combos",
+    "envio gratis",
+    "mas vendidos"
+   ],
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ]
   }
  ],
  "$empezar": "Las tareas de «Empieza por aquí», en este orden (solo salen las que la persona puede abrir)."

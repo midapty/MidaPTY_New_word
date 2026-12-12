@@ -27,7 +27,7 @@ Ver ``docs/IMPULSO.md``.
     'author': "Tommalo",
     'website': 'https://tommalo.example',
     'license': 'LGPL-3',
-    'depends': ['website_sale', 'website_dcasa', 'dcasa_base', 'dcasa_catalogo'],
+    'depends': ['website_sale', 'website_dcasa', 'dcasa_base', 'dcasa_catalogo', 'dcasa_mi_cuenta'],
     'data': [
         'security/ir.model.access.csv',
         'data/impulso_data.xml',
