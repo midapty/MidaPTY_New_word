@@ -9,6 +9,7 @@
 import logging
 
 from odoo import models
+from odoo.exceptions import ValidationError
 from odoo.tools import float_repr
 
 from .sale_order import CODIGOS_DE_PASARELA
@@ -36,6 +37,17 @@ class PaymentProvider(models.Model):
 
 class PaymentTransaction(models.Model):
     _inherit = 'payment.transaction'
+
+    def _get_processing_values(self):
+        """Todas las rutas de pago (la tienda, «Mi cuenta», el portal) pasan por aquí: un pedido con abono elegido (y
+        vigente, sin pagar) NO se paga con otro proveedor que Tilopay o Yappy, aunque la petición lo mande a mano."""
+        for tx in self.sudo():
+            ordenes = tx.sale_order_ids
+            if (len(ordenes) == 1 and tx.operation != 'validation' and tx.provider_code not in CODIGOS_DE_PASARELA
+                    and ordenes.dcasa_abono_elegido and not ordenes.dcasa_abono_recibido_el
+                    and ordenes._dcasa_abono_vigente()):
+                raise ValidationError(self.env._('El abono se paga solo con tarjeta o Yappy.'))
+        return super()._get_processing_values()
 
     def _check_amount_and_confirm_order(self):
         """Después de la revisión de monto de la pasarela y de confirmar el pedido: si lo cobrado fue el abono congelado,

@@ -3,6 +3,8 @@ from odoo.addons.dcasa_pago_tilopay.tests.common import SimuladorTilopay
 from odoo.addons.dcasa_pago_tilopay.tests.common import entorno as entorno_tilopay
 from odoo.addons.dcasa_pago_yappy.tests.common import YappyFalso
 from odoo.addons.dcasa_pago_yappy.tests.common import entorno as entorno_yappy
+from odoo import Command
+from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, tagged
 from odoo.tests.common import JsonRpcException
 from odoo.tools import mute_logger
@@ -73,3 +75,14 @@ class TestRutaDePagoConAbono(AbonoComun, HttpCase):
                 'model': 'sale.order', 'method': 'write', 'args': [[orden.id], {'dcasa_abono_monto': 1.0}],
                 'kwargs': {}})
         self.assertEqual(orden.dcasa_abono_monto, 0.0)
+
+    def test_con_abono_el_portal_tampoco_acepta_otro_proveedor(self):
+        """La ruta del portal («Mi cuenta» / enlace del pedido) no pasa por la tienda: el modelo lo vuelve a exigir."""
+        orden = self.pedido(cantidad=1)
+        orden._dcasa_abono_elegir('abono', acepta=True)
+        tx = self.env['payment.transaction'].create({
+            'provider_id': self.proveedor.id, 'payment_method_id': self.proveedor.payment_method_ids[:1].id,
+            'amount': 20.0, 'currency_id': orden.currency_id.id, 'partner_id': orden.partner_invoice_id.id,
+            'operation': 'online_direct', 'sale_order_ids': [Command.set(orden.ids)]})
+        with self.assertRaises(ValidationError):
+            tx._get_processing_values()
