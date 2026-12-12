@@ -22,6 +22,8 @@ class CuentasComun(ChoferesComun):
         cls.de_siempre = Partner.create({'name': 'Chofer de Siempre Inventado'})
         cls.otro_contacto = Partner.create({'name': 'Otro Contacto Inventado'})
         cls.luis.contacto_pago_id = cls.contacto_luis
+        # Mario no tiene contacto ligado (con «choferes en automático» instalado se le crea solo: aquí se le quita).
+        cls.mario.sudo().contacto_pago_id = False
         cls.cuenta = cls.env['account.account'].create({
             'code': 'ZZ2199', 'name': 'Envíos por pagar al chofer (prueba)', 'account_type': 'liability_current'})
         cls.diario = cls.env['account.journal'].search(

@@ -395,6 +395,52 @@ venta y su contacto de pago no aparecen en sus páginas ni por el RPC de Odoo).
 **Para volver atrás**: desinstalar `dcasa_choferes_cuentas` (quita la pantalla, el campo «Contacto para pagarle» y la propuesta;
 `dcasa_envios` y `dcasa_choferes` quedan como estaban) o sacarlo de `ODOO_MODULES`.
 
+## Choferes en automático (`dcasa_choferes_auto`, 2026-12-12)
+
+La persona que lleva los motorizados solo registra a cada chofer (nombre, celular, zona, cuánto se le reconoce por
+entrega y cómo se le paga). Lo demás sale solo o con un clic.
+
+**Un solo motorizado.** Antes había dos mundos: el chofer de `/choferes` (celular y PIN) y el «transportista» del enlace
+`/repartidor/<secreto>` (donde se anota el efectivo y se cobra con Yappy o tarjeta). Ahora cada chofer tiene su
+transportista y su contacto de pago, que se crean solos al dar de alta (1 a 1). Suspender o archivar al chofer corta
+también su enlace (antes seguía abierto). El enlace, el contacto y el vínculo no se escriben por RPC.
+
+- **Alta**: Envíos › Choferes › «Nuevo chofer» (`dcasa.chofer.alta`). Sale la tarjeta con el PIN temporal (se ve una vez), el
+  enlace, el código QR y el botón de WhatsApp (el enlace va sin el PIN).
+- **Asignación sugerida**: Envíos › Asignar entregas (`dcasa.chofer.sugerencia`). Propone chofer por zona y carga
+  (`motor/sugerir.py`, función pura con pruebas); «Asignar todo» usa la misma transición atómica de siempre y una fila que
+  ya cambió se salta. Respeta el tope de pedidos. Una salida contra entrega que Caja le da al transportista de un chofer
+  se vuelve su entrega «tomada» (también la cron cada 5 min lo asegura); si se la quitan, la suelta.
+- **El enlace del chofer** (`/repartidor/<secreto>`): ve sus pedidos, «Ya entregué», «Anoté el efectivo» (el servidor
+  calcula el monto; el chofer nunca lo escribe) y el cobro con Yappy o tarjeta (`dcasa_cobro_entrega`). También salen las
+  salidas contra entrega ya validadas que aún tienen efectivo por cobrar (antes desaparecían de la lista). Nunca ve lo que
+  la tienda le debe.
+- **Pagar con el botón deja la entrega hecha**: al cerrarse un cobro como pagado, la entrega del chofer de ese enlace pasa a
+  «Entregada» (libro de la entrega) y el envío sale en su cuenta. No valida la salida de bodega: eso sigue haciéndolo Bodega,
+  y hasta entonces la entrega sale en «Esperando» al liquidar. El QR del cliente se cierra 1 hora después de entregar y
+  cobrar todo (antes seguía abierto hasta 3 días con teléfono y dirección).
+- **Con un abono**: el botón de Yappy o tarjeta solo cobra el pedido completo (no hay cobro de saldos). El mensaje ahora dice
+  «Este pedido ya tiene un abono…» y el chofer cobra lo que falta con «Anoté el efectivo». Cobrar el saldo por pasarela
+  queda **pendiente** (hay que cambiar el monto del cobro y la conciliación de la pasarela, y no se pudo probar con una real).
+- **Liquidación**: Envíos › Liquidar choferes. Estado de cuenta por chofer: efectivo que entrega, lo que se le debe por sus
+  entregas y el saldo neto. «Liquidar» (contabilidad y Gerencia) hace todo en una operación: anota la entrega del efectivo en el libro
+  del efectivo, cobra la factura del cliente con el diario de efectivo (se puede apagar con el ajuste
+  `cobrar_factura_al_liquidar`), usa «Pagar al chofer» de `dcasa_choferes_cuentas` por cada envío entregado y deja un
+  comprobante `LIQ-…` que no se edita ni se borra. No crea ingresos ni gastos nuevos: el envío sigue yendo a «envíos por pagar»
+  y nunca a ventas. Dos personas tocando a la vez liquidan una sola vez (candado `UPDATE` sobre la ficha; el que llega
+  después recibe «no pude serializar» y Odoo repite: ya no hay nada).
+- **Resumen**: Envíos › Resumen de choferes (hoy, ayer, semana, semana pasada).
+- **Alertas en la campana** (actividades para Gerencia): entrega sin cobrar (30 min), efectivo sin rendir (24 h) y entrega
+  atrasada (6 h). Son valores de partida editables en Ajustes de los choferes (0 apaga). Se quitan solas al resolverse y no se repiten.
+
+Pruebas: `--test-tags /dcasa_choferes_auto`. La de carreras con dos conexiones reales es opt-in:
+`DCASA_PRUEBA_CONCURRENCIA=1`.
+
+**Pendiente de decisión de la dueña**: (1) los tiempos de las alertas, (2) si al liquidar se cobra sola la factura del
+cliente (dispara puntos y comisiones), (3) si «pagó en la puerta» debe validar también la salida de bodega, (4) cobrar saldos
+con Yappy o tarjeta, (5) si la tarifa por entrega del chofer debe mandar sobre lo que pagó el cliente por el envío (hoy es solo
+referencia y se avisa si difieren).
+
 ## Lo que falta (anotado, no hecho)
 
 - ~~**Avisos push con app instalable** (decisión 2)~~: hecho (ver «Avisos en el celular»). Falta, anotado: que el aviso lleve a un pedido

@@ -32,9 +32,9 @@ class TestLiquidarALaVez(BaseCase):
         self.registry = Registry(get_db_name())
         self.addCleanup(self._limpiar)
         self.ids = {}
+        self.ajustes_antes = (False, True)
         with self.registry.cursor() as cr:
             env = api.Environment(cr, SUPERUSER_ID, {})
-            env['ir.config_parameter'].set_param('dcasa_choferes_auto.prueba', '1')
             cliente = env['res.partner'].create({'name': 'Cliente Carrera Real'})
             producto = env['product.product'].create(
                 {'name': 'Producto carrera real', 'type': 'consu', 'list_price': 10.0}
@@ -56,7 +56,9 @@ class TestLiquidarALaVez(BaseCase):
             )
             salida.dcasa_transportista_id = chofer.transportista_id
             env['dcasa.efectivo.movimiento'].with_user(SUPERUSER_ID)._registrar(salida, 'cobrado', 10.0, 'prueba')
-            env['dcasa.chofer.ajustes'].search([], limit=1).cobrar_factura_al_liquidar = False
+            ajustes = env['dcasa.chofer.ajustes'].search([], limit=1)
+            self.ajustes_antes = (ajustes.id, ajustes.cobrar_factura_al_liquidar)
+            ajustes.cobrar_factura_al_liquidar = False
             self.ids = {
                 'cliente': cliente.id,
                 'producto': producto.id,
@@ -84,11 +86,23 @@ class TestLiquidarALaVez(BaseCase):
                 [self.ids['salida']],
             )
             cr.execute('DELETE FROM dcasa_chofer_entrega WHERE picking_id = %s', [self.ids['salida']])
+            # El pedido confirmado no se borra con el ORM: sus filas se quitan a mano, de las hijas a la madre.
+            for sql in (
+                'UPDATE stock_picking SET dcasa_transportista_id = NULL WHERE id = %s',
+                'DELETE FROM stock_move_line WHERE picking_id = %s',
+                'DELETE FROM stock_move WHERE picking_id = %s',
+                'DELETE FROM stock_picking WHERE id = %s',
+            ):
+                cr.execute(sql, [self.ids['salida']])
+            cr.execute('DELETE FROM sale_order_line WHERE order_id = %s', [self.ids['pedido']])
+            cr.execute('DELETE FROM sale_order WHERE id = %s', [self.ids['pedido']])
             env = api.Environment(cr, SUPERUSER_ID, {})
-            cr.execute('UPDATE stock_picking SET dcasa_transportista_id = NULL WHERE id = %s', [self.ids['salida']])
-            env['ir.config_parameter'].set_param('dcasa_choferes_auto.prueba', False)
+            if self.ajustes_antes[0]:
+                cr.execute(
+                    'UPDATE dcasa_chofer_ajustes SET cobrar_factura_al_liquidar = %s WHERE id = %s',
+                    [self.ajustes_antes[1], self.ajustes_antes[0]],
+                )
             for modelo, clave in (
-                ('sale.order', 'pedido'),
                 ('dcasa.chofer', 'chofer'),
                 ('dcasa.transportista', 'transportista'),
                 ('res.partner', 'contacto'),
