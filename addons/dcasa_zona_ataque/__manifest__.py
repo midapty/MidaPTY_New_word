@@ -1,5 +1,5 @@
 {
-    'name': "D'CASA Panamá — Zona de Ataque (núcleo)",
+    'name': "Zona de Ataque (núcleo)",
     'summary': 'La cola de seguimiento y cierre de ventas por el WhatsApp de seguimiento: casos, rol, libros y API',
     'description': """
 La Zona de Ataque (docs/ZONA_DE_ATAQUE.md) es una mesa de trabajo de una o varias personas, con todas las herramientas,
@@ -18,8 +18,7 @@ salida);
 """,
     'version': '19.0.1.0.2',
     'category': 'Sales/CRM',
-    'author': "D'CASA Panamá",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'dcasa_conversaciones', 'dcasa_sofia', 'dcasa_brian', 'dcasa_socios', 'dcasa_contactos',
                 'crm', 'sale_crm'],

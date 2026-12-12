@@ -266,7 +266,7 @@ class TestElClientePropioNoEsDeOtraVendedora(EnviosCase):
     def test_quien_ya_compro_no_se_registra_con_el_mismo_criterio_de_los_seguimientos_de_juan(self):
         ficha = self.ficha()
         with patch.object(type(ficha), '_dcasa_conv_ya_compro', return_value=True) as ya_compro:
-            with self.assertRaisesRegex(UserError, 'ya compró en D.CASA'):
+            with self.assertRaisesRegex(UserError, 'ya compró aquí'):
                 self.registrar()
             self.assertTrue(ya_compro.called)
             self.sin_caso(ficha)

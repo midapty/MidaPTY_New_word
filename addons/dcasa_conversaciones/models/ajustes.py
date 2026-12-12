@@ -79,11 +79,14 @@ MAX_ESPERANDO_A_LA_VEZ = 50
 CONOCIMIENTO_LETRAS_DE_FABRICA = 2000
 CONOCIMIENTO_LETRAS_MAXIMO = 5000
 
-# Tommalo: el asistente saluda como la tienda, con el saludo de su CRM, sin nombre
+# El asistente saluda como la tienda, con el saludo de su CRM, sin nombre
 # propio («Juan» es solo el nombre interno).
 # El primer mensaje es corto; el aviso largo de privacidad no se manda por el chat (vive en la política del sitio).
 # Lo que no cambia: Juan nunca afirma ser humano y, si alguien pregunta de verdad, dice que es el asistente virtual.
-BIENVENIDA = "Buenas, un gusto atenderle. Somos Tommalo."
+def bienvenida_de_fabrica(env):
+    """El primer mensaje de fábrica: se presenta con el nombre del negocio (empresa o sitio), nunca uno fijo."""
+    nombre = nombre_del_negocio(env)
+    return f"Buenas, un gusto atenderle. Somos {nombre}." if nombre else "Buenas, un gusto atenderle."
 # Comentarios de Instagram y Facebook (2026-11-12, la dueña: «Corto y lo demás por privado»). Lo público nunca lleva
 # nada que escriba quien comenta, ni su nombre (decisión del coordinador, 2.ª vuelta de la revisión, 2026-11-13): sin
 # {nombre}.
@@ -92,7 +95,7 @@ MAX_TEXTO_PUBLICO_COMENTARIOS = 300
 MAX_TOPE_COMENTARIOS_HORA = 200
 # Por persona y por 24 horas (revisión del 2026-11-13): 1 respuesta pública y 3 privadas, en comentarios distintos.
 MAX_COMENTARIOS_POR_PERSONA = 10
-# Una dirección web, con esquema o sin él («https://…», «www.…», «bit.ly/x», «tommalo.example/ofertas», un correo): algo
+# Una dirección web, con esquema o sin él («https://…», «www.…», «bit.ly/x», «midapty.example/ofertas», un correo): algo
 # con forma de dominio que no esté pegado a otra letra. Igual que el Worker (juan/src/config.ts → DIRECCION_WEB).
 RE_DIRECCION_WEB = re.compile(
     r'https?://|www\.|(?<![\w.-])[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,24}(?![\w-])', re.IGNORECASE)
@@ -279,7 +282,8 @@ class JuanAjustes(models.Model):
     precio_inteligente_cache_usd_mtok = fields.Float('Inteligente: caché', digits=(12, 4), tracking=True)
 
     # --- Textos ------------------------------------------------------------------------------------
-    mensaje_bienvenida = fields.Text('Mensaje de bienvenida', default=BIENVENIDA, translate=False)
+    mensaje_bienvenida = fields.Text(
+        'Mensaje de bienvenida', default=lambda self: bienvenida_de_fabrica(self.env), translate=False)
     texto_privacidad_corto = fields.Text(
         'Aviso de privacidad (corto)', default=PRIVACIDAD, translate=False,
         help='Se manda una sola vez, pegado a la bienvenida. Vacío = no se manda nada (lo normal: el aviso completo '

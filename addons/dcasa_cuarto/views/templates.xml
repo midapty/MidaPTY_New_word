@@ -6,13 +6,13 @@
          =================================================================== -->
 
     <!-- La página: elegir la cama, subir la foto del cuarto, aceptar el aviso. -->
-    <template id="pagina" name="D'CASA: Previsualiza tu cuarto">
+    <template id="pagina" name="dcasa: Previsualiza tu cuarto">
         <t t-call="website.layout">
             <t t-set="additional_title" t-value="nombre"/>
-            <t t-set="meta_description">Mira cómo quedaría una cama de D'CASA en tu cuarto: sube una foto de tu habitación, elige la cama y te mostramos una previsualización.</t>
+            <t t-set="meta_description">Mira cómo quedaría una cama de <t t-out="website.name"/> en tu cuarto: sube una foto de tu habitación, elige la cama y te mostramos una previsualización.</t>
             <div id="wrap" class="o_dcasa_cuarto_pagina">
                 <section class="o_dcasa_container">
-                    <p class="o_dcasa_kicker">Nuevo en D'CASA</p>
+                    <p class="o_dcasa_kicker">Nuevo en <t t-out="website.name"/></p>
                     <h1 class="o_dcasa_h2" t-out="nombre"/>
                     <t t-if="not disponible">
                         <div class="o_dcasa_cuarto_aviso" role="status"><t t-out="mensaje"/></div>
@@ -107,7 +107,7 @@
     </template>
 
     <!-- El resultado: primero el «después» con el aviso de IA y los botones; la foto original, más abajo y pequeña. -->
-    <template id="resultado" name="D'CASA: resultado de Previsualiza tu cuarto">
+    <template id="resultado" name="dcasa: resultado de Previsualiza tu cuarto">
         <t t-call="website.layout">
             <t t-set="additional_title" t-value="nombre"/>
             <div id="wrap" class="o_dcasa_cuarto_pagina">
@@ -145,7 +145,7 @@
                                         <span class="visually-hidden">(se abre en una pestaña nueva)</span></a>
                                     <a t-att-href="('/previsualiza-tu-cuarto?desde=%s' % clave) if propia else '/previsualiza-tu-cuarto'" class="btn btn-outline-primary" t-out="'Probar otra cama' if propia else 'Prueba con tu cuarto'"/>
                                     <a t-att-href="'/previsualiza-tu-cuarto/imagen/%s/despues?descargar=1' % clave" class="btn btn-outline-primary">Descargar</a>
-                                    <button type="button" class="btn btn-outline-primary o_dcasa_cuarto_compartir" t-att-data-imagen="'/previsualiza-tu-cuarto/imagen/%s/despues' % clave">Compartir</button>
+                                    <button type="button" class="btn btn-outline-primary o_dcasa_cuarto_compartir" t-att-data-imagen="'/previsualiza-tu-cuarto/imagen/%s/despues' % clave" t-att-data-negocio="website.name">Compartir</button>
                                 </div>
                             </div>
                         </div>
@@ -176,7 +176,7 @@
     </template>
 
     <!-- El botón en la ficha de cada producto apto (solo con el modo «Público»). -->
-    <template id="boton_en_la_ficha" inherit_id="website_sale.cta_wrapper" name="D'CASA: botón Previsualiza tu cuarto en la ficha">
+    <template id="boton_en_la_ficha" inherit_id="website_sale.cta_wrapper" name="dcasa: botón Previsualiza tu cuarto en la ficha">
         <xpath expr="//div[@id='o_wsale_cta_wrapper']" position="after">
             <div t-if="website and website._dcasa_cuarto_boton(product)" class="o_dcasa_cuarto_boton_ficha">
                 <a t-attf-href="/previsualiza-tu-cuarto?producto=#{product.id}" class="btn btn-outline-primary w-100 o_dcasa_cuarto_boton">

@@ -22,6 +22,7 @@ import logging
 from psycopg2.errors import UniqueViolation
 
 from odoo import api, fields, models
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.addons.dcasa_conversaciones.models import horario as H
 from odoo.addons.dcasa_sofia.models import redaccion as RR_IA
 from odoo.addons.dcasa_sofia.models import reglas as RS
@@ -188,12 +189,12 @@ class ZaLote(models.Model):
             respaldo = self.env['dcasa.sofia']._valores(partner, oficial, caso.lead_id.sudo() or None).get(
                 'interes', '')
         # Firma una persona (el usuario de la Zona que atiende el caso, la firma de respaldo de los Ajustes o la
-        # vendedora original) o, sin ninguna, «el equipo»: sin esto salía «soy el equipo de D'CASA de D'CASA»
-        # (``caso.firma`` ya vale «el equipo de D'CASA» sin nadie).
+        # vendedora original) o, sin ninguna, «el equipo»: sin esto salía «soy el equipo de X de X»
+        # (``caso.firma`` ya vale «el equipo de <negocio>» sin nadie).
         firma, firma_es_de_persona = caso._za_firma_de()
         return {
             'nombre': RS.primer_nombre(partner.name),
-            'firma': P.firma_para_el_texto(firma if firma_es_de_persona else '', firma),
+            'firma': P.firma_para_el_texto(firma if firma_es_de_persona else '', firma, nombre_del_negocio(self.env)),
             'producto': P.producto_de(nombres, respaldo),
             'cotizacion': orden.name if orden else '',
             'apartado': apartado.name if apartado else '',

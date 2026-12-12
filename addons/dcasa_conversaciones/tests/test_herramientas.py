@@ -762,16 +762,16 @@ class TestHorarioYTienda(HerramientasCase):
     def test_datos_reales_de_la_tienda(self):
         """Los de la empresa de fábrica (Tommalo, 2026-11-18): sin dirección todavía (vende en línea), su WhatsApp,
         su correo y su horario (lunes a sábado de 9 a 6)."""
-        self.env.company.write({'phone': '+507 6000-0002', 'email': 'contacto@tommalo.example'})
+        self.env.company.write({'phone': '+507 6000-0002', 'email': 'contacto@midapty.example'})
         if 'dcasa_whatsapp_number' in self.env['website']._fields:
             self.env['website'].search([]).write({'dcasa_whatsapp_number': '+507 6000-0002'})
         with freeze_time(panama(2026, 10, 9, 10, 0)):
             datos = self.salida('horario_y_tienda')
-        self.assertEqual(datos['tienda'], 'Tommalo')
+        self.assertEqual(datos['tienda'], 'Mi negocio')
         self.assertEqual(datos['direccion'], '', 'sin dirección cargada no se dice ninguna')
         self.assertIn('/visitanos', datos['como_llegar'])
         self.assertEqual(datos['whatsapp'], '+507 6000-0002')
-        self.assertEqual(datos['correo'], 'contacto@tommalo.example')
+        self.assertEqual(datos['correo'], 'contacto@midapty.example')
         self.assertEqual(datos['horario']['texto'], 'Lunes, martes, miércoles, jueves, viernes, sábado, '
                                                     'de 9:00 a. m. a 6:00 p. m. (hora de Panamá)')
         self.assertEqual(datos['fecha_hora_panama'], 'viernes 9 de octubre de 2026, 10:00 a. m.')
@@ -913,7 +913,7 @@ class TestConocimientoYAprendizaje(HerramientasCase):
             self.assertIn('registrar_pregunta_sin_respuesta', datos['nota'])
 
     def test_buscar_conocimiento_devuelve_el_texto_del_equipo(self):
-        self.env.company.write({'phone': '+507 6000-0002', 'email': 'contacto@tommalo.example'})
+        self.env.company.write({'phone': '+507 6000-0002', 'email': 'contacto@midapty.example'})
         if 'dcasa_whatsapp_number' in self.env['website']._fields:
             self.env['website'].search([]).write({'dcasa_whatsapp_number': '+507 6000-0002'})
         self.tienda()
@@ -923,7 +923,7 @@ class TestConocimientoYAprendizaje(HerramientasCase):
         self.assertEqual(primero['titulo'], 'Dónde estamos, horario y WhatsApp')
         # Con los datos de la empresa de fábrica (Tommalo, 2026-11-18): su WhatsApp y su correo.
         self.assertIn('+507 6000-0002', primero['contenido'])
-        self.assertIn('contacto@tommalo.example', primero['contenido'])
+        self.assertIn('contacto@midapty.example', primero['contenido'])
         # Juan explica entregas, financiamiento, apartados y descuentos con lo que escribió el equipo; el caso concreto,
         # una vendedora (decisión de la dueña, 2026-10-16).
         self.assertIn('explica solo lo que diga aquí', datos['nota'])

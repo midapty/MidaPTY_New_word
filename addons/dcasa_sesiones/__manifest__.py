@@ -1,5 +1,5 @@
 {
-    'name': "Tommalo — Sesiones en la base",
+    'name': "Sesiones en la base",
     'summary': "Sesiones HTTP en PostgreSQL (el contenedor no tiene disco) y ruta de salud /dcasa/salud",
     'description': """
 El contenedor de Cloudflare tiene disco efímero: con las sesiones de Odoo en disco,
@@ -18,8 +18,7 @@ para que las sesiones vayan a la base desde la primera petición (ver ``almacen.
 """,
     'version': '19.0.1.0.0',
     'category': 'Hidden',
-    'author': "Tommalo",
-    'website': 'https://tommalo.example',
+    'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['base'],
     'data': [],

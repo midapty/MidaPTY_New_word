@@ -175,7 +175,7 @@ class TestFrenos(SeguirQrCase):
         self.ajustes.qr_dias_sin_repetir = 0
         self.iniciar()
         self.iniciar('¿Pudiste verlo?')
-        self.iniciar('Te dejo una foto y un enlace: https://tommalo.example')
+        self.iniciar('Te dejo una foto y un enlace: https://midapty.example')
         self.assertEqual(len(self.envios()), 3)
         self.assertEqual(self.Conv._dcasa_motivo_para_no_escribir(self.cliente, 'seguir_qr', origen=self.oficial), '')
         self.cliente.dcasa_no_contactar = True

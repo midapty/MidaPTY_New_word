@@ -41,7 +41,7 @@
                         <field name="qr_dias_sin_repetir" invisible="not qr_seguimiento_activo"/>
                         <div class="text-muted" colspan="2">
                             Pasadas las 24 horas del WhatsApp oficial, Sofía propone seguir al cliente por este número, y
-                            desde la factura o la ficha se le puede escribir. El primer mensaje siempre dice que es Tommalo.
+                            desde la factura o la ficha se le puede escribir. El primer mensaje siempre dice el nombre del negocio.
                             Si el cliente responde BAJA, «no me escriban» o «no me interesa», queda en «No contactar» y nunca
                             se le vuelve a escribir. Fuera del horario laboral el mensaje queda programado para la apertura.
                         </div>

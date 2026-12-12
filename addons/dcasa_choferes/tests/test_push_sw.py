@@ -124,7 +124,7 @@ class TestServiceWorkerDeLosAvisos(BaseCase):
         for caso in ('vacio', 'danado', 'arreglo', 'numero', 'tipos'):
             with self.subTest(caso):
                 (aviso,) = self.salida[caso]
-                self.assertEqual(aviso['titulo'], "D'CASA · Pedido nuevo")
+                self.assertEqual(aviso['titulo'], "Pedido nuevo")
                 self.assertEqual(aviso['opciones']['body'], 'Hay un pedido nuevo. Ábrelo y tómalo si puedes llevarlo.')
                 self.assertNotIn('tag', aviso['opciones'], 'una etiqueta que no es texto no se usa')
 

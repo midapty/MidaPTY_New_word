@@ -36,6 +36,7 @@ import logging
 from datetime import timedelta
 
 from odoo import api, fields, models
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.addons.dcasa_conversaciones.models import adjuntos as A
 from odoo.addons.dcasa_conversaciones.models import horario as H
 from odoo.addons.dcasa_conversaciones.models.conversacion_panel import MAX_RESPUESTA
@@ -81,15 +82,18 @@ class ZaCasoCierre(models.Model):
     # ------------------------------------------------------------------
 
     def _za_saludo(self, usuario=None):
-        """«¡Hola Marta! Soy Hillary de D'CASA.» (el primer mensaje por el QR): con el nombre de quien atiende el caso
-        (el usuario de la Zona; ver ``_za_firma_de``); sin nadie que firme, «Te escribimos de D'CASA»."""
+        """«¡Hola Marta! Soy Hillary de (el negocio).» (el primer mensaje por el QR): con el nombre de quien atiende el
+        caso (el usuario de la Zona; ver ``_za_firma_de``); sin nadie que firme, «Te escribimos de (el negocio)»."""
         self.ensure_one()
         nombre = (self.partner_id.sudo().name or '').strip().split(' ')[0].title()
         hola = self.env._('¡Hola %s!', nombre) if nombre else self.env._('¡Hola!')
         firma, de_alguien = self._za_firma_de(para=usuario)
+        negocio = nombre_del_negocio(self.env)
+        if not negocio:
+            return f"{hola} {self.env._('Soy %s.', firma) if de_alguien else self.env._('Te escribimos del equipo.')}"
         if de_alguien:
-            return f"{hola} {self.env._('Soy %s de D\'CASA.', firma)}"
-        return f"{hola} {self.env._('Te escribimos de D\'CASA.')}"
+            return f"{hola} {self.env._('Soy %(firma)s de %(negocio)s.', firma=firma, negocio=negocio)}"
+        return f"{hola} {self.env._('Te escribimos de %s.', negocio)}"
 
     @api.private
     @api.model
@@ -375,7 +379,8 @@ class ZaCasoCierre(models.Model):
     def _za_enviar_pago(self, caso_id, orden_id, como, usuario, brian_accion=None):
         if como == FORMA_RETIRADA:
             raise UserError(self.env._(
-                "D'CASA ya no recibe transferencias: usa el sitio web, tarjeta, Yappy o abonos."))
+                "%s ya no recibe transferencias: usa el sitio web, tarjeta, Yappy o abonos.",
+                nombre_del_negocio(self.env)))
         if como not in FORMAS_DE_PAGO:
             raise UserError(self.env._('«como» es una de estas formas de pago: %s.', ', '.join(FORMAS_DE_PAGO)))
         caso = self._za_caso_para(caso_id)

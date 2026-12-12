@@ -407,7 +407,7 @@ class TestTextoAjenoNoRompeLosEnlacesDelSitio(JuanCase):
 
     def test_el_enlace_del_sitio_queda_entero_y_el_celular_se_tapa(self):
         from ..models.brian_conversaciones import texto_ajeno
-        enlace = 'https://tommalo.example/shop/cama-full-beige-6220-989'
+        enlace = 'https://midapty.example/shop/cama-full-beige-6220-989'
         dicho = texto_ajeno(f'Mira {enlace} o llámame al 6000-0001-123 gracias')
         self.assertIn(enlace, dicho)
         self.assertIn('[número]', dicho)
@@ -415,6 +415,6 @@ class TestTextoAjenoNoRompeLosEnlacesDelSitio(JuanCase):
 
     def test_otros_enlaces_con_numeros_largos_siguen_tapados(self):
         from ..models.brian_conversaciones import texto_ajeno
-        dicho = texto_ajeno('https://wa.me/50761234567 y https://tommalo.example/shop/mesa-1234-567')
+        dicho = texto_ajeno('https://wa.me/50761234567 y https://midapty.example/shop/mesa-1234-567')
         self.assertNotIn('50761234567', dicho)
-        self.assertIn('https://tommalo.example/shop/mesa-1234-567', dicho)
+        self.assertIn('https://midapty.example/shop/mesa-1234-567', dicho)

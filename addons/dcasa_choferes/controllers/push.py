@@ -17,6 +17,7 @@ import logging
 import secrets
 
 from odoo import http
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.addons.dcasa_base.red import llave_ip
 from odoo.addons.dcasa_envios.controllers.choferes import excede
 from odoo.exceptions import UserError
@@ -35,7 +36,7 @@ ICONOS = '/dcasa_choferes/static/src/img/'
 # dentro.
 MANIFIESTO = {
     'id': RAIZ,
-    'name': "D'CASA · Mis entregas",
+    'name': 'Mis entregas',   # ``manifiesto`` le antepone el nombre del negocio
     'short_name': 'Mis entregas',
     'description': 'Los pedidos que llevas, en tu celular.',
     'lang': 'es',
@@ -136,8 +137,13 @@ class AvisosDelChofer(http.Controller):
     def script_de_avisos(self, **_parametros):
         return _archivo('avisos.js', 'text/javascript; charset=utf-8')
 
+    @staticmethod
+    def _manifiesto_del_negocio():
+        nombre = nombre_del_negocio(request.env)
+        return dict(MANIFIESTO, name=f"{nombre} · {MANIFIESTO['name']}" if nombre else MANIFIESTO['name'])
+
     @http.route(RAIZ + '/manifest.webmanifest', type='http', auth='public', methods=['GET'])
     def manifiesto(self, **_parametros):
-        return request.make_response(json.dumps(MANIFIESTO, ensure_ascii=False), headers=[
+        return request.make_response(json.dumps(self._manifiesto_del_negocio(), ensure_ascii=False), headers=[
             ('Content-Type', 'application/manifest+json; charset=utf-8'), ('Cache-Control', 'no-cache'),
             ('X-Content-Type-Options', 'nosniff')])

@@ -135,7 +135,7 @@ class PostgresSessionStore(FilesystemSessionStore):
     # ------------------------------------------------------------------
 
     def get_session_filename(self, sid):
-        raise NotImplementedError('Las sesiones de D\'CASA viven en la base, no en disco.')
+        raise NotImplementedError('Las sesiones viven en la base, no en disco.')
 
     def save(self, session):
         if not self.is_valid_key(session.sid):

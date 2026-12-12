@@ -87,7 +87,7 @@ def enmascarar_celular(valor):
 
 # Un enlace del sitio de Tommalo lleva números que NO son de nadie («…/shop/cama-full-beige-6220-989»): taparlos lo
 # rompía («cama-full-beige-[número]») y un agente que lo copiaba le mandaba al cliente un enlace roto (2026-12-10).
-_ENLACE_DEL_SITIO = re.compile(r'https?://(?:[\w-]+\.)*tommalo\.(?:com|workers\.dev)(?:/[^\s<>"\']*)?', re.IGNORECASE)
+_ENLACE_DEL_SITIO = re.compile(r'https?://(?:[\w-]+\.)*midapty\.(?:com|workers\.dev)(?:/[^\s<>"\']*)?', re.IGNORECASE)
 
 
 def _tapar_numeros(texto):

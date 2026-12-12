@@ -93,7 +93,7 @@ class TestBaseDeConocimiento(JuanCase):
                 self.assertNotIn(prohibida, texto, f'«{entrada.titulo}» menciona {prohibida}')
 
     def test_dondeestamos_se_arma_con_los_datos_vivos(self):
-        self.env.company.write({'phone': '+507 6000-0002', 'email': 'contacto@tommalo.example'})
+        self.env.company.write({'phone': '+507 6000-0002', 'email': 'contacto@midapty.example'})
         if 'dcasa_whatsapp_number' in self.env['website']._fields:
             self.env['website'].search([]).write({'dcasa_whatsapp_number': '+507 6000-0002'})
         entrada = self.tienda()
@@ -102,14 +102,14 @@ class TestBaseDeConocimiento(JuanCase):
         # La empresa de fábrica (Tommalo, 2026-11-18): sin dirección todavía; su WhatsApp, su correo y su horario.
         self.assertNotIn(' está en ', texto, 'sin dirección cargada no se dice ninguna')
         self.assertIn('+507 6000-0002', texto)
-        self.assertIn('contacto@tommalo.example', texto)
+        self.assertIn('contacto@midapty.example', texto)
         self.assertIn('lunes, martes, miércoles, jueves, viernes, sábado, de 9:00 a. m. a 6:00 p. m.', texto)
         self.ajustes.write({'horario_inicio': 10.0, 'horario_fin': 19.0})
         entrada.invalidate_recordset()
         self.assertIn('10:00 a. m. a 7:00 p. m.', entrada.contenido_vigente)
         self.env.company.sudo().write({'street': 'Calle Zzprueba', 'city': 'Ciudad de Zzprueba'})
         entrada.invalidate_recordset()
-        self.assertIn('Tommalo está en Calle Zzprueba, Ciudad de Zzprueba.', entrada.contenido_vigente)
+        self.assertIn('Mi negocio está en Calle Zzprueba, Ciudad de Zzprueba.', entrada.contenido_vigente)
 
     def test_socios_sale_de_puntos_json_y_nunca_se_guarda(self):
         entrada = self.socios()
@@ -524,9 +524,9 @@ class TestRespuestasDeLasVendedoras(BaseCase):
         self.assertEqual(C.mejor_respuesta('¿Aceptan Yappy o transferencia?', mas), 2)
 
     def test_limpia_correos_y_numeros_largos_pero_no_las_medidas(self):
-        texto = 'Escríbeme a ana@tommalo.example o al +507 6000-0001. La lámpara mide 160 x 200 y cuesta 349.99.'
+        texto = 'Escríbeme a ana@midapty.example o al +507 6000-0001. La lámpara mide 160 x 200 y cuesta 349.99.'
         limpio = C.limpiar_respuesta(texto)
-        self.assertNotIn('ana@tommalo.example', limpio)
+        self.assertNotIn('ana@midapty.example', limpio)
         self.assertNotIn('6026', limpio)
         self.assertIn('[correo]', limpio)
         self.assertIn('[número]', limpio)

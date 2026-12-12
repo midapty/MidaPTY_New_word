@@ -168,7 +168,7 @@ class BrianPoliticaZona(models.AbstractModel):
         """``(qué se haría, lo que pasa si se permite)``, con el nombre del cliente."""
         caso = self._za_caso_de_la_llamada(argumentos)
         cliente = nombre_sin_celular(caso.partner_id.display_name) if caso else 'ese cliente'
-        firma = caso.firma if caso else "el equipo de D'CASA"
+        firma = caso.firma if caso else self.env['dcasa.za.caso']._za_el_equipo()
         return FRASES[nombre](argumentos, cliente, firma)
 
     @api.private

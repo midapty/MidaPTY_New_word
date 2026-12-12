@@ -14,7 +14,7 @@ class TestAjustesPorDefecto(JuanCase):
 
     def test_decisiones_de_la_duena(self):
         a = self.ajustes
-        self.assertEqual(a.nombre_publico, 'Tommalo')
+        self.assertEqual(a.nombre_publico, 'Mi negocio')
         self.assertTrue(a.bot_activo_global)
         # Horario laboral: el de Tommalo (2026-11-18), lunes a sábado de 9:00 a 18:00, hora de Panamá.
         horario = a.horario()
@@ -61,7 +61,7 @@ class TestAjustesPorDefecto(JuanCase):
 
     def test_textos_en_la_voz_de_la_marca(self):
         bienvenida = self.ajustes.mensaje_bienvenida
-        self.assertEqual(bienvenida, 'Buenas, un gusto atenderle. Somos Tommalo.')
+        self.assertEqual(bienvenida, 'Buenas, un gusto atenderle. Somos Mi negocio.')
         self.assertNotIn('asistente', bienvenida.lower())       # decisión de la dueña: no se anuncia como asistente
         self.assertNotIn('remate', bienvenida.lower())
         self.assertNotIn('!!', bienvenida)
@@ -103,7 +103,7 @@ class TestAjustesPorDefecto(JuanCase):
         mig.migrate(self.env.cr, '19.0.1.5.0')
         self.ajustes.invalidate_recordset()
         self.assertEqual((self.ajustes.nombre_publico, self.ajustes.mensaje_bienvenida),
-                         ('Tommalo', 'Buenas, un gusto atenderle. Somos Tommalo.'))
+                         ('Mi negocio', 'Buenas, un gusto atenderle. Somos Mi negocio.'))
         self.ajustes.write({'nombre_publico': 'Otro nombre', 'mensaje_bienvenida': 'Otro saludo'})
         self.env.flush_all()
         mig.migrate(self.env.cr, '19.0.1.5.0')
@@ -392,12 +392,12 @@ class TestSecretos(JuanCase):
         self.assertFalse([c for c in campos if 'token' in c and campos[c].type != 'boolean'])
 
     def test_la_url_del_worker_se_guarda_en_el_parametro_del_contrato(self):
-        self.ajustes.juan_url = 'https://juan.tommalo.example/'
+        self.ajustes.juan_url = 'https://juan.midapty.example/'
         self.assertEqual(self.env['ir.config_parameter'].sudo().get_param('dcasa_conversaciones.juan_url'),
-                         'https://juan.tommalo.example')
+                         'https://juan.midapty.example')
         self.ajustes.invalidate_recordset()
-        self.assertEqual(self.ajustes.juan_url, 'https://juan.tommalo.example')
-        for mala in ('http://juan.tommalo.example', 'ftp://x', 'juan.tommalo.example', 'javascript:1'):
+        self.assertEqual(self.ajustes.juan_url, 'https://juan.midapty.example')
+        for mala in ('http://juan.midapty.example', 'ftp://x', 'juan.midapty.example', 'javascript:1'):
             with self.subTest(url=mala), self.assertRaises(ValidationError):
                 self.ajustes.juan_url = mala
         self.ajustes.juan_url = 'http://localhost:8787'    # para pruebas locales

@@ -107,7 +107,7 @@ class TestReglasDelPush(BaseCase):
         self.assertEqual(P.leer_vapid(dict(self.entorno, **{P.VAR_PUBLICA: self.privada}))[1], 'claves')
 
     def test_el_sujeto_es_un_correo_o_una_direccion_https(self):
-        for bueno in ('mailto:a@b.co', 'https://tommalo.example/contacto', SUJETO):
+        for bueno in ('mailto:a@b.co', 'https://midapty.example/contacto', SUJETO):
             self.assertTrue(P.sujeto_valido(bueno), bueno)
         for malo in ('', 'a@b.co', 'mailto:', 'mailto:a@b', 'mailto:a@b@c.co', 'http://ejemplo.invalid', 'https://',
                      'mailto:a b@c.co', 'mailto:a@b.co\n', None, 5):
@@ -390,7 +390,7 @@ class TestEnvioDeLosAvisos(PushComun):
         for celular in (self.celular_luis, self.celular_mario):
             with self.subTest(celular.endpoint):
                 (aviso,) = self.avisos_a(celular)
-                self.assertEqual(aviso['titulo'], P.TITULO)
+                self.assertTrue(aviso['titulo'].endswith(P.TITULO), aviso['titulo'])
                 self.assertEqual(
                     aviso['cuerpo'],
                     f'Hay un pedido nuevo en {entrega._zona_txt()}. Ábrelo y tómalo si puedes llevarlo.')

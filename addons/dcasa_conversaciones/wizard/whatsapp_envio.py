@@ -11,6 +11,7 @@ Por dónde sale (la dueña: «mejor por el WhatsApp QR; por la API oficial, si e
 3. si no hay ninguno, lo dice y propone enviarla por correo. Nunca se manda nada «a ver si pasa».
 """
 from odoo import api, fields, models
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.exceptions import UserError
 
 from ..models.seguimiento_qr import ventana_abierta
@@ -110,11 +111,14 @@ class DcasaWhatsappEnvio(models.TransientModel):
         if not move:
             return ''
         if move.move_type == 'out_refund':
-            cuerpo = self.env._('Te comparto tu nota de crédito %s de Tommalo.', move.name)
+            cuerpo = self.env._('Te comparto tu nota de crédito %(doc)s de %(negocio)s.',
+                                doc=move.name, negocio=nombre_del_negocio(self.env))
         else:
-            cuerpo = self.env._('Te comparto tu factura %s de Tommalo.', move.name)
+            cuerpo = self.env._('Te comparto tu factura %(doc)s de %(negocio)s.',
+                                doc=move.name, negocio=nombre_del_negocio(self.env))
         texto = f"{saludo} {cuerpo} {self.env._('Cualquier duda, aquí estamos para ayudarte.')}"
-        # Reseñas en Google: solo en la factura de venta y si la empresa pegó su enlace (Documentos Tommalo). Sin puntos.
+        # Reseñas en Google: solo en la factura de venta y si la empresa pegó su enlace (Documentos de la tienda).
+        # Sin puntos.
         google = (move.company_id.dcasa_resena_google_url or '').strip() if move.move_type == 'out_invoice' else ''
         if google:
             texto += '\n\n' + self.env._('¿Te gustó tu compra? Déjanos tu opinión en Google: %s', google)

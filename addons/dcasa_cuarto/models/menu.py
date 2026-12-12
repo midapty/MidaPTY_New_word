@@ -7,7 +7,7 @@ from odoo import api, models
 
 RUTA = '/previsualiza-tu-cuarto'
 NOMBRE_DEL_MENU = 'Previsualiza tu cuarto'
-ORDEN_DEL_MENU = 15   # después de «Catálogo» (10), antes de «Socios D'CASA» (20)
+ORDEN_DEL_MENU = 15   # después de «Catálogo» (10), antes de «Socios» (20)
 
 
 class WebsiteMenu(models.Model):

@@ -1,4 +1,4 @@
-"""El conocimiento inicial de Tommalo (conocimiento_inicial/tommalo.json): se siembra una vez por ficha.
+"""El conocimiento inicial del negocio (conocimiento_inicial/midapty.json): se siembra una vez por ficha.
 
 El archivo de Tommalo está sin fichas (PENDIENTE: el cliente aún no decide su conocimiento); aquí se prueba el
 mecanismo con fichas genéricas inventadas. El archivo solo siembra: lo que se cambie en el panel no se pisa, lo que se
@@ -37,7 +37,7 @@ class TestConocimientoInicial(TransactionCase):
         self.Conocimiento = self.env['dcasa.conocimiento'].with_context(active_test=False)
 
     def test_el_archivo_es_de_tommalo_y_cabe(self):
-        real = leer_conocimiento_inicial('tommalo')
+        real = leer_conocimiento_inicial('midapty')
         self.assertIn('fuente', real)
         self.assertIsInstance(real['entradas'], list)
         claves = [e['clave'] for e in real['entradas']]
@@ -50,12 +50,12 @@ class TestConocimientoInicial(TransactionCase):
 
     def test_el_archivo_carga_sin_error(self):
         """Con cero fichas, cargar no crea nada y no falla (el arranque lo corre con DCASA_CONOCIMIENTO_INICIAL)."""
-        real = leer_conocimiento_inicial('tommalo')
-        creadas = cargar_conocimiento_inicial(self.env, 'tommalo')
+        real = leer_conocimiento_inicial('midapty')
+        creadas = cargar_conocimiento_inicial(self.env, 'midapty')
         self.assertEqual(len(creadas), len(real['entradas']))
 
     def test_siembra_una_vez_y_respeta_el_panel(self):
-        creadas = cargar_conocimiento_inicial(self.env, 'tommalo', self.datos)
+        creadas = cargar_conocimiento_inicial(self.env, 'midapty', self.datos)
         self.assertEqual(len(creadas), len(self.datos['entradas']))
         self.assertTrue(all(c.fuente == 'manual' for c in creadas), 'fichas normales del panel')
         apagada = creadas.filtered(lambda c: c.titulo.startswith('Ficha apagada'))
@@ -63,27 +63,27 @@ class TestConocimientoInicial(TransactionCase):
         self.assertIn('Apagado por decisión del dueño', apagada.nota)
         self.assertEqual(len(creadas.filtered('activo')), len(creadas) - 1)
         # La segunda vez no crea nada.
-        self.assertFalse(cargar_conocimiento_inicial(self.env, 'tommalo', self.datos))
+        self.assertFalse(cargar_conocimiento_inicial(self.env, 'midapty', self.datos))
         # Lo que cambia el equipo en el panel no se pisa, y lo que borra no vuelve.
         horario = creadas.filtered(lambda c: c.titulo == 'Horario de prueba')
         horario.contenido = 'Texto corregido en el panel'
         regalo = creadas.filtered(lambda c: c.titulo == 'Regalo de prueba')
         regalo.unlink()
-        self.assertFalse(cargar_conocimiento_inicial(self.env, 'tommalo', self.datos))
+        self.assertFalse(cargar_conocimiento_inicial(self.env, 'midapty', self.datos))
         self.assertEqual(horario.contenido, 'Texto corregido en el panel')
         self.assertFalse(self.Conocimiento.search([('titulo', '=', 'Regalo de prueba')]))
-        self.assertIn('tommalo:horario-de-prueba',
+        self.assertIn('midapty:horario-de-prueba',
                       self.env['ir.config_parameter'].sudo().get_param(PARAM_CARGADAS))
 
     def test_una_ficha_nueva_en_el_archivo_se_crea_en_el_siguiente_arranque(self):
-        cargar_conocimiento_inicial(self.env, 'tommalo', self.datos)
+        cargar_conocimiento_inicial(self.env, 'midapty', self.datos)
         datos = copy.deepcopy(self.datos)
         datos['entradas'].append({'clave': 'nueva-de-prueba', 'titulo': 'Ficha nueva de prueba',
                                   'contenido': 'Una ficha que se agregó después.', 'etiquetas': ['prueba']})
-        self.assertEqual(cargar_conocimiento_inicial(self.env, 'tommalo', datos).titulo, 'Ficha nueva de prueba')
+        self.assertEqual(cargar_conocimiento_inicial(self.env, 'midapty', datos).titulo, 'Ficha nueva de prueba')
 
     def test_el_asistente_la_encuentra(self):
-        cargar_conocimiento_inicial(self.env, 'tommalo', self.datos)
+        cargar_conocimiento_inicial(self.env, 'midapty', self.datos)
         Conocimiento = self.env['dcasa.conocimiento']
         for pregunta, titulo in (('¿cuál es el horario de atención?', 'Horario de prueba'),
                                  ('¿aceptan yappy?', 'Formas de pago de prueba')):

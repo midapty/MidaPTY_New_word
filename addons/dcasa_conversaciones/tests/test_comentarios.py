@@ -80,7 +80,7 @@ class TestAjustesDeComentarios(JuanCase):
     def test_validaciones_del_texto_y_el_tope(self):
         for valores in ({'comentarios_texto_publico': '   '}, {'comentarios_texto_publico': 'x' * 301},
                         {'comentarios_texto_publico': 'Hola {cliente}, te escribimos.'},
-                        {'comentarios_texto_publico': 'Mira https://tommalo.example'},
+                        {'comentarios_texto_publico': 'Mira https://midapty.example'},
                         {'comentarios_tope_hora': -1}, {'comentarios_tope_hora': 201},
                         {'comentarios_publicas_persona': -1}, {'comentarios_publicas_persona': 11},
                         {'comentarios_privadas_persona': 0}, {'comentarios_privadas_persona': 11}):
@@ -92,8 +92,8 @@ class TestAjustesDeComentarios(JuanCase):
     def test_el_texto_publico_no_acepta_direcciones_sin_esquema_ni_llaves_sueltas(self):
         # Revisión adversarial (pasaban): un dominio sin «https://» o un correo también es un enlace; una llave
         # suelta, un error.
-        for texto in ('¡Hola, {nombre}! Mira tommalo.example/ofertas', 'Escríbenos: bit.ly/dcasa {nombre}',
-                      'Escríbenos a info@tommalo.example', 'wa.me/50760000001', 'Visita www.dcasapty', '{nombre',
+        for texto in ('¡Hola, {nombre}! Mira midapty.example/ofertas', 'Escríbenos: bit.ly/dcasa {nombre}',
+                      'Escríbenos a info@midapty.example', 'wa.me/50760000001', 'Visita www.dcasapty', '{nombre',
                       'Hola {nombre}} te escribimos', 'Hola nombre} y {'):
             with self.subTest(texto), self.assertRaises(ValidationError):
                 self.ajustes.with_user(self.gerente).write({'comentarios_texto_publico': texto})

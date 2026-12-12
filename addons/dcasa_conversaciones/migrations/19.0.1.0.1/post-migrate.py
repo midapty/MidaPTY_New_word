@@ -17,7 +17,7 @@ PRIVACIDAD_VIEJA = (
     "Esta conversación la atiende un asistente automático con inteligencia artificial, y lo que "
     "escribes se envía a nuestro proveedor de IA y a WhatsApp o la red por la que nos escribes para "
     "poder responderte. Se guarda en el sistema de " + MOLDE + " mientras seas cliente. Puedes pedir una "
-    "persona o que borremos tus datos cuando quieras. Más en tommalo.example/privacidad."
+    "persona o que borremos tus datos cuando quieras. Más en midapty.example/privacidad."
 )
 
 

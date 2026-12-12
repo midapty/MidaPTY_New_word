@@ -64,7 +64,7 @@ class TestFirmaPorUsuario(ZaCase):
         caso = self.abrir_caso(self.vendedora2, persona=self.persona)
         self.assertEqual(caso.vendedora_origen_id, self.vendedora2)
         self.assertEqual(caso.firma, 'Pamela')
-        self.assertIn("Soy Pamela de D'CASA", caso._za_saludo())
+        self.assertIn("Soy Pamela de Mi negocio", caso._za_saludo())
         self.assertNotIn('Hillary', caso._za_saludo())
         self.assertNotIn('Luisa', caso._za_saludo())
 
@@ -79,7 +79,7 @@ class TestFirmaPorUsuario(ZaCase):
         caso = self.abrir_caso(persona=self.persona)
         self.tomar(caso, agente)
         self.assertEqual(caso.firma, 'Hillary')
-        self.assertIn("Soy Hillary de D'CASA", caso._za_saludo())
+        self.assertIn("Soy Hillary de Mi negocio", caso._za_saludo())
 
     def test_cuando_vence_el_turno_del_agente_vuelve_a_firmar_la_persona_del_caso(self):
         agente = self.agente_hillary()
@@ -121,7 +121,7 @@ class TestFirmaPorUsuario(ZaCase):
         caso.sudo().persona_id = False
         self.env.invalidate_all()
         self.assertEqual(caso.firma, 'Hillary')
-        self.assertIn("Soy Hillary de D'CASA", caso._za_saludo())
+        self.assertIn("Soy Hillary de Mi negocio", caso._za_saludo())
 
     def test_sin_usuario_ni_firma_fija_firma_la_vendedora_original_como_siempre(self):
         self.za.firma_de_la_zona = False
@@ -138,7 +138,7 @@ class TestFirmaPorUsuario(ZaCase):
         negocio = self.env['dcasa.juan.ajustes'].obtener().nombre_publico
         self.assertEqual(caso.firma, negocio, 'sin nadie, firma el negocio')
         self.assertNotIn('Soy ', caso._za_saludo())
-        self.assertIn("Te escribimos de D'CASA", caso._za_saludo())
+        self.assertIn("Te escribimos de Mi negocio", caso._za_saludo())
 
     def test_con_el_interruptor_apagado_firma_como_antes(self):
         self.za.firma_por_usuario = False
@@ -165,15 +165,15 @@ class TestFirmaPorUsuario(ZaCase):
         uno = self.abrir_caso(persona=self.persona, nombre='Lote Uno', celular='61009441')
         dos = self.abrir_caso(persona=self.persona2, nombre='Lote Dos', celular='61009442')
         Lote = self.env['dcasa.za.lote']
-        self.assertEqual(Lote._valores_de(uno)['firma'], "Pamela de D'CASA")
-        self.assertEqual(Lote._valores_de(dos)['firma'], "Pilar de D'CASA")
+        self.assertEqual(Lote._valores_de(uno)['firma'], "Pamela de Mi negocio")
+        self.assertEqual(Lote._valores_de(dos)['firma'], "Pilar de Mi negocio")
 
     def test_el_envio_masivo_sin_nadie_que_firme_dice_del_equipo(self):
         self.za.firma_de_la_zona = False
         p, c, le = self.cliente('Lote Nadie', '61009443', temperatura=CRM.CALIENTE, horas=30)
         le.user_id = False
         caso = self.pasar(p, c, le, persona=self.env['res.users'])
-        self.assertEqual(self.env['dcasa.za.lote']._valores_de(caso)['firma'], "del equipo de D'CASA")
+        self.assertEqual(self.env['dcasa.za.lote']._valores_de(caso)['firma'], "del equipo de Mi negocio")
 
     def test_la_propuesta_de_sofia_de_la_cola_de_la_zona_sale_firmada_por_el_usuario_del_caso(self):
         partner, _conv, _lead = self.cliente('Cola Firma', '61009460', horas=30, estado='humano', autor='cliente')
@@ -223,7 +223,7 @@ class TestPrimerMensajeFirmado(CierreCase):
         self.cotizada(caso)
         self.soltar(caso)
         self.za.za_enviar_cotizacion(caso.id)
-        self.assertIn("Soy Pamela de D'CASA", self.envios()[-1]['texto'])
+        self.assertIn("Soy Pamela de Mi negocio", self.envios()[-1]['texto'])
 
     def test_si_otra_persona_lo_toma_firma_ella_y_no_la_que_lo_tenia_asignado(self):
         partner, conv, lead = self.cliente('Firma Ajena', '61010092', temperatura=CRM.CALIENTE, horas=30)
@@ -232,7 +232,7 @@ class TestPrimerMensajeFirmado(CierreCase):
         self.cotizada(caso)
         self.soltar(caso)
         self.za.za_enviar_cotizacion(caso.id)   # la manda Pamela, quien tomó el turno
-        self.assertIn("Soy Pamela de D'CASA", self.envios()[-1]['texto'])
+        self.assertIn("Soy Pamela de Mi negocio", self.envios()[-1]['texto'])
         self.assertNotIn('Pilar', self.envios()[-1]['texto'])
 
     def test_con_el_interruptor_apagado_sigue_firmando_la_firma_fija(self):
@@ -242,7 +242,7 @@ class TestPrimerMensajeFirmado(CierreCase):
         self.cotizada(caso)
         self.soltar(caso)
         self.za.za_enviar_cotizacion(caso.id)
-        self.assertIn("Soy Hillary de D'CASA", self.envios()[-1]['texto'])
+        self.assertIn("Soy Hillary de Mi negocio", self.envios()[-1]['texto'])
 
 
 @tagged('post_install', '-at_install')

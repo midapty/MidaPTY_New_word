@@ -129,7 +129,7 @@ class ZaAjustes(models.Model):
              'original), como antes.')
     firma_de_la_zona = fields.Char(
         'Firma de la Zona (respaldo)', tracking=True,
-        help='El nombre con el que firman los mensajes de la Zona («Soy Hillary de D\'CASA») cuando no hay un usuario '
+        help='El nombre con el que firman los mensajes de la Zona («Soy Hillary de …» y el nombre del negocio) cuando no hay un usuario '
              'de la Zona que firme (o con «Firmar con el nombre del usuario» apagado). Vacío = firma la vendedora '
              'original del cliente.')
     minutos_turno = fields.Integer(

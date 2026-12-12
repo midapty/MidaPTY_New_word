@@ -17,6 +17,7 @@ import logging
 from psycopg2.errors import UniqueViolation
 
 from odoo import api, fields, models
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.addons.dcasa_conversaciones.models import horario as H
 from odoo.addons.dcasa_conversaciones.models import seguimiento_qr as Q
 from odoo.exceptions import UserError
@@ -58,7 +59,7 @@ class ZaCaso(models.Model):
     origen = fields.Selection(R.ORIGENES, 'Cómo llegó', required=True, readonly=True, default='sofia')
     vendedora_origen_id = fields.Many2one(
         'res.users', 'Vendedora de origen', readonly=True, ondelete='set null',
-        help='De quién era el cliente: con su nombre firma la Zona («Buenos días, soy Hillary de D\'CASA»).')
+        help='De quién era el cliente: con su nombre firma la Zona («Buenos días, soy Hillary de …» y el nombre del negocio).')
     firma = fields.Char('Firma', compute='_compute_firma')
     persona_id = fields.Many2one(
         'res.users', 'Persona de la Zona', readonly=True, ondelete='set null', index='btree_not_null',
@@ -181,6 +182,12 @@ class ZaCaso(models.Model):
         return caso.persona_id if caso.persona_id in zona else self.env['res.users']
 
     @api.private
+    def _za_el_equipo(self):
+        """«el equipo de <negocio>»: el nombre sale de la empresa y el sitio (nunca va escrito en el código)."""
+        nombre = nombre_del_negocio(self.env)
+        return f'el equipo de {nombre}' if nombre else 'el equipo'
+
+    @api.private
     def _za_firma_de(self, ajustes=None, publico=None, zona=None, para=None):
         """``(firma, es_de_alguien)``: el nombre con el que se escribe este caso y si es el de una persona (de la Zona,
         la firma de respaldo o la vendedora original) o, sin ninguna, el equipo (entonces el saludo no dice «soy …»).
@@ -201,7 +208,7 @@ class ZaCaso(models.Model):
             return vendedora, True
         if publico is None:
             publico = self.env['dcasa.juan.ajustes'].obtener().nombre_publico
-        return publico or "el equipo de D'CASA", False
+        return publico or self._za_el_equipo(), False
 
     def _cotizaciones_abiertas(self):
         """``{caso.id: orden}``: la cotización sin confirmar más reciente del cliente (de su oportunidad o suya). Una
@@ -343,7 +350,7 @@ class ZaCaso(models.Model):
         if 'equipo' not in memoria:
             memoria['equipo'] = self.env['res.partner']._dcasa_contactos_del_equipo()
         if self._es_del_equipo(memoria['equipo']):
-            return self.env._('%s es del equipo de D\'CASA: no se le escribe como cliente.', partner.display_name)
+            return self.env._('%s es del equipo del negocio: no se le escribe como cliente.', partner.display_name)
         if ('compro', partner.id) not in memoria:
             memoria[('compro', partner.id)] = self._ya_compro()
         if memoria[('compro', partner.id)]:
@@ -442,7 +449,7 @@ class ZaCaso(models.Model):
         if baja:
             return self.env._('%s pidió que no le escribamos.', baja.display_name)
         if self._es_del_equipo():
-            return self.env._('%s es del equipo de D\'CASA: no se le escribe como cliente.',
+            return self.env._('%s es del equipo del negocio: no se le escribe como cliente.',
                               self.partner_id.sudo().display_name)
         chat = self.conversacion_id.sudo()
         if volvio and self._volvio_por_el_oficial() and not (chat and chat.ultimo_mensaje_cliente):

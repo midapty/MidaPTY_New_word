@@ -689,12 +689,12 @@ class BrianHerramientasJuan(models.AbstractModel):
         }
 
     # ------------------------------------------------------------------
-    # Socios Tommalo
+    # Socios
     # ------------------------------------------------------------------
 
     @herramienta(
         nombre=PREFIJO + 'reglas_socios',
-        descripcion="Las reglas reales del programa Socios Tommalo (puntos, canje, invitados, cumpleaños) ya en "
+        descripcion="Las reglas reales del programa Socios (puntos, canje, invitados, cumpleaños) ya en "
                     'lenguaje de cliente. Es la ÚNICA fuente de cifras de puntos: no las digas de memoria.',
         nivel='lectura', categoria='clientes', grupos=GRUPOS,
         ejemplos=['«¿cómo funcionan los puntos?» → reglas_socios'],

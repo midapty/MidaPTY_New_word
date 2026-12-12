@@ -20,6 +20,7 @@ Todo responde ``Cache-Control: no-store`` y ``X-Robots-Tag: noindex``.
 """
 
 from odoo import http
+from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.addons.dcasa_buscar_foto.models.buscar_foto import MAX_PETICION
 from odoo.http import request
 
@@ -46,7 +47,14 @@ MENSAJES = {
     'muy_oscura': 'La foto quedó muy oscura. Prueba con otra con más luz.',
     'de_lado': 'Prueba con una foto tomada de frente a la pared donde iría la cama.',
 }
-WHATSAPP = "Hola D'CASA, vi la %s en «%s» y quiero pedirla. Aquí está el enlace: %s"
+WHATSAPP = "Hola %s, vi la %s en «%s» y quiero pedirla. Aquí está el enlace: %s"
+
+
+def _saludo_general():
+    """El WhatsApp que pregunta por la previsualización; saluda al negocio con el nombre del sitio."""
+    nombre = nombre_del_negocio(request.env, request.website)
+    return f"Hola {nombre}, quiero ver cómo quedaría una cama en mi cuarto." if nombre else (
+        "Hola, quiero ver cómo quedaría una cama en mi cuarto.")
 
 
 def _json(datos, estado=200):
@@ -106,8 +114,8 @@ class DcasaCuartoTienda(http.Controller):
         if not Cuarto._activa_para(request.env.user):
             return _sin_cache(request.render('dcasa_cuarto.pagina', {
                 'disponible': False, 'nombre': NOMBRE, 'mensaje': MENSAJES['apagado'], 'items': [], 'elegido': 0,
-                'aviso': AVISO_IA, 'horas': Cuarto._retencion_horas(), 'whatsapp': request.website._dcasa_whatsapp_url(
-                    "Hola D'CASA, quiero ver cómo quedaría una cama en mi cuarto.")}))
+                'aviso': AVISO_IA, 'horas': Cuarto._retencion_horas(),
+                'whatsapp': request.website._dcasa_whatsapp_url(_saludo_general())}))
         elegido = _entero(producto) or 0
         items = self._productos()
         elegida = next((i for i in items if i['producto'].id == elegido), None)
@@ -116,8 +124,7 @@ class DcasaCuartoTienda(http.Controller):
             'disponible': True, 'nombre': NOMBRE, 'mensaje': '', 'items': items, 'elegido': elegido,
             'elegida': elegida, 'desde': desde,
             'aviso': AVISO_IA, 'horas': Cuarto._retencion_horas(), 'turnstile': Cuarto._turnstile_clave_publica(),
-            'whatsapp': request.website._dcasa_whatsapp_url(
-                "Hola D'CASA, quiero ver cómo quedaría una cama en mi cuarto.")}))
+            'whatsapp': request.website._dcasa_whatsapp_url(_saludo_general())}))
 
     @http.route(RUTA + '/generar', type='http', auth='public', website=True, methods=['POST'], sitemap=False,
                 max_content_length=MAX_PETICION, csrf=True)
@@ -188,8 +195,7 @@ class DcasaCuartoTienda(http.Controller):
             'elegible': elegible, 'en_carrito': en_carrito, 'directo': directo,
             'nombre': NOMBRE, 'clave': clave, 'producto': producto, 'aviso': AVISO_IA,
             'horas': Cuarto._retencion_horas(), 'mensaje': MENSAJES['no_ahora'],
-            'whatsapp_general': request.website._dcasa_whatsapp_url(
-                "Hola D'CASA, quiero ver cómo quedaría una cama en mi cuarto.")}))
+            'whatsapp_general': request.website._dcasa_whatsapp_url(_saludo_general())}))
 
     @http.route(RUTA + '/imagen/<string:clave>/<string:tipo>', type='http', auth='public', website=True,
                 methods=['GET'], sitemap=False)
@@ -249,7 +255,8 @@ class DcasaCuartoTienda(http.Controller):
                 return _sin_cache(request.redirect(f'{RUTA}/resultado/{uso.token}'))
             return _sin_cache(request.redirect(enlace))   # sin agregar: a la ficha, a elegir medida o color
         absoluto = request.website.get_base_url() + enlace
-        texto = WHATSAPP % (producto._dcasa_nombre_cliente(), NOMBRE, absoluto)
+        texto = WHATSAPP % (nombre_del_negocio(request.env, request.website), producto._dcasa_nombre_cliente(),
+                            NOMBRE, absoluto)
         return _sin_cache(request.redirect(request.website._dcasa_whatsapp_url(texto), local=False))
 
 

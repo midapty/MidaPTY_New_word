@@ -158,7 +158,7 @@ class TestElPieDeLaFotoEnCampana(CierreCase):
                           lambda sitio, plantilla, ahora=None: (412.34 - cama.list_price) if plantilla == cama
                           else original(sitio, plantilla, ahora)):
             pie = ('CAMA CIERRE DE PRUEBA\n$412.34 + ITBMS (precio de Oferta de Reyes; el normal es $300.00)\n'
-                   'Medidas: 160 x 200 cm\nhttps://tommalo.example/shop/cama-cierre-1')
+                   'Medidas: 160 x 200 cm\nhttps://midapty.example/shop/cama-cierre-1')
             self.assertEqual(self.Caso._montos_del_catalogo_en(pie), {'$412.34', '$300.00'})
         sin_campana = self.Caso._montos_del_catalogo_en(pie)
         self.assertNotIn('$412.34', sin_campana, 'si la campaña ya no rige, ese precio ya no existe')
