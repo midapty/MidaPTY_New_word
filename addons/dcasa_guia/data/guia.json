@@ -5631,7 +5631,7 @@
    "grupo": "Envíos",
    "titulo": "Dar de alta a un chofer y darle su PIN",
    "logras": "En Envíos › Choferes creas la ficha del chofer con su nombre y su celular y tocas «Dar un PIN nuevo»: sale un PIN de 6 números que se lo dictas. El chofer entra a /choferes en su celular con su número y ese PIN, y ahí escoge el suyo. Si pierde el PIN, tocas otra vez «Dar un PIN nuevo»; si se bloquea por equivocarse varias veces, tocas «Desbloquear»; si deja de trabajar con la tienda, tocas «Suspender» y su acceso se corta al instante.",
-   "nota": "Solo Gerencia. El chofer no es usuario de Odoo: no ve facturas, chats, ventas ni lo que se le debe, solo los pedidos listos para salir (zona y qué lleva) y, cuando toma uno, la dirección y el teléfono de ese pedido. Al suspenderlo, los pedidos que llevaba vuelven a estar disponibles.",
+   "nota": "Solo Gerencia. El chofer no es usuario de Odoo: no ve facturas, chats, ventas ni lo que se le debe, solo los pedidos listos para salir (zona y qué lleva) y, cuando toma uno, la dirección y el teléfono de ese pedido. Al suspenderlo, los pedidos que llevaba vuelven a estar disponibles. Si alguien escribe mal el PIN de un chofer varias veces y su cuenta se bloquea, la ficha deja una nota y, si Telegram está vinculado, Gerencia recibe un aviso con su nombre (nunca su celular ni su PIN): entra a su ficha y toca «Desbloquear» cuando confirme que es él.",
    "destino": {
     "menu": "dcasa_choferes.menu_envios_choferes"
    },

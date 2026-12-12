@@ -68,6 +68,13 @@ class ResUsers(models.Model):
             alcance = 'admins'
         if alcance == 'internos':
             return self._is_internal()
+        if alcance == 'dinero':
+            # Los administradores y quienes cobran o controlan el dinero: Caja y Gerencia (que trae Caja). Sin los
+            # roles de la tienda instalados queda como «admins».
+            if self._is_system():
+                return True
+            hay_caja = bool(self.env.ref('dcasa_base.group_caja', raise_if_not_found=False))
+            return hay_caja and self._is_internal() and self.has_group('dcasa_base.group_caja')
         return self._is_system()
 
     def _dcasa_debe_enrolar(self):

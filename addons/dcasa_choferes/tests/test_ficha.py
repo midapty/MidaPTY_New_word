@@ -93,6 +93,44 @@ class TestFichaDelChofer(ChoferesComun):
         with self.assertRaises(AccessError):
             self.luis.with_user(self.zona).action_desbloquear()
 
+    def test_al_bloquearse_se_avisa_una_vez_por_escalon_y_el_boton_lo_deja_a_gerencia(self):
+        """Auditoría de seguridad M5: quien sabe el celular de un chofer puede bloquearlo; Gerencia se entera (nota en
+        la ficha y aviso por Telegram) y lo desbloquea con el botón de la ficha."""
+        with patch.object(type(self.env['dcasa.mantenimiento']), '_alertar', autospec=True,
+                          return_value=True) as alertar:
+            for _ in range(4):
+                self.luis._registrar_fallo()
+            self.assertFalse(self.luis._bloqueado())
+            alertar.assert_not_called()
+            self.luis._registrar_fallo()  # el quinto: queda bloqueado 15 minutos
+            self.assertTrue(self.luis._bloqueado())
+            self.assertEqual(alertar.call_count, 1)
+            clave, texto = alertar.call_args.args[1:3]
+            self.assertEqual(clave, f'chofer_bloqueado_{self.luis.id}_5')
+            self.assertIn('Luis Inventado', texto)
+            self.assertNotIn(self.luis.celular, texto)
+            notas = self.luis.message_ids.filtered(lambda m: 'quedó bloqueado' in (m.body or ''))
+            self.assertEqual(len(notas), 1)
+            # Un fallo más con el candado puesto no repite el aviso.
+            self.luis._registrar_fallo()
+            self.assertEqual(alertar.call_count, 1)
+        # El botón está en la ficha, solo para Gerencia y administradores.
+        vista = self.env['dcasa.chofer'].with_user(self.ger).get_view(
+            self.env.ref('dcasa_choferes.vista_chofer_form').id)['arch']
+        self.assertIn('name="action_desbloquear"', vista)
+        self.luis.with_user(self.ger).action_desbloquear()
+        self.assertFalse(self.luis._bloqueado())
+        with self.assertRaises(AccessError):
+            self.luis.with_user(self.vend).action_desbloquear()
+
+    def test_un_aviso_que_falla_no_rompe_la_entrada_del_chofer(self):
+        with patch.object(type(self.env['dcasa.mantenimiento']), '_alertar', autospec=True,
+                          side_effect=RuntimeError('sin Telegram')), \
+                mute_logger('odoo.addons.dcasa_choferes.models.chofer'):
+            for _ in range(5):
+                self.luis._registrar_fallo()
+        self.assertTrue(self.luis._bloqueado())
+
     def test_suspender_corta_el_acceso_y_suelta_lo_que_lleva(self):
         entrega = self.disponible()
         entrega._tomar(self.luis)

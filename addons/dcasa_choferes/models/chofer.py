@@ -11,12 +11,15 @@ le dicta uno temporal («Dar un PIN nuevo») y el chofer elige el suyo al entrar
 minutos; diez, un día (los mismos escalones de los socios). Suspenderlo corta su sesión en la siguiente petición.
 """
 import hashlib
+import logging
 import secrets
 
 from odoo import api, fields, models
 from odoo.addons.dcasa_socios.models import reglas as R
 from odoo.addons.dcasa_socios.models.res_partner import PIN_CRYPT
 from odoo.exceptions import AccessError, ValidationError
+
+_logger = logging.getLogger(__name__)
 
 ESTADOS_CHOFER = [('activo', 'Activo'), ('suspendido', 'Suspendido')]
 # Lo que solo escribe el sistema (el login y los botones de Gerencia, con sudo): ni a mano ni por RPC.
@@ -152,11 +155,30 @@ class DcasaChofer(models.Model):
         ahora = ahora or fields.Datetime.now()
         de_antes = R.fallos_que_cuentan(ficha.intentos_fallidos, ficha.ultimo_fallo_en, ficha.bloqueado_hasta, ahora)
         fallos = de_antes + 1
+        estaba_bloqueado = R.sigue_bloqueada(ficha.bloqueado_hasta, ahora)
         ficha.write({
             'intentos_fallidos': fallos,
             'ultimo_fallo_en': ahora,
             'bloqueado_hasta': R.bloqueo_tras(fallos, ahora) or (ficha.bloqueado_hasta if de_antes else False),
         })
+        if not estaba_bloqueado and R.sigue_bloqueada(ficha.bloqueado_hasta, ahora):
+            self._avisar_bloqueo()
+
+    def _avisar_bloqueo(self):
+        """Avisa a Gerencia que un chofer quedó bloqueado: cualquiera que sepa su celular puede bloquearlo a propósito y
+        él está en plena ruta (auditoría de seguridad, M5). Una nota en su ficha y, si hay Telegram de Brian, un
+        mensaje (el mismo chofer no repite el aviso antes de las horas de silencio). Nunca rompe la entrada."""
+        self.ensure_one()
+        texto = self.env._('El chofer %(nombre)s quedó bloqueado por PINs equivocados. Gerencia lo desbloquea en '
+                           'Envíos › Choferes (botón «Desbloquear») cuando confirme que es él.', nombre=self.name)
+        try:
+            with self.env.cr.savepoint():
+                self.sudo().message_post(body=texto, message_type='comment', subtype_xmlid='mail.mt_note',
+                                         author_id=self.env.ref('base.partner_root').id)
+                self.env['dcasa.mantenimiento'].sudo()._alertar(
+                    f'chofer_bloqueado_{self.id}_{self.sudo().intentos_fallidos}', texto)
+        except Exception:  # noqa: BLE001 - un aviso que falla no puede impedir que el chofer vea su error
+            _logger.exception('No se pudo avisar el bloqueo del chofer %s', self.id)
 
     def _desbloquear(self):
         self.sudo().write({'intentos_fallidos': 0, 'bloqueado_hasta': False, 'ultimo_fallo_en': False})

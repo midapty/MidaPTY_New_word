@@ -44,7 +44,7 @@ traer mejoras; el cliente no lo ve. El nombre del negocio sale de una sola fuent
 
 ```bash
 # Clonar con el submódulo de Odoo
-git clone --recurse-submodules --shallow-submodules https://github.com/dcasapty/Tommalo_New_word.git
+git clone --recurse-submodules --shallow-submodules <URL-DEL-REPOSITORIO>
 
 # Odoo en local (Python)
 make setup                  # submódulo + .venv con las dependencias de Odoo

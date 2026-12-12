@@ -326,7 +326,9 @@ class TestVendedoraVendeYCobra(PermisosContablesCommon):
         cliente.write({'phone': '+507 6000-0000'})
         self.assertEqual(cliente.phone, '+507 6000-0000')
         banco = self.env['res.partner.bank'].create({'acc_number': 'PRUEBA-0001', 'partner_id': cliente.id})
-        self.assertEqual(self.env['res.partner.bank'].with_user(self.vendedora).search([('id', '=', banco.id)]), banco)
+        # Las cuentas bancarias de los contactos son datos de pago: la vendedora no las ve (auditoría M3; la Caja sí).
+        self.assertFalse(self.env['res.partner.bank'].with_user(self.vendedora).search([('id', '=', banco.id)]))
+        self.assertEqual(self.env['res.partner.bank'].with_user(self.cajero).search([('id', '=', banco.id)]), banco)
 
 
 @tagged('post_install', '-at_install')
@@ -416,7 +418,10 @@ class TestVendedoraNoVeLoContable(PermisosContablesCommon):
         for usuario in self.sin_contabilidad:
             Banco = self.env['res.partner.bank'].with_user(usuario)
             self.assertFalse(Banco.search([('id', '=', cuenta_empleado.id)]), 'cuenta de una empleada (nómina)')
-            self.assertEqual(Banco.search([('id', '=', cuenta_cliente.id)]), cuenta_cliente)
+            if usuario == self.cajero:  # la de un contacto: Caja sí (M3); la vendedora no
+                self.assertEqual(Banco.search([('id', '=', cuenta_cliente.id)]), cuenta_cliente)
+            else:
+                self.assertFalse(Banco.search([('id', '=', cuenta_cliente.id)]))
         for usuario in (self.gerencia, self.contador, self.gerente_contable, self.admin):
             self.assertEqual(self.env['res.partner.bank'].with_user(usuario).search(
                 [('id', '=', cuenta_empleado.id)]), cuenta_empleado, usuario.login)
