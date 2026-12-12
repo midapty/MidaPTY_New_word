@@ -514,5 +514,5 @@ class TestCatalogoHttp(HttpCase):
         self.post('/socios/canjear', premio_id=self.medio.id, volver='premios')
         otro = self.canjes() - canje
         self.assertEqual(len(otro), 1)
-        otro.sudo()._cerrar('vencido', 'Venció el código sin pasar por la tienda. Te devolvimos los puntos.', 'sistema')
+        otro.sudo()._cerrar('vencido', 'Venció el código sin usarse. Te devolvimos los puntos.', 'sistema')
         self.assertIn('Venció', self.url_open(f'/socios/canjes/{otro.codigo}').text)
