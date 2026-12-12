@@ -38,7 +38,7 @@ class LotesComun(ChoferesComun):
             cliente.write({'partner_latitude': lat, 'partner_longitude': lon, 'dcasa_ubic_origen': 'pin',
                            'dcasa_ubic_confirmada': True, 'dcasa_barriada': zona, 'dcasa_distrito': 'Ciudad de Prueba',
                            'dcasa_ubic_lugar_id': lugar.id})
-            return cls.venta(cliente, [(cls.cama, 1)], metodo=cls.metodo_envio)[1]
+            return cls.venta(cliente, [(cls.lampara, 1)], metodo=cls.metodo_envio)[1]
         cls.salida_cerca = pedido(CERCANO)
         cls.salida_cerca_2 = pedido(CERCANO_2)
         cls.salida_lejos = pedido(LEJANO)

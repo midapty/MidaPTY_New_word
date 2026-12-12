@@ -48,7 +48,7 @@ class CuentasComun(ChoferesComun):
         antes de que Bodega valide la salida (así pasa de verdad: sale de bodega y va en camino) y, si se dice
         ``resultado``, lo marca al final. Sin chofer: Bodega despacha sin chofer. Devuelve ``(pedido, deuda,
         entrega)``."""
-        pedido, salida = self.venta(self.cliente_envio, [(self.cama, 1), (self.flete, 1)])
+        pedido, salida = self.venta(self.cliente_envio, [(self.lampara, 1), (self.flete, 1)])
         entrega = self.Entrega
         if chofer:
             entrega = self.disponible(salida)
