@@ -41,6 +41,7 @@ import unicodedata
 from odoo.tools import html_sanitize
 
 from .catalogo import CATEGORIA_INTERNA, cargar_catalogo, xmlid_de
+from .depuracion import depurar_descripciones
 
 _logger = logging.getLogger(__name__)
 
@@ -446,13 +447,18 @@ def _poner_fotos_de_variantes(plantilla, item, carpeta):
             variante.image_variant_1920 = datos
 
 
-def cargar_origen(env, origen, carpeta_fotos=None, publicar=False):
+def cargar_origen(env, origen, carpeta_fotos=None, publicar=False, depurar=True):
     """Carga el JSON de origen: productos nuevos, sin existencias y sin costo. Devuelve el resumen.
 
-    Sin ``publicar`` (lo de siempre) entran sin publicar; con ``publicar``, los que reciben su foto principal."""
+    Sin ``publicar`` (lo de siempre) entran sin publicar; con ``publicar``, los que reciben su foto principal.
+    ``depurar`` (por defecto sí): quita de las descripciones los textos del proveedor (DROPI, «al mayor», correos,
+    políticas) y arregla o quita las imágenes de ruta relativa; queda registrado y es reversible
+    (``depuracion.py``). Así lo que sale en la tienda nunca trae lo del proveedor."""
     catalogo, resumen = convertir_origen(origen)
     resumen['creados'] = cargar_catalogo(env, catalogo)
     poner_fotos_origen(env, catalogo, carpeta_fotos, resumen, publicar)
+    if depurar:
+        resumen['depuracion'] = depurar_descripciones(env, carpeta_fotos)
     _logger.info('Catálogo de origen: %s', {k: (v if not isinstance(v, list) else len(v)) for k, v in resumen.items()})
     return resumen
 

@@ -24,3 +24,4 @@ from . import test_combo_de_campana
 from . import test_existencias_variantes
 from . import test_combo_web
 from . import test_combo_web_revision
+from . import test_depuracion

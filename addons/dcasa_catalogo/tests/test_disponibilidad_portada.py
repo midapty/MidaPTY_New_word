@@ -43,3 +43,28 @@ class TestDisponibilidadEnLaPortada(HttpCase):
                 self.assertNotRegex(etiqueta.text_content(), r'\d', 'nunca el número de existencias')
                 anterior = etiqueta.getprevious()
                 self.assertEqual(anterior.tag, 'h3', 'va después del nombre')
+
+
+@tagged('post_install', '-at_install')
+class TestAgotadoEnLaListaDeLaTienda(HttpCase):
+    """/shop: la tarjeta dice «Agotado» cuando no hay existencias (antes solo lo decía la ficha)."""
+
+    def test_la_lista_de_la_tienda_dice_agotado_solo_en_lo_agotado(self):
+        Plantilla = self.env['product.template']
+        base = {'type': 'consu', 'is_storable': True, 'sale_ok': True, 'is_published': True, 'list_price': 25.0}
+        hay = Plantilla.create({**base, 'name': 'ZZTIENDA CON EXISTENCIA', 'website_sequence': -7000})
+        nada = Plantilla.create({**base, 'name': 'ZZTIENDA SIN EXISTENCIA', 'website_sequence': -6999})
+        ubicacion = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1).lot_stock_id
+        self.env['stock.quant']._update_available_quantity(hay.product_variant_id, ubicacion, 12)
+        arbol = lhtml.fromstring(self.url_open('/shop?search=ZZTIENDA').text)
+
+        def tarjeta(plantilla):
+            return arbol.xpath(
+                f'//form[contains(@class, "oe_product_cart")][.//a[@href="{plantilla.website_url}"]]')
+
+        con, sin = tarjeta(nada), tarjeta(hay)
+        self.assertTrue(con and sin, 'la lista de la tienda no trae las dos tarjetas')
+        self.assertEqual(con[0].text_content().count('Agotado'), 1, 'lo agotado dice «Agotado»')
+        self.assertEqual(sin[0].text_content().count('Agotado'), 0, 'lo que hay no lo dice')
+        self.assertTrue(con[0].xpath('.//*[contains(@class, "o_dcasa_tienda_agotado")]'))
+        self.assertFalse(sin[0].xpath('.//*[contains(@class, "o_dcasa_tienda_agotado")]'))

@@ -24,6 +24,12 @@
                 <field name="dcasa_medidas" placeholder="Ancho × Fondo × Alto: 80 × 40 × 120 cm"/>
                 <field name="dcasa_combo" placeholder="Combo con pieza extra $49.99"/>
             </field>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert" invisible="not dcasa_descripcion_pendiente">
+                    <strong>Falta escribir la descripción.</strong> La que traía era del proveedor y se quitó:
+                    escribe la tuya en la pestaña «Venta en línea». Este aviso se va solo al guardarla.
+                </div>
+            </xpath>
         </field>
     </record>
 
@@ -135,6 +141,8 @@
                 <separator/>
                 <filter string="En la tienda en línea" name="dcasa_en_web" domain="[('is_published', '=', True)]"/>
                 <filter string="Sin foto" name="dcasa_sin_foto" domain="[('image_1920', '=', False)]"/>
+                <filter string="Falta escribir la descripción" name="dcasa_descripcion_pendiente"
+                        domain="[('dcasa_descripcion_pendiente', '=', True)]"/>
                 <separator/>
             </filter>
             <!-- Lo técnico de Odoo queda en el menú de filtros, no en los botones rápidos. -->

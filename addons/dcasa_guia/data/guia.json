@@ -2702,7 +2702,7 @@
    "categoria": "productos",
    "grupo": "Inventario",
    "titulo": "Contar el inventario y corregir diferencias",
-   "logras": "Cuentas lo que hay en la bodega, el sistema te muestra la diferencia y corrige las existencias; te pide el motivo y queda en la bitácora de bodega.",
+   "logras": "Cuentas lo que hay en la bodega, el sistema te muestra la diferencia y corrige las existencias; te pide el motivo y queda en la bitácora de bodega. Si es tu primer inventario o la lista sale vacía, usa «Hacer inventario».",
    "destino": {
     "menu": "stock.menu_action_inventory_tree"
    },
@@ -2710,9 +2710,115 @@
     "conteo",
     "ajuste de inventario",
     "inventario ciclico",
-    "faltantes"
+    "faltantes",
+    "inventario fisico vacio",
+    "sale vacio"
    ],
    "nota": "Lo hace Gerencia."
+  },
+  {
+   "id": "hacer-inventario",
+   "categoria": "productos",
+   "grupo": "Inventario",
+   "titulo": "Hacer el primer inventario (contar todo, por categoría o con una hoja)",
+   "logras": "Un asistente simple para contar lo que hay en la bodega: te arma la lista con todas las variantes (o solo las categorías que elijas), escribes la cantidad contada en cada una o importas una hoja de cálculo, ves qué diferencias habría y solo entonces aplicas. Lo que no cuentas no se toca.",
+   "destino": {
+    "menu": "dcasa_existencias.menu_hacer_inventario"
+   },
+   "pasos": [
+    {
+     "texto": "Abre Inventario › Operaciones › Ajustes › «Hacer inventario» (o el botón «Aún sin inventario: empieza aquí» del Inicio).",
+     "destino": {
+      "menu": "dcasa_existencias.menu_hacer_inventario"
+     }
+    },
+    {
+     "texto": "Elige qué contar: «Toda la lista» (todas las variantes, una fila cada una) o «Solo algunas categorías», y la ubicación. Toca «Preparar la lista para contar».",
+     "destino": null
+    },
+    {
+     "texto": "Toca «Contar»: busca por nombre o código y escribe la «Cantidad contada» de cada producto. Si no hay ninguno, activa «No hay». Lo que dejas sin escribir queda sin contar y no se toca. Puedes parar y seguir otro día.",
+     "destino": null
+    },
+    {
+     "texto": "Si prefieres una hoja de cálculo: «Descargar la hoja», llena la columna «Cantidad contada» y toca «Importar la hoja contada». Las filas con problemas se te listan y no se aplican.",
+     "destino": null
+    },
+    {
+     "texto": "Toca «Ver diferencias y aplicar»: ves cada producto con lo que decía el sistema, lo que contaste y cuánto cambia. Todavía no se cambió nada. Escribe el motivo (por ejemplo «primer inventario») y toca «Aplicar el inventario».",
+     "destino": null
+    },
+    {
+     "texto": "Después, carga el costo de cada producto en «Precios y costos» (o recibe tus compras con su precio: el costo se llena solo si estaba vacío).",
+     "destino": null
+    }
+   ],
+   "palabras": [
+    "primer inventario",
+    "hacer inventario",
+    "contar todo",
+    "inventario inicial",
+    "contar por categoria",
+    "importar conteo",
+    "hoja de calculo inventario",
+    "cargar existencias",
+    "cantidad contada"
+   ],
+   "nota": "Lo hace Gerencia. El inventario aplicado queda en la bitácora de bodega y en «Inventarios hechos»."
+  },
+  {
+   "id": "costo-al-recibir",
+   "categoria": "productos",
+   "grupo": "Inventario",
+   "titulo": "Cómo se llena el costo de lo que recibes de un proveedor",
+   "logras": "Entiendes de dónde sale el costo de lo que recibes: de fábrica, al recibir una compra con precio, el costo del producto se llena con ese precio solo si estaba vacío (no pisa el que ya pusiste); si la dueña prefiere costo promedio, se promedia con cada compra. Así lo recibido no vale cero.",
+   "destino": {
+    "menu": "dcasa_existencias.menu_config"
+   },
+   "pasos": [
+    {
+     "texto": "Abre Inventario › Configuración › «Ajustes de bodega y mermas».",
+     "destino": {
+      "menu": "dcasa_existencias.menu_config"
+     }
+    },
+    {
+     "texto": "En «Costo y ventas sin existencias» elige «Costo estándar» (de fábrica) o «Costo promedio». Es una decisión de la dueña.",
+     "destino": null
+    },
+    {
+     "texto": "Cada cambio de costo por una compra queda anotado en el producto (qué compra, de cuánto a cuánto).",
+     "destino": null
+    }
+   ],
+   "palabras": [
+    "costo de compra",
+    "costo promedio",
+    "costo estandar",
+    "recibir mercaderia costo",
+    "valor cero",
+    "costo vacio"
+   ],
+   "nota": "Lo decide y lo cambia Gerencia."
+  },
+  {
+   "id": "vender-sin-existencias",
+   "categoria": "productos",
+   "grupo": "Inventario",
+   "titulo": "Qué pasa si una cotización pide más de lo que hay",
+   "logras": "La cotización avisa con un texto claro («Pides 2 de tal producto y solo hay 0»). De fábrica se puede confirmar igual (venta por encargo) y queda anotado; si la dueña lo decide, no se deja confirmar. La tienda en línea siempre bloquea lo agotado.",
+   "destino": {
+    "menu": "dcasa_existencias.menu_config"
+   },
+   "palabras": [
+    "sin stock",
+    "sin existencias",
+    "agotado cotizacion",
+    "vender sin stock",
+    "pides y solo hay",
+    "por encargo"
+   ],
+   "nota": "El permiso lo cambia Gerencia en «Ajustes de bodega y mermas»."
   },
   {
    "id": "valor-inventario",

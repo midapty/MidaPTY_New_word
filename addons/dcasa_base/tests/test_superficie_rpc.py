@@ -1497,6 +1497,48 @@ LISTA_BLANCA = {
         'Exige contabilidad, Gerencia o administrador; la lista de documentos se busca COMO el usuario (sin sudo): '
         'solo entra lo que esa persona puede ver.',
     # --- dcasa_existencias: mermas (F6), bitácora de bodega y alertas (etapa 4), 2026-10-22 ------------------------
+    ('dcasa_barras', 'dcasa.barras', 'buscar_por_nombre_pagina'):
+        'API del Escáner: exige stock.group_stock_user en el servidor ANTES de buscar; paginada; sin sudo.',
+    ('dcasa_catalogo', 'product.product', 'get_product_multiline_description_sale'):
+        OVERRIDE + ' Solo quita la referencia DRP-… del texto de la línea; sin sudo ni escritura.',
+    ('dcasa_catalogo', 'dcasa.catalogo.limpieza', 'create'):
+        'Bloquea: solo el sistema (sudo, al limpiar el catálogo) escribe este registro; sin sudo da AccessError.',
+    ('dcasa_catalogo', 'dcasa.catalogo.limpieza', 'write'):
+        'Bloquea: el registro no se edita (solo el sistema, con sudo, marca «deshecha»).',
+    ('dcasa_catalogo', 'dcasa.catalogo.limpieza', 'action_deshacer'):
+        'Botón de Gerencia: exige product.group_product_manager en el servidor ANTES de escribir; no deshace si la '
+        'descripción cambió después.',
+    # --- Hacer inventario (dcasa_existencias) -------------------------------------------------
+    ('dcasa_existencias', 'dcasa.conteo', 'action_abrir'):
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+    ('dcasa_existencias', 'dcasa.conteo', 'action_preparar'):
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+    ('dcasa_existencias', 'dcasa.conteo', 'action_abrir_lista'):
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+    ('dcasa_existencias', 'dcasa.conteo', 'action_ver_diferencias'):
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+    ('dcasa_existencias', 'dcasa.conteo', 'action_descargar_hoja'):
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+    ('dcasa_existencias', 'dcasa.conteo', 'action_importar_hoja'):
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+    ('dcasa_existencias', 'dcasa.conteo', 'action_empezar_de_nuevo'):
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+    ('dcasa_existencias', 'dcasa.conteo', 'create'):
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+    ('dcasa_existencias', 'dcasa.conteo', 'write'):
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+    ('dcasa_existencias', 'dcasa.conteo.linea', 'create'):
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+    ('dcasa_existencias', 'dcasa.conteo.linea', 'write'):
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+    ('dcasa_existencias', 'dcasa.conteo.aplicar', 'action_aplicar'):
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+    ('dcasa_existencias', 'dcasa.conteo.importar', 'action_importar'):
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+    ('dcasa_existencias', 'dcasa.conteo.importar', 'action_cerrar'):
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+    ('dcasa_existencias', 'sale.order', 'action_confirm'):
+        OVERRIDE + ' Avisa (o bloquea, si la dueña lo decidió) cuando se pide más de lo que hay; no escribe con sudo.',
     ('dcasa_existencias', 'dcasa.existencias.config', 'write'):
         'Exige Gerencia o administrador en el servidor (además del ACL); sin sudo().',
     ('dcasa_existencias', 'dcasa.existencias.config', 'action_abrir'):

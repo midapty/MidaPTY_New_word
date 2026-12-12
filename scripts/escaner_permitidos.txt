@@ -11,7 +11,7 @@
 # de esta lista hace fallar el CI.
 
 # --- Permanentes (identificadores técnicos que el patrón general no reconoce) ---
-# (ninguno por ahora)
+linea: addons/dcasa_catalogo/depuracion.py :: fabricantes.*tommalo | expresión que RECONOCE el texto del proveedor para quitarlo del sitio (el escáner no la muestra a nadie)
 
 # --- PENDIENTE: lo que aún trae la plantilla de origen y quitan los otros paquetes (informes/cero_dcasa.md) ---
 linea: puente-wa/src/cifrado.ts :: tommalo-puente-wa/sesion | sal y contexto del cifrado de la sesión guardada de WhatsApp: cambiarlos haría ilegible la sesión ya guardada (obligaría a volver a escanear el QR); no los ve nadie

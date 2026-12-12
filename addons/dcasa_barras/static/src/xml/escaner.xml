@@ -56,6 +56,13 @@
                         </button>
                     </li>
                 </ul>
+                <p t-if="state.busqueda and state.modo !== 'asignar'" class="o_dcasa_ver_mas">
+                    <span class="o_dcasa_ver_mas_cuenta">
+                        Mostrando <t t-esc="state.opciones.length"/> de <t t-esc="state.busqueda.total"/>
+                    </span>
+                    <button t-if="state.busqueda.hayMas" type="button" class="btn btn-secondary o_dcasa_ver_mas_boton"
+                            t-att-disabled="state.cargando" t-on-click="verMasOpciones">Ver más</button>
+                </p>
 
                 <!-- La tarjeta del producto. -->
                 <section t-if="state.ficha and state.modo !== 'asignar'" class="o_dcasa_ficha" aria-label="Producto escaneado">

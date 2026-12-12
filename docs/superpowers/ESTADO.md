@@ -97,3 +97,18 @@ inventados con esa forma.
 - En el pedido, «Confirmar» (cotización) o «Cobrar» (Caja) es el primer botón, el que se ve en el celular. «Registrar cobro» del Inicio lleva a la lista de pedidos por cobrar.
 - Pendiente de decidir: el estado «Por pagar» para una cotización en borrador (lo fija `dcasa_pedidos/motor/estado.py` y sus pruebas); descuentos y precios a mano solo en la cotización de Odoo.
 - Pruebas: 36 del módulo (más 3 de carreras reales con `DCASA_PRUEBA_CONCURRENCIA=1`). Capturas en `/home/user/wt/flujo-simple-capturas/`.
+
+## Paquete «inventario-facil» (rama `paquete/inventario-facil`, sobre `integracion/ola2`)
+Hecho (con pruebas): asistente «Hacer inventario» (`dcasa_existencias`, modelo `dcasa.conteo`: por categoría o lista completa,
+columna «Cantidad contada», hoja para descargar/importar, vista previa de diferencias y aplicar solo Gerencia, queda en la bitácora
+con origen «Hacer inventario»); Escáner › Contar busca por nombre con todas las coincidencias paginadas y mensaje correcto;
+**costo al recibir** según la política de Ajustes (`politica_costo`: `estandar` por defecto, solo llena si el costo era 0; `promedio`);
+**vender sin existencias** (`vender_sin_stock`: `avisar` por defecto o `bloquear`; las ventas de la tienda web nunca se bloquean aquí);
+Inicio del día 1: un solo aviso «Aún sin inventario: empieza aquí» con botón (sin avisos duplicados); «Agotado» en la tarjeta de la
+tienda; el código `DRP-…` ya no sale en las líneas de pedido; limpieza de textos del proveedor (`dcasa_catalogo/depuracion.py`):
+quita lo de DROPI / «al mayor» / correos / políticas de cambio, resuelve las fotos de ruta relativa (o las quita si no existen),
+guarda cada cambio en «Textos del proveedor quitados» (con «Deshacer») y marca «Falta escribir la descripción» si algo queda vacío.
+Orden con el respaldo real: actualizar los módulos (corre la migración MP- de `dcasa_base`) y luego
+`scripts/depurar_textos_catalogo.py` (variable `CATALOGO_FOTOS`).
+Sin resolver (decide la dueña): costo estándar o promedio; avisar o bloquear; qué política de cambios/garantía publicar; 9 productos
+con enlaces externos (Drive/Canva/YouTube) en el texto; la vista del conteo en celular (390 px) es utilizable pero apretada.
