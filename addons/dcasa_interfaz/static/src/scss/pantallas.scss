@@ -858,7 +858,7 @@ button.o_dcasa_mv_frase {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
-        margin-top: 8px;
+        margin: 8px 0 14px;
 
         &:empty { display: none; }
         .o_field_widget { display: inline-flex !important; flex: 0 0 auto; width: auto !important; margin: 0 !important; }
@@ -911,7 +911,7 @@ button.o_dcasa_mv_frase {
             padding: 16px 20px 20px !important;
 
             > .o_group > .o_inner_group, > .o_inner_group, > .o_notebook { margin-bottom: 0; }
-            > .oe_title { grid-column: 1 / -1; grid-row: 1; margin-bottom: 0; }
+            > .oe_title { grid-column: 1 / -1; grid-row: 1; margin-bottom: 0; .o_dcasa_pedido_insignias { margin-bottom: 0; } }
             > .o_group { display: contents; }
             > .o_group > .o_inner_group:nth-child(1) { grid-column: 2; grid-row: 3; width: auto; max-width: none; }
             // «Pago, entrega y origen» (dcasa_pago_yappy) va justo debajo del cliente: lo primero que se mira después de quién compra.
