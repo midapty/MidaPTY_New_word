@@ -1,0 +1,140 @@
+// El abono en la tienda (carrito, pago y confirmación). Colores de la marca (variables de website_dcasa); nunca solo color:
+// cada opción lleva su texto y su «Elegido».
+.o_dcasa_abono_selector,
+.o_dcasa_abono_resumen,
+.o_dcasa_abono_confirmacion {
+    font-family: inherit;
+}
+
+.o_dcasa_abono_selector {
+    margin: 0 0 1.25rem;
+
+    fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+    }
+
+    .o_dcasa_abono_titulo {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin: 0 0 .75rem;
+        color: #0F1E3D;
+        float: none;
+        width: auto;
+    }
+
+    .o_dcasa_abono_opciones {
+        display: grid;
+        gap: .75rem;
+        grid-template-columns: 1fr;
+    }
+
+    .o_dcasa_abono_opcion {
+        display: flex;
+        align-items: flex-start;
+        gap: .75rem;
+        padding: .9rem 1rem;
+        border: 2px solid #D6DAE3;
+        border-radius: .75rem;
+        background: #fff;
+        cursor: pointer;
+        min-height: 44px;
+        margin: 0;
+
+        &.o_dcasa_abono_elegida {
+            border-color: #0F1E3D;
+            background: #F7F4E6;
+        }
+
+        input[type=radio] {
+            margin-top: .35rem;
+            width: 1.15rem;
+            height: 1.15rem;
+            flex: 0 0 auto;
+            accent-color: #0F1E3D;
+        }
+
+        &:focus-within {
+            outline: 3px solid #A8841C;
+            outline-offset: 2px;
+        }
+    }
+
+    .o_dcasa_abono_nombre {
+        display: block;
+        font-weight: 700;
+        color: #0F1E3D;
+    }
+
+    .o_dcasa_abono_hoy {
+        display: block;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #0F1E3D;
+        line-height: 1.2;
+    }
+
+    .o_dcasa_abono_detalle {
+        display: block;
+        color: #3B4256;
+        font-size: .95rem;
+    }
+
+    .o_dcasa_abono_insignia {
+        display: inline-block;
+        margin-left: .5rem;
+        padding: .05rem .5rem;
+        border-radius: 1rem;
+        background: #0F1E3D;
+        color: #fff;
+        font-size: .8rem;
+        font-weight: 600;
+    }
+
+    .o_dcasa_abono_condiciones {
+        margin-top: .75rem;
+        padding: .75rem 1rem;
+        border-left: 4px solid #C9A227;
+        background: #FBF8EC;
+        font-size: .92rem;
+        color: #1F2740;
+
+        ul {
+            margin: .4rem 0 .6rem 1.1rem;
+            padding: 0;
+        }
+    }
+
+    .o_dcasa_abono_aviso {
+        margin-bottom: .75rem;
+    }
+
+    .o_dcasa_abono_boton {
+        margin-top: .75rem;
+        min-height: 44px;
+    }
+}
+
+.o_dcasa_abono_resumen {
+    margin-top: .75rem;
+    padding: .65rem .85rem;
+    border: 1px solid #D6DAE3;
+    border-radius: .6rem;
+    background: #FBF8EC;
+    font-size: .92rem;
+    color: #1F2740;
+
+    strong { color: #0F1E3D; }
+}
+
+.o_dcasa_abono_confirmacion {
+    margin: .5rem 0;
+    font-size: 1rem;
+}
+
+@media (min-width: 768px) {
+    .o_dcasa_abono_selector .o_dcasa_abono_opciones {
+        grid-template-columns: 1fr 1fr;
+    }
+}
