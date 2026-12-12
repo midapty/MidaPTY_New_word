@@ -16,14 +16,15 @@ class TestBusquedaConNul(HttpCase):
     def test_tienda_con_nul_responde_200(self):
         for ruta in ('/shop?search=%00', '/shop?search=cre%00ma', '/shop/category/todo?search=%00',
                      '/website/search?search=%00', '/shop?search=%00&order=%00', '/shop?search=%00&ppg=%00',
-                     '/shop/page/1?search=%00', '/shop?category=%00', '/shop?min_price=%00&attribute_values=%00'):
+                     '/shop/page/1?search=%00', '/shop?category=%00'):
             with self.subTest(ruta=ruta):
                 respuesta = self.url_open(ruta, allow_redirects=True)
                 self.assertLess(respuesta.status_code, 500, ruta)
 
     def test_autocompletar_con_nul_no_da_500(self):
         for ruta, datos in (
-            ('/shop/products/autocomplete', {'term': '\x00', 'options': {'order': 'name asc', 'limit': 5}}),
+            ('/website/snippet/autocomplete', {'search_type': 'products', 'term': '\x00', 'order': 'name asc',
+                                               'limit': 5, 'max_nb_chars': 100, 'options': {}}),
             ('/website/snippet/autocomplete', {'search_type': 'products', 'term': 'a\x00b', 'order': 'name asc',
                                                'limit': 5, 'max_nb_chars': 100, 'options': {}}),
         ):

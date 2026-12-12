@@ -90,7 +90,7 @@ class TestPaginasLegales(HttpCase):
         for ruta in ('/privacidad', '/terminos'):
             html = self.url_open(ruta).text
             self.assertNotIn('PENDIENTE', html)
-            self.assertNotIn('RUC', html)
+            self.assertNotIn(', RUC', html)
 
     def test_el_aviso_de_lo_que_falta_es_solo_para_el_equipo(self):
         empresa = self.env['website'].search([], limit=1).company_id

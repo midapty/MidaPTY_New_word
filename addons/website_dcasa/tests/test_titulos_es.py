@@ -52,8 +52,15 @@ class TestTitulosEnEspanol(HttpCase):
             self.assertNotIn(palabra, html)
 
     def test_el_nombre_del_error_sale_en_espanol(self):
+        from unittest.mock import MagicMock, patch
+
         from werkzeug.exceptions import NotFound
-        codigo, valores = self.env['ir.http']._get_exception_code_values(NotFound())
-        self.assertEqual((codigo, valores['status_message']), (404, 'Página no encontrada'))
-        codigo, valores = self.env['ir.http']._get_exception_code_values(RuntimeError('x'))
-        self.assertEqual((codigo, valores['status_message']), (500, 'Error del servidor'))
+        peticion = MagicMock()
+        peticion.env.user.has_group.return_value = False
+        peticion.env.user._is_internal.return_value = False
+        with patch('odoo.addons.website.models.ir_http.request', peticion), \
+                patch('odoo.addons.website_dcasa.models.ir_http.request', peticion):
+            codigo, valores = self.env['ir.http']._get_exception_code_values(NotFound())
+            self.assertEqual((codigo, valores['status_message']), (404, 'Página no encontrada'))
+            codigo, valores = self.env['ir.http']._get_exception_code_values(RuntimeError('x'))
+            self.assertEqual((codigo, valores['status_message']), (500, 'Error del servidor'))
