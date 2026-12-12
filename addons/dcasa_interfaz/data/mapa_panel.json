@@ -1,0 +1,67 @@
+{
+ "$comentario": "EL MAPA DEL PANEL (estilo Shopify): qué entradas lleva cada grupo de la barra lateral y con qué ícono. Una sola fuente: models/panel.py lo lee, lo filtra por lo que cada persona puede ver y lo manda a la barra en session_info['dcasa_panel']. Cada entrada es un menú de Odoo por su xmlid: NO se cambian xmlids (la Guía y los permisos enlazan por ellos), solo se agrupan. Los grupos se muestran en este orden: los primeros 'visibles_arriba' quedan a la vista y el resto bajo «Ver más». 'icono' es el nombre de un dibujo de Lucide en static/src/img/lucide/<icono>.svg. 'nombre' (opcional) pisa el nombre del menú. Un xmlid que no existe (módulo sin instalar) o que la persona no ve, simplemente no sale; un grupo sin entradas no sale. El grupo con 'recoge_el_resto' recibe además cualquier app visible que no esté en ningún lado de este archivo, para que nada desaparezca del panel.",
+ "version": 1,
+ "visibles_arriba": 7,
+ "grupos": [
+  {"clave": "inicio", "nombre": "Inicio", "icono": "house", "apps": [
+   {"xmlid": "dcasa_interfaz.menu_dcasa_inicio", "icono": "house"}
+  ]},
+  {"clave": "pedidos", "nombre": "Pedidos", "icono": "shopping-bag", "apps": [
+   {"xmlid": "sale.sale_menu_root", "icono": "shopping-bag"}
+  ]},
+  {"clave": "envios", "nombre": "Envíos", "icono": "truck", "apps": [
+   {"xmlid": "dcasa_contabilidad.menu_envios_root", "icono": "truck"}
+  ]},
+  {"clave": "productos", "nombre": "Productos", "icono": "tag", "apps": [
+   {"xmlid": "sale.product_menu_catalog", "icono": "tag", "nombre": "Productos"},
+   {"xmlid": "stock.menu_stock_root", "icono": "package"},
+   {"xmlid": "purchase.menu_purchase_root", "icono": "clipboard-list"}
+  ]},
+  {"clave": "clientes", "nombre": "Clientes", "icono": "users", "apps": [
+   {"xmlid": "contacts.menu_contacts", "icono": "users"},
+   {"xmlid": "dcasa_socios.menu_dcasa_socios_root", "icono": "badge-percent"},
+   {"xmlid": "crm.crm_menu_root", "icono": "handshake"}
+  ]},
+  {"clave": "marketing", "nombre": "Marketing", "icono": "megaphone", "apps": [
+   {"xmlid": "dcasa_marketing.menu_marketing", "icono": "megaphone"},
+   {"xmlid": "dcasa_meta_catalogo.menu_meta_raiz", "icono": "target"}
+  ]},
+  {"clave": "analisis", "nombre": "Análisis", "icono": "chart-no-axes-column", "apps": [
+   {"xmlid": "dcasa_interfaz.menu_estadisticas", "icono": "chart-no-axes-column"}
+  ]},
+  {"clave": "descuentos", "nombre": "Descuentos", "icono": "ticket-percent", "apps": [
+   {"xmlid": "dcasa_catalogo.menu_precios_combo", "icono": "boxes"},
+   {"xmlid": "dcasa_envios.menu_envios_promocion", "icono": "truck"},
+   {"xmlid": "dcasa_base.menu_dcasa_descuentos_por_autorizar", "icono": "shield-check"}
+  ]},
+  {"clave": "contenido", "nombre": "Contenido", "icono": "file-text", "apps": [
+   {"xmlid": "website_dcasa.menu_dcasa_portada_diapositiva", "icono": "images"},
+   {"xmlid": "website_dcasa.menu_dcasa_campana", "icono": "megaphone"},
+   {"xmlid": "website_dcasa.menu_dcasa_resenas", "icono": "star"}
+  ]},
+  {"clave": "tienda", "nombre": "Tienda online", "icono": "store", "apps": [
+   {"xmlid": "website.menu_website_configuration", "icono": "globe"},
+   {"xmlid": "dcasa_interfaz.menu_dcasa_vista_previa", "icono": "smartphone"},
+   {"xmlid": "dcasa_conversaciones.menu_dcasa_conversaciones_root", "icono": "message-circle"}
+  ]},
+  {"clave": "finanzas", "nombre": "Finanzas", "icono": "landmark", "apps": [
+   {"xmlid": "account.menu_finance", "icono": "receipt-text"},
+   {"xmlid": "dcasa_nomina.menu_nomina_raiz", "icono": "wallet"},
+   {"xmlid": "dcasa_nomina.menu_mis_reembolsos", "icono": "hand-coins"},
+   {"xmlid": "hr.menu_hr_root", "icono": "id-card"}
+  ]},
+  {"clave": "mas", "nombre": "Más herramientas", "icono": "layout-grid", "recoge_el_resto": true, "apps": [
+   {"xmlid": "mail.menu_root_discuss", "icono": "messages-square"},
+   {"xmlid": "calendar.mail_menu_calendar", "icono": "calendar"},
+   {"xmlid": "spreadsheet_dashboard.spreadsheet_dashboard_menu_root", "icono": "layout-dashboard"},
+   {"xmlid": "utm.menu_link_tracker_root", "icono": "link"},
+   {"xmlid": "base.menu_management", "icono": "layout-grid", "nombre": "Aplicaciones"},
+   {"xmlid": "base.menu_tests", "icono": "flask-conical"}
+  ]}
+ ],
+ "fijos": [
+  {"xmlid": "dcasa_guia.menu_guia", "icono": "book-open"},
+  {"xmlid": "dcasa_brian.menu_brian_raiz", "icono": "sparkles"},
+  {"xmlid": "base.menu_administration", "icono": "settings"}
+ ]
+}

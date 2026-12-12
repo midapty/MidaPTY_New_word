@@ -12,6 +12,7 @@ from . import por_dia
 from . import movimientos
 from . import inventario_valor
 from . import ir_http
+from . import panel
 from . import marca
 from . import res_users_settings
 from . import alertas
