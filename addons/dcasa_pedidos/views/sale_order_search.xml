@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Se AGREGA a la búsqueda de Odoo (herencia): lo que ya había sigue igual. -->
+    <record id="view_sales_order_filter_dcasa_pedidos" model="ir.ui.view">
+        <field name="name">sale.order.search.dcasa.pedidos</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="before">
+                <field name="dcasa_buscar" string="Todo (pedido, factura, cliente, teléfono, pago o producto)"/>
+            </xpath>
+            <xpath expr="//group" position="before">
+                <separator/>
+                <filter name="dcasa_por_pagar" string="Por pagar" domain="[('dcasa_estado_simple', '=', 'por_pagar')]"/>
+                <filter name="dcasa_abono" string="Abono recibido" domain="[('dcasa_estado_simple', '=', 'abono')]"/>
+                <filter name="dcasa_pagado" string="Pagado" domain="[('dcasa_estado_simple', '=', 'pagado')]"/>
+                <filter name="dcasa_por_enviar" string="Por enviar" domain="[('dcasa_estado_simple', '=', 'por_enviar')]"/>
+                <filter name="dcasa_en_camino" string="En camino" domain="[('dcasa_estado_simple', '=', 'en_camino')]"/>
+                <filter name="dcasa_entregado" string="Entregado" domain="[('dcasa_estado_simple', '=', 'entregado')]"/>
+                <filter name="dcasa_cancelado" string="Cancelado" domain="[('dcasa_estado_simple', '=', 'cancelado')]"/>
+                <filter name="dcasa_devuelto" string="Devuelto" domain="[('dcasa_estado_simple', '=', 'devuelto')]"/>
+                <filter name="dcasa_reembolsado" string="Reembolsado"
+                        domain="[('dcasa_estado_simple', '=', 'reembolsado')]"/>
+                <separator/>
+                <filter name="dcasa_web" string="De la tienda en línea" domain="[('dcasa_origen_web', '=', True)]"/>
+                <filter name="dcasa_con_abono" string="Con abono" domain="[('dcasa_tiene_abono', '=', True)]"/>
+                <filter name="dcasa_reembolso_pendiente" string="Reembolso por ejecutar"
+                        domain="[('dcasa_reembolso_pendiente', '=', True)]"/>
+                <separator/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter name="dcasa_agrupar_estado" string="Estado" context="{'group_by': 'dcasa_estado_simple'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

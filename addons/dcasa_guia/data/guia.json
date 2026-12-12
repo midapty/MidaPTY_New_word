@@ -619,6 +619,45 @@
    ]
   },
   {
+   "id": "pedidos-estado-y-busqueda",
+   "categoria": "vender",
+   "grupo": "Vender",
+   "titulo": "Saber en qué va un pedido y encontrarlo rápido",
+   "logras": "Cada pedido muestra una sola palabra de estado (Por pagar, Abono recibido, Por enviar, En camino, Entregado, Devuelto, Reembolsado o Cancelado) y una caja de búsqueda que encuentra por número de pedido o de factura, cliente, teléfono, referencia de pago o producto.",
+   "destino": {
+    "menu": "sale.menu_sale_order"
+   },
+   "pasos": [
+    {
+     "texto": "Abre Pedidos y escribe en la caja de búsqueda lo que tengas a la mano: el número del pedido o de la factura, el nombre o el teléfono del cliente, la referencia del pago o el producto (con su color o talla).",
+     "destino": {
+      "menu": "sale.menu_sale_order"
+     }
+    },
+    {
+     "texto": "Toca «Favoritos» para usar una vista ya hecha: Pagados por la web, Por despachar, Contra entrega por cobrar, Con abono, Pendientes de pago, Por facturar, Cancelados y reembolsados, o Variantes con poco stock.",
+     "destino": null
+    },
+    {
+     "texto": "Para ver la lista por estado, toca «Agrupar por» y elige «Estado».",
+     "destino": null
+    }
+   ],
+   "nota": "El estado se calcula solo de la factura, los pagos, la entrega y el abono; nadie lo escribe a mano. «Variantes con poco stock» cuenta como poco lo que la dueña decida (parámetro dcasa_pedidos.stock_bajo); si no lo escribe, solo las variantes agotadas.",
+   "palabras": [
+    "estado del pedido",
+    "buscar pedido",
+    "buscar por telefono",
+    "buscar por factura",
+    "referencia de pago",
+    "pedidos pagados por la web",
+    "por despachar",
+    "contra entrega por cobrar",
+    "con abono",
+    "vistas guardadas de pedidos"
+   ]
+  },
+  {
    "id": "devolucion-cliente",
    "categoria": "vender",
    "grupo": "Corregir",
