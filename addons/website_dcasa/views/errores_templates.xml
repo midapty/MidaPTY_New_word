@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La página de error 500 (y los demás errores que dibuja Odoo sin el diseño del sitio) en español: el idioma de la
+     página, y «Inicio» / «Regresar» en vez de «Home» / «Back». El texto del error sale de ir_http.py (STATUS_EN_ESPAÑOL).
+     Esta plantilla no puede usar nada del sitio (ni el nombre del negocio): Odoo la dibuja aunque la base falle. -->
+<odoo>
+    <template id="error_500_es" inherit_id="http_routing.500" name="dcasa: página de error en español">
+        <xpath expr="//html" position="attributes"><attribute name="lang">es</attribute></xpath>
+        <xpath expr="//a[@href='/']" position="replace"><a href="/" class="nav-link">Inicio</a></xpath>
+        <xpath expr="//a[@href='javascript: window.history.back()']" position="replace"><a href="javascript: window.history.back()" class="nav-link">Regresar</a></xpath>
+    </template>
+</odoo>

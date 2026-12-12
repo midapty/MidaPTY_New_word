@@ -127,7 +127,7 @@ def _cabeceras(**extra):
 
 def _no_existe():
     """El mismo 404 para «apagado» y «otro secreto»."""
-    return request.make_response('Not Found', headers=_cabeceras(**{'Content-Type': 'text/plain; charset=utf-8'}),
+    return request.make_response('No encontrado', headers=_cabeceras(**{'Content-Type': 'text/plain; charset=utf-8'}),
                                  status=404)
 
 

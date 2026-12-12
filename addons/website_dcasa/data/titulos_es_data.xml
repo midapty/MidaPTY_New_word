@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Títulos de pestaña en español. Odoo arma el título de una página («<nombre> | <sitio>») y su og:title con el NOMBRE de
+     la vista que la dibuja, y ese nombre viene en inglés y no se traduce («Page Not Found | …», «Login | …»,
+     «Shopping Cart | …», «Products | …»). Aquí se les pone su nombre en español: solo cambia el nombre (para quien lee
+     la pestaña o el enlace compartido), la vista es la misma. noupdate="0": se vuelve a aplicar con cada actualización
+     del módulo. -->
+<odoo>
+    <data noupdate="0">
+        <record id="http_routing.404" model="ir.ui.view"><field name="name">Página no encontrada</field></record>
+        <record id="website.page_404" model="ir.ui.view"><field name="name">Página no encontrada</field></record>
+        <record id="website.protected_403" model="ir.ui.view"><field name="name">Página protegida</field></record>
+        <record id="web.login" model="ir.ui.view"><field name="name">Entrar</field></record>
+        <record id="website_sale.cart" model="ir.ui.view"><field name="name">Carrito</field></record>
+        <record id="website_sale.products" model="ir.ui.view"><field name="name">Productos</field></record>
+    </data>
+</odoo>
