@@ -43,7 +43,9 @@ def tiene_a_lo_mas_dos_decimales(valor):
         decimal = Decimal(str(valor).strip().replace(',', '.'))
     except Exception:  # noqa: BLE001
         return False
-    return decimal.is_finite() and decimal == decimal.quantize(CENTAVOS, rounding=ROUND_HALF_UP)
+    if not decimal.is_finite() or abs(decimal) > MAX_MONTO * 1000:
+        return False
+    return decimal == decimal.quantize(CENTAVOS, rounding=ROUND_HALF_UP)
 
 
 def dinero(centavos):
