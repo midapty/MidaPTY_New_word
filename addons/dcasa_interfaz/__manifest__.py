@@ -6,7 +6,10 @@ La interfaz de trabajo de Tommalo, hecha a medida:
 
 * «Inicio»: tablero del día (ventas, cobros por forma de pago, pedidos web,
   entregas, por cobrar, socios), accesos rápidos y las apps con íconos propios.
-* Íconos Tommalo para cada aplicación del menú.
+* Íconos propios para cada aplicación del menú (azul marino y dorado, dibujos de Lucide autoalojados en
+  static/src/img/lucide, licencia ISC) y el mapa del panel al estilo Shopify (data/mapa_panel.json: Pedidos,
+  Productos, Clientes, Descuentos…; models/panel.py lo entrega en session_info['dcasa_panel'] según lo que ve cada
+  persona).
 * Barra lateral de navegación (apps y secciones, colapsable, accesible) y un
   sistema de diseño propio: escala de azules, blancos fríos, bordes finos.
 * Sin avisos de «Enterprise» ni ventanas de compra: lo que Odoo reserva para su
@@ -37,7 +40,7 @@ La interfaz de trabajo de Tommalo, hecha a medida:
   (barra lateral, menú del celular, favicon, app instalable y colores) los toma en caliente, sin recompilar los estilos.
   La página web pública no cambia. Ver docs/MARCA_DEL_PANEL.md.
 """,
-    'version': '19.0.1.5.0',
+    'version': '19.0.1.6.0',
     'category': 'Hidden',
     'author': "Tommalo",
     'website': 'https://tommalo.example',

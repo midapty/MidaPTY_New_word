@@ -79,8 +79,8 @@ class TestMenusSinOdoo(TransactionCase):
             menu = self.env.ref(xmlid)
             self.assertTrue(menu.web_icon.startswith('dcasa_interfaz,'), xmlid)
             svg = open(file_path(menu.web_icon.replace(',', '/', 1)), encoding='utf-8').read()
-            self.assertIn('#F3E3A6', svg, f'{xmlid}: falta el toque dorado claro de la marca')
-            self.assertIn('#FFFFFF', svg, f'{xmlid}: falta el trazo blanco')
+            self.assertIn('#C9A227', svg, f'{xmlid}: falta el dibujo dorado de la marca')
+            self.assertIn('#0F1E3D', svg, f'{xmlid}: falta el fondo azul marino de la marca')
             # Sistema plano: sin degradados, sombras ni filtros.
             self.assertFalse(re.search(r'Gradient|<filter|feDropShadow|box-shadow', svg), xmlid)
 

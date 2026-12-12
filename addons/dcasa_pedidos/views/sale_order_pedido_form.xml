@@ -10,11 +10,8 @@
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="priority">90</field>
         <field name="arch" type="xml">
-            <!-- EL HUECO de los botones seguros (cancelar, devolver, reembolsar, marcar pagado). Otro paquete los
-                 pone aquí: <xpath expr="//div[@name='dcasa_acciones_seguras']" position="inside"> ... -->
-            <xpath expr="//header" position="inside">
-                <div class="d-inline-flex flex-wrap gap-1 o_dcasa_ped_acciones" name="dcasa_acciones_seguras"/>
-            </xpath>
+            <!-- Los botones seguros (cancelar, devolver, reembolsar, marcar pagado…) los pone views/sale_order_botones.xml
+                 dentro del mismo encabezado (grupo «dcasa_acciones»): esta pantalla no los toca. -->
             <xpath expr="//header/field[@name='state']" position="attributes">
                 <attribute name="invisible">state in ('sale', 'cancel')</attribute>
             </xpath>

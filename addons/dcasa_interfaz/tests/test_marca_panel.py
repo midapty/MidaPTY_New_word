@@ -53,6 +53,7 @@ NARANJAS = ('#F3E3A6', '#F5E9B8', '#DCCF9C', '#8A6D12', '#A8841C')
 CREMA = '#FFFFFF'
 NAVY = '#0F1E3D'
 NARANJA = '#F3E3A6'
+DORADO_DE_LOS_ICONOS = '#C9A227'  # el dibujo de los íconos de las apps (scripts/generar_iconos_apps.py)
 
 
 def imagen(ancho, alto, color=(38, 38, 38, 255), formato='PNG'):
@@ -392,12 +393,15 @@ class TestMarcaDeLaEmpresa(TransactionCase):
         antes = iconos(self.admin)
         ventas = antes.get('sale.sale_menu_root')
         self.assertIn(NAVY.lower(), ventas.lower(), 'de fábrica, el cuadro navy con el punto naranja')
-        self.assertIn(NARANJA.lower(), ventas.lower())
+        self.assertIn(DORADO_DE_LOS_ICONOS.lower(), ventas.lower())
         self.empresa.write({'dcasa_panel_color_principal': PRINCIPAL, 'dcasa_panel_color_acento': ACENTO})
         despues = iconos(self.admin)
         self.assertNotIn(NAVY.lower(), despues['sale.sale_menu_root'].lower())
         self.assertIn(PRINCIPAL.lower(), despues['sale.sale_menu_root'].lower())
-        self.assertIn(ACENTO.lower(), despues['sale.sale_menu_root'].lower())
+        if C.FABRICA_ACENTO.upper() == DORADO_DE_LOS_ICONOS:
+            # Con el dorado de fábrica igual al del dibujo (paquete B de la marca), el tinte lo cambia EXACTO; mientras
+            # la fábrica sea otro, el tinte lo lleva a su familia más cercana y solo se compara con el tinte mismo.
+            self.assertIn(ACENTO.lower(), despues['sale.sale_menu_root'].lower())
         self.assertEqual(despues['sale.sale_menu_root'], Tinte(PRINCIPAL, ACENTO).svg(ventas))
 
 

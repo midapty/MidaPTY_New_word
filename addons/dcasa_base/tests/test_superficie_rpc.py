@@ -1868,6 +1868,57 @@ LISTA_BLANCA = {
         'Bloquea: el libro de la entrega del chofer no se borra (ni con sudo); el ACL ni siquiera da borrado.',
     ('dcasa_choferes', 'dcasa.chofer.asignar', 'action_asignar'):
         ASISTENTE + ' ' + CHOFERES_ASIGNA + ' Asigna la entrega al chofer escogido (activo).',
+    # --- Pedidos: botones seguros (paquete C, dcasa_pedidos) ---------------------------------------------------------
+    ('dcasa_pedidos', 'sale.order', 'action_dcasa_cancelar_pedido'): (
+        'Botón: exige poder escribir el pedido (_dcasa_exigir_persona_del_equipo) y solo devuelve la acción que abre el '
+        'asistente; no cambia nada. ' + SIN_SUDO),
+    ('dcasa_pedidos', 'sale.order', 'action_dcasa_devolver_stock'): (
+        'Botón: exige poder escribir el pedido y solo devuelve la acción que abre el asistente; no cambia nada. '
+        + SIN_SUDO),
+    ('dcasa_pedidos', 'sale.order', 'action_dcasa_reembolsar'): (
+        'Botón: exige poder escribir el pedido y ser Gerencia o administrador (exigir_gerencia, A7) ANTES de abrir el '
+        'asistente; no cambia nada. ' + SIN_SUDO),
+    ('dcasa_pedidos', 'sale.order', 'action_dcasa_marcar_pagado'): (
+        'Botón: exige poder escribir el pedido y poder cobrar (Caja, Gerencia, contabilidad o administrador: '
+        'exigir_cobro, A5) ANTES de abrir el asistente; no cambia nada. ' + SIN_SUDO),
+    ('dcasa_pedidos', 'sale.order', 'action_dcasa_registrar_devuelto'): (
+        'Botón: exige poder escribir el pedido y ser Gerencia o administrador (exigir_gerencia, A7) ANTES de abrir el '
+        'asistente; no cambia nada. ' + SIN_SUDO),
+    ('dcasa_pedidos', 'sale.order', 'action_dcasa_duplicar'): (
+        'Botón: exige poder escribir el pedido y poder crear pedidos; copia con el copy() de Odoo (sin cobros, '
+        'facturas, entregas ni marcas) y deja una nota. ' + SIN_SUDO),
+    ('dcasa_pedidos', 'sale.order', 'action_dcasa_crear_factura'): (
+        'Botón: exige poder escribir el pedido y crear facturas, toma el pedido con SELECT … FOR UPDATE y crea solo la '
+        'factura EN BORRADOR con _create_invoices (no la publica; el enlace pedido-factura lo pone ese método). '
+        + SIN_SUDO),
+    ('dcasa_pedidos', 'dcasa.pedido.cancelar', 'action_confirmar'): (
+        ASISTENTE + ' ACL: ventas (grupo vendedora); la nota de crédito y el reembolso exigen Gerencia (A6/A7) en el servidor. Exige motivo, toma el pedido con SELECT … FOR UPDATE y no repite lo ya hecho; '
+        'el dinero y las existencias se mueven como quien pulsa, sin sudo(), con los permisos de Caja y Gerencia.'),
+    ('dcasa_pedidos', 'dcasa.pedido.devolver', 'action_confirmar'): (
+        ASISTENTE + ' ACL: Inventario. Exige motivo, toma el pedido con SELECT … FOR UPDATE y no repite lo ya hecho; '
+        'el dinero y las existencias se mueven como quien pulsa, sin sudo(), con los permisos de Caja y Gerencia.'),
+    ('dcasa_pedidos', 'dcasa.pedido.reembolsar', 'action_confirmar'): (
+        ASISTENTE + ' ACL: Gerencia (exigir_gerencia, A7) también en el servidor. Exige motivo, toma el pedido con SELECT … FOR UPDATE y no repite lo ya hecho; '
+        'el dinero y las existencias se mueven como quien pulsa, sin sudo(), con los permisos de Caja y Gerencia.'),
+    ('dcasa_pedidos', 'dcasa.pedido.pagar', 'action_confirmar'): (
+        ASISTENTE + ' ACL: Caja, Gerencia o contabilidad (exigir_cobro, A5) también en el servidor. Exige motivo, toma el pedido con SELECT … FOR UPDATE y no repite lo ya hecho; '
+        'el dinero y las existencias se mueven como quien pulsa, sin sudo(), con los permisos de Caja y Gerencia.'),
+    ('dcasa_pedidos', 'dcasa.pedido.devuelto', 'action_confirmar'): (
+        ASISTENTE + ' ACL: Gerencia (exigir_gerencia, A7) también en el servidor. Exige motivo, toma el pedido con SELECT … FOR UPDATE y no repite lo ya hecho; '
+        'el dinero y las existencias se mueven como quien pulsa, sin sudo(), con los permisos de Caja y Gerencia.'),
+    ('dcasa_pedidos', 'dcasa.pedido.asistente', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',
+    ('dcasa_pedidos', 'dcasa.pedido.cancelar', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',
+    ('dcasa_pedidos', 'dcasa.pedido.devolver', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',
+    ('dcasa_pedidos', 'dcasa.pedido.reembolsar', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',
+    ('dcasa_pedidos', 'dcasa.pedido.pagar', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',
+    ('dcasa_pedidos', 'dcasa.pedido.devuelto', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',
+    ('dcasa_pedidos', 'account.move', 'write'): OVERRIDE + ' Niega pasar a borrador o anular una factura publicada con documento electronico vivo (el camino es la nota de credito); no abre nada nuevo.',
+    ('dcasa_pedidos', 'dcasa.reembolso', 'create'): (
+        'Solo BLOQUEA: el libro de reembolsos lo escriben únicamente los asistentes (llave interna que el RPC no puede '
+        'traer); sin ella, AccessError con cualquier usuario. Vigila el tope y la unicidad.'),
+    ('dcasa_pedidos', 'dcasa.reembolso', 'write'): (
+        'Solo BLOQUEA: el libro de reembolsos no se edita (UserError) salvo desde los asistentes con la llave interna.'),
+    ('dcasa_pedidos', 'dcasa.reembolso', 'unlink'): 'Solo BLOQUEA: el libro de reembolsos no se borra, con nadie.',
 }
 
 # Modelos abstractos sin ACL: por RPC no se puede llamar NINGÚN método suyo (S-09).

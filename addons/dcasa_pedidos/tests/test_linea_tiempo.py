@@ -385,13 +385,13 @@ class TestPantallaYMenus(Comun, TransactionCase):
     def vista(self, xmlid, tipo):
         return self.env['sale.order'].get_view(self.env.ref(xmlid).id, tipo)['arch']
 
-    def test_el_formulario_trae_el_hueco_de_los_botones_y_la_pantalla_nueva(self):
+    def test_el_formulario_trae_los_botones_seguros_y_la_pantalla_nueva(self):
         arch = self.env['sale.order'].get_view(self.env.ref('sale.view_order_form').id, 'form')['arch']
-        for pieza in ('name="dcasa_acciones_seguras"', 'widget="dcasa_pedido_resumen"',
+        for pieza in ('name="dcasa_acciones"', 'widget="dcasa_pedido_resumen"',
                       'widget="dcasa_linea_tiempo"', 'widget="dcasa_estado_insignia"', 'name="dcasa_variante"'):
             self.assertIn(pieza, arch)
-        # El hueco está en el encabezado, donde van los botones, y vacío (otro paquete pone los botones).
-        self.assertRegex(arch, r'(?s)<header>.*name="dcasa_acciones_seguras"/>.*</header>')
+        # Los botones seguros (paquete C) y la pantalla nueva conviven en el mismo encabezado.
+        self.assertRegex(arch, r'(?s)<header>.*name="dcasa_acciones".*</header>')
 
     def test_el_menu_pedidos_y_sus_ocho_entradas(self):
         raiz = self.env.ref('dcasa_pedidos.menu_dcasa_pedidos')
