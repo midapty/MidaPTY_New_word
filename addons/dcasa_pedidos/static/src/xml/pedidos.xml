@@ -11,7 +11,7 @@
                      t-att-data-tarjeta="t.clave">
                 <header class="dcasa_ped_tarjeta_cab">
                     <span class="dcasa_ped_tarjeta_titulo"><i t-att-class="'fa ' + t.icono" aria-hidden="true"/> <t t-esc="t.titulo"/></span>
-                    <span t-att-class="'dcasa_ped_insignia dcasa_ped_tono_' + t.datos.tono" t-esc="t.datos.insignia"/>
+                    <span t-att-class="t.claseInsignia" t-esc="t.datos.insignia"/>
                 </header>
                 <dl t-if="t.datos.lineas.length" class="dcasa_ped_lineas">
                     <t t-foreach="t.datos.lineas" t-as="l" t-key="l_index">

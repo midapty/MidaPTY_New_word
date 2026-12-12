@@ -42,6 +42,23 @@ ESTADOS = [
 ]
 NOMBRES = dict(ESTADOS)
 
+# El estado simple -> el tono de su insignia: la ÚNICA tabla (la lee la línea de tiempo, las tarjetas y la insignia del
+# encabezado; static/src/js/pedidos.js la repite y una prueba cuida que no se desparejen). Los tonos son los del panel
+# (dcasa_interfaz, scss/insignias.scss): aviso = ámbar (falta algo), info = azul (en proceso), exito = verde (listo),
+# critico = rojo (se deshizo o se canceló).
+TONO_ESTADO = {
+    POR_PAGAR: 'aviso',
+    ABONO: 'aviso',
+    PAGADO: 'exito',
+    POR_ENVIAR: 'aviso',
+    EN_CAMINO: 'info',
+    PARCIAL: 'info',
+    ENTREGADO: 'exito',
+    DEVUELTO: 'critico',
+    REEMBOLSADO: 'critico',
+    CANCELADO: 'critico',
+}
+
 # Los que ya no esperan nada: el pedido terminó (o se deshizo).
 CERRADOS = (CANCELADO, REEMBOLSADO, DEVUELTO, ENTREGADO)
 # Medio centavo: lo que los montos redondeados a 2 decimales no distinguen.

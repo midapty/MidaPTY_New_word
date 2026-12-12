@@ -7,19 +7,28 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 
-// El estado simple -> el tono de la insignia (el mismo cuadro que motor/linea_tiempo.py::TONO_ESTADO).
+// El estado simple -> el tono de la insignia: el mismo cuadro que motor/estado.py::TONO_ESTADO (una prueba cuida que no se
+// desparejen). Los tonos son los del panel (dcasa_interfaz, scss/insignias.scss): la insignia usa su misma clase.
 export const TONO_ESTADO = {
     por_pagar: "aviso",
-    abono: "abono",
-    pagado: "listo",
-    por_enviar: "listo",
-    en_camino: "camino",
-    parcial: "camino",
-    entregado: "ok",
-    devuelto: "mal",
-    reembolsado: "mal",
-    cancelado: "gris",
+    abono: "aviso",
+    pagado: "exito",
+    por_enviar: "aviso",
+    en_camino: "info",
+    parcial: "info",
+    entregado: "exito",
+    devuelto: "critico",
+    reembolsado: "critico",
+    cancelado: "critico",
 };
+
+// Los tonos que conoce el panel; «nota» (lo que escribe una persona) se pinta como neutro.
+const TONOS_DEL_PANEL = ["exito", "aviso", "critico", "info", "neutro"];
+
+/** Las clases de una insignia de estado, con el tono del panel (`o_dcasa_insignia o_tono_*`). */
+export function claseInsignia(tono) {
+    return `dcasa_ped_insignia o_dcasa_insignia o_tono_${TONOS_DEL_PANEL.includes(tono) ? tono : "neutro"}`;
+}
 
 export class EstadoInsignia extends Component {
     static template = "dcasa_pedidos.EstadoInsignia";
@@ -36,7 +45,7 @@ export class EstadoInsignia extends Component {
     }
 
     get clase() {
-        return `dcasa_ped_insignia dcasa_ped_tono_${TONO_ESTADO[this.clave] || "gris"}`;
+        return claseInsignia(TONO_ESTADO[this.clave]);
     }
 }
 
@@ -65,7 +74,11 @@ export class PedidoResumen extends Component {
         if (!datos) {
             return [];
         }
-        return TARJETAS.filter((t) => datos[t.clave]).map((t) => ({ ...t, datos: datos[t.clave] }));
+        return TARJETAS.filter((t) => datos[t.clave]).map((t) => ({
+            ...t,
+            datos: datos[t.clave],
+            claseInsignia: claseInsignia(datos[t.clave].tono),
+        }));
     }
 
     abrir(documento) {
