@@ -1,13 +1,19 @@
 """Cargador del catálogo de Tommalo desde el JSON de origen (el del proveedor), sin tocar el formato interno.
 
 El JSON de origen trae ``productos[]`` con: ``producto_id, sku, nombre, tipo (SIMPLE|VARIABLE), descripcion_html,
-categoria, precio_sugerido, stock_total, imagenes, variantes``. Cada variante puede traer ``sku`` (o ``variante_id``),
-``precio_sugerido``, ``imagen`` y su opción como ``atributos`` (``{"Color": "Rojo"}``) o como ``nombre``.
-(Las variantes no estaban descritas en el encargo: esa forma es la que se supone y se confirma con el archivo real.)
+categoria, precio_sugerido, costo_proveedor, stock_total, imagenes, variantes``. Forma REAL (confirmada):
+
+* ``imagenes`` es una lista de objetos; la ruta está en ``archivo`` (relativa a la carpeta del catálogo), con ``rol``
+  (``principal``, ``galeria`` o ``icono_descripcion``), ``orden`` y ``estado``.
+* ``variantes[]`` (solo en los VARIABLE) trae ``variante_id``, ``sku_variante``, ``precio_sugerido``,
+  ``costo_proveedor`` y ``atributos`` como lista ``[{"nombre": "COLOR", "valor": "ROJO"}]`` (una o dos opciones).
+* Los productos sin ``sku`` (34 de 183) y las variantes de esos productos (``sku_variante`` = «-0», «-1»…) reciben una
+  referencia propia estable: ``DRP-<producto_id>`` y ``DRP-<producto_id>-<variante_id>``.
 
 Reglas de Tommalo para esta carga (la persona dueña las dijo; no se cambian a ojo):
 
-* Los productos entran **sin publicar** (se publican desde Odoo cuando alguien los revise).
+* Los productos entran **sin publicar**, salvo que se pida ``publicar``: entonces se publica el que tiene precio de
+  venta y recibe su foto principal.
 * **Sin existencias**: ``stock_total`` y el stock de cada variante se ignoran; el inventario se cuenta en Odoo.
 * Tres precios por variante (decisión de la persona dueña, 2026-11-29):
   - **Costo** (``standard_price``, lo que cuesta cada unidad puesta en Panamá): **queda vacío**; lo llena Gerencia.
@@ -18,8 +24,10 @@ Reglas de Tommalo para esta carga (la persona dueña las dijo; no se cambian a o
   Sin precio de venta el producto no se crea (el precio no se inventa) y queda en el resumen.
 * A las descripciones se les quitan los correos (y los enlaces ``mailto:``) y el HTML se limpia.
 * Categorías: Belleza, Hogar, Salud y Otro. Sin categoría o con una desconocida queda en Otro y se anota en el resumen.
-* Las fotos se leen de una carpeta local (``imagenes`` son nombres de archivo). Una dirección web no se descarga: se
-  anota como pendiente.
+* Las fotos se leen de una carpeta local (``archivo``). Los iconos de la descripción no son fotos; una imagen sin
+  archivo o una dirección web no se descarga: se anota como pendiente.
+* Dos opciones por variante (color y talla) son dos atributos; la combinación que el origen no trae se crea y se
+  **archiva**, así no se puede vender. Si dos opciones repiten lo mismo (una por variante) se juntan en una.
 
 Es idempotente: se apoya en ``catalogo.cargar_catalogo`` (lo que ya existe no se toca).
 """
@@ -86,72 +94,232 @@ def _revendedor(variante, item, resumen, referencia):
     return None
 
 
-def _opcion(variante):
-    """``(atributo, valor)`` de una variante: ``atributos`` (uno o varios, juntos en «Opción») o ``nombre``."""
+# Nombre del atributo en el origen (sin acentos, en mayúsculas) → nombre único en la tienda.
+# «TALLA Y COLOR» trae colores.
+# «Tamaño» se evita a propósito: ese atributo ya lo usan los combos con sus valores fijos (reglas.TAMANOS).
+ALIAS_ATRIBUTO = {
+    'COLOR': 'Color', 'COLORES': 'Color', 'TALLA Y COLOR': 'Color',
+    'TALLA': 'Talla', 'TALLAS': 'Talla', 'SIZE': 'Talla',
+    'MEDIDA': 'Medida', 'MEDIDAS': 'Medida', 'TAMANO': 'Medida',
+}
+
+
+def _texto(valor):
+    return re.sub(r'\s+', ' ', str(valor if valor is not None else '')).strip()
+
+
+def nombre_de_atributo(texto):
+    """``TALLAS`` → ``Talla``, ``color`` → ``Color``; lo que no tiene alias queda en minúscula con inicial grande."""
+    limpio = _texto(texto)
+    return ALIAS_ATRIBUTO.get(_sin_acentos(limpio).upper()) or limpio.capitalize() or ATRIBUTO_POR_DEFECTO
+
+
+def _pares_de(variante):
+    """Opciones de una variante como lista de ``(nombre crudo, valor)``.
+
+    En el archivo real ``atributos`` es una lista ``[{"nombre": "COLOR", "valor": "ROJO"}]``; también se acepta un
+    diccionario ``{"Color": "Rojo"}`` y, sin ninguno de los dos, ``nombre``.
+    """
     atributos = variante.get('atributos')
-    if isinstance(atributos, dict) and atributos:
-        if len(atributos) == 1:
-            nombre, valor = next(iter(atributos.items()))
-            return str(nombre).strip(), str(valor).strip()
-        return ATRIBUTO_POR_DEFECTO, ' / '.join(str(v).strip() for v in atributos.values())
-    return ATRIBUTO_POR_DEFECTO, str(variante.get('nombre') or '').strip()
+    if isinstance(atributos, list):
+        pares = [(a.get('nombre'), a.get('valor')) for a in atributos if isinstance(a, dict)]
+    elif isinstance(atributos, dict):
+        pares = list(atributos.items())
+    else:
+        pares = []
+    pares = [(nombre, _texto(valor)) for nombre, valor in pares if _texto(valor)]
+    return pares or [(ATRIBUTO_POR_DEFECTO, _texto(variante.get('nombre')))]
 
 
-def _variantes_de(item, referencia, variable, resumen):
-    """Variantes del producto en el formato interno (sin existencias ni costo); sin código se anotan."""
-    sku = str(item.get('sku') or '').strip()
+def _opciones_del_producto(crudas, referencia, resumen):
+    """Opciones de cada variante del producto: ``(nombres, [{nombre: valor}, …])``.
+
+    Los nombres se unifican (``nombre_de_atributo``). Si dos opciones de una variante acaban con el mismo nombre se
+    dejan con el suyo. Si cada opción trae un valor distinto en cada variante (una opción repite a la otra, p. ej.
+    «Tono» y «Tone»), se juntan en una sola («A / B»): si no, saldrían combinaciones que no existen.
+    """
+    pares = [_pares_de(v) for v in crudas]
+    normalizados = [[(nombre_de_atributo(n), valor) for n, valor in fila] for fila in pares]
+    if any(len({n for n, _ in fila}) != len(fila) for fila in normalizados):
+        normalizados = [[(_texto(n).capitalize() or ATRIBUTO_POR_DEFECTO, valor) for n, valor in fila]
+                        for fila in pares]
+    nombres = [n for n, _ in normalizados[0]]
+    filas = []
+    for fila in normalizados:
+        if sorted(n for n, _ in fila) != sorted(nombres):
+            raise ValueError(f'producto «{referencia}»: las variantes no traen las mismas opciones')
+        filas.append(dict(fila))
+    if len(nombres) > 1 and all(len({f[n].lower() for f in filas}) == len(filas) for n in nombres):
+        filas = [{nombres[0]: ' / '.join(f[n] for n in nombres)} for f in filas]
+        resumen['opciones_unidas'].append(referencia)
+        nombres = nombres[:1]
+    return nombres, filas
+
+
+def _rutas_de_fotos(item, resumen, referencia):
+    """Rutas de las fotos del producto, la principal primero, sin repetir.
+
+    ``imagenes`` es una lista de objetos con la ruta en ``archivo`` (también se acepta un texto suelto). Los iconos
+    incrustados en la descripción (``rol`` = ``icono_descripcion``, de 32 a 65 píxeles) no son fotos del producto. Una
+    imagen sin archivo (``estado`` distinto de ``OK``) se anota.
+    """
+    fotos = []
+    for n, imagen in enumerate(item.get('imagenes') or [], start=1):
+        if isinstance(imagen, str):
+            fotos.append((1, n, imagen))
+            continue
+        if not isinstance(imagen, dict):
+            continue
+        if imagen.get('rol') == 'icono_descripcion':
+            resumen['iconos_omitidos'] += 1
+            continue
+        ruta = str(imagen.get('archivo') or '').strip()   # sin tocar los espacios de adentro: son del nombre
+        if not ruta or str(imagen.get('estado') or 'OK').upper() != 'OK':
+            resumen['fotos_sin_archivo'].append(referencia)
+            continue
+        fotos.append((0 if imagen.get('rol') == 'principal' else 1, imagen.get('orden') or n, ruta))
+    rutas = []
+    for _, _, ruta in sorted(fotos, key=lambda f: f[:2]):
+        if ruta in rutas:
+            resumen['fotos_repetidas'] += 1
+        else:
+            rutas.append(ruta)
+    return rutas
+
+
+def _codigo(candidato, usados, propio, resumen, referencia):
+    """El código de una variante: el del origen si sirve y no está repetido; si no, la referencia propia ``DRP-…``."""
+    candidato = _texto(candidato)
+    if candidato and not candidato.startswith('-') and candidato not in usados:
+        usados.add(candidato)
+        return candidato
+    if candidato and not candidato.startswith('-'):
+        resumen['codigo_repetido'].append(f'{referencia}: {candidato}')
+    usados.add(propio)
+    return propio
+
+
+def _variantes_de(item, referencia, variable, resumen, usados):
+    """Variantes del producto en el formato interno (sin existencias ni costo).
+
+    Sin código en el origen (o con uno repetido) reciben una referencia propia estable: ``DRP-<producto_id>`` para un
+    producto simple y ``DRP-<producto_id>-<variante_id>`` para cada variante. Devuelve ``(variantes, atributos)``.
+    """
     crudas = item.get('variantes') or []
     variantes = []
     if variable:
-        for n, v in enumerate(crudas, start=1):
-            atributo, valor = _opcion(v)
-            codigo = str(v.get('sku') or v.get('variante_id') or '').strip()
-            if not codigo:
-                resumen['sin_codigo'].append(f'{referencia}#{n}')
-                continue
+        nombres, filas = _opciones_del_producto(crudas, referencia, resumen)
+        for n, (v, valores) in enumerate(zip(crudas, filas, strict=True), start=1):
+            propio = f'DRP-{referencia}-{v.get("variante_id") or n}'
+            codigo = _codigo(v.get('sku_variante') or v.get('sku'), usados, propio, resumen, referencia)
+            if codigo == propio:
+                resumen['referencia_propia'].append(codigo)
             variantes.append({
-                'valor': valor or codigo, 'codigo': codigo, 'atributo': atributo,
+                'valores': valores, 'codigo': codigo,
                 'precio': _precio(v.get('precio_sugerido')) or _precio(item.get('precio_sugerido')),
                 'precio_revendedor': _revendedor(v, item, resumen, f'{referencia}#{n}'),
                 'foto_origen': (v.get('imagen') or None),
             })
-        return variantes
+        return variantes, nombres
     unica = crudas[0] if crudas else {}
-    codigo = sku or str(unica.get('sku') or unica.get('variante_id') or '').strip()
-    if not codigo:
-        resumen['sin_codigo'].append(referencia)
-        return variantes
+    propio = f'DRP-{referencia}'
+    codigo = _codigo(item.get('sku') or unica.get('sku_variante') or unica.get('sku'), usados, propio, resumen,
+                     referencia)
+    if codigo == propio:
+        resumen['referencia_propia'].append(codigo)
     variantes.append({
         'codigo': codigo,
         'precio': _precio(unica.get('precio_sugerido')) or _precio(item.get('precio_sugerido')),
         'precio_revendedor': _revendedor(unica, item, resumen, referencia),
         'foto_origen': (unica.get('imagen') or None),
     })
-    return variantes
+    return variantes, []
+
+
+def _combinaciones_faltantes(nombres, variantes):
+    """Cuántas combinaciones de opciones no vienen en el origen (p. ej. Rojo en S, M y L, pero Azul solo en S y M)."""
+    if len(nombres) < 2:
+        return 0
+    total = 1
+    for nombre in nombres:
+        total *= len({v['valores'][nombre].lower() for v in variantes})
+    return total - len(variantes)
+
+
+def _precio_por_opcion(nombres, variantes):
+    """``{(opción, valor en minúscula): precio de más}`` si el precio solo depende de UNA opción; si no, ``None``.
+
+    La tienda suma ``price_extra`` por valor: con varias opciones solo se puede igualar el precio exacto de cada
+    variante cuando lo decide una sola opción (p. ej. la talla). El precio base es el más bajo."""
+    base = min(v['precio'] for v in variantes)
+    for nombre in nombres:
+        por_valor = {}
+        if all(por_valor.setdefault(v['valores'][nombre].lower(), v['precio']) == v['precio'] for v in variantes):
+            return {(nombre, valor): precio - base for valor, precio in por_valor.items()}
+    return None
+
+
+def _registrar_opciones(producto, referencia, nombres, variantes, atributos, resumen):
+    """Pone las opciones del producto variable en el catálogo interno y anota las combinaciones que faltan."""
+    for nombre_atributo in nombres:
+        valores = atributos.setdefault(nombre_atributo, [])
+        for v in variantes:
+            valor = v['valores'][nombre_atributo]
+            if valor.lower() not in {x.lower() for x in valores}:
+                valores.append(valor)
+    combinaciones = [tuple(v['valores'][n].lower() for n in nombres) for v in variantes]
+    if len(set(combinaciones)) != len(combinaciones):
+        raise ValueError(f'producto «{referencia}»: dos variantes con las mismas opciones')
+    if len(nombres) == 1:
+        producto['atributo'] = nombres[0]
+    else:
+        producto['atributos_producto'] = nombres
+    faltan = _combinaciones_faltantes(nombres, variantes)
+    if faltan:
+        resumen['combinacion_faltante'][referencia] = faltan
+
+
+def _dato_de(variante, nombres):
+    """La variante en el formato interno: ``valor`` si hay una sola opción, ``valores`` si hay varias."""
+    dato = {'codigo': variante['codigo'], 'precio': variante['precio'],
+            'precio_revendedor': variante['precio_revendedor'], 'foto_origen': variante['foto_origen']}
+    if len(nombres) == 1:
+        dato['valor'] = variante['valores'][nombres[0]]
+    elif nombres:
+        dato['valores'] = variante['valores']
+    return dato
 
 
 def convertir_origen(origen):
     """JSON de origen → ``(catalogo interno, resumen)``. Sin tocar la base: solo traduce y cuenta lo que no entra."""
-    resumen = {'sin_precio': [], 'sin_categoria': [], 'sin_codigo': [], 'correos_quitados': 0,
-               'revendedor_sin_valor_unico': [], 'clave_repetida': []}
+    resumen = {'sin_precio': [], 'sin_categoria': [], 'sin_codigo': [], 'sin_nombre': [], 'correos_quitados': 0,
+               'revendedor_sin_valor_unico': [], 'clave_repetida': [], 'referencia_propia': [],
+               'codigo_repetido': [], 'opciones_unidas': [], 'combinacion_faltante': {}, 'precio_no_representable': [],
+               'iconos_omitidos': 0, 'fotos_repetidas': 0, 'fotos_sin_archivo': []}
     atributos = {}
     productos = []
     vistos = {}   # xmlid -> referencia del primer producto que lo usó
+    usados = set()   # códigos ya asignados (no se repiten entre productos)
     for orden, item in enumerate(origen.get('productos') or [], start=1):
         referencia = str(item.get('producto_id') or item.get('sku') or orden)
         nombre = (item.get('nombre') or '').strip()
         crudas = item.get('variantes') or []
         variable = str(item.get('tipo') or '').upper() == 'VARIABLE' and len(crudas) > 1
-        variantes = _variantes_de(item, referencia, variable, resumen)
-        if not nombre or not variantes:
-            continue
-        if any(v['precio'] is None for v in variantes):
-            resumen['sin_precio'].append(referencia)
+        if not nombre:
+            resumen['sin_nombre'].append(referencia)
             continue
         xmlid = xmlid_de(PREFIJO_CLAVE + referencia)
         if xmlid in vistos:
             # Dos productos distintos darían la misma ficha en Odoo: el segundo no se carga, y se dice cuál.
             resumen['clave_repetida'].append(f'{referencia} (igual que {vistos[xmlid]})')
+            continue
+        variantes, nombres = _variantes_de(item, referencia, variable, resumen, usados)
+        if any(v['precio'] is None for v in variantes):
+            resumen['sin_precio'].append(referencia)
+            continue
+        extras = _precio_por_opcion(nombres, variantes) if variable else {}
+        if extras is None:
+            resumen['precio_no_representable'].append(referencia)
             continue
         vistos[xmlid] = referencia
         texto_categoria = item.get('categoria')
@@ -162,23 +330,12 @@ def convertir_origen(origen):
         resumen['correos_quitados'] += int(bool(_CORREO.search(str(item.get('descripcion_html') or ''))))
         producto = {
             'clave': PREFIJO_CLAVE + referencia, 'nombre': nombre, 'categoria': categoria, 'orden': orden,
-            'descripcion_html': descripcion or None, 'fotos_origen': list(item.get('imagenes') or []),
+            'descripcion_html': descripcion or None, 'fotos_origen': _rutas_de_fotos(item, resumen, referencia),
             'variantes': [],
         }
         if variable:
-            nombre_atributo = variantes[0]['atributo']
-            valores = [v['valor'] for v in variantes]
-            if len({v['atributo'] for v in variantes}) != 1 or len(set(valores)) != len(valores):
-                raise ValueError(f'producto «{referencia}»: variantes con un solo atributo y valores distintos')
-            atributos.setdefault(nombre_atributo, [])
-            atributos[nombre_atributo] += [v for v in valores if v not in atributos[nombre_atributo]]
-            producto['atributo'] = nombre_atributo
-        for v in variantes:
-            dato = {'codigo': v['codigo'], 'precio': v['precio'], 'precio_revendedor': v['precio_revendedor'],
-                    'foto_origen': v['foto_origen']}
-            if variable:
-                dato['valor'] = v['valor']
-            producto['variantes'].append(dato)  # sin «existencias» y sin costo, a propósito
+            _registrar_opciones(producto, referencia, nombres, variantes, atributos, resumen)
+        producto['variantes'] = [_dato_de(v, nombres) for v in variantes]   # sin «existencias» ni costo, a propósito
         productos.append(producto)
     catalogo = {'fuente': 'catálogo del proveedor de Tommalo (carga sin existencias)', 'atributos': atributos,
                 'productos': productos}
@@ -201,8 +358,43 @@ def _bytes_de_foto(carpeta, nombre):
         return None
 
 
-def poner_fotos_origen(env, catalogo, carpeta, resumen):
-    """Las fotos de la carpeta en los productos que no tienen (la primera es la principal). NO se publica nada."""
+def _crear_foto(env, plantilla, orden, nombre, datos):
+    """Una foto de más de la galería del producto (queda como adjunto de producto). ``False`` si Odoo no la acepta."""
+    try:
+        with env.cr.savepoint():
+            env['product.image'].create({
+                'name': f'{plantilla.name} {orden}', 'product_tmpl_id': plantilla.id, 'sequence': orden,
+                'image_1920': datos})
+    except Exception:   # noqa: BLE001 (una imagen dañada no detiene la carga: queda pendiente)
+        _logger.warning('Catálogo: la foto «%s» no se pudo guardar.', nombre)
+        return False
+    return True
+
+
+def _poner_foto_principal(plantilla, datos, publicar, resumen):
+    """La foto principal del producto (y, con ``publicar``, lo publica). ``False`` si Odoo no la acepta."""
+    try:
+        with plantilla.env.cr.savepoint():
+            plantilla.image_1920 = datos
+            plantilla.flush_recordset(['image_1920'])
+    except Exception:   # noqa: BLE001 (una imagen dañada no detiene la carga: queda pendiente)
+        return False
+    resumen['fotos_puestas'] += 1
+    if publicar and not plantilla.is_published:
+        plantilla.is_published = True
+        resumen['publicados'] += 1
+    return True
+
+
+def poner_fotos_origen(env, catalogo, carpeta, resumen, publicar=False):
+    """Las fotos de la carpeta en los productos que no tienen (la primera es la principal).
+
+    Con ``publicar``, el producto que recibe su foto principal se publica (la regla de la tienda: sin foto no se
+    publica). Sin ``publicar`` no se publica nada.
+    """
+    for campo in ('fotos_puestas', 'fotos_galeria', 'publicados'):
+        resumen.setdefault(campo, 0)
+    resumen.setdefault('fotos_pendientes', [])
     for item in catalogo['productos']:
         plantilla = env.ref(f'dcasa_catalogo.{xmlid_de(item["clave"])}', raise_if_not_found=False)
         if not plantilla:
@@ -213,28 +405,40 @@ def poner_fotos_origen(env, catalogo, carpeta, resumen):
             if datos:
                 fotos.append((nombre, datos))
             else:
-                resumen.setdefault('fotos_pendientes', []).append(f'{item["clave"]}: {nombre}')
-        if fotos and not plantilla.image_1920:
-            plantilla.image_1920 = fotos[0][1]
-            resumen['fotos_puestas'] = resumen.get('fotos_puestas', 0) + 1
-        if len(fotos) > 1 and not plantilla.product_template_image_ids:
-            env['product.image'].create([
-                {'name': f'{plantilla.name} {orden}', 'product_tmpl_id': plantilla.id, 'sequence': orden,
-                 'image_1920': datos} for orden, (_n, datos) in enumerate(fotos[1:], start=1)])
-        variantes = plantilla.with_context(active_test=False).product_variant_ids
-        for dato in item['variantes']:
-            datos = _bytes_de_foto(carpeta, dato.get('foto_origen'))
-            variante = variantes.filtered(lambda v, c=dato['codigo']: v.default_code == c)[:1]
-            if datos and variante and not variante.image_variant_1920:
-                variante.image_variant_1920 = datos
+                resumen['fotos_pendientes'].append(f'{item["clave"]}: {nombre}')
+        while fotos and not plantilla.image_1920:
+            nombre, datos = fotos.pop(0)
+            if _poner_foto_principal(plantilla, datos, publicar, resumen):
+                continue
+            _logger.warning('Catálogo: la foto «%s» no se pudo guardar.', nombre)
+            resumen['fotos_pendientes'].append(f'{item["clave"]}: {nombre}')
+        if fotos and not plantilla.product_template_image_ids:
+            for orden, (nombre, datos) in enumerate(fotos, start=1):
+                if _crear_foto(env, plantilla, orden, nombre, datos):
+                    resumen['fotos_galeria'] += 1
+                else:
+                    resumen['fotos_pendientes'].append(f'{item["clave"]}: {nombre}')
+        _poner_fotos_de_variantes(plantilla, item, carpeta)
 
 
-def cargar_origen(env, origen, carpeta_fotos=None):
-    """Carga el JSON de origen: productos nuevos, sin publicar, sin existencias y sin costo. Devuelve el resumen."""
+def _poner_fotos_de_variantes(plantilla, item, carpeta):
+    """La foto propia de cada variante, si el origen la trae (el archivo real no trae ninguna)."""
+    variantes = plantilla.with_context(active_test=False).product_variant_ids
+    for dato in item['variantes']:
+        datos = _bytes_de_foto(carpeta, dato.get('foto_origen'))
+        variante = variantes.filtered(lambda v, c=dato['codigo']: v.default_code == c)[:1]
+        if datos and variante and not variante.image_variant_1920:
+            variante.image_variant_1920 = datos
+
+
+def cargar_origen(env, origen, carpeta_fotos=None, publicar=False):
+    """Carga el JSON de origen: productos nuevos, sin existencias y sin costo. Devuelve el resumen.
+
+    Sin ``publicar`` (lo de siempre) entran sin publicar; con ``publicar``, los que reciben su foto principal."""
     catalogo, resumen = convertir_origen(origen)
     resumen['creados'] = cargar_catalogo(env, catalogo)
-    poner_fotos_origen(env, catalogo, carpeta_fotos, resumen)
-    _logger.info('Catálogo de origen: %s', resumen)
+    poner_fotos_origen(env, catalogo, carpeta_fotos, resumen, publicar)
+    _logger.info('Catálogo de origen: %s', {k: (v if not isinstance(v, list) else len(v)) for k, v in resumen.items()})
     return resumen
 
 

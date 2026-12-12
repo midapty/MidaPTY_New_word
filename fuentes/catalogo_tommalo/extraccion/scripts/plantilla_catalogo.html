@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo Tommalo Panamá</title>
+<style>
+:root{--fondo:#f5f6f8;--panel:#fff;--texto:#1b2230;--suave:#667085;--linea:#e3e6ec;--acento:#1f3864;--ok:#0f7a4a;--no:#b42318}
+@media (prefers-color-scheme:dark){:root{--fondo:#11141a;--panel:#1a1f29;--texto:#e8ebf1;--suave:#98a2b3;--linea:#2b3240;--acento:#8fb0ff;--ok:#4ccb8f;--no:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:16px;border-bottom:1px solid var(--linea);background:var(--panel)}
+h1{margin:0 0 2px;font-size:20px;color:var(--acento)}
+.sub{color:var(--suave)}
+.filtros{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--linea)}
+label{display:flex;flex-direction:column;font-size:11px;color:var(--suave);gap:2px}
+input,select,button{font:inherit;color:var(--texto);background:var(--fondo);border:1px solid var(--linea);border-radius:6px;padding:6px 8px}
+input[type=number]{width:92px}
+#q{width:240px;max-width:100%}
+button{cursor:pointer}
+#cuenta{padding:10px 16px;color:var(--suave)}
+#rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:0 16px 24px}
+.tarjeta{background:var(--panel);border:1px solid var(--linea);border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0}
+.tarjeta img,.sin{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
+.sin{display:flex;align-items:center;justify-content:center;color:#667085}
+.cuerpo{padding:10px;display:flex;flex-direction:column;gap:4px}
+.nombre{font-weight:600}
+.mini{font-size:12px;color:var(--suave)}
+.precio{font-size:16px;font-weight:700}
+.ok{color:var(--ok)}.no{color:var(--no)}
+#mas{display:block;margin:0 auto 32px}
+dialog{width:min(960px,94vw);max-height:92vh;border:1px solid var(--linea);border-radius:12px;background:var(--panel);color:var(--texto);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.grande{width:100%;max-height:52vh;object-fit:contain;background:#fff;border-radius:8px}
+.minis{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+.minis img{width:64px;height:64px;object-fit:contain;background:#fff;border:2px solid var(--linea);border-radius:6px;cursor:pointer}
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--linea);padding:5px 8px;text-align:left;white-space:nowrap}
+.desc{white-space:pre-line;overflow-wrap:anywhere}
+a{color:var(--acento)}
+</style>
+</head>
+<body>
+<header><h1>Catálogo TOMMALO-PANAMA</h1><div class="sub" id="meta"></div></header>
+<div class="filtros">
+  <label>Buscar (nombre, SKU, ID)<input id="q" type="search"></label>
+  <label>Categoría<select id="cat"><option value="">Todas</option></select></label>
+  <label>Disponibilidad<select id="disp"><option value="">Todas</option><option value="Disponible">Disponible</option><option value="Agotado">Agotado</option><option value="va">Con variantes agotadas</option></select></label>
+  <label>Sugerido desde<input id="pmin" type="number" min="0" step="1"></label>
+  <label>Sugerido hasta<input id="pmax" type="number" min="0" step="1"></label>
+  <label>Margen % desde<input id="mmin" type="number" step="1"></label>
+  <label>Margen % hasta<input id="mmax" type="number" step="1"></label>
+  <label>Ordenar<select id="orden"><option value="n">Nombre</option><option value="p1">Precio ↑</option><option value="p2">Precio ↓</option><option value="m">Margen ↓</option><option value="s">Stock ↓</option></select></label>
+  <label>&nbsp;<button id="limpiar" type="button">Limpiar</button></label>
+</div>
+<div id="cuenta" aria-live="polite"></div>
+<div id="rejilla"></div>
+<button id="mas" type="button">Mostrar más</button>
+<dialog id="ficha"></dialog>
+<script type="application/json" id="datos">__DATOS__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("datos").textContent);
+const $ = id => document.getElementById(id);
+const usd = v => v == null ? "No disponible" : "$" + v.toFixed(2);
+const pct = v => v == null ? "No disponible" : v.toFixed(1) + " %";
+const rango = (r, f) => r[0] == null ? "No disponible" : r[0] === r[1] ? f(r[0]) : f(r[0]) + " – " + f(r[1]);
+const plano = t => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function el(tag, props, ...hijos) {
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  for (const h of hijos) if (h != null) e.append(h);
+  return e;
+}
+D.p.forEach(p => p.busca = plano([p.n, p.sku, p.id, ...p.v.flatMap(v => [v[0], v[1], v[2]])].join(" ")));
+$("meta").textContent = `${D.r.total_productos} productos · ${D.r.total_variantes} variantes · ${D.r.total_unidades} unidades · consultado ${D.r.extraccion_fin} (hora de Panamá) · USD`;
+[...new Set(D.p.flatMap(p => p.cat))].sort().forEach(c => $("cat").append(el("option", {value: c, textContent: c})));
+let lista = [], visibles = 60;
+function filtrar() {
+  const q = plano($("q").value).split(/\s+/).filter(Boolean);
+  const n = id => $(id).value === "" ? null : Number($(id).value);
+  const pmin = n("pmin"), pmax = n("pmax"), mmin = n("mmin"), mmax = n("mmax"), c = $("cat").value, d = $("disp").value;
+  // un rango de variantes entra en el filtro si se solapa con el intervalo pedido
+  const solapa = (r, a, b) => (a == null && b == null) || (r[0] != null && (a == null || r[1] >= a) && (b == null || r[0] <= b));
+  lista = D.p.filter(p => q.every(t => p.busca.includes(t)) && (!c || p.cat.includes(c))
+    && (!d || (d === "va" ? p.va > 0 : p.disp === d)) && solapa(p.s, pmin, pmax) && solapa(p.m, mmin, mmax));
+  const o = $("orden").value;
+  const claves = {p1: p => p.s[0] ?? Infinity, p2: p => -(p.s[1] ?? -Infinity), m: p => -(p.m[1] ?? -Infinity), s: p => -(p.st ?? -1)};
+  lista.sort(o === "n" ? (a, b) => a.n.localeCompare(b.n, "es") : (a, b) => claves[o](a) - claves[o](b));
+  visibles = 60;
+  pintar();
+}
+function pintar() {
+  $("cuenta").textContent = `${lista.length} de ${D.p.length} productos · ${lista.reduce((a, p) => a + (p.st || 0), 0)} unidades`;
+  $("rejilla").replaceChildren(...lista.slice(0, visibles).map(tarjeta));
+  $("mas").hidden = lista.length <= visibles;
+}
+function tarjeta(p) {
+  const foto = p.img.length ? el("img", {src: p.img[0], loading: "lazy", alt: p.n}) : el("div", {className: "sin", textContent: "Sin imagen"});
+  const b = el("button", {type: "button", className: "tarjeta"}, foto, el("div", {className: "cuerpo"},
+    el("div", {className: "mini", textContent: `${p.cat.join(", ")} · ${p.sku || "ID " + p.id}`}),
+    el("div", {className: "nombre", textContent: p.n}),
+    el("div", {className: "precio", textContent: rango(p.s, usd)}),
+    el("div", {className: "mini", textContent: `Costo ${rango(p.c, usd)} · Margen ${rango(p.m, pct)}`}),
+    el("div", {className: p.disp === "Disponible" ? "ok" : "no", textContent: `${p.disp} · ${p.st} u.` + (p.v.length ? ` · ${p.v.length} variantes` : "")})));
+  b.onclick = () => abrir(p);
+  return b;
+}
+function abrir(p) {
+  const d = $("ficha");
+  const cerrar = el("button", {type: "button", textContent: "Cerrar"});
+  cerrar.onclick = () => d.close();
+  const partes = [cerrar, el("h2", {textContent: p.n}),
+    el("div", {className: "mini", textContent: `ID ${p.id} · SKU ${p.sku || "No disponible"} · ${p.t} · ${p.cat.join(", ")} · consultado ${p.f}`})];
+  if (p.img.length) {
+    const grande = el("img", {className: "grande", src: p.img[0], alt: p.n});
+    const minis = el("div", {className: "minis"}, ...p.img.map((s, i) => {
+      const m = el("img", {src: s, alt: "Imagen " + (i + 1), loading: "lazy"});
+      m.onclick = () => grande.src = s;
+      return m;
+    }));
+    partes.push(grande, minis);
+  }
+  partes.push(el("p", {textContent: `Costo ${rango(p.c, usd)} · Sugerido ${rango(p.s, usd)} · Ganancia ${rango(p.g, usd)} · Margen ${rango(p.m, pct)} · Recargo ${rango(p.r, pct)} · Stock ${p.st} · ${p.ec}`}));
+  if (p.v.length) {
+    const fila = (celdas, tag) => el("tr", null, ...celdas.map(c => el(tag, {textContent: c})));
+    partes.push(el("div", {className: "tabla"}, el("table", null,
+      fila(["ID variante", "SKU", "Atributos", "Costo", "Sugerido", "Ganancia", "Margen", "Stock"], "th"),
+      ...p.v.map(v => fila([v[0], v[1] || "—", v[2], usd(v[3]), usd(v[4]), usd(v[5]), pct(v[6]), v[7]], "td")))));
+  }
+  partes.push(el("h3", {textContent: "Garantías"}), el("ul", null, ...p.gar.map(g =>
+    el("li", {textContent: `${g[0]}: ${g[1]} días. Explicación: ${g[2] || "No disponible"}`}))));
+  partes.push(el("h3", {textContent: "Descripción"}), el("div", {className: "desc", textContent: p.d || "No disponible"}),
+    el("p", null, el("a", {href: p.url, target: "_blank", rel: "noopener", textContent: "Abrir ficha en Dropi"})));
+  d.replaceChildren(...partes);
+  d.showModal();
+  d.scrollTop = 0;
+}
+["q", "cat", "disp", "pmin", "pmax", "mmin", "mmax", "orden"].forEach(id => $(id).addEventListener("input", filtrar));
+$("limpiar").onclick = () => { ["q", "cat", "disp", "pmin", "pmax", "mmin", "mmax"].forEach(id => $(id).value = ""); $("orden").value = "n"; filtrar(); };
+$("mas").onclick = () => { visibles += 60; pintar(); };
+filtrar();
+</script>
+</body>
+</html>

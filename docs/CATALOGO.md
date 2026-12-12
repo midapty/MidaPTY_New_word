@@ -2,60 +2,87 @@
 
 De dónde sale lo que se vende en Odoo (inventario, ventas y tienda web: es el mismo producto).
 
-## Estado en Tommalo: catálogo vacío (a propósito)
+## Catálogo real cargado (2026-12-12)
 
-La base de Tommalo **instala sin productos**: `addons/dcasa_catalogo/data/catalogo.json` trae `productos: []`,
-`inventario_anterior.csv` solo el encabezado y no hay fotos. El catálogo real de Tommalo todavía **no se sube** (el
-repositorio es público: no van costos, contactos ni nada del proveedor). Primero el cliente decide si el repositorio
-pasa a privado ([PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md)).
+La dueña autorizó subir todos los productos con sus fotos al repositorio **privado**. El material de origen está en
+`fuentes/catalogo_tommalo/` (`CATALOGO_COMPLETO.json` y la carpeta de fotos; viene de la rama `catalogo/tommalo-datos`).
+**Trae precios para revendedores y datos del proveedor: el repositorio no puede pasar a público con esa carpeta**, y no
+entra en la imagen (`.dockerignore` excluye `fuentes`). Este documento no copia nada del proveedor.
 
-- **Categorías** (las del proveedor, internas y de la tienda): Belleza, Hogar, Salud y Otros
-  (`dcasa_catalogo/data/product_category_data.xml` y `website_dcasa/data/product_public_category_data.xml`).
-- **Resumen del catálogo previsto** (2026-11-25, proveedor único en Dropi `TOMMALO-PANAMA`): 183 productos (115
-  simples y 68 con variantes), 598 variantes, 13 428 unidades y 992 imágenes; Belleza 129, Hogar 31, Salud 13, Otro 6 y
-  4 sin categoría; precio sugerido de 8 a 94 USD; 40 productos incompletos; 70 descripciones traen correos que hay que
-  limpiar. Está en un módulo generado aparte, `dcasa_catalogo_tommalo` (`carga.py`, `data/catalogo.json`,
-  `data/config.json`, `data/fotos/`), que se incorporará después.
-- **Cargador de ejemplo:** `scripts/cargar_catalogo_ejemplo.py` (datos inventados y marcados «de prueba»; nunca
-  usar en producción). Ver «Cómo se carga».
+### Cómo cargar
 
-> **Estado del catálogo real (2026-11-29):** el material de origen (183 productos, 598 variantes, 992 fotos, de Dropi Panamá) está en la rama
-> `catalogo/tommalo-datos`, carpeta `fuentes/catalogo_tommalo/` (repositorio **privado**; trae precios para revendedores y un correo del
-> proveedor: **no hacer el repositorio público sin retirarla**; no entra en la imagen, `.dockerignore` excluye `fuentes`). **Todavía no está
-> integrada a la rama de trabajo** (falta el «sí» directo de la persona) y **el cargador de abajo no entiende ese archivo todavía**: lee las
-> fotos como nombres (en el real son objetos con `archivo`), las opciones como `{"Color": "Rojo"}` (en el real son listas
-> `[{"nombre","valor"}]`) y descarta los productos sin código (deben recibir `DRP-<producto_id>`). Se arregla con datos de ejemplo de esa
-> forma; ver [superpowers/ESTADO.md](superpowers/ESTADO.md). La carpeta no viaja en la imagen: si la carga se hace al desplegar, se
-> corre desde la computadora con `scripts/cargar_catalogo_origen.py` (con `CATALOGO_ORIGEN` y `CATALOGO_FOTOS` apuntando a ella).
-
-## Cargador del catálogo del proveedor (formato de origen)
-
-`addons/dcasa_catalogo/origen.py` (y `scripts/cargar_catalogo_origen.py`) leen el **JSON de origen** del proveedor:
-`productos[]` con `producto_id, sku, nombre, tipo (SIMPLE|VARIABLE), descripcion_html, categoria, precio_sugerido,
-stock_total, imagenes, variantes`, y lo traducen al formato interno de abajo antes de cargar. Reglas (las dijo la persona):
-
-- Entran **sin publicar** y **sin existencias** (`stock_total` se ignora; se cuenta en Odoo).
-- **Tres precios por variante:** el **costo** (`standard_price`) queda **vacío** (lo llena Gerencia: lo que cuesta traerlo de
-  China); el **precio para revendedores** (`dcasa_precio_revendedor`, solo Gerencia) sale de `costo_proveedor` (de la
-  variante, del producto, o de `costo_min`=`costo_max`; un rango distinto no se adivina y se anota); y el **precio de venta**
-  sale de `precio_sugerido` (la persona confirma si es el público, [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md)
-  pregunta 2). Sin precio de venta, el producto **no se crea** y queda en el resumen. Detalle en
-  [PLAN_TRES_ETAPAS.md](PLAN_TRES_ETAPAS.md).
-- A las descripciones se les quitan los correos y los enlaces `mailto:`, y el HTML se limpia.
-- Categorías: Belleza, Hogar, Salud y Otro; sin categoría o desconocida queda en Otro y se anota.
-- Las fotos se leen de una **carpeta local** (`imagenes` son nombres de archivo; la primera es la principal); una dirección
-  web no se descarga y queda como pendiente. Tener foto **no publica**.
-- Es idempotente (usa `cargar_catalogo`: lo que ya existe no se toca).
-
-**Supuesto a confirmar con el archivo real:** las variantes no estaban descritas; se espera en cada una `sku` (o
-`variante_id`), `precio_sugerido`, `imagen` y su opción como `atributos` (`{"Color": "Rojo"}`) o como `nombre`. Con
-varias opciones por variante se juntan en un solo atributo «Opción» («Rojo / S»).
-
-Ensayo con datos **inventados** (nunca el catálogo real, que no va en este repositorio):
+1. Base con los módulos: `odoo-bin -d <base> -i dcasa_catalogo,website_dcasa --without-demo=all --stop-after-init`.
+2. Cargar (desde la computadora, con el repositorio privado a mano):
 
 ```bash
-CATALOGO_ORIGEN=scripts/ejemplo_origen_tommalo.json odoo-bin shell -d <base_de_pruebas> --addons-path=... < scripts/cargar_catalogo_origen.py
+CATALOGO_ORIGEN=fuentes/catalogo_tommalo/CATALOGO_COMPLETO.json CATALOGO_FOTOS=fuentes/catalogo_tommalo \
+  odoo-bin shell -d <base> --addons-path=... < scripts/cargar_catalogo_origen.py
 ```
+
+`CATALOGO_PUBLICAR=0` deja todo sin publicar. Se puede repetir: lo que ya existe no se toca. Tarda unos 4 minutos y
+solo imprime conteos y referencias (nunca precios). Las fotos quedan como adjuntos de producto (`product.image` y la
+imagen principal); en la base local los adjuntos van en la base de datos (`ir_attachment.location = db`).
+
+### Conteos reales de la carga (base local de prueba)
+
+| Qué | Cantidad |
+|---|---|
+| Productos en el origen / cargados | 183 / 183 |
+| Simples / con variantes | 115 / 68 (49 con dos opciones, 19 con una) |
+| Variantes vendibles (activas) | 713 (115 simples + 598 de los 68 con variantes) |
+| Variantes archivadas (combinación que falta en el origen, no se vende) | 1 (producto 12301) |
+| Publicados / sin precio de venta | 183 / 0 |
+| Fotos principales / de galería / adjuntos de foto | 183 / 836 / 1019 |
+| Iconos de descripción omitidos (no son fotos) | 127 |
+| Fotos repetidas en un mismo producto omitidas | 9 |
+| Imágenes sin archivo (error del origen) | 3 (productos 5557 y 9141) |
+| Códigos con referencia propia `DRP-…` | 521 variantes (16 productos simples `DRP-<producto_id>`) |
+| Existencias / costo cargados | 0 / vacío en las 713 |
+| Precio para revendedores cargado | 713 (solo lo ven quienes ven costos) |
+
+Categorías (mapa del origen a la tienda): Belleza → Belleza (129), Hogar → Hogar (31), Salud → Salud (13), Otro → Otros (6)
+y los 4 productos **sin categoría** → Otros (3364, 4120, 4123, 4141; la dueña los reubica).
+
+### Decisiones
+
+- **Tres precios** (sin inventar ninguno): costo vacío (lo llena Gerencia); precio para revendedores = `costo_proveedor`
+  (solo quien ve costos; probado que un usuario sin ese permiso recibe error al leerlo y que la tienda no lo trae);
+  precio de venta = `precio_sugerido` de cada variante. Los 8 productos sin precio en la ficha madre traen precio en todas
+  sus variantes, por eso ninguno quedó sin precio. Si un producto no trae precio de venta no se crea ni se publica y sale
+  en la lista **«Falta precio de venta»** (resumen de la carga); hoy está vacía.
+- **Códigos:** se usa el del origen si existe y no se repite. Sin código (34 productos; en los simples 16) o con uno
+  repetido: `DRP-<producto_id>` y, para variantes, `DRP-<producto_id>-<variante_id>` (estable, sale de los números del
+  origen). Los códigos «-0», «-1»… que el origen genera para productos sin código no se usan.
+- **Opciones:** `TALLAS/TALLA/SIZE` → Talla; `COLOR/COLORES/TALLA Y COLOR` → Color; `TAMAÑO/MEDIDAS` → Medida (no se usa el
+  atributo «Tamaño» de los combos). Con dos opciones son dos atributos y la combinación que el origen no trae se crea y
+  se **archiva** (no es vendible). Producto 7113: sus dos opciones repiten lo mismo, se juntaron en una. El precio por
+  opción solo puede depender de una (se comprobó en todo el archivo).
+- **Publicación:** se publican los 183 con precio y foto principal (decisión de este paquete; antes entraban sin publicar).
+  Sin existencias, la tienda los muestra «Agotado».
+- **Fotos:** el icono incrustado en la descripción no es foto; las repetidas se omiten; la primera (rol `principal`) es la
+  principal.
+- Descripciones: se quitaron los correos de 70.
+
+### Pendientes de la dueña
+
+- Confirmar que `precio_sugerido` es el precio público (hoy se usa como precio de venta de todos los productos).
+- Poner el costo de cada producto y las existencias (todo entra en 0, por eso aparece «Agotado»).
+- Elegir categoría de los 4 productos sin categoría y revisar los 3 con imagen faltante (5557, 9141) y las fotos
+  marcadas «en negro» por el origen (no se detectan solas).
+- Producto 12301: falta una combinación de color y talla; si de verdad existe, pedirla al proveedor.
+- Producto 6310 trae un código ya usado por otro producto: quedó con referencia propia.
+
+### Pruebas
+
+`addons/dcasa_catalogo/tests/test_origen.py`: datos inventados con la forma real (fotos como objetos, opciones como lista,
+productos sin código, combinación faltante, precios por talla, privacidad del precio de revendedores) y una prueba que
+lee la estructura del archivo real sin imprimir precios. Dos fallos de `dcasa_catalogo` (`test_marca`,
+`test_combo_web_revision`) ya existían en la base `integracion/ola1`.
+
+## Cargador del catálogo del proveedor: reglas técnicas
+
+`addons/dcasa_catalogo/origen.py` traduce el JSON de origen al formato interno de abajo y lo carga con `cargar_catalogo`
+(varios atributos por producto: `atributos_producto` y `valores` por variante; ver su cabecera).
 
 ## Formato de `catalogo.json`
 

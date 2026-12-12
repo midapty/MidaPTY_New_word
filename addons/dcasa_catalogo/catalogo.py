@@ -9,6 +9,9 @@ Formato de ``data/catalogo.json``::
 
     {"fuente": "…",                                  # de dónde salen las cifras (va en el motivo del ajuste)
      "atributos": {"Presentación": ["A", "B", …]},          # cada atributo con sus valores, en el orden de la tienda
+     # Con DOS atributos: producto ``"atributos_producto": ["Color", "Talla"]`` y, en cada variante,
+     # ``"valores": {"Color": "Rojo", "Talla": "S"}`` (en vez de ``atributo`` y ``valor``). La combinación que no
+     # trae el archivo se crea y se archiva (no se vende); el precio solo puede variar con UNA de las opciones.
      "productos": [{
         "clave": "crema-ejemplo",                     # su xmlid (producto_crema_ejemplo): no cambia nunca
         "nombre": "…", "categoria": "belleza", "orden": 1,
@@ -183,17 +186,54 @@ def _validar(item, atributos):
     codigos = [v.get('codigo') for v in variantes]
     if not all(codigos) or len(set(codigos)) != len(codigos):
         raise _error(item, 'cada variante necesita su código, y no se repiten')
-    nombre_atributo = item.get('atributo')
-    if not nombre_atributo:
+    nombres = _nombres_de_atributos(item)
+    if not nombres:
         if len(variantes) != 1:
             raise _error(item, 'varias variantes necesitan su «atributo»')
         return
-    if nombre_atributo not in atributos:
-        raise _error(item, f'el atributo «{nombre_atributo}» no está en «atributos»')
-    valores = [v.get('valor') for v in variantes]
-    faltan = [v for v in valores if v not in atributos[nombre_atributo]]
-    if faltan or len(set(valores)) != len(valores):
-        raise _error(item, f'valores de «{nombre_atributo}» fuera de «atributos» o repetidos: {faltan or valores}')
+    for nombre_atributo in nombres:
+        if nombre_atributo not in atributos:
+            raise _error(item, f'el atributo «{nombre_atributo}» no está en «atributos»')
+    combinaciones = []
+    for variante in variantes:
+        valores = _valores_de(item, variante)
+        if set(valores) != set(nombres):
+            raise _error(item, f"la variante {variante['codigo']} no trae todas las opciones: {nombres}")
+        faltan = [v for n, v in valores.items() if v not in atributos[n]]
+        if faltan:
+            raise _error(item, f'valores fuera de «atributos»: {faltan}')
+        combinaciones.append(tuple(valores[n].lower() for n in nombres))
+    if len(set(combinaciones)) != len(combinaciones):
+        raise _error(item, f'combinaciones repetidas: {combinaciones}')
+
+
+def _nombres_de_atributos(item):
+    """Los atributos del producto, en orden: ``atributos_producto`` (varios) o ``atributo`` (uno); vacío si no hay."""
+    return list(item.get('atributos_producto') or ([item['atributo']] if item.get('atributo') else []))
+
+
+def _valores_de(item, variante):
+    """``{atributo: valor}`` de una variante: ``valores`` (varios) o ``valor`` (el del único atributo)."""
+    if variante.get('valores'):
+        return dict(variante['valores'])
+    if item.get('atributo') and variante.get('valor') is not None:
+        return {item['atributo']: variante['valor']}
+    return {}
+
+
+def _precio_extra_por_valor(item, base):
+    """``{(atributo, valor en minúscula): precio de más}``: lo que cada valor suma al precio base (el más bajo).
+
+    Con un atributo, cada valor lleva su diferencia. Con varios, el precio exacto de cada variante solo se puede igualar
+    si lo decide UN atributo (p. ej. la talla); si no, el archivo no se puede cargar sin adivinar y se detiene.
+    """
+    nombres = _nombres_de_atributos(item)
+    for nombre in nombres:
+        por_valor = {}
+        if all(por_valor.setdefault(_valores_de(item, v)[nombre].lower(), v['precio']) == v['precio']
+               for v in item['variantes']):
+            return {(nombre, valor): precio - base for valor, precio in por_valor.items()}
+    raise _error(item, 'el precio de cada variante no depende de una sola opción: no se puede igualar sin adivinar')
 
 
 def _poner_existencias(env, variante, ubicacion, cantidad, motivo):
@@ -203,6 +243,26 @@ def _poner_existencias(env, variante, ubicacion, cantidad, motivo):
         'location_id': ubicacion.id,
         'inventory_quantity': cantidad,
     })._apply_inventory()
+
+
+def _poner_opciones(producto, item, registros, base):
+    """Precio de más de cada valor y pares ``(variante, datos)``; la combinación que el archivo no trae se archiva."""
+    nombres = _nombres_de_atributos(item)
+    por_clave = {tuple(_valores_de(item, v)[n].lower() for n in nombres): v for v in item['variantes']}
+    extras = _precio_extra_por_valor(item, base)
+    for ptav in producto.attribute_line_ids.product_template_value_ids:
+        clave = (registros[ptav.attribute_id.id], ptav.product_attribute_value_id.name.lower())
+        ptav.price_extra = extras.get(clave, 0.0)
+    pares = []
+    for v in producto.with_context(active_test=False).product_variant_ids:
+        opciones = {registros[p.attribute_id.id]: p.product_attribute_value_id.name.lower()
+                    for p in v.product_template_attribute_value_ids}
+        datos = por_clave.get(tuple(opciones[n] for n in nombres))
+        if datos is None:
+            v.active = False   # combinación que el archivo no trae: queda archivada, no se puede vender
+        else:
+            pares.append((v, datos))
+    return pares
 
 
 def _crear_producto(env, item, atributos, impuesto, ubicacion, motivo):
@@ -218,25 +278,21 @@ def _crear_producto(env, item, atributos, impuesto, ubicacion, motivo):
         vals['description_ecommerce'] = item['descripcion_html']  # ya limpia (origen.limpiar_descripcion)
     elif item.get('descripcion'):
         vals['description_ecommerce'] = f"<p>{escape(item['descripcion'])}</p>"
-    nombre_atributo = item.get('atributo')
-    if nombre_atributo:
-        atributo, valores = atributo_con_valores(env, nombre_atributo, atributos[nombre_atributo])
-        vals['attribute_line_ids'] = [(0, 0, {
-            'attribute_id': atributo.id,
-            'value_ids': [(6, 0, [valores[v['valor']].id for v in variantes])],
-        })]
+    nombres = _nombres_de_atributos(item)
+    registros = {}   # id del atributo -> nombre en el archivo
+    if nombres:
+        lineas = []
+        for nombre_atributo in nombres:
+            atributo, valores = atributo_con_valores(env, nombre_atributo, atributos[nombre_atributo])
+            registros[atributo.id] = nombre_atributo
+            usados = [valores[_valores_de(item, v)[nombre_atributo]].id for v in variantes]
+            lineas.append((0, 0, {'attribute_id': atributo.id, 'value_ids': [(6, 0, list(dict.fromkeys(usados)))]}))
+        vals['attribute_line_ids'] = lineas
     else:
         vals['default_code'] = variantes[0]['codigo']
     producto = env['product.template'].create(vals)
-    if nombre_atributo:
-        por_valor = {v['valor'].lower(): v for v in variantes}
-
-        def datos_de(registro):
-            return por_valor[registro.product_attribute_value_id.name.lower()]
-
-        for ptav in producto.attribute_line_ids.product_template_value_ids:
-            ptav.price_extra = datos_de(ptav)['precio'] - base
-        pares = [(v, datos_de(v.product_template_attribute_value_ids)) for v in producto.product_variant_ids]
+    if nombres:
+        pares = _poner_opciones(producto, item, registros, base)
     else:
         pares = [(producto.product_variant_id, variantes[0])]
     for variante, datos in pares:
