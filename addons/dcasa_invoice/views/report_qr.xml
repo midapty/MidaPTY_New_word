@@ -23,16 +23,17 @@
                 <meta name="viewport" content="width=device-width, initial-scale=1"/>
                 <meta name="robots" content="noindex"/>
                 <title t-out="titulo"/>
-                <!-- Marca Tommalo (docs/MARCA_TOMMALO.md): crema y navy, Montserrat, el filete naranja arriba y el
+                <!-- Marca Tommalo (docs/MARCA_MIDAPTY.md): crema y navy, Poppins, el filete naranja arriba y el
                      botón en pastilla naranja con la letra navy (5.56). -->
                 <style>
-                    @font-face { font-family: 'Tienda Sans'; font-weight: 100 900; font-display: swap; src: url('/dcasa_base/static/src/fonts/montserrat-latin-var.woff2') format('woff2'); }
-                    body { margin: 0; background: #FAFAFA; color: #262626; font-family: 'Tienda Sans', Montserrat, Arial, Helvetica, sans-serif; border-top: 6px solid #D4D4D4; }
+                    @font-face { font-family: 'Tienda Poppins'; font-weight: 400 500; font-display: swap; src: url('/dcasa_base/static/src/fonts/Poppins-Regular-latin.woff2') format('woff2'); }
+                    @font-face { font-family: 'Tienda Poppins'; font-weight: 600 700; font-display: swap; src: url('/dcasa_base/static/src/fonts/Poppins-Bold-latin.woff2') format('woff2'); }
+                    body { margin: 0; background: #FFFFFF; color: #0f1e3d; font-family: 'Tienda Poppins', Poppins, Arial, Helvetica, sans-serif; border-top: 6px solid #F3E3A6; }
                     main { max-width: 32rem; margin: 0 auto; padding: 3.5rem 16px; }
-                    h1 { margin: 0 0 1rem; color: #262626; font-weight: 700; font-size: 2rem; line-height: 1.15; letter-spacing: -0.03em; }
+                    h1 { margin: 0 0 1rem; color: #0f1e3d; font-weight: 700; font-size: 2rem; line-height: 1.15; letter-spacing: -0.03em; }
                     p { font-size: 1.05rem; line-height: 1.6; margin: 0 0 1.5rem; }
-                    a { display: inline-block; min-height: 44px; box-sizing: border-box; padding: .8rem 1.6rem; border-radius: 999px; background: #D4D4D4; color: #262626; font-weight: 700; text-decoration: none; }
-                    a:focus-visible { outline: 2px solid #262626; outline-offset: 2px; }
+                    a { display: inline-block; min-height: 44px; box-sizing: border-box; padding: .8rem 1.6rem; border-radius: 999px; background: #F3E3A6; color: #0f1e3d; font-weight: 700; text-decoration: none; }
+                    a:focus-visible { outline: 2px solid #0f1e3d; outline-offset: 2px; }
                 </style>
             </head>
             <body>

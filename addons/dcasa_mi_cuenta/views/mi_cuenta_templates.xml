@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Mi cuenta (/mi-cuenta), con la marca Tommalo (docs/MARCA_TOMMALO.md). Móvil primero: se usa de pie en el mostrador. Letra de 17 px, botones de
+    <!-- Mi cuenta (/mi-cuenta), con la marca Tommalo (docs/MARCA_MIDAPTY.md). Móvil primero: se usa de pie en el mostrador. Letra de 17 px, botones de
          48 px, un solo h1 (el de la cabecera) y fechas «16 oct 2026». Las cifras de pago vienen de
          models/mi_cuenta.py, que solo lee _dcasa_estado_abono() de cada factura. -->
 

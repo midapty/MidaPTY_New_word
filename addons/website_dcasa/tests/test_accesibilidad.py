@@ -81,5 +81,5 @@ class TestAccesibilidadTienda(HttpCase):
             with self.subTest(regla=regla):
                 self.assertRegex(css, regla)
         # La talla elegida: relleno verde con borde verde de bordes (nunca el de acento de texto).
-        self.assertRegex(css, r'(?i):has\(\.form-check-input:checked\) \.form-check\s*\{[^}]*background:\s*#BDBDBD',
+        self.assertRegex(css, r'(?i):has\(\.form-check-input:checked\) \.form-check\s*\{[^}]*background:\s*#C9A227',
                          'la talla elegida, en suave')

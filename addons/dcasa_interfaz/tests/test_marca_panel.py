@@ -3,7 +3,7 @@
 Pedido del dueño: «en Ajustes cada empresa tiene que poder cargar su logo y customizar su interfaz con los colores de
 la empresa; el logo del favicon y el del panel se cargan a mano, y los colores igual. La página web pública se queda
 como está». Y desde el 2026-11-19 **la fábrica es la marca de Tommalo** (navy de principal, naranja de acento,
-docs/MARCA_TOMMALO.md). Aquí se cuida:
+docs/MARCA_MIDAPTY.md). Aquí se cuida:
 
 * **De fábrica, la hoja de Odoo tal cual** (ya compilada en crema, navy y naranja): la página del panel enlaza la
   hoja de Odoo, el logo, favicon, ícono del iPhone y manifiesto de fábrica, y la barra del navegador en el crema.
@@ -46,13 +46,13 @@ ACENTO = '#F2C14E'
 FABRICA_APPLE = '/dcasa_base/static/img/icono/apple-touch-icon.png'
 FABRICA_FAVICON = '/dcasa_base/static/img/icono/logo-192.png'
 LOGO_DE_FABRICA = '/dcasa_base/static/img/logo.png'
-# La escala del navy de tokens.scss (del más oscuro al principal y los dos más claros): lo que gira con el principal.
-ESCALA = ('#0F0F0F', '#151515', '#1A1A1A', '#1F1F1F', '#262626', '#333333', '#3D3D3D')
-# Los tonos del naranja de la marca: el relleno, el del puntero, el apretado, el de letra y el de los bordes.
-NARANJAS = ('#D4D4D4', '#E5E5E5', '#BDBDBD', '#595959', '#8A8A8A')
-CREMA = '#FAFAFA'
-NAVY = '#262626'
-NARANJA = '#D4D4D4'
+# La escala del azul marino de tokens.scss (del más oscuro al principal y los dos más claros): lo que gira con el principal.
+ESCALA = ('#060C18', '#081022', '#0A152B', '#0C1932', '#0F1E3D', '#142852', '#183062')
+# Los tonos del dorado de la marca: el relleno, el del puntero, el apretado, el de letra y el de los bordes.
+NARANJAS = ('#F3E3A6', '#F5E9B8', '#DCCF9C', '#8A6D12', '#A8841C')
+CREMA = '#FFFFFF'
+NAVY = '#0F1E3D'
+NARANJA = '#F3E3A6'
 
 
 def imagen(ancho, alto, color=(38, 38, 38, 255), formato='PNG'):
@@ -79,25 +79,31 @@ def selectores(pares):
 class TestColoresDeLaMarca(TransactionCase):
 
     def test_un_color_se_escribe_como_numeral_y_seis_cifras(self):
-        self.assertEqual(C.normalizar('#262626'), '#262626')
-        self.assertEqual(C.normalizar(' 262626 '), '#262626')
+        self.assertEqual(C.normalizar('#0F1E3D'), '#0F1E3D')
+        self.assertEqual(C.normalizar(' 0f1e3d '), '#0F1E3D')
         self.assertEqual(C.normalizar('#13b'), '#1133BB')
         self.assertIsNone(C.normalizar(''))
         self.assertIsNone(C.normalizar(False))
-        for malo in ('azul', '#12345', '#GGGGGG', 'rgb(1,2,3)', '#262626FF', '##262626'):
+        for malo in ('azul', '#12345', '#GGGGGG', 'rgb(1,2,3)', '#262626FF', '##0F1E3D'):
             with self.subTest(malo=malo), self.assertRaisesRegex(ValueError, 'no es un color'):
                 C.normalizar(malo)
 
     def test_contraste_segun_wcag(self):
         self.assertAlmostEqual(C.contraste('#FFFFFF', '#000000'), 21, places=1)
-        self.assertAlmostEqual(C.contraste('#262626', '#262626'), 1)
-        # Las medidas de Tommalo/brand.json (2026-11-09).
-        self.assertAlmostEqual(C.contraste(NAVY, CREMA), 14.50, places=2)
-        self.assertAlmostEqual(C.contraste(NAVY, NARANJA), 10.21, places=2)
-        self.assertAlmostEqual(C.contraste(NARANJA, CREMA), 1.42, places=2)
+        self.assertAlmostEqual(C.contraste('#0F1E3D', '#0F1E3D'), 1)
+        # Las medidas de la marca de MidaPTY.
+        self.assertAlmostEqual(C.contraste(NAVY, CREMA), 16.49, places=2)
+        self.assertAlmostEqual(C.contraste(NAVY, NARANJA), 12.84, places=2)
+        self.assertAlmostEqual(C.contraste(NARANJA, CREMA), 1.28, places=2)
+        # El dorado de texto chico llega a AA sobre blanco; el aprobado de la lámina, solo a texto grande.
+        self.assertGreaterEqual(C.contraste('#8A6D12', CREMA), C.MINIMO_TEXTO)
+        self.assertGreaterEqual(C.contraste('#8A6D12', '#FCF8E9'), C.MINIMO_TEXTO)
+        self.assertLess(C.contraste('#A8841C', CREMA), C.MINIMO_TEXTO)
+        self.assertGreaterEqual(C.contraste('#A8841C', CREMA), C.MINIMO_DETALLE)
 
-    def test_la_fabrica_es_tommalo_y_se_lee(self):
-        """El principal de fábrica es el navy (la tinta) y el acento el naranja (el relleno, con letra navy)."""
+    def test_la_fabrica_es_midapty_y_se_lee(self):
+        """El principal de fábrica es el azul marino (la tinta) y el acento el dorado claro (el relleno, con letra azul
+        marino)."""
         self.assertEqual((C.FABRICA_PRINCIPAL, C.FABRICA_ACENTO), (NAVY, NARANJA))
         self.assertNotIn(C.DCASA_PRINCIPAL, (C.FABRICA_PRINCIPAL, C.FABRICA_ACENTO), 'el azul de D\'CASA no es fábrica')
         self.assertIsNone(C.problema_del_principal(C.FABRICA_PRINCIPAL))
@@ -110,11 +116,11 @@ class TestColoresDeLaMarca(TransactionCase):
         self.assertIsNone(C.problema_del_acento(C.DCASA_ACENTO, C.DCASA_PRINCIPAL))
 
     def test_el_color_de_fabrica_va_a_dar_exacto_al_elegido(self):
-        for principal in (PRINCIPAL, '#595959', '#0F7B3A', '#B00020', '#555555', '#000000', '#6A1B9A', '#1340B1'):
+        for principal in (PRINCIPAL, '#8A6D12', '#0F7B3A', '#B00020', '#555555', '#000000', '#6A1B9A', '#1340B1'):
             with self.subTest(principal=principal):
                 giro = C.Giro(principal)
                 self.assertEqual(C.a_hexa(giro(C.a_rgb(C.FABRICA_PRINCIPAL))), principal)
-        for acento in (ACENTO, '#FED00F', '#BDBDBD', '#FFB4C8', '#DDDDDD'):
+        for acento in (ACENTO, '#FED00F', '#C9A227', '#FFB4C8', '#DDDDDD'):
             with self.subTest(acento=acento):
                 giro = C.GiroDelAcento(acento, PRINCIPAL)
                 self.assertEqual(C.a_hexa(giro(C.a_rgb(C.FABRICA_ACENTO))), acento)
@@ -123,7 +129,7 @@ class TestColoresDeLaMarca(TransactionCase):
         """Lo que en fábrica se leía como letra sobre la superficie crema se sigue leyendo con cualquier principal
         válido, también uno más claro que el navy (el que más aprieta); y los tonos del naranja que eran letra o borde
         siguen siéndolo con cualquier acento."""
-        for principal in (PRINCIPAL, '#595959', '#0F7B3A', '#C2185B', '#6C6C6C', '#256B29', '#000000', '#1340B1'):
+        for principal in (PRINCIPAL, '#8A6D12', '#0F7B3A', '#C2185B', '#6C6C6C', '#256B29', '#000000', '#1340B1'):
             self.assertIsNone(C.problema_del_principal(principal), principal)
             giro = C.Giro(principal)
             for color in ESCALA:
@@ -141,22 +147,23 @@ class TestColoresDeLaMarca(TransactionCase):
                         self.assertGreaterEqual(C.contraste(despues, C.SUPERFICIE), C.MINIMO_TEXTO, 'letra')
                     elif antes >= C.MINIMO_DETALLE:
                         self.assertGreaterEqual(C.contraste(despues, C.SUPERFICIE), C.MINIMO_DETALLE, 'borde')
-                    if C.contraste(color, C.FABRICA_PRINCIPAL) >= C.MINIMO_TEXTO:
+                    # El borde dorado (#A8841C) es un detalle, no un relleno con letra: lo que manda es su techo de luz.
+                    if antes < C.MINIMO_DETALLE and C.contraste(color, C.FABRICA_PRINCIPAL) >= C.MINIMO_TEXTO:
                         self.assertGreaterEqual(C.contraste(despues, principal), C.MINIMO_TEXTO,
                                                 'relleno con la letra del principal encima')
 
     def test_el_giro_respeta_el_orden_de_claro_a_oscuro(self):
-        giro = C.Giro('#595959')
+        giro = C.Giro('#8A6D12')
         luces = [C.luz(giro(C.a_rgb(c))) for c in ESCALA]
         self.assertEqual(luces, sorted(luces), 'la escala sigue yendo del más oscuro al más claro')
 
     def test_lo_que_no_es_la_marca_no_cambia(self):
         giro = C.Giro(PRINCIPAL)
         giro_acento = C.GiroDelAcento(ACENTO, PRINCIPAL)
-        # la crema, la superficie, las líneas y los bordes, la letra de apoyo, la superficie del modo oscuro, el salvia,
+        # el blanco, las líneas y los bordes, la letra de apoyo, la superficie del modo oscuro, el verde de estados,
         # el ámbar de los avisos, rojo, verde, blanco y negro
-        for color in ('#FAFAFA', '#FFFFFF', '#E0E0E0', '#8A8A8A', '#404040', '#5C5C5C', '#171717', '#121212',
-                      '#BDBDBD', '#53735C', '#FFAC00', '#DC3545', '#28A745', '#FFFFFF', '#000000'):
+        for color in ('#FFFFFF', '#E2E4E8', '#7B8394', '#3F4B64', '#576277', '#141821', '#0E1118',
+                      '#53735C', '#FFAC00', '#DC3545', '#28A745', '#FFFFFF', '#000000'):
             with self.subTest(color=color):
                 self.assertEqual(C.a_hexa(giro(C.a_rgb(color))), color)
                 self.assertEqual(C.a_hexa(giro_acento(C.a_rgb(color))), color)
@@ -177,7 +184,7 @@ class TestColoresDeLaMarca(TransactionCase):
         sugerido = re.search(r'Prueba con (#[0-9A-F]{6})', problema).group(1)
         self.assertIsNone(C.problema_del_acento(sugerido, C.FABRICA_PRINCIPAL))
         # El naranja fuerte (el de la letra) tampoco: lleva la letra navy encima y da 2.5 a 1.
-        self.assertIn('no se lee', C.problema_del_acento('#595959', C.FABRICA_PRINCIPAL))
+        self.assertIn('no se lee', C.problema_del_acento('#8A6D12', C.FABRICA_PRINCIPAL))
         # Un acento claro con un principal oscuro: bien.
         self.assertIsNone(C.problema_del_acento(ACENTO, PRINCIPAL))
 
@@ -186,23 +193,23 @@ class TestColoresDeLaMarca(TransactionCase):
 class TestTinteDeLaHoja(TransactionCase):
 
     def test_de_fabrica_no_cambia_ni_un_byte(self):
-        hoja = ':root{--dc-azul-600: #262626}.btn-primary{--btn-bg: #D4D4D4; color: #262626}'
-        for tinte in (Tinte(), Tinte(C.FABRICA_PRINCIPAL, C.FABRICA_ACENTO), Tinte('#262626', '')):
+        hoja = ':root{--dc-azul-600: #0F1E3D}.btn-primary{--btn-bg: #F3E3A6; color: #0F1E3D}'
+        for tinte in (Tinte(), Tinte(C.FABRICA_PRINCIPAL, C.FABRICA_ACENTO), Tinte('#0F1E3D', '')):
             self.assertTrue(tinte.de_fabrica)
             self.assertIs(tinte.css(hoja), hoja)
-            self.assertIs(tinte.svg('<svg fill="#262626"/>'), '<svg fill="#262626"/>')
+            self.assertIs(tinte.svg('<svg fill="#0F1E3D"/>'), '<svg fill="#0F1E3D"/>')
 
     def test_pinta_cada_forma_en_que_vienen_el_navy_y_el_naranja(self):
         tinte = Tinte(PRINCIPAL, ACENTO)
-        hoja = ('.a{color: #262626; border-color: #262626}'
-                '.b{background: rgba(38, 38, 38, 0.25); box-shadow: 0 0 0 1px rgb(38, 38, 38)}'
-                '.c{background-color: #26262680}'
-                '.d{--primary-rgb: 38, 38, 38; --btn-focus-shadow-rgb: 38, 38, 38}'
-                ".e{--fondo: url(\"data:image/svg+xml,%3csvg fill='%23262626'/%3e\")}"
-                '.f{background: #D4D4D4; color: #262626; border-color: rgba(212, 212, 212, .5)}'
-                '@media (max-width: 767.98px){.g{color: #262626 !important}}')
+        hoja = ('.a{color: #0F1E3D; border-color: #0F1E3D}'
+                '.b{background: rgba(15, 30, 61, 0.25); box-shadow: 0 0 0 1px rgb(15, 30, 61)}'
+                '.c{background-color: #0f1e3d80}'
+                '.d{--primary-rgb: 15, 30, 61; --btn-focus-shadow-rgb: 15, 30, 61}'
+                ".e{--fondo: url(\"data:image/svg+xml,%3csvg fill='%230f1e3d'/%3e\")}"
+                '.f{background: #F3E3A6; color: #0F1E3D; border-color: rgba(243, 227, 166, .5)}'
+                '@media (max-width: 767.98px){.g{color: #0F1E3D !important}}')
         pintada = tinte.css(hoja)
-        self.assertNotRegex(pintada.lower(), r'262626|27, ?50, ?70|d4d4d4|212, 212, 212')
+        self.assertNotRegex(pintada.lower(), r'0f1e3d|15, ?30, ?61|f3e3a6|243, 227, 166')
         self.assertIn('.a{color: #173A2B; border-color: #173A2B}', pintada)
         self.assertIn('rgba(23, 58, 43, 0.25)', pintada)
         self.assertIn('rgb(23, 58, 43)', pintada)
@@ -217,36 +224,38 @@ class TestTinteDeLaHoja(TransactionCase):
         """El puntero, lo apretado, la letra naranja y los bordes naranja siguen al acento de la empresa, y cada uno
         sigue haciendo su trabajo: la letra se lee sobre el crema y los rellenos llevan la letra del principal."""
         tinte = Tinte(PRINCIPAL, ACENTO)
-        # De la paleta gris provisional solo el puntero y la letra son exclusivos del acento: el apretado (#BDBDBD) y
-        # el filo (#8A8A8A) comparten valor con el salvia y con los bordes de los campos, y esos no giran.
+        # Los tonos del dorado (el puntero, el apretado, la letra, el filo y el dorado de las bandas) son de la familia del
+        # acento y giran con él.
         puntero, letra = (C.a_rgb(tinte.color(C.a_rgb(c))) for c in (NARANJAS[1], NARANJAS[3]))
         for color in (puntero, letra):
             self.assertLess(C.distancia_de_tono(C.hsl(color)[0], C.hsl(ACENTO)[0]), 4, 'el tono del acento')
         self.assertGreaterEqual(C.contraste(letra, C.SUPERFICIE), C.MINIMO_TEXTO)
         self.assertGreaterEqual(C.contraste(puntero, PRINCIPAL), C.MINIMO_TEXTO)
-        for neutro in (NARANJAS[2], NARANJAS[4]):
-            self.assertIsNone(tinte.color(C.a_rgb(neutro)), 'los grises neutros no giran')
+        for dorado in (NARANJAS[2], NARANJAS[4], '#C9A227'):
+            self.assertIsNotNone(tinte.color(C.a_rgb(dorado)), f'{dorado} gira con el acento')
+        for neutro in ('#E2E4E8', '#7B8394', '#576277', '#3F4B64'):
+            self.assertIsNone(tinte.color(C.a_rgb(neutro)), 'los neutros no giran')
         # Solo con otro principal (el acento de fábrica): el naranja se queda, sus rellenos siguen leyéndose.
         solo_principal = Tinte(PRINCIPAL, C.FABRICA_ACENTO)
         self.assertFalse(solo_principal.de_fabrica)
-        self.assertIn('#D4D4D4', solo_principal.css('.x{background: #D4D4D4}').upper())
+        self.assertIn('#F3E3A6', solo_principal.css('.x{background: #F3E3A6}').upper())
 
     def test_no_pinta_las_paletas_ni_el_contenido_de_la_web(self):
         tinte = Tinte(PRINCIPAL, ACENTO)
-        hoja = ('.o_calendar_renderer .o_calendar_color_45{background: #262626}'
-                '.o_kanban_record.o_kanban_color_3::after{background-color: #D4D4D4}'
-                '.o_cc1 a:not(.btn){color: #262626}'
-                ':root{--o-color-1: #262626; --o-cc1-link: #262626; --dc-azul-600: #262626}')
+        hoja = ('.o_calendar_renderer .o_calendar_color_45{background: #0F1E3D}'
+                '.o_kanban_record.o_kanban_color_3::after{background-color: #F3E3A6}'
+                '.o_cc1 a:not(.btn){color: #0F1E3D}'
+                ':root{--o-color-1: #0F1E3D; --o-cc1-link: #0F1E3D; --dc-azul-600: #0F1E3D}')
         pintada = tinte.css(hoja)
-        self.assertIn('.o_calendar_color_45{background: #262626}', pintada)
-        self.assertIn('.o_kanban_color_3::after{background-color: #D4D4D4}', pintada)
-        self.assertIn('.o_cc1 a:not(.btn){color: #262626}', pintada)
-        self.assertIn(':root{--o-color-1: #262626; --o-cc1-link: #262626; --dc-azul-600: #173A2B}', pintada)
+        self.assertIn('.o_calendar_color_45{background: #0F1E3D}', pintada)
+        self.assertIn('.o_kanban_color_3::after{background-color: #F3E3A6}', pintada)
+        self.assertIn('.o_cc1 a:not(.btn){color: #0F1E3D}', pintada)
+        self.assertIn(':root{--o-color-1: #0F1E3D; --o-cc1-link: #0F1E3D; --dc-azul-600: #173A2B}', pintada)
 
     def test_los_iconos_svg_de_las_apps(self):
-        svg = '<svg><rect fill="#262626"/><path stroke="#FAFAFA"/><circle fill="#D4D4D4"/></svg>'
+        svg = '<svg><rect fill="#0F1E3D"/><path stroke="#FFFFFF"/><circle fill="#F3E3A6"/></svg>'
         self.assertEqual(Tinte(PRINCIPAL, ACENTO).svg(svg),
-                         '<svg><rect fill="#173A2B"/><path stroke="#FAFAFA"/><circle fill="#F2C14E"/></svg>')
+                         '<svg><rect fill="#173A2B"/><path stroke="#FFFFFF"/><circle fill="#F2C14E"/></svg>')
 
 
 # --- La empresa: guardar, validar, permisos ----------------------------------------------------------------------
@@ -290,7 +299,7 @@ class TestMarcaDeLaEmpresa(TransactionCase):
 
     def test_guardar_normaliza_y_cambia_la_version_solo_si_cambia_algo(self):
         empresa = self.empresa.with_user(self.admin)
-        empresa.write({'dcasa_panel_color_principal': '173a2b', 'dcasa_panel_color_acento': '#f2c14e'})
+        empresa.write({'dcasa_panel_color_principal': '173a2b', 'dcasa_panel_color_acento': '#F2C14E'})
         self.assertEqual(empresa.dcasa_panel_color_principal, PRINCIPAL)
         self.assertEqual(empresa.dcasa_panel_color_acento, ACENTO)
         version = empresa.dcasa_panel_version
@@ -311,7 +320,7 @@ class TestMarcaDeLaEmpresa(TransactionCase):
     def test_un_color_mal_escrito_o_que_no_se_lee_no_se_guarda(self):
         self.rechazado({'dcasa_panel_color_principal': 'azul'}, 'no es un color')
         self.rechazado({'dcasa_panel_color_principal': ACENTO}, r'muy claro.*Prueba con #')
-        self.rechazado({'dcasa_panel_color_acento': '#595959'}, 'acento .* no se lee')   # el naranja de letra
+        self.rechazado({'dcasa_panel_color_acento': '#8A6D12'}, 'acento .* no se lee')   # el naranja de letra
         self.assertEqual(self.empresa.dcasa_panel_color_principal, C.FABRICA_PRINCIPAL)
 
     def test_el_logo_tiene_que_ser_una_imagen_que_se_pueda_achicar(self):
@@ -382,13 +391,13 @@ class TestMarcaDeLaEmpresa(TransactionCase):
                     if (m.get('webIconData') or '').startswith('data:image/svg+xml;base64,')}
         antes = iconos(self.admin)
         ventas = antes.get('sale.sale_menu_root')
-        self.assertIn(NAVY, ventas, 'de fábrica, el cuadro navy con el punto naranja')
-        self.assertIn(NARANJA, ventas)
+        self.assertIn(NAVY.lower(), ventas.lower(), 'de fábrica, el cuadro navy con el punto naranja')
+        self.assertIn(NARANJA.lower(), ventas.lower())
         self.empresa.write({'dcasa_panel_color_principal': PRINCIPAL, 'dcasa_panel_color_acento': ACENTO})
         despues = iconos(self.admin)
-        self.assertNotIn(NAVY, despues['sale.sale_menu_root'])
-        self.assertIn(PRINCIPAL, despues['sale.sale_menu_root'])
-        self.assertIn(ACENTO, despues['sale.sale_menu_root'])
+        self.assertNotIn(NAVY.lower(), despues['sale.sale_menu_root'].lower())
+        self.assertIn(PRINCIPAL.lower(), despues['sale.sale_menu_root'].lower())
+        self.assertIn(ACENTO.lower(), despues['sale.sale_menu_root'].lower())
         self.assertEqual(despues['sale.sale_menu_root'], Tinte(PRINCIPAL, ACENTO).svg(ventas))
 
 
@@ -490,6 +499,50 @@ class TestMigracionDeLaFabrica(TransactionCase):
         self.assertEqual((empresa.dcasa_panel_color_principal, empresa.dcasa_panel_color_acento), (NAVY, NARANJA))
 
 
+@tagged('post_install', '-at_install')
+class TestMigracionDeLosGrises(TransactionCase):
+    """Una base con la fábrica provisional de grises (``#262626`` y ``#D4D4D4``) pasa a MidaPTY al actualizar
+    (migración 19.0.1.5.0); un color que la empresa sí eligió se queda."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        ruta = file_path('dcasa_interfaz/migrations/19.0.1.5.0/post-migrate.py')
+        especificacion = importlib.util.spec_from_file_location('dcasa_interfaz_migracion_grises', ruta)
+        cls.migracion = importlib.util.module_from_spec(especificacion)
+        especificacion.loader.exec_module(cls.migracion)
+
+    def guardado(self, empresa, principal, acento):
+        self.env.cr.execute('UPDATE res_company SET dcasa_panel_color_principal = %s, dcasa_panel_color_acento = %s, '
+                            'dcasa_panel_version = NULL WHERE id = %s', (principal, acento, empresa.id))
+        empresa.invalidate_recordset()
+
+    def migrar(self):
+        self.migracion.migrate(self.env.cr, '19.0.1.4.0')
+        self.env.invalidate_all()
+
+    def test_los_grises_de_antes_pasan_a_midapty(self):
+        empresa = self.env.company
+        self.guardado(empresa, '#262626', '#D4D4D4')
+        self.assertFalse(empresa._dcasa_panel_tinte().de_fabrica, 'antes: el panel se pintaría de gris')
+        self.migrar()
+        self.assertEqual((empresa.dcasa_panel_color_principal, empresa.dcasa_panel_color_acento), (NAVY, NARANJA))
+        self.assertTrue(empresa._dcasa_panel_tinte().de_fabrica)
+        self.assertTrue(empresa.dcasa_panel_version, 'los navegadores piden lo nuevo')
+        version = empresa.dcasa_panel_version
+        self.migrar()
+        self.assertEqual(empresa.dcasa_panel_version, version, 'se puede repetir sin cambiar nada')
+
+    def test_lo_que_la_empresa_eligio_se_queda(self):
+        empresa = self.env.company
+        self.guardado(empresa, PRINCIPAL, '#D4D4D4')
+        self.migrar()
+        self.assertEqual((empresa.dcasa_panel_color_principal, empresa.dcasa_panel_color_acento), (PRINCIPAL, NARANJA))
+        self.guardado(empresa, PRINCIPAL, ACENTO)
+        self.migrar()
+        self.assertEqual((empresa.dcasa_panel_color_principal, empresa.dcasa_panel_color_acento), (PRINCIPAL, ACENTO))
+
+
 # --- La página del panel, sus hojas e íconos ------------------------------------------------------------------------
 
 @tagged('post_install', '-at_install')
@@ -547,10 +600,10 @@ class TestMarcaEnLaPagina(HttpCase):
         self.assertRegex(pintada, rf'--dc-naranja: {ACENTO}')
         # El navy y el naranja de fábrica solo quedan en lo que no es la marca: las paletas, los colores de la web y la
         # letra sobre el salvia (--dc-en-salvia, que no gira: el salvia tampoco).
-        self.assertIn('--dc-en-salvia: #262626', pintada)
+        self.assertIn('--dc-en-salvia: #0f1e3d', pintada.lower())
         for selector, declaraciones in re.findall(r'([^{}]*)\{([^{}]*)\}', pintada):
             cuerpo = modulo_tinte._PROTEGIDAS.sub('', declaraciones)
-            if re.search(r'#262626|#D4D4D4', cuerpo, re.I):
+            if re.search(r'#0F1E3D|#F3E3A6', cuerpo, re.I):
                 with self.subTest(regla=selector[-80:]):
                     self.assertRegex(selector, modulo_tinte._INTOCABLES.pattern)
         # Con los colores de antes, la página vuelve a la hoja de Odoo.
@@ -560,7 +613,7 @@ class TestMarcaEnLaPagina(HttpCase):
     def test_la_hoja_pintada_se_lee_como_la_de_fabrica_en_claro_y_en_oscuro(self):
         """La red de pares ilegibles del modo oscuro, sobre las dos hojas pintadas: ninguna regla propia nueva."""
         # Un principal más claro que el navy (el que más aprieta) y un acento muy claro que lleva su letra encima.
-        self.poner(dcasa_panel_color_principal='#595959', dcasa_panel_color_acento='#FFF0D0')
+        self.poner(dcasa_panel_color_principal='#8A6D12', dcasa_panel_color_acento='#FFF4DE')
         for cookies, archivo in ((None, 'web.assets_web.min.css'), ({'color_scheme': 'dark'},
                                                                      'web.assets_web_dark.min.css')):
             with self.subTest(hoja=archivo):

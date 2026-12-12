@@ -11,9 +11,9 @@ from odoo.tools.safe_eval import safe_eval
 from .test_inicio_por_rol import ESPERAR_JS, VentasCommon, VentasMixin
 
 # Un color por familia, con la paleta de Tommalo (2026-11-19,
-# docs/MARCA_TOMMALO.md): el navy de la marca, el verde salvia fuerte y el naranja fuerte (los tres llevan el trazo
+# docs/MARCA_MIDAPTY.md): el navy de la marca, el verde salvia fuerte y el naranja fuerte (los tres llevan el trazo
 # crema encima a más de 4.5 a 1). El naranja de relleno solo va de punto: nunca es el fondo del cuadro.
-FAMILIAS = {'navy': '#262626', 'salvia': '#53735C', 'naranja': '#595959'}
+FAMILIAS = {'navy': '#0F1E3D', 'salvia': '#53735C', 'naranja': '#8A6D12'}
 ICONOS = {
     'dcasa_interfaz/static/src/img/iconos/ventas.svg': 'navy',
     'dcasa_interfaz/static/src/img/iconos/crm.svg': 'navy',
@@ -173,9 +173,9 @@ class TestEstadisticas(VentasCommon):
                 self.assertEqual(fondo, FAMILIAS[familia], 'el fondo es el color de la familia')
                 with open(file_path(ruta), encoding='utf-8') as archivo:
                     dibujo = archivo.read().upper()
-                for de_dcasa in ('#1340B1', '#FED00F', '#FFFFFF'):
-                    self.assertNotIn(de_dcasa, dibujo, 'nada del azul ni del amarillo de D\'CASA; el trazo, en crema')
-                self.assertIn('#FAFAFA', dibujo, 'el trazo en crema')
+                for de_dcasa in ('#1340B1', '#FED00F'):
+                    self.assertNotIn(de_dcasa, dibujo, 'nada del azul ni del amarillo de D\'CASA')
+                self.assertIn('#FFFFFF', dibujo, 'el trazo en blanco')
 
     def test_actualizar_vuelve_a_leer_el_archivo_del_icono(self):
         """Odoo solo guarda la imagen al escribir ``web_icon``: un ícono recoloreado seguiría igual sin este paso."""

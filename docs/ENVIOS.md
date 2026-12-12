@@ -234,7 +234,7 @@ Gerencia lo enciende (Envíos › Tarifa › «Permitir "Usar mi ubicación"»).
   «Agregar este lugar», ni ids. En la página no aparece la palabra «km». (Ojo: la ruta de «Ver en Google Maps» lleva
   las coordenadas del lugar y Google Maps muestra los km por carretera; ver «Lo que no se puede impedir» abajo.)
 - Una página sola (sin el sitio ni el panel), para el celular, con la marca de Tommalo (crema, letra navy, el naranja
-  de relleno con letra navy, Montserrat, plana; `docs/MARCA_TOMMALO.md`). **Baja con scroll** (el documento entero, sin `overflow: hidden`): probado con el dedo y la
+  de relleno con letra navy, Montserrat, plana; `docs/MARCA_MIDAPTY.md`). **Baja con scroll** (el documento entero, sin `overflow: hidden`): probado con el dedo y la
   rueda de verdad.
 
 ### Encenderlo, copiarlo y cambiarlo (Gerencia)

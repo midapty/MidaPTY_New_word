@@ -81,9 +81,9 @@ class TestMiCuentaMovil(MiCuentaComun, ChromeMovilCase):
         self._sin_desborde('/mi-cuenta', medida)
         self.assertIsNone(medida['nav'], 'Sin sesión no hay barra de secciones')
         self.assertEqual(medida['camposChicos'], [], 'Campos de menos de 16 px: el iPhone acerca la pantalla')
-        # La marca Tommalo: el fondo crema y «Entrar» en el de acento con letra oscuro (5.56), en Montserrat.
-        self.assertEqual(medida['marca']['fondo'], 'rgb(250, 250, 250)')
-        self.assertEqual(medida['marca']['principal'], ['rgb(212, 212, 212)', 'rgb(38, 38, 38)', 'Montserrat'])
+        # La marca Tommalo: el fondo crema y «Entrar» en el de acento con letra oscuro (5.56), en Poppins.
+        self.assertEqual(medida['marca']['fondo'], 'rgb(255, 255, 255)')
+        self.assertEqual(medida['marca']['principal'], ['rgb(243, 227, 166)', 'rgb(15, 30, 61)', 'Poppins'])
 
     def test_cada_pantalla_cabe_y_la_barra_va_abajo(self):
         self.sesion_extra = {'id': self.socia.id, 'huella': self.socia._dcasa_huella_pin(self.socia)}
@@ -99,4 +99,4 @@ class TestMiCuentaMovil(MiCuentaComun, ChromeMovilCase):
                     self.assertGreaterEqual(min(alto, ancho), 48, f'{ruta}: «{texto}» mide {ancho}x{alto}')
                 self.assertEqual(medida['flotante'], 'none', f'{ruta}: el WhatsApp flotante taparía la barra')
                 # La sección abierta, en la píldora suave con letra oscuro (6.96), nunca el azul de D'CASA.
-                self.assertEqual(medida['marca']['abierta'][:2], ['rgb(189, 189, 189)', 'rgb(38, 38, 38)'], ruta)
+                self.assertEqual(medida['marca']['abierta'][:2], ['rgb(201, 162, 39)', 'rgb(15, 30, 61)'], ruta)

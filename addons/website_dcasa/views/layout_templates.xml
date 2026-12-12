@@ -27,11 +27,11 @@
     </template>
 
     <!-- Fuente autoalojada (static/src/scss/fuentes.scss): fuera el preconnect a fonts.gstatic.com y precarga de
-         Montserrat, la única letra del sitio (pinta el titular del hero, lo primero que se ve). PENDIENTE: la tipografía de
-         Tommalo. -->
+         Poppins, la única letra del sitio (Bold pinta el titular del hero, lo primero que se ve). -->
     <template id="layout_fuentes_locales" inherit_id="website.layout" name="Tommalo: fuentes locales">
         <xpath expr="//link[@rel='preconnect'][@href='https://fonts.gstatic.com/']" position="replace">
-            <link rel="preload" href="/website_dcasa/static/src/fonts/montserrat-latin-var.woff2" as="font" type="font/woff2" crossorigin=""/>
+            <link rel="preload" href="/website_dcasa/static/src/fonts/Poppins-Bold-latin.woff2" as="font" type="font/woff2" crossorigin=""/>
+            <link rel="preload" href="/website_dcasa/static/src/fonts/Poppins-Regular-latin.woff2" as="font" type="font/woff2" crossorigin=""/>
         </xpath>
         <!-- Ronda 6: fuera la precarga de FontAwesome que pone Odoo (76 KB). En 4G lenta compartía
              la red con el CSS que bloquea el primer pintado y retrasaba la foto principal; los
@@ -147,16 +147,18 @@
         </xpath>
     </template>
 
-    <!-- La marca de la pastilla: solo el nombre «Tommalo» escrito (PENDIENTE: logo de Tommalo; no se inventa uno). En el
-         editor sigue el campo del logo de Odoo, para que se pueda cambiar desde ahí. El nombre no se traduce ni se parte
-         en dos líneas (translate="no" y nowrap en el CSS). -->
-    <template id="logo_webp_dcasa" inherit_id="website.option_header_brand_logo" name="Tommalo: logo en WebP">
+    <!-- La marca de la pastilla: el LOGO en imagen (monograma «M» con destello + «Mida» + «PTY», SVG con las letras ya
+         en trazos: se ve igual sin la fuente), no el nombre escrito. El «alt» sale del nombre del sitio
+         (website.name), nunca fijo en la plantilla. Ancho y alto reservan el lugar (sin saltos al cargar). En el editor
+         sigue el campo del logo de Odoo, para que se pueda cambiar desde ahí. -->
+    <template id="logo_webp_dcasa" inherit_id="website.option_header_brand_logo" name="Tommalo: logo en imagen">
         <xpath expr="//span[@t-field='website.logo']" position="attributes">
             <attribute name="t-if">editable</attribute>
             <attribute name="t-att-aria-label">website.name</attribute>
         </xpath>
         <xpath expr="//span[@t-field='website.logo']" position="after">
-            <span t-else="" class="o_dcasa_marca" translate="no" t-out="website.name"/>
+            <img t-else="" class="o_dcasa_marca o_dcasa_logo_img" src="/website_dcasa/static/src/img/logo-principal.svg"
+                 width="178" height="40" t-att-alt="website.name" decoding="async"/>
         </xpath>
     </template>
 

@@ -5,12 +5,12 @@ import json
 from odoo import http
 from odoo.http import content_disposition, request
 
-# Marca Tommalo (docs/MARCA_TOMMALO.md): el título en navy y la cabecera de la tabla en el relleno verde con la
+# Marca Tommalo (docs/MARCA_MIDAPTY.md): el título en navy y la cabecera de la tabla en el relleno verde con la
 # letra navy (6.96); lo secundario en navy al 70 % ya mezclado con el blanco (5.12). La letra, la que Excel tenga:
-# Montserrat no viaja dentro del archivo.
-TINTA = '#262626'
-TINTA_SUAVE = '#5C5C5C'
-SALVIA = '#BDBDBD'
+# Poppins no viaja dentro del archivo.
+TINTA = '#0F1E3D'
+TINTA_SUAVE = '#576277'
+SALVIA = '#C9A227'
 
 
 # Reportes que se miden «a una fecha» (saldo al corte) y no «de un periodo».

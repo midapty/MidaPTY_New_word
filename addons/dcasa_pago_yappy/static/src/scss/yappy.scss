@@ -1,7 +1,7 @@
 // Yappy directo: el número de Yappy, el botón de Yappy y los mensajes dentro de la fila «Yappy» del pago (2026-11-20).
 // Se ve como el pago rediseñado (website_dcasa/static/src/scss/pago.scss), con la marca de Tommalo
-// (docs/MARCA_TOMMALO.md): sistema plano (bordes de 1 px, ninguna sombra ni degradado), letra oscuro, enlaces de acción en
-// `accent-strong`, Montserrat para todo, campos de 14 px con borde `control` y botones en pastilla; campo de 48 px y botón
+// (docs/MARCA_MIDAPTY.md): sistema plano (bordes de 1 px, ninguna sombra ni degradado), letra oscuro, enlaces de acción en
+// `accent-strong`, Poppins para todo, campos de 14 px con borde `control` y botones en pastilla; campo de 48 px y botón
 // de 52 px. El de acento no se usa aquí (es solo relleno del botón principal). Contraste ≥ 4.5:1 en todo texto.
 //
 // El botón de Yappy lo dibuja su propio paquete. Se usa su tema `dark` (el ÚNICO de los seis que cumple AA con margen:
@@ -9,18 +9,18 @@
 // nombres de clases del paquete de Yappy: si algún día las renombran, simplemente no se aplican y el botón sigue siendo el
 // de Yappy, usable.
 
-// Los valores son los de la marca (MARCA_TOMMALO.md y pago.scss), escritos aquí porque este módulo va aparte.
-$yappy-tinta: #262626;          // fg (oscuro): la letra y el aro de foco
-$yappy-gris: #5C5C5C;           // muted (oscuro al 70 %) ya mezclado sobre el claro
-$yappy-borde: #E0E0E0;          // line: los filos que separan
-$yappy-borde-campo: #8A8A8A;    // control: el borde del campo y de los botones de contorno (3.07 a 3.53)
+// Los valores son los de la marca (MARCA_MIDAPTY.md y pago.scss), escritos aquí porque este módulo va aparte.
+$yappy-tinta: #0f1e3d;          // fg (oscuro): la letra y el aro de foco
+$yappy-gris: #576277;           // muted (oscuro al 70 %) ya mezclado sobre el claro
+$yappy-borde: #E2E4E8;          // line: los filos que separan
+$yappy-borde-campo: #7B8394;    // control: el borde del campo y de los botones de contorno (3.07 a 3.53)
 $yappy-campo: #FFFFFF;          // el campo, blanco con borde `control`
-$yappy-crema: #FAFAFA;          // bg
+$yappy-crema: #FFFFFF;          // bg
 $yappy-superficie: #FFFFFF;     // surface
-$yappy-salvia-claro: #EDEDED;   // el suave al 15 % sobre el claro: el aviso informativo (oscuro 11.3)
-$yappy-salvia-filo: #8C8C8C;    // suave-edge: su borde (3.22)
+$yappy-salvia-claro: #FCF8E9;   // el suave al 15 % sobre el claro: el aviso informativo (oscuro 11.3)
+$yappy-salvia-filo: #A8841C;    // suave-edge: su borde (3.22)
 $yappy-error: #B42318;
-$yappy-letra: 'Montserrat', sans-serif;
+$yappy-letra: 'Poppins', sans-serif;
 $yappy-radio: 14px;
 $yappy-pastilla: 999px;
 // El gris del botón `dark` de Yappy (#444c5e en reposo) con el ratón encima y al pulsar; contraste del texto blanco 6.48 y 5.41.

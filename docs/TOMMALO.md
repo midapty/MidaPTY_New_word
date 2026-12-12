@@ -23,7 +23,7 @@ datos de ese negocio (REPLICAR.md §8). Detalle de lo revisado: [superpowers/spe
   Sin dominio (`"routes": []`) y subdominio `workers.dev` como `SUBDOMINIO-PENDIENTE`. Nada de cuentas ni dominios ajenos.
 - Catálogo vacío: la instalación no carga productos. Categorías: Belleza, Hogar, Salud y Otros (las del proveedor).
 - Sin páginas de marketing de otros negocios (beneficios, historia, tips, preguntas frecuentes, testimonios).
-- Marca provisional neutra: [MARCA_TOMMALO.md](MARCA_TOMMALO.md).
+- Marca provisional neutra: [MARCA_MIDAPTY.md](MARCA_MIDAPTY.md).
 - Prefijo técnico `dcasa_` conservado (REPLICAR.md §4.2).
 
 ## Decisiones

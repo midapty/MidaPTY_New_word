@@ -172,14 +172,14 @@ class TestDocumentoRuta(DocumentosDePrueba, HttpCase):
             self.assertNoRevelaNada(respuesta)
 
     def test_el_aviso_lleva_la_marca_de_tommalo(self):
-        """La página del aviso: crema y navy, Montserrat (la del sistema, en woff2: es un navegador, no wkhtmltopdf), el
+        """La página del aviso: crema y navy, Poppins (la del sistema, en woff2: es un navegador, no wkhtmltopdf), el
         titular como frase y el botón en pastilla naranja con la letra navy; nada de Tommalo."""
         self.authenticate('qr_equipo', 'qr_equipo')
         pagina = self.ir('FAC', 'INV/2099/99999').text
         marca.sin_rastro_de_dcasa(self, pagina, 'aviso del QR')
         self.assertEqual(marca.letra_de_relleno(pagina), [])
         plano = pagina.lower().replace(' ', '')
-        self.assertIn('/dcasa_base/static/src/fonts/montserrat-latin-var.woff2', plano)
+        self.assertIn('/dcasa_base/static/src/fonts/poppins-regular-latin.woff2', plano)
         self.assertIn(f'background:#{marca.CREMA};color:#{marca.NAVY}', plano)
         self.assertIn(f'border-radius:999px;background:#{marca.NARANJA};color:#{marca.NAVY}', plano)
         self.assertNotIn('text-transform', plano, 'el titular, como frase')

@@ -65,7 +65,7 @@
 }
 
 // Barras de la semana: salvia apagado, y la de hoy en el naranja (como en claro).
-.o_dcasa_grafico_relleno { background: #8C8C8C; }
+.o_dcasa_grafico_relleno { background: #C9A227; }
 .o_dcasa_grafico_barra:hover .o_dcasa_grafico_relleno { background: var(--dc-salvia); }
 
 .o_dcasa_rango .o_dcasa_error,
@@ -111,7 +111,7 @@
     .o_dcasa_pd_monto, .o_dcasa_pd_cuantas, .o_dcasa_pd_numero small { color: var(--dc-en-relleno); }
 }
 .o_dcasa_pd_barra { background: var(--dc-cabeza); }
-.o_dcasa_es_barra_relleno { background: #8C8C8C; }
+.o_dcasa_es_barra_relleno { background: #C9A227; }
 .o_dcasa_es_barra.o_hoy .o_dcasa_es_barra_relleno { background: var(--dc-naranja); }
 
 .o_dcasa_cf_ficha.o_dcasa_cf_total {

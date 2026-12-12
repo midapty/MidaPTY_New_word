@@ -7,7 +7,7 @@ Juan (`juan/`, rama aparte; su parte está en [JUAN.md](JUAN.md) › Brian de la
 ## En palabras sencillas
 
 - En la tienda web, en vez de la burbuja verde de WhatsApp, sale **la burbuja del chat**: con la marca Tommalo
-  (2026-11-19, [MARCA_TOMMALO.md](MARCA_TOMMALO.md)), la de su web: un círculo naranja con el globo de chat en
+  (2026-11-19, [MARCA_MIDAPTY.md](MARCA_MIDAPTY.md)), la de su web: un círculo naranja con el globo de chat en
   navy, quieto. El robot de D'CASA y sus poses se fueron con su marca. Los botones «Escríbenos por WhatsApp» de la
   página se quedan.
 - Al tocarla se abre el chat: Brian saluda una sola vez («Hola, soy Brian. ¿Qué buscas hoy?»), busca muebles y los

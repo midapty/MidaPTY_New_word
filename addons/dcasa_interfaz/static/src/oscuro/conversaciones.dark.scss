@@ -5,7 +5,7 @@
 
 // El panel oscurece su gris de apoyo para el modo claro; de noche lo aclara.
 .o_dcj,
-.o_dcj_p { --dc-tinta-3: #A7A9A5; }
+.o_dcj_p { --dc-tinta-3: #A3A9B8; }
 
 // --- Rellenos azules con texto blanco -------------------------------------------------------------------------------------
 .o_dcj .o_dcj_estado.o_dcj_estado_humano,
@@ -122,7 +122,7 @@
 
 .o_dcj_p_medidor .o_dcj_p_relleno_riesgo { background: #D9892B; }
 .o_dcj_p_medidor .o_dcj_p_relleno_alcanzado { background: #E05A52; }
-.o_dcj_p_columnas .o_dcj_p_columna .o_dcj_p_etiqueta_columna { background: #121212; }
+.o_dcj_p_columnas .o_dcj_p_columna .o_dcj_p_etiqueta_columna { background: #0E1118; }
 
 // Soltar archivos encima del chat y el velo de las hojas.
 .o_dcj .o_dcj_soltar { background: rgba(15, 22, 28, .94); }
@@ -138,4 +138,4 @@
     border-color: var(--dc-relleno);
     color: var(--dc-en-relleno);
 }
-.o_dcj_r_area .o_dcj_r_globo { background: #111315; color: var(--dc-tinta); }
+.o_dcj_r_area .o_dcj_r_globo { background: #0A0D12; color: var(--dc-tinta); }

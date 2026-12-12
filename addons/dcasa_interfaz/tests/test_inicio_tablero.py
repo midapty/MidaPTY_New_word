@@ -89,8 +89,8 @@ COMUN_JS = ESPERAR_JS + r"""
             // Todos del mismo color (pedido del jefe, 2026-10-16): el botón principal de Tommalo, naranja con letra
             // navy; «¿Qué necesito hacer?» va de contorno.
             if (!boton.classList.contains('o_dcasa_inicio_guia')) {
-                igual(getComputedStyle(boton).backgroundColor, 'rgb(212, 212, 212)', `${que}: «${nombre}», naranja`);
-                igual(getComputedStyle(boton).color, 'rgb(38, 38, 38)', `${que}: «${nombre}», con letra navy`);
+                igual(getComputedStyle(boton).backgroundColor, 'rgb(243, 227, 166)', `${que}: «${nombre}», naranja`);
+                igual(getComputedStyle(boton).color, 'rgb(15, 30, 61)', `${que}: «${nombre}», con letra navy`);
             }
             (filas[Math.round(c.top)] ||= []).push(boton);
             if (window.innerWidth < 576 && Math.round(c.height) < 44) {
@@ -237,8 +237,8 @@ class TestInicioTableroEnElNavegador(VentasMixin, HttpCase):
             primero.appendChild(numero);
             const cajaNumero = numero.getBoundingClientRect();
             const cajaAcceso = primero.getBoundingClientRect();
-            igual(getComputedStyle(numero).backgroundColor, 'rgb(212, 212, 212)', 'el número, en el naranja');
-            igual(getComputedStyle(numero).color, 'rgb(38, 38, 38)', 'con letra navy');
+            igual(getComputedStyle(numero).backgroundColor, 'rgb(243, 227, 166)', 'el número, en el naranja');
+            igual(getComputedStyle(numero).color, 'rgb(15, 30, 61)', 'con letra navy');
             igual(getComputedStyle(primero).backgroundColor, 'rgb(255, 255, 255)', 'sobre la superficie del acceso');
             if (getComputedStyle(numero).position !== 'absolute' || cajaNumero.right > cajaAcceso.right
                     || cajaNumero.top < cajaAcceso.top || cajaAcceso.right - cajaNumero.right > 12
@@ -324,7 +324,7 @@ class TestInicioTableroEnElNavegador(VentasMixin, HttpCase):
             }
             if (!apilados) { return console.log('test successful'); }
             // Números en navy sobre la superficie crema: el naranja es relleno, nunca letra.
-            igual(getComputedStyle(en('.o_dcasa_salto strong')).color, 'rgb(38, 38, 38)', 'el número, en navy');
+            igual(getComputedStyle(en('.o_dcasa_salto strong')).color, 'rgb(15, 30, 61)', 'el número, en navy');
             igual(getComputedStyle(saltos).backgroundColor, 'rgb(255, 255, 255)', 'sobre la superficie');
             sinScrollDeCostado('con los contadores');
             // Al tocarlo, la pantalla baja hasta su panel.
@@ -393,7 +393,7 @@ class TestInicioTableroEnElNavegador(VentasMixin, HttpCase):
             if (hace.getBoundingClientRect().top < monto.bottom - 2) {
                 throw new Error('lo demás va debajo del monto');
             }
-            igual(getComputedStyle(hace).color, 'rgb(92, 92, 92)', 'lo demás, en el gris de apoyo');
+            igual(getComputedStyle(hace).color, 'rgb(87, 98, 119)', 'lo demás, en el gris de apoyo');
             // Entregas: «Lista» en verde salvia fuerte y «Falta mercancía» en ámbar oscuro (se leen sobre el crema).
             const colores = { o_dcasa_estado_lista: 'rgb(83, 115, 92)', o_dcasa_estado_falta: 'rgb(133, 87, 0)' };
             const estados = todos('.o_dcasa_lista_entregas .o_dcasa_estado');
@@ -407,7 +407,7 @@ class TestInicioTableroEnElNavegador(VentasMixin, HttpCase):
             // Los bloques de abajo: siete barras (la de hoy, resaltada) y las barras finas de proporción.
             igual(todos('.o_dcasa_semana .o_dcasa_grafico_barra').length, 7, 'las barras de la semana');
             igual(getComputedStyle(en('.o_dcasa_grafico_hoy .o_dcasa_grafico_relleno')).backgroundColor,
-                  'rgb(212, 212, 212)', 'la barra de hoy, en el naranja de la marca');
+                  'rgb(243, 227, 166)', 'la barra de hoy, en el naranja de la marca');
             if (parseFloat(getComputedStyle(en('.o_dcasa_grafico_relleno')).borderTopLeftRadius) < 4) {
                 throw new Error('las barras van redondeadas');
             }

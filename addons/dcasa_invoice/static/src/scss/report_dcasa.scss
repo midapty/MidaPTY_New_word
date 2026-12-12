@@ -1,46 +1,45 @@
-// Formato de documentos con la marca Tommalo (docs/MARCA_TOMMALO.md, «Documentos y correos»).
+// Formato de documentos con la marca Tommalo (docs/MARCA_MIDAPTY.md, «Documentos y correos»).
 // * El texto va en navy; lo secundario, en navy al 70 % (muted, ya mezclado con el blanco del papel: 5.12).
 // * El naranja y el verde son RELLENO y FILETE (rayas, bandas, el total, las píldoras): nunca letra. Lo que va encima
 //   de un relleno se escribe en navy (5.56 sobre naranja, 6.96 sobre verde).
 // * El papel es blanco (se imprime); el crema y la superficie se usan en bloques suaves, no de fondo de la hoja.
-// * Montserrat en todo, sin caja alta en los títulos. Plano: sin degradados ni sombras.
+// * Poppins en todo, sin caja alta en los títulos. Plano: sin degradados ni sombras.
 // * Nada del azul ni del amarillo de Tommalo.
-$dcasa-tinta: #262626;          // fg
-$dcasa-navy: $dcasa-tinta;          // texto principal (D'Casa lo llama «navy»; aquí es el color de tinta de la marca)
-$dcasa-tinta-suave: #5C5C5C;    // muted sobre blanco (rgba(38, 38, 38, .7) ya mezclado): 5.12
-$dcasa-linea: #E4E6E9;          // line sobre blanco (rgba(38, 38, 38, .12))
-$dcasa-control: #828E99;        // control sobre blanco (rgba(38, 38, 38, .55)): 3.34, lo que se llena a mano
-$dcasa-crema: #FAFAFA;          // bg
+$dcasa-tinta: #0f1e3d;          // fg
+$dcasa-tinta-suave: #576277;    // muted sobre blanco (rgba(15, 30, 61, .7) ya mezclado): 5.12
+$dcasa-linea: #E4E6E9;          // line sobre blanco (rgba(15, 30, 61, .12))
+$dcasa-control: #828E99;        // control sobre blanco (rgba(15, 30, 61, .55)): 3.34, lo que se llena a mano
+$dcasa-crema: #FFFFFF;          // bg
 $dcasa-superficie: #FFFFFF;     // surface
-$dcasa-naranja: #D4D4D4;        // accent: relleno y filete
-$dcasa-naranja-filo: #8A8A8A;   // accent-edge: borde naranja que tiene que verse (3.46 sobre blanco)
-$dcasa-salvia: #BDBDBD;         // sage: relleno y filete
-$dcasa-salvia-filo: #8C8C8C;    // sage-edge: borde verde que tiene que verse (3.47 sobre blanco)
+$dcasa-naranja: #F3E3A6;        // accent: relleno y filete
+$dcasa-naranja-filo: #A8841C;   // accent-edge: borde naranja que tiene que verse (3.46 sobre blanco)
+$dcasa-salvia: #C9A227;         // sage: relleno y filete
+$dcasa-salvia-filo: #A8841C;    // sage-edge: borde verde que tiene que verse (3.47 sobre blanco)
 
-// Montserrat alojada en dcasa_base, en TTF fijos (wkhtmltopdf no lee woff2 ni fuentes variables y no sale a internet).
-// QtWebKit elige entre normal (400) y negrita (700); 500 y 600 los usa el HTML del informe en el navegador.
+// Poppins alojada en dcasa_base, en TTF fijos (wkhtmltopdf no lee woff2 ni fuentes variables y no sale a internet).
+// QtWebKit elige entre normal (400) y negrita (700); 500 se dibuja con Regular y 600 con Bold (solo hay esos dos pesos).
 @font-face {
-    font-family: 'Tienda Sans';
+    font-family: 'Tienda Poppins';
     font-weight: 400;
-    src: url('/dcasa_base/static/src/fonts/Montserrat-Regular.ttf') format('truetype');
+    src: url('/dcasa_base/static/src/fonts/Poppins-Regular.ttf') format('truetype');
 }
 @font-face {
-    font-family: 'Tienda Sans';
+    font-family: 'Tienda Poppins';
     font-weight: 500;
-    src: url('/dcasa_base/static/src/fonts/Montserrat-Medium.ttf') format('truetype');
+    src: url('/dcasa_base/static/src/fonts/Poppins-Regular.ttf') format('truetype');
 }
 @font-face {
-    font-family: 'Tienda Sans';
+    font-family: 'Tienda Poppins';
     font-weight: 600;
-    src: url('/dcasa_base/static/src/fonts/Montserrat-SemiBold.ttf') format('truetype');
+    src: url('/dcasa_base/static/src/fonts/Poppins-Bold.ttf') format('truetype');
 }
 @font-face {
-    font-family: 'Tienda Sans';
+    font-family: 'Tienda Poppins';
     font-weight: 700;
-    src: url('/dcasa_base/static/src/fonts/Montserrat-Bold.ttf') format('truetype');
+    src: url('/dcasa_base/static/src/fonts/Poppins-Bold.ttf') format('truetype');
 }
 
-$dcasa-letra: 'Tienda Sans', 'Montserrat', Arial, Helvetica, sans-serif;
+$dcasa-letra: 'Tienda Poppins', 'Poppins', Arial, Helvetica, sans-serif;
 
 .o_dcasa_header.header,
 .o_report_layout_dcasa.article,
@@ -85,7 +84,7 @@ $dcasa-letra: 'Tienda Sans', 'Montserrat', Arial, Helvetica, sans-serif;
     color: $dcasa-tinta;
     font-size: 0.86rem;
 
-    // Titulares de la marca: Montserrat 700, como frase (nunca en caja alta).
+    // Titulares de la marca: Poppins 700, como frase (nunca en caja alta).
     .o_dcasa_title,
     h2 {
         color: $dcasa-tinta;
@@ -470,7 +469,7 @@ $dcasa-letra: 'Tienda Sans', 'Montserrat', Arial, Helvetica, sans-serif;
 // ---------------------------------------------------------------------------
 // Nota de entrega FÁCIL DE LEER (la que va a bodega; solo con el interruptor de la empresa encendido).
 // Para personas con dislexia, autismo, poca lectura u otro idioma: se ve más de lo que se lee.
-// * Letra sin adornos (Montserrat), grande, alineada a la izquierda, sin cursivas, sin subrayados, sin mayúsculas largas.
+// * Letra sin adornos (Poppins), grande, alineada a la izquierda, sin cursivas, sin subrayados, sin mayúsculas largas.
 // * Cada producto es una fila con sus cuatro cosas siempre en el mismo lugar: casilla, foto, nombre y cantidad.
 // * La cantidad es un número grande y una fila de dibujitos (uno por pieza); el color nunca es lo único que informa.
 // * Navy sobre blanco; el naranja y el verde de relleno, con la letra navy encima. Plano, sin sombras. Sin flex ni grid:
@@ -867,7 +866,7 @@ $dcasa-letra: 'Tienda Sans', 'Montserrat', Arial, Helvetica, sans-serif;
             line-height: 1.1;
             padding-top: 2.5mm;
         }
-        // Montserrat es más ancha que la letra de antes (un 7 % en negrita, medido con sus anchos): el nombre baja de
+        // Poppins es más ancha que la letra de antes (un 7 % en negrita, medido con sus anchos): el nombre baja de
         // .92rem a .86rem para que los diez productos sigan en los mismos renglones y quepan en una hoja.
         .o_df_nombre {
             font-size: .86rem;
@@ -944,7 +943,7 @@ $dcasa-letra: 'Tienda Sans', 'Montserrat', Arial, Helvetica, sans-serif;
 // ---------------------------------------------------------------------------
 .o_dcasa_resena_google {
     margin-top: 10px;
-    border-top: 1px solid $dcasa-navy;
+    border-top: 1px solid $dcasa-tinta;
     page-break-inside: avoid;
 
     td {
@@ -955,13 +954,13 @@ $dcasa-letra: 'Tienda Sans', 'Montserrat', Arial, Helvetica, sans-serif;
         width: 26mm;
     }
     .o_dcasa_resena_google_texto {
-        color: $dcasa-navy;
+        color: $dcasa-tinta;
         font-size: .8rem;
         line-height: 1.3;
 
         strong {
             display: block;
-            font-family: $dcasa-subtitulo;
+            font-family: $dcasa-letra;
             font-size: .9rem;
         }
     }

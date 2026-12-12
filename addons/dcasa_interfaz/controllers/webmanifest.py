@@ -1,9 +1,9 @@
-"""La app instalable del panel (celular, «Agregar a la pantalla de inicio») también es de Tommalo, no de Odoo.
+"""La app instalable del panel (celular, «Agregar a la pantalla de inicio») también es de la marca, no de Odoo.
 
 El ícono es estrictamente el logo (pedido de la dueña, 2026-10-22), hecho con ``scripts/iconos_de_la_marca.py``: solo
 el logo (transparente) para «any» y sobre blanco, dentro de la zona segura, para «maskable» (Android lo recorta en
-círculo o en gota). La pantalla de arranque y la barra del navegador van en el crema de la página del panel (la marca
-de Tommalo, docs/MARCA_TOMMALO.md: su propio panel también usa el crema), con cualquier color de la empresa.
+círculo o en gota). La pantalla de arranque y la barra del navegador van en el blanco de la página del panel (la marca
+de MidaPTY, docs/MARCA_MIDAPTY.md), con cualquier color de la empresa.
 
 Si la empresa subió su logo o su ícono (Ajustes › Marca del panel, ``models/marca.py``), el manifiesto lleva los
 suyos: los íconos se hacen de su imagen en los mismos tamaños (``controllers/marca.py``).
@@ -15,7 +15,7 @@ from odoo.http import request
 
 _logger = logging.getLogger(__name__)
 
-CREMA = '#FAFAFA'
+CREMA = '#FFFFFF'
 CARPETA = '/dcasa_base/static/img/icono'
 ICONOS = (
     ('192x192', f'{CARPETA}/logo-192.png', 'any'),

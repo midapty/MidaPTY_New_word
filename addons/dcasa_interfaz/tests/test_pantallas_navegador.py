@@ -123,7 +123,7 @@ class TestPorDiaEnElNavegador(PantallasMixin, HttpCase):
                 throw new Error('la vendedora está en «Por vendedora»');
             }
             const hoy = document.querySelector('.o_dcasa_es_barra.o_hoy .o_dcasa_es_barra_relleno');
-            igual(getComputedStyle(hoy).backgroundColor, 'rgb(212, 212, 212)', 'la barra de hoy, en el naranja');
+            igual(getComputedStyle(hoy).backgroundColor, 'rgb(243, 227, 166)', 'la barra de hoy, en el naranja');
             sinScrollDeCostado('estadísticas');
             document.querySelector('.o_dcasa_es_periodo_mes_pasado').click();
             await esperar(() => document.querySelectorAll('.o_dcasa_es_barra').length === __DIAS_MES_PASADO__

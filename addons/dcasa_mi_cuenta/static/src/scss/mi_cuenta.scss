@@ -1,27 +1,27 @@
-// Mi cuenta (/mi-cuenta) con la marca Tommalo (docs/MARCA_TOMMALO.md): fondo claro, tarjetas `surface` con filo
+// Mi cuenta (/mi-cuenta) con la marca Tommalo (docs/MARCA_MIDAPTY.md): fondo claro, tarjetas `surface` con filo
 // `line` y radio de 16 px, texto oscuro, botón principal en pastilla de acento con letra oscuro y el suave suave de relleno
 // (la placa de puntos, la sección abierta de la barra). El de acento y el suave son RELLENO: nunca texto ni borde; para
-// texto en de acento va `accent-strong` y para bordes e íconos `accent-edge`. Montserrat para todo (la @font-face la
+// texto en de acento va `accent-strong` y para bordes e íconos `accent-edge`. Poppins para todo (la @font-face la
 // declara website_dcasa). Móvil primero: letra de 17 px, botones de 48 px, campos de 16 px y nada se sale de lado.
 //
 // Los colores van escritos aquí mismo, sin variables de website_dcasa: esta pantalla se ve igual aunque cambie el tema.
 
-$mc-bg: #FAFAFA;
+$mc-bg: #FFFFFF;
 $mc-surface: #FFFFFF;
-$mc-fg: #262626;                    // 12.21 sobre bg · 11.47 sobre surface
-$mc-muted: rgba(38, 38, 38, .7);    // 4.95 sobre bg · 4.80 sobre surface
-$mc-line: rgba(38, 38, 38, .12);    // filos que separan
-$mc-control: rgba(38, 38, 38, .55); // borde de lo que se toca o se llena (3.26)
-$mc-accent: #D4D4D4;                // relleno: nunca texto ni borde
-$mc-accent-fg: #262626;             // lo que va encima del de acento (5.56)
-$mc-accent-strong: #595959;         // texto en de acento (4.90 · 4.60)
-$mc-accent-edge: #8A8A8A;           // bordes e íconos de acento (3.20 · 3.01)
-$mc-sage: #BDBDBD;                  // relleno suave: nunca texto ni borde
-$mc-sage-strong: #595959;           // texto suave (6.8 · 7.0)
+$mc-fg: #0f1e3d;                    // 12.21 sobre bg · 11.47 sobre surface
+$mc-muted: rgba(15, 30, 61, .7);    // 4.95 sobre bg · 4.80 sobre surface
+$mc-line: rgba(15, 30, 61, .12);    // filos que separan
+$mc-control: rgba(15, 30, 61, .55); // borde de lo que se toca o se llena (3.26)
+$mc-accent: #F3E3A6;                // relleno: nunca texto ni borde
+$mc-accent-fg: #0f1e3d;             // lo que va encima del de acento (5.56)
+$mc-accent-strong: #8a6d12;         // texto en de acento (4.90 · 4.60)
+$mc-accent-edge: #A8841C;           // bordes e íconos de acento (3.20 · 3.01)
+$mc-sage: #C9A227;                  // relleno suave: nunca texto ni borde
+$mc-sage-strong: #8a6d12;           // texto suave (6.8 · 7.0)
 $mc-verde: #1E7B34;                 // estado «bien»: 4.93 sobre bg · 4.64 sobre surface
 $mc-rojo: #B42318;                  // estado «error»: 6.08 sobre bg · 5.71 sobre surface
-$mc-fuente: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-$mc-sombra: 0 4px 20px -2px rgba(38, 38, 38, .05);
+$mc-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$mc-sombra: 0 4px 20px -2px rgba(15, 30, 61, .05);
 $mc-resplandor: 0 8px 24px -10px rgba($mc-accent, .7);   // el resplandor suave del de acento, pegado al botón
 $mc-barra-alto: 4.25rem;
 $mc-escritorio: 992px;
@@ -263,7 +263,7 @@ $mc-escritorio: 992px;
     gap: .25rem;
     background: $mc-surface;
     border-top: 1px solid $mc-line;
-    box-shadow: 0 -4px 20px -2px rgba(38, 38, 38, .08);
+    box-shadow: 0 -4px 20px -2px rgba(15, 30, 61, .08);
     padding: .35rem .35rem calc(.35rem + env(safe-area-inset-bottom));
 
     @media (min-width: $mc-escritorio) {
@@ -372,7 +372,7 @@ $mc-escritorio: 992px;
     border-color: $mc-accent-edge;
 }
 
-// Titulares: Montserrat 700, como frase (nunca en caja alta).
+// Titulares: Poppins 700, como frase (nunca en caja alta).
 .o_dcasa_mc_h2 {
     font-family: $mc-fuente;
     font-size: 1.375rem;
@@ -1262,8 +1262,8 @@ $mc-escritorio: 992px;
 // Tus opiniones (lote 2 de la web): elegir de 1 a 5 estrellas con el dedo (48 px) o el teclado (radios de verdad).
 // Las estrellas en el ámbar de las de Google, como en la ficha.
 // ---------------------------------------------------------------------------
-$mc-estrella: #595959;
-$mc-estrella-vacia: #BDBDBD;
+$mc-estrella: #8a6d12;
+$mc-estrella-vacia: #C9A227;
 
 .o_dcasa_mc_opinar {
     background: $mc-surface;

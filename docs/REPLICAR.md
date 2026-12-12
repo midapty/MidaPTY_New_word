@@ -35,7 +35,7 @@ Este repositorio (Tommalo) **ya está limpio de datos de otros negocios**, por e
 2. **Sin historial de otro negocio:** el primer commit es limpio. Si haces un molde nuevo, copia el código sin `.git`, crea tu
    propio repositorio y registra el submódulo con el mismo commit: `git update-index --add --cacheinfo 160000,<sha>,vendor/odoo`.
 3. **Qué cambiar para otra empresa** (la lista corta; todo lo no decidido queda vacío o en `PENDIENTE`):
-   - Nombre y marca: [MARCA_TOMMALO.md](MARCA_TOMMALO.md), `addons/dcasa_base/data/res_company_data.xml`,
+   - Nombre y marca: [MARCA_MIDAPTY.md](MARCA_MIDAPTY.md), `addons/dcasa_base/data/res_company_data.xml`,
      `addons/website_dcasa/static/src/scss/primary_variables.scss` (los valores de marca viven en un solo lugar).
    - Identidad del negocio en la imagen: `docker/negocio.env` (`DCASA_COBRA_ITBMS`, `DCASA_TIENDA_FISICA`,
      `DCASA_CONOCIMIENTO_INICIAL`).

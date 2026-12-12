@@ -1,14 +1,14 @@
 // Ajustes › Programa de vendedores (pantalla de Gerencia y bloque dentro de Ajustes), con la marca Tommalo del panel
-// (docs/MARCA_TOMMALO.md): crema y navy, el filo naranja para lo importante (`accent-edge`, 3.20: es borde, nunca
+// (docs/MARCA_MIDAPTY.md): crema y navy, el filo naranja para lo importante (`accent-edge`, 3.20: es borde, nunca
 // texto), radio de 14 px y el rojo de los estados para lo que no deja guardar (medido sobre su fondo: 8.2). Pocas
 // reglas, solo para que la escalera y el resumen de costo se lean bien en computador y en celular. Los colores van
 // escritos aquí, sin depender de la paleta del panel.
 
-$dcasa-vend-acento: #8A8A8A;                     // accent-edge: borde e íconos naranja
-$dcasa-vend-navy: #262626;                       // fg
+$dcasa-vend-acento: #A8841C;                     // accent-edge: borde e íconos naranja
+$dcasa-vend-navy: #0f1e3d;                       // fg
 $dcasa-vend-fondo: #FFFFFF;                      // surface
-$dcasa-vend-borde: rgba(38, 38, 38, .12);        // line
-$dcasa-vend-texto-suave: rgba(38, 38, 38, .7);   // muted: 4.80 sobre surface · 5.14 sobre blanco
+$dcasa-vend-borde: rgba(15, 30, 61, .12);        // line
+$dcasa-vend-texto-suave: rgba(15, 30, 61, .7);   // muted: 4.80 sobre surface · 5.14 sobre blanco
 $dcasa-vend-rojo: #8A1C14;
 $dcasa-vend-rojo-fondo: #FDEDEC;
 $dcasa-vend-rojo-borde: #F1C0BC;

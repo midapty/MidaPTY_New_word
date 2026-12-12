@@ -1,5 +1,5 @@
-"""«Busca con una foto» con la marca Tommalo (docs/MARCA_TOMMALO.md): la pastilla de contorno y la principal,
-la banda suave del final y Montserrat; los textos hablan de productos, no de muebles."""
+"""«Busca con una foto» con la marca Tommalo (docs/MARCA_MIDAPTY.md): la pastilla de contorno y la principal,
+la banda suave del final y Poppins; los textos hablan de productos, no de muebles."""
 import re
 from pathlib import Path
 
@@ -11,7 +11,7 @@ DE_DCASA = re.compile(r'#1340B1|#FED00F|#0E2A6B|#0F3591|#0B2A6F|#0B2160|rgba?\(\
                       r'|\bOswald\b|\bInter\b', re.I)
 # El acento y el gris suave de Tommalo son RELLENO: nunca color de letra, borde ni aro.
 RELLENO_COMO_LETRA = re.compile(r'(?<![-\w])(?:color|border(?:-[a-z]+)*|outline(?:-color)?)\s*:[^;{]*'
-                                r'(?:#D4D4D4|#BDBDBD|var\(--o-dcbt-(?:accent|sage)\)|var\(--dcc-acento\)'
+                                r'(?:#F3E3A6|#C9A227|var\(--o-dcbt-(?:accent|sage)\)|var\(--dcc-acento\)'
                                 r'|\$[a-z]+-(?:accent|sage)\b(?!-))', re.I)
 
 
@@ -19,7 +19,7 @@ def sin_comentarios(scss):
     return re.sub(r'//[^\n]*', '', re.sub(r'/\*.*?\*/', '', scss, flags=re.S))
 
 
-def revisar_hoja(caso, ruta, de_tommalo=('#D4D4D4', '#262626', 'Montserrat')):
+def revisar_hoja(caso, ruta, de_tommalo=('#F3E3A6', '#0f1e3d', 'Poppins')):
     """La hoja no trae nada de D'CASA, sí los colores y la letra de Tommalo, y no usa el relleno como letra."""
     texto = sin_comentarios((MODULO / ruta).read_text(encoding='utf-8'))
     caso.assertEqual(DE_DCASA.findall(texto), [], f'{ruta}: queda la marca de D’CASA')
@@ -37,7 +37,7 @@ class TestMarcaBuscarFoto(HttpCase):
 
     def test_la_hoja(self):
         revisar_hoja(self, 'static/src/scss/buscar_foto.scss',
-                     ('#D4D4D4', '#262626', '#BDBDBD', '#8A8A8A', 'Montserrat'))
+                     ('#F3E3A6', '#0f1e3d', '#C9A227', '#7B8394', 'Poppins'))
 
     def test_la_pagina_habla_de_productos(self):
         html = self.url_open('/shop/foto').text

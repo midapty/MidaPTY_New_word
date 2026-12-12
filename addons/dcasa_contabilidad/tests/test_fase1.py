@@ -337,14 +337,14 @@ class TestFase1(ContabilidadCommon):
                               css)
 
     def test_el_cheque_lleva_la_letra_y_los_colores_de_tommalo(self):
-        """El cheque (sin el papel de la empresa, con sus estilos en línea): Montserrat y navy, el talón con la
+        """El cheque (sin el papel de la empresa, con sus estilos en línea): Poppins y navy, el talón con la
         cabecera verde y la letra navy; nada del azul ni de Inter de Tommalo."""
         vista = self.env.ref('dcasa_contabilidad.cheque')
         arch = vista.arch_db
         marca.sin_rastro_de_dcasa(self, arch, 'cheque.xml')
         self.assertEqual(marca.letra_de_relleno(arch), [])
-        self.assertIn("font-family: 'Tienda Sans', Montserrat, Arial, Helvetica, sans-serif", arch)
-        self.assertIn('<tr style="background: #BDBDBD; color: #262626;">', arch)
+        self.assertIn("font-family: 'Tienda Poppins', Poppins, Arial, Helvetica, sans-serif", arch)
+        self.assertIn('<tr style="background: #C9A227; color: #0f1e3d;">', arch)
 
     # ------------------------------------------------------------------
     # Resumen de la dueña

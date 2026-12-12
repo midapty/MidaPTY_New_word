@@ -17,7 +17,7 @@ Cuando esté encendido, a cada cliente le llega:
 | **El correo de prueba** | Ajustes › Correo a clientes › «Enviar correo de prueba» | Te llega a ti, para ver cómo se ve |
 
 Todos salen limpios (lo pidió la dueña el 17/10/2026) y con la marca de Tommalo (2026-11-19,
-[MARCA_TOMMALO.md](MARCA_TOMMALO.md)): la página crema y la tarjeta en la superficie, el logo arriba con la
+[MARCA_MIDAPTY.md](MARCA_MIDAPTY.md)): la página crema y la tarjeta en la superficie, el logo arriba con la
 dirección pública del sitio, el titular en navy (Montserrat, como frase: nunca en mayúsculas), pocas líneas, **un solo
 botón en pastilla naranja con la letra navy** («Entrar a Mi cuenta» en la bienvenida, «Ver en Mi cuenta» en la factura y
 el abono, «Escríbenos por WhatsApp» en la cotización y la prueba), debajo, si el botón no es el de WhatsApp, solo el

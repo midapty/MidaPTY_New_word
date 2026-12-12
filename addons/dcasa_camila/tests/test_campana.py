@@ -95,7 +95,7 @@ class TestArmar(CamilaComun):
         datos = self.armar()
         campana = self.env['dcasa.camila.campana'].browse(datos['campana']['id'])
         cuerpo = self.Camila._html(campana, para_resend=True)
-        # Marca Tommalo: estilos en línea, Montserrat con respaldo, nada de Tommalo, el naranja nunca de letra.
+        # Marca Tommalo: estilos en línea, Poppins con respaldo, nada de Tommalo, el naranja nunca de letra.
         arbol = marca.correo_con_la_marca(self, cuerpo, 'campaña')
         # Un solo botón principal (el de WhatsApp): pastilla naranja con la letra navy, sobre la banda verde salvia.
         (celda,) = marca.botones_naranja(arbol)
@@ -108,7 +108,7 @@ class TestArmar(CamilaComun):
         self.assertIn(f'color:#{marca.NAVY}', estilo(titular))
         self.assertNotIn('text-transform', estilo(titular))
         self.assertIn(f'background-color:#{marca.SALVIA}', estilo(titular.getparent()))
-        # El precio, destacado en el naranja de letra (#595959, 4.90 sobre el crema).
+        # El precio, destacado en el naranja de letra (#8a6d12, 4.90 sobre el crema).
         for precio in arbol.xpath("//td[contains(@class, 'o_camila_precio')]"):
             self.assertIn(f'color:#{marca.NARANJA_TEXTO}', estilo(precio))
         (boton,) = [a for a in arbol.iter('a') if 'WhatsApp' in a.text_content()]

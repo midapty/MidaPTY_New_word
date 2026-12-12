@@ -627,9 +627,9 @@ class TestInicioEnElNavegador(VentasMixin, HttpCase):
                 throw new Error('las cotizaciones y las entregas van justo debajo de los accesos');
             }
             const fondo = getComputedStyle(listas.querySelector('.o_dcasa_lista_cabeza')).backgroundColor;
-            igual(fondo, 'rgb(189, 189, 189)', 'la cabecera de las listas va en la banda salvia');
+            igual(fondo, 'rgb(201, 162, 39)', 'la cabecera de las listas va en la banda salvia');
             const numero = getComputedStyle(listas.querySelector('.o_dcasa_lista_numero')).backgroundColor;
-            igual(numero, 'rgb(212, 212, 212)', 'el número va en la pastilla naranja, sobre la banda salvia');
+            igual(numero, 'rgb(243, 227, 166)', 'el número va en la pastilla naranja, sobre la banda salvia');
             igual(textos('.o_dcasa_ganancia .o_dcasa_ventas_etiqueta'), ['Ganancia bruta'], 'el nombre de la ganancia');
             await esperar(() => document.querySelector('.o_dcasa_semana'), 'las barras de la semana');
             const botones = textos('.o_dcasa_inicio_accesos .btn');

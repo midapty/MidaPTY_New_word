@@ -112,7 +112,7 @@
         padding: 0 4px;
         justify-content: center;
         font-size: .8125rem;
-        letter-spacing: -.01em;     // Montserrat es más ancha que la letra de antes: así siguen de a dos por fila a 360 px
+        letter-spacing: -.01em;     // Poppins es más ancha que la letra de antes: así siguen de a dos por fila a 360 px
         white-space: nowrap;
 
         .fa.me-2 { margin-right: 4px !important; }
@@ -1173,7 +1173,7 @@
     font-weight: 500;
     color: var(--dc-tinta);
 
-    &:hover { background: rgba(38, 38, 38, .08); color: var(--dc-tinta); }
+    &:hover { background: rgba(15, 30, 61, .08); color: var(--dc-tinta); }
     &:focus-visible { outline: none; box-shadow: var(--dc-foco); }
 }
 

@@ -1,4 +1,4 @@
-// La conversación como chat (bandeja de Juan). Identidad de dcasa_interfaz, la marca de Tommalo (docs/MARCA_TOMMALO.md): sistema plano
+// La conversación como chat (bandeja de Juan). Identidad de dcasa_interfaz, la marca de Tommalo (docs/MARCA_MIDAPTY.md): sistema plano
 // (bordes finos, sin sombras ni degradados); la burbuja de la vendedora, naranja con letra navy.
 .o_dcasa_chat {
     display: flex;
@@ -8,13 +8,13 @@
     margin: 8px 0 16px;
     max-height: 560px;
     overflow-y: auto;
-    background: var(--dc-niebla, #FAFAFA);
-    border: 1px solid var(--dc-linea, #E0E0E0);
+    background: var(--dc-niebla, #FFFFFF);
+    border: 1px solid var(--dc-linea, #E2E4E8);
     border-radius: var(--dc-r-md, 12px);
 }
 
 .o_dcasa_chat_vacio {
-    color: var(--dc-tinta-3, #5C5C5C);
+    color: var(--dc-tinta-3, #576277);
     align-items: center;
 }
 
@@ -22,17 +22,17 @@
     max-width: unquote("min(78%, 560px)");
     padding: 8px 12px 10px;
     border-radius: var(--dc-r-md, 12px);
-    border: 1px solid var(--dc-linea, #E0E0E0);
+    border: 1px solid var(--dc-linea, #E2E4E8);
     background: var(--dc-blanco, #FFFFFF);
-    color: var(--dc-tinta, #262626);
+    color: var(--dc-tinta, #0f1e3d);
     overflow-wrap: anywhere;
 
     // El cliente a la izquierda; el asistente y las vendedoras a la derecha.
     &.o_dcasa_burbuja_cliente { align-self: flex-start; }
     &.o_dcasa_burbuja_bot {
         align-self: flex-end;
-        background: var(--dc-azul-100, #EDEDED);
-        border-color: var(--dc-azul-200, #8C8C8C);
+        background: var(--dc-azul-100, #FCF8E9);
+        border-color: var(--dc-azul-200, #A8841C);
     }
     &.o_dcasa_burbuja_vendedora {
         align-self: flex-end;
@@ -52,7 +52,7 @@
     margin-bottom: 2px;
     font-size: .75rem;
     font-weight: 600;
-    color: var(--dc-tinta-3, #5C5C5C);
+    color: var(--dc-tinta-3, #576277);
 }
 
 .o_dcasa_burbuja_texto { white-space: normal; }
@@ -65,7 +65,7 @@
         max-width: 100%;
         max-height: 240px;
         border-radius: var(--dc-r-sm, 8px);
-        border: 1px solid var(--dc-linea, #E0E0E0);
+        border: 1px solid var(--dc-linea, #E2E4E8);
     }
 }
 
@@ -98,9 +98,9 @@
 // con un mensaje que sale por el canal. (Sin amarillo: el amarillo jamás toca el blanco.)
 .o_dcasa_burbuja.o_dcasa_burbuja_nota {
     align-self: flex-end;
-    background: var(--dc-niebla, #FAFAFA);
-    border: 1px dashed var(--dc-azul-600, #262626);
-    color: var(--dc-tinta, #262626);
+    background: var(--dc-niebla, #FFFFFF);
+    border: 1px dashed var(--dc-azul-600, #0f1e3d);
+    color: var(--dc-tinta, #0f1e3d);
 
     .o_dcasa_burbuja_meta { color: var(--dc-azul-700, #1F1F1F); }
 }
@@ -113,6 +113,6 @@
     font-size: .75rem;
     font-weight: 600;
     text-align: center;
-    color: var(--dc-tinta-3, #5C5C5C);
+    color: var(--dc-tinta-3, #576277);
     overflow-wrap: anywhere;
 }

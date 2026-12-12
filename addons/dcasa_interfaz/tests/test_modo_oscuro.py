@@ -237,7 +237,7 @@ class TestModoOscuroServidor(HttpCase):
         with open(file_path(f'{CARPETA_OSCURA}/tokens.dark.scss'), encoding='utf-8') as hoja:
             de_noche = hoja.read()
         fondo = re.search(r'--dc-crema:\s*(#[0-9A-Fa-f]{6})', de_noche).group(1)
-        self.assertEqual(barra(), ['#FAFAFA'])
+        self.assertEqual(barra(), ['#FFFFFF'])
         self.assertEqual(barra({'color_scheme': 'dark'}), [fondo])
 
     def test_con_un_valor_raro_la_hoja_clara(self):
@@ -260,9 +260,9 @@ class TestModoOscuroServidor(HttpCase):
         self.assertIn('--dc-relleno', oscura)
         # La paleta de Odoo quedó invertida: la superficie de las vistas es el navy profundo de la noche de Tommalo,
         # no la crema.
-        self.assertRegex(oscura, r'\.o_form_view \.o_form_sheet\{[^}]*background-color: #171717',
+        self.assertRegex(oscura, r'\.o_form_view \.o_form_sheet\{[^}]*background-color: #141821',
                          'la hoja del formulario')
-        self.assertNotRegex(clara, r'#171717')
+        self.assertNotRegex(clara, r'#141821')
 
     def test_los_rellenos_propios_se_leen_de_noche(self):
         """En claro, el azul de la marca es a la vez tinta y relleno; de noche son dos azules, y cada relleno propio

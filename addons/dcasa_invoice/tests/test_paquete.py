@@ -398,7 +398,7 @@ class TestCopiaDeLaEmpresa(PaqueteComun):
             self.assertIn('/Helvetica-Bold', nombres, 'la cinta no tiene su fuente')
 
     def test_la_cinta_es_naranja_con_la_letra_navy(self):
-        """Marca Tommalo (docs/MARCA_TOMMALO.md): el relleno naranja #D4D4D4 y, encima, la letra navy #262626
+        """Marca Tommalo (docs/MARCA_MIDAPTY.md): el relleno naranja #F3E3A6 y, encima, la letra navy #0f1e3d
         (5.56); nada del azul de Tommalo. Se leen los colores de relleno («r g b rg») que pinta la página sellada."""
         sellado = paquete.sellar_copia(pdf_falso('FACTURA ORIGINAL'))
         (pagina,) = pdf.PdfFileReader(io.BytesIO(sellado), strict=False).pages

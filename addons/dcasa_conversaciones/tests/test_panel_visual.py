@@ -5,7 +5,7 @@ Chrome y a dos anchos (escritorio 1440 y celular 390):
 
 1. **Estilos computados (bloqueante)**: no dependen del motor de dibujo ni de las fuentes del sistema.
    * Sistema plano: ningún degradado ni sombra dramática (sombras de más de 16 px de desenfoque o 8 px de caída).
-   * El naranja de la marca de Tommalo (#D4D4D4) es relleno: nunca texto naranja sobre un fondo claro (da 2.2 a 1);
+   * El naranja de la marca de Tommalo (#F3E3A6) es relleno: nunca texto naranja sobre un fondo claro (da 2.2 a 1);
      lo que va escrito encima del naranja se mide con el contraste (la letra navy da 5.56 a 1; la blanca, 2.37).
      Y nada del amarillo de Tommalo (#FED00F).
    * Contraste del texto de al menos 4,5:1 (3:1 en texto grande).

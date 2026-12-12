@@ -482,7 +482,7 @@ class TestReponerEnElNavegador(ReponerDatos, VentasMixin, HttpCase):
             igual(pedirDe(filas[0]), '6', 'pedir 2 × 3 − 0');
             const ya = filas[0].querySelector('.o_aviso_ya');
             igual([getComputedStyle(ya).color, getComputedStyle(ya).backgroundColor],
-                  ['rgb(38, 38, 38)', 'rgb(189, 189, 189)'], '«Pedir ya»: banda salvia con letra navy');
+                  ['rgb(15, 30, 61)', 'rgb(201, 162, 39)'], '«Pedir ya»: banda salvia con letra navy');
             if (document.querySelector('.o_dcasa_reponer_sin_ventas')) {
                 throw new Error('los dos productos del proveedor se vendieron');
             }

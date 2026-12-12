@@ -22,7 +22,7 @@ from odoo.tests import HttpCase, TransactionCase, tagged
 from odoo.tools.misc import file_path
 
 PALABRAS_PROHIBIDAS = ('tafi', 'tiempo limitado', 'remate', 'cuotas', 'financiamiento', 'corre!', 'cuenta regresiva')
-# Marca de Tommalo (docs/MARCA_TOMMALO.md, 2026-11-19): lo que pintaba la letra blanca o amarilla sobre la foto
+# Marca de Tommalo (docs/MARCA_MIDAPTY.md, 2026-11-19): lo que pintaba la letra blanca o amarilla sobre la foto
 # oscurecida y la banda azul de D'CASA ya no existe. Si alguna de estas clases vuelve, vuelve con ella el diseño viejo.
 CLASES_DE_DCASA = {'o_dcasa_kicker_light', 'o_dcasa_btn_linea', 'o_dcasa_fondo_oscuro', 'o_dcasa_anuncios',
                    'o_dcasa_band', 'o_dcasa_hero_media_velo'}

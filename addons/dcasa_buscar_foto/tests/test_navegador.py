@@ -1,6 +1,6 @@
 """«Busca con una foto» en el navegador (static/src/js/buscar_foto.js): la foto se achica antes de subirla (lado mayor
 de 1024 px, JPEG), se ve «Buscando productos parecidos…», va con un token CSRF y el input no se queda con la foto.
-Y el botón de la cámara lleva la marca Tommalo (docs/MARCA_TOMMALO.md): en la página, la pastilla de acento con
+Y el botón de la cámara lleva la marca Tommalo (docs/MARCA_MIDAPTY.md): en la página, la pastilla de acento con
 letra oscuro (5.56); en la caja de búsqueda, el ícono oscuro."""
 from odoo.tests import HttpCase, tagged
 
@@ -15,22 +15,22 @@ ELEGIR_UNA_FOTO = """
     if (input.type !== 'file' || input.accept !== 'image/*' || input.name) {
         throw new Error('El input no es el esperado');
     }
-    // La marca: acento #D4D4D4 de relleno y oscuro #262626 encima (nunca blanco); en la caja, el ícono oscuro.
-    // Montserrat.
+    // La marca: acento #F3E3A6 de relleno y oscuro #0f1e3d encima (nunca blanco); en la caja, el ícono oscuro.
+    // Poppins.
     const boton = input.closest('label');
     const estilo = getComputedStyle(boton);
     if (boton.classList.contains('o_dcasa_foto_boton_grande')) {
-        if (estilo.backgroundColor !== 'rgb(212, 212, 212)' || estilo.color !== 'rgb(38, 38, 38)') {
+        if (estilo.backgroundColor !== 'rgb(243, 227, 166)' || estilo.color !== 'rgb(15, 30, 61)') {
             throw new Error('No es el de acento con letra oscuro: ' + estilo.backgroundColor + ' / ' + estilo.color);
         }
         if (estilo.borderTopLeftRadius !== '999px') {
             throw new Error('El botón no es una pastilla: ' + estilo.borderTopLeftRadius);
         }
-    } else if (estilo.color !== 'rgb(38, 38, 38)') {
+    } else if (estilo.color !== 'rgb(15, 30, 61)') {
         throw new Error('El ícono de la cámara no es oscuro: ' + estilo.color);
     }
-    if (!estilo.fontFamily.startsWith('Montserrat')) {
-        throw new Error('La letra no es Montserrat: ' + estilo.fontFamily);
+    if (!estilo.fontFamily.startsWith('Poppins')) {
+        throw new Error('La letra no es Poppins: ' + estilo.fontFamily);
     }
     if ((estilo.backgroundColor + estilo.color + estilo.borderTopColor).includes('rgb(19, 64, 177)')) {
         throw new Error('Queda el azul de D’CASA');
@@ -39,9 +39,9 @@ ELEGIR_UNA_FOTO = """
     lienzo.width = 3000;
     lienzo.height = 2000;
     const ctx = lienzo.getContext('2d');
-    ctx.fillStyle = '#FAFAFA';
+    ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, 3000, 2000);
-    ctx.fillStyle = '#D4D4D4';
+    ctx.fillStyle = '#F3E3A6';
     ctx.fillRect(600, 400, 1800, 1200);
     const blob = await new Promise((ok) => lienzo.toBlob(ok, 'image/png'));
     const lista = new DataTransfer();

@@ -15,8 +15,8 @@ from odoo.tools import config
 from . import marca
 
 HOJA = '/dcasa_invoice/static/src/scss/report_dcasa.scss'
-MONTSERRAT = [f'/dcasa_base/static/src/fonts/Montserrat-{peso}.ttf'
-              for peso in ('Regular', 'Medium', 'SemiBold', 'Bold')]
+POPPINS = [f'/dcasa_base/static/src/fonts/Poppins-{peso}.ttf'
+              for peso in ('Regular', 'Bold')]
 
 
 @tagged('post_install', '-at_install')
@@ -54,18 +54,18 @@ class TestPdfConEstilos(HttpCase):
             'account.account_invoices', self._factura().ids)
         self.assertTrue(pdf.startswith(b'%PDF'))
         # La letra de la marca solo llega si wkhtmltopdf pudo cargar la hoja de estilos.
-        self.assertIn(b'Montserrat', pdf, 'La factura salió sin estilos (wkhtmltopdf no cargó el CSS)')
+        self.assertIn(b'Poppins', pdf, 'La factura salió sin estilos (wkhtmltopdf no cargó el CSS)')
         for letra in (b'Anton', b'Oswald', b'Inter-'):
             self.assertNotIn(letra, pdf, 'ni rastro de las letras de D\'CASA')
 
     def test_la_hoja_de_los_documentos_es_la_de_tommalo(self):
-        """Lo que wkhtmltopdf lee (el CSS ya compilado que enlaza el informe, pedido al propio Odoo): Montserrat de los
+        """Lo que wkhtmltopdf lee (el CSS ya compilado que enlaza el informe, pedido al propio Odoo): Poppins de los
         TTF fijos de dcasa_base (wkhtmltopdf no lee woff2), que se sirven de verdad; el texto en navy, el naranja y el
         verde solo de relleno y filete, y nada del azul, del amarillo ni de las letras de D\'CASA. Se comprueba sin
         wkhtmltopdf: corre en cualquier máquina."""
         css, hoja = marca.css_de_la_hoja(self, 'account.report_invoice_with_payments', self._factura(), HOJA)
-        self.assertIn("font-family:'TiendaSans'", hoja.replace(' ', '').replace('"', "'"))
-        for ruta in MONTSERRAT:
+        self.assertIn("font-family:'TiendaPoppins'", hoja.replace(' ', '').replace('"', "'"))
+        for ruta in POPPINS:
             self.assertIn(ruta, hoja, f'la hoja no declara {ruta}')
             respuesta = self.url_open(ruta)
             self.assertEqual(respuesta.status_code, 200, ruta)

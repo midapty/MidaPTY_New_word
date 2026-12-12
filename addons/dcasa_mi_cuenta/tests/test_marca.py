@@ -1,5 +1,5 @@
 """Mi cuenta con la marca provisional neutra de Tommalo: fondo claro, letra oscura, el acento de relleno con letra
-oscura y el gris suave; Montserrat; nada del azul, el amarillo, el Anton ni el Oswald de D'CASA, ni fotos de
+oscura y el gris suave; Poppins; nada del azul, el amarillo, el Anton ni el Oswald de D'CASA, ni fotos de
 otro negocio."""
 import re
 from pathlib import Path
@@ -14,7 +14,7 @@ DE_DCASA = re.compile(r'#1340B1|#FED00F|#0E2A6B|#0F3591|#0B2A6F|#0B2160|rgba?\(\
                       r'|\bOswald\b|\bInter\b', re.I)
 # El acento y el gris suave de Tommalo son RELLENO: nunca color de letra, borde ni aro.
 RELLENO_COMO_LETRA = re.compile(r'(?<![-\w])(?:color|border(?:-[a-z]+)*|outline(?:-color)?)\s*:[^;{]*'
-                                r'(?:#D4D4D4|#BDBDBD|var\(--o-dcbt-(?:accent|sage)\)|var\(--dcc-acento\)'
+                                r'(?:#F3E3A6|#C9A227|var\(--o-dcbt-(?:accent|sage)\)|var\(--dcc-acento\)'
                                 r'|\$[a-z]+-(?:accent|sage)\b(?!-))', re.I)
 
 
@@ -22,7 +22,7 @@ def sin_comentarios(scss):
     return re.sub(r'//[^\n]*', '', re.sub(r'/\*.*?\*/', '', scss, flags=re.S))
 
 
-def revisar_hoja(caso, ruta, de_tommalo=('#D4D4D4', '#262626', 'Montserrat')):
+def revisar_hoja(caso, ruta, de_tommalo=('#F3E3A6', '#0f1e3d', 'Poppins')):
     """La hoja no trae nada de D'CASA, sí los colores y la letra de Tommalo, y no usa el relleno como letra."""
     texto = sin_comentarios((MODULO / ruta).read_text(encoding='utf-8'))
     caso.assertEqual(DE_DCASA.findall(texto), [], f'{ruta}: queda la marca de D’CASA')
@@ -35,7 +35,7 @@ def revisar_hoja(caso, ruta, de_tommalo=('#D4D4D4', '#262626', 'Montserrat')):
 class TestMarcaMiCuenta(HttpCase):
 
     def test_la_hoja_de_mi_cuenta(self):
-        revisar_hoja(self, 'static/src/scss/mi_cuenta.scss', ('#D4D4D4', '#262626', '#FAFAFA', '#BDBDBD', 'Montserrat'))
+        revisar_hoja(self, 'static/src/scss/mi_cuenta.scss', ('#F3E3A6', '#0f1e3d', '#FFFFFF', '#C9A227', 'Poppins'))
 
     def test_la_cabecera_ya_no_lleva_la_foto_del_sofa(self):
         html = self.url_open('/mi-cuenta').text

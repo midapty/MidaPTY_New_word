@@ -14,9 +14,9 @@ from odoo.tests import tagged
 # Las insignias de la marca Tommalo: [fondo, letra, punto]. «Disponible», verde claro con letra oscura y el punto
 # verde; «Quedan pocas», el gris de relleno con letra oscura; «Agotado», fondo oscuro con letra clara (provisionales).
 COLORES = {
-    'disponible': ['rgba(189, 189, 189, 0.3)', 'rgb(38, 38, 38)', 'rgb(83, 115, 92)'],
-    'pocas': ['rgb(212, 212, 212)', 'rgb(38, 38, 38)', 'rgb(38, 38, 38)'],
-    'agotado': ['rgb(38, 38, 38)', 'rgb(250, 250, 250)', 'rgb(250, 250, 250)'],
+    'disponible': ['rgba(201, 162, 39, 0.3)', 'rgb(15, 30, 61)', 'rgb(83, 115, 92)'],
+    'pocas': ['rgb(243, 227, 166)', 'rgb(15, 30, 61)', 'rgb(15, 30, 61)'],
+    'agotado': ['rgb(15, 30, 61)', 'rgb(255, 255, 255)', 'rgb(255, 255, 255)'],
 }
 TELEFONOS = ((360, 800), (390, 844), (430, 932))
 

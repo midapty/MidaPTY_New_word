@@ -71,7 +71,7 @@ class TestComprobante(NominaCommon):
 
     def test_la_hoja_del_comprobante_es_la_de_tommalo(self):
         """El neto en navy sobre el relleno naranja y el borrador en una tarjeta crema con el filo naranja: nada del
-        azul de Tommalo y el naranja nunca de letra (docs/MARCA_TOMMALO.md)."""
+        azul de Tommalo y el naranja nunca de letra (docs/MARCA_MIDAPTY.md)."""
         hoja = marca.css_de_los_informes(self, '/dcasa_nomina/static/src/scss/comprobante.scss')
         marca.sin_rastro_de_dcasa(self, hoja, 'comprobante.scss')
         self.assertEqual(marca.letra_de_relleno(hoja), [])

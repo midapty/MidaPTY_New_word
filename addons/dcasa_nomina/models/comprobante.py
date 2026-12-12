@@ -14,11 +14,11 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tools import email_normalize, format_date
 
 GRUPO = 'dcasa_nomina.group_nomina'
-# Marca Tommalo (docs/MARCA_TOMMALO.md): letra navy; lo secundario en navy al 70 % (ya mezclado con el blanco).
-TINTA = '#262626'
-TINTA_SUAVE = '#5C5C5C'
-# Montserrat si el cliente de correo la tiene; si no, Arial o Helvetica (en un correo no se cargan fuentes).
-LETRA = "Montserrat,Arial,Helvetica,sans-serif"
+# Marca Tommalo (docs/MARCA_MIDAPTY.md): letra navy; lo secundario en navy al 70 % (ya mezclado con el blanco).
+TINTA = '#0F1E3D'
+TINTA_SUAVE = '#576277'
+# Poppins si el cliente de correo la tiene; si no, Arial o Helvetica (en un correo no se cargan fuentes).
+LETRA = "Poppins,Arial,Helvetica,sans-serif"
 
 
 class DcasaNominaLinea(models.Model):

@@ -178,4 +178,4 @@ class TestCarritoFeedback(ChromeMovilCase):
                 continue
             self.assertEqual(abre, nombre in nuevas, f'enlace «{nombre}»')
         # La barra fina de arriba: el de acento de Tommalo (relleno: una barra, nunca texto).
-        self.assertEqual(r['barra'], {'posicion': 'fixed', 'alto': '3px', 'fondo': 'rgb(212, 212, 212)'})
+        self.assertEqual(r['barra'], {'posicion': 'fixed', 'alto': '3px', 'fondo': 'rgb(243, 227, 166)'})

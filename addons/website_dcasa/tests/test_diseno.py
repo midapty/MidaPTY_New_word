@@ -6,7 +6,7 @@ oscuro). Lo que se fija aquí:
   las páginas, también en la tienda, la ficha, el carrito, las legales, la cuenta y la campaña. Sin barra de anuncios
   encima.
 * El pie: sin fotos ni velos, con la marca, el lema, los enlaces, el contacto y los legales; sin datos inventados.
-* En Chrome: el fondo claro, la letra oscura, Montserrat en todo, los titulares como frase, el botón principal con
+* En Chrome: el fondo claro, la letra oscura, Poppins en todo, los titulares como frase, el botón principal con
   letra oscura y en pastilla, y las reglas que no se rompen: el acento y el gris suave son relleno (nunca texto ni
   borde) y no queda nada de los colores de las tiendas de origen.
 """
@@ -19,8 +19,8 @@ from odoo.tests import HttpCase, tagged
 CON_CABECERA_ENCIMA = ('/', '/socios', '/visitanos', '/contactus', '/privacidad', '/terminos', '/web/login')
 
 # Los colores de la marca, como los dice el navegador (getComputedStyle).
-FONDO, SURFACE, TEXTO = 'rgb(250, 250, 250)', 'rgb(255, 255, 255)', 'rgb(38, 38, 38)'
-ACENTO, SUAVE = 'rgb(212, 212, 212)', 'rgb(189, 189, 189)'
+FONDO, SURFACE, TEXTO = 'rgb(255, 255, 255)', 'rgb(255, 255, 255)', 'rgb(15, 30, 61)'
+ACENTO, SUAVE = 'rgb(243, 227, 166)', 'rgb(201, 162, 39)'
 DE_DCASA = ('rgb(19, 64, 177)', 'rgb(254, 208, 15)', 'rgb(14, 42, 107)', 'rgb(15, 53, 145)')
 
 
@@ -69,9 +69,9 @@ REVISAR_MARCA = r"""
             for (const valor of [e.color, e.backgroundColor, e.borderTopColor, e.outlineColor]) {
                 if (%(de_dcasa)s.includes(valor)) { fallar('color de D\'CASA (' + valor + ') en ' + nombre(el)); break; }
             }
-            // Letra: Montserrat y nada de Anton ni Oswald. Los titulares, como frase.
-            if (tieneTexto(el) && !/Montserrat/.test(e.fontFamily) && !el.closest('.fa, .oi, svg, code, pre, .o_dcbt_burbuja, #o_dcbt_panel')) {
-                fallar('letra que no es Montserrat: ' + nombre(el) + ' (' + e.fontFamily + ')');
+            // Letra: Poppins y nada de Anton ni Oswald. Los titulares, como frase.
+            if (tieneTexto(el) && !/Poppins/.test(e.fontFamily) && !el.closest('.fa, .oi, svg, code, pre, .o_dcbt_burbuja, #o_dcbt_panel')) {
+                fallar('letra que no es Poppins: ' + nombre(el) + ' (' + e.fontFamily + ')');
             }
             if (/Anton|Oswald/.test(e.fontFamily)) fallar('Anton u Oswald en ' + nombre(el));
             // (Los antetítulos sí van en caja alta: 12 px, 700 y .14em, aunque sean un <h2>.)
@@ -149,9 +149,9 @@ class TestDisenoUniforme(HttpCase):
                 cabecera = _cabecera(html)
                 self.assertNotIn('o_dcasa_anuncios', cabecera, 'sin la barra de anuncios encima (S01Nav.tsx)')
                 self.assertIn('o_main_nav', cabecera)
-                # Solo la marca escrita (Montserrat 700 oscuro), sin el sello: como en S01Nav.tsx.
-                self.assertRegex(cabecera, r'<span class="o_dcasa_marca" translate="no">Tommalo</span>')
-                self.assertNotIn('logo-200.webp', cabecera)
+                # El logo en imagen (SVG), con el nombre del sitio de alt; no el nombre escrito ni el campo del logo.
+                self.assertRegex(cabecera, r'<img class="o_dcasa_marca o_dcasa_logo_img" src="/website_dcasa/static/src/img/logo-principal\.svg"[^>]*alt="%s"' % re.escape(self.website.name))
+                self.assertNotIn('<span class="o_dcasa_marca"', cabecera)
                 self.assertNotIn('/web/image/website/1/logo', cabecera)
                 menu = re.search(r'id="top_menu".*?</ul>', cabecera, re.S).group(0)
                 self.assertRegex(menu, r'href="/shop"[^>]*>\s*<span>Productos</span>')
@@ -216,17 +216,21 @@ class TestDisenoUniforme(HttpCase):
             self.assertIn('loading="eager"', foto.group(0))
             self.assertIn('fetchpriority="high"', foto.group(0))
 
-    def test_la_marca_es_el_nombre_aunque_haya_otro_logo(self):
-        """Como en tommalo.example, la pastilla lleva el nombre escrito y no una imagen: aunque se suba otro logo desde
-        el editor (que sigue sirviendo para el editor, el favicon y los datos para Google)."""
+    def test_la_marca_es_el_logo_en_imagen_aunque_haya_otro_logo(self):
+        """La pastilla lleva el logo de MidaPTY en imagen (SVG) y no el nombre escrito: aunque se suba otro logo desde el
+        editor (que sigue sirviendo para el editor, el favicon y los datos para Google)."""
         self.website.logo = self.env['website']._default_logo()
         cabecera = _cabecera(self.url_open('/shop').text)
         self.assertNotIn('/web/image/website/', cabecera)
-        self.assertRegex(cabecera, r'<span class="o_dcasa_marca" translate="no">Tommalo</span>')
+        self.assertRegex(cabecera, r'<img class="o_dcasa_marca o_dcasa_logo_img" src="/website_dcasa/static/src/img/logo-principal\.svg"')
+        for archivo, comienzo in (('logo-principal.svg', b'<svg'), ):
+            respuesta = self.url_open(f'/website_dcasa/static/src/img/{archivo}')
+            self.assertEqual(respuesta.status_code, 200, archivo)
+            self.assertTrue(respuesta.content.startswith(comienzo), archivo)
 
     def test_la_marca_en_el_navegador(self):
         """Medido en Chrome, elemento por elemento, en la portada, la tienda, la ficha, el contacto, la cuenta y una
-        legal: el crema, el oscuro, Montserrat, el botón principal de acento con letra oscuro en pastilla, el aro de foco
+        legal: el crema, el oscuro, Poppins, el botón principal de acento con letra oscuro en pastilla, el aro de foco
         oscuro, el piso de 12 px, y que el de acento y el verde nunca sean texto ni borde ni quede color de D'CASA."""
         for ruta in ('/', '/shop', self.producto.website_url, '/visitanos', '/web/login', '/privacidad'):
             for ancho in (1440, 390):
@@ -243,7 +247,7 @@ class TestDisenoUniforme(HttpCase):
 
     def test_la_pastilla_de_vidrio_crema_en_el_navegador(self):
         """La pastilla de tommalo.example (`.bc-vidrio` de tokens.css): vidrio crema (surface al 50 %; al bajar, al 80 %),
-        desenfoque y saturación (o la refracción), esquinas de 16 px, la marca en Montserrat 700 oscuro y los enlaces
+        desenfoque y saturación (o la refracción), esquinas de 16 px, el logo en imagen y los enlaces
         oscuro en 500. La misma en la tienda y en /socios: ya no hay vidrio ahumado."""
         codigo = """
             (async () => {
@@ -261,15 +265,14 @@ class TestDisenoUniforme(HttpCase):
             if (vidrio.backgroundImage !== 'none') fallar('degradado en el vidrio');
             if (vidrio.borderTopLeftRadius !== '16px') fallar('esquinas: ' + vidrio.borderTopLeftRadius);
             const marca = nav.querySelector('.o_dcasa_marca');
-            const m = getComputedStyle(marca);
-            if (m.color !== 'rgb(38, 38, 38)' || m.fontWeight !== '700' || !/Montserrat/.test(m.fontFamily)) {
-                fallar('la marca no es Montserrat 700 oscuro: ' + m.color + ' ' + m.fontWeight + ' ' + m.fontFamily);
+            if (marca.tagName !== 'IMG' || !marca.complete || marca.naturalWidth === 0) {
+                fallar('la marca no es el logo en imagen: ' + marca.tagName);
             }
-            if (marca.getBoundingClientRect().height > 40) fallar('la marca se partió en dos líneas');
+            if (marca.getBoundingClientRect().height > 40) fallar('el logo es más alto que la pastilla');
             const enlace = document.querySelector('#top_menu .nav-link:not(.active)');
             if (enlace && enlace.getBoundingClientRect().width > 0) {
                 const e = getComputedStyle(enlace);
-                if (e.color !== 'rgb(38, 38, 38)' || e.fontWeight !== '500' || e.textTransform !== 'none') {
+                if (e.color !== 'rgb(15, 30, 61)' || e.fontWeight !== '500' || e.textTransform !== 'none') {
                     fallar('enlace del menú: ' + e.color + ' ' + e.fontWeight + ' ' + e.textTransform);
                 }
             }

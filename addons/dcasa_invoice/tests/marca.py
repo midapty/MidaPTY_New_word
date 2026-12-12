@@ -1,4 +1,4 @@
-"""Lo que tiene que cumplir la marca Tommalo en los documentos y los correos (docs/MARCA_TOMMALO.md).
+"""Lo que tiene que cumplir la marca Tommalo en los documentos y los correos (docs/MARCA_MIDAPTY.md).
 
 Lo usan las pruebas de este módulo y las de los módulos que imprimen con su papel (abonos, nómina, contabilidad,
 consolidación) o que mandan correos (dcasa_correo, dcasa_camila): así la regla vive en un solo lugar.
@@ -12,11 +12,11 @@ COLORES_DE_DCASA = ('1340b1', 'fed00f', '0e2a6b', '0b2a6f', '0b1f5c', '1b2233', 
 LETRAS_DE_DCASA = ('anton', 'oswald', 'inter')
 
 # Los del contrato (brand.json de Tommalo).
-NAVY = '262626'
-NARANJA = 'd4d4d4'
-SALVIA = 'bdbdbd'
-NARANJA_TEXTO = '595959'
-CREMA = 'fafafa'
+NAVY = '0f1e3d'
+NARANJA = 'f3e3a6'
+SALVIA = 'c9a227'
+NARANJA_TEXTO = '8a6d12'
+CREMA = 'ffffff'
 
 
 def sin_rastro_de_dcasa(case, texto, donde):
@@ -69,7 +69,7 @@ def estilo(elemento):
 
 
 def correo_con_la_marca(case, cuerpo, donde):
-    """Lo que pide el contrato a un correo: estilos en línea (sin <style>, sin @font-face ni woff2), Montserrat con
+    """Lo que pide el contrato a un correo: estilos en línea (sin <style>, sin @font-face ni woff2), Poppins con
     respaldo Arial/Helvetica en todo lo que fija letra, nada de Tommalo y ningún texto en el naranja de relleno."""
     minusculas = cuerpo.lower()
     for prohibido in ('<style', '@font-face', 'woff', '<link', 'gradient', 'box-shadow', 'text-shadow', '<script',
@@ -83,7 +83,7 @@ def correo_con_la_marca(case, cuerpo, donde):
         propio = estilo(elemento)
         letra = re.search(r'font-family:([^;]+)', propio)
         if letra:
-            case.assertTrue(letra.group(1).startswith('montserrat'), f'{donde}: letra {letra.group(1)}')
+            case.assertTrue(letra.group(1).startswith('poppins'), f'{donde}: letra {letra.group(1)}')
             case.assertIn('arial', letra.group(1), f'{donde}: sin respaldo Arial')
             case.assertIn('helvetica', letra.group(1), f'{donde}: sin respaldo Helvetica')
         color = re.search(r'(?:^|;)color:#([0-9a-f]{6})', propio)

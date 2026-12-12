@@ -57,7 +57,7 @@ permisos y lo que hace cada botón son los mismos de antes (`static/src/`; el se
   revisa encima (una franja dice «Sofía está revisando el CRM…»); lo que se resolvió en la pantalla mientras tanto no
   vuelve a aparecer.
 * **Baja con la rueda y con el dedo** (la regla fuerte de `.o_action`, como el Inicio; prueba con eventos de verdad).
-* Marca: la de Tommalo (`docs/MARCA_TOMMALO.md`): crema y superficie, letra navy, el naranja solo de relleno y
+* Marca: la de Tommalo (`docs/MARCA_MIDAPTY.md`): crema y superficie, letra navy, el naranja solo de relleno y
   con letra navy (avatar, «Revisar ahora», «Hoy sin falta», el filtro elegido y el ícono de «Todo al día»); Montserrat
   (titulares en 700, como frase); plano, sin sombras.
 

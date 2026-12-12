@@ -4,8 +4,8 @@
      El botón, el enlace de WhatsApp y el pie los pone el layout (views/layout_correo.xml). Se actualizan con el módulo
      (noupdate="0"): se cambian aquí, con su prueba, no en la pantalla. Tommalo (2026-11-18): el mismo texto; solo
      cambia la empresa, que sale de la ficha de la empresa (company_id.name). Colores de la marca Tommalo
-     (2026-11-19, docs/MARCA_TOMMALO.md): el texto va sobre la superficie de la tarjeta (#FFFFFF): navy, lo secundario
-     en navy al 70 % ya mezclado (#595959, 4.78), las rayas en #D6D6D6 y los enlaces de acción en #595959 (4.60). -->
+     (2026-11-19, docs/MARCA_MIDAPTY.md): el texto va sobre la superficie de la tarjeta (#FFFFFF): navy, lo secundario
+     en navy al 70 % ya mezclado (#8a6d12, 4.78), las rayas en #D6D6D6 y los enlaces de acción en #8a6d12 (4.60). -->
 <odoo>
     <data noupdate="0">
 
@@ -24,36 +24,36 @@
     <t t-set="v" t-value="object._dcasa_correo_valores()"/>
     <t t-if="v['con_saldo']">
         <p style="margin:0 0 16px 0;">Gracias por tu pago<t t-if="v['nombre']">, <t t-out="v['nombre']"/></t>. Así va tu compra:</p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin:0 0 16px 0;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.6;color:#262626;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin:0 0 16px 0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.6;color:#0f1e3d;">
             <tr>
-                <td style="padding:8px 0;border-bottom:1px solid #D6D6D6;color:#595959;">Total de tu compra</td>
+                <td style="padding:8px 0;border-bottom:1px solid #D6D6D6;color:#8a6d12;">Total de tu compra</td>
                 <td align="right" style="padding:8px 0;border-bottom:1px solid #D6D6D6;" t-out="v['total']"/>
             </tr>
             <tr>
-                <td style="padding:8px 0;border-bottom:1px solid #D6D6D6;color:#595959;">Ya pagaste</td>
+                <td style="padding:8px 0;border-bottom:1px solid #D6D6D6;color:#8a6d12;">Ya pagaste</td>
                 <td align="right" style="padding:8px 0;border-bottom:1px solid #D6D6D6;" t-out="v['pagado']"/>
             </tr>
             <tr>
                 <td style="padding:12px 0 8px 0;font-weight:bold;">Te falta</td>
-                <td align="right" style="padding:12px 0 8px 0;font-size:24px;font-weight:bold;color:#262626;" t-out="v['saldo']"/>
+                <td align="right" style="padding:12px 0 8px 0;font-size:24px;font-weight:bold;color:#0f1e3d;" t-out="v['saldo']"/>
             </tr>
             <tr t-if="v['vence']">
-                <td style="padding:4px 0;color:#595959;">Tienes hasta el</td>
+                <td style="padding:4px 0;color:#8a6d12;">Tienes hasta el</td>
                 <td align="right" style="padding:4px 0;font-weight:bold;" t-out="v['vence']"/>
             </tr>
         </table>
         <p t-if="v['vencido']" style="margin:0 0 12px 0;font-weight:bold;">Esa fecha ya pasó: escríbenos por WhatsApp.</p>
-        <p style="margin:0;color:#595959;">Tu abono del comprobante <t t-out="v['numero']"/> va adjunto en PDF.</p>
+        <p style="margin:0;color:#8a6d12;">Tu abono del comprobante <t t-out="v['numero']"/> va adjunto en PDF.</p>
     </t>
     <t t-elif="v['pagada']">
         <p style="margin:0 0 12px 0;">Gracias por tu compra<t t-if="v['nombre']">, <t t-out="v['nombre']"/></t>. Tu compra <strong t-out="v['numero']"/> quedó pagada por completo.</p>
         <p t-if="v['puntos_compra']" style="margin:0 0 12px 0;">Con esta compra sumaste <strong><t t-out="v['puntos_compra']"/> puntos</strong>.</p>
-        <p t-if="v['opinar']" style="margin:0 0 12px 0;">¿Qué tal tu compra? Cuéntanos en <a t-att-href="v['opinar']" style="color:#595959;font-weight:bold;">Mi cuenta › Tus opiniones</a>: la leemos y la publicamos en la tienda.</p>
-        <p style="margin:0;color:#595959;">Tu comprobante de pago va adjunto en PDF.</p>
+        <p t-if="v['opinar']" style="margin:0 0 12px 0;">¿Qué tal tu compra? Cuéntanos en <a t-att-href="v['opinar']" style="color:#8a6d12;font-weight:bold;">Mi cuenta › Tus opiniones</a>: la leemos y la publicamos en la tienda.</p>
+        <p style="margin:0;color:#8a6d12;">Tu comprobante de pago va adjunto en PDF.</p>
     </t>
     <t t-else="">
         <p style="margin:0 0 12px 0;">Hola<t t-if="v['nombre']"> <t t-out="v['nombre']"/></t>: te enviamos el comprobante de tu compra <strong t-out="v['numero']"/> por <strong t-out="v['total']"/>.</p>
-        <p style="margin:0;color:#595959;">Va adjunto en PDF.</p>
+        <p style="margin:0;color:#8a6d12;">Va adjunto en PDF.</p>
     </t>
 </div>
             </field>
@@ -75,7 +75,7 @@
     <t t-set="v" t-value="object._dcasa_correo_valores()"/>
     <p style="margin:0 0 12px 0;">Hola<t t-if="v['nombre']"> <t t-out="v['nombre']"/></t>: te enviamos la cotización <strong t-out="v['numero']"/> por <strong t-out="v['total']"/><t t-if="v['con_itbms']"> (con ITBMS)</t>.</p>
     <p t-if="v['valida_hasta']" style="margin:0 0 12px 0;">Es válida hasta el <t t-out="v['valida_hasta']"/>.</p>
-    <p style="margin:0;color:#595959;">Va adjunta en PDF. Para confirmarla o cambiar algo, escríbenos por WhatsApp.</p>
+    <p style="margin:0;color:#8a6d12;">Va adjunta en PDF. Para confirmarla o cambiar algo, escríbenos por WhatsApp.</p>
 </div>
             </field>
         </record>
@@ -96,25 +96,25 @@
 <div>
     <t t-set="v" t-value="object._dcasa_correo_valores()"/>
     <p style="margin:0 0 16px 0;">Hola<t t-if="v['nombre']"> <t t-out="v['nombre']"/></t>: te recordamos que el abono de tu compra <strong t-out="v['numero']"/> vence pronto.</p>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin:0 0 16px 0;font-family:Montserrat, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.6;color:#262626;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin:0 0 16px 0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.6;color:#0f1e3d;">
         <tr>
-            <td style="padding:8px 0;border-bottom:1px solid #D6D6D6;color:#595959;">Total de tu compra</td>
+            <td style="padding:8px 0;border-bottom:1px solid #D6D6D6;color:#8a6d12;">Total de tu compra</td>
             <td align="right" style="padding:8px 0;border-bottom:1px solid #D6D6D6;" t-out="v['total']"/>
         </tr>
         <tr>
-            <td style="padding:8px 0;border-bottom:1px solid #D6D6D6;color:#595959;">Ya pagaste</td>
+            <td style="padding:8px 0;border-bottom:1px solid #D6D6D6;color:#8a6d12;">Ya pagaste</td>
             <td align="right" style="padding:8px 0;border-bottom:1px solid #D6D6D6;" t-out="v['pagado']"/>
         </tr>
         <tr>
             <td style="padding:12px 0 8px 0;font-weight:bold;">Te falta</td>
-            <td align="right" style="padding:12px 0 8px 0;font-size:24px;font-weight:bold;color:#262626;" t-out="v['saldo']"/>
+            <td align="right" style="padding:12px 0 8px 0;font-size:24px;font-weight:bold;color:#0f1e3d;" t-out="v['saldo']"/>
         </tr>
         <tr t-if="v['vence']">
-            <td style="padding:4px 0;color:#595959;">Tienes hasta el</td>
+            <td style="padding:4px 0;color:#8a6d12;">Tienes hasta el</td>
             <td align="right" style="padding:4px 0;font-weight:bold;" t-out="v['vence']"/>
         </tr>
     </table>
-    <p style="margin:0;color:#595959;">Puedes pasar por la tienda o escribirnos por WhatsApp para completarlo. Si ya pagaste, no hagas caso a este correo.</p>
+    <p style="margin:0;color:#8a6d12;">Puedes pasar por la tienda o escribirnos por WhatsApp para completarlo. Si ya pagaste, no hagas caso a este correo.</p>
 </div>
             </field>
         </record>
@@ -134,10 +134,10 @@
 <div style="text-align:center;">
     <t t-set="v" t-value="object.env['dcasa.correo']._valores_bienvenida(object)"/>
     <p style="margin:0 0 12px 0;">Gracias por tu compra. En Mi cuenta ves tus compras, tus pagos y tus puntos.</p>
-    <p t-if="v['acceso'] == 'pin'" style="margin:0;color:#595959;">Entra con tu celular y tu PIN.</p>
-    <p t-elif="v['acceso'] == 'tienda'" style="margin:0;color:#595959;">Entra con el correo y la contraseña de tu cuenta de la tienda en línea.</p>
-    <p t-elif="v['acceso'] == 'registro'" style="margin:0;color:#595959;">La primera vez, toca «¿Primera vez? Hazte socio» y regístrate con tu celular, el código de socio que viene en tu comprobante y un PIN que tú eliges.</p>
-    <p t-else="" style="margin:0;color:#595959;">Para entrar la primera vez, escríbenos por WhatsApp y te ayudamos.</p>
+    <p t-if="v['acceso'] == 'pin'" style="margin:0;color:#8a6d12;">Entra con tu celular y tu PIN.</p>
+    <p t-elif="v['acceso'] == 'tienda'" style="margin:0;color:#8a6d12;">Entra con el correo y la contraseña de tu cuenta de la tienda en línea.</p>
+    <p t-elif="v['acceso'] == 'registro'" style="margin:0;color:#8a6d12;">La primera vez, toca «¿Primera vez? Hazte socio» y regístrate con tu celular, el código de socio que viene en tu comprobante y un PIN que tú eliges.</p>
+    <p t-else="" style="margin:0;color:#8a6d12;">Para entrar la primera vez, escríbenos por WhatsApp y te ayudamos.</p>
 </div>
             </field>
         </record>

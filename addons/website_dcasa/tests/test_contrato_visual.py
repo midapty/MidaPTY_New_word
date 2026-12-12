@@ -4,7 +4,7 @@ neutra de Tommalo (PENDIENTE: colores de Tommalo). Fija, medido en Chrome y a do
 
 * La pastilla flotante de vidrio (`.o_main_nav::before`): desenfoque, saturación y brillo (o la refracción), tinte
   `surface` al 50 %, un filo casi invisible, una sombra larga y esquinas de 16 px; LA MISMA en todas las páginas (no hay
-  vidrio ahumado: no hay fotos oscuras). La marca «Tommalo» escrita en Montserrat 700; los enlaces en 500, como frase; la
+  vidrio ahumado: no hay fotos oscuras). La marca «Tommalo» escrita en Poppins 700; los enlaces en 500, como frase; la
   hamburguesa oscura en el celular. Sin barra de anuncios encima.
 * La portada: fondo claro, con las dos manchas suaves detrás; el antetítulo en píldora, el titular oscuro, el subtítulo
   en `muted` y el botón de acento con letra oscura; SIN foto (hero de solo texto).
@@ -67,12 +67,12 @@ REDUCCION = {'cabecera': 1, 'hero': 2}
 VENTANAS = ((1440, 900), (390, 844))
 
 # El contrato: la pastilla de vidrio.
-VIDRIO = {'fondo': 'rgba(255, 255, 255, 0.5)', 'borde': 'rgba(38, 38, 38, 0.04)', 'texto': 'rgb(38, 38, 38)',
-          'sombra': 'rgba(38, 38, 38, 0.1) 0px 8px 32px 0px'}
+VIDRIO = {'fondo': 'rgba(255, 255, 255, 0.5)', 'borde': 'rgba(15, 30, 61, 0.04)', 'texto': 'rgb(15, 30, 61)',
+          'sombra': 'rgba(15, 30, 61, 0.1) 0px 8px 32px 0px'}
 RADIO_PILDORA = '16px'                             # rounded-2xl
 FILTRO_MATE = 'blur(16px) saturate(2.1) brightness(1.06)'
-FONDO, TEXTO, MUTED = 'rgb(250, 250, 250)', 'rgb(38, 38, 38)', 'rgba(38, 38, 38, 0.7)'
-ACENTO, SUAVE_FUERTE = 'rgb(212, 212, 212)', 'rgb(89, 89, 89)'
+FONDO, TEXTO, MUTED = 'rgb(255, 255, 255)', 'rgb(15, 30, 61)', 'rgba(15, 30, 61, 0.7)'
+ACENTO, SUAVE_FUERTE = 'rgb(243, 227, 166)', 'rgb(138, 109, 18)'
 
 # Deja la página quieta y determinista antes de medir o capturar: sin animaciones ni transiciones,
 # entradas ya terminadas, barra de scroll oculta, fuentes e imágenes cargadas.
@@ -156,8 +156,10 @@ MEDIR = """
                 alto: Math.round(rect(nav).height),
                 ancho: Math.round(rect(nav).width),
             },
-            marca: marca ? { texto: marca.textContent.trim(), color: cs(marca).color, peso: cs(marca).fontWeight,
-                             fuente: cs(marca).fontFamily, unaLinea: marca.getBoundingClientRect().height < 40 } : null,
+            marca: marca ? { etiqueta: marca.tagName, alt: marca.getAttribute('alt'), src: marca.getAttribute('src'),
+                             alto: Math.round(marca.getBoundingClientRect().height),
+                             ancho: Math.round(marca.getBoundingClientRect().width),
+                             cargada: marca.complete && marca.naturalWidth > 0 } : null,
             menu: { visible: visible(menu), color: enlace ? cs(enlace).color : null,
                     fuente: enlace ? cs(enlace).fontFamily : null, peso: enlace ? cs(enlace).fontWeight : null,
                     mayusculas: enlace ? cs(enlace).textTransform : null },
@@ -403,25 +405,27 @@ class TestContratoVisual(HttpCase):
         self.assertEqual(p['sombra'], VIDRIO['sombra'], 'la sombra larga de su pastilla')
         self.assertEqual(p['radio'], RADIO_PILDORA, 'esquinas del vidrio')
         self.assertEqual(p['radioNav'], RADIO_PILDORA, 'esquinas del nav')
-        self.assertFalse(m['logo'], 'solo el nombre escrito, sin logo')
+        self.assertTrue(m['logo'], 'el logo en imagen en la pastilla')
         self.assertIsNone(m['cta'], 'sin botón «Escríbenos» en la pastilla')
         marca = m['marca']
-        self.assertTrue(marca, 'la marca escrita en la pastilla')
-        self.assertEqual(marca['texto'], 'Tommalo')
-        self.assertEqual((marca['color'], marca['peso']), (TEXTO, '700'), 'Montserrat 700')
-        self.assertIn('Montserrat', marca['fuente'])
-        self.assertTrue(marca['unaLinea'], 'el nombre de la marca no se parte en dos líneas')
+        self.assertTrue(marca, 'la marca en la pastilla')
+        self.assertEqual(marca['etiqueta'], 'IMG', 'el logo en imagen, no el nombre escrito')
+        self.assertEqual(marca['alt'], self.env.ref('website.default_website').name, 'el alt es el nombre del sitio')
+        self.assertEqual(marca['src'], '/website_dcasa/static/src/img/logo-principal.svg')
+        self.assertTrue(marca['cargada'], 'el logo se descargó y se dibuja')
+        self.assertEqual(marca['alto'], 32 if ancho < 576 else 40, 'alto del logo: 32 px en el celular, 40 en el escritorio')
+        self.assertAlmostEqual(marca['ancho'] / marca['alto'], 568 / 128, delta=0.05, msg='sin deformar')
         if ancho >= 992:
             self.assertTrue(m['menu']['visible'], 'menú visible en escritorio')
             self.assertFalse(m['hamburguesa']['visible'], 'sin hamburguesa en escritorio')
             self.assertEqual(m['menu']['color'], VIDRIO['texto'], 'enlaces en el color de texto')
-            self.assertIn('Montserrat', m['menu']['fuente'])
+            self.assertIn('Poppins', m['menu']['fuente'])
             self.assertEqual(m['menu']['peso'], '500')
             self.assertEqual(m['menu']['mayusculas'], 'none', 'los enlaces como frase, no en caja alta')
         else:
             self.assertTrue(m['hamburguesa']['visible'], 'hamburguesa visible en el celular')
             self.assertFalse(m['menu']['visible'], 'en el celular el menú va plegado')
-            self.assertIn('262626', m['hamburguesa']['icono'] or '', 'la hamburguesa en el color de texto')
+            self.assertIn('0f1e3d', (m['hamburguesa']['icono'] or '').lower(), 'la hamburguesa en el color de texto')
             self.assertEqual(m['hamburguesa']['filtroIcono'], 'none')
 
     def _revisar_texto_del_hero(self, h, ancho):
@@ -431,7 +435,7 @@ class TestContratoVisual(HttpCase):
         self.assertEqual(h['fondo'], FONDO, 'el hero en el fondo claro, nunca negro ni azul')
         self.assertEqual(h['titulo']['mayusculas'], 'none', 'el titular como frase')
         self.assertEqual(h['titulo']['peso'], '700')
-        self.assertIn('Montserrat', h['titulo']['fuente'])
+        self.assertIn('Poppins', h['titulo']['fuente'])
         self.assertTrue(h['titulo']['espaciado'].startswith('-'), 'letter-spacing negativo (-0.03em)')
         self.assertEqual(h['halo'], 'none', 'sin halo: la letra va sobre el fondo, no sobre una foto')
         self.assertEqual(h['pildora']['radio'], '999px', 'el antetítulo en píldora')
@@ -441,7 +445,7 @@ class TestContratoVisual(HttpCase):
         self.assertEqual((h['boton']['fondo'], h['boton']['color'], h['boton']['peso']), (ACENTO, TEXTO, '700'),
                          'el botón principal: acento con letra oscura, en 700')
         self.assertTrue(h['boton']['pastilla'], 'en pastilla')
-        self.assertIn('rgb(212, 212, 212)', h['boton']['brillo'], 'con el resplandor suave del mismo acento')
+        self.assertIn('rgb(243, 227, 166)', h['boton']['brillo'], 'con el resplandor suave del mismo acento')
         self.assertEqual(h['boton']['href'], '/shop')
         self.assertEqual(len(h['manchas']), 2, 'las dos manchas suaves de su hero')
         for filtro in h['manchas']:

@@ -1,4 +1,4 @@
-"""La pantalla de Camila en el panel y la página «Sí, quiero» con la marca Tommalo (docs/MARCA_TOMMALO.md).
+"""La pantalla de Camila en el panel y la página «Sí, quiero» con la marca Tommalo (docs/MARCA_MIDAPTY.md).
 
 Los correos se comprueban en test_campana.py y test_enlace.py; aquí, el CSS ya compilado de las dos hojas propias.
 """
@@ -36,12 +36,12 @@ class TestMarcaCamila(TransactionCase):
         self.assertIn('--bs-btn-color:var(--cm-en-naranja)', plano)
         self.assertIn('border-radius:999px', plano)
         self.assertIn('min-height:44px', plano)
-        # El titular de la pantalla en Montserrat 700, como frase.
+        # El titular de la pantalla en Poppins 700, como frase.
         titulo = re.search(r'\.o_camila\.o_camila_tituloh1[^{]*\{([^}]*)\}', plano)
         self.assertTrue(titulo, 'no encontré el titular de la pantalla')
         self.assertIn('font-weight:700', titulo.group(1))
         self.assertIn('text-transform:none', titulo.group(1))
-        self.assertIn('montserrat', titulo.group(1))
+        self.assertIn('poppins', titulo.group(1))
 
     def test_la_pagina_de_novedades(self):
         hoja = marca.css_de_los_informes(self, '/dcasa_camila/static/src/frontend/novedades.scss',

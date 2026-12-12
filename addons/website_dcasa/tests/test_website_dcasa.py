@@ -102,11 +102,11 @@ class TestWebsitePages(HttpCase):
         self.assertIn('o_dcasa_hero_texto', css)
         self.assertIn('o_dcasa_wa_float', css)
         bajo = css.lower()
-        for color in ('#fafafa', '#ffffff', '#262626', '#d4d4d4', '#bdbdbd', '#595959'):
+        for color in ('#ffffff', '#ffffff', '#0f1e3d', '#f3e3a6', '#c9a227', '#8a6d12'):
             self.assertIn(color, bajo, f'falta el {color} de la paleta neutra')
         # La paleta del sitio (de la que Odoo saca los botones, los enlaces y las combinaciones de color).
-        self.assertRegex(bajo, r'--o-color-1:\s*#d4d4d4')
-        self.assertRegex(bajo, r'--o-color-5:\s*#262626')
+        self.assertRegex(bajo, r'--o-color-1:\s*#f3e3a6')
+        self.assertRegex(bajo, r'--o-color-5:\s*#0f1e3d')
         # Y en las hojas de este módulo no queda ningún color de marca de otro negocio, ni su letra.
         for hoja in ('primary_variables.scss', 'fuentes.scss', 'dcasa.scss', 'pago.scss'):
             with file_open(f'website_dcasa/static/src/scss/{hoja}') as archivo:

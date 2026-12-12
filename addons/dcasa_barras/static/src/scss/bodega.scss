@@ -1,5 +1,5 @@
 // Bodega: pensado primero para tablet (vertical y horizontal); sirve en celular y computadora.
-// Plano, la marca de Tommalo (docs/MARCA_TOMMALO.md): crema y superficie, letra navy; el naranja (con letra navy) en lo elegido y en «Validar entrega».
+// Plano, la marca de Tommalo (docs/MARCA_MIDAPTY.md): crema y superficie, letra navy; el naranja (con letra navy) en lo elegido y en «Validar entrega».
 $dc-verde: #2E7D32;
 $dc-verde-tinta: #1B5E20;
 $dc-verde-fondo: #E9F6EC;
@@ -13,11 +13,11 @@ $dc-rojo-fondo: #FDECEC;
 .o_dcasa_bodega {
     height: 100%;
     overflow: auto;
-    background: var(--dc-niebla, #FAFAFA);
+    background: var(--dc-niebla, #FFFFFF);
     padding: 16px;
     font-family: var(--dc-letra);
     font-size: 16px;
-    color: var(--dc-tinta, #262626);
+    color: var(--dc-tinta, #0f1e3d);
     -webkit-tap-highlight-color: transparent;
 
     .o_dcasa_bodega_corto { display: none; }
@@ -32,13 +32,13 @@ $dc-rojo-fondo: #FDECEC;
         display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
         h1 {
             margin: 0; font-family: var(--dc-letra); font-weight: 700; letter-spacing: -.03em;
-            text-transform: none; font-size: 2rem; line-height: 1.1; color: var(--dc-azul-600, #262626);
+            text-transform: none; font-size: 2rem; line-height: 1.1; color: var(--dc-azul-600, #0f1e3d);
         }
     }
     .o_dcasa_bodega_titulos { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .o_dcasa_bodega_subtitulo { margin: 0; color: var(--dc-tinta-2, #404040); font-weight: 500; }
+    .o_dcasa_bodega_subtitulo { margin: 0; color: var(--dc-tinta-2, #3f4b64); font-weight: 500; }
     .o_dcasa_bodega_refresco { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .o_dcasa_bodega_hora { color: var(--dc-tinta-2, #404040); font-size: .9rem; }
+    .o_dcasa_bodega_hora { color: var(--dc-tinta-2, #3f4b64); font-size: .9rem; }
     .o_dcasa_bodega_cabecera_entrega {
         justify-content: flex-start;
         .o_dcasa_bodega_titulos { flex-direction: row; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -48,11 +48,11 @@ $dc-rojo-fondo: #FDECEC;
     // --- Botones ------------------------------------------------------------------------------------------------
     .o_dcasa_bodega_boton {
         min-height: 52px; padding: 0 18px; border-radius: 12px; font-weight: 600; font-size: 1rem;
-        border: 1px solid var(--dc-azul-600, #262626); background: var(--dc-blanco, #FFFFFF);
-        color: var(--dc-azul-600, #262626); display: inline-flex; align-items: center; justify-content: center;
+        border: 1px solid var(--dc-azul-600, #0f1e3d); background: var(--dc-blanco, #FFFFFF);
+        color: var(--dc-azul-600, #0f1e3d); display: inline-flex; align-items: center; justify-content: center;
         gap: 8px; touch-action: manipulation;
         &:disabled { opacity: .5; }
-        &:focus-visible { outline: none; box-shadow: var(--dc-foco, 0 0 0 3px #8C8C8C); }
+        &:focus-visible { outline: none; box-shadow: var(--dc-foco, 0 0 0 3px #A8841C); }
     }
     .o_dcasa_bodega_boton_primario {
         background: var(--dc-naranja); color: var(--dc-en-naranja);
@@ -64,18 +64,18 @@ $dc-rojo-fondo: #FDECEC;
     .o_dcasa_bodega_fila { display: flex; gap: 8px; }
     .o_dcasa_bodega_texto {
         flex: 1; min-width: 0; min-height: 60px; padding: 0 16px; font-size: 1.25rem;
-        border: 2px solid var(--dc-azul-600, #262626); border-radius: 12px; background: var(--dc-blanco, #FFFFFF);
-        &:focus { outline: none; box-shadow: var(--dc-foco, 0 0 0 3px #8C8C8C); }
+        border: 2px solid var(--dc-azul-600, #0f1e3d); border-radius: 12px; background: var(--dc-blanco, #FFFFFF);
+        &:focus { outline: none; box-shadow: var(--dc-foco, 0 0 0 3px #A8841C); }
     }
     .o_dcasa_bodega_camara { min-height: 60px; }
 
     .o_dcasa_bodega_aviso:empty { display: none; }
     .o_dcasa_bodega_msg {
         margin: 0; padding: 12px 14px; border-radius: 10px; font-weight: 500;
-        background: var(--dc-blanco, #FFFFFF); border: 1px solid var(--dc-linea, #E0E0E0);
+        background: var(--dc-blanco, #FFFFFF); border: 1px solid var(--dc-linea, #E2E4E8);
     }
     .o_dcasa_bodega_msg_ok { border-color: $dc-verde; color: $dc-verde-tinta; background: $dc-verde-fondo; }
-    .o_dcasa_bodega_msg_aviso { border-color: var(--dc-azul-600, #262626); color: var(--dc-azul-800, #1A1A1A); }
+    .o_dcasa_bodega_msg_aviso { border-color: var(--dc-azul-600, #0f1e3d); color: var(--dc-azul-800, #1A1A1A); }
     .o_dcasa_bodega_msg_error { border-color: $dc-rojo; color: $dc-rojo-tinta; background: $dc-rojo-fondo; }
 
     // --- Éxito --------------------------------------------------------------------------------------------------
@@ -98,14 +98,14 @@ $dc-rojo-fondo: #FDECEC;
     .o_dcasa_bodega_pestanas, .o_dcasa_bodega_filtros { display: flex; gap: 8px; flex-wrap: wrap; }
     .o_dcasa_bodega_pestana {
         min-height: 52px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: 1rem;
-        border: 1px solid var(--dc-azul-600, #262626); background: var(--dc-blanco, #FFFFFF);
-        color: var(--dc-azul-600, #262626); display: inline-flex; align-items: center; gap: 8px;
+        border: 1px solid var(--dc-azul-600, #0f1e3d); background: var(--dc-blanco, #FFFFFF);
+        color: var(--dc-azul-600, #0f1e3d); display: inline-flex; align-items: center; gap: 8px;
         &.o_dcasa_bodega_activa { background: var(--dc-naranja); border-color: var(--dc-naranja); color: var(--dc-en-naranja); }
     }
     .o_dcasa_bodega_filtro {
         min-height: 44px; padding: 0 14px; border-radius: 999px; font-weight: 600; font-size: .95rem;
-        border: 1px solid var(--dc-linea-fuerte, #8A8A8A); background: var(--dc-blanco, #FFFFFF);
-        color: var(--dc-tinta-2, #404040); display: inline-flex; align-items: center; gap: 8px;
+        border: 1px solid var(--dc-linea-fuerte, #7B8394); background: var(--dc-blanco, #FFFFFF);
+        color: var(--dc-tinta-2, #3f4b64); display: inline-flex; align-items: center; gap: 8px;
         &.o_dcasa_bodega_activo {
             background: var(--dc-salvia); border-color: var(--dc-salvia);
             color: var(--dc-en-salvia);
@@ -113,18 +113,18 @@ $dc-rojo-fondo: #FDECEC;
     }
     .o_dcasa_bodega_cuenta {
         min-width: 28px; padding: 1px 8px; border-radius: 999px; font-size: .85rem; text-align: center;
-        background: var(--dc-azul-100, #EDEDED); color: var(--dc-azul-800, #1A1A1A);
+        background: var(--dc-azul-100, #FCF8E9); color: var(--dc-azul-800, #1A1A1A);
     }
     .o_dcasa_bodega_activa .o_dcasa_bodega_cuenta, .o_dcasa_bodega_activo .o_dcasa_bodega_cuenta {
         background: var(--dc-blanco, #FFFFFF); color: var(--dc-azul-800, #1A1A1A);
     }
     .o_dcasa_bodega_filtrando {
         display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-        padding: 10px 14px; border-radius: 12px; background: var(--dc-azul-50, #EBEBEB);
-        border: 1px solid var(--dc-azul-200, #8C8C8C); color: var(--dc-azul-800, #1A1A1A);
+        padding: 10px 14px; border-radius: 12px; background: var(--dc-azul-50, #F5F6F7);
+        border: 1px solid var(--dc-azul-200, #A8841C); color: var(--dc-azul-800, #1A1A1A);
     }
     .o_dcasa_bodega_quitar { min-height: 44px; }
-    .o_dcasa_bodega_nota { margin: 0; color: var(--dc-tinta-2, #404040); }
+    .o_dcasa_bodega_nota { margin: 0; color: var(--dc-tinta-2, #3f4b64); }
 
     // --- Tarjetas -----------------------------------------------------------------------------------------------
     .o_dcasa_bodega_tarjetas {
@@ -132,20 +132,20 @@ $dc-rojo-fondo: #FDECEC;
     }
     .o_dcasa_bodega_tarjeta {
         display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 16px; cursor: pointer;
-        background: var(--dc-blanco, #FFFFFF); border: 1px solid var(--dc-linea, #E0E0E0);
-        border-left: 6px solid var(--dc-linea-fuerte, #8A8A8A); min-width: 0;
-        &:hover { border-color: var(--dc-azul-300, #8A8A8A); }
+        background: var(--dc-blanco, #FFFFFF); border: 1px solid var(--dc-linea, #E2E4E8);
+        border-left: 6px solid var(--dc-linea-fuerte, #7B8394); min-width: 0;
+        &:hover { border-color: var(--dc-azul-300, #7B8394); }
     }
     .o_dcasa_bodega_tarjeta_lista { border-left-color: $dc-verde; }
     .o_dcasa_bodega_tarjeta_parcial { border-left-color: $dc-ambar; }
     .o_dcasa_bodega_tarjeta_arriba { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .o_dcasa_bodega_numero { font-weight: 700; font-size: 1rem; color: var(--dc-azul-600, #262626); overflow-wrap: anywhere; }
+    .o_dcasa_bodega_numero { font-weight: 700; font-size: 1rem; color: var(--dc-azul-600, #0f1e3d); overflow-wrap: anywhere; }
     .o_dcasa_bodega_cliente {
         margin: 0; font-size: 1.3rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere;
-        color: var(--dc-tinta, #262626);
+        color: var(--dc-tinta, #0f1e3d);
     }
     .o_dcasa_bodega_datos {
-        margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--dc-tinta-2, #404040);
+        margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--dc-tinta-2, #3f4b64);
     }
     .o_dcasa_bodega_atrasada { color: $dc-rojo; font-weight: 600; }
     .o_dcasa_bodega_marcas { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -158,33 +158,33 @@ $dc-rojo-fondo: #FDECEC;
     }
     .o_dcasa_bodega_estado_parcial { background: $dc-ambar-fondo; color: $dc-ambar-tinta; border-color: #F0D29A; }
     .o_dcasa_bodega_estado_esperando, .o_dcasa_bodega_estado_cancelada {
-        background: var(--dc-perla, #EBEBEB); color: var(--dc-tinta-2, #404040); border-color: var(--dc-linea-fuerte, #8A8A8A);
+        background: var(--dc-perla, #F5F6F7); color: var(--dc-tinta-2, #3f4b64); border-color: var(--dc-linea-fuerte, #7B8394);
     }
     .o_dcasa_bodega_como_envio {
-        background: var(--dc-azul-50, #EBEBEB); color: var(--dc-azul-700, #1F1F1F); border-color: var(--dc-azul-200, #8C8C8C);
+        background: var(--dc-azul-50, #F5F6F7); color: var(--dc-azul-700, #1F1F1F); border-color: var(--dc-azul-200, #A8841C);
     }
     .o_dcasa_bodega_como_retiro { background: var(--dc-naranja); color: var(--dc-en-naranja); }
     .o_dcasa_bodega_como_sin_definir {
-        background: var(--dc-blanco, #FFFFFF); color: var(--dc-tinta-2, #404040);
-        border: 1px dashed var(--dc-tinta-3, #5C5C5C);
+        background: var(--dc-blanco, #FFFFFF); color: var(--dc-tinta-2, #3f4b64);
+        border: 1px dashed var(--dc-tinta-3, #576277);
     }
     .o_dcasa_bodega_pago { background: $dc-ambar-fondo; color: $dc-ambar-tinta; border-color: #F0D29A; }
-    .o_dcasa_bodega_resto { background: var(--dc-perla, #EBEBEB); color: var(--dc-tinta-2, #404040); }
+    .o_dcasa_bodega_resto { background: var(--dc-perla, #F5F6F7); color: var(--dc-tinta-2, #3f4b64); }
     .o_dcasa_bodega_resumen {
         list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px;
         li { overflow-wrap: anywhere; }
     }
-    .o_dcasa_bodega_resumen_cant { color: var(--dc-azul-600, #262626); }
-    .o_dcasa_bodega_mas { color: var(--dc-tinta-2, #404040); font-size: .92rem; }
+    .o_dcasa_bodega_resumen_cant { color: var(--dc-azul-600, #0f1e3d); }
+    .o_dcasa_bodega_mas { color: var(--dc-tinta-2, #3f4b64); font-size: .92rem; }
     .o_dcasa_bodega_abrir {
         margin-top: auto; min-height: 56px; border: 0; border-radius: 12px; font-size: 1.15rem; font-weight: 700;
         background: var(--dc-naranja); color: var(--dc-en-naranja);
         display: inline-flex; align-items: center; justify-content: center; gap: 10px; touch-action: manipulation;
-        &:focus-visible { outline: none; box-shadow: var(--dc-foco, 0 0 0 3px #8C8C8C); }
+        &:focus-visible { outline: none; box-shadow: var(--dc-foco, 0 0 0 3px #A8841C); }
     }
     .o_dcasa_bodega_vacio {
         padding: 32px 16px; text-align: center; border-radius: 16px; background: var(--dc-blanco, #FFFFFF);
-        border: 1px dashed var(--dc-linea-fuerte, #8A8A8A); color: var(--dc-tinta-2, #404040); font-size: 1.1rem;
+        border: 1px dashed var(--dc-linea-fuerte, #7B8394); color: var(--dc-tinta-2, #3f4b64); font-size: 1.1rem;
         display: flex; flex-direction: column; align-items: center; gap: 12px;
         p { margin: 0; }
     }
@@ -196,13 +196,13 @@ $dc-rojo-fondo: #FDECEC;
         .o_dcasa_bodega_cliente_caja { position: sticky; top: 0; }
     }
     .o_dcasa_bodega_cliente_caja, .o_dcasa_bodega_productos {
-        background: var(--dc-blanco, #FFFFFF); border: 1px solid var(--dc-linea, #E0E0E0); border-radius: 16px;
+        background: var(--dc-blanco, #FFFFFF); border: 1px solid var(--dc-linea, #E2E4E8); border-radius: 16px;
         padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
     }
     .o_dcasa_bodega_dato {
-        margin: 0; color: var(--dc-tinta-2, #404040); overflow-wrap: anywhere;
-        a { color: var(--dc-azul-600, #262626); font-weight: 600; }
-        .fa { width: 18px; color: var(--dc-azul-600, #262626); }
+        margin: 0; color: var(--dc-tinta-2, #3f4b64); overflow-wrap: anywhere;
+        a { color: var(--dc-azul-600, #0f1e3d); font-weight: 600; }
+        .fa { width: 18px; color: var(--dc-azul-600, #0f1e3d); }
     }
     .o_dcasa_bodega_alerta {
         margin: 0; padding: 10px 12px; border-radius: 10px; background: $dc-ambar-fondo; color: $dc-ambar-tinta;
@@ -210,7 +210,7 @@ $dc-rojo-fondo: #FDECEC;
     }
     .o_dcasa_bodega_dato_fila { display: flex; flex-wrap: wrap; gap: 2px 14px; }
     .o_dcasa_bodega_nota_entrega {
-        margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--dc-azul-50, #EBEBEB);
+        margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--dc-azul-50, #F5F6F7);
         white-space: pre-line; overflow-wrap: anywhere;
     }
     .o_dcasa_bodega_imprimir_caja { align-self: flex-start; }
@@ -222,31 +222,31 @@ $dc-rojo-fondo: #FDECEC;
     }
     .o_dcasa_bodega_todo { min-height: 48px; }
     .o_dcasa_bodega_barra {
-        height: 10px; border-radius: 999px; background: var(--dc-perla, #EBEBEB); overflow: hidden;
+        height: 10px; border-radius: 999px; background: var(--dc-perla, #F5F6F7); overflow: hidden;
         span { display: block; height: 100%; background: $dc-verde; transition: width .2s; }
     }
 
     .o_dcasa_bodega_lineas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
     .o_dcasa_bodega_linea {
         display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 12px; align-items: center;
-        padding: 12px; border-radius: 14px; border: 2px solid var(--dc-linea, #E0E0E0); background: var(--dc-blanco, #FFFFFF);
+        padding: 12px; border-radius: 14px; border: 2px solid var(--dc-linea, #E2E4E8); background: var(--dc-blanco, #FFFFFF);
         &.o_dcasa_bodega_linea_lista { border-color: $dc-verde; background: #F4FBF5; }
     }
     .o_dcasa_bodega_foto {
-        width: 76px; height: 76px; object-fit: contain; border-radius: 10px; background: var(--dc-nieve, #FAFAFA);
-        border: 1px solid var(--dc-linea, #E0E0E0);
+        width: 76px; height: 76px; object-fit: contain; border-radius: 10px; background: var(--dc-nieve, #FFFFFF);
+        border: 1px solid var(--dc-linea, #E2E4E8);
     }
     .o_dcasa_bodega_linea_datos { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
     .o_dcasa_bodega_linea_nombre { margin: 0; font-weight: 700; font-size: 1.1rem; line-height: 1.3; overflow-wrap: anywhere; }
     .o_dcasa_bodega_linea_ref {
-        margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--dc-tinta-2, #404040);
+        margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--dc-tinta-2, #3f4b64);
     }
-    .o_dcasa_bodega_pedida strong { font-size: 1.15rem; color: var(--dc-tinta, #262626); }
+    .o_dcasa_bodega_pedida strong { font-size: 1.15rem; color: var(--dc-tinta, #0f1e3d); }
     .o_dcasa_bodega_linea_aviso { margin: 0; color: $dc-ambar-tinta; font-size: .92rem; }
     .o_dcasa_bodega_marcar { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
     .o_dcasa_bodega_check {
         min-height: 60px; min-width: 150px; padding: 0 16px; border-radius: 12px; font-size: 1.15rem; font-weight: 700;
-        border: 2px solid var(--dc-azul-600, #262626); background: var(--dc-blanco, #FFFFFF); color: var(--dc-azul-600, #262626);
+        border: 2px solid var(--dc-azul-600, #0f1e3d); background: var(--dc-blanco, #FFFFFF); color: var(--dc-azul-600, #0f1e3d);
         display: inline-flex; align-items: center; justify-content: center; gap: 10px; touch-action: manipulation;
         .fa { font-size: 1.4rem; }
         &.o_dcasa_bodega_check_si { background: var(--dc-salvia); border-color: var(--dc-salvia-filo); color: var(--dc-en-salvia); }
@@ -256,8 +256,8 @@ $dc-rojo-fondo: #FDECEC;
         display: flex; align-items: center; gap: 6px;
         button {
             width: 56px; height: 56px; border-radius: 12px; font-size: 1.6rem; font-weight: 700; line-height: 1;
-            border: 2px solid var(--dc-azul-600, #262626); background: var(--dc-blanco, #FFFFFF);
-            color: var(--dc-azul-600, #262626); touch-action: manipulation;
+            border: 2px solid var(--dc-azul-600, #0f1e3d); background: var(--dc-blanco, #FFFFFF);
+            color: var(--dc-azul-600, #0f1e3d); touch-action: manipulation;
             &:disabled { opacity: .35; }
         }
     }
@@ -283,7 +283,7 @@ $dc-rojo-fondo: #FDECEC;
 
     // --- ¿Entregar solo lo marcado? --------------------------------------------------------------------------------
     .o_dcasa_bodega_fondo {
-        position: fixed; inset: 0; z-index: 1050; background: rgba(38, 38, 38, .55);
+        position: fixed; inset: 0; z-index: 1050; background: rgba(15, 30, 61, .55);
         display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .o_dcasa_bodega_confirmar {
@@ -291,7 +291,7 @@ $dc-rojo-fondo: #FDECEC;
         border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px;
         h2 {
             margin: 0; font-family: var(--dc-letra); font-weight: 700; text-transform: none;
-            font-size: 1.6rem; color: var(--dc-azul-600, #262626);
+            font-size: 1.6rem; color: var(--dc-azul-600, #0f1e3d);
         }
         p { margin: 0; }
     }

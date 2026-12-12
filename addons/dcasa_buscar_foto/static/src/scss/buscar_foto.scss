@@ -1,23 +1,23 @@
-// «Busca con una foto» (views/templates.xml), con la marca Tommalo (docs/MARCA_TOMMALO.md): el botón de la cámara
+// «Busca con una foto» (views/templates.xml), con la marca Tommalo (docs/MARCA_MIDAPTY.md): el botón de la cámara
 // es la pastilla de contorno de la marca (filo de acento, letra en el de acento de texto); en /shop/foto, el botón
 // principal (de acento con letra oscuro). claro, oscuro y la banda suave suave del final, como la de la web de Tommalo.
 // El de acento y el suave son RELLENO: nunca texto ni borde. Botones de 44 px o más (dedo, no cursor); el input de
-// archivo, de 16 px (si no, el iPhone acerca la pantalla al tocarlo). Montserrat (la @font-face la declara
+// archivo, de 16 px (si no, el iPhone acerca la pantalla al tocarlo). Poppins (la @font-face la declara
 // website_dcasa). Los colores van escritos aquí mismo, sin variables de website_dcasa.
 
-$foto-bg: #FAFAFA;
+$foto-bg: #FFFFFF;
 $foto-surface: #FFFFFF;
-$foto-fg: #262626;
-$foto-muted: rgba(38, 38, 38, .7);
-$foto-line: rgba(38, 38, 38, .12);
-$foto-accent: #D4D4D4;
+$foto-fg: #0f1e3d;
+$foto-muted: rgba(15, 30, 61, .7);
+$foto-line: rgba(15, 30, 61, .12);
+$foto-accent: #F3E3A6;
 $foto-accent-hover: #DADADA;
-$foto-accent-fg: #262626;
-$foto-accent-strong: #595959;
-$foto-accent-edge: #8A8A8A;
-$foto-sage: #BDBDBD;
-$foto-sage-strong: #595959;
-$foto-fuente: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$foto-accent-fg: #0f1e3d;
+$foto-accent-strong: #8a6d12;
+$foto-accent-edge: #A8841C;
+$foto-sage: #C9A227;
+$foto-sage-strong: #8a6d12;
+$foto-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
 @mixin foto-foco {
     outline: 2px solid $foto-fg;
@@ -205,7 +205,7 @@ $foto-fuente: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-s
         color: $foto-accent-strong;
     }
 
-    // El titular: Montserrat 700, como frase.
+    // El titular: Poppins 700, como frase.
     .o_dcasa_h2 {
         margin-bottom: .75rem;
         font-family: $foto-fuente;

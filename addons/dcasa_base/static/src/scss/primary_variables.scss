@@ -1,40 +1,41 @@
-// Odoo por dentro con la marca de Tommalo (docs/MARCA_TOMMALO.md, pedido del dueño del 2026-11-19).
-// Crema de fondo y superficie para lo que era blanco, navy para la letra (#262626, el principal de la marca del panel),
-// el botón principal en naranja (#D4D4D4) con letra navy —nunca blanca— y Montserrat para todo (embebida, sin Google:
-// backend.scss). Los neutros (líneas, letra de apoyo, grises) son el navy mezclado con el crema: nada de blancos ni
-// grises fríos. El modo oscuro pisa todo esto desde dcasa_interfaz/static/src/oscuro/primary_variables.dark.scss.
-$dc-bc-crema: #FAFAFA;          // bg
+// Odoo por dentro con la marca de MidaPTY (docs/MARCA_MIDAPTY.md; marca aprobada por la dueña).
+// Blanco de fondo y de superficie, azul marino (#0F1E3D) para la letra (el principal de la marca del panel), el botón
+// principal en dorado claro (#F3E3A6) con letra azul marino —nunca blanca— y Poppins para todo (embebida, sin Google:
+// backend.scss). Los neutros (líneas, letra de apoyo, grises) son el azul marino mezclado con blanco: nada de grises
+// fríos sueltos. El dorado de TEXTO chico es #8A6D12 (4.9 sobre blanco); el #A8841C solo borde, ícono o letra ≥ 24 px.
+// El modo oscuro pisa todo esto desde dcasa_interfaz/static/src/oscuro/primary_variables.dark.scss.
+$dc-bc-crema: #FFFFFF;          // bg
 $dc-bc-superficie: #FFFFFF;     // surface
-$dc-bc-navy: #262626;           // fg
-$dc-bc-apagado: #5C5C5C;        // muted (el navy al 70 % sobre el crema)
-$dc-bc-linea: #E0E0E0;          // line (el navy al 12 % sobre el crema)
-$dc-bc-control: #8A8A8A;        // control (el navy al 55 % sobre el crema): borde de lo que se toca
-$dc-bc-naranja: #D4D4D4;        // accent: relleno, con letra navy encima (5.56)
-$dc-bc-naranja-puntero: #E5E5E5;    // el naranja con un 20 % de blanco, al pasar el puntero (navy 6.6)
-$dc-bc-naranja-pulsado: #BDBDBD;    // el naranja apretado (navy 4.93)
-$dc-bc-naranja-fuerte: #595959; // accent-strong: letra naranja sobre crema
-$dc-bc-naranja-filo: #8A8A8A;   // accent-edge: bordes naranja
-$dc-bc-salvia-claro: #EDEDED;   // el salvia al 15 % sobre el crema: fondo de lo elegido
+$dc-bc-navy: #0F1E3D;           // fg
+$dc-bc-apagado: #576277;        // muted (el azul marino al 70 % sobre blanco, 6.1)
+$dc-bc-linea: #E2E4E8;          // line (el azul marino al 12 % sobre blanco)
+$dc-bc-control: #7B8394;        // control (el azul marino al 55 % sobre blanco, 3.8): borde de lo que se toca
+$dc-bc-naranja: #F3E3A6;        // accent: relleno, con letra azul marino encima (12.8)
+$dc-bc-naranja-puntero: #F5E9B8;    // el dorado claro con un 20 % de blanco, al pasar el puntero (marino 13.4)
+$dc-bc-naranja-pulsado: #DCCF9C;    // el dorado claro apretado (marino 11.5)
+$dc-bc-naranja-fuerte: #8A6D12; // accent-strong: letra dorada chica sobre blanco (4.91)
+$dc-bc-naranja-filo: #A8841C;   // accent-edge: bordes dorados (3.51)
+$dc-bc-salvia-claro: #FCF8E9;   // el dorado claro al 25 % sobre blanco: fondo de lo elegido
 
 $o-community-color: $dc-bc-navy;
 $o-enterprise-color: $dc-bc-navy;
 $o-brand-odoo: $dc-bc-navy;
 $o-brand-primary: $dc-bc-navy;
-$o-system-fonts: ("Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+$o-system-fonts: ("Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
                   sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
 $o-headings-font-family: o-add-unicode-support-font($o-system-fonts);
 
-// El blanco de Odoo es la superficie crema y los grises van del crema al navy (el navy al 3, 7, 12, 25, 45, 70, 80 y
-// 90 %): las líneas, los fondos suaves y la letra gris de Odoo salen tibios, no fríos.
+// El blanco de Odoo es la superficie y los grises van del blanco al azul marino (el azul marino al 4, 7, 12, 25, 45, 70, 80
+// y 90 %): las líneas, los fondos suaves y la letra gris de Odoo salen de la marca.
 $o-white: $dc-bc-superficie;
-$o-gray-100: #F3F0E8;
-$o-gray-200: #EAE8E1;
+$o-gray-100: #F5F6F7;
+$o-gray-200: #EEEFF1;
 $o-gray-300: $dc-bc-linea;
-$o-gray-400: #C2C5C3;
-$o-gray-500: #959EA2;
+$o-gray-400: #C3C7CE;
+$o-gray-500: #939AA8;
 $o-gray-600: $dc-bc-apagado;
-$o-gray-700: #404040;
-$o-gray-800: #314657;
+$o-gray-700: #3F4B64;
+$o-gray-800: #273450;
 $o-gray-900: $dc-bc-navy;
 
 $o-webclient-background-color: $dc-bc-crema;
@@ -71,7 +72,7 @@ $color-contrast-dark: $dc-bc-navy;
 $color-contrast-light: $dc-bc-crema;
 $headings-font-weight: 700;
 
-// El botón principal: naranja con letra navy (Tommalo, «accent-fg»). El de contorno: filo naranja y letra
+// El botón principal: dorado claro con letra azul marino (MidaPTY, «accent-fg»). El de contorno: filo naranja y letra
 // naranja fuerte. El secundario: superficie con el borde de lo que se toca.
 $o-btns-bs-override: (
     "primary": (
@@ -117,16 +118,16 @@ $o-btns-bs-outline-override: (
     ),
 );
 
-// Barra de arriba: la superficie con su filo (como la cabecera del panel de Tommalo); la marca vive en la barra
+// Barra de arriba: la superficie con su filo (como la cabecera del panel); la marca vive en la barra
 // lateral.
 $o-navbar-height: 56px;
 $o-navbar-background: $dc-bc-superficie;
 $o-navbar-border-bottom: 1px solid $dc-bc-linea;
 $o-navbar-entry-color: $dc-bc-navy;
 $o-navbar-entry-color--hover: $dc-bc-navy;
-$o-navbar-entry-bg--hover: rgba(38, 38, 38, .06);
+$o-navbar-entry-bg--hover: rgba(15, 30, 61, .06);
 $o-navbar-entry-color--active: $dc-bc-navy;
-$o-navbar-entry-bg--active: rgba(38, 38, 38, .08);
+$o-navbar-entry-bg--active: rgba(15, 30, 61, .08);
 $o-navbar-brand-color: $dc-bc-navy;
 $o-navbar-badge-bg: $dc-bc-naranja;
 $o-navbar-badge-color: $dc-bc-navy;

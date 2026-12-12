@@ -2,8 +2,8 @@
 <odoo>
     <!-- El enlace para choferes (controllers/choferes.py): la calculadora reducida, una página sola, sin el sitio ni el
          panel de Odoo. Solo el nombre, la zona, el precio y la ruta en Google Maps; nunca km, tabla ni desglose.
-         Marca: la de Tommalo (docs/MARCA_TOMMALO.md): crema, letra navy, el naranja de relleno con letra navy
-         (nunca blanca), Montserrat y titulares como frase; plano. Baja con scroll (el
+         Marca: la de Tommalo (docs/MARCA_MIDAPTY.md): crema, letra navy, el naranja de relleno con letra navy
+         (nunca blanca), Poppins y titulares como frase; plano. Baja con scroll (el
          documento entero; nada de overflow: hidden). Estilos y script con el nonce de la CSP. -->
     <template id="choferes_pagina" name="Envíos: enlace para choferes">&lt;!DOCTYPE html&gt;
 <html lang="es">
@@ -12,18 +12,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="robots" content="noindex, nofollow"/>
     <meta name="referrer" content="no-referrer"/>
-    <meta name="theme-color" content="#FAFAFA"/>
+    <meta name="theme-color" content="#FFFFFF"/>
     <title>Envíos <t t-esc="empresa"/> · choferes</title>
     <style t-att-nonce="nonce"><![CDATA[
-        @font-face { font-family: 'Montserrat'; font-weight: 100 900; font-display: swap;
-                     src: url('/dcasa_base/static/src/fonts/montserrat-latin-var.woff2') format('woff2'); }
-        :root { --navy: #262626; --naranja: #D4D4D4; --naranja-puntero: #E5E5E5; --naranja-fuerte: #595959;
-                --naranja-filo: #8A8A8A; --crema: #FAFAFA; --superficie: #FFFFFF; --linea: #E0E0E0;
-                --control: #8A8A8A; --gris: #5C5C5C; }
+        @font-face { font-family: 'Poppins'; font-weight: 400 500; font-display: swap;
+                     src: url('/dcasa_base/static/src/fonts/Poppins-Regular-latin.woff2') format('woff2'); }
+        @font-face { font-family: 'Poppins'; font-weight: 600 700; font-display: swap;
+                     src: url('/dcasa_base/static/src/fonts/Poppins-Bold-latin.woff2') format('woff2'); }
+        :root { --navy: #0f1e3d; --naranja: #F3E3A6; --naranja-puntero: #F5E9B8; --naranja-fuerte: #8a6d12;
+                --naranja-filo: #A8841C; --crema: #FFFFFF; --superficie: #FFFFFF; --linea: #E2E4E8;
+                --control: #7B8394; --gris: #576277; }
         *, *::before, *::after { box-sizing: border-box; }
         html { -webkit-text-size-adjust: 100%; }
         body { margin: 0; background: var(--crema); color: var(--navy); overflow-wrap: anywhere;
-               font: 16px/1.5 Montserrat, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+               font: 16px/1.5 Poppins, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
         .caja { max-width: 640px; margin: 0 auto; padding: 0 16px; }
         .cab { background: var(--superficie); border-bottom: 1px solid var(--linea); padding: 20px 0; }
         .marca { margin: 0 0 6px; color: var(--naranja-fuerte); font-size: 12px; font-weight: 700;
@@ -46,7 +48,7 @@
         .estado { min-height: 1.5em; margin: 0 0 10px; color: var(--gris); }
         .resultados { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
         .lugar { padding: 16px; border: 1px solid var(--linea); border-radius: 16px; background: var(--superficie);
-                 box-shadow: 0 4px 20px -2px rgba(38, 38, 38, .05); }
+                 box-shadow: 0 4px 20px -2px rgba(15, 30, 61, .05); }
         .nombre { margin: 0; font-weight: 700; font-size: 1.2rem; line-height: 1.2; letter-spacing: -.01em; }
         .zona { margin: 2px 0 0; color: var(--gris); font-size: .95rem; }
         .distancia { margin: 2px 0 0; color: var(--naranja-fuerte); font-weight: 600; font-size: .95rem; }

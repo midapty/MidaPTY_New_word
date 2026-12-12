@@ -106,7 +106,7 @@ def sin_referencia(descripcion, referencia):
 # (medido: una fila de un renglón mide 20 a escala 1, 15,4 a 0,7 y 13,4 a 0,6). Las letras por renglón son las de la
 # columna más angosta (la copia de la empresa, que lleva además la referencia interna; caben unas 72) y en mayúsculas,
 # que es como se escriben los productos.
-# Con Montserrat (la letra de Tommalo, 2026-11-19) cada letra es más ancha que con la de antes: un 6 % en las
+# Con Poppins (la letra de Tommalo, 2026-11-19) cada letra es más ancha que con la de antes: un 6 % en las
 # mayúsculas normales y un 5 % en el texto de las condiciones, medido con los anchos de sus TTF. En los productos las 60
 # letras siguen del lado seguro (caben unas 68); en las condiciones no está anotado cuánto sobraba, así que se achica
 # en la misma proporción: de 115 a 109.

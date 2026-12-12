@@ -236,7 +236,7 @@ class TestPaquetePdfDeVerdad(PaqueteHttpComun):
             factura, ['cliente', 'copia', 'entrega'])
         self.assertTrue(contenido.startswith(b'%PDF'))
         self.assertEqual(nombre, f"Documentos-{factura.name.replace('/', '-')}.pdf")
-        self.assertIn(b'Montserrat', contenido, 'salió con la letra de la marca (wkhtmltopdf cargó el CSS)')
+        self.assertIn(b'Poppins', contenido, 'salió con la letra de la marca (wkhtmltopdf cargó el CSS)')
         self.assertNotIn(b'Anton', contenido, 'ni rastro de la letra de D\'CASA')
         flujos = self._paginas(contenido)
         self.assertEqual(len(flujos), 3, 'la nota de entrega, la factura y su copia')

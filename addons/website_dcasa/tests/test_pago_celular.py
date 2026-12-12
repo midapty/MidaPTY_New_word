@@ -138,7 +138,7 @@ class TestPagoEnElCelular(PagoVisualDatos, ChromeMovilCase):
                 self.assertGreaterEqual(boton['ancho'], ancho - 2 * 24, 'a todo el ancho de la pantalla')
                 self.assertGreaterEqual((boton['arriba'] + boton['abajo']) / 2, ALTO * ZONA_DEL_PULGAR,
                                        'el botón está en la zona del pulgar (abajo)')
-                self.assertIn('Montserrat', boton['fuente'], 'el botón va en Montserrat, la letra de la marca')
+                self.assertIn('Poppins', boton['fuente'], 'el botón va en Poppins, la letra de la marca')
                 # El resumen plegable, arriba, con el monto.
                 resumen = medidas['resumen']
                 self.assertIsNotNone(resumen)

@@ -1,27 +1,27 @@
 // La app del socio (/socios y sus páginas), el paso «Usar mis puntos» del carrito y la tarjeta de /my, con la marca
-// Tommalo (docs/MARCA_TOMMALO.md): fondo crema, tarjetas `surface` con filo `line` y radio de 16 px, texto
+// Tommalo (docs/MARCA_MIDAPTY.md): fondo crema, tarjetas `surface` con filo `line` y radio de 16 px, texto
 // navy, botón principal en pastilla naranja con letra navy y el verde salvia de relleno para las placas de puntos
-// (con todo en navy encima: 6.96). El naranja y el verde son RELLENO: nunca texto ni borde. Montserrat para todo (la
+// (con todo en navy encima: 6.96). El naranja y el verde son RELLENO: nunca texto ni borde. Poppins para todo (la
 // @font-face la declara website_dcasa). La cabecera de /socios la pinta website_dcasa: aquí solo el contenido.
 //
 // Los colores van escritos aquí mismo, sin variables de website_dcasa.
 
-$so-bg: #FAFAFA;
+$so-bg: #FFFFFF;
 $so-surface: #FFFFFF;
-$so-fg: #262626;
-$so-muted: rgba(38, 38, 38, .7);
-$so-line: rgba(38, 38, 38, .12);
-$so-control: rgba(38, 38, 38, .55);
-$so-accent: #D4D4D4;
-$so-accent-fg: #262626;
-$so-accent-strong: #595959;
-$so-accent-edge: #8A8A8A;
-$so-sage: #BDBDBD;
+$so-fg: #0f1e3d;
+$so-muted: rgba(15, 30, 61, .7);
+$so-line: rgba(15, 30, 61, .12);
+$so-control: rgba(15, 30, 61, .55);
+$so-accent: #F3E3A6;
+$so-accent-fg: #0f1e3d;
+$so-accent-strong: #8a6d12;
+$so-accent-edge: #A8841C;
+$so-sage: #C9A227;
 $so-sage-strong: #53735C;
 $so-verde: #1E7B34;   // «sumó»: 4.93 sobre bg · 4.64 sobre surface
 $so-rojo: #B42318;    // «restó»: 6.08 sobre bg · 5.71 sobre surface
-$so-fuente: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-$so-sombra: 0 4px 20px -2px rgba(38, 38, 38, .05);
+$so-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$so-sombra: 0 4px 20px -2px rgba(15, 30, 61, .05);
 
 @mixin so-foco {
     outline: 2px solid $so-fg;

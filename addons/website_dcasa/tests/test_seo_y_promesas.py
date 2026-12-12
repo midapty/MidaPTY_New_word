@@ -74,7 +74,7 @@ class TestSitioFase0(HttpCase):
         return self.url_open(enlace.group(1)).text
 
     def test_fuentes_autoalojadas_sin_google(self):
-        """Montserrat (letra provisional neutra) sale del módulo: ni @import ni preconnect a Google Fonts. Anton,
+        """Poppins (letra provisional neutra) sale del módulo: ni @import ni preconnect a Google Fonts. Anton,
         Oswald e Inter no se cargan en el sitio."""
         for ruta in ('/', '/shop'):
             html = self.url_open(ruta).text
@@ -83,35 +83,41 @@ class TestSitioFase0(HttpCase):
         css = self._css_del_sitio(self.url_open('/').text)
         self.assertNotIn('fonts.googleapis.com', css)
         self.assertNotIn('fonts.gstatic.com', css)
-        fuentes = (('montserrat-latin-var', 'Montserrat'),)
-        for archivo, familia in fuentes:
-            regla = re.search(r'@font-face\s*\{[^}]*font-family:\s*["\']?' + familia + r'["\']?;[^}]*\}', css)
-            self.assertTrue(regla, familia)
+        # Poppins: Regular (400, también dibuja el 500) y Bold (700, también dibuja el 600), cada una en latino y latin-ext.
+        reglas = re.findall(r'@font-face\s*\{[^}]*font-family:\s*["\']?Poppins["\']?;[^}]*\}', css)
+        self.assertEqual(len(reglas), 4, 'Poppins Regular y Bold, latino y latin-ext')
+        hallados = set()
+        for regla in reglas:
             # La URL tiene que quedar absoluta: el empaquetador de Odoo vuelve relativa a la hoja
             # (…/static/src/scss//website_dcasa/…) toda url() que no empiece por «/» en el fuente.
-            url = re.search(r'src:\s*url\(["\']?([^"\')]+)["\']?\)', regla.group(0))
-            self.assertTrue(url, familia)
-            self.assertEqual(url.group(1), f'/website_dcasa/static/src/fonts/{archivo}.woff2')
-            self.assertRegex(regla.group(0), r'font-display:\s*swap')
-            self.assertRegex(regla.group(0), r'font-weight:\s*100 900', 'la variable entera: de 100 a 900')
-            fuente = self.url_open(f'/website_dcasa/static/src/fonts/{archivo}.woff2')
+            url = re.search(r'src:\s*url\(["\']?([^"\')]+)["\']?\)', regla)
+            self.assertTrue(url, regla)
+            archivo = url.group(1)
+            self.assertRegex(archivo, r'^/website_dcasa/static/src/fonts/Poppins-(Regular|Bold)-latin(-ext)?\.woff2$')
+            hallados.add(archivo.rsplit('/', 1)[1])
+            self.assertRegex(regla, r'font-display:\s*swap')
+            peso = '400 500' if '-Regular-' in archivo else '600 700'
+            self.assertRegex(regla, rf'font-weight:\s*{peso}', f'{archivo}: 500 se dibuja con Regular y 600 con Bold')
+            fuente = self.url_open(archivo)
             self.assertEqual(fuente.status_code, 200, archivo)
             self.assertEqual(fuente.content[:4], b'wOF2', archivo)
+        self.assertEqual(len(hallados), 4)
         for familia in ('Anton', 'Oswald', 'Inter'):
             self.assertNotRegex(css, r'@font-face\s*\{[^}]*font-family:\s*["\']?' + familia + r'["\']?;',
                                 f'{familia} ya no se carga en el sitio')
         # La licencia viaja con la fuente (SIL OFL 1.1).
-        for familia in ('Montserrat',):
+        for familia in ('Poppins',):
             licencia = self.url_open(f'/website_dcasa/static/src/fonts/OFL-{familia}.txt')
             self.assertEqual(licencia.status_code, 200, familia)
-            self.assertIn('SIL OPEN FONT LICENSE', licencia.text)
+            self.assertIn('SIL Open Font License', licencia.text)
 
     def test_precarga_de_las_fuentes_del_primer_pantallazo(self):
         html = self.url_open('/').text
-        enlace = re.search(r'<link[^>]*href="/website_dcasa/static/src/fonts/montserrat-latin-var\.woff2"[^>]*>', html)
-        self.assertTrue(enlace, 'Montserrat (el titular del hero y todo el texto) va precargada')
-        for atributo in ('rel="preload"', 'as="font"', 'type="font/woff2"', 'crossorigin'):
-            self.assertIn(atributo, enlace.group(0))
+        for archivo in ('Poppins-Bold-latin', 'Poppins-Regular-latin'):
+            enlace = re.search(rf'<link[^>]*href="/website_dcasa/static/src/fonts/{archivo}\.woff2"[^>]*>', html)
+            self.assertTrue(enlace, f'{archivo} (el titular del hero y todo el texto) va precargada')
+            for atributo in ('rel="preload"', 'as="font"', 'type="font/woff2"', 'crossorigin'):
+                self.assertIn(atributo, enlace.group(0))
         # Ni la letra de otro negocio ni FontAwesome (iconos) se precargan: en 4G lenta compartían la red con el CSS que
         # bloquea el pintado y retrasaban la foto LCP.
         self.assertNotRegex(html, r'<link[^>]*rel="preload"[^>]*(anton|oswald|inter)-latin')
@@ -281,11 +287,11 @@ class TestSitioFase0(HttpCase):
     # -- SW-07 --------------------------------------------------------------------------------
 
     def test_enlace_activo_del_menu_en_accent_strong(self):
-        """El enlace de la página donde se está va en accent-strong (#595959), nunca en el acento de relleno."""
+        """El enlace de la página donde se está va en accent-strong (#8a6d12), nunca en el acento de relleno."""
         html = self.url_open('/').text
         css_link = re.search(r'href="([^"]*web\.assets_frontend[^"]*\.css)"', html).group(1)
         css = self.url_open(css_link).text
-        self.assertRegex(css, r'(?i)#top_menu \.nav-link\.active\s*\{\s*color:\s*#595959')
+        self.assertRegex(css, r'(?i)#top_menu \.nav-link\.active\s*\{\s*color:\s*#8a6d12')
 
 
 @tagged('post_install', '-at_install')
