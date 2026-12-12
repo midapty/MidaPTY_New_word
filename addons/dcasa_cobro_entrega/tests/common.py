@@ -7,6 +7,7 @@ from unittest.mock import patch
 import requests
 
 from odoo.addons.dcasa_cobro_entrega.models import ajustes
+from odoo.addons.dcasa_envios.controllers import choferes
 from odoo.addons.dcasa_pago_tilopay.models import tilopay_api as api_tilopay
 from odoo.addons.dcasa_pago_tilopay.tests import common as tilopay_comun
 from odoo.addons.dcasa_pago_yappy.models import yappy_api as api_yappy
@@ -56,6 +57,9 @@ class CobroComun(base.ContraEntregaComun):
 
     def setUp(self):
         super().setUp()
+        # Los topes por conexión se cuentan en memoria y todas las pruebas llegan de la misma IP.
+        choferes._ventanas.clear()
+        self.addCleanup(choferes._ventanas.clear)
         self.addCleanup(yappy_comun.entorno().start().stop)
         self.addCleanup(tilopay_comun.entorno().start().stop)
         api_tilopay.olvidar_tokens()

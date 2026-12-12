@@ -14,7 +14,7 @@ solo esperaría y contaría con la foto vieja (no vería el efectivo recién ano
 """
 from datetime import timedelta
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from . import ajustes
@@ -155,6 +155,7 @@ class SaleOrderLine(models.Model):
         confirmados = pedidos.filtered(lambda orden: orden.id and orden.state == 'sale')
         confirmados._dcasa_cobro_exigir_sin_cobro_en_curso(self.env._('cambiar sus productos o precios'))
 
+    @api.model_create_multi
     def create(self, vals_list):
         pedidos = self.env['sale.order'].browse([v['order_id'] for v in vals_list if v.get('order_id')])
         self._dcasa_cobro_exigir_pedido_libre(pedidos)

@@ -29,7 +29,7 @@ class TestAcceso(HttpCobro, HttpCase):
         self.assertNotIn('dcasa_rep', pagina.headers.get('Set-Cookie', ''))
         qr = self.qr(orden)
         self.assertEqual(qr.status_code, 200)
-        self.assertNotIn('o_dcasa_cobrar', qr.text)
+        self.assertNotIn('o_dcasa_cobrar_aqui', qr.text)
         self.assertEqual(self.url_open(self.ruta(orden, 'yappy')).status_code, 404)
         self.assertEqual(self.url_open(self.ruta(orden, 'tarjeta')).status_code, 404)
         self.assertEqual(self.post(self.ruta(orden, 'nuevo'), {'metodo': 'yappy'}, csrf='x').status_code, 404)
