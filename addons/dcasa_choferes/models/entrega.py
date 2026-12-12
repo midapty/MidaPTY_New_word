@@ -636,6 +636,14 @@ class DcasaChoferEntrega(models.Model):
     # ------------------------------------------------------------------------
 
     @api.model
+    def _pedido_liberado_por_pago(self, pedido, pago):
+        """¿El pago del pedido deja que un chofer lo tome? Aquí: solo si está pagado COMPLETO (``pago == 'pagada'``,
+        decisión de la dueña, 2026-12-10). Es el ÚNICO gancho de esta regla: otro módulo (``dcasa_abono_precio``: abono
+        recibido y saldo contra entrega) lo sobrescribe SIN tocar nada más de aquí, para que traer una versión nueva de
+        este módulo no lo pise. Con ``sudo``: se calcula igual para cualquiera."""
+        return pago == 'pagada'
+
+    @api.model
     def _salidas_listas(self):
         """Las salidas a domicilio que ya pueden salir: el mismo criterio del panel de Bodega (salida lista con todo
         apartado, envío a domicilio y pedido pagado COMPLETO). Con ``sudo``: se calcula igual para cualquiera."""
@@ -650,7 +658,7 @@ class DcasaChoferEntrega(models.Model):
 
         def lista(salida):
             pedido = salida.sale_id
-            return (pedido and pagos.get(pedido.id) == 'pagada'
+            return (pedido and self._pedido_liberado_por_pago(pedido, pagos.get(pedido.id))
                     and Bodega._estado(Bodega._movimientos(salida)) == 'lista'
                     and Bodega._como(salida, pedido, flete) == 'envio')
         return pendientes.filtered(lista)

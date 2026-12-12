@@ -229,9 +229,17 @@ class PaymentTransaction(models.Model):
             raise ValidationError(self.env._(
                 'Este pedido ya no está vigente (se canceló), así que no se puede pagar. Escríbenos por WhatsApp y te '
                 'ayudamos.'))
+        # El monto que se cobra es EXACTAMENTE el que dice el pedido (``_dcasa_monto_a_cobrar_ahora``): el total, o el
+        # abono congelado, o el saldo. Un pedido que ya tiene un pago solo admite otro si es de abono (esperado < total).
+        esperado = pedidos.sudo()._dcasa_monto_a_cobrar_ahora(excepto=self) if len(pedidos) == 1 else 0.0
         total_no_coincide = len(pedidos) != 1 or pedidos.currency_id != self.currency_id or \
-            self.currency_id.compare_amounts(self.amount, pedidos.amount_total) != 0
-        if total_no_coincide or self.currency_id.compare_amounts(pedidos.sudo().amount_paid, 0) > 0:
+            self.currency_id.compare_amounts(self.amount, esperado) != 0
+        ya_pagado = len(pedidos) == 1 and self.currency_id.compare_amounts(pedidos.sudo().amount_paid, 0) > 0
+        pago_completo = len(pedidos) != 1 or self.currency_id.compare_amounts(esperado, pedidos.amount_total) == 0
+        if total_no_coincide or (ya_pagado and pago_completo):
+            if len(pedidos) == 1 and not pago_completo:
+                raise ValidationError(self.env._(
+                    'Tu pedido cambió y el monto a pagar ya no es el mismo. Actualiza la página y vuelve a elegir.'))
             raise ValidationError(self.env._(
                 'Por ahora Yappy solo paga el pedido completo. Elige otra forma de pago para un abono.'))
         if self.currency_id.compare_amounts(self.amount, 0) <= 0:
@@ -735,7 +743,12 @@ class PaymentTransaction(models.Model):
             return False, self.env._('la transacción no está ligada a un solo pedido')
         if pedidos.currency_id != moneda:
             return False, self.env._('el pedido %s ya está en otra moneda', pedidos.name)
-        if moneda.compare_amounts(self.amount, pedidos.amount_total) != 0:
+        esperado = pedidos._dcasa_monto_a_cobrar_ahora(excepto=self)
+        if moneda.compare_amounts(self.amount, esperado) != 0:
+            if moneda.compare_amounts(esperado, pedidos.amount_total) != 0:
+                return False, self.env._(
+                    'el pedido %(pedido)s ahora pide cobrar %(total)s %(moneda)s (es de abono)', pedido=pedidos.name,
+                    total=float_repr(esperado, 2), moneda=moneda.name)
             return False, self.env._(
                 'el pedido %(pedido)s ahora vale %(total)s %(moneda)s', pedido=pedidos.name,
                 total=float_repr(pedidos.amount_total, 2), moneda=moneda.name)
@@ -784,7 +797,7 @@ class PaymentTransaction(models.Model):
             return
         for pedido in self.sudo().sale_order_ids:
             if 'dcasa_apartado_vence' in pedido._fields and pedido.dcasa_apartado_vence \
-                    and pedido.currency_id.compare_amounts(self.amount, pedido.amount_total) >= 0:
+                    and pedido.currency_id.compare_amounts(self.amount, pedido._dcasa_monto_a_cobrar_ahora(excepto=self)) >= 0:
                 pedido.dcasa_apartado_vence = False
 
     def _dcasa_yappy_anotar_el_pago(self):
