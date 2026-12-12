@@ -130,11 +130,11 @@ class PaymentTransaction(models.Model):
         if moneda.compare_amounts(self.amount, 0) <= 0 or moneda.compare_amounts(self.amount, ordenes.amount_total) > 0:
             raise ValidationError(self.env._('El monto no coincide con el total del pedido. Actualiza la página.'))
 
-    def _set_pending(self, **kwargs):
+    def _set_pending(self, *args, **kwargs):
         """Al quedar pendiente se vuelve a revisar el pedido (el cliente pudo cambiar el carrito o la entrega después
         de elegir). Si ya no aplica, la transacción se cancela y el pedido NO se confirma; si aplica, el pedido queda
         marcado «por confirmar»."""
-        pendientes = super()._set_pending(**kwargs)
+        pendientes = super()._set_pending(*args, **kwargs)
         for tx in pendientes.filtered(lambda t: t._dcasa_es_contra_entrega()):
             ordenes = tx.sudo().sale_order_ids
             motivo = ordenes._dcasa_contra_entrega_motivo() if len(ordenes) == 1 else self.env._(
@@ -158,8 +158,9 @@ class PaymentTransaction(models.Model):
                 if not viva:
                     orden._dcasa_ce_escribir(dcasa_contra_entrega=False, dcasa_contra_entrega_por_confirmar=False)
 
-    def _set_canceled(self, **kwargs):
-        resultado = super()._set_canceled(**kwargs)
+    def _set_canceled(self, *args, **kwargs):
+        # Odoo lo llama con el mensaje de estado como argumento posicional (p. ej. el cron de Tilopay): se pasa tal cual.
+        resultado = super()._set_canceled(*args, **kwargs)
         self._dcasa_desmarcar_pedidos()
         return resultado
 
@@ -190,13 +191,13 @@ class PaymentTransaction(models.Model):
             if not tx._dcasa_quien_es_del_equipo():
                 raise AccessError(self.env._('Solo una persona del equipo puede registrar el cobro contra entrega.'))
 
-    def _set_done(self, **kwargs):
+    def _set_done(self, *args, **kwargs):
         self._dcasa_exigir_equipo_para_cobrar()
-        return super()._set_done(**kwargs)
+        return super()._set_done(*args, **kwargs)
 
-    def _set_authorized(self, **kwargs):
+    def _set_authorized(self, *args, **kwargs):
         self._dcasa_exigir_equipo_para_cobrar()
-        return super()._set_authorized(**kwargs)
+        return super()._set_authorized(*args, **kwargs)
 
 
 class SaleOrder(models.Model):

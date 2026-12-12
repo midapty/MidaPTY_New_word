@@ -6,6 +6,7 @@
 // * Montserrat en todo, sin caja alta en los títulos. Plano: sin degradados ni sombras.
 // * Nada del azul ni del amarillo de Tommalo.
 $dcasa-tinta: #262626;          // fg
+$dcasa-navy: $dcasa-tinta;          // texto principal (D'Casa lo llama «navy»; aquí es el color de tinta de la marca)
 $dcasa-tinta-suave: #5C5C5C;    // muted sobre blanco (rgba(38, 38, 38, .7) ya mezclado): 5.12
 $dcasa-linea: #E4E6E9;          // line sobre blanco (rgba(38, 38, 38, .12))
 $dcasa-control: #828E99;        // control sobre blanco (rgba(38, 38, 38, .55)): 3.34, lo que se llena a mano
