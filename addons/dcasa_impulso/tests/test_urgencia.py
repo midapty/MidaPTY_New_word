@@ -1,0 +1,190 @@
+"""Urgencia real: oferta del día, insignias, «Se vende rápido», promos N×M, estado por visitante y post-compra."""
+import json
+from datetime import timedelta
+
+from odoo import fields
+from odoo.exceptions import ValidationError
+from odoo.tests import HttpCase, TransactionCase, tagged
+
+from .test_impulso import _Base
+
+NUEVOS = ['oferta_diaria', 'insignias', 'vende_rapido', 'promos', 'popup_salida', 'recordatorio', 'postcompra',
+          'mi_cuenta']
+
+
+@tagged('post_install', '-at_install')
+class TestUrgenciaApagada(_Base, TransactionCase):
+
+    def test_lo_nuevo_nace_apagado(self):
+        sitio = self._sitio()
+        nuevo = self.env['dcasa.impulso'].create({'website_id': self.env['website'].create({'name': 'Otro'}).id})
+        for comp in NUEVOS:
+            self.assertFalse(nuevo['usar_' + comp], comp)
+        self.assertFalse(nuevo.inventario_confiable)
+        nuevo.activo = True
+        self.assertFalse(sitio._impulso_oferta_diaria()[0])
+
+    def test_oferta_diaria_apagada_no_crea_reglas(self):
+        self._ajuste(activo=True, usar_oferta_diaria=False)
+        self.assertFalse(self.env['product.pricelist.item'].search([('dcasa_impulso_diaria', '=', True)]))
+
+
+@tagged('post_install', '-at_install')
+class TestOfertaDiaria(_Base, TransactionCase):
+
+    def setUp(self):
+        super().setUp()
+        self.p = self.env['product.template'].create({
+            'name': 'Diaria A', 'list_price': 20.0, 'is_published': True, 'website_published': True,
+            'sale_ok': True})
+
+    def test_crea_reglas_con_fecha_real_y_se_apaga(self):
+        ajuste = self._ajuste(activo=True, usar_oferta_diaria=True, oferta_diaria_pct=10,
+                              oferta_diaria_producto_ids=[(6, 0, self.p.ids)])
+        reglas = self.env['product.pricelist.item'].search([('dcasa_impulso_diaria', '=', True)])
+        self.assertTrue(reglas, 'la oferta del día debe quedar como regla con fecha')
+        for regla in reglas:
+            self.assertTrue(regla.date_start and regla.date_end)
+            self.assertEqual(regla.percent_price, 10)
+            self.assertLess(regla.date_start, regla.date_end)
+        ajuste.usar_oferta_diaria = False
+        self.assertFalse(self.env['product.pricelist.item'].search([('dcasa_impulso_diaria', '=', True)]))
+
+    def test_porcentaje_fuera_de_rango_no_se_guarda(self):
+        with self.assertRaises(ValidationError):
+            self._ajuste(usar_oferta_diaria=True, oferta_diaria_pct=0)
+        with self.assertRaises(ValidationError):
+            self._ajuste(usar_oferta_diaria=True, oferta_diaria_pct=100)
+
+
+@tagged('post_install', '-at_install')
+class TestInsigniasReales(_Base, TransactionCase):
+
+    def test_ultimas_unidades_exige_inventario_confiable_y_dato_real(self):
+        sitio = self._sitio()
+        p = self.env['product.template'].create({'name': 'Sin inventario', 'list_price': 5.0, 'is_published': True})
+        self._ajuste(activo=True, usar_stock_bajo=True, inventario_confiable=False)
+        self.assertEqual(sitio._impulso_existencias(p), '')
+        self._ajuste(inventario_confiable=True)
+        # confiable pero sin inventario controlado en el producto: tampoco se afirma nada
+        self.assertEqual(sitio._impulso_existencias(p), '')
+
+    def test_mas_vendido_sin_ventas_no_sale(self):
+        sitio = self._sitio()
+        self._ajuste(activo=True, usar_insignias=True, minimo_mas_vendido=5)
+        self.assertEqual(sitio._impulso_top_ids(), set())
+
+    def test_se_vende_rapido_sin_ventas_no_sale(self):
+        sitio = self._sitio()
+        self._ajuste(activo=True, usar_vende_rapido=True)
+        self.assertFalse(sitio._impulso_rapidos(self.env['product.template'].search([], limit=20)))
+
+
+@tagged('post_install', '-at_install')
+class TestPromosNxM(_Base, TransactionCase):
+
+    def setUp(self):
+        super().setUp()
+        self.sitio = self._sitio()
+        self.ajuste = self._ajuste(activo=True, usar_promos=True)
+        self.p10 = self.env['product.template'].create({'name': 'Promo 10', 'list_price': 10.0, 'sale_ok': True,
+                                                       'is_published': True})
+        self.p6 = self.env['product.template'].create({'name': 'Promo 6', 'list_price': 6.0, 'sale_ok': True,
+                                                      'is_published': True})
+        self.socio = self.env['res.partner'].create({'name': 'Cliente promo'})
+
+    def _promo(self, lleva, paga, **extra):
+        valores = {'impulso_id': self.ajuste.id, 'lleva': lleva, 'paga': paga, 'alcance': 'todo'}
+        valores.update(extra)
+        return self.env['dcasa.impulso.promo'].create(valores)
+
+    def _carrito(self, *lineas):
+        orden = self.env['sale.order'].create({'partner_id': self.socio.id, 'website_id': self.sitio.id})
+        for plantilla, cantidad in lineas:
+            self.env['sale.order.line'].create({
+                'order_id': orden.id, 'product_id': plantilla.product_variant_id.id, 'product_uom_qty': cantidad,
+                'tax_ids': [(5, 0, 0)]})
+        return orden
+
+    def _descuento(self, orden):
+        return -sum(orden.order_line.filtered('dcasa_promo_id').mapped('price_subtotal'))
+
+    def test_dos_por_uno(self):
+        self._promo(2, 1)
+        orden = self._carrito((self.p10, 2))
+        self.assertAlmostEqual(self._descuento(orden), 10.0)
+        self.assertAlmostEqual(orden.amount_total, 10.0)
+
+    def test_lleva_3_paga_2_regala_lo_mas_barato(self):
+        self._promo(3, 2)
+        orden = self._carrito((self.p10, 2), (self.p6, 1))
+        self.assertAlmostEqual(self._descuento(orden), 6.0)
+        self.assertAlmostEqual(orden.amount_total, 20.0)
+
+    def test_sin_grupo_completo_no_hay_descuento_y_dice_cuanto_falta(self):
+        self._promo(3, 2)
+        orden = self._carrito((self.p10, 2))
+        self.assertEqual(self._descuento(orden), 0)
+        resumen = orden._impulso_promos_resumen()
+        self.assertEqual(resumen[0]['falta'], 1)
+
+    def test_cambiar_la_cantidad_recalcula_y_quitar_borra_la_linea(self):
+        self._promo(2, 1)
+        orden = self._carrito((self.p10, 2))
+        orden.order_line.filtered(lambda linea: not linea.dcasa_promo_id).product_uom_qty = 4
+        self.assertAlmostEqual(self._descuento(orden), 20.0)
+        orden.order_line.filtered(lambda linea: not linea.dcasa_promo_id).product_uom_qty = 1
+        self.assertFalse(orden.order_line.filtered('dcasa_promo_id'))
+
+    def test_promo_vencida_o_apagada_no_descuenta(self):
+        ayer = fields.Date.today() - timedelta(days=3)
+        self._promo(2, 1, hasta=ayer)
+        orden = self._carrito((self.p10, 2))
+        self.assertEqual(self._descuento(orden), 0)
+        self.ajuste.usar_promos = False
+        self.assertEqual(self.env['dcasa.impulso.promo']._vigentes_del_sitio(self.sitio), self.env['dcasa.impulso.promo'])
+
+    def test_alcance_por_productos(self):
+        self._promo(2, 1, alcance='productos', producto_ids=[(6, 0, self.p6.ids)])
+        orden = self._carrito((self.p10, 2))
+        self.assertEqual(self._descuento(orden), 0)
+        orden2 = self._carrito((self.p6, 2))
+        self.assertAlmostEqual(self._descuento(orden2), 6.0)
+
+    def test_una_promo_incoherente_no_se_guarda(self):
+        with self.assertRaises(ValidationError):
+            self._promo(2, 2)
+        with self.assertRaises(ValidationError):
+            self._promo(3, 0)
+
+    def test_la_venta_del_mostrador_no_se_toca(self):
+        self._promo(2, 1)
+        orden = self.env['sale.order'].create({'partner_id': self.socio.id})
+        self.env['sale.order.line'].create({'order_id': orden.id, 'product_id': self.p10.product_variant_id.id,
+                                            'product_uom_qty': 2})
+        self.assertFalse(orden.order_line.filtered('dcasa_promo_id'))
+
+
+@tagged('post_install', '-at_install')
+class TestEstadoPorVisitante(_Base, HttpCase):
+
+    def _estado(self):
+        respuesta = self.url_open('/impulso/estado')
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn('no-store', respuesta.headers.get('Cache-Control', ''))
+        return json.loads(respuesta.text)
+
+    def test_apagado_no_cuenta_nada(self):
+        self._ajuste(activo=False)
+        self.assertEqual(self._estado(), {'carrito': None, 'oferta': None, 'envio': None})
+
+    def test_visitante_sin_carrito_no_ve_recordatorio_ni_envio(self):
+        self._ajuste(activo=True, usar_recordatorio=True)
+        estado = self._estado()
+        self.assertIsNone(estado['carrito'])
+        self.assertIsNone(estado['envio'])
+
+    def test_hora_del_servidor_sin_cache(self):
+        respuesta = self.url_open('/impulso/hora')
+        self.assertIn('no-store', respuesta.headers.get('Cache-Control', ''))
+        self.assertGreater(json.loads(respuesta.text)['ahora'], 1_700_000_000_000)

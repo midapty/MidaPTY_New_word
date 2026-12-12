@@ -209,8 +209,11 @@ class TestPortadaDinamica(HttpCase):
         # «Cómo pedir» no promete lo que este sistema no hace: el pago y el envío se coordinan por WhatsApp.
         como_pedir = re.search(r'Cómo pedir</h3>\s*<p>(.*?)</p>', portada, re.S).group(1)
         self.assertIn('WhatsApp para coordinar el pago', ' '.join(como_pedir.split()))
+        self.assertNotIn('delivery', como_pedir)
         self.assertNotIn('en la misma página', como_pedir)
-        self.assertIn('PENDIENTE (lo decide Mi negocio)', portada, 'las zonas de entrega dicen PENDIENTE')
+        self.assertNotIn('PENDIENTE (lo decide', portada, 'lo pendiente no se muestra')
+        self.assertNotIn('Delivery', portada)
+        self.assertIn('Entrega a domicilio', portada)
         for de_dcasa in ("D'CASA", 'D&#39;CASA', 'dcasapty', '60000001'):
             self.assertNotIn(de_dcasa, portada)
 

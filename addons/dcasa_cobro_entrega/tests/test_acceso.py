@@ -8,6 +8,7 @@ from odoo import fields
 from odoo.tests import HttpCase, tagged
 
 from .common import TOTAL, HttpCobro, Pasarelas
+from odoo.addons.website_dcasa.models.contra_entrega import monto_como_en_la_tienda
 
 
 @tagged('post_install', '-at_install')
@@ -205,7 +206,11 @@ class TestAcceso(HttpCobro, HttpCase):
             self.assertIn("frame-ancestors 'none'", csp)
             self.assertIn("default-src 'none'", csp)
             self.assertNotIn("'unsafe-eval'", csp)
-            self.assertIn(f'$ {TOTAL:,.2f}', pagina.text)
+            # Con nonce en style-src, 'unsafe-inline' se ignora y el navegador avisa: los estilos van con nonce o clase.
+            estilos = [d for d in csp.split(';') if d.strip().startswith('style-src ')][0]
+            self.assertNotIn('unsafe-inline', estilos, metodo)
+            self.assertIn('nonce-', estilos, metodo)
+            self.assertIn(monto_como_en_la_tienda(self.env, 219, self.env.company.currency_id), pagina.text)
             for prohibido in ('37.77', 'Crema de prueba', 'standard_price', 'Casa verde', 'Calle de prueba 7',
                               'cliente.ce@example.com', "D'CASA", 'DCASA', 'Baby Caleb'):
                 self.assertNotIn(prohibido, pagina.text, metodo)

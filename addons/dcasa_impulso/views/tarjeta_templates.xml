@@ -3,12 +3,17 @@
     <!-- Marcas de una tarjeta (insignia «-%», «Quedan pocas», combo) y su pie (estrellas, «Ahorras», sello).
          ``imp`` = los datos reales de ``website._impulso_items``. Cada pieza sale solo si el dato existe. -->
     <template id="impulso_insignias" name="Impulso: insignias de la tarjeta">
+        <t t-set="imp_con" t-value="website._impulso_on('insignias')"/>
+        <span t-if="imp and imp.get('oferta_diaria')" class="o_impulso_insignia o_impulso_insignia_dia">Oferta del día</span>
         <span t-if="imp and imp['ahorro']" class="o_impulso_insignia o_impulso_insignia_pct">
-            <span aria-hidden="true">-<t t-out="imp['ahorro']['pct']"/>%</span>
-            <span class="visually-hidden">Ahorras el <t t-out="imp['ahorro']['pct']"/> por ciento</span>
+            <span aria-hidden="true"><t t-if="imp_con">Oferta </t>-<t t-out="imp['ahorro']['pct']"/>%</span>
+            <span class="visually-hidden">Oferta: ahorras el <t t-out="imp['ahorro']['pct']"/> por ciento</span>
         </span>
         <span t-elif="imp and imp.get('combo_ahorro')" class="o_impulso_insignia o_impulso_insignia_combo">Combo</span>
-        <span t-if="imp and imp['pocas']" class="o_impulso_insignia o_impulso_insignia_pocas">Quedan pocas</span>
+        <span t-if="imp and imp.get('promo')" class="o_impulso_insignia o_impulso_insignia_promo" t-out="imp['promo'].nombre"/>
+        <span t-if="imp and imp.get('mas_vendido')" class="o_impulso_insignia o_impulso_insignia_vendido">Más vendido</span>
+        <span t-if="imp and imp.get('nuevo')" class="o_impulso_insignia o_impulso_insignia_nuevo">Nuevo</span>
+        <span t-if="imp and imp['pocas']" class="o_impulso_insignia o_impulso_insignia_pocas">Últimas unidades</span>
     </template>
 
     <template id="impulso_pie_tarjeta" name="Impulso: pie de la tarjeta">
@@ -21,6 +26,15 @@
                 <strong t-out="imp['ahorro']['ahorro']" t-options="{'widget': 'monetary', 'display_currency': imp['moneda']}"/></p>
             <p t-elif="imp.get('combo_ahorro')" class="o_impulso_ahorra">Ahorras desde
                 <strong t-out="imp['combo_ahorro']['ahorro']" t-options="{'widget': 'monetary', 'display_currency': imp['moneda']}"/> en el combo</p>
+            <p t-if="imp.get('vendidas')" class="o_impulso_rapido"><i class="fa fa-fire" aria-hidden="true"/> Se vende rápido:
+                <t t-out="imp['vendidas']"/> vendidos en los últimos <t t-out="website._impulso().vende_rapido_dias"/> días</p>
+            <div t-if="imp.get('fin')" class="o_impulso_fin_tarjeta">
+                <t t-call="dcasa_impulso.impulso_reloj">
+                    <t t-set="reloj" t-value="imp['fin']"/>
+                    <t t-set="reloj_clase" t-value="'o_impulso_reloj_tarjeta'"/>
+                    <t t-set="reloj_recargar" t-value="False"/>
+                </t>
+            </div>
             <p t-if="imp['sello']" class="o_impulso_sello"><i class="fa fa-truck" aria-hidden="true"/> <t t-out="imp['sello']"/></p>
         </div>
     </template>

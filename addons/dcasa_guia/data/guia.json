@@ -6652,6 +6652,30 @@
     "dcasa_base.group_gerencia",
     "base.group_system"
    ]
+  },
+  {
+   "id": "tienda_urgencia",
+   "categoria": "tienda",
+   "grupo": "Ofertas",
+   "titulo": "Urgencia real: oferta del día, «lleva 3 paga 2» e insignias",
+   "logras": "Enciendes la oferta del día, las promos de «lleva más, paga menos», las insignias, el recordatorio de carrito y la oferta después de comprar.",
+   "destino": {
+    "menu": "dcasa_impulso.menu_dcasa_impulso"
+   },
+   "nota": "Todo viene apagado. «Últimas unidades» solo sale si marcas que tu inventario es confiable; los relojes solo con fecha de fin real.",
+   "palabras": [
+    "oferta del dia",
+    "2x1",
+    "lleva 3 paga 2",
+    "insignias",
+    "ultimas unidades",
+    "carrito abandonado",
+    "urgencia"
+   ],
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ]
   }
  ],
  "$empezar": "Las tareas de «Empieza por aquí», en este orden (solo salen las que la persona puede abrir)."

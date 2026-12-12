@@ -22,7 +22,7 @@ class SaleOrder(models.Model):
                 dif = lista - cobrado
                 if moneda.compare_amounts(dif, 0) > 0:
                     total += dif * linea.product_uom_qty
-        return moneda.round(total)
+        return moneda.round(total + self._impulso_ahorro_promos())
 
     def _impulso_envio_gratis(self, umbral):
         """``{'falta', 'pct', 'logrado', 'monto'}`` de la compra frente al umbral real; ``None`` sin umbral."""

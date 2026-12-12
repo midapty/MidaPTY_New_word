@@ -734,3 +734,5 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
     background: #0F1E3D;
     pointer-events: none;
 }
+
+.o_dcasa_ficha_descripcion summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }

@@ -7,7 +7,22 @@
         <t t-set="imp_ahorro" t-value="imp_orden._impulso_ahorro_total() if website._impulso_on('resumen_carrito') else 0"/>
         <t t-set="imp_umbral" t-value="website._impulso_umbral_envio() if website._impulso_on('envio_gratis') else None"/>
         <t t-set="imp_envio" t-value="imp_orden._impulso_envio_gratis(imp_umbral)"/>
-        <div t-if="imp_ahorro or imp_envio" class="o_impulso_resumen">
+        <t t-set="imp_promos" t-value="imp_orden._impulso_promos_resumen() if website._impulso_on('promos') else []"/>
+        <div t-if="imp_ahorro or imp_envio or imp_promos" class="o_impulso_resumen">
+            <!-- Promos «Lleva N, paga M»: lo que ya ahorra (cifra del pedido) y lo que le falta para la siguiente. -->
+            <div t-foreach="imp_promos" t-as="pr" class="o_impulso_promo_linea">
+                <p t-if="pr['gratis']" class="o_impulso_promo_ok"><i class="fa fa-gift" aria-hidden="true"/>
+                    Promo «<t t-out="pr['nombre']"/>»: <strong t-out="pr['gratis']"/> gratis, ahorras
+                    <strong t-out="pr['ahorro']" t-options="{'widget': 'monetary', 'display_currency': imp_orden.currency_id}"/>
+                    <span class="text-muted">(antes del ITBMS)</span></p>
+                <p t-if="pr['falta']" class="o_impulso_promo_falta"><i class="fa fa-plus-circle" aria-hidden="true"/>
+                    Agrega <strong t-out="pr['falta']"/> más del mismo tipo y entra la promo «<t t-out="pr['nombre']"/>».
+                    <t t-call="dcasa_impulso.impulso_reloj">
+                        <t t-set="reloj" t-value="pr['reloj']"/>
+                        <t t-set="reloj_clase" t-value="'o_impulso_reloj_franja'"/>
+                        <t t-set="reloj_recargar" t-value="True"/>
+                    </t></p>
+            </div>
             <p t-if="imp_ahorro" class="o_impulso_resumen_ahorro"><i class="fa fa-check-circle" aria-hidden="true"/>
                 ¡Vas ahorrando <strong t-out="imp_ahorro" t-options="{'widget': 'monetary', 'display_currency': imp_orden.currency_id}"/> en este pedido!</p>
             <div t-if="imp_envio" class="o_impulso_envio">
@@ -20,6 +35,14 @@
                 </div>
             </div>
         </div>
+    </template>
+
+    <!-- Las líneas de promo (negativas, las pone el sistema) no se pintan como productos con foto y cantidad: van en el
+         bloque de promos de arriba y en el total. -->
+    <template id="impulso_cart_lines_promos" inherit_id="website_sale.cart_lines" name="Impulso: sin líneas de promo entre los productos">
+        <xpath expr="//t[@t-foreach='website_sale_order.website_order_line']" position="attributes">
+            <attribute name="t-foreach">website_sale_order._impulso_lineas_carrito()</attribute>
+        </xpath>
     </template>
 
     <template id="impulso_carrito" inherit_id="website_sale.cart" name="Impulso: carrito">
@@ -91,7 +114,9 @@
         </xpath>
     </template>
     <template id="impulso_confirmacion" inherit_id="website_sale.confirmation" name="Impulso: oferta al confirmar">
-        <xpath expr="//a[@href='/shop/print']/preceding-sibling::h3[1]" position="after">
+        <!-- Después del bloque «Pedido S000xx», nunca dentro de la fila del título (ahí se montaba sobre «¡Gracias por tu
+             compra!» en el celular). -->
+        <xpath expr="//div[@id='order_name']" position="after">
             <t t-call="dcasa_impulso.impulso_franja_turno"/>
         </xpath>
     </template>
@@ -102,6 +127,62 @@
             <div class="o_dcasa_container o_impulso_mi_cuenta">
                 <t t-call="dcasa_impulso.impulso_franja_turno"/>
             </div>
+        </xpath>
+    </template>
+
+    <!-- Después de comprar: hasta 3 productos que combinan con lo que acaba de pedir, con un solo botón. Crea un pedido
+         NUEVO con los mismos datos de entrega de esta sesión; el pedido hecho no se toca. Sin complementos reales, nada. -->
+    <template id="impulso_postcompra" inherit_id="website_sale.confirmation" name="Impulso: oferta de un clic tras la compra"
+              priority="30">
+        <xpath expr="//div[@id='order_name']" position="after">
+            <t t-if="website._impulso_on('postcompra') and order">
+                <t t-set="imp_post" t-value="order._impulso_complementos_carrito(website, 3)[0]"/>
+                <section t-if="imp_post" class="o_impulso_postcompra" aria-labelledby="impulso-postcompra">
+                    <h2 id="impulso-postcompra" class="o_impulso_seccion_titulo"><i class="fa fa-plus-circle" aria-hidden="true"/> ¿Se te olvidó algo?</h2>
+                    <p class="o_impulso_postcompra_nota">Súmalo en un clic: armamos un pedido nuevo con tus mismos datos de entrega y solo confirmas.</p>
+                    <div class="o_impulso_upsell_lista">
+                        <t t-foreach="website._impulso_items(imp_post)" t-as="item">
+                            <form t-if="item['directo']" action="/impulso/postcompra/agregar" method="post" class="o_impulso_upsell_item">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="product_template_id" t-att-value="item['producto'].id"/>
+                                <a t-att-href="item['producto'].website_url" class="o_impulso_upsell_foto" tabindex="-1" aria-hidden="true">
+                                    <img t-att-src="website.image_url(item['producto'], 'image_256')" alt="" width="256" height="256" loading="lazy"/></a>
+                                <div class="o_impulso_upsell_info">
+                                    <a class="o_impulso_upsell_nombre" t-att-href="item['producto'].website_url" t-out="item['producto']._dcasa_nombre_cliente()"/>
+                                    <p class="o_impulso_card_precio"><span class="o_impulso_precio_ahora" t-out="item['precio']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/></p>
+                                </div>
+                                <button type="submit" class="btn btn-primary o_impulso_btn_agregar"
+                                        t-attf-aria-label="Agregar al pedido nuevo: {{ item['producto']._dcasa_nombre_cliente() }}">Agregar</button>
+                            </form>
+                        </t>
+                    </div>
+                </section>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Mi cuenta: las ofertas que de verdad hay hoy (oferta del día y «lleva más, paga menos»), con su fecha. -->
+    <template id="impulso_mi_cuenta_ofertas" inherit_id="dcasa_mi_cuenta.marco" name="Impulso: ofertas y promos en Mi cuenta"
+              priority="30">
+        <xpath expr="//div[contains(@t-attf-class, 'o_dcasa_mc_cuerpo')]" position="before">
+            <t t-if="website._impulso_on('mi_cuenta')">
+                <t t-set="imp_mc_promos" t-value="website._impulso_promos_items() if website._impulso_on('promos') else []"/>
+                <t t-set="imp_mc_dia" t-value="website._impulso_oferta_diaria()[0] if website._impulso_on('oferta_diaria') else []"/>
+                <div t-if="imp_mc_promos or imp_mc_dia" class="o_dcasa_container o_impulso_mi_cuenta_ofertas">
+                    <aside class="o_impulso_franja" aria-label="Tus ofertas">
+                        <div t-if="imp_mc_dia" class="o_impulso_franja_item">
+                            <span class="o_impulso_franja_icono" aria-hidden="true"><i class="fa fa-bolt"/></span>
+                            <span class="o_impulso_franja_texto"><strong>Oferta del día</strong>: hoy hay precios rebajados en la tienda.</span>
+                            <a href="/shop" class="btn btn-sm o_impulso_btn_franja">Ver la oferta</a>
+                        </div>
+                        <div t-if="imp_mc_promos" class="o_impulso_franja_item">
+                            <span class="o_impulso_franja_icono" aria-hidden="true"><i class="fa fa-tags"/></span>
+                            <span class="o_impulso_franja_texto"><strong>Lleva más, paga menos</strong>: hay productos con promoción por cantidad.</span>
+                            <a href="/shop" class="btn btn-sm o_impulso_btn_franja">Ver productos</a>
+                        </div>
+                    </aside>
+                </div>
+            </t>
         </xpath>
     </template>
 </odoo>

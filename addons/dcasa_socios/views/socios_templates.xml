@@ -22,7 +22,7 @@
                     <!-- Va en el cuerpo (no en la cabecera): website_dcasa reemplaza la cabecera por su foto. -->
                     <nav class="o_dcasa_socios_nav mb-4" aria-label="Socios">
                         <a href="/socios/cuenta">Mi cuenta</a>
-                        <a href="/socios/premios">Premios</a>
+                        <a t-if="canje_disponible" href="/socios/premios">Premios</a>
                         <a href="/socios/terminos">Reglas</a>
                         <a href="/shop">Tienda</a>
                     </nav>

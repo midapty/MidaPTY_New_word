@@ -239,6 +239,19 @@ class TestPaginasConTodoPendiente(HttpCase):
     def sin_cifras(self, html, ruta):
         self.assertFalse(CIFRAS_PROHIBIDAS.findall(self.visible(html)), ruta)
 
+    def test_reglas_no_es_un_404_y_sin_cifras_no_hay_enlace_a_premios(self):
+        """/socios/reglas (la dirección que la gente adivina) lleva a las reglas; sin cifras de canje el menú no ofrece
+        «Premios» (una pantalla vacía) y la página dice «Próximamente»."""
+        respuesta = self.url_open('/socios/reglas', allow_redirects=False)
+        self.assertEqual(respuesta.status_code, 301)
+        self.assertTrue(respuesta.headers['Location'].endswith('/socios/terminos'))
+        html = self.pagina('/socios/reglas')
+        self.assertIn('Próximamente', html)
+        for ruta in ('/socios', '/socios/terminos'):
+            menu = re.search(r'<nav class="o_dcasa_socios_nav.*?</nav>', self.url_open(ruta).text, re.S).group(0)
+            self.assertNotIn('/socios/premios', menu, ruta)
+            self.assertIn('/socios/terminos', menu, ruta)
+
     def test_socios_dice_que_no_esta_disponible(self):
         for ruta in ('/socios', '/socios/terminos', '/socios/premios'):
             with self.subTest(ruta=ruta):

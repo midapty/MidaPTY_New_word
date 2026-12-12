@@ -7,6 +7,7 @@ from odoo.addons.dcasa_pago_yappy.tests import common as yappy_comun
 from odoo.tests import HttpCase, tagged
 
 from .common import TOTAL, HttpCobro, Pasarelas
+from odoo.addons.website_dcasa.models.contra_entrega import monto_como_en_la_tienda
 
 
 @tagged('post_install', '-at_install')
@@ -48,7 +49,7 @@ class TestDinero(HttpCobro, HttpCase):
             self.assertEqual((pantalla['estado'], pantalla['final']), ('pagado', True))
             # El proveedor está en modo de PRUEBA: la pantalla lo dice (nunca «PAGADO» con dinero de mentira).
             self.assertEqual(pantalla['titulo'], 'PRUEBA')
-            self.assertEqual(pantalla['monto'], '$ 219.00')
+            self.assertEqual(pantalla['monto'], monto_como_en_la_tienda(self.env, 219, self.env.company.currency_id))
         tx._post_process()
         self.assertEqual(sum(tx.payment_id.mapped('amount')), TOTAL)
         self.assertFalse(self.orden._dcasa_cobro_abiertos())

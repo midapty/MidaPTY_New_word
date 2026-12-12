@@ -149,6 +149,10 @@ impulso.write({
     'mostrar_progreso': True, 'usar_mas_vendidos': True, 'usar_nuevos': True, 'usar_combos': True, 'usar_tarjetas': True,
     'usar_ficha': True, 'usar_volumen': True, 'usar_compra_rapida': True, 'usar_upsell_ficha': True, 'usar_stock_bajo': True,
     'usar_barra_movil': True, 'usar_upsell_carrito': True, 'usar_resumen_carrito': True, 'usar_envio_gratis': True,
+    'inventario_confiable': True,  # SOLO de prueba: los números de este script son inventados
+    'usar_oferta_diaria': True, 'oferta_diaria_pct': 10, 'oferta_diaria_cuantas': 2, 'usar_insignias': True,
+    'usar_vende_rapido': True, 'usar_promos': True, 'usar_popup_salida': True, 'usar_recordatorio': True,
+    'recordatorio_minutos': 1, 'usar_postcompra': True, 'usar_mi_cuenta': True,
     'envio_gratis_desde': 60.0, 'sello_texto': 'Entrega a domicilio', 'minimo_tambien': 2,
     'anuncio_ids': [
         (0, 0, {'tipo': 'campana', 'sequence': 1}),
@@ -166,5 +170,15 @@ impulso.write({
                 'enlace': '/shop', 'estilo': 'dorado', 'sequence': 5}),
     ],
 })
+# Promos «Lleva más, paga menos» de PRUEBA (reglas de ejemplo, no son de la tienda real)
+impulso.promo_ids.unlink()
+impulso.write({'promo_ids': [
+    (0, 0, {'lleva': 2, 'paga': 1, 'alcance': 'productos', 'titulo': '2x1 de prueba',
+            'producto_ids': [(6, 0, [por_clave['crema'].id, por_clave['mascarilla'].id])]}),
+    (0, 0, {'lleva': 3, 'paga': 2, 'alcance': 'productos', 'titulo': 'Lleva 3, paga 2 (de prueba)',
+            'producto_ids': [(6, 0, [por_clave['termo'].id, por_clave['organizador'].id, por_clave['bolsa'].id])],
+            'hasta': fields.Date.today() + timedelta(days=5)}),
+]})
+impulso.write({'oferta_diaria_producto_ids': [(6, 0, [por_clave[k].id for k in ('lampara', 'cepillo', 'manta', 'difusor')])]})
 env.cr.commit()
 print('Listo: tienda de impulso de prueba encendida.')

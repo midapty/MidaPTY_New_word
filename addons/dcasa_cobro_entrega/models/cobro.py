@@ -159,10 +159,9 @@ class CobroEntrega(models.Model):
         quedan = 0
         if cobro.estado in ('abierto', 'esperando'):
             quedan = max(int((cobro.vence - fields.Datetime.now()).total_seconds()), 0)
-        monto = cobro.currency_id.symbol or '$'
         return {
             'estado': cobro.estado, 'titulo': titulo, 'detalle': detalle, 'tono': tono, 'pedido': cobro.order_id.name,
-            'monto': f'{monto} {cobro.monto:,.2f}', 'metodo': dict(METODOS)[cobro.metodo], 'quedan': quedan,
+            'monto': cobro.order_id._dcasa_monto_txt(cobro.monto), 'metodo': dict(METODOS)[cobro.metodo], 'quedan': quedan,
             'final': cobro.estado in ('pagado', 'fallido', 'anulado', 'revision'),
         }
 

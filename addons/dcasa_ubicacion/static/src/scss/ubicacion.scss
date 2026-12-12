@@ -85,7 +85,9 @@ $dcasa-ubic-control: #7B8394;               // borde de un campo: 3:1 sobre blan
     .btn-check:checked + .o_dcasa_ubic_modo {
         background: $dcasa-ubic-azul;
         border-color: $dcasa-ubic-azul;
-        color: #fff;
+        // «#wrapwrap label» (website_dcasa) pinta toda etiqueta de azul marino y ganaba: texto e ícono quedaban
+        // marino sobre marino. Con !important el seleccionado siempre se lee.
+        color: #fff !important;
     }
 
     .o_dcasa_ubic_gps,

@@ -64,6 +64,29 @@
                 </div>
             </nav>
 
+            <!-- Oferta del día: solo si la dueña la encendió y hoy hay productos con la rebaja real; el reloj cuenta hasta
+                 las 11:59 p. m. de Panamá de hoy. -->
+            <t t-if="website._impulso_on('oferta_diaria')">
+                <t t-set="imp_dia" t-value="website._impulso_oferta_diaria()"/>
+                <t t-if="imp_dia[0]">
+                    <t t-call="dcasa_impulso.impulso_seccion">
+                        <t t-set="items" t-value="imp_dia[0]"/>
+                        <t t-set="clase" t-value="'o_impulso_seccion_dia'"/>
+                        <t t-set="idtitulo" t-value="'impulso-dia'"/>
+                        <t t-set="icono" t-value="'fa-clock-o'"/>
+                        <t t-set="titulo">Oferta del día</t>
+                        <t t-set="subtitulo">Solo hoy a este precio. Mañana vuelve a su precio normal.</t>
+                        <t t-set="extra">
+                            <t t-call="dcasa_impulso.impulso_reloj">
+                                <t t-set="reloj" t-value="imp_dia[1]"/>
+                                <t t-set="reloj_clase" t-value="'o_impulso_reloj_seccion'"/>
+                                <t t-set="reloj_recargar" t-value="True"/>
+                            </t>
+                        </t>
+                    </t>
+                </t>
+            </t>
+
             <!-- Ofertas relámpago: solo con campaña activa con fecha de fin y productos con precio de oferta real. -->
             <t t-if="website._impulso_on('relampago')">
                 <t t-set="imp_of" t-value="website._impulso_ofertas()"/>
@@ -89,6 +112,16 @@
                 </t>
             </t>
 
+            <t t-if="website._impulso_on('promos')">
+                <t t-call="dcasa_impulso.impulso_seccion">
+                    <t t-set="items" t-value="website._impulso_promos_items()"/>
+                    <t t-set="clase" t-value="'o_impulso_seccion_promos'"/>
+                    <t t-set="idtitulo" t-value="'impulso-promos'"/>
+                    <t t-set="icono" t-value="'fa-tags'"/>
+                    <t t-set="titulo">Lleva más, paga menos</t>
+                    <t t-set="subtitulo">Promos por cantidad: el descuento se calcula solo en tu carrito.</t>
+                </t>
+            </t>
             <t t-if="website._impulso_on('mas_vendidos')">
                 <t t-call="dcasa_impulso.impulso_seccion">
                     <t t-set="items" t-value="website._impulso_mas_vendidos()"/>

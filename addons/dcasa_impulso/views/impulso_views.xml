@@ -99,6 +99,53 @@
                             </group>
                             <p class="text-muted">Sin un monto aquí (y sin una promoción de envío vigente con mínimo), la barra de envío gratis no sale.</p>
                         </page>
+                        <page string="Urgencia" name="urgencia">
+                            <p class="text-muted">Todo esto nace apagado. Cada aviso sale de datos reales del sistema: si no hay dato, no se muestra.</p>
+                            <group>
+                                <group string="Oferta del día">
+                                    <field name="usar_oferta_diaria" widget="boolean_toggle"/>
+                                    <field name="oferta_diaria_pct" invisible="not usar_oferta_diaria"/>
+                                    <field name="oferta_diaria_cuantas" invisible="not usar_oferta_diaria"/>
+                                    <field name="oferta_diaria_producto_ids" widget="many2many_tags" invisible="not usar_oferta_diaria"/>
+                                </group>
+                                <group string="Insignias y «Se vende rápido»">
+                                    <field name="usar_insignias" widget="boolean_toggle"/>
+                                    <field name="minimo_mas_vendido" invisible="not usar_insignias"/>
+                                    <field name="inventario_confiable" widget="boolean_toggle"/>
+                                    <field name="usar_vende_rapido" widget="boolean_toggle"/>
+                                    <field name="vende_rapido_unidades" invisible="not usar_vende_rapido"/>
+                                    <field name="vende_rapido_dias" invisible="not usar_vende_rapido"/>
+                                </group>
+                            </group>
+                            <p class="text-muted">«Últimas unidades» solo sale si además activas «Avisar de pocas unidades» (pestaña Tarjetas y ficha) y marcas que tu inventario es confiable.</p>
+                            <group>
+                                <group string="Después del clic">
+                                    <field name="usar_popup_salida" widget="boolean_toggle"/>
+                                    <field name="usar_recordatorio" widget="boolean_toggle"/>
+                                    <field name="recordatorio_minutos" invisible="not usar_recordatorio"/>
+                                    <field name="usar_postcompra" widget="boolean_toggle"/>
+                                    <field name="usar_mi_cuenta" widget="boolean_toggle"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Lleva más, paga menos" name="promos">
+                            <group><field name="usar_promos" widget="boolean_toggle"/></group>
+                            <field name="promo_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="activo" widget="boolean_toggle"/>
+                                    <field name="titulo"/>
+                                    <field name="lleva"/>
+                                    <field name="paga"/>
+                                    <field name="alcance"/>
+                                    <field name="categoria_ids" widget="many2many_tags" invisible="alcance != 'categorias'"/>
+                                    <field name="producto_ids" widget="many2many_tags" invisible="alcance != 'productos'"/>
+                                    <field name="desde"/>
+                                    <field name="hasta"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">Ejemplo: lleva 2 y paga 1 (2x1), o lleva 3 y paga 2. Se regalan las unidades más baratas y el ahorro se ve en el carrito. Con fecha «hasta» sale un reloj real.</p>
+                        </page>
                     </notebook>
                 </sheet>
                 <chatter/>

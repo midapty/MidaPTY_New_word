@@ -420,6 +420,14 @@ body {
 // Campos: radio de 14 px, borde `control`, 44 px de alto y 16 px de letra (el iPhone no acerca la pantalla)
 // ---------------------------------------------------------------------------
 
+// El interruptor («Igual que la dirección de entrega»): su perilla salía del mismo azul marino que el fondo encendido
+// y no se veía. Encendido: fondo marino y perilla blanca a la derecha.
+#wrapwrap .form-switch .form-check-input:checked,
+.modal .form-switch .form-check-input:checked {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+    background-position: right center;
+}
+
 #wrapwrap,
 .modal {
     .form-control,

@@ -702,6 +702,11 @@ class SociosDcasa(http.Controller):
         self._avisar('Tu PIN nuevo quedó guardado. Ya estás en tu cuenta.', 'success')
         return request.redirect('/socios/cuenta')
 
+    @http.route('/socios/reglas', type='http', auth='public', website=True, sitemap=False)
+    def reglas(self, **kwargs):
+        """Muchos esperan esta dirección: lleva a las reglas (no es un 404)."""
+        return request.redirect('/socios/terminos', code=301)
+
     @http.route('/socios/terminos', type='http', auth='public', website=True, sitemap=True)
     def terminos(self, **kwargs):
         return self._render('dcasa_socios.socios_terminos')
