@@ -46,3 +46,4 @@ from . import test_rpc_dinero
 from . import test_pago_web
 from . import test_plazo_entrega
 from . import test_pendientes_ocultos
+from . import test_velocidad
