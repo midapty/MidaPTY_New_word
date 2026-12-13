@@ -1,0 +1,52 @@
+{
+ "$comentario": "¿QUÉ QUIERO HACER? Una tarjeta por situación del día, con las palabras de la dueña. Cada tarjeta abre una pantalla que ya existe (por su menú) y solo sale si quien mira puede abrirla. 'guia' es el id de la tarea de la Guía con el paso a paso (data de dcasa_guia/data/guia.json). No se inventan políticas: lo de devoluciones y cambios lo decide la dueña en «Reglas de devoluciones y cambios».",
+ "version": 1,
+ "grupos": [
+  {"clave": "vender", "titulo": "Vender", "icono": "fa-shopping-bag", "detalle": "Cotizar, vender y cobrar.", "tarjetas": [
+   {"id": "venta", "titulo": "Hacer una venta", "detalle": "Elige el cliente y los productos, y cóbrala si ya pagó.", "icono": "fa-plus-circle",
+    "destino": {"menu": "dcasa_venta_guiada.menu_venta_nueva"}, "guia": "venta-nueva"},
+   {"id": "cotizar", "titulo": "Cotizarle a un cliente", "detalle": "Armas el precio y se lo mandas por WhatsApp; no cobra todavía.", "icono": "fa-file-text-o",
+    "destino": {"menu": "dcasa_venta_guiada.menu_venta_nueva"}, "guia": "venta-nueva"},
+   {"id": "pedidos", "titulo": "Ver mis pedidos", "detalle": "Busca un pedido por número, cliente o teléfono.", "icono": "fa-list",
+    "destino": {"menu": "sale.menu_sale_order"}, "guia": "pedidos-estado-y-busqueda"}
+  ]},
+  {"clave": "cobrar", "titulo": "Cobrar", "icono": "fa-money", "detalle": "Recibir el dinero del cliente.", "tarjetas": [
+   {"id": "cobrar", "titulo": "Cobrar un pedido", "detalle": "Los pedidos que todavía deben dinero. Abre uno y toca «Cobrar».", "icono": "fa-money",
+    "destino": {"menu": "dcasa_sencillez.menu_por_cobrar"}, "grupos": ["dcasa_base.group_caja", "dcasa_base.group_gerencia", "account.group_account_user", "base.group_system"], "guia": "cobrar-en-un-paso"},
+   {"id": "abono", "titulo": "El cliente deja un abono", "detalle": "Cobras una parte ahora y el resto después.", "icono": "fa-pie-chart",
+    "destino": {"menu": "dcasa_sencillez.menu_por_cobrar"}, "grupos": ["dcasa_base.group_caja", "dcasa_base.group_gerencia", "account.group_account_user", "base.group_system"], "guia": "registrar-abono"}
+  ]},
+  {"clave": "entregar", "titulo": "Entregar", "icono": "fa-truck", "detalle": "Envíos a domicilio y choferes.", "tarjetas": [
+   {"id": "entregas", "titulo": "Ver las entregas a domicilio", "detalle": "Qué pedido lleva cada chofer y cuáles faltan.", "icono": "fa-truck",
+    "destino": {"menu": "dcasa_choferes.menu_envios_entregas_choferes"}, "guia": "choferes-asignar-entrega"},
+   {"id": "chofer", "titulo": "Pagarle a un chofer", "detalle": "Ves lo que cobró, lo que se le debe y lo liquidas con un botón.", "icono": "fa-handshake-o",
+    "destino": {"menu": "dcasa_choferes_auto.menu_envios_liquidaciones"}, "grupos": ["account.group_account_user", "dcasa_base.group_gerencia", "base.group_system"], "guia": "choferes-estado-de-cuenta-liquidar"}
+  ]},
+  {"clave": "corregir", "titulo": "Devolver o corregir", "icono": "fa-undo", "detalle": "Cuando algo no salió como se pensaba.", "tarjetas": [
+   {"id": "devolver", "titulo": "El cliente devuelve un producto", "detalle": "Eliges qué vuelve y por qué; el sistema hace lo demás.", "icono": "fa-undo",
+    "destino": {"menu": "dcasa_sencillez.menu_devolver"}, "guia": "devolver-producto"},
+   {"id": "cambiar", "titulo": "El cliente quiere cambiar un producto", "detalle": "Eliges lo que devuelve y lo que se lleva; se cuadra la diferencia.", "icono": "fa-exchange",
+    "destino": {"menu": "dcasa_sencillez.menu_cambiar"}, "guia": "cambiar-producto"},
+   {"id": "anular", "titulo": "Me equivoqué o el cliente ya no lo quiere", "detalle": "Anulas la venta o la factura y, si quieres, la rehaces bien.", "icono": "fa-times-circle",
+    "destino": {"menu": "dcasa_sencillez.menu_anular"}, "guia": "anular-corregir"},
+   {"id": "reglas", "titulo": "Reglas de devoluciones y cambios", "detalle": "El plazo, los motivos y el envío: lo decide la dueña.", "icono": "fa-sliders",
+    "destino": {"menu": "dcasa_sencillez.menu_politica"}, "grupos": ["dcasa_base.group_gerencia", "base.group_system"], "guia": "devolucion-reglas"}
+  ]},
+  {"clave": "mercancia", "titulo": "Mercancía y bodega", "icono": "fa-cubes", "detalle": "Lo que llega, lo que hay y lo que falta.", "tarjetas": [
+   {"id": "recibir", "titulo": "Llegó mercancía de un proveedor", "detalle": "Confirmas lo que llegó y las existencias suben solas.", "icono": "fa-download",
+    "destino": {"menu": "stock.in_picking"}, "guia": "recibir-mercancia"},
+   {"id": "pedir", "titulo": "Pedirle mercancía a un proveedor", "detalle": "Armas la orden de compra y se la mandas.", "icono": "fa-shopping-cart",
+    "destino": {"menu": "purchase.menu_purchase_form_action"}, "guia": "orden-compra"},
+   {"id": "hay", "titulo": "¿Cuánto hay de cada producto?", "detalle": "Las existencias de este momento.", "icono": "fa-cubes",
+    "destino": {"menu": "stock.menu_product_stock"}, "guia": "existencias"},
+   {"id": "contar", "titulo": "Contar el inventario", "detalle": "Cuentas lo que hay y ves las diferencias antes de aplicar.", "icono": "fa-check-square-o",
+    "destino": {"menu": "dcasa_existencias.menu_hacer_inventario"}, "guia": "hacer-inventario"}
+  ]},
+  {"clave": "revisar", "titulo": "Revisar", "icono": "fa-balance-scale", "detalle": "Que todo cuadre.", "tarjetas": [
+   {"id": "cuadre", "titulo": "¿Cuadra todo?", "detalle": "Ventas, caja, clientes y choferes, comparados entre sí.", "icono": "fa-balance-scale",
+    "destino": {"menu": "dcasa_cuadre.menu_cuadre"}, "grupos": ["account.group_account_user", "dcasa_base.group_gerencia", "base.group_system"], "guia": "cuadre-contable"},
+   {"id": "facturas", "titulo": "Ver las facturas", "detalle": "Facturas de clientes, con lo pagado y lo que falta.", "icono": "fa-file-text",
+    "destino": {"menu": "account.menu_action_move_out_invoice_type"}, "guia": "facturas-clientes"}
+  ]}
+ ]
+}

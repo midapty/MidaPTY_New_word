@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- «¿Qué quiero hacer?»: una tarjeta por situación del día. La pantalla es dcasa_sencillez.centro (JS). -->
+    <record id="accion_centro" model="ir.actions.client">
+        <field name="name">¿Qué quiero hacer?</field>
+        <field name="tag">dcasa_sencillez.centro</field>
+    </record>
+    <menuitem id="menu_que_quiero_hacer" name="¿Qué quiero hacer?" action="accion_centro" sequence="2"
+              web_icon="dcasa_sencillez,static/src/img/centro.svg"/>
+
+    <!-- Los pedidos que todavía deben dinero: la persona abre uno y toca «Cobrar». -->
+    <record id="action_por_cobrar" model="ir.actions.act_window">
+        <field name="name">Pedidos por cobrar</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'sale'), ('dcasa_por_cobrar', '&gt;', 0)]</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Nada por cobrar</p>
+            <p>Todos los pedidos confirmados están pagados. Para cobrar uno, ábrelo y toca «Cobrar».</p></field>
+    </record>
+    <menuitem id="menu_por_cobrar" name="Pedidos por cobrar" parent="sale.sale_menu_root" action="action_por_cobrar"
+              sequence="89" groups="dcasa_base.group_caja,dcasa_base.group_gerencia,account.group_account_user,base.group_system"/>
+</odoo>

@@ -1,0 +1,23 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_politica_lee,politica devoluciones lee,model_dcasa_devolucion_politica,base.group_user,1,0,0,0
+access_politica_gerencia,politica devoluciones gerencia,model_dcasa_devolucion_politica,dcasa_base.group_gerencia,1,1,1,0
+access_politica_system,politica devoluciones admin,model_dcasa_devolucion_politica,base.group_system,1,1,1,1
+access_motivo_lee,motivo devolucion lee,model_dcasa_devolucion_motivo,base.group_user,1,0,0,0
+access_motivo_gerencia,motivo devolucion gerencia,model_dcasa_devolucion_motivo,dcasa_base.group_gerencia,1,1,1,1
+access_motivo_system,motivo devolucion admin,model_dcasa_devolucion_motivo,base.group_system,1,1,1,1
+access_devolver_vendedora,devolver cambiar vendedora,model_dcasa_devolver_cambiar,sales_team.group_sale_salesman,1,1,1,1
+access_devolver_caja,devolver cambiar caja,model_dcasa_devolver_cambiar,dcasa_base.group_caja,1,1,1,1
+access_devolver_system,devolver cambiar admin,model_dcasa_devolver_cambiar,base.group_system,1,1,1,1
+access_devolver_linea_vendedora,devolver cambiar linea vendedora,model_dcasa_devolver_cambiar_linea,sales_team.group_sale_salesman,1,1,1,1
+access_devolver_linea_caja,devolver cambiar linea caja,model_dcasa_devolver_cambiar_linea,dcasa_base.group_caja,1,1,1,1
+access_devolver_linea_system,devolver cambiar linea admin,model_dcasa_devolver_cambiar_linea,base.group_system,1,1,1,1
+access_devolver_nuevo_vendedora,devolver cambiar nuevo vendedora,model_dcasa_devolver_cambiar_nuevo,sales_team.group_sale_salesman,1,1,1,1
+access_devolver_nuevo_caja,devolver cambiar nuevo caja,model_dcasa_devolver_cambiar_nuevo,dcasa_base.group_caja,1,1,1,1
+access_devolver_nuevo_system,devolver cambiar nuevo admin,model_dcasa_devolver_cambiar_nuevo,base.group_system,1,1,1,1
+access_anular_vendedora,anular corregir vendedora,model_dcasa_anular_corregir,sales_team.group_sale_salesman,1,1,1,1
+access_anular_caja,anular corregir caja,model_dcasa_anular_corregir,dcasa_base.group_caja,1,1,1,1
+access_anular_system,anular corregir admin,model_dcasa_anular_corregir,base.group_system,1,1,1,1
+access_devolver_gerencia,devolver cambiar gerencia,model_dcasa_devolver_cambiar,dcasa_base.group_gerencia,1,1,1,1
+access_devolver_linea_gerencia,devolver cambiar linea gerencia,model_dcasa_devolver_cambiar_linea,dcasa_base.group_gerencia,1,1,1,1
+access_devolver_nuevo_gerencia,devolver cambiar nuevo gerencia,model_dcasa_devolver_cambiar_nuevo,dcasa_base.group_gerencia,1,1,1,1
+access_anular_gerencia,anular corregir gerencia,model_dcasa_anular_corregir,dcasa_base.group_gerencia,1,1,1,1
