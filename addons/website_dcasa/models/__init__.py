@@ -22,3 +22,6 @@ from . import transportista
 from . import analitica
 from . import analitica_ajustes
 from . import ir_http
+from . import seo
+from . import seo_ajustes
+from . import analitica_eventos

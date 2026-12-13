@@ -3204,7 +3204,7 @@
    "categoria": "clientes",
    "grupo": "Clientes",
    "titulo": "Unir clientes que están repetidos",
-   "logras": "Ves los que parecen el mismo y los fusionas sin perder sus ventas.",
+   "logras": "Ves los que parecen el mismo (mismo celular, correo o cédula, o un nombre parecido), revisas qué tiene cada ficha y solo entonces los unes, sin perder sus ventas.",
    "destino": {
     "menu": "dcasa_contactos.menu_duplicados"
    },
@@ -3212,7 +3212,57 @@
    "palabras": [
     "repetidos",
     "fusionar",
-    "duplicado"
+    "duplicado",
+    "revisar y unir",
+    "nombre parecido",
+    "limpiar contactos"
+   ],
+   "nota": "Nada se une solo: «Revisar y unir» te muestra antes qué pasa con cada ficha, y lo que decidas queda en el Historial de limpieza de contactos. Si no son la misma persona, lo dices y no vuelven a salir."
+  },
+  {
+   "id": "grupos-contactos",
+   "categoria": "clientes",
+   "grupo": "Clientes",
+   "titulo": "Ver cuántos contactos compraron, cotizaron o solo escribieron",
+   "logras": "Ves, de solo lectura, cuántas fichas hay en cada grupo (compró, cotizó, solo escribió, sin contacto real), cuántas ya son socias y cuántas pidieron que no se les contacte.",
+   "nota": "Se pone al día cada noche; «Recalcular ahora» lo actualiza al momento. En la lista de Contactos también filtras y agrupas por estos grupos. No envía ningún mensaje.",
+   "destino": {
+    "menu": "dcasa_conversaciones.menu_contactos_tablero"
+   },
+   "brian": "¿Cuántos contactos compraron y cuántos solo escribieron?",
+   "palabras": [
+    "grupos",
+    "contactos",
+    "compraron",
+    "cotizaron",
+    "solo escribieron",
+    "sin contacto",
+    "no contactar",
+    "socios",
+    "limpiar contactos",
+    "tablero"
+   ]
+  },
+  {
+   "id": "olas-invitacion",
+   "categoria": "clientes",
+   "grupo": "Clientes",
+   "titulo": "Preparar una ola para invitar a hacerse socios",
+   "logras": "Marcas, en tandas pequeñas, a quiénes se invitará a Socios: primero los que compraron, luego los que cotizaron y al final los que solo escribieron.",
+   "nota": "Solo marca, no envía nada: enviar la invitación (por qué canal y con qué texto) es otra decisión del dueño. Nunca entran quienes pidieron «No contactar», los que ya son socios ni los que ya están en otra ola, y una ola se puede deshacer.",
+   "destino": {
+    "menu": "dcasa_conversaciones.menu_olas_invitacion"
+   },
+   "brian": "¿Qué olas de invitación a Socios hay preparadas?",
+   "palabras": [
+    "ola",
+    "olas",
+    "invitar",
+    "invitacion",
+    "socios",
+    "tanda",
+    "marcar contactos",
+    "preparar ola"
    ]
   },
   {
@@ -4160,6 +4210,49 @@
    ]
   },
   {
+   "id": "google-search-console",
+   "categoria": "tienda",
+   "grupo": "Medir las visitas",
+   "titulo": "Verificar el sitio en Search Console para ver con qué búsquedas llega la gente",
+   "logras": "Pegas el nombre del archivo de verificación que te da Google Search Console, tocas «Verificar» allá y, desde ese momento, Google te dice con qué búsquedas aparece el sitio, cuántas personas entran desde Google y si alguna página tiene problemas.",
+   "destino": {
+    "menu": "website_dcasa.menu_dcasa_analitica_ajustes"
+   },
+   "nota": "Es gratis y se hace una sola vez. La forma más firme es verificar con el registro del dominio (DNS) en Cloudflare y no hace falta pegar nada en el sitio; el archivo es la otra opción. Después envía el mapa del sitio (sitemap.xml) en Search Console. Esta pantalla es del administrador y el paso a paso está en docs/SEO.md.",
+   "palabras": [
+    "search console",
+    "google search console",
+    "verificar el sitio",
+    "verificacion de google",
+    "archivo de verificacion",
+    "aparecer en google",
+    "posicionamiento",
+    "seo",
+    "busquedas de google",
+    "sitemap",
+    "mapa del sitio"
+   ]
+  },
+  {
+   "id": "google-existencias",
+   "categoria": "tienda",
+   "grupo": "Medir las visitas",
+   "titulo": "Decirle a Google si cada mueble está disponible, con pocas unidades o agotado",
+   "logras": "Enciendes o apagas que la ficha de cada mueble le diga a Google lo mismo que ya le dice al cliente («Disponible», «Quedan pocas» o «Agotado»), sin el número de unidades, para que Google lo pueda mostrar junto al precio.",
+   "destino": {
+    "menu": "website_dcasa.menu_dcasa_analitica_ajustes"
+   },
+   "nota": "Viene apagado: Google no recibe nada de existencias. Enciéndelo solo cuando el inventario esté al día, porque Google puede mostrar «Agotado» junto al mueble. Esta pantalla es del administrador.",
+   "palabras": [
+    "existencias en google",
+    "disponible en google",
+    "agotado en google",
+    "datos estructurados",
+    "seo",
+    "resultados de google"
+   ]
+  },
+  {
    "id": "tilopay-pagos",
    "categoria": "tienda",
    "grupo": "Tienda en línea",
@@ -4490,7 +4583,7 @@
    "categoria": "administrar",
    "grupo": "Correo a clientes",
    "titulo": "Encender o apagar los correos a clientes",
-   "logras": "Ves si el correo está listo, mandas un correo de prueba a tu propio correo y enciendes o apagas lo que les llega a los clientes: la factura al registrar un pago, el recordatorio de un abono antes de que venza y la bienvenida a los clientes nuevos.",
+   "logras": "Ves si el correo está listo, mandas un correo de prueba a tu propio correo y enciendes o apagas lo que les llega a los clientes: la factura al registrar un pago, el recordatorio de un abono antes de que venza y la bienvenida a los clientes nuevos. Si el logo no se ve en tu programa de correo, enciendes «Logo dentro del correo» y mandas la prueba.",
    "nota": "Viene apagado. La clave de Resend no se pega aquí: el paso a paso está en la guía del correo (docs/CORREO.md).",
    "destino": {
     "menu": "dcasa_correo.menu_dcasa_correo_ajustes"
@@ -4499,8 +4592,11 @@
     "bienvenida",
     "correo",
     "correo de prueba",
+    "correo sin logo",
     "email",
     "factura por correo",
+    "logo del correo",
+    "no sale el logo",
     "recordatorio de abono",
     "resend"
    ]
@@ -5132,7 +5228,7 @@
    "categoria": "vender",
    "grupo": "Hoy",
    "titulo": "Cerrar las ventas que se quedaron sin seguimiento (Seguimiento de ventas)",
-   "logras": "En CRM › Seguimiento de ventas ves los clientes que Sofía te pasó solos: los que preguntaron y no cerraron, tienen una cotización sin pagar o un apartado sin completar, y ya pasaron 24 horas sin contestar por el WhatsApp oficial. Arriba van los que acaban de contestarte y, debajo, los demás por prioridad (lo cotizado y el interés). Los cuatro números de arriba y los filtros (Mis casos, Todos, Libres, Respondieron, Cotización, Calientes, Apartados, Sin seguimiento, Esperan persona) te dejan ver una parte de la lista. Cada tarjeta dice por qué cayó ahí, cuánto lleva sin respuesta, si se le puede escribir por el WhatsApp de seguimiento (el número del QR) y, si no, por qué y cuándo sí. Tocas un cliente y ves su ficha, el chat del QR (lo del WhatsApp oficial sale en gris, solo para que tengas contexto) y la caja de escribir: «Enviar» sale ya, con el nombre de la vendedora que lo tenía, y «Programar» lo deja para el día y la hora que elijas (de entrada, la apertura del horario). «Tomar» hace que el cliente sea tuyo y el asistente se calla; «Devolver al asistente» (puedes dejarle una nota) hace que Juan siga con él; «Descartar» te deja elegir el motivo y listo. Cuando un cliente contesta sube al principio de la lista, suena un aviso corto (lo apagas con la campana) y el número sale en la pestaña del navegador. Con «Cerrar venta» buscas el producto con su precio más ITBMS y las existencias de verdad, armas la cotización, calculas el envío y le mandas al cliente por el QR la cotización, las fotos, cómo pagar y la factura; cuando el cliente manda su comprobante lo pasas a Caja desde el chat y ves en qué quedó. «Nuevo cliente» registra al que conseguiste tú, «Sugerir» te da tres versiones del mensaje (suave, medio y directo) para que elijas y edites, «Ráfaga» te lleva de a un cliente con un toque cada uno, «Lote de hoy» es la lista que armó Sofía: la revisas, quitas a quien no quieras y la apruebas tú, y en «Resultados» ves tus cifras y tu comisión. En el celular funciona igual, una pantalla a la vez.",
+   "logras": "En CRM › Seguimiento de ventas ves los clientes que Sofía te pasó solos: los que preguntaron y no cerraron, tienen una cotización sin pagar o un apartado sin completar, y ya pasaron 24 horas sin contestar por el WhatsApp oficial. Arriba van los que acaban de contestarte y, debajo, los demás por prioridad (lo cotizado y el interés). Los cuatro números de arriba y los filtros (Mis casos, Todos, Libres, Respondieron, Cotización, Calientes, Apartados, Sin seguimiento, Esperan persona, Ventana abierta y Ventana cerrada) te dejan ver una parte de la lista. Cada tarjeta dice por qué cayó ahí, cuánto lleva sin respuesta, si se le puede escribir por el WhatsApp de seguimiento (el número del QR) y, si no, por qué y cuándo sí. Tocas un cliente y ves su ficha, el chat del QR (lo del WhatsApp oficial sale en gris, solo para que tengas contexto) y la caja de escribir: «Enviar» sale ya, con el nombre de la vendedora que lo tenía, y «Programar» lo deja para el día y la hora que elijas (de entrada, la apertura del horario). «Tomar» hace que el cliente sea tuyo y el asistente se calla; «Devolver al asistente» (puedes dejarle una nota) hace que Juan siga con él; «Descartar» (también sale en cada tarjeta de la lista) te deja elegir el motivo y listo, y además anula las cotizaciones abiertas sin pagar de ese cliente. Cuando un cliente contesta sube al principio de la lista, suena un aviso corto (lo apagas con la campana) y el número sale en la pestaña del navegador. Con «Cerrar venta» buscas el producto con su precio más ITBMS y las existencias de verdad, armas la cotización, calculas el envío y le mandas al cliente por el QR la cotización, las fotos, cómo pagar y la factura; cuando el cliente manda su comprobante lo pasas a Caja desde el chat y ves en qué quedó. «Nuevo cliente» registra al que conseguiste tú, «Sugerir» te da tres versiones del mensaje (suave, medio y directo) para que elijas y edites, «Ráfaga» te lleva de a un cliente con un toque cada uno, «Lote de hoy» es la lista que armó Sofía: la revisas, quitas a quien no quieras y la apruebas tú, y en «Resultados» ves tus cifras y tu comisión. En el celular funciona igual, una pantalla a la vez.",
    "nota": "Solo la persona del Seguimiento de ventas y Gerencia. Nunca se escribe por el WhatsApp oficial ni a un cliente que Sofía no pasó. El pago lo confirma Caja, no la Zona: tú mandas el comprobante y ella lo valida. El descuento solo se ofrece si Gerencia lo autorizó. El botón rojo «Pausar la Zona» se ve siempre arriba: pausa todo lo que sale de la Zona; solo Gerencia lo reanuda, y mientras está pausada la caja de escribir no deja enviar ni programar. Si algo no sale, la pantalla te dice por qué y lo que escribiste no se borra. Arriba también ves tus mensajes de hoy, las horas que llevas conectada y «Primeros mensajes hoy»: cuántas personas nuevas ya recibieron su primer mensaje por el QR hoy (si Gerencia puso un tope por día, dice «N de M»; no cuenta lo que falló ni lo que sigue programado). Si WhatsApp bloquea o limita el número, la Zona se pausa sola: arriba dice «WhatsApp bloqueó o limitó el número» y no sale nada hasta que una persona lo revise y Gerencia la reanude. La vendedora que tenía al cliente ve su chat tal como estaba y no se entera de lo que pasa en la Zona.",
    "destino": {
     "menu": "dcasa_zona_ataque.menu_za"
@@ -5869,6 +5965,34 @@
     "viaje por lote",
     "varios pedidos",
     "dejar un pedido",
+    "choferes"
+   ]
+  },
+  {
+   "id": "choferes-aviso-correo-en-camino",
+   "categoria": "vender",
+   "tambien": [
+    "tienda"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Avisar por correo al cliente cuando su pedido va en camino",
+   "logras": "En Envíos › Ajustes de los choferes, la casilla «Avisar por correo cuando el pedido va en camino» viene encendida. Cuando el pedido pasa a «En camino» (el chofer lo toma, o Gerencia o la Zona se lo asignan), el cliente que tiene correo en su ficha recibe un correo corto con la marca de la tienda que dice «tu pedido va en camino», con su referencia y el botón «Ver mi pedido» para seguirlo en Mi cuenta. Llega una sola vez por entrega, aunque el chofer toque el botón dos veces. Si quieres dejar de mandarlo, apagas la casilla.",
+   "nota": "Solo Gerencia. El correo no lleva el nombre ni el teléfono del chofer ni dinero, y no se manda nada por WhatsApp. Si el cliente no tiene correo, no pasa nada. Solo sale si los correos a clientes están encendidos (Ventas › Configuración › Correo a clientes) y nunca sale de la tienda de prueba. Si el correo falla, el chofer ni se entera: su pedido sigue igual; lo que salió o no salió lo ves en Ventas › Configuración › Correos a clientes (enviados), con el tipo «Pedido en camino».",
+   "destino": {
+    "menu": "dcasa_choferes.menu_envios_choferes_ajustes"
+   },
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ],
+   "palabras": [
+    "ajustes de los choferes",
+    "correo pedido en camino",
+    "aviso de pedido en camino",
+    "tu pedido va en camino",
+    "avisar al cliente por correo",
+    "correo al cliente",
+    "va en camino",
     "choferes"
    ]
   },
@@ -6613,19 +6737,46 @@
    "id": "modo-oscuro",
    "categoria": "administrar",
    "grupo": "Tu pantalla",
-   "titulo": "Poner el sistema en modo oscuro (o volver al claro)",
-   "logras": "La pantalla pasa a un fondo gris oscuro con letras claras, que cansa menos la vista de noche. Lo elige cada persona y vale solo para ese teléfono o esa computadora.",
+   "titulo": "Elegir el tema de la pantalla: automático, claro u oscuro",
+   "logras": "El panel se ve claro u oscuro, como tú prefieras. Si quieres que se vea oscuro de noche y claro de día, solo, Gerencia enciende el cambio por horario; también puedes dejarlo fijo en claro o en oscuro. Lo que eliges vale en todos tus equipos.",
    "destino": null,
-   "nota": "Toca tu foto o tu inicial, arriba a la derecha, y enciende «Modo oscuro»: la pantalla se recarga sola. Para volver al claro, apágalo en el mismo lugar.",
+   "nota": "Toca tu foto o tu inicial, arriba a la derecha (en el celular, el menú de arriba a la izquierda), y escoge «Tema automático», «Tema claro» o «Tema oscuro»: la pantalla se recarga sola con el que elegiste. El cambio por horario (oscuro desde las 6:00 p. m. hasta las 6:00 a. m., hora de Panamá, y claro el resto del día) viene apagado: Gerencia lo enciende y cambia esas horas en Ventas › Configuración › Tema del panel; mientras esté apagado, «Tema automático» se ve claro. Con el cambio por horario encendido, nunca te interrumpe: al llegar la hora te sale un aviso con el botón «Cambiar ahora», y si no lo tocas, el tema nuevo llega la próxima vez que abras o recargues la pantalla. El sitio de la tienda, Mi cuenta y los correos se ven siempre claros.",
    "palabras": [
     "modo oscuro",
     "oscuro",
     "tema oscuro",
+    "tema claro",
+    "tema automatico",
+    "tema",
     "noche",
     "fondo negro",
     "modo claro",
     "brillo",
     "colores de la pantalla"
+   ]
+  },
+  {
+   "id": "tema-horas",
+   "categoria": "administrar",
+   "grupo": "Tu pantalla",
+   "titulo": "Cambiar las horas en que el sistema se pone oscuro",
+   "logras": "Decides a qué hora el sistema pasa a oscuro y a qué hora vuelve a claro para todo el equipo, o apagas el cambio por horario. Solo Gerencia y los administradores.",
+   "destino": {
+    "menu": "dcasa_interfaz.menu_dcasa_tema_ajuste"
+   },
+   "nota": "Las horas son de Panamá para todos, sin importar dónde esté cada quien. De fábrica va de las 6:00 p. m. a las 6:00 a. m. Con el cambio por horario apagado, quien está en «Automático» ve la pantalla clara a toda hora; quien escogió «Claro» u «Oscuro» en su menú lo conserva. El sitio de la tienda, Mi cuenta y los correos no cambian nunca.",
+   "palabras": [
+    "horas del tema",
+    "horario oscuro",
+    "modo oscuro",
+    "tema oscuro",
+    "apagar modo oscuro",
+    "cuando se pone oscuro",
+    "noche"
+   ],
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
    ]
   },
   {
@@ -6791,6 +6942,82 @@
     "dcasa_base.group_gerencia",
     "base.group_system"
    ]
+  },
+  {
+   "id": "socio-google-vincular",
+   "categoria": "clientes",
+   "tambien": [
+    "tienda"
+   ],
+   "grupo": "Socios",
+   "titulo": "Ligar el Google de un cliente que no tiene correo (código en persona)",
+   "logras": "El cliente entra a Mi cuenta con su cuenta de Google y ve sus compras, sus facturas, sus direcciones, la entrega y sus puntos. Para ligar su Google a su ficha escribe su celular y le llega un código de 6 números al correo de su ficha. Si su ficha no tiene correo, abres su ficha, pestaña «Google», tocas «Vincular Google» y le das el código EN PERSONA: sale una sola vez en pantalla, vale 10 minutos y sirve una vez.",
+   "nota": "Antes de dárselo, mira que sea esa persona: con el código y su celular, quien tenga una cuenta de Google entra a esa ficha. Queda anotado en la ficha quién generó el código y, cuando el cliente liga su Google, cuándo y desde qué conexión. Si la ficha ya tenía otro Google, el código sirve para CAMBIARLO y el cliente confirma ese cambio en su pantalla. Gerencia puede «Quitar Google» desde la misma pestaña si el cliente perdió esa cuenta. Si está encendido «Solo Gerencia da acceso a la cuenta de un socio», solo Gerencia genera el código. Nunca se une una ficha con otra por este camino.",
+   "destino": {
+    "menu": "dcasa_socios.menu_dcasa_socios"
+   },
+   "palabras": [
+    "google",
+    "gmail",
+    "entrar con google",
+    "vincular google",
+    "ligar google",
+    "cuenta de google",
+    "cliente sin correo",
+    "codigo en persona",
+    "mi cuenta",
+    "no puede entrar a mi cuenta",
+    "quitar google"
+   ],
+   "pasos": [
+    {
+     "destino": {
+      "menu": "dcasa_socios.menu_dcasa_socios"
+     },
+     "texto": "Busca la ficha del cliente por su celular o su nombre y ábrela."
+    },
+    {
+     "destino": null,
+     "texto": "Mira que sea esa persona. Abre la pestaña «Google» y toca «Vincular Google»."
+    },
+    {
+     "destino": null,
+     "texto": "Díctale los 6 números que salen en pantalla: no vuelven a salir. El cliente entra a midapty.example/mi-cuenta, toca «Entrar con Google», elige «Ya soy cliente», escribe su celular y el código."
+    },
+    {
+     "destino": null,
+     "texto": "En la pestaña «Google» de la ficha queda anotado cuándo se ligó y desde dónde."
+    }
+   ]
+  },
+  {
+   "id": "mi-cuenta-google-encender",
+   "categoria": "administrar",
+   "tambien": [
+    "clientes"
+   ],
+   "grupo": "Mi cuenta",
+   "titulo": "Encender «Entrar con Google» en Mi cuenta (pegar el ID y el secreto de Google)",
+   "logras": "Los clientes ven el botón «Entrar con Google» en midapty.example/mi-cuenta. Mientras no pongas el ID de cliente y el secreto que da Google Cloud, y no lo enciendas, el botón no aparece y todo sigue como siempre: celular y PIN, o el correo de la tienda.",
+   "nota": "Se hace una sola vez en Ajustes › Ajustes generales › «Google Authentication»: enciende «Allow users to sign in with Google», pega el ID y el secreto, y copia la «Dirección de regreso» que sale ahí en Google Cloud (URI de redireccionamiento autorizados). El secreto no se vuelve a mostrar. Los pasos exactos, con Google Cloud, están en docs/MI_CUENTA_GOOGLE.md. Por seguridad, la puerta de OAuth de Odoo queda cerrada: solo se entra por Mi cuenta, y un usuario del equipo nunca entra por Google.",
+   "destino": null,
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ],
+   "palabras": [
+    "google",
+    "entrar con google",
+    "client id",
+    "id de cliente",
+    "secreto de google",
+    "google cloud",
+    "oauth",
+    "encender google",
+    "boton de google",
+    "credenciales de google"
+   ],
+   "brian": "¿Cómo enciendo «Entrar con Google» en Mi cuenta?"
   },
   {
    "id": "tienda_impulso",
@@ -6965,6 +7192,54 @@
    ]
   },
   {
+   "id": "zona-ataque-filtro-ventana",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Filtrar la lista del Seguimiento de ventas por ventana abierta o cerrada",
+   "logras": "En CRM › Seguimiento de ventas, entre los filtros de arriba están «Ventana abierta» y «Ventana cerrada», cada uno con cuántos clientes tiene. «Ventana abierta» muestra a los clientes que escribieron por el WhatsApp oficial hace menos de 24 horas: ahí contesta Juan o una vendedora y la Zona espera. «Ventana cerrada» muestra a los que ya pasaron las 24 horas (o que nunca escribieron por ahí): a ellos se les puede escribir por el QR, si no hay otro motivo que lo impida. Un cliente que nunca tuvo chat por el WhatsApp oficial no sale en ninguno de los dos; míralo en «Todos». El orden de la lista no cambia: solo ves una parte. Gerencia tiene los mismos filtros en CRM › Configuración › Seguimiento de ventas › Casos (lista), donde además sale una columna con el estado de la ventana.",
+   "nota": "Solo informa: no manda nada ni cambia el orden de la cola. La hora es la de Panamá y a las 24 horas en punto la ventana ya está cerrada. Los agentes de IA usan lo mismo en «cola_de_ataque» con el filtro ventana_abierta o ventana_cerrada.",
+   "destino": {
+    "menu": "dcasa_zona_ataque.menu_za"
+   },
+   "palabras": [
+    "filtrar por ventana",
+    "filtro ventana abierta",
+    "filtro ventana cerrada",
+    "clientes con ventana abierta",
+    "clientes con ventana cerrada",
+    "a quien le puedo escribir",
+    "ventana de 24 horas",
+    "filtro de la zona",
+    "seguimiento de ventas",
+    "lista de la zona"
+   ]
+  },
+  {
+   "id": "zona-ataque-descartar",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Descartar a un cliente del Seguimiento de ventas (y anular su cotización)",
+   "logras": "En CRM › Seguimiento de ventas cada cliente de la lista trae su botón «Descartar»; en la ficha también está (en el celular, dentro de «Más»). Lo tocas, eliges el motivo (no le interesa, compró en otro lado, número equivocado, duplicado u otro) y listo: el caso se cierra, lo que estaba programado no sale y Juan deja de seguirlo. Además se anulan sus cotizaciones abiertas sin pagar, las que armó la Zona y las que armó Juan: quedan canceladas con una nota que dice quién y por qué, no se borran, y dejan de contar en las cotizaciones abiertas del Inicio y en la lista. No se toca la cotización de una vendedora, la compra de la página web, un pedido confirmado, una factura ni una cotización que ya se esté pagando o tenga un comprobante en Caja (la pantalla te las nombra).",
+   "nota": "Si te equivocas con una cotización, se reabre con «Establecer como cotización» desde su ficha en Ventas. Los agentes de IA hacen lo mismo con «descartar_lead»: con un motivo claro (no le interesa o compró en otro lado) y una nota con lo que dijo el cliente se descarta al momento; con cualquier otro motivo, una persona tiene que permitirlo.",
+   "destino": {
+    "menu": "dcasa_zona_ataque.menu_za"
+   },
+   "brian": "¿Cómo descarto a un cliente del Seguimiento de ventas?",
+   "palabras": [
+    "descartar cliente",
+    "descartar",
+    "anular cotizacion",
+    "cancelar cotizacion",
+    "no le interesa",
+    "compro en otro lado",
+    "numero equivocado",
+    "duplicado",
+    "seguimiento de ventas",
+    "cotizacion abierta",
+    "quitar de la lista"
+   ]
+  },
+  {
    "id": "choferes-mandar-al-chofer",
    "categoria": "vender",
    "tambien": [
@@ -6999,7 +7274,7 @@
    "categoria": "vender",
    "grupo": "Envíos",
    "titulo": "Elegir qué pedidos ven los choferes y en qué orden",
-   "logras": "En Envíos › Ajustes de los choferes escoges «Qué pedidos ven los choferes»: «Solo los que manda la Zona o Gerencia» (lo de fábrica: un pedido listo y pagado no aparece solo en la lista del chofer hasta que alguien toca «Mandar al chofer») o «Todos los listos y pagados» (como antes). También escoges si, con un solo chofer con PIN, el pedido se le asigna directo, y el «Orden de la lista» que ve el chofer: por cercanía (como antes), el más antiguo primero o el más lejos primero. En su lista el chofer ve la zona, los kilómetros, las piezas, qué lleva y hace cuánto llegó el pedido.",
+   "logras": "En Envíos › Ajustes de los choferes escoges «Qué pedidos ven los choferes»: «Solo los que manda la Zona o Gerencia» (lo de fábrica: un pedido listo y pagado no aparece solo en la lista del chofer hasta que alguien toca «Mandar al chofer») o «Todos los listos y pagados» (como antes). También escoges si, con un solo chofer con PIN, el pedido se le asigna directo, y el «Orden de la lista» que ve el chofer: «Por zona; dentro de cada zona, el más antiguo primero» (lo de fábrica: junta los pedidos de la misma zona para llevarlos en un solo viaje, arriba va el que lleva más tiempo esperando y los que no tienen zona van al final), por cercanía a la tienda, el más antiguo primero o el más lejos primero. En su lista el chofer ve la zona, los kilómetros, las piezas, qué lleva y hace cuánto llegó el pedido.",
    "nota": "Solo Gerencia. Lo que ya estaba disponible cuando cambias el modo no se retira. El orden solo cambia cómo se ordena la lista: no cambia qué ve el chofer, y nunca ve dinero, facturas, chats, ventas ni saldos. Cada cambio queda anotado en la ficha, con quién lo hizo.",
    "destino": {
     "menu": "dcasa_choferes.menu_envios_choferes_ajustes"
@@ -7015,6 +7290,8 @@
     "orden de la lista",
     "mas antiguo primero",
     "mas lejos primero",
+    "por zona",
+    "agrupar por zona",
     "asignar al unico chofer",
     "choferes"
    ]

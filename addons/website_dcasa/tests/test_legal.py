@@ -2,6 +2,8 @@
 
 Texto provisional (lo revisa la asesoría legal del negocio): conserva la estructura. Lo que la dueña no escribió (RUC,
 dirección, correo) NO se imprime: sin «PENDIENTE» frente al cliente y sin datos inventados."""
+import re
+
 from odoo.tests import HttpCase, tagged
 
 EMPRESA = 'Mi negocio.'
@@ -29,7 +31,11 @@ class TestPaginasLegales(HttpCase):
         self.assertNotIn('Anthropic</strong>', html)
         self.assertNotIn('Muse Spark', html)
         # El nombre de la plantilla sale en og:title: sin la marca de otra empresa.
-        self.assertIn('<meta property="og:title" content="Página legal | Mi negocio"/>', html)
+        # (el título social es el mismo de la pestaña: ya no sale el nombre interno de la plantilla).
+        og = re.search(r'<meta property="og:title" content="([^"]*)"', html).group(1)
+        self.assertEqual(og, re.search(r'<title>(.*?)</title>', html, re.S).group(1).strip())
+        self.assertTrue(og.endswith('| Mi negocio'), og)
+        self.assertNotIn('Página legal', og)
         for dato in DE_LA_TIENDA_DE_ORIGEN:
             self.assertNotIn(dato, html)
         # El uso de IA está dicho en claro.

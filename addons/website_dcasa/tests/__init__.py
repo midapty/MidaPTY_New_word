@@ -47,3 +47,6 @@ from . import test_pago_web
 from . import test_plazo_entrega
 from . import test_pendientes_ocultos
 from . import test_velocidad
+from . import test_seo
+from . import test_analitica_eventos
+from . import test_analitica_eventos_navegador

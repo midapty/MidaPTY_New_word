@@ -54,7 +54,9 @@ class TestReglas(BaseCase):
             # Lo que sí se indexa.
             ('/', {}, None), ('/shop', {}, None), ('/shop', {'search': '  '}, None),
             ('/shop/category/belleza-3', {}, None), ('/shop/jabon-gris-12', {'search': 'jabon'}, None),
-            ('/shop/cart', {'search': 'x'}, None), ('/web/loginx', {}, None), ('/socios', {}, None),
+            ('/web/loginx', {}, None), ('/socios', {}, None),
+            # El carrito es de una persona: no sale en Google (docs/SEO.md); con o sin búsqueda en la dirección.
+            ('/shop/cart', {'search': 'x'}, SIN_INDICE), ('/shop/cart', {}, SIN_INDICE),
         ]
         for ruta, parametros, esperado in casos:
             with self.subTest(ruta=ruta, parametros=parametros):
