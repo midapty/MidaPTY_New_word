@@ -3,6 +3,12 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Espejo «Ronda 2» (2026-12-13, paquete `espejo-ronda2`)
+- Pasado de la referencia (71 cambios): choferes (correo «va en camino», lista por zona), Seguimiento de ventas (filtro de la
+  ventana y descartar), tema por horario (apagado de fábrica), SEO/GA4, contactos (limpieza, grupos, olas), módulo nuevo
+  `dcasa_google` (apagado y sin ID), correos, mantenimiento. Lo que no se pasó (envío desde 2027, cifras del 12-dic, umbral
+  de 4 GB, staging que duerme) y las decisiones para la dueña: docs/ESPEJO_13_DIC.md.
+
 ## Portada y pie (2026-12-12, paquete `portada-carrusel`)
 - Carrusel del hero con fotos reales (1 s por foto, configurable, encendido/apagado, «Elegir por mí»), pie de página nuevo con
   franja de contacto y formas de pago, y portada de impulso con beneficios reales. Ver docs/IMPULSO.md. Referencias visuales

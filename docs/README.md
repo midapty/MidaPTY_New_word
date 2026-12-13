@@ -15,7 +15,8 @@ historia de la plantilla**. Lo propio de MidaPTY está en los primeros tres.
 | Cambiar la marca (logo, colores, tipografía) | [MARCA_MIDAPTY.md](MARCA_MIDAPTY.md) · [MARCA_DEL_PANEL.md](MARCA_DEL_PANEL.md) |
 | Cargar el catálogo (cuando se decida) | [CATALOGO.md](CATALOGO.md) |
 | El dominio propio | [DOMINIO.md](DOMINIO.md) · [DESPLIEGUE.md](DESPLIEGUE.md) |
-| Ver **qué se trajo de D'Casa el 12 de diciembre** (espejo), qué no y por qué | [ESPEJO_12_DIC.md](ESPEJO_12_DIC.md) · [PLAZO_ENTREGA_WEB.md](PLAZO_ENTREGA_WEB.md) · [WEB_PAGO_PENDIENTE.md](WEB_PAGO_PENDIENTE.md) |
+| Ver **qué se trajo de la tienda de referencia el 12 de diciembre** (espejo), qué no y por qué | [ESPEJO_12_DIC.md](ESPEJO_12_DIC.md) · [PLAZO_ENTREGA_WEB.md](PLAZO_ENTREGA_WEB.md) · [WEB_PAGO_PENDIENTE.md](WEB_PAGO_PENDIENTE.md) |
+| Ver **qué se trajo de la tienda de referencia el 13 de diciembre** (segundo espejo: choferes, Seguimiento de ventas, SEO, Google, tema por horario, contactos), qué no y por qué | [ESPEJO_13_DIC.md](ESPEJO_13_DIC.md) · [SEO.md](SEO.md) · [MI_CUENTA_GOOGLE.md](MI_CUENTA_GOOGLE.md) · [TEMA_POR_HORARIO.md](TEMA_POR_HORARIO.md) · [CONTACTOS_LIMPIEZA.md](CONTACTOS_LIMPIEZA.md) |
 | Instalar este sistema para otro negocio | [REPLICAR.md](REPLICAR.md) · [replicar/VALORES_DE_LA_EMPRESA.md](replicar/VALORES_DE_LA_EMPRESA.md) |
 | Cómo se conecta todo (Cloudflare, tablas, variables) | [ARQUITECTURA.md](ARQUITECTURA.md) |
 | Qué hace cada módulo | [MODULOS.md](MODULOS.md) |

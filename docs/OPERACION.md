@@ -463,7 +463,8 @@ Registros queda cada vez), y el Worker manda como mucho un aviso cada 10 min. `D
 apaga los avisos de Odoo (siguen saliendo en el log como `DCASA_ALERTA`). Los umbrales se pueden
 cambiar también en Ajustes → Técnico → Parámetros del sistema, sin desplegar.
 
-Qué hacer al recibir uno: disco o base → sacar adjuntos a R2 (`DCASA_ADJUNTOS=r2`, ya es lo normal) y
+El aviso de la base va en palabras sencillas: qué significa, si es una emergencia o no (según cuánto disco libre queda) y qué
+hacer. Qué hacer al recibir uno: disco o base → sacar adjuntos a R2 (`DCASA_ADJUNTOS=r2`, ya es lo normal) y
 revisar «Depuración y reporte mensual»; memoria u `oom_kill` → mirar `"evento": "memoria"` en los logs del
 contenedor y, si se repite, subir el tipo de instancia (`edge/wrangler.jsonc`); caída → «Si el sitio se
 cae» y revisar la última factura o pedido.

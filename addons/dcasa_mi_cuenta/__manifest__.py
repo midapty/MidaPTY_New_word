@@ -41,7 +41,8 @@ con PIN no se le enseñan cédula, dirección, teléfonos ni PDF.
     'category': 'Website/Website',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
-    'depends': ['website_dcasa', 'dcasa_socios', 'dcasa_invoice', 'sale_stock', 'website_sale', 'auth_signup'],
+    'depends': ['dcasa_base', 'website_dcasa', 'dcasa_socios', 'dcasa_invoice', 'sale_stock', 'website_sale',
+                'auth_signup'],
     'data': [
         'views/mi_cuenta_templates.xml',
         'views/herencias_templates.xml',
