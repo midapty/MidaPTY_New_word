@@ -153,6 +153,26 @@
     "direccion de entrega",
     "lista de precios",
     "vencimiento"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre una cotización nueva.",
+     "destino": {
+      "nuevo": "sale.order"
+     }
+    },
+    {
+     "texto": "Elige el cliente (se busca por su nombre o su celular). Si es nuevo, créalo desde ahí mismo."
+    },
+    {
+     "texto": "Agrega los productos: escribe el nombre o el código y elige la variante que quiere el cliente, con su cantidad."
+    },
+    {
+     "texto": "Revisa el total por partes. Si va a domicilio, el envío es otra línea y no cuenta como venta."
+    },
+    {
+     "texto": "Guárdala y mándala por WhatsApp o imprímela. Cuando el cliente confirma, tócale «Confirmar»."
+    }
    ]
   },
   {
@@ -769,6 +789,23 @@
    "grupos": [
     "dcasa_base.group_gerencia",
     "base.group_system"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre el pedido del cliente.",
+     "destino": {
+      "menu": "sale.menu_sale_order"
+     }
+    },
+    {
+     "texto": "Si el producto ya salió y vuelve, toca «Devolver al stock» y elige qué y cuánto vuelve (mira «Devolver un producto a la bodega desde el pedido»)."
+    },
+    {
+     "texto": "Para devolver el dinero toca «Reembolsar» y elige las unidades (mira «Reembolsar un pedido»). Solo Gerencia lo hace."
+    },
+    {
+     "texto": "Si todo se anula y nada salió, usa «Cancelar pedido»."
+    }
    ]
   },
   {
@@ -885,6 +922,42 @@
     "devolver dinero",
     "reembolso parcial",
     "devolver el dinero al cliente"
+   ]
+  },
+  {
+   "id": "cambio-de-producto",
+   "categoria": "vender",
+   "grupo": "Corregir",
+   "titulo": "Cambiarle un producto a un cliente",
+   "logras": "El sistema no tiene un botón único de «cambio»: se hace en dos partes. Primero el producto que el cliente trae vuelve a la bodega y, después, se le vende el nuevo.",
+   "destino": {
+    "menu": "sale.menu_sale_order"
+   },
+   "pasos": [
+    {
+     "texto": "Abre el pedido y toca «Devolver al stock» con lo que el cliente trae de vuelta.",
+     "destino": {
+      "menu": "sale.menu_sale_order"
+     }
+    },
+    {
+     "texto": "Decide con Gerencia qué pasa con el dinero: si se reembolsa con «Reembolsar» o si se toma en cuenta en la venta nueva. Qué se acepta cambiar lo decide la dueña."
+    },
+    {
+     "texto": "Haz la venta del producto nuevo con «Nueva venta» y cóbrala.",
+     "destino": {
+      "menu": "dcasa_venta_guiada.menu_venta_nueva"
+     }
+    }
+   ],
+   "nota": "Un cambio de producto no tiene una política escrita en el sistema: lo que se acepta cambiar y en cuánto tiempo lo escribe la dueña en los textos de garantía y cambios de la factura.",
+   "palabras": [
+    "cambio",
+    "cambiar producto",
+    "cambio de producto",
+    "cliente quiere cambiar",
+    "cambiar por otro",
+    "devolucion y venta"
    ]
   },
   {
@@ -5471,6 +5544,23 @@
     "calculadora de envios",
     "precio del envio",
     "kilometros"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre la calculadora de envíos.",
+     "destino": {
+      "menu": "dcasa_envios.menu_envios_calculadora"
+     }
+    },
+    {
+     "texto": "Escribe a dónde va, como lo dice el cliente: un barrio, una urbanización o un lugar conocido."
+    },
+    {
+     "texto": "Elige el lugar de la lista. Si no está, agrégalo o calcula por kilómetros."
+    },
+    {
+     "texto": "Lee el precio con su desglose y toca «Copiar el precio» para dárselo al cliente."
+    }
    ]
   },
   {

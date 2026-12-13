@@ -548,18 +548,18 @@ class BrianHerramientasContabilidad(models.AbstractModel):
     @herramienta(
         nombre='registrar_pago',
         descripcion='Registra un cobro o pago de una factura publicada (total o parcial) con su forma de pago. El '
-                    'primer abono de un cliente es al menos la mitad del total (si es menos, solo Gerencia).',
+                    'primer abono de una factura puede tener un mínimo que decide la dueña (menos, solo Gerencia).',
         parametros={
             'factura': PARAM_FACTURA,
             'monto': {'type': 'number', 'description': 'Monto pagado. Si no lo das, el saldo pendiente completo.'},
-            'forma_pago': {'type': 'string', 'description': 'Diario: «Efectivo», «Yappy», «Tarjeta», «Tafi», '
-                                                           '«Crediviva», banco…'},
+            'forma_pago': {'type': 'string', 'description': 'Diario: «Efectivo», «Yappy», «Tarjeta», '
+                                                           'transferencia, banco…'},
             'fecha': {'type': 'string', 'description': 'Fecha del pago dd/mm/aaaa. Por defecto hoy.'},
         },
         requeridos=['factura'],
         nivel='sensible', categoria='contabilidad', grupos=QUIEN_COBRA,
         ejemplos=['Ana pagó INV/2026/00012 por Yappy',
-                  'Tafi financió la compra de Ana, INV/2026/00013 → forma_pago=Tafi'],
+                  'Ana pagó INV/2026/00013 en efectivo → forma_pago=Efectivo'],
     )
     def _h_registrar_pago(self, factura, monto=None, forma_pago=None, fecha=None):
         if not self.env.user._dcasa_puede_cobrar():  # la herramienta ni sale; esto es por si acaso
