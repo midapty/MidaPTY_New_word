@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_anular_corregir_form" model="ir.ui.view">
+        <field name="name">dcasa.anular.corregir.form</field>
+        <field name="model">dcasa.anular.corregir</field>
+        <field name="arch" type="xml">
+            <form string="Anular o corregir" class="o_dcasa_vg_form o_dcasa_sx_form">
+                <field name="puede_confirmar" invisible="1"/>
+                <field name="necesita_dinero" invisible="1"/>
+                <field name="camino" invisible="1"/>
+                <field name="estado" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not bloqueo" name="aviso_bloqueo">
+                    <field name="bloqueo" readonly="1" nolabel="1"/>
+                </div>
+                <div class="alert alert-secondary" role="status" invisible="puede_confirmar or camino == 'nada'"
+                     name="aviso_gerencia">
+                    Si la venta ya tiene factura publicada o dinero cobrado, la anula Gerencia. Llena lo que pasó y toca
+                    «Pedirle a Gerencia»: le llega un aviso.
+                </div>
+                <div class="o_dcasa_vg_columnas">
+                    <div class="o_dcasa_vg_principal">
+                        <div class="o_dcasa_vg_tarjeta">
+                            <h5 class="o_dcasa_vg_titulo"><span class="o_dcasa_vg_paso">1</span> ¿Cuál venta?</h5>
+                            <field name="order_id" nolabel="1" options="{'no_create': True, 'no_open': True}"
+                                   placeholder="Número de la venta o nombre del cliente"/>
+                        </div>
+                        <div class="o_dcasa_vg_tarjeta" invisible="not order_id">
+                            <h5 class="o_dcasa_vg_titulo"><span class="o_dcasa_vg_paso">2</span> ¿Qué pasó?</h5>
+                            <field name="que_pasa" widget="radio" nolabel="1" class="o_dcasa_vg_pastillas"/>
+                            <field name="nota" placeholder="Cuéntalo en una frase (queda escrito)"/>
+                            <div class="d-flex align-items-center gap-2 mt-2">
+                                <field name="rehacer"/>
+                                <label for="rehacer" string="Quiero rehacerla bien (se abre una cotización nueva con lo mismo)"/>
+                            </div>
+                        </div>
+                        <div class="o_dcasa_vg_tarjeta" invisible="not order_id or not necesita_dinero">
+                            <h5 class="o_dcasa_vg_titulo"><span class="o_dcasa_vg_paso">3</span> El dinero</h5>
+                            <field name="dinero_cuando" widget="radio" nolabel="1" class="o_dcasa_vg_pastillas"/>
+                            <group invisible="dinero_cuando != 'ahora'">
+                                <field name="diario_id" widget="radio" class="o_dcasa_vg_pastillas"
+                                       options="{'no_create': True}"/>
+                                <field name="referencia"/>
+                            </group>
+                        </div>
+                    </div>
+                    <div class="o_dcasa_vg_lateral">
+                        <div class="o_dcasa_vg_tarjeta o_dcasa_vg_total_tarjeta">
+                            <h5 class="o_dcasa_vg_titulo">Qué va a pasar</h5>
+                            <field name="resumen" readonly="1" nolabel="1"/>
+                        </div>
+                    </div>
+                </div>
+                <footer>
+                    <button string="Confirmar" name="action_confirmar" type="object" class="btn-primary"
+                            invisible="bloqueo or not puede_confirmar and camino != 'cancelar'"/>
+                    <button string="Pedirle a Gerencia" name="action_pedir_a_gerencia" type="object" class="btn-primary"
+                            invisible="puede_confirmar or not order_id"/>
+                    <button string="Cerrar" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_anular" model="ir.actions.act_window">
+        <field name="name">Anular o corregir</field>
+        <field name="res_model">dcasa.anular.corregir</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'dialog_size': 'extra-large'}</field>
+    </record>
+
+    <menuitem id="menu_anular" name="Anular o corregir" parent="sale.sale_menu_root" action="action_anular"
+              sequence="93" groups="sales_team.group_sale_salesman"/>
+</odoo>

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_devolver_cambiar_form" model="ir.ui.view">
+        <field name="name">dcasa.devolver.cambiar.form</field>
+        <field name="model">dcasa.devolver.cambiar</field>
+        <field name="arch" type="xml">
+            <form string="Devolver o cambiar" class="o_dcasa_vg_form o_dcasa_sx_form">
+                <field name="currency_id" invisible="1"/>
+                <field name="facturas_ids" invisible="1"/>
+                <field name="varias_facturas" invisible="1"/>
+                <field name="puede_confirmar" invisible="1"/>
+                <field name="hay_producto_afuera" invisible="1"/>
+                <field name="hay_dinero" invisible="1"/>
+                <field name="pide_detalle" invisible="1"/>
+                <field name="estado" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not bloqueo" name="aviso_bloqueo">
+                    <field name="bloqueo" readonly="1" nolabel="1"/>
+                </div>
+                <div class="alert alert-info" role="status" invisible="not regla_texto" name="aviso_regla">
+                    <field name="regla_texto" readonly="1" nolabel="1"/>
+                </div>
+                <div class="alert alert-secondary" role="status" invisible="puede_confirmar" name="aviso_gerencia">
+                    La devolución la confirma Gerencia. Llena lo que pasó y toca «Pedirle a Gerencia»: le llega un aviso.
+                </div>
+                <div class="o_dcasa_vg_columnas">
+                    <div class="o_dcasa_vg_principal">
+                        <div class="o_dcasa_vg_tarjeta">
+                            <h5 class="o_dcasa_vg_titulo"><span class="o_dcasa_vg_paso">1</span> ¿De qué pedido?</h5>
+                            <field name="order_id" nolabel="1" options="{'no_create': True, 'no_open': True}"
+                                   placeholder="Número del pedido o nombre del cliente"/>
+                            <field name="factura_id" invisible="not varias_facturas" options="{'no_create': True}"/>
+                        </div>
+                        <div class="o_dcasa_vg_tarjeta" invisible="not order_id">
+                            <h5 class="o_dcasa_vg_titulo"><span class="o_dcasa_vg_paso">2</span> ¿Qué devuelve?</h5>
+                            <field name="linea_ids" nolabel="1" mode="list">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="linea_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="producto_id"/>
+                                    <field name="vendida" optional="hide"/>
+                                    <field name="pendiente" string="Puede devolver"/>
+                                    <field name="devolver" widget="boolean_toggle"/>
+                                    <field name="cantidad"/>
+                                    <field name="importe" optional="show"/>
+                                </list>
+                            </field>
+                            <button string="Devolver todo" name="action_todo" type="object" class="btn-link"/>
+                            <field name="incluir_envio" invisible="1"/>
+                        </div>
+                        <div class="o_dcasa_vg_tarjeta" invisible="not order_id">
+                            <h5 class="o_dcasa_vg_titulo"><span class="o_dcasa_vg_paso">3</span> ¿Por qué lo devuelve?</h5>
+                            <field name="motivo_id" widget="radio" nolabel="1" class="o_dcasa_vg_pastillas"
+                                   options="{'no_create': True}"/>
+                            <field name="nota" placeholder="Si quieres, cuéntalo en una frase"/>
+                        </div>
+                        <div class="o_dcasa_vg_tarjeta" invisible="not order_id">
+                            <h5 class="o_dcasa_vg_titulo"><span class="o_dcasa_vg_paso">4</span> ¿Qué quiere el cliente?</h5>
+                            <field name="resultado" widget="radio" nolabel="1" class="o_dcasa_vg_pastillas"/>
+                            <div invisible="resultado != 'cambio'" name="cambio">
+                                <p class="text-muted mb-1">Elige lo que se lleva a cambio:</p>
+                                <field name="cambio_ids" nolabel="1" mode="list">
+                                    <list editable="bottom">
+                                        <field name="currency_id" column_invisible="1"/>
+                                        <field name="product_id" options="{'no_create': True}"/>
+                                        <field name="cantidad"/>
+                                        <field name="precio" optional="hide"/>
+                                        <field name="importe"/>
+                                    </list>
+                                </field>
+                            </div>
+                        </div>
+                        <div class="o_dcasa_vg_tarjeta" invisible="not order_id">
+                            <h5 class="o_dcasa_vg_titulo"><span class="o_dcasa_vg_paso">5</span> Producto y dinero</h5>
+                            <div invisible="not hay_producto_afuera" name="bodega">
+                                <field name="devolver_stock"/>
+                                <label for="devolver_stock" string="El producto vuelve a la bodega"/>
+                                <div invisible="devolver_stock">
+                                    <field name="sin_devolver_ok"/>
+                                    <label for="sin_devolver_ok" string="Entiendo que NO vuelve a la bodega"/>
+                                </div>
+                            </div>
+                            <div invisible="not hay_dinero" name="dinero">
+                                <field name="dinero_cuando" widget="radio" nolabel="1" class="o_dcasa_vg_pastillas"/>
+                                <group invisible="dinero_cuando != 'ahora'">
+                                    <field name="diario_id" widget="radio" class="o_dcasa_vg_pastillas"
+                                           options="{'no_create': True}"/>
+                                    <field name="referencia"/>
+                                </group>
+                            </div>
+                            <p class="text-muted mb-0" invisible="hay_dinero or hay_producto_afuera">
+                                No hay nada más que elegir aquí.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="o_dcasa_vg_lateral">
+                        <div class="o_dcasa_vg_tarjeta o_dcasa_vg_total_tarjeta">
+                            <h5 class="o_dcasa_vg_titulo">Qué va a pasar</h5>
+                            <field name="resumen" readonly="1" nolabel="1"/>
+                            <dl class="o_dcasa_vg_resumen mt-2" invisible="not order_id">
+                                <dt>Devuelve</dt><dd><field name="total_nota"/></dd>
+                                <t invisible="resultado != 'cambio'">
+                                    <dt>Se lleva</dt><dd><field name="total_cambio"/></dd>
+                                    <dt>El cliente paga</dt><dd><field name="paga_mas"/></dd>
+                                </t>
+                                <dt>Se le devuelve</dt><dd><field name="se_devuelve"/></dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+                <footer>
+                    <button string="Confirmar la devolución" name="action_confirmar" type="object" class="btn-primary"
+                            invisible="bloqueo or not puede_confirmar or resultado != 'dinero'"/>
+                    <button string="Confirmar el cambio" name="action_confirmar" type="object" class="btn-primary"
+                            invisible="bloqueo or not puede_confirmar or resultado != 'cambio'"/>
+                    <button string="Pedirle a Gerencia" name="action_pedir_a_gerencia" type="object" class="btn-primary"
+                            invisible="puede_confirmar or not order_id"/>
+                    <button string="Cerrar" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_devolver" model="ir.actions.act_window">
+        <field name="name">Devolver un producto</field>
+        <field name="res_model">dcasa.devolver.cambiar</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_resultado': 'dinero', 'dialog_size': 'extra-large'}</field>
+    </record>
+    <record id="action_cambiar" model="ir.actions.act_window">
+        <field name="name">Cambiar un producto</field>
+        <field name="res_model">dcasa.devolver.cambiar</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_resultado': 'cambio', 'dialog_size': 'extra-large'}</field>
+    </record>
+
+    <menuitem id="menu_devolver" name="Devolver un producto" parent="sale.sale_menu_root" action="action_devolver"
+              sequence="91" groups="sales_team.group_sale_salesman"/>
+    <menuitem id="menu_cambiar" name="Cambiar un producto" parent="sale.sale_menu_root" action="action_cambiar"
+              sequence="92" groups="sales_team.group_sale_salesman"/>
+</odoo>

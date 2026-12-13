@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="dcasa_sencillez.Centro">
+        <div class="o_action o_dcasa_sx_centro">
+            <header class="o_dcasa_sx_cabeza">
+                <h1>¿Qué quiero hacer?</h1>
+                <p>Toca lo que necesitas. Si no sabes cómo, cada tarjeta tiene su «Cómo se hace».</p>
+                <label class="visually-hidden" for="dcasa_sx_buscar">Escribe lo que quieres hacer</label>
+                <input id="dcasa_sx_buscar" type="search" class="form-control o_dcasa_sx_buscar" autocomplete="off"
+                       placeholder="Escribe lo que quieres hacer: cobrar, devolver, cambiar…"
+                       t-att-value="state.consulta" t-on-input="onBuscar"/>
+            </header>
+            <p t-if="state.cargando" class="o_dcasa_sx_vacio" role="status">Un momento…</p>
+            <t t-else="">
+                <section t-foreach="grupos" t-as="grupo" t-key="grupo.clave" t-attf-class="o_dcasa_sx_grupo o_dcasa_sx_grupo_{{grupo.clave}}">
+                    <h2><i t-attf-class="fa {{grupo.icono}} me-2" aria-hidden="true"/><t t-out="grupo.titulo"/>
+                        <small t-if="grupo.detalle" t-out="grupo.detalle"/></h2>
+                    <ul class="o_dcasa_sx_tarjetas">
+                        <li t-foreach="grupo.tarjetas" t-as="tarjeta" t-key="tarjeta.id" class="o_dcasa_sx_tarjeta_caja">
+                            <div t-attf-class="o_dcasa_sx_tarjeta o_dcasa_sx_tarjeta_{{tarjeta.id}}">
+                                <button type="button" class="o_dcasa_sx_tarjeta_boton" t-on-click="() => this.abrir(tarjeta)">
+                                    <span class="o_dcasa_sx_icono" aria-hidden="true"><i t-attf-class="fa {{tarjeta.icono}}"/></span>
+                                    <span class="o_dcasa_sx_texto">
+                                        <strong t-out="tarjeta.titulo"/>
+                                        <span t-out="tarjeta.detalle"/>
+                                    </span>
+                                    <i class="fa fa-angle-right o_dcasa_sx_flecha" aria-hidden="true"/>
+                                </button>
+                                <button t-if="tarjeta.guia" type="button" class="btn btn-link o_dcasa_sx_guia"
+                                        t-att-aria-label="'Cómo se hace: ' + tarjeta.titulo" t-on-click="() => this.verGuia(tarjeta)">
+                                    Cómo se hace
+                                </button>
+                            </div>
+                        </li>
+                    </ul>
+                </section>
+                <p t-if="!grupos.length" class="o_dcasa_sx_vacio">
+                    No encontré nada con esas palabras. Prueba con otra, o abre la Guía paso a paso.
+                </p>
+            </t>
+        </div>
+    </t>
+
+    <!-- El Inicio: «¿Qué quiero hacer?» va primero; la Guía queda como «Guía paso a paso». -->
+    <t t-inherit="dcasa_interfaz.Inicio" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('o_dcasa_inicio_guia')]" position="replace">
+            <button class="btn btn-primary o_dcasa_inicio_quiero" t-on-click="() => this.quieroHacer()">
+                <i class="fa fa-compass me-2"/>¿Qué quiero hacer?
+            </button>
+            <button t-if="d.guia" class="btn btn-outline-primary o_dcasa_inicio_guia" t-on-click="abrirGuia">
+                <i class="fa fa-book me-2"/>Guía paso a paso
+            </button>
+        </xpath>
+    </t>
+</templates>
