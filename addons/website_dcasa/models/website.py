@@ -439,6 +439,23 @@ class Website(models.Model):
             return ''
         return base
 
+    def _dcasa_pagina_ligera(self, main_object=None):
+        """¿Es una página pública de las que más se visitan y no usa los estilos de las pantallas internas?
+
+        Portada, tienda (``/shop`` y sus páginas), categorías y fichas de producto: no bajan ``website_dcasa.assets_internas``
+        (carrito, pago, confirmación, cuenta, socios, cuarto, páginas de ubicación). Cualquier otra ruta, también las que no
+        se conocen, las baja: una pantalla que falte aquí se ve igual que antes, nunca sin estilo.
+        """
+        if not request:
+            return False
+        ruta = request.httprequest.path or '/'
+        if ruta in ('/', '/shop') or ruta == (self.homepage_url or '/'):
+            return True
+        if ruta.startswith(('/shop/category/', '/shop/page/')):
+            return True
+        return bool(ruta.startswith('/shop/') and main_object is not None
+                    and getattr(main_object, '_name', '') == 'product.template')
+
     def _dcasa_json_ld_organizacion(self, company=None):
         """JSON-LD ``Organization`` de todas las páginas (reemplaza el de website_sale).
 

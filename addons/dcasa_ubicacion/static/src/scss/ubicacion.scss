@@ -503,34 +503,6 @@ $dcasa-ubic-control: #7B8394;               // borde de un campo: 3:1 sobre blan
     }
 }
 
-// El chat de la tienda (Andrés): «🏠 Número de casa e indicaciones» y «Guardar» (dcasa_brian_tienda, brian_tienda.js).
-.o_dcbt_ind {
-    .o_dcbt_ind_campo {
-        width: 100%;
-        min-height: 48px;
-        margin: 8px 0;
-        padding: 10px 12px;
-        border: 1px solid $dcasa-ubic-control;
-        border-radius: 12px;
-        background: #fff;
-        color: $dcasa-ubic-navy;
-        font-size: 16px;
-    }
-
-    .o_dcbt_ind_estado {
-        min-height: 1.2em;
-        margin: 6px 0 0;
-        color: $dcasa-ubic-azul;
-        font-weight: 600;
-    }
-
-    // «Guardar» y «Probar otra vez» (GPS impreciso): 48 px como todo lo táctil de la ubicación.
-    .o_dcbt_btn {
-        min-height: 48px;
-        margin-top: 6px;
-    }
-}
-
 // El precio de la entrega (sobre todo el que sale del punto: «$ 15.00»): entero, sin cortarlo con «…» en el celular
 // (Odoo lo limita a 130 px pensando en nombres largos de transportistas). También «Por cotizar» (website_dcasa lo
 // pone con ::after): antes quedaba fuera y salía «Por cotiza» (auditoría 1).

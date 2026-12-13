@@ -85,10 +85,9 @@ Todo el contenido de las páginas es editable con el constructor de Odoo
             'website_dcasa/static/src/scss/primary_variables.scss',
         ],
         'web.assets_frontend': [
+            'website_dcasa/static/src/scss/tokens.scss',
             'website_dcasa/static/src/scss/fuentes.scss',
             'website_dcasa/static/src/scss/dcasa.scss',
-            'website_dcasa/static/src/scss/pago.scss',
-            'website_dcasa/static/src/scss/plazo_entrega.scss',
             'website_dcasa/static/src/js/animaciones.js',
             'website_dcasa/static/src/js/carrito.js',
             'website_dcasa/static/src/js/carril.js',
@@ -98,6 +97,15 @@ Todo el contenido de las páginas es editable con el constructor de Odoo
             'website_dcasa/static/src/js/portada.js',
             'website_dcasa/static/src/js/pago_contra_entrega.js',
             'website_dcasa/static/src/js/filtros.js',
+        ],
+        # Estilos de las pantallas internas (carrito, pago, confirmación, cuenta, socios, cuarto, páginas de ubicación). La
+        # portada, la tienda, las categorías y las fichas NO los bajan (website.layout, layout_css_pantallas_internas):
+        # velocidad en el celular. Los demás módulos agregan sus .scss a este paquete desde su propio manifiesto. El orden
+        # importa solo dentro de un módulo (plazo_entrega.scss usa las variables de pago.scss).
+        'website_dcasa.assets_internas': [
+            'website_dcasa/static/src/scss/tokens.scss',
+            'website_dcasa/static/src/scss/pago.scss',
+            'website_dcasa/static/src/scss/plazo_entrega.scss',
         ],
     },
     'installable': True,

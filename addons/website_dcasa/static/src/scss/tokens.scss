@@ -1,0 +1,49 @@
+// MidaPTY — tokens de la marca (variables SCSS, sin ninguna regla: no genera CSS).
+//
+// Salen de aquí y los leen dcasa.scss (el sitio, en web.assets_frontend) y pago.scss (en website_dcasa.assets_internas):
+// por eso van en su propio archivo, que se lista primero en los dos paquetes. Cambiar la marca es cambiar estos valores.
+
+// ---------------------------------------------------------------------------
+// Tokens de la marca (la lámina de marca aprobada)
+// ---------------------------------------------------------------------------
+
+$bc-bg: #FFFFFF;               // fondo de página (blanco)
+$bc-surface: #FFFFFF;          // tarjetas, bandas suaves y campos sobre claro
+$bc-fg: #0F1E3D;               // texto, titulares, íconos y aro de foco (azul marino, 16.5)
+$bc-muted: rgba(15, 30, 61, .7);   // texto secundario: 6.1 sobre bg y surface
+$bc-line: rgba(15, 30, 61, .12);   // filos que separan
+$bc-control: rgba(15, 30, 61, .55);   // borde de lo que se toca o se llena (3.8)
+$bc-accent: #F3E3A6;           // RELLENO de acento (dorado claro: botones y brillos)
+$bc-accent-fg: #0F1E3D;        // lo que va encima del de acento (12.8)
+$bc-accent-strong: #8A6D12;    // texto dorado chico sobre bg/surface (4.91)
+$bc-accent-edge: #A8841C;      // bordes e íconos de acento (3.51); letra solo ≥ 24 px
+$bc-sage: #C9A227;             // RELLENO dorado (bandas e insignias; letra azul marino 6.8)
+$bc-sage-strong: #8A6D12;      // texto dorado chico sobre bg/surface (4.91)
+$bc-sage-edge: #A8841C;        // bordes e íconos dorados (3.51)
+$bc-blanco: #FFFFFF;           // solo campos (con borde `control`) y lo que va sobre el oscuro
+
+// El de acento al pasar el puntero: el mismo de acento un poco más claro (en su web es `hover:opacity-90` sobre el
+// claro). La letra oscuro encima sube de contraste, no baja.
+$bc-accent-hover: mix($bc-accent, $bc-bg, 88%);
+
+$bc-letra: 'Poppins', sans-serif;
+$bc-r-sm: 8px;
+$bc-r-md: 16px;                // tarjetas
+$bc-r-lg: 24px;                // tarjetas grandes y la foto del hero
+$bc-r-campo: 14px;             // campos
+$bc-pastilla: 999px;           // botones y píldoras
+$bc-sombra: 0 4px 20px -2px rgba(15, 30, 61, .05);           // shadow-soft
+$bc-sombra-alta: 0 20px 60px -25px rgba(15, 30, 61, .25);    // tarjeta al pasar el puntero
+$bc-sombra-foto: 0 30px 80px -30px rgba(15, 30, 61, .35);    // la foto del hero
+$bc-brillo: 0 0 80px -20px $bc-accent;                       // shadow-glow del botón principal
+
+// Estructura (sin cambio de marca: medidas, tiempos y capas).
+$dcasa-radius: $bc-r-md;
+$dcasa-sec: clamp(3.5rem, 6vw, 5.5rem);
+$dcasa-gutter: clamp(1.25rem, 5vw, 5rem);   // --gutter de tokens.css
+$dcasa-curva: cubic-bezier(.16, 1, .3, 1);   // --ease-out de tokens.css
+$dcasa-t-rapida: .25s;
+$dcasa-t-media: .5s;
+$dcasa-t-lenta: .8s;
+$dcasa-z-flotante: 1032;   // sobre el contenido fijo de Odoo (1030), bajo offcanvas (1045) y modales
+$dcasa-z-cta-movil: 1031;

@@ -9,6 +9,17 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   `hero-portada-carrusel-*.webp` y `cabecera-portada-carrusel-*.webp` de `website_dcasa/tests/referencia/`: **por regenerar**
   con `scripts/actualizar_referencias_visuales.sh` (el test de píxeles se salta sin todos los módulos).
 
+## Velocidad de la tienda en el celular (2026-12-13, paquete `velocidad`)
+- **Hecho (cada paso medido con Lighthouse móvil, ver el informe del paquete):** la foto de la primera tarjeta de la portada es la LCP
+  (ansiosa + `fetchpriority=high`; las 3 siguientes ansiosas, el resto perezosas); los estilos de carrito, pago, cuenta, Socios, cuarto y
+  ubicación del checkout van en `website_dcasa.assets_internas` y no los bajan la portada, la tienda, las categorías ni las fichas
+  (`website._dcasa_pagina_ligera`; una ruta desconocida los baja: nunca queda sin estilo); `tokens.scss` (variables de la marca) se lista
+  primero en los dos paquetes; fotos de tarjetas en WebP de 384 px.
+- **Al agregar CSS nuevo de una pantalla interna:** ponerlo en `website_dcasa.assets_internas` (manifiesto del módulo), no en `web.assets_frontend`.
+  Si lo usa también el chat de Brian o cualquier página ligera, va en `web.assets_frontend` (ej.: `ubicacion_chat.scss`).
+- **No hecho (decisión o medición en Cloudflare):** quitar CSS/JS de Odoo que esta tienda no usa (html_builder `background.scss`, wishlist,
+  comparador), pasar a carga por página el JS de ubicación/cuarto/Yappy, FontAwesome recortado, traducciones de `mail` en la tienda.
+
 ## Hecho
 - Moldes clonados (solo lectura) y SHA base anotados (docs/MIDAPTY.md). Revisión de D'CASA vs Baby Caleb: Baby Caleb ya
   incluye todo lo de D'CASA posterior a `d2ba8caf`, salvo un aumento de versión de despliegue que no aplica.

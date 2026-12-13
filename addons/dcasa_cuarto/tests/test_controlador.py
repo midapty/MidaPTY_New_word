@@ -482,6 +482,8 @@ class TestPaginasDelCuarto(HttpCase):
     def test_los_estilos_del_sitio_compilan(self):
         """Un error de SCSS (``min(70svh, calc(…))``, que libsass no entiende) deja TODO el sitio sin estilos:
         pasó con la auditoría 5 y ninguna otra prueba lo vio."""
-        paquete = self.env['ir.qweb']._get_asset_bundle('web.assets_frontend', css=True, js=False)
-        paquete.preprocess_css()   # compila siempre (``css()`` reusa la copia guardada, aunque sea la del error)
-        self.assertFalse(paquete.css_errors, paquete.css_errors)
+        # También el paquete de las pantallas internas (carrito, pago, cuenta, socios, cuarto): ahí vive cuarto.scss.
+        for nombre in ('web.assets_frontend', 'website_dcasa.assets_internas'):
+            paquete = self.env['ir.qweb']._get_asset_bundle(nombre, css=True, js=False)
+            paquete.preprocess_css()   # compila siempre (``css()`` reusa la copia guardada, aunque sea la del error)
+            self.assertFalse(paquete.css_errors, f'{nombre}: {paquete.css_errors}')

@@ -68,6 +68,17 @@
         </xpath>
     </template>
 
+    <!-- Velocidad (2026-12-13): los estilos de las pantallas internas (carrito, pago, confirmación, cuenta, socios, cuarto,
+         páginas de ubicación) van en su propio paquete y NO se bajan en la portada, la tienda, las categorías ni las fichas,
+         que son las que más visitas reciben y las que mide Google. Cualquier otra página los baja (si una pantalla nueva
+         olvida estar en la lista de páginas ligeras, se ve igual que antes: nunca queda sin estilo). -->
+    <template id="layout_css_pantallas_internas" inherit_id="website.layout" name="dcasa: estilos de las pantallas internas">
+        <xpath expr="//head" position="inside">
+            <t t-if="website and request and not website._dcasa_pagina_ligera(main_object)"
+               t-call-assets="website_dcasa.assets_internas" t-js="false"/>
+        </xpath>
+    </template>
+
     <!-- Datos estructurados de la tienda (Google: ficha local y resultados enriquecidos). -->
     <template id="layout_json_ld" inherit_id="website.layout" name="dcasa: datos estructurados">
         <xpath expr="//head" position="inside">

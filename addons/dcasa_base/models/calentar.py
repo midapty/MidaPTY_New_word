@@ -36,6 +36,8 @@ PAQUETES_DEL_SITIO = (
     ('web.assets_frontend_minimal', 'js'),
     ('web.assets_frontend', 'css'),
     ('web.assets_frontend_lazy', 'js'),
+    # Estilos de las pantallas internas (carrito, pago, cuenta, socios): solo existe con website_dcasa instalado.
+    ('website_dcasa.assets_internas', 'css'),
 )
 
 

@@ -45,7 +45,7 @@ class TestMarcaCamila(TransactionCase):
 
     def test_la_pagina_de_novedades(self):
         hoja = marca.css_de_los_informes(self, '/dcasa_camila/static/src/frontend/novedades.scss',
-                                         paquete='web.assets_frontend')
+                                         paquete='website_dcasa.assets_internas')
         marca.sin_rastro_de_dcasa(self, hoja, 'novedades.scss')
         self.assertEqual(marca.letra_de_relleno(hoja), [])
         plano = hoja.lower().replace(' ', '')

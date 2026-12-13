@@ -48,7 +48,7 @@
             <attribute name="t-options">{
                 'widget': 'image', 'preview_image': 'image_512',
                 'class': 'oe_product_image_img h-100 w-100', 'width': 512, 'height': 512,
-                'dcasa_srcset': ('image_256', 'image_512', 'image_1024'),
+                'dcasa_srcset': ('image_256', 'image_384', 'image_512', 'image_1024'),
                 'dcasa_webp': True,
                 'dcasa_sizes': dcasa_img_sizes or '(min-width: 1200px) 300px, (min-width: 992px) 25vw, (min-width: 768px) 33vw, 46vw',
                 'dcasa_prioridad': dcasa_img_prioridad or False,
@@ -58,7 +58,7 @@
             <attribute name="t-options">{
                 'widget': 'image', 'preview_image': 'image_512',
                 'class': 'oe_product_image_img_secondary h-100 w-100', 'width': 512, 'height': 512,
-                'dcasa_srcset': ('image_256', 'image_512', 'image_1024'),
+                'dcasa_srcset': ('image_256', 'image_384', 'image_512', 'image_1024'),
                 'dcasa_webp': True,
                 'dcasa_sizes': dcasa_img_sizes or '(min-width: 1200px) 300px, (min-width: 992px) 25vw, (min-width: 768px) 33vw, 46vw',
                 'dcasa_prioridad': False,

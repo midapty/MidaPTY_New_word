@@ -41,8 +41,10 @@ las decide la dueña y se escriben en Sitio web › Configuración › «Abono m
         'views/tienda_templates.xml',
     ],
     'assets': {
-        'web.assets_frontend': [
+        'website_dcasa.assets_internas': [
             'dcasa_abono_precio/static/src/scss/abono.scss',
+        ],
+        'web.assets_frontend': [
             'dcasa_abono_precio/static/src/js/abono.js',
         ],
     },

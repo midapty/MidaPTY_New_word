@@ -1,4 +1,5 @@
 """La tienda de impulso: apagada de fábrica, y todo número sale de datos reales."""
+import re
 from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -178,6 +179,27 @@ class TestImpulsoYElCarruselDeLaPortada(_Base, HttpCase):
         self.assertEqual(r.status_code, 200)
         self.assertNotIn('o_dcasa_hero_vitrina', r.text)
         self.assertIn('class="o_impulso_portada"', r.text)
+
+    def test_la_primera_foto_de_la_portada_es_la_lcp_y_solo_ella_lleva_prioridad(self):
+        """Velocidad: sin carrusel, la 1.ª tarjeta carga ansiosa con fetchpriority=high, las 3 siguientes ansiosas y el
+        resto perezosas; con carrusel (su foto es la LCP) ninguna tarjeta pide prioridad."""
+        for n in range(8):
+            self.env['product.template'].create({
+                'name': f'ZZVELOCIDAD {n}', 'type': 'consu', 'sale_ok': True, 'is_published': True, 'list_price': 10.0 + n,
+                'image_1920': _foto_png()})
+        self.env['dcasa.portada.diapositiva'].search([]).unlink()
+        self._encender()
+        texto = self.url_open('/').text
+        portada = texto.split('class="o_impulso_portada"', 1)[1]
+        tarjetas = re.findall(r'<img[^>]*width="512"[^>]*>', portada)
+        self.assertGreaterEqual(len(tarjetas), 5, 'la portada debe tener al menos 5 fotos de tarjeta')
+        self.assertEqual(portada.count('fetchpriority="high"'), 1, 'solo la imagen LCP lleva fetchpriority=high')
+        self.assertIn('fetchpriority="high"', tarjetas[0])
+        self.assertTrue(all('loading="eager"' in t for t in tarjetas[:4]), tarjetas[:4])
+        self.assertTrue(all('loading="lazy"' in t for t in tarjetas[4:]), tarjetas[4:])
+        self._con_carrusel()
+        self.assertNotIn('fetchpriority="high"', self.url_open('/').text.split('class="o_impulso_portada"', 1)[1],
+                         'con carrusel arriba, las tarjetas no piden prioridad')
 
     def test_la_tira_de_beneficios_solo_dice_lo_real(self):
         sitio = self._sitio()

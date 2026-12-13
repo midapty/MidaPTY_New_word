@@ -38,8 +38,10 @@ Cómo funciona, qué poner en Cloudflare, la lista antes de cobrar de verdad y l
         'views/sale_order_views.xml',
     ],
     'assets': {
-        'web.assets_frontend': [
+        'website_dcasa.assets_internas': [
             'dcasa_pago_yappy/static/src/scss/yappy.scss',
+        ],
+        'web.assets_frontend': [
             'dcasa_pago_yappy/static/src/interactions/payment_form.js',
         ],
     },

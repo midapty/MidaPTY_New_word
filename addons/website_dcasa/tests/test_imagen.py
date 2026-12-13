@@ -135,4 +135,5 @@ class TestImagenWebp(HttpCase):
             html)
         self.assertTrue(tarjeta, 'la foto de la tarjeta va en <picture> con WebP')
         self.assertRegex(tarjeta.group(1), r'^/dcasa/img/product\.\w+/\d+/\w+/256\.webp\?v=\w{12} 256w, '
-                                           r'\S+/512\.webp\?v=\w{12} 512w, \S+/1024\.webp\?v=\w{12} 1024w$')
+                                           r'\S+/384\.webp\?v=\w{12} 384w, \S+/512\.webp\?v=\w{12} 512w, '
+                                           r'\S+/1024\.webp\?v=\w{12} 1024w$')
