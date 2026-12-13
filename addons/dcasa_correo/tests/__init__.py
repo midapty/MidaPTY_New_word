@@ -15,3 +15,4 @@ from . import test_opinar
 from . import test_pago_en_linea
 from . import test_verificacion_socio
 from . import test_carrito_abandonado
+from . import test_logo
