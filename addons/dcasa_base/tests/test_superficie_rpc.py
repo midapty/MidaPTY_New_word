@@ -2030,6 +2030,48 @@ LISTA_BLANCA = {
         ACCION_VENTANA + ' El asistente que abre exige el permiso de Caja (ACL y exigir_cobro).'),
     ('dcasa_venta_guiada', 'account.move', 'action_dcasa_cobrar'): (
         ACCION_VENTANA + ' El asistente que abre exige el permiso de Caja (ACL y exigir_cobro).'),
+    # --- dcasa_sencillez (Devolver o cambiar, Anular o corregir, ¿Qué quiero hacer?) ----------------------------------
+    ('dcasa_sencillez', 'dcasa.centro', 'obtener'): (
+        'Solo LEE el catálogo de tarjetas (data/centro.json) y devuelve las que quien llama puede abrir (grupos y '
+        'permisos del menú); no escribe nada y no lee datos de clientes ni de dinero.'),
+    ('dcasa_sencillez', 'dcasa.devolver.cambiar', 'default_get'): (
+        OVERRIDE + ' Solo trae el pedido o la factura del contexto y comprueba que quien abre el asistente pueda leerlos '
+                   '(check_access).'),
+    ('dcasa_sencillez', 'dcasa.devolver.cambiar', 'create'): (
+        OVERRIDE + ' Solo completa la factura por defecto de ese pedido; el ACL del asistente (ventas y Caja) manda y no '
+                   'escribe nada de contabilidad.'),
+    ('dcasa_sencillez', 'dcasa.devolver.cambiar', 'action_todo'): (
+        ASISTENTE + ' Solo marca todas las líneas del propio asistente; no toca contabilidad ni existencias.'),
+    ('dcasa_sencillez', 'dcasa.devolver.cambiar', 'action_pedir_a_gerencia'): (
+        ASISTENTE + ' Exige una persona del equipo con permiso de escribir ESE pedido y solo deja una nota y un aviso a '
+                    'Gerencia; no hace nota de crédito, no mueve dinero ni existencias.'),
+    ('dcasa_sencillez', 'dcasa.devolver.cambiar', 'action_confirmar'): (
+        ASISTENTE + ' ACL: ventas y Caja, pero exigir_gerencia (A7) también en el servidor ANTES de cualquier cosa. Toma '
+                    'el pedido con SELECT … FOR UPDATE, revisa todo otra vez con el candado y no repite lo ya hecho; la '
+                    'nota de crédito, el reembolso, las existencias y el pedido nuevo del cambio salen con los métodos '
+                    'ya probados de dcasa_pedidos, como quien pulsa, sin sudo() en el dinero.'),
+    ('dcasa_sencillez', 'dcasa.anular.corregir', 'default_get'): (
+        OVERRIDE + ' Solo trae el pedido o la factura del contexto y comprueba que quien abre el asistente pueda leerlos '
+                   '(check_access).'),
+    ('dcasa_sencillez', 'dcasa.anular.corregir', 'action_pedir_a_gerencia'): (
+        ASISTENTE + ' Exige una persona del equipo con permiso de escribir ESE pedido y solo deja una nota y un aviso a '
+                    'Gerencia; no anula nada.'),
+    ('dcasa_sencillez', 'dcasa.anular.corregir', 'action_confirmar'): (
+        ASISTENTE + ' Exige una persona del equipo y delega en «Cancelar pedido» (que pide Gerencia cuando hay factura '
+                    'publicada o dinero) o en «Devolver o cambiar» (exigir_gerencia); no escribe contabilidad por su '
+                    'cuenta y no usa sudo() en el dinero.'),
+    ('dcasa_sencillez', 'sale.order', 'action_dcasa_devolver_cambiar'): (
+        ACCION_VENTANA + ' Exige una persona del equipo con permiso de ese pedido; el asistente que abre exige Gerencia '
+                         'para confirmar.'),
+    ('dcasa_sencillez', 'sale.order', 'action_dcasa_anular_corregir'): (
+        ACCION_VENTANA + ' Exige una persona del equipo con permiso de ese pedido; el asistente que abre decide el '
+                         'camino y pide Gerencia cuando hay factura publicada o dinero.'),
+    ('dcasa_sencillez', 'account.move', 'action_dcasa_devolver_cambiar'): (
+        ACCION_VENTANA + ' Comprueba que quien llama pueda leer la factura; el asistente que abre exige Gerencia para '
+                         'confirmar.'),
+    ('dcasa_sencillez', 'account.move', 'action_dcasa_anular_corregir'): (
+        ACCION_VENTANA + ' Comprueba que quien llama pueda leer la factura; el asistente que abre decide el camino y '
+                         'pide Gerencia cuando hay factura publicada o dinero.'),
     ('dcasa_pedidos', 'account.move', 'write'): OVERRIDE + ' Niega pasar a borrador o anular una factura publicada con documento electronico vivo (el camino es la nota de credito); no abre nada nuevo.',  # noqa: E501
     ('dcasa_pedidos', 'dcasa.reembolso', 'create'): (
         'Solo BLOQUEA: el libro de reembolsos lo escriben únicamente los asistentes (llave interna que el RPC no puede '

@@ -123,7 +123,13 @@
     "crear venta",
     "pedido nuevo",
     "cotizar y facturar",
-    "facturar y cobrar"
+    "facturar y cobrar",
+    "venta",
+    "hacer una venta",
+    "hacer una cotizacion",
+    "cotizacion",
+    "cotizar",
+    "cotizar a un cliente"
    ]
   },
   {
@@ -755,9 +761,11 @@
     "devolucion",
     "reembolso",
     "cliente devuelve",
-    "anular venta"
+    "anular venta",
+    "devolver o cambiar",
+    "anular o corregir"
    ],
-   "nota": "Una factura ya publicada no se borra: se corrige con una nota de crédito. Desde el pedido lo más fácil es el botón «Reembolsar» (o «Cancelar pedido» si todo se anula).",
+   "nota": "Una factura ya publicada no se borra: se corrige con una nota de crédito. Desde el pedido lo más fácil es el botón «Reembolsar» (o «Cancelar pedido» si todo se anula). Lo más fácil es «Devolver o cambiar» (para un producto) o «Anular o corregir» (para toda la venta), desde el pedido o la factura.",
    "grupos": [
     "dcasa_base.group_gerencia",
     "base.group_system"
@@ -865,7 +873,7 @@
      "destino": null
     }
    ],
-   "nota": "Solo Gerencia reembolsa. Si la factura tiene documento electrónico, esta nota de crédito es el camino correcto. Si hay efectivo anotado por el chofer, corrígelo primero.",
+   "nota": "Solo Gerencia reembolsa. Si la factura tiene documento electrónico, esta nota de crédito es el camino correcto. Si hay efectivo anotado por el chofer, corrígelo primero. Si lo que el cliente hace es devolver o cambiar un producto, «Devolver o cambiar» hace lo mismo en palabras más sencillas (y también el cambio).",
    "grupos": [
     "dcasa_base.group_gerencia",
     "base.group_system"
@@ -1099,7 +1107,7 @@
     "restablecer a borrador",
     "cambiar estado"
    ],
-   "nota": "Solo Gerencia pasa a borrador o anula una factura publicada (a los demás el sistema se lo niega). Si el mes ya está cerrado, primero hay que reabrirlo en «Cerrar el mes». Si la factura tiene documento electrónico ante la DGI no vuelve a borrador ni se cancela: se corrige con nota de crédito.",
+   "nota": "Solo Gerencia pasa a borrador o anula una factura publicada (a los demás el sistema se lo niega). Si el mes ya está cerrado, primero hay que reabrirlo en «Cerrar el mes». Si la factura tiene documento electrónico ante la DGI no vuelve a borrador ni se cancela: se corrige con nota de crédito. Para no elegir entre cancelar, nota de crédito o revertir, usa «Anular o corregir»: el sistema escoge el camino y, si quieres, deja una cotización nueva para rehacerla.",
    "grupos": [
     "dcasa_base.group_gerencia",
     "base.group_system"
@@ -2649,7 +2657,24 @@
     "recepcion",
     "llego mercancia",
     "entrada de inventario"
-   ]
+   ],
+   "pasos": [
+    {
+     "texto": "Cuando llegue la mercancía, abre «Recepciones» (Inventario › Operaciones) y busca la del proveedor (la que dice «Listo»).",
+     "destino": {
+      "menu": "stock.in_picking"
+     }
+    },
+    {
+     "texto": "Ábrela y revisa que cada producto tenga la cantidad que de verdad llegó (corrígela si llegó menos o más).",
+     "destino": null
+    },
+    {
+     "texto": "Toca «Validar». Las existencias suben solas; si faltó mercancía, el sistema pregunta si quedó pendiente.",
+     "destino": null
+    }
+   ],
+   "nota": "La recepción nace sola cuando confirmas la orden de compra (Compras › «Confirmar orden»). Si el proveedor mandó algo distinto a lo pedido, avísale antes de validar: busca en esta Guía «reclamo al proveedor» y verás cómo dejarlo anotado."
   },
   {
    "id": "entregas",
@@ -3050,6 +3075,28 @@
     "orden de compra",
     "pedido a proveedor",
     "reponer"
+   ],
+   "pasos": [
+    {
+     "texto": "Abre «Compras» y toca «Nuevo». Elige el proveedor.",
+     "destino": {
+      "menu": "purchase.menu_purchase_form_action"
+     }
+    },
+    {
+     "texto": "Agrega los productos con su cantidad y el precio que acordaron.",
+     "destino": null
+    },
+    {
+     "texto": "Toca «Confirmar orden». Desde ese momento hay una recepción esperando en Inventario.",
+     "destino": null
+    },
+    {
+     "texto": "Cuando llegue la mercancía, ve a «Llegó mercancía de un proveedor» (¿Qué quiero hacer?) y valida la recepción.",
+     "destino": {
+      "menu": "stock.in_picking"
+     }
+    }
    ]
   },
   {
@@ -5774,7 +5821,10 @@
     "efectivo por rendir",
     "pagar al chofer",
     "rendir efectivo",
-    "choferes"
+    "choferes",
+    "pagarle a un chofer",
+    "pagarle al chofer",
+    "pagar a un chofer"
    ]
   },
   {
@@ -7017,6 +7067,230 @@
     "mas lejos primero",
     "asignar al unico chofer",
     "choferes"
+   ]
+  },
+  {
+   "id": "centro-que-quiero-hacer",
+   "categoria": "vender",
+   "grupo": "Empezar",
+   "titulo": "Ver todo lo que puedes hacer, por situación (¿Qué quiero hacer?)",
+   "logras": "Una pantalla con una tarjeta por cada situación del día: hacer una venta, cobrar, ver las entregas, devolver o cambiar un producto, anular una venta, recibir mercancía, contar el inventario y revisar que todo cuadre. Tocas la tarjeta y te lleva a la pantalla justa; «Cómo se hace» abre el paso a paso en esta Guía.",
+   "destino": {
+    "menu": "dcasa_sencillez.menu_que_quiero_hacer"
+   },
+   "pasos": [
+    {
+     "texto": "Toca «¿Qué quiero hacer?» en el Inicio (el botón de arriba) o en el menú de la izquierda.",
+     "destino": {
+      "menu": "dcasa_sencillez.menu_que_quiero_hacer"
+     }
+    },
+    {
+     "texto": "Busca la tarjeta con tus palabras. Si no la ves, escribe arriba lo que quieres hacer (por ejemplo «devolver» o «cobrar»).",
+     "destino": null
+    },
+    {
+     "texto": "Toca la tarjeta para ir a la pantalla, o «Cómo se hace» para leer el paso a paso.",
+     "destino": null
+    }
+   ],
+   "nota": "Cada persona ve solo las tarjetas que puede abrir: las de cobrar son de Caja y las reglas de devoluciones son de Gerencia.",
+   "palabras": [
+    "que quiero hacer",
+    "que hago",
+    "que puedo hacer",
+    "no se por donde empezar",
+    "situaciones",
+    "acciones del dia",
+    "ayuda"
+   ]
+  },
+  {
+   "id": "devolver-producto",
+   "categoria": "vender",
+   "grupo": "Corregir",
+   "titulo": "El cliente devuelve un producto (Devolver o cambiar)",
+   "logras": "Desde el pedido o la factura tocas «Devolver o cambiar», marcas qué producto vuelve, eliges por qué y que el cliente quiere su dinero. El sistema hace la nota de crédito con su ITBMS, devuelve el producto a la bodega y deja el reembolso anotado. El envío no se mueve de las ventas.",
+   "destino": {
+    "menu": "dcasa_sencillez.menu_devolver"
+   },
+   "pasos": [
+    {
+     "texto": "Abre el pedido (o la factura) y toca «Devolver o cambiar». Si no tienes el pedido a la mano, usa «Devolver un producto» en Pedidos y escribe el número o el cliente.",
+     "destino": {
+      "menu": "dcasa_sencillez.menu_devolver"
+     }
+    },
+    {
+     "texto": "Marca el producto que vuelve (o toca «Devolver todo») y, si son varias unidades, escribe cuántas.",
+     "destino": null
+    },
+    {
+     "texto": "Elige por qué lo devuelve. Si el motivo es «Otro», cuéntalo en una frase: queda escrito en el pedido.",
+     "destino": null
+    },
+    {
+     "texto": "Deja marcado «Quiere su dinero de vuelta». Si el producto ya salió, confirma que vuelve a la bodega.",
+     "destino": null
+    },
+    {
+     "texto": "Elige si el dinero se devuelve «Después» (queda como «Reembolso pendiente») o «Ahora» (con la referencia del recibo, de Yappy o del banco). Lee «Qué va a pasar» y toca «Confirmar la devolución».",
+     "destino": null
+    }
+   ],
+   "nota": "Solo Gerencia confirma: las demás personas llenan lo que pasó y tocan «Pedirle a Gerencia», que recibe el aviso. El plazo para devolver, los motivos y si se devuelve el envío los decide la dueña con su abogada en «Reglas de devoluciones y cambios»: el sistema no inventa ninguno. Un pedido que todavía no tiene factura no se devuelve: se anula con «Anular o corregir».",
+   "palabras": [
+    "devolver",
+    "devolucion",
+    "devolver un producto",
+    "el cliente devuelve",
+    "cliente devolvio",
+    "reembolso",
+    "reembolsar",
+    "devolver dinero",
+    "nota de credito",
+    "producto danado",
+    "regresar producto"
+   ]
+  },
+  {
+   "id": "cambiar-producto",
+   "categoria": "vender",
+   "grupo": "Corregir",
+   "titulo": "El cliente quiere cambiar un producto (Devolver o cambiar)",
+   "logras": "Marcas lo que el cliente devuelve y eliges lo que se lleva a cambio. El sistema hace la nota de crédito, devuelve el producto a la bodega, crea el pedido nuevo con su factura y le aplica lo que el cliente ya había pagado: si el producto nuevo vale más, queda por cobrar la diferencia; si vale menos, la diferencia queda como reembolso pendiente.",
+   "destino": {
+    "menu": "dcasa_sencillez.menu_cambiar"
+   },
+   "pasos": [
+    {
+     "texto": "Abre el pedido y toca «Devolver o cambiar», o usa «Cambiar un producto» en Pedidos.",
+     "destino": {
+      "menu": "dcasa_sencillez.menu_cambiar"
+     }
+    },
+    {
+     "texto": "Marca el producto que el cliente devuelve y elige por qué.",
+     "destino": null
+    },
+    {
+     "texto": "En «¿Qué quiere el cliente?» elige «Quiere otro producto» y agrega lo que se lleva con su cantidad.",
+     "destino": null
+    },
+    {
+     "texto": "Mira «Qué va a pasar»: te dice si el cliente paga más, si se le devuelve algo o si queda parejo.",
+     "destino": null
+    },
+    {
+     "texto": "Toca «Confirmar el cambio». Se abre el pedido nuevo: si queda algo por cobrar, toca «Cobrar» ahí.",
+     "destino": null
+    }
+   ],
+   "nota": "Solo Gerencia confirma; el equipo usa «Pedirle a Gerencia». El envío del cambio no se cobra ni se devuelve solo: si la dueña decide cobrarlo, se agrega al pedido nuevo. Un pedido de cambio lleva siempre el aviso «Este pedido es un cambio de…».",
+   "palabras": [
+    "cambiar",
+    "cambio",
+    "cambiar un producto",
+    "cambio de producto",
+    "quiere otro",
+    "talla",
+    "color equivocado",
+    "cambiar por otro",
+    "cambio de mercancia"
+   ]
+  },
+  {
+   "id": "anular-corregir",
+   "categoria": "vender",
+   "grupo": "Corregir",
+   "titulo": "Me equivoqué o el cliente ya no lo quiere (Anular o corregir)",
+   "logras": "Un solo botón para anular una venta o una factura, sin elegir entre cancelar, nota de crédito o revertir: el sistema escoge el camino según lo que ya pasó (nada entregado, o ya entregado) y deja todo escrito. Si te equivocaste, puedes pedir que quede una cotización nueva con lo mismo para corregirla y volver a facturar.",
+   "destino": {
+    "menu": "dcasa_sencillez.menu_anular"
+   },
+   "pasos": [
+    {
+     "texto": "Abre la venta o la factura y toca «Anular o corregir» (en el menú «Acciones» del pedido), o usa «Anular o corregir» en Pedidos.",
+     "destino": {
+      "menu": "dcasa_sencillez.menu_anular"
+     }
+    },
+    {
+     "texto": "Elige qué pasó: «Me equivoqué al hacerla» o «El cliente ya no la quiere», y cuéntalo en una frase.",
+     "destino": null
+    },
+    {
+     "texto": "Si quieres hacerla de nuevo bien, marca «Quiero rehacerla bien»: al terminar se abre una cotización nueva con lo mismo.",
+     "destino": null
+    },
+    {
+     "texto": "Si el cliente ya había pagado, elige si el dinero se devuelve «Después» o «Ahora» (con su referencia).",
+     "destino": null
+    },
+    {
+     "texto": "Lee «Qué va a pasar» y toca «Confirmar».",
+     "destino": null
+    }
+   ],
+   "nota": "Una factura publicada nunca se borra: se corrige con una nota de crédito y queda el rastro. Si la venta ya tiene factura publicada o dinero cobrado, solo Gerencia la anula; el equipo usa «Pedirle a Gerencia». Si la venta ya se entregó, se devuelve todo: el producto vuelve a la bodega y también lo cobrado por el envío. Una factura con documento electrónico ante la DGI se corrige siempre con nota de crédito.",
+   "palabras": [
+    "anular",
+    "anular una factura",
+    "anular venta",
+    "corregir una factura",
+    "me equivoque",
+    "error en la venta",
+    "error en factura",
+    "cancelar factura",
+    "cliente ya no lo quiere",
+    "rehacer",
+    "corregir"
+   ]
+  },
+  {
+   "id": "devolucion-reglas",
+   "categoria": "vender",
+   "grupo": "Corregir",
+   "titulo": "Poner las reglas de devoluciones y cambios (las decide la dueña)",
+   "logras": "En Pedidos › Configuración escribes las reglas de la tienda: el plazo para devolver o cambiar, si el plazo solo avisa o también frena, si se devuelve el envío, y un texto con lo que debe leer quien atiende. También cambias la lista de motivos. De fábrica todo está vacío o apagado.",
+   "destino": {
+    "menu": "dcasa_sencillez.menu_politica"
+   },
+   "pasos": [
+    {
+     "texto": "Abre «Reglas de devoluciones y cambios» (Pedidos › Configuración).",
+     "destino": {
+      "menu": "dcasa_sencillez.menu_politica"
+     }
+    },
+    {
+     "texto": "Escribe el plazo en días (0 significa que todavía no hay plazo) y elige desde cuándo cuenta y si solo avisa o también frena.",
+     "destino": null
+    },
+    {
+     "texto": "Decide si al devolver un producto también se devuelve el envío (apagado de fábrica).",
+     "destino": null
+    },
+    {
+     "texto": "Abre «Motivos de devolución» y deja los que la tienda use: los de fábrica son una propuesta, se cambian o se quitan.",
+     "destino": {
+      "menu": "dcasa_sencillez.menu_motivos"
+     }
+    }
+   ],
+   "nota": "Estas reglas son decisión de la dueña, con su abogada. El sistema no trae ninguna: lo que escribas es lo que se aplica a partir de ese momento.",
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ],
+   "palabras": [
+    "reglas de devoluciones",
+    "politica de devolucion",
+    "plazo para devolver",
+    "plazo de cambio",
+    "motivos de devolucion",
+    "devolver el envio",
+    "garantia"
    ]
   }
  ],
