@@ -18,7 +18,7 @@
                      7 → 4, 8 → 8): sin una última fila con un solo producto y un hueco enorme al lado. -->
                 <div class="o_impulso_rejilla" role="list">
                     <div t-foreach="items[:(len(items) // 4 * 4) or len(items)]" t-as="item" class="o_impulso_rejilla_item" role="listitem">
-                        <t t-call="dcasa_impulso.impulso_tarjeta"><t t-set="eager" t-value="False"/></t>
+                        <t t-call="dcasa_impulso.impulso_tarjeta"><t t-set="prioridad" t-value="website._impulso_foto_prioridad()"/></t>
                     </div>
                 </div>
             </div>

@@ -53,6 +53,26 @@ class Website(models.Model):
             memo[clave] = self.env['dcasa.impulso'].sudo().search([('website_id', '=', sitio.id)], limit=1)
         return memo[clave]
 
+    def _impulso_foto_prioridad(self):
+        """Prioridad de carga de la foto de la siguiente tarjeta de la portada, en el orden en que se pintan.
+
+        La primera tarjeta es la imagen LCP de la portada (el hero de texto no tiene foto): ``'high'`` (carga ansiosa y
+        ``fetchpriority="high"``). Las tres siguientes (la primera fila en el celular y en la computadora) también cargan
+        ansiosas. El resto, perezoso (``''``). Sin petición web (tests, correos) no hay contador: todas perezosas.
+        Con el carrusel de fotos arriba, la LCP es la foto del carrusel (se precarga desde el <head>): las tarjetas
+        quedan debajo del pliegue y todas perezosas.
+        """
+        if not request:
+            return ''
+        memo = self._impulso_memo()
+        if 'hero_con_fotos' not in memo:
+            memo['hero_con_fotos'] = bool(self._dcasa_hero_carrusel()) if hasattr(self, '_dcasa_hero_carrusel') else False
+        if memo['hero_con_fotos']:
+            return ''
+        n = memo.get('fotos_vistas', 0)
+        memo['fotos_vistas'] = n + 1
+        return 'high' if n == 0 else 'eager' if n < 4 else ''
+
     def _impulso_on(self, componente=None):
         """¿Está encendido el interruptor general y, si se dice, el componente?"""
         ajuste = self._impulso()

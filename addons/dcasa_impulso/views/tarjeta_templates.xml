@@ -63,7 +63,9 @@
                     <img t-att-src="website.image_url(producto, 'image_512')" alt=""
                          t-attf-srcset="#{website.image_url(producto, 'image_256')} 256w, #{website.image_url(producto, 'image_512')} 512w"
                          sizes="(min-width: 992px) 20vw, (min-width: 576px) 30vw, 46vw"
-                         width="512" height="512" t-att-loading="'eager' if eager else 'lazy'" decoding="async"/>
+                         width="512" height="512" decoding="async"
+                         t-att-loading="'eager' if prioridad else 'lazy'"
+                         t-att-fetchpriority="'high' if prioridad == 'high' else None"/>
                 </picture>
                 <span class="o_impulso_insignias"><t t-call="dcasa_impulso.impulso_insignias"/></span>
             </a>
