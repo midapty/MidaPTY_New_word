@@ -70,9 +70,11 @@ a Odoo para que haya un solo sistema:
         'views/vendedores_ajustes_views.xml',
     ],
     'assets': {
-        'web.assets_frontend': [
+        'website_dcasa.assets_internas': [
             'dcasa_socios/static/src/scss/socios.scss',
             'dcasa_socios/static/src/scss/premios.scss',
+        ],
+        'web.assets_frontend': [
         ],
         'web.assets_backend': [
             'dcasa_socios/static/src/scss/vendedores_ajustes.scss',

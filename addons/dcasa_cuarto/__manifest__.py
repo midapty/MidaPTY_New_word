@@ -34,8 +34,10 @@ público hasta probarlo bien.
         'views/ajustes_views.xml',
     ],
     'assets': {
-        'web.assets_frontend': [
+        'website_dcasa.assets_internas': [
             'dcasa_cuarto/static/src/scss/cuarto.scss',
+        ],
+        'web.assets_frontend': [
             'dcasa_cuarto/static/src/js/cuarto.js',
         ],
     },

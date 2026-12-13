@@ -45,10 +45,13 @@ Pedido del dueño de la tienda (2026-11-25), con la idea de Nébula y sus fallas
         'views/avisos_views.xml',
     ],
     'assets': {
+        'website_dcasa.assets_internas': [
+            'dcasa_ubicacion/static/src/scss/ubicacion.scss',
+        ],
         'web.assets_frontend': [
             'dcasa_ubicacion/static/src/lib/mapa_entrega.js',
             'dcasa_ubicacion/static/src/interactions/checkout_ubicacion.js',
-            'dcasa_ubicacion/static/src/scss/ubicacion.scss',
+            'dcasa_ubicacion/static/src/scss/ubicacion_chat.scss',
         ],
     },
     'installable': True,

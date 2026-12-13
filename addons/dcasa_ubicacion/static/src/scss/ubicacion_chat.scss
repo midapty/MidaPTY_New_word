@@ -1,0 +1,34 @@
+// Lo que de ubicacion.scss se ve en TODAS las páginas: el chat de la tienda (Brian) pide el número de casa en cualquier
+// pantalla, así que este pedazo se queda en web.assets_frontend. El resto de ubicacion.scss (el checkout, el pedido, la
+// página del enlace) va en website_dcasa.assets_internas y no se baja en la portada, la tienda ni las fichas.
+$dcasa-ubic-azul: #0f1e3d;
+$dcasa-ubic-navy: #0f1e3d;
+$dcasa-ubic-control: #7B8394;               // borde de un campo: 3:1 sobre blanco
+
+// El chat de la tienda (Andrés): «🏠 Número de casa e indicaciones» y «Guardar» (dcasa_brian_tienda, brian_tienda.js).
+.o_dcbt_ind {
+    .o_dcbt_ind_campo {
+        width: 100%;
+        min-height: 48px;
+        margin: 8px 0;
+        padding: 10px 12px;
+        border: 1px solid $dcasa-ubic-control;
+        border-radius: 12px;
+        background: #fff;
+        color: $dcasa-ubic-navy;
+        font-size: 16px;
+    }
+
+    .o_dcbt_ind_estado {
+        min-height: 1.2em;
+        margin: 6px 0 0;
+        color: $dcasa-ubic-azul;
+        font-weight: 600;
+    }
+
+    // «Guardar» y «Probar otra vez» (GPS impreciso): 48 px como todo lo táctil de la ubicación.
+    .o_dcbt_btn {
+        min-height: 48px;
+        margin-top: 6px;
+    }
+}

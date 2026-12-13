@@ -46,13 +46,13 @@ Camila (decisiones de la dueña, 2026-11-06; docs/CAMILA.md):
         'views/camila_views.xml',
     ],
     'assets': {
+        'website_dcasa.assets_internas': [
+            'dcasa_camila/static/src/frontend/novedades.scss',
+        ],
         'web.assets_backend': [
             'dcasa_camila/static/src/scss/*.scss',
             'dcasa_camila/static/src/js/*.js',
             'dcasa_camila/static/src/xml/*.xml',
-        ],
-        'web.assets_frontend': [
-            'dcasa_camila/static/src/frontend/novedades.scss',
         ],
     },
     'installable': True,

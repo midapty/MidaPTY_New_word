@@ -26,9 +26,9 @@ def contraste(a, b):
 
 
 def tokens():
-    """Las variables de color de dcasa.scss y de pago.scss (con sus alias), ya resueltas a #RRGGBB."""
+    """Las variables de color de tokens.scss (los tokens de la marca), dcasa.scss y pago.scss (con sus alias), ya resueltas a #RRGGBB."""
     brutos = {}
-    for archivo in ('dcasa.scss', 'pago.scss'):
+    for archivo in ('tokens.scss', 'dcasa.scss', 'pago.scss'):
         for nombre, valor in re.findall(r'^\$([a-z0-9-]+):\s*([^;/]+?);', (SCSS / archivo).read_text(), re.M):
             brutos[nombre] = valor.strip()
     resueltos = {}
@@ -68,7 +68,7 @@ class TestContrasteDelPago(TransactionCase):
                          'el botón de pagar: acento con letra oscura')
         self.assertEqual((c['pago-enlace'], c['pago-filo'], c['pago-panel'], c['pago-elegida']),
                          ('#8A6D12', '#A8841C', '#FFFFFF', '#FCF8E9'))
-        # Los ya mezclados son los de la marca: el acento al pasar el puntero es el `$bc-accent-hover` de dcasa.scss
+        # Los ya mezclados son los de la marca: el acento al pasar el puntero es el `$bc-accent-hover` de tokens.scss
         # (mix al 88 % con el fondo), y `muted`, `line` y `control` son el texto al 70, 12 y 55 % sobre el fondo.
         self.assertEqual(c['pago-accion-encima'], mezcla(ACENTO, c['bc-bg'], .88))
         self.assertEqual(c['pago-gris'], mezcla(TEXTO, c['bc-bg'], .70))

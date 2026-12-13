@@ -34,7 +34,7 @@ Investigación, amenazas, qué poner en Cloudflare y guion de pruebas: ``docs/TI
         'views/payment_transaction_views.xml',
     ],
     'assets': {
-        'web.assets_frontend': ['dcasa_pago_tilopay/static/src/scss/tilopay.scss'],
+        'website_dcasa.assets_internas': ['dcasa_pago_tilopay/static/src/scss/tilopay.scss'],
     },
     'post_init_hook': 'post_init_hook',
     'uninstall_hook': 'uninstall_hook',

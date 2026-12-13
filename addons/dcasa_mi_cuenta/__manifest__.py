@@ -47,8 +47,10 @@ con PIN no se le enseñan cédula, dirección, teléfonos ni PDF.
         'views/herencias_templates.xml',
     ],
     'assets': {
-        'web.assets_frontend': [
+        'website_dcasa.assets_internas': [
             'dcasa_mi_cuenta/static/src/scss/mi_cuenta.scss',
+        ],
+        'web.assets_frontend': [
             'dcasa_mi_cuenta/static/src/js/copiar.js',
         ],
     },
