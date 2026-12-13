@@ -348,10 +348,8 @@ class BrianHerramientasNegocio(models.AbstractModel):
     @api.model
     @herramienta(
         nombre='abono_por_precio',
-        descripcion='La tabla del abono mínimo según el precio (la escribe la dueña) y el plazo de entrega a domicilio '
-                    'que se le dice al cliente. Con un precio dice cuánto es el abono mínimo de una unidad. Si no hay '
-                    'tabla, solo se paga completo; si la dueña no escribió el plazo, no se promete ninguno. Nunca '
-                    'inventes una cifra de abono ni un día de entrega.',
+        descripcion='Abono mínimo según el precio (lo escribe la dueña) y plazo de entrega al cliente. Sin tabla, '
+                    'solo se paga completo; sin plazo escrito, no se promete día. Nunca inventes cifras.',
         parametros={'precio': {'type': 'number',
                                'description': 'Opcional: precio de una unidad sin ITBMS, para ver su abono mínimo.'}},
         nivel='lectura', categoria='ventas', grupos=VENDEDOR,
