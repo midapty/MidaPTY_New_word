@@ -60,7 +60,7 @@
                     <field name="linea_ids">
                         <list editable="bottom" create="0" delete="0">
                             <field name="move_id" column_invisible="1"/>
-                            <field name="producto_id" readonly="1"/>
+                            <field name="producto_id" readonly="1" context="{'display_default_code': False}"/>
                             <field name="entregado"/>
                             <field name="pendiente"/>
                             <field name="cantidad"/>
@@ -103,7 +103,7 @@
                     <field name="linea_ids">
                         <list editable="bottom" create="0" delete="0">
                             <field name="linea_id" column_invisible="1"/>
-                            <field name="producto_id" readonly="1"/>
+                            <field name="producto_id" readonly="1" context="{'display_default_code': False}"/>
                             <field name="vendida"/>
                             <field name="pendiente"/>
                             <field name="cantidad"/>

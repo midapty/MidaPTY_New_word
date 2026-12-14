@@ -251,7 +251,7 @@ class VentaNueva(models.TransientModel):
     def _compute_avisos_lineas(self):
         """Un aviso entero y legible debajo de los productos (la columna «Aviso» de la lista se corta en el celular)."""
         for venta in self:
-            avisos = [(ln.product_id.display_name, ln.aviso) for ln in venta.linea_ids if ln.aviso]
+            avisos = [(ln.product_id.with_context(display_default_code=False).display_name, ln.aviso) for ln in venta.linea_ids if ln.aviso]
             venta.hay_avisos_lineas = bool(avisos)
             venta.avisos_lineas = Markup('<ul class="mb-0 ps-3">%s</ul>') % Markup('').join(
                 Markup('<li><b>%s</b>: %s</li>') % (nombre, aviso) for nombre, aviso in avisos) if avisos else Markup('')

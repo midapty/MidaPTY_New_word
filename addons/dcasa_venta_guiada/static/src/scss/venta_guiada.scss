@@ -17,6 +17,8 @@
         padding: 0.9rem 1rem;
         margin-bottom: 0.85rem;
     }
+    // Los campos de las tarjetas ocupan todo el ancho (el cliente se leía cortado: «…el celular del client»).
+    .o_dcasa_vg_tarjeta .o_field_many2one, .o_dcasa_vg_tarjeta .o_field_widget.o_field_many2one { width: 100%; }
     .o_dcasa_vg_cliente { display: flex; gap: 0.75rem; align-items: baseline; margin-bottom: 0.5rem; }
     .o_dcasa_vg_titulo {
         display: flex; align-items: center; gap: 0.5rem;
