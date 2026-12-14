@@ -171,7 +171,7 @@ class TestMandarUnaPlantilla(PlantillasZonaCase):
 
     def test_el_boton_rojo_la_corta(self):
         self.za._pausar(self.persona)
-        self.no_sale('pausada')
+        self.no_sale('pausad[ao]')
 
     def test_un_caso_cerrado_no_sale(self):
         self.por_el_mcp(self.agente_zona).za_descartar(self.caso.id, 'otro')

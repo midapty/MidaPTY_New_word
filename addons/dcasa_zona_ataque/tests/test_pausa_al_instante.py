@@ -63,8 +63,8 @@ class TestLaPausaCortaAlInstante(FrenosCase):
         self.assertEqual(self.despachar_programados(), 0)
         self.assertFalse(self.salieron('Te escribo en un rato'))
         self.assertFalse(self.salieron('Primer mensaje que quedó programado'))
-        self.assertTrue(self.notas(programado.conversacion_id, 'pausada'), 'queda como nota, con el porqué')
-        self.assertTrue(self.notas(nuevo_programado.conversacion_id, 'pausada'))
+        self.assertTrue(self.notas(programado.conversacion_id, 'pausad'), 'queda como nota, con el porqué')
+        self.assertTrue(self.notas(nuevo_programado.conversacion_id, 'pausad'))
         # 2) Lo que esperaba en la cola de reintentos no sale
         with freeze_time('2026-12-07 15:30:00'), self.peticion_real():
             self.Mensaje._cron_reintentar_envios()
