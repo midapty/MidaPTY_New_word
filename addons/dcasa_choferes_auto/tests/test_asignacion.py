@@ -2,7 +2,7 @@
 
 from odoo.addons.dcasa_choferes.models.entrega import EntregaNoDisponible
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from .common import AutoComun
 
@@ -107,6 +107,26 @@ class TestAsignarEntregas(AutoComun):
     def armar(self, usuario=None):
         Sugerencia = self.env['dcasa.chofer.sugerencia'].with_user(usuario or self.ger)
         return Sugerencia.create(Sugerencia.default_get(['linea_ids', 'resumen', 'hay_choferes']))
+
+    def test_asignar_todo_funciona_con_lo_que_manda_el_navegador(self):
+        """El navegador no manda las columnas de solo lectura: «Asignar todo» no puede depender de ellas."""
+        entrega = self.disponible()
+        pedido, salida = self.contra_entrega()
+        with Form(self.env['dcasa.chofer.sugerencia'].with_user(self.ger)) as pantalla:
+            self.assertTrue(pantalla.linea_ids._records)
+        sugerencia = pantalla.save()
+        accion = sugerencia.action_asignar()
+        self.assertEqual(accion['params']['type'], 'success', accion['params']['message'])
+        self.assertEqual(entrega.estado, 'tomada')
+        self.assertTrue(self.entrega_del(salida).chofer_id)
+
+    def test_una_fila_sin_clave_no_rompe_con_jerga(self):
+        sugerencia = self.armar()
+        sugerencia.linea_ids.write({'clave': False, 'kind': False})
+        accion = sugerencia.action_asignar()
+        self.assertEqual(accion['params']['type'], 'warning')
+        self.assertIn('Vuelve a calcular', accion['params']['message'])
+        self.assertNotIn('object', accion['params']['message'])
 
     def test_sugiere_por_zona_y_asigna_con_un_clic(self):
         entrega = self.disponible()

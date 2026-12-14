@@ -19,13 +19,14 @@
                         lleva menos. Puedes cambiar el chofer de una fila o quitarle la marca antes de asignar.</p>
                     <field name="linea_ids" nolabel="1">
                         <list editable="bottom" create="false" delete="false">
+                            <field name="clave" column_invisible="1" force_save="1"/>
                             <field name="incluir"/>
                             <field name="nombre"/>
                             <field name="zona"/>
                             <field name="km" optional="show"/>
                             <field name="chofer_id" options="{'no_create': True, 'no_open': True}"/>
                             <field name="motivo"/>
-                            <field name="kind" optional="hide"/>
+                            <field name="kind" optional="hide" force_save="1"/>
                         </list>
                     </field>
                 </sheet>

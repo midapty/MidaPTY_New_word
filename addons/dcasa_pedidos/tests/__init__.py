@@ -12,3 +12,4 @@ from . import test_linea_tiempo
 from . import test_navegador
 from . import test_salida_devuelto
 from . import test_consultas_lista
+from . import test_pantalla_lineas

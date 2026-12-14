@@ -236,8 +236,11 @@ class DcasaChoferSugerenciaLinea(models.TransientModel):
 
     def _asignar_a(self, Entrega):
         self.ensure_one()
-        numero = int(self.clave[1:])
-        if self.kind == 'entrega':
+        clave = self.clave or ''
+        if clave[:1] not in ('e', 's') or not clave[1:].isdigit():
+            raise UserError(self.env._('Esta fila perdió sus datos. Vuelve a calcular con «Volver a calcular».'))
+        numero = int(clave[1:])
+        if clave[0] == 'e':
             entrega = Entrega.browse(numero).exists()
             if not entrega:
                 raise UserError(self.env._('Esa entrega ya no existe: vuelve a calcular.'))
