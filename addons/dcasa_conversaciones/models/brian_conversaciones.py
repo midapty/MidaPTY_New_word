@@ -193,7 +193,7 @@ class BrianHerramientasConversacionesAgentes(models.AbstractModel):
                     if conversacion.canal != 'whatsapp_qr' or not caso_abierto(conversacion):
                         return 'Solo la cola del Seguimiento de ventas, por el WhatsApp de seguimiento.'
                     if zona_pausada():
-                        return 'El Seguimiento de ventas está pausada.'
+                        return 'El Seguimiento de ventas está pausado.'
                 return super()._brian_conv_permitida(usuario, conversacion, accion)
 
         Para que ese agente (sin Gerencia) vea las tres herramientas, el módulo también sobrescribe

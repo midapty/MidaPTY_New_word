@@ -1,10 +1,10 @@
-"""«Mandar al chofer»: la Seguimiento de ventas o Gerencia manda un pedido listo y pagado a los choferes (decisión de la dueña,
+"""«Mandar al chofer»: el Seguimiento de ventas o Gerencia manda un pedido listo y pagado a los choferes (decisión de la dueña,
 2026-12-11).
 
 Hoy solo hay tres choferes y la persona de la Zona (Hillary) cierra la venta, valida el pago, **manda el pedido al
 chofer** y le avisa por WhatsApp. Por eso, de fábrica (Envíos › Ajustes de los choferes › «Qué pedidos ven los
 choferes»), un pedido listo NO aparece solo en la lista del chofer: aparece cuando alguien lo manda con el botón «Mandar
-al chofer» (en el caso del cliente, en la Seguimiento de ventas, y en la venta). Con el modo «Todos los listos y pagados» todo
+al chofer» (en el caso del cliente, en el Seguimiento de ventas, y en la venta). Con el modo «Todos los listos y pagados» todo
 queda como era.
 
 * ``_revisar_orden(orden)``: mira SIN cambiar nada qué se puede mandar de esa venta y, si algo falta, lo dice en
@@ -56,7 +56,7 @@ class DcasaChoferEntregaMandar(models.Model):
 
     mandada_el = fields.Datetime(
         'La mandaron el', readonly=True, copy=False, index='btree_not_null',
-        help='Cuándo la Seguimiento de ventas o Gerencia la mandó al chofer (botón «Mandar al chofer»). Con el modo «Solo los '
+        help='Cuándo el Seguimiento de ventas o Gerencia la mandó al chofer (botón «Mandar al chofer»). Con el modo «Solo los '
              'que manda la Zona o Gerencia», solo lo mandado se ofrece a los choferes.')
     mandada_por_id = fields.Many2one('res.users', 'La mandó', readonly=True, copy=False, ondelete='set null',
                                      help='Quién tocó «Mandar al chofer».')

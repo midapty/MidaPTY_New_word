@@ -115,7 +115,7 @@ class ZaCasoLote(models.Model):
         if not ajustes.rafaga_por_hora:
             return False, SIN_TOPE
         if ajustes.pausada:
-            return False, self.env._('El Seguimiento de ventas está pausada (botón rojo): nada se envía hasta que Gerencia la '
+            return False, self.env._('El Seguimiento de ventas está pausado (botón rojo): nada se envía hasta que Gerencia lo '
                                      'reanude.')
         disponible, por_que = self.env['dcasa.conversacion']._dcasa_qr_disponible()
         if not disponible:

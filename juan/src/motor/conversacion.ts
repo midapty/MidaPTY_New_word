@@ -2759,7 +2759,7 @@ export class MotorConversacion {
 
   /**
    * `POST /odoo/plantilla`: una plantilla aprobada de Meta (la única forma de escribirle a quien lleva más de 24 h sin escribir). A
-   * diferencia de `enviarVendedora` NO calla al bot (la plantilla la manda la Seguimiento de ventas; cuando el cliente contesta, Juan responde) y
+   * diferencia de `enviarVendedora` NO calla al bot (la plantilla la manda el Seguimiento de ventas; cuando el cliente contesta, Juan responde) y
    * no recorta nada. Idempotente por `id_envio`, igual que `enviarVendedora`: si Odoo no oyó la respuesta y reintenta, no se cobra ni se
    * manda otra vez. Un rechazo de Meta que reintentar no arregla vuelve como `{ ok: false, rechazada: true }` (la ruta lo contesta 422);
    * cualquier otro fallo (del momento) se lanza y la ruta contesta 502: Odoo reintenta con la misma llave.

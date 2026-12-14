@@ -589,7 +589,7 @@ class ZaCaso(models.Model):
         siempre)."""
         self.ensure_one()
         if self.env['dcasa.za.ajustes'].obtener().pausada:
-            return self.env._('El Seguimiento de ventas está pausada (botón rojo): nada se envía hasta que Gerencia la '
+            return self.env._('El Seguimiento de ventas está pausado (botón rojo): nada se envía hasta que Gerencia lo '
                               'reanude.')
         if self.etapa not in R.ETAPAS_ABIERTAS:
             return self.env._('El caso ya está cerrado.')

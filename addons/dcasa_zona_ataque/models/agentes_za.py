@@ -44,8 +44,8 @@ MENSAJE_DESCUENTO_SIN_TOPE = ('El Seguimiento de ventas no tiene un descuento au
                               'la Zona): un agente no ofrece ningún descuento.')
 MENSAJE_PRECIO_A_MANO = ('Un agente no pone precios a mano: el precio sale del catálogo. Quita el «precio» y, si hace '
                          'falta una rebaja, pídela a una persona.')
-MENSAJE_PAUSA_DE_LA_ZONA = ('El Seguimiento de ventas está pausada (botón rojo): los agentes no pueden escribir ni cambiar '
-                            'nada hasta que Gerencia la reanude. Las consultas siguen funcionando.')
+MENSAJE_PAUSA_DE_LA_ZONA = ('El Seguimiento de ventas está pausado (botón rojo): los agentes no pueden escribir ni cambiar '
+                            'nada hasta que Gerencia lo reanude. Las consultas siguen funcionando.')
 MENSAJE_DINERO = ('Un agente de la Zona no confirma ventas ni pagos, no da descuentos con clave ni manda cosas por '
                   'correo: eso lo hace una persona (solo Caja confirma los pagos).')
 

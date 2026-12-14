@@ -51,14 +51,14 @@ Plataforma de choferes, fase 1 (pedido de la dueña, 2026-12-10). Ver docs/CHOFE
         'views/push_templates.xml',
         # Cómo va la entrega del último pedido, solo lectura, en la venta (y, para la Zona, en su caso).
         'views/entrega_visible_views.xml',
-        # «Mandar al chofer»: el botón de la venta (el de la Seguimiento de ventas es una función de su pantalla: assets).
+        # «Mandar al chofer»: el botón de la venta (el del Seguimiento de ventas es una función de su pantalla: assets).
         'views/mandar_views.xml',
         # El aviso por correo «tu pedido va en camino»: la plantilla y el filtro en «Correos a clientes».
         'data/correo_data.xml',
         'views/correo_en_camino_views.xml',
     ],
     'assets': {
-        # La función «Mandar al chofer» del detalle del cliente en la Seguimiento de ventas (se enchufa en
+        # La función «Mandar al chofer» del detalle del cliente en el Seguimiento de ventas (se enchufa en
         # ``dcasa_za_funciones``).
         'web.assets_backend': [
             'dcasa_choferes/static/src/zona/js/*.js',

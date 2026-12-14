@@ -372,7 +372,7 @@ class BrianHerramientasZona(models.AbstractModel):
 
     @herramienta(
         nombre='pausa_de_la_zona',
-        descripcion='Si el Seguimiento de ventas está pausada (el botón rojo), quién la pausó y desde cuándo, si los agentes'
+        descripcion='Si el Seguimiento de ventas está pausado (el botón rojo), quién lo pausó y desde cuándo, si los agentes'
                     ' de IA están pausados, si el QR está conectado, el tope de descuento de la Zona y los minutos '
                     'del turno. Un agente no pausa ni reanuda: avisa a una persona.',
         nivel='lectura', categoria='ventas', grupos=GRUPOS_ZONA, agentes=True,

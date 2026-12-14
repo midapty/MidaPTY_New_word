@@ -252,7 +252,7 @@ class DcasaConversacion(models.Model):
         ahora = ahora or fields.Datetime.now()
         ajustes = ajustes or self.env['dcasa.juan.ajustes'].obtener()
         if self.env['dcasa.za.ajustes'].obtener().pausada:
-            return 'el Seguimiento de ventas está pausada'
+            return 'el Seguimiento de ventas está pausado'
         if not ajustes.canal_activo(self.canal):
             return 'el asistente está apagado'
         if ajustes.seguimiento_maximo <= 0:
@@ -444,8 +444,8 @@ class DcasaConversacion(models.Model):
                                                 resumen=resumen, tomar_de=tomar_de, base_legal=base_legal)
         za = self.env['dcasa.za.ajustes'].obtener()
         if za.pausada:
-            raise UserError(self.env._('El Seguimiento de ventas está pausada (botón rojo): nada se envía hasta que Gerencia '
-                                       'la reanude.'))
+            raise UserError(self.env._('El Seguimiento de ventas está pausado (botón rojo): nada se envía hasta que Gerencia '
+                                       'lo reanude.'))
         if caso._volvio_por_el_oficial():
             raise UserError(self.env._(
                 'El cliente volvió a escribir por el WhatsApp oficial: lo atiende Juan o la vendedora. La Zona no '
@@ -508,8 +508,8 @@ class DcasaConversacion(models.Model):
                 'Este cliente es del Seguimiento de ventas: su factura la manda la persona de la Zona o la vendedora de su '
                 'entrega.'))
         if self.env['dcasa.za.ajustes'].obtener().pausada:
-            raise UserError(self.env._('El Seguimiento de ventas está pausada (botón rojo): nada se envía hasta que Gerencia '
-                                       'la reanude.'))
+            raise UserError(self.env._('El Seguimiento de ventas está pausado (botón rojo): nada se envía hasta que Gerencia '
+                                       'lo reanude.'))
         chat = caso.sudo().conversacion_id
         repetido = self.env['dcasa.za.caso']._za_ya_salio(chat, (texto or '').strip(), usuario) if chat else None
         if repetido:
@@ -554,7 +554,7 @@ class DcasaConversacion(models.Model):
         """Un primer mensaje programado de la Zona no sale si la Zona se pausó o el caso ya se cerró."""
         if asiento.motivo in (MOTIVO_ZONA, 'seguir_qr'):
             if self.env['dcasa.za.ajustes'].obtener().pausada and self._za_hay_caso_de_la_zona():
-                return self.env._('el Seguimiento de ventas está pausada')
+                return self.env._('el Seguimiento de ventas está pausado')
             if asiento.motivo == MOTIVO_ZONA and not self._za_caso_del_cliente(asiento.partner_id):
                 return self.env._('el caso de la Zona ya se cerró')
         return super()._dcasa_por_que_ya_no_sale(asiento)

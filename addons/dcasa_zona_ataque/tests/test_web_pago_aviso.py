@@ -1,5 +1,5 @@
 """«Web: pago pendiente» y la Zona (pedido de la dueña, 2026-12-11; caso S02866): cuando la tienda confirma sola
-una compra web sin pago, el aviso llega también a la gente de la Seguimiento de ventas (no a los agentes de IA), y un
+una compra web sin pago, el aviso llega también a la gente del Seguimiento de ventas (no a los agentes de IA), y un
 comprobante por validar de la Zona frena el vencimiento y cuenta como pista de «posible pago»."""
 from odoo import Command
 from odoo.addons.dcasa_zona_ataque.models import reglas as R

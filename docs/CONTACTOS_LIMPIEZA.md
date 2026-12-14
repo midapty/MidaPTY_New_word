@@ -68,7 +68,7 @@ por este orden:
 1. **Compró:** tiene alguna factura de cliente **pagada** (la misma regla de «ya compró» del seguimiento de Juan).
 2. **Cotizó:** tiene una cotización o un pedido (de cualquier estado, también cancelado) o una factura de cliente sin
    pagar, y ninguna compra pagada.
-3. **Solo escribió:** tiene una conversación de Juan o de la Seguimiento de ventas, o una oportunidad del CRM, y nada de lo
+3. **Solo escribió:** tiene una conversación de Juan o del Seguimiento de ventas, o una oportunidad del CRM, y nada de lo
    anterior.
 4. **Sin contacto real:** solo la ficha; nunca interactuó.
 

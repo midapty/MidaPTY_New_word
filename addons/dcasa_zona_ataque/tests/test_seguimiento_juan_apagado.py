@@ -132,7 +132,7 @@ class TestSeguimientoDeJuanYLaZona(ZonaEnElQr):
         with patch.object(type(caso.partner_id), '_dcasa_conv_ya_compro', return_value=True):
             self.assertEqual(chat._motivo_sin_seguimiento(), 'ya es cliente: ya compró')
         self.za._pausar(self.persona)
-        self.assertEqual(chat._motivo_sin_seguimiento(), 'el Seguimiento de ventas está pausada')
+        self.assertEqual(chat._motivo_sin_seguimiento(), 'el Seguimiento de ventas está pausado')
 
     def test_el_interruptor_se_guarda_y_queda_en_la_historia_de_los_ajustes(self):
         self.ajustes.seguimiento_juan_activo = True

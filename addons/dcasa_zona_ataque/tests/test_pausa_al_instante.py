@@ -85,7 +85,7 @@ class TestLaPausaCortaAlInstante(FrenosCase):
         # 4) Juan en modo Zona tampoco habla ni hace seguimientos
         chat = programado.conversacion_id
         self.assertFalse(chat._controla_bot())
-        self.assertEqual(chat._motivo_sin_seguimiento(), 'el Seguimiento de ventas está pausada')
+        self.assertEqual(chat._motivo_sin_seguimiento(), 'el Seguimiento de ventas está pausado')
         # Nada salió desde que se pausó
         self.assertEqual(len(self.envios()), antes)
 

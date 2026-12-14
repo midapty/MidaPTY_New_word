@@ -10,7 +10,7 @@
 > habilitable pero **automática por defecto**.» (2026-12-12)
 
 - **Oscuro de 6:00 p. m. a 6:00 a. m., hora de Panamá**; claro el resto del día. Las horas las puede cambiar Gerencia.
-- **Solo el panel interno** (el que usa el equipo en `/odoo`: Ventas, la Seguimiento de ventas, Inventario, Facturación,
+- **Solo el panel interno** (el que usa el equipo en `/odoo`: Ventas, el Seguimiento de ventas, Inventario, Facturación,
   Conversaciones, Ajustes…). **El sitio público, Mi cuenta, /choferes, el login y los correos son SIEMPRE claros** y no
   se tocan.
 - Sin parpadeo y sin recargas a mitad de lo que alguien escribe.

@@ -118,7 +118,7 @@ class ZaCasoCierre(models.Model):
         env = caso.env
         Conversacion = env['dcasa.conversacion']
         if env['dcasa.za.ajustes'].obtener().pausada:
-            raise UserError(env._('El Seguimiento de ventas está pausada (botón rojo): nada se envía hasta que Gerencia la '
+            raise UserError(env._('El Seguimiento de ventas está pausado (botón rojo): nada se envía hasta que Gerencia lo '
                                   'reanude.'))
         caso._za_exigir_turno(usuario)
         chat = caso.conversacion_id

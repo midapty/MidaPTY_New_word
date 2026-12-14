@@ -1,4 +1,4 @@
-# La pantalla de trabajo de la Seguimiento de ventas (`static/src/pantalla`)
+# La pantalla de trabajo del Seguimiento de ventas (`static/src/pantalla`)
 
 Es **CRM › Seguimiento de ventas**: una acción cliente OWL (`dcasa_zona_ataque.pantalla`) para quien sigue a los clientes y cierra
 ventas, en la computadora y en el celular. Todo lo que cambia algo se decide en el servidor (`dcasa.za.caso.za_*`, ver

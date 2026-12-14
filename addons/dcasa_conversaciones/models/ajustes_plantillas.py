@@ -30,7 +30,7 @@ class JuanAjustesPlantillas(models.Model):
     plantillas_oficiales_activas = fields.Boolean(
         'Plantillas del WhatsApp oficial encendidas', default=False, tracking=True,
         help='Apagado de fábrica. Enciéndelo solo cuando Meta ya aprobó las plantillas (Conversaciones › '
-             'Configuración › Plantillas del WhatsApp oficial). Encendido, la Seguimiento de ventas puede escribirle con una '
+             'Configuración › Plantillas del WhatsApp oficial). Encendido, el Seguimiento de ventas puede escribirle con una '
              'plantilla a quien le escribió al WhatsApp oficial, ya pasaron 24 horas y no pidió que no le escribamos. '
              'Cada plantilla cuesta: '
              'mira el tope de abajo.')

@@ -10,7 +10,7 @@ Trae:
 
 * **Qué pedidos ven los choferes** (``modo_ofrecer``): «Solo los que manda la Zona o Gerencia» (de fábrica: decisión
   de la dueña, 2026-12-11) o «Todos los listos y pagados» (como era). En el primero, un pedido listo NO aparece solo
-  en la lista del chofer: aparece cuando la Seguimiento de ventas o Gerencia lo manda (botón «Mandar al chofer»).
+  en la lista del chofer: aparece cuando el Seguimiento de ventas o Gerencia lo manda (botón «Mandar al chofer»).
 * **Con un solo chofer, asignárselo directo** (``mandar_asigna_si_hay_uno``): al mandar un pedido, si hay un único
   chofer con ficha activa y PIN, queda asignado a él (y no solo ofrecido).
 * **Orden de la lista del chofer** (``orden_lista``): «Por zona; dentro de cada zona, el más antiguo primero» (de
