@@ -49,8 +49,9 @@ CHOQUES_DE_CONCURRENCIA = PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 # QR (data:), nuestro script y consultas a nosotros. La de Yappy deja entrar al botón de Yappy (docs/YAPPY.md §3.2 y
 # lista de anfitriones): no se le da NINGÚN dato del cliente (ni dirección ni teléfono) y su lista exacta se confirma en
 # la compra de ensayo con la pestaña «Red».
-CSP_COBRO = ("default-src 'none'; script-src 'self' 'nonce-{nonce}'; style-src 'nonce-{nonce}'; font-src 'self'; "
-             "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+CSP_COBRO = ("default-src 'none'; script-src 'self' 'nonce-{nonce}'; style-src 'nonce-{nonce}'; style-src-attr 'unsafe-inline'; "
+             "font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
+             "frame-ancestors 'none'")
 _GOOGLE_DEL_BOTON = "https://apis.google.com https://www.google.com https://www.gstatic.com"
 _FIREBASE_DE_YAPPY = ("https://identitytoolkit.googleapis.com https://securetoken.googleapis.com "
                       "https://yappy-pa.firebaseapp.com https://yappy-pa-default-rtdb.firebaseio.com "

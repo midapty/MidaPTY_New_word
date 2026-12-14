@@ -340,8 +340,8 @@ class DevolverCambiar(models.TransientModel):
         return self._reabrir()
 
     def _reabrir(self):
-        return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': self.id, 'view_mode': 'form',
-                'views': [[False, 'form']], 'target': 'new'}
+        return {'type': 'ir.actions.act_window', 'name': self.env._('Devolver o cambiar'), 'res_model': self._name,
+                'res_id': self.id, 'view_mode': 'form', 'views': [[False, 'form']], 'target': 'new'}
 
     def action_pedir_a_gerencia(self):
         """Quien no es Gerencia deja el pedido anotado y le avisa a Gerencia, que es quien hace la nota de crédito."""
