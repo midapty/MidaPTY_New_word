@@ -23,9 +23,10 @@
                             <field name="incluir"/>
                             <field name="nombre"/>
                             <field name="zona"/>
-                            <field name="km" optional="show"/>
+                            <!-- En el celular solo caben Pedido, Zona y Chofer: el km y el «por qué» se encienden desde el selector de columnas. -->
+                            <field name="km" optional="hide"/>
                             <field name="chofer_id" options="{'no_create': True, 'no_open': True}"/>
-                            <field name="motivo"/>
+                            <field name="motivo" optional="hide"/>
                             <field name="kind" optional="hide" force_save="1"/>
                         </list>
                     </field>
