@@ -197,7 +197,7 @@ return true;
 
 # Los colores de verdad que el navegador pinta (día y noche): el hueso o el azul medianoche de fondo, las tarjetas
 # blancas (o un tono más claras que el fondo) de borde fino y 16 px, el azul de marca solo en el botón primario, el rojo
-# sobrio en «Desactivar», Anton en el título y los números con cifras alineadas.
+# sobrio en «Desactivar», Poppins en el título y los números con cifras alineadas.
 MARCA = """
 (async () => {
 """ + AYUDAS + """
@@ -216,8 +216,8 @@ igual("la tarjeta", tarjeta, "borderTopWidth", "1px");
 const ayuda = document.querySelector(".o_dcasa_agentes_ayuda");
 igual("la tarjeta de instrucciones", ayuda, "backgroundColor", __SUPERFICIE__);
 igual("la tarjeta de instrucciones", ayuda, "borderTopLeftRadius", "16px");
-if (!estilo(document.querySelector(".o_ag_cabeza h1"), "fontFamily").includes("Anton")) {
-    falla("el título va en Anton");
+if (!estilo(document.querySelector(".o_ag_cabeza h1"), "fontFamily").includes("Poppins")) {
+    falla("el título va en Poppins");
 }
 const crear = botonDe(document, "Crear agente");
 igual("«Crear agente»", crear, "backgroundColor", __RELLENO__);
@@ -230,7 +230,7 @@ const secundario = [...document.querySelectorAll(".o_dcasa_agentes_kanban button
 igual("«Quitar llave»", secundario, "backgroundColor", __SUPERFICIE__);
 const cifra = document.querySelector(".o_ag_cifra");
 if (!estilo(cifra, "fontVariantNumeric").includes("tabular-nums")) { falla("los números van con cifras alineadas"); }
-if (!estilo(cifra, "fontFamily").includes("Anton")) { falla("los números van en Anton"); }
+if (!estilo(cifra, "fontFamily").includes("Poppins")) { falla("los números van en Poppins"); }
 const franja = document.querySelector(".o_dcasa_estado_ok");
 igual("la franja de «trabajando»", franja, "borderTopWidth", "1px");
 // Nada de sombras en esta pantalla.
