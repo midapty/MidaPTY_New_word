@@ -221,7 +221,7 @@ if (!estilo(document.querySelector(".o_ag_cabeza h1"), "fontFamily").includes("P
 }
 const crear = botonDe(document, "Crear agente");
 igual("«Crear agente»", crear, "backgroundColor", __RELLENO__);
-igual("«Crear agente»", crear, "color", "rgb(255, 255, 255)");
+igual("«Crear agente»", crear, "color", __EN_RELLENO__);
 const desactivar = [...document.querySelectorAll(".o_dcasa_agentes_kanban button")]
     .find((b) => b.textContent.trim() === "Desactivar");
 igual("«Desactivar»", desactivar, "color", __MAL__);
@@ -257,10 +257,10 @@ return true;
 """
 
 COLORES = {
-    'dia': {'FONDO': 'rgb(246, 245, 242)', 'SUPERFICIE': 'rgb(255, 255, 255)', 'RELLENO': 'rgb(19, 64, 177)',
-            'MAL': 'rgb(166, 27, 27)'},
-    'noche': {'FONDO': 'rgb(19, 26, 42)', 'SUPERFICIE': 'rgb(27, 35, 54)', 'RELLENO': 'rgb(58, 99, 207)',
-              'MAL': 'rgb(255, 157, 150)'},
+    'dia': {'FONDO': 'rgb(246, 245, 242)', 'SUPERFICIE': 'rgb(255, 255, 255)', 'RELLENO': 'rgb(15, 30, 61)',
+            'EN_RELLENO': 'rgb(255, 255, 255)', 'MAL': 'rgb(166, 27, 27)'},
+    'noche': {'FONDO': 'rgb(19, 26, 42)', 'SUPERFICIE': 'rgb(27, 35, 54)', 'RELLENO': 'rgb(201, 162, 39)',
+              'EN_RELLENO': 'rgb(15, 30, 61)', 'MAL': 'rgb(255, 157, 150)'},
 }
 
 

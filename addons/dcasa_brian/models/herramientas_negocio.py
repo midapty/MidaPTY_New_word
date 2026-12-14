@@ -56,10 +56,9 @@ class BrianHerramientasNegocio(models.AbstractModel):
     @api.model
     @herramienta(
         nombre='pedidos_por_estado',
-        descripcion='Los pedidos por su estado: Por pagar, Abono recibido, Pagado, Por enviar, En camino, Entrega '
-                    'parcial, Entregado, Devuelto, Reembolsado o Cancelado. Dice cuántos hay de cada estado y lista '
-                    'los de un estado (con lo cobrado y lo que falta). Úsala para «¿qué pedidos están por enviar?», '
-                    '«¿cuáles tienen abono?», «¿qué falta por cobrar?».',
+        descripcion='Los pedidos por estado (por pagar, abono, pagado, por enviar, en camino, entregado, devuelto, '
+                    'cancelado…): cuántos hay de cada uno y la lista de uno, con lo cobrado y lo que falta. Úsala para '
+                    '«¿qué pedidos están por enviar?».',
         parametros={
             'estado': {'type': 'string',
                        'enum': ['por_pagar', 'abono', 'pagado', 'por_enviar', 'en_camino', 'parcial', 'entregado',
@@ -173,10 +172,9 @@ class BrianHerramientasNegocio(models.AbstractModel):
     @api.model
     @herramienta(
         nombre='cuenta_de_chofer',
-        descripcion='La cuenta de un chofer: el efectivo que cobró de pedidos contra entrega y todavía tiene que '
-                    'entregar, lo que la tienda le debe por los envíos que ya entregó y el saldo neto (quién le debe a '
-                    'quién), con los pedidos de cada cuenta y las últimas liquidaciones. Solo Gerencia, contabilidad y '
-                    'Caja.',
+        descripcion='La cuenta de un chofer: el efectivo contra entrega que debe entregar, lo que la tienda le debe '
+                    'por los envíos entregados y el saldo neto, con sus pedidos y últimas liquidaciones. Solo '
+                    'Gerencia, contabilidad y Caja.',
         parametros={'chofer': {'type': 'string', 'description': 'El nombre del chofer, p. ej. «Luis».'}},
         requeridos=['chofer'],
         nivel='lectura', categoria='contabilidad', grupos=DINERO_DE_CHOFERES,
@@ -256,10 +254,9 @@ class BrianHerramientasNegocio(models.AbstractModel):
     @api.model
     @herramienta(
         nombre='inventario_y_conteos',
-        descripcion='Cómo va «Hacer inventario»: los últimos conteos (cuántas variantes llevan, cuántas ya se '
-                    'contaron, cuántas cambian al aplicar y quién los aplicó) y las decisiones de la dueña sobre el '
-                    'inventario: cómo se llena el costo de lo que se recibe (estándar o promedio) y qué pasa si se '
-                    'vende sin existencias. Solo Gerencia o Inventario.',
+        descripcion='Cómo va «Hacer inventario»: los últimos conteos (variantes, contadas, cuántas cambian, quién los '
+                    'aplicó) y las decisiones sobre el inventario: costo estándar o promedio y qué pasa al vender sin '
+                    'existencias. Solo Gerencia o Inventario.',
         parametros={'limite': c.PARAM_LIMITE},
         nivel='lectura', categoria='catalogo', grupos=INVENTARIO_O_GERENCIA,
         ejemplos=['¿ya contamos el inventario?', '¿cómo se calcula el costo de lo que recibimos?',
@@ -300,10 +297,9 @@ class BrianHerramientasNegocio(models.AbstractModel):
     @api.model
     @herramienta(
         nombre='ofertas_activas',
-        descripcion='Lo que la tienda en línea está ofreciendo HOY para impulsar la compra: si la tienda de impulso '
-                    'está encendida, la oferta del día (productos, descuento y hasta cuándo), las promociones «lleva '
-                    'N, paga M» vigentes y los anuncios de la barra. Úsala para saber qué le puedes decir a un '
-                    'cliente; los precios los dice el producto, nunca los inventes.',
+        descripcion='Lo que la tienda ofrece HOY: la oferta del día si la tienda de impulso está encendida '
+                    '(productos, descuento, hasta cuándo), las promociones «lleva N, paga M» y los anuncios de la '
+                    'barra. Los precios los dice el producto, nunca los inventes.',
         nivel='lectura', categoria='ventas', grupos=VENDEDOR,
         ejemplos=['¿qué ofertas hay hoy?', '¿cuál es la oferta del día?', '¿hay alguna promo de lleva 3 paga 2?'],
     )
