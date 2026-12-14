@@ -144,3 +144,21 @@
         grid-template-columns: 1fr 1fr;
     }
 }
+
+// «He leído y acepto»: la casilla (24 px) y el texto van uno al lado del otro con un respiro de 12 px; el texto que no
+// cabe baja alineado con su primera línea (antes la casilla quedaba pegada a la letra).
+.o_dcasa_abono_selector .form-check {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    padding-left: 0;
+    margin-bottom: .75rem;
+
+    .form-check-input {
+        float: none;
+        margin: .1rem 0 0;
+        flex: 0 0 auto;
+    }
+
+    .form-check-label { flex: 1 1 auto; min-width: 0; }
+}
