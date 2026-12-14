@@ -128,7 +128,7 @@ describe("route", () => {
   });
 
   it("lleva el enlace de los choferes a Odoo, sin caché ni bloqueo", () => {
-    const secreto = "7ZgTRgBMdl9zjefGCr3boBMzAipMZhnv";
+    const secreto = "enlace-de-choferes-de-prueba-0123456789"; // inventado: el real lo genera Odoo y no se escribe aquí
     for (const path of [`/envios/choferes/${secreto}`, `/envios/choferes/${secreto}/buscar`, `/envios/choferes/${secreto}/cerca`]) {
       expect(isBlockedPath(path), path).toBe(false);
       for (const method of ["GET", "HEAD", "POST"]) {
@@ -198,6 +198,18 @@ describe("route", () => {
     }
     // La API externa de Odoo con clave sigue bloqueada: /doc-bearer no se confunde con /doc/.
     expect(isBlockedPath("/doc-bearer/res.partner")).toBe(true);
+  });
+
+  it("lleva «Entrar con Google» a Mi cuenta (/mi-cuenta/google) a Odoo, sin caché ni bloqueo", () => {
+    const rutas = ["/mi-cuenta/google/entrar", "/mi-cuenta/google/vuelta", "/mi-cuenta/google/vincular",
+      "/mi-cuenta/google/codigo", "/mi-cuenta/google/confirmar", "/mi-cuenta/google/cambiar", "/es/mi-cuenta/google/vuelta"];
+    for (const path of rutas) {
+      expect(isBlockedPath(path), path).toBe(false);
+      for (const method of ["GET", "HEAD", "POST"]) {
+        expect(route(u(path), method), `${method} ${path}`).toEqual({ kind: "origin", cacheable: false });
+        expect(rutaEstatica(u(path), method), `${method} ${path}`).toBeNull();
+      }
+    }
   });
 
   it("no redirige otros hosts (p. ej. *.workers.dev)", () => {

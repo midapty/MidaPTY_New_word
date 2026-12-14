@@ -6,6 +6,7 @@ Solo lee (``_cuadre`` nunca escribe). Cada línea: ``codigo``, ``nombre``, ``a_t
 from collections import defaultdict
 
 from odoo import api, fields, models
+from odoo.addons.dcasa_invoice.models.lineas import productos_de_flete
 from odoo.addons.dcasa_invoice.models.ventas_sin_envio import es_linea_de_envio
 from odoo.exceptions import AccessError
 
@@ -69,9 +70,11 @@ class DcasaCuadre(models.AbstractModel):
         facturas = 0.0
         envio_en_ingresos = 0.0
         envio_total = 0.0
-        for ln in docs.line_ids.filtered(lambda x: x.display_type == 'product'):
+        productos = docs.line_ids.filtered(lambda x: x.display_type == 'product')
+        fletes = productos_de_flete(productos.product_id)     # de una vez: no dos consultas por línea
+        for ln in productos:
             monto = -ln.balance
-            if es_linea_de_envio(ln):
+            if es_linea_de_envio(ln, fletes):
                 envio_total += monto
                 if ln.account_id.account_type.startswith('income'):
                     envio_en_ingresos += monto

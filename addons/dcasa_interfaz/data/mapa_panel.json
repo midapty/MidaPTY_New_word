@@ -60,6 +60,7 @@
   ]}
  ],
  "fijos": [
+  {"xmlid": "dcasa_sencillez.menu_que_quiero_hacer", "icono": "compass"},
   {"xmlid": "dcasa_guia.menu_guia", "icono": "book-open"},
   {"xmlid": "dcasa_brian.menu_brian_raiz", "icono": "sparkles"},
   {"xmlid": "base.menu_administration", "icono": "settings"}

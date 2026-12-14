@@ -182,8 +182,9 @@
         <xpath expr="//div[@id='wrap']/t[@t-call='website_dcasa.seccion_black_weekend']" position="before">
             <t t-if="website._impulso_on('portada')" t-call="dcasa_impulso.impulso_portada"/>
         </xpath>
+        <!-- Con un t-attf-class el «class» fijo del div se pierde (la portada quedaba sin su estilo): se repite aquí. -->
         <xpath expr="//div[@id='wrap']" position="attributes">
-            <attribute name="t-attf-class" add="#{'o_impulso_con_portada' if website._impulso_on('portada') else ''}" separator=" "/>
+            <attribute name="t-attf-class">o_dcasa_home #{'o_impulso_con_portada' if website._impulso_on('portada') else ''}</attribute>
         </xpath>
     </template>
 </odoo>

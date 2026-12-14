@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_politica_form" model="ir.ui.view">
+        <field name="name">dcasa.devolucion.politica.form</field>
+        <field name="model">dcasa.devolucion.politica</field>
+        <field name="arch" type="xml">
+            <form string="Reglas de devoluciones y cambios" class="o_dcasa_sx_form">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        Estas reglas las decide la dueña (con su abogada). Mientras estén vacías, la pantalla «Devolver o
+                        cambiar» no frena ni avisa de nada: solo deja todo escrito. Los motivos que vienen de fábrica son una
+                        <b>propuesta</b>.
+                    </div>
+                    <field name="company_id" invisible="1"/>
+                    <group string="Plazo">
+                        <field name="plazo_dias" placeholder="0 = sin plazo definido"/>
+                        <field name="plazo_desde" invisible="plazo_dias &lt;= 0"/>
+                        <field name="plazo_modo" invisible="plazo_dias &lt;= 0"/>
+                    </group>
+                    <group string="Envío">
+                        <field name="reembolsar_envio"/>
+                    </group>
+                    <group string="Lo que debe leer quien atiende">
+                        <field name="texto" nolabel="1" colspan="2"
+                               placeholder="Ejemplo: el producto debe venir en su empaque. (Escríbelo tú: aquí no hay nada inventado.)"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_motivo_list" model="ir.ui.view">
+        <field name="name">dcasa.devolucion.motivo.list</field>
+        <field name="model">dcasa.devolucion.motivo</field>
+        <field name="arch" type="xml">
+            <list string="Motivos de devolución" editable="bottom" default_order="sequence, id">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="vuelve_a_la_bodega"/>
+                <field name="pide_detalle"/>
+                <field name="es_propuesta" widget="boolean" string="Propuesta"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_motivos" model="ir.actions.act_window">
+        <field name="name">Motivos de devolución</field>
+        <field name="res_model">dcasa.devolucion.motivo</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Todavía no hay motivos</p>
+            <p>Los motivos salen en «Devolver o cambiar». Crea los que la tienda use.</p></field>
+    </record>
+
+    <!-- Un solo registro por empresa: la acción abre el de la empresa de hoy (lo crea vacío si no existe). -->
+    <record id="action_politica" model="ir.actions.server">
+        <field name="name">Reglas de devoluciones y cambios</field>
+        <field name="model_id" ref="model_dcasa_devolucion_politica"/>
+        <field name="state">code</field>
+        <field name="code">
+hoja = env['dcasa.devolucion.politica']._de_la_empresa()
+action = {
+    'type': 'ir.actions.act_window', 'name': 'Reglas de devoluciones y cambios', 'res_model': 'dcasa.devolucion.politica',
+    'res_id': hoja.id, 'view_mode': 'form', 'views': [[False, 'form']], 'target': 'current'}
+        </field>
+    </record>
+
+    <menuitem id="menu_politica" name="Reglas de devoluciones y cambios" parent="sale.menu_sale_config"
+              action="action_politica" sequence="60" groups="dcasa_base.group_gerencia,base.group_system"/>
+    <menuitem id="menu_motivos" name="Motivos de devolución" parent="sale.menu_sale_config"
+              action="action_motivos" sequence="61" groups="dcasa_base.group_gerencia,base.group_system"/>
+</odoo>

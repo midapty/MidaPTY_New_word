@@ -197,7 +197,7 @@ return true;
 
 # Los colores de verdad que el navegador pinta (día y noche): el hueso o el azul medianoche de fondo, las tarjetas
 # blancas (o un tono más claras que el fondo) de borde fino y 16 px, el azul de marca solo en el botón primario, el rojo
-# sobrio en «Desactivar», Anton en el título y los números con cifras alineadas.
+# sobrio en «Desactivar», Poppins en el título y los números con cifras alineadas.
 MARCA = """
 (async () => {
 """ + AYUDAS + """
@@ -216,12 +216,12 @@ igual("la tarjeta", tarjeta, "borderTopWidth", "1px");
 const ayuda = document.querySelector(".o_dcasa_agentes_ayuda");
 igual("la tarjeta de instrucciones", ayuda, "backgroundColor", __SUPERFICIE__);
 igual("la tarjeta de instrucciones", ayuda, "borderTopLeftRadius", "16px");
-if (!estilo(document.querySelector(".o_ag_cabeza h1"), "fontFamily").includes("Anton")) {
-    falla("el título va en Anton");
+if (!estilo(document.querySelector(".o_ag_cabeza h1"), "fontFamily").includes("Poppins")) {
+    falla("el título va en Poppins");
 }
 const crear = botonDe(document, "Crear agente");
 igual("«Crear agente»", crear, "backgroundColor", __RELLENO__);
-igual("«Crear agente»", crear, "color", "rgb(255, 255, 255)");
+igual("«Crear agente»", crear, "color", __EN_RELLENO__);
 const desactivar = [...document.querySelectorAll(".o_dcasa_agentes_kanban button")]
     .find((b) => b.textContent.trim() === "Desactivar");
 igual("«Desactivar»", desactivar, "color", __MAL__);
@@ -230,7 +230,7 @@ const secundario = [...document.querySelectorAll(".o_dcasa_agentes_kanban button
 igual("«Quitar llave»", secundario, "backgroundColor", __SUPERFICIE__);
 const cifra = document.querySelector(".o_ag_cifra");
 if (!estilo(cifra, "fontVariantNumeric").includes("tabular-nums")) { falla("los números van con cifras alineadas"); }
-if (!estilo(cifra, "fontFamily").includes("Anton")) { falla("los números van en Anton"); }
+if (!estilo(cifra, "fontFamily").includes("Poppins")) { falla("los números van en Poppins"); }
 const franja = document.querySelector(".o_dcasa_estado_ok");
 igual("la franja de «trabajando»", franja, "borderTopWidth", "1px");
 // Nada de sombras en esta pantalla.
@@ -257,10 +257,10 @@ return true;
 """
 
 COLORES = {
-    'dia': {'FONDO': 'rgb(246, 245, 242)', 'SUPERFICIE': 'rgb(255, 255, 255)', 'RELLENO': 'rgb(19, 64, 177)',
-            'MAL': 'rgb(166, 27, 27)'},
-    'noche': {'FONDO': 'rgb(19, 26, 42)', 'SUPERFICIE': 'rgb(27, 35, 54)', 'RELLENO': 'rgb(58, 99, 207)',
-              'MAL': 'rgb(255, 157, 150)'},
+    'dia': {'FONDO': 'rgb(246, 245, 242)', 'SUPERFICIE': 'rgb(255, 255, 255)', 'RELLENO': 'rgb(15, 30, 61)',
+            'EN_RELLENO': 'rgb(255, 255, 255)', 'MAL': 'rgb(166, 27, 27)'},
+    'noche': {'FONDO': 'rgb(19, 26, 42)', 'SUPERFICIE': 'rgb(27, 35, 54)', 'RELLENO': 'rgb(201, 162, 39)',
+              'EN_RELLENO': 'rgb(15, 30, 61)', 'MAL': 'rgb(255, 157, 150)'},
 }
 
 

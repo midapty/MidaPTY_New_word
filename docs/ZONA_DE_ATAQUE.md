@@ -278,7 +278,8 @@ versión de noche y entrada en la Guía. Para trabajar rápido, en computadora y
 * **Tarjeta por lead:** por qué cayó aquí, desde cuándo pasó la ventana, **si se puede escribir por el QR y por qué no**,
   temperatura, cotización o apartado, última interacción y próximo paso.
 * **Descartar de un toque** con motivo rápido (no le interesa · compró en otro lado · número equivocado · duplicado), sin
-  pregunta, como en Sofía.
+  pregunta, como en Sofía. Desde el 2026-12-12 el botón también está **en cada tarjeta de la lista** y anula las
+  cotizaciones abiertas sin pagar del cliente (ver «Descartar anula las cotizaciones abiertas»).
 * **Conversaciones abiertas a la vez** (pestañas, hasta 6), con el hilo y la caja; «Tomar» / «Devolver al agente».
 * **Envío masivo:** elegir leads, plantilla con sus datos, **vista previa de cada uno**, y la pantalla dice cuántos
   salen hoy y **cuándo sale el resto** (los frenos de abajo).
@@ -330,7 +331,7 @@ devuelve enmascarado; **comprobantes, cédulas y cualquier adjunto sensible nunc
 | `comprobantes_pendientes()` | lectura | Cliente, pedido, monto esperado, fecha. **Sin imagen.** |
 | `atender(lead o conversacion_id)` | construcción | Toma el turno del caso (candado) y deja a Juan callado. |
 | `pasar_a_persona(conversacion_id, a_quien, nota)` | construcción | `a_quien` = persona de la Zona o Gerencia; «Espera a una persona». |
-| `descartar_lead(lead, motivo, nota)` | construcción | Motivos rápidos; cierra el caso en el libro. **Sin permiso** si el motivo es `no_le_interesa` o `compro_en_otro_lado`, hay una `nota` con lo que dijo el cliente y el agente lleva menos de 10 descartes en la última hora (decisión de la dueña, 2026-12-10: «no puedo limpiar la cola sola»). Cualquier otro motivo, sin nota o pasado el tope, queda «por confirmar». `registrar_resultado(perdida)` sigue pidiendo permiso (no tiene nota). Las constantes viven en `reglas.py` (`MOTIVOS_CLAROS_PARA_DESCARTAR`, `MAX_DESCARTES_SOLOS_POR_HORA`) y el gancho es `brian.politica.sin_permiso_aunque_haya_leido`. |
+| `descartar_lead(lead, motivo, nota)` | construcción | Motivos rápidos; cierra el caso en el libro y **anula sus cotizaciones abiertas sin pagar** (las de la Zona y las de Juan; desde el 2026-12-12). **Sin permiso** si el motivo es `no_le_interesa` o `compro_en_otro_lado`, hay una `nota` con lo que dijo el cliente y el agente lleva menos de 10 descartes en la última hora (decisión de la dueña, 2026-12-10: «no puedo limpiar la cola sola»). Cualquier otro motivo, sin nota o pasado el tope, queda «por confirmar». `registrar_resultado(perdida)` sigue pidiendo permiso (no tiene nota). Las constantes viven en `reglas.py` (`MOTIVOS_CLAROS_PARA_DESCARTAR`, `MAX_DESCARTES_SOLOS_POR_HORA`) y el gancho es `brian.politica.sin_permiso_aunque_haya_leido`. |
 | `responder_conversacion(conversacion_id, texto)` | construcción | **Solo QR y solo su cola.** Pasa por los frenos de abajo y por la guardia de Juan; sale directo, sin «por confirmar». |
 | `envio_masivo(leads, plantilla)` | construcción | El mismo camino y los mismos frenos que la pantalla. Primer mensaje por `_dcasa_iniciar_en_qr`. |
 | `crear_tarea_de_llamada(cliente, cuando, guion)` | construcción | Actividad de llamada para la persona (o quien se indique). |
@@ -844,11 +845,60 @@ cola, en la ficha y en las herramientas MCP, sin abrir el chat. **Solo informa: 
   conjunto de casos con plantilla posible (una sola búsqueda de mensajes, y solo con el ajuste encendido); lo demás sale de los
   dos chats que `_estado_de_contacto` ya leyó. `tests/test_ventana.py::TestLaVentanaNoSumaConsultasPorFila` mide que lo que la
   etiqueta suma a la cola no crece con los casos (apagada y con las plantillas encendidas).
-* **Filtro «Ventana abierta / cerrada»: no se hizo (propuesta).** `FILTROS_DE_LA_COLA` lo comparten la cola, la ráfaga y el
-  enum de `cola_de_ataque` (catálogo de Brian) y una prueba de Chromium cuenta los once botones; sumarlo toca todo eso. Si el
-  dueño lo quiere, es un filtro más en `reglas.py`, `caso_api.py` y `formato.js`.
+* **Filtro «Ventana abierta / cerrada»: hecho el 2026-12-12** (ver «Filtro de la ventana de 24 horas»).
 * **Al desplegar:** nada de base de datos (ningún campo nuevo): basta actualizar el código y `-u dcasa_zona_ataque,dcasa_guia`
   (la entrada nueva de la Guía). **Volver atrás:** `git revert` del commit; no queda ningún dato que deshacer.
+
+## Filtro de la ventana y «descartar anula las cotizaciones» (2026-12-12, ronda 2)
+
+Decisiones del dueño de la referencia del 12 dic. (Las cifras de fábrica nuevas que esa ronda cambió no se pasaron: ver docs/ESPEJO_13_DIC.md.)
+
+### Filtro de la ventana de 24 horas: abierta / cerrada
+
+* **Qué es.** Un campo calculado y buscable, `dcasa.za.caso.ventana_estado` (`models/ventana_filtro.py`): `abierta` ·
+  `cerrada` · `sin_chat_oficial`, con la misma cuenta que la etiqueta de cada fila (`ventana_24h`: menos de 24 horas de lo
+  último que escribió el cliente por el WhatsApp oficial = abierta; a las 24 en punto ya está cerrada). **Cerrada** = tiene
+  chat por un canal con ventana y ya pasaron las 24 horas (o el cliente nunca le escribió ahí). Un cliente **sin chat oficial**
+  (el que consiguió la Zona por su cuenta) no sale en ninguno de los dos: la etiqueta de su fila tampoco pinta nada.
+* **Dónde.** (1) Lista de casos de Odoo (CRM › Configuración › Zona de Ataque › Casos (lista)): los filtros «Ventana de 24 h
+  abierta» y «Ventana de 24 h cerrada» de la vista de búsqueda (juntos suman) y una columna. (2) La pantalla de la Zona: dos
+  fichas más en los filtros de la cola, «Ventana abierta» y «Ventana cerrada», con su conteo. (3) El MCP: `cola_de_ataque`
+  acepta `filtro=ventana_abierta` y `filtro=ventana_cerrada`.
+* **Sin consultas por fila y sin tocar el orden.** En la base se resuelve con una sola consulta sobre el chat oficial; en la
+  cola se calcula sobre el chat oficial que ya se leyó para toda la página. El orden de la cola (puntuación, «acaba de
+  contestar», «ya escrito») no se tocó: filtrar es quedarse con los de ese estado en el mismo orden. Pruebas:
+  `test_ventana_filtro.py`.
+
+### Descartar anula las cotizaciones abiertas
+
+* **Qué pasa.** Al descartar a un cliente (el botón de la pantalla, `descartar_lead` y `registrar_resultado` en «perdida» del
+  MCP: todos pasan por `za_descartar`) se **anulan** (`_action_cancel`, estado «cancelado», nunca se borran) las
+  cotizaciones del cliente que armó la **Zona** o **Juan** (origen «Zona de Ataque» o «Chatbot»), ligadas al caso, a su ficha (o
+  la de su empresa o sus chats) o a su oportunidad, en **borrador o enviadas** (`models/descarte_cotizaciones.py`). Se hace
+  ANTES de cerrar el caso, para que lo que el caso calcula al cerrarse ya no las cuente.
+* **Qué NO se toca:** cotizaciones de otros clientes; las de una vendedora de tienda (aunque estén ligadas al caso porque la
+  Zona la mandó o la cobró); la compra de la tienda en línea; un pedido confirmado o pagado; una factura (ni de anticipo); y
+  cualquier cotización que **ya se esté cobrando**: pago en curso, factura que no esté cancelada, apartado, comprobante por
+  validar en Caja (`_za_cobro_encima`, el mismo chequeo de «rehacer a los precios de hoy») o bloqueada. Esas se dicen en la
+  respuesta (`cotizaciones_sin_anular` con el número y el porqué) y el cliente se descarta igual.
+* **Cómo queda escrito.** Cada cotización lleva una nota (quién descartó y el motivo, y que se reabre con «Establecer como
+  cotización»); el libro del caso lleva un asiento «Al descartarlo (motivo: …) anuló N cotización(es)…» con los números y
+  quién (pantalla o MCP). La respuesta de `za_descartar` suma `cotizaciones_anuladas` y `cotizaciones_sin_anular`; el mensaje de
+  `descartar_lead` también las dice.
+* **Un problema nunca impide descartar:** cada cotización va en su savepoint; si una falla se dice y se registra, y el caso se
+  cierra igual. Si lo que falla es la búsqueda de sus cotizaciones, tampoco.
+* **Qué baja:** «Cotizaciones del chatbot, la web y la Zona» del Inicio, «Cotizaciones que vencen» de Brian y de Juan, el
+  valor cotizado del caso y los conteos de la cola. «Resultados» no necesitó cambio: «recuperado» cuenta dinero cobrado, no
+  cotizaciones abiertas. Ojo, **la tasa de cotizaciones pagadas de «Antes vs. con la Zona»** (`_res_tienda`) cuenta TODAS las
+  cotizaciones creadas en el periodo, también las canceladas: no se cambió porque movería la comparación con «antes de la Zona».
+* **Lo que NO anula (a propósito):** los otros cierres del caso (Sofía que lo pierde, una baja «No contactar», la oportunidad
+  que se pierde en el CRM) no pasan por el botón de descartar y no anulan cotizaciones. Si el dueño lo quiere, es una línea
+  más en `dcasa.za.caso._terminar`.
+* **El botón.** En la pantalla de la Zona ya estaba «Descartar» en la ficha (en el celular dentro de «Más»); ahora cada
+  tarjeta de la lista trae su botón «Descartar», que abre la ficha con los motivos desplegados (un toque en el motivo y
+  queda). Pruebas: `test_descarte_cotizaciones.py` y las de la pantalla.
+* **Volver atrás:** una cotización anulada por error se reabre con «Establecer como cotización» desde su ficha; quitar la
+  llamada a `_za_anular_cotizaciones` en `za_descartar` devuelve el descarte de antes.
 
 ## Riesgos
 

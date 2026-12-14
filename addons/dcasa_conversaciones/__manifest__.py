@@ -30,7 +30,7 @@ Messenger e Instagram con el nombre público del negocio. El motor de IA vive en
 
 Contrato completo: docs/JUAN.md. Guía para la dueña: docs/JUAN_ODOO.md.
 """,
-    'version': '19.0.1.8.1',
+    'version': '19.0.1.9.0',
     'category': 'Sales/CRM',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
@@ -44,6 +44,7 @@ Contrato completo: docs/JUAN.md. Guía para la dueña: docs/JUAN_ODOO.md.
         'data/ir_cron_data.xml',
         'data/ir_cron_qr_caida.xml',
         'data/ir_cron_panel.xml',
+        'data/ir_cron_grupos.xml',
         'data/crm_data.xml',
         'data/conocimiento_data.xml',
         'data/etiquetas_data.xml',
@@ -60,6 +61,7 @@ Contrato completo: docs/JUAN.md. Guía para la dueña: docs/JUAN_ODOO.md.
         'views/plantilla_meta_views.xml',
         'views/panel_views.xml',
         'views/crm_lead_views.xml',
+        'views/contactos_grupos_views.xml',
     ],
     'assets': {
         'web.assets_backend': [

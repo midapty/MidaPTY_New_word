@@ -212,9 +212,9 @@ await llevarA("resumen", RUTAS["resumen"]);
 // Dentro de la misma pantalla, la cinta se queda.
 await espera(800);
 if (!cinta()) { falla("la cinta sigue mientras estás en la pantalla de la tarea"); }
-// Otra pantalla distinta (Conversaciones, por la barra lateral): la cinta se va sola.
-const otra = [...document.querySelectorAll(".o_dcasa_barra a")].find((a) => a.textContent.trim() === "Conversaciones");
-if (!otra) { falla("la barra lateral no tiene Conversaciones"); }
+// Otra pantalla distinta (Pedidos, por la barra lateral): la cinta se va sola.
+const otra = [...document.querySelectorAll(".o_dcasa_barra a")].find((a) => a.textContent.trim() === "Pedidos");
+if (!otra) { falla("la barra lateral no tiene Pedidos"); }
 otra.click();
 await esperar(() => location.pathname !== RUTAS["resumen"], "que cambie la pantalla");
 await esperar(() => !cinta(), "que la cinta se vaya al salir de las pantallas de la tarea");

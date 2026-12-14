@@ -29,7 +29,8 @@ class TestWebPagoPendienteEnElInicio(TransactionCase):
         return orden
 
     def pagar(self, orden):
-        proveedor = self.env['payment.provider'].search([('code', '=', 'custom')], limit=1)
+        proveedor = self.env['payment.provider'].search(
+            [('code', '=', 'custom'), ('dcasa_contra_entrega', '=', False)], limit=1)
         tx = self.env['payment.transaction'].create({
             'provider_id': proveedor.id, 'payment_method_id': proveedor.payment_method_ids[:1].id,
             'amount': orden.amount_total, 'currency_id': orden.currency_id.id, 'partner_id': self.cliente.id,

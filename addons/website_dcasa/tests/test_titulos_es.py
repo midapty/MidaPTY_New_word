@@ -37,7 +37,9 @@ class TestTitulosEnEspanol(HttpCase):
 
     def test_tienda_og_title(self):
         html = self.url_open('/shop').text
-        self.assertTrue(og_titulo(html).startswith('Productos |'), og_titulo(html))
+        # Ahora el título social es el mismo de la pestaña («Catálogo | <sitio>»), no el nombre interno de la vista.
+        self.assertTrue(og_titulo(html).startswith('Catálogo |'), og_titulo(html))
+        self.assertEqual(og_titulo(html), titulo(html))
         self.assertNotIn('Products', og_titulo(html))
 
     def test_pagina_de_error_500_en_espanol(self):

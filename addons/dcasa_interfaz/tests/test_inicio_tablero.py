@@ -20,6 +20,13 @@ FUENTES = Path(__file__).resolve().parents[1] / 'static' / 'src'
 
 COMUN_JS = ESPERAR_JS + r"""
     const CLAVE = 'dcasa.inicio.atajos';
+    // Un teléfono tiene barras de desplazamiento que flotan y no quitan ancho; el Chrome de la prueba trae las de
+    // escritorio (15 px) y «Conversaciones» no cabía a 360 px. Se esconden en las pantallas de teléfono.
+    if (window.innerWidth < 768) {
+        const sinBarras = document.createElement('style');
+        sinBarras.textContent = '* { scrollbar-width: none; } *::-webkit-scrollbar { display: none; }';
+        document.head.appendChild(sinBarras);
+    }
     const raiz = () => document.querySelector('.o_dcasa_tablero:not([data-vieja])');
     const en = (selector) => raiz().querySelector(selector);
     const todos = (selector) => [...raiz().querySelectorAll(selector)];
@@ -33,6 +40,9 @@ COMUN_JS = ESPERAR_JS + r"""
             && raiz().contains(a.effect.target) && a.playState === 'running'
             && a.effect.getComputedTiming().endTime < 5000);
         await esperar(() => !enMarcha().length, 'el movimiento del Inicio terminado');
+        // Con la letra de la marca ya cargada: sin ella, «Conversaciones» mide más y parece partirse por la mitad.
+        await document.fonts.ready;
+        await pausa(150);
     };
     // Sale del Inicio y lo abre otra vez: una pantalla nueva, como al volver a entrar.
     const reabrir = async () => {
@@ -87,8 +97,9 @@ COMUN_JS = ESPERAR_JS + r"""
             }
             if (boton.scrollWidth > boton.clientWidth + 1) { throw new Error(`${que}: «${nombre}» sale cortado`); }
             // Todos del mismo color (pedido del jefe, 2026-10-16): el botón principal de Tommalo, naranja con letra
-            // navy; «¿Qué necesito hacer?» va de contorno.
-            if (!boton.classList.contains('o_dcasa_inicio_guia')) {
+            // navy; la Guía y, con «Nueva venta» como principal (dcasa_venta_guiada), «Nueva cotización» van de
+            // contorno.
+            if (!boton.classList.contains('o_dcasa_inicio_guia') && !boton.classList.contains('btn-outline-primary')) {
                 igual(getComputedStyle(boton).backgroundColor, 'rgb(201, 162, 39)', `${que}: «${nombre}», naranja`);
                 igual(getComputedStyle(boton).color, 'rgb(15, 30, 61)', `${que}: «${nombre}», con letra navy`);
             }
@@ -413,7 +424,7 @@ class TestInicioTableroEnElNavegador(VentasMixin, HttpCase):
             if (parseFloat(getComputedStyle(en('.o_dcasa_grafico_relleno')).borderTopLeftRadius) < 4) {
                 throw new Error('las barras van redondeadas');
             }
-            const marcas = todos('.o_dcasa_grafico_eje span').map((m) => m.textContent.trim());
+            const marcas = todos('.o_dcasa_grafico_eje span').map((m) => m.textContent.replace(/\u00a0/g, '').trim());
             if (marcas.length !== 3 || marcas[0] !== '$0') { throw new Error('la escala de la semana: ' + marcas); }
             const productos = todos('.o_dcasa_top li');
             if (!productos.length) { throw new Error('se esperaba lo más vendido'); }
@@ -511,7 +522,8 @@ class TestInicioTableroEnElNavegador(VentasMixin, HttpCase):
             if (!vistos.get(ventas) || !vistos.get(ventas).pintados.length) {
                 throw new Error('la venta de hoy tenía que subir');
             }
-            if (!/^\$[\d,]+\.\d{2}$/.test(ventas.textContent.trim()) || ventas.textContent.trim() === '$0.00') {
+            const textoVentas = ventas.textContent.trim();
+            if (!/^\$\s?[\d,]+\.\d{2}$/.test(textoVentas) || /^\$\s?0\.00$/.test(textoVentas)) {
                 throw new Error('la venta de hoy: ' + ventas.textContent);
             }
             igual(Number(ventas.dataset.valor) > 0, true, 'el valor de la venta de hoy');
@@ -558,7 +570,8 @@ class TestInicioTableroEnElNavegador(VentasMixin, HttpCase):
             igual(getComputedStyle(raiz()).overflowY, 'auto', 'el Inicio baja con scroll');
             // La cifra de lo que vendió hoy: el texto es el valor final (un monto), no un número a medias.
             const vendido = en('.o_dcasa_cifra_ventas_hoy .o_dcasa_cifra_valor');
-            if (!/^\$[\d,]+\.\d{2}$/.test(vendido.textContent.trim()) || vendido.textContent.trim() === '$0.00') {
+            const textoVendido = vendido.textContent.trim();
+            if (!/^\$\s?[\d,]+\.\d{2}$/.test(textoVendido) || /^\$\s?0\.00$/.test(textoVendido)) {
                 throw new Error('lo vendido hoy: ' + vendido.textContent);
             }
             if (!celular) { return console.log('test successful'); }

@@ -30,9 +30,14 @@ class TestMisionResena(ResenasComun, TransactionCase):
         # Lucía ya es socia (con PIN), pero entró antes de las misiones: aquí solo cuenta la reseña.
         self.lucia._dcasa_asegurar_ficha()
         self.lucia._dcasa_guardar_pin('482915')
-        # La mesa se termina de pagar: así tiene dos productos de los que opinar.
+        # La lámpara se termina de pagar: así tiene dos productos de los que opinar.
         self.pagar(self.a_medias, self.a_medias.amount_residual)
-        self.puntos = R.cargar_reglas()['misiones']['resena']['puntos']
+        # En puntos.json esta misión está en null (apagada: falta que la dueña decida los puntos): aquí se enciende
+        # con una cifra de prueba para comprobar CUÁNDO se paga, no cuánto.
+        reglas = R.cargar_reglas()
+        reglas['misiones']['resena']['puntos'] = 50
+        self.startPatcher(patch('odoo.addons.dcasa_socios.models.reglas.cargar_reglas', return_value=reglas))
+        self.puntos = 50
 
     def de_resena(self, partner=None):
         return self.env['dcasa.movimiento'].search([('partner_id', '=', (partner or self.lucia).id),
@@ -48,7 +53,7 @@ class TestMisionResena(ResenasComun, TransactionCase):
 
     def test_una_sola_vez_aunque_publique_varias(self):
         primera = self.opinar()
-        segunda = self.opinar(producto=self.mesa, estrellas=4)
+        segunda = self.opinar(producto=self.lampara, estrellas=4)
         primera.with_user(self.gerente).action_aprobar()
         segunda.with_user(self.gerente).action_aprobar()
         primera.with_user(self.gerente).action_rechazar()

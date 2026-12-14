@@ -41,6 +41,7 @@ ya estaba registrado. Lo que se registra tarde no tiene hora de ese día: cuenta
 from collections import defaultdict
 
 from odoo import SUPERUSER_ID, api, fields, models
+from odoo.addons.dcasa_invoice.models.lineas import productos_de_flete
 from odoo.addons.dcasa_invoice.models.ventas_sin_envio import es_linea_de_envio
 from odoo.exceptions import AccessError, UserError
 
@@ -561,12 +562,13 @@ class DcasaTableroBases(models.AbstractModel):
         # un corte ``[:1]`` que, sin esto, leería una por una: 805 consultas con 400 facturas).
         lineas.sale_line_ids.fetch(['dcasa_costo_unitario', 'product_uom_id'])
         lineas.product_id.fetch(['type', 'uom_id', 'standard_price'])
+        fletes = productos_de_flete(lineas.product_id)     # de una vez: no dos consultas por línea
         resultado = {}
         for linea in lineas:
             ganancia = resultado.setdefault(linea.move_id.id, {'neta': 0.0, 'utilidad': 0.0, 'sin_costo': False})
             if linea.is_downpayment:
                 continue
-            if es_linea_de_envio(linea):
+            if es_linea_de_envio(linea, fletes):
                 continue       # el envío (y su promoción, que va en negativo) no es ganancia: se le debe al chofer
             signo = -1 if linea.move_id.move_type == 'out_refund' else 1
             venta = -linea.balance                 # con su signo: en una nota de crédito, negativa

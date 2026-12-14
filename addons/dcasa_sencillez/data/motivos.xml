@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- PROPUESTA: estos motivos los acepta, cambia o quita la dueña (Pedidos › Configuración › Motivos de devolución).
+         No son una política: solo sirven para que quede escrito por qué volvió el producto. -->
+    <data noupdate="1">
+        <record id="motivo_danado" model="dcasa.devolucion.motivo">
+            <field name="name">Llegó dañado o roto</field>
+            <field name="sequence">10</field>
+            <field name="vuelve_a_la_bodega" eval="False"/>
+            <field name="es_propuesta" eval="True"/>
+        </record>
+        <record id="motivo_distinto" model="dcasa.devolucion.motivo">
+            <field name="name">No era lo que pidió</field>
+            <field name="sequence">20</field>
+            <field name="es_propuesta" eval="True"/>
+        </record>
+        <record id="motivo_no_gusto" model="dcasa.devolucion.motivo">
+            <field name="name">No le gustó o no le sirvió</field>
+            <field name="sequence">30</field>
+            <field name="es_propuesta" eval="True"/>
+        </record>
+        <record id="motivo_error_tienda" model="dcasa.devolucion.motivo">
+            <field name="name">Nos equivocamos al armar el pedido</field>
+            <field name="sequence">40</field>
+            <field name="es_propuesta" eval="True"/>
+        </record>
+        <record id="motivo_otro" model="dcasa.devolucion.motivo">
+            <field name="name">Otro motivo</field>
+            <field name="sequence">90</field>
+            <field name="pide_detalle" eval="True"/>
+            <field name="es_propuesta" eval="True"/>
+        </record>
+    </data>
+</odoo>

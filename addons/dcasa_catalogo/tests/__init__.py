@@ -27,3 +27,4 @@ from . import test_combo_web_revision
 from . import test_combo_web_selector
 from . import test_combo_web_navegador
 from . import test_depuracion
+from . import test_disponibilidad_google

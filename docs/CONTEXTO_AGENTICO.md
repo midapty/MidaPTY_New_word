@@ -2614,3 +2614,9 @@ dos más sobre los arreglos. Lo que conviene llevarse:
   pruebas de Odoo; el despliegue a staging sigue solo.
 - **Antes de mover el dominio, revisar con el MCP del sistema de hoy** (`pagos_por_confirmar`) que no haya pagos a
   medias: los avisos de las pasarelas llegan a `tommalo.example`.
+- **En SQL, «hoy» del negocio no es `CURRENT_DATE`** (lección del espejo del 13 dic 2026, tomada de la tienda de referencia):
+  los usuarios tienen zona `America/Panama`, así que Odoo escribe las fechas de vencimiento con la fecha de Panamá
+  (`context_today`), pero `CURRENT_DATE` y `now()::date` son la fecha UTC del servidor. De 7 p. m. a medianoche de
+  Panamá, una factura del día contaba como vencida. Regla: usar `(CURRENT_TIMESTAMP AT TIME ZONE 'America/Panama')::date`
+  o pasar la fecha de Panamá como parámetro (`HOY_EN_PANAMA` en `dcasa_conversaciones/models/contacto_grupos.py`). Una
+  prueba que pasa de día y falla de noche es casi siempre UTC contra Panamá.

@@ -50,4 +50,8 @@
     <record id="base.menu_tests" model="ir.ui.menu">
         <field name="web_icon">dcasa_interfaz,static/src/img/iconos/pruebas.svg</field>
     </record>
+
+    <!-- Otra vez al final: los menús de arriba (p. ej. «Estadísticas», en views/estadisticas_views.xml) se vuelven a
+         cargar con su nombre de fábrica en cada actualización, después de panel_views.xml; aquí se les pone el del panel. -->
+    <function model="dcasa.tablero" name="_dcasa_configurar_panel"/>
 </odoo>

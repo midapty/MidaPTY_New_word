@@ -17,8 +17,11 @@ from odoo import api, fields, models
 from . import lineas
 
 
-def es_linea_de_envio(linea):
-    """¿Esta línea de factura de cliente es el cobro de un envío? (``linea`` es un ``account.move.line`` de producto)."""
+def es_linea_de_envio(linea, fletes=None):
+    """¿Esta línea de factura de cliente es el cobro de un envío? (``linea``: un ``account.move.line`` de producto).
+
+    ``fletes``: los productos de flete ya buscados de una vez (``lineas.productos_de_flete(líneas.product_id)``). Quien
+    revisa muchas líneas lo pasa: sin él, cada línea hace dos consultas más (el Inicio crecía con cada factura)."""
     if linea.display_type != 'product':
         return False
     for venta in linea.sale_line_ids:
@@ -28,6 +31,8 @@ def es_linea_de_envio(linea):
             return True
         if 'dcasa_envio_lugar_id' in venta._fields and venta.dcasa_envio_lugar_id:
             return True
+    if fletes is not None:
+        return bool(linea.product_id) and linea.product_id in fletes
     return bool(linea.product_id and lineas.productos_de_flete(linea.product_id))
 
 
@@ -63,8 +68,9 @@ class AccountMove(models.Model):
             if not move.is_sale_document(include_receipts=True):
                 move.dcasa_envio_signed = 0.0
                 continue
+            fletes = lineas.productos_de_flete(move.line_ids.product_id)
             move.dcasa_envio_signed = -sum(
-                linea.balance for linea in move.line_ids if es_linea_de_envio(linea))
+                linea.balance for linea in move.line_ids if es_linea_de_envio(linea, fletes))
 
     def _dcasa_neto_sin_envio_signed(self):
         """``{id: monto}``: «Total sin impuestos» de cada documento (``amount_untaxed_signed``) sin lo que cobró por el
@@ -96,9 +102,10 @@ class SaleOrder(models.Model):
     def _dcasa_envio_sin_itbms(self):
         """``{id: monto}``: lo que el pedido cobra por el envío, sin ITBMS (las líneas de entrega y de flete)."""
         resultado = {}
+        # Los productos de flete de TODOS los pedidos juntos: dos consultas en total, no dos por pedido.
+        fletes = lineas.productos_de_flete(self.order_line.product_id)
         for orden in self:
             suma = 0.0
-            fletes = lineas.productos_de_flete(orden.order_line.product_id) if orden.order_line else orden.order_line
             for linea in orden.order_line.filtered(lambda ln: not ln.display_type):
                 es_envio = ('is_delivery' in linea._fields and linea.is_delivery) \
                     or ('dcasa_promocion_envio_id' in linea._fields and linea.dcasa_promocion_envio_id) \

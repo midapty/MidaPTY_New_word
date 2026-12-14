@@ -137,7 +137,8 @@ class TestLineaTiempo(Ayudas, TransactionCase):
         orden.message_post(body='La cliente pidió envolver para regalo.', subtype_xmlid='mail.mt_note')
         orden.action_confirm()
         eventos = orden._dcasa_linea_tiempo()
-        notas = [e for e in eventos if e['titulo'] == 'Nota']
+        notas = [e for e in eventos if e['titulo'] == 'Nota'
+                 and not e['detalle'].startswith('Web: pago pendiente')]  # aviso propio de la tienda, no una nota del equipo
         self.assertEqual([e['detalle'] for e in notas], ['La cliente pidió envolver para regalo.'])
         self.assertFalse([e for e in eventos if 'creado' in e['detalle'].lower() and e['titulo'] == 'Nota'])
         self.assertEqual(len([e for e in eventos if e['titulo'].startswith('Pedido ')

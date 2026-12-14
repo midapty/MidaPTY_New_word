@@ -373,9 +373,11 @@ class TestMasDatosEnElNavegador(HttpCase):
             Storage.prototype.getItem = leer;
             sinErrores();
         """
-        # Topes del celular (390 px de ancho): antes del cambio las pestañas quedaban a 1251 px del tope y el primer
-        # producto a 1454 (con todos los módulos); ahora, a unos 900 y 1100.
-        cuerpo = cuerpo.replace('__TOPE_PESTANAS__', '960').replace('__TOPE_PRODUCTO__', '1170')
+        # Topes del celular (390 px de ancho): antes de «Más datos» las pestañas quedaban a 1251 px del tope y el primer
+        # producto a 1454 (con todos los módulos); con él, a unos 900 y 1100. Después llegaron las tarjetas de Pago,
+        # Factura y Entrega y el aviso «Qué sigue» (el pulido del panel), que ocupan unos 350 px más arriba: hoy quedan a
+        # unos 1250 y 1440. Que sigan por debajo de lo de antes de «Más datos» (el abierto mide 1644 y 1835).
+        cuerpo = cuerpo.replace('__TOPE_PESTANAS__', '1320').replace('__TOPE_PRODUCTO__', '1520')
         for tamano, login in self.en_cada_pantalla():
             with self.subTest(tamano=tamano, login=login):
                 self.probar(self.ruta(orden), cuerpo, login, tamano, {'id': orden.id, 'de_odoo': DE_ODOO})
