@@ -57,7 +57,7 @@ COMUN_JS = ESPERAR_JS + r"""
         const renglon = parseFloat(getComputedStyle(nombre).lineHeight);
         const renglones = Math.round(nombre.getBoundingClientRect().height / renglon);
         if (renglones > nombre.textContent.trim().split(/\s+/).length) {
-            throw new Error('el nombre «' + nombre.textContent + '» se parte por la mitad ');
+            throw new Error('el nombre «' + nombre.textContent + '» se parte por la mitad');
         }
     };
     const sinScrollDeCostado = (que) => {
