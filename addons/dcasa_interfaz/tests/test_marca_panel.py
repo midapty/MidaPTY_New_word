@@ -165,7 +165,7 @@ class TestColoresDeLaMarca(TransactionCase):
         # el blanco, las líneas y los bordes, la letra de apoyo, la superficie del modo oscuro, el verde de estados,
         # el ámbar de los avisos, rojo, verde, blanco y negro
         for color in ('#FFFFFF', '#E2E4E8', '#7B8394', '#3F4B64', '#576277', '#141821', '#0E1118',
-                      '#53735C', '#FFAC00', '#MP3545', '#28A745', '#FFFFFF', '#000000'):
+                      '#53735C', '#FFAC00', '#DC3545', '#28A745', '#FFFFFF', '#000000'):
             with self.subTest(color=color):
                 self.assertEqual(C.a_hexa(giro(C.a_rgb(color))), color)
                 self.assertEqual(C.a_hexa(giro_acento(C.a_rgb(color))), color)

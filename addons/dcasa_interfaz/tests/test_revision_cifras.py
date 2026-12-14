@@ -333,7 +333,8 @@ class TestRevisionTarjetaDeCobros(PantallasMixin, HttpCase):
             await esperar(() => !tarjetas()[0].classList.contains('o_cargando'), 'que termine de cargar', 60);
             await pausa(800);
             if (activo() !== 'Día' || !/^Hoy, /i.test(periodo())) { throw new Error('el último clic debía ganar (2): ' + activo() + ' / ' + periodo()); }
-            const total = tarjetas()[0].querySelector('.o_dcasa_cf_total .o_dcasa_cf_monto').textContent;
+            const total = tarjetas()[0].querySelector('.o_dcasa_cf_total .o_dcasa_cf_monto')
+                .textContent.replace(/\u00a0/g, '');
             if (total !== '$200.00') { throw new Error('hoy se cobraron 120 + 80: ' + total); }
             // Cambiar de día con un periodo largo elegido y volver: nada se queda cargando ni con error.
             botones()['Mes'].click();

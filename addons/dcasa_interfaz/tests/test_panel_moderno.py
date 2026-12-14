@@ -63,10 +63,13 @@ class TestPanelModerno(TransactionCase):
     def test_el_inicio_no_repite_los_avisos_de_por_hacer(self):
         """«711 productos sin costo» salía dos veces (en «Por hacer» y en una tira de avisos más abajo)."""
         xml = (Path(__file__).resolve().parents[1] / 'static/src/xml/inicio.xml').read_text(encoding='utf-8')
-        self.assertNotIn('class="o_dcasa_atencion"', xml)
+        # Desde el día 1 la tira de abajo solo muestra los avisos que NO están ya en «Por hacer» (``avisosAparte``).
+        self.assertIn('t-if="avisosAparte.length" class="o_dcasa_atencion"', xml)
+        self.assertIn('t-foreach="avisosAparte"', xml)
         self.assertNotIn('t-foreach="d.atencion"', xml)
         js = (Path(__file__).resolve().parents[1] / 'static/src/js/inicio.js').read_text(encoding='utf-8')
         self.assertIn('this.state.datos?.atencion', js, 'los avisos siguen saliendo, una sola vez, en «Por hacer»')
+        self.assertIn('!yaEnPorHacer.has(a.clave)', js, 'la tira de abajo no repite lo que ya está en «Por hacer»')
 
     def test_los_botones_inteligentes_no_se_montan_sobre_el_paginador(self):
         """Los botones de la ficha (Entrega 1, Facturas 1…) van en su propia fila, de una línea cada uno."""

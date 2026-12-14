@@ -87,8 +87,9 @@ COMUN_JS = ESPERAR_JS + r"""
             }
             if (boton.scrollWidth > boton.clientWidth + 1) { throw new Error(`${que}: «${nombre}» sale cortado`); }
             // Todos del mismo color (pedido del jefe, 2026-10-16): el botón principal de Tommalo, naranja con letra
-            // navy; «¿Qué necesito hacer?» va de contorno.
-            if (!boton.classList.contains('o_dcasa_inicio_guia')) {
+            // navy; la Guía y, con «Nueva venta» como principal (dcasa_venta_guiada), «Nueva cotización» van de
+            // contorno.
+            if (!boton.classList.contains('o_dcasa_inicio_guia') && !boton.classList.contains('btn-outline-primary')) {
                 igual(getComputedStyle(boton).backgroundColor, 'rgb(201, 162, 39)', `${que}: «${nombre}», naranja`);
                 igual(getComputedStyle(boton).color, 'rgb(15, 30, 61)', `${que}: «${nombre}», con letra navy`);
             }
@@ -511,7 +512,8 @@ class TestInicioTableroEnElNavegador(VentasMixin, HttpCase):
             if (!vistos.get(ventas) || !vistos.get(ventas).pintados.length) {
                 throw new Error('la venta de hoy tenía que subir');
             }
-            if (!/^\$[\d,]+\.\d{2}$/.test(ventas.textContent.trim()) || ventas.textContent.trim() === '$0.00') {
+            const textoVentas = ventas.textContent.trim();
+            if (!/^\$\s?[\d,]+\.\d{2}$/.test(textoVentas) || /^\$\s?0\.00$/.test(textoVentas)) {
                 throw new Error('la venta de hoy: ' + ventas.textContent);
             }
             igual(Number(ventas.dataset.valor) > 0, true, 'el valor de la venta de hoy');
@@ -558,7 +560,8 @@ class TestInicioTableroEnElNavegador(VentasMixin, HttpCase):
             igual(getComputedStyle(raiz()).overflowY, 'auto', 'el Inicio baja con scroll');
             // La cifra de lo que vendió hoy: el texto es el valor final (un monto), no un número a medias.
             const vendido = en('.o_dcasa_cifra_ventas_hoy .o_dcasa_cifra_valor');
-            if (!/^\$[\d,]+\.\d{2}$/.test(vendido.textContent.trim()) || vendido.textContent.trim() === '$0.00') {
+            const textoVendido = vendido.textContent.trim();
+            if (!/^\$\s?[\d,]+\.\d{2}$/.test(textoVendido) || /^\$\s?0\.00$/.test(textoVendido)) {
                 throw new Error('lo vendido hoy: ' + vendido.textContent);
             }
             if (!celular) { return console.log('test successful'); }

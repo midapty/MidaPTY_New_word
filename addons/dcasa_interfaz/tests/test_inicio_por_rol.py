@@ -541,8 +541,13 @@ ESPERAR_JS = """
         throw new Error('No apareció: ' + que);
     };
     const textos = (selector) => [...document.querySelectorAll(selector)]
-        .map((e) => e.textContent.trim().replace(/\\s+/g, ' '));
+        .map((e) => e.textContent.trim().replace(/\\u00a0/g, '').replace(/\\s+/g, ' '));
+    // El dinero sale con el formato de la tienda («$ 500.00» con espacio fijo, como en las listas): la prueba lo
+    // compara sin ese espacio.
+    const sinEspacioFijo = (x) => (typeof x === 'string' ? x.replace(/\\u00a0/g, '')
+        : Array.isArray(x) ? x.map(sinEspacioFijo) : x);
     const igual = (visto, esperado, que) => {
+        visto = sinEspacioFijo(visto);
         if (JSON.stringify(visto) !== JSON.stringify(esperado)) {
             throw new Error(`${que}: se vio ${JSON.stringify(visto)} y se esperaba ${JSON.stringify(esperado)}`);
         }
@@ -582,7 +587,8 @@ class TestInicioEnElNavegador(VentasMixin, HttpCase):
                 if (botones.includes(fuera)) { throw new Error('la vendedora no debe ver el botón ' + fuera); }
             }
             // El botón principal (azul) es el de cotizar.
-            const principal = document.querySelector('.o_dcasa_inicio_accesos .btn-primary');
+            const principal = document.querySelector(
+                '.o_dcasa_inicio_accesos .btn-primary:not(.o_dcasa_inicio_quiero)');
             // Con dcasa_venta_guiada instalado el principal es «Nueva venta» y «Nueva cotización» queda al lado.
             if (!principal || !(principal.textContent.includes('Nueva cotización') || principal.textContent.includes('Nueva venta'))) {
                 throw new Error('el botón principal de la vendedora debe ser «Nueva cotización» o «Nueva venta»');

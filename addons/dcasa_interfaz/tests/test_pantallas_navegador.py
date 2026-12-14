@@ -81,7 +81,8 @@ class TestPorDiaEnElNavegador(PantallasMixin, HttpCase):
             }
             const filas = [...document.querySelectorAll('.o_dcasa_pd_documento')]
                 .filter((f) => f.offsetParent !== null);
-            const textosFilas = filas.map((f) => f.textContent);
+            // Sin el espacio fijo del «$ 500.00».
+            const textosFilas = filas.map((f) => f.textContent.replace(/\u00a0/g, ''));
             if (!textosFilas.some((t) => t.includes(__FACTURA__) && t.includes('$500.00'))) {
                 throw new Error('la factura del día: ' + textosFilas.join(' | '));
             }
@@ -282,7 +283,8 @@ class TestCobrosYValorEnElNavegador(PantallasMixin, HttpCase):
             igual(total().textContent, ESPERADO.dia.total, 'el total de hoy');
             const ficha = (forma) => [...tarjeta().querySelectorAll('.o_dcasa_cf_ficha:not(.o_dcasa_cf_total)')]
                 .find((f) => f.querySelector('.o_dcasa_cf_forma').textContent.trim() === forma);
-            if (!ficha('Yappy navegador') || !ficha('Yappy navegador').textContent.includes('$500.00')
+            const textoYappy = () => (ficha('Yappy navegador')?.textContent || '').replace(/\u00a0/g, '');
+            if (!ficha('Yappy navegador') || !textoYappy().includes('$500.00')
                 || !ficha('Yappy navegador').textContent.includes('1 cobro')) {
                 falla('Yappy hoy: ' + tarjeta().textContent);
             }
@@ -524,7 +526,8 @@ class TestCobrosYValorEnElNavegador(PantallasMixin, HttpCase):
             }
             const mesa = [...document.querySelectorAll('.o_dcasa_vi_producto')]
                 .find((f) => f.textContent.includes('MESA NAVEGADOR POR DÍA'));
-            if (!mesa.textContent.includes('$600,000.00') || !mesa.textContent.includes('$1,250,000.00')) {
+            const textoMesa = mesa.textContent.replace(/\u00a0/g, '');
+            if (!textoMesa.includes('$600,000.00') || !textoMesa.includes('$1,250,000.00')) {
                 throw new Error('5000 × 120 al costo y 5000 × 250 a precio de venta: ' + mesa.textContent);
             }
             if (!document.querySelector('.o_dcasa_vi_tipo')) { throw new Error('por tipo de producto'); }

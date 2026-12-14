@@ -34,6 +34,8 @@ class TestRevisionCalculo(FormaPagoCommon):
         """``account.journal.name`` es traducible: el texto guardado sale del ``display_name`` en el idioma de quien
         dispara el cálculo (un cron, un webhook, la actualización del módulo corren sin idioma). Un mismo diario
         no puede quedar escrito «Bank» en unas facturas y «Banco» en otras."""
+        # Los dos idiomas activos: en una tienda que solo tiene es_419, el texto de origen (en_US) no se distingue.
+        self.env['res.lang']._activate_lang('en_US')
         self.env['res.lang']._activate_lang('es_419')
         banco = self.env['account.journal'].create({'name': 'Bank revision', 'type': 'bank', 'code': 'BREV'})
         banco.with_context(lang='es_419').name = 'Banco revision'

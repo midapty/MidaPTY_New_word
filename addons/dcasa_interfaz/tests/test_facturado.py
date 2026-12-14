@@ -12,6 +12,7 @@ Fechas fijas de 2025 (nada depende del reloj real) y, para no mezclarse con otra
 filtro de vendedora o en días donde solo hay lo de la prueba.
 """
 from datetime import date, datetime, time, timedelta
+from unittest.mock import patch
 
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
@@ -362,7 +363,15 @@ class TestGananciaDeFacturas(FacturadoCommon):
         self.assertEqual((ganancia['valor'], ganancia['ventas_con_costo']), (0.0, 1))
 
     def test_el_aviso_de_productos_sin_costo_sigue(self):
-        avisos = {a['clave'] for a in self.tablero.with_user(self.gerencia).obtener_datos()['atencion']}
+        # Con dcasa_existencias instalado y la bodega vacía (el día 1), «sin costo» se cambia por UN solo aviso de
+        # «Aún sin inventario»: aquí se prueba el aviso de siempre, como en una tienda que ya tiene su inventario.
+        modelo = type(self.tablero)
+        if hasattr(modelo, '_dcasa_inventario_sin_empezar'):
+            with patch.object(modelo, '_dcasa_inventario_sin_empezar', return_value=False):
+                datos = self.tablero.with_user(self.gerencia).obtener_datos()
+        else:
+            datos = self.tablero.with_user(self.gerencia).obtener_datos()
+        avisos = {a['clave'] for a in datos['atencion']}
         self.assertIn('productos_sin_costo', avisos)
 
 
