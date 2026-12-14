@@ -403,7 +403,9 @@ class TestAtenderSocioHttp(HttpCase):
         with patch.dict(os.environ, {'DCASA_PIN_PEPPER': ''}):
             respuesta = self.pedir('acceso', partner_id=self.socia.id, canal='whatsapp')
         self.assertFalse(respuesta['ok'])
-        self.assertIn('DCASA_PIN_PEPPER', respuesta['error'])
+        self.assertIn('falta una configuración', respuesta['error'])
+        self.assertNotIn('PEPPER', respuesta['error'])
+        self.assertNotIn('DCASA', respuesta['error'].upper())
         self.socia.invalidate_recordset()
         self.assertFalse(self.socia.sudo().dcasa_acceso_huella)
 

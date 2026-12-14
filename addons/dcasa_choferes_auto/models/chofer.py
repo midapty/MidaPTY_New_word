@@ -409,8 +409,8 @@ class DcasaChoferAuto(models.Model):
         except R.FaltaConfigurar as error:
             raise UserError(
                 self.env._(
-                    'Todavía no se puede dar un PIN. %s Pídele a quien administra el sistema que la ponga.',
-                    str(error),
+                    'Todavía no se puede dar el PIN: falta una configuración del servidor. '
+                    'Avísale a quien administra el sistema.'
                 )
             ) from error
         self._rastro(self.env._('PIN temporal dado por %s: el chofer elige uno nuevo al entrar.', self.env.user.name))

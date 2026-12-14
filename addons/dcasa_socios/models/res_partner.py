@@ -452,7 +452,7 @@ class ResPartner(models.Model):
     def _dcasa_pimienta(self):
         pimienta = os.environ.get('DCASA_PIN_PEPPER')
         if not pimienta:
-            raise R.FaltaConfigurar('DCASA_PIN_PEPPER', 'Falta la pimienta del PIN (variable DCASA_PIN_PEPPER).')
+            raise R.FaltaConfigurar('DCASA_PIN_PEPPER', 'Falta una configuración del servidor para guardar PIN. Avísale a quien administra el sistema.')
         return pimienta
 
     def _dcasa_guardar_pin(self, pin, temporal=False):

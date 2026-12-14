@@ -17,7 +17,7 @@ import secrets
 from odoo import api, fields, models
 from odoo.addons.dcasa_socios.models import reglas as R
 from odoo.addons.dcasa_socios.models.res_partner import PIN_CRYPT
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -215,7 +215,11 @@ class DcasaChofer(models.Model):
             temporal = ''.join(secrets.choice('0123456789') for _ in range(R.LARGO_PIN))
             if not R.problema_del_pin(temporal, self.celular or ''):
                 break
-        self._guardar_pin(temporal, temporal=True)
+        try:
+            self._guardar_pin(temporal, temporal=True)
+        except R.FaltaConfigurar as error:
+            raise UserError(self.env._('Todavía no se puede dar el PIN: falta una configuración del servidor. '
+                                       'Avísale a quien administra el sistema.')) from error
         self._rastro(self.env._('PIN reiniciado por %s: el chofer elige uno nuevo al entrar.', self.env.user.name))
         return {
             'type': 'ir.actions.client', 'tag': 'display_notification',

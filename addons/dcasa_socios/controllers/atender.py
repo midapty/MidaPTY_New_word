@@ -30,8 +30,8 @@ class AtenderSocio(http.Controller):
         except UserError as error:
             return {'ok': False, 'error': error.args[0]}
         except R.FaltaConfigurar:
-            return {'ok': False, 'error': 'El programa todavía no está listo en este servidor: falta la pimienta del '
-                                          'PIN (DCASA_PIN_PEPPER). Avísale a quien administra el sistema.'}
+            return {'ok': False, 'error': 'El programa todavía no está listo en este servidor: falta una configuración. '
+                                          'Avísale a quien administra el sistema.'}
 
     @http.route('/dcasa/socios/atender/buscar', type='jsonrpc', auth='user', methods=['POST'])
     def buscar(self, celular=None, partner_id=None):

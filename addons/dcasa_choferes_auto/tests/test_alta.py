@@ -171,12 +171,17 @@ class TestAlta(AutoComun, HttpCase):
 
         alta = self.env['dcasa.chofer.alta'].with_user(self.ger).create({'name': 'Sin Clave', 'celular': '6000-8899'})
         faltan = R.FaltaConfigurar('DCASA_PIN_PEPPER', 'Falta la pimienta del PIN (variable DCASA_PIN_PEPPER).')
+        # La variable de verdad vacía: lo que ve la persona es el mensaje amable, no el de la excepción.
         with (
             patch.object(type(self.env['dcasa.chofer']), '_guardar_pin', side_effect=faltan),
             self.assertRaises(UserError) as error,
         ):
             alta.action_crear()
-        self.assertIn('DCASA_PIN_PEPPER', str(error.exception))
+        mensaje = str(error.exception)
+        self.assertIn('falta una configuración del servidor', mensaje)
+        self.assertIn('quien administra el sistema', mensaje)
+        self.assertNotIn('PEPPER', mensaje)
+        self.assertNotIn('DCASA', mensaje.upper())
         self.assertNotIn('Traceback', str(error.exception))
 
     def test_la_tarjeta_lleva_el_qr_aunque_la_pantalla_pida_los_binarios_por_tamano(self):
@@ -184,3 +189,13 @@ class TestAlta(AutoComun, HttpCase):
         chofer = self.env['dcasa.chofer'].with_user(self.ger).create({'name': 'Con QR', 'celular': '6000-8877'})
         tarjeta = chofer.with_context(bin_size=True).tarjeta
         self.assertIn('src="data:image/png;base64,iVBOR', str(tarjeta))
+
+    def test_sin_la_clave_del_pin_dar_un_pin_nuevo_tampoco_muestra_jerga(self):
+        import os
+        from unittest.mock import patch
+
+        chofer = self.env['dcasa.chofer'].with_user(self.ger).create({'name': 'Sin Clave 2', 'celular': '6000-8898'})
+        with patch.dict(os.environ, {'DCASA_PIN_PEPPER': ''}), self.assertRaises(UserError) as error:
+            chofer.action_reiniciar_pin()
+        self.assertNotIn('PEPPER', str(error.exception))
+        self.assertIn('quien administra el sistema', str(error.exception))
