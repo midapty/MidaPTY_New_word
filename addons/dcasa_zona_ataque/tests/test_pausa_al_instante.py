@@ -69,17 +69,17 @@ class TestLaPausaCortaAlInstante(FrenosCase):
         with freeze_time('2026-12-07 15:30:00'), self.peticion_real():
             self.Mensaje._cron_reintentar_envios()
         self.assertEqual(mensaje.estado_envio, 'fallido')
-        self.assertIn('pausada', mensaje.error_envio)
+        self.assertRegex(mensaje.error_envio, 'pausad[ao]')
         # 3) Lo nuevo se rechaza con el mensaje de la pausa: la persona, Gerencia, un primer mensaje, un texto libre,
         #    uno programado y la factura
         for usuario in (self.persona, self.gerente):
             for caso in (nuevo, programado):
                 with self.subTest(usuario=usuario.name, caso=caso.partner_id.name):
-                    with self.assertRaisesRegex(UserError, 'pausada'):
+                    with self.assertRaisesRegex(UserError, 'pausad[ao]'):
                         self.Caso.with_user(usuario).za_enviar(caso.id, 'Un mensaje nuevo que no debe salir')
-        with self.assertRaisesRegex(UserError, 'pausada'):
+        with self.assertRaisesRegex(UserError, 'pausad[ao]'):
             self.Caso.with_user(self.persona).za_enviar(nuevo.id, LUEGO, programar_para=self.dentro_de(3))
-        with self.assertRaisesRegex(UserError, 'pausada'):
+        with self.assertRaisesRegex(UserError, 'pausad[ao]'):
             self.Conversacion.with_user(self.persona)._dcasa_iniciar_en_qr(
                 nuevo.partner_id, 'Te comparto tu factura.', 'factura', origen=nuevo.conversacion_oficial_id)
         # 4) Juan en modo Zona tampoco habla ni hace seguimientos

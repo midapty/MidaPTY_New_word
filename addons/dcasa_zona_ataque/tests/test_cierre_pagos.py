@@ -122,7 +122,7 @@ class TestEnviarCotizacion(PagosCase):
         _p, _c, _l, caso = self.caso_de_persona()
         self.cotizada(caso)
         self.za.za_pausar()
-        with self.assertRaisesRegex(UserError, 'pausada'):
+        with self.assertRaisesRegex(UserError, 'pausad[ao]'):
             self.za.za_enviar_cotizacion(caso.id)
         self.assertFalse(self.envios())
 
@@ -324,7 +324,7 @@ class TestEnviarPago(PagosCase):
         self.assertTrue(self.za.za_enviar_pago(caso.id, orden.id, 'web')['ya_estaba'])
         self.assertEqual(len(self.envios()), enviados)
         self.za.za_pausar()
-        with self.assertRaisesRegex(UserError, 'pausada'):
+        with self.assertRaisesRegex(UserError, 'pausad[ao]'):
             self.za.za_enviar_pago(caso.id, orden.id, 'abono')
 
     def test_un_agente_no_escribe_por_la_api_directa_solo_por_sus_herramientas(self):
@@ -414,7 +414,7 @@ class TestEnviarFactura(PagosCase):
             self.za.za_enviar_factura(caso.id, factura.id)
         self.la_guardia_dice()
         self.za.za_pausar()
-        with self.assertRaisesRegex(UserError, 'pausada'):
+        with self.assertRaisesRegex(UserError, 'pausad[ao]'):
             self.za.za_enviar_factura(caso.id, factura.id)
         self.assertFalse(self.envios())
 

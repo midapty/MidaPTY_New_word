@@ -90,7 +90,7 @@ class TestLaZonaSePausaSola(BloqueoCase):
         antes = len(self.envios())
         self.bloquear()
         self.za._vigilar_bloqueo()
-        with self.assertRaisesRegex(UserError, 'pausada'):
+        with self.assertRaisesRegex(UserError, 'pausad[ao]'):
             self.Caso.with_user(self.persona).za_enviar(caso.id, 'Otro mensaje que no debe salir')
         with freeze_time('2026-12-07 17:30:00'):
             self.assertEqual(self.Mensaje._cron_enviar_programados(), 0)

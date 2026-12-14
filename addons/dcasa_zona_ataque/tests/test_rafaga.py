@@ -152,7 +152,7 @@ class TestRafagaSiguiente(RafagaCase):
         self.za._pausar(self.persona)
         res = self.siguiente()
         self.assertEqual((res['caso'], res['pausada']), (None, True))
-        self.assertIn('pausada', res['aviso'])
+        self.assertRegex(res['aviso'], 'pausad[ao]')
         self.assertTrue(otro)
 
     def test_el_agente_ve_el_celular_enmascarado(self):
@@ -260,7 +260,7 @@ class TestRafagaEnviar(RafagaCase):
     def test_el_boton_rojo_corta_la_rafaga(self):
         (_p, _c, _l, caso), = self.clientes_nuevos(1)
         self.za._pausar(self.persona)
-        with self.assertRaisesRegex(UserError, 'pausada'):
+        with self.assertRaisesRegex(UserError, 'pausad[ao]'):
             self.enviar(caso)
         self.assertEqual((self.envios(), self.gastados()), ([], {}))
 

@@ -415,7 +415,7 @@ class TestLaZonaPausada(AgenteZaCase):
         self.za._pausar(self.persona)
         permitido = self.herramientas(self.persona).confirmar_de_agente(resultado['accion_id'])
         self.assertFalse(permitido['ok'])
-        self.assertIn('pausada', permitido['error'])
+        self.assertRegex(permitido['error'], 'pausad[ao]')
         self.assertTrue(caso2.abierto)
 
 

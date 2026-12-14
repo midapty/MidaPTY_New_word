@@ -379,7 +379,7 @@ class TestAprobarElLote(LoteCase):
     def test_con_el_boton_rojo_o_el_qr_caido_no_se_aprueba(self):
         lote = self.armar(2)
         self.za._pausar(self.persona)
-        with self.assertRaisesRegex(UserError, 'pausada'):
+        with self.assertRaisesRegex(UserError, 'pausad[ao]'):
             self.aprobar(lote)
         self.za._reanudar(self.gerente)
         self.salud.return_value = {'ok': True, 'canales': {'whatsapp_qr': {'activo': True, 'configurado': True,

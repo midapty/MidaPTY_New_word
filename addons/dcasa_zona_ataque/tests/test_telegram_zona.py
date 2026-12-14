@@ -144,7 +144,7 @@ class TestElResumenDeLaNoche(TelegramFalso):
         self.Caso.with_user(self.persona).za_pausar()
         enviados.clear()
         self.Atribucion._cron_resumen_nocturno()
-        self.assertIn('pausada', enviados[-1][1])
+        self.assertRegex(enviados[-1][1], 'pausad[ao]')
 
     def test_antes_de_que_empiece_la_zona_no_manda_nada(self):
         enviados = self.telegram(self.gerente)

@@ -200,7 +200,7 @@ class TestResponder(ConversacionesCase):
     def test_con_la_zona_pausada_no_sale_nada(self):
         self.za._pausar(self.persona)
         mensaje = self.no_sale(self.agente_zona, self.chat)
-        self.assertIn('pausada', mensaje)
+        self.assertRegex(mensaje, 'pausad[ao]')
         self.assertEqual(self.acciones('responder_conversacion', self.agente_zona)[:1].estado, 'bloqueada')
         # Mirar sigue.
         self.bien(self.agente_zona, 'ver_conversacion', {'conversacion_id': self.chat.id})

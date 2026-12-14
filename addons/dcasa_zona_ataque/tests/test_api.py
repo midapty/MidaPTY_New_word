@@ -185,9 +185,9 @@ class TestEnviar(ZaCase):
         estado = self.Caso.with_user(self.persona).za_pausar()
         self.assertTrue(estado['pausada'] and estado['cambio'])
         self.assertEqual(estado['pausada_por'], 'Pamela Zona')
-        with self.assertRaisesRegex(UserError, 'pausada'):
+        with self.assertRaisesRegex(UserError, 'pausad[ao]'):
             self.Caso.with_user(self.persona).za_enviar(caso.id, TEXTO)
-        with self.assertRaisesRegex(UserError, 'pausada'):
+        with self.assertRaisesRegex(UserError, 'pausad[ao]'):
             self.Caso.with_user(self.gerente).za_enviar(caso.id, TEXTO)
         self.assertFalse(self.envios())
         self.assertFalse(self.Caso.with_user(self.persona).za_estado()['puede_reanudar'])

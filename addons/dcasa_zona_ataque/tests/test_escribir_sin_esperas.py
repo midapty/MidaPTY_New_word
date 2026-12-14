@@ -237,7 +237,7 @@ class TestLoDuroGanaConElInterruptorEncendido(SinEsperasCase):
         _p, _c, _l, caso, _chat = self.contactado()
         self.za._pausar(self.persona)
         antes = len(self.envios())
-        with self.assertRaisesRegex(UserError, 'pausada'):
+        with self.assertRaisesRegex(UserError, 'pausad[ao]'):
             self.escribe(caso, texto_n(2))
         self.assertEqual(len(self.envios()), antes)
         self.assertFalse(self.contacto(caso)[0])

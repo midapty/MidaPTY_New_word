@@ -385,7 +385,7 @@ class TestReintentosDeEnvio(FrenosCase):
         self.reintentar()
         self.assertEqual(mensaje.estado_envio, 'fallido')
         self.assertEqual(len(self.envios()), antes)
-        self.assertIn('pausada', mensaje.error_envio)
+        self.assertRegex(mensaje.error_envio, 'pausad[ao]')
 
     def test_si_el_cliente_pidio_que_no_le_escriban_el_reintento_no_lo_manda(self):
         caso, _chat, mensaje = self.por_enviar()

@@ -63,7 +63,7 @@ class TestLaFacturaPorElQrDeUnClienteDeLaZona(FrenosCase):
         partner, conv, _l, caso = self.cliente_de_la_zona('Factura Pausada', '61013005')
         self.za._pausar(self.persona)
         antes = len(self.envios())
-        with self.assertRaisesRegex(UserError, 'pausada'):
+        with self.assertRaisesRegex(UserError, 'pausad[ao]'):
             self.factura(self.persona, partner, conv, 'Te comparto tu factura.')
         self.assertEqual(len(self.envios()), antes)
 

@@ -427,7 +427,7 @@ class TestSoloPorLaZona(ZonaEnElQr):
         with freeze_time('2026-12-07 17:30:00'):
             self.assertEqual(self.Mensaje._cron_enviar_programados(), 0, 'no salió: la Zona está pausada')
         nota = self.Mensaje.sudo().search([('conversacion_id', '=', chat.id), ('tipo', '=', 'nota')])
-        self.assertIn('pausada', nota.texto)
+        self.assertRegex(nota.texto, 'pausad[ao]')
 
 
 @tagged('post_install', '-at_install')

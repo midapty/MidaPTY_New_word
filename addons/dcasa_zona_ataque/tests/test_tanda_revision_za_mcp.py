@@ -225,9 +225,9 @@ class TestLasHerramientasSeFrenanComoLaApi(McpDeLaZonaCase):
         self.za._pausar(self.persona)
         with self.assertRaises(UserError) as contexto:
             self.Caso.with_user(self.persona2).za_enviar(caso.id, TEXTO)
-        self.assertIn('pausada', contexto.exception.args[0])
+        self.assertRegex(contexto.exception.args[0], 'pausad[ao]')
         for puerta, dicen in self.por_las_herramientas(caso, chat).items():
-            self.assertIn('pausada', dicen, puerta)
+            self.assertRegex(dicen, 'pausad[ao]', puerta)
         self.assertFalse(self.envios())
 
     def test_un_reintento_no_sale_dos_veces_ni_por_la_api_ni_por_las_herramientas(self):
