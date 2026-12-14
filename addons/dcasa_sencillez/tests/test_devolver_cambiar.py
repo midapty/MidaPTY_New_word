@@ -5,7 +5,7 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import Form, TransactionCase, tagged
 
 from .comun import TOTAL, SencillezComun
 
@@ -251,3 +251,21 @@ class TestDevolver(SencillezComun, TransactionCase):
         orden = self.mostrador()
         w = self.devolver_wizard(orden)
         self.assertIn('Anular o corregir', w.bloqueo)
+
+
+@tagged('post_install', '-at_install')
+class TestDevolverComoElNavegador(SencillezComun, TransactionCase):
+
+    def test_la_pantalla_guarda_y_devuelve_con_lo_que_manda_el_navegador(self):
+        """Solo viajan los campos que la lista trae: la línea de la factura no puede faltar."""
+        orden, factura = self.facturada(pagada=True)
+        self.entregada(orden)
+        contexto = dict(default_order_id=orden.id)
+        with Form(self.env['dcasa.devolver.cambiar'].with_user(self.gerencia).with_context(**contexto)) as pantalla:
+            pantalla.motivo_id = self.motivo
+            self.assertTrue(pantalla.linea_ids._records)
+            with pantalla.linea_ids.edit(0) as linea:
+                linea.devolver = True
+        asistente = pantalla.save()
+        self.assertTrue(all(ln.linea_id for ln in asistente.linea_ids))
+        self.assertTrue(any(ln.cantidad > 0 for ln in asistente.linea_ids), 'marcar «devuelve» pone la cantidad')
