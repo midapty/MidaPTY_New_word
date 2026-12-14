@@ -20,6 +20,13 @@ FUENTES = Path(__file__).resolve().parents[1] / 'static' / 'src'
 
 COMUN_JS = ESPERAR_JS + r"""
     const CLAVE = 'dcasa.inicio.atajos';
+    // Un teléfono tiene barras de desplazamiento que flotan y no quitan ancho; el Chrome de la prueba trae las de
+    // escritorio (15 px) y «Conversaciones» no cabía a 360 px. Se esconden en las pantallas de teléfono.
+    if (window.innerWidth < 768) {
+        const sinBarras = document.createElement('style');
+        sinBarras.textContent = '* { scrollbar-width: none; } *::-webkit-scrollbar { display: none; }';
+        document.head.appendChild(sinBarras);
+    }
     const raiz = () => document.querySelector('.o_dcasa_tablero:not([data-vieja])');
     const en = (selector) => raiz().querySelector(selector);
     const todos = (selector) => [...raiz().querySelectorAll(selector)];
@@ -50,7 +57,7 @@ COMUN_JS = ESPERAR_JS + r"""
         const renglon = parseFloat(getComputedStyle(nombre).lineHeight);
         const renglones = Math.round(nombre.getBoundingClientRect().height / renglon);
         if (renglones > nombre.textContent.trim().split(/\s+/).length) {
-            throw new Error('el nombre «' + nombre.textContent + '» se parte por la mitad');
+            throw new Error('el nombre «' + nombre.textContent + '» se parte por la mitad ');
         }
     };
     const sinScrollDeCostado = (que) => {

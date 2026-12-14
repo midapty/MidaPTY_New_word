@@ -144,7 +144,7 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 8px;
 
-            .o_dcasa_atajo { gap: 10px; min-height: 66px; padding: 10px; }
+            .o_dcasa_atajo { gap: 8px; min-height: 66px; padding: 10px 8px; }
             .o_dcasa_atajo_icono { width: 36px; height: 36px; border-radius: 10px; font-size: 1rem; }
             .o_dcasa_atajo_texto {
                 flex: 1 1 auto;
@@ -176,7 +176,7 @@
             gap: 6px;
 
             .o_dcasa_atajo { padding: 10px 2px; }
-            .o_dcasa_atajo_texto strong { font-weight: 600; letter-spacing: -.02em; }
+            .o_dcasa_atajo_texto strong { font-size: .7rem; font-weight: 600; letter-spacing: -.02em; }
         }
         &[data-modo="detalle"] {
             .o_dcasa_atajo { gap: 8px; padding: 10px 8px; }
