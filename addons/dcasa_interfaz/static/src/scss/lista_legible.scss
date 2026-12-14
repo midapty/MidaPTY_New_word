@@ -10,7 +10,7 @@
     tbody td.o_data_cell:not(.o_list_number):not(.o_boolean_toggle_cell) {
         white-space: normal !important;
         overflow: visible !important;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
         text-overflow: clip !important;
         .text-truncate, .o_field_widget, span { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
     }
