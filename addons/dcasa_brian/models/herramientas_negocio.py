@@ -129,10 +129,9 @@ class BrianHerramientasNegocio(models.AbstractModel):
     @api.model
     @herramienta(
         nombre='cuadre_contable',
-        descripcion='Revisa que los números cuadren por dos caminos: ventas del Inicio contra facturas y '
-                    'Contabilidad (sin contar el envío), caja y banco contra los pagos, lo que deben los clientes, el '
-                    'envío por pagar a los choferes, el efectivo que tienen los choferes, el ITBMS y el inventario. '
-                    'Dice qué cuadra y qué no, con la diferencia. Solo mira: no cambia nada.',
+        descripcion='Revisa que los números cuadren por dos caminos: ventas contra facturas, caja y banco contra '
+                    'pagos, lo que deben los clientes, envíos y efectivo de los choferes, ITBMS e inventario. '
+                    'Dice qué cuadra y qué no, con la diferencia. Solo mira.',
         parametros={'periodo': c.PARAM_PERIODO, 'desde': c.PARAM_DESDE, 'hasta': c.PARAM_HASTA},
         nivel='lectura', categoria='contabilidad', grupos=CONTADOR,
         ejemplos=['¿todo cuadra este mes?', 'revisa el cuadre contable', '¿por qué no cuadran los choferes?'],
