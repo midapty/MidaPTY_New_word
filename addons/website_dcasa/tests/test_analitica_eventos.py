@@ -31,7 +31,7 @@ class TestEventosDeCompraGA4(HttpConFlush):
             # La portada muestra los 8 primeros de su categoría por orden: con el catálogo real cargado, uno nuevo no
             # entraría.
             'website_sequence': -1000,
-            'public_categ_ids': [Command.set(cls.env.ref('website_dcasa.public_category_recamaras').ids)]})
+            'public_categ_ids': [Command.set(cls.env.ref('website_dcasa.public_category_hogar').ids)]})
         panama = cls.env.ref('base.pa')
         cls.cliente_partner = cls.env['res.partner'].create({
             'name': 'CLIENTE GA4 PRUEBA', 'email': 'cliente.ga4@example.com', 'phone': '6000-7777',
@@ -63,7 +63,7 @@ class TestEventosDeCompraGA4(HttpConFlush):
         pedido = self.carrito()
         item = item_de_linea(pedido.order_line[0])
         self.assertEqual(item['item_id'], self.mesa.dcasa_codigo_publico)
-        self.assertRegex(item['item_id'], r'^DC-')
+        self.assertRegex(item['item_id'], r'^MP-')
         self.assertNotIn('REF-PROVEEDOR', json.dumps(item), 'la referencia del proveedor no sale a Google')
         self.assertEqual(item['item_name'], 'Mesa GA4 Prueba')
         self.assertEqual((item['price'], item['quantity'], item['currency']), (120.0, 2, 'USD'))

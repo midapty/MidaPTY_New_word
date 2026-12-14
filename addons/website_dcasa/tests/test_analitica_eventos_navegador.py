@@ -37,7 +37,7 @@ class TestEventosGA4Navegador(HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.website = cls.env.ref('website.default_website')
-        categoria = cls.env.ref('website_dcasa.public_category_recamaras')
+        categoria = cls.env.ref('website_dcasa.public_category_hogar')
         cls.mesa = cls.env['product.product'].create({
             'name': 'MESA GA4 NAVEGADOR', 'type': 'consu', 'list_price': 120.0, 'is_published': True,
             'sale_ok': True, 'taxes_id': [Command.clear()], 'default_code': 'REF-PROVEEDOR-NAV',
@@ -137,12 +137,12 @@ class TestEventosGA4Navegador(HttpCase):
             self.assertEqual(self._errores(browser), [], 'La consola no tiene errores')
         self.assertTrue(r['hayBoton'], 'La ficha trae el botón de agregar')
         # view_item lo manda Odoo al cambiar de medida: un mueble de una sola medida (este) no lo manda. Si sale, lleva
-        # el código público (con medidas se comprobó en Chrome: DC-… y no la referencia del proveedor).
+        # el código público (con medidas se comprobó en Chrome: MP-… y no la referencia del proveedor).
         for vista in r['vista']:
             self.assertEqual(vista[1]['items'][0]['item_id'], self.codigo)
         # add_to_cart de la ficha lo manda el JavaScript de Odoo; según el ajuste «al agregar» de la tienda, Odoo cambia
         # de página antes de mandarlo (limitación de Odoo). Si sale, lleva el código público y el precio sin ITBMS
-        # (con un mueble con medidas se comprobó en Chrome: una sola vez, con DC-…).
+        # (con un mueble con medidas se comprobó en Chrome: una sola vez, con MP-…).
         for agregado in (e for e in r['eventos'] if e[0] == 'add_to_cart'):
             item = agregado[1]['items'][0]
             self.assertEqual(item['item_id'], self.codigo, 'el mismo código que view_item, no el id ni el de barras')

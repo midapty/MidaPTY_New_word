@@ -441,7 +441,8 @@ class TestMarcaYMovimiento(HttpCase):
     def test_menu_de_tommalo(self):
         """El menú de la base: solo el catálogo; las páginas de marketing las agrega Tommalo cuando las escriba."""
         website = self.env.ref('website.default_website')
-        menu = website.menu_id.child_id.sorted('sequence')
+        # Sin «Previsualiza tu cuarto»: es de otro módulo (dcasa_cuarto) y se une al menú solo si está instalado.
+        menu = website.menu_id.child_id.filtered(lambda m: m.url != '/previsualiza-tu-cuarto').sorted('sequence')
         self.assertEqual(menu.mapped('name'), ['Productos'])
         self.assertEqual(menu.mapped('url'), ['/shop'])
         tienda = menu.filtered(lambda m: m.url == '/shop')
@@ -463,7 +464,8 @@ class TestMarcaYMovimiento(HttpCase):
             Menu.create({'name': nombre, 'url': url, 'parent_id': website.menu_id.id, 'website_id': website.id})
         self.env['website']._dcasa_armar_menu_principal()
         self.env['website']._dcasa_armar_menu_principal()
-        self.assertEqual(website.menu_id.child_id.sorted('sequence').mapped('url'), ['/shop'])
+        propios = website.menu_id.child_id.filtered(lambda m: m.url != '/previsualiza-tu-cuarto')
+        self.assertEqual(propios.sorted('sequence').mapped('url'), ['/shop'])
 
     def test_navbar_liquido_y_franja_visitanos(self):
         html = self.url_open('/').text
@@ -678,7 +680,10 @@ class TestSinRestosDeDcasa(HttpCase):
             'website_id': self.website.id})
         Carrier = self.env['delivery.carrier'].sudo().with_context(active_test=False)
         retiro = Carrier.search([('name', '=', 'Retiro en tienda')])
-        retiro.update_field_translations('name', dict.fromkeys(idiomas, 'Retiro en tienda (nombre viejo de prueba)'))
+        # También en en_US (el texto de origen): con solo es_419 activo, ``installed`` no lo trae y la búsqueda de la
+        # migración (sin idioma) no encontraría la entrega vieja.
+        retiro.update_field_translations('name', dict.fromkeys(
+            [*idiomas, 'en_US'], 'Retiro en tienda (nombre viejo de prueba)'))
 
         with patch.dict(tienda.ENTREGAS_ANTES, {'Retiro en tienda (nombre viejo de prueba)': 'Retiro en tienda'}):
             self.env['website']._dcasa_sin_restos_de_dcasa()
