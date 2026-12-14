@@ -125,6 +125,17 @@ class TestImpulsoDatos(_Base, TransactionCase):
 
 
 @tagged('post_install', '-at_install')
+class TestImpulsoTitulo(_Base, TransactionCase):
+
+    def test_la_pantalla_se_llama_tienda_de_impulso_no_como_el_sitio(self):
+        """La pestaña del navegador y la ruta de pantallas dicen «Tienda de impulso», no el nombre del sitio."""
+        ajuste = self._ajuste()
+        self.assertEqual(ajuste.display_name, 'Tienda de impulso')
+        accion = self.env['dcasa.impulso'].action_abrir()
+        self.assertEqual(accion['name'], 'Tienda de impulso')
+
+
+@tagged('post_install', '-at_install')
 class TestImpulsoWeb(_Base, HttpCase):
 
     def test_hora_del_servidor_sin_cache(self):

@@ -45,6 +45,11 @@ class DcasaImpulso(models.Model):
     _inherit = ['mail.thread']
     _rec_name = 'website_id'
 
+    def _compute_display_name(self):
+        # Lo que sale en la pestaña del navegador y en la ruta de pantallas: el nombre de la pantalla, no el del sitio.
+        for registro in self:
+            registro.display_name = self.env._('Tienda de impulso')
+
     website_id = fields.Many2one('website', 'Sitio', required=True, ondelete='cascade', index=True,
                                  default=lambda self: self.env['website'].get_current_website())
     activo = fields.Boolean(

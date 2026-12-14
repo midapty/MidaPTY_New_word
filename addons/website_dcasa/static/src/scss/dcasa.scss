@@ -4124,3 +4124,9 @@ html.o_dcasa_navegando::before {
         > div > a.btn { min-height: 2.75rem; display: flex; align-items: center; justify-content: center; }
     }
 }
+
+// Filtros de la tienda (talla, color…): la casilla mide 24 px y el texto arrancaba pegado a ella (la casilla marcada
+// quedaba montada sobre la letra). Se deja un respiro de 12 px entre la casilla y el texto.
+.form-check.list-group-item .form-check-input {
+    margin-right: .75rem;
+}
