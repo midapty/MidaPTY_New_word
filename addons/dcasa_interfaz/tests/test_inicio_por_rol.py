@@ -548,6 +548,7 @@ ESPERAR_JS = """
         : Array.isArray(x) ? x.map(sinEspacioFijo) : x);
     const igual = (visto, esperado, que) => {
         visto = sinEspacioFijo(visto);
+        esperado = sinEspacioFijo(esperado);
         if (JSON.stringify(visto) !== JSON.stringify(esperado)) {
             throw new Error(`${que}: se vio ${JSON.stringify(visto)} y se esperaba ${JSON.stringify(esperado)}`);
         }

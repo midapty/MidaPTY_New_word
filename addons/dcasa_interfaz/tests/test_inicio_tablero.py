@@ -33,6 +33,9 @@ COMUN_JS = ESPERAR_JS + r"""
             && raiz().contains(a.effect.target) && a.playState === 'running'
             && a.effect.getComputedTiming().endTime < 5000);
         await esperar(() => !enMarcha().length, 'el movimiento del Inicio terminado');
+        // Con la letra de la marca ya cargada: sin ella, «Conversaciones» mide más y parece partirse por la mitad.
+        await document.fonts.ready;
+        await pausa(150);
     };
     // Sale del Inicio y lo abre otra vez: una pantalla nueva, como al volver a entrar.
     const reabrir = async () => {
@@ -414,7 +417,7 @@ class TestInicioTableroEnElNavegador(VentasMixin, HttpCase):
             if (parseFloat(getComputedStyle(en('.o_dcasa_grafico_relleno')).borderTopLeftRadius) < 4) {
                 throw new Error('las barras van redondeadas');
             }
-            const marcas = todos('.o_dcasa_grafico_eje span').map((m) => m.textContent.trim());
+            const marcas = todos('.o_dcasa_grafico_eje span').map((m) => m.textContent.replace(/\u00a0/g, '').trim());
             if (marcas.length !== 3 || marcas[0] !== '$0') { throw new Error('la escala de la semana: ' + marcas); }
             const productos = todos('.o_dcasa_top li');
             if (!productos.length) { throw new Error('se esperaba lo más vendido'); }
