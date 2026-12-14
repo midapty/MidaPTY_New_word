@@ -26,7 +26,8 @@
 // --- Las tres tarjetas: pago, factura, entrega ---
 .dcasa_ped_resumen {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    // Se acomodan solas: tres si caben, si no dos o una (cada tarjeta pide al menos 16rem; nunca letra por letra).
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
     gap: 0.75rem;
     margin: 0.5rem 0 1.25rem;
     width: 100%;
@@ -66,9 +67,13 @@
     font-size: 0.875rem;
 
     dt { font-weight: 400; color: var(--dc-tinta-3); }
-    dd { margin: 0; text-align: right; color: var(--dc-tinta); font-weight: 600; overflow-wrap: anywhere; }
+    dd { margin: 0; text-align: right; color: var(--dc-tinta); font-weight: 600; overflow-wrap: break-word; word-break: normal; min-width: 0; }
     dt.dcasa_ped_aviso { grid-column: 1 / -1; font-size: 0.8125rem; }
 }
+
+// Va después de la regla de dcasa_interfaz (zz_pulido): la tarjeta decide sus columnas, no la pantalla.
+.o_form_view .dcasa_ped_resumen { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.o_form_view .dcasa_ped_lineas dt { white-space: normal; }
 
 .dcasa_ped_abrir { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
 
