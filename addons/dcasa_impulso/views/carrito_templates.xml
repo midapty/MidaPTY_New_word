@@ -64,7 +64,9 @@
         <xpath expr="//t[@t-call='website_sale.cart_lines']" position="before">
             <t t-if="website_sale_order and website_sale_order.website_order_line">
                 <t t-call="dcasa_impulso.impulso_resumen"/>
-                <t t-call="dcasa_impulso.impulso_franja_turno"/>
+                <t t-call="dcasa_impulso.impulso_franja_turno">
+                    <t t-set="franja_sin_envio" t-value="website._impulso_on('envio_gratis')"/>
+                </t>
             </t>
         </xpath>
     </template>

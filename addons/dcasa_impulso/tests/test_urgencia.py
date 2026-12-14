@@ -122,6 +122,26 @@ class TestPromosNxM(_Base, TransactionCase):
         self.assertIn('o_impulso_promo_icono', html)
         self.assertEqual(html.count('o_impulso_promo_icono'), 1, 'Solo la línea del descuento lleva el ícono.')
 
+    def test_el_envio_gratis_no_sale_dos_veces_en_el_carrito(self):
+        """El resumen ya dice cuánto falta para el envío gratis: la franja de ofertas no repite el umbral."""
+        from odoo.addons.dcasa_impulso.models.website import _MEMO
+        from odoo.addons.website_sale.tests.common import MockRequest
+        self.sitio._impulso().write({'activo': True, 'usar_envio_gratis': True, 'envio_gratis_desde': 50.0})
+        orden = self._carrito((self.p10, 1))
+
+        def pintar(plantilla, **extra):
+            with MockRequest(self.sitio.env, website=self.sitio, sale_order_id=orden.id) as peticion:
+                setattr(peticion, _MEMO, {})
+                return str(self.env['ir.qweb']._render(plantilla, {
+                    'website_sale_order': orden, 'website': self.sitio, 'request': peticion, **extra}))
+
+        sola = pintar('dcasa_impulso.impulso_franja_turno')
+        self.assertIn('Envío gratis en compras de más de', sola, 'fuera del carrito la franja sí lo dice')
+        en_carrito = pintar('dcasa_impulso.impulso_franja_turno', franja_sin_envio=True)
+        self.assertNotIn('Envío gratis en compras de más de', en_carrito)
+        resumen = pintar('dcasa_impulso.impulso_resumen')
+        self.assertEqual(resumen.count('para el envío gratis'), 1)
+
     def test_dos_por_uno(self):
         self._promo(2, 1)
         orden = self._carrito((self.p10, 2))

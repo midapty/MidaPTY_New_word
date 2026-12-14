@@ -52,7 +52,10 @@
          campaña viva con su reloj y el envío gratis, y siempre un camino a seguir comprando. Solo datos reales. -->
     <template id="impulso_franja_turno" name="Impulso: la oferta de turno">
         <t t-set="impulso_turno" t-value="website._impulso_oferta_de_turno()"/>
-        <aside t-if="impulso_turno" class="o_impulso_franja" aria-label="Ofertas">
+        <!-- En el carrito, el resumen ya dice cuánto falta para el envío gratis: ahí la franja no lo repite
+             (``franja_sin_envio``), para no mostrar el mismo aviso dos veces. -->
+        <t t-set="franja_envio" t-value="impulso_turno and impulso_turno['umbral'] and not franja_sin_envio"/>
+        <aside t-if="impulso_turno and (impulso_turno['campana'] or franja_envio)" class="o_impulso_franja" aria-label="Ofertas">
             <div t-if="impulso_turno['campana']" class="o_impulso_franja_item o_impulso_franja_campana">
                 <span class="o_impulso_franja_icono" aria-hidden="true"><i class="fa fa-bolt"/></span>
                 <span class="o_impulso_franja_texto"><strong t-out="impulso_turno['campana']['nombre']"/>: sigue sumando antes de que termine.</span>
@@ -63,7 +66,7 @@
                 </t>
                 <a href="/promociones" class="btn btn-sm o_impulso_btn_franja">Ver ofertas</a>
             </div>
-            <div t-if="impulso_turno['umbral']" class="o_impulso_franja_item">
+            <div t-if="franja_envio" class="o_impulso_franja_item">
                 <span class="o_impulso_franja_icono" aria-hidden="true"><i class="fa fa-truck"/></span>
                 <span class="o_impulso_franja_texto">Envío gratis en compras de más de
                     <strong t-out="impulso_turno['umbral']['monto']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>.</span>
