@@ -26,7 +26,8 @@ from odoo.http import request
 
 _logger = logging.getLogger(__name__)
 
-# 384: la tarjeta del celular (2 columnas, ~190 px CSS x pantalla de 2x) cabe en 384 y no necesita los 512 (-25 % de bytes).
+# 384: la tarjeta del celular (2 columnas, ~190 px CSS x pantalla de 2x) cabe en 384 y no necesita los 512 (-25 % de
+# bytes).
 ANCHOS = (256, 384, 512, 1024, 1600)
 FORMATOS = {'webp': 'image/webp', 'jpg': 'image/jpeg'}
 CALIDAD = {'webp': 80, 'jpg': 82}

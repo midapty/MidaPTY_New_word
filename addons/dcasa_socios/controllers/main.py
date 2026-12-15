@@ -55,7 +55,8 @@ NO_COINCIDEN = ('Ese número y ese PIN no coinciden. Después de varios intentos
 # Y lo que se contesta en el registro SIEMPRE que ese celular ya es de una ficha que no se puede reclamar ahí mismo: ya
 # tiene PIN, tiene historia y falta el código de la factura (o está mal), está suspendida o archivada, o el número está
 # en más de una ficha. Un solo texto, que dice qué hacer en cada caso sin decir cuál es.
-YA_ESTA = ('Ese celular ya está registrado. Si ya tienes tu PIN, entra con él o toca «¿Olvidaste tu PIN?». Si nunca has '
+YA_ESTA = ('Ese celular ya está registrado. Si ya tienes tu PIN, entra con él o toca «¿Olvidaste tu PIN?». Si '
+    'nunca has '
            'entrado, escribe el código de socio que aparece en tu factura. ¿No lo tienes? Escríbenos por WhatsApp '
            'desde tu celular: te damos acceso al momento.')
 NO_SE_PUDO_CREAR = ('No pudimos crear tu cuenta con esos datos. Si escribiste un correo, déjalo vacío e inténtalo otra '

@@ -131,7 +131,8 @@ class SaleOrderPagoWeb(models.Model):
                        ('dcasa_contra_entrega', '=', False)]) \
             & ~self._dcasa_dominio_con_pago()
 
-    @api.depends('website_id', 'state', 'amount_total', 'dcasa_contra_entrega', 'transaction_ids.state', 'invoice_ids.state',
+    @api.depends('website_id', 'state', 'amount_total', 'dcasa_contra_entrega', 'transaction_ids.state',
+        'invoice_ids.state',
                  'invoice_ids.payment_state', 'invoice_ids.move_type')
     def _compute_dcasa_web_pago_pendiente(self):
         reales = self.filtered(lambda orden: isinstance(orden.id, int))

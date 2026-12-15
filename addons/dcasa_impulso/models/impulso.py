@@ -54,7 +54,8 @@ class DcasaImpulso(models.Model):
                                  default=lambda self: self.env['website'].get_current_website())
     activo = fields.Boolean(
         'Tienda de impulso encendida', default=False, tracking=True,
-        help='Interruptor general. Apagado, el sitio se ve como siempre, aunque los componentes de abajo estén marcados.')
+        help='Interruptor general. Apagado, el sitio se ve como siempre, aunque los componentes de abajo estén '
+            'marcados.')
 
     # --- Anuncios ----------------------------------------------------------------------------------------------
     usar_anuncios = fields.Boolean('Barra de anuncios', tracking=True)
@@ -67,7 +68,8 @@ class DcasaImpulso(models.Model):
     banner_ids = fields.One2many('dcasa.impulso.banner', 'impulso_id', 'Banners')
     usar_chips = fields.Boolean('Categorías con íconos', tracking=True)
     usar_relampago = fields.Boolean('Ofertas relámpago (con cuenta regresiva)', tracking=True,
-                                    help='Solo con una campaña activa que tenga fecha de fin y productos con precio de oferta.')
+                                    help='Solo con una campaña activa que tenga fecha de fin y productos con precio de '
+                                        'oferta.')
     mostrar_progreso = fields.Boolean(
         'Barra «% vendido» en las ofertas relámpago', tracking=True,
         help='Sale solo en productos con inventario controlado y ventas confirmadas desde que empezó la campaña. '
@@ -77,7 +79,8 @@ class DcasaImpulso(models.Model):
     usar_nuevos = fields.Boolean('Nuevos', tracking=True)
     dias_nuevos = fields.Integer('Días que un producto cuenta como nuevo', default=30)
     usar_combos = fields.Boolean('Combos', tracking=True,
-                                 help='Productos de tipo Combo de Odoo, con el ahorro frente a comprar las piezas sueltas.')
+                                 help='Productos de tipo Combo de Odoo, con el ahorro frente a comprar las piezas '
+                                     'sueltas.')
     max_por_seccion = fields.Integer('Tarjetas por sección', default=8)
 
     # --- Tarjetas de producto -----------------------------------------------------------------------------------
@@ -112,7 +115,8 @@ class DcasaImpulso(models.Model):
     usar_envio_gratis = fields.Boolean('Barra de progreso hacia el envío gratis', tracking=True)
     envio_gratis_desde = fields.Float(
         'Envío gratis desde ($)', digits=(10, 2), tracking=True,
-        help='La compra (sin ITBMS y sin el envío) tiene que pasar de este monto. 0 = no hay umbral y la barra no sale.')
+        help='La compra (sin ITBMS y sin el envío) tiene que pasar de este monto. 0 = no hay umbral y la barra no '
+            'sale.')
 
     # --- Urgencia y compra por impulso (todo apagado de fábrica) ----------------------------------------------------
     usar_oferta_diaria = fields.Boolean(
@@ -132,7 +136,8 @@ class DcasaImpulso(models.Model):
              'últimos días configurados), Más vendido (ventas reales) y Últimas unidades (inventario confiable).')
     minimo_mas_vendido = fields.Integer(
         'Unidades vendidas para «Más vendido»', default=5,
-        help='Un producto lleva «Más vendido» si está entre los más vendidos y suma al menos estas unidades en los días '
+        help='Un producto lleva «Más vendido» si está entre los más vendidos y suma al menos estas unidades en los '
+            'días '
              'de «Lo más vendido». Con 0 nunca sale.')
     inventario_confiable = fields.Boolean(
         'Mi inventario está al día', tracking=True,
@@ -146,7 +151,8 @@ class DcasaImpulso(models.Model):
     vende_rapido_dias = fields.Integer('En cuántos días', default=7)
     usar_promos = fields.Boolean(
         'Promos «Lleva 3, paga 2» (y 2x1)', tracking=True,
-        help='Reglas que tú defines abajo. El descuento lo calcula el sistema, se ve en el carrito y queda en el pedido '
+        help='Reglas que tú defines abajo. El descuento lo calcula el sistema, se ve en el carrito y queda en el '
+            'pedido '
              'y la factura como una línea.')
     promo_ids = fields.One2many('dcasa.impulso.promo', 'impulso_id', 'Promos')
     usar_popup_salida = fields.Boolean(
@@ -155,12 +161,14 @@ class DcasaImpulso(models.Model):
              'oferta que sigue vigente. Sin carrito ni oferta real, no sale.')
     usar_recordatorio = fields.Boolean(
         'Recordatorio de carrito en la página', tracking=True,
-        help='A quien dejó productos en su carrito y sigue navegando, una barra le dice qué le espera. Solo datos de su '
+        help='A quien dejó productos en su carrito y sigue navegando, una barra le dice qué le espera. Solo datos '
+            'de su '
              'carrito real.')
     recordatorio_minutos = fields.Integer('Minutos sin tocar el carrito antes de recordar', default=5)
     usar_postcompra = fields.Boolean(
         'Oferta de un clic tras la compra', tracking=True,
-        help='En la pantalla de «Gracias por tu compra», complementos de lo que compró, para sumarlos con un clic en un '
+        help='En la pantalla de «Gracias por tu compra», complementos de lo que compró, para sumarlos con un clic '
+            'en un '
              'pedido nuevo que ya trae su dirección.')
     usar_mi_cuenta = fields.Boolean(
         'Mi cuenta: ofertas y puntos', tracking=True,
@@ -189,7 +197,8 @@ class DcasaImpulso(models.Model):
             if registro.envio_gratis_desde < 0 or registro.minimo_tambien < 0:
                 raise ValidationError(self.env._('El monto y el mínimo de pedidos no pueden ser negativos.'))
             if not (1 <= registro.dias_mas_vendidos <= 730 and 1 <= registro.dias_nuevos <= 365):
-                raise ValidationError(self.env._('Los días de «Lo más vendido» van de 1 a 730 y los de «Nuevos» de 1 a 365.'))
+                raise ValidationError(self.env._('Los días de «Lo más vendido» van de 1 a 730 y los de «Nuevos» de 1 '
+                    'a 365.'))
             if not 2 <= registro.max_por_seccion <= 24:
                 raise ValidationError(self.env._('Las tarjetas por sección van de 2 a 24.'))
 
@@ -245,7 +254,8 @@ class DcasaImpulsoAnuncio(models.Model):
     enlace = fields.Char('Enlace', help='Opcional. Una dirección del sitio, como /shop o /promociones.')
     fin = fields.Datetime(
         'Termina el (hora de Panamá)', help='Solo para «Un texto mío»: pasada esta fecha el anuncio desaparece solo y, '
-                                            'mientras tanto, muestra la cuenta regresiva hasta ella. Vacío = sin reloj.')
+                                            'mientras tanto, muestra la cuenta regresiva hasta ella. Vacío = sin '
+                                                'reloj.')
     con_reloj = fields.Boolean('Mostrar cuenta regresiva', default=True,
                                help='En la campaña, hasta su fecha de fin real. Sin fecha de fin no hay reloj.')
 

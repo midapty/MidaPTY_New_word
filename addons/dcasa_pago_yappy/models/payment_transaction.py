@@ -230,7 +230,8 @@ class PaymentTransaction(models.Model):
                 'Este pedido ya no está vigente (se canceló), así que no se puede pagar. Escríbenos por WhatsApp y te '
                 'ayudamos.'))
         # El monto que se cobra es EXACTAMENTE el que dice el pedido (``_dcasa_monto_a_cobrar_ahora``): el total, o el
-        # abono congelado, o el saldo. Un pedido que ya tiene un pago solo admite otro si es de abono (esperado < total).
+        # abono congelado, o el saldo. Un pedido que ya tiene un pago solo admite otro si es de abono (esperado <
+        # total).
         esperado = pedidos.sudo()._dcasa_monto_a_cobrar_ahora(excepto=self) if len(pedidos) == 1 else 0.0
         total_no_coincide = len(pedidos) != 1 or pedidos.currency_id != self.currency_id or \
             self.currency_id.compare_amounts(self.amount, esperado) != 0
@@ -797,7 +798,8 @@ class PaymentTransaction(models.Model):
             return
         for pedido in self.sudo().sale_order_ids:
             if 'dcasa_apartado_vence' in pedido._fields and pedido.dcasa_apartado_vence \
-                    and pedido.currency_id.compare_amounts(self.amount, pedido._dcasa_monto_a_cobrar_ahora(excepto=self)) >= 0:
+                    and pedido.currency_id.compare_amounts(self.amount,
+                        pedido._dcasa_monto_a_cobrar_ahora(excepto=self)) >= 0:
                 pedido.dcasa_apartado_vence = False
 
     def _dcasa_yappy_anotar_el_pago(self):

@@ -113,7 +113,8 @@ class ProductTemplate(models.Model):
             product=variante, quantity=cantidad, uom=variante.uom_id, currency=website.currency_id)
         impuestos = variante.taxes_id._filter_taxes_by_company(self.env.company)
         return self._apply_taxes_to_price(
-            precio, website.currency_id, impuestos, request.fiscal_position.map_tax(impuestos), variante, website=website)
+            precio, website.currency_id, impuestos, request.fiscal_position.map_tax(impuestos), variante,
+                website=website)
 
     def _impulso_precio_par(self, variante, par):
         """Un par (2 unidades) con los mismos impuestos que el precio mostrado."""

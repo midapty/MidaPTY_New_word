@@ -175,7 +175,8 @@ class TestPromosNxM(_Base, TransactionCase):
         orden = self._carrito((self.p10, 2))
         self.assertEqual(self._descuento(orden), 0)
         self.ajuste.usar_promos = False
-        self.assertEqual(self.env['dcasa.impulso.promo']._vigentes_del_sitio(self.sitio), self.env['dcasa.impulso.promo'])
+        self.assertEqual(self.env['dcasa.impulso.promo']._vigentes_del_sitio(self.sitio),
+            self.env['dcasa.impulso.promo'])
 
     def test_alcance_por_productos(self):
         self._promo(2, 1, alcance='productos', producto_ids=[(6, 0, self.p6.ids)])

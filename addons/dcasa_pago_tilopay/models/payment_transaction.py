@@ -85,8 +85,10 @@ MENSAJE_ERROR_TOTAL = ('Tu pedido cambió mientras pagabas, así que no tomamos 
 
 
 def monto_esperado(pedido, excepto=None):
-    """Lo que Tilopay debe cobrar por este pedido AHORA: la ÚNICA función de cifras (``sale.order._dcasa_monto_a_cobrar_ahora``,
-    de ``website_dcasa``): el total del pedido, o con abono el abono congelado y luego el saldo. Sin ese módulo, el total.
+    """Lo que Tilopay debe cobrar por este pedido AHORA: la ÚNICA función de cifras
+    (``sale.order._dcasa_monto_a_cobrar_ahora``,
+    de ``website_dcasa``): el total del pedido, o con abono el abono congelado y luego el saldo. Sin ese módulo, el
+    total.
     ``excepto`` es la transacción que se revisa (no cuenta como ya pagada)."""
     hook = getattr(pedido, '_dcasa_monto_a_cobrar_ahora', None)
     return hook(excepto=excepto) if hook else pedido.amount_total
@@ -170,7 +172,8 @@ class PaymentTransaction(models.Model):
             raise ValidationError(self.env._(
                 'Este pedido ya no está vigente (se canceló), así que no se puede pagar. Escríbenos por WhatsApp y te '
                 'ayudamos.'))
-        # El monto que se cobra es EXACTAMENTE el que dice el pedido (``monto_esperado``): el total, o el abono congelado, o
+        # El monto que se cobra es EXACTAMENTE el que dice el pedido (``monto_esperado``): el total, o el abono
+        # congelado, o
         # el saldo. Un pedido que ya tiene un pago solo admite otro si el pedido es de abono (esperado < total).
         esperado = monto_esperado(pedidos.sudo(), excepto=self) if len(pedidos) == 1 else 0.0
         total_no_coincide = len(pedidos) != 1 or pedidos.currency_id != self.currency_id or \

@@ -181,7 +181,8 @@ class TestSeoDelSitio(HttpConFlush):
         vista = self.env.ref('website_dcasa.pagina_visitanos')
         generico = f'{vista.name} | {sitio.name}'
         # El de Odoo (el nombre interno de la vista) se cambia por el título que dice la página…
-        meta = sitio._dcasa_meta_social({'og:title': generico}, vista, Markup('Visítanos | Tienda &#39;Prueba&#39;'), None)
+        meta = sitio._dcasa_meta_social({'og:title': generico}, vista, Markup('Visítanos | Tienda &#39;Prueba&#39;'),
+            None)
         self.assertEqual(meta['og:title'], "Visítanos | Tienda 'Prueba'", 'sin doble escape: «&amp;#39;»')
         # …uno distinto (SEO del editor, nombre del producto) se deja…
         meta = sitio._dcasa_meta_social({'twitter:title': 'Cama King'}, vista, 'Otro título', 'Una descripción')
@@ -216,7 +217,8 @@ class TestSeoDelSitio(HttpConFlush):
                       'website_meta_description': 'This is the contact us page of the website'})
         self.env['website']._dcasa_seo_paginas()
         self.assertEqual(propio.website_meta_title, seo_paginas(self.website.name)['/contactus']['website_meta_title'])
-        self.assertEqual(propio.website_meta_description, seo_paginas(self.website.name)['/contactus']['website_meta_description'])
+        self.assertEqual(propio.website_meta_description,
+            seo_paginas(self.website.name)['/contactus']['website_meta_description'])
         self.env['website']._dcasa_seo_paginas()   # otra vez: nada cambia
 
     # -- Sitemap ----------------------------------------------------------------------------------------------

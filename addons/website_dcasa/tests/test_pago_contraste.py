@@ -1,6 +1,7 @@
 """Los pares de color del pago, con la fórmula WCAG (la misma de los informes de Feuxui): texto ≥ 4.5:1, borde de un
 campo y ícono ≥ 3:1. Los colores se leen del propio ``pago.scss`` y de los tokens de la marca de ``dcasa.scss`` (no se
-copian aquí): si alguien cambia un tono y el par deja de cumplir, esta prueba lo dice. Y la marca de MidaPTY: el pago no usa nada de las tiendas de origen (azul, amarillo, Anton, Oswald, Inter), la letra sobre
+copian aquí): si alguien cambia un tono y el par deja de cumplir, esta prueba lo dice. Y la marca de MidaPTY: el pago no
+usa nada de las tiendas de origen (azul, amarillo, Anton, Oswald, Inter), la letra sobre
 el
 acento es la oscura, y no hay degradados ni sombras."""
 import re
@@ -106,13 +107,15 @@ class TestContrasteDelPago(TransactionCase):
                 self.assertGreaterEqual(contraste(texto, fondo), 4.5, f'{nombre}: {texto} sobre {fondo}')
 
     def test_la_marca_de_midapty_llega_a_aa(self):
-        """Los tokens de la marca de ``dcasa.scss``: la letra azul marino sobre el blanco, el dorado claro (botón) y el dorado
+        """Los tokens de la marca de ``dcasa.scss``: la letra azul marino sobre el blanco, el dorado claro (botón) y el
+        dorado
         (bandas) llega a 4.5; el dorado de TEXTO chico (#8A6D12) llega a 4.5 sobre blanco y sobre lo elegido; el dorado
         aprobado de la lámina (#A8841C) solo llega a 3 (bordes, íconos y texto grande, nunca letra chica), y los dos
         rellenos dorados no sirven de letra."""
         c = self.c
         for nombre, esperado in (('bc-fg', '#0F1E3D'), ('bc-bg', '#FFFFFF'), ('bc-accent', '#F3E3A6'),
-                                 ('bc-sage', '#C9A227'), ('bc-accent-strong', '#8A6D12'), ('bc-accent-edge', '#A8841C')):
+                                 ('bc-sage', '#C9A227'), ('bc-accent-strong', '#8A6D12'), ('bc-accent-edge',
+                                     '#A8841C')):
             self.assertEqual(c[nombre], esperado, nombre)
         for nombre, texto, fondo in (('letra sobre el fondo', c['bc-fg'], c['bc-bg']),
                                      ('letra sobre el botón (dorado claro)', c['bc-fg'], c['bc-accent']),

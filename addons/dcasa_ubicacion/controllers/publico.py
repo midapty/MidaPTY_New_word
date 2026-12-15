@@ -60,7 +60,8 @@ CSP_CON_MAPA = ("default-src 'none'; script-src 'nonce-{nonce}' 'strict-dynamic'
                 "https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://*.google.com "
                 "https://*.gstatic.com data: blob:; frame-src https://*.google.com; worker-src blob:; "
                 "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
-CSP_SIN_MAPA = ("default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; style-src-attr 'unsafe-inline'; "
+CSP_SIN_MAPA = ("default-src 'none'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; style-src-attr "
+    "'unsafe-inline'; "
                 "font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
                 "frame-ancestors 'none'")
 

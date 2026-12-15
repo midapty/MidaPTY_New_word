@@ -82,7 +82,8 @@ class TestSitioFase0(HttpCase):
         css = self._css_del_sitio(self.url_open('/').text)
         self.assertNotIn('fonts.googleapis.com', css)
         self.assertNotIn('fonts.gstatic.com', css)
-        # Poppins: Regular (400, también dibuja el 500) y Bold (700, también dibuja el 600), cada una en latino y latin-ext.
+        # Poppins: Regular (400, también dibuja el 500) y Bold (700, también dibuja el 600), cada una en latino y
+        # latin-ext.
         reglas = re.findall(r'@font-face\s*\{[^}]*font-family:\s*["\']?Poppins["\']?;[^}]*\}', css)
         self.assertEqual(len(reglas), 4, 'Poppins Regular y Bold, latino y latin-ext')
         hallados = set()
@@ -174,7 +175,8 @@ class TestSitioFase0(HttpCase):
         self.assertTrue(con_foto)
         self.assertIn('<source type="image/webp"', con_foto[0])
         self.assertRegex(con_foto[0], r'srcset="/dcasa/img/product\.template/\d+/image_1920/'
-                                      r'256\.webp\?v=\w{12} 256w, [^"]*/384\.webp\?v=\w{12} 384w, [^"]*/512\.webp\?v=\w{12} 512w"')
+                                      r'256\.webp\?v=\w{12} 256w, [^"]*/384\.webp\?v=\w{12} 384w, '
+                                          r'[^"]*/512\.webp\?v=\w{12} 512w"')
         for foto in fotos:
             self.assertRegex(foto, r'srcset="[^"]*image_256[^"]* 256w, [^"]*image_512[^"]* 512w"')
             self.assertIn('sizes="', foto)

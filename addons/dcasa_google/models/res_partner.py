@@ -49,7 +49,8 @@ class ResPartner(models.Model):
 
     def _dcasa_reclamar_exige_codigo(self):
         """Una ficha con un Google ligado no se reclama solo con el celular en ``/socios/registro``: hace falta el
-        código de socio de su factura (si no lo tiene, queda en «ya está en la tienda»). Sin esto, quien «ocupó» un celular
+        código de socio de su factura (si no lo tiene, queda en «ya está en la tienda»). Sin esto, quien «ocupó» un
+        celular
         que nadie había registrado (con su Google y el celular escrito en Mi cuenta) seguiría entrando a la ficha
         después de que la dueña del celular la reclamara con su PIN."""
         self.ensure_one()

@@ -87,7 +87,8 @@ class TestRpcDinero(base.ContraEntregaComun, TransactionCase):
         movimiento.with_user(self.caja).action_corregir('se anotó mal')
         self.assertEqual(entrega.dcasa_efectivo_cobrado, 0.0)
         contrario = self.Mov.sudo().search([('reversa_id', '=', movimiento.id)])
-        self.assertEqual(contrario.monto, -100.0, 'el asiento contrario sale del original, no de lo que mande el navegador')
+        self.assertEqual(contrario.monto, -100.0, 'el asiento contrario sale del original, no de lo que mande el '
+            'navegador')
         with self.assertRaises(UserError):
             movimiento.with_user(self.caja).action_corregir('otra vez')
         with self.assertRaises(UserError):
@@ -103,7 +104,8 @@ class TestRpcDinero(base.ContraEntregaComun, TransactionCase):
                 Asistente.with_user(usuario).create({'picking_id': entrega.id, 'monto': 10.0})
             with self.subTest(boton=usuario.login), self.assertRaises(AccessError):
                 entrega.with_user(usuario).action_dcasa_registrar_efectivo()
-        # Una persona que la ACL del asistente deja pasar pero que no es de Caja tampoco registra (se prueba el servidor).
+        # Una persona que la ACL del asistente deja pasar pero que no es de Caja tampoco registra (se prueba el
+        # servidor).
         for monto in (-5.0, 0.0):
             with self.subTest(monto=monto), self.assertRaises(UserError):
                 Asistente.with_user(self.caja).create({'picking_id': entrega.id, 'monto': monto}).action_registrar()
@@ -131,7 +133,8 @@ class TestRpcDinero(base.ContraEntregaComun, TransactionCase):
         trampas = {modelo.PERMITE_SECRETO: True}
         with self.assertRaises(UserError):
             self.propio.with_user(self.caja).with_context(**trampas).write({'token': 'c' * 32})
-        nuevo = Transportista.with_user(self.caja).with_context(**trampas).create({'name': 'Con secreto', 'token': 'd' * 32})
+        nuevo = Transportista.with_user(self.caja).with_context(**trampas).create({'name': 'Con secreto',
+            'token': 'd' * 32})
         self.assertNotEqual(nuevo.sudo().token, 'd' * 32)
         self.assertEqual(self.propio.sudo().token, secreto)
 
