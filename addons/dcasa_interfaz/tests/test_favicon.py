@@ -1,8 +1,8 @@
 """El ícono de la empresa en el panel y en el sitio: el monograma de la marca (pedido de la dueña, 2026-10-22).
 
 «El ícono que se crea cuando se guarda la página o panel administrativo en los celulares en pantallas de inicio debe ser
-estrictamente el logo». Con la marca de MidaPTY, el logo completo es una palabra ancha y en un cuadrado saldría diminuto:
-los íconos son el monograma (la «M» dorada con destello) sobre el azul marino de la marca, hechos por
+estrictamente el logo». Con la marca de MidaPTY, el logo completo es una palabra ancha y en un cuadrado saldría
+diminuto: los íconos son el monograma (la «M» dorada con destello) sobre el azul marino de la marca, hechos por
 scripts/iconos_de_la_marca.py. Se revisa cada camino que lo define: el manifiesto del panel (Android), el
 apple-touch-icon (iPhone) del panel, del acceso (/web/login, /master) y del sitio, el favicon, y que cada imagen sea el
 monograma entero, centrado y, donde el celular no admite transparencia, sobre el azul marino a pleno cuadro."""
@@ -60,7 +60,8 @@ class TestIconoDeLaMarca(HttpCase):
 
     def assertEsElMonograma(self, imagen, lado, lleno, nombre):
         """El monograma entero, centrado y sin deformar en un cuadrado de ``lado``; ``lleno``: sobre el azul marino a
-        pleno cuadro, sin transparencia (iPhone, «maskable»); si no, el cuadrado de esquinas redondas y transparentes."""
+        pleno cuadro, sin transparencia (iPhone, «maskable»); si no, el cuadrado de esquinas redondas y
+        transparentes."""
         self.assertEqual(imagen.size, (lado, lado), nombre)
         rgba = imagen.convert('RGBA')
         if lleno:

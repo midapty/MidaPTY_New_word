@@ -1,13 +1,13 @@
 """El tinte del panel: el CSS ya compilado (y los íconos SVG de las apps) con los colores de una empresa.
 
 Por qué así y no con variables CSS. Los colores de fábrica (el azul marino de la tinta y el dorado claro del relleno, la
-marca de MidaPTY) no viven en un solo lugar: están en ``--dc-*`` (tokens propios), pero también escritos a mano en las hojas
-de varios módulos y, sobre todo, **calculados al compilar** por Bootstrap y Odoo (``.btn-primary`` y su color al pasar
-el puntero, el foco de los campos, la pestaña activa de Ajustes, la barra de estado, el compositor del chat…): cientos
-de reglas con el color ya convertido en número. Una variable CSS inyectada no llega a esas. Pintar la hoja compilada
-sí: se cambia cada color de la familia del principal y de la del acento por su par con los colores de la empresa
-(``colores.Giro`` y ``colores.GiroDelAcento``), **sin recompilar nada**, y la hoja resultante reemplaza a la original en
-la página, con la cascada intacta (mismas reglas, mismo orden).
+marca de MidaPTY) no viven en un solo lugar: están en ``--dc-*`` (tokens propios), pero también escritos a mano en las
+hojas de varios módulos y, sobre todo, **calculados al compilar** por Bootstrap y Odoo (``.btn-primary`` y su color al
+pasar el puntero, el foco de los campos, la pestaña activa de Ajustes, la barra de estado, el compositor del chat…):
+cientos de reglas con el color ya convertido en número. Una variable CSS inyectada no llega a esas. Pintar la hoja
+compilada sí: se cambia cada color de la familia del principal y de la del acento por su par con los colores de la
+empresa (``colores.Giro`` y ``colores.GiroDelAcento``), **sin recompilar nada**, y la hoja resultante reemplaza a la
+original en la página, con la cascada intacta (mismas reglas, mismo orden).
 
 Lo que NO se pinta, a propósito: las paletas de categorías que la persona elige (colores del calendario, de las
 etiquetas y de las tarjetas del kanban) y los colores del contenido de la web (``o_cc*``, ``o-color-*``): son datos,

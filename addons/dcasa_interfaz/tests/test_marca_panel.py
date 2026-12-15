@@ -47,7 +47,8 @@ FABRICA_APPLE = '/dcasa_base/static/img/icono/apple-touch-icon.png'
 FABRICA_FAVICON = '/dcasa_base/static/img/icono/logo-192.png'
 LOGO_DE_FABRICA = '/dcasa_base/static/img/logo.png'
 NEGATIVO = '/dcasa_base/static/img/logo-negativo.svg'
-# La escala del azul marino de tokens.scss (del más oscuro al principal y los dos más claros): lo que gira con el principal.
+# La escala del azul marino de tokens.scss (del más oscuro al principal y los dos más claros): lo que gira con el
+# principal.
 ESCALA = ('#060C18', '#081022', '#0A152B', '#0C1932', '#0F1E3D', '#142852', '#183062')
 # Los tonos del dorado de la marca: el relleno, el del puntero, el apretado, el de letra y el de los bordes.
 NARANJAS = ('#C9A227', '#D1B047', '#B18F22', '#8A6D12', '#A8841C')
@@ -205,8 +206,7 @@ class TestTinteDeLaHoja(TransactionCase):
         tinte = Tinte(PRINCIPAL, ACENTO)
         hoja = ('.a{color: #0F1E3D; border-color: #0F1E3D}'
                 '.b{background: rgba(15, 30, 61, 0.25); box-shadow: 0 0 0 1px rgb(15, 30, 61)}'
-                '.c{background-color: #0f1e3d80}'
-                '.d{--primary-rgb: 15, 30, 61; --btn-focus-shadow-rgb: 15, 30, 61}'
+                '.c{background-color: #0f1e3d80}.d{--primary-rgb: 15, 30, 61; --btn-focus-shadow-rgb: 15, 30, 61}'
                 ".e{--fondo: url(\"data:image/svg+xml,%3csvg fill='%230f1e3d'/%3e\")}"
                 '.f{background: #C9A227; color: #0F1E3D; border-color: rgba(201, 162, 39, .5)}'
                 '@media (max-width: 767.98px){.g{color: #0F1E3D !important}}')
@@ -226,8 +226,8 @@ class TestTinteDeLaHoja(TransactionCase):
         """El puntero, lo apretado, la letra naranja y los bordes naranja siguen al acento de la empresa, y cada uno
         sigue haciendo su trabajo: la letra se lee sobre el crema y los rellenos llevan la letra del principal."""
         tinte = Tinte(PRINCIPAL, ACENTO)
-        # Los tonos del dorado (el puntero, el apretado, la letra, el filo y el dorado de las bandas) son de la familia del
-        # acento y giran con él.
+        # Los tonos del dorado (el puntero, el apretado, la letra, el filo y el dorado de las bandas) son de la familia
+        # del acento y giran con él.
         puntero, letra = (C.a_rgb(tinte.color(C.a_rgb(c))) for c in (NARANJAS[1], NARANJAS[3]))
         for color in (puntero, letra):
             self.assertLess(C.distancia_de_tono(C.hsl(color)[0], C.hsl(ACENTO)[0]), 4, 'el tono del acento')
@@ -246,8 +246,8 @@ class TestTinteDeLaHoja(TransactionCase):
         tinte = Tinte(PRINCIPAL, ACENTO)
         hoja = ('.o_calendar_renderer .o_calendar_color_45{background: #0F1E3D}'
                 '.o_kanban_record.o_kanban_color_3::after{background-color: #F3E3A6}'
-                '.o_cc1 a:not(.btn){color: #0F1E3D}'
-                ':root{--o-color-1: #0F1E3D; --o-cc1-link: #0F1E3D; --dc-azul-600: #0F1E3D}')
+                '.o_cc1 a:not(.btn){color: #0F1E3D}:root{--o-color-1: #0F1E3D; --o-cc1-link: #0F1E3D; --dc-azul-600: '
+                '#0F1E3D}')
         pintada = tinte.css(hoja)
         self.assertIn('.o_calendar_color_45{background: #0F1E3D}', pintada)
         self.assertIn('.o_kanban_color_3::after{background-color: #F3E3A6}', pintada)

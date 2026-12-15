@@ -50,9 +50,11 @@ class IrHttp(models.AbstractModel):
 
     @api.private
     def session_info(self):
-        """La marca del panel para el JavaScript (``static/src/js/marca.js``: el logo y el nombre de la empresa, o vacío si
-        es el de fábrica; ``dcasa_panel``: los grupos de la barra lateral, ``models/panel.py``) y lo que el panel necesita
-        para mostrar el tema y avisar el cambio de hora (solo al equipo). Si algo falla, el panel arranca con lo de fábrica."""
+        """La marca del panel para el JavaScript (``static/src/js/marca.js``: el logo y el nombre de la empresa, o vacío
+        si es el de fábrica; ``dcasa_panel``: los grupos de la barra lateral, ``models/panel.py``) y lo que el panel
+        necesita para mostrar el tema y avisar el cambio de hora (solo al equipo). Si algo falla, el panel arranca con
+        lo de
+        fábrica."""
         info = super().session_info()
         if info.get('is_internal_user'):
             try:

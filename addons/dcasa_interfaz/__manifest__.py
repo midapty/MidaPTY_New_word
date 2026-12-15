@@ -48,8 +48,8 @@ La interfaz de trabajo de la tienda, hecha a medida:
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': [
-        'dcasa_base', 'dcasa_invoice', 'dcasa_catalogo', 'website', 'sale_management', 'stock', 'stock_delivery', 'account', 'web_tour',
-        'mail_bot', 'purchase_stock',
+        'dcasa_base', 'dcasa_invoice', 'dcasa_catalogo', 'website', 'sale_management', 'stock', 'stock_delivery',
+        'account', 'web_tour', 'mail_bot', 'purchase_stock',
     ],
     'data': [
         'security/ir.model.access.csv',

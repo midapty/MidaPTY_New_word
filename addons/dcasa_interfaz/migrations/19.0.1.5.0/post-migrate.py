@@ -2,9 +2,9 @@
 
 Una base instalada con la fábrica anterior guarda en la empresa los colores de entonces, ``#262626`` y ``#D4D4D4``.
 Con la fábrica nueva esos dos serían colores «propios» y el panel se pintaría de gris sobre la marca nueva: aquí pasan a
-los de ahora (``#0F1E3D`` y ``#F3E3A6``). Un color que la empresa sí eligió no se toca; si con el cambio el par dejara de
-leerse, la empresa vuelve entera a la marca de fábrica. La versión de la marca cambia para que los navegadores pidan lo
-nuevo. Es seguro de repetir.
+los de ahora (``#0F1E3D`` y ``#F3E3A6``). Un color que la empresa sí eligió no se toca; si con el cambio el par dejara
+de leerse, la empresa vuelve entera a la marca de fábrica. La versión de la marca cambia para que los navegadores pidan
+lo nuevo. Es seguro de repetir.
 """
 import logging
 import secrets

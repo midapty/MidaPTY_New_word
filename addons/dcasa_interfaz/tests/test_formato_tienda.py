@@ -17,7 +17,7 @@ class TestFormatoTienda(TransactionCase):
     def test_ningun_numero_queda_fijo_en_ingles(self):
         sueltos = [f.name for f in sorted(JS.glob('*.js'))
                    if f.name != 'cifras_que_suben.js' and 'Intl.NumberFormat("en-US"' in f.read_text()]
-        self.assertFalse(sueltos, 'Usa formatoTienda(): estos archivos formatean en inglés: %s' % sueltos)
+        self.assertFalse(sueltos, f'Usa formatoTienda(): estos archivos formatean en inglés: {sueltos}')
 
     def test_el_formateador_usa_la_separacion_de_la_tienda(self):
         fuente = (JS / 'cifras_que_suben.js').read_text()

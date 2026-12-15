@@ -303,7 +303,8 @@ class TestCobrosYValorEnElNavegador(PantallasMixin, HttpCase):
                       tarjeta().querySelector('.o_dcasa_periodo.o_activo').textContent, 'aria-pressed sigue al activo');
                 igual(total().textContent, ESPERADO[periodo].total, 'el total de ' + periodo);
                 for (const [forma, monto] of Object.entries(ESPERADO[periodo].formas)) {
-                    if (!ficha(forma) || ficha(forma).querySelector('.o_dcasa_cf_monto').textContent.replace(/\u00a0/g, '')
+                    if (!ficha(forma) || ficha(forma).querySelector('.o_dcasa_cf_monto').textContent.replace(/\u00a0/g,
+                    '')
                         !== monto.replace(/\u00a0/g, '')) {
                         falla(`${forma} en ${periodo}: ${tarjeta().textContent}`);
                     }

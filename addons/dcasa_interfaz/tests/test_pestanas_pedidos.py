@@ -36,8 +36,8 @@ class TestPestanasPedidos(TransactionCase):
         from odoo.tools.safe_eval import datetime as safe_datetime
         from odoo.tools.safe_eval import safe_eval
         for modelo in ('sale.order', 'account.move'):
-            for nombre, dominio in self._dominios(modelo).items():
-                dom = safe_eval(dominio or '[]', {'context_today': lambda: __import__('datetime').date.today(),
+            for dominio in self._dominios(modelo).values():
+                dom = safe_eval(dominio or '[]', {'context_today': __import__('datetime').date.today,
                                                   'datetime': safe_datetime, 'uid': self.env.uid})
                 self.env[modelo].search_count(dom)
 
@@ -51,7 +51,7 @@ class TestPestanasPedidos(TransactionCase):
         doms = self._dominios('sale.order')
         from odoo.tools.safe_eval import datetime as safe_datetime
         from odoo.tools.safe_eval import safe_eval
-        ctx = {'datetime': safe_datetime, 'context_today': lambda: __import__('datetime').date.today()}
+        ctx = {'datetime': safe_datetime, 'context_today': __import__('datetime').date.today}
 
         def en(nombre):
             return bool(self.env['sale.order'].search([('id', '=', pedido.id)] + safe_eval(doms[nombre], ctx)))

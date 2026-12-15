@@ -591,7 +591,8 @@ class TestInicioEnElNavegador(VentasMixin, HttpCase):
             const principal = document.querySelector(
                 '.o_dcasa_inicio_accesos .btn-primary:not(.o_dcasa_inicio_quiero)');
             // Con dcasa_venta_guiada instalado el principal es «Nueva venta» y «Nueva cotización» queda al lado.
-            if (!principal || !(principal.textContent.includes('Nueva cotización') || principal.textContent.includes('Nueva venta'))) {
+            if (!principal || !(principal.textContent.includes('Nueva cotización') ||
+            principal.textContent.includes('Nueva venta'))) {
                 throw new Error('el botón principal de la vendedora debe ser «Nueva cotización» o «Nueva venta»');
             }
             if (document.querySelector('.o_dcasa_panel')) { throw new Error('sin barras ni paneles de la tienda'); }

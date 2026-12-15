@@ -44,7 +44,8 @@ class TestPanelModerno(TransactionCase):
         self.assertGreaterEqual(C.contraste(DORADO_TEXTO, '#FCF8E9'), C.MINIMO_TEXTO)
 
     def test_las_hojas_no_traen_azules_de_otra_marca_ni_oswald(self):
-        """Catálogo, premios, Seguimiento de ventas y demás: marino de la marca y Poppins, no el azul #1340B1 ni Oswald."""
+        """Catálogo, premios, Seguimiento de ventas y demás: marino de la marca y Poppins, no el azul #1340B1 ni
+        Oswald."""
         sucias = []
         for hoja in ADDONS.rglob('*.scss'):
             if 'tests' in hoja.parts:

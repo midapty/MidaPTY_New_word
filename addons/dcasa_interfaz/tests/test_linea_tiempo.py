@@ -1,4 +1,5 @@
-"""Línea de tiempo de la factura y panel de mensajes del pedido: el historial va abajo, en una tarjeta, y se puede esconder.
+"""Línea de tiempo de la factura y panel de mensajes del pedido: el historial va abajo, en una tarjeta, y se puede
+esconder.
 
 La línea de tiempo del PEDIDO es la de dcasa_pedidos (una sola): aquí el pedido no arranca con el panel a la vista."""
 from pathlib import Path
