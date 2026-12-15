@@ -13,11 +13,13 @@ PREFIJO_VIEJO = 'DCN-'
 
 
 def migrate(cr, version):
-    cr.execute("SELECT data_type FROM information_schema.columns WHERE table_name = 'utm_campaign' AND column_name = 'name'")
+    cr.execute("SELECT data_type FROM information_schema.columns WHERE table_name = 'utm_campaign' AND column_name = "
+               "'name'")
     columna = cr.fetchone()
     if not columna or columna[0] == 'jsonb':
         return
     cr.execute(
         'UPDATE utm_campaign SET name = %s || substr(name, %s) WHERE name LIKE %s',
         [PREFIJO_MARCA + '-', len(PREFIJO_VIEJO) + 1, PREFIJO_VIEJO + '%'])
-    _logger.info('Marca de campaña: %s campañas UTM pasaron de «%s» a «%s-».', cr.rowcount, PREFIJO_VIEJO, PREFIJO_MARCA)
+    _logger.info('Marca de campaña: %s campañas UTM pasaron de «%s» a '
+                 '«%s-».', cr.rowcount, PREFIJO_VIEJO, PREFIJO_MARCA)

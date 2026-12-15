@@ -583,7 +583,8 @@ class DcasaCamila(models.AbstractModel):
                  WHERE l.campana_id = %(campana)s
               GROUP BY p.commercial_partner_id)
             SELECT COUNT(DISTINCT m.id),
-                   COALESCE(SUM(m.amount_untaxed_signed - CASE WHEN %(sin_envio)s THEN m.dcasa_envio_signed ELSE 0 END), 0)
+                   COALESCE(SUM(m.amount_untaxed_signed - CASE WHEN %(sin_envio)s THEN m.dcasa_envio_signed ELSE 0 END),
+                   0)
               FROM account_move m
               JOIN x ON x.cliente = m.commercial_partner_id
              WHERE m.move_type = 'out_invoice' AND m.state = 'posted' AND m.payment_state IN ('paid', 'in_payment')
@@ -591,7 +592,8 @@ class DcasaCamila(models.AbstractModel):
                AND x.llego >= (m.invoice_date - %(ventana)s)::timestamp + interval '5 hours'
                AND x.llego < (m.invoice_date + 1)::timestamp + interval '5 hours'""",
                                 campana=campana.id, compania=self.env.company.id,
-                                ventana=VENTANA_DE_ATRIBUCION_DIAS, sin_envio=bool(self.env.company.dcasa_ventas_sin_envio)))
+                                ventana=VENTANA_DE_ATRIBUCION_DIAS,
+                                sin_envio=bool(self.env.company.dcasa_ventas_sin_envio)))
         facturas, monto = self.env.cr.fetchone()
         return int(facturas or 0), round(float(monto or 0.0), 2)
 
