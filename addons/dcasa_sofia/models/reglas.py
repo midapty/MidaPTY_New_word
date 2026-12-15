@@ -36,7 +36,8 @@ SOLO_EL_NOMBRE = 'solo tiene un nombre: falta el apellido'
 
 # Lo que se puede poner en una plantilla. Cualquier otra {clave} no se acepta al guardarla. ``apartado``: el número del
 # pedido apartado (WhatsApp de seguimiento; con él, ``vence`` es hasta cuándo se le guarda).
-CLAVES_DE_PLANTILLA = ('nombre', 'vendedora', 'empresa', 'interes', 'cotizacion', 'vence', 'para_cuando', 'que_falta', 'apartado')
+CLAVES_DE_PLANTILLA = ('nombre', 'vendedora', 'empresa', 'interes', 'cotizacion', 'vence', 'para_cuando', 'que_falta',
+                       'apartado')
 # Y en cada mensaje, solo las que ahí SIEMPRE tienen con qué llenarse (auditoría, 2026-12-03: «{vence}» en un mensaje
 # sin cotización salía «vale hasta el .»). ``nombre`` puede faltar: el saludo se arregla solo («¡Hola!»).
 _SIEMPRE = ('nombre', 'vendedora', 'empresa', 'interes')

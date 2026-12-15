@@ -14,7 +14,8 @@ sin llenar o no pasa la guardia de salida, queda la plantilla y la propuesta dic
 * no se vuelve a redactar lo ya redactado salvo «Redactar de nuevo» (``dcasa.sofia.redactar_propuesta``).
 
 Lo que NO se redacta: «pedir datos» (su mensaje es una petición exacta de campos y se queda con la plantilla), las
-propuestas de la cola del Seguimiento de ventas (ahí los mensajes se redactan desde su envío masivo) y los clientes que ya
+propuestas de la cola del Seguimiento de ventas (ahí los mensajes se redactan desde su envío masivo) y los clientes
+que ya
 están en la Zona (su chat quedó congelado para la vendedora: la IA no lo lee). Una vendedora nunca recibe contexto de
 otra: cada propuesta se lee con el chat de SU cliente.
 """
@@ -208,7 +209,8 @@ class SofiaRedactarPropuesta(models.AbstractModel):
         self._exigir_vendedora()
         propuesta = self._propuesta(propuesta_id)
         if propuesta.cola != 'ventas':
-            raise UserError(self.env._('Esta propuesta es del Seguimiento de ventas: ahí el mensaje se redacta desde el '
+            raise UserError(self.env._('Esta propuesta es del Seguimiento de ventas: ahí el mensaje se redacta desde '
+                                       'el '
                                        'envío masivo.'))
         if propuesta.tipo not in TIPOS_CON_IA or not propuesta.plantilla:
             raise UserError(self.env._('Esta propuesta no lleva un mensaje que la IA pueda redactar.'))

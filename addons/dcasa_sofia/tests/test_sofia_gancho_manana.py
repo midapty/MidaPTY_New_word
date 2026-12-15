@@ -1,4 +1,5 @@
-"""El gancho de la revisión de la mañana (``_despues_de_la_manana``): otros módulos (el Seguimiento de ventas arma ahí la lista
+"""El gancho de la revisión de la mañana (``_despues_de_la_manana``): otros módulos (el Seguimiento de ventas arma ahí
+la lista
 del envío masivo) se cuelgan de él. Cambio pequeño: por defecto no hace nada y, si falla, la mañana de Sofía sigue
 igual."""
 from unittest.mock import patch
