@@ -74,8 +74,8 @@ MAX_MOTIVO = 200
 MENSAJE_MOTIVO = 'Cuéntanos en pocas palabras por qué lo dejas (por ejemplo: «se me dañó el carro»).'
 
 # --- Qué pedidos ven los choferes (decisión de la dueña, 2026-12-11) ------------------------------------------------
-# «zona»: un pedido NO aparece solo en la lista del chofer: aparece cuando el Seguimiento de ventas o Gerencia lo MANDA (y de
-# fábrica es lo que decidió la dueña). «todos»: como hasta ahora, todo lo que está listo y pagado completo.
+# «zona»: un pedido NO aparece solo en la lista del chofer: aparece cuando el Seguimiento de ventas o Gerencia lo MANDA
+# (y de fábrica es lo que decidió la dueña). «todos»: como hasta ahora, todo lo que está listo y pagado completo.
 MODO_ZONA = 'zona'
 MODO_TODOS = 'todos'
 MODOS_OFRECER = [(MODO_ZONA, 'Solo los que manda la Zona o Gerencia'), (MODO_TODOS, 'Todos los listos y pagados')]
@@ -310,8 +310,8 @@ def piezas_txt(cantidades):
 # --- Mandar al chofer ---------------------------------------------------------------------------
 def texto_aviso_chofer(nombre, numeros, zona):
     """El texto FIJO del aviso por WhatsApp al chofer: «Hola Alejandro, hay un pedido nuevo en el sistema: ENT-00012,
-    zona Barrio Colón, Ciudad de Prueba.». Solo el nombre de pila del chofer, el número de la entrega y la zona: nunca el
-    cliente, su teléfono, la dirección ni dinero."""
+    zona Barrio Colón, Ciudad de Prueba.». Solo el nombre de pila del chofer, el número de la entrega y la zona: nunca
+    el cliente, su teléfono, la dirección ni dinero."""
     pila = (nombre or '').split()[0] if isinstance(nombre, str) and nombre.split() else ''
     saludo = f'Hola {pila}' if pila else 'Hola'
     numeros = [n for n in (numeros or ()) if isinstance(n, str) and n.strip()]

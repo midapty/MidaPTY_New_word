@@ -4,9 +4,9 @@ import itertools
 import random
 
 TIENDA = '8.95,-79.55'  # punto de prueba (no es de ningún negocio)
-from odoo.tests import BaseCase, tagged
+from odoo.tests import BaseCase, tagged  # noqa: E402  # el punto de prueba va antes, a propósito
 
-from ..motor import reglas, ruta
+from ..motor import reglas, ruta  # noqa: E402  # idem
 
 TIENDA_PUNTO = ruta.punto_de_texto(TIENDA)
 

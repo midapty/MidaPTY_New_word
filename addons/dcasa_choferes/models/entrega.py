@@ -5,8 +5,8 @@ Una fila por **salida de bodega a domicilio** (una venta con dos salidas tiene d
 * ``pendiente``: va a domicilio, pero la salida todavía no está lista o el pedido no está pagado completo. No se ve.
 * ``disponible``: **la salida de bodega está lista y el pedido pagado completo** (decisión de la dueña, 2026-12-10; el
   mismo criterio del panel de Bodega: ``dcasa.bodega``). Los choferes la ven (zona, kilómetros y qué lleva, sin
-  dinero) y uno la toma; Gerencia o la persona del Seguimiento de ventas también pueden asignarla. Bodega puede despachar
-  sin chofer: entonces queda ``cancelada`` («ya no hace falta»).
+  dinero) y uno la toma; Gerencia o la persona del Seguimiento de ventas también pueden asignarla. Bodega puede
+  despachar sin chofer: entonces queda ``cancelada`` («ya no hace falta»).
 * ``tomada``: un chofer la tiene; solo él ve la dirección, el teléfono y las rutas.
 * ``entregada``, ``no_estuvo``, ``devuelta``: cómo salió el viaje, con nota y foto. «Se devolvió» avisa a Bodega y a
   Gerencia y **no toca inventario ni dinero**: Bodega corrige a mano lo que haga falta.
@@ -52,8 +52,8 @@ class TopeDePedidos(UserError):
 
 
 def puede_asignar(env):
-    """Gerencia, administradores y la persona del Seguimiento de ventas (y el servidor): quienes asignan, sueltan y vuelven a
-    ofrecer una entrega. Una vendedora no."""
+    """Gerencia, administradores y la persona del Seguimiento de ventas (y el servidor): quienes asignan, sueltan y
+    vuelven a ofrecer una entrega. Una vendedora no."""
     return env.su or env.user._dcasa_es_gerencia() or env.user.has_group(GRUPO_ZONA)
 
 
@@ -123,7 +123,8 @@ class DcasaChoferEntrega(models.Model):
         return orden.partner_shipping_id or orden.partner_id
 
     def _zona_txt(self):
-        """«Barrio Colón, Ciudad de Prueba»: la zona, nunca la dirección exacta (lo que ve el chofer antes de tomarla)."""
+        """«Barrio Colón, Ciudad de Prueba»: la zona, nunca la dirección exacta (lo que ve el chofer antes de
+        tomarla)."""
         destino = self._destino()
         return destino._dcasa_ubic_donde() or destino.city or ''
 
@@ -425,9 +426,10 @@ class DcasaChoferEntrega(models.Model):
         """Las entregas de ``self`` (las que lleva un chofer) en el orden sugerido de paradas: ver ``motor/ruta.py``.
         Solo sugiere, con los puntos que ya tenemos y la distancia en línea recta; las que no tienen punto en el mapa
         van al final. Devuelve un recordset en ese orden. No agrega ningún dato al chofer: solo ordena."""
-        # El punto de salida de los choferes es un ajuste (``dcasa_choferes.punto_de_salida``, «lat,lon»): vacío de fábrica,
-        # y sin él las paradas se ordenan solo por cercanía en km y zona (no se asume ninguna tienda).
-        origen = ruta.punto_de_texto(self.env['ir.config_parameter'].sudo().get_param('dcasa_choferes.punto_de_salida') or '')
+        # El punto de salida de los choferes es un ajuste (``dcasa_choferes.punto_de_salida``, «lat,lon»): vacío de
+        # fábrica, y sin él las paradas se ordenan solo por cercanía en km y zona (no se asume ninguna tienda).
+        origen = ruta.punto_de_texto(
+            self.env['ir.config_parameter'].sudo().get_param('dcasa_choferes.punto_de_salida') or '')
         paradas = [{'id': entrega.id, 'punto': entrega._destino()._dcasa_ubic_punto(), 'km': entrega._km_valor(),
                     'zona': entrega._zona_txt(), 'desempate': entrega.id} for entrega in self.sudo()]
         por_id = {entrega.id: entrega for entrega in self.sudo()}

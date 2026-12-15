@@ -149,8 +149,8 @@ class TestReglasDelPush(BaseCase):
     def test_el_aviso_solo_dice_la_zona_y_que_hacer(self):
         aviso = P.aviso_de_oferta('Barrio Colón, Ciudad de Prueba', tag='oferta-7')
         self.assertEqual(set(aviso), {'titulo', 'cuerpo', 'url', 'tag'})
-        self.assertEqual(aviso['cuerpo'], 'Hay un pedido nuevo en Barrio Colón, Ciudad de Prueba. Ábrelo y tómalo si puedes '
-                                          'llevarlo.')
+        self.assertEqual(aviso['cuerpo'], 'Hay un pedido nuevo en Barrio Colón, Ciudad de Prueba. Ábrelo y tómalo si '
+                                          'puedes llevarlo.')
         self.assertEqual((aviso['url'], aviso['tag']), ('/choferes', 'oferta-7'), 'tocarlo abre /choferes')
         self.assertEqual(P.aviso_de_oferta('')['cuerpo'], 'Hay un pedido nuevo. Ábrelo y tómalo si puedes llevarlo.')
         self.assertEqual(P.aviso_de_oferta(None)['cuerpo'], P.aviso_de_oferta('  ')['cuerpo'])

@@ -15,8 +15,8 @@ Plataforma de choferes, fase 1 (pedido de la dueña, 2026-12-10). Ver docs/CHOFE
 * **Cómo salió**: entregado, no estuvo en casa o se devolvió, con nota y foto (sin EXIF). Cada cambio queda en un libro
   que no se edita ni se borra (quién, cuándo, la nota). «Se devolvió» solo avisa a Bodega y a Gerencia: no mueve
   inventario ni dinero.
-* **Gerencia y la persona del Seguimiento de ventas** asignan, sueltan o vuelven a ofrecer un pedido (Envíos › Entregas de
-  los choferes); Gerencia da de alta a los choferes y les reinicia el PIN (Envíos › Choferes).
+* **Gerencia y la persona del Seguimiento de ventas** asignan, sueltan o vuelven a ofrecer un pedido (Envíos › Entregas
+  de los choferes); Gerencia da de alta a los choferes y les reinicia el PIN (Envíos › Choferes).
 * Lo que el chofer NUNCA ve: facturas, precios, chats, ventas, clientes que no sean de sus entregas tomadas, su saldo.
 * Fuera de esta fase (anotado en docs/CHOFERES.md): avisos push con app instalable y viajes por lote.
 """,
