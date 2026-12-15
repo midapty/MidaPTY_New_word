@@ -61,7 +61,7 @@ class TestMarcaSocios(HttpCase):
         self.assertEqual(self.env.ref('dcasa_socios.product_premio_canje').name,
                          'Premio del programa Socios')
         self.assertEqual(self.env.ref('dcasa_socios.ir_cron_programa_socios').name,
-                         'Socios: vencer canjes y regalos de cumpleaños')
+                         'Socios: vencer canjes, regalos de cumpleaños y misiones pendientes')
         self.assertTrue(self.env['dcasa.premio']._fields['costo'].help.startswith(
             'Lo que de verdad le cuesta a la tienda.'))
         self.assertEqual(mensaje_del_correo(self.env, 'ventas@ejemplo.com', 'equipo'),

@@ -15,7 +15,7 @@ from odoo.tests import HttpCase, tagged
 
 from ..models import reglas as R
 from ..models.premios import MESES_A_LA_VISTA, NIVELES_MAXIMOS, fecha_del_ticket, niveles_de_precios
-from .common import SociosCommon
+from .common import ConReglasDePrueba, SociosCommon
 
 PIN = '482915'
 
@@ -291,7 +291,7 @@ class TestMovimientosPorMes(CatalogoCommon):
 
 
 @tagged('post_install', '-at_install')
-class TestCatalogoHttp(HttpCase):
+class TestCatalogoHttp(ConReglasDePrueba, HttpCase):
     """De punta a punta, como el navegador: el catálogo, «Pedir», el ticket y cancelar."""
 
     def setUp(self):

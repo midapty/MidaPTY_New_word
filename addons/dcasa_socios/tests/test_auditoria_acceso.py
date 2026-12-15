@@ -20,7 +20,7 @@ from odoo.tests import HttpCase, tagged
 
 from ..controllers.main import NO_COINCIDEN, YA_ESTA
 from ..models import reglas as R
-from .common import SociosCommon
+from .common import ConReglasDePrueba, SociosCommon
 from .test_atender import usuario
 
 PIN = '482915'
@@ -230,7 +230,7 @@ class TestElCandadoDescansa(SociosCommon):
 # ----------------------------------------------------------------------------------------------------------------
 
 @tagged('post_install', '-at_install')
-class TestAccesoEnLaWeb(HttpCase):
+class TestAccesoEnLaWeb(ConReglasDePrueba, HttpCase):
 
     def setUp(self):
         super().setUp()
@@ -363,7 +363,7 @@ class TestAccesoEnLaWeb(HttpCase):
 
     def test_con_el_pin_temporal_no_se_pide_ni_se_cancela_un_premio(self):
         socio = self.socio_con_puntos(temporal=True)
-        premio = self.env.ref('dcasa_socios.premio_desc_10')
+        premio = self.premios[10]
         self.post('/socios/entrar', celular='6500-4001', pin=PIN)
         respuesta = self.post('/socios/canjear', premio_id=str(premio.id))
         self.assertIn('/socios/pin', respuesta.url, 'Primero elige un PIN que solo él sepa')

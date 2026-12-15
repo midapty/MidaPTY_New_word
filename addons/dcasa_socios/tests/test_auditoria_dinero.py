@@ -30,8 +30,8 @@ class AuditoriaCommon(SociosCommon):
                                       groups='base.group_user,dcasa_base.group_vendedora')
         cls.gerente = new_test_user(cls.env, login='aud_gerente', name='Gerente Auditoría',
                                     groups='base.group_user,dcasa_base.group_gerencia')
-        cls.diez = cls.env.ref('dcasa_socios.premio_desc_10')    # 1,000 puntos = $10
-        cls.cinco = cls.env.ref('dcasa_socios.premio_desc_5')    # 500 puntos = $5
+        cls.diez = cls.premios[10]    # 1,000 puntos = $10
+        cls.cinco = cls.premios[5]    # 500 puntos = $5
         cls.Mov = cls.env['dcasa.movimiento']
         cls.Canje = cls.env['dcasa.canje']
 

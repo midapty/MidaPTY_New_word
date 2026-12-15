@@ -23,7 +23,7 @@ from odoo.tools import mute_logger
 
 from ..models import reglas as R
 from ..models.misiones import CABECERA_CORREO, CLASE_CORREO, PARAM_DESDE
-from .common import SociosCommon
+from .common import ConReglasDePrueba, SociosCommon
 
 PIN = '482915'
 MISIONES_ESPERADAS = {'registro': 250, 'perfil': 250, 'resena': 500}
@@ -34,7 +34,7 @@ def misiones_de(reglas):
 
 
 @tagged('post_install', '-at_install')
-class TestMisionesReglas(TransactionCase):
+class TestMisionesReglas(ConReglasDePrueba, TransactionCase):
     """Lo puro: qué misiones están activas y cuánto se puede usar."""
 
     def test_las_cifras_son_las_de_la_duena_y_viven_en_puntos_json(self):
@@ -75,7 +75,7 @@ class MisionesCommon(SociosCommon):
         super().setUp()
         self.Mov = self.env['dcasa.movimiento']
         self.Partner = self.env['res.partner']
-        self.cinco = self.env.ref('dcasa_socios.premio_desc_5')   # 500 puntos = $5
+        self.cinco = self.premios[5]   # 500 puntos = $5 (premio de prueba)
         self._celular = 63000000
 
     def nuevo_socio(self, nombre='Rosa Misiones', padrino=None, cumple=False, correo=False, revisar=True):
@@ -407,7 +407,7 @@ class TestMisionPerfil(MisionesCommon):
         self.assertIn(CLASE_CORREO, correo.headers)
         self.assertIn('correo.sale@example.com', correo.email_to)
         self.assertTrue(correo.auto_delete, 'El enlace es un secreto: no se queda en la cola')
-        enlace = re.search(r'https://dcasapty\.com/mi-cuenta/correo/[\w-]+', correo.body_html).group(0)
+        enlace = re.search(r'https://midapty\.example/mi-cuenta/correo/[\w-]+', correo.body_html).group(0)
         with self.assertRaisesRegex(UserError, 'hace un momento'):
             socio._dcasa_enviar_verificacion_correo('https://midapty.example')
         self.assertEqual(self.Partner._dcasa_verificar_correo(enlace.rsplit('/', 1)[1]), socio)
@@ -473,7 +473,7 @@ class TestMisionesRpc(MisionesCommon):
 
 
 @tagged('post_install', '-at_install')
-class TestMisionRegistroWeb(HttpCase):
+class TestMisionRegistroWeb(ConReglasDePrueba, HttpCase):
     """El registro de /socios de punta a punta: paga una vez y una falla en las misiones no lo rompe."""
 
     def setUp(self):

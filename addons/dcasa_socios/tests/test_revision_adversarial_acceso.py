@@ -31,7 +31,7 @@ from ..controllers.main import YA_ESTA, premio_pedido
 from ..models import reglas as R
 from ..models.acceso import CLASE_ACCESO
 from ..models.correo_marca import CABECERA_CORREO
-from .common import SociosCommon
+from .common import ConReglasDePrueba, SociosCommon
 
 PIN = '482915'
 PIN_NUEVO = '739164'
@@ -293,7 +293,7 @@ class TestRevisionAccesoModelo(SociosCommon):
 
 
 @tagged('post_install', '-at_install')
-class TestRevisionAccesoWeb(HttpCase):
+class TestRevisionAccesoWeb(ConReglasDePrueba, HttpCase):
     """Las rutas, como las llama el navegador."""
 
     def setUp(self):

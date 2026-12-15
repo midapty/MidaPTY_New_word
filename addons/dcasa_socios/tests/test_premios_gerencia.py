@@ -279,7 +279,7 @@ class TestNuevoPremio(PremiosGerenciaCommon):
     def test_la_vendedora_no_arma_ni_toca_premios(self):
         with self.assertRaises(AccessError):
             self.asistente(usuario=self.vendedora, tipo='descuento', descuento=10.0)
-        diez = self.env.ref('dcasa_socios.premio_desc_10')
+        diez = self.premios[10]
         antes = (diez.puntos, diez.sequence, diez.active)
         cuantos = self.Premio.with_context(active_test=False).search_count([])
         como_vendedora = self.Premio.with_user(self.vendedora)
@@ -290,7 +290,7 @@ class TestNuevoPremio(PremiosGerenciaCommon):
             with self.subTest(metodo=metodo), self.assertRaises(AccessError):
                 call_kw(como_vendedora, metodo, [diez.ids, *argumentos], {})
         # Tampoco vuelve a ofrecer uno que Gerencia pausó.
-        pausado = self.env.ref('dcasa_socios.premio_desc_25')
+        pausado = self.premios[25]
         pausado.active = False
         with self.assertRaises(AccessError):
             call_kw(como_vendedora, 'action_unarchive', [pausado.ids], {})
@@ -304,7 +304,7 @@ class TestNuevoPremio(PremiosGerenciaCommon):
     # --- El tablero: pausar, volver a ofrecer, duplicar y ordenar -----------------------------------
 
     def test_pausar_y_volver_a_ofrecer(self):
-        diez = self.env.ref('dcasa_socios.premio_desc_10').with_user(self.gerente)
+        diez = self.premios[10].with_user(self.gerente)
         call_kw(diez, 'action_archive', [diez.ids], {})
         self.assertFalse(diez.active)
         self.assertNotIn(diez, self.Premio._catalogo(), 'Pausado: el socio no lo ve')
@@ -315,7 +315,7 @@ class TestNuevoPremio(PremiosGerenciaCommon):
         self.assertIn(diez, self.Premio._catalogo())
 
     def test_duplicar_deja_la_copia_pausada(self):
-        diez = self.env.ref('dcasa_socios.premio_desc_10').with_user(self.gerente)
+        diez = self.premios[10].with_user(self.gerente)
         accion = call_kw(diez, 'action_duplicar', [diez.ids], {})
         copia = self.Premio.with_context(active_test=False).browse(accion['res_id'])
         self.assertEqual((accion['res_model'], accion['view_mode']), ('dcasa.premio', 'form'))
@@ -325,8 +325,8 @@ class TestNuevoPremio(PremiosGerenciaCommon):
         self.assertFalse(copia.para_vendedores)
 
     def test_ordenar_arrastrando(self):
-        cinco = self.env.ref('dcasa_socios.premio_desc_5')
-        diez = self.env.ref('dcasa_socios.premio_desc_10')
+        cinco = self.premios[5]
+        diez = self.premios[10]
         (diez | cinco).with_user(self.gerente).web_resequence({}, 'sequence', 0)
         self.assertLess(diez.sequence, cinco.sequence)
         ordenados = self.Premio.search([('id', 'in', (cinco | diez).ids)])
@@ -359,7 +359,7 @@ class TestNuevoPremio(PremiosGerenciaCommon):
 
     def test_la_ficha_explica_y_avisa_como_el_asistente(self):
         reglas = R.cargar_reglas()
-        diez = self.env.ref('dcasa_socios.premio_desc_10')
+        diez = self.premios[10]
         self.assertEqual(diez.explicacion, self.Premio._texto_explicacion(diez.puntos, reglas))
         self.assertFalse(diez.aviso_costo)
         self.assertFalse(diez.aviso_canje)
@@ -407,7 +407,7 @@ class TestCobrarPremioEnElMostrador(PremiosGerenciaCommon):
     def setUp(self):
         super().setUp()
         self.env['dcasa.movimiento']._asentar(self.padrino, 'ajuste', 3000, 'test', motivo='Saldo de prueba')
-        self.diez = self.env.ref('dcasa_socios.premio_desc_10')
+        self.diez = self.premios[10]
         self.orden = self.env['sale.order'].create({
             'partner_id': self.padrino.id,
             'user_id': self.vendedora.id,   # su venta: la vendedora solo escribe en las suyas
