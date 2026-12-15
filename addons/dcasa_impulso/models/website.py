@@ -26,7 +26,8 @@ def texto_fin(momento_utc):
     """«14 de diciembre, 11:59 p. m.» (hora de Panamá) para quien no tenga JavaScript."""
     local = pytz.utc.localize(momento_utc).astimezone(ZONA)
     hora = local.hour % 12 or 12
-    return f"{local.day} de {_MESES[local.month - 1]}, {hora}:{local.minute:02d} {'a. m.' if local.hour < 12 else 'p. m.'}"
+    return (f"{local.day} de {_MESES[local.month - 1]}, {hora}:{local.minute:02d} "
+            f"{'a. m.' if local.hour < 12 else 'p. m.'}")
 
 
 def iso_utc(momento_utc):
@@ -57,7 +58,8 @@ class Website(models.Model):
         """Prioridad de carga de la foto de la siguiente tarjeta de la portada, en el orden en que se pintan.
 
         La primera tarjeta es la imagen LCP de la portada (el hero de texto no tiene foto): ``'high'`` (carga ansiosa y
-        ``fetchpriority="high"``). Las tres siguientes (la primera fila en el celular y en la computadora) también cargan
+        ``fetchpriority="high"``). Las tres siguientes (la primera fila en el celular y en la computadora) también
+        cargan
         ansiosas. El resto, perezoso (``''``). Sin petición web (tests, correos) no hay contador: todas perezosas.
         Con el carrusel de fotos arriba, la LCP es la foto del carrusel (se precarga desde el <head>): las tarjetas
         quedan debajo del pliegue y todas perezosas.
@@ -66,7 +68,8 @@ class Website(models.Model):
             return ''
         memo = self._impulso_memo()
         if 'hero_con_fotos' not in memo:
-            memo['hero_con_fotos'] = bool(self._dcasa_hero_carrusel()) if hasattr(self, '_dcasa_hero_carrusel') else False
+            memo['hero_con_fotos'] = bool(self._dcasa_hero_carrusel()) if hasattr(self,
+                '_dcasa_hero_carrusel') else False
         if memo['hero_con_fotos']:
             return ''
         n = memo.get('fotos_vistas', 0)
@@ -169,7 +172,8 @@ class Website(models.Model):
         return {'lista': lista, 'ahorro': ahorro, 'pct': pct} if pct >= 1 else None
 
     def _dcasa_hero_extra(self, producto, precio):
-        """El ahorro REAL en el carrusel de la portada (website_dcasa): precio de lista contra lo que cobra la tarifa, igual
+        """El ahorro REAL en el carrusel de la portada (website_dcasa): precio de lista contra lo que cobra la tarifa,
+        igual
         que en las tarjetas. Solo con las tarjetas encendidas, con un precio único (con «Desde» no hay un solo precio
         que comparar) y si de verdad hay diferencia; si no, nada."""
         extra = super()._dcasa_hero_extra(producto, precio)
@@ -229,7 +233,8 @@ class Website(models.Model):
         urgencia = self._impulso_on('tarjetas') and self._impulso_on('insignias')
         nuevos = self._impulso_nuevos_ids(plantillas) if urgencia else set()
         ranking = self._impulso_top_ids() if urgencia else set()
-        rapidos = self._impulso_rapidos(plantillas) if (self._impulso_on('tarjetas') and self._impulso_on('vende_rapido')) else {}
+        rapidos = (self._impulso_rapidos(plantillas)
+                   if (self._impulso_on('tarjetas') and self._impulso_on('vende_rapido')) else {})
         del_dia = self._impulso_diaria_ids() if self._impulso_on('tarjetas') else set()
         items = []
         for p in plantillas:
@@ -300,7 +305,8 @@ class Website(models.Model):
         if not productos:
             return {}
         grupos = self.env['sale.order.line'].sudo()._read_group(
-            [('product_id', 'in', productos.ids), ('state', 'in', ('sale', 'done')), ('order_id.date_order', '>=', desde),
+            [('product_id', 'in', productos.ids), ('state', 'in', ('sale', 'done')), ('order_id.date_order', '>=',
+                desde),
              ('order_id.website_id', '=', self.id), ('dcasa_promo_id', '=', False)],
             ['product_id'], ['product_uom_qty:sum'])
         suma = {}
@@ -373,7 +379,8 @@ class Website(models.Model):
             if len(variantes) != 1 or self._impulso_libres(variantes) is None:
                 continue
             [(vendidas,)] = Linea._read_group(
-                [('product_id', '=', variantes.id), ('state', 'in', ('sale', 'done')), ('order_id.date_order', '>=', desde)],
+                [('product_id', '=', variantes.id), ('state', 'in', ('sale', 'done')), ('order_id.date_order', '>=',
+                    desde)],
                 aggregates=['product_uom_qty:sum'])
             libres = self._impulso_libres(variantes)
             if (vendidas or 0) > 0 and libres > 0:
@@ -393,7 +400,8 @@ class Website(models.Model):
         for prod, _suma in grupos:
             if prod.product_tmpl_id.id not in ids:
                 ids.append(prod.product_tmpl_id.id)
-        publicados = self.env['product.template'].search(Domain.AND([self._dcasa_dominio_publicado(), [('id', 'in', ids)]]))
+        publicados = self.env['product.template'].search(Domain.AND([self._dcasa_dominio_publicado(), [('id', 'in',
+            ids)]]))
         ordenados = publicados.sorted(key=lambda p: ids.index(p.id))[:self._impulso_limite()]
         return self._impulso_items(ordenados)
 
@@ -432,11 +440,13 @@ class Website(models.Model):
     def _impulso_chips(self):
         """Categorías de la tienda con algo publicado, su ícono y cuántos productos hay (dato real)."""
         chips = []
-        for categoria in self.env['product.public.category'].sudo().search([('parent_id', '=', False)], order='sequence, id'):
+        for categoria in self.env['product.public.category'].sudo().search([('parent_id', '=', False)],
+            order='sequence, id'):
             cantidad = self.env['product.template'].sudo().search_count(Domain.AND([
                 self._dcasa_dominio_publicado(), [('public_categ_ids', 'child_of', categoria.id)]]))
             if cantidad:
-                chips.append({'nombre': categoria.name, 'icono': categoria.dcasa_icono or 'fa-tag', 'cantidad': cantidad,
+                chips.append({'nombre': categoria.name, 'icono': categoria.dcasa_icono or 'fa-tag',
+                    'cantidad': cantidad,
                               'url': f"/shop/category/{self.env['ir.http']._slug(categoria)}"})
         return chips
 
@@ -447,7 +457,8 @@ class Website(models.Model):
         salida = []
         campana = self._impulso_campana()
         if campana:
-            salida.append({'titulo': campana['nombre'], 'subtitulo': campana['frase'], 'boton': self.env._('Ver las ofertas'),
+            salida.append({'titulo': campana['nombre'], 'subtitulo': campana['frase'],
+                'boton': self.env._('Ver las ofertas'),
                            'enlace': '/promociones', 'estilo': 'marino', 'imagen': False, 'reloj': campana, 'id': 0})
         for banner in ajuste.banner_ids.filtered('activo'):
             if (banner.desde and banner.desde > hoy) or (banner.hasta and banner.hasta < hoy):

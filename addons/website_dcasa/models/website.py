@@ -179,7 +179,8 @@ class Website(models.Model):
         return nombres
 
     def _dcasa_marca(self):
-        """El nombre con que el sitio saluda en los mensajes de WhatsApp ya escritos: el del sitio o, si no hay, el de la
+        """El nombre con que el sitio saluda en los mensajes de WhatsApp ya escritos: el del sitio o, si no hay, el de
+        la
         empresa. No hay nombre escrito a mano (dcasa_base/negocio.py)."""
         self.ensure_one()
         return nombre_del_negocio(self.env, self)
@@ -442,8 +443,10 @@ class Website(models.Model):
     def _dcasa_pagina_ligera(self, main_object=None):
         """¿Es una página pública de las que más se visitan y no usa los estilos de las pantallas internas?
 
-        Portada, tienda (``/shop`` y sus páginas), categorías y fichas de producto: no bajan ``website_dcasa.assets_internas``
-        (carrito, pago, confirmación, cuenta, socios, cuarto, páginas de ubicación). Cualquier otra ruta, también las que no
+        Portada, tienda (``/shop`` y sus páginas), categorías y fichas de producto: no bajan
+        ``website_dcasa.assets_internas``
+        (carrito, pago, confirmación, cuenta, socios, cuarto, páginas de ubicación). Cualquier otra ruta, también las
+        que no
         se conocen, las baja: una pantalla que falte aquí se ve igual que antes, nunca sin estilo.
         """
         if not request:

@@ -9,12 +9,14 @@ cuentas regresivas, combos, «Completa tu pedido» y una barra de compra fija en
 **Reglas éticas (están escritas como pruebas, no solo como promesa)**
 
 * Todo número sale del sistema: el precio de lista y el de oferta de la tarifa, la fecha de fin REAL de la campaña, las
-  existencias de ``dcasa_base/disponibilidad.py`` y las opiniones ya publicadas. Nada se escribe a mano en una plantilla.
+  existencias de ``dcasa_base/disponibilidad.py`` y las opiniones ya publicadas. Nada se escribe a mano en una
+  plantilla.
 * Cuenta regresiva solo si hay una fecha de fin guardada; marca la hora del servidor (no la del celular), nunca se
   reinicia y al llegar a cero desaparece. Sin fecha, no existe.
 * Sin existencias, ventas ni testimonios inventados. Sin «precio anterior» que nunca existió: el tachado es el precio de
   lista contra el precio que cobra la tarifa; el «precio de comparación» de Odoo NO se usa.
-* Todo está APAGADO de fábrica: interruptor general y uno por componente (Sitio web › Configuración › Tienda de impulso).
+* Todo está APAGADO de fábrica: interruptor general y uno por componente (Sitio web › Configuración › Tienda de
+impulso).
 
 **Componentes**: barra de anuncios, portada (banners, chips de categorías, ofertas relámpago, lo más vendido, nuevos,
 combos), tarjetas con ahorro y estrellas reales, ficha (te ahorras, precios por volumen, compra rápida, «Completa tu

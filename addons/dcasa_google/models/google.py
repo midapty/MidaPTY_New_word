@@ -49,7 +49,8 @@ TEXTO_NO_SE_PUDO = ('No pudimos ligar tu cuenta de Google. Pídele a una vendedo
 TEXTO_YA_LIGADA = ('Esta cuenta de la tienda ya está ligada a otra cuenta de Google. Si quieres cambiarla, pídenos el '
                    'código otra vez: te pedimos uno nuevo para confirmarlo.')
 TEXTO_GOOGLE_YA_ES_DE_OTRA = 'Esa cuenta de Google ya está ligada a otra cuenta de la tienda.'
-TEXTO_CORREO_YA_ESTA = ('Ese correo ya está en la tienda. Si ya eres cliente, toca «Ya soy cliente» y escribe tu celular: '
+TEXTO_CORREO_YA_ESTA = ('Ese correo ya está en la tienda. Si ya eres cliente, toca «Ya soy cliente» y escribe tu '
+    'celular: '
                         'así ligamos tu Google a tu ficha, sin crear otra.')
 
 

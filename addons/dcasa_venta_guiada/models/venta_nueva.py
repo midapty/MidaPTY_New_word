@@ -26,8 +26,8 @@ def limpiar_direccion(texto):
     """«Calle 50, Edificio Ejemplo, , Panamá  , » → «Calle 50, Edificio Ejemplo, Panamá»: sin comas sobrantes, sin
     espacios dobles y sin partes repetidas seguidas."""
     partes = []
-    for trozo in (texto or '').replace('\n', ',').split(','):
-        trozo = ' '.join(trozo.split())
+    for trozo_crudo in (texto or '').replace('\n', ',').split(','):
+        trozo = ' '.join(trozo_crudo.split())
         if trozo and (not partes or partes[-1].lower() != trozo.lower()):
             partes.append(trozo)
     return ', '.join(partes)

@@ -28,7 +28,8 @@ class AuthOauthProvider(models.Model):
 
     @api.model
     def _dcasa_apagar_los_de_fabrica(self):
-        """«Odoo.com» viene ENCENDIDO de fábrica en ``auth_oauth``: en la tienda nadie entra por ahí. Se apaga (y Facebook,
+        """«Odoo.com» viene ENCENDIDO de fábrica en ``auth_oauth``: en la tienda nadie entra por ahí. Se apaga (y
+        Facebook,
         por si alguien lo encendió). El de Google no se toca: su encendido es del dueño."""
         for xmlid in ('auth_oauth.provider_openerp', 'auth_oauth.provider_facebook'):
             proveedor = self.env.ref(xmlid, raise_if_not_found=False)

@@ -120,7 +120,8 @@ class TestImpulsoDatos(_Base, TransactionCase):
         sitio = self._sitio()
         ajuste = self._encender()
         self.env['dcasa.impulso.anuncio'].create({
-            'impulso_id': ajuste.id, 'tipo': 'texto', 'texto': 'Venció', 'fin': fields.Datetime.now() - timedelta(days=1)})
+            'impulso_id': ajuste.id, 'tipo': 'texto', 'texto': 'Venció',
+                'fin': fields.Datetime.now() - timedelta(days=1)})
         self.assertFalse([a for a in sitio._impulso_anuncios() if 'Venció' in str(a)])
 
 
@@ -162,7 +163,8 @@ class TestImpulsoWeb(_Base, HttpCase):
 
 @tagged('post_install', '-at_install')
 class TestImpulsoYElCarruselDeLaPortada(_Base, HttpCase):
-    """La portada de impulso va DEBAJO del carrusel de fotos (website_dcasa); la tira de beneficios solo dice lo real; y el
+    """La portada de impulso va DEBAJO del carrusel de fotos (website_dcasa); la tira de beneficios solo dice lo real; y
+    el
     carrusel muestra el ahorro solo cuando el precio de lista es de verdad mayor que el cobrado."""
 
     def _con_carrusel(self):
@@ -196,7 +198,8 @@ class TestImpulsoYElCarruselDeLaPortada(_Base, HttpCase):
         resto perezosas; con carrusel (su foto es la LCP) ninguna tarjeta pide prioridad."""
         for n in range(8):
             self.env['product.template'].create({
-                'name': f'ZZVELOCIDAD {n}', 'type': 'consu', 'sale_ok': True, 'is_published': True, 'list_price': 10.0 + n,
+                'name': f'ZZVELOCIDAD {n}', 'type': 'consu', 'sale_ok': True, 'is_published': True,
+                    'list_price': 10.0 + n,
                 'image_1920': _foto_png()})
         self.env['dcasa.portada.diapositiva'].search([]).unlink()
         self._encender()
@@ -234,7 +237,9 @@ class TestImpulsoYElCarruselDeLaPortada(_Base, HttpCase):
         with patch.object(type(sitio), '_impulso_ahorro', return_value=ahorro), \
                 patch('odoo.addons.dcasa_impulso.models.website.request', pedido):
             self.assertEqual(sitio._dcasa_hero_extra(producto, {'precio': 8.0, 'desde': False}), {'ahorro': ahorro})
-            self.assertEqual(sitio._dcasa_hero_extra(producto, {'precio': 8.0, 'desde': True}), {}, 'con «Desde» no hay un solo precio')
+            self.assertEqual(sitio._dcasa_hero_extra(producto, {'precio': 8.0, 'desde': True}), {},
+                'con «Desde» no hay '
+                'un solo precio')
             self.assertEqual(sitio._dcasa_hero_extra(producto, {'precio': 0.0, 'desde': False}), {})
             self._ajuste(usar_tarjetas=False)
             self.assertEqual(sitio._dcasa_hero_extra(producto, {'precio': 8.0, 'desde': False}), {})

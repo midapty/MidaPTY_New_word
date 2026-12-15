@@ -99,7 +99,8 @@ class DcasaPremio(models.Model):
         return self.active and (not self.stock_limitado or self.stock > 0)
 
     def _costo_efectivo(self):
-        """Lo que de verdad le cuesta al negocio cada vez que se canjea. Un descuento cuesta lo que descuenta (``valor``):
+        """Lo que de verdad le cuesta al negocio cada vez que se canjea. Un descuento cuesta lo que descuenta
+        (``valor``):
         el ``costo`` de la ficha arranca en 0 y, si nadie lo llena, el programa regalaba el descuento sin que ninguna
         cuenta ni aviso lo notara (revisión adversarial, 2026-12-04). Un producto cuesta su ``costo``."""
         self.ensure_one()

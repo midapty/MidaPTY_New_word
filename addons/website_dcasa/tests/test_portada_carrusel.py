@@ -140,7 +140,7 @@ class TestCarruselPortada(HttpCase):
         self.assertFalse(arbol.xpath('//div[@id="oe_structure_dcasa_hero"]//img'), 'el hero de solo texto no lleva foto')
         self.assertFalse(arbol.xpath('//head/link[@rel="preload"][@as="image"]'), 'y no hay foto que precargar')
 
-    def test_con_productos_el_hero_es_un_carrusel_de_fotos_con_nombre_y_precio(self):
+    def test_con_productos_el_hero_es_un_carrusel_de_fotos_con_nombre_y_precio(self):  # noqa: PLR0915  # prueba larga a propósito
         """Una foto por producto, en el orden del panel, con su alt, su nombre, su precio real y su enlace; los mandos
         nacen escondidos (sin JavaScript se ve la primera, quieta) y solo la primera está activa."""
         orden = [self.cremas[2], self.cremas[0], self.cremas[1]]
@@ -180,7 +180,7 @@ class TestCarruselPortada(HttpCase):
         self.assertIn('image_1920', primera.get('srcset'))
         self.assertEqual(primera.get('sizes'), '(min-width: 992px) 496px, 100vw')
         # Nombre, enlace y precio reales (45 de lista; un solo precio, así que sin «Desde»).
-        for foto, producto in zip(fotos, orden):
+        for foto, producto in zip(fotos, orden, strict=False):
             enlace = foto.xpath('.//a[contains(@class, "o_dcasa_vitrina_enlace")]')[0]
             self.assertEqual(enlace.get('href'), producto.website_url)
             self.assertEqual(enlace.text_content().strip(), producto._dcasa_nombre_cliente())

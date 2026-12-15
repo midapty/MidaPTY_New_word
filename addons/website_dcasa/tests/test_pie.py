@@ -2,7 +2,8 @@
 
 * Lo fijo (marca, lema, enlaces a Mi cuenta, Socios, pagos y envíos, términos y privacidad) sale siempre y con el nombre
   del sitio: nada del molde (D'CASA, DCASA, Baby Caleb, Tommalo).
-* La franja de contacto (WhatsApp, correo, dirección y redes) solo sale con lo que la dueña configuró: sin nada, no existe;
+* La franja de contacto (WhatsApp, correo, dirección y redes) solo sale con lo que la dueña configuró: sin nada, no
+existe;
   nunca un dato inventado. Un enlace de red que no empieza con http(s) no sale.
 * Las formas de pago son las habilitadas y publicadas; las apagadas o en prueba no salen.
 """
@@ -42,7 +43,8 @@ class TestPie(HttpCase):
                 self.assertNotIn('o_dcasa_pie_contacto"', texto, 'sin datos no hay franja de contacto')
                 self.assertNotIn('mailto:', pie)
                 self.assertNotIn('instagram', pie.lower())
-                for fijo in ('href="/mi-cuenta"', 'href="/socios"', 'href="/terminos#pagos-y-entregas"', 'href="/terminos"',
+                for fijo in ('href="/mi-cuenta"', 'href="/socios"', 'href="/terminos#pagos-y-entregas"',
+                    'href="/terminos"',
                              'href="/privacidad"', 'href="/visitanos"', 'href="/whatsapp"',
                              'Tienda en línea de belleza, hogar y salud.'):
                     self.assertIn(fijo, pie)
@@ -65,7 +67,8 @@ class TestPie(HttpCase):
         self.assertIn('mailto:hola@midapty.example', enlaces)
         self.assertIn('https://instagram.example/tienda', enlaces)
         self.assertNotIn('javascript', texto.split('<footer', 1)[-1])
-        self.assertFalse(arbol.xpath('//footer//a[contains(@aria-label, "Facebook")]'), 'lo que no se configuró no sale')
+        self.assertFalse(arbol.xpath('//footer//a[contains(@aria-label, "Facebook")]'), 'lo que no se configuró '
+            'no sale')
 
     def test_solo_el_whatsapp_basta_y_la_direccion_sale_si_la_empresa_la_tiene(self):
         self._sin_contacto()
@@ -98,7 +101,6 @@ class TestPie(HttpCase):
         proveedor.is_published = True
         self.assertIn('ZZ Forma de prueba', self.website._dcasa_metodos_pago())
         texto, arbol = self._pie()
-        pagos = arbol.xpath('//footer//span[contains(@class, "o_dcasa_pie_pago")]/text()')
         nombres = arbol.xpath('//footer//span[@class="o_dcasa_pie_pago"]/text()')
         self.assertEqual(len(nombres), len(self.website._dcasa_metodos_pago()), 'el pie dice los mismos métodos')
         self.assertEqual(len(nombres), len(set(nombres)), 'sin repetir')

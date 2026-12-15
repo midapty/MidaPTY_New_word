@@ -74,7 +74,7 @@ class TestRpc(CobroComun, TransactionCase):
 
     def test_las_lineas_de_un_pedido_con_cobro_en_curso_no_se_editan_por_rpc(self):
         self.un_cobro()
-        linea = self.orden.order_line.filtered(lambda l: not l.is_delivery)[:1]
+        linea = self.orden.order_line.filtered(lambda lin: not lin.is_delivery)[:1]
         for usuario in (self.equipo,):
             with self.subTest(usuario=usuario.login):
                 with self.assertRaises(UserError):

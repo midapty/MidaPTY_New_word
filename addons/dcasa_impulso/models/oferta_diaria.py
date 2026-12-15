@@ -38,7 +38,8 @@ class ProductPricelistItem(models.Model):
 
     dcasa_impulso_diaria = fields.Boolean(
         'Regla de la oferta del día', readonly=True, copy=False, index=True,
-        help='La crea y la borra la oferta del día (Sitio web › Configuración › Tienda de impulso). No se edita a mano.')
+        help='La crea y la borra la oferta del día (Sitio web › Configuración › Tienda de impulso). No se edita a '
+            'mano.')
     dcasa_impulso_id = fields.Many2one('dcasa.impulso', 'Tienda de impulso', readonly=True, copy=False,
                                        ondelete='cascade', index=True)
 
@@ -152,7 +153,8 @@ class DcasaImpulsoOfertaDiaria(models.Model):
 
     @api.model
     def _oferta_diaria_carritos_al_dia(self, plantillas):
-        """Vuelve a calcular el precio de esos productos en los carritos de la tienda (borrador): quien tenía la oferta de
+        """Vuelve a calcular el precio de esos productos en los carritos de la tienda (borrador): quien tenía la oferta
+        de
         ayer ya no la conserva. Lo mismo que hace la campaña en sus bordes."""
         Orden = self.env['sale.order'].sudo()
         ordenes = Orden.search([('state', '=', 'draft'), ('website_id', '!=', False),

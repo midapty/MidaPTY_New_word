@@ -6,9 +6,11 @@ La regla: dentro de los productos que alcanza la promo, por cada grupo de ``llev
 Cómo queda en el pedido (nada se calcula a ojo ni en el navegador):
 
 * El carrito web lleva UNA línea negativa por promo (y por juego de impuestos) con un producto de servicio
-  «Descuento por promoción»; sus impuestos son los de los productos que rebaja, así que el ITBMS queda bien. El total, el
+  «Descuento por promoción»; sus impuestos son los de los productos que rebaja, así que el ITBMS queda bien. El total,
+  el
   pedido y la factura suman solos y el ahorro se ve línea por línea en la factura.
-* Esa línea la pone, la cambia y la quita SOLO el servidor (``_impulso_promos_al_dia``) cada vez que cambia una línea del
+* Esa línea la pone, la cambia y la quita SOLO el servidor (``_impulso_promos_al_dia``) cada vez que cambia una línea
+del
   carrito, al pagar y al confirmar. Si la promo termina (fecha ``hasta``, 23:59 de Panamá) o se apaga, la línea se va al
   siguiente cambio o, a más tardar, antes de cobrar.
 * Solo carritos de la tienda en línea sin confirmar. Las ventas del mostrador y las cotizaciones de las vendedoras no
@@ -46,10 +48,13 @@ class DcasaImpulsoPromo(models.Model):
     impulso_id = fields.Many2one('dcasa.impulso', required=True, ondelete='cascade', index=True)
     sequence = fields.Integer(default=10)
     activo = fields.Boolean('Activa', default=True)
-    lleva = fields.Integer('Lleva', default=3, required=True, help='Cuántas unidades forman un grupo (3 en «lleva 3, paga 2»).')
-    paga = fields.Integer('Paga', default=2, required=True, help='Cuántas de ese grupo se cobran (2 en «lleva 3, paga 2»).')
+    lleva = fields.Integer('Lleva', default=3, required=True, help='Cuántas unidades forman un grupo (3 en «lleva 3, '
+        'paga 2»).')
+    paga = fields.Integer('Paga', default=2, required=True, help='Cuántas de ese grupo se cobran (2 en «lleva 3, '
+        'paga 2»).')
     alcance = fields.Selection([
-        ('todo', 'Todos los productos'), ('categorias', 'Categorías de la tienda'), ('productos', 'Productos que elijo'),
+        ('todo', 'Todos los productos'), ('categorias', 'Categorías de la tienda'), ('productos',
+            'Productos que elijo'),
     ], 'Aplica a', required=True, default='productos')
     categoria_ids = fields.Many2many('product.public.category', 'dcasa_impulso_promo_categoria_rel', 'promo_id',
                                      'categoria_id', string='Categorías')
@@ -113,7 +118,8 @@ class DcasaImpulsoPromo(models.Model):
         if self.alcance == 'productos':
             return plantillas & self.producto_ids
         if self.alcance == 'categorias':
-            return plantillas.filtered(lambda p: p.public_categ_ids and self.env['product.public.category'].search_count(
+            return plantillas.filtered(lambda p: p.public_categ_ids
+                                       and self.env['product.public.category'].search_count(
                 [('id', 'in', p.public_categ_ids.ids), ('id', 'child_of', self.categoria_ids.ids)], limit=1))
         return plantillas
 
@@ -285,7 +291,8 @@ class SaleOrderLine(models.Model):
         return bool(
             producto and not self.display_type and not self.dcasa_promo_id and not self.is_delivery
             and not self.is_downpayment and producto.type != 'combo' and not self.combo_item_id
-            and not self.linked_line_id and not recompensa and not ('dcasa_canje_id' in self._fields and self.dcasa_canje_id)
+            and not self.linked_line_id and not recompensa
+            and not ('dcasa_canje_id' in self._fields and self.dcasa_canje_id)
             and self.product_uom_qty >= 1 and self.price_subtotal > 0
             and not producto.product_tmpl_id._impulso_tiene_par())
 

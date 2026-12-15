@@ -720,7 +720,8 @@ class DcasaMiCuenta(models.AbstractModel):
         } for canje in Canje.search([('partner_id', '=', ficha.id), ('estado', '!=', 'solicitado')], limit=10)]
         # La meta (el siguiente premio y para cuál ya le alcanza) la calcula dcasa_socios: es la misma del catálogo.
         Premio = self.env['dcasa.premio']
-        # Sin las cifras del canje (PENDIENTE) no se promete ningún premio (lo de Tommalo, antes de repartir el catálogo).
+        # Sin las cifras del canje (PENDIENTE) no se promete ningún premio (lo de Tommalo, antes de repartir el
+        # catálogo).
         premios = Premio._catalogo().filtered(lambda premio: premio._se_puede_pedir(reglas)) if canje_disponible \
             else Premio
         meta = Premio._dcasa_meta(canjeable, premios)

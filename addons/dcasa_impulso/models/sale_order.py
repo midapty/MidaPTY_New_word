@@ -29,7 +29,7 @@ class SaleOrder(models.Model):
         self.ensure_one()
         if not umbral:
             return None
-        lineas = self.website_order_line.filtered(lambda l: not l.is_delivery)
+        lineas = self.website_order_line.filtered(lambda lin: not lin.is_delivery)
         compra = sum(lineas.mapped('price_subtotal' if umbral['mide'] == 'sin_itbms' else 'price_total'))
         monto = umbral['monto']
         logrado = self.currency_id.compare_amounts(compra, monto) > 0

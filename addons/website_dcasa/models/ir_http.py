@@ -1,7 +1,8 @@
 from odoo import models
 from odoo.http import request
 
-# El nombre del error en español (Odoo lo saca de werkzeug, en inglés: «Internal Server Error», «Not Found»…). Sale en el
+# El nombre del error en español (Odoo lo saca de werkzeug, en inglés: «Internal Server Error», «Not Found»…). Sale en
+# el
 # título de la pestaña y en el encabezado de la página de error. Los códigos que no están aquí quedan como los da Odoo.
 STATUS_EN_ESPANOL = {
     400: 'Solicitud no válida',
@@ -27,7 +28,8 @@ class IrHttp(models.AbstractModel):
 
     @classmethod
     def _dispatch(cls, endpoint):
-        """Antes de llegar a cualquier ruta (la búsqueda de la tienda, el autocompletar, el buscador del sitio, Mi cuenta…),
+        """Antes de llegar a cualquier ruta (la búsqueda de la tienda, el autocompletar, el buscador del sitio, Mi
+        cuenta…),
         los textos que mandó el visitante pierden el carácter nulo."""
         params = request.params
         if isinstance(params, dict) and params:
@@ -46,7 +48,8 @@ class IrHttp(models.AbstractModel):
 
 def sin_nul(valor):
     """El mismo valor sin el carácter nulo (``\\x00``): PostgreSQL no lo acepta en un texto y una búsqueda con ``%00``
-    daba error 500 (``GET /shop?search=%00``). Entra por cualquier campo de texto, solo o dentro de listas y diccionarios."""
+    daba error 500 (``GET /shop?search=%00``). Entra por cualquier campo de texto, solo o dentro de listas y
+    diccionarios."""
     if isinstance(valor, str):
         return valor.replace('\x00', '') if '\x00' in valor else valor
     if isinstance(valor, list):

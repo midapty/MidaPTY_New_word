@@ -167,7 +167,8 @@ class PaymentTransaction(models.Model):
                     orden._dcasa_ce_escribir(dcasa_contra_entrega=False, dcasa_contra_entrega_por_confirmar=False)
 
     def _set_canceled(self, *args, **kwargs):
-        # Odoo lo llama con el mensaje de estado como argumento posicional (p. ej. el cron de Tilopay): se pasa tal cual.
+        # Odoo lo llama con el mensaje de estado como argumento posicional (p. ej. el cron de Tilopay): se pasa tal
+        # cual.
         resultado = super()._set_canceled(*args, **kwargs)
         self._dcasa_desmarcar_pedidos()
         return resultado
@@ -282,7 +283,8 @@ class SaleOrder(models.Model):
         return self.amount_total
 
     def _dcasa_monto_txt(self, monto=None):
-        """Un monto escrito igual que en la tienda: «$ 31,03» (coma en los decimales, español de Panamá), nunca «$ 31.03».
+        """Un monto escrito igual que en la tienda: «$ 31,03» (coma en los decimales, español de Panamá), nunca «$
+        31.03».
         Sin ``monto`` es lo que falta por cobrar. Lo usan la nota de entrega, la página del chofer y sus cobros."""
         self.ensure_one()
         orden = self.sudo()

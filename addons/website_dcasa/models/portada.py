@@ -239,7 +239,8 @@ class DcasaPortadaAjustes(models.Model):
     @api.model
     def _dcasa_foto_limpia(self, producto):
         """¿La foto principal sirve para el carrusel? Grande (lado corto de 800 px o más) y de fondo limpio (casi todo
-        el borde claro y liso). Mira solo el encabezado de la foto grande y los bordes de la miniatura: no decodifica la foto
+        el borde claro y liso). Mira solo el encabezado de la foto grande y los bordes de la miniatura: no decodifica la
+        foto
         completa."""
         original = producto.with_context(bin_size=False).image_1920
         chica = producto.with_context(bin_size=False).image_128
@@ -263,20 +264,23 @@ class DcasaPortadaAjustes(models.Model):
 
     def action_sugerir(self):
         """«Elegir por mí»: llena la lista con productos publicados de las tres categorías (Belleza, Hogar y Salud,
-        alternadas), con la foto grande y de fondo limpio, en el orden de la tienda. Solo si la lista está vacía: no pisa
+        alternadas), con la foto grande y de fondo limpio, en el orden de la tienda. Solo si la lista está vacía: no
+        pisa
         lo que Gerencia eligió. Recarga la pantalla para mostrar la lista."""
         self.ensure_one()
         self.check_access('write')
         sitio = self.website_id
         if self.diapositiva_ids:
-            raise ValidationError(self.env._('La lista ya tiene productos. Quítalos primero si quieres que elija por ti.'))
+            raise ValidationError(self.env._('La lista ya tiene productos. Quítalos primero si quieres que elija '
+                'por ti.'))
         Producto = self.env['product.template'].sudo()
         por_categoria = []
         for clave in ('belleza', 'hogar', 'salud'):
             categoria = sitio._dcasa_categoria(clave)
             if not categoria:
                 continue
-            dominio = Domain.AND([sitio._dcasa_dominio_publicado(), [('public_categ_ids', 'child_of', categoria.sudo().id)]])
+            dominio = Domain.AND([sitio._dcasa_dominio_publicado(), [('public_categ_ids', 'child_of',
+                categoria.sudo().id)]])
             elegidos = []
             for producto in Producto.search(dominio, order='website_sequence asc, id desc', limit=60):
                 if self._dcasa_foto_limpia(producto):

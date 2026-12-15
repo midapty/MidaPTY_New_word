@@ -1,7 +1,9 @@
 """Velocidad en el celular (2026-12-13): los estilos de las pantallas internas van en su propio paquete.
 
-La portada, la tienda, las categorías y las fichas (las páginas que más visitas reciben) solo bajan ``web.assets_frontend``;
-el carrito, el pago, la cuenta, Socios, el cuarto y las páginas de ubicación bajan además ``website_dcasa.assets_internas``.
+La portada, la tienda, las categorías y las fichas (las páginas que más visitas reciben) solo bajan
+``web.assets_frontend``;
+el carrito, el pago, la cuenta, Socios, el cuarto y las páginas de ubicación bajan además
+``website_dcasa.assets_internas``.
 Cualquier ruta que no se conozca baja los dos: nunca queda una pantalla sin estilos.
 """
 import re
@@ -28,7 +30,8 @@ HOJAS_INTERNAS = (
 HOJAS_COMUNES = (
     '/website_dcasa/static/src/scss/tokens.scss',
     '/website_dcasa/static/src/scss/dcasa.scss',
-    '/dcasa_ubicacion/static/src/scss/ubicacion_chat.scss',   # el chat de la tienda (.o_dcbt_ind) sale en cualquier página
+    '/dcasa_ubicacion/static/src/scss/ubicacion_chat.scss',
+        # el chat de la tienda (.o_dcbt_ind) sale en cualquier página
     '/dcasa_impulso/static/src/scss/impulso.scss',
     '/dcasa_brian_tienda/static/src/scss/brian_tienda.scss',
 )

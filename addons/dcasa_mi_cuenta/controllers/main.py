@@ -224,7 +224,8 @@ class MiCuenta(http.Controller):
     def _mc_aviso_del_correo(ficha, correo):
         """Lo que se le dice al guardar un correo, y manda el enlace para verificarlo. El texto es el MISMO si el correo
         se guardó o si ya era de otro contacto (que no se guarda): si fuera distinto, esta pantalla serviría para
-        averiguar qué correos son de clientes de la tienda. El enlace usa la dirección pública del sitio, nunca la cabecera
+        averiguar qué correos son de clientes de la tienda. El enlace usa la dirección pública del sitio, nunca la
+        cabecera
         ``Host`` de quien pide la página."""
         try:
             if email_normalize(ficha.email or '') == email_normalize(correo):

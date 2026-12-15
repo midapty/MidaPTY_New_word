@@ -70,8 +70,10 @@ class Website(models.Model):
     dcasa_plazo_entrega = fields.Text(
         string='Plazo de entrega a domicilio',
         help='Lo que lee el cliente que pide entrega a domicilio: en la tienda (entrega, pago y confirmación), en el '
-             'correo de confirmación y en Mi cuenta. Lo escribes tú, con tus palabras: el sistema no trae ningún plazo. '
-             'Vacío = no se muestra (o se usa la frase de «Días hábiles para despachar», si pusiste un número). No sale '
+             'correo de confirmación y en Mi cuenta. Lo escribes tú, con tus palabras: el sistema no trae ningún '
+                 'plazo. '
+             'Vacío = no se muestra (o se usa la frase de «Días hábiles para despachar», si pusiste un número). No '
+                 'sale '
              'con «Retiro en tienda».')
 
     def _dcasa_plazo_texto(self):

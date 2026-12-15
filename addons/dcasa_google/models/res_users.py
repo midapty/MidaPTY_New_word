@@ -1,5 +1,6 @@
 """Cierra la puerta de OAuth que trae Odoo (que crea usuarios solo y deja pasar cualquier dirección de regreso) y deja
-lo mínimo que necesita el flujo de la tienda (``models/google.py``): quién puede entrar con Google y la llave de sesión."""
+lo mínimo que necesita el flujo de la tienda (``models/google.py``): quién puede entrar con Google y la llave de
+sesión."""
 import secrets
 
 from odoo import api, models

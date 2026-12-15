@@ -251,7 +251,7 @@ class TestAccesoPin(SociosCommon):
         self.assertIn(CLASE_ACCESO, correo.headers)
         self.assertIn('lucia.acceso@example.com', correo.email_to)
         self.assertTrue(correo.auto_delete, 'El enlace es un secreto: no se queda en la cola')
-        self.assertEqual(correo.subject, "Elige tu PIN de %s" % self.env.company.name)
+        self.assertEqual(correo.subject, f"Elige tu PIN de {self.env.company.name}")
         enlace = re.search(r'href="([^"]+/socios/pin/nuevo#[\w-]+)"', correo.body_html).group(1)
         token = enlace.split('#', 1)[1]
         self.assertEqual(self.Partner._dcasa_acceso_por_enlace(token), self.socia)

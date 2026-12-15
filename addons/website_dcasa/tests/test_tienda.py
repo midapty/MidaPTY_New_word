@@ -196,7 +196,8 @@ class TestCheckoutEnLaWeb(HttpCase):
     def test_ficha_con_agregar_como_boton_principal_y_sin_boton_de_whatsapp(self):
         """La dueña (2026-12-11): WhatsApp ya no es un botón de la ficha (queda en el pie, en la franja de avisos y en
         Andrés). El botón principal es «Agregar…» y los sellos de confianza van debajo de él."""
-        producto = self.env['product.template'].create({'name': 'Lampara prueba', 'list_price': 50, 'is_published': True})
+        producto = self.env['product.template'].create({'name': 'Lampara prueba', 'list_price': 50,
+            'is_published': True})
         html = self.url_open(producto.website_url).text
         self.assertNotIn('o_dcasa_wa_producto', html)
         self.assertNotIn('Pregunta por este producto por WhatsApp', html)

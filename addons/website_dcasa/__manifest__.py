@@ -5,7 +5,8 @@
 Sitio web sobre el constructor de sitios y el eCommerce de Odoo (base de la tienda, copiada de la plantilla de origen y
 dejada genérica):
 
-* Marca provisional neutra: blanco, grises y un acento oscuro (PENDIENTE: colores de la tienda), cargados como paleta del
+* Marca provisional neutra: blanco, grises y un acento oscuro (PENDIENTE: colores de la tienda), cargados como paleta
+del
   sitio (static/src/scss/primary_variables.scss): se pueden ajustar desde el editor sin tocar código.
 * Portada simple: hero de texto (titular y subtítulo PENDIENTE, editables), carrusel de productos de la tienda con
   precio y «Agregar» en un clic, cobertura y contacto, y la banda final «Ver el catálogo».
@@ -27,7 +28,8 @@ dejada genérica):
 * Pago contra entrega (models/contra_entrega.py): solo con entrega a domicilio y con la ubicación del cliente; el pedido
   aparta las existencias pero no se despacha hasta que el equipo lo confirma; «Cobrar al entregar» y «No se entregó».
 
-* Plazo de entrega a domicilio (tanda 5, 2026-12-11): la frase de plazo que escribe el negocio (de fábrica no hay ninguna: no
+* Plazo de entrega a domicilio (tanda 5, 2026-12-11): la frase de plazo que escribe el negocio (de fábrica no hay
+ninguna: no
   se inventan días) en el paso de entrega, el pago, la confirmación, el correo de confirmación y Mi cuenta; solo con
   entrega a domicilio. Un ajuste del sitio, vacío = no se muestra (models/plazo_entrega.py).
 
@@ -107,9 +109,11 @@ Todo el contenido de las páginas es editable con el constructor de Odoo
             'website_dcasa/static/src/js/pago_contra_entrega.js',
             'website_dcasa/static/src/js/filtros.js',
         ],
-        # Estilos de las pantallas internas (carrito, pago, confirmación, cuenta, socios, cuarto, páginas de ubicación). La
+        # Estilos de las pantallas internas (carrito, pago, confirmación, cuenta, socios, cuarto, páginas de ubicación).
+        # La
         # portada, la tienda, las categorías y las fichas NO los bajan (website.layout, layout_css_pantallas_internas):
-        # velocidad en el celular. Los demás módulos agregan sus .scss a este paquete desde su propio manifiesto. El orden
+        # velocidad en el celular. Los demás módulos agregan sus .scss a este paquete desde su propio manifiesto. El
+        # orden
         # importa solo dentro de un módulo (plazo_entrega.scss usa las variables de pago.scss).
         'website_dcasa.assets_internas': [
             'website_dcasa/static/src/scss/tokens.scss',

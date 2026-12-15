@@ -1,7 +1,8 @@
 """El plazo de la entrega a domicilio en la compra web (tanda 5, decisión de la dueña, 2026-12-11).
 
 «El cliente debe saber SIEMPRE cuándo sale su pedido y que el equipo de ventas lo contactará para coordinar la
-entrega.» En MidaPTY el sistema NO trae ningún plazo: la frase de estas pruebas es un ejemplo que la dueña escribiría. Se
+entrega.» En MidaPTY el sistema NO trae ningún plazo: la frase de estas pruebas es un ejemplo que la dueña escribiría.
+Se
 prueba:
 
 * de fábrica no hay ningún plazo (ni días inventados), y vacío = no se muestra (ajuste del sitio);
@@ -94,7 +95,8 @@ class TestTextoYAjuste(PlazoDatos, TransactionCase):
         nuevo = self.env['website'].create({'name': 'Sitio sin plazo'})
         self.assertFalse(nuevo.dcasa_plazo_entrega)
         self.assertEqual(nuevo._dcasa_plazo_texto(), '')
-        self.assertEqual(re.findall(r'\d+', PLAZO_DE_FABRICA), ['1', '2'], 'el ejemplo de la prueba trae solo esas cifras')
+        self.assertEqual(re.findall(r'\d+', PLAZO_DE_FABRICA), ['1', '2'], 'el ejemplo de la prueba trae solo esas '
+            'cifras')
         self.assertNotIn('$', PLAZO_DE_FABRICA)
         self.assertNotRegex(PLAZO_DE_FABRICA, r'(?i)remate|corre|¡¡')
         self.assertIn('te contactará', PLAZO_DE_FABRICA, 'tuteo')
@@ -280,7 +282,9 @@ class TestMarcaYContraste(TransactionCase):
         c = tokens()
         codigo = SCSS.read_text()
         sin_comentarios = re.sub(r'//[^\n]*', '', re.sub(r'/\*.*?\*/', '', codigo, flags=re.S))
-        self.assertNotIn('FED00F', sin_comentarios.upper(), 'el amarillo vivo no se usa: el dorado de la marca viene de las variables')
+        self.assertNotIn('FED00F', sin_comentarios.upper(), 'el amarillo vivo no se usa: el dorado de la marca '
+            'viene de '
+            'las variables')
         for prohibido in ('gradient', 'box-shadow', 'text-shadow', 'drop-shadow'):
             self.assertNotIn(prohibido, sin_comentarios, 'sistema plano')
         for nombre, texto, fondo in (

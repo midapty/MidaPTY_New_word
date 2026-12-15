@@ -282,7 +282,8 @@ class ResPartner(models.Model):
                 return False
             with self.env.cr.savepoint():
                 ficha._dcasa_encolar_correo(
-                    self.env._("Cambió el acceso a tu cuenta de %s", self.env.company.name), 'dcasa_socios.correo_aviso_acceso', {},
+                    self.env._("Cambió el acceso a tu cuenta de %s", self.env.company.name),
+                        'dcasa_socios.correo_aviso_acceso', {},
                     CLASE_ACCESO)
             return True
         except Exception:  # noqa: BLE001 — un aviso que no sale no puede frenar el acceso que ya se dio
