@@ -18,8 +18,10 @@ class TestTabla(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.Reglas = cls.env['dcasa.abono.reglas']
-        cls.gerencia = new_test_user(cls.env, login='abono_gerencia', groups='base.group_user,dcasa_base.group_gerencia')
-        cls.vendedor = new_test_user(cls.env, login='abono_vend', groups='base.group_user,sales_team.group_sale_salesman')
+        cls.gerencia = new_test_user(cls.env, login='abono_gerencia',
+                                   groups='base.group_user,dcasa_base.group_gerencia')
+        cls.vendedor = new_test_user(cls.env, login='abono_vend',
+                                 groups='base.group_user,sales_team.group_sale_salesman')
 
     def test_el_titulo_de_la_pantalla_de_ajustes_no_es_el_nombre_tecnico(self):
         """Salía «dcasa.abono.ajustes,NewId_0x…» arriba de la pantalla."""

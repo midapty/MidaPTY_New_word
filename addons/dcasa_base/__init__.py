@@ -18,7 +18,8 @@ DIARIOS_COBRO = [
 
 # Financieras que le prestan al cliente y le pagan a la tienda: formas de pago de clientes en el asistente «Pagar».
 # (código, nombre, palabra con que se reconoce una que ya exista). Vacía de fábrica: las financieras de otro negocio
-# no se copian; cuando la dueña decida cuáles hay, se agregan aquí y la función ``crear_diarios_financiamiento`` las crea.
+# no se copian; cuando la dueña decida cuáles hay, se agregan aquí y la función ``crear_diarios_financiamiento`` las
+# crea.
 DIARIOS_FINANCIAMIENTO = []
 PARAMETRO_FINANCIAMIENTO = 'dcasa_base.diarios_financiamiento_creados'
 
@@ -113,7 +114,8 @@ def aplicar_sin_itbms(env):
 
 
 def crear_diarios_financiamiento(env):
-    """Las financieras de ``DIARIOS_FINANCIAMIENTO`` como formas de pago de clientes (diarios de banco, activos, con cobro manual).
+    """Las financieras de ``DIARIOS_FINANCIAMIENTO`` como formas de pago de clientes (diarios de banco, activos, con
+    cobro manual).
 
     Una sola vez por base (``dcasa_base.diarios_financiamiento_creados``): si después alguien los archiva o los borra,
     no vuelven. Sin pisar lo que exista: si ya hay un diario con ese código o con ese nombre (alguien lo creó a mano),

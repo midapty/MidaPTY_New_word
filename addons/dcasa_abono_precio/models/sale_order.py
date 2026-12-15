@@ -1,17 +1,20 @@
 """El pedido con abono: el monto se CONGELA en el pedido al elegir «Reservar con abono».
 
-Una sola fuente de cifras: ``sale.order._dcasa_abono_estado()`` (carrito, pago, confirmación, correo, «Mi cuenta», chofer).
+Una sola fuente de cifras: ``sale.order._dcasa_abono_estado()`` (carrito, pago, confirmación, correo, «Mi cuenta»,
+chofer).
 
 Lo que el servidor decide (nada viene del navegador):
 
 * ``_dcasa_abono_propuesta()``: el abono que sale de la tabla que rige AHORA y de las líneas del pedido
   (``models/calculo.py``).
-* ``_dcasa_abono_elegir()``: congela monto, versión de la tabla, desglose por línea, la «firma» del carrito y el texto de
+* ``_dcasa_abono_elegir()``: congela monto, versión de la tabla, desglose por línea, la «firma» del carrito y el texto
+  de
   la política que el cliente aceptó. Solo lo escribe el sistema (como las marcas de contra entrega).
 * ``_dcasa_abono_vigente()``: el congelado sigue valiendo mientras el carrito no cambie (la firma) y el pedido siga
   cumpliendo (entrega a domicilio, tope sobre el SALDO). Un cambio de la tabla NO toca un pedido ya congelado.
 * ``_dcasa_monto_a_cobrar_ahora()``: lo que Tilopay y Yappy cobran por una transacción de este pedido: el total (de
-  fábrica), el abono (si el congelado vale y aún no llegó) o el saldo (si el abono ya llegó). Es la ÚNICA función de cifras
+  fábrica), el abono (si el congelado vale y aún no llegó) o el saldo (si el abono ya llegó). Es la ÚNICA función de
+  cifras
   que ellas miran.
 * Al llegar el abono, el pedido queda «Abono recibido», con las marcas de contra entrega (el saldo se cobra al entregar:
   ``_dcasa_por_cobrar()`` = total − cobrado) y una nota para Caja y la contadora.
@@ -31,7 +34,8 @@ CLAVE_CONTEXTO = 'dcasa_abono_precio_escribir_pedido'
 ESCRIBIR = object()          # un objeto, no ``True``: el contexto que llega por RPC es JSON y nunca puede traerlo
 MARCAS = ('dcasa_abono_elegido', 'dcasa_abono_monto', 'dcasa_abono_version', 'dcasa_abono_desglose',
           'dcasa_abono_firma', 'dcasa_abono_politica', 'dcasa_abono_aceptada_el', 'dcasa_abono_recibido_el')
-CODIGOS_DE_PASARELA = ('tilopay', 'yappy')    # el abono solo se paga con estas dos (en línea, confirmadas por el servidor)
+CODIGOS_DE_PASARELA = ('tilopay', 'yappy')    # el abono solo se paga con estas dos (en línea, confirmadas
+                                              # por el servidor)
 ESTADOS_DE_PAGO_ABIERTO = ('pending', 'authorized', 'done')
 FORMA_COMPLETO = 'completo'
 FORMA_ABONO = 'abono'
@@ -42,7 +46,8 @@ class SaleOrder(models.Model):
 
     dcasa_abono_elegido = fields.Boolean(
         'Eligió reservar con abono', copy=False, readonly=True, tracking=True, index='btree_not_null',
-        help='El cliente eligió «Reservar con abono»: el monto de hoy quedó congelado en este pedido. Lo escribe solo el '
+        help='El cliente eligió «Reservar con abono»: el monto de hoy quedó congelado en este pedido. Lo escribe solo '
+             'el '
              'sistema.')
     dcasa_abono_monto = fields.Monetary(
         'Abono congelado', copy=False, readonly=True, currency_field='currency_id',
@@ -103,7 +108,8 @@ class SaleOrder(models.Model):
     # ------------------------------------------------------------------------
 
     def _dcasa_abono_lineas(self):
-        """Las líneas de producto que cuentan para el abono: no el envío, ni los descuentos, premios de puntos o regalos."""
+        """Las líneas de producto que cuentan para el abono: no el envío, ni los descuentos, premios de puntos o
+        regalos."""
         self.ensure_one()
         lineas = []
         for linea in self.order_line:
@@ -116,19 +122,22 @@ class SaleOrder(models.Model):
         return lineas
 
     def _dcasa_abono_firma_actual(self):
-        """Una huella del carrito (líneas, precios, cantidades, envío y total): si cambia, el abono congelado ya no vale."""
+        """Una huella del carrito (líneas, precios, cantidades, envío y total): si cambia, el abono congelado ya no
+        vale."""
         self.ensure_one()
-        # Sin los ids de las líneas: Odoo borra y vuelve a crear la línea de envío al recalcularlo, y eso no es un cambio
-        # del carrito. Cuentan producto, cantidad, precio, descuento, importes, el envío y el total.
+        # Sin los ids de las líneas: Odoo borra y vuelve a crear la línea de envío al recalcularlo, y eso no es un
+        # cambio del carrito. Cuentan producto, cantidad, precio, descuento, importes, el envío y el total.
         lineas = sorted(
             (linea.product_id.id, bool(getattr(linea, 'is_delivery', False)), linea.product_uom_qty, linea.price_unit,
-             linea.discount, linea.price_subtotal, linea.price_total) for linea in self.order_line if not linea.display_type)
+             linea.discount, linea.price_subtotal, linea.price_total)
+            for linea in self.order_line if not linea.display_type)
         partes = [self.currency_id.name, self.amount_total, self.carrier_id.id, lineas]
         return hashlib.sha256(json.dumps(partes, sort_keys=True, default=str).encode()).hexdigest()
 
     def _dcasa_abono_propuesta(self):
         """El abono que sale de la tabla que rige AHORA para este carrito, o ``None`` si no hay (tabla vacía o apagada,
-        ninguna línea con rango, o el abono alcanza el total). ``{'abono', 'saldo', 'total', 'desglose', 'version'}`` con
+        ninguna línea con rango, o el abono alcanza el total). ``{'abono', 'saldo', 'total', 'desglose', 'version'}``
+        con
         montos en dólares."""
         self.ensure_one()
         orden = self.sudo()
@@ -182,7 +191,8 @@ class SaleOrder(models.Model):
     # ------------------------------------------------------------------------
 
     def _dcasa_abono_pagos_en_curso(self):
-        """Pagos en línea que ya salieron (pendientes, autorizados o hechos): mientras haya uno no se cambia la forma."""
+        """Pagos en línea que ya salieron (pendientes, autorizados o hechos): mientras haya uno no se cambia la
+        forma."""
         self.ensure_one()
         return self.sudo().transaction_ids.filtered(lambda t: t.state in ESTADOS_DE_PAGO_ABIERTO)
 
@@ -242,7 +252,8 @@ class SaleOrder(models.Model):
             dcasa_abono_firma=False, dcasa_abono_politica=False, dcasa_abono_aceptada_el=False)
 
     def _dcasa_abono_refrescar(self):
-        """Antes de enseñar el pago: si el cliente eligió abono y el carrito cambió, se recalcula (y si ya no aplica, vuelve
+        """Antes de enseñar el pago: si el cliente eligió abono y el carrito cambió, se recalcula (y si ya no aplica,
+        vuelve
         a «Pagar todo hoy»). Devuelve un aviso en palabras sencillas si algo cambió, o ``''``. Nunca en silencio."""
         self.ensure_one()
         orden = self.sudo()
@@ -302,7 +313,8 @@ class SaleOrder(models.Model):
         * Sin abono elegido: el total del pedido (como siempre).
         * Con abono elegido y vigente, y todavía sin pagar: el abono congelado.
         * Con el abono ya pagado: el saldo (total − pagado), para cobrarlo por pasarela si se quiere.
-        * Con abono elegido pero que ya no vale (el carrito cambió): el total, así que una transacción por el abono viejo
+        * Con abono elegido pero que ya no vale (el carrito cambió): el total, así que una transacción por el abono
+          viejo
           NO cuadra y se rechaza antes de cobrar (o, si ya cobró, queda para revisión de una persona).
         """
         self.ensure_one()
@@ -344,8 +356,10 @@ class SaleOrder(models.Model):
         return Usuarios
 
     def _dcasa_abono_registrar_recibido(self, tx):
-        """El abono llegó (la transacción está hecha y por el monto congelado): el pedido queda «Abono recibido», con las
-        marcas de contra entrega (el saldo se cobra al entregar), y una nota y una tarea para el equipo. Se puede repetir:
+        """El abono llegó (la transacción está hecha y por el monto congelado): el pedido queda «Abono recibido», con
+        las
+        marcas de contra entrega (el saldo se cobra al entregar), y una nota y una tarea para el equipo. Se puede
+        repetir:
         solo la primera vez hace algo."""
         self.ensure_one()
         orden = self.sudo()
@@ -360,8 +374,10 @@ class SaleOrder(models.Model):
             body=self.env._(
                 'Abono recibido: %(abono)s por %(pasarela)s (%(ref)s). El saldo de %(saldo)s (envío e ITBMS incluidos) '
                 'se cobra al entregar. Falta que una persona del equipo confirme el pedido con el cliente («Confirmar '
-                'contra entrega»). PARA LA CONTADORA (pendiente de decidir): cómo se causa el ITBMS de este anticipo y si '
-                'la factura del primer abono debe ser electrónica; mientras tanto se sigue el camino de siempre (factura '
+                'contra entrega»). PARA LA CONTADORA (pendiente de decidir): cómo se causa el ITBMS de este anticipo y '
+                'si '
+                'la factura del primer abono debe ser electrónica; mientras tanto se sigue el camino de siempre '
+                '(factura '
                 'completa en el primer abono y pagos parciales).',
                 abono=f'${tx.amount:,.2f}', pasarela=tx.sudo().provider_id.name or tx.sudo().provider_code,
                 ref=tx.reference, saldo=f'${saldo:,.2f}'),
@@ -393,7 +409,8 @@ class SaleOrder(models.Model):
         self.ensure_one()
         orden = self.sudo()
         return bool(orden.dcasa_abono_elegido and orden.dcasa_abono_recibido_el
-                    and orden.currency_id.compare_amounts(orden._dcasa_abono_pagado_por_otros(), orden.dcasa_abono_monto) >= 0)
+                    and orden.currency_id.compare_amounts(
+                        orden._dcasa_abono_pagado_por_otros(), orden.dcasa_abono_monto) >= 0)
 
     def _dcasa_abono_libera_al_chofer(self):
         """El pedido con abono (y el saldo contra entrega) puede salir con chofer: el abono llegó, el pedido es contra
@@ -408,15 +425,18 @@ class SaleOrder(models.Model):
     # ------------------------------------------------------------------------
 
     def _action_cancel(self):
-        """Un pedido con abono pagado que se anula NO devuelve el dinero solo: qué pasa con el abono lo decide la política
-        escrita por la dueña. Queda una nota y una tarea para Gerencia. Un abono elegido pero sin pagar solo se borra."""
+        """Un pedido con abono pagado que se anula NO devuelve el dinero solo: qué pasa con el abono lo decide la
+        política
+        escrita por la dueña. Queda una nota y una tarea para Gerencia. Un abono elegido pero sin pagar solo se
+        borra."""
         con_abono = self.filtered(lambda o: o.dcasa_abono_recibido_el)
         sin_pagar = self.filtered(lambda o: o.dcasa_abono_elegido and not o.dcasa_abono_recibido_el)
         resultado = super()._action_cancel()
         sin_pagar.sudo()._dcasa_abono_limpiar()
         for orden in con_abono.sudo():
             orden.message_post(
-                body=self.env._('Se anuló un pedido con abono recibido (%(monto)s). El sistema NO devuelve el abono solo: '
+                body=self.env._('Se anuló un pedido con abono recibido (%(monto)s). El sistema NO devuelve el abono '
+                                'solo: '
                                 'se decide con la política del abono y, si toca devolver, se hace desde el panel de la '
                                 'pasarela y con la nota de crédito.', monto=f'${orden.dcasa_abono_monto:,.2f}'),
                 subtype_xmlid='mail.mt_note')

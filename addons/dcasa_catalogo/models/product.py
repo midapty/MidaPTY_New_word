@@ -56,7 +56,8 @@ class ProductTemplate(models.Model):
              'poder ordenar y filtrar la lista. Es el mismo número que «A la mano»; 0 si no controla inventario.')
 
     # Lista de Productos «Por variante» (aprobado por la dueña): el Stock de la fila suma todas las medidas y colores,
-    # y 10 unidades pueden ser 9 de una medida y 1 de otra. Con el interruptor «Existencias: Por variante» encendido (dcasa_interfaz,
+    # y 10 unidades pueden ser 9 de una medida y 1 de otra. Con el interruptor «Existencias: Por variante» encendido
+    # (dcasa_interfaz,
     # js/variantes_en_lista.js), la fila se abre en una subfila por variante con lo suyo. La pantalla lee este campo
     # solo con el interruptor encendido y para toda la página a la vez: unas pocas consultas, no una por producto.
     # Solo el personal lo lee (``groups``): al cliente nunca se le dice el número de existencias.
@@ -67,7 +68,8 @@ class ProductTemplate(models.Model):
              'nombre de la variante, código, precio y unidades en existencia (las mismas que suma «Stock»).')
 
     def write(self, vals):
-        if 'description_ecommerce' in vals and 'dcasa_descripcion_pendiente' not in vals and vals['description_ecommerce'] \
+        if 'description_ecommerce' in vals and 'dcasa_descripcion_pendiente' not in vals \
+                and vals['description_ecommerce'] \
                 and not self.env.context.get('dcasa_sin_desmarcar'):
             texto = re.sub(r'<[^>]*>|\s|&nbsp;', '', str(vals['description_ecommerce']))
             if texto:

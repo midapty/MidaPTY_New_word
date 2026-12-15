@@ -27,7 +27,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
 
-PREFIJO = 'MP-'              # MP de MidaPTY: ÚNICA fuente del prefijo (regex, CHECK SQL, normalización y búsqueda salen de aquí)
+PREFIJO = 'MP-'              # MP de MidaPTY: ÚNICA fuente del prefijo (regex, CHECK SQL, normalización y búsqueda)
 INICIAL = PREFIJO.rstrip('-')   # «MP»: lo que se reconoce aunque el cliente escriba sin guion o con espacio
 ALFABETO = '23456789BCDFGHJKMNPQRSTVWXYZ'
 LARGO = 6

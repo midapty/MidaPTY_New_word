@@ -92,7 +92,8 @@ def monto(valor):
 
 def monto_tienda(env, valor, moneda=None):
     """107.5 → «$ 107,50»: el formato de la tienda (idioma de la persona: coma decimal y miles con punto), el MISMO
-    que pintan las listas y los formularios del panel. ``monto()`` se queda para textos fijos en inglés (correos, chat)."""
+    que pintan las listas y los formularios del panel. ``monto()`` se queda para textos fijos en inglés (correos,
+    chat)."""
     from odoo.tools.misc import formatLang
     return formatLang(env, float(valor or 0.0), currency_obj=moneda or env.company.currency_id)
 

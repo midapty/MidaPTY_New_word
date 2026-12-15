@@ -111,7 +111,8 @@ def normalizar(rangos):
 
 
 def abono_del_precio(rangos_c, precio_c):
-    """El abono (centavos) por UNA unidad de ese precio (centavos), o ``None`` si no cae en ningún rango. ``rangos_c`` es
+    """El abono (centavos) por UNA unidad de ese precio (centavos), o ``None`` si no cae en ningún rango. ``rangos_c``
+    es
     ``normalizar(...)``: «desde» incluido, «hasta» excluido, y el último rango incluye su «hasta»."""
     ultimo = len(rangos_c) - 1
     for indice, (desde, hasta, abono) in enumerate(rangos_c):
@@ -124,7 +125,8 @@ def calcular(rangos, lineas, total):
     """El abono de un carrito.
 
     ``rangos``: ``[(desde, hasta, abono)]`` en dólares (ya validados). ``lineas``: ``[{'id', 'nombre', 'cantidad',
-    'subtotal'}]`` con el subtotal SIN impuestos de cada línea de producto (después de su descuento). ``total``: el total
+    'subtotal'}]`` con el subtotal SIN impuestos de cada línea de producto (después de su descuento). ``total``: el
+    total
     del pedido con envío e ITBMS. Devuelve ``{'abono', 'total', 'saldo', 'desglose': [...]}`` en CENTAVOS, o ``None`` si
     no hay abono (ninguna línea con rango, o el abono alcanza o pasa el total).
     """

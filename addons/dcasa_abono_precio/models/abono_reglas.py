@@ -1,6 +1,7 @@
 """Las versiones de la tabla «precio → abono mínimo» (lo que la dueña ajusta desde Ajustes).
 
-Mismo patrón que ``dcasa.vend.reglas`` (dcasa_socios): una fila = una VERSIÓN con su fecha-hora de vigencia. No se edita ni
+Mismo patrón que ``dcasa.vend.reglas`` (dcasa_socios): una fila = una VERSIÓN con su fecha-hora de vigencia. No se edita
+ni
 se borra; un error se corrige guardando una versión nueva; «Volver a sin abono» es otra versión más. Solo rige hacia
 adelante: ni con fecha del pasado ni antes de una versión ya programada. ``data/abono.json`` es la fábrica y NO trae
 cifras: la tabla nace vacía (sin abono, solo pago completo).
@@ -168,7 +169,8 @@ class DcasaAbonoReglas(models.Model):
 
     @api.model
     def _vigentes(self, ahora=None):
-        """La tabla que rige ahora (o en ``ahora``): ``{'version', 'activo', 'rangos', 'vigente_desde'}`` con ``rangos`` =
+        """La tabla que rige ahora (o en ``ahora``): ``{'version', 'activo', 'rangos', 'vigente_desde'}`` con ``rangos``
+        =
         ``[(desde, hasta, abono_min)]`` en dólares (se guardan aunque ``activo`` sea falso: quien ofrece abono mira
         ``activo``). Sin versión es ``SIN_ABONO``.
         NUNCA falla: una versión dañada (que no pasa ``validar_rangos``) se salta y rige la anterior."""

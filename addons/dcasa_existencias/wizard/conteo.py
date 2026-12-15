@@ -131,7 +131,8 @@ class DcasaConteoImportar(models.TransientModel):
             self.env['dcasa.conteo.linea'].browse(linea_id).write({'contada': cantidad, 'no_hay': cantidad == 0})
         texto = self.env._('Importé %s cantidades.', len(valores))
         if problemas:
-            texto += '\n' + self.env._('No pude usar %s fila(s):', len(problemas)) + '\n' + '\n'.join(problemas[:MAX_PROBLEMAS])
+            texto += ('\n' + self.env._('No pude usar %s fila(s):', len(problemas)) + '\n'
+                      + '\n'.join(problemas[:MAX_PROBLEMAS]))
             if len(problemas) > MAX_PROBLEMAS:
                 texto += '\n' + self.env._('… y %s más.', len(problemas) - MAX_PROBLEMAS)
         self.write({'hecho': True, 'resultado': texto})

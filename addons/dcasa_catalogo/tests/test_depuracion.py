@@ -119,7 +119,8 @@ class TestDepurarDescripciones(TransactionCase):
             with open(os.path.join(carpeta, 'IMAGENES_CATALOGO_DROPI_PANAMA', 'ID-1', 'descripcion-01.png'), 'wb') as f:
                 f.write(png)
             hay = self._producto('ZZDEP IMG HAY', IMG)
-            falta = self._producto('ZZDEP IMG FALTA', '<p>Texto.</p><img src="IMAGENES_CATALOGO_DROPI_PANAMA/ID-9/x.png"/>')
+            falta = self._producto('ZZDEP IMG FALTA', '<p>Texto.</p><img '
+                                                      'src="IMAGENES_CATALOGO_DROPI_PANAMA/ID-9/x.png"/>')
             res = depurar_descripciones(self.env, carpeta, hay | falta)
         self.assertEqual((res['imagenes_resueltas'], res['imagenes_quitadas']), (1, 1))
         self.assertRegex(hay.description_ecommerce, r'src="/web/image/\d+"')
@@ -135,7 +136,8 @@ class TestDepurarDescripciones(TransactionCase):
 class TestCodigoDelProveedorEnLaLinea(TransactionCase):
 
     def test_la_linea_de_la_cotizacion_no_lleva_el_codigo_drp(self):
-        drp = self.env['product.product'].create({'name': 'ZZDRP PRODUCTO', 'default_code': 'DRP-9999', 'list_price': 5})
+        drp = self.env['product.product'].create(
+            {'name': 'ZZDRP PRODUCTO', 'default_code': 'DRP-9999', 'list_price': 5})
         propio = self.env['product.product'].create({'name': 'ZZPROPIO', 'default_code': 'ZZ-001', 'list_price': 5})
         self.assertNotIn('DRP-', drp.get_product_multiline_description_sale())
         self.assertIn('ZZDRP PRODUCTO', drp.get_product_multiline_description_sale())

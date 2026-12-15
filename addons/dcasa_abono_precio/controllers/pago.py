@@ -4,8 +4,10 @@ NADA del monto viene del navegador:
 
 * ``/dcasa/abono/elegir`` solo recibe «completo» o «abono» (y si aceptó la política). El monto lo calcula y congela el
   servidor (``sale.order._dcasa_abono_elegir``).
-* ``/shop/payment/transaction/<id>`` se vuelve a escribir SOLO para el pedido con abono: el monto que manda la página tiene
-  que ser EXACTAMENTE el del servidor, el proveedor tiene que ser Tilopay o Yappy, y la transacción se crea con ese monto.
+* ``/shop/payment/transaction/<id>`` se vuelve a escribir SOLO para el pedido con abono: el monto que manda la página
+  tiene
+  que ser EXACTAMENTE el del servidor, el proveedor tiene que ser Tilopay o Yappy, y la transacción se crea con ese
+  monto.
   Para el pedido sin abono se llama tal cual al de Odoo (el pago completo no cambia en nada).
 """
 import logging
@@ -31,7 +33,8 @@ class AbonoCheckout(WebsiteSale):
 
     @route('/dcasa/abono/elegir', type='http', auth='public', website=True, methods=['POST'], sitemap=False)
     def dcasa_abono_elegir(self, forma=FORMA_COMPLETO, acepta=None, **kwargs):
-        """«Pagar todo hoy» o «Reservar con abono». Guarda la elección en el pedido del carrito y vuelve a la pantalla de
+        """«Pagar todo hoy» o «Reservar con abono». Guarda la elección en el pedido del carrito y vuelve a la pantalla
+        de
         pago, que se dibuja con las cifras del servidor. Un error se le dice al cliente en palabras sencillas."""
         orden = request.cart
         if not orden:
@@ -44,7 +47,8 @@ class AbonoCheckout(WebsiteSale):
         return request.redirect('/shop/payment')
 
     def _get_shop_payment_values(self, order, **kwargs):
-        """La pantalla de pago con las cifras del servidor: si hay abono vigente, la forma de pago cobra el abono (``amount``)
+        """La pantalla de pago con las cifras del servidor: si hay abono vigente, la forma de pago cobra el abono
+        (``amount``)
         y no el total. Si el carrito cambió, se recalcula y se le avisa al cliente."""
         aviso = request.session.pop(CLAVE_DE_AVISO, '')
         if order and order.sudo().dcasa_abono_elegido:
