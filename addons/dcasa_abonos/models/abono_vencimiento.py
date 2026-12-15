@@ -1,4 +1,5 @@
-"""Abonos por vencer: los que vencen pronto (aviso 5 días antes del vencimiento; el plazo en días lo fija la dueña en dcasa_invoice.abono_dias, PENDIENTE).
+"""Abonos por vencer: los que vencen pronto (aviso 5 días antes del vencimiento; el plazo en días lo fija la dueña en
+dcasa_invoice.abono_dias, PENDIENTE).
 
 * ``dcasa_abono_vence``: la fecha en que vence el abono de una factura, guardada para poder ordenar y filtrar. Sale de
   ``_dcasa_estado_abono`` (la misma fuente del papel de ABONO, las Condiciones, Mi cuenta, los correos y Brian): el

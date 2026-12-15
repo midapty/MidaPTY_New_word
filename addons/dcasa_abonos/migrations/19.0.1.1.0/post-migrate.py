@@ -1,4 +1,5 @@
-"""Las «Condiciones de abono» de otra tienda ya no se instalan (MidaPTY: la política la escribe la dueña con su abogado).
+"""Las «Condiciones de abono» de otra tienda ya no se instalan (MidaPTY: la política la escribe la dueña con su
+abogado).
 
 Una base que quedó con EXACTAMENTE el texto que antes se instalaba solo (sin que nadie lo cambiara) lo pierde: queda
 vacío (PENDIENTE) y la tienda no ofrece abono hasta que la dueña escriba el suyo. Si alguien lo cambió aunque sea una
@@ -27,8 +28,10 @@ TEXTO_QUE_SE_INSTALABA = '\n'.join([
 def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     vaciadas = 0
-    for empresa in env['res.company'].with_context(active_test=False).search([('dcasa_abono_condiciones', '!=', False)]):
+    empresas = env['res.company'].with_context(active_test=False).search([('dcasa_abono_condiciones', '!=', False)])
+    for empresa in empresas:
         if (empresa.dcasa_abono_condiciones or '').replace('\r\n', '\n').strip() == TEXTO_QUE_SE_INSTALABA:
             empresa.dcasa_abono_condiciones = False
             vaciadas += 1
-    _logger.info('Condiciones de abono: se vaciaron %s empresa(s) que tenían el texto de fábrica de otra tienda.', vaciadas)
+    _logger.info('Condiciones de abono: se vaciaron %s empresa(s) que tenían el texto de fábrica de otra '
+                 'tienda.', vaciadas)

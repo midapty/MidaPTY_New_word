@@ -13,8 +13,8 @@ de la tienda (dcasa_invoice):
   se achica la tabla de los productos, lo justo; en una factura enorme la lista se corta y la hoja dice cuántos
   más hay (están todos en la factura). Las condiciones, los totales y las firmas nunca se achican.
 * Las cifras salen de ``account.move._dcasa_estado_abono`` (la misma fuente del papel de ABONO y de «Mi cuenta»).
-* Las condiciones se escriben en Ajustes › Empresas › pestaña «Documentos de la tienda» (una por renglón; vacías, la hoja
-  no se imprime; si el texto es tan largo que ya no caben ni cinco productos sin achicar, sale un aviso). Nacen
+* Las condiciones se escriben en Ajustes › Empresas › pestaña «Documentos de la tienda» (una por renglón; vacías, la
+  hoja no se imprime; si el texto es tan largo que ya no caben ni cinco productos sin achicar, sale un aviso). Nacen
   VACÍAS (PENDIENTE: la política la escribe la dueña con su abogado); sin política escrita, la tienda en línea no
   ofrece abono (dcasa_abono_precio).
 * Se imprime desde el menú «Imprimir» de una factura de cliente publicada con al menos un abono, o desde el cuadro

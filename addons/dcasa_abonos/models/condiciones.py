@@ -11,7 +11,8 @@ import re
 
 TITULO_POR_DEFECTO = 'Condiciones de abono'
 
-# PENDIENTE: la política del abono (devolución, retención, qué pasa si no recibe o no completa, plazos) la escribe la dueña
+# PENDIENTE: la política del abono (devolución, retención, qué pasa si no recibe o no completa, plazos) la escribe la
+# dueña
 # con su abogado en Ajustes › Empresas › «Documentos». De fábrica NO hay texto: sin política escrita no hay hoja impresa
 # ni botón de abono en la tienda (dcasa_abono_precio). Nunca se instalan cifras ni cláusulas ajenas.
 CONDICIONES_INICIALES = ''
