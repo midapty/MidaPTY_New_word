@@ -27,10 +27,10 @@ export function seccionHistoria(e: Escena) {
       const w = e.w;
       w.ia.guionar([
         // La lámpara es un producto de prueba (scripts/integracion_juan_datos.py): el catálogo que instala dcasa_catalogo es
-        // el de Tommalo (cremas, mascarillas y difusores; ver «2a»). Se busca por su nombre, que es único.
-        { llamadas: [{ nombre: "buscar_productos", args: { consulta: "lámpara roble grande" } }] },
+        // el de Tommalo (cremas, mascarillas y difusores; ver «2a»). Se busca por su nombre, que es único (Odoo lo guarda con cada palabra en mayúscula inicial).
+        { llamadas: [{ nombre: "buscar_productos", args: { consulta: "lámpara roble" } }] },
         (c) => {
-          const p = producto(c, "Lámpara Roble de prueba Integración");
+          const p = producto(c, "Lámpara Roble de Prueba Integración");
           return { texto: `Sí, tenemos la ${p.nombre}, a ${p.precio_texto}. ¿Quieres que te cuente más de esa lámpara?` };
         },
       ]);
@@ -40,9 +40,9 @@ export function seccionHistoria(e: Escena) {
 
       // Lo que le llegó al cliente por el puente: el saludo de Juan (sin anunciarse como asistente) y la respuesta, con «+ ITBMS».
       const texto = w.puente.textos().join("\n");
-      expect(texto).toContain("Buenas, un gusto atenderte. Somos Tommalo Panamá 🙌🏻");
+      expect(texto).toContain(e.negocio.bienvenida);
       expect(texto).not.toMatch(/asistente automático/i);
-      expect(texto).toContain("Lámpara Roble de prueba Integración");
+      expect(texto).toContain("Lámpara Roble de Prueba Integración");
       expect(texto).toContain("$349.99 + ITBMS");
       expect(w.puente.envios[0].para).toBe(celular);
       expect(w.ia.sinGuion).toEqual([]);
@@ -69,7 +69,7 @@ export function seccionHistoria(e: Escena) {
       expect(ficha.phone).toContain("6");
       expect(await e.textosDe(celular, "cliente")).toEqual(["Hola, ¿tienen lámparas de prueba?"]);
       const delBot = (await e.textosDe(celular, "bot")).join("\n");
-      expect(delBot).toContain("Buenas, un gusto atenderte. Somos Tommalo Panamá 🙌🏻");
+      expect(delBot).toContain(e.negocio.bienvenida);
       expect(delBot).toContain("$349.99 + ITBMS");
       // La herramienta quedó auditada en Brian como el usuario técnico «juan».
       const acciones = await admin.buscar("brian.accion", [["herramienta", "=", "juan_buscar_productos"], ["canal", "=", "juan"]], ["estado", "usuario_id"]);
@@ -112,8 +112,10 @@ export function seccionHistoria(e: Escena) {
       const vistos = JSON.stringify(w.ia.peticiones.at(-1)!.cuerpo.messages);
       expect(vistos).toContain("Ancho × Largo: 160 × 200 cm");
       expect(vistos).toMatch(/puntos/i); // reglas_socios (las cifras salen de puntos.json)
-      // horario_y_tienda: los datos de la empresa (un negocio sin dirección cargada: sale su correo de contacto).
-      expect(vistos).toContain("contacto@midapty.example");
+      // horario_y_tienda: los datos de la empresa tal como están en Odoo (un negocio sin dirección cargada: sale su correo).
+      const [empresa] = await admin.buscar("res.company", [], ["email"], { limit: 1, order: "id" });
+      expect(empresa.email).toBeTruthy();
+      expect(vistos).toContain(empresa.email);
       expect(vistos).not.toMatch(/INT-SECRETO/); // un producto sin publicar no existe para el cliente
 
       // La foto salió por el puente: la URL pasó la validación REAL del puente (https, dominio de Tommalo) y se pudo bajar.
@@ -241,13 +243,13 @@ export function seccionHistoria(e: Escena) {
   describe("2a. El catálogo de Tommalo que instala dcasa_catalogo: Juan lo lee de Odoo con los precios de la lista", () => {
     const celular = celularNuevo();
     // scripts/integracion_juan_datos.py lo publica con una foto (en una base nueva nada del catálogo se publica sin foto).
-    const NOMBRE = "Crema de prueba Plus";
+    const NOMBRE = "Crema de Prueba Plus";
 
     it("busca los cremas del catálogo real y ve cada talla con su precio (55.00 + ITBMS) y sin el número de existencias", async () => {
       const w = e.w;
       let tallas: any[] = [];
       w.ia.guionar([
-        { llamadas: [{ nombre: "buscar_productos", args: { consulta: "cremas crema pants" } }] },
+        { llamadas: [{ nombre: "buscar_productos", args: { consulta: "crema" } }] },
         (c) => {
           const p = (c.resultado("buscar_productos")?.resultado?.productos ?? []).find((x: any) => x.nombre === NOMBRE);
           return { llamadas: [{ nombre: "ver_producto", args: { codigo: p.codigo } }] };
