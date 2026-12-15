@@ -29,21 +29,21 @@ ORDEN = 'S00008K3F9Q'
 # de «clave-inventada.segundo.tercer-trozo» (más de un punto: solo el primer trozo, «clave-inventada», firma) y lo que
 # se firma es ORDEN + letra + dominio, pegados.
 VECTORES = {
-    'E': 'f24d04dce857fc177af81dbb9ce2ac93f4d3c5f173b74256f38c1400d295f4d5',
-    'R': '92be07748eb2dc6ead762d77656a41228a1217934167000ab7c2b2b81ff4fb0a',
-    'C': 'd8b77dffcf4f2418e0a3de7ff89524216fe856d72b8353923cbf0625148f1070',
-    'X': 'da018951da687db6ac16bf5ac417e2520fbc0ad7c7b65ec5bf1664e436e01eca',
+    'E': '80aed4dd2ab4412b4411a89daacd5e3a5666433e203c98b69513e38ab4043d97',
+    'R': 'b7e05925bca97add9b3a7053680e21a663a19614a26771951e7765d404190cbe',
+    'C': '96403452009d24e27543a327e375d72338fafcb17dc7478b3619d0c4acbd4e5a',
+    'X': '8a5b9360249c976daf31cd48da5e50d22cacb33b8deee1186af181fcd460e5dc',
 }
-VECTOR_OTRA_ORDEN = ('ABC12345678901', 'E', 'e91826f360325a657cde6147e8dcbe204de9f7fbe5ad801bc4eab10086fe7c0d')
+VECTOR_OTRA_ORDEN = ('ABC12345678901', 'E', '41086ad85aeb29b6964f031c7eecaff48d0f5c84a39c25146e80c76a3a74e978')
 VECTORES_DE_DOMINIO = {
-    'www.midapty.example': 'ba4773ad8d23fc05cccafda387f6dca6b752ca9220114695f71bd7b4ce715cc0',
-    'https://midapty.example/': 'de8f57f448394764f150d2ced9edcf0614ee870762dd114fd1077867d82d6247',
+    'www.midapty.example': 'ba746d22ee4734303d9a3e166225c3e68bf6f1cd9a3985f692dcb42356fb3592',
+    'https://midapty.example/': 'ec381cd1fc297e95b414f52ba7b892052a6bb961d43b02455385ccf809a59c91',
 }
 # firma bien hecha para otro-sitio.com
 VECTOR_OTRO_SITIO = 'd5fa881a5aec3f8157f7407d7cfd106b0dfef06294e561066ba74000c9a9699f'
 # Una clave que decodifica a «soloUnTrozo» (sin punto): firma con el texto entero.
 CLAVE_SIN_PUNTO = 'c29sb1VuVHJvem8='
-VECTOR_SIN_PUNTO = '47a98e50143da8013625c852f4ecf94b687ece38959a620aec9b5258f0115ea5'
+VECTOR_SIN_PUNTO = '9f3817acab03f4e572d9dff778cc8a144df683ece4924916ea0945497bdaf10e'
 
 
 def credenciales():
@@ -189,13 +189,13 @@ class TestVerificarAviso(BaseCase):
         self.assertEqual(motivo, api.RECHAZO_DOMINIO)
 
     def test_un_subdominio_o_un_dominio_parecido_tampoco_pasa(self):
-        for dominio in ('evil.midapty.example', 'midapty.example.evil.com', 'xmidapty.example', 'tommalo.exampl',
+        for dominio in ('evil.midapty.example', 'midapty.example.evil.com', 'xmidapty.example', 'midapty.exampl',
                         'midapty.example:8080', ' midapty.example', 'midapty.example ', 'midapty.example.',
                         'midapty.example\x00.evil.com', 'midapty.example/otra/ruta', 'midapty.example@evil.com',
                         'https://midapty.example@evil.com', 'https://evil.com/midapty.example', 'midapty.example?x=1',
                         'midapty.example#x', 'midapty.example%2f', 'https://midapty.example:80',
                         'http://midapty.example:443', 'www.www.midapty.example', '//midapty.example',
-                        'https:/midapty.example', 'tommalo。example', ''):
+                        'https:/midapty.example', 'midapty。example', ''):
             with self.subTest(dominio=dominio):
                 aviso, motivo = self.verificar(aviso_de(ORDEN, 'E', domain=dominio, hash=firmar(ORDEN, 'E', dominio)))
                 self.assertIsNone(aviso)
@@ -214,9 +214,9 @@ class TestVerificarAviso(BaseCase):
         'midapty.example', 'www.midapty.example', 'https://midapty.example', 'https://www.midapty.example/',
         'midapty.example/',
         # las que el revisor probó que se rechazaban (403) y podían ser las reales:
-        'http://midapty.example', 'http://www.midapty.example', 'TOMMALO.EXAMPLE', 'midapty.example:443',
+        'http://midapty.example', 'http://www.midapty.example', 'MIDAPTY.EXAMPLE', 'midapty.example:443',
         'https://midapty.example//',
-        'HTTPS://WWW.TOMMALO.EXAMPLE/', 'Tommalo.Example', 'https://midapty.example:443', 'http://midapty.example:80/',
+        'HTTPS://WWW.MIDAPTY.EXAMPLE/', 'Midapty.Example', 'https://midapty.example:443', 'http://midapty.example:80/',
         'WWW.midapty.example', 'midapty.example:80')
 
     def test_las_maneras_en_que_yappy_podria_devolver_nuestro_dominio_pasan(self):
@@ -229,10 +229,10 @@ class TestVerificarAviso(BaseCase):
                 self.assertEqual((aviso.orden, aviso.estado), (ORDEN, 'E'))
 
     def test_un_dominio_declarado_en_mayusculas_o_con_esquema_acepta_las_mismas_variantes(self):
-        for declarado in ('TOMMALO.example', 'https://www.midapty.example/', 'http://midapty.example',
+        for declarado in ('MIDAPTY.example', 'https://www.midapty.example/', 'http://midapty.example',
                           'www.midapty.example/tienda'):
             creds = api.Credenciales(ID_COMERCIO, CLAVE_BASE64, declarado)
-            for recibido in ('midapty.example', 'https://TOMMALO.EXAMPLE/', 'www.midapty.example:443', declarado):
+            for recibido in ('midapty.example', 'https://MIDAPTY.EXAMPLE/', 'www.midapty.example:443', declarado):
                 with self.subTest(declarado=declarado, recibido=recibido):
                     aviso, motivo = api.verificar_aviso(
                         creds, aviso_de(ORDEN, 'E', domain=recibido, hash=firmar(ORDEN, 'E', recibido)))
@@ -245,7 +245,7 @@ class TestVerificarAviso(BaseCase):
 
     def test_un_dominio_declarado_con_un_puerto_raro_solo_acepta_ese_puerto(self):
         creds = api.Credenciales(ID_COMERCIO, CLAVE_BASE64, 'midapty.example:8443')
-        for recibido, pasa in (('midapty.example:8443', True), ('https://TOMMALO.example:8443/', True),
+        for recibido, pasa in (('midapty.example:8443', True), ('https://MIDAPTY.example:8443/', True),
                                ('midapty.example', False), ('midapty.example:8444', False)):
             with self.subTest(recibido=recibido):
                 aviso, _m = api.verificar_aviso(
@@ -263,7 +263,7 @@ class TestVerificarAviso(BaseCase):
 
     def test_normalizar_dominio(self):
         for escrito, canonico in (('midapty.example', 'midapty.example'),
-                                  ('HTTP://WWW.Tommalo.EXAMPLE/', 'midapty.example'),
+                                  ('HTTP://WWW.Midapty.EXAMPLE/', 'midapty.example'),
                                   ('midapty.example:443', 'midapty.example'),
                                   ('https://midapty.example:443//', 'midapty.example'),
                                   ('http://midapty.example:80', 'midapty.example'),
@@ -277,7 +277,7 @@ class TestVerificarAviso(BaseCase):
         for malo in (None, 5, '', ' midapty.example', 'midapty.example\n', 'midapty.example.',
                      'midapty.example@evil.com', 'midapty.example/x', 'midapty.example?x', 'midapty.example#x',
                      'midapty.example:0443', 'midapty.example:99999999', '-midapty.example', 'midapty-.example',
-                     'tommalo..example', '.midapty.example', 'midapty.example:',
+                     'midapty..example', '.midapty.example', 'midapty.example:',
                      'ｔommalo.example', 'tommаlo.example', 'a' * 254):
             with self.subTest(malo=malo):
                 self.assertIsNone(api.normalizar_dominio(malo))
