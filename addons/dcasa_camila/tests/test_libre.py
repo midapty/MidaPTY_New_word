@@ -12,7 +12,9 @@ from lxml import html as lxml_html
 from PIL import Image
 
 from odoo import fields
+from odoo.addons.dcasa_invoice.tests import marca
 from odoo.addons.dcasa_socios.models import reglas as SR
+from odoo.addons.dcasa_socios.tests.common import ConReglasDePrueba, parche_de_reglas_de_prueba
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import HttpCase, tagged
 
@@ -84,36 +86,37 @@ class TestCorreoLibre(LibreComun):
         for prohibido in ('gradient', 'box-shadow', 'text-shadow', '<script', '<style', 'javascript:', 'onerror'):
             self.assertNotIn(prohibido, minusculas)
         arbol = lxml_html.fromstring(cuerpo)
-        # El marco de la marca: el logo, la banda azul con el título, el pie con los datos de la empresa y la baja.
+        # El marco de la marca: el logo, la banda dorada con el título, el pie con los datos de la empresa y la baja.
         (logo, foto) = list(arbol.iter('img'))
         self.assertEqual(logo.get('src'), 'https://tienda.example.com/dcasa_base/static/img/logo_correo.png')
         (titulo,) = arbol.iter('h1')
         self.assertEqual(titulo.text_content().strip(), 'Renueva tu sala')
-        self.assertTrue(any('#1340b1' in estilo(td) for td in titulo.iterancestors('td')))
+        self.assertTrue(any(f'#{marca.SALVIA}' in estilo(td) for td in titulo.iterancestors('td')))
         # La imagen: dirección https completa con su versión, ancho fijo (nunca más ancha que el correo) y descripción.
         self.assertRegex(foto.get('src'),
                          rf'^https://tienda\.example\.com/dcasa/img/camila/{registro.id}/foto\.jpg\?v=[0-9a-f]{{16}}$')
         self.assertEqual((foto.get('width'), foto.get('alt')), ('600', 'Una sala con un sofá azul'))
         self.assertIn('max-width:600px', estilo(foto))
         self.assertIn('height:auto', estilo(foto))
-        # El texto: párrafos, negrita y un enlace a la web de D'CASA con la marca de la campaña.
+        # El texto: párrafos, negrita y un enlace a la web de la tienda con la marca de la campaña.
         (texto,) = arbol.xpath("//td[contains(@class, 'o_camila_texto_libre')]")
         self.assertEqual(len(texto.findall('p')), 3)
         self.assertEqual(texto.xpath('.//strong')[0].text_content(), 'ideas para tu sala')
         (enlace,) = texto.iter('a')
         self.assertEqual(enlace.get('href'), 'https://tienda.example.com/shop?utm_source=correo&utm_medium=email'
                                              f'&utm_campaign={registro.marca}')
-        # El botón de fábrica: «Escríbenos por WhatsApp», amarillo y solo sobre la banda azul.
-        amarillos = [td for td in arbol.iter('td') if '#fed00f' in estilo(td)]
-        self.assertEqual(len(amarillos), 1)
-        self.assertTrue(any('#1340b1' in estilo(padre) for padre in amarillos[0].iterancestors('td')))
-        (boton,) = amarillos[0].iter('a')
+        # El botón de fábrica: «Escríbenos por WhatsApp», azul marino con letra blanca y solo sobre la banda dorada.
+        botones = arbol.xpath("//td[contains(@class, 'o_camila_boton')]")
+        self.assertEqual(len(botones), 1)
+        self.assertIn(f'background-color:#{marca.NAVY}', estilo(botones[0]))
+        self.assertTrue(any(f'#{marca.SALVIA}' in estilo(padre) for padre in botones[0].iterancestors('td')))
+        (boton,) = botones[0].iter('a')
         self.assertEqual(boton.text_content().strip(), 'Escríbenos por WhatsApp')
         self.assertTrue(boton.get('href').startswith('https://api.whatsapp.com/send?phone=50760000001&text='))
         self.assertIn(registro.marca, boton.get('href').replace('%20', ' ').replace('%2D', '-'))
         (baja,) = arbol.xpath("//a[contains(@class, 'o_camila_baja')]")
         self.assertEqual(baja.get('href'), '{{{RESEND_UNSUBSCRIBE_URL}}}')
-        self.assertIn("Te llega porque nos diste tu correo en D'CASA. ¿No quieres más?",
+        self.assertIn(f"Te llega porque nos diste tu correo en {self.env.company.name}. ¿No quieres más?",
                       ' '.join(baja.getparent().text_content().split()))
         todo = arbol.text_content()
         self.assertIn('Frente al Parque de Prueba, La Chorrera', todo)
@@ -134,7 +137,7 @@ class TestCorreoLibre(LibreComun):
             'Mira <script>alert(1)</script>': 'Sin etiquetas',
             'Hola {cliente}': 'Ese dato no existe: {cliente}',
             'Date de baja en {{{RESEND_UNSUBSCRIBE_URL}}}': 'Ese dato no existe',
-            'Entra a https://otra-tienda.example/oferta': "Los enlaces solo pueden ir a la página de D'CASA",
+            'Entra a https://otra-tienda.example/oferta': "Los enlaces solo pueden ir a la página de la tienda",
             'Gran remate de salas': 'Sin «remate»',
             '¡¡CORRE!!': 'Sin «¡¡»',
         }
@@ -235,9 +238,10 @@ class TestCorreoLibre(LibreComun):
         with self.assertRaisesRegex(UserError, 'No entendí el botón'):
             Camila.guardar(campana['id'], {'boton': {'tipo': 'otro'}})
         self.assertEqual(self.registro(campana).boton_url, '/mi-cuenta/puntos', 'Lo rechazado no cambia nada')
-        # Sin botón: el correo va sin la banda azul de abajo y sin amarillo. Y se puede enviar (aquí es opcional).
+        # Sin botón: el correo va sin la banda dorada de abajo ni el botón. Y se puede enviar (aquí es opcional).
         sin_boton = Camila.guardar(campana['id'], {'boton': {'tipo': 'ninguno'}})
-        self.assertNotIn('#fed00f', sin_boton['campana']['html'].lower())
+        arbol_sin_boton = lxml_html.fromstring(sin_boton['campana']['html'])
+        self.assertFalse(arbol_sin_boton.xpath("//td[contains(@class, 'o_camila_boton')]"))
         self.assertFalse(self.Camila._bloqueos_del_contenido(self.registro(campana)))
         de_fabrica = Camila.guardar(campana['id'], {'boton': {'tipo': 'whatsapp'}})['campana']
         self.assertEqual(de_fabrica['libre']['boton'], {'tipo': 'whatsapp', 'texto': '', 'url': ''})
@@ -392,7 +396,10 @@ class TestCorreoLibre(LibreComun):
 
 
 @tagged('post_install', '-at_install')
-class TestTusPuntos(LibreComun):
+class TestTusPuntos(ConReglasDePrueba, LibreComun):
+    # puntos.json de MidaPTY trae las cifras del canje en null (PENDIENTE, decide la dueña): estas pruebas comprueban
+    # el correo CON cifras, así que corren con las cifras de PRUEBA de dcasa_socios (no son de ninguna empresa).
+
 
     def setUp(self):
         super().setUp()
@@ -424,10 +431,10 @@ class TestTusPuntos(LibreComun):
         (placa,) = arbol.xpath("//table[contains(@class, 'o_camila_placa')]")
         self.assertEqual(placa.xpath(".//p[contains(@class, 'o_camila_placa_puntos')]")[0].text_content(), '1,250')
         self.assertIn(f"equivalen a {ejemplo['equivale']} en premios", ' '.join(placa.text_content().split()))
-        # El número de la placa es amarillo y va SOBRE azul: el amarillo nunca toca el blanco.
+        # El número de la placa es azul marino y va SOBRE el dorado: el dorado nunca es letra (2.4 sobre blanco).
         (numero,) = placa.xpath(".//p[contains(@class, 'o_camila_placa_puntos')]")
-        self.assertIn('color:#fed00f', estilo(numero))
-        self.assertIn('#1340b1', estilo(numero.getparent()))
+        self.assertIn(f'color:#{marca.NAVY}', estilo(numero))
+        self.assertIn(f'#{marca.SALVIA}', estilo(numero.getparent()))
         self.assertIn('Hola Ana:', arbol.text_content())
 
     def test_cada_quien_recibe_sus_puntos_del_libro_al_momento_de_enviar(self):
@@ -801,9 +808,11 @@ class TestBrianPreparaUnCorreoLibre(LibreComun):
         nombres = set(self.env['brian.herramientas']._todas())
         self.assertFalse({nombre for nombre in nombres if 'enviar_campana' in nombre or 'aprobar_campana' in nombre})
         # El recordatorio de puntos, sin decir a quién: va a quien ya puede usar el mínimo para un premio.
-        respuesta = self.ejecutar(asunto='Tus puntos', texto='Hola {nombre}: aquí están tus puntos.', tus_puntos=True)
+        with parche_de_reglas_de_prueba():   # el mínimo de fábrica es null (PENDIENTE): se prueba con el de prueba
+            respuesta = self.ejecutar(asunto='Tus puntos', texto='Hola {nombre}: aquí están tus puntos.',
+                                      tus_puntos=True)
+            minimo = SR.como_puntos(SR.cargar_reglas()['canje']['saldoMinimoParaCanjear'])
         self.assertTrue(respuesta['ok'], respuesta)
-        minimo = SR.como_puntos(SR.cargar_reglas()['canje']['saldoMinimoParaCanjear'])
         self.assertEqual((respuesta['datos']['tipo'], respuesta['datos']['a_quien_va']),
                          ('Tus puntos', [f'Socios con puntos para un premio ({minimo} o más)']))
         self.assertEqual(len(self.Camila._abiertas()), 2)
@@ -813,7 +822,7 @@ class TestBrianPreparaUnCorreoLibre(LibreComun):
             ({'texto': 'Hola {cliente}, tienes {descuento}.'}, 'Ese dato no existe: {cliente}, {descuento}'),
             ({'texto': 'Hola {{{contact.first_name}}}'}, 'Ese dato no existe'),
             ({'texto': 'Hola <b>socio</b>'}, 'Sin etiquetas'),
-            ({'texto': 'Entra a https://otra.example.com'}, "Los enlaces solo pueden ir a la página de D'CASA"),
+            ({'texto': 'Entra a https://otra.example.com'}, "Los enlaces solo pueden ir a la página de la tienda"),
             ({'texto': 'Nuestros clientes dicen que somos lo máximo.'}, 'Sin testimonios'),
             ({'texto': 'Gran remate.'}, 'Sin «remate»'),
             ({'texto': 'Hola.', 'asunto': 'Hola {nombre}'}, 'El asunto: Sin llaves'),

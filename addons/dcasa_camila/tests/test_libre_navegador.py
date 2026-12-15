@@ -6,6 +6,7 @@
 * **EL SCROLL** (la regla de siempre): la pantalla baja de verdad y, en el celular, sin scroll de lado.
 * «Nueva campaña» ofrece los tres tipos; «Tus puntos» deja el borrador para los socios con puntos."""
 from odoo.addons.dcasa_contactos.tests.test_fijo_y_copiar_navegador import COMUN
+from odoo.addons.dcasa_socios.tests.common import ConReglasDePrueba
 from odoo.tests import HttpCase, tagged
 
 from .comun import CamilaComun
@@ -80,7 +81,7 @@ EDITAR = """
     const lienzo = document.createElement('canvas');
     lienzo.width = 1000; lienzo.height = 500;
     const pincel = lienzo.getContext('2d');
-    pincel.fillStyle = '#1340B1'; pincel.fillRect(0, 0, 1000, 500);
+    pincel.fillStyle = '#0F1E3D'; pincel.fillRect(0, 0, 1000, 500);
     const blob = await new Promise((ok) => lienzo.toBlob(ok, 'image/png'));
     const archivos = new DataTransfer();
     archivos.items.add(new File([blob], 'sala.png', { type: 'image/png' }));
@@ -192,7 +193,8 @@ NUEVA_DE_PUNTOS = """
 
 
 @tagged('post_install', '-at_install')
-class TestCorreoLibreEnElNavegador(CamilaComun, HttpCase):
+class TestCorreoLibreEnElNavegador(ConReglasDePrueba, CamilaComun, HttpCase):
+    # «Tus puntos» necesita las cifras del canje (en puntos.json de fábrica están en null, PENDIENTE): son de PRUEBA.
 
     def setUp(self):
         super().setUp()
