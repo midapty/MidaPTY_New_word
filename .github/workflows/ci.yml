@@ -305,11 +305,11 @@ jobs:
             sleep 5
           done
           curl -fsS http://localhost:8069/web/health
-      - name: El sitio responde como Tommalo y sin nada de otros negocios
-        # La portada dice «Tommalo» y no queda nada de las tiendas de origen: ni su nombre, ni su dominio, ni su WhatsApp.
+      - name: El sitio responde como MidaPTY y sin nada de otros negocios
+        # La portada dice «MidaPTY» y no queda nada de las tiendas de origen: ni su nombre, ni su dominio, ni su WhatsApp.
         run: |
           portada="$(curl -fsS http://localhost:8069/)"
-          grep -q "Tommalo" <<<"$portada"
+          grep -q "MidaPTY" <<<"$portada"
           if grep -qiE "D'CASA|D&#39;CASA|dcasapty|Baby ?Caleb|babycaleb|6026|6757" <<<"$portada"; then
             echo "::error::La portada todavía dice algo de otro negocio:"
             grep -oiE ".{0,60}(D'CASA|D&#39;CASA|dcasapty|Baby ?Caleb|babycaleb|6026|6757).{0,60}" <<<"$portada" | head -5
@@ -320,15 +320,15 @@ jobs:
       - name: La identidad del negocio viene en la imagen, sin variables del entorno (docker/negocio.env)
         # Staging, 2026-11-25: Cloudflare encendió la imagen nueva con las variables del arranque anterior, sin estas
         # tres, y el negocio quedó con valores que no eran los suyos. Esta imagen arranca SIN ellas en el entorno
-        # (docker run de arriba): igual tiene que quedar como dice docker/negocio.env (Tommalo: con ITBMS, sin tienda
+        # (docker run de arriba): igual tiene que quedar como dice docker/negocio.env (MidaPTY: con ITBMS, sin tienda
         # física y sin conocimiento inicial; PENDIENTE de confirmar con el cliente).
         run: |
           psql_odoo() { docker exec odoo psql -h /var/lib/odoo/pg/run -U dcasa -d dcasa -tAqc "$1"; }
-          docker logs odoo 2>&1 | grep -F "▶ Negocio (docker/negocio.env): ITBMS=1, tienda física=0, conocimiento=ninguno"
+          docker logs odoo 2>&1 | grep -F "ITBMS=1, tienda física=0, conocimiento=ninguno"
           psql_odoo "SELECT value FROM ir_config_parameter WHERE key = 'website_dcasa.sin_tienda_fisica'" | grep -qx 1 \
             || { echo "::error::website_dcasa.sin_tienda_fisica no quedó en 1"; docker logs odoo 2>&1 | grep -E "▶|⚠|✖" | tail -40; exit 1; }
           sin_itbms="$(psql_odoo "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.sin_itbms'")"
-          [[ -z "$sin_itbms" || "$sin_itbms" == 0 ]] || { echo "::error::dcasa_base.sin_itbms quedó en $sin_itbms (Tommalo cobra ITBMS)"; exit 1; }
+          [[ -z "$sin_itbms" || "$sin_itbms" == 0 ]] || { echo "::error::dcasa_base.sin_itbms quedó en $sin_itbms (MidaPTY cobra ITBMS)"; exit 1; }
           pago_tienda="$(psql_odoo "SELECT p.state FROM payment_provider p JOIN ir_model_data d ON d.res_id = p.id
             AND d.model = 'payment.provider' AND d.module = 'delivery' AND d.name = 'payment_provider_cod'")"
           [[ "$pago_tienda" == disabled ]] || { echo "::error::«Pago en la tienda» quedó «$pago_tienda»"; exit 1; }
@@ -393,7 +393,7 @@ jobs:
           orden="$(rpc sale.order "{\"partner_id\":$cliente,\"order_line\":[[0,0,{\"product_id\":$producto,\"product_uom_qty\":1}]]}")"
           curl -fsS -b "$jar" -o "$RUNNER_TEMP/cotizacion.pdf" "http://localhost:8069/report/pdf/sale.report_saleorder/$orden"
           head -c 4 "$RUNNER_TEMP/cotizacion.pdf" | grep -q '%PDF'
-          # La letra de la marca Tommalo (docs/MARCA_MIDAPTY.md): los TTF de Montserrat de dcasa_base, incrustados.
+          # La letra de la marca MidaPTY (docs/MARCA_MIDAPTY.md): los TTF de Montserrat de dcasa_base, incrustados.
           if ! grep -aq 'Montserrat' "$RUNNER_TEMP/cotizacion.pdf"; then
             echo "::error::La cotización salió sin estilos: wkhtmltopdf no cargó el CSS (¿pide los estilos a la URL pública?)."
             exit 1
