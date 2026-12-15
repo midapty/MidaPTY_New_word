@@ -2,7 +2,7 @@ import os
 import time
 from unittest.mock import patch
 
-from odoo import http
+from odoo import http, sql_db
 from odoo.http import SESSION_DELETION_TIMER, STORED_SESSION_BYTES, get_default_session
 from odoo.tests import TransactionCase, tagged
 
@@ -183,6 +183,25 @@ class TestAlmacenSesiones(TransactionCase):
                 self.assertEqual(almacen.nombre_base(), 'b')
         with patch.dict(os.environ, {almacen.VARIABLE_BASE: 'sesiones'}):
             self.assertEqual(almacen.nombre_base(), 'sesiones')
+
+    def test_una_tabla_bloqueada_no_cuelga_la_peticion(self):
+        """Otra conexión con la tabla bloqueada (una transacción abierta que nadie cerró): PostgreSQL esperaría para
+        siempre y la petición HTTP entera se quedaría colgada. El almacén falla pronto, avisa y sigue como visitante."""
+        self.store._cursor().close()                      # la tabla ya existe
+        bloqueo = sql_db.db_connect(self.env.cr.dbname).cursor()
+        self.addCleanup(bloqueo.close)
+        bloqueo.execute(f'LOCK TABLE {TABLA} IN ACCESS EXCLUSIVE MODE')
+        sesion = self.nueva(login='x')
+        inicio = time.monotonic()
+        with patch.object(almacen, 'ESPERA_DE_CANDADO_MS', 300), \
+                self.assertLogs('odoo.addons.dcasa_sesiones.almacen', 'WARNING'):
+            self.store.save(sesion)
+            self.assertTrue(self.store.get(sesion.sid).is_new)
+            self.assertEqual(self.store.vacuum(), 0)
+        self.assertLess(time.monotonic() - inicio, 5, 'esperó más de la cuenta por la tabla bloqueada')
+        bloqueo.rollback()
+        self.store.save(sesion)                           # sin el bloqueo, todo vuelve a funcionar
+        self.assertFalse(self.store.get(sesion.sid).is_new)
 
     def test_base_caida_no_tumba_la_peticion(self):
         caida = PostgresSessionStore('dcasa_base_que_no_existe')
