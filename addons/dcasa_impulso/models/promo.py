@@ -118,7 +118,8 @@ class DcasaImpulsoPromo(models.Model):
         if self.alcance == 'productos':
             return plantillas & self.producto_ids
         if self.alcance == 'categorias':
-            return plantillas.filtered(lambda p: p.public_categ_ids and self.env['product.public.category'].search_count(
+            return plantillas.filtered(lambda p: p.public_categ_ids
+                                       and self.env['product.public.category'].search_count(
                 [('id', 'in', p.public_categ_ids.ids), ('id', 'child_of', self.categoria_ids.ids)], limit=1))
         return plantillas
 
@@ -290,7 +291,8 @@ class SaleOrderLine(models.Model):
         return bool(
             producto and not self.display_type and not self.dcasa_promo_id and not self.is_delivery
             and not self.is_downpayment and producto.type != 'combo' and not self.combo_item_id
-            and not self.linked_line_id and not recompensa and not ('dcasa_canje_id' in self._fields and self.dcasa_canje_id)
+            and not self.linked_line_id and not recompensa
+            and not ('dcasa_canje_id' in self._fields and self.dcasa_canje_id)
             and self.product_uom_qty >= 1 and self.price_subtotal > 0
             and not producto.product_tmpl_id._impulso_tiene_par())
 

@@ -101,7 +101,6 @@ class TestPie(HttpCase):
         proveedor.is_published = True
         self.assertIn('ZZ Forma de prueba', self.website._dcasa_metodos_pago())
         texto, arbol = self._pie()
-        pagos = arbol.xpath('//footer//span[contains(@class, "o_dcasa_pie_pago")]/text()')
         nombres = arbol.xpath('//footer//span[@class="o_dcasa_pie_pago"]/text()')
         self.assertEqual(len(nombres), len(self.website._dcasa_metodos_pago()), 'el pie dice los mismos métodos')
         self.assertEqual(len(nombres), len(set(nombres)), 'sin repetir')

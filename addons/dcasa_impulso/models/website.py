@@ -26,7 +26,8 @@ def texto_fin(momento_utc):
     """«14 de diciembre, 11:59 p. m.» (hora de Panamá) para quien no tenga JavaScript."""
     local = pytz.utc.localize(momento_utc).astimezone(ZONA)
     hora = local.hour % 12 or 12
-    return f"{local.day} de {_MESES[local.month - 1]}, {hora}:{local.minute:02d} {'a. m.' if local.hour < 12 else 'p. m.'}"
+    return (f"{local.day} de {_MESES[local.month - 1]}, {hora}:{local.minute:02d} "
+            f"{'a. m.' if local.hour < 12 else 'p. m.'}")
 
 
 def iso_utc(momento_utc):
@@ -232,7 +233,8 @@ class Website(models.Model):
         urgencia = self._impulso_on('tarjetas') and self._impulso_on('insignias')
         nuevos = self._impulso_nuevos_ids(plantillas) if urgencia else set()
         ranking = self._impulso_top_ids() if urgencia else set()
-        rapidos = self._impulso_rapidos(plantillas) if (self._impulso_on('tarjetas') and self._impulso_on('vende_rapido')) else {}
+        rapidos = (self._impulso_rapidos(plantillas)
+                   if (self._impulso_on('tarjetas') and self._impulso_on('vende_rapido')) else {})
         del_dia = self._impulso_diaria_ids() if self._impulso_on('tarjetas') else set()
         items = []
         for p in plantillas:

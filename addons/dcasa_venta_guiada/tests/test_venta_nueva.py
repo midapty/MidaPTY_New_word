@@ -17,7 +17,8 @@ class TestVentaNueva(AccionesComun, TransactionCase):
         self.vendedora.lang = 'es_419'
 
     def venta(self, usuario=None, cantidad=2, **valores):
-        venta = self.env['dcasa.venta.nueva'].with_user(usuario or self.vendedora).with_context(lang='es_419').create(dict({
+        venta = self.env['dcasa.venta.nueva'].with_user(usuario or self.vendedora).with_context(
+            lang='es_419').create(dict({
             'partner_id': self.cliente.id,
             'linea_ids': [Command.create({'product_id': self.producto.id, 'cantidad': cantidad})]}, **valores))
         return venta
@@ -153,10 +154,10 @@ class TestVentaNueva(AccionesComun, TransactionCase):
         hay = int(self.producto.qty_available)
         venta = self.venta(entrega='retiro', cantidad=hay + 30)
         aviso = venta.linea_ids.aviso
-        self.assertIn('Solo hay %s en existencia' % hay, aviso)
-        self.assertNotIn('%s.0' % hay, aviso)
+        self.assertIn(f'Solo hay {hay} en existencia', aviso)
+        self.assertNotIn(f'{hay}.0', aviso)
         self.assertTrue(venta.hay_avisos_lineas)
-        self.assertIn('Solo hay %s en existencia' % hay, venta.avisos_lineas)
+        self.assertIn(f'Solo hay {hay} en existencia', venta.avisos_lineas)
 
     def test_la_direccion_del_cliente_no_trae_comas_sobrantes(self):
         from odoo.addons.dcasa_venta_guiada.models.venta_nueva import limpiar_direccion

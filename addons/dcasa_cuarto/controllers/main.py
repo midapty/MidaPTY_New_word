@@ -212,8 +212,8 @@ class DcasaCuartoTienda(http.Controller):
                      ('X-Robots-Tag', 'noindex'), ('X-Content-Type-Options', 'nosniff'),
                      ('Referrer-Policy', 'no-referrer')]
         if descargar:
-            cabeceras.append(('Content-Disposition',
-                'attachment; filename="%s"' % request.env.company._dcasa_nombre_de_archivo('mi-cuarto', 'jpg')))
+            nombre = request.env.company._dcasa_nombre_de_archivo('mi-cuarto', 'jpg')
+            cabeceras.append(('Content-Disposition', f'attachment; filename="{nombre}"'))
         return request.make_response(datos[0], headers=cabeceras)
 
     def _agregar_al_carrito(self, producto):

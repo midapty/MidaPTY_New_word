@@ -80,7 +80,7 @@ class TestOlvidePin(MiCuentaComun, HttpCase):
         sin_correo._dcasa_asegurar_ficha()
         sin_correo._dcasa_guardar_pin(PIN)
         Correo = self.env['mail.mail']
-        asunto = 'Elige tu PIN de %s' % self.env.company.name   # el nombre sale de la empresa, no de un texto fijo
+        asunto = f'Elige tu PIN de {self.env.company.name}'   # el nombre sale de la empresa, no de un texto fijo
         antes = Correo.search_count([('subject', '=', asunto)])
         bloques = {}
         for caso, celular in (('con correo verificado', CELULAR), ('no existe', '6199-9999'),
@@ -226,7 +226,7 @@ class TestOlvidePin(MiCuentaComun, HttpCase):
         ajeno = self.post(f'{DATOS}/completar', correo='ya.es.de.otra@example.com')
         # La respuesta es la misma que con un correo libre (revisión del 2026-12-04): no se guarda y no se delata.
         self.assertIn('Listo: guardamos tus datos.', ajeno.text)
-        self.assertIn('Si ese correo es nuevo en %s' % self.env['website'].search([], limit=1).name, ajeno.text)
+        self.assertIn(f"Si ese correo es nuevo en {self.env['website'].search([], limit=1).name}", ajeno.text)
         self.assertNotIn('No pudimos guardar', ajeno.text)
         self.assertNotIn('otra cuenta', ajeno.text, 'Ya no dice que ese correo es de otro cliente')
         self.assertNotIn('DUEÑA DEL CORREO', ajeno.text)

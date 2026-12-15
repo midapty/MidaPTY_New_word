@@ -150,7 +150,10 @@ class TestDisenoUniforme(HttpCase):
                 self.assertNotIn('o_dcasa_anuncios', cabecera, 'sin la barra de anuncios encima (S01Nav.tsx)')
                 self.assertIn('o_main_nav', cabecera)
                 # El logo en imagen (SVG), con el nombre del sitio de alt; no el nombre escrito ni el campo del logo.
-                self.assertRegex(cabecera, r'<img class="o_dcasa_marca o_dcasa_logo_img" src="/website_dcasa/static/src/img/logo-principal\.svg"[^>]*alt="%s"' % re.escape(self.website.name))
+                self.assertRegex(
+                    cabecera,
+                    r'<img class="o_dcasa_marca o_dcasa_logo_img" src="/website_dcasa/static/src/img/logo-principal\.svg"'
+                    rf'[^>]*alt="{re.escape(self.website.name)}"')
                 self.assertNotIn('<span class="o_dcasa_marca"', cabecera)
                 self.assertNotIn('/web/image/website/1/logo', cabecera)
                 menu = re.search(r'id="top_menu".*?</ul>', cabecera, re.S).group(0)

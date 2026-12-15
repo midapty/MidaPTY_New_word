@@ -38,7 +38,8 @@ class Impulso(http.Controller):
         if orden and orden.state == 'draft':
             lineas = orden._impulso_lineas_carrito()
             if lineas:
-                minutos = int((fields.Datetime.now() - (orden.write_date or fields.Datetime.now())).total_seconds() // 60)
+                minutos = int(
+                    (fields.Datetime.now() - (orden.write_date or fields.Datetime.now())).total_seconds() // 60)
                 salida['carrito'] = {
                     'productos': len(lineas), 'unidades': int(sum(lineas.mapped('product_uom_qty'))),
                     'total': orden.currency_id.format(orden.amount_total), 'minutos': max(minutos, 0),
@@ -90,7 +91,8 @@ class Impulso(http.Controller):
         producto = request.env['product.template'].search(Domain.AND([
             website._dcasa_dominio_publicado(), [('id', '=', producto_id)]]), limit=1)
         variante = producto.product_variant_id
-        if not (producto and variante and variante._is_add_to_cart_allowed() and website._dcasa_compra_directa(producto)):
+        if not (producto and variante and variante._is_add_to_cart_allowed()
+                and website._dcasa_compra_directa(producto)):
             return request.redirect(producto.website_url if producto else '/shop')
         carrito = request.cart or website._create_cart()
         carrito._cart_add(product_id=variante.id, quantity=1)

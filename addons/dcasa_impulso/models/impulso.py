@@ -185,7 +185,8 @@ class DcasaImpulso(models.Model):
                 raise ValidationError(self.env._('El descuento de la oferta del día va de más de 0 a menos de 90 %.'))
             if not 1 <= registro.oferta_diaria_cuantas <= 6:
                 raise ValidationError(self.env._('Los productos en oferta cada día van de 1 a 6.'))
-            if registro.minimo_mas_vendido < 0 or registro.vende_rapido_unidades < 1 or not 1 <= registro.vende_rapido_dias <= 90:
+            if (registro.minimo_mas_vendido < 0 or registro.vende_rapido_unidades < 1
+                    or not 1 <= registro.vende_rapido_dias <= 90):
                 raise ValidationError(self.env._(
                     'Revisa los números de «Más vendido» y «Se vende rápido» (días de 1 a 90, al menos 1 unidad).'))
             if not 1 <= registro.recordatorio_minutos <= 1440:
