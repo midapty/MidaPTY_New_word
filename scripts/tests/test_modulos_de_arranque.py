@@ -1,8 +1,8 @@
 """El arranque instala todos los módulos propios (docker/entrypoint.sh, ODOO_MODULES), salvo los apartados a propósito.
 
-Incidente del 2026-12-07: el Seguimiento de ventas (``dcasa_zona_ataque``) llegó a producción con su código, pero no estaba en
-la lista de módulos del arranque y nadie la instaló: el menú no apareció. Un módulo nuevo que falte en la lista hace
-fallar esta prueba."""
+Incidente del 2026-12-07: el Seguimiento de ventas (``dcasa_zona_ataque``) llegó a producción con su código, pero no
+estaba en la lista de módulos del arranque y nadie la instaló: el menú no apareció. Un módulo nuevo que falte en la
+lista hace fallar esta prueba."""
 import ast
 import re
 import unittest

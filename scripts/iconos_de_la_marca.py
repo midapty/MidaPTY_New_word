@@ -64,8 +64,8 @@ def visible(imagen):
 
 
 def ancho_en_zona_segura(monograma):
-    """El ancho (sobre el lado) con el que el monograma entero cae dentro del círculo de la zona segura: su esquina queda
-    a la mitad de su diagonal del centro. Sale de su proporción, con dos decimales hacia abajo."""
+    """El ancho (sobre el lado) con el que el monograma entero cae dentro del círculo de la zona segura: su esquina
+    queda a la mitad de su diagonal del centro. Sale de su proporción, con dos decimales hacia abajo."""
     return math.floor(2 * ZONA_SEGURA / math.hypot(1, monograma.height / monograma.width) * 100) / 100
 
 
@@ -77,8 +77,8 @@ def componer(monograma, lado, ancho_relativo, forma):
     if forma == 'redondo':
         # Esquinas redondas y transparentes, con bordes suaves (se dibuja al cuádruple y se reduce).
         mascara = Image.new('L', (lado * 4, lado * 4), 0)
-        ImageDraw.Draw(mascara).rounded_rectangle((0, 0, lado * 4 - 1, lado * 4 - 1), radius=round(lado * 4 * RADIO_DE_ESQUINA),
-                                                  fill=255)
+        ImageDraw.Draw(mascara).rounded_rectangle(
+            (0, 0, lado * 4 - 1, lado * 4 - 1), radius=round(lado * 4 * RADIO_DE_ESQUINA), fill=255)
         mascara = mascara.resize((lado, lado), Image.LANCZOS)
         lienzo = Image.new('RGBA', (lado, lado), (0, 0, 0, 0))
         lienzo.paste(Image.new('RGBA', (lado, lado), AZUL_MARINO), (0, 0), mascara)

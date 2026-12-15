@@ -76,7 +76,8 @@ class EscanerTest(unittest.TestCase):
                 self.assertIn('addons/x/models/a.py:1', salida)
 
     def test_los_rastros_neutros_pasan(self):
-        self.escribir('addons/x/models/a.py', 'NOMBRES = ["cotizacion.pdf", "mi-cuarto.jpg", "brian", "Seguimiento de ventas"]\n')
+        self.escribir('addons/x/models/a.py', 'NOMBRES = ["cotizacion.pdf", "mi-cuarto.jpg", "brian", "Seguimiento de '
+                                              'ventas"]\n')
         self.assertEqual(correr(self.raiz, '--ejecucion', '--permitidos', self.permitidos)[0], 0)
 
     def test_excepcion_con_motivo(self):
