@@ -261,6 +261,8 @@ class CobroRapido(models.TransientModel):
     def _pago_con_la_misma_referencia(self, referencia):
         """Un pago de cliente de ESTE medio que ya lleva esa referencia (en cualquier factura)."""
         self.ensure_one()
+        # sudo-contable-ok: cobro-repetido: avisar de un cobro repetido aunque la vendedora no vea esa factura; solo
+        # mira pagos recibidos de clientes (inbound/customer, nunca proveedores ni banco) y solo devuelve el número.
         return self.env['account.payment'].sudo().search([
             ('payment_type', '=', 'inbound'), ('partner_type', '=', 'customer'), ('journal_id', '=', self.diario_id.id),
             ('state', 'not in', ('draft', 'canceled')), ('memo', '=like', f'%{SEPARADOR_REFERENCIA}{referencia}')],
