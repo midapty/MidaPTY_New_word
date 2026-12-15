@@ -24,10 +24,10 @@ class TestMarcaCamila(TransactionCase):
                    'naranja-texto': 'naranja-fuerte'}
         for propio, del_panel in enlaces.items():
             self.assertIn(f'--cm-{propio}:var(--dc-{del_panel})', plano)
-        # Y los del panel, de fábrica, son los de Tommalo.
+        # Y los del panel, de fábrica, son los de MidaPTY (un solo dorado de relleno: el botón y las bandas).
         panel = marca.css_de_los_informes(self, '/dcasa_interfaz/static/src/scss/tokens.scss',
                                           paquete='web.assets_backend').lower().replace(' ', '')
-        for token in (f'--dc-tinta:#{marca.NAVY}', f'--dc-naranja:#{marca.NARANJA}', f'--dc-en-naranja:#{marca.NAVY}',
+        for token in (f'--dc-tinta:#{marca.NAVY}', f'--dc-naranja:#{marca.SALVIA}', f'--dc-en-naranja:#{marca.NAVY}',
                       f'--dc-salvia:#{marca.SALVIA}', f'--dc-en-salvia:#{marca.NAVY}', f'--dc-crema:#{marca.CREMA}',
                       '--dc-superficie:#ffffff', f'--dc-naranja-fuerte:#{marca.NARANJA_TEXTO}'):
             self.assertIn(token, panel)

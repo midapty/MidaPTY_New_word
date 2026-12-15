@@ -1,5 +1,5 @@
 """El texto de un correo libre, sin base de datos: qué se limpia, qué no se deja guardar, los datos de cada persona y
-cómo queda en el correo (HTML seguro: cada letra escapada; solo párrafos, negrita y enlaces a la web de D'CASA)."""
+cómo queda en el correo (HTML seguro: cada letra escapada; solo párrafos, negrita y enlaces a la web de la tienda)."""
 from markupsafe import Markup
 
 from odoo.tests import BaseCase, tagged
@@ -29,7 +29,7 @@ class TestTextoLibre(BaseCase):
         escribe la IA)."""
         for texto in ('Esta semana, 20% de descuento en salas hasta el 15 de diciembre.',
                       'Colchones desde $199 + ITBMS. Oferta por tiempo limitado.',
-                      "Deja tu reseña en D'CASA y gana puntos.",
+                      "Deja tu reseña en MidaPTY y gana puntos.",
                       'Trae a tu mamá y que escoja su sala.',
                       'Para ustedes, que ya son de la casa.'):
             with self.subTest(texto):
@@ -106,10 +106,10 @@ class TestTextoLibre(BaseCase):
         self.assertEqual(
             parrafos[1],
             'Tienes <strong>1,250 puntos</strong> &amp; más.<br/>Mira <a href="https://midapty.example/shop" '
-            'target="_blank" style="color:#1340B1;text-decoration:underline;">la tienda</a> o '
-            '<a href="https://midapty.example/x" target="_blank" style="color:#1340B1;text-decoration:underline;">'
+            'target="_blank" style="color:#8A6D12;text-decoration:underline;">la tienda</a> o '
+            '<a href="https://midapty.example/x" target="_blank" style="color:#8A6D12;text-decoration:underline;">'
             'https://midapty.example/x</a>.')
-        # Lo que no es de la web de D'CASA queda como texto, sin enlace; un dato que no existe y una etiqueta,
+        # Lo que no es de la web de la tienda queda como texto, sin enlace; un dato que no existe y una etiqueta,
         # escapados.
         self.assertNotIn('<a ', parrafos[2])
         self.assertNotIn('<i>', parrafos[2])

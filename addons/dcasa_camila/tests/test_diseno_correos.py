@@ -1,12 +1,11 @@
-"""El diseño de los correos de D'CASA (pedido de la dueña, 2026-12-11: «mejorar el diseño de los correos» y «van sin
+"""El diseño de los correos (pedido de la dueña, 2026-12-11: «mejorar el diseño de los correos» y «van sin
 logo»). Los tres marcos (la campaña de Camila, el correo de facturas y bienvenida de ``dcasa_correo`` y los de Socios)
 comparten lo que se arregló:
 
-* **El logo**: uno propio para correo (300 px, unos 4 KB, nítido a 150 px en pantallas de doble resolución) en vez del
-  de 892 px y 56 KB de la empresa; con su ancho y alto, y con texto alterno de marca (si el programa de correo no carga
-  imágenes, se lee «D'CASA Panamá» en azul y no un hueco).
-* **El titular**: pila de respaldo que no depende de fuentes web (Anton → Impact → Arial Black → Arial) y en negrita:
-  donde no hay Anton ni Impact (Android) el respaldo se ve firme, no flaco.
+* **El logo**: uno propio para correo (300 px, nítido a 150 px en pantallas de doble resolución) en vez del
+  de la empresa; con su ancho y con texto alterno (si el programa de correo no carga imágenes, se lee el nombre de la
+  empresa en azul marino y no un hueco).
+* **El titular**: Poppins con respaldo que no depende de fuentes web (Arial → Helvetica) y en negrita.
 * **La vista previa** que lee el cliente junto al asunto lleva relleno para que no se cuele el principio del cuerpo.
 * En la campaña, cada producto con enlace dice «Ver este producto» (la foto y el nombre ya llevaban ahí).
 Sin cambiar ninguna regla: los botones, el pie, la baja y el permiso son los de siempre.
@@ -23,7 +22,7 @@ from odoo.tools import file_open
 
 from .comun import CamilaComun
 
-PILA_TITULAR = "Anton, Impact, 'Arial Black', 'Helvetica Neue', Arial, sans-serif"
+PILA_TITULAR = 'Poppins, Arial, Helvetica, sans-serif'
 
 
 class DisenoComun(CamilaComun):
@@ -35,11 +34,11 @@ class DisenoComun(CamilaComun):
         arbol = self.arbol(html)
         logo = arbol.xpath('//img')[0]
         self.assertTrue(logo.get('src').endswith(esperado_logo), logo.get('src'))
-        self.assertEqual((logo.get('width'), logo.get('height')), ('150', '68'), 'Con su ancho y su alto')
-        self.assertEqual(logo.get('alt'), "D'CASA Panamá")
-        self.assertIn('color:#1340B1', logo.get('style'), 'Sin imágenes, el texto alterno se lee en azul')
-        self.assertIn('height:68px', logo.get('style'), 'Sin imágenes el hueco mide lo mismo que el logo (no 150 px)')
-        self.assertNotIn('height:auto', logo.get('style'))
+        self.assertEqual(logo.get('width'), '150', 'Con su ancho (el logo mide 300 px: nítido a doble resolución)')
+        self.assertIn('width:150px', logo.get('style'))
+        self.assertIn('height:auto', logo.get('style'), 'El alto sale de la proporción del logo de MidaPTY')
+        self.assertEqual(logo.get('alt'), self.env.company.name, 'El texto alterno es el nombre de la empresa')
+        self.assertIn('color:#0f1e3d', logo.get('style'), 'Sin imágenes, el texto alterno se lee en azul marino')
         titulares = arbol.xpath('//h1')
         self.assertTrue(titulares)
         for titular in titulares:
@@ -114,7 +113,7 @@ class TestDisenoDeLaCampana(DisenoComun):
         campana = self.camila.armar()['campana']
         html = self.camila.guardar(campana['id'], {'botones': {'whatsapp': True, 'web': True}})['campana']['html']
         arbol = self.arbol(html)
-        self.assertEqual(len(arbol.xpath("//td[@bgcolor='#FED00F']")), 1, 'El amarillo solo en el botón')
+        self.assertEqual(len(arbol.xpath("//td[@bgcolor='#F3E3A6']")), 1, 'El dorado claro solo en el botón')
         self.assertTrue(arbol.xpath("//td[contains(@class, 'o_camila_boton_whatsapp')]"))
         self.assertTrue(arbol.xpath("//td[contains(@class, 'o_camila_boton_tienda')]"))
         self.assertTrue(arbol.xpath("//a[contains(@class, 'o_camila_baja')]"))

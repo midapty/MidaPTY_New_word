@@ -11,7 +11,7 @@ from odoo.tests import tagged
 
 from .test_sofia import AHORA, SofiaCase
 
-LA_MANANA = '2026-11-05 13:40:00'   # 8:40 a. m. en Panamá
+LA_MANANA = '2026-11-05 14:40:00'   # 9:40 a. m. en Panamá (el horario de fábrica abre a las 9:00)
 
 
 @tagged('post_install', '-at_install')

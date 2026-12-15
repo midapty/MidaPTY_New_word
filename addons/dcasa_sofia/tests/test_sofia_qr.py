@@ -121,7 +121,7 @@ class TestSofiaQr(SofiaQrCase):
         self.assertEqual(self.propuestas(partner_id=otro.id).tipo, 'seguir_qr')
         self.assertFalse(self.propuestas(tipo='llamar'))
         texto = self.Sofia._texto(propuesta, self.vendedora)
-        self.assertTrue(texto.startswith("¡Hola Marta! Soy Vendedora de D'CASA."), texto)
+        self.assertTrue(texto.startswith(f"¡Hola Marta! Soy Vendedora de {self.env.company.name}."), texto)
         self.assertIn('por el otro número ya no me deja contestarte', texto)
         self.assertIn('sofá gris', texto)
         self.assertNotIn('BAJA', texto, 'se ve lo que de verdad sale: sin frase de baja')
@@ -391,7 +391,8 @@ class TestSofiaQr(SofiaQrCase):
         self.assertEqual(cambiada.texto, 'Hola {nombre}, soy {vendedora}.')
         for clave in ('seguir_qr_cotizacion', 'seguir_qr_apartado', 'seguir_qr_interes'):
             texto = self.env['dcasa.sofia.plantilla']._textos()[clave]
-            self.assertIn("D'CASA", texto)
+            self.assertIn('{empresa}', texto, 'el nombre del negocio sale de Ajustes, nunca escrito en la plantilla')
+            self.assertNotIn("D'CASA", texto)
             self.assertIn('{vendedora}', texto)
             self.assertIn('por el otro número', texto)
             self.assertNotRegex(texto.lower(), r'remate|corre|\$|precio')
