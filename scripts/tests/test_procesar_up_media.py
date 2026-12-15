@@ -138,8 +138,10 @@ class TestBuzonDeTommalo(unittest.TestCase):
         for carpeta in (importador.ORIGEN, importador.FUENTES):
             self.assertTrue((carpeta / ('LEEME.md')).is_file(), carpeta)
             self.assertIn('Tommalo', (carpeta / 'LEEME.md').read_text(encoding='utf-8'))
-        sueltos = [f.name for f in importador.FUENTES.rglob('*') if f.is_file() and f.name != 'LEEME.md']
-        self.assertEqual(sueltos, [], 'fuentes/ ya no guarda los originales de D’CASA')
+        # fuentes/ guarda el material de origen del catálogo de este negocio; ningún original de otro negocio.
+        otros = [f for f in importador.FUENTES.rglob('*')
+                 if f.is_file() and 'DCASA' in f.name.upper().replace("'", '')]
+        self.assertEqual(otros, [], 'fuentes/ no guarda originales de otro negocio')
 
 
 class TestEjecutar(unittest.TestCase):

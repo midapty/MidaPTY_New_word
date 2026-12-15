@@ -33,8 +33,8 @@ fichas con un **nombre parecido** (las mismas palabras, sin importar tildes, may
 | **Probable** | Comparten celular, correo o cédula pero el nombre es otro (puede ser la misma persona con otro apodo, o dos de la familia con el mismo teléfono); o el mismo nombre y a una de las fichas le falta el celular. |
 | **Por revisar** | Solo el mismo nombre, con celulares distintos (puede ser un homónimo). |
 
-* El **celular** se compara sin importar espacios, guiones ni el +507 (`6026-1919`, `507 6026 1919`, `00507-6026-1919` y
-  `+507 6026-1919` son el mismo); un número de otro país se compara completo. El **correo** se compara en minúsculas.
+* El **celular** se compara sin importar espacios, guiones ni el +507 (`6123-4567`, `507 6123 4567`, `00507-6123-4567` y
+  `+507 6123-4567` son el mismo); un número de otro país se compara completo. El **correo** se compara en minúsculas.
 * **No cuentan:** las direcciones de entrega, los usuarios del sistema, los empleados y la empresa propia; un nombre de una
   sola palabra («Ana») no identifica a nadie; un nombre muy común con más de 5 fichas («María González») es gente
   distinta, no un repetido. Empresas y personas sí pueden salir juntas (por ejemplo, el mismo correo).

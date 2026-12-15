@@ -33,10 +33,12 @@ def configuracion():
 
 class TestJuanEnlazaElPuente(unittest.TestCase):
 
-    def test_produccion_enlaza_el_puente(self):
+    def test_produccion_enlaza_la_tienda_y_el_puente_solo_cuando_se_publique(self):
+        # El puente de WhatsApp por QR no se publica (se usa la API oficial):
+        # su enlace sigue comentado en juan/wrangler.jsonc.
         servicios = {s['binding']: s['service'] for s in configuracion()['services']}
-        self.assertEqual(servicios.get('PUENTE'), 'midapty-puente-wa')
-        self.assertEqual(servicios.get('DCASA'), 'dcasa')
+        self.assertEqual(servicios.get('DCASA'), 'midapty')
+        self.assertNotIn('PUENTE', servicios)
 
     def test_staging_no_enlaza_un_puente_que_no_existe(self):
         servicios = {s['binding'] for s in configuracion()['env']['staging']['services']}

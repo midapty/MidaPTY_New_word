@@ -539,7 +539,7 @@ class TestRespuestasDeLasVendedoras(BaseCase):
         from ..models import brian_conversaciones as B  # noqa: PLC0415
         self.assertIs(B.NUMERO_LARGO, C.NUMERO_LARGO)
         self.assertIs(B.CORREO, C.CORREO)
-        texto = 'Escríbeme a ana@midapty.example o al +507 6026-1919'
+        texto = 'Escríbeme a ana@midapty.example o al +507 6123-4567'
         self.assertEqual(B.texto_ajeno(texto), 'Escríbeme a [correo] o al [número]')
         self.assertEqual(C.limpiar_respuesta(texto), 'Escríbeme a [correo] o al [número]')
 

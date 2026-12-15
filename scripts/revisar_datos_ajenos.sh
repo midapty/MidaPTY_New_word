@@ -6,7 +6,7 @@
 #
 # Esta lista no contiene los datos que busca (teléfonos, RUC): usa trozos que no dan la cifra completa.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 if ! command -v rg >/dev/null 2>&1; then
   echo "✖ Falta ripgrep (rg): sin él la revisión no revisa nada. Instálalo y vuelve a correrla." >&2
   exit 2

@@ -178,7 +178,7 @@ class TestSinSecretos(unittest.TestCase):
             'ANTHROPIC_API_KEY: "sk-ant-clave-de-prueba-0123456789"',      # idem, con forma de Anthropic
             "PARAM_TOKEN_ODOO = 'dcasa_conversaciones.juan_odoo_token'",    # el nombre de un parámetro de Odoo
             'SECRETO = "secreto-de-la-app-0123456789abcdef"',
-            'cédula 8-123-456 · RUC 155779346-2-2026 DV7 · celular +507 6026-1919',   # lo que marcaría la entropía
+            'cédula 8-123-456 · RUC 155712345-2-2026 DV7 · celular +507 6123-4567',   # lo que marcaría la entropía
             'TOKEN = os.environ["JUAN_WORKER_TOKEN"]',                      # se lee del entorno: no hay valor escrito
         ):
             with self.subTest(texto):

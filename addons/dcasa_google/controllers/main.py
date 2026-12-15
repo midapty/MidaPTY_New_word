@@ -44,7 +44,7 @@ TEXTO_NO_DISPONIBLE = 'Entrar con Google todavía no está disponible. Entra con
 TEXTO_NO_SE_ENTRO = ('No pudimos entrar con tu cuenta de Google. Inténtalo otra vez, entra con tu celular y tu PIN, o '
                      'escríbenos por WhatsApp.')
 TEXTO_CANCELO = 'No entraste con Google. Cuando quieras, vuelve a intentarlo.'
-TEXTO_CELULAR_MALO = 'Ese número de celular no parece de Panamá. Son 8 números, como 6026-1919.'
+TEXTO_CELULAR_MALO = 'Ese número de celular no parece de Panamá. Son 8 números, como 6123-4567.'
 TEXTO_PRIVACIDAD = 'Para crear tu cuenta hay que aceptar la política de privacidad.'
 
 
