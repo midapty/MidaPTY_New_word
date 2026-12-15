@@ -215,7 +215,7 @@ class TestElEnvioNoEsVenta(PorPagarComun):
 
     def test_el_retiro_en_tienda_no_es_un_envio_por_pagar(self):
         self.poner_ajustes()
-        retiro = self.env['delivery.carrier'].search([('name', '=', 'Retiro en tienda (La Chorrera)')])
+        retiro = self.env['delivery.carrier'].search([('name', '=', 'Retiro en tienda')])
         self.assertTrue(retiro, 'el método de entrega «Retiro en tienda» de la tienda')
         orden = self.orden((self.sofa, 1))
         orden.set_delivery_line(retiro, 0.0)
@@ -689,19 +689,23 @@ class TestProductosYEnviosAparte(PorPagarComun):
     def tarjeta(self, dia):
         return self.env['dcasa.tablero'].with_user(self.gerencia).ventas_del_periodo('rango', str(dia), str(dia))
 
-    def vender(self, con_cuenta):
+    def vender(self, con_cuenta, ventas_sin_envio=True):
         if con_cuenta:
             self.poner_ajustes()
+        self.env.company.dcasa_ventas_sin_envio = ventas_sin_envio
         dia = fields.Date.context_today(self.env.user)
         antes = self.tarjeta(dia)
         _orden, factura = self.venta_facturada()
         self.assertEqual(factura.date, dia)
         return antes, self.tarjeta(dia)
 
-    def assertSeparado(self, antes, despues):
+    def assertSeparado(self, antes, despues, ventas_sin_envio=True):
         def cuanto(clave):
             return round(despues['actual'][clave] - antes['actual'][clave], 2)
-        self.assertEqual((cuanto('sin_itbms'), cuanto('productos'), cuanto('envios')), (195.0, 150.0, 45.0),
+        # El envío no es venta (la dueña, 2026-12-10 y 12): con el interruptor encendido (de fábrica) ``sin_itbms`` es
+        # solo lo vendido y lo cobrado al cliente va en ``con_envio``; apagado, ``sin_itbms`` es todo, como la factura.
+        self.assertEqual((cuanto('sin_itbms'), cuanto('con_envio'), cuanto('productos'), cuanto('envios')),
+                         (150.0 if ventas_sin_envio else 195.0, 195.0, 150.0, 45.0),
                          'lo facturado es todo; lo vendido, el sofá; el envío, aparte')
 
         def diferencia(tarjeta):
@@ -713,6 +717,9 @@ class TestProductosYEnviosAparte(PorPagarComun):
 
     def test_con_la_cuenta_separa_y_sigue_cuadrando_con_contabilidad(self):
         self.assertSeparado(*self.vender(con_cuenta=True))
+
+    def test_con_el_interruptor_apagado_lo_vendido_es_todo_lo_facturado(self):
+        self.assertSeparado(*self.vender(con_cuenta=True, ventas_sin_envio=False), ventas_sin_envio=False)
 
     def test_brian_y_el_mcp_dicen_productos_y_envios(self):
         self.poner_ajustes()
