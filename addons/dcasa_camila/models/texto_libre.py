@@ -212,7 +212,7 @@ def _en_linea(texto, enlace, valor, estilo_enlace):
     return Markup('').join(salida)
 
 
-def a_html(texto, enlace=None, valor=None, estilo_enlace='color:#1340B1;text-decoration:underline;'):
+def a_html(texto, enlace=None, valor=None, estilo_enlace='color:#8A6D12;text-decoration:underline;'):
     """Los párrafos del texto, cada uno como HTML seguro (``Markup``): una línea en blanco separa párrafos y un salto
     de línea es un ``<br/>``.
 
