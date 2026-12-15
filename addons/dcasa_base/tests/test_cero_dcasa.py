@@ -139,6 +139,9 @@ class TestCeroDcasaDocumentos(PonerNombre, DocumentosDePrueba):
         self.afirmar_zeta(self._informe('account.report_invoice_with_payments', factura), 'factura')
 
     def test_las_condiciones_de_abono_dicen_zeta_y_nada_del_molde(self):
+        # La tienda NO instala condiciones (las escribe la dueña): sin ellas la hoja no se imprime.
+        # Aquí van unas de prueba.
+        self.env.company.dcasa_abono_condiciones = 'Condición de prueba uno.\nCondición de prueba dos.'
         factura = self.factura_completa()
         self.afirmar_zeta(
             self._informe('dcasa_abonos.action_report_condiciones_abono', factura), 'condiciones de abono')
