@@ -18,7 +18,7 @@ import { crearSqlNode } from "../helpers/sqlNode";
 const TOKEN = "token-del-worker-de-prueba-0123456789abcdef";
 const AHORA = Date.UTC(2026, 10, 16, 16, 0);
 const SID = "AAECAwQFBgcICQoLDA0ODw";
-const URL_VOZ = "https://midapty-chatbot.subdominio-pendiente.workers.dev/tienda/v1/voz";
+const URL_VOZ = "https://midapty-chatbot.midapty.workers.dev/tienda/v1/voz";
 const ORIGEN = "https://midapty.example";
 const DICHO = "Busco un set de lámparas grises para un apartamento pequeño";
 

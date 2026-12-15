@@ -12,7 +12,7 @@ import { firmarPase } from "../../src/tienda/pase";
 const TOKEN = "token-del-worker-de-prueba-0123456789abcdef";
 const AHORA = Date.UTC(2026, 10, 13, 16, 0);
 const SID = "AAECAwQFBgcICQoLDA0ODw";
-const URL_MENSAJE = "https://midapty-chatbot.subdominio-pendiente.workers.dev/tienda/v1/mensaje";
+const URL_MENSAJE = "https://midapty-chatbot.midapty.workers.dev/tienda/v1/mensaje";
 const ORIGEN = "https://midapty.example";
 
 function montar(op: { config?: Config | (() => Promise<Config>); salida?: SalidaTienda; sinToken?: boolean; sinBinding?: boolean } = {}) {
@@ -58,7 +58,7 @@ async function mensaje(cuerpo: unknown = { texto: "busco un difusor grande", pag
 describe("CORS: solo la tienda puede llamar desde el navegador", () => {
   it("el preflight (OPTIONS) de un origen permitido: 204 con las cabeceras", async () => {
     const m = montar();
-    for (const origen of ["https://midapty.example", "https://www.midapty.example", "https://midapty.subdominio-pendiente.workers.dev", "https://midapty-staging.subdominio-pendiente.workers.dev"]) {
+    for (const origen of ["https://midapty.example", "https://www.midapty.example", "https://midapty.midapty.workers.dev", "https://midapty-staging.midapty.workers.dev"]) {
       const res = await m.pedir(new Request(URL_MENSAJE, { method: "OPTIONS", headers: { origin: origen, "access-control-request-method": "POST", "access-control-request-headers": "authorization, content-type" } }));
       expect(res.status).toBe(204);
       expect(res.headers.get("access-control-allow-origin")).toBe(origen);

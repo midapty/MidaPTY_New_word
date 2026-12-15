@@ -164,7 +164,7 @@
         // (y Odoo la ignoraría).
         // PENDIENTE: vacío hasta que exista el subdominio workers.dev de Tommalo; entonces va ahí (con CANONICAL_HOST y
         // TIENDA_AVISO_URL). El CI rechaza valores que digan PENDIENTE en las variables (I-11).
-        "YAPPY_URL_BASE": "",
+        "YAPPY_URL_BASE": "https://midapty-staging.midapty.workers.dev",
         // 10 unidades a cada producto sin existencias ni movimientos, para probar ventas
         // (addons/dcasa_catalogo: aplicar_stock_prueba; nunca pisa un conteo real).
         "DCASA_STOCK_PRUEBA": "10",
@@ -174,15 +174,16 @@
         "DCASA_BLACK_WEEKEND_INICIO": "",
         "DCASA_BLACK_WEEKEND_FIN": "",
         "R2_BUCKET": "midapty-staging",
-        // 24/7 como producción (decisión de la dueña, 2026-10-02): dormido, la página cacheada
+        // Staging se duerme solo tras 1 hora sin visitas (decisión de la dueña, 15-dic-2026: staging solo prueba que el código salga sano;
+        // antes era 24/7 porque, dormido, la página cacheada
         // en el borde salía sin estilos (los assets los sirve Odoo) y /socios tardaba ~1 min en
         // despertar y restaurar desde R2. Para abaratar una pausa larga, poner "1h".
-        "ODOO_DORMIR_TRAS": "",
+        "ODOO_DORMIR_TRAS": "1h",
         // Caché de páginas encendida: el borde sirve a los anónimos el MISMO HTML que dibuja Odoo
         // (navbar píldora, héroe, footer; probado idéntico byte a byte salvo el token CSRF, que el
         // JS refresca). La plantilla propia de antes (apagada el 2026-10-02) ya no existe.
         // Staging vive en workers.dev: el aviso de invalidación va ahí.
-        "TIENDA_AVISO_URL": "",
+        "TIENDA_AVISO_URL": "https://midapty-staging.midapty.workers.dev/__edge/tienda/regenerar",
         "TIENDA_ESTATICA": "on",
         // Doble factor OBLIGATORIO en staging (pedido de la dueña, 2026-10-10: «blindar el acceso»):
         // cada administrador enrola la app de códigos la primera vez que entra después de la clave

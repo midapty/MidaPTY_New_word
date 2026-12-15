@@ -902,8 +902,8 @@ const MANDA_A_LEER = [
   /\b(?:mas|todo)\s+(?:en|sobre)\s+(?:nuestras?\s+)?(?:politicas?|terminos|aviso de privacidad|privacidad)\b/,
   /\b(?:en|segun|ver|vea|ve)\s+(?:nuestras?|las|los|la|el)\s+(?:politicas?|terminos(?: y condiciones)?|aviso de privacidad|politica de privacidad)\b/,
   // Las páginas legales de este sistema (Tommalo): su dominio (midapty.example) y las direcciones workers.dev de
-  // producción y de staging (subdominio-pendiente hasta que haya cuenta de Cloudflare).
-  /(?:(?:www\.)?midapty\.example|midapty(?:-staging)?\.subdominio-pendiente\.workers\.dev)\/(?:privacidad|terminos|politica)/,
+  // producción y de staging (midapty hasta que haya cuenta de Cloudflare).
+  /(?:(?:www\.)?midapty\.example|midapty(?:-staging)?\.midapty\.workers\.dev)\/(?:privacidad|terminos|politica)/,
   /\b(?:read|check|see|review|visit|look at)\b[^.!?\n]{0,70}\b(?:policy|policies|terms and conditions|terms of (?:use|service|sale)|our terms|privacy notice)\b/,
 ];
 

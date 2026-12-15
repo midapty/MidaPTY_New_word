@@ -57,7 +57,7 @@
   // El Worker arranca sin ellos y GET /salud dice cuáles faltan. No se usa `secrets.required`: el primer despliegue es sin secretos.
   "vars": {
     "ENTORNO": "produccion",
-    "URL_SITIO": "https://midapty.subdominio-pendiente.workers.dev",
+    "URL_SITIO": "https://midapty.midapty.workers.dev",
     "BUFFER_SEGUNDOS": "15",
     "TOPE_DIARIO": "50",
     // "1" = las notas de voz se pasan a texto con Whisper de Workers AI (necesita el binding "ai" de arriba). "0" lo apaga.
@@ -92,7 +92,7 @@
       "triggers": { "crons": ["23 * * * *"] },
       "vars": {
         "ENTORNO": "staging",
-        "URL_SITIO": "https://midapty-staging.subdominio-pendiente.workers.dev",
+        "URL_SITIO": "https://midapty-staging.midapty.workers.dev",
         "BUFFER_SEGUNDOS": "15",
         "TOPE_DIARIO": "50",
         "TRANSCRIBIR_AUDIO": "1",

@@ -598,8 +598,9 @@ describe("wrangler.jsonc (producción y staging)", () => {
     expect(vars.TIENDA_AVISO_URL).toBe("https://x/__edge/tienda/regenerar");
   });
 
-  it("staging también 24/7 (decisión de la dueña, 2026-10-02): no se duerme", () => {
-    expect(politicaDeSueno(config.env.staging.vars.ODOO_DORMIR_TRAS).siempreEncendido).toBe(true);
+  it("staging se duerme solo tras 1 hora sin visitas (decisión de la dueña, 2026-12-15); producción sigue 24/7", () => {
+    expect(politicaDeSueno(config.env.staging.vars.ODOO_DORMIR_TRAS).siempreEncendido).toBe(false);
+    expect(politicaDeSueno(config.env.staging.vars.ODOO_DORMIR_TRAS).sleepAfter).toBe("1h");
   });
 });
 

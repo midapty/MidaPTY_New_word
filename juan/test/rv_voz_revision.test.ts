@@ -91,7 +91,7 @@ function oggDeHoras(maxBytes: number, mentirSegundos: number | null): { bytes: U
 const TOKEN = "token-del-worker-de-prueba-0123456789abcdef";
 const AHORA = Date.UTC(2026, 10, 16, 16, 0);
 const SID = "AAECAwQFBgcICQoLDA0ODw";
-const URL_VOZ = "https://midapty-chatbot.subdominio-pendiente.workers.dev/tienda/v1/voz";
+const URL_VOZ = "https://midapty-chatbot.midapty.workers.dev/tienda/v1/voz";
 
 describe("hallazgo 1: el «peor caso» de 6 kbps no es el peor caso", () => {
   it("un Ogg Opus válido de 1 MB dura 11 horas: el contenedor honesto lo dice y el peor caso apartado es 29 veces menos", () => {

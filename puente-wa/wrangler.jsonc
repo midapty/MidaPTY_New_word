@@ -70,10 +70,10 @@
     // Interruptor general. «on» = encendido (si hay secretos); cualquier otro valor = apagado.
     "PUENTE_ACTIVO": "on",
     // La URL pública de este mismo Worker: el contenedor vuelve a entrar por aquí a guardar su sesión.
-    "PUENTE_BASE_URL": "https://midapty-puente-wa.subdominio-pendiente.workers.dev",
+    "PUENTE_BASE_URL": "https://midapty-puente-wa.midapty.workers.dev",
     // Dominios de los que se pueden descargar imágenes y documentos para enviar (protección SSRF, además de
     // exigir https y direcciones públicas). Subdominios incluidos. Vacío = cualquier dominio público.
-    "MEDIOS_HOSTS_PERMITIDOS": "midapty.example,subdominio-pendiente.workers.dev",
+    "MEDIOS_HOSTS_PERMITIDOS": "midapty.example,midapty.workers.dev",
     // Ritmo de envío conservador (menos riesgo de que WhatsApp bloquee el número).
     "LIMITE_POR_MINUTO": "10",
     "LIMITE_POR_DIA": "400",
@@ -144,8 +144,8 @@
       "triggers": { "crons": ["* * * * *"] },
       "vars": {
         "PUENTE_ACTIVO": "on",
-        "PUENTE_BASE_URL": "https://midapty-puente-wa-staging.subdominio-pendiente.workers.dev",
-        "MEDIOS_HOSTS_PERMITIDOS": "midapty.example,subdominio-pendiente.workers.dev",
+        "PUENTE_BASE_URL": "https://midapty-puente-wa-staging.midapty.workers.dev",
+        "MEDIOS_HOSTS_PERMITIDOS": "midapty.example,midapty.workers.dev",
         "LIMITE_POR_MINUTO": "10",
         "LIMITE_POR_DIA": "400",
         "LIMITE_POR_DESTINATARIO_HORA": "30",

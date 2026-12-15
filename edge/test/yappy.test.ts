@@ -25,7 +25,7 @@ const YAPPY = {
   YAPPY_CLAVE_SECRETA: CLAVE,
   YAPPY_DOMINIO: "midapty.example",
   YAPPY_ENTORNO: "prueba",
-  YAPPY_URL_BASE: "https://midapty-staging.subdominio-pendiente.workers.dev",
+  YAPPY_URL_BASE: "https://midapty-staging.midapty.workers.dev",
 };
 const SECRETOS = {
   ADMIN_PASSWORD: "clave-admin",
@@ -86,8 +86,8 @@ describe("variables de Yappy directo (docs/YAPPY.md)", () => {
   it("YAPPY_URL_BASE (la dirección a la que Yappy avisa) cruza al contenedor, tal cual, y no es secreta ni obligatoria", () => {
     expect(VARIABLES_DEL_CONTENEDOR).toContain("YAPPY_URL_BASE");
     expect(SECRETOS_PARA_ARRANCAR).not.toContain("YAPPY_URL_BASE");
-    expect(variablesDelContenedor({ ...SECRETOS, YAPPY_URL_BASE: "https://midapty-staging.subdominio-pendiente.workers.dev" })).toMatchObject({
-      YAPPY_URL_BASE: "https://midapty-staging.subdominio-pendiente.workers.dev",
+    expect(variablesDelContenedor({ ...SECRETOS, YAPPY_URL_BASE: "https://midapty-staging.midapty.workers.dev" })).toMatchObject({
+      YAPPY_URL_BASE: "https://midapty-staging.midapty.workers.dev",
     });
     expect(variablesDelContenedor({ ...SECRETOS, YAPPY_URL_BASE: "" })).not.toHaveProperty("YAPPY_URL_BASE");
     expect(variablesDelContenedor(SECRETOS)).not.toHaveProperty("YAPPY_URL_BASE");

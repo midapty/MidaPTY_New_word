@@ -272,8 +272,8 @@ describe("la dueña · el bot no manda a nadie a leer políticas", () => {
     // Las de este sistema (Tommalo): el dominio y las direcciones workers.dev de producción y de staging.
     "Más en midapty.example/privacidad.",
     "Todo está en https://www.midapty.example/terminos",
-    "Aquí: https://midapty.subdominio-pendiente.workers.dev/privacidad",
-    "Aquí: midapty-staging.subdominio-pendiente.workers.dev/terminos",
+    "Aquí: https://midapty.midapty.workers.dev/privacidad",
+    "Aquí: midapty-staging.midapty.workers.dev/terminos",
     "Está en midapty.example/politica-de-privacidad.",
     "Eso está en nuestras políticas.",
     "Lee la política de privacidad, por favor.",
@@ -300,7 +300,7 @@ describe("la dueña · el bot no manda a nadie a leer políticas", () => {
     "Tus datos se usan solo para atenderte.",
     // Un enlace de este sistema que no es una política no es mandar a leer.
     "Aquí está el catálogo: https://midapty.example/shop",
-    "Te dejo la ficha: https://midapty.subdominio-pendiente.workers.dev/shop/crema-de-prueba-1",
+    "Te dejo la ficha: https://midapty.midapty.workers.dev/shop/crema-de-prueba-1",
     "Revise las medidas antes de elegir la talla.",
     "Mire esta caja, es de las más pedidas.",
     "Sus datos se usan solo para atenderle.",

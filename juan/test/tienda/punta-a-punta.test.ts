@@ -53,14 +53,14 @@ function escenario() {
   const odoo = dcasaFalso();
   odoo.estado.config = { ...odoo.estado.config, brian_tienda: { activo: true, presupuesto_mes_usd: 30, tope_sesion_hora: 20, tope_red_hora: 60, tope_dia: 1000 } };
   odoo.estado.herramienta = (nombre) => (nombre === "buscar_productos" ? { ok: true, resultado: { encontrados: 1, mostrados: 1, productos: [DIFUSOR] } } : { ok: true, resultado: {} });
-  const cluster = armarCluster({ JUAN_ODOO_TOKEN: TOKEN_ODOO, JUAN_WORKER_TOKEN: TOKEN_WORKER, ANTHROPIC_API_KEY: "sk-ant-clave-de-prueba-0123456789", DCASA: odoo.fetcher, URL_SITIO: "https://midapty.example", URL_PUBLICA: "https://midapty-chatbot.subdominio-pendiente.workers.dev" } as never);
+  const cluster = armarCluster({ JUAN_ODOO_TOKEN: TOKEN_ODOO, JUAN_WORKER_TOKEN: TOKEN_WORKER, ANTHROPIC_API_KEY: "sk-ant-clave-de-prueba-0123456789", DCASA: odoo.fetcher, URL_SITIO: "https://midapty.example", URL_PUBLICA: "https://midapty-chatbot.midapty.workers.dev" } as never);
   const tienda = espacioDeLaTienda(() => cluster.env);
   (cluster.env as unknown as Record<string, unknown>).TIENDA = tienda;
   const ctx = { waitUntil: () => {}, passThroughOnException() {} } as unknown as ExecutionContext;
   const pedir = (req: Request) => worker.fetch(req, cluster.env, ctx);
   const mensaje = async (cuerpo: unknown) =>
     pedir(
-      new Request("https://midapty-chatbot.subdominio-pendiente.workers.dev/tienda/v1/mensaje", {
+      new Request("https://midapty-chatbot.midapty.workers.dev/tienda/v1/mensaje", {
         method: "POST",
         headers: {
           origin: ORIGEN,

@@ -121,7 +121,7 @@ describe("hostPermitido y lista de dominios", () => {
   it("el dominio y sus subdominios, con borde de punto", () => {
     expect(hostPermitido("midapty.example", lista)).toBe(true);
     expect(hostPermitido("www.midapty.example", lista)).toBe(true);
-    expect(hostPermitido("midapty-staging.subdominio-pendiente.workers.dev", lista)).toBe(true);
+    expect(hostPermitido("midapty-staging.midapty.workers.dev", lista)).toBe(true);
     expect(hostPermitido("MIDAPTY.EXAMPLE", lista)).toBe(true);
     expect(hostPermitido("malo-midapty.example", lista)).toBe(false);
     expect(hostPermitido("midapty.example.malo.net", lista)).toBe(false);
@@ -199,10 +199,10 @@ describe("validarUrlMedio (SSRF)", () => {
   });
 
   it("con lista de dominios, solo esos (y sus subdominios)", () => {
-    const hosts = ["midapty.example", "subdominio-pendiente.workers.dev"];
+    const hosts = ["midapty.example", "midapty.workers.dev"];
     expect(ok("https://midapty.example/x.jpg", hosts).ok).toBe(true);
     expect(ok("https://www.midapty.example/x.jpg", hosts).ok).toBe(true);
-    expect(ok("https://midapty.subdominio-pendiente.workers.dev/x.jpg", hosts).ok).toBe(true);
+    expect(ok("https://midapty.midapty.workers.dev/x.jpg", hosts).ok).toBe(true);
     const mala = ok("https://evil.com/x.jpg", hosts);
     expect(mala.ok).toBe(false);
     if (!mala.ok) expect(mala.motivo).toContain("lista de permitidos");

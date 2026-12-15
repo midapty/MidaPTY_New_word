@@ -156,7 +156,7 @@ jobs:
       - name: Comprobar el puente desplegado
         run: |
           if [ "$ENTORNO" = "production" ]; then nombre=midapty-puente-wa; else nombre=midapty-puente-wa-staging; fi
-          url="https://${nombre}.SUBDOMINIO-PENDIENTE.workers.dev"
+          url="https://${nombre}.midapty.workers.dev"
           for intento in 1 2 3 4 5 6; do
             salud="$(curl -sS --max-time 20 "$url/health" || true)"
             [ "$salud" = "ok" ] && break

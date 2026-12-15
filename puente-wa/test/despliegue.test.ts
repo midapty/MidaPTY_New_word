@@ -72,8 +72,8 @@ describe("wrangler.jsonc: producción y staging", () => {
   });
 
   it("la URL pública de cada entorno es la de su propio Worker (el contenedor vuelve a entrar por ahí)", () => {
-    expect(wrangler.vars.PUENTE_BASE_URL).toBe("https://midapty-puente-wa.subdominio-pendiente.workers.dev");
-    expect(wrangler.env.staging.vars.PUENTE_BASE_URL).toBe("https://midapty-puente-wa-staging.subdominio-pendiente.workers.dev");
+    expect(wrangler.vars.PUENTE_BASE_URL).toBe("https://midapty-puente-wa.midapty.workers.dev");
+    expect(wrangler.env.staging.vars.PUENTE_BASE_URL).toBe("https://midapty-puente-wa-staging.midapty.workers.dev");
   });
 
   it("la comprobación del número antes de un primer contacto viene ENCENDIDA en los dos entornos", () => {
@@ -139,7 +139,7 @@ describe("wrangler.jsonc: producción y staging", () => {
       expect(Number(v.LIMITE_POR_MINUTO)).toBeLessThanOrEqual(12);
       expect(Number(v.LIMITE_POR_DIA)).toBeLessThanOrEqual(500);
       expect(Number(v.LIMITE_FRIOS_DIA)).toBeLessThanOrEqual(20); // PENDIENTE: quitar el tope (0) es decisión de la dueña de Tommalo
-      expect(v.MEDIOS_HOSTS_PERMITIDOS).toBe("midapty.example,subdominio-pendiente.workers.dev");
+      expect(v.MEDIOS_HOSTS_PERMITIDOS).toBe("midapty.example,midapty.workers.dev");
       expect(v.PUENTE_ACTIVO).toBe("on"); // el interruptor de emergencia; sin secretos igual no enciende nada
     }
   });
