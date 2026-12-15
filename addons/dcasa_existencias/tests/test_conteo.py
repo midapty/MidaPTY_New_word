@@ -109,7 +109,7 @@ class TestConteo(BodegaComun):
         c.action_preparar()
         la = c.linea_ids.filtered(lambda ln: ln.producto_id == self.pa)
         for malo in (-1, 10 ** 6):
-            with self.assertRaises(Exception, msg=str(malo)):
+            with self.assertRaises(Exception, msg=str(malo)):  # noqa: B017  # basta con que falle
                 la.contada = malo
 
     def test_solo_gerencia(self):

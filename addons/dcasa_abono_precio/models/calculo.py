@@ -52,7 +52,7 @@ def dinero(centavos):
     return f'${centavos / 100:,.2f}'
 
 
-def validar_rangos(rangos):
+def validar_rangos(rangos):  # noqa: PLR0912  # validación en una sola pasada; no se parte
     """Valida la tabla ``[(desde, hasta, abono_min), ...]`` (montos en dólares). Devuelve la lista de problemas en
     español sencillo (vacía = la tabla sirve). Una tabla vacía sirve: es «sin abono»."""
     problemas = []
@@ -97,7 +97,7 @@ def validar_rangos(rangos):
         limpios.append((numero, c_desde, c_hasta, c_abono))
     # Sin traslape: ordenados por «desde», cada «desde» empieza donde termina el anterior o después.
     ordenados = sorted(limpios, key=lambda r: (r[1], r[2]))
-    for anterior, actual in zip(ordenados, ordenados[1:]):
+    for anterior, actual in zip(ordenados, ordenados[1:], strict=False):
         if actual[1] < anterior[2]:
             problemas.append(
                 f'Los rangos {anterior[0]} ({dinero(anterior[1])} a {dinero(anterior[2])}) y {actual[0]} '

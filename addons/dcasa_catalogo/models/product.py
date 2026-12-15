@@ -212,7 +212,7 @@ class ProductProduct(models.Model):
         """El texto de la línea de una cotización o pedido (lo que lee el cliente en el portal, el PDF y el correo) no
         lleva la referencia ``DRP-…`` del proveedor: no le dice nada y no debe verse (auditoría 2026-12-12)."""
         if (self.default_code or '').startswith('DRP-'):
-            self = self.with_context(display_default_code=False)
+            self = self.with_context(display_default_code=False)  # noqa: PLW0642  # solo cambia el contexto de esta llamada
         return super().get_product_multiline_description_sale()
 
     dcasa_presentacion = fields.Char(

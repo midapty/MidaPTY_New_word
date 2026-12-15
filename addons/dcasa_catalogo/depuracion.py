@@ -69,7 +69,7 @@ def srcs_relativos(html):
     return [i.get('src') for i in raiz.iter('img') if i.get('src') and not ABSOLUTA.match(i.get('src').strip())]
 
 
-def depurar_html(html, resolver_imagen=None):
+def depurar_html(html, resolver_imagen=None):  # noqa: PLR0912  # limpieza por reglas; no se parte
     """``(html limpio o False, quitado, resueltas)``. ``quitado`` es lo que se quitó (texto o «imagen rota: ruta») y
     ``resueltas`` las rutas de imagen que se arreglaron.
 

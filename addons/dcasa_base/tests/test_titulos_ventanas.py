@@ -34,7 +34,7 @@ class TestTitulosVentanas(TransactionCase):
             for registro in candidatos:
                 titulo = registro.display_name or ''
                 if titulo.startswith(modelo + ','):
-                    malos.append('%s -> %s' % (modelo, titulo))
+                    malos.append(f'{modelo} -> {titulo}')
                     break
         self.assertFalse(malos, 'Títulos de formulario con el nombre técnico (falta _rec_name o '
                          '_compute_display_name):\n  ' + '\n  '.join(malos))

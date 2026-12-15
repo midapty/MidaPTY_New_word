@@ -17,7 +17,7 @@ class AbonoComun(ContraEntregaComun):
             cls.company.dcasa_abono_condiciones = POLITICA
         if con_tabla:
             cls.Reglas._guardar_desde_pantalla(True, TABLA, 'datos de prueba')
-        for codigo, ref in (('tilopay', 'dcasa_pago_tilopay.payment_provider_tilopay'),
+        for _codigo, ref in (('tilopay', 'dcasa_pago_tilopay.payment_provider_tilopay'),
                             ('yappy', 'dcasa_pago_yappy.payment_provider_yappy')):
             proveedor = cls.env.ref(ref)
             proveedor.state = 'test'
