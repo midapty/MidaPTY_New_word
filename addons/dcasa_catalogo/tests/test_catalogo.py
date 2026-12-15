@@ -296,21 +296,25 @@ class TestCatalogoConProductosDePrueba(TransactionCase):
         self.assertEqual(C.pasar_a_itbms_que_se_suma(self.env), 0, 'Se puede repetir')
 
     def test_variantes_archivadas_se_pueden_reactivar(self):
-        """Archivada, no borrada: conserva su código, su precio y su texto; no sale en la ficha."""
+        """Archivada, no borrada: conserva su código y su texto; no sale en la ficha. Su precio del archivo NO se aplica
+        («Revisar precio»: queda el de las variantes que sí se venden hasta que la dueña lo confirme)."""
         catalogo = _catalogo(_item('zz-archivo', [
             {'valor': 'CH', 'codigo': 'ZZ-ARC-CH', 'precio': 5.0, 'texto': 'Chica'},
             {'valor': 'GR', 'codigo': 'ZZ-ARC-GR', 'precio': 6.0, 'texto': 'Grande', 'archivada': True},
         ], atributo=ATRIBUTO))
         cargar_catalogo(self.env, catalogo)
-        self.assertEqual(C.archivar_variantes(self.env, catalogo).mapped('default_code'), ['ZZ-ARC-GR'])
+        # La carga ya la deja archivada («Revisar precio»): archivar_variantes no tiene nada que archivar.
+        self.assertFalse(C.archivar_variantes(self.env, catalogo))
         grande = self.variante('ZZ-ARC-GR')
         producto = self.producto('zz-archivo')
         self.assertFalse(grande.active)
         self.assertNotIn(grande, producto.product_variant_ids)
-        self.assertEqual((grande.lst_price, grande.dcasa_presentacion), (6.0, 'Grande'))
+        self.assertEqual((grande.lst_price, grande.dcasa_presentacion), (5.0, 'Grande'))
         self.assertNotIn('Grande', [t for _v, t in producto._dcasa_presentaciones()])
         grande.active = True
         self.assertIn(grande, producto.product_variant_ids, 'se reactiva y vuelve con todo')
+        self.assertEqual(C.archivar_variantes(self.env, catalogo), grande, 'el archivo la vuelve a archivar')
+        self.assertFalse(grande.active)
 
 
 @tagged('post_install', '-at_install')

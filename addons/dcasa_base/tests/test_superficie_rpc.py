@@ -235,8 +235,17 @@ LISTA_BLANCA = {
         'deja nota en el historial del producto; sin sudo().',
     **{('dcasa_base', modelo, metodo): COSTO_CERRADO
        for modelo in ('dcasa.costo.cerrado', 'product.template', 'product.product', 'product.supplierinfo',
-                      'account.invoice.report')
+                      'account.invoice.report', 'stock.move')
        for metodo in ('read', 'search_read', 'fields_get')},
+    # M2 (models/adjuntos_publicados.py): el archivo de un documento ya publicado solo lo cambia Gerencia.
+    ('dcasa_base', 'ir.attachment', 'write'):
+        OVERRIDE + ' Solo NIEGA (AccessError) cambiar el archivo de una factura, cobro o documento electrónico ya '
+                   'publicado a quien no es Gerencia; el sudo() solo lee de qué documento cuelga; no escribe nada '
+                   'propio.',
+    ('dcasa_base', 'ir.attachment', 'unlink'):
+        OVERRIDE + ' Solo NIEGA (AccessError) borrar el archivo de una factura, cobro o documento electrónico ya '
+                   'publicado a quien no es Gerencia; el sudo() solo lee de qué documento cuelga; no escribe nada '
+                   'propio.',
     # D1: descuento mayor al tope con la clave de Gerencia (models/descuento_autorizacion.py).
     ('dcasa_base', 'dcasa.descuento.autorizacion', 'action_aprobar'):
         'Botón «Aprobar y aplicar»: exige sales_team.group_sale_manager o administrador en el servidor '
@@ -627,6 +636,15 @@ LISTA_BLANCA = {
         'API del panel de Bodega: exige stock.group_stock_user y escritura de la entrega (check_access) en el '
         'servidor; revisa cada renglón y cantidad (nunca más de lo pedido) y valida con button_validate de Odoo con '
         'los permisos de la persona (sin sudo): Odoo registra quién validó.',
+    ('dcasa_barras', 'dcasa.bodega', 'salidas'):
+        'API del panel de Bodega («Salieron / Devueltos»): exige stock.group_stock_user en el servidor ANTES de leer; '
+        'las entregas y productos se buscan con los permisos de la persona; el único sudo lee del pedido su número, '
+        'método de entrega, flete y si está pagado (sin montos); no cambia nada.',
+    ('dcasa_barras', 'dcasa.bodega', 'devolver'):
+        'API del panel de Bodega: exige stock.group_stock_user y escritura de la entrega (check_access) en el '
+        'servidor; revisa cada renglón y cantidad (nunca más de lo que salió y falta devolver) y usa el asistente de '
+        'devolución de Odoo con los permisos de la persona (sin sudo): Odoo registra quién la hizo; no toca dinero ni '
+        'facturas.',
     # --- dcasa_marketing (fotos del producto y Marketing, 2026-10-22) ---------------------------
     ('dcasa_marketing', 'product.template', 'dcasa_fotos'):
         'Lectura: exige usuario interno y check_access("read") del producto ANTES del sudo, que solo lee sus fotos '
@@ -2223,6 +2241,30 @@ LISTA_BLANCA = {
     ('dcasa_impulso', 'dcasa.impulso.banner', 'write'): (
         OVERRIDE + ' Solo avisa al borde; sin sudo(). El ACL del CSV lo limita a Gerencia y administrador; el enlace '
                    'tiene que empezar por «/» (constraint).'),
+    ('dcasa_impulso', 'dcasa.impulso.promo', 'create'): (
+        OVERRIDE + ' Solo avisa al borde que la tienda cambió; sin sudo(). El ACL del CSV lo limita a Gerencia y '
+                   'administrador; la regla (lleva N, paga M) se valida con constraints.'),
+    ('dcasa_impulso', 'dcasa.impulso.promo', 'write'): (
+        OVERRIDE + ' Solo avisa al borde que la tienda cambió; sin sudo(). El ACL del CSV lo limita a Gerencia y '
+                   'administrador; la regla (lleva N, paga M) se valida con constraints.'),
+    ('dcasa_impulso', 'product.pricelist.item', 'write'): (
+        OVERRIDE + ' Solo NIEGA (UserError) cambiar a mano una regla de la oferta del día; la maneja el sistema; sin '
+                   'sudo().'),
+    ('dcasa_impulso', 'product.pricelist.item', 'unlink'): (
+        OVERRIDE + ' Solo NIEGA (UserError) borrar a mano una regla de la oferta del día; se quita apagándola; sin '
+                   'sudo().'),
+    ('dcasa_impulso', 'sale.order', 'action_confirm'): (
+        OVERRIDE + ' Solo deja al día las promos y la oferta del día del carrito web antes de confirmar; el sudo() lo '
+                   'usa el sistema para su propia línea de descuento; el permiso de confirmar es el de Odoo.'),
+    ('dcasa_impulso', 'sale.order.line', 'create'): (
+        OVERRIDE + ' Solo recalcula las promos del carrito web tras el cambio; el permiso de escribir líneas es el de '
+                   'Odoo y el sudo() solo pone la línea de descuento del propio sistema.'),
+    ('dcasa_impulso', 'sale.order.line', 'write'): (
+        OVERRIDE + ' Solo recalcula las promos del carrito web tras el cambio; el permiso de escribir líneas es el de '
+                   'Odoo y el sudo() solo pone la línea de descuento del propio sistema.'),
+    ('dcasa_impulso', 'sale.order.line', 'unlink'): (
+        OVERRIDE + ' Solo recalcula las promos del carrito web tras el cambio; el permiso de quitar líneas es el de '
+                   'Odoo y el sudo() solo pone la línea de descuento del propio sistema.'),
     # --- Pago contra entrega, efectivo del chofer y transportistas (website_dcasa) ----------------------------------
     ('website_dcasa', 'dcasa.efectivo.movimiento', 'create'): (
         'Solo BLOQUEA: el libro del efectivo solo lo escribe el servidor con sudo (_registrar, action_corregir); '

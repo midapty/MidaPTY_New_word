@@ -86,9 +86,18 @@ jobs:
         run: actionlint -color
 
   odoo-tests:
-    name: Tests de Odoo
+    # Dos partes en paralelo: una sola corrida con las ~12,600 pruebas pasó de las 2 h 30 min (corrida 49611277350, que además
+    # se colgó). Cada parte instala TODOS los módulos y prueba la mitad (scripts/test.sh, PARTE), repartida por cantidad de
+    # pruebas. Las dos tienen que pasar. El tope de tiempo es la red de seguridad: lo normal son ~1 h 20 min por parte, y si
+    # el registro se queda callado 20 min, scripts/test.sh vuelca las pilas de Odoo y corta antes de llegar aquí.
+    name: Tests de Odoo (parte ${{ matrix.parte }} de 2)
     runs-on: ubuntu-24.04
+    timeout-minutes: 120
     if: github.event_name != 'workflow_dispatch' || inputs.desplegar_en != 'solo-juan-staging'
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2]
     services:
       postgres:
         image: postgres:16
@@ -124,12 +133,14 @@ jobs:
           DB_HOST: localhost
           PYTHON: python
           ODOO_RC: ${{ runner.temp }}/odoo-ci.conf
-      - if: failure()
+          PARTE: ${{ matrix.parte }}/2
+      - if: failure() || cancelled()
         # Solo diagnóstico: si GitHub no tiene espacio para guardarlo, no debe tapar el resultado de las pruebas.
+        # También al cancelar o al pasar el tope de tiempo: es cuando más hace falta ver dónde se quedó.
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: odoo-test-log
+          name: odoo-test-log-parte-${{ matrix.parte }}
           path: .test.log
           retention-days: 7
 

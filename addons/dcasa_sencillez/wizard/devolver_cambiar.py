@@ -28,6 +28,11 @@ class DevolverCambiar(models.TransientModel):
     _inherit = ['dcasa.sencillez.comun']
     _description = 'Devolver o cambiar un producto'
 
+    def _compute_display_name(self):
+        # Sin campo «name», Odoo pinta «modelo,id» como título del registro (test_titulos_ventanas).
+        for registro in self:
+            registro.display_name = self.env._('Devolver o cambiar')
+
     order_id = fields.Many2one('sale.order', '¿De qué pedido?', domain="[('state', '=', 'sale')]", ondelete='cascade')
     company_id = fields.Many2one(related='order_id.company_id')
     currency_id = fields.Many2one('res.currency', compute='_compute_moneda')

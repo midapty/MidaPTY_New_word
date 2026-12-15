@@ -63,6 +63,11 @@ from odoo.tools import config
 _logger = logging.getLogger(__name__)
 
 TABLA = 'dcasa_http_session'
+# Una petición HTTP nunca espera sin fin por la base de las sesiones: si otra conexión tiene la tabla bloqueada,
+# PostgreSQL espera para siempre (no hay tope de fábrica) y toda la petición se queda colgada. Con estos topes falla
+# pronto, se avisa en el log y la petición sigue como visitante (igual que con la base caída). Normal: milisegundos.
+ESPERA_DE_CANDADO_MS = 5000
+ESPERA_DE_SENTENCIA_MS = 10000
 VARIABLE_BASE = 'DCASA_SESIONES_DB'
 OPCION_BASE = 'dcasa_sesiones_db'
 
@@ -110,19 +115,27 @@ class PostgresSessionStore(FilesystemSessionStore):
     # Conexión
     # ------------------------------------------------------------------
 
+    @staticmethod
+    def _poner_topes(cr):
+        """Topes de espera SOLO para la transacción en curso (``SET LOCAL``: no quedan en la conexión del pool)."""
+        cr.execute(f'SET LOCAL lock_timeout = {ESPERA_DE_CANDADO_MS}; '
+                   f'SET LOCAL statement_timeout = {ESPERA_DE_SENTENCIA_MS}', log_exceptions=False)
+
     def _cursor(self):
         """Cursor propio (del pool de Odoo), en su propia transacción: ``with`` la confirma."""
         cr = sql_db.db_connect(self.dbname).cursor()
-        if not self._tabla_lista:
-            try:
+        try:
+            self._poner_topes(cr)
+            if not self._tabla_lista:
                 with self._candado:
                     if not self._tabla_lista:
                         cr.execute(_CREAR_TABLA, log_exceptions=False)
                         cr.commit()
                         self._tabla_lista = True
-            except Exception:
-                cr.close()
-                raise
+                        self._poner_topes(cr)   # el commit cerró la transacción y sus topes
+        except Exception:
+            cr.close()
+            raise
         return cr
 
     def _fallo(self, accion, error):

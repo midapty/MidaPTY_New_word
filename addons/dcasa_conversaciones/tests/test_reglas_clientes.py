@@ -81,7 +81,8 @@ class TestReglasParaClientes(BaseCase):
         texto = ' '.join(resultado['resumen'])
         self.assertIn('por cada dólar', texto)
         self.assertNotIn('tú ganas', texto)
-        self.assertNotIn('cumpleaños', texto)
+        # La misión de completar datos nombra el cumpleaños como dato; lo que no se dice es el regalo sin cifra.
+        self.assertNotIn('En tu cumpleaños recibes', texto)
         self.assertNotIn('Para canjear necesitas', texto)
         self.assertNotIn('PENDIENTE', texto)
         self.assertEqual(sorted(resultado['pendientes']), [

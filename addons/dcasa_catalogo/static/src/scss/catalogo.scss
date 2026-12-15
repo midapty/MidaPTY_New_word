@@ -386,7 +386,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
     display: inline-block;
     padding: .45rem .8rem;
     border-radius: 999px;
-    background: #FED00F;
+    background: $cat-accent;
     color: #0A152B;
     font-family: 'Poppins', sans-serif;
     font-weight: 600;
@@ -441,7 +441,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
     text-underline-offset: .25rem;
 
     &:focus-visible {
-        outline: 3px solid #FED00F !important;
+        outline: 3px solid #0F1E3D !important;
         outline-offset: 3px;
     }
 }
@@ -488,7 +488,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
     }
 
     &:has(input:focus-visible) {
-        outline: 3px solid #FED00F;
+        outline: 3px solid #0F1E3D;
         outline-offset: 3px;
     }
 }
@@ -558,7 +558,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
         text-overflow: ellipsis;
 
         &:focus-visible {
-            outline: 3px solid #FED00F;
+            outline: 3px solid #0F1E3D;
             outline-offset: 3px;
         }
     }
@@ -568,7 +568,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
 .o_dcasa_combo_web_aviso {
     padding: .85rem 1rem;
     border-left: 3px solid #0F1E3D;
-    background: rgba(19, 64, 177, .05);
+    background: rgba(15, 30, 61, .05);
 }
 
 .o_dcasa_combo_web_aviso_texto {

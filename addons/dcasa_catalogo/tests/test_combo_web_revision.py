@@ -42,7 +42,8 @@ class TestComboWebRevision(ComboWebCommon):
         cls.cama_dos.write({'dcasa_black_weekend': True, 'dcasa_campana_precio': 480.0})
         cls.cama_dos.with_user(cls.gerencia).write({
             'dcasa_campana_combo_precio': 700.0, 'dcasa_campana_combo_colchon_ids': [Command.set(cls.colchon_sin.ids)]})
-        for variante in (cls.negro, cls.blanco, cls.cama_dos.product_variant_id):
+        # La mesa también con existencias: sin ellas la tienda (website_sale_stock) no la deja en el carrito.
+        for variante in (cls.negro, cls.blanco, cls.cama_dos.product_variant_id, cls.mesa):
             cls._stock(variante, 5)
 
     def pago(self, orden, referencia):

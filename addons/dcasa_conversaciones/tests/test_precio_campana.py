@@ -51,8 +51,8 @@ class TestPrecioDeCampanaEnLaFicha(TransactionCase):
         va sin la nota, el normal y la campaña en sus llaves; ``precio_texto`` sigue igual para Juan."""
         hoy = fields.Date.context_today(self.campana)
         self.campana.write({'fecha_inicio': hoy - timedelta(days=1), 'fecha_fin': hoy + timedelta(days=1)})
-        self.cama.write({'dcasa_black_weekend': True, 'dcasa_campana_precio': 150.0})
-        ficha = self.herramientas._j_ficha_corta(self.cama, '')
+        self.lampara.write({'dcasa_black_weekend': True, 'dcasa_campana_precio': 150.0})
+        ficha = self.herramientas._j_ficha_corta(self.lampara, '')
         mas = ' + ITBMS' if ficha['mas_itbms'] else ''
         self.assertEqual(ficha['precio_tarjeta_texto'], f'$150.00{mas}')
         self.assertEqual(ficha['precio_normal_texto'], '$200.00')

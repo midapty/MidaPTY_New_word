@@ -162,14 +162,15 @@ class TestConfiguracionTienda(TransactionCase):
 
     def test_interfaz_con_la_marca_de_midapty(self):
         """La marca de MidaPTY está aprobada (docs/MARCA_MIDAPTY.md): blanco, azul marino de letra, botón principal en
-        dorado claro con letra azul marino (nunca blanca), dorado de texto chico a 4.5:1 y Poppins (embebida, sin
+        el dorado de la marca (un solo dorado en el panel) con letra azul
+        marino (nunca blanca), dorado de texto chico a 4.5:1 y Poppins (embebida, sin
         Google)
         para todo; nada del azul, el amarillo ni las letras de los negocios de origen."""
         from odoo.tools.misc import file_open
         with file_open('dcasa_base/static/src/scss/primary_variables.scss') as archivo:
             variables = archivo.read()
         for nombre, valor in (('crema', '#FFFFFF'), ('superficie', '#FFFFFF'), ('navy', '#0F1E3D'),
-                              ('naranja', '#F3E3A6'), ('naranja-fuerte', '#8A6D12'), ('naranja-filo', '#A8841C')):
+                              ('naranja', '#C9A227'), ('naranja-fuerte', '#8A6D12'), ('naranja-filo', '#A8841C')):
             self.assertRegex(variables, rf'\$dc-bc-{nombre}: {valor};', nombre)
         self.assertIn('$o-brand-primary: $dc-bc-navy;', variables)
         self.assertRegex(variables, r'"primary": \(\s*background: \$dc-bc-naranja,\s*border: \$dc-bc-naranja,\s*'
