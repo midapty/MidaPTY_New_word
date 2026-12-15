@@ -116,7 +116,20 @@ class TestPromoParEnElPanel(PromoParCommon):
         orden = self.orden(1, 1, 1)
         self.assertCajas(orden, 3)
 
+    def _formulario_sin_anidar_la_venta(self):
+        """El ayudante ``Form`` de Odoo no sabe leer una venta que lleva otras ventas dentro (el aviso «Cambios» de
+        dcasa_sencillez, una etiqueta de ventas): al anidarla marca ``order_line`` como etiquetas y ya no se puede
+        agregar una línea. Solo para este formulario de prueba, ese campo se lee como etiquetas (nada cambia en la
+        pantalla real)."""
+        if 'dcasa_cambio_ids' in self.env['sale.order']._fields:
+            self.env['ir.ui.view'].create({
+                'name': 'prueba promo par: Form sin anidar los cambios', 'model': 'sale.order',
+                'inherit_id': self.env.ref('sale.view_order_form').id, 'priority': 999,
+                'arch': '<xpath expr="//field[@name=\'dcasa_cambio_ids\']" position="attributes">'
+                        '<attribute name="widget">many2many</attribute></xpath>'})
+
     def test_en_el_formulario_de_la_cotizacion(self):
+        self._formulario_sin_anidar_la_venta()
         formulario = Form(self.env['sale.order'].with_user(self.vendedora))
         formulario.partner_id = self.cliente
         with formulario.order_line.new() as linea:
