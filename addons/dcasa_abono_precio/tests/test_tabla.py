@@ -106,9 +106,11 @@ class TestTabla(TransactionCase):
 
     def test_una_version_danada_se_salta(self):
         self.Reglas._guardar_desde_pantalla(True, TABLA, 'buena')
-        mala = self.Reglas._registrar('ajuste', True, [(25, 50, 10), (25, 70, 15)], 'dañada')
-        self.assertTrue(mala)
-        self.assertEqual(self.Reglas._vigentes()['rangos'], sorted(TABLA))
+        with self.assertLogs('odoo.addons.dcasa_abono_precio.models.abono_reglas', 'ERROR') as registro:
+            mala = self.Reglas._registrar('ajuste', True, [(25, 50, 10), (25, 70, 15)], 'dañada')
+            self.assertTrue(mala)
+            self.assertEqual(self.Reglas._vigentes()['rangos'], sorted(TABLA))
+        self.assertIn('se cruzan', registro.output[0])
 
     def test_dias_de_despacho_vacio_no_muestra_frase(self):
         from odoo.addons.dcasa_abono_precio.models.ajustes import frase_de_despacho

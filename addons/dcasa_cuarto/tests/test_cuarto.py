@@ -14,6 +14,7 @@ from odoo.tests import TransactionCase, new_test_user, tagged
 
 from ..models import cuarto as modelo
 from ..models.cuarto import DcasaCuarto
+from .ayudas import categoria_recamaras
 
 CAMA = (120, 70, 30)
 
@@ -61,7 +62,7 @@ class TestPrevisualizaTuCuarto(TransactionCase):
                                     groups='base.group_user,dcasa_base.group_gerencia')
         cls.vendedora = new_test_user(cls.env, login='cuarto_vendedora',
                                       groups='base.group_user,sales_team.group_sale_salesman')
-        cls.recamaras = cls.env.ref('website_dcasa.public_category_recamaras')
+        cls.recamaras = categoria_recamaras(cls.env)
         cls.otra = cls.env['product.public.category'].create({'name': 'Otra categoría de prueba'})
         cls.cama = cls._producto('Cama de prueba', cls.recamaras)
         cls.Uso = cls.env['dcasa.cuarto.uso'].sudo()

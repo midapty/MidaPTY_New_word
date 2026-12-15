@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw
 from odoo.tests import HttpCase, tagged
 
 from ..models.cuarto import DcasaCuarto
+from .ayudas import categoria_recamaras
 
 CAMA = (120, 70, 30)
 
@@ -41,7 +42,7 @@ class TestPaginasDelCuarto(HttpCase):
         super().setUpClass()
         cls.Param = cls.env['ir.config_parameter'].sudo()
         cls.website = cls.env.ref('website.default_website')
-        categoria = cls.env.ref('website_dcasa.public_category_recamaras')
+        categoria = categoria_recamaras(cls.env)
         producto = Image.new('RGB', (400, 400), (255, 255, 255))
         ImageDraw.Draw(producto).rectangle([60, 140, 340, 300], fill=CAMA)
         cls.cama = cls.env['product.template'].sudo().create({

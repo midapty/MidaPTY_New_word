@@ -37,7 +37,7 @@ class TestMarcaBuscarFoto(HttpCase):
 
     def test_la_hoja(self):
         revisar_hoja(self, 'static/src/scss/buscar_foto.scss',
-                     ('#F3E3A6', '#0f1e3d', '#C9A227', '#7B8394', 'Poppins'))
+                     ('#F3E3A6', '#0f1e3d', '#C9A227', '#A8841C', 'Poppins'))
 
     def test_la_pagina_habla_de_productos(self):
         html = self.url_open('/shop/foto').text

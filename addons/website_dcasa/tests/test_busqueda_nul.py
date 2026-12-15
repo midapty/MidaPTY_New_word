@@ -3,6 +3,8 @@ from odoo.tests import HttpCase, tagged
 
 from ..models.ir_http import sin_nul
 
+OPCIONES = {'displayDescription': False, 'displayDetail': False, 'displayExtraLink': False, 'displayImage': False}
+
 
 @tagged('post_install', '-at_install')
 class TestBusquedaConNul(HttpCase):
@@ -24,9 +26,9 @@ class TestBusquedaConNul(HttpCase):
     def test_autocompletar_con_nul_no_da_500(self):
         for ruta, datos in (
             ('/website/snippet/autocomplete', {'search_type': 'products', 'term': '\x00', 'order': 'name asc',
-                                               'limit': 5, 'max_nb_chars': 100, 'options': {}}),
+                                               'limit': 5, 'max_nb_chars': 100, 'options': OPCIONES}),
             ('/website/snippet/autocomplete', {'search_type': 'products', 'term': 'a\x00b', 'order': 'name asc',
-                                               'limit': 5, 'max_nb_chars': 100, 'options': {}}),
+                                               'limit': 5, 'max_nb_chars': 100, 'options': OPCIONES}),
         ):
             with self.subTest(ruta=ruta):
                 respuesta = self.url_open(ruta, data=__import__('json').dumps({'jsonrpc': '2.0', 'method': 'call',

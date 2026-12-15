@@ -170,7 +170,8 @@ class TestAlertas(AutoComun):
                 raise ValueError('prueba')
             return original(chofer, horas)
 
-        with patch.object(type(self.luis), '_alerta_atrasadas', falla):
+        with patch.object(type(self.luis), '_alerta_atrasadas', falla), \
+                self.assertLogs('odoo.addons.dcasa_choferes_auto.models.alertas', 'ERROR'):
             self.env['dcasa.chofer']._cron_alertas()
         self.assertTrue(self.alertas(self.mario, 'atrasada'))
 

@@ -35,7 +35,7 @@ class TestMarcaChat(TiendaCase):
 
     def test_la_hoja_del_chat(self):
         revisar_hoja(self, 'static/src/scss/brian_tienda.scss',
-                     ('#F3E3A6', '#0f1e3d', '#FFFFFF', '#FFFFFF', '#8a6d12', '#7B8394', 'Poppins'))
+                     ('#F3E3A6', '#0f1e3d', '#FFFFFF', '#FFFFFF', '#8a6d12', '#A8841C', 'Poppins'))
 
     def test_sin_el_robot_ni_el_nombre_de_d_casa(self):
         self.assertFalse((MODULO / 'static/src/img/poses').exists(), 'las 16 poses del robot se fueron')

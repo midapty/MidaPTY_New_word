@@ -8,6 +8,8 @@ diga qué falta, que los mensajes traigan el enlace de WhatsApp, y que un corte 
 otra."""
 from odoo.tests import HttpCase, tagged
 
+from .ayudas import categoria_recamaras
+
 CODIGO = """
 (async () => {
     const esperar = async (fn, que, intentos = 150) => {
@@ -159,7 +161,7 @@ class TestCuartoEnElNavegador(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        categoria = cls.env.ref('website_dcasa.public_category_recamaras')
+        categoria = categoria_recamaras(cls.env)
         Producto = cls.env['product.template'].sudo()
         valores = {'list_price': 100.0, 'sale_ok': True, 'is_published': True,
                    'public_categ_ids': [(6, 0, categoria.ids)], 'dcasa_cuarto_apto': True}
@@ -224,7 +226,7 @@ class TestMuchasCamasEnElNavegador(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        categoria = cls.env.ref('website_dcasa.public_category_recamaras')
+        categoria = categoria_recamaras(cls.env)
         cls.env['product.template'].sudo().create([{
             'name': f'CAMA MUCHAS {n}', 'list_price': 100.0, 'sale_ok': True, 'is_published': True,
             'public_categ_ids': [(6, 0, categoria.ids)], 'dcasa_cuarto_apto': True} for n in range(1, 13)])
@@ -278,7 +280,7 @@ class TestResultadoEnComputadora(HttpCase):
         import io
 
         from PIL import Image, ImageDraw
-        categoria = cls.env.ref('website_dcasa.public_category_recamaras')
+        categoria = categoria_recamaras(cls.env)
         cls.cama = cls.env['product.template'].sudo().create({
             'name': 'CAMA RESULTADO', 'list_price': 100.0, 'sale_ok': True, 'is_published': True,
             'public_categ_ids': [(6, 0, categoria.ids)], 'dcasa_cuarto_apto': True})
