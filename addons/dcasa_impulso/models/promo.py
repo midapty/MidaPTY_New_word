@@ -303,7 +303,9 @@ class SaleOrderLine(models.Model):
     def _impulso_al_dia(self):
         if aplicando(self.env) or self.env.context.get('install_mode'):
             return
-        ordenes = self.order_id.filtered(lambda o: o.website_id and o.state in ('draft', 'sent'))
+        # ``exists()``: una línea repetida de la promoción de envío se borra DENTRO de su propio ``create`` (la
+        # sincronización deja una sola); sin esto, leer su pedido da «Record does not exist» (corrida de la CI).
+        ordenes = self.exists().order_id.filtered(lambda o: o.website_id and o.state in ('draft', 'sent'))
         if ordenes:
             ordenes._impulso_promos_al_dia()
 

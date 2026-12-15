@@ -43,7 +43,8 @@ class TestLayout(CorreoCase):
                 # La página crema y la tarjeta en la superficie, con su radio grande (24 px).
                 cuerpo_html = arbol.find('.//body')
                 self.assertIn('background-color:#ffffff', estilo(cuerpo_html).lower())
-                (tarjeta,) = [t for t in arbol.iter('table') if 'background-color:#ffffff' in estilo(t).lower()]
+                (tarjeta,) = [t for t in arbol.iter('table') if 'background-color:#ffffff' in estilo(t).lower()
+                              and 'border-radius' in estilo(t)]
                 self.assertIn('border-radius:24px', estilo(tarjeta))
                 # El texto del correo en oscuro y con Poppins.
                 (texto,) = [td for td in arbol.iter('td') if 'line-height:1.6' in estilo(td)

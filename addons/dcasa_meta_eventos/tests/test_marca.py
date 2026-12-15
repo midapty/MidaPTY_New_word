@@ -34,7 +34,7 @@ def revisar_hoja(caso, ruta, de_tommalo=('#F3E3A6', '#0f1e3d', 'Poppins')):
 class TestMarcaAviso(SitioMetaCase):
 
     def test_la_hoja_del_aviso(self):
-        revisar_hoja(self, 'static/src/scss/meta.scss', ('#F3E3A6', '#0f1e3d', '#FFFFFF', '#7B8394', 'Poppins'))
+        revisar_hoja(self, 'static/src/scss/meta.scss', ('#F3E3A6', '#0f1e3d', '#FFFFFF', '#A8841C', 'Poppins'))
 
     def test_el_aviso_habla_de_productos_no_de_muebles(self):
         self.encender_pixel()

@@ -317,7 +317,7 @@ class TestAuditoria2Andres(TiendaCase):
         self.assertIsNone(orden._dcasa_ubic_pendiente(), 'el punto de ±800 m no se guarda')
         self.assertEqual(orden._dcasa_ubic_pend_casa(), 'Casa 24, portón negro')
         # El formulario de la invitada (carrito anónimo) la trae escrita.
-        orden.order_line = [(0, 0, {'product_id': self.colchon.product_variant_id.id})]
+        orden.order_line = [(0, 0, {'product_id': self.jabon.product_variant_id.id})]
         html = self.url_open('/shop/address').text
         self.assertIn('value="Casa 24, portón negro"', html)
 
