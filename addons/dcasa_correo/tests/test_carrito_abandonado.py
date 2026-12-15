@@ -33,9 +33,9 @@ class TestCarritoAbandonado(TransactionCase):
             self.assertIn('Seguir con mi compra', texto, idioma)
             self.assertIn('Crema Hidratante', texto, idioma)
             for frase in USTED:
-                self.assertIsNone(re.search(r'\b%s\b' % re.escape(frase), asunto + texto), f'{idioma}: «{frase}»')
+                self.assertIsNone(re.search(rf'\b{re.escape(frase)}\b', asunto + texto), f'{idioma}: «{frase}»')
 
     def test_el_boton_lleva_al_carrito_con_su_acceso(self):
         cuerpo = str(self.plantilla._render_field('body_html', self.orden.ids)[self.orden.id])
-        self.assertIn('/shop/cart?id=%s' % self.orden.id, cuerpo)
+        self.assertIn(f'/shop/cart?id={self.orden.id}', cuerpo)
         self.assertIn('access_token=', cuerpo)

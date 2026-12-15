@@ -7,7 +7,8 @@ class MailTemplate(models.Model):
     @api.model
     def _dcasa_copiar_redaccion(self, origen_xmlid, destino_xmlid):
         """Pone el asunto, el cuerpo y la descripción de una plantilla nuestra sobre otra de Odoo, igual en todos los
-        idiomas activos. Odoo guarda de fábrica sus plantillas en «usted» (y su traducción); un dato de otro módulo no la
+        idiomas activos. Odoo guarda de fábrica sus plantillas en «usted» (y su traducción); un dato de otro módulo no
+        la
         puede reescribir, y una traducción vieja seguiría mandando en el idioma de la tienda."""
         origen = self.env.ref(origen_xmlid, raise_if_not_found=False)
         destino = self.env.ref(destino_xmlid, raise_if_not_found=False)

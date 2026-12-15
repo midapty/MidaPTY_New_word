@@ -14,8 +14,8 @@ Correo a clientes por Resend
   (``_dcasa_estado_abono``). Se encola dentro del pago, en un savepoint: nunca hace fallar el pago y no se duplica.
 * **Bienvenida** corta con la marca de la tienda, una sola vez, solo a clientes nuevos (creados desde que se instaló el
   módulo) y cuando ya pueden entrar: cómo entran a Mi cuenta y el botón «Entrar a Mi cuenta». Sin cifras.
-* **«Enviar» de la factura** (la casilla de correo de Odoo) y de la cotización con la plantilla de la tienda, y «Enviar por
-  correo» en el diálogo de la cotización del panel de Conversaciones. Brian: ``enviar_factura_por_correo`` y
+* **«Enviar» de la factura** (la casilla de correo de Odoo) y de la cotización con la plantilla de la tienda, y
+  «Enviar por correo» en el diálogo de la cotización del panel de Conversaciones. Brian: ``enviar_factura_por_correo`` y
   ``enviar_cotizacion_por_correo``.
 * **Recordatorio del abono** (D3): unos días antes de que venza un abono (5 de fábrica), un correo con lo que falta y
   la fecha; uno solo por abono y vencimiento. Lo arma el cron de ``dcasa_abonos`` cada mañana.

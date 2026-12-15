@@ -118,7 +118,8 @@ class TestLogoEnLosCorreosDeVerdad(CorreoCase):
 
 @tagged('post_install', '-at_install')
 class TestLogoEnStaging(CorreoCase):
-    """Staging no tiene dominio propio: ``staging.midapty.example`` no existe en DNS (verificado el 2026-12-12) y no apunta
+    """Staging no tiene dominio propio: ``staging.midapty.example`` no existe en DNS (verificado el 2026-12-12) y no
+    apunta
     al Worker, así que el correo que sale de staging (la prueba, la de Camila) traía el logo y los enlaces de un sitio
     que no abre. Allí se usa la dirección ``workers.dev`` que el entorno ya da como suya (``TIENDA_AVISO_URL``)."""
 
