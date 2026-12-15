@@ -119,17 +119,17 @@ class BrianPolitica(models.AbstractModel):
     @api.model
     def exige_persona(self, spec, argumentos):
         """PUNTO DE EXTENSIÓN. ¿Esta llamada de un AGENTE de IA la decide siempre una persona (queda por confirmar
-        aunque el agente no haya leído nada de un cliente)? De fábrica ninguna; el Seguimiento de ventas dice que descartar a
-        un cliente sí."""
+        aunque el agente no haya leído nada de un cliente)? De fábrica ninguna; el Seguimiento de ventas dice que
+        descartar a un cliente sí."""
         return False
 
     @api.private
     @api.model
     def sin_permiso_aunque_haya_leido(self, spec, argumentos):
         """PUNTO DE EXTENSIÓN. ¿Esta llamada de un AGENTE de IA se hace SOLA aunque en este turno haya leído texto de un
-        cliente (que de otro modo pide el visto bueno de una persona)? De fábrica ninguna. El Seguimiento de ventas dice que sí
-        para descartar a un cliente con un motivo claro (decisión de la dueña, 2026-12-10); ``exige_persona`` manda
-        sobre esto: si una llamada exige persona, pide el permiso aunque aquí diga que sí."""
+        cliente (que de otro modo pide el visto bueno de una persona)? De fábrica ninguna. El Seguimiento de ventas dice
+        que sí para descartar a un cliente con un motivo claro (decisión de la dueña, 2026-12-10); ``exige_persona``
+        manda sobre esto: si una llamada exige persona, pide el permiso aunque aquí diga que sí."""
         return False
 
     @api.private

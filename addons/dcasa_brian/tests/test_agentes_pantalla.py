@@ -54,7 +54,8 @@ class _Base:
         if grupo:
             return grupo
         grupo = cls.env['res.groups'].create({
-            'name': 'Agente de Seguimiento de ventas (prueba)', 'implied_ids': [(4, cls.env.ref('base.group_user').id)]})
+            'name': 'Agente de Seguimiento de ventas (prueba)',
+            'implied_ids': [(4, cls.env.ref('base.group_user').id)]})
         cls.env['ir.model.data'].create({'module': 'dcasa_zona_ataque', 'name': 'group_za_agente',
                                          'model': 'res.groups', 'res_id': grupo.id})
         return grupo

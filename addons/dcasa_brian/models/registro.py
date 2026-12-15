@@ -106,8 +106,9 @@ def argumento_demasiado_largo(argumentos):
 # Solo en herramientas ``privado``: lo que escribió el cliente de su casa (número, indicaciones, quién recibe) también
 # se tapa, porque la auditoría no se borra y el cliente puede pedir que se borren sus datos.
 _CLAVES_PRIVADAS = {'lat', 'lon', 'lng', 'latitud', 'longitud', 'precision', 'telefono', 'telefono_respaldo', 'tel',
-                    'enlace', 'url', 'texto_para_mandar', 'frase_para_el_cliente', 'pagina_del_chofer', 'pagina_del_motorizado', 'texto',
-                    'indicaciones', 'referencia', 'recibe', 'nombre', 'direccion', 'direccion_mapa', 'enlace_mapa'}
+                    'enlace', 'url', 'texto_para_mandar', 'frase_para_el_cliente', 'pagina_del_chofer',
+                    'pagina_del_motorizado', 'texto', 'indicaciones', 'referencia', 'recibe', 'nombre', 'direccion',
+                    'direccion_mapa', 'enlace_mapa'}
 # Un par de coordenadas («8.9012,-79.8013», «8.9012%2C-79.8013»), el lugar exacto de Google («!3d8.9012!4d-79.8013») y
 # el punto de Waze en geohash («waze.com/ul/hd1u5…»).
 _PUNTO = re.compile(r'-?\d{1,3}\.\d{3,}\s*(?:,|%2C)\s*-?\d{1,3}\.\d{3,}'

@@ -90,17 +90,14 @@ def partir_texto(texto, limite=LIMITE_MENSAJE):
 AYUDA = (
     "Soy Brian, el asistente de la tienda.\n\n"
     "Escríbeme lo que necesitas (por ejemplo: «¿cómo van las ventas de hoy?») o mándame "
-    "una foto o un documento.\n\n"
-    "Comandos:\n"
-    "/nuevo — empezar una conversación nueva\n"
+    "una foto o un documento.\n\nComandos:\n/nuevo — empezar una conversación nueva\n"
     "/desvincular — desconectar este chat de tu usuario\n"
     "/ayuda — ver este mensaje"
 )
 
 INSTRUCCIONES_VINCULAR = (
     "Hola, soy Brian, el asistente de la tienda. Este chat todavía no está vinculado a un "
-    "usuario.\n\n"
-    "1. Entra al panel de Odoo → tu perfil (Mis preferencias) → «Vincular Telegram».\n"
+    "usuario.\n\n1. Entra al panel de Odoo → tu perfil (Mis preferencias) → «Vincular Telegram».\n"
     "2. Envíame aquí: /vincular 123456 (con el código que te muestra; vence en 10 minutos)."
 )
 
@@ -356,8 +353,8 @@ class BrianTelegramEnlace(models.Model):
     @api.model
     def notificar_confirmacion_de_agente(self, agente, accion_id, resumen):
         """La acción sensible de un agente de IA espera a una PERSONA: se le manda, con los botones Permitir /
-        Rechazar, a cada chat vinculado de quien puede confirmarla (``_brian_puede_confirmar_agentes``: el Seguimiento de
-        ventas, Gerencia, administradores), nunca a otro agente ni al propio agente. Devuelve si salió a alguien."""
+        Rechazar, a cada chat vinculado de quien puede confirmarla (``_brian_puede_confirmar_agentes``: el Seguimiento
+        de ventas, Gerencia, administradores), nunca a otro agente ni al propio agente. Devuelve si salió a alguien."""
         enlaces = self.sudo().search([('activo', '=', True), ('user_id', '!=', agente.id)]).filtered(
             lambda e: e.user_id.active and e.user_id._brian_puede_confirmar_agentes())
         propio = resumen.startswith(PREGUNTA_DE_AGENTE)   # la herramienta ya armó el texto entero, en voz del agente

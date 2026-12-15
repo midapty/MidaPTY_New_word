@@ -69,8 +69,8 @@ class BrianAccion(models.Model):
              'persona.')
     confirmado_por = fields.Many2one(
         'res.users', 'Permitida por', readonly=True, copy=False, ondelete='set null',
-        help='La persona (del Seguimiento de ventas, de Gerencia o un administrador) que permitió la acción sensible de '
-             'un agente. Solo la escribe el sistema, al confirmar.')
+        help='La persona (del Seguimiento de ventas, de Gerencia o un administrador) que permitió la acción sensible '
+             'de un agente. Solo la escribe el sistema, al confirmar.')
 
     # ------------------------------------------------------------------
     # API del sistema (usada por registro.py). Privada: escribe con sudo, así que por RPC
@@ -180,8 +180,8 @@ class BrianAccion(models.Model):
 
     def action_permitir_de_agente(self):
         """«Permitir» la acción sensible que propuso un agente de IA: la corre como el agente y queda
-        ``confirmado_por``. Lo comprueba el servidor (``confirmar_de_agente``): solo una persona del Seguimiento de ventas,
-        de Gerencia o un administrador, y nunca el propio agente."""
+        ``confirmado_por``. Lo comprueba el servidor (``confirmar_de_agente``): solo una persona del Seguimiento de
+        ventas, de Gerencia o un administrador, y nunca el propio agente."""
         self.ensure_one()
         self.check_access('read')
         resultado = self.env['brian.herramientas'].confirmar_de_agente(self.id)
