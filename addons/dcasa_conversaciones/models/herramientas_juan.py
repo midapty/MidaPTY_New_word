@@ -531,7 +531,7 @@ class BrianHerramientasJuan(models.AbstractModel):
             'precio': {'type': 'number', 'description': 'Opcional: el precio que dice el cliente («la de 79»), en '
                                                         'dólares, p. ej. 79 o 74.99. Salen los que cuestan eso, a un '
                                                         'dólar o menos (el precio de ahora o el normal); lo demás de '
-                                                        'la consulta («cama full») acota.'},
+                                                        'la consulta («[producto] [tamaño]») acota.'},
         },
         requeridos=['consulta'], nivel='lectura', categoria='catalogo', grupos=GRUPOS,
         ejemplos=['«¿tienen [producto] en [tamaño o color]?» → consulta=[producto] [tamaño o color]',

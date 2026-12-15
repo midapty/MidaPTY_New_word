@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.addons.dcasa_socios.models import reglas as R
+from odoo.addons.dcasa_socios.tests.common import ConReglasDePrueba, reglas_de_prueba
 from odoo.tests import BaseCase, tagged
 
 from ..models.herramientas_juan import MARCA_PIN_RETIRADO
@@ -15,7 +16,7 @@ PIN = '482915'
 
 
 @tagged('post_install', '-at_install')
-class TestJuanLoQuePuedeUsar(HerramientasCase):
+class TestJuanLoQuePuedeUsar(ConReglasDePrueba, HerramientasCase):
 
     def setUp(self):
         super().setUp()
@@ -116,7 +117,8 @@ class TestReglasDeMisionesParaClientes(BaseCase):
 
     def setUp(self):
         super().setUp()
-        self.reglas = R.cargar_reglas()
+        # puntos.json de fábrica está todo en PENDIENTE: las cifras son de PRUEBA, de nadie.
+        self.reglas = reglas_de_prueba()
 
     def test_explica_las_misiones_con_las_cifras_de_puntos_json(self):
         resultado = redactar(self.reglas)

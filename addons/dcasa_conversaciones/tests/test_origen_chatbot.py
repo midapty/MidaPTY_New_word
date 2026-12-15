@@ -135,7 +135,10 @@ class TestCotizacionesQueVencen(CotizarCase):
 
     def test_una_de_la_web_vencida_se_cancela_salvo_con_un_pago_en_curso(self):
         web = self.web()
-        proveedor = self.env['payment.provider'].search([('payment_method_ids', '!=', False)], limit=1)
+        proveedores = self.env['payment.provider'].search([('payment_method_ids', '!=', False)])
+        # El pago contra entrega (website_dcasa) solo se crea desde el pago de un pedido: no sirve para este montaje.
+        proveedor = proveedores.filtered(lambda p: not p.sudo().dcasa_contra_entrega)[:1] \
+            if 'dcasa_contra_entrega' in proveedores._fields else proveedores[:1]
         if not proveedor:
             self.skipTest('No hay un proveedor de pago para crear la transacción.')
         tx = self.env['payment.transaction'].create({

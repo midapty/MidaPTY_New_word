@@ -84,9 +84,11 @@ def enmascarar_celular(valor):
     return f'****{digitos[-4:]}' if len(digitos) >= 4 else '****'
 
 
-# Un enlace del sitio de Tommalo lleva números que NO son de nadie («…/shop/cama-full-beige-6220-989»): taparlos lo
-# rompía («cama-full-beige-[número]») y un agente que lo copiaba le mandaba al cliente un enlace roto (2026-12-10).
-_ENLACE_DEL_SITIO = re.compile(r'https?://(?:[\w-]+\.)*midapty\.(?:com|workers\.dev)(?:/[^\s<>"\']*)?', re.IGNORECASE)
+# Un enlace del sitio de MidaPTY (el dominio de la tienda; mientras no haya uno propio, «midapty.example») lleva
+# números que NO son de nadie («…/shop/cama-full-beige-6220-989»): taparlos lo rompía («cama-full-beige-[número]») y un
+# agente que lo copiaba le mandaba al cliente un enlace roto (2026-12-10).
+_ENLACE_DEL_SITIO = re.compile(
+    r'https?://(?:[\w-]+\.)*midapty\.(?:com|example|workers\.dev)(?:/[^\s<>"\']*)?', re.IGNORECASE)
 
 
 def _tapar_numeros(texto):
