@@ -34,7 +34,8 @@ Los frenos de ``responder_conversacion`` están en el servidor y son los de siem
 Queda dicho a quién se le atribuye: el autor es el usuario dueño de la llave, el mensaje queda marcado
 (``dcasa_brian_ia``), la conversación lleva una línea de aviso y todo está en ``brian.accion``.
 
-PUNTO DE EXTENSIÓN para el módulo del Seguimiento de ventas (sin copiar código): ``_brian_conv_permitida``. Se sobrescribe
+PUNTO DE EXTENSIÓN para el módulo del Seguimiento de ventas (sin copiar código): ``_brian_conv_permitida``. Se
+sobrescribe
 con ``_inherit = 'brian.herramientas'`` para que el perfil «agente de la Zona» solo toque su cola y solo el QR.
 """
 import re
@@ -186,7 +187,8 @@ class BrianHerramientasConversacionesAgentes(models.AbstractModel):
         agente) si no.
 
         De fábrica todo es ``True``: Gerencia y administración leen y contestan todas las conversaciones. El módulo de
-        el Seguimiento de ventas lo sobrescribe (``_inherit = 'brian.herramientas'``) para el perfil «agente de la Zona»::
+        el Seguimiento de ventas lo sobrescribe (``_inherit = 'brian.herramientas'``) para el perfil «agente de la
+        Zona»::
 
             def _brian_conv_permitida(self, usuario, conversacion, accion):
                 if usuario.has_group('dcasa_zona_ataque.group_za_agente'):

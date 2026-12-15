@@ -212,7 +212,8 @@ class TestMotivosParaNoSeguir(SeguimientoCase, SociosCommon):
 
 @tagged('post_install', '-at_install')
 class TestSeguimientosAutomaticosDeJuan(SeguimientoCase):
-    """«Seguimientos automáticos de Juan» (2026-12-11): el seguimiento lo hace el Seguimiento de ventas, no Juan. Apagado, Juan
+    """«Seguimientos automáticos de Juan» (2026-12-11): el seguimiento lo hace el Seguimiento de ventas, no Juan.
+    Apagado, Juan
     no pide ninguno MIENTRAS la Zona pueda atender; si no puede, Juan sigue como antes (nadie se queda sin seguimiento).
     Aquí la Zona se simula con el gancho ``_zona_atiende_los_seguimientos`` (su lógica real se prueba en
     ``dcasa_zona_ataque``)."""

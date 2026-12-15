@@ -241,11 +241,13 @@ class JuanAjustes(models.Model):
         'Seguimientos automáticos de Juan', default=True, tracking=True,
         help='Encendido (como hasta ahora): Juan pide el seguimiento n.º 1 (a las 5 horas) y el n.º 2 (a los 5 días) a '
              'quien mostró intención de compra y no volvió a escribir. Apagado (decisión de la dueña, 2026-12-11: el '
-             'seguimiento lo hace el Seguimiento de ventas, no Juan): Juan solo responde, no hace ninguno de los dos y no '
+             'seguimiento lo hace el Seguimiento de ventas, no Juan): Juan solo responde, no hace ninguno de los dos '
+             'y no '
              'gasta IA en eso. Aun apagado, Juan sigue siguiendo como antes MIENTRAS la Zona no pueda atender: con el '
              'botón rojo puesto, con el QR sin conexión o bloqueado por WhatsApp, con el WhatsApp de seguimiento '
              'apagado o si nadie trabaja la Zona; así nadie se queda sin seguimiento. No toca el seguimiento de los '
-             'clientes que ya están en la Zona (ese lo gobiernan los Ajustes del seguimiento) y a quien ya compró nunca se '
+             'clientes que ya están en la Zona (ese lo gobiernan los Ajustes del seguimiento) y a quien ya compró '
+             'nunca se '
              'le hace seguimiento. Al volver a encenderlo vale para las conversaciones nuevas o que reciban un mensaje '
              'nuevo.')
     seguimiento_maximo = fields.Integer(
@@ -293,9 +295,9 @@ class JuanAjustes(models.Model):
         help='Una por línea. El asistente no las usa jamás.')
     competidores = fields.Text(
         'Otras tiendas que no se nombran',
-        help=f'Una por línea, hasta {MAX_COMPETIDORES}. Nombres de otras tiendas que Juan y el Seguimiento de ventas nunca '
-             'nombran: si un mensaje las menciona, la guardia le quita esa parte. Viene vacío: pon solo las que tú '
-             'conoces. No hace falta poner mayúsculas ni tildes.')
+        help=f'Una por línea, hasta {MAX_COMPETIDORES}. Nombres de otras tiendas que Juan y el Seguimiento de ventas '
+             'nunca nombran: si un mensaje las menciona, la guardia le quita esa parte. Viene vacío: pon solo las que '
+             'tú conoces. No hace falta poner mayúsculas ni tildes.')
     dominios_permitidos = fields.Text(
         'Otras páginas que se pueden mandar',
         help=f'Una por línea, hasta {MAX_DOMINIOS_PERMITIDOS}, solo el nombre de la página (por ejemplo '
@@ -728,7 +730,8 @@ class JuanAjustes(models.Model):
 
     @api.private
     def _zona_atiende_los_seguimientos(self):
-        """¿El Seguimiento de ventas está en condiciones de dar seguimiento ahora? Sin el módulo de la Zona no hay nadie que lo
+        """¿El Seguimiento de ventas está en condiciones de dar seguimiento ahora? Sin el módulo de la Zona no hay
+        nadie que lo
         dé: ``False`` (Juan sigue). Lo sobreescribe ``dcasa_zona_ataque``."""
         self.ensure_one()
         return False

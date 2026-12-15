@@ -456,7 +456,8 @@ class DcasaJuanPanel(models.AbstractModel):
         casilla = {'dia': 'm.invoice_date', 'mes': "date_trunc('month', m.invoice_date)::date"}.get(por, 'NULL::date')
         self.env.cr.execute(f"""
             WITH f AS (
-                SELECT m.id, m.amount_untaxed_signed - CASE WHEN %(sin_envio)s THEN m.dcasa_envio_signed ELSE 0 END AS monto,
+                SELECT m.id,
+                       m.amount_untaxed_signed - CASE WHEN %(sin_envio)s THEN m.dcasa_envio_signed ELSE 0 END AS monto,
                        m.commercial_partner_id AS cliente,
                        {casilla} AS casilla,
                        COALESCE(m.dcasa_origen = 'chatbot', FALSE) AS de_juan,

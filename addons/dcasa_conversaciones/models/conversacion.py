@@ -619,7 +619,8 @@ class DcasaConversacion(models.Model):
 
     def _motivo_ajustes_sin_seguimiento(self, ajustes):
         """Lo que los Ajustes de Juan apagan: el canal, el seguimiento entero (máximo 0) o los seguimientos automáticos
-        de Juan (los hace el Seguimiento de ventas, salvo que la Zona no pueda atender: ver ``_seguimiento_juan_efectivo``)."""
+        de Juan (los hace el Seguimiento de ventas, salvo que la Zona no pueda atender: ver
+        ``_seguimiento_juan_efectivo``)."""
         self.ensure_one()
         if not ajustes.canal_activo(self.canal):
             return 'el asistente está apagado'

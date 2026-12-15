@@ -4,7 +4,8 @@ para el gráfico de barras y la tabla de «Resumen» (pedido de la dueña, 2026-
 No se inventa ni se cambia ninguna cuenta: cada casillero usa la definición que ya tiene el Resumen.
 
 * **Mensajes**: recibidos (los que escribió el cliente) y enviados (el asistente y las personas), de verdad (no las
-  notas ni los avisos del sistema). Los del Seguimiento de ventas que se esconden al equipo de ventas tampoco cuentan aquí.
+  notas ni los avisos del sistema). Los del Seguimiento de ventas que se esconden al equipo de ventas tampoco cuentan
+  aquí.
 * **Clientes únicos**: los que escribieron ese día. Quien escribe dos días sale en los dos, así que el total del
   periodo NO es la suma de los días: es el del Resumen (cada cliente una sola vez).
 * **Resueltas sin una persona**: las conversaciones donde ese día escribió el cliente, contestó el asistente y ninguna
@@ -41,7 +42,8 @@ METRICAS = (
      'Facturas pagadas de clientes que hablaron con el asistente (o de una cotización que armó él), sin ITBMS, el día '
      'de la factura.'),
     ('facturado_zona', 'Facturado por la Zona', 'dinero',
-     'Lo cobrado de lo que el Seguimiento de ventas atribuye, sin ITBMS y con las devoluciones restadas, el día en que se '
+     'Lo cobrado de lo que el Seguimiento de ventas atribuye, sin ITBMS y con las devoluciones restadas, el día en '
+     'que se '
      'terminó de pagar. Una venta puede ser a la vez del asistente y de la Zona.'),
     ('facturado_total', 'Total facturado', 'dinero',
      'Todas las facturas pagadas, sin ITBMS, el día de la factura (hable o no el asistente con el cliente).'),
@@ -186,7 +188,8 @@ class DcasaJuanPanelSerie(models.AbstractModel):
 
     @api.model
     def _facturado_de_la_zona(self, desde, hasta, por_mes):
-        """``{día o primer día del mes: monto}`` de lo que el Seguimiento de ventas atribuye en esos días, o ``None`` si la
+        """``{día o primer día del mes: monto}`` de lo que el Seguimiento de ventas atribuye en esos días, o ``None``
+        si la
         Zona no está instalada o quien pregunta no es de Gerencia (los resultados de la Zona no se abren a más gente).
         El Seguimiento de ventas lo define (``dcasa_zona_ataque``)."""
         return None

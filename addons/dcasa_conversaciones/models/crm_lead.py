@@ -156,7 +156,8 @@ class CrmLead(models.Model):
         return True
 
     def _dcasa_nombre_de_la_cotizacion(self, orden):
-        """PUNTO DE EXTENSIÓN. Cómo se nombra la cotización en la nota automática (por omisión, su número). El Seguimiento
+        """PUNTO DE EXTENSIÓN. Cómo se nombra la cotización en la nota automática (por omisión, su número). El
+        Seguimiento
         de ventas no le dice a la vendedora dueña de la oportunidad el número de la cotización."""
         return orden.name if orden else self.env._('la cotización')
 
