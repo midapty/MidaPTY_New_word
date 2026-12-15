@@ -64,7 +64,7 @@ class TestPuntaAPunta(AccionesComun, TransactionCase):
 
     # -- un escenario ---------------------------------------------------------------------------------------------
 
-    def escenario(self, n, envio, pago, post):
+    def escenario(self, n, envio, pago, post):  # noqa: PLR0912, PLR0915  # escenario largo de prueba, no se refactoriza
         cod = pago.startswith('cod')
         monto_envio = ENVIOS[envio]
         carrier = self.retiro if envio == 'retiro' else self.domicilio
@@ -88,19 +88,29 @@ class TestPuntaAPunta(AccionesComun, TransactionCase):
         Mov = self.env['dcasa.efectivo.movimiento'].with_user(self.caja)
         entrega = self.salida(orden)
         if pago == 'completo':
-            self.pagar(factura); esp['caja'] = total
+            self.pagar(factura)
+            esp['caja'] = total
         elif pago == 'abono':
-            self.pagar(factura, 120.0); self.pagar(factura, total - 120.0); esp['caja'] = total
+            self.pagar(factura, 120.0)
+            self.pagar(factura, total - 120.0)
+            esp['caja'] = total
         elif pago == 'a_medias':
-            self.pagar(factura, 60.0); esp['caja'] = 60.0
+            self.pagar(factura, 60.0)
+            esp['caja'] = 60.0
         elif pago == 'cod_efectivo':
-            Mov._registrar(entrega, 'cobrado', total); Mov._registrar(entrega, 'entregado', total)
-            self.pagar(factura); esp['caja'] = total
+            Mov._registrar(entrega, 'cobrado', total)
+            Mov._registrar(entrega, 'entregado', total)
+            self.pagar(factura)
+            esp['caja'] = total
         elif pago == 'cod_parcial':
-            Mov._registrar(entrega, 'cobrado', 100.0); Mov._registrar(entrega, 'entregado', 60.0)
-            self.pagar(factura, 60.0); esp['caja'] = 60.0; esp['rendir'] = 40.0
+            Mov._registrar(entrega, 'cobrado', 100.0)
+            Mov._registrar(entrega, 'entregado', 60.0)
+            self.pagar(factura, 60.0)
+            esp['caja'] = 60.0
+            esp['rendir'] = 40.0
         elif pago == 'cod_sin_rendir':
-            Mov._registrar(entrega, 'cobrado', total); esp['rendir'] = total
+            Mov._registrar(entrega, 'cobrado', total)
+            esp['rendir'] = total
         if post in ('dev_parcial', 'dev_total'):
             cant = {self.producto: 1.0} if post == 'dev_parcial' else None
             asistente = self.reembolsar(orden, cantidades=cant)

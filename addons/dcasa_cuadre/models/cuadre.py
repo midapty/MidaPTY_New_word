@@ -1,7 +1,7 @@
 """El cuadre contable: cada cifra importante se mide por DOS caminos independientes y se comparan.
 
-Solo lee (``_cuadre`` nunca escribe). Cada línea: ``codigo``, ``nombre``, ``a_txt``/``a``, ``b_txt``/``b``, ``dif`` (a - b),
-``ok`` y ``detalle``. Lo que depende de la contadora no se decide aquí: se muestra como pendiente.
+Solo lee (``_cuadre`` nunca escribe). Cada línea: ``codigo``, ``nombre``, ``a_txt``/``a``, ``b_txt``/``b``, ``dif`` (a -
+b), ``ok`` y ``detalle``. Lo que depende de la contadora no se decide aquí: se muestra como pendiente.
 """
 
 from odoo import api, fields, models
@@ -25,7 +25,8 @@ class DcasaCuadre(models.AbstractModel):
     @api.model
     def _cuadre(self, desde, hasta, company=None):
         company = company or self.env.company
-        self = self.sudo().with_company(company).with_context(allowed_company_ids=[company.id])
+        self = self.sudo().with_company(company).with_context(  # noqa: PLW0642  # se usa el mismo entorno en todo el método
+            allowed_company_ids=[company.id])
         cr = self.env.cr
         self.env.flush_all()
         lineas = []
@@ -84,7 +85,8 @@ class DcasaCuadre(models.AbstractModel):
         self.env.cr.execute("""SELECT COALESCE(SUM(-l.balance),0) FROM account_move_line l
               JOIN account_account a ON a.id = l.account_id JOIN account_move m ON m.id = l.move_id
              WHERE l.company_id=%s AND l.parent_state='posted' AND l.date>=%s AND l.date<=%s
-               AND l.tax_line_id IS NULL AND a.account_type IN ('income','income_other') AND m.move_type IN ('out_invoice','out_refund')""",
+               AND l.tax_line_id IS NULL AND a.account_type IN ('income','income_other') AND m.move_type IN
+               ('out_invoice','out_refund')""",
                             (company.id, desde, hasta))
         contabilidad = float(self.env.cr.fetchone()[0]) - (envio_en_ingresos if sin_envio else 0.0)
         return [
@@ -137,7 +139,7 @@ class DcasaCuadre(models.AbstractModel):
         liquidez = 0.0
         for p in pagos:
             for ln in p.move_id.line_ids:
-                if ln.account_id.account_type != 'asset_receivable' and ln.account_id.account_type != 'liability_payable':
+                if ln.account_id.account_type not in ('asset_receivable', 'liability_payable'):
                     liquidez += ln.balance
         return [self._linea('caja', 'La caja y el banco = los pagos registrados', 'Apuntes de caja/banco', liquidez,
                             'Pagos', total_pagos)]
@@ -164,7 +166,8 @@ class DcasaCuadre(models.AbstractModel):
             ent = entrega.dcasa_efectivo_entregado
             if ent <= 0:
                 continue
-            facturas = entrega.sale_id.invoice_ids.filtered(lambda f: f.state == 'posted' and f.move_type == 'out_invoice')
+            facturas = entrega.sale_id.invoice_ids.filtered(
+                lambda f: f.state == 'posted' and f.move_type == 'out_invoice')
             pagado = sum(f.amount_total - f.amount_residual for f in facturas)
             if pagado + TOL < ent:
                 faltante += ent - pagado
@@ -179,7 +182,8 @@ class DcasaCuadre(models.AbstractModel):
     @api.model
     def _cuadre_clientes(self, hasta, company):
         cr = self.env.cr
-        cr.execute("""SELECT COALESCE(SUM(l.balance),0) FROM account_move_line l JOIN account_account a ON a.id=l.account_id
+        cr.execute("""SELECT COALESCE(SUM(l.balance),0) FROM account_move_line l JOIN account_account a ON
+        a.id=l.account_id
                        WHERE l.company_id=%s AND l.parent_state='posted' AND l.date<=%s
                          AND a.account_type='asset_receivable'""", (company.id, hasta))
         contable = float(cr.fetchone()[0])

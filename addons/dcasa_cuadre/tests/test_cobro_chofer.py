@@ -78,7 +78,8 @@ class TestCobroDelChofer(AccionesComun, TransactionCase):
         asistente = self.reembolsar(orden, motivo='Se devolvió completo')
         with self.assertRaises(UserError):
             asistente.action_confirmar()                       # con efectivo del chofer anotado no se reembolsa
-        self.env['dcasa.efectivo.movimiento'].with_user(self.caja).browse(cobro.id).action_corregir('El cliente lo devolvió')
+        self.env['dcasa.efectivo.movimiento'].with_user(self.caja).browse(cobro.id).action_corregir('El cliente lo '
+                                                                                                    'devolvió')
         self.assertEqual(self.libro(orden), (0.0, 0.0), 'el chofer ya no tiene nada por rendir')
         self.reembolsar(orden, motivo='Se devolvió completo').action_confirmar()
         nota = self.notas(orden)
