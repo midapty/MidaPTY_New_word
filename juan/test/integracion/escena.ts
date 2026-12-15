@@ -13,12 +13,16 @@ export class Escena {
   /** Una vendedora de verdad (usuario interno del equipo de ventas): la que usa la pantalla de conversaciones. */
   ventas!: OdooRpc;
   ajustesId!: number;
+  /** Lo que Odoo publica de fábrica en esta base: el nombre del negocio y el primer mensaje (no se fijan a mano en la prueba). */
+  negocio!: { nombre: string; bienvenida: string };
 
   async iniciar(): Promise<void> {
     this.w = await levantarWorker();
     this.admin = await new OdooRpc("admin", CLAVE_ADMIN).autenticar();
     this.ventas = await new OdooRpc("vendedora_integra", CLAVE_VENDEDORA).autenticar();
     [{ id: this.ajustesId }] = await this.admin.buscar("dcasa.juan.ajustes", [], ["id"]);
+    const [ajustes] = await this.admin.leer("dcasa.juan.ajustes", [this.ajustesId], ["nombre_publico", "mensaje_bienvenida"]);
+    this.negocio = { nombre: ajustes.nombre_publico, bienvenida: ajustes.mensaje_bienvenida };
     // La prueba corre a cualquier hora: el horario laboral abarca todo el día, todos los días (salvo que un caso diga otra cosa).
     await this.ajustes({
       horario_inicio: 0.0,

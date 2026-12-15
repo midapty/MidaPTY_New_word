@@ -23,7 +23,9 @@ export function seccionContrato(e: Escena) {
       });
       const cfg = normalizarConfig(await cliente().config());
 
-      expect(cfg.nombre_publico).toBe("Tommalo Panamá");
+      // El nombre y el saludo son los que Odoo tiene en esta base (de fábrica o del arranque con NEGOCIO_NOMBRE): el Worker los lee tal cual.
+      expect(e.negocio.nombre).not.toBe("");
+      expect(cfg.nombre_publico).toBe(e.negocio.nombre);
       expect(cfg.bot_activo_global).toBe(true);
       expect(cfg.canales_activos).toMatchObject({ whatsapp_qr: true, telegram: true, whatsapp_cloud: false, messenger: false, instagram: false });
       expect(cfg.proveedor_ia).toBe("anthropic");
@@ -34,7 +36,8 @@ export function seccionContrato(e: Escena) {
       expect(cfg.presupuesto_ia_mensual_usd).toBe(30);
       expect(cfg.pausa_por_defecto_minutos).toBe(120);
       expect(cfg.palabras_prohibidas).toEqual(["remate", "corre", "¡¡", "!!"]);
-      expect(cfg.mensaje_bienvenida).toBe("Buenas, un gusto atenderte. Somos Tommalo Panamá 🙌🏻");
+      expect(e.negocio.bienvenida).toContain(e.negocio.nombre);
+      expect(cfg.mensaje_bienvenida).toBe(e.negocio.bienvenida);
       expect(typeof cfg.texto_privacidad_corto).toBe("string"); // vacío por defecto: el primer mensaje es corto
       // Lecciones: una por línea en Odoo, lista en el Worker.
       expect(cfg.lecciones).toEqual(["Si preguntan por Yappy, di que una vendedora lo confirma.", "Saluda por el nombre."]);
