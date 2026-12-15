@@ -179,8 +179,9 @@ class TestOrigenPorContextoYMarcas(Liquida):
         modelo = self.env['sale.order'].with_user(self.u_gerencia).with_context(default_dcasa_nacio_en_web=True)
         with Form(modelo) as f:
             f.partner_id = self.cliente
-            with f.order_line.new() as ln:
-                ln.product_id = self.articulo
+            # Sin líneas a propósito: con todos los módulos instalados, el aviso de «Cambios» del pedido (un One2many
+            # al mismo pedido, dcasa_sencillez) hace que el Form de Odoo recorra el pedido dos veces más y vuelva
+            # many2many su campo de líneas. Lo que se prueba es el origen del encabezado, no las líneas.
         self.assertFalse(f.record.dcasa_nacio_en_web)
         self.assertFalse(f.record.dcasa_venta_online)
 
