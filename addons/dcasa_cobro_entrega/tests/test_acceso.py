@@ -5,10 +5,10 @@ from datetime import timedelta
 from freezegun import freeze_time
 
 from odoo import fields
+from odoo.addons.website_dcasa.models.contra_entrega import monto_como_en_la_tienda
 from odoo.tests import HttpCase, tagged
 
-from .common import TOTAL, HttpCobro, Pasarelas
-from odoo.addons.website_dcasa.models.contra_entrega import monto_como_en_la_tienda
+from .common import HttpCobro, Pasarelas
 
 
 @tagged('post_install', '-at_install')

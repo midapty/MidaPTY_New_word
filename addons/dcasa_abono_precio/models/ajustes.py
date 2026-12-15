@@ -10,8 +10,6 @@ nada) dentro de Ajustes › Sitio web.
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-from . import calculo
-
 PARAMETRO_DIAS_DE_DESPACHO = 'dcasa_abono_precio.dias_de_despacho'
 MAXIMO_DIAS_DE_DESPACHO = 60
 

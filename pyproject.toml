@@ -34,3 +34,5 @@ section-order = ["future", "standard-library", "third-party", "first-party", "lo
 "addons/dcasa_zona_ataque/tests/test_comprobante_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
 "addons/dcasa_zona_ataque/tests/test_puesta_en_marcha_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
 "addons/dcasa_zona_ataque/tests/test_primeros_hoy_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
+# Se corren con `odoo shell`, que inyecta `env`; son medidores de un solo uso, no código de la tienda.
+"scripts/rendimiento/*.py" = ["F821", "E701", "E702", "E741", "E402", "E501", "B007", "PLR0912", "PLR0915", "UP031", "I001"]

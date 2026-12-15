@@ -1,11 +1,11 @@
 """Pago contra entrega con la ubicación de entrega (website_dcasa/models/contra_entrega.py): solo se ofrece con la
 ubicación que el checkout exige, y la página del chofer y la nota con su QR dicen cuánto cobrar."""
+from odoo.addons.website_dcasa.models.contra_entrega import monto_como_en_la_tienda
 from odoo.addons.website_dcasa.tests import test_contra_entrega as base
 from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, TransactionCase, tagged
 
 from .common import CERCA
-from odoo.addons.website_dcasa.models.contra_entrega import monto_como_en_la_tienda
 
 
 @tagged('post_install', '-at_install')

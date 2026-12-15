@@ -5,8 +5,8 @@ from unittest.mock import patch
 from odoo import Command
 from odoo.tests import HttpCase, TransactionCase, tagged
 
-from .common import ConReglasDePrueba
 from ..models import reglas as R
+from .common import ConReglasDePrueba
 
 
 @tagged('post_install', '-at_install')

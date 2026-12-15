@@ -3,7 +3,6 @@
 Solo lee (``_cuadre`` nunca escribe). Cada línea: ``codigo``, ``nombre``, ``a_txt``/``a``, ``b_txt``/``b``, ``dif`` (a - b),
 ``ok`` y ``detalle``. Lo que depende de la contadora no se decide aquí: se muestra como pendiente.
 """
-from collections import defaultdict
 
 from odoo import api, fields, models
 from odoo.addons.dcasa_invoice.models.lineas import productos_de_flete

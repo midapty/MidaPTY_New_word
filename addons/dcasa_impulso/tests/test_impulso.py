@@ -5,9 +5,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from odoo import fields
-from odoo.exceptions import ValidationError
 from odoo.addons.dcasa_impulso.models.website import _MEMO
 from odoo.addons.website_sale.tests.common import MockRequest
+from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, TransactionCase, tagged
 
 TODO = ['anuncios', 'portada', 'banners', 'chips', 'relampago', 'mas_vendidos', 'nuevos', 'combos', 'volumen',

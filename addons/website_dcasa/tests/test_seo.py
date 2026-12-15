@@ -16,8 +16,8 @@ from odoo import Command
 from odoo.addons.website_dcasa.models.buscador import robots_de
 from odoo.addons.website_dcasa.models.seo import (
     RE_ARCHIVO_SEARCH_CONSOLE,
-    seo_paginas,
     normalizar_search_console,
+    seo_paginas,
     texto_plano,
 )
 from odoo.exceptions import AccessError, ValidationError

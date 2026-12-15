@@ -4,10 +4,10 @@ from datetime import timedelta
 from odoo import fields
 from odoo.addons.dcasa_pago_tilopay.models import tilopay_api as api_tilopay
 from odoo.addons.dcasa_pago_yappy.tests import common as yappy_comun
+from odoo.addons.website_dcasa.models.contra_entrega import monto_como_en_la_tienda
 from odoo.tests import HttpCase, tagged
 
 from .common import TOTAL, HttpCobro, Pasarelas
-from odoo.addons.website_dcasa.models.contra_entrega import monto_como_en_la_tienda
 
 
 @tagged('post_install', '-at_install')

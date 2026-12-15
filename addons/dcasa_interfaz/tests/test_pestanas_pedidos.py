@@ -33,7 +33,8 @@ class TestPestanasPedidos(TransactionCase):
         self.assertEqual([n for n in self._filtros('account.move') if 'camino' in n], [])
 
     def test_dominios_se_pueden_buscar(self):
-        from odoo.tools.safe_eval import datetime as safe_datetime, safe_eval
+        from odoo.tools.safe_eval import datetime as safe_datetime
+        from odoo.tools.safe_eval import safe_eval
         for modelo in ('sale.order', 'account.move'):
             for nombre, dominio in self._dominios(modelo).items():
                 dom = safe_eval(dominio or '[]', {'context_today': lambda: __import__('datetime').date.today(),
@@ -48,7 +49,8 @@ class TestPestanasPedidos(TransactionCase):
             'order_line': [(0, 0, {'product_id': producto.id, 'product_uom_qty': 1})],
         })
         doms = self._dominios('sale.order')
-        from odoo.tools.safe_eval import datetime as safe_datetime, safe_eval
+        from odoo.tools.safe_eval import datetime as safe_datetime
+        from odoo.tools.safe_eval import safe_eval
         ctx = {'datetime': safe_datetime, 'context_today': lambda: __import__('datetime').date.today()}
 
         def en(nombre):

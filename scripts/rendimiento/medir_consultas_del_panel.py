@@ -1,6 +1,9 @@
 # Uso: odoo-bin shell -d COPIA_CON_PEDIDOS < este_archivo.py   (lee, no escribe): cuenta las consultas SQL de Inicio y de la lista de Pedidos
-import time, re, json
+import re
+import time
+
 from lxml import etree
+
 cr=env.cr
 log=[]
 orig=cr.execute
@@ -32,11 +35,12 @@ for n in campos:
     f=SO._fields.get(n)
     if not f: continue
     spec[n]={'fields':{'display_name':{}}} if f.relational else {}
-sess=SO.with_context(**{k:v for k,v in ctx.items() if k.startswith('default_')==False}) 
+sess=SO.with_context(**{k:v for k,v in ctx.items() if k.startswith('default_')==False})
 print('pedidos',SO.search_count([]))
 medir('lista Pedidos: primeras 80 (web_search_read)',lambda: sess.web_search_read(dom,spec,limit=80,order='date_order desc, id desc'))
 l=medir('lista Pedidos 80 filas (otra vez)',lambda: sess.web_search_read(dom,spec,limit=80,order='date_order desc, id desc'),rep=1)
 import collections
+
 forma=collections.Counter(); tiempo=collections.Counter()
 for d,q,p in l:
     k=re.sub(r'\s+',' ',re.sub(r'(IN|=) \(?%s\)?|\d+','?',q))[:150]; forma[k]+=1; tiempo[k]+=d

@@ -12,12 +12,11 @@ from freezegun import freeze_time
 
 from odoo import Command, fields
 from odoo.addons.dcasa_socios.tests.common import parche_de_reglas_de_prueba
-from odoo.addons.website_dcasa.models.contra_entrega import PARAMETRO_DIAS, PARAMETRO_TOPE
+from odoo.addons.website_dcasa.models.contra_entrega import PARAMETRO_DIAS, PARAMETRO_TOPE, monto_como_en_la_tienda
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 from odoo.tests.common import JsonRpcException
 from odoo.tools.misc import mute_logger
-from odoo.addons.website_dcasa.models.contra_entrega import monto_como_en_la_tienda
 
 DOMICILIO = 'Entrega a domicilio: te cotizamos por WhatsApp'
 RETIRO = 'Retiro en tienda'

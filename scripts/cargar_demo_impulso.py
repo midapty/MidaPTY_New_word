@@ -13,9 +13,10 @@ import os
 import random
 from datetime import timedelta
 
+from PIL import Image, ImageDraw
+
 from odoo import fields
 from odoo.addons.dcasa_catalogo.catalogo import cargar_catalogo
-from PIL import Image, ImageDraw
 
 if os.environ.get('DCASA_ENTORNO') == 'produccion':
     raise SystemExit('✖ Datos de prueba: no se cargan en producción.')

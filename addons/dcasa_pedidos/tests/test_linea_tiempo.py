@@ -14,7 +14,7 @@ from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import file_path
 from odoo.tools.safe_eval import safe_eval
 
-from .test_estado_pedidos import Comun, TOTAL
+from .test_estado_pedidos import Comun
 
 CLAVES = {'cuando', 'dia', 'hora', 'doc', 'doc_nombre', 'tono', 'icono', 'titulo', 'detalle', 'quien', 'monto', 'ref',
           'abrir'}

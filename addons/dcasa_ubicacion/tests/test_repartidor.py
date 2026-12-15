@@ -2,9 +2,9 @@
 from datetime import timedelta
 
 from odoo import fields
+from odoo.addons.website_dcasa.models.contra_entrega import monto_como_en_la_tienda
 from odoo.addons.website_dcasa.tests import test_contra_entrega as base
 from odoo.tests import HttpCase, tagged
-from odoo.addons.website_dcasa.models.contra_entrega import monto_como_en_la_tienda
 
 
 @tagged('post_install', '-at_install')

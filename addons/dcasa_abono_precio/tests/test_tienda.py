@@ -1,9 +1,9 @@
 """La ruta de pago de la tienda con un visitante que manda la petición a mano (el navegador no es de confianza)."""
+from odoo import Command
 from odoo.addons.dcasa_pago_tilopay.tests.common import SimuladorTilopay
 from odoo.addons.dcasa_pago_tilopay.tests.common import entorno as entorno_tilopay
 from odoo.addons.dcasa_pago_yappy.tests.common import YappyFalso
 from odoo.addons.dcasa_pago_yappy.tests.common import entorno as entorno_yappy
-from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, tagged
 from odoo.tests.common import JsonRpcException

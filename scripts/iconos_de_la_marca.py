@@ -25,7 +25,7 @@ import io
 import math
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageDraw
 
 RAIZ = Path(__file__).resolve().parent.parent
 MONOGRAMA_SVG = RAIZ / 'addons/dcasa_base/static/img/monograma.svg'

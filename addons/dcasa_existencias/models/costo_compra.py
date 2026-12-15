@@ -67,11 +67,10 @@ class StockMove(models.Model):
                 if costo_antes > 0:
                     continue
                 nuevo = precio
+            elif cantidad_antes > 0 and costo_antes > 0:
+                nuevo = (cantidad_antes * costo_antes + cantidad * precio) / (cantidad_antes + cantidad)
             else:
-                if cantidad_antes > 0 and costo_antes > 0:
-                    nuevo = (cantidad_antes * costo_antes + cantidad * precio) / (cantidad_antes + cantidad)
-                else:
-                    nuevo = precio
+                nuevo = precio
             precision = self.env['decimal.precision'].precision_get('Product Price')
             if float_compare(nuevo, producto_e.standard_price, precision_digits=precision) == 0:
                 continue

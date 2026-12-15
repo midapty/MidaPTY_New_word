@@ -7,11 +7,11 @@
 * Existencias: solo la etiqueta de ``dcasa_base.disponibilidad`` (nunca la cifra).
 * Estrellas: solo opiniones publicadas (``dcasa.resena``).
 """
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytz
 
-from odoo import api, fields, models
+from odoo import fields, models
 from odoo.addons.dcasa_base.disponibilidad import POCAS, etiqueta_existencias
 from odoo.addons.website_dcasa.models.black_weekend import _MESES
 from odoo.addons.website_dcasa.models.campana import limites_utc

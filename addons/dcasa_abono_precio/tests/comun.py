@@ -1,5 +1,4 @@
 """Base común de las pruebas con base de datos. TODAS las cifras son DATOS DE PRUEBA (la tabla real nace vacía)."""
-from odoo import Command
 from odoo.addons.website_dcasa.tests.test_contra_entrega import ContraEntregaComun
 
 TABLA = [(25.0, 50.0, 10.0), (50.0, 150.0, 20.0), (150.0, 300.0, 45.0)]     # DATOS DE PRUEBA

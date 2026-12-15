@@ -4,9 +4,9 @@ from odoo import Command
 from odoo.addons.dcasa_pago_tilopay.models import tilopay_api as tapi
 from odoo.addons.dcasa_pago_tilopay.tests.common import SimuladorTilopay
 from odoo.addons.dcasa_pago_tilopay.tests.common import entorno as entorno_tilopay
+from odoo.addons.dcasa_pago_yappy.models import yappy_api
 from odoo.addons.dcasa_pago_yappy.tests.common import CELULAR, YappyFalso, aviso_de
 from odoo.addons.dcasa_pago_yappy.tests.common import entorno as entorno_yappy
-from odoo.addons.dcasa_pago_yappy.models import yappy_api
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import mute_logger
