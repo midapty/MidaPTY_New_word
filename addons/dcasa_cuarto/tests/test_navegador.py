@@ -161,6 +161,8 @@ class TestCuartoEnElNavegador(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # Sin número de WhatsApp el enlace cae a /contactus: la prueba pone uno (de prueba) para ejercer el enlace real.
+        cls.env.ref('website.default_website').sudo().dcasa_whatsapp_number = '+507 6000-0003'
         categoria = categoria_recamaras(cls.env)
         Producto = cls.env['product.template'].sudo()
         valores = {'list_price': 100.0, 'sale_ok': True, 'is_published': True,

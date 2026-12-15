@@ -34,6 +34,12 @@ def _resultado_bueno():
     return _b64(imagen)
 
 
+def _pagina(html):
+    """Solo lo que es de la página del cuarto: el pie del sitio (con su «Escríbenos por WhatsApp» cuando el negocio
+    tiene número) tiene sus propios botones y no cuenta."""
+    return html.split('o_dcasa_cuarto_pagina', 1)[1].split('<footer', 1)[0]
+
+
 @tagged('post_install', '-at_install')
 class TestPaginasDelCuarto(HttpCase):
 
@@ -42,6 +48,8 @@ class TestPaginasDelCuarto(HttpCase):
         super().setUpClass()
         cls.Param = cls.env['ir.config_parameter'].sudo()
         cls.website = cls.env.ref('website.default_website')
+        # Sin número de WhatsApp el enlace cae a /contactus: la prueba pone uno (de prueba) para ejercer el enlace real.
+        cls.website.sudo().dcasa_whatsapp_number = '+507 6000-0003'
         categoria = categoria_recamaras(cls.env)
         producto = Image.new('RGB', (400, 400), (255, 255, 255))
         ImageDraw.Draw(producto).rectangle([60, 140, 340, 300], fill=CAMA)
@@ -235,7 +243,7 @@ class TestPaginasDelCuarto(HttpCase):
         html = self.url_open(f'/previsualiza-tu-cuarto/resultado/{clave}').text
         self.assertLess(html.index(f'/imagen/{clave}/despues'), html.index(f'/imagen/{clave}/antes'))
         self.assertLess(html.index('Imagen ilustrativa generada con IA'), html.index(f'/imagen/{clave}/antes'))
-        llenos = re.findall(r'class="btn btn-primary[^"]*"[^>]*>\s*(?:<i[^>]*>\s*)?(?:</i>)?\s*([^<]+)', html)
+        llenos = re.findall(r'class="btn btn-primary[^"]*"[^>]*>\s*(?:<i[^>]*>\s*)?(?:</i>)?\s*([^<]+)', _pagina(html))
         self.assertEqual([t.strip() for t in llenos], ['Agregar al carrito'])
         self.assertIn(f'/previsualiza-tu-cuarto?desde={clave}', html)
         # WhatsApp sigue ahí, pero de contorno y después del botón principal; ya no hay «Comprar ahora».
@@ -271,7 +279,7 @@ class TestPaginasDelCuarto(HttpCase):
         self.assertEqual((uso.clics_comprar, uso.clics_whatsapp), (1, 0))
         # Al volver a la imagen: el botón lleno pasa a «Ir a pagar» (al carrito) y se avisa que ya está agregada.
         html = self.url_open(f'/previsualiza-tu-cuarto/resultado/{clave}').text
-        llenos = re.findall(r'class="btn btn-primary[^"]*"[^>]*>\s*(?:<i[^>]*>\s*)?(?:</i>)?\s*([^<]+)', html)
+        llenos = re.findall(r'class="btn btn-primary[^"]*"[^>]*>\s*(?:<i[^>]*>\s*)?(?:</i>)?\s*([^<]+)', _pagina(html))
         self.assertEqual([t.strip() for t in llenos], ['Ir a pagar'])
         self.assertIn('href="/shop/cart"', html)
         self.assertIn('Listo: esta cama ya está en tu carrito.', html)
@@ -461,8 +469,9 @@ class TestPaginasDelCuarto(HttpCase):
     def test_la_pagina_usa_los_botones_del_sitio_y_la_lista_es_un_grupo(self):
         self._modo('publico')
         html = self.url_open('/previsualiza-tu-cuarto').text
-        self.assertIn('Nuevo en D\'CASA', html.replace('&#39;', "'"))
-        self.assertNotIn('Catálogo D\'CASA', html.replace('&#39;', "'"))
+        marca = self.website.name
+        self.assertIn(f'Nuevo en {marca}', html.replace('&#39;', "'"))
+        self.assertNotIn(f'Catálogo {marca}', html.replace('&#39;', "'"))
         self.assertIn('role="radiogroup"', html)
         self.assertRegex(html, r'class="btn btn-outline-primary o_dcasa_cuarto_subir o_dcasa_cuarto_camara"')
         self.assertIn('class="btn btn-outline-primary o_dcasa_cuarto_cambiar"', html)
