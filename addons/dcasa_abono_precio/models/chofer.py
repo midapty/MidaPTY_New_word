@@ -1,6 +1,7 @@
 """El chofer y el pedido con abono: UN solo gancho.
 
-``dcasa.chofer.entrega._pedido_liberado_por_pago`` (dcasa_choferes) dice hoy «solo pagado completo». Aquí se le suma un caso:
+``dcasa.chofer.entrega._pedido_liberado_por_pago`` (dcasa_choferes) dice hoy «solo pagado completo». Aquí se le suma un
+caso:
 abono recibido + saldo contra entrega + una persona ya confirmó el pedido con el cliente
 (``sale.order._dcasa_abono_libera_al_chofer``). Nada más cambia en el módulo de choferes.
 """

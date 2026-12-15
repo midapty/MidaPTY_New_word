@@ -3,7 +3,8 @@
 La tienda en línea ya bloquea lo agotado. En el panel (cotización o pedido de venta) hoy se permite, pero solo quedaba
 un ícono rojo. Ahora la cotización dice en palabras qué producto pide más de lo que hay. Qué pasa al confirmar lo decide
 la dueña (Ajustes de bodega y mermas › «Vender en el panel sin existencias»): permitirlo y avisar (de fábrica) o no
-permitirlo. Los pedidos de la tienda en línea no se bloquean aquí (ya pasaron por el carrito y a veces ya están pagados).
+permitirlo. Los pedidos de la tienda en línea no se bloquean aquí (ya pasaron por el carrito y a veces ya están
+pagados).
 """
 from odoo import api, fields, models
 from odoo.exceptions import UserError

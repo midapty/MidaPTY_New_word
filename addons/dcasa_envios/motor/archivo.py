@@ -1,4 +1,5 @@
-"""Leer el archivo de envíos de Gerencia (el mismo el .html de la calculadora de envíos o un JSON con su forma), sin Odoo.
+"""Leer el archivo de envíos de Gerencia (el mismo el .html de la calculadora de envíos o un JSON con su forma), sin
+Odoo.
 
 El HTML guarda sus datos en tres bloques ``<script type="application/json">``:
 
@@ -42,7 +43,8 @@ def leer_archivo(datos):
     try:
         texto = datos.decode('utf-8-sig')
     except UnicodeDecodeError as error:
-        raise ArchivoInvalido('El archivo no es un texto en UTF-8: sube el .html de la calculadora de envíos o su JSON.') from error
+        raise ArchivoInvalido('El archivo no es un texto en UTF-8: sube el .html de la calculadora de envíos o su '
+                              'JSON.') from error
     inicio = texto.lstrip()[:1]
     if inicio in '{[' and inicio:
         try:

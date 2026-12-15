@@ -56,7 +56,8 @@ class ProductTemplate(models.Model):
              'poder ordenar y filtrar la lista. Es el mismo número que «A la mano»; 0 si no controla inventario.')
 
     # Lista de Productos «Por variante» (aprobado por la dueña): el Stock de la fila suma todas las medidas y colores,
-    # y 10 unidades pueden ser 9 de una medida y 1 de otra. Con el interruptor «Existencias: Por variante» encendido (dcasa_interfaz,
+    # y 10 unidades pueden ser 9 de una medida y 1 de otra. Con el interruptor «Existencias: Por variante» encendido
+    # (dcasa_interfaz,
     # js/variantes_en_lista.js), la fila se abre en una subfila por variante con lo suyo. La pantalla lee este campo
     # solo con el interruptor encendido y para toda la página a la vez: unas pocas consultas, no una por producto.
     # Solo el personal lo lee (``groups``): al cliente nunca se le dice el número de existencias.
@@ -67,7 +68,8 @@ class ProductTemplate(models.Model):
              'nombre de la variante, código, precio y unidades en existencia (las mismas que suma «Stock»).')
 
     def write(self, vals):
-        if 'description_ecommerce' in vals and 'dcasa_descripcion_pendiente' not in vals and vals['description_ecommerce'] \
+        if 'description_ecommerce' in vals and 'dcasa_descripcion_pendiente' not in vals \
+                and vals['description_ecommerce'] \
                 and not self.env.context.get('dcasa_sin_desmarcar'):
             texto = re.sub(r'<[^>]*>|\s|&nbsp;', '', str(vals['description_ecommerce']))
             if texto:
@@ -210,7 +212,7 @@ class ProductProduct(models.Model):
         """El texto de la línea de una cotización o pedido (lo que lee el cliente en el portal, el PDF y el correo) no
         lleva la referencia ``DRP-…`` del proveedor: no le dice nada y no debe verse (auditoría 2026-12-12)."""
         if (self.default_code or '').startswith('DRP-'):
-            self = self.with_context(display_default_code=False)
+            self = self.with_context(display_default_code=False)  # noqa: PLW0642  # solo cambia el contexto de esta llamada
         return super().get_product_multiline_description_sale()
 
     dcasa_presentacion = fields.Char(

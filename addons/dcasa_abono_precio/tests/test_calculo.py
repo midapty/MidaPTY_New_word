@@ -1,6 +1,7 @@
 """Las cifras del abono sin base de datos (models/calculo.py).
 
-TODAS las cifras de este archivo son DATOS DE PRUEBA: la tabla real nace vacía y la fija la dueña. Los rangos de abajo no
+TODAS las cifras de este archivo son DATOS DE PRUEBA: la tabla real nace vacía y la fija la dueña. Los rangos de abajo
+no
 son una recomendación de nadie.
 """
 from odoo.addons.dcasa_abono_precio.models import calculo

@@ -162,7 +162,8 @@ class TestConfiguracionTienda(TransactionCase):
 
     def test_interfaz_con_la_marca_de_midapty(self):
         """La marca de MidaPTY está aprobada (docs/MARCA_MIDAPTY.md): blanco, azul marino de letra, botón principal en
-        dorado claro con letra azul marino (nunca blanca), dorado de texto chico a 4.5:1 y Poppins (embebida, sin Google)
+        dorado claro con letra azul marino (nunca blanca), dorado de texto chico a 4.5:1 y Poppins (embebida, sin
+        Google)
         para todo; nada del azul, el amarillo ni las letras de los negocios de origen."""
         from odoo.tools.misc import file_open
         with file_open('dcasa_base/static/src/scss/primary_variables.scss') as archivo:

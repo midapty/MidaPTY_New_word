@@ -232,7 +232,8 @@ class DcasaConteo(models.Model):
                                    ('location_id', '=', linea.ubicacion_id.id)])
             if len(quants) > 1:
                 saltadas.append(linea)
-                linea.nota = self.env._('Tiene varias líneas de existencia: cuéntalo en Inventario › Inventario físico.')
+                linea.nota = self.env._('Tiene varias líneas de existencia: cuéntalo en Inventario › Inventario '
+                                        'físico.')
                 continue
             cambian |= linea
         if cambian:

@@ -60,7 +60,7 @@ class PasarelasComun(AbonoComun):
 
     def pagar_con_yappy(self, orden, monto):
         tx = self.tx_yappy(orden, monto)
-        with YappyFalso() as y:
+        with YappyFalso():
             tx._get_processing_values()
             tx._dcasa_yappy_iniciar(CELULAR)
         aviso, _m = yappy_api.verificar_aviso(yappy_api.credenciales(), aviso_de(tx.dcasa_yappy_orden, 'E'))

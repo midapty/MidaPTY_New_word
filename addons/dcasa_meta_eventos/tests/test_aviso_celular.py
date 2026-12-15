@@ -58,7 +58,8 @@ class TestAvisoDeCookiesEnElCelular(SitioMetaCase, ChromeMovilCase):
                 marca = medida['marca']
                 self.assertEqual(marca['tarjeta'], 'rgb(255, 255, 255)')
                 self.assertEqual(marca['aceptar'][:2], ['rgb(243, 227, 166)', 'rgb(15, 30, 61)'])
-                self.assertEqual(marca['necesarias'][:3], ['rgba(0, 0, 0, 0)', 'rgb(138, 109, 18)', 'rgb(123, 131, 148)'])
+                self.assertEqual(marca['necesarias'][:3], ['rgba(0, 0, 0, 0)', 'rgb(138, 109, 18)', 'rgb(123, 131, '
+                                                                                                    '148)'])
                 self.assertEqual({marca['aceptar'][3], marca['necesarias'][3]}, {'999px'})
                 self.assertEqual({marca['aceptar'][4], marca['necesarias'][4]}, {'Poppins'})
                 self.assertAlmostEqual(medida['necesarias'][3] - medida['necesarias'][1],

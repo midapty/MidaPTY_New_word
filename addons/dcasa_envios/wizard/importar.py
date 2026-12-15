@@ -1,6 +1,7 @@
 """«Cargar lugares y tarifa desde el archivo» (Envíos › Tarifa, solo Gerencia y administradores).
 
-Gerencia sube el mismo el .html de la calculadora de envíos de la propuesta (o un JSON con su forma) y el módulo lee sus tres bloques
+Gerencia sube el mismo el .html de la calculadora de envíos de la propuesta (o un JSON con su forma) y el módulo lee sus
+tres bloques
 (lugares, tarifa y lugares agregados a mano). Volver a cargar es seguro:
 
 * actualiza sin duplicar (llave: nombre + tipo + distrito + corregimiento; si dos lugares distintos comparten la llave,
@@ -66,7 +67,8 @@ class EnvioImportar(models.TransientModel):
     _name = 'dcasa.envio.importar'
     _description = 'Cargar lugares y tarifa de envíos desde el archivo'
 
-    archivo = fields.Binary('Archivo', attachment=False, help='El archivo .html de la calculadora de envíos, o su JSON.')
+    archivo = fields.Binary('Archivo', attachment=False, help='El archivo .html de la calculadora de envíos, o su '
+                                                              'JSON.')
     nombre_archivo = fields.Char('Nombre del archivo')
     cargar_lugares = fields.Boolean('Cargar los lugares', default=True)
     cargar_tarifa = fields.Boolean('Cargar la tarifa del archivo', default=True,

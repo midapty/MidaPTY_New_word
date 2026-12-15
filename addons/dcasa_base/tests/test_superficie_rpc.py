@@ -84,7 +84,8 @@ AGENTES_IA = ('Pantalla «Agentes de IA» (Brian): exige Gerencia o administraci
               'llave de alcance «brian» y el libro de movimientos (que nadie edita ni borra); la llave se muestra una '
               'sola vez y no se guarda en ningún campo, mensaje ni registro.')
 
-ZONA_API = ('API del Seguimiento de ventas: exige la persona de la Zona, un agente o Gerencia en el servidor (_za_quien) '
+ZONA_API = ('API del Seguimiento de ventas: exige la persona de la Zona, un agente o Gerencia en el servidor '
+            '(_za_quien) '
             'ANTES de leer o escribir con sudo; valida cada argumento, trabaja solo con casos de la cola y deja todo '
             'en el libro.')
 
@@ -92,12 +93,14 @@ CHOFERES_GERENCIA = ('Ficha del chofer (no es un usuario de Odoo): exige Gerenci
                      '(exigir_gerencia) ANTES de cualquier sudo(); el PIN temporal se muestra una sola vez y nunca se '
                      'guarda en claro (ni en el rastro de la ficha); el sudo solo escribe el PIN, su candado y el '
                      'estado.')
-CHOFERES_ASIGNA = ('Entrega del chofer: exige Gerencia, administrador o la persona del Seguimiento de ventas en el servidor '
+CHOFERES_ASIGNA = ('Entrega del chofer: exige Gerencia, administrador o la persona del Seguimiento de ventas en el '
+                   'servidor '
                    '(exigir_asignador) ANTES del sudo; el estado solo cambia por _transicion (un UPDATE que compara el '
                    'estado de antes, con su fila en el libro que nadie edita); nunca toca inventario ni dinero.')
 
 AUTO_GERENCIA = ('Choferes en automático: exige Gerencia o administrador en el servidor (exigir_gerencia) ANTES de '
-                 'cualquier sudo(); el sudo solo prepara el enlace y el contacto del chofer; el PIN se muestra una sola '
+                 'cualquier sudo(); el sudo solo prepara el enlace y el contacto del chofer; el PIN se muestra una '
+                 'sola '
                  'vez y nunca se guarda en el rastro.')
 AUTO_ASIGNA = ('Asignación sugerida: exige Gerencia, administrador o la persona de la Zona (exigir_asignador) ANTES de '
                'asignar; cada fila pasa por la misma transición atómica de la entrega y una que ya cambió se salta; no '
@@ -105,7 +108,8 @@ AUTO_ASIGNA = ('Asignación sugerida: exige Gerencia, administrador o la persona
 AUTO_DINERO = ('Estado de cuenta del chofer: exige contabilidad o Gerencia (puede_pagar) en el servidor ANTES de leer '
                'cifras; «Liquidar» exige además Caja, bloquea al chofer (UPDATE) y es idempotente: dos toques a la vez '
                'liquidan una sola vez.')
-AUTO_ASISTENTE = ('Asistente (TransientModel): crear y leer sus campos exige el ACL del CSV y, si hay dinero, el chequeo '
+AUTO_ASISTENTE = ('Asistente (TransientModel): crear y leer sus campos exige el ACL del CSV y, si hay dinero, el '
+                  'chequeo '
                   'del servidor; no escribe nada fuera de su propio registro.')
 AUTO_BLOQUEO = ('Solo BLOQUEA: una liquidación y sus renglones son comprobantes, no se editan ni se borran (solo el '
                 'botón «Liquidar», con una llave interna); nunca escribe.')
@@ -346,46 +350,60 @@ LISTA_BLANCA = {
         'Botón «WhatsApp» de Abonos por vencer: check_access("read") de la factura y solo devuelve un enlace de '
         'WhatsApp con el texto; no escribe nada ni usa sudo().',
     ('dcasa_abono_precio', 'dcasa.abono.ajustes', 'action_guardar'):
-        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
+        'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_abono_precio', 'dcasa.abono.ajustes', 'action_historial'):
-        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
+        'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_abono_precio', 'dcasa.abono.ajustes', 'action_sin_abono'):
-        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
+        'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_abono_precio', 'dcasa.abono.ajustes', 'default_get'):
-        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
+        'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_abono_precio', 'dcasa.abono.rango', 'create'):
-        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
+        'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_abono_precio', 'dcasa.abono.rango', 'write'):
-        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
+        'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_abono_precio', 'dcasa.abono.rango', 'unlink'):
-        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
+        'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_abono_precio', 'dcasa.abono.reglas', 'create'):
-        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
+        'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_abono_precio', 'dcasa.abono.reglas', 'write'):
-        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
+        'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_abono_precio', 'dcasa.abono.reglas', 'unlink'):
-        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
+        'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_abono_precio', 'res.config.settings', 'action_dcasa_abono_abrir'):
-        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
+        'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_abono_precio', 'res.config.settings', 'set_values'):
-        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
+        'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_abono_precio', 'sale.order', 'create'):
-        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
+        'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_abono_precio', 'sale.order', 'write'):
-        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y administradores '
+        'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
+        'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
     ('dcasa_contabilidad', 'dcasa.saldos.centavos', 'action_cerrar'):
         ASISTENTE + ' (account.group_account_user). Además exige Gerencia o contabilidad en el servidor; sin sudo(): '
@@ -870,12 +888,16 @@ LISTA_BLANCA = {
         'Abre los ajustes del carrusel del sitio actual; si faltan, los crea como el usuario (ACL: Gerencia y '
         'administradores). ' + SIN_SUDO,
     ('website_dcasa', 'dcasa.portada.ajustes', 'create'):
-        OVERRIDE + ' Revisa que los segundos sean un número finito de 0,8 a 15 antes de guardar; sin sudo: el ACL manda.',
+        OVERRIDE + ' Revisa que los segundos sean un número finito de 0,8 a 15 antes de guardar; sin sudo: el ACL '
+                   'manda.',
     ('website_dcasa', 'dcasa.portada.ajustes', 'write'):
-        OVERRIDE + ' Revisa que los segundos sean un número finito de 0,8 a 15 antes de guardar; sin sudo: el ACL manda.',
+        OVERRIDE + ' Revisa que los segundos sean un número finito de 0,8 a 15 antes de guardar; sin sudo: el ACL '
+                   'manda.',
     ('website_dcasa', 'dcasa.portada.ajustes', 'action_sugerir'):
-        'Botón «Elegir por mí»: llena la lista vacía con productos publicados de Belleza, Hogar y Salud con buena foto; '
-        'crea las diapositivas con sudo solo después de que el ACL de los ajustes dejó pasar al usuario (``check_access`` '
+        'Botón «Elegir por mí»: llena la lista vacía con productos publicados de Belleza, Hogar y Salud con buena '
+        'foto; '
+        'crea las diapositivas con sudo solo después de que el ACL de los ajustes dejó pasar al usuario '
+        '(``check_access`` '
         'de escritura). ' + SIN_SUDO,
     ('website_dcasa', 'dcasa.portada.diapositiva', 'create'):
         OVERRIDE + ' Si llega el padre (``ajustes_id``) y no el sitio, el sitio es el de esos ajustes; sin sudo salvo '
@@ -1314,7 +1336,7 @@ LISTA_BLANCA = {
         SOFIA + ' «Redactar de nuevo»: la propuesta pasa por la regla de registro (cada vendedora solo las suyas) y '
                 'su candado; le pide el texto a Juan sin enviar nada y, si la IA no sirve, no cambia el mensaje.',
     ('dcasa_sofia', 'crm.lead', 'action_dcasa_sofia'): ACCION_VENTANA,
-    # --- dcasa_zona_ataque (el Seguimiento de ventas, núcleo, 2026-12-06) -------------------------------------------------
+    # --- dcasa_zona_ataque (el Seguimiento de ventas, núcleo, 2026-12-06) -----------------------------------------
     ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_cola'): ZONA_API + ' Solo lee.',
     ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_tarjeta'): ZONA_API + ' Solo lee.',
     ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_mensajes'):
@@ -1570,33 +1592,47 @@ LISTA_BLANCA = {
         'descripción cambió después.',
     # --- Hacer inventario (dcasa_existencias) -------------------------------------------------
     ('dcasa_existencias', 'dcasa.conteo', 'action_abrir'):
-        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin '
+        'sudo; el ACL del CSV también lo limita.',
     ('dcasa_existencias', 'dcasa.conteo', 'action_preparar'):
-        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin '
+        'sudo; el ACL del CSV también lo limita.',
     ('dcasa_existencias', 'dcasa.conteo', 'action_abrir_lista'):
-        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin '
+        'sudo; el ACL del CSV también lo limita.',
     ('dcasa_existencias', 'dcasa.conteo', 'action_ver_diferencias'):
-        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin '
+        'sudo; el ACL del CSV también lo limita.',
     ('dcasa_existencias', 'dcasa.conteo', 'action_descargar_hoja'):
-        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin '
+        'sudo; el ACL del CSV también lo limita.',
     ('dcasa_existencias', 'dcasa.conteo', 'action_importar_hoja'):
-        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin '
+        'sudo; el ACL del CSV también lo limita.',
     ('dcasa_existencias', 'dcasa.conteo', 'action_empezar_de_nuevo'):
-        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin '
+        'sudo; el ACL del CSV también lo limita.',
     ('dcasa_existencias', 'dcasa.conteo', 'create'):
-        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin '
+        'sudo; el ACL del CSV también lo limita.',
     ('dcasa_existencias', 'dcasa.conteo', 'write'):
-        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin '
+        'sudo; el ACL del CSV también lo limita.',
     ('dcasa_existencias', 'dcasa.conteo.linea', 'create'):
-        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin '
+        'sudo; el ACL del CSV también lo limita.',
     ('dcasa_existencias', 'dcasa.conteo.linea', 'write'):
-        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin '
+        'sudo; el ACL del CSV también lo limita.',
     ('dcasa_existencias', 'dcasa.conteo.aplicar', 'action_aplicar'):
-        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin '
+        'sudo; el ACL del CSV también lo limita.',
     ('dcasa_existencias', 'dcasa.conteo.importar', 'action_importar'):
-        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin '
+        'sudo; el ACL del CSV también lo limita.',
     ('dcasa_existencias', 'dcasa.conteo.importar', 'action_cerrar'):
-        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin sudo; el ACL del CSV también lo limita.',
+        'Solo Gerencia (stock.group_stock_manager) en el servidor: _exigir_gerencia ANTES de leer o escribir; sin '
+        'sudo; el ACL del CSV también lo limita.',
     ('dcasa_existencias', 'sale.order', 'action_confirm'):
         OVERRIDE + ' Avisa (o bloquea, si la dueña lo decidió) cuando se pide más de lo que hay; no escribe con sudo.',
     ('dcasa_existencias', 'dcasa.existencias.config', 'write'):
@@ -1975,11 +2011,13 @@ LISTA_BLANCA = {
         ASISTENTE + ' ' + CHOFERES_ASIGNA + ' Asigna la entrega al chofer escogido (activo).',
     # --- dcasa_choferes_auto (choferes en automático, 2026-12-12) ----------------------------------------------
     ('dcasa_choferes_auto', 'dcasa.chofer', 'create'):
-        OVERRIDE + ' NIEGA escribir a mano el enlace y el contacto del chofer (solo el sistema); prepara ambos con sudo '
+        OVERRIDE + ' NIEGA escribir a mano el enlace y el contacto del chofer (solo el sistema); prepara ambos con '
+                   'sudo '
                    'tras crear; el ACL solo deja crear a Gerencia.',
     ('dcasa_choferes_auto', 'dcasa.chofer', 'write'):
         OVERRIDE + ' NIEGA escribir a mano el enlace y el contacto; al suspender o archivar corta el enlace.',
-    ('dcasa_choferes_auto', 'dcasa.chofer', 'action_nuevo_enlace'): AUTO_GERENCIA + ' El enlace anterior deja de servir.',
+    ('dcasa_choferes_auto', 'dcasa.chofer', 'action_nuevo_enlace'): AUTO_GERENCIA + ' El enlace anterior deja de '
+                                                                                    'servir.',
     ('dcasa_choferes_auto', 'dcasa.chofer', 'action_preparar'): AUTO_GERENCIA,
     ('dcasa_choferes_auto', 'dcasa.chofer', 'action_mandar_enlace'):
         AUTO_GERENCIA + ' Solo arma el enlace de WhatsApp (sin PIN); no escribe.',
@@ -1991,7 +2029,8 @@ LISTA_BLANCA = {
     ('dcasa_choferes_auto', 'dcasa.chofer.alta', 'action_otro'): AUTO_GERENCIA + ' Solo abre un alta en blanco.',
     ('dcasa_choferes_auto', 'dcasa.chofer.sugerencia', 'default_get'): AUTO_ASIGNA + ' Solo calcula la propuesta.',
     ('dcasa_choferes_auto', 'dcasa.chofer.sugerencia', 'action_asignar'): AUTO_ASIGNA,
-    ('dcasa_choferes_auto', 'dcasa.chofer.sugerencia', 'action_recalcular'): AUTO_ASIGNA + ' No escribe datos de negocio.',
+    ('dcasa_choferes_auto', 'dcasa.chofer.sugerencia', 'action_recalcular'): AUTO_ASIGNA + ' No escribe datos de '
+                                                                                           'negocio.',
     ('dcasa_choferes_auto', 'dcasa.chofer.estado', 'create'): AUTO_ASISTENTE,
     ('dcasa_choferes_auto', 'dcasa.chofer.estado', 'action_actualizar'): AUTO_DINERO,
     ('dcasa_choferes_auto', 'dcasa.chofer.estado', 'action_liquidar'): AUTO_DINERO,
@@ -2007,7 +2046,8 @@ LISTA_BLANCA = {
                    'entrega con sudo (misma transición atómica); no cambia inventario ni dinero.',
     # --- Pedidos: botones seguros (paquete C, dcasa_pedidos) ---------------------------------------------------------
     ('dcasa_pedidos', 'sale.order', 'action_dcasa_cancelar_pedido'): (
-        'Botón: exige poder escribir el pedido (_dcasa_exigir_persona_del_equipo) y solo devuelve la acción que abre el '
+        'Botón: exige poder escribir el pedido (_dcasa_exigir_persona_del_equipo) y solo devuelve la acción que abre '
+        'el '
         'asistente; no cambia nada. ' + SIN_SUDO),
     ('dcasa_pedidos', 'sale.order', 'action_dcasa_devolver_stock'): (
         'Botón: exige poder escribir el pedido y solo devuelve la acción que abre el asistente; no cambia nada. '
@@ -2049,7 +2089,7 @@ LISTA_BLANCA = {
     ('dcasa_pedidos', 'dcasa.pedido.reembolsar', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',  # noqa: E501
     ('dcasa_pedidos', 'dcasa.pedido.pagar', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',  # noqa: E501
     ('dcasa_pedidos', 'dcasa.pedido.devuelto', 'default_get'): OVERRIDE + ' Solo comprueba que quien abre el asistente pueda escribir el pedido.',  # noqa: E501
-    # --- dcasa_venta_guiada ---------------------------------------------------------------------------------------------
+    # --- dcasa_venta_guiada ---------------------------------------------------------------------------------------
     ('dcasa_venta_guiada', 'dcasa.cobro.rapido', 'action_cobrar'): (
         ASISTENTE + ' ACL: Caja, contabilidad y administradores; exigir_cobro (A5) también en el servidor ANTES de '
         'cualquier cosa. Toma el pedido y la factura con SELECT … FOR UPDATE, vuelve a revisar el saldo ya con el '
@@ -2077,33 +2117,41 @@ LISTA_BLANCA = {
         'Solo LEE el catálogo de tarjetas (data/centro.json) y devuelve las que quien llama puede abrir (grupos y '
         'permisos del menú); no escribe nada y no lee datos de clientes ni de dinero.'),
     ('dcasa_sencillez', 'dcasa.devolver.cambiar', 'default_get'): (
-        OVERRIDE + ' Solo trae el pedido o la factura del contexto y comprueba que quien abre el asistente pueda leerlos '
+        OVERRIDE + ' Solo trae el pedido o la factura del contexto y comprueba que quien abre el asistente pueda '
+                   'leerlos '
                    '(check_access).'),
     ('dcasa_sencillez', 'dcasa.devolver.cambiar', 'create'): (
-        OVERRIDE + ' Solo completa la factura por defecto de ese pedido; el ACL del asistente (ventas y Caja) manda y no '
+        OVERRIDE + ' Solo completa la factura por defecto de ese pedido; el ACL del asistente (ventas y Caja) manda y '
+                   'no '
                    'escribe nada de contabilidad.'),
     ('dcasa_sencillez', 'dcasa.devolver.cambiar', 'action_todo'): (
         ASISTENTE + ' Solo marca todas las líneas del propio asistente; no toca contabilidad ni existencias.'),
     ('dcasa_sencillez', 'dcasa.devolver.cambiar', 'action_pedir_a_gerencia'): (
-        ASISTENTE + ' Exige una persona del equipo con permiso de escribir ESE pedido y solo deja una nota y un aviso a '
+        ASISTENTE + ' Exige una persona del equipo con permiso de escribir ESE pedido y solo deja una nota y un aviso '
+                    'a '
                     'Gerencia; no hace nota de crédito, no mueve dinero ni existencias.'),
     ('dcasa_sencillez', 'dcasa.devolver.cambiar', 'action_confirmar'): (
-        ASISTENTE + ' ACL: ventas y Caja, pero exigir_gerencia (A7) también en el servidor ANTES de cualquier cosa. Toma '
-                    'el pedido con SELECT … FOR UPDATE, revisa todo otra vez con el candado y no repite lo ya hecho; la '
+        ASISTENTE + ' ACL: ventas y Caja, pero exigir_gerencia (A7) también en el servidor ANTES de cualquier cosa. '
+                    'Toma '
+                    'el pedido con SELECT … FOR UPDATE, revisa todo otra vez con el candado y no repite lo ya hecho; '
+                    'la '
                     'nota de crédito, el reembolso, las existencias y el pedido nuevo del cambio salen con los métodos '
                     'ya probados de dcasa_pedidos, como quien pulsa, sin sudo() en el dinero.'),
     ('dcasa_sencillez', 'dcasa.anular.corregir', 'default_get'): (
-        OVERRIDE + ' Solo trae el pedido o la factura del contexto y comprueba que quien abre el asistente pueda leerlos '
+        OVERRIDE + ' Solo trae el pedido o la factura del contexto y comprueba que quien abre el asistente pueda '
+                   'leerlos '
                    '(check_access).'),
     ('dcasa_sencillez', 'dcasa.anular.corregir', 'action_pedir_a_gerencia'): (
-        ASISTENTE + ' Exige una persona del equipo con permiso de escribir ESE pedido y solo deja una nota y un aviso a '
+        ASISTENTE + ' Exige una persona del equipo con permiso de escribir ESE pedido y solo deja una nota y un aviso '
+                    'a '
                     'Gerencia; no anula nada.'),
     ('dcasa_sencillez', 'dcasa.anular.corregir', 'action_confirmar'): (
         ASISTENTE + ' Exige una persona del equipo y delega en «Cancelar pedido» (que pide Gerencia cuando hay factura '
                     'publicada o dinero) o en «Devolver o cambiar» (exigir_gerencia); no escribe contabilidad por su '
                     'cuenta y no usa sudo() en el dinero.'),
     ('dcasa_sencillez', 'sale.order', 'action_dcasa_devolver_cambiar'): (
-        ACCION_VENTANA + ' Exige una persona del equipo con permiso de ese pedido; el asistente que abre exige Gerencia '
+        ACCION_VENTANA + ' Exige una persona del equipo con permiso de ese pedido; el asistente que abre exige '
+                         'Gerencia '
                          'para confirmar.'),
     ('dcasa_sencillez', 'sale.order', 'action_dcasa_anular_corregir'): (
         ACCION_VENTANA + ' Exige una persona del equipo con permiso de ese pedido; el asistente que abre decide el '
@@ -2129,9 +2177,11 @@ LISTA_BLANCA = {
     ('dcasa_cobro_entrega', 'dcasa.cobro.entrega', 'write'): (
         'Solo BLOQUEA: el libro de cobros del chofer no se edita (UserError) salvo con la llave interna del sistema '
         '(_escribir), que el RPC no puede traer; el estado solo lo mueve _sincronizar, siguiendo a la transacción.'),
-    ('dcasa_cobro_entrega', 'dcasa.cobro.entrega', 'unlink'): 'Solo BLOQUEA: el libro de cobros del chofer no se borra, con nadie.',
+    ('dcasa_cobro_entrega', 'dcasa.cobro.entrega', 'unlink'): 'Solo BLOQUEA: el libro de cobros del chofer no se '
+                                                              'borra, con nadie.',
     ('dcasa_cobro_entrega', 'dcasa.cobro.entrega', 'action_revisado'): (
-        'Botón «Ya lo revisé»: exige Caja, contabilidad o administrador en el servidor (AccessError) ANTES de cualquier '
+        'Botón «Ya lo revisé»: exige Caja, contabilidad o administrador en el servidor (AccessError) ANTES de '
+        'cualquier '
         'sudo; solo cierra un cobro que ya está en revisión y no mueve dinero (anota quién y cuándo); el estado y el '
         'monto no cambian.'),
     ('dcasa_cobro_entrega', 'sale.order', 'action_dcasa_no_se_entrego'): (
@@ -2157,7 +2207,8 @@ LISTA_BLANCA = {
                    'administrador; no hay precios ni cifras que escribir (salen del sistema).'),
     ('dcasa_impulso', 'dcasa.impulso', 'write'): (
         OVERRIDE + ' Solo avisa al borde que la tienda cambió; sin sudo(). El ACL del CSV lo limita a Gerencia y '
-                   'administrador; el interruptor y los textos son suyos y los números de la tienda no se escriben aquí.'),
+                   'administrador; el interruptor y los textos son suyos y los números de la tienda no se escriben '
+                   'aquí.'),
     ('dcasa_impulso', 'dcasa.impulso', 'unlink'): (
         OVERRIDE + ' Solo avisa al borde; sin sudo(). Borrar ajustes lo permite el ACL solo al administrador.'),
     ('dcasa_impulso', 'dcasa.impulso.anuncio', 'create'): (
@@ -2206,7 +2257,8 @@ LISTA_BLANCA = {
     ('website_dcasa', 'payment.transaction', 'create'): (
         OVERRIDE + ' Después de crear, una transacción de pago contra entrega se valida (proveedor encendido, un solo '
                    'pedido que aplique, monto mayor que cero y no mayor que el total del pedido, tope); si no cumple, '
-                   'ValidationError y no queda nada. Crearla sin sudo lo niega dcasa_base a quien no es Caja, Gerencia, '
+                   'ValidationError y no queda nada. Crearla sin sudo lo niega dcasa_base a quien no es Caja, '
+                   'Gerencia, '
                    'contabilidad o administrador; la tienda la crea con sudo desde sus rutas.'),
     ('website_dcasa', 'sale.order', 'action_confirm'): (
         OVERRIDE + ' Exige poder escribir el pedido (check_access, AccessError) ANTES de revalidar el pago contra '

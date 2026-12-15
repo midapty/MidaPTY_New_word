@@ -62,7 +62,8 @@ class TestPedidoConAbono(AbonoComun, TransactionCase):
         orden._dcasa_abono_elegir('abono', acepta=True)
         orden.order_line[:1].product_uom_qty = 2
         self.assertFalse(orden._dcasa_abono_vigente())
-        self.assertEqual(orden._dcasa_monto_a_cobrar_ahora(), orden.amount_total, 'el abono viejo no cuadra: se pide el total')
+        self.assertEqual(orden._dcasa_monto_a_cobrar_ahora(), orden.amount_total, 'el abono viejo no cuadra: se pide '
+                                                                                  'el total')
         self.assertGreater(orden.amount_total, total_antes)
         aviso = orden._dcasa_abono_refrescar()
         self.assertIn('hoy pagas $40.00 (antes $20.00)', aviso)

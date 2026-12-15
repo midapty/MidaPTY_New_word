@@ -11,7 +11,8 @@ class TestCondicionesVisibles(TransactionCase):
     def test_la_regla_de_estilo_esconde_las_condiciones_sin_abono(self):
         with file_open('dcasa_abono_precio/static/src/scss/abono.scss') as archivo:
             scss = ' '.join(archivo.read().split())
-        self.assertIn(':not(:has(input[name=forma][value=abono]:checked)) .o_dcasa_abono_condiciones { display: none; }',
+        self.assertIn(':not(:has(input[name=forma][value=abono]:checked)) .o_dcasa_abono_condiciones { display: none; '
+                      '}',
                       scss)
 
     def test_las_condiciones_siguen_en_la_pantalla_de_pago(self):

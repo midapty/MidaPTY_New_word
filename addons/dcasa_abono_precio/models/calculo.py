@@ -52,7 +52,7 @@ def dinero(centavos):
     return f'${centavos / 100:,.2f}'
 
 
-def validar_rangos(rangos):
+def validar_rangos(rangos):  # noqa: PLR0912  # validación en una sola pasada; no se parte
     """Valida la tabla ``[(desde, hasta, abono_min), ...]`` (montos en dólares). Devuelve la lista de problemas en
     español sencillo (vacía = la tabla sirve). Una tabla vacía sirve: es «sin abono»."""
     problemas = []
@@ -97,7 +97,7 @@ def validar_rangos(rangos):
         limpios.append((numero, c_desde, c_hasta, c_abono))
     # Sin traslape: ordenados por «desde», cada «desde» empieza donde termina el anterior o después.
     ordenados = sorted(limpios, key=lambda r: (r[1], r[2]))
-    for anterior, actual in zip(ordenados, ordenados[1:]):
+    for anterior, actual in zip(ordenados, ordenados[1:], strict=False):
         if actual[1] < anterior[2]:
             problemas.append(
                 f'Los rangos {anterior[0]} ({dinero(anterior[1])} a {dinero(anterior[2])}) y {actual[0]} '
@@ -111,7 +111,8 @@ def normalizar(rangos):
 
 
 def abono_del_precio(rangos_c, precio_c):
-    """El abono (centavos) por UNA unidad de ese precio (centavos), o ``None`` si no cae en ningún rango. ``rangos_c`` es
+    """El abono (centavos) por UNA unidad de ese precio (centavos), o ``None`` si no cae en ningún rango. ``rangos_c``
+    es
     ``normalizar(...)``: «desde» incluido, «hasta» excluido, y el último rango incluye su «hasta»."""
     ultimo = len(rangos_c) - 1
     for indice, (desde, hasta, abono) in enumerate(rangos_c):
@@ -124,7 +125,8 @@ def calcular(rangos, lineas, total):
     """El abono de un carrito.
 
     ``rangos``: ``[(desde, hasta, abono)]`` en dólares (ya validados). ``lineas``: ``[{'id', 'nombre', 'cantidad',
-    'subtotal'}]`` con el subtotal SIN impuestos de cada línea de producto (después de su descuento). ``total``: el total
+    'subtotal'}]`` con el subtotal SIN impuestos de cada línea de producto (después de su descuento). ``total``: el
+    total
     del pedido con envío e ITBMS. Devuelve ``{'abono', 'total', 'saldo', 'desglose': [...]}`` en CENTAVOS, o ``None`` si
     no hay abono (ninguna línea con rango, o el abono alcanza o pasa el total).
     """

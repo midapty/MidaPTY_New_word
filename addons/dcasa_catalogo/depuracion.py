@@ -36,7 +36,8 @@ PROVEEDOR = re.compile(
 POLITICA = re.compile(
     r'garantia|devoluci|devolver|reembols|reintegro|politicas?\b|mal despacho|guia de recogida|'
     r'cambios? (o|y|ni) devoluci|cambios? solo|solo (se )?(aceptan|realizar\w*|damos|atendemos) cambios|'
-    r'no (tiene|tienen|aplica|aplican|aceptamos|se aceptan|se realizan)\w* (cambios?|devoluci)|aplica\w* (para )?cambios?',
+    r'no (tiene|tienen|aplica|aplican|aceptamos|se aceptan|se realizan)\w* (cambios?|devoluci)|aplica\w* (para '
+    r')?cambios?',
     re.I)
 TITULO_DE_POLITICA = re.compile(r'^\W*(politicas?\b|garantias?\b|cambios\b|devoluciones?\b|reembolsos?\b)', re.I)
 ABSOLUTA = re.compile(r'^(?:[a-z][a-z0-9+.\-]*:|//|/)', re.I)    # http:, data:, //, /ruta: no es relativa
@@ -68,7 +69,7 @@ def srcs_relativos(html):
     return [i.get('src') for i in raiz.iter('img') if i.get('src') and not ABSOLUTA.match(i.get('src').strip())]
 
 
-def depurar_html(html, resolver_imagen=None):
+def depurar_html(html, resolver_imagen=None):  # noqa: PLR0912  # limpieza por reglas; no se parte
     """``(html limpio o False, quitado, resueltas)``. ``quitado`` es lo que se quitó (texto o «imagen rota: ruta») y
     ``resueltas`` las rutas de imagen que se arreglaron.
 

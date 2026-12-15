@@ -32,8 +32,8 @@ class StockMove(models.Model):
         entradas = self.filtered(lambda m: m._dcasa_es_entrada_de_compra())
         antes = {}
         for producto in entradas.product_id:
-            producto = producto.with_company(entradas[:1].company_id or self.env.company)
-            antes[producto.id] = (producto.qty_available, producto.standard_price)
+            en_empresa = producto.with_company(entradas[:1].company_id or self.env.company)
+            antes[en_empresa.id] = (en_empresa.qty_available, en_empresa.standard_price)
         moves = super()._action_done(cancel_backorder=cancel_backorder)
         if entradas:
             hechas = (moves & entradas).filtered(lambda m: m.state == 'done')

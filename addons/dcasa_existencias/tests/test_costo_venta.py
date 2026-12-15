@@ -31,7 +31,8 @@ class TestCostoAlRecibir(BodegaComun):
         self.assertEqual(p.standard_price, 11.0)
         self.assertEqual(p.qty_available, 10)
         self.assertAlmostEqual(p.total_value, 110.0, msg='lo recibido ya no vale $0')
-        self.assertTrue(p.product_tmpl_id.message_ids.filtered(lambda m: 'Costo puesto desde la compra' in (m.body or '')))
+        self.assertTrue(p.product_tmpl_id.message_ids.filtered(
+            lambda m: 'Costo puesto desde la compra' in (m.body or '')))
 
     def test_estandar_no_pisa_un_costo_ya_puesto(self):
         p = self._nuevo('ZZ COSTO PUESTO', costo=8.0)

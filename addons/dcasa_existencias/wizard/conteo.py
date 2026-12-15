@@ -62,7 +62,7 @@ class DcasaConteoImportar(models.TransientModel):
     hecho = fields.Boolean(readonly=True)
     resultado = fields.Text('Resultado', readonly=True)
 
-    def action_importar(self):
+    def action_importar(self):  # noqa: PLR0912, PLR0915  # importación en una sola pasada; no se parte
         self.ensure_one()
         if not self.env.su and not self.env.user.has_group(GRUPO_AJUSTA):
             raise UserError(self.env._('Solo Gerencia hace el inventario.'))
@@ -93,8 +93,8 @@ class DcasaConteoImportar(models.TransientModel):
                 por_codigo[clave] = linea
         vistos, valores, problemas = {}, {}, []
         for n, fila in enumerate(filas[inicio + 1:], start=inicio + 2):
-            fila = list(fila) + [None] * (max(ic, iq) + 1 - len(fila))
-            codigo, bruto = _clave(fila[ic]), fila[iq]
+            celdas = list(fila) + [None] * (max(ic, iq) + 1 - len(fila))
+            codigo, bruto = _clave(celdas[ic]), celdas[iq]
             if not codigo and (bruto is None or str(bruto).strip() == ''):
                 continue
             if bruto is None or str(bruto).strip() == '':
@@ -131,7 +131,8 @@ class DcasaConteoImportar(models.TransientModel):
             self.env['dcasa.conteo.linea'].browse(linea_id).write({'contada': cantidad, 'no_hay': cantidad == 0})
         texto = self.env._('Importé %s cantidades.', len(valores))
         if problemas:
-            texto += '\n' + self.env._('No pude usar %s fila(s):', len(problemas)) + '\n' + '\n'.join(problemas[:MAX_PROBLEMAS])
+            texto += ('\n' + self.env._('No pude usar %s fila(s):', len(problemas)) + '\n'
+                      + '\n'.join(problemas[:MAX_PROBLEMAS]))
             if len(problemas) > MAX_PROBLEMAS:
                 texto += '\n' + self.env._('… y %s más.', len(problemas) - MAX_PROBLEMAS)
         self.write({'hecho': True, 'resultado': texto})
