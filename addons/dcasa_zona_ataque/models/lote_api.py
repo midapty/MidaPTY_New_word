@@ -46,7 +46,8 @@ _logger = logging.getLogger(__name__)
 
 LINEAS_POR_LLAMADA = 40   # una aprobación no se come la petición: sigue en otra llamada
 LIMITE_DE_VISTA = 300
-SIN_TOPE = ('El envío masivo respeta el límite por hora: pon «clientes por hora» en Ajustes › Seguimiento de ventas para '
+SIN_TOPE = ('El envío masivo respeta el límite por hora: pon «clientes por hora» en Ajustes › Seguimiento de ventas '
+            'para '
             'poder aprobarlo.')
 
 
@@ -115,7 +116,8 @@ class ZaCasoLote(models.Model):
         if not ajustes.rafaga_por_hora:
             return False, SIN_TOPE
         if ajustes.pausada:
-            return False, self.env._('El Seguimiento de ventas está pausado (botón rojo): nada se envía hasta que Gerencia lo '
+            return False, self.env._('El Seguimiento de ventas está pausado (botón rojo): nada se envía hasta que '
+                                     'Gerencia lo '
                                      'reanude.')
         disponible, por_que = self.env['dcasa.conversacion']._dcasa_qr_disponible()
         if not disponible:

@@ -1,7 +1,8 @@
 """El agente de la Zona y las tres herramientas de conversaciones del MCP (``buscar_conversaciones``,
 ``ver_conversacion`` y ``responder_conversacion``, de ``dcasa_conversaciones``).
 
-El agente de la Zona (grupo «Agente de Seguimiento de ventas») las usa, pero MUCHO más limitado que el agente de gerencia:
+El agente de la Zona (grupo «Agente de Seguimiento de ventas») las usa, pero MUCHO más limitado que el agente de
+gerencia:
 
 * **solo la cola de la Zona**: una conversación ligada a un caso ABIERTO. Cualquier otra: «Esa conversación no es de la
   Zona» y no se hace nada (``_brian_conv_permitida``, el punto de extensión que dejó el módulo de conversaciones);
@@ -35,7 +36,8 @@ MENSAJE_NO_ES_DE_LA_ZONA = 'Esa conversación no es de la Zona.'
 MENSAJE_OFICIAL = ('La Zona no escribe por el WhatsApp oficial: ese chat es de Juan y de las vendedoras. Escríbele al '
                    'cliente por el WhatsApp de seguimiento (el QR) con escribir_al_cliente.')
 MENSAJE_SOLO_EL_QR = 'El agente de la Zona solo ve la cola de la Zona: el chat del QR de un cliente que Sofía pasó.'
-NOTA_DEL_AGENTE_DE_LA_ZONA = (' Si eres el agente del Seguimiento de ventas: solo los clientes de su cola y solo por el '
+NOTA_DEL_AGENTE_DE_LA_ZONA = (' Si eres el agente del Seguimiento de ventas: solo los clientes de su cola y solo por '
+                              'el '
                               'WhatsApp de seguimiento (el QR); el WhatsApp oficial solo se lee, como contexto.')
 
 

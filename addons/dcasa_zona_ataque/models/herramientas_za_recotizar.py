@@ -144,7 +144,8 @@ class ZaCasoRecotizar(models.Model):
 
     def _za_nueva_cotizacion_vacia(self):
         """La cotización de borrador del caso, vacía, con lo mismo que le pone ``cotizar`` al crearla (el cliente y su
-        oportunidad, la vendedora del caso, el origen «Seguimiento de ventas»). ``cotizar`` sin ``orden_id`` actualiza la
+        oportunidad, la vendedora del caso, el origen «Seguimiento de ventas»). ``cotizar`` sin ``orden_id`` actualiza
+        la
         última abierta del caso; aquí se crea aparte y se le pasa su número para que nunca pise otra."""
         self.ensure_one()
         env = self.env
@@ -255,7 +256,8 @@ class ZaCasoRecotizar(models.Model):
         env = self.env
         vieja._action_cancel()
         cuerpo_vieja = env._(
-            'El Seguimiento de ventas la rehízo a los precios de hoy: la reemplaza %(nueva)s (productos sin ITBMS: antes '
+            'El Seguimiento de ventas la rehízo a los precios de hoy: la reemplaza %(nueva)s (productos sin ITBMS: '
+            'antes '
             '%(antes)s, hoy %(hoy)s). Esta quedó cancelada.', nueva=nueva.name, antes=f'{antes:,.2f}',
             hoy=f'{hoy:,.2f}')
         cuerpo_nueva = env._(

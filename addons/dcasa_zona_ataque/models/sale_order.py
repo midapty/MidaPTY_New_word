@@ -1,4 +1,5 @@
-"""La venta atribuida al Seguimiento de ventas (la medición, después, lee de aquí), el origen «Seguimiento de ventas» de las
+"""La venta atribuida al Seguimiento de ventas (la medición, después, lee de aquí), el origen «Seguimiento de ventas»
+de las
 cotizaciones que arma su agente y el freno de cancelar con un comprobante de pago por validar."""
 from odoo import api, fields, models
 from odoo.exceptions import UserError
@@ -20,13 +21,15 @@ class SaleOrder(models.Model):
     # cerró): esos conservan su origen. Esta marca la pone solo ``cotizar`` al CREAR la cotización.
     dcasa_za_armada = fields.Boolean(
         'La armó el Seguimiento de ventas', readonly=True, copy=False, index='btree_not_null',
-        help='La cotización la armó el agente del Seguimiento de ventas con «cotizar». Por eso su origen es «Seguimiento de '
+        help='La cotización la armó el agente del Seguimiento de ventas con «cotizar». Por eso su origen es '
+             '«Seguimiento de '
              'ventas» y no sale en las cotizaciones de la tienda. Lo marca el sistema, nunca a mano. Duplicarla no '
              'copia la marca.')
 
     @api.depends('dcasa_za_armada')
     def _compute_dcasa_origen(self):
-        """«Seguimiento de ventas» para lo que armó su agente, salvo que sea del chatbot o de la web (esos orígenes mandan).
+        """«Seguimiento de ventas» para lo que armó su agente, salvo que sea del chatbot o de la web (esos orígenes
+        mandan).
         Quien la cotiza sigue siendo la vendedora de la Zona (``user_id``): solo cambia de dónde salió."""
         super()._compute_dcasa_origen()
         for orden in self:
@@ -95,7 +98,8 @@ class SaleOrder(models.Model):
     @api.model
     def _dcasa_destinatarios_pago_web(self):
         """Cuando la tienda confirma sola una compra web sin pago (``website_dcasa``), el aviso va a Caja y Gerencia y
-        también a las personas del Seguimiento de ventas (no a los agentes de IA): ellas son quienes le escriben al cliente
+        también a las personas del Seguimiento de ventas (no a los agentes de IA): ellas son quienes le escriben al
+        cliente
         para que pague. Solo se suma gente al aviso; no se cobra ni se valida nada."""
         personas = super()._dcasa_destinatarios_pago_web()
         grupo = self.env.ref('dcasa_zona_ataque.group_za_persona', raise_if_not_found=False)

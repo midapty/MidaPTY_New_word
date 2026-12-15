@@ -7,7 +7,8 @@ cliente a la Zona (Sofía pasa a la cola a quien tiene una cotización sin pagar
 pantalla, ``descartar_lead`` y ``registrar_resultado`` en «perdida» del MCP: todos pasan por ``za_descartar``):
 
 * Se ANULAN (``_action_cancel``: el flujo normal de Odoo, estado «cancelado»; **nunca se borran**) las cotizaciones del
-  cliente que armó la Zona o Juan (origen «Seguimiento de ventas» o «Chatbot»), ligadas al caso, al cliente (su ficha, la de su
+  cliente que armó la Zona o Juan (origen «Seguimiento de ventas» o «Chatbot»), ligadas al caso, al cliente (su ficha,
+  la de su
   empresa, la de sus chats) o a su oportunidad, que estén en borrador o enviadas.
 * **No se toca** nada que ya se esté cobrando o que no sea de la Zona ni de Juan: un pedido confirmado, una factura (ni
   una de anticipo), un pago en curso, un apartado, un comprobante por validar en Caja, una cotización bloqueada, la de
@@ -70,7 +71,8 @@ class ZaCasoDescarteDeCotizaciones(models.Model):
         try:
             se_anulan, cobrandose, motivos = self._za_cotizaciones_por_anular()
         except Exception:   # noqa: BLE001 — descartar al cliente no depende de poder buscar sus cotizaciones
-            _logger.exception('Seguimiento de ventas: no pude buscar las cotizaciones del caso %s al descartarlo.', self.id)
+            _logger.exception('Seguimiento de ventas: no pude buscar las cotizaciones del caso %s al '
+                              'descartarlo.', self.id)
             return resultado
         env = self.env
         razon = dict(R.MOTIVOS_DE_PERDIDA).get(motivo, motivo)
@@ -79,7 +81,8 @@ class ZaCasoDescarteDeCotizaciones(models.Model):
                 with env.cr.savepoint():
                     orden._action_cancel()
                     cuerpo = env._(
-                        'El Seguimiento de ventas la anuló porque %(quien)s descartó al cliente (motivo: %(motivo)s). No se '
+                        'El Seguimiento de ventas la anuló porque %(quien)s descartó al cliente (motivo: %(motivo)s). '
+                        'No se '
                         'borró: quedó cancelada. Si el cliente la quiere de nuevo, toca «Establecer como '
                         'cotización».', quien=usuario.name, motivo=razon)
                     orden.message_post(body=Markup('<p>%s</p>') % escape(cuerpo), subtype_xmlid='mail.mt_note',

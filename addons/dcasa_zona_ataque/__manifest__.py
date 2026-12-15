@@ -2,12 +2,12 @@
     'name': "Seguimiento de ventas (núcleo)",
     'summary': 'La cola de seguimiento y cierre de ventas por el WhatsApp de seguimiento: casos, rol, libros y API',
     'description': """
-El Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md) es una mesa de trabajo de una o varias personas, con todas las herramientas,
-que se
+El Seguimiento de ventas (docs/ZONA_DE_ATAQUE.md) es una mesa de trabajo de una o varias personas, con todas las
+herramientas, que se
 dedican a CERRAR las ventas que se quedaron sin seguimiento. Este módulo es el núcleo del lado de Odoo:
 
-* el rol «Seguimiento de ventas» (persona) y «Agente de Seguimiento de ventas» (un usuario para un agente de IA); la persona implica
-  Vendedora y NO lleva Caja: solo Caja confirma pagos;
+* el rol «Seguimiento de ventas» (persona) y «Agente de Seguimiento de ventas» (un usuario para un agente de IA); la
+  persona implica Vendedora y NO lleva Caja: solo Caja confirma pagos;
 * los casos de la cola (``dcasa.za.caso``), el libro que no se edita (``dcasa.za.evento``), la ruta del cliente
   (``dcasa.za.ruta``), el esfuerzo de cada persona y los ajustes de la dueña (todos vacíos de fábrica);
 * Sofía pasa SOLA a la cola al cliente del WhatsApp oficial que ya pasó 24 horas, sin mandar ningún mensaje;

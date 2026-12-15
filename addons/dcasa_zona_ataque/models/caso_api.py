@@ -129,7 +129,8 @@ class ZaCasoApi(models.Model):
             return usuario
         if es_gerencia(usuario) or es_persona(usuario) or (permitir_agente and es_agente(usuario)):
             return usuario
-        raise AccessError(self.env._('El Seguimiento de ventas es solo para la persona de la Zona, sus agentes y Gerencia.'))
+        raise AccessError(self.env._('El Seguimiento de ventas es solo para la persona de la Zona, sus agentes y '
+                                     'Gerencia.'))
 
     @api.model
     def _za_solo_agente(self, usuario):

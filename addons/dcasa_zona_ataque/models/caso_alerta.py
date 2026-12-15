@@ -148,7 +148,8 @@ class ZaCasoAlerta(models.Model):
                     caso._za_avisar_que_esta_sin_atender(persona, horas, ahora)
                 avisados.setdefault(persona, []).append(caso)
             except Exception:   # noqa: BLE001 — un caso raro no deja a los demás sin avisar
-                _logger.warning('Seguimiento de ventas: no se pudo avisar del caso %s sin atender.', caso.id, exc_info=True)
+                _logger.warning('Seguimiento de ventas: no se pudo avisar del caso %s sin '
+                                'atender.', caso.id, exc_info=True)
         for persona, casos in avisados.items():
             self._za_telegram_sin_atender(persona, casos, horas)
         return sum(len(casos) for casos in avisados.values())
@@ -163,7 +164,8 @@ class ZaCasoAlerta(models.Model):
             'mail.mail_activity_data_todo', persona,
             self.env._('Atender a %(cliente)s: lleva más de %(horas)s h sin atender', cliente=cliente,
                        horas=f'{horas:g}'),
-            self.env._('Nadie ha hecho nada con este caso en más de %(horas)s horas.%(espera)s Ábrelo en CRM › Seguimiento de '
+            self.env._('Nadie ha hecho nada con este caso en más de %(horas)s horas.%(espera)s Ábrelo en CRM › '
+                       'Seguimiento de '
                        'ventas.', horas=f'{horas:g}', espera=espera),
             ahora.date())
         self.env['dcasa.za.evento']._anotar(

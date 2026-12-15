@@ -106,7 +106,8 @@ class ZaAjustes(models.Model):
         help='Cuántas horas después del primero se puede hacer el segundo. Vacío (0) = 72 horas (3 días).')
     dias_vigencia_cotizacion = fields.Integer(
         'Días de vigencia de las cotizaciones de la Zona', tracking=True,
-        help='Cuántos días queda válida una cotización NUEVA que arma el agente del Seguimiento de ventas con «cotizar» '
+        help='Cuántos días queda válida una cotización NUEVA que arma el agente del Seguimiento de ventas con '
+             '«cotizar» '
              '(«Válida hasta» = hoy, hora de Panamá, más estos días). Vacío (0) = como hasta ahora: los días que '
              'traiga la empresa (Ventas › Ajustes › «Validez de la cotización»). Máximo 60. Solo cuenta para las que '
              'arma «cotizar»: no cambia las de la tienda, las de las vendedoras, las de Juan ni las de la web, y las '
@@ -130,7 +131,8 @@ class ZaAjustes(models.Model):
              'interno: si el nombre sale igual a la firma de uno de ellos, no se usa y firma la «Firma de la Zona».')
     firma_de_la_zona = fields.Char(
         'Firma de la Zona (respaldo)', tracking=True,
-        help='El nombre con el que firman los mensajes de la Zona («Soy Hillary de …» y el nombre del negocio) cuando no hay un usuario '
+        help='El nombre con el que firman los mensajes de la Zona («Soy Hillary de …» y el nombre del negocio) cuando '
+             'no hay un usuario '
              'de la Zona que firme (o con «Firmar con el nombre del usuario» apagado). Vacío = firma la vendedora '
              'original del cliente.')
     minutos_turno = fields.Integer(
@@ -198,7 +200,8 @@ class ZaAjustes(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         if len(vals_list) > 1 or self.sudo().search_count([]):
-            raise UserError(self.env._('Solo hay un registro de ajustes del Seguimiento de ventas: edita el que ya existe.'))
+            raise UserError(self.env._('Solo hay un registro de ajustes del Seguimiento de ventas: edita el que ya '
+                                       'existe.'))
         return super().create(vals_list)
 
     def unlink(self):
@@ -443,7 +446,8 @@ class ZaAjustes(models.Model):
                             if Enlace._enviar(enlace.chat_id, texto):
                                 con_telegram |= enlace.user_id
                     except Exception:   # noqa: BLE001 — si Telegram falla, le toca la actividad
-                        _logger.warning('Seguimiento de ventas: no se pudo avisar del bloqueo por Telegram.', exc_info=True)
+                        _logger.warning('Seguimiento de ventas: no se pudo avisar del bloqueo por '
+                                        'Telegram.', exc_info=True)
                 self.sudo().message_post(body=texto.replace('\n', '<br/>'), subtype_xmlid='mail.mt_note')
                 for usuario in destinatarios - con_telegram:
                     self.sudo().with_context(mail_activity_quick_update=True).activity_schedule(

@@ -1,6 +1,7 @@
 """La firma de un asistente de IA nunca llega al cliente (decisión de la dueña, 2026-12-11, tanda 5).
 
-«Stacy» (el bot de otra empresa), «Claude», «Grok» y «Claude Duet» firman SOLO el chat interno de Odoo; ante el cliente firma
+«Stacy» (el bot de otra empresa), «Claude», «Grok» y «Claude Duet» firman SOLO el chat interno de Odoo; ante el
+cliente firma
 siempre Hillary. Si el nombre de pila que saldría coincide (sin mayúsculas ni tildes) con una firma del chat interno
 (``dcasa_brian``: las de fábrica más el ajuste ``dcasa_brian.firmas_chat_interno_extra``), no se usa y se cae al
 respaldo («Firma de la Zona»). Todo lo que le llega al cliente pasa por ``dcasa.za.caso._za_firma_de``: aquí se prueba

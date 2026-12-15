@@ -86,8 +86,8 @@ class ZaCasoRafaga(models.Model):
             respuesta['aviso'] = APAGADA
             return respuesta
         if ajustes.pausada:
-            respuesta['aviso'] = self.env._('El Seguimiento de ventas está pausado (botón rojo): nada se envía hasta que '
-                                            'Gerencia lo reanude.')
+            respuesta['aviso'] = self.env._('El Seguimiento de ventas está pausado (botón rojo): nada se envía hasta '
+                                            'que Gerencia lo reanude.')
             return respuesta
         disponible, por_que = self.env['dcasa.conversacion']._dcasa_qr_disponible()
         if not disponible:

@@ -70,7 +70,8 @@ class ProgramadoPor:
 class DcasaPrimerContacto(models.Model):
     _inherit = 'dcasa.primer.contacto'
 
-    motivo = fields.Selection(selection_add=[(MOTIVO_ZONA, 'Seguimiento de ventas')], ondelete={MOTIVO_ZONA: 'set null'})
+    motivo = fields.Selection(selection_add=[(MOTIVO_ZONA, 'Seguimiento de '
+                                                           'ventas')], ondelete={MOTIVO_ZONA: 'set null'})
 
 
 class DcasaConversacion(models.Model):
@@ -435,7 +436,8 @@ class DcasaConversacion(models.Model):
             # Zona. La propuesta de Sofía que aprueba la persona de la Zona (su cola «ataque») sí sale, con sus frenos.
             # Se dice ANTES de tocar nada (ni conversación ni asiento del libro a medias).
             raise UserError(self.env._(
-                '%s es cliente del Seguimiento de ventas: se le escribe desde CRM › Seguimiento de ventas, no desde aquí.',
+                '%s es cliente del Seguimiento de ventas: se le escribe desde CRM › Seguimiento de ventas, no desde '
+                'aquí.',
                 partner.sudo().display_name))
         if caso and motivo == 'factura':
             return self._za_factura_por_el_qr(caso, partner, texto, origen, adjuntos, resumen, tomar_de, base_legal)
@@ -444,7 +446,8 @@ class DcasaConversacion(models.Model):
                                                 resumen=resumen, tomar_de=tomar_de, base_legal=base_legal)
         za = self.env['dcasa.za.ajustes'].obtener()
         if za.pausada:
-            raise UserError(self.env._('El Seguimiento de ventas está pausado (botón rojo): nada se envía hasta que Gerencia '
+            raise UserError(self.env._('El Seguimiento de ventas está pausado (botón rojo): nada se envía hasta que '
+                                       'Gerencia '
                                        'lo reanude.'))
         if caso._volvio_por_el_oficial():
             raise UserError(self.env._(
@@ -505,10 +508,12 @@ class DcasaConversacion(models.Model):
         usuario = self.env.user
         if not (es_gerencia(usuario) or es_persona(usuario) or es_agente(usuario) or caso.sudo().entrega_id == usuario):
             raise AccessError(self.env._(
-                'Este cliente es del Seguimiento de ventas: su factura la manda la persona de la Zona o la vendedora de su '
+                'Este cliente es del Seguimiento de ventas: su factura la manda la persona de la Zona o la vendedora '
+                'de su '
                 'entrega.'))
         if self.env['dcasa.za.ajustes'].obtener().pausada:
-            raise UserError(self.env._('El Seguimiento de ventas está pausado (botón rojo): nada se envía hasta que Gerencia '
+            raise UserError(self.env._('El Seguimiento de ventas está pausado (botón rojo): nada se envía hasta que '
+                                       'Gerencia '
                                        'lo reanude.'))
         chat = caso.sudo().conversacion_id
         repetido = self.env['dcasa.za.caso']._za_ya_salio(chat, (texto or '').strip(), usuario) if chat else None
@@ -705,7 +710,8 @@ class DcasaConversacion(models.Model):
         if es_persona(usuario) or es_agente(usuario):
             if conv == caso.conversacion_oficial_id:
                 raise AccessError(self.env._(
-                    'El Seguimiento de ventas no escribe en el WhatsApp oficial: ese chat es de Juan y de las vendedoras. '
+                    'El Seguimiento de ventas no escribe en el WhatsApp oficial: ese chat es de Juan y de las '
+                    'vendedoras. '
                     'Escríbele por el QR desde el Seguimiento de ventas.'))
             raise AccessError(self.env._(
                 'Los chats de la Zona se escriben desde la pantalla del Seguimiento de ventas, donde están los frenos '

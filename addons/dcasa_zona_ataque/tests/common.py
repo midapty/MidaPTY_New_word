@@ -101,7 +101,8 @@ class ZaCase(SofiaQrCase):
         self.worker.side_effect = lambda *a, **k: respuesta_http({'ok': True, 'id_mensaje': f'wamid.za.{next(ids)}'})
 
     def _apagar_la_espera_de_seguimiento(self):
-        """Las horas de fábrica de la espera quedan en cero (con los Ajustes del seguimiento vacíos): no hay mínimo entre un
+        """Las horas de fábrica de la espera quedan en cero (con los Ajustes del seguimiento vacíos): no hay mínimo
+        entre un
         mensaje y el siguiente. ``HORAS_ESPERANDO_RESPUESTA`` (qué hay en la cola «Ya escritos») no se toca."""
         for nombre in ('HORAS_DEL_PRIMER_SEGUIMIENTO', 'HORAS_DEL_SEGUNDO_SEGUIMIENTO'):
             parche = patch.object(R, nombre, 0)

@@ -580,7 +580,8 @@ class ZaAtribucion(models.Model):
         for nota, monto in conciliado.items():
             total = abs(nota.amount_total_signed)
             notas[nota.id] = (nota, min(1.0, monto / total) if total else 0.0)
-        devuelto = sum(a_centavos(nota._dcasa_neto_sin_envio_signed()[nota.id] * parte) for nota, parte in notas.values())
+        devuelto = sum(
+            a_centavos(nota._dcasa_neto_sin_envio_signed()[nota.id] * parte) for nota, parte in notas.values())
         return min(neto, devuelto)
 
     def _seguro(self, que, hacer):
@@ -736,7 +737,8 @@ class ZaAtribucion(models.Model):
                 with self.env.cr.savepoint():
                     dejaron += 1 if venta._revisar_regla_del_mensaje() else 0
             except Exception:   # noqa: BLE001 — una venta rara no frena a las demás
-                _logger.exception('Seguimiento de ventas: no pude revisar la regla del mensaje de la venta %s', venta.id)
+                _logger.exception('Seguimiento de ventas: no pude revisar la regla del mensaje de la venta '
+                                  '%s', venta.id)
         return dejaron
 
     # ------------------------------------------------------------------

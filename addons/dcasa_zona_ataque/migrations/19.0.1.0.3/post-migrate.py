@@ -26,4 +26,5 @@ def migrate(cr, version):
                          'había escrito antes '
                          'del pago).', dejaron)
     except Exception:   # noqa: BLE001 — una actualización nunca se cae por esto: el cron lo reintenta
-        _logger.exception('Seguimiento de ventas: no se pudo revisar la regla del mensaje al actualizar; lo hará el cron.')
+        _logger.exception('Seguimiento de ventas: no se pudo revisar la regla del mensaje al actualizar; lo hará el '
+                          'cron.')

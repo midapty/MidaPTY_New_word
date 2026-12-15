@@ -117,7 +117,8 @@ class ZaCasoCotizacion(models.Model):
             return 0.0
         if tope is None:
             raise UserError(self.env._(
-                'El Seguimiento de ventas no tiene descuento autorizado: Gerencia lo pone en CRM › Configuración › Seguimiento de '
+                'El Seguimiento de ventas no tiene descuento autorizado: Gerencia lo pone en CRM › Configuración › '
+                'Seguimiento de '
                 'ventas › Ajustes. Mientras esté vacío, no se puede dar descuento.'))
         if porcentaje > tope + 1e-9:
             raise UserError(self.env._(
@@ -301,7 +302,8 @@ class ZaCasoCotizacion(models.Model):
                 'user_id': persona.id or False, 'origin': env._('Seguimiento de ventas'), 'dcasa_za_caso_id': caso.id,
                 # Su origen es «Seguimiento de ventas», no «Vendedora» (``dcasa_interfaz/models/origen.py``).
                 'dcasa_za_armada': True}
-            # «Días de vigencia de las cotizaciones de la Zona» (Ajustes del seguimiento): solo al CREARLA y solo si la dueña
+            # «Días de vigencia de las cotizaciones de la Zona» (Ajustes del seguimiento): solo al CREARLA y solo si
+            # la dueña
             # puso la cifra; vacío = la vigencia de siempre (la de la empresa). Las que ya existen no se tocan.
             vigencia = env['dcasa.za.ajustes'].obtener().vigencia_de_la_cotizacion()
             if vigencia:

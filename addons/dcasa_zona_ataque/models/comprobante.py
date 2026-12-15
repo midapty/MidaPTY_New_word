@@ -198,7 +198,8 @@ class ZaComprobante(models.Model):
     def _exigir_caja(self):
         if not self.env.su and not es_caja(self.env.user):
             raise AccessError(self.env._(
-                'Solo Caja valida o rechaza un comprobante. El Seguimiento de ventas no confirma pagos: pídele a Caja.'))
+                'Solo Caja valida o rechaza un comprobante. El Seguimiento de ventas no confirma pagos: pídele a '
+                'Caja.'))
         # Revisión de dinero B2: quien lo mandó a Caja no lo valida ni lo rechaza, aunque también tenga Caja.
         if not self.env.su and self.env.user in self.sudo().enviado_por:
             raise AccessError(self.env._(

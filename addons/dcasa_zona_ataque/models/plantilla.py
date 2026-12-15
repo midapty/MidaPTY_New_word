@@ -76,7 +76,8 @@ class ZaPlantilla(models.Model):
     texto = fields.Text(
         'Mensaje', required=True,
         help='Puedes usar: {nombre} (su nombre de pila, si su ficha lo tiene), {firma} (quién escribe: «Hillary de '
-             "(el nombre del negocio)», con el nombre de la vendedora que lo tenía, o «del equipo de (el nombre del negocio)»), {producto} (lo que le "
+             "(el nombre del negocio)», con el nombre de la vendedora que lo tenía, o «del equipo de (el nombre del "
+             "negocio)»), {producto} (lo que le "
              'interesó), {cotizacion} (número) y, en el apartado, {apartado} (el pedido) y {vence} (hasta cuándo se '
              'le guarda). Escríbelas tal cual (en minúsculas y sin tildes). Cada mensaje acepta solo las que ahí '
              'siempre tienen dato; al guardar se te dice cuáles. Sin precios ni cifras. Al final siempre sale la '

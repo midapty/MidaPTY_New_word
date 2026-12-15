@@ -65,6 +65,7 @@ class SaleOrderMarcasDeLaZona(models.Model):
     def write(self, vals):
         if not self.env.su and any(campo in vals for campo in CAMPOS_DE_LA_VENTA_DE_LA_ZONA):
             raise UserError(self.env._(
-                'A qué caso del Seguimiento de ventas pertenece una venta y cuándo se devolvió al panel de ventas lo pone '
+                'A qué caso del Seguimiento de ventas pertenece una venta y cuándo se devolvió al panel de ventas lo '
+                'pone '
                 'el sistema: no se cambia a mano.'))
         return super().write(vals)

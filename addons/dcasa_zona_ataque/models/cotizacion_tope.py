@@ -48,7 +48,8 @@ class SaleOrderLineTopeZona(models.Model):
         for linea in de_la_zona:
             if (linea.discount or 0.0) > tope + 1e-9:
                 raise ValidationError(self.env._(
-                    '«%(producto)s»: en una venta del Seguimiento de ventas el descuento máximo es %(tope)s %%. Para uno '
+                    '«%(producto)s»: en una venta del Seguimiento de ventas el descuento máximo es %(tope)s %%. Para '
+                    'uno '
                     'mayor, pídeselo a Gerencia.', producto=linea.product_id.display_name or linea.name,
                     tope=f'{tope:g}'))
         # El precio NETO (precio unitario con su descuento) contra el de tarifa, con el tope de la Zona.

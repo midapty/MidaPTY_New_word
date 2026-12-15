@@ -1,4 +1,5 @@
-"""La firma del Seguimiento de ventas queda en «Hillary» (pedido de la dueña, 2026-12-10: los mensajes salían firmados por
+"""La firma del Seguimiento de ventas queda en «Hillary» (pedido de la dueña, 2026-12-10: los mensajes salían firmados
+por
 la vendedora original del cliente: Angel, Yerling, Naylin). Solo si nadie la había puesto; se cambia en Ajustes de la
 Zona. Va en una migración y no en un dato: en una base nueva (las pruebas) la firma sigue siendo la de la vendedora
 original hasta que alguien la ponga."""

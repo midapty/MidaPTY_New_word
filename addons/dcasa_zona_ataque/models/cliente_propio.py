@@ -105,7 +105,8 @@ class ZaCasoClientePropio(models.Model):
         ficha = ficha.sudo()
         nombre = ficha.display_name
         if ficha in ficha._dcasa_contactos_del_equipo():
-            raise UserError(self.env._('Ese celular es de alguien del equipo del negocio: no se registra como cliente.'))
+            raise UserError(self.env._('Ese celular es de alguien del equipo del negocio: no se registra como '
+                                       'cliente.'))
         if not ficha.active:
             raise UserError(self.env._('La ficha de %s está archivada: pídele a Gerencia que la reactive.', nombre))
         if ficha.dcasa_no_contactar:

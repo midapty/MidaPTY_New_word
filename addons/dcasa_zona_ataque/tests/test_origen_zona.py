@@ -1,4 +1,5 @@
-"""El origen «Seguimiento de ventas» de las cotizaciones que arma el agente con «cotizar» (pedido de la dueña, 2026-12-10):
+"""El origen «Seguimiento de ventas» de las cotizaciones que arma el agente con «cotizar» (pedido de la dueña,
+2026-12-10):
 ya no son «Vendedora», no caen en el panel «Cotizaciones abiertas» y salen junto a las del chatbot y la web.
 Quien las cotiza (la vendedora de la Zona) no cambia."""
 from freezegun import freeze_time

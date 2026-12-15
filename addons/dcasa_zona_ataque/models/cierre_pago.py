@@ -52,4 +52,5 @@ class AccountMoveLineCierre(models.Model):
             except (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
                 raise      # Odoo repite el cobro con una foto nueva de la base
             except Exception:   # noqa: BLE001 — la Zona nunca hace fallar un pago
-                _logger.exception('Seguimiento de ventas: no se pudo cerrar la venta %s al confirmarse su pago', orden.id)
+                _logger.exception('Seguimiento de ventas: no se pudo cerrar la venta %s al confirmarse su '
+                                  'pago', orden.id)

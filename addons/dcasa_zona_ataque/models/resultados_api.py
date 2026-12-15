@@ -1,4 +1,5 @@
-"""La API de los resultados del Seguimiento de ventas (para la pantalla de gerencia y la pestaña «Resultados» de la persona).
+"""La API de los resultados del Seguimiento de ventas (para la pantalla de gerencia y la pestaña «Resultados» de la
+persona).
 
 Métodos públicos de ``dcasa.za.caso`` (por RPC): todos exigen el rol EN EL SERVIDOR, validan cada argumento y devuelven
 diccionarios listos para JSON. Los errores son ``UserError`` o ``AccessError`` con el texto en español.

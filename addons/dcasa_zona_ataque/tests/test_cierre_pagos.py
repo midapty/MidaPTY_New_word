@@ -263,7 +263,8 @@ class TestEnviarPago(PagosCase):
             'acc_holder_name': 'Muebles de Prueba S.A.'})
         notas_antes = len(self.eventos(caso, 'nota'))
         venta_antes = (orden.state, orden.dcasa_za_caso_id, orden.write_date)
-        with self.assertRaisesRegex(UserError, "Mi negocio ya no recibe transferencias: usa el sitio web, tarjeta, Yappy "
+        with self.assertRaisesRegex(UserError, "Mi negocio ya no recibe transferencias: usa el sitio web, tarjeta, "
+                                               "Yappy "
                                                "o "
                                                'abonos.'):
             self.za.za_enviar_pago(caso.id, orden.id, 'transferencia')

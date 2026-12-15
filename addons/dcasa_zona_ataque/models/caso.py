@@ -64,7 +64,8 @@ class ZaCaso(models.Model):
     origen = fields.Selection(R.ORIGENES, 'Cómo llegó', required=True, readonly=True, default='sofia')
     vendedora_origen_id = fields.Many2one(
         'res.users', 'Vendedora de origen', readonly=True, ondelete='set null',
-        help='De quién era el cliente: con su nombre firma la Zona («Buenos días, soy Hillary de …» y el nombre del negocio).')
+        help='De quién era el cliente: con su nombre firma la Zona («Buenos días, soy Hillary de …» y el nombre del '
+             'negocio).')
     firma = fields.Char('Firma', compute='_compute_firma')
     persona_id = fields.Many2one(
         'res.users', 'Persona de la Zona', readonly=True, ondelete='set null', index='btree_not_null',
@@ -114,7 +115,8 @@ class ZaCaso(models.Model):
     cotizacion_vence = fields.Selection(
         [(R.VENCE_HOY, 'Vence hoy'), (R.VENCE_MANANA, 'Vence mañana')], 'La cotización vence', compute='_compute_valor',
         help='Si la cotización abierta vence hoy o mañana (hora de Panamá): sube en el orden de la cola '
-             '(Ajustes del seguimiento › peso de «la cotización vence hoy o mañana»). Vacío si vence después o no tiene '
+             '(Ajustes del seguimiento › peso de «la cotización vence hoy o mañana»). Vacío si vence después o no '
+             'tiene '
              'fecha.')
     apartado_id = fields.Many2one('sale.order', 'Apartado', compute='_compute_cotizacion_y_puntos')
     ultima_interaccion = fields.Datetime('Última interacción', compute='_compute_ultima_interaccion')

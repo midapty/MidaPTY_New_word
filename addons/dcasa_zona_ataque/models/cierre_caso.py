@@ -333,7 +333,8 @@ class ZaCasoCierre(models.Model):
         orden.with_context(mail_activity_quick_update=True).activity_schedule(
             'mail.mail_activity_data_todo', user_id=vendedora.id,
             summary=self.env._('Coordinar la entrega de %s', cliente)[:200],
-            note=self.env._('El Seguimiento de ventas cerró esta venta y Caja confirmó el pago. Coordina la entrega con el '
+            note=self.env._('El Seguimiento de ventas cerró esta venta y Caja confirmó el pago. Coordina la entrega '
+                            'con el '
                             'cliente.'))
         caso._za_avisar_despues(vendedora, self.env._(
             '📦 Te tocó la entrega de %(cliente)s (%(orden)s). Caja ya confirmó el pago: coordina con el cliente '

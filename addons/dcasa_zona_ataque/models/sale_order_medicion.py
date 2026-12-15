@@ -21,7 +21,8 @@ class SaleOrderMedicion(models.Model):
 
     dcasa_za_codigo = fields.Char(
         'Código del enlace de la Zona', readonly=True, copy=False, index='btree_not_null', groups=GRUPOS_DE_LA_ZONA,
-        help='El cliente llegó a la tienda web por un enlace con código del Seguimiento de ventas. Solo se guarda un código '
+        help='El cliente llegó a la tienda web por un enlace con código del Seguimiento de ventas. Solo se guarda un '
+             'código '
              'que existe: uno inventado no atribuye nada. Lo escribe el sistema, nunca a mano.')
     dcasa_za_atribuida_caso_id = fields.Many2one(
         'dcasa.za.caso', 'Venta atribuida al caso (Zona)', readonly=True, copy=False, index='btree_not_null',

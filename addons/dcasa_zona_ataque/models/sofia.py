@@ -272,6 +272,7 @@ class SofiaZona(models.AbstractModel):
             canal='sofia')
         ctx['za_partners'].add(partner.id)
         Propuesta.create({**base, 'estado': 'aplicada', 'titulo': self.env._('Pasó al Seguimiento de ventas'),
-                          'motivo': por_que, 'resultado': self.env._('Sofía lo pasó al Seguimiento de ventas (caso %s).',
-                                                                     caso.id)[:300], 'accion': 'pasar_za'})
+                          'motivo': por_que,
+                          'resultado': self.env._('Sofía lo pasó al Seguimiento de ventas (caso %s).', caso.id)[:300],
+                          'accion': 'pasar_za'})
         return True

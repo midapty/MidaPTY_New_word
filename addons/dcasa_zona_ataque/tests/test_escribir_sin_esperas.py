@@ -6,7 +6,8 @@ un link. No debería haber límite». El caso de la captura: a «Kerube» ya se 
 seguimiento y la pantalla decía «Ya le escribimos… Para no insistir, no se le vuelve a escribir primero hasta que
 pasen 1 días».
 
-Un solo interruptor en Ajustes del seguimiento (``escribir_sin_esperas``, de fábrica ENCENDIDO). Encendido, la Zona ignora la
+Un solo interruptor en Ajustes del seguimiento (``escribir_sin_esperas``, de fábrica ENCENDIDO). Encendido, la Zona
+ignora la
 espera de 48 y 72 horas, el tope de «ya le escribiste 3 veces» y los «días sin volver a escribirle primero» del QR.
 Apagado, todo vuelve a ser como antes. Lo que NO depende del interruptor (el botón rojo, «No contactar», el equipo,
 «volvió por el oficial», el turno, el doble clic) gana siempre, con el interruptor en cualquier posición.

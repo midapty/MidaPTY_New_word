@@ -21,7 +21,8 @@ mandan algo a un cliente: ``cotizar`` y los envíos por el QR del cierre (``herr
 y caen bajo las mismas reglas.
 
 Un usuario con DOS perfiles (agente de la Zona y además Gerencia o administración) se rige por LO MÁS RESTRICTIVO cuando
-actúa como agente: si tiene el grupo «Agente de Seguimiento de ventas», es el agente de la Zona (ver ``es_agente_de_la_zona``).
+actúa como agente: si tiene el grupo «Agente de Seguimiento de ventas», es el agente de la Zona (ver
+``es_agente_de_la_zona``).
 """
 import json
 import re
@@ -40,11 +41,13 @@ MENSAJE_SIN_CASO = ('Ese cliente no está en la cola de la Zona: Sofía no lo pa
                     'clientes que Sofía pasó a la Zona (con un caso abierto).')
 MENSAJE_NO_ENCONTRADO = ('No encontré a ese cliente o esa cotización entre los de la cola de la Zona. Un agente solo '
                          'trabaja con los clientes que Sofía pasó (con un caso abierto): búscalo con cola_de_ataque.')
-MENSAJE_DESCUENTO_SIN_TOPE = ('El Seguimiento de ventas no tiene un descuento autorizado (Gerencia lo pone en los Ajustes de '
+MENSAJE_DESCUENTO_SIN_TOPE = ('El Seguimiento de ventas no tiene un descuento autorizado (Gerencia lo pone en los '
+                              'Ajustes de '
                               'la Zona): un agente no ofrece ningún descuento.')
 MENSAJE_PRECIO_A_MANO = ('Un agente no pone precios a mano: el precio sale del catálogo. Quita el «precio» y, si hace '
                          'falta una rebaja, pídela a una persona.')
-MENSAJE_PAUSA_DE_LA_ZONA = ('El Seguimiento de ventas está pausado (botón rojo): los agentes no pueden escribir ni cambiar '
+MENSAJE_PAUSA_DE_LA_ZONA = ('El Seguimiento de ventas está pausado (botón rojo): los agentes no pueden escribir ni '
+                            'cambiar '
                             'nada hasta que Gerencia lo reanude. Las consultas siguen funcionando.')
 MENSAJE_DINERO = ('Un agente de la Zona no confirma ventas ni pagos, no da descuentos con clave ni manda cosas por '
                   'correo: eso lo hace una persona (solo Caja confirma los pagos).')
@@ -73,7 +76,8 @@ CLAVES_DE_PRECIO = frozenset({'precio', 'precio_unitario', 'price_unit', 'price'
 
 
 def es_agente_de_la_zona(usuario):
-    """El perfil «agente de la Zona»: el usuario tiene el grupo «Agente de Seguimiento de ventas». Si además es de Gerencia o
+    """El perfil «agente de la Zona»: el usuario tiene el grupo «Agente de Seguimiento de ventas». Si además es de
+    Gerencia o
     persona de la Zona, cuando actúa como agente se rige por este perfil (el más restrictivo)."""
     return es_agente(usuario)
 

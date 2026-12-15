@@ -199,7 +199,8 @@ class ZaPuestaEnMarcha(models.Model):
             with self.env.cr.savepoint():
                 datos = getattr(self, f'_pm_chequeo_{clave}')()
         except Exception:   # noqa: BLE001 — un chequeo roto no tira la pantalla
-            _logger.warning('Seguimiento de ventas: no se pudo comprobar «%s» de la puesta en marcha.', clave, exc_info=True)
+            _logger.warning('Seguimiento de ventas: no se pudo comprobar «%s» de la puesta en '
+                            'marcha.', clave, exc_info=True)
             datos = paquete(CUIDADO, self.env._(NO_PUDE), self.env._(
                 'Algo falló al mirar esto. Pulsa «Comprobar de nuevo»; si sigue igual, avísale a quien instala el '
                 'sistema.'))
