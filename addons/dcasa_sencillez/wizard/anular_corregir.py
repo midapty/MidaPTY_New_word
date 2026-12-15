@@ -24,6 +24,11 @@ class AnularCorregir(models.TransientModel):
     _inherit = ['dcasa.sencillez.comun']
     _description = 'Anular o corregir una venta'
 
+    def _compute_display_name(self):
+        # Sin campo «name», Odoo pinta «modelo,id» como título del registro (test_titulos_ventanas).
+        for registro in self:
+            registro.display_name = self.env._('Anular o corregir')
+
     order_id = fields.Many2one('sale.order', '¿Cuál venta?', domain="[('state', 'in', ('draft', 'sent', 'sale'))]",
                                ondelete='cascade')
     que_pasa = fields.Selection(
