@@ -20,7 +20,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tests import new_test_user, tagged
 
 from ..models import reglas as R
-from ..models.motor import RevisionEnCurso
+from ..models.motor import INTERES_POR_DEFECTO, RevisionEnCurso
 from .test_sofia import AHORA, SofiaCase
 from .test_sofia_qr import SALUD_QR, SALUD_QR_CAIDO, SofiaQrCase
 
@@ -202,7 +202,8 @@ class TestTextosSeguros(Ayudas, SofiaCase):
             with self.subTest(oportunidad=conv.oportunidad_id.name):
                 propuesta = self.propuestas(lead_id=conv.oportunidad_id.id, tipo='escribir')
                 texto = self.Sofia._texto(propuesta, self.vendedora)
-                self.assertIn('nuestros muebles', texto)
+                self.assertIn(f'Soy Vendedora de {self.env.company.name}.', texto)
+                self.assertIn(INTERES_POR_DEFECTO, texto)
                 self.assertNotIn('Creada', texto)
                 self.assertNotIn('..', texto)
 
@@ -218,7 +219,7 @@ class TestTextosSeguros(Ayudas, SofiaCase):
                 self.revisar()
                 texto = self.Sofia._texto(self.propuestas(lead_id=lead.id, tipo='escribir'), self.vendedora)
                 self.assertEqual(interes in texto, se_usa, texto)
-                self.assertEqual('nuestros muebles' in texto, not se_usa, texto)
+                self.assertEqual(INTERES_POR_DEFECTO in texto, not se_usa, texto)
 
     def test_las_plantillas_no_aceptan_claves_mal_escritas_ni_las_que_ahi_salen_vacias(self):
         plantilla = self.env.ref('dcasa_sofia.plantilla_seguimiento_interes').with_user(self.gerente)
@@ -300,7 +301,7 @@ class TestSiAlgoFalla(Ayudas, SofiaCase):
         self.cliente('Cliente Mañana', '+507 6000-4211', vendedora=self.vendedora, correo='manana@example.com')
         avisos = self.telegram(self.vendedora, self.gerente)
         Modelo = type(self.Sofia)
-        with freeze_time('2026-11-05 13:40:00'):   # 8:40 a. m.
+        with freeze_time('2026-11-05 14:40:00'):   # 9:40 a. m. (el horario de fábrica abre a las 9:00)
             with patch.object(Modelo, '_analizar', side_effect=ValueError('se rompió')), \
                     self.assertLogs('odoo.addons.dcasa_sofia.models.manana', level='ERROR'):
                 self.assertFalse(self.Sofia._cron_manana(), 'no revienta el cron')
@@ -313,7 +314,7 @@ class TestSiAlgoFalla(Ayudas, SofiaCase):
             with patch.object(Modelo, '_analizar', side_effect=RevisionEnCurso('ya está revisando')):
                 self.assertFalse(self.Sofia._cron_manana())
             self.assertEqual(len(avisos), 1)
-        with freeze_time('2026-11-05 14:10:00'):   # media hora después ya funciona: revisa y manda el resumen
+        with freeze_time('2026-11-05 15:10:00'):   # 10:10 a. m., ya pasó la media hora: revisa y manda el resumen
             self.assertTrue(self.Sofia._cron_manana())
         self.assertEqual(len(avisos), 3)
         self.assertIn('Cliente Mañana', dict(avisos[1:])['111'])
@@ -321,16 +322,16 @@ class TestSiAlgoFalla(Ayudas, SofiaCase):
     def test_el_latido_avisa_si_pasados_los_minutos_no_hubo_revision(self):
         avisos = self.telegram(self.gerente)
         self.assertEqual(self.ajustes.sofia_minutos_sin_revisar, 90, 'de fábrica')
-        with freeze_time('2026-11-05 14:10:00'):   # 9:10 a. m.: 70 minutos después de abrir
+        with freeze_time('2026-11-05 15:10:00'):   # 10:10 a. m.: 70 minutos después de abrir (abre a las 9:00)
             self.assertFalse(self.Sofia._cron_latido(), 'todavía puede estar por correr')
-        with freeze_time('2026-11-05 14:40:00'):   # 9:40 a. m.: 100 minutos
+        with freeze_time('2026-11-05 15:40:00'):   # 10:40 a. m.: 100 minutos
             self.assertTrue(self.Sofia._cron_latido())
             self.assertFalse(self.Sofia._cron_latido(), 'una vez al día')
         (chat, texto), = avisos
         self.assertEqual(chat, '111')
         self.assertIn('Sofía no revisó el CRM hoy', texto)
         self.assertIn('90 minutos', texto)
-        with freeze_time('2026-11-06 14:40:00'):   # al día siguiente revisó: no hay aviso
+        with freeze_time('2026-11-06 15:40:00'):   # al día siguiente revisó: no hay aviso
             self.env['dcasa.sofia.corrida'].sudo().create({'origen': 'manana', 'dia': '2026-11-06'})
             self.assertFalse(self.Sofia._cron_latido())
         with freeze_time('2026-11-07 03:00:00'):   # de noche (fuera del horario) no se mira
@@ -351,7 +352,7 @@ class TestSiAlgoFalla(Ayudas, SofiaCase):
 
     def test_sin_nada_pendiente_gerencia_igual_recibe_todo_al_dia(self):
         avisos = self.telegram(self.vendedora, self.gerente)
-        with freeze_time('2026-11-05 13:40:00'):
+        with freeze_time('2026-11-05 14:40:00'):
             self.assertTrue(self.Sofia._cron_manana())
         (chat, texto), = avisos
         self.assertEqual(chat, '222', 'a la vendedora sin nada pendiente no se le escribe')
@@ -364,7 +365,7 @@ class TestSiAlgoFalla(Ayudas, SofiaCase):
                                             correo='mala2@example.com')
         self.con_una_conversacion_rota(conv_mala)
         avisos = self.telegram(self.gerente)
-        with freeze_time('2026-11-05 13:40:00'), self.assertLogs('odoo.addons.dcasa_sofia.models.motor', 'ERROR'):
+        with freeze_time('2026-11-05 14:40:00'), self.assertLogs('odoo.addons.dcasa_sofia.models.motor', 'ERROR'):
             self.assertTrue(self.Sofia._cron_manana())
         self.assertIn('no pudo revisar 1 registro', avisos[0][1])
 
