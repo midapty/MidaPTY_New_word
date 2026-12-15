@@ -22,7 +22,7 @@ class TestConsultasDeLaListaDePedidos(TransactionCase):
         """Un producto NUEVO con tres variantes: cada fila de la lista necesita las suyas (caché fría)."""
         self.n += 1
         plantilla = self.env['product.template'].create({
-            'name': 'Silla de prueba %s' % self.n, 'list_price': 10,
+            'name': f'Silla de prueba {self.n}', 'list_price': 10,
             'attribute_line_ids': [Command.create({
                 'attribute_id': self.atributo.id, 'value_ids': [Command.set(self.atributo.value_ids.ids)]})]})
         return plantilla.product_variant_ids
@@ -49,7 +49,7 @@ class TestConsultasDeLaListaDePedidos(TransactionCase):
         pocas = self._consultas()
         self._pedidos(30)
         muchas = self._consultas()
-        self.assertLessEqual(muchas, pocas + 3, 'Las consultas crecen con las filas (%s -> %s)' % (pocas, muchas))
+        self.assertLessEqual(muchas, pocas + 3, f'Las consultas crecen con las filas ({pocas} -> {muchas})')
 
     def test_el_texto_de_variantes_sigue_igual(self):
         self._pedidos(1)
