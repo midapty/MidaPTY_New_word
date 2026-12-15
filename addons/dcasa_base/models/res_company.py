@@ -11,7 +11,7 @@ class ResCompany(models.Model):
         empresa
         (leído de la ficha, nunca escrito a mano). Sin nombre usable, solo ``base`` (``cotizacion.pdf``)."""
         self.ensure_one()
-        from odoo.tools import slugify
-        negocio = slugify(self.sudo().name or '')
+        # Odoo 19 ya no trae ``odoo.tools.slugify``: el slug vive en ir.http.
+        negocio = self.env['ir.http']._slugify(self.sudo().name or '')
         extension = ('.' + extension.lstrip('.')) if extension else ''
         return f'{base}-{negocio}{extension}' if negocio else f'{base}{extension}'
