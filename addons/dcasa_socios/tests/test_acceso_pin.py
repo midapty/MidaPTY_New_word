@@ -270,17 +270,17 @@ class TestAccesoPin(SociosCommon):
         self.assertIn('Elegir mi PIN', cuerpo)
         self.assertIn('¡Hola, Lucía!', cuerpo)
         self.assertIn('/dcasa_base/static/img/logo_correo.png', cuerpo)
-        self.assertIn('#1340B1', cuerpo, 'El azul de la marca')
+        self.assertIn('#0f1e3d', cuerpo, 'El azul marino de la marca')
         self.assertNotIn('#FED00F', cuerpo.upper(), 'Sin amarillo: así nunca toca el blanco')
         self.assertNotIn('gradient', cuerpo.lower())
         self.assertEqual(len(re.findall(r'>\s*Elegir mi PIN\s*</a>', cuerpo)), 1, 'Un solo botón')
-        self.assertEqual(cuerpo.count('background-color:#1340B1'), 1, 'Azul con letra blanca, uno solo')
+        self.assertEqual(cuerpo.count('background-color:#0f1e3d'), 1, 'Azul marino con letra blanca, uno solo')
         self.assertIn('te lo va a pedir', cuerpo, 'Tu PIN lo eliges tú: nadie te lo va a pedir')
 
     def test_el_correo_de_verificar_usa_el_mismo_marco(self):
         self.socia._dcasa_enviar_verificacion_correo('https://midapty.example')
         cuerpo = self.correos().body_html
-        for trozo in ('/dcasa_base/static/img/logo_correo.png', '#1340B1', 'Confirmar mi correo', 'Confirma tu correo',
+        for trozo in ('/dcasa_base/static/img/logo_correo.png', '#0f1e3d', 'Confirmar mi correo', 'Confirma tu correo',
                       'https://midapty.example/mi-cuenta/correo/'):
             self.assertIn(trozo, cuerpo)
         self.assertNotIn('#FED00F', cuerpo.upper())
