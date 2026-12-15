@@ -17,8 +17,8 @@ Lo que NO hace, a propósito:
 * **Sin dinero**: ni precios, ni totales, ni facturas, ni lo que se le debe a un chofer (eso es de Contabilidad, en
   «Pagar al chofer»).
 * **Sin teléfonos ni direcciones**: del cliente solo el nombre (lo mismo que ya ve Bodega en su panel) y la zona
-  («Barrio Colón, Ciudad de Prueba»), nunca la dirección exacta, el punto del mapa ni el celular; del chofer solo el nombre,
-  nunca su celular ni su PIN. Si el chofer escribió un número largo en su nota, se tapa.
+  («Barrio Colón, Ciudad de Prueba»), nunca la dirección exacta, el punto del mapa ni el celular; del chofer solo el
+  nombre, nunca su celular ni su PIN. Si el chofer escribió un número largo en su nota, se tapa.
 * **Los mismos permisos de la pantalla**: corre como quien pregunta. Quien ve «Entregas de los choferes» (Inventario:
   Bodega, la Zona, Gerencia, administradores con Inventario, y la vendedora) tiene la herramienta; la vendedora que ve
   solo lo suyo ve solo las entregas de sus ventas (y la respuesta lo dice, ``alcance``). Los nombres del cliente, del

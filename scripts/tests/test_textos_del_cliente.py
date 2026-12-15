@@ -1,5 +1,5 @@
-"""Guardia de textos que ve el cliente (auditoría 2026-12-12): sin tienda física, sin «usted» en la ubicación y el carrito,
-sin «PENDIENTE» sembrado en los papeles. Lee el código fuente: no necesita Odoo."""
+"""Guardia de textos que ve el cliente (auditoría 2026-12-12): sin tienda física, sin «usted» en la ubicación y el
+carrito, sin «PENDIENTE» sembrado en los papeles. Lee el código fuente: no necesita Odoo."""
 import os
 import re
 import unittest

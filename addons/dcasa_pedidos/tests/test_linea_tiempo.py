@@ -25,7 +25,8 @@ class Ayudas(Comun):
 
     def en_el_dia(self, tabla, ids, dia, hora='15:00:00', columna='create_date'):
         self.env.flush_all()
-        momento = datetime.combine(fields.Date.today() - timedelta(days=dia), datetime.strptime(hora, '%H:%M:%S').time())
+        momento = datetime.combine(
+            fields.Date.today() - timedelta(days=dia), datetime.strptime(hora, '%H:%M:%S').time())
         self.env.cr.execute(f'UPDATE {tabla} SET {columna} = %s WHERE id = ANY(%s)', [momento, list(ids)])
         self.env.invalidate_all()
 
@@ -137,8 +138,9 @@ class TestLineaTiempo(Ayudas, TransactionCase):
         orden.message_post(body='La cliente pidió envolver para regalo.', subtype_xmlid='mail.mt_note')
         orden.action_confirm()
         eventos = orden._dcasa_linea_tiempo()
+        # (el aviso «Web: pago pendiente» es propio de la tienda, no una nota del equipo)
         notas = [e for e in eventos if e['titulo'] == 'Nota'
-                 and not e['detalle'].startswith('Web: pago pendiente')]  # aviso propio de la tienda, no una nota del equipo
+                 and not e['detalle'].startswith('Web: pago pendiente')]
         self.assertEqual([e['detalle'] for e in notas], ['La cliente pidió envolver para regalo.'])
         self.assertFalse([e for e in eventos if 'creado' in e['detalle'].lower() and e['titulo'] == 'Nota'])
         self.assertEqual(len([e for e in eventos if e['titulo'].startswith('Pedido ')
@@ -223,7 +225,7 @@ class TestResumen(Ayudas, TransactionCase):
         self.pagar(factura)
         pago = self.bloque(orden, 'pago')
         self.assertEqual(pago['insignia'], 'Pagado')
-        self.assertEqual({l['etiqueta']: l['valor'] for l in pago['lineas']}['Por cobrar'], '$\xa00.00')
+        self.assertEqual({ln['etiqueta']: ln['valor'] for ln in pago['lineas']}['Por cobrar'], '$\xa00.00')
         self.assertEqual(self.bloque(orden, 'factura')['insignia'], 'Pagada')
         self.assertEqual(self.bloque(orden, 'entrega')['insignia'], 'Por enviar')
         self.despachar(self.salida(orden))
@@ -248,7 +250,7 @@ class TestResumen(Ayudas, TransactionCase):
         orden = self.pagado_por_la_web()
         pago = self.bloque(orden, 'pago')
         self.assertEqual(pago['insignia'], 'Pagado')
-        self.assertIn(('Pagó por', self.yappy.name), [(l['etiqueta'], l['valor']) for l in pago['lineas']])
+        self.assertIn(('Pagó por', self.yappy.name), [(ln['etiqueta'], ln['valor']) for ln in pago['lineas']])
 
 
 @tagged('post_install', '-at_install')
@@ -263,7 +265,8 @@ class TestPermisosLineaTiempo(Ayudas, TransactionCase):
             groups='base.group_user,sales_team.group_sale_salesman')
         cls.vendedora = new_test_user(cls.env, login='ped_b_vendedora', name='Vendedora B',
                                       groups='base.group_user,dcasa_base.group_vendedora')
-        cls.caja = new_test_user(cls.env, login='ped_b_caja', name='Caja B', groups='base.group_user,dcasa_base.group_caja')
+        cls.caja = new_test_user(cls.env, login='ped_b_caja', name='Caja B',
+                                 groups='base.group_user,dcasa_base.group_caja')
         cls.gerencia = new_test_user(cls.env, login='ped_b_gerencia', name='Gerencia B',
                                      groups='base.group_user,dcasa_base.group_gerencia')
 
@@ -295,7 +298,7 @@ class TestPermisosLineaTiempo(Ayudas, TransactionCase):
         # El total del PEDIDO sí (es del pedido que ve); el de la factura y el del cobro, ni escondido en un texto.
         self.assertNotIn('219.00', json.dumps([e for e in eventos if e['doc'] != 'pedido'], ensure_ascii=False))
         resumen = orden._dcasa_resumen()
-        etiquetas = [l['etiqueta'] for l in resumen['pago']['lineas']]
+        etiquetas = [ln['etiqueta'] for ln in resumen['pago']['lineas']]
         self.assertNotIn('Cobrado', etiquetas)
         self.assertNotIn('Por cobrar', etiquetas)
         self.assertFalse(resumen['factura']['abrir'], 'tampoco puede abrir la factura')
@@ -310,7 +313,7 @@ class TestPermisosLineaTiempo(Ayudas, TransactionCase):
                 eventos = orden.with_user(usuario)._dcasa_linea_tiempo()
                 self.assertEqual(len(self.montos([e for e in eventos if e['doc'] in ('factura', 'cobro')])), 2)
                 self.assertTrue(all(e['abrir'] for e in eventos if e['doc'] in ('factura', 'cobro')))
-                etiquetas = [l['etiqueta'] for l in orden.with_user(usuario)._dcasa_resumen()['pago']['lineas']]
+                etiquetas = [ln['etiqueta'] for ln in orden.with_user(usuario)._dcasa_resumen()['pago']['lineas']]
                 self.assertIn('Cobrado', etiquetas)
 
     def test_el_vendedor_con_ver_solo_lo_suyo_no_lee_la_linea_de_un_pedido_ajeno(self):
@@ -378,16 +381,16 @@ class TestVariante(Comun, TransactionCase):
         self.assertFalse(sin.dcasa_variante, 'un producto sin variantes no inventa nada')
         orden.action_confirm()
         factura = self.facturar(orden)
-        lineas = factura.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
+        lineas = factura.invoice_line_ids.filtered(lambda ln: ln.display_type == 'product')
         self.assertEqual([v for v in lineas.mapped('dcasa_variante') if v], ['Color: Rojo · Talla: M'])
         self.assertEqual(len(lineas), 2)
-        secciones = factura.line_ids.filtered(lambda l: l.display_type != 'product')
+        secciones = factura.line_ids.filtered(lambda ln: ln.display_type != 'product')
         self.assertFalse(any(secciones.mapped('dcasa_variante')), 'impuestos y cuentas por cobrar no llevan variante')
 
     def test_el_resumen_de_la_lista_dice_cuanto_y_de_cual(self):
         orden = self.orden_con((self.rojo_m, 2), (self.sin_variantes, 1))
-        self.assertEqual(orden.dcasa_variantes_txt, '2 × %s (Rojo · M), 1 × %s' % (
-            self.rojo_m.product_tmpl_id.name, self.sin_variantes.product_tmpl_id.name))
+        self.assertEqual(orden.dcasa_variantes_txt, f'2 × {self.rojo_m.product_tmpl_id.name} (Rojo · M), 1 × '
+                                                    f'{self.sin_variantes.product_tmpl_id.name}')
         grande = self.orden_con(*[(self.rojo_m, 1)] * 5)
         self.assertTrue(grande.dcasa_variantes_txt.endswith('y 2 más'))
 
@@ -423,7 +426,8 @@ class TestPantallaYMenus(Comun, TransactionCase):
 
     def test_el_formulario_no_repite_bloques(self):
         """Una sola línea de tiempo, un solo estado, y los botones de Odoo que los nuestros reemplazan, escondidos."""
-        raiz = etree.fromstring(self.env['sale.order'].get_view(self.env.ref('sale.view_order_form').id, 'form')['arch'])
+        vista = self.env['sale.order'].get_view(self.env.ref('sale.view_order_form').id, 'form')
+        raiz = etree.fromstring(vista['arch'])
         self.assertEqual(len(raiz.xpath('//field[@widget="dcasa_linea_tiempo"]')), 1)
         self.assertEqual(len(raiz.xpath('//field[@widget="dcasa_estado_insignia"]')), 1)
         self.assertFalse(raiz.xpath('//*[contains(@class, "o_dcasa_pedido_insignias")]'), 'las insignias de interfaz')
@@ -464,7 +468,8 @@ class TestPantallaYMenus(Comun, TransactionCase):
         sin_pagar = self.pedido()
         sin_pagar.action_confirm()
         arch = etree.fromstring(Orden.get_view(self.env.ref('sale.view_sales_order_filter').id, 'search')['arch'])
-        doms = {f.get('name'): safe_eval(f.get('domain')) for f in arch.xpath("//filter[starts-with(@name,'dcasa_tab_')]")}
+        doms = {f.get('name'): safe_eval(f.get('domain'))
+                for f in arch.xpath("//filter[starts-with(@name,'dcasa_tab_')]")}
         self.assertIn('dcasa_tab_en_camino', doms)
 
         def en(nombre, orden):
@@ -493,5 +498,6 @@ class TestPantallaYMenus(Comun, TransactionCase):
     def test_la_lista_trae_estado_cobrado_por_cobrar_y_variantes(self):
         arch = self.env['sale.order'].get_view(self.env.ref('dcasa_pedidos.sale_order_list_dcasa_pedidos').id,
                                                'list')['arch']
-        for campo in ('dcasa_estado_simple', 'dcasa_cobrado', 'dcasa_por_cobrar', 'dcasa_variantes_txt', 'amount_total'):
+        for campo in ('dcasa_estado_simple', 'dcasa_cobrado', 'dcasa_por_cobrar', 'dcasa_variantes_txt',
+                      'amount_total'):
             self.assertIn(f'name="{campo}"', arch)

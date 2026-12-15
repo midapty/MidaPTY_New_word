@@ -1,8 +1,8 @@
 """Los nombres de la lista y del menú «Pedidos» en TODOS los idiomas instalados.
 
-Odoo trae «Órdenes» (menú) y «Pedidos de venta» (acción) con su traducción. Al cambiar el nombre desde un archivo XML solo
-cambia el texto base: la traducción vieja se queda y en español se seguiría viendo «Órdenes». Por eso, además del XML,
-se escribe el nombre en cada idioma instalado (los nombres de esta tienda ya están en español).
+Odoo trae «Órdenes» (menú) y «Pedidos de venta» (acción) con su traducción. Al cambiar el nombre desde un archivo XML
+solo cambia el texto base: la traducción vieja se queda y en español se seguiría viendo «Órdenes». Por eso, además del
+XML, se escribe el nombre en cada idioma instalado (los nombres de esta tienda ya están en español).
 """
 from odoo import api, models
 

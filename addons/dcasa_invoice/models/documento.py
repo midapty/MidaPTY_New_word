@@ -39,11 +39,13 @@ QR_PIXELES = 600
 QR_NIVEL = 'M'
 
 _CONTROL = re.compile(r'[\x00-\x1f\x7f]')
-_FORMA = re.compile(rf'(?:[\w.\-:@]+)?(?:{RUTA_VIEJA}|{RUTA})/(?P<tipo>[A-Za-z]{{3}})/(?P<referencia>.+)', re.IGNORECASE)
+_FORMA = re.compile(
+    rf'(?:[\w.\-:@]+)?(?:{RUTA_VIEJA}|{RUTA})/(?P<tipo>[A-Za-z]{{3}})/(?P<referencia>.+)', re.IGNORECASE)
 # Un lector que escribe como teclado con la distribución equivocada cambia los símbolos («/» sale «-», «:» sale «Ñ»…),
 # pero no las letras ni los números: «doc», el tipo y la referencia se reconocen por lo que SÍ llega.
 _FORMA_TOLERANTE = re.compile(
-    r'(?<![0-9a-z])(?:dcasa[^0-9a-z]{1,2})?doc[^0-9a-z]{1,2}(?P<tipo>[a-z]{3})[^0-9a-z]{1,2}(?P<referencia>[0-9a-z]\S*)', re.IGNORECASE)
+    r'(?<![0-9a-z])(?:dcasa[^0-9a-z]{1,2})?doc[^0-9a-z]{1,2}(?P<tipo>[a-z]{3})[^0-9a-z]{1,2}'
+    r'(?P<referencia>[0-9a-z]\S*)', re.IGNORECASE)
 _NO_ALFANUMERICO = re.compile(r'[^0-9A-Za-z]')
 
 

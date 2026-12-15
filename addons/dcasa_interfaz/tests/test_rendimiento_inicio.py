@@ -23,7 +23,8 @@ class TestConsultasDelInicio(VentasCommon):
         pocas = self._contar(tablero.obtener_datos)
         self._vender(12)
         muchas = self._contar(tablero.obtener_datos)
-        self.assertLessEqual(muchas, pocas + 3, 'Las consultas del Inicio crecen con las facturas (%s -> %s)' % (pocas, muchas))
+        self.assertLessEqual(muchas, pocas + 3, f'Las consultas del Inicio crecen con las facturas ({pocas} -> '
+                                                f'{muchas})')
 
     def test_ventas_del_periodo_no_crece_con_las_facturas(self):
         tablero = self.env['dcasa.tablero']
@@ -31,7 +32,7 @@ class TestConsultasDelInicio(VentasCommon):
         pocas = self._contar(lambda: tablero.ventas_del_periodo('hoy'))
         self._vender(12)
         muchas = self._contar(lambda: tablero.ventas_del_periodo('hoy'))
-        self.assertLessEqual(muchas, pocas + 3, '%s -> %s' % (pocas, muchas))
+        self.assertLessEqual(muchas, pocas + 3, f'{pocas} -> {muchas}')
 
 
 class _Contador:

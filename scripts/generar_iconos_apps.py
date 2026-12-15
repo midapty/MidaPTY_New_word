@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Íconos de las apps del panel (los ``web_icon`` de Odoo): cuadrado de 100 x 100 azul marino #0F1E3D con el dibujo de
-Lucide en dorado #C9A227. Salen de los SVG autoalojados en ``addons/dcasa_interfaz/static/src/img/lucide/`` (licencia ISC,
-ver LICENSE.txt de esa carpeta). Se corre a mano cuando cambia el dibujo o la marca; no corre en el servidor:
+Lucide en dorado #C9A227. Salen de los SVG autoalojados en ``addons/dcasa_interfaz/static/src/img/lucide/`` (licencia
+ISC, ver LICENSE.txt de esa carpeta). Se corre a mano cuando cambia el dibujo o la marca; no corre en el servidor:
 
     python3 scripts/generar_iconos_apps.py
 
-Cada ícono lleva el color azul marino y el dorado de la marca (los reconoce la «Marca del panel» para tinte por empresa).
+Cada ícono lleva el color azul marino y el dorado de la marca (los reconoce la «Marca del panel» para tinte por
+empresa).
 """
 import re
 from pathlib import Path

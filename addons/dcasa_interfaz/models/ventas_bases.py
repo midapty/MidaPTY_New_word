@@ -558,8 +558,8 @@ class DcasaTableroBases(models.AbstractModel):
             [('move_id', 'in', ids), ('move_id.move_type', 'in', ('out_invoice', 'out_refund')),
              ('display_type', '=', 'product')],
             ['move_id', 'product_id', 'quantity', 'balance', 'product_uom_id', 'sale_line_ids', 'is_downpayment'])
-        # El costo sale de la línea de pedido de cada línea de factura: se lee de una vez (``_costo_unitario`` la pide con
-        # un corte ``[:1]`` que, sin esto, leería una por una: 805 consultas con 400 facturas).
+        # El costo sale de la línea de pedido de cada línea de factura: se lee de una vez (``_costo_unitario`` la pide
+        # con un corte ``[:1]`` que, sin esto, leería una por una: 805 consultas con 400 facturas).
         lineas.sale_line_ids.fetch(['dcasa_costo_unitario', 'product_uom_id'])
         lineas.product_id.fetch(['type', 'uom_id', 'standard_price'])
         fletes = productos_de_flete(lineas.product_id)     # de una vez: no dos consultas por línea

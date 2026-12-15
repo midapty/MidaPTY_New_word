@@ -61,8 +61,8 @@ class AccountMoveLine(models.Model):
     def _compute_dcasa_variante(self):
         precargar_variantes(self.product_id)
         for linea in self:
-            linea.dcasa_variante = texto_variante(linea.product_id) if linea.product_id and linea.display_type == 'product' \
-                else False
+            linea.dcasa_variante = (
+                texto_variante(linea.product_id) if linea.product_id and linea.display_type == 'product' else False)
 
 
 class SaleOrder(models.Model):
@@ -75,12 +75,12 @@ class SaleOrder(models.Model):
     @api.depends('order_line.product_id', 'order_line.product_uom_qty')
     def _compute_dcasa_variantes_txt(self):
         # Todo lo que se va a leer, de una vez para todos los pedidos de la página (no pedido por pedido).
-        lineas = self.order_line.filtered(lambda l: not l.display_type and l.product_id)
+        lineas = self.order_line.filtered(lambda ln: not ln.display_type and ln.product_id)
         lineas.fetch(['product_id', 'product_uom_qty'])
         precargar_variantes(lineas.product_id)
         for orden in self:
             partes = []
-            for linea in orden.order_line.filtered(lambda l: not l.display_type and l.product_id):
+            for linea in orden.order_line.filtered(lambda ln: not ln.display_type and ln.product_id):
                 variante = valores_variante(linea.product_id)
                 cantidad = linea.product_uom_qty
                 cantidad = int(cantidad) if cantidad == int(cantidad) else cantidad

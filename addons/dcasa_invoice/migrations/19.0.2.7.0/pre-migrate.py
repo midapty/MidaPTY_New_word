@@ -1,5 +1,7 @@
-"""La referencia interna del flete deja de llevar el nombre del molde: «DCASA-FLETE» pasa a «MPA-FLETE» (sale impresa en la factura).
-Seguro de repetir. El registro del producto es noupdate: sin esta migración las bases viejas conservarían el nombre viejo."""
+"""La referencia interna del flete deja de llevar el nombre del molde: «DCASA-FLETE» pasa a «MPA-FLETE» (sale impresa en
+la factura). Seguro de repetir. El registro del producto es noupdate: sin esta migración las bases viejas conservarían
+el nombre
+viejo."""
 import logging
 
 _logger = logging.getLogger(__name__)

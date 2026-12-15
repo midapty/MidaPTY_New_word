@@ -22,5 +22,6 @@ from . import agente_ia, agente_ia_asistentes
 # Las llaves de API de un agente de IA: solo con alcance «brian» (no sirven en /json/2, xmlrpc ni call_kw).
 from . import apikeys
 
-# Brian al día con el negocio (2026-12-13): pedidos por estado, cuadre, cuenta de chofer, inventario, ofertas, abono y «cómo hago».
+# Brian al día con el negocio (2026-12-13): pedidos por estado, cuadre, cuenta de chofer, inventario, ofertas, abono y
+# «cómo hago».
 from . import herramientas_negocio

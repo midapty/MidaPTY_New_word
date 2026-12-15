@@ -1,7 +1,7 @@
 {
     'name': "Cuadre contable",
-    'summary': 'Revisa que las ventas (sin envío), la caja, lo que deben los clientes, el envío por pagar y el efectivo '
-               'de los choferes cuadren entre sí; se ve en el cierre de mes',
+    'summary': 'Revisa que las ventas (sin envío), la caja, lo que deben los clientes, el envío por pagar y el '
+               'efectivo de los choferes cuadren entre sí; se ve en el cierre de mes',
     'description': """
 Auditoría contable (2026-12-12). Pantalla Facturación › Reportes contables › Cuadre contable y un paso en el cierre de
 mes: ventas del Inicio = facturas sin envío = Contabilidad; el envío por pagar = lo que dice el balance; la caja =

@@ -1,4 +1,5 @@
-"""La pantalla «Agentes de IA» sigue la marca D'CASA, de día y de noche, y es de la misma familia que el Seguimiento de ventas.
+"""La pantalla «Agentes de IA» sigue la marca D'CASA, de día y de noche, y es de la misma familia que el Seguimiento de
+ventas.
 
 * Sistema plano: sin degradados, sin sombras dramáticas, sin ``!important``.
 * El amarillo de la marca no aparece en esta pantalla (nunca toca el blanco).

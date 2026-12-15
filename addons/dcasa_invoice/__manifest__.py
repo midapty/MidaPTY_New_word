@@ -1,6 +1,7 @@
 {
     'name': "Factura",
-    'summary': "Formato de factura con la marca de la tienda: en español, Cédula/RUC con DV, pago real y monto en letras",
+    'summary': "Formato de factura con la marca de la tienda: en español, Cédula/RUC con DV, pago real y monto en "
+               "letras",
     'description': """
 Plantilla de documentos (facturas, cotizaciones, órdenes) con la identidad de
 la empresa (marca de la tienda, docs/MARCA_MIDAPTY.md): el logo con el filete
@@ -16,11 +17,12 @@ no se corta y la letra de la marca (Poppins, TTF de dcasa_base).
   de imitación); una parcial, lo pagado y lo que queda.
 * Abonos: mientras una factura de cliente tenga algo pagado y algo por pagar, el papel
   sale como ABONO (con su número), con el recuadro «SALDO POR PAGAR», «Pagado $X de $Y»,
-  inicio y vencimiento del abono (los días continuos desde el primer abono que fije la dueña en ``dcasa_invoice.abono_dias``; sin valor no hay vencimiento).
-  La contabilidad no cambia (misma factura, pagos parciales).
-* Primer abono: al menos el mínimo que fije la dueña (``dcasa_invoice.anticipo_minimo``, fracción del total; sin valor no hay mínimo); si es menos, solo Gerencia lo registra (el asistente
-  «Pagar» lo avisa). Los abonos siguientes y el pago completo son libres; la conciliación bancaria
-  no se frena (deja una nota en la factura).
+  inicio y vencimiento del abono (los días continuos desde el primer abono que fije la dueña en
+  ``dcasa_invoice.abono_dias``; sin valor no hay vencimiento). La contabilidad no cambia (misma factura, pagos
+  parciales).
+* Primer abono: al menos el mínimo que fije la dueña (``dcasa_invoice.anticipo_minimo``, fracción del total; sin valor
+  no hay mínimo); si es menos, solo Gerencia lo registra (el asistente «Pagar» lo avisa). Los abonos siguientes y el
+  pago completo son libres; la conciliación bancaria no se frena (deja una nota en la factura).
 * Enlaces al sitio público, nunca a localhost.
 * Cabecera Cliente | Entrega | Datos: identificación, teléfono, correo, dirección de
   entrega si es otra, fechas, pedido, vendedora, condiciones y medio de pago.

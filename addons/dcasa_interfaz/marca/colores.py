@@ -10,8 +10,8 @@ los botones, las bandas y los detalles). Hay dos colores de marca, y cada uno ar
   nombres vienen de la plantilla de origen y se quedan). Va como letra sobre el blanco y lleva letra clara encima.
 * **El acento es el relleno** (dorado ``#C9A227``, el ``accent``): el botón principal, lo elegido, las barras y los
   puntos, con sus tonos para letra (``#8A6D12``, 4.9 sobre blanco) y para bordes (``#A8841C``, 3.5). **Nunca es letra ni
-  borde**: encima lleva la letra en el principal (``accent-fg`` es el azul marino). El dorado claro ``#F3E3A6`` (brillos y
-  fondos
+  borde**: encima lleva la letra en el principal (``accent-fg`` es el azul marino). El dorado claro ``#F3E3A6`` (brillos
+  y fondos
   suaves) es de su misma familia y gira con él.
 
 **El giro de la paleta** (``Giro`` y ``GiroDelAcento``). Para pintar el panel con los colores de una empresa, cada
@@ -43,7 +43,8 @@ SUPERFICIE = '#FFFFFF'          # tarjetas, barras y hojas (surface): el claro m
 # Lo que va escrito encima del acento: la letra en el principal (en MidaPTY, `accent-fg` es el mismo azul marino).
 OSCURO_DE_FABRICA = FABRICA_PRINCIPAL
 # Los de la plantilla de origen (D'CASA) y los grises provisionales de antes de MidaPTY. Una base instalada antes los
-# tiene guardados como «de fábrica»; las migraciones de dcasa_interfaz (19.0.1.4.0 y 19.0.1.5.0) los pasan a los de ahora.
+# tiene guardados como «de fábrica»; las migraciones de dcasa_interfaz (19.0.1.4.0 y 19.0.1.5.0) los pasan a los de
+# ahora.
 DCASA_PRINCIPAL = '#1340B1'
 DCASA_ACENTO = '#FED00F'
 
@@ -264,9 +265,9 @@ class Giro:
 
 
 class GiroDelAcento(Giro):
-    """Lo mismo para la familia del acento (el dorado claro y sus tonos), hacia el ``acento`` de la empresa. Además de las
-    redes del principal, los rellenos que llevaban la letra del principal de fábrica encima (4.5:1) la siguen llevando
-    con el ``principal`` de la empresa."""
+    """Lo mismo para la familia del acento (el dorado claro y sus tonos), hacia el ``acento`` de la empresa. Además de
+    las redes del principal, los rellenos que llevaban la letra del principal de fábrica encima (4.5:1) la siguen
+    llevando con el ``principal`` de la empresa."""
 
     FABRICA = FABRICA_ACENTO
 
@@ -279,8 +280,9 @@ class GiroDelAcento(Giro):
 
     def limites(self, rgb):
         techo, piso = super().limites(rgb)
-        # Un color que ya se lee sobre el blanco (la letra o el borde dorados) no es un relleno: solo lleva techo. Si no,
-        # el borde dorado (#A8841C, que también da 4.7 con la letra marino) quedaría con un piso por encima de su techo.
+        # Un color que ya se lee sobre el blanco (la letra o el borde dorados) no es un relleno: solo lleva techo. Si
+        # no, el borde dorado (#A8841C, que también da 4.7 con la letra marino) quedaría con un piso por encima de su
+        # techo.
         if techo is None and contraste(rgb, FABRICA_PRINCIPAL) >= MINIMO_TEXTO:
             piso = _luz_minima(self._letra, MINIMO_TEXTO)
         return techo, piso
@@ -297,7 +299,8 @@ def problema_del_principal(principal):
     if razon >= MINIMO_TEXTO:
         return None
     sugerido = oscurecer_hasta(principal)
-    return (f'El color principal {principal} es muy claro: es la letra de los títulos y los enlaces sobre el blanco del '
+    return (f'El color principal {principal} es muy claro: es la letra de los títulos y los enlaces sobre el blanco '
+            'del '
             f'panel, y así da {razon:.1f} a 1 (hace falta {MINIMO_TEXTO:g} a 1 para que se lea). Prueba con '
             f'{sugerido}, el mismo tono más oscuro.')
 

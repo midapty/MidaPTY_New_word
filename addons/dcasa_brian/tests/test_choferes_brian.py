@@ -57,7 +57,8 @@ class DatosDeChoferes:
         cls.luis = Chofer.create({'name': 'Luis Brianzeta', 'celular': CELULAR_LUIS})
         cls.mario = Chofer.create({'name': 'Mario Brianzeta', 'celular': CELULAR_MARIO})
         cls.otro = Chofer.create({'name': 'Otro Brianzeta', 'celular': '6000-3333'})
-        lugar = cls.env['dcasa.envio.lugar'].create({'name': 'Barrio Brianzeta', 'dist': 'Ciudad de Prueba', 'km': 12.5})
+        lugar = cls.env['dcasa.envio.lugar'].create(
+            {'name': 'Barrio Brianzeta', 'dist': 'Ciudad de Prueba', 'km': 12.5})
         datos_cliente = {
             'phone': TELEFONO_CLIENTE, 'email': 'brian.choferes@example.com', 'street': CALLE,
             'dcasa_barriada': 'Barrio Brianzeta', 'dcasa_distrito': 'Ciudad de Prueba', 'dcasa_ubic_lugar_id': lugar.id,

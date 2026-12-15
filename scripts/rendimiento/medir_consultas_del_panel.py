@@ -35,7 +35,7 @@ for n in campos:
     f=SO._fields.get(n)
     if not f: continue
     spec[n]={'fields':{'display_name':{}}} if f.relational else {}
-sess=SO.with_context(**{k:v for k,v in ctx.items() if k.startswith('default_')==False})
+sess=SO.with_context(**{k:v for k,v in ctx.items() if not k.startswith('default_')})
 print('pedidos',SO.search_count([]))
 medir('lista Pedidos: primeras 80 (web_search_read)',lambda: sess.web_search_read(dom,spec,limit=80,order='date_order desc, id desc'))
 l=medir('lista Pedidos 80 filas (otra vez)',lambda: sess.web_search_read(dom,spec,limit=80,order='date_order desc, id desc'),rep=1)
@@ -47,9 +47,9 @@ for d,q,p in l:
 print('--- formas de consulta más repetidas en la lista (80 filas):')
 for k,c in forma.most_common(8): print('   %3d veces %5.0f ms  %s'%(c,tiempo[k]*1000,k))
 T=env['dcasa.tablero']
-medir('Inicio: obtener_datos (tablero completo)',lambda: T.obtener_datos(),rep=3)
+medir('Inicio: obtener_datos (tablero completo)',T.obtener_datos,rep=3)
 medir('Inicio: ventas_del_periodo hoy',lambda: T.ventas_del_periodo('hoy'),rep=3)
 medir('Inicio: ventas_del_periodo mes',lambda: T.ventas_del_periodo('mes'),rep=2)
-medir('Inicio: grafica_de_ventas',lambda: T.grafica_de_ventas(),rep=2)
+medir('Inicio: grafica_de_ventas',T.grafica_de_ventas,rep=2)
 for m in ('_cifras_de_ventas','_lista_de_cotizaciones','_por_cobrar','_atencion','_entregas','_socios','_cobros_de_hoy'):
     pass

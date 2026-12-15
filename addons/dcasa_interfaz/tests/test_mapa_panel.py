@@ -56,8 +56,8 @@ class TestMapaPanel(TransactionCase):
         self.assertEqual(claves, GRUPOS_ESPERADOS)
         self.assertEqual({g['nombre'] for g in self.mapa['grupos'] if g['clave'] in GRUPOS_ESPERADOS}, NOMBRES)
         self.assertEqual([f['xmlid'] for f in self.mapa['fijos']],
-                         ['dcasa_sencillez.menu_que_quiero_hacer', 'dcasa_guia.menu_guia', 'dcasa_brian.menu_brian_raiz',
-                          'base.menu_administration'])
+                         ['dcasa_sencillez.menu_que_quiero_hacer', 'dcasa_guia.menu_guia',
+                          'dcasa_brian.menu_brian_raiz', 'base.menu_administration'])
         self.assertEqual(sum(1 for g in self.mapa['grupos'] if g.get('recoge_el_resto')), 1)
 
     def test_cada_xmlid_de_un_modulo_instalado_existe_y_es_un_menu(self):

@@ -5,8 +5,8 @@ Aquí vive la única respuesta a «¿cuánto de esta factura (o pedido) es enví
 Análisis, Brian, Camila, las comisiones, los puntos de Socios, las metas, la Zona de ataque) resta ese monto con
 ``_dcasa_neto_sin_envio_signed`` en vez de leer ``amount_untaxed_signed`` a pelo. La factura NO cambia: sigue llevando
 productos y envío, y el cliente paga todo. Qué línea es envío: la del método de entrega de la venta (``is_delivery``,
-la promoción del envío y el lugar de ``dcasa_envios``) o la de un producto de flete (``DCASA-FLETE`` / ``DCASA-ENTREGA``,
-la categoría «Flete y envío» o el producto de un transportista).
+la promoción del envío y el lugar de ``dcasa_envios``) o la de un producto de flete (``DCASA-FLETE`` /
+``DCASA-ENTREGA``, la categoría «Flete y envío» o el producto de un transportista).
 
 El interruptor ``dcasa_ventas_sin_envio`` (Facturación › Ajustes) vale para toda la empresa y viene ENCENDIDO. Apagarlo
 devuelve todas las cifras a como eran (el envío cuenta como venta). Hacia atrás no se recalcula nada ya acreditado:
@@ -74,7 +74,8 @@ class AccountMove(models.Model):
 
     def _dcasa_neto_sin_envio_signed(self):
         """``{id: monto}``: «Total sin impuestos» de cada documento (``amount_untaxed_signed``) sin lo que cobró por el
-        envío, si la empresa lo tiene encendido (``dcasa_ventas_sin_envio``); si no, igual que ``amount_untaxed_signed``."""
+        envío, si la empresa lo tiene encendido (``dcasa_ventas_sin_envio``); si no, igual que
+        ``amount_untaxed_signed``."""
         resultado = {}
         for move in self:
             envio = move.dcasa_envio_signed if move.company_id.dcasa_ventas_sin_envio else 0.0

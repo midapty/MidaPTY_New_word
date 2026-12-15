@@ -101,7 +101,8 @@ class DocumentosDePrueba(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        # DATOS DE PRUEBA (la tienda no trae estas cifras de fábrica): vencimiento de 30 días y primer abono de la mitad.
+        # DATOS DE PRUEBA (la tienda no trae estas cifras de fábrica): vencimiento de 30 días y primer abono de la
+        # mitad.
         cls.env['ir.config_parameter'].sudo().set_param('dcasa_invoice.abono_dias', '30')
         cls.env['ir.config_parameter'].sudo().set_param('dcasa_invoice.anticipo_minimo', '0.5')
         cls.enterClassContext(freeze_time(HOY_DE_LAS_PRUEBAS))

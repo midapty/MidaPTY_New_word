@@ -1,5 +1,5 @@
-"""Accesibilidad del panel (auditoría 2026-12-12): zoom permitido, idioma del documento y nombres para lector de pantalla
-en las listas y el panel de control."""
+"""Accesibilidad del panel (auditoría 2026-12-12): zoom permitido, idioma del documento y nombres para lector de
+pantalla en las listas y el panel de control."""
 import re
 
 from odoo import Command

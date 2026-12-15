@@ -507,7 +507,8 @@ class DcasaTablero(models.AbstractModel):
             'filas': [{
                 'id': o['id'], 'nombre': o['name'], 'cliente': o['partner_id'] and o['partner_id'][1] or '',
                 'total': o['amount_total'], 'vendedora': o['user_id'] and o['user_id'][1] or '',
-                # De dónde salió: «Chatbot» (la armó Juan), «Web» o «Seguimiento de ventas»; en la lista de la tienda, nada.
+                # De dónde salió: «Chatbot» (la armó Juan), «Web» o «Seguimiento de ventas»; en la lista de la tienda,
+                # nada.
                 'origen': ORIGEN_EN_LA_LISTA.get(o['dcasa_origen'], ''),
                 'origen_clave': o['dcasa_origen'] if o['dcasa_origen'] in ORIGEN_EN_LA_LISTA else '',
                 'dias': max((hoy - fields.Datetime.context_timestamp(self, o['date_order']).date()).days, 0)

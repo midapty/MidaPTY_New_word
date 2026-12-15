@@ -14,7 +14,7 @@ class DcasaCierreMes(models.Model):
         mal = [ln for ln in lineas if not ln['ok']]
         pasos.append({
             'codigo': 'cuadre', 'nombre': 'Ventas, caja, clientes y choferes cuadran entre sí', 'bloquea': False,
-            'detalle': ('Todo cuadra (%s revisiones)' % len(lineas)) if not mal else
+            'detalle': f'Todo cuadra ({len(lineas)} revisiones)' if not mal else
                        'No cuadra: ' + '; '.join(f"{ln['nombre']} ({ln['dif']:+.2f})" for ln in mal),
             'estado': 'aviso' if mal else 'listo', 'modelo': False, 'dominio': [],
         })

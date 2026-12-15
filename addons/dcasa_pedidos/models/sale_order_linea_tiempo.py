@@ -15,8 +15,8 @@ Permisos (el mismo patrón del panel de Bodega, ``dcasa_barras/models/bodega.py`
 falta para encontrar los documentos del pedido y sus fechas, pero cada documento se muestra con los permisos de la
 persona:
 
-* si no puede leer la factura, el cobro, la transacción o la entrega (sus reglas «solo lo suyo» o su rol), el evento sale
-  sin número, sin monto y sin abrir: «Se creó una factura»;
+* si no puede leer la factura, el cobro, la transacción o la entrega (sus reglas «solo lo suyo» o su rol), el evento
+  sale sin número, sin monto y sin abrir: «Se creó una factura»;
 * los montos del pedido (cobrado, por cobrar) solo salen a quien tiene Facturación o lectura de Contabilidad;
 * el nombre del chofer y las notas del libro de la entrega, solo a quien puede leerlos;
 * los mensajes del chatter son los que la persona ya ve en el pedido.
@@ -115,8 +115,8 @@ class SaleOrder(models.Model):
         return getattr(seguimiento, f'{cual}_value_char') or getattr(seguimiento, f'{cual}_value_text') or ''
 
     def _dcasa_frase_de_cambio(self, seguimiento):
-        """«Campo: antes → ahora»; si antes no había nada, «Campo: ahora X»; si se quitó, «Campo: se quitó X»; si no había
-        nada ni antes ni ahora, vacío (no hay nada que contar)."""
+        """«Campo: antes → ahora»; si antes no había nada, «Campo: ahora X»; si se quitó, «Campo: se quitó X»; si no
+        había nada ni antes ni ahora, vacío (no hay nada que contar)."""
         campo = seguimiento.field_id.field_description
         antes = self._dcasa_valor_seguimiento(seguimiento, 'old')
         ahora = self._dcasa_valor_seguimiento(seguimiento, 'new')
@@ -273,7 +273,8 @@ class SaleOrder(models.Model):
             if tx.operation == 'refund':
                 titulo, tono = 'Devolución por la pasarela', 'critico'
                 if tx.state != 'done':
-                    titulo += f" ({motor.ESTADO_DE_PASARELA.get(tx.state, ('', ''))[0].replace('Pago en línea ', '').lower()})"
+                    estado_txt = motor.ESTADO_DE_PASARELA.get(tx.state, ('', ''))[0]
+                    titulo += f" ({estado_txt.replace('Pago en línea ', '').lower()})"
             else:
                 titulo, tono = motor.ESTADO_DE_PASARELA.get(tx.state, ('Pago en línea', 'nota'))
             if proveedor:
@@ -322,7 +323,8 @@ class SaleOrder(models.Model):
         return eventos
 
     def _dcasa_lt_chofer(self):
-        """El libro de la entrega con chofer (solo a quien puede leerlo; el nombre del chofer, a quien lo puede leer)."""
+        """El libro de la entrega con chofer (solo a quien puede leerlo; el nombre del chofer, a quien lo puede
+        leer)."""
         if 'dcasa.chofer.evento' not in self.env:
             return []
         if not self.env['dcasa.chofer.evento'].has_access('read'):
@@ -366,7 +368,7 @@ class SaleOrder(models.Model):
             'entrega': self._dcasa_resumen_entrega(),
         }
 
-    def _dcasa_resumen_pago(self):
+    def _dcasa_resumen_pago(self):  # noqa: PLR0912  # una sola lectura de principio a fin, no se parte
         orden = self
         ve = self._dcasa_ve_dinero()
         moneda = orden.currency_id
@@ -400,7 +402,8 @@ class SaleOrder(models.Model):
             proveedores = sorted({t.provider_id.name for t in transacciones if t.provider_id and t in legibles})
             if proveedores:
                 lineas.append({'etiqueta': 'Pagó por', 'valor': ', '.join(proveedores)})
-            abrir += [{'modelo': 'payment.transaction', 'id': t.id, 'texto': 'el pago de ' + (t.provider_id.name or 'la pasarela')}
+            abrir += [{'modelo': 'payment.transaction', 'id': t.id,
+                       'texto': 'el pago de ' + (t.provider_id.name or 'la pasarela')}
                       for t in transacciones if t in legibles][:3]
         if orden.dcasa_contra_entrega and orden.state == 'sale' and orden.dcasa_cobrar_al_entregar and ve:
             lineas.append({'etiqueta': 'Cobrar al entregar', 'valor': self._dcasa_monto_texto(
@@ -433,9 +436,9 @@ class SaleOrder(models.Model):
                 nombre_fe = dict(factura._fields['l10n_pa_fe_estado'].selection).get(factura.l10n_pa_fe_estado)
                 lineas.append({'etiqueta': 'Documento electrónico', 'valor': nombre_fe})
             if self._dcasa_ve_dinero():
-                lineas.append({'etiqueta': 'Total / por cobrar', 'valor': '%s / %s' % (
-                    self._dcasa_monto_texto(factura.amount_total, factura.currency_id),
-                    self._dcasa_monto_texto(factura.amount_residual, factura.currency_id))})
+                total_txt = self._dcasa_monto_texto(factura.amount_total, factura.currency_id)
+                por_cobrar_txt = self._dcasa_monto_texto(factura.amount_residual, factura.currency_id)
+                lineas.append({'etiqueta': 'Total / por cobrar', 'valor': f'{total_txt} / {por_cobrar_txt}'})
             abrir.append({'modelo': 'account.move', 'id': factura.id, 'texto': numero})
         if not publicadas:
             insignia, tono = ('Cancelada', 'neutro') if all(f.state == 'cancel' for f in facturas) else (
@@ -448,7 +451,7 @@ class SaleOrder(models.Model):
             insignia, tono = 'Publicada', 'info'
         return {'insignia': insignia, 'tono': tono, 'lineas': lineas, 'abrir': abrir}
 
-    def _dcasa_resumen_entrega(self):
+    def _dcasa_resumen_entrega(self):  # noqa: PLR0912  # una sola lectura de principio a fin, no se parte
         salidas = self.env['stock.picking'].sudo().browse(self._dcasa_salidas_ids()).filtered(
             lambda p: p.picking_type_id.code == 'outgoing' and p.state != 'cancel')
         legibles = self._dcasa_legibles('stock.picking', salidas.ids)
