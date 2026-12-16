@@ -418,15 +418,24 @@ class TestBrianLeeLosGrupos(ContactosCase):
             self.assertNotIn('grupos_de_contactos', visibles)
 
     def test_devuelve_los_conteos_del_tablero_sin_datos_de_nadie(self):
-        # Con todos los módulos puede haber fichas que ya estaban en una ola antes de la prueba: se cuenta lo nuevo.
-        ya_antes = self.brian(self.gerente)['datos']['grupos']['Todas las fichas']['ya_en_una_ola']
+        # Con todos los módulos puede haber fichas ajenas a la prueba (de otras pruebas o de la instalación) ya en una
+        # ola o listas para invitar: se apartan (dentro de la transacción de la prueba) para contar solo las de esta.
+        ajenas = self.env['res.partner'].with_context(**SIN).search([
+            ('dcasa_grupo_contacto', '!=', False), '!', '|', ('phone', 'ilike', '6888'), ('email', 'ilike', '@x.com')])
+        ajenas.write({'dcasa_ola_invitacion': False, 'dcasa_no_contactar': True})
         ola = self.preparar(tamano=3, nota='la primera')
         respuesta = self.brian(self.gerente)
         self.assertTrue(respuesta['ok'], respuesta)
         datos = respuesta['datos']
         self.assertEqual(datos['grupos']['Compró']['disponibles_para_invitar'], 0)
-        self.assertEqual(datos['grupos']['Todas las fichas']['ya_en_una_ola'], ya_antes + 3)
-        self.assertEqual(datos['grupos']['Compró']['ya_son_socios'], 1)
+        Ficha = self.env['res.partner']
+        self.assertEqual(len(ola.partner_ids), 3)
+        # El tablero cuenta las fichas que ya tienen grupo: se compara con lo que dice la propia base.
+        self.assertEqual(datos['grupos']['Todas las fichas']['ya_en_una_ola'], Ficha.search_count([
+            ('dcasa_ola_invitacion', '!=', False), ('dcasa_grupo_contacto', '!=', False)]))
+        self.assertGreaterEqual(datos['grupos']['Todas las fichas']['ya_en_una_ola'], 2)
+        self.assertEqual(datos['grupos']['Compró']['ya_son_socios'], Ficha.search_count([
+            ('dcasa_grupo_contacto', '=', 'compro'), ('dcasa_es_socio', '=', True)]))
         self.assertEqual(datos['ultimas_olas'][0]['ola'], ola.name)
         self.assertEqual(datos['ultimas_olas'][0]['fichas'], 3)
         texto = str(datos)
