@@ -129,11 +129,11 @@ describe("nunca un número de existencias", () => {
 
   it("si insiste, esa oración no sale", async () => {
     const m = crearMundo();
-    m.guion([{ texto: "Sí hay. Es la última unidad. ¿Te la mando en foto?" }]);
+    m.guion([{ texto: "Es una crema muy buscada. Es la última unidad. ¿Te la mando en foto?" }]);
     await m.conversar("¿tienen la crema?");
     const texto = m.canal.textos.join("\n");
     expect(texto).not.toMatch(/última unidad/i);
-    expect(texto).toContain("Sí hay.");
+    expect(texto).toContain("Es una crema muy buscada.");
   });
 });
 
@@ -225,13 +225,15 @@ describe("lo que no aparece en la herramienta, no se inventa", () => {
     const m = crearMundo();
     m.odoo.manejadores.buscar_productos = () => ({ encontrados: 0, mostrados: 0, productos: [], estado: "no_lo_manejamos", nota: NOTA_NO_LO_MANEJAMOS });
     const g = m.guion([
+      // Busca a fondo (2026-12-14): la palabra del cliente y un sinónimo, antes de decir que no lo encontró.
       { llamadas: [{ nombre: "buscar_productos", args: { consulta: "cuna" } }] },
-      { texto: "Cunas no las manejamos. ¿Te muestro lámparas?" },
+      { llamadas: [{ nombre: "buscar_productos", args: { consulta: "camita de bebé" } }] },
+      { texto: "No encontré cunas en el catálogo. ¿Te muestro lámparas o te paso con una persona del equipo?" },
     ]);
     await m.conversar("¿tienen cunas?");
     expect(g.prompts()[1]).toContain('"productos":[]');
     expect(g.prompts()[1]).toContain('"estado":"no_lo_manejamos"');
-    expect(m.canal.textos.join("\n")).toContain("no las manejamos");
+    expect(m.canal.textos.join("\n")).toContain("No encontré cunas en el catálogo");
     expect(m.odoo.de("pasar_a_vendedora")).toHaveLength(0);
   });
 
