@@ -5,7 +5,9 @@ static/src/js/portada.js). Lo que se fija aquí:
 * El ajuste: «Sitio web › Carrusel de la portada»: interruptor, segundos que dura cada foto (1 de fábrica, de 0,8 a 15) y la
   lista de productos, que se ordena arrastrando; «Elegir por mí» la llena con productos de Belleza, Hogar y Salud.
   Solo Gerencia y los administradores la ven y la cambian.
-* Vacío o apagado = el hero de solo texto, sin foto (también si nada de la lista se puede mostrar). Con productos: el mismo
+* Con la lista vacía (o si nada de la lista se puede mostrar) el carrusel pone solo las novedades: los publicados con
+  foto más nuevos, y la etiqueta dice «Novedades». Apagado, o sin ningún producto publicado con foto = el hero de solo
+  texto, sin foto. Ningún «PENDIENTE» frente al cliente. Con productos: el mismo
   hero con el carrusel en el marco de la derecha: una foto por producto con su alt, su categoría, su nombre, su precio real
   («Desde» solo si las variantes cuestan distinto) y su enlace; flechas, puntos y «Pausar» (nacen escondidos: sin
   JavaScript se ve la primera, quieta). La primera foto es la imagen LCP (precargada, «eager», prioridad alta); las demás
@@ -91,6 +93,18 @@ class TestCarruselPortada(HttpCase):
         self.assertEqual(respuesta.status_code, 200, respuesta.text[:2000])
         return respuesta.text, lhtml.fromstring(respuesta.text)
 
+    def _sin_publicados(self):
+        """Una tienda sin nada publicado (catálogo vacío)."""
+        self.env['product.template'].search([('is_published', '=', True)]).write({'is_published': False})
+
+    def _etiqueta(self, arbol):
+        return ' '.join(arbol.xpath('//div[contains(@class, "o_dcasa_hero_texto")]/p[contains(@class, "o_dcasa_kicker")]'
+                                    )[0].text_content().split())
+
+    def _ids_de_las_fotos(self, arbol):
+        return [_id_del_src(src) for src in self._vitrina(arbol).xpath(
+            './/div[contains(@class, "o_dcasa_vitrina_fotos")]/div//img/@src')]
+
     def _vitrina(self, arbol):
         secciones = arbol.xpath('//section[contains(@class, "o_dcasa_hero_vitrina")]')
         return secciones[0] if secciones else None
@@ -130,15 +144,75 @@ class TestCarruselPortada(HttpCase):
 
     # ------------------------------------------------------------------ la portada
 
-    def test_vacio_queda_el_hero_de_solo_texto(self):
+    TITULAR = 'Date ese gusto hoy'
+    SUBTITULO = 'Belleza, hogar y salud para ti y los tuyos. Elige lo que te gusta y agrégalo al carrito.'
+
+    def test_sin_productos_publicados_queda_el_hero_de_solo_texto_con_sus_textos(self):
+        """Catálogo vacío: la portada abre igual, con el texto del hero y sin carrusel ni foto que precargar."""
         self.Diapositiva.search([]).unlink()
+        self._sin_publicados()
+        self.assertEqual(self.website._dcasa_hero_automaticos(), ())
+        self.assertEqual(self.website._dcasa_hero_carrusel(), [])
         texto, arbol = self._portada()
         self.assertIsNone(self._vitrina(arbol))
-        self.assertTrue(arbol.xpath('//div[@id="oe_structure_dcasa_hero"]//section[contains(@class, "o_dcasa_hero")]'))
-        self.assertIn('PENDIENTE: titular de la portada', texto)
+        hero = arbol.xpath('//div[@id="oe_structure_dcasa_hero"]//section[contains(@class, "o_dcasa_hero")]')
+        self.assertTrue(hero)
+        self.assertNotIn('PENDIENTE', texto, 'nada sin escribir frente al cliente')
+        self.assertEqual(' '.join(hero[0].xpath('.//h1')[0].text_content().split()), self.TITULAR)
+        self.assertEqual(' '.join(hero[0].xpath('.//p[contains(@class, "o_dcasa_hero_sub")]')[0].text_content().split()),
+                         self.SUBTITULO)
+        self.assertEqual(self._etiqueta(arbol), self.website.name, 'sin novedades que mostrar, la etiqueta no las anuncia')
+        self.assertEqual(hero[0].xpath('.//a[contains(@class, "o_dcasa_btn_hero")]/@href'), ['/shop'])
         self.assertNotIn('hero-bebe', texto, 'sin foto de hero')
         self.assertFalse(arbol.xpath('//div[@id="oe_structure_dcasa_hero"]//img'), 'el hero de solo texto no lleva foto')
         self.assertFalse(arbol.xpath('//head/link[@rel="preload"][@as="image"]'), 'y no hay foto que precargar')
+
+    def test_con_la_lista_vacia_salen_solas_las_novedades(self):
+        """De fábrica, sin que nadie configure nada: los publicados con foto, los más nuevos primero, con su nombre, su
+        precio real y su enlace. Lo que no está publicado o no tiene foto no sale."""
+        self.Diapositiva.search([]).unlink()
+        nuevas = self.cremas[::-1]   # creadas en la misma transacción: desempata el id, el más nuevo primero
+        self.assertEqual(self.website._dcasa_hero_automaticos()[:3], tuple(nuevas.ids))
+        self.assertTrue(self.website._dcasa_hero_automatico())
+        self.assertEqual(self.website._dcasa_hero_firma()[0], self.website._dcasa_hero_automaticos(),
+                         'las novedades van en la clave de la portada guardada')
+        texto, arbol = self._portada()
+        vitrina = self._vitrina(arbol)
+        self.assertIsNotNone(vitrina, 'sin configurar nada, el hero ya trae productos')
+        self.assertNotIn('PENDIENTE', texto)
+        self.assertEqual(self._etiqueta(arbol), 'Novedades')
+        self.assertEqual(' '.join(vitrina.xpath('.//h1')[0].text_content().split()), self.TITULAR)
+        self.assertEqual(vitrina.xpath('.//div[contains(@class, "o_dcasa_vitrina_escena")]/@aria-label'),
+                         ['Novedades de la tienda'])
+        ids = self._ids_de_las_fotos(arbol)
+        self.assertEqual(ids[:3], nuevas.ids)
+        self.assertLessEqual(len(ids), modulo_portada.MAX_AUTOMATICAS)
+        self.assertNotIn(self.sin_publicar.id, ids)
+        self.assertNotIn(self.sin_foto.id, ids)
+        primera = vitrina.xpath('.//div[contains(@class, "o_dcasa_vitrina_fotos")]/div')[0]
+        self.assertEqual(primera.xpath('.//a[contains(@class, "o_dcasa_vitrina_enlace")]/@href'), [nuevas[0].website_url])
+        self.assertIn('45', primera.xpath('.//p[contains(@class, "o_dcasa_vitrina_precio")]/strong')[0].text_content())
+        self.assertIn('ITBMS', primera.xpath('.//p[contains(@class, "o_dcasa_vitrina_precio")]')[0].text_content())
+        self.assertTrue(arbol.xpath('//head/link[@rel="preload"][@as="image"]'), 'la primera foto se precarga')
+
+    def test_las_novedades_son_como_mucho_ocho(self):
+        self.Diapositiva.search([]).unlink()
+        base = {'type': 'consu', 'is_storable': False, 'sale_ok': True, 'is_published': True, 'list_price': 12.0}
+        self.env['product.template'].create([
+            {**base, 'name': f'ZZCARRUSEL NOVEDAD {n}', 'image_1920': _foto((n * 20, 90, 120))} for n in range(10)])
+        self.assertEqual(len(self.website._dcasa_hero_automaticos()), modulo_portada.MAX_AUTOMATICAS)
+        self.assertEqual(len(self._ids_de_las_fotos(self._portada()[1])), modulo_portada.MAX_AUTOMATICAS)
+
+    def test_la_lista_del_panel_manda_sobre_las_novedades(self):
+        """Con productos elegidos a mano salen esos y en su orden, no las novedades, y la etiqueta no dice «Novedades»."""
+        self._elegir(self.cremas[0], self.cremas[2])
+        self.assertFalse(self.website._dcasa_hero_automatico())
+        texto, arbol = self._portada()
+        self.assertEqual(self._ids_de_las_fotos(arbol), [self.cremas[0].id, self.cremas[2].id])
+        self.assertEqual(self._etiqueta(arbol), self.website.name)
+        self.assertEqual(self._vitrina(arbol).xpath('.//div[contains(@class, "o_dcasa_vitrina_escena")]/@aria-label'),
+                         ['Productos de la tienda'])
+        self.assertNotIn('PENDIENTE', texto)
 
     def test_con_productos_el_hero_es_un_carrusel_de_fotos_con_nombre_y_precio(self):  # noqa: PLR0915  # prueba larga a propósito
         """Una foto por producto, en el orden del panel, con su alt, su nombre, su precio real y su enlace; los mandos
@@ -150,8 +224,8 @@ class TestCarruselPortada(HttpCase):
         self.assertIsNotNone(vitrina, 'con productos elegidos, el hero es el carrusel')
         self.assertFalse(arbol.xpath('//div[@id="oe_structure_dcasa_hero"]'), 'y no el de solo texto')
         self.assertEqual(len(arbol.xpath('//h1')), 1, 'un solo titular en la página')
-        self.assertEqual(' '.join(vitrina.xpath('.//h1')[0].text_content().split()), 'Belleza, hogar y salud')
-        self.assertNotIn('PENDIENTE', lhtml.tostring(vitrina, encoding='unicode'))
+        self.assertEqual(' '.join(vitrina.xpath('.//h1')[0].text_content().split()), self.TITULAR)
+        self.assertNotIn('PENDIENTE', texto)
         self.assertEqual(vitrina.xpath('.//div[contains(@class, "o_dcasa_vitrina_panel")]//a[contains(@class, "btn-primary")]/@href'),
                          ['/shop'])
 
@@ -243,13 +317,15 @@ class TestCarruselPortada(HttpCase):
         self.assertNotEqual(self.website._dcasa_hero_firma(), firma, 'encender o apagar va en la clave de la portada guardada')
         texto, arbol = self._portada()
         self.assertIsNone(self._vitrina(arbol))
-        self.assertIn('PENDIENTE: titular de la portada', texto)
+        self.assertIn(self.TITULAR, texto)
+        self.assertNotIn('PENDIENTE', texto)
         self.assertFalse(arbol.xpath('//head/link[@rel="preload"][@as="image"]'))
         ajustes.activo = True
         self.assertIsNotNone(self._vitrina(self._portada()[1]))
 
     def test_sin_ajustes_ni_productos_la_portada_abre_con_el_hero_de_solo_texto(self):
         self.Diapositiva.search([]).unlink()
+        self._sin_publicados()
         self.env['dcasa.portada.ajustes'].sudo().search([]).unlink()
         self.assertTrue(self.website._dcasa_hero_activo())
         self.assertEqual(self.website._dcasa_hero_carrusel(), [])
@@ -307,10 +383,15 @@ class TestCarruselPortada(HttpCase):
         self.assertFalse(hasattr(type(self.website), '_dcasa_cine'))
         self.assertFalse(hasattr(modulo_portada, 'CATEGORIAS_CINE'))
 
-    def test_si_nada_se_puede_mostrar_vuelve_el_hero_de_solo_texto(self):
+    def test_si_nada_de_la_lista_se_puede_mostrar_salen_las_novedades(self):
+        """La portada no se queda sin fotos porque lo elegido dejó de estar publicado: mientras tanto, las novedades."""
         self._elegir(self.sin_publicar, self.sin_foto)
         _texto, arbol = self._portada()
-        self.assertIsNone(self._vitrina(arbol))
+        self.assertEqual(self._ids_de_las_fotos(arbol)[:3], self.cremas[::-1].ids)
+        self.assertEqual(self._etiqueta(arbol), 'Novedades')
+        self._sin_publicados()
+        _texto, arbol = self._portada()
+        self.assertIsNone(self._vitrina(arbol), 'y sin nada publicado, el hero de solo texto')
         self.assertTrue(arbol.xpath('//div[@id="oe_structure_dcasa_hero"]'))
 
     def test_un_solo_producto_una_foto_quieta(self):
@@ -324,15 +405,20 @@ class TestCarruselPortada(HttpCase):
     def test_el_cambio_se_ve_al_momento(self):
         """Odoo guarda la portada de los visitantes hasta una hora: el carrusel va en la clave de esa memoria."""
         self.Diapositiva.search([]).unlink()
-        self.assertIsNone(self._vitrina(self._portada()[1]))
+        self.assertEqual(self._ids_de_las_fotos(self._portada()[1])[:3], self.cremas[::-1].ids, 'las novedades')
         self._elegir(self.cremas[0], self.cremas[1])
-        self.assertIsNotNone(self._vitrina(self._portada()[1]), 'elegir productos se ve sin esperar')
+        self.assertEqual(self._ids_de_las_fotos(self._portada()[1]), self.cremas[:2].ids,
+                         'elegir productos se ve sin esperar')
         self._elegir(self.cremas[1], self.cremas[0])
         fotos = self._vitrina(self._portada()[1]).xpath(
             './/div[contains(@class, "o_dcasa_vitrina_fotos")]/div//img/@src')
         self.assertEqual([_id_del_src(f) for f in fotos], [self.cremas[1].id, self.cremas[0].id], 'reordenar, también')
         self.Diapositiva.search([]).unlink()
-        self.assertIsNone(self._vitrina(self._portada()[1]), 'y vaciar la lista vuelve al hero de solo texto')
+        self.assertEqual(self._ids_de_las_fotos(self._portada()[1])[:3], self.cremas[::-1].ids,
+                         'y vaciar la lista vuelve a las novedades')
+        nueva = self.cremas[0].copy({'name': 'ZZCARRUSEL RECIEN PUBLICADA', 'is_published': True,
+                                     'image_1920': _foto((10, 120, 200))})
+        self.assertEqual(self._ids_de_las_fotos(self._portada()[1])[0], nueva.id, 'publicar una novedad, también')
 
     # ------------------------------------------------------------------ los segundos de cada foto
 
@@ -518,11 +604,13 @@ class TestCarruselPortada(HttpCase):
         for ruta in ('/', '/?enable_editor=1'):
             with self.subTest(ruta=ruta, carrusel=False):
                 self.Diapositiva.search([]).unlink()
+                self._ajustes().activo = False   # encendido y con la lista vacía saldrían las novedades
                 texto, arbol = self._portada(ruta)
                 self.assertIn('data-oe-model', texto, 'la página trae las marcas del editor')
                 self.assertIn('HERO GUARDADO EN EL EDITOR', texto)
                 self.assertIsNone(self._vitrina(arbol))
             with self.subTest(ruta=ruta, carrusel=True):
+                self._ajustes().activo = True
                 self._elegir(*self.cremas)
                 texto, arbol = self._portada(ruta)
                 self.assertIsNotNone(self._vitrina(arbol))
@@ -564,7 +652,7 @@ class TestCarruselPortada(HttpCase):
         with patch.object(modulo_portada, 'CARRUSEL_INICIAL', self.CODIGOS_DE_PRUEBA):
             self.assertEqual(self.Diapositiva._dcasa_sembrar(), 0)
         self.assertFalse(self.Diapositiva.search_count([]))
-        self.assertIsNone(self._vitrina(self._portada()[1]), 'vacía: el hero de solo texto')
+        self.assertTrue(self.website._dcasa_hero_automatico(), 'vacía: salen las novedades, no se vuelve a sembrar')
 
     def test_no_pisa_una_lista_que_ya_tiene_productos(self):
         self._crema_con_codigo(self.CODIGOS_DE_PRUEBA[0])
@@ -574,11 +662,12 @@ class TestCarruselPortada(HttpCase):
             self.assertEqual(self.Diapositiva._dcasa_sembrar(), 0)
         self.assertEqual(self.Diapositiva.search([]).product_tmpl_id, self.cremas[2])
 
-    def test_sin_ningun_producto_inicial_queda_el_hero_de_solo_texto(self):
+    def test_sin_ningun_producto_inicial_la_lista_queda_vacia_y_salen_las_novedades(self):
         self.Diapositiva.search([]).unlink()
         self.env['ir.config_parameter'].sudo().set_param(PARAM_SEMBRADO, False)
         self.assertEqual(self.Diapositiva._dcasa_sembrar(), 0)
-        self.assertIsNone(self._vitrina(self._portada()[1]))
+        self.assertFalse(self.Diapositiva.search([]))
+        self.assertTrue(self.website._dcasa_hero_automatico())
 
     # ------------------------------------------------------------------ en Chrome
 

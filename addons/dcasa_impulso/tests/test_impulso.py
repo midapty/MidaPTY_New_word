@@ -167,8 +167,14 @@ class TestImpulsoYElCarruselDeLaPortada(_Base, HttpCase):
     el
     carrusel muestra el ahorro solo cuando el precio de lista es de verdad mayor que el cobrado."""
 
+    def _sin_carrusel(self):
+        """El carrusel apagado (encendido y con la lista vacía pondría solo las novedades)."""
+        self.env['dcasa.portada.diapositiva'].search([]).unlink()
+        self.env['dcasa.portada.ajustes']._dcasa_del_sitio(self._sitio(), crear=True).activo = False
+
     def _con_carrusel(self):
         sitio = self._sitio()
+        self.env['dcasa.portada.ajustes']._dcasa_del_sitio(sitio, crear=True).activo = True
         producto = self.env['product.template'].create({
             'name': 'ZZIMPULSO CARRUSEL', 'type': 'consu', 'sale_ok': True, 'is_published': True, 'list_price': 10.0,
             'image_1920': _foto_png()})
@@ -186,7 +192,7 @@ class TestImpulsoYElCarruselDeLaPortada(_Base, HttpCase):
                         'el hero con las fotos va primero')
 
     def test_sin_carrusel_la_portada_de_impulso_sigue_igual(self):
-        self.env['dcasa.portada.diapositiva'].search([]).unlink()
+        self._sin_carrusel()
         self._encender()
         r = self.url_open('/')
         self.assertEqual(r.status_code, 200)
@@ -201,7 +207,7 @@ class TestImpulsoYElCarruselDeLaPortada(_Base, HttpCase):
                 'name': f'ZZVELOCIDAD {n}', 'type': 'consu', 'sale_ok': True, 'is_published': True,
                     'list_price': 10.0 + n,
                 'image_1920': _foto_png()})
-        self.env['dcasa.portada.diapositiva'].search([]).unlink()
+        self._sin_carrusel()
         self._encender()
         texto = self.url_open('/').text
         portada = texto.split('class="o_impulso_portada"', 1)[1]

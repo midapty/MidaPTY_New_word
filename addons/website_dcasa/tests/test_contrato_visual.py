@@ -348,8 +348,11 @@ class TestContratoVisual(HttpCase):
                 # contrato de las demás es la cabecera de todos los días (campaña del sitio).
                 encendida = '1' if nombre == 'black-weekend' else '0'
                 self.env['ir.config_parameter'].sudo().set_param(PARAM_ACTIVO, encendida)
-                # El carrusel de la portada solo para su página; las demás, con el hero de solo texto.
+                # El carrusel de la portada solo para su página; las demás, con el carrusel apagado (el hero de solo
+                # texto: encendido y con la lista vacía pondría solo las novedades).
                 self.Diapositiva.search([]).unlink()
+                self.env['dcasa.portada.ajustes']._dcasa_del_sitio(
+                    self.env['website'].get_current_website(), crear=True).activo = nombre == 'portada-carrusel'
                 if nombre == 'portada-carrusel':
                     for orden, producto in enumerate(self.cajas_carrusel, start=1):
                         self.Diapositiva.create({'product_tmpl_id': producto.id, 'sequence': orden})

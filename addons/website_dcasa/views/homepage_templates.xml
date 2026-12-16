@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- ===================================================================
-         Portada de Tommalo: hero de texto (sin foto), carrusel de productos de la tienda, la cobertura y contacto, y la
-         banda final «Ver el catálogo». Las páginas de marketing de la plantilla de origen se quitaron (Tommalo las
-         escribe cuando decida su mensaje). Los textos del hero dicen PENDIENTE: Tommalo los escribe desde el editor.
+         Portada: el hero (el texto y, al lado, el carrusel con fotos reales de productos), el carril de productos de
+         la tienda, la cobertura y contacto, y la banda final «Ver el catálogo». Las páginas de marketing de la
+         plantilla de origen se quitaron.
 
          Los bloques .oe_structure con id son editables en Sitio web > Editar (textos, fotos, botones). El carrusel de
          productos, la banda de Socios, las opiniones y la cobertura son dinámicos: salen del catálogo, de las reglas
@@ -113,21 +113,26 @@
         <span class="o_dcasa_hero_mancha o_dcasa_hero_mancha_b" aria-hidden="true"/>
     </template>
 
-    <!-- El texto del hero. PENDIENTE: Tommalo escribe su titular y su subtítulo (editables desde Sitio web > Editar, o
-         aquí). Un solo botón: «Ver el catálogo». -->
+    <!-- El texto del hero, el mismo con carrusel y sin él (pedido del dueño, 2026-12-16). La etiqueta dice «Novedades»
+         solo cuando el carrusel muestra de verdad las novedades (los productos más nuevos, elegidos solos); si no, el
+         nombre del negocio. Nada de precios, descuentos ni promesas escritos a mano: la urgencia la ponen los productos
+         reales con su precio. Sin carrusel, el texto es editable desde Sitio web > Editar. -->
     <template id="hero_texto" name="dcasa: texto del hero">
         <div class="o_dcasa_hero_texto" data-anim-entrada="">
-            <p class="o_dcasa_kicker o_dcasa_kicker_pildora" t-out="website.name"/>
-            <h1 t-att-id="hero_id" class="o_dcasa_display">PENDIENTE: titular de la portada</h1>
-            <p class="o_dcasa_hero_sub">PENDIENTE: subtítulo de la portada.</p>
+            <p t-if="hero_novedades" class="o_dcasa_kicker o_dcasa_kicker_pildora">Novedades</p>
+            <p t-else="" class="o_dcasa_kicker o_dcasa_kicker_pildora" t-out="website.name"/>
+            <h1 t-att-id="hero_id" class="o_dcasa_display">Date ese gusto hoy</h1>
+            <p class="o_dcasa_hero_sub">Belleza, hogar y salud para ti y los tuyos. Elige lo que te gusta y agrégalo al carrito.</p>
             <div class="o_dcasa_ctas">
                 <a href="/shop" class="btn btn-primary btn-lg o_dcasa_btn_hero">Ver el catálogo</a>
+                <t t-out="0"/>
             </div>
+            <t t-out="hero_despues"/>
         </div>
     </template>
 
-    <!-- Hero con el carrusel de fotos reales (Sitio web › Carrusel de la portada, models/portada.py; vacío o apagado = el
-         hero de solo texto). A la izquierda el titular y los botones; a la derecha el carrusel: una foto de producto
+    <!-- Hero con el carrusel de fotos reales (Sitio web › Carrusel de la portada, models/portada.py; con la lista vacía
+         salen solas las novedades; apagado o sin productos publicados con foto = el hero de solo texto). A la izquierda el titular y los botones; a la derecha el carrusel: una foto de producto
          a la vez con su categoría, su nombre y su precio real, que cambia cada tiempo de la vitrina (1 s de fábrica), con
          flechas, puntos, «Pausar», teclado y deslizar. Cada diapositiva lleva a su producto (enlace extendido sobre
          toda la diapositiva) y la categoría, a su categoría. La foto lleva su nombre como alt.
@@ -137,32 +142,31 @@
          (layout_templates.xml, layout_precarga_hero); las demás, perezosas. -->
     <template id="hero_carrusel" name="dcasa: hero con carrusel de fotos">
         <t t-set="dcasa_total" t-value="len(dcasa_vitrina)"/>
+        <t t-set="dcasa_novedades" t-value="website._dcasa_hero_automatico()"/>
         <section class="o_dcasa_hero_vitrina" aria-labelledby="dcasa-hero-titulo">
             <t t-call="website_dcasa.hero_manchas"/>
             <div class="o_dcasa_vitrina o_dcasa_container" t-att-data-total="dcasa_total"
                  t-attf-style="--vitrina-tiempo: {{ website._dcasa_hero_tiempo() }};">
                 <div class="o_dcasa_vitrina_panel">
-                    <div class="o_dcasa_hero_texto" data-anim-entrada="">
-                        <p class="o_dcasa_kicker o_dcasa_kicker_pildora" t-out="website.name"/>
-                        <h1 id="dcasa-hero-titulo" class="o_dcasa_display">Belleza, hogar y salud</h1>
-                        <p class="o_dcasa_hero_sub">Elige lo que te gusta y te lo llevamos a domicilio en Panamá.</p>
-                        <div class="o_dcasa_ctas">
-                            <a href="/shop" class="btn btn-primary btn-lg o_dcasa_btn_hero">Ver el catálogo</a>
-                            <a t-if="website._dcasa_black_weekend_activo()" href="/promociones"
-                               class="btn btn-lg o_dcasa_btn_contorno">Ver promociones</a>
-                        </div>
-                        <ul class="o_dcasa_hero_categorias" role="list" aria-label="Categorías">
-                            <li t-foreach="website._dcasa_categorias()" t-as="cat" t-if="cat['cantidad']">
-                                <a t-att-href="cat['url']" class="o_dcasa_hero_categoria">
-                                    <span t-out="cat['nombre']"/> <span class="o_dcasa_hero_categoria_n" t-out="cat['cantidad']"/>
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+                    <t t-call="website_dcasa.hero_texto">
+                        <t t-set="hero_id" t-value="'dcasa-hero-titulo'"/>
+                        <t t-set="hero_novedades" t-value="dcasa_novedades"/>
+                        <a t-if="website._dcasa_black_weekend_activo()" href="/promociones"
+                           class="btn btn-lg o_dcasa_btn_contorno">Ver promociones</a>
+                        <t t-set="hero_despues">
+                            <ul class="o_dcasa_hero_categorias" role="list" aria-label="Categorías">
+                                <li t-foreach="website._dcasa_categorias()" t-as="cat" t-if="cat['cantidad']">
+                                    <a t-att-href="cat['url']" class="o_dcasa_hero_categoria">
+                                        <span t-out="cat['nombre']"/> <span class="o_dcasa_hero_categoria_n" t-out="cat['cantidad']"/>
+                                    </a>
+                                </li>
+                            </ul>
+                        </t>
+                    </t>
                 </div>
 
                 <div class="o_dcasa_vitrina_escena" role="region" aria-roledescription="carrusel"
-                     aria-label="Productos de la tienda">
+                     t-att-aria-label="'Novedades de la tienda' if dcasa_novedades else 'Productos de la tienda'">
                     <div class="o_dcasa_vitrina_fotos" aria-live="off">
                         <div t-foreach="dcasa_vitrina" t-as="diapo" t-attf-style="--i: {{ diapo_index }};"
                              t-attf-class="o_dcasa_vitrina_foto {{ 'is-activa' if diapo_first else '' }}"
@@ -387,8 +391,9 @@
         <xpath expr="//div[@id='wrap']" position="replace">
             <div id="wrap" class="o_dcasa_home">
 
-                <!-- 1. Hero de texto. Con productos elegidos en Sitio web › Carrusel de la portada: sus fotos en el marco
-                     (website_dcasa.hero_carrusel). Sin productos: solo el texto, sin foto. El bloque editable va dentro
+                <!-- 1. El hero. Con productos (los elegidos en Sitio web › Carrusel de la portada o, con la lista vacía,
+                     las novedades que se eligen solas): sus fotos en el marco (website_dcasa.hero_carrusel). Apagado
+                     o sin ningún producto publicado con foto: solo el texto, sin foto. El bloque editable va dentro
                      de su propio <t t-else>: si algún día se guardó con el editor (una vista que lo reemplaza por su id),
                      lo guardado sigue dentro de la condición. -->
                 <t t-set="dcasa_vitrina" t-value="website._dcasa_hero_carrusel()"/>

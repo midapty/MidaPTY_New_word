@@ -23,7 +23,7 @@ del
 * Campaña del sitio (Black Weekend, Black Friday…): banda en la portada, página /promociones y etiqueta en las
   tarjetas de los productos marcados, solo dentro de la ventana de la campaña (models/black_weekend.py).
 * Carrusel del hero con productos propios que Gerencia elige y ordena en Sitio web › Carrusel de la portada (vacío =
-  hero de solo texto) (models/portada.py).
+  las novedades, elegidas solas; apagado = hero de solo texto) (models/portada.py).
 * Páginas legales (privacidad y términos): texto provisional que revisa la asesoría legal de la tienda.
 * Pago contra entrega (models/contra_entrega.py): solo con entrega a domicilio y con la ubicación del cliente; el pedido
   aparta las existencias pero no se despacha hasta que el equipo lo confirma; «Cobrar al entregar» y «No se entregó».

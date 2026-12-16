@@ -3,7 +3,10 @@
 * **Carrusel del hero** (``dcasa.portada.diapositiva``): fotos reales del catálogo, una por producto, que cambian rápido
   (de fábrica cada 1 segundo). Qué productos salen y en qué orden se elige en el panel (Sitio web › Carrusel de la
   portada, Gerencia y administradores), sin tocar código; ahí mismo se enciende o se apaga y se cambian los segundos.
-  Vacío o apagado = el hero de solo texto. Cada diapositiva es la foto principal del producto, su nombre de cliente, su
+  **Con la lista vacía el carrusel se llena solo** (pedido del dueño, 2026-12-16: «el hero con productos»): las
+  novedades, es decir los productos publicados con foto más nuevos, primero los que tienen existencias
+  (``Website._dcasa_hero_automaticos``). Apagado, o sin ningún producto publicado con foto = el hero de solo texto.
+  Cada diapositiva es la foto principal del producto, su nombre de cliente, su
   categoría, su precio real («Desde $X» si sus variantes cuestan distinto) y un enlace a su ficha; solo salen los
   productos que un visitante puede comprar (publicados y a la venta en el sitio) y con foto. Ni ofertas ni precios
   escritos a mano: todo sale del producto.
@@ -33,6 +36,10 @@ MAX_DIAPOSITIVAS = 10
 ANCHOS_HERO = (512, 1024, 1600)
 # El marco mide como mucho 31 rem (496 px) en la computadora y todo el ancho en el celular.
 TAMANOS_HERO = '(min-width: 992px) 496px, 100vw'
+
+# Cuántas novedades pone el carrusel cuando nadie eligió productos, y entre cuántas (las más nuevas) las busca.
+MAX_AUTOMATICAS = 8
+CANDIDATAS_AUTOMATICAS = 24
 
 _MEMO = '_dcasa_hero_carrusel'
 
@@ -163,14 +170,14 @@ class DcasaPortadaAjustes(models.Model):
                                  default=lambda self: self.env['website'].get_current_website())
     activo = fields.Boolean(
         'Mostrar el carrusel', default=True,
-        help='Apagado, la portada muestra el hero de solo texto aunque haya productos en la lista.')
+        help='Apagado, la portada muestra solo el texto, sin fotos de productos.')
     segundos = fields.Float(
         'Segundos que dura cada foto', default=SEGUNDOS_HERO_FABRICA, digits=(4, 1), required=True,
         help='Cuánto se queda cada foto de la portada antes de pasar a la siguiente (de 0,8 a 15 segundos; de fábrica '
              '1). El paso de una foto a otra se ajusta solo a este tiempo.')
     diapositiva_ids = fields.One2many('dcasa.portada.diapositiva', 'ajustes_id', 'Productos del carrusel',
-                                      help='Qué productos salen en el fondo de la portada y en qué orden. Vacío = el '
-                                           'hero de siempre.')
+                                      help='Qué productos salen en la portada y en qué orden. Vacío = la portada '
+                                           'pone sola las novedades de la tienda.')
 
     _sitio_unico = models.Constraint('unique(website_id)', 'Cada sitio tiene un solo juego de ajustes del carrusel.')
 
@@ -345,11 +352,40 @@ class Website(models.Model):
         return tuple(self.env['dcasa.portada.diapositiva'].sudo().search(
             [('website_id', '=', self.id)]).mapped('product_tmpl_id').ids)
 
+    def _dcasa_hero_con_existencias(self, productos):
+        """De ``productos``, los que se pueden entregar hoy. Aquí no se sabe de inventario (este módulo no depende de
+        él): todos. ``dcasa_catalogo`` lo cambia por la misma regla de la ficha (lo que no dice «Agotado»)."""
+        return productos
+
+    def _dcasa_hero_automaticos(self):
+        """Las novedades que el carrusel pone solo cuando nadie eligió productos en el panel: productos que un
+        visitante puede comprar (publicados y a la venta en el sitio) y con foto, los más nuevos primero. Entre las
+        ``CANDIDATAS_AUTOMATICAS`` más nuevas van primero las que tienen existencias y después las demás (si ninguna
+        tiene, salen igual: la ficha ya dice «Agotado»); como mucho ``MAX_AUTOMATICAS``. El orden es estable: fecha de
+        creación y, a igual fecha, el id. Nada se inventa: nombre, foto y precio salen del producto."""
+        self.ensure_one()
+        dominio = Domain.AND([self._dcasa_dominio_publicado(), [('image_1920', '!=', False)]])
+        candidatas = self.env['product.template'].search(dominio, order='create_date desc, id desc',
+                                                         limit=CANDIDATAS_AUTOMATICAS)
+        con = self._dcasa_hero_con_existencias(candidatas)
+        return tuple((con + (candidatas - con))[:MAX_AUTOMATICAS].ids)
+
     def _dcasa_hero_firma(self):
         """Lo que define el carrusel de este sitio (productos, orden, segundos por foto y si está encendido): va en la
-        clave de la caché de la portada, así cambiar cualquiera se ve al momento."""
+        clave de la caché de la portada, así cambiar cualquiera se ve al momento. Con la lista del panel vacía, los
+        productos son las novedades que se eligen solas: publicar uno nuevo también se ve al momento."""
         self.ensure_one()
-        return self._dcasa_hero_ids(), self._dcasa_hero_segundos(), self._dcasa_hero_activo()
+        activo = self._dcasa_hero_activo()
+        ids = ()
+        if activo:
+            ids = self._dcasa_hero_ids()
+            if ids:
+                # Solo los que hoy se pueden mostrar: si ninguno, la portada pone las novedades.
+                visibles = set(self.env['product.template'].search(
+                    Domain.AND([self._dcasa_dominio_publicado(), [('id', 'in', list(ids))]])).ids)
+                ids = tuple(i for i in ids if i in visibles)
+            ids = ids or self._dcasa_hero_automaticos()
+        return ids, self._dcasa_hero_segundos(), activo
 
     def _dcasa_hero_precio(self, producto):
         """El precio real del producto para el visitante: ``{'precio', 'moneda', 'desde'}``.
@@ -378,49 +414,70 @@ class Website(models.Model):
         ``precio`` es lo que devuelve ``_dcasa_hero_precio``."""
         return {}
 
-    def _dcasa_hero_carrusel(self):
-        """Diapositivas del hero, en el orden del panel: el producto, su nombre de cliente, su ficha y su foto grande
-        (``srcset`` en WebP, ``srcset_respaldo`` y ``src`` de Odoo).
+    def _dcasa_hero_diapositivas(self, ids, tope):
+        """Las diapositivas de los productos ``ids``, en ese orden y como mucho ``tope``; se saltan los que no se
+        pueden mostrar (sin publicar, fuera de la venta en el sitio, archivados o sin foto)."""
+        diapositivas = []
+        if not ids:
+            return diapositivas
+        dominio = Domain.AND([self._dcasa_dominio_publicado(), [('id', 'in', list(ids))]])
+        visibles = {p.id: p for p in self.env['product.template'].search(dominio)}
+        for producto in (visibles[i] for i in ids if i in visibles):
+            # La foto grande: WebP del ancho justo (/dcasa/img) y, de respaldo, el JPEG/PNG de Odoo a 512-1920 px.
+            webp = self._dcasa_img_srcset(producto, ANCHOS_HERO)
+            if not (webp or producto.with_context(bin_size=True).image_1920):
+                continue
+            categoria = producto.public_categ_ids[:1]
+            precio = self._dcasa_hero_precio(producto)
+            diapositivas.append({
+                'producto': producto,
+                'nombre': producto._dcasa_nombre_cliente(),
+                'url': producto.website_url,
+                'categoria': categoria.name if categoria else '',
+                'categoria_url': f'/shop/category/{self.env["ir.http"]._slug(categoria)}' if categoria else '',
+                **precio,
+                'extra': self._dcasa_hero_extra(producto, precio),
+                'srcset': webp,
+                'srcset_respaldo': ', '.join(
+                    f'{self.image_url(producto, f"image_{ancho}")} {ancho}w' for ancho in (512, 1024, 1920)),
+                'sizes': TAMANOS_HERO,
+                'src': self.image_url(producto, 'image_1024'),
+            })
+            if len(diapositivas) == tope:
+                break
+        return diapositivas
 
-        Vacío (el hero de siempre) si nadie eligió productos o si ninguno se puede mostrar: sin publicar, fuera de la
-        venta en el sitio, archivado o sin foto. La precarga de la cabecera y la portada lo piden en la misma
+    def _dcasa_hero_armado(self):
+        """``(diapositivas, automatico)`` del hero. La precarga de la cabecera y la portada lo piden en la misma
         petición: se calcula una vez.
+
+        * Apagado: nada (el hero de solo texto).
+        * Con productos elegidos en el panel: esos, en su orden (``automatico`` falso).
+        * Con la lista vacía, o si ninguno de los elegidos se puede mostrar: las novedades que se eligen solas
+          (``_dcasa_hero_automaticos``; ``automatico`` verdadero). Sin ningún producto publicado con foto, nada.
         """
         self.ensure_one()
         memo = getattr(request, _MEMO, None) if request else None
         if memo is not None and self.id in memo:
             return memo[self.id]
-        ids = list(self._dcasa_hero_ids()) if self._dcasa_hero_activo() else []
-        diapositivas = []
-        if ids:
-            dominio = Domain.AND([self._dcasa_dominio_publicado(), [('id', 'in', ids)]])
-            visibles = {p.id: p for p in self.env['product.template'].search(dominio)}
-            for producto in (visibles[i] for i in ids if i in visibles):
-                # La foto grande: WebP del ancho justo (/dcasa/img) y, de respaldo, el JPEG/PNG de Odoo a 512-1920 px.
-                webp = self._dcasa_img_srcset(producto, ANCHOS_HERO)
-                if not (webp or producto.with_context(bin_size=True).image_1920):
-                    continue
-                categoria = producto.public_categ_ids[:1]
-                precio = self._dcasa_hero_precio(producto)
-                diapositivas.append({
-                    'producto': producto,
-                    'nombre': producto._dcasa_nombre_cliente(),
-                    'url': producto.website_url,
-                    'categoria': categoria.name if categoria else '',
-                    'categoria_url': f'/shop/category/{self.env["ir.http"]._slug(categoria)}' if categoria else '',
-                    **precio,
-                    'extra': self._dcasa_hero_extra(producto, precio),
-                    'srcset': webp,
-                    'srcset_respaldo': ', '.join(
-                        f'{self.image_url(producto, f"image_{ancho}")} {ancho}w' for ancho in (512, 1024, 1920)),
-                    'sizes': TAMANOS_HERO,
-                    'src': self.image_url(producto, 'image_1024'),
-                })
-                if len(diapositivas) == MAX_DIAPOSITIVAS:
-                    break
+        diapositivas, automatico = [], False
+        if self._dcasa_hero_activo():
+            diapositivas = self._dcasa_hero_diapositivas(self._dcasa_hero_ids(), MAX_DIAPOSITIVAS)
+            if not diapositivas:
+                diapositivas = self._dcasa_hero_diapositivas(self._dcasa_hero_automaticos(), MAX_AUTOMATICAS)
+                automatico = bool(diapositivas)
         if request:
             if memo is None:
                 memo = {}
                 setattr(request, _MEMO, memo)
-            memo[self.id] = diapositivas
-        return diapositivas
+            memo[self.id] = (diapositivas, automatico)
+        return diapositivas, automatico
+
+    def _dcasa_hero_carrusel(self):
+        """Diapositivas del hero: el producto, su nombre de cliente, su ficha, su precio real y su foto grande
+        (``srcset`` en WebP, ``srcset_respaldo`` y ``src`` de Odoo). Vacío = el hero de solo texto."""
+        return self._dcasa_hero_armado()[0]
+
+    def _dcasa_hero_automatico(self):
+        """¿Las diapositivas de hoy son las novedades elegidas solas (nadie eligió productos en el panel)?"""
+        return self._dcasa_hero_armado()[1]
