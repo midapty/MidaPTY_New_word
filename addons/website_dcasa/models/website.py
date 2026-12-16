@@ -9,7 +9,7 @@ from markupsafe import Markup
 
 from odoo import api, fields, models
 from odoo.addons.dcasa_base import whatsapp
-from odoo.addons.dcasa_base.negocio import nombre_del_negocio
+from odoo.addons.dcasa_base.negocio import NOMBRE_DE_FABRICA, nombre_del_negocio
 from odoo.addons.dcasa_socios.models import reglas as reglas_socios
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
@@ -535,10 +535,13 @@ class Website(models.Model):
         for pagina in paginas:
             for idioma in idiomas:
                 en_idioma = pagina.with_context(lang=idioma)
+                # Lo que el propio módulo escribió con el nombre de fábrica (la instalación corre antes de que el
+                # arranque ponga el nombre real del negocio) también se pisa: no lo escribió una persona.
+                de_fabrica = seo_portada(NOMBRE_DE_FABRICA)
                 valores = {
                     campo: valor
                     for campo, valor in seo_portada(nombre_del_negocio(self.env, pagina.website_id or None)).items()
-                    if (en_idioma[campo] or '').strip() in SEO_PORTADA_REEMPLAZABLES[campo]
+                    if (en_idioma[campo] or '').strip() in SEO_PORTADA_REEMPLAZABLES[campo] | {de_fabrica[campo]}
                     and en_idioma[campo] != valor
                 }
                 if valores:

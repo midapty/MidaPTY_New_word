@@ -263,6 +263,17 @@ class TestSitioFase0(HttpCase):
         self.assertEqual(pagina.with_context(lang='es_419').website_meta_description,
                          'Texto propio escrito en el editor')
 
+    def test_seo_de_la_portada_toma_el_nombre_real_del_negocio(self):
+        """La instalación escribe el título con el nombre de fábrica; al tener el sitio su nombre, se corrige solo."""
+        sitio = self.env['website'].search([], limit=1)
+        pagina = self.env['website.page'].search([('url', '=', '/')], limit=1).with_context(lang='es_419')
+        pagina.write(seo_portada('Mi negocio'))
+        sitio.name = 'Zeta'
+        sitio.company_id.name = 'Zeta'
+        self.env['website']._dcasa_seo_portada()
+        self.assertEqual(pagina.website_meta_title, seo_portada('Zeta')['website_meta_title'])
+        self.assertEqual(pagina.website_meta_description, seo_portada('Zeta')['website_meta_description'])
+
     # -- SW-03: promesas sin respaldo -------------------------------------------------------------
 
     def test_ninguna_pagina_publica_promete_financiamiento(self):
