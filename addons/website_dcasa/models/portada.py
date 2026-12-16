@@ -132,16 +132,20 @@ class DcasaPortadaDiapositiva(models.Model):
         for vals in vals_list:
             if vals.get('ajustes_id') and not vals.get('website_id'):
                 vals['website_id'] = self.env['dcasa.portada.ajustes'].sudo().browse(vals['ajustes_id']).website_id.id
+        diapositivas = super().create(vals_list)
         _tirar_seleccion(self.env)
-        return super().create(vals_list)
+        return diapositivas
 
+    # La selección guardada se tira DESPUÉS de que el ACL dejó pasar (``super``): quien no tiene permiso no vacía nada.
     def write(self, vals):
+        hecho = super().write(vals)
         _tirar_seleccion(self.env)
-        return super().write(vals)
+        return hecho
 
     def unlink(self):
+        hecho = super().unlink()
         _tirar_seleccion(self.env)
-        return super().unlink()
+        return hecho
 
     @api.model
     def _dcasa_sembrar(self):
@@ -242,12 +246,14 @@ class DcasaPortadaAjustes(models.Model):
         for vals in vals_list:
             if 'segundos' in vals:
                 vals['segundos'] = self._dcasa_normalizar_segundos(vals['segundos'])
+        ajustes = super().create(vals_list)
         _tirar_seleccion(self.env)
-        return super().create(vals_list)
+        return ajustes
 
     def unlink(self):
+        hecho = super().unlink()
         _tirar_seleccion(self.env)
-        return super().unlink()
+        return hecho
 
     def write(self, vals):
         if 'website_id' in vals and any(ajustes.website_id.id != vals['website_id'] for ajustes in self):
@@ -257,8 +263,9 @@ class DcasaPortadaAjustes(models.Model):
                 'Los ajustes del carrusel no se pasan a otro sitio: cada sitio tiene los suyos.'))
         if 'segundos' in vals:
             vals = {**vals, 'segundos': self._dcasa_normalizar_segundos(vals['segundos'])}
+        hecho = super().write(vals)
         _tirar_seleccion(self.env)
-        return super().write(vals)
+        return hecho
 
     @api.constrains('segundos')
     def _check_segundos(self):
@@ -589,11 +596,15 @@ class ProductTemplate(models.Model):
         return productos
 
     def write(self, vals):
+        # Después de ``super``: quien no tiene permiso de escribir o borrar productos no vacía nada.
+        hecho = super().write(vals)
         if CAMPOS_QUE_CAMBIAN_EL_HERO.intersection(vals):
             _tirar_seleccion(self.env)
-        return super().write(vals)
+        return hecho
 
     def unlink(self):
-        if any(self.mapped('is_published')):
+        habia_publicados = any(self.sudo().mapped('is_published'))
+        hecho = super().unlink()
+        if habia_publicados:
             _tirar_seleccion(self.env)
-        return super().unlink()
+        return hecho

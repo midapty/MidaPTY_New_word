@@ -920,6 +920,18 @@ LISTA_BLANCA = {
     ('website_dcasa', 'dcasa.portada.diapositiva', 'create'):
         OVERRIDE + ' Si llega el padre (``ajustes_id``) y no el sitio, el sitio es el de esos ajustes; sin sudo salvo '
         'para leer ese padre.',
+    ('website_dcasa', 'dcasa.portada.ajustes', 'unlink'):
+        OVERRIDE + ' Solo tira la selección guardada del carrusel para que la portada se ponga al día; sin sudo: el '
+                   'ACL manda.',
+    ('website_dcasa', 'dcasa.portada.diapositiva', 'write'):
+        OVERRIDE + ' Solo tira la selección guardada del carrusel para que la portada se ponga al día; sin sudo: el '
+                   'ACL manda.',
+    ('website_dcasa', 'dcasa.portada.diapositiva', 'unlink'):
+        OVERRIDE + ' Solo tira la selección guardada del carrusel para que la portada se ponga al día; sin sudo: el '
+                   'ACL manda.',
+    ('website_dcasa', 'product.template', 'unlink'):
+        OVERRIDE + ' Si se borra un producto publicado, tira la selección guardada del carrusel de la portada; no '
+                   'cambia permisos ni datos; sin sudo.',
     # Campaña del sitio (models/campana.py): el ACL de dcasa.campana es solo de Gerencia y administradores.
     ('website_dcasa', 'dcasa.campana', 'action_abrir'):
         'Abre la campaña del sitio actual; si falta, la crea como el usuario (ACL: Gerencia y administradores). '
