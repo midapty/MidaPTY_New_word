@@ -71,7 +71,11 @@ class TestBuscarYFiltros(Comun, TransactionCase):
         for escrito in ('6999-4321', '69994321', '+507 6999 4321', '(507) 6999-4321', '9994'):
             with self.subTest(escrito):
                 self.assertEqual(self.ids_de(escrito) & {propia.id, ajena.id}, {propia.id})
-        self.assertEqual(self.ids_de('99') & {propia.id, ajena.id}, set(), 'dos dígitos no buscan teléfonos')
+        # Dos dígitos del teléfono que no estén en el número de ninguno de los dos pedidos:
+        # si no, la búsqueda acierta por el número del pedido y no por el teléfono.
+        numeros = (propia.name or '') + (ajena.name or '')
+        dos = next(d for d in ('99', '43', '32', '21', '69') if d not in numeros)
+        self.assertEqual(self.ids_de(dos) & {propia.id, ajena.id}, set(), 'dos dígitos no buscan teléfonos')
 
     def test_por_referencia_de_pago(self):
         orden = self.pedido()
