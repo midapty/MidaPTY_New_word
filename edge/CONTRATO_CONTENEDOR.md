@@ -15,6 +15,7 @@ producción, que restaura la base desde R2 al arrancar. Fuente de verdad del có
 | 4 | Manejar **SIGTERM**: parar Odoo → `CHECKPOINT` → `pg_switch_wal()` → esperar el archivado → `pg_ctl stop -m fast` → salir. Hay hasta 15 min antes del SIGKILL. | Cloudflare manda SIGTERM en cada rollout (despliegue), reinicio de host y, en staging, al dormir. |
 | 5 | Ruta **`GET /dcasa/salud`** (la pone `f1-sesiones` en `addons/`): `2xx` si Odoo y la base responden; otro código si no. Cuerpo corto (JSON), sin datos sensibles; responde en < 5 s. | `/__edge/health` la consulta con timeout de 5 s, solo si el contenedor ya está `healthy` (nunca lo despierta). |
 | 6 | Ejecutable **`/usr/local/bin/dcasa-respaldo`** (copia de `scripts/respaldo.sh`, `chmod +x`). | Lo lanza el cron diario y `POST /__edge/respaldo` (§2). |
+| 7 | Ejecutable **`/usr/local/bin/dcasa-cargar-catalogo`** (copia de `scripts/cargar_catalogo_nube.py`; usa el Python de `/opt/venv`). Sale con 0 = carga completa, 3 = sigue en curso, otro = fallo; solo imprime conteos. | Lo lanza `POST /__edge/catalogo` (§2). |
 
 ### Respaldo diario: `dcasa-respaldo`
 
@@ -47,6 +48,7 @@ producción, que restaura la base desde R2 al arrancar. Fuente de verdad del có
 | Faltan secretos para arrancar | **No** enciende el contenedor; 503 con `Retry-After: 60` y error en el log (`arranque_bloqueado`). |
 | `GET /__edge/health` | JSON `{borde, odoo, contenedor, salud_http?, detalle?, faltan?, tienda?}`. **200** solo si `/dcasa/salud` dio 2xx; si no, **503** (`odoo`: `arrancando`, `detenido`, `error`, `sin_configurar`). No despierta el contenedor. `tienda` (si hay KV): `{rutas: {"/": completa·sin_assets·vieja·falta, "/shop": …, "/black-weekend": …}, sobrevive_reinicio}` = si la portada y el catálogo saldrían enteros del borde durante un reinicio (§5); informa, no cambia el código HTTP. |
 | `POST /__edge/respaldo` + `Authorization: Bearer <RESPALDO_TOKEN>` | Respaldo a mano (simulacros). 200 ok · 500 fallo · 409 en curso · 503 Odoo apagado · 401 token malo · 404 si `RESPALDO_TOKEN` no está o tiene < 32 caracteres. Responde al terminar (hasta 14 min). |
+| `POST /__edge/catalogo` + `Authorization: Bearer <RESPALDO_TOKEN>` | Carga del catálogo de origen (docs/CATALOGO.md › «Cargar el catálogo en la nube»). No recibe archivos ni parámetros: ejecuta con `exec()` `timeout --kill-after=30 840 /usr/local/bin/dcasa-cargar-catalogo` (copia de `scripts/cargar_catalogo_nube.py`), que baja el paquete del prefijo `catalogo-origen/` del bucket y despierta la carga por partes de Odoo. 200 completa · 202 sigue en curso (volver a llamar) · 500 fallo · 409 ya hay una llamada esperando · 503 Odoo apagado · 401 token malo · 404 sin `RESPALDO_TOKEN`. La salida solo trae conteos. |
 | Otras `/__edge/*` | 404; nunca llegan a Odoo. |
 | Cron `7 * * * *` (cada hora) | Si el contenedor está apagado, lo enciende; si está encendido no hace nada. |
 | Cron `17 8 * * *` (03:17 Panamá) | Respaldo diario (§1). |

@@ -5,6 +5,7 @@ import {
   avisarTelegram,
   canalTelegram,
   colaDeSalida,
+  estadoDeCatalogo,
   debeAvisar,
   debeRearrancar,
   handleRequest,
@@ -16,6 +17,7 @@ import {
   servirConArranque,
   tareaDelCron,
   variablesDelContenedor,
+  type ResultadoCatalogo,
   type ResultadoRespaldo,
   type SaludContenedor,
 } from "./handler";
@@ -217,6 +219,12 @@ const TIMEOUT_SALUD_MS = 5_000;
  * tiene 15 min de CPU/espera; `timeout` mata también a sus hijos).
  */
 const COMANDO_RESPALDO = ["timeout", "--kill-after=30", "840", "/usr/local/bin/dcasa-respaldo"];
+/**
+ * Carga del catálogo de origen: el script de la imagen baja el paquete del almacén privado y
+ * despierta la carga por partes dentro de Odoo (scripts/cargar_catalogo_nube.py). Espera hasta
+ * 10 min y devuelve «sigue» si no acabó; la carga continúa sola.
+ */
+const COMANDO_CATALOGO = ["timeout", "--kill-after=30", "840", "/usr/local/bin/dcasa-cargar-catalogo"];
 
 export class OdooContainer extends Container<Env> {
   defaultPort = PUERTO;
@@ -228,6 +236,7 @@ export class OdooContainer extends Container<Env> {
   private arranque?: Promise<void>;
   private ultimoFalloArranque = 0;
   private respaldoEnCurso = false;
+  private catalogoEnCurso = false;
 
   constructor(ctx: ConstructorParameters<typeof Container<Env>>[0], env: Env) {
     const politica = politicaDeSueno(env.ODOO_DORMIR_TRAS);
@@ -393,6 +402,37 @@ export class OdooContainer extends Container<Env> {
       this.respaldoEnCurso = false;
     }
   }
+
+  /**
+   * Carga del catálogo de origen dentro del contenedor (docs/CATALOGO.md). No enciende el
+   * contenedor. El script recibe el mismo entorno que el contenedor (las credenciales del
+   * almacén incluidas) y solo imprime conteos.
+   */
+  async cargarCatalogo(): Promise<ResultadoCatalogo> {
+    if (this.catalogoEnCurso) return { estado: "en_curso" };
+    if (!(await this.estaListo())) return { estado: "omitido", motivo: "Odoo no está encendido" };
+    this.catalogoEnCurso = true;
+    const inicio = Date.now();
+    try {
+      this.renewActivityTimeout();
+      const proceso = await this.ctx.container!.exec(COMANDO_CATALOGO, {
+        env: { ...this.envVars },
+        stdout: "pipe",
+        stderr: "combined",
+      });
+      const salida = await proceso.output();
+      return {
+        estado: estadoDeCatalogo(salida.exitCode),
+        codigo: salida.exitCode,
+        duracionMs: Date.now() - inicio,
+        salida: colaDeSalida(new TextDecoder().decode(salida.stdout)),
+      };
+    } catch (error) {
+      return { estado: "fallo", duracionMs: Date.now() - inicio, motivo: String(error) };
+    } finally {
+      this.catalogoEnCurso = false;
+    }
+  }
 }
 
 function odoo(env: Env) {
@@ -475,6 +515,16 @@ export default {
       respaldo: {
         token: env.RESPALDO_TOKEN,
         respaldar: async () => registrarRespaldo(await odoo(env).respaldar("manual"), "manual"),
+      },
+      catalogo: {
+        token: env.RESPALDO_TOKEN,
+        cargar: async () => {
+          const resultado = await odoo(env).cargarCatalogo();
+          const linea = JSON.stringify({ evento: "catalogo", ...resultado });
+          if (resultado.estado === "fallo") console.error(linea);
+          else console.log(linea);
+          return resultado;
+        },
       },
       tienda: {
         activa: tiendaActiva(env.TIENDA_ESTATICA),

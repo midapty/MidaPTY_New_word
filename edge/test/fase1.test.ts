@@ -9,6 +9,7 @@ import {
   avisarTelegram,
   canalTelegram,
   colaDeSalida,
+  estadoDeCatalogo,
   debeAvisar,
   debeRearrancar,
   handleRequest,
@@ -21,6 +22,7 @@ import {
   servirConArranque,
   tareaDelCron,
   variablesDelContenedor,
+  type ResultadoCatalogo,
   type ResultadoRespaldo,
   type SaludContenedor,
 } from "../src/handler";
@@ -318,6 +320,52 @@ describe("respaldo diario (cron) y a mano (token)", () => {
     const largo = "a".repeat(3000) + "FIN";
     expect(colaDeSalida(largo).endsWith("FIN")).toBe(true);
     expect(colaDeSalida(largo).length).toBe(2001);
+  });
+
+  it("/__edge/catalogo: mismo token; 404 sin token, 401 con otro, 405 sin POST; nunca llega a Odoo", async () => {
+    const pedirCatalogo = (init: RequestInit, token: string | undefined, resultado: ResultadoCatalogo) => {
+      const cargar = vi.fn(async () => resultado);
+      const forward = vi.fn();
+      const res = handleRequest(new Request("https://midapty.example/__edge/catalogo", init), {
+        forward,
+        catalogo: { token, cargar },
+      });
+      return { res, cargar, forward };
+    };
+    const completo: ResultadoCatalogo = { estado: "completo", codigo: 0, salida: "CATALOGO completo {}" };
+    expect(route(new URL("https://midapty.example/__edge/catalogo"), "POST")).toEqual({ kind: "catalogo" });
+
+    const bien = pedirCatalogo(conToken(), TOKEN, completo);
+    expect((await bien.res).status).toBe(200);
+    expect(bien.cargar).toHaveBeenCalledTimes(1);
+    expect(bien.forward).not.toHaveBeenCalled();
+
+    for (const [estado, http] of [["sigue", 202], ["fallo", 500], ["en_curso", 409], ["omitido", 503]] as const) {
+      expect((await pedirCatalogo(conToken(), TOKEN, { estado }).res).status).toBe(http);
+    }
+    const sinToken = pedirCatalogo(conToken(), undefined, completo);
+    expect((await sinToken.res).status).toBe(404);
+    const corto = pedirCatalogo(conToken("corto"), "corto", completo);
+    expect((await corto.res).status).toBe(404);
+    const otro = pedirCatalogo(conToken("x".repeat(40)), TOKEN, completo);
+    expect((await otro.res).status).toBe(401);
+    const sinCabecera = pedirCatalogo({ method: "POST" }, TOKEN, completo);
+    expect((await sinCabecera.res).status).toBe(401);
+    const get = pedirCatalogo({ method: "GET", headers: { Authorization: `Bearer ${TOKEN}` } }, TOKEN, completo);
+    expect((await get.res).status).toBe(405);
+    for (const intento of [sinToken, corto, otro, sinCabecera, get]) expect(intento.cargar).not.toHaveBeenCalled();
+    // Sin la dependencia (p. ej. una vista previa), la ruta no existe y tampoco se reenvía.
+    const forward = vi.fn();
+    const sinDeps = await handleRequest(new Request("https://midapty.example/__edge/catalogo", conToken()), { forward });
+    expect(sinDeps.status).toBe(404);
+    expect(forward).not.toHaveBeenCalled();
+  });
+
+  it("el código de salida del script decide el estado de la carga del catálogo", () => {
+    expect(estadoDeCatalogo(0)).toBe("completo");
+    expect(estadoDeCatalogo(3)).toBe("sigue");
+    expect(estadoDeCatalogo(1)).toBe("fallo");
+    expect(estadoDeCatalogo(124)).toBe("fallo"); // lo cortó `timeout`
   });
 
   it("/__edge/* es del borde: rutas desconocidas no van a Odoo", async () => {
