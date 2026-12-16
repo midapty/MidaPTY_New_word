@@ -46,7 +46,7 @@ import { oraciones } from "./dcasa/texto";
 import { REGLA_TUTEO } from "./dcasa/voseo";
 import { marcaDe, contextoDelChat, promptParaFugas, REGLA_SIN_NARRAR } from "./dcasa/prompt";
 import { bloqueZonaBorrador, textoDeFugasDelBorradorZona } from "./dcasa/prompt-zona";
-import { hostsPermitidos } from "./dcasa/estricto";
+import { DOMINIOS_DEL_SITIO, hostsPermitidos } from "./dcasa/estricto";
 import { nombreSeguro, textoParaElModelo } from "./dcasa/sensibles";
 import { leerZona, saludoDeLaHora, yaSePresento, type ZonaEstado } from "./dcasa/zona";
 import type { Env } from "./env";
@@ -613,7 +613,7 @@ export async function sugerir(p: PeticionSugerir, d: DepsSugerir): Promise<{ sta
             descuentoMaxPct: zona.descuentoMaxPct,
             existenciasReales: registro.existenciasReales,
             // Reglas estrictas (A4): lo mismo que en el chat de la Zona; el borrador igual pasa por /odoo/revisar antes de salir.
-            dominiosPermitidos: hostsPermitidos(d.sitio, ...cfg.dominios_permitidos),
+            dominiosPermitidos: hostsPermitidos(d.sitio, ...DOMINIOS_DEL_SITIO, ...cfg.dominios_permitidos),
             datosPermitidos: registro.datosDeContacto,
             competidores: cfg.competidores,
             pocasRespaldado: registro.disponibilidades.has("pocas"),

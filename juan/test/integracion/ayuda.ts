@@ -239,7 +239,7 @@ export interface EnvioAlPuente {
   descargas: { url: string; estado: number; mime: string; bytes: Uint8Array }[];
 }
 
-export const DOMINIOS_DEL_PUENTE = "midapty.example,midapty.workers.dev";
+export const DOMINIOS_DEL_PUENTE = "midapty.com,midapty.example,midapty.workers.dev";
 
 let contrato: Promise<any> | undefined;
 /** El contrato del puente de verdad (puente-wa/contenedor/lib/contrato.mjs): validarEnviar, construirWebhook, validarWebhook. */

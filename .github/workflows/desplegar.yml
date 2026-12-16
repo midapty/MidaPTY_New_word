@@ -92,6 +92,8 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       URL_SITIO: ${{ vars.URL_SITIO }}
+      # Dominio propio (docs/DOMINIO.md): solo en el environment «production». Vacía = el sitio vive solo en workers.dev.
+      DOMINIO_PROPIO: ${{ vars.DOMINIO_PROPIO }}
     steps:
       - name: ¿Está configurado este entorno?
         id: guard
@@ -210,6 +212,17 @@ jobs:
             echo "ref_tag=${registro}:${APP_VERSION}"
           } >> "$GITHUB_OUTPUT"
 
+      - name: El dominio propio ya se puede conectar (docs/DOMINIO.md)
+        if: steps.guard.outputs.listo == 'true' && inputs.entorno == 'production' && vars.DOMINIO_PROPIO != ''
+        run: |
+          # Antes de tocar nada: la zona activa en Cloudflare y el token con permiso sobre ella. Al volver a una versión
+          # anterior a este paso el guion no existe: se sigue (esa versión despliega sin `routes`; lo ya conectado queda).
+          if [ -x .github/scripts/comprobar_dominio.sh ]; then
+            .github/scripts/comprobar_dominio.sh
+          else
+            echo "::warning::Esta versión es anterior al dominio propio: se despliega sin tocar los dominios del Worker."
+          fi
+
       - name: Configuración del despliegue con la imagen fijada
         id: config
         if: steps.guard.outputs.listo == 'true'
@@ -278,6 +291,8 @@ jobs:
         env:
           # Opcional: pisa el CANONICAL_HOST de edge/wrangler.jsonc (p. ej. staging en workers.dev).
           CANONICAL_HOST: ${{ vars.CANONICAL_HOST }}
+          # El dominio propio que la configuración de este despliegue SÍ lleva (vacío si no hay o si no es producción).
+          DOMINIO_APLICADO: ${{ steps.config.outputs.dominio }}
           BRIAN_PROVEEDOR: ${{ vars.BRIAN_PROVEEDOR }}
           BRIAN_MODELO: ${{ vars.BRIAN_MODELO }}
           BRIAN_BASE_URL: ${{ vars.BRIAN_BASE_URL }}
@@ -286,6 +301,12 @@ jobs:
           # Sin CANONICAL_HOST a mano, el dominio canónico es donde el sitio de verdad responde (el de URL_SITIO). Si no, Odoo arma sus
           # direcciones (fotos de productos, PDF de cotizaciones, webhooks) con un dominio que todavía no existe —p. ej.
           # staging.midapty.example mientras staging vive en workers.dev— y Telegram, WhatsApp y los clientes no pueden abrirlas.
+          # Con dominio propio, el canónico es el dominio (Odoo arma sus enlaces con él y el borde manda www → dominio), aunque
+          # URL_SITIO siga en workers.dev: el respaldo previo y el paso de salud usan URL_SITIO, que responde siempre.
+          if [ -z "${CANONICAL_HOST:-}" ] && [ -n "${DOMINIO_APLICADO:-}" ]; then
+            CANONICAL_HOST="$DOMINIO_APLICADO"
+            echo "▶ CANONICAL_HOST vacío: se usa el dominio propio (${CANONICAL_HOST})."
+          fi
           if [ -z "${CANONICAL_HOST:-}" ] && [ -n "${URL_SITIO:-}" ]; then
             anfitrion="${URL_SITIO#*://}"
             anfitrion="${anfitrion%%/*}"
@@ -316,6 +337,30 @@ jobs:
           WORKER_EXISTE: ${{ steps.secretos.outputs.worker_existe }}
         run: .github/scripts/esperar_salud.sh
 
+      - name: El dominio propio responde (solo informa)
+        if: steps.guard.outputs.listo == 'true' && steps.config.outputs.dominio != ''
+        env:
+          DOMINIO_APLICADO: ${{ steps.config.outputs.dominio }}
+        run: |
+          # No frena: recién conectado, el DNS y el certificado pueden tardar unos minutos. El sitio ya quedó sano por URL_SITIO.
+          # ¿Odoo ya arma sus enlaces con el dominio? Lo dice el «canonical» de la portada (sale de web.base.url, que el
+          # contenedor fija al ARRANCAR): si sigue con la dirección anterior, el contenedor no se reinició en este despliegue.
+          canonico="$(curl -sS --max-time 30 "${URL_SITIO}/" | grep -oiE '<link[^>]+rel="canonical"[^>]*>' | head -1 || true)"
+          if [ -n "$canonico" ] && ! grep -q "https://${DOMINIO_APLICADO}" <<<"$canonico"; then
+            echo "::warning::Odoo todavía arma sus enlaces con la dirección anterior (${canonico}): el contenedor no se reinició con este despliegue. Se corrige solo en el próximo despliegue de una versión nueva (docs/DOMINIO.md › «Cómo comprobar»)."
+          fi
+          for intento in 1 2 3 4 5 6; do
+            salud="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://${DOMINIO_APLICADO}/__edge/health" || true)"
+            www="$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "https://www.${DOMINIO_APLICADO}/" || true)"
+            if [ "$salud" = "200" ] && [ "$www" = "301 https://${DOMINIO_APLICADO}/" ]; then
+              echo "https://${DOMINIO_APLICADO} responde y www redirige al dominio."
+              exit 0
+            fi
+            echo "Intento ${intento}: ${DOMINIO_APLICADO} → ${salud:-nada}; www → ${www:-nada}. Espero 30 s ..."
+            sleep 30
+          done
+          echo "::warning::El despliegue quedó sano, pero https://${DOMINIO_APLICADO} todavía no responde como se espera (salud ${salud:-nada}; www ${www:-nada}). El DNS o el certificado pueden tardar; si en 30 minutos sigue igual: docs/DOMINIO.md › «Si algo sale mal»."
+
       - name: Resumen (para volver atrás)
         if: always() && steps.imagen.outputs.ref_tag != ''
         env:
@@ -329,6 +374,7 @@ jobs:
             echo "| Commit (\`app_version\`) | \`${APP_VERSION}\` |"
             echo "| Imagen (\`imagen_digest\`) | \`${DIGEST}\` |"
             echo "| Sitio | ${URL_SITIO} |"
+            if [ -n "${DOMINIO_PROPIO:-}" ] && [ "$ENTORNO" = "production" ]; then echo "| Dominio propio | https://${DOMINIO_PROPIO} |"; fi
             echo ""
             echo "Para volver a ESTA versión más adelante: Actions → **Desplegar** → Run workflow con"
             echo "esos dos valores (antes, restaura la base: docs/OPERACION.md → «Volver atrás un despliegue»)."

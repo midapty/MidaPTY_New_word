@@ -150,7 +150,7 @@ export interface ConfigTienda {
   desde_odoo: boolean;
 }
 
-export const ORIGENES_DE_LA_TIENDA_POR_DEFECTO: readonly string[] = ["https://midapty.example", "https://www.midapty.example", "https://midapty.midapty.workers.dev", "https://midapty-staging.midapty.workers.dev"];
+export const ORIGENES_DE_LA_TIENDA_POR_DEFECTO: readonly string[] = ["https://midapty.com", "https://www.midapty.com", "https://midapty.example", "https://www.midapty.example", "https://midapty.midapty.workers.dev", "https://midapty-staging.midapty.workers.dev"];
 export const TIENDA_POR_DEFECTO: ConfigTienda = {
   activo: false,
   presupuesto_mes_usd: 30,

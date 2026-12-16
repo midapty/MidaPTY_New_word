@@ -19,6 +19,13 @@
 //
 // También falla si alguna variable (`vars`) efectiva del entorno tiene un marcador
 // (CAMBIAR, PENDIENTE, <...>) (I-11). Escribe en GITHUB_OUTPUT `worker=<nombre del Worker>`.
+//
+// Dominio propio (docs/DOMINIO.md): con la variable de entorno DOMINIO_PROPIO (p. ej. `midapty.com`) y SOLO al desplegar
+// `production`, agrega a `routes` el dominio y su `www` como «Custom Domains» del Worker (Cloudflare crea el DNS y el
+// certificado), deja `workers_dev: true` (la dirección workers.dev sigue respondiendo) y `routes: []` en los demás
+// entornos (`routes` se hereda: sin eso staging se llevaría el dominio). Vacía = nada cambia. Así el dominio se enciende
+// y se apaga desde GitHub (Settings › Environments › production › Variables), sin tocar código. Escribe
+// `dominio=<dominio>` en GITHUB_OUTPUT cuando lo aplicó.
 import { readFileSync, writeFileSync, appendFileSync } from "node:fs";
 
 const [entrada, salida, entorno, refDigest, refTag] = process.argv.slice(2);
@@ -145,6 +152,42 @@ if (cambios === 0) {
   process.exit(1);
 }
 
+// Dominio propio: solo en producción, solo si la variable trae un dominio escrito de forma limpia.
+const dominio = (process.env.DOMINIO_PROPIO ?? "").trim();
+let dominioAplicado = "";
+if (dominio) {
+  const etiqueta = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
+  if (dominio.length > 253 || !new RegExp(`^${etiqueta}(?:\\.${etiqueta})+$`).test(dominio)) {
+    console.error(
+      `::error::DOMINIO_PROPIO = «${dominio}» no es un dominio: va en minúsculas, sin https://, sin www. y sin barra (p. ej. midapty.com).`,
+    );
+    process.exit(1);
+  }
+  if (dominio.startsWith("www.") || dominio.endsWith(".workers.dev")) {
+    console.error(`::error::DOMINIO_PROPIO = «${dominio}»: va el dominio propio sin «www.» (el www se agrega solo), no una dirección workers.dev.`);
+    process.exit(1);
+  }
+  if (!raiz) {
+    console.log(`::warning::DOMINIO_PROPIO (${dominio}) solo vale en «production»: en «${entorno}» se ignora.`);
+  } else {
+    const propias = [dominio, `www.${dominio}`];
+    const otras = (Array.isArray(config.routes) ? config.routes : []).filter(
+      (r) => !propias.includes(typeof r === "string" ? r : r?.pattern),
+    );
+    config.routes = [...otras, ...propias.map((pattern) => ({ pattern, custom_domain: true }))];
+    // Con `routes` y sin esto, wrangler apaga workers.dev: ahí viven el paso de salud, el respaldo previo y los webhooks.
+    config.workers_dev = true;
+    dominioAplicado = dominio;
+  }
+}
+// `routes` se hereda de la raíz: ningún otro entorno se lleva el dominio de producción.
+if (dominioAplicado) {
+  const propias = [dominioAplicado, `www.${dominioAplicado}`];
+  for (const otro of Object.values(config.env ?? {})) {
+    otro.routes = (otro.routes ?? []).filter((r) => !propias.includes(typeof r === "string" ? r : r?.pattern));
+  }
+}
+
 const vars = seccion.vars ?? {};
 const malas = Object.entries(vars).filter(([, v]) => typeof v === "string" && MARCADOR.test(v));
 if (malas.length) {
@@ -155,4 +198,8 @@ if (malas.length) {
 writeFileSync(salida, JSON.stringify(config, null, 2));
 const worker = raiz ? config.name : (seccion.name ?? `${config.name}-${entorno}`);
 console.log(`Configuración lista: ${cambios} imagen(es) fijadas; Worker «${worker}».`);
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `worker=${worker}\n`);
+if (dominioAplicado) console.log(`Dominio propio: ${dominioAplicado} y www.${dominioAplicado} (Custom Domains); workers.dev sigue encendido.`);
+if (process.env.GITHUB_OUTPUT) {
+  appendFileSync(process.env.GITHUB_OUTPUT, `worker=${worker}\n`);
+  if (dominioAplicado) appendFileSync(process.env.GITHUB_OUTPUT, `dominio=${dominioAplicado}\n`);
+}

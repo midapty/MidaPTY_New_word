@@ -54,7 +54,8 @@
   //   recomendados: DCASA_PIN_PEPPER, ODOO_MASTER_PASSWORD, RESPALDO_TOKEN.
   // No se usa `secrets.required`: el CI despliega antes de cargar secretos y fallaría.
   "vars": {
-    // Vacío hasta tener dominio propio: el despliegue toma el anfitrión de URL_SITIO (.github/workflows/desplegar.yml).
+    // Vacío a propósito: lo pone el despliegue (.github/workflows/desplegar.yml). Con la variable DOMINIO_PROPIO del
+    // environment «production» de GitHub es ese dominio (midapty.com); sin ella, el anfitrión de URL_SITIO (workers.dev).
     "CANONICAL_HOST": "",
     "DCASA_ENTORNO": "produccion",
     // El nombre del negocio: la MISMA fuente que docker/negocio.env (NEGOCIO_NOMBRE). Lo lee la página de «arrancando»
@@ -113,8 +114,12 @@
   //   { "name": "LIMITE_PDF", "namespace_id": "1105", "simple": { "limit": 6, "period": 60 } }
   // ],
 
-  // Sin dominio propio todavía: `routes` vacío (docs/REPLICAR.md §6.2). Cuando el dominio de Tommalo esté en su cuenta de
-  // Cloudflare se agrega aquí (docs/DOMINIO.md) y se cambia edge/test/fase1.test.ts en el mismo commit.
+  // Dominio propio (docs/DOMINIO.md): `routes` va VACÍO aquí a propósito. El dominio (midapty.com y www.midapty.com, como
+  // «Custom Domains»: Cloudflare crea solo su DNS y su certificado) lo agrega el despliegue de producción cuando el
+  // environment «production» de GitHub tiene la variable DOMINIO_PROPIO (.github/scripts/preparar_config.mjs), después
+  // de comprobar que la zona está activa y que el token tiene permiso (.github/scripts/comprobar_dominio.sh). Así este
+  // archivo se puede desplegar antes de que el dominio exista en Cloudflare, y el dominio se enciende sin tocar código.
+  // Escrito aquí, un dominio que todavía no es de la cuenta rompería cada despliegue (docs/REPLICAR.md §10, trampa 1).
   "routes": [],
   // workers.dev SIGUE respondiendo: con `routes` y sin esto, wrangler lo apaga en el siguiente despliegue, y ahí
   // viven el webhook de Telegram de Brian, la entrada /master de siempre y lo que Juan y el puente ya conocen.
@@ -197,7 +202,8 @@
         "DCASA_PUERTA_OBLIGATORIA": "0",
         "DCASA_PUERTA_EXIGIR_CORREO": "0"
       },
-      // `routes` se HEREDA de arriba: staging nunca se lleva el dominio de producción. Siempre [] aquí.
+      // `routes` se HEREDA de arriba: staging nunca se lleva el dominio de producción. Siempre [] aquí (y el despliegue
+      // lo vuelve a vaciar cuando agrega el dominio propio a producción).
       "routes": []
     }
   }

@@ -244,6 +244,13 @@ function hostDeEnlace(token: string): string | null {
   }
 }
 
+/**
+ * Los dominios del propio sitio, que siempre se pueden enlazar además del de `URL_SITIO`: el dominio propio y la dirección workers.dev
+ * de la cuenta (producción y staging son subdominios suyos). El día que la tienda pasa de workers.dev al dominio (docs/DOMINIO.md), Odoo
+ * y Juan no cambian en el mismo instante: sin esto, los enlaces que Odoo ya arma con el dominio nuevo se tomarían por ajenos.
+ */
+export const DOMINIOS_DEL_SITIO: readonly string[] = ["midapty.com", "midapty.workers.dev"];
+
 /** Los hosts de una lista de direcciones o dominios (los del sitio y los que agregue Odoo), sin «www.». */
 export function hostsPermitidos(...fuentes: (string | undefined | null)[]): string[] {
   const hosts = new Set<string>();
