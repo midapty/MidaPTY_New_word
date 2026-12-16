@@ -171,6 +171,7 @@ jobs:
         working-directory: .
         run: .github/scripts/probar_esperar_salud.sh
       - name: La espera de la carga del catálogo tolera reinicios y no insiste con un token malo
+        working-directory: .
         run: .github/scripts/probar_cargar_catalogo.sh
 
   juan:
