@@ -170,6 +170,8 @@ jobs:
       - name: El despliegue no da por sano otra versión ni una base sin actualizar (#97)
         working-directory: .
         run: .github/scripts/probar_esperar_salud.sh
+      - name: La espera de la carga del catálogo tolera reinicios y no insiste con un token malo
+        run: .github/scripts/probar_cargar_catalogo.sh
 
   juan:
     name: Tests del motor del bot (Worker juan)

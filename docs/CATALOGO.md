@@ -19,9 +19,78 @@ CATALOGO_ORIGEN=fuentes/catalogo_tommalo/CATALOGO_COMPLETO.json CATALOGO_FOTOS=f
   odoo-bin shell -d <base> --addons-path=... < scripts/cargar_catalogo_origen.py
 ```
 
-`CATALOGO_PUBLICAR=0` deja todo sin publicar. Se puede repetir: lo que ya existe no se toca. Tarda unos 4 minutos y
+`CATALOGO_PUBLICAR=0` deja todo sin publicar. Se puede repetir: lo que ya existe no se toca (un producto que ya tiene su
+foto principal no recibe más fotos). Tarda unos 4 minutos y
 solo imprime conteos y referencias (nunca precios). Las fotos quedan como adjuntos de producto (`product.image` y la
 imagen principal); en la base local los adjuntos van en la base de datos (`ir_attachment.location = db`).
+
+### Cargar el catálogo en la nube (staging y producción)
+
+El catálogo no viaja en la imagen (trae precios para revendedores) y desde fuera no se puede entrar a la base de la
+nube (el borde cierra `/xmlrpc` y `/jsonrpc`). Se carga con el flujo manual **Actions → «Cargar catálogo» → Run
+workflow** (`.github/workflows/cargar-catalogo.yml`): se elige `staging` o `production` (en producción hay que escribir
+`CARGAR` para confirmar). **No hace falta ningún secreto nuevo**: usa las llaves R2 y el `RESPALDO_TOKEN` que el
+entorno ya tiene.
+
+Qué hace, en orden:
+
+1. Arma el **paquete** con `scripts/cargar_catalogo_nube.py empaquetar`: el JSON reducido a lo que la carga lee (sin
+   correos, enlaces ni datos del proveedor que no hacen falta) y las 992 fotos; unos 153 MB. El mismo catálogo da
+   siempre el mismo paquete (misma huella).
+2. Lo sube al **almacén privado** del entorno (R2, prefijo `catalogo-origen/`), primero el paquete y al final su huella.
+3. **Respaldo previo** de la base (el mismo de cada despliegue).
+4. Llama a `POST /__edge/catalogo` con el token de respaldos. El borde corre dentro del contenedor
+   `dcasa-cargar-catalogo` (el mismo script): baja el paquete a `<data_dir>/catalogo_origen`, comprueba la huella y
+   despierta la acción planificada **«Catálogo: cargar el catálogo de origen por partes»**
+   (`addons/dcasa_catalogo/models/carga_origen.py`), que arranca un hilo de trabajo. La carga corre **dentro del Odoo
+   que ya está encendido** (no se levanta un segundo Odoo: la caja de staging tiene 1 GiB), de 3 en 3 productos,
+   confirmando cada trozo. El flujo vuelve a preguntar hasta que termina y muestra el avance: **solo conteos y
+   referencias, nunca precios**.
+5. Borra el paquete del almacén (pase lo que pase). Odoo borra su copia del disco al terminar.
+
+Lo que hay que saber:
+
+- **Se puede repetir**: lo que ya existe no se toca y nada se duplica (ni productos ni fotos). Con el mismo paquete ya
+  cargado, el servidor contesta «ya se cargó» sin bajar nada.
+- **Si se corta** (reinicio del contenedor, un despliegue en medio, se acabó el tiempo del flujo): lo ya cargado queda;
+  volver a lanzar el flujo sigue donde quedó.
+- **Tarda**: las fotos son grandes (muchas en PNG) y Odoo genera sus tamaños. En la computadora de pruebas, de 5 a 8
+  minutos (con un corte a propósito en medio);
+  en la nube tardará más (staging es la caja más chica: puede pasar de una hora). El flujo espera hasta 5 horas. La
+  tienda sigue atendiendo mientras tanto (más lenta).
+- Antes hay que **desplegar la versión que trae esta carga**; si no, el flujo lo dice en su segundo paso y no sube nada.
+- El resultado queda en el resumen de la ejecución y en Odoo, en el parámetro `dcasa_catalogo.carga_origen`
+  (Ajustes › Técnico › Parámetros del sistema).
+- En staging, al terminar se ponen las existencias de prueba (`DCASA_STOCK_PRUEBA`); en producción todo queda en 0.
+- No hay ninguna ruta por la que alguien de fuera pueda subir un archivo: la ruta del borde no recibe nada, solo dispara
+  el script, y exige el token de respaldos.
+
+- **Publica sola, a propósito**: la carga publica en la tienda cada producto que tiene precio de venta y recibe su foto
+  principal (los 183). Así lo quiere la dueña: todo publicado. Sin existencias salen «Agotado» hasta que se cuenten. Para
+  cargar sin publicar habría que poner `DCASA_CATALOGO_PUBLICAR=0` en el entorno del contenedor (hoy no se usa).
+- Si la carga falla tres veces seguidas en el mismo punto, queda en «error» (en el resumen sale solo la clase del fallo;
+  el detalle está en el registro de Odoo), Odoo borra su copia del paquete y se detiene. Volver a lanzar el flujo lo
+  reintenta desde donde quedó.
+
+#### Si el paquete no se borró del almacén
+
+El último paso del flujo borra `catalogo-origen/paquete.tar.gz` y `catalogo-origen/paquete.tar.gz.sha256` del bucket del
+entorno (`midapty-staging` o `midapty-production`) y comprueba que el prefijo quedó vacío. Si no pudo, la ejecución lo
+dice con un aviso amarillo («No pude borrar el paquete…»). Entonces se borra a mano, de una de estas dos formas:
+
+- **Panel de Cloudflare** → *R2* → el bucket del entorno → carpeta `catalogo-origen/` → marcar los dos archivos → *Delete*.
+- Con el cliente de S3 y las llaves R2 del entorno (nunca pegadas en un chat):
+  `aws s3 rm --recursive --endpoint-url https://<cuenta>.r2.cloudflarestorage.com s3://<bucket>/catalogo-origen/`
+
+Ese prefijo solo lo usa esta carga: borrarlo entero no toca respaldos (`pgbackrest/`, volcados) ni adjuntos (`adjuntos/`).
+
+### Costo: el origen no lo trae
+
+El archivo de origen trae `costo_proveedor`, pero es **el precio al que el proveedor le vende a un revendedor**, no lo
+que a la tienda le cuesta cada unidad. Por decisión de la dueña (2026-11-29) ese dato se carga como **«Precio para
+revendedores»** (711 variantes; solo lo ve quien ve costos) y el **Costo** de Odoo (`standard_price`) queda **vacío**:
+no se inventa. Si la dueña confirma que ese número SÍ es su costo, se copia con un cambio de una línea (y se puede
+aplicar a lo ya cargado sin volver a cargar).
 
 ### Conteos reales de la carga (base local de prueba)
 
@@ -85,7 +154,10 @@ y los 4 productos **sin categoría** → Otros (3364, 4120, 4123, 4141; la dueñ
 
 ### Pruebas
 
-`addons/dcasa_catalogo/tests/test_origen.py`: datos inventados con la forma real (fotos como objetos, opciones como lista,
+`addons/dcasa_catalogo/tests/test_carga_origen.py` (la carga por partes y la acción planificada: sigue donde quedó, no
+duplica, borra el paquete, el estado no guarda precios), `scripts/tests/test_cargar_catalogo_nube.py` (el paquete, su
+huella, rutas hacia afuera), `edge/test/fase1.test.ts` (la ruta del borde y su token) y
+`.github/scripts/probar_cargar_catalogo.sh` (la espera del flujo). `addons/dcasa_catalogo/tests/test_origen.py`: datos inventados con la forma real (fotos como objetos, opciones como lista,
 productos sin código, combinación faltante, precios por talla, privacidad del precio de revendedores) y una prueba que
 lee la estructura del archivo real sin imprimir precios. Dos fallos de `dcasa_catalogo` (`test_marca`,
 `test_combo_web_revision`) ya existían en la base `integracion/ola1`.

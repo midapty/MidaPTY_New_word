@@ -72,6 +72,8 @@ export interface EdgeDeps {
   salud?: () => Promise<SaludContenedor>;
   /** Respaldo a mano: `POST /__edge/respaldo` con el token compartido. */
   respaldo?: { token?: string; respaldar: () => Promise<ResultadoRespaldo> };
+  /** Carga del catálogo de origen: `POST /__edge/catalogo` con el mismo token (docs/CATALOGO.md). */
+  catalogo?: { token?: string; cargar: () => Promise<ResultadoCatalogo> };
   /**
    * Caché de páginas (src/tienda/paginas.ts). `activa` = TIENDA_ESTATICA=on: las páginas públicas
    * se sirven a visitantes anónimos con el HTML de Odoo guardado en el almacén (KV). Necesita el
@@ -151,6 +153,9 @@ async function atender(request: Request, deps: EdgeDeps): Promise<Response> {
     case "respaldo":
       if (!deps.respaldo) return respuestaNoEncontrada(request, deps.env);
       return manejarRespaldo(request, deps.respaldo);
+    case "catalogo":
+      if (!deps.catalogo) return respuestaNoEncontrada(request, deps.env);
+      return manejarCatalogo(request, deps.catalogo);
     case "tienda_regenerar":
       return manejarRegenerarTienda(request, depsPaginas(deps));
     case "blocked":
@@ -884,6 +889,61 @@ export async function manejarRespaldo(
   const resultado = await deps.respaldar();
   return new Response(JSON.stringify(resultado), {
     status: ESTADO_HTTP_RESPALDO[resultado.estado],
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+// ------------------------------- Catálogo de origen ------------------------
+
+/**
+ * Resultado de `dcasa-cargar-catalogo` dentro del contenedor (scripts/cargar_catalogo_nube.py):
+ * `completo` (salió con 0), `sigue` (salió con 3: la carga continúa sola dentro de Odoo; volver a
+ * llamar para ver el avance), `fallo`, `en_curso` (ya hay otra llamada esperando) u `omitido`
+ * (Odoo apagado).
+ */
+export interface ResultadoCatalogo {
+  estado: "completo" | "sigue" | "fallo" | "omitido" | "en_curso";
+  codigo?: number;
+  duracionMs?: number;
+  /** Final de la salida del script: solo conteos y referencias, nunca precios ni secretos. */
+  salida?: string;
+  motivo?: string;
+}
+
+/** Código de salida del script → estado (0 completo, 3 sigue, cualquier otro fallo). */
+export function estadoDeCatalogo(codigo: number): ResultadoCatalogo["estado"] {
+  if (codigo === 0) return "completo";
+  return codigo === 3 ? "sigue" : "fallo";
+}
+
+const ESTADO_HTTP_CATALOGO: Record<ResultadoCatalogo["estado"], number> = {
+  completo: 200,
+  sigue: 202,
+  fallo: 500,
+  en_curso: 409,
+  omitido: 503,
+};
+
+/**
+ * `POST /__edge/catalogo` con `Authorization: Bearer <RESPALDO_TOKEN>`: carga en la base el paquete
+ * del catálogo que ya está en el almacén privado (lo sube .github/workflows/cargar-catalogo.yml).
+ * No recibe ningún archivo ni parámetro: solo dispara el script de la imagen. Mismas reglas que
+ * `/__edge/respaldo`: sin token configurado (≥ 32) la ruta no existe (404).
+ */
+export async function manejarCatalogo(
+  request: Request,
+  deps: { token?: string; cargar: () => Promise<ResultadoCatalogo> },
+): Promise<Response> {
+  if (!deps.token || deps.token.length < LARGO_MINIMO_TOKEN) return respuestaNoEncontrada(request);
+  if (request.method !== "POST") {
+    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST" } });
+  }
+  if (!autorizado(request.headers.get("Authorization"), deps.token)) {
+    return new Response("Unauthorized", { status: 401, headers: { "WWW-Authenticate": "Bearer" } });
+  }
+  const resultado = await deps.cargar();
+  return new Response(JSON.stringify(resultado), {
+    status: ESTADO_HTTP_CATALOGO[resultado.estado],
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
   });
 }

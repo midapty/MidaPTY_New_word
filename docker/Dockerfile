@@ -67,7 +67,9 @@ COPY docker/negocio.env /usr/local/lib/dcasa/negocio.env
 COPY docker/entrypoint.sh /usr/local/bin/dcasa-entrypoint
 # El Worker lo ejecuta con ctx.container.exec() (edge/CONTRATO_CONTENEDOR.md).
 COPY scripts/respaldo.sh /usr/local/bin/dcasa-respaldo
-RUN chmod 755 /usr/local/bin/dcasa-entrypoint /usr/local/bin/dcasa-respaldo \
+# También con exec(): baja el paquete del catálogo del almacén privado y despierta la carga por partes (docs/CATALOGO.md).
+COPY scripts/cargar_catalogo_nube.py /usr/local/bin/dcasa-cargar-catalogo
+RUN chmod 755 /usr/local/bin/dcasa-entrypoint /usr/local/bin/dcasa-respaldo /usr/local/bin/dcasa-cargar-catalogo \
     && chmod 644 /usr/local/lib/dcasa/pg.sh /usr/local/lib/dcasa/negocio.env
 
 # La imagen sabe quién es: el commit con que se construyó y la huella de su código (Odoo + addons).

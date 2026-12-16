@@ -422,13 +422,16 @@ def poner_fotos_origen(env, catalogo, carpeta, resumen, publicar=False):
                 fotos.append((nombre, datos))
             else:
                 resumen['fotos_pendientes'].append(f'{item["clave"]}: {nombre}')
+        # Un producto que ya tenía su foto principal ya pasó por aquí (o la puso una persona): no se le agrega nada.
+        # Sin esto, repetir la carga metía la foto principal otra vez, como galería, en los productos de una sola foto.
+        tenia_principal = bool(plantilla.image_1920)
         while fotos and not plantilla.image_1920:
             nombre, datos = fotos.pop(0)
             if _poner_foto_principal(plantilla, datos, publicar, resumen):
                 continue
             _logger.warning('Catálogo: la foto «%s» no se pudo guardar.', nombre)
             resumen['fotos_pendientes'].append(f'{item["clave"]}: {nombre}')
-        if fotos and not plantilla.product_template_image_ids:
+        if fotos and not tenia_principal and not plantilla.product_template_image_ids:
             for orden, (nombre, datos) in enumerate(fotos, start=1):
                 if _crear_foto(env, plantilla, orden, nombre, datos):
                     resumen['fotos_galeria'] += 1
@@ -447,6 +450,34 @@ def _poner_fotos_de_variantes(plantilla, item, carpeta):
             variante.image_variant_1920 = datos
 
 
+def nuevo_resumen_de_carga():
+    """Contadores de una carga por partes (``cargar_parte``); solo conteos y referencias, nunca precios."""
+    return {'creados': 0, 'fotos_puestas': 0, 'fotos_galeria': 0, 'publicados': 0, 'fotos_pendientes': [],
+            'textos_limpiados': 0}
+
+
+def cargar_parte(env, catalogo, carpeta_fotos, resumen, desde, cuantos, publicar=False, depurar=True):
+    """Carga ``cuantos`` productos del catálogo YA convertido (``convertir_origen``) a partir de ``desde``.
+
+    Es la misma carga de ``cargar_origen`` hecha por trozos, para que quien llama pueda confirmar (``commit``) cada
+    trozo: una carga larga que se corta sigue donde quedó y no empieza de cero. Cada producto queda completo en su
+    trozo (ficha, variantes, fotos y descripción limpia). Repetir un trozo no duplica nada. Devuelve cuántos
+    productos del catálogo recorrió (0 = ya no quedan)."""
+    productos = catalogo['productos'][desde:desde + cuantos]
+    if not productos:
+        return 0
+    parte = dict(catalogo, productos=productos)
+    resumen['creados'] += cargar_catalogo(env, parte)
+    poner_fotos_origen(env, parte, carpeta_fotos, resumen, publicar)
+    if depurar:
+        plantillas = env['product.template'].with_context(active_test=False)
+        for item in productos:
+            plantillas |= env.ref(f'dcasa_catalogo.{xmlid_de(item["clave"])}', raise_if_not_found=False) or plantillas
+        if plantillas:
+            resumen['textos_limpiados'] += depurar_descripciones(env, carpeta_fotos, plantillas)['limpiados']
+    return len(productos)
+
+
 def cargar_origen(env, origen, carpeta_fotos=None, publicar=False, depurar=True):
     """Carga el JSON de origen: productos nuevos, sin existencias y sin costo. Devuelve el resumen.
 
@@ -463,4 +494,5 @@ def cargar_origen(env, origen, carpeta_fotos=None, publicar=False, depurar=True)
     return resumen
 
 
-__all__ = ['CATEGORIA_INTERNA', 'cargar_origen', 'convertir_origen', 'limpiar_descripcion', 'clave_de_categoria']
+__all__ = ['CATEGORIA_INTERNA', 'cargar_origen', 'cargar_parte', 'clave_de_categoria', 'convertir_origen',
+           'limpiar_descripcion', 'nuevo_resumen_de_carga']

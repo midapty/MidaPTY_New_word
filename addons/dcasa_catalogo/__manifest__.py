@@ -41,13 +41,14 @@ Carga el catálogo del negocio en Odoo: el mismo producto para el inventario, la
 * Idempotente: volver a correr la carga solo crea lo que falta; no pisa lo que se cambió en Odoo (precios, fotos,
   textos, existencias).
 """,
-    'version': '19.0.2.5.0',
+    'version': '19.0.2.6.0',
     'category': 'Sales',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
     'depends': ['dcasa_base', 'website_dcasa', 'website_sale_stock'],
     'data': [
         'data/product_category_data.xml',
+        'data/ir_cron_data.xml',
         'views/backend_views.xml',
         'views/codigo_publico_views.xml',
         'views/copiar_views.xml',

@@ -1,0 +1,210 @@
+name: Cargar catálogo
+
+# Carga el catálogo real (productos, variantes, fotos y precios) en la base de un entorno de Cloudflare.
+# Se lanza a mano: Actions → «Cargar catálogo» → Run workflow → elegir staging o production.
+#
+# El catálogo NO viaja en la imagen (trae precios para revendedores): vive en una rama de datos de este
+# repositorio privado. Pasos (docs/CATALOGO.md › «Cargar el catálogo en la nube»):
+#   1. arma el paquete (el JSON reducido a lo que la carga lee + las fotos) con scripts/cargar_catalogo_nube.py;
+#   2. lo sube al almacén PRIVADO del entorno (R2, prefijo catalogo-origen/) con las llaves R2 que el entorno ya
+#      tiene para los respaldos;
+#   3. respaldo previo de la base (el mismo de cada despliegue);
+#   4. pide al sitio que lo cargue: POST /__edge/catalogo con el token de respaldos. El borde corre dentro del
+#      contenedor el script que baja el paquete y despierta la carga por partes de Odoo; este flujo espera y
+#      muestra el avance (solo conteos; nunca precios);
+#   5. borra el paquete del almacén (pase lo que pase).
+#
+# Se puede repetir: lo que ya existe no se toca y nada se duplica. Si se corta, volver a lanzarlo sigue donde quedó.
+# No usa ningún secreto nuevo: CLOUDFLARE_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY y RESPALDO_TOKEN
+# del environment, y la variable URL_SITIO. Antes hay que haber desplegado la versión que trae la ruta
+# /__edge/catalogo (si no, este flujo lo dice y no sube nada).
+#
+# Las acciones van fijadas por SHA (mismas versiones que ci.yml; Dependabot las actualiza).
+
+on:
+  workflow_dispatch:
+    inputs:
+      entorno:
+        description: "Entorno donde se carga"
+        type: choice
+        options: [staging, production]
+        required: true
+      confirmar:
+        description: "Solo para production: escribir CARGAR"
+        type: string
+        default: ""
+      rama_datos:
+        description: "Rama con el material de origen del catálogo"
+        type: string
+        default: "catalogo/tommalo-datos"
+      carpeta:
+        description: "Carpeta del catálogo dentro de esa rama (trae CATALOGO_COMPLETO.json y las fotos)"
+        type: string
+        default: "fuentes/catalogo_tommalo"
+      respaldo_previo:
+        description: "Respaldo completo de la base antes de cargar"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  cargar:
+    name: Cargar el catálogo en ${{ inputs.entorno }}
+    runs-on: ubuntu-24.04
+    # La carga la hace el servidor por partes (fotos grandes, caja chica en staging): puede tardar horas.
+    timeout-minutes: 345
+    environment:
+      name: ${{ inputs.entorno }}
+      url: ${{ vars.URL_SITIO }}
+    concurrency:
+      group: cargar-catalogo-${{ inputs.entorno }}
+      cancel-in-progress: false
+    env:
+      ENTORNO: ${{ inputs.entorno }}
+      URL_SITIO: ${{ vars.URL_SITIO }}
+      RESPALDO_TOKEN: ${{ secrets.RESPALDO_TOKEN }}
+      CARPETA: ${{ inputs.carpeta }}
+      # Las llaves R2 del entorno (las de los respaldos), con los nombres que entiende el cliente de S3.
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      # R2 solo exige las sumas de comprobación obligatorias (las CRC por defecto del cliente nuevo fallan).
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - name: Entradas y secretos del entorno
+        env:
+          CONFIRMAR: ${{ inputs.confirmar }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ENDPOINT_VAR: ${{ vars.R2_ENDPOINT }}
+        run: |
+          set -euo pipefail
+          if [ "$ENTORNO" = "production" ] && [ "$CONFIRMAR" != "CARGAR" ]; then
+            echo "::error::Para cargar en producción hay que escribir CARGAR en «confirmar»."; exit 1
+          fi
+          if ! [[ "$CARPETA" =~ ^[A-Za-z0-9_./-]+$ ]] || [[ "$CARPETA" == *..* || "$CARPETA" == /* ]]; then
+            echo "::error::La carpeta del catálogo no es una ruta válida dentro de la rama."; exit 1
+          fi
+          faltan=()
+          for nombre in URL_SITIO RESPALDO_TOKEN AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY CLOUDFLARE_ACCOUNT_ID; do
+            [ -n "${!nombre:-}" ] || faltan+=("$nombre")
+          done
+          if ((${#faltan[@]})); then
+            echo "::error::Al environment «$ENTORNO» le falta: ${faltan[*]} (AWS_* son R2_ACCESS_KEY_ID y R2_SECRET_ACCESS_KEY). Ver docs/DESPLIEGUE.md."
+            exit 1
+          fi
+          if ! [[ "$URL_SITIO" =~ ^https://[a-z0-9.-]+$ ]]; then
+            echo "::error::URL_SITIO debe ser https://anfitrion, sin barra final."; exit 1
+          fi
+          # El mismo extremo de R2 que usa el despliegue: el de la cuenta, salvo que el entorno fije otro.
+          extremo="${R2_ENDPOINT_VAR:-https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com}"
+          echo "::add-mask::$extremo"
+          echo "R2_ENDPOINT=$extremo" >> "$GITHUB_ENV"
+
+      - name: ¿El sitio ya trae la ruta de carga?
+        run: |
+          set -euo pipefail
+          # Sin token: 401 = la ruta existe; 404 = la versión desplegada todavía no la trae.
+          codigo="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -X POST "${URL_SITIO}/__edge/catalogo" || true)"
+          if [ "$codigo" != "401" ]; then
+            echo "::error::${URL_SITIO}/__edge/catalogo respondió ${codigo:-nada} (se esperaba 401): hay que desplegar primero a «$ENTORNO» la versión que trae la carga del catálogo."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          sparse-checkout: |
+            scripts
+            edge
+            .github
+
+      - name: Material de origen del catálogo (rama de datos)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ inputs.rama_datos }}
+          path: origen
+          sparse-checkout: ${{ inputs.carpeta }}
+
+      - name: Armar el paquete (JSON reducido + fotos)
+        run: |
+          set -euo pipefail
+          if [ ! -f "origen/${CARPETA}/CATALOGO_COMPLETO.json" ]; then
+            echo "::error::No encuentro CATALOGO_COMPLETO.json en «${CARPETA}» de la rama de datos."; exit 1
+          fi
+          python3 scripts/cargar_catalogo_nube.py empaquetar "origen/${CARPETA}" "$RUNNER_TEMP/paquete/paquete.tar.gz" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -rf origen
+
+      - name: Almacén privado del entorno
+        run: |
+          set -euo pipefail
+          # El nombre del bucket sale de edge/wrangler.jsonc, como en el despliegue (production = raíz del archivo).
+          cubo="$(python3 - "$ENTORNO" <<'PY'
+          import json
+          import re
+          import sys
+
+          texto = open('edge/wrangler.jsonc', encoding='utf-8').read()
+          # JSONC → JSON: fuera los comentarios (respetando las cadenas) y las comas finales.
+          sin_comentarios = re.sub(r'("(?:\\.|[^"\\])*")|//[^\n]*|/\*.*?\*/', lambda m: m.group(1) or '', texto, flags=re.S)
+          config = json.loads(re.sub(r',(\s*[}\]])', r'\1', sin_comentarios))
+          entorno = sys.argv[1]
+          variables = config['vars'] if entorno == 'production' else config['env'][entorno]['vars']
+          print(variables['R2_BUCKET'])
+          PY
+          )"
+          if ! [[ "$cubo" =~ ^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$ ]]; then
+            echo "::error::No pude leer R2_BUCKET de «$ENTORNO» en edge/wrangler.jsonc."; exit 1
+          fi
+          echo "R2_BUCKET=$cubo" >> "$GITHUB_ENV"
+          echo "Almacén: $cubo (prefijo catalogo-origen/)"
+
+      - name: Subir el paquete al almacén privado
+        run: |
+          set -euo pipefail
+          # Primero el paquete y al final su huella: el contenedor solo lo toma cuando la huella ya está y coincide.
+          aws s3 cp --only-show-errors --endpoint-url "$R2_ENDPOINT" \
+            "$RUNNER_TEMP/paquete/paquete.tar.gz" "s3://${R2_BUCKET}/catalogo-origen/paquete.tar.gz"
+          aws s3 cp --only-show-errors --endpoint-url "$R2_ENDPOINT" \
+            "$RUNNER_TEMP/paquete/paquete.tar.gz.sha256" "s3://${R2_BUCKET}/catalogo-origen/paquete.tar.gz.sha256"
+          rm -rf "$RUNNER_TEMP/paquete"
+          echo "Paquete subido."
+
+      - name: Respaldo previo de la base
+        if: inputs.respaldo_previo
+        run: .github/scripts/respaldo_previo.sh
+
+      - name: Cargar el catálogo en el servidor y esperar
+        env:
+          ESPERA_MINUTOS: "300"
+        run: .github/scripts/cargar_catalogo.sh
+
+      - name: Borrar el paquete del almacén
+        if: always() && env.R2_BUCKET != ''
+        run: |
+          # Trae precios para revendedores: no se queda guardado. Si la carga quedó a medias, volver a lanzar
+          # este flujo lo sube otra vez y la carga sigue donde quedó.
+          # Un borrado que falla NO pasa en silencio: queda un aviso con lo que hay que borrar a mano.
+          quedan=()
+          for objeto in paquete.tar.gz.sha256 paquete.tar.gz; do
+            if ! aws s3 rm --only-show-errors --endpoint-url "$R2_ENDPOINT" \
+                "s3://${R2_BUCKET}/catalogo-origen/${objeto}" >/dev/null 2>&1; then
+              quedan+=("catalogo-origen/${objeto}")
+            fi
+          done
+          # Comprobación: el prefijo tiene que quedar vacío («None» = sin objetos; si no se puede listar, se avisa).
+          resto="$(aws s3api list-objects-v2 --endpoint-url "$R2_ENDPOINT" --bucket "$R2_BUCKET" \
+            --prefix catalogo-origen/ --query 'Contents[].Key' --output text 2>/dev/null || echo "?")"
+          if ((${#quedan[@]})) || [ "$resto" != "None" ]; then
+            aviso="No pude borrar el paquete del catálogo del almacén «${R2_BUCKET}» (prefijo catalogo-origen/). Trae precios para revendedores: hay que borrarlo a mano (docs/CATALOGO.md › «Si el paquete no se borró»)."
+            echo "::warning::${aviso}"
+            echo "⚠ ${aviso}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Paquete borrado del almacén."
+          fi

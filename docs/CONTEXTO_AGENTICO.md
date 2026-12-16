@@ -2620,3 +2620,13 @@ dos más sobre los arreglos. Lo que conviene llevarse:
   Panamá, una factura del día contaba como vencida. Regla: usar `(CURRENT_TIMESTAMP AT TIME ZONE 'America/Panama')::date`
   o pasar la fecha de Panamá como parámetro (`HOY_EN_PANAMA` en `dcasa_conversaciones/models/contacto_grupos.py`). Una
   prueba que pasa de día y falla de noche es casi siempre UTC contra Panamá.
+- **Un trabajo largo no puede vivir dentro de una acción planificada** (carga del catálogo, 2026-12-16). Con `workers = 0`
+  Odoo vigila cada pasada de acciones planificadas: si dura más de `limit_time_real` (300 s en `docker/entrypoint.sh`),
+  **reinicia el servidor entero**. Y Odoo 19 repite una acción que avisa avance al menos 10 veces seguidas, así que
+  «trocitos de 30 s» suman 300 s enseguida. La carga del catálogo (fotos grandes: minutos en local, mucho más en la caja
+  de staging) corre por eso en un hilo aparte que la acción solo arranca (`dcasa_catalogo/models/carga_origen.py`), con
+  un candado de PostgreSQL y confirmando cada trozo. Tampoco con un segundo `odoo-bin shell` mientras Odoo está
+  encendido: en la caja de 1 GiB no caben dos.
+- **Para ejecutar algo dentro del contenedor de la nube solo hay un camino**: una ruta `/__edge/…` con token que llama a
+  `ctx.container.exec()` con un ejecutable de la imagen (así van el respaldo y la carga del catálogo). El borde cierra
+  `/xmlrpc` y `/jsonrpc`, y `.dockerignore` deja fuera `scripts/*` salvo lo que se nombra a mano.

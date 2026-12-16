@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Carga del catálogo de origen por partes (models/carga_origen.py, docs/CATALOGO.md). Sin paquete en el disco
+         no hace nada; el descargador (scripts/cargar_catalogo_nube.py) la despierta cuando deja uno. -->
+    <record id="cron_carga_origen" model="ir.cron">
+        <field name="name">Catálogo: cargar el catálogo de origen por partes</field>
+        <field name="model_id" ref="model_dcasa_catalogo_carga_origen"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_cargar()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

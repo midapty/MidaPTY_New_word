@@ -1,4 +1,4 @@
-# Solo entran a la imagen: vendor/odoo, addons/, docker/ y scripts/respaldo.sh
+# Solo entran a la imagen: vendor/odoo, addons/, docker/, scripts/respaldo.sh y scripts/cargar_catalogo_nube.py
 **/.git
 **/node_modules
 **/__pycache__
@@ -8,6 +8,7 @@ edge
 docs
 scripts/*
 !scripts/respaldo.sh
+!scripts/cargar_catalogo_nube.py
 *.log
 .test.log
 # Originales de fotos (≈1 GB): la imagen usa las versiones optimizadas de addons/dcasa_catalogo

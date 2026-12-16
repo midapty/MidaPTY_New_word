@@ -3,6 +3,16 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Catálogo real a la nube (2026-12-16, paquete `catalogo-nube`)
+- Flujo manual «Cargar catálogo» (`.github/workflows/cargar-catalogo.yml`): paquete (JSON reducido + fotos) al almacén
+  privado del entorno → `POST /__edge/catalogo` (token de respaldos) → `dcasa-cargar-catalogo` dentro del contenedor →
+  acción planificada de Odoo que carga por partes y sigue donde quedó. Sin secretos nuevos. Detalle: docs/CATALOGO.md.
+- Probado en local de punta a punta con el catálogo real (183 productos, 711 variantes vendibles, 183 fotos principales
+  + 836 de galería, 183 publicados, 711 con precio para revendedores, costo vacío): 5 a 8 min, con un corte a la mitad; repetir
+  no duplicó nada. **No probado en Cloudflare**: falta desplegar esta versión y lanzar el flujo en staging.
+- Arreglo: repetir la carga ya no mete la foto principal otra vez como galería en los productos de una sola foto.
+- Costo: el origen no lo trae (su `costo_proveedor` es el precio a revendedores); queda vacío hasta que la dueña decida.
+
 ## Cierre del 13-dic (paquetes `sencillez-admin`, `brian-al-dia`, `velocidad`, `espejo-ronda2`, `decisiones`)
 - Todo está unido en `integracion/ola2`; instalación limpia de los módulos sin errores y escáner de menciones ajenas en 0.
 - `dcasa_sencillez` (nuevo): «Devolver o cambiar», «Anular o corregir» y «¿Qué quiero hacer?» en palabras simples; reglas de

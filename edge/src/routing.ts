@@ -6,6 +6,7 @@ import { CABECERA_MODO, CABECERA_PUERTA, sinCookieDePuerta } from "./puerta";
 export type Route =
   | { kind: "health" }
   | { kind: "respaldo" }
+  | { kind: "catalogo" }
   | { kind: "tienda_regenerar" }
   | { kind: "blocked" }
   | { kind: "redirect"; location: string; status: 301 | 308 }
@@ -184,6 +185,9 @@ export function route(url: URL, method: string, canonicalHost?: string): Route {
   }
   if (url.pathname === "/__edge/respaldo") {
     return { kind: "respaldo" };
+  }
+  if (url.pathname === "/__edge/catalogo") {
+    return { kind: "catalogo" };
   }
   if (url.pathname === "/__edge/tienda/regenerar") {
     return { kind: "tienda_regenerar" };
