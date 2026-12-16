@@ -22,7 +22,8 @@ Plataforma de choferes, fase 1 (pedido de la dueña, 2026-12-10). Ver docs/CHOFE
 """,
     # 19.0.1.1.0 (2026-12-12): el orden de la lista del chofer de fábrica pasa a «por zona, el más antiguo primero»
     # (migrations/19.0.1.1.0) y el aviso por correo «tu pedido va en camino» (depende de dcasa_correo).
-    'version': '19.0.1.1.0',
+    # 19.0.1.2.0 (2026-12-15): el tablero de entregas, «Reprogramar» y «Recibido en bodega».
+    'version': '19.0.1.2.0',
     'category': 'Inventory/Delivery',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
@@ -56,6 +57,8 @@ Plataforma de choferes, fase 1 (pedido de la dueña, 2026-12-10). Ver docs/CHOFE
         # El aviso por correo «tu pedido va en camino»: la plantilla y el filtro en «Correos a clientes».
         'data/correo_data.xml',
         'views/correo_en_camino_views.xml',
+        # El tablero de entregas (Envíos › Tablero de entregas), «Reprogramar» y «Recibido en bodega».
+        'views/tablero_views.xml',
     ],
     'assets': {
         # La función «Mandar al chofer» del detalle del cliente en el Seguimiento de ventas (se enchufa en
@@ -63,6 +66,15 @@ Plataforma de choferes, fase 1 (pedido de la dueña, 2026-12-10). Ver docs/CHOFE
         'web.assets_backend': [
             'dcasa_choferes/static/src/zona/js/*.js',
             'dcasa_choferes/static/src/zona/xml/*.xml',
+            # El tablero de entregas: las cuentas grandes de cada columna y las tarjetas.
+            'dcasa_choferes/static/src/tablero/*.js',
+            'dcasa_choferes/static/src/tablero/*.xml',
+            'dcasa_choferes/static/src/tablero/*.scss',
+            ('remove', 'dcasa_choferes/static/src/tablero/*.dark.scss'),
+        ],
+        # De noche el relleno de la marca es dorado: el número de «Por mandar» y el chip «Web» cambian de tinta.
+        'web.assets_web_dark': [
+            'dcasa_choferes/static/src/tablero/*.dark.scss',
         ],
     },
     'installable': True,

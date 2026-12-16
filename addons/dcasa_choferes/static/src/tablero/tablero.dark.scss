@@ -1,0 +1,7 @@
+// Tablero de entregas, de noche. El relleno de la marca pasa a ser dorado (`--za-relleno`), así que lo que de día va
+// en dorado sobre navy se escribe aquí con la tinta «sobre el relleno» (navy): dorado sobre dorado no se leería.
+.o_dcasa_cuenta.o_dcasa_cuenta_por_mandar .o_dcasa_cuenta_numero,
+.o_dcasa_cuenta.o_dcasa_cuenta_por_mandar.o_dcasa_cuenta_cero .o_dcasa_cuenta_numero,
+.o_dcasa_tarjeta .o_dcasa_chip_web {
+    color: var(--za-en-relleno, #0F1E3D);
+}
