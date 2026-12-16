@@ -18,8 +18,8 @@
                         <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_flete_transporte" string="Flete hasta esa empresa, USD"/><field name="dcasa_flete_transporte" class="col-lg-8 o_dcasa_flete_monto"/></div>
                         <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_flete_zonas_sin_entrega" string="Zonas sin entrega"/><field name="dcasa_flete_zonas_sin_entrega" class="col-lg-8" placeholder="Separadas por comas. Vacío: se entrega en todas"/></div>
                         <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_flete_hora_corte" string="Hora de corte (0 a 23)"/><field name="dcasa_flete_hora_corte" class="col-lg-8"/></div>
-                        <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_ferguson_categ_excluidas_ids" string="Esa empresa no lleva"/>
-                            <field name="dcasa_ferguson_categ_excluidas_ids" widget="many2many_tags" class="col-lg-8" options="{'no_create': True}"/></div>
+                        <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_transporte_categ_excluidas_ids" string="Esa empresa no lleva"/>
+                            <field name="dcasa_transporte_categ_excluidas_ids" widget="many2many_tags" class="col-lg-8" options="{'no_create': True}"/></div>
                         <div class="mt-2 text-muted">Los textos cortos (vacío = no sale; la casilla es obligatoria y, vacía, sale la de fábrica). «{empresa}» se cambia por el nombre de arriba. No pongas lo que cobra la empresa de transporte: se lee como nuestro precio.</div>
                         <div class="row mt-1"><label class="col-lg-4 o_light_label" for="dcasa_flete_texto_que" string="Qué cubre el flete"/><field name="dcasa_flete_texto_que" class="col-lg-8"/></div>
                         <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_flete_texto_transporte" string="No lo lleva a la casa"/><field name="dcasa_flete_texto_transporte" class="col-lg-8"/></div>

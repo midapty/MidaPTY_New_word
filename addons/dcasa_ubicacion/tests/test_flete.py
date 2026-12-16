@@ -29,7 +29,7 @@ ENCENDIDO = {
     'dcasa_flete_texto_antes': ANTES, 'dcasa_flete_texto_despues': DESPUES,
     'dcasa_flete_texto_que': flete.QUE_DE_FABRICA, 'dcasa_flete_texto_transporte': flete.TRANSPORTE_DE_FABRICA,
     'dcasa_flete_texto_casilla': flete.CASILLA_DE_FABRICA, 'dcasa_flete_texto_resumen': flete.RESUMEN_DE_FABRICA,
-    'dcasa_ferguson_categ_excluidas_ids': [Command.clear()],
+    'dcasa_transporte_categ_excluidas_ids': [Command.clear()],
 }
 
 
@@ -68,12 +68,12 @@ class TestFleteApagadoDeFabrica(UbicacionCase):
             self.assertEqual(sitio._dcasa_flete_hora_corte(), 0, 'sin hora de corte')
             self.assertFalse(sitio.dcasa_flete_texto_antes)
             self.assertFalse(sitio.dcasa_flete_texto_despues)
-            self.assertFalse(sitio.dcasa_ferguson_categ_excluidas_ids)
+            self.assertFalse(sitio.dcasa_transporte_categ_excluidas_ids)
             self.assertEqual(sitio._dcasa_flete_empresa(), 'la empresa de transporte')
         self.assertEqual(flete.FLETE_DE_FABRICA, 0.0)
         self.assertFalse(self.env['delivery.carrier'].sudo().with_context(active_test=False).search(
-            [('dcasa_ferguson', '=', True)]), 'apagado no se crea el método de la empresa de transporte')
-        self.assertFalse(self.env['website']._dcasa_ferguson_preparar(), 'ni al actualizar')
+            [('dcasa_transporte', '=', True)]), 'apagado no se crea el método de la empresa de transporte')
+        self.assertFalse(self.env['website']._dcasa_transporte_preparar(), 'ni al actualizar')
 
     def test_apagado_la_compra_a_domicilio_sin_casa_ni_precio_se_paga_como_siempre(self):
         """Lo que encendido se frenaría (dirección escrita, sin punto, sin precio de la tabla, sin correo): apagado no
@@ -87,7 +87,7 @@ class TestFleteApagadoDeFabrica(UbicacionCase):
         self.assertEqual(orden._dcasa_flete_bloqueo_de_la_tienda(), '')
         self.assertFalse(orden._dcasa_destino_sin_entrega())
         self.assertIn(self.domicilio, orden._get_delivery_methods(), 'la entrega a domicilio sale como siempre')
-        self.assertFalse(orden._get_delivery_methods().filtered('dcasa_ferguson'))
+        self.assertFalse(orden._get_delivery_methods().filtered('dcasa_transporte'))
         self.assertEqual(orden._dcasa_flete_texto_compra(), '')
         self.assertEqual(orden._dcasa_flete_titulo_compra(), '')
         self.assertEqual(orden._dcasa_flete_textos(), {})
@@ -103,7 +103,7 @@ class TestFleteApagadoDeFabrica(UbicacionCase):
             'sale_order_ids': [Command.set(orden.ids)]})
 
     def test_apagado_el_metodo_no_sale_aunque_exista_y_el_checkout_no_cambia(self):
-        metodo = self.env['delivery.carrier'].sudo()._dcasa_ferguson_crear()
+        metodo = self.env['delivery.carrier'].sudo()._dcasa_transporte_crear()
         self.sitio.dcasa_flete_transporte = 5.0                    # con monto pero apagado: tampoco
         orden = self._carrito(self.env['res.partner'].create({'name': 'Cliente flete apagado 2'}))
         self.assertFalse(metodo._is_available_for_order(orden))
@@ -115,19 +115,37 @@ class TestFleteApagadoDeFabrica(UbicacionCase):
                       'o_dcasa_domicilio_despacho', 'o_dcasa_opcion_nombre'):
             self.assertNotIn(nuevo, html)
         self.assertIn('o_dcasa_por_cotizar', html, 'sin precio del punto sigue «por cotizar», como hoy')
+        self.assertNotIn('o_dcasa_entrega_destino', html)
+        # Con la casa marcada y precio de la tabla: «Entrega a domicilio» y «Hasta <lugar>, <distrito>», como siempre.
+        cliente = self.env['res.partner'].create({'name': 'Cliente flete apagado 3', 'phone': '+507 6555-0191'})
+        cliente._dcasa_poner_ubicacion(*CERCA, 'gps', precision=8, referencia='Casa 3', confirmada=True)
+        con_casa = self._carrito(cliente)
+        html = str(self.env['ir.ui.view']._render_template('website_sale.delivery_form', {
+            'delivery_methods': con_casa._get_delivery_methods(), 'selected_dm_id': con_casa.carrier_id.id,
+            'order': con_casa, 'website_sale_order': con_casa, 'website': self.sitio}))
+        self.assertIn('>Entrega a domicilio</span>', html)
+        self.assertIn('o_dcasa_entrega_destino', html, 'apagado sigue diciendo a dónde va')
+        self.assertIn('Hasta Villa Prueba II', html)
+        self.assertNotIn('o_dcasa_por_cotizar', html)
+        self.assertNotIn('Te lo llevamos a tu casa', html)
 
     def test_al_encender_se_crea_el_metodo_una_sola_vez(self):
         Carrier = self.env['delivery.carrier'].sudo().with_context(active_test=False)
-        self.assertFalse(Carrier.search([('dcasa_ferguson', '=', True)]))
+        self.assertFalse(Carrier.search([('dcasa_transporte', '=', True)]))
         ajustes = self.env['res.config.settings'].create({'dcasa_flete_activo': True, 'dcasa_flete_transporte': 7.5})
         ajustes.execute()
         self.assertTrue(self.sitio.dcasa_flete_activo)
         self.assertEqual(self.sitio.dcasa_flete_transporte, 7.5)
-        metodo = Carrier.search([('dcasa_ferguson', '=', True)])
+        metodo = Carrier.search([('dcasa_transporte', '=', True)])
         self.assertEqual(len(metodo), 1)
-        self.sitio.write({'dcasa_flete_activo': False})
-        self.sitio.write({'dcasa_flete_activo': True})
-        self.assertEqual(Carrier.search([('dcasa_ferguson', '=', True)]), metodo, 'una sola vez')
+        self.env['res.config.settings'].create({'dcasa_flete_activo': False}).execute()
+        self.env['res.config.settings'].create({'dcasa_flete_activo': True}).execute()
+        self.assertEqual(Carrier.search([('dcasa_transporte', '=', True)]), metodo, 'una sola vez')
+
+    def test_guardar_los_ajustes_apagado_no_crea_el_metodo(self):
+        self.env['res.config.settings'].create({'dcasa_flete_transporte': 7.5}).execute()
+        self.assertFalse(self.env['delivery.carrier'].sudo().with_context(active_test=False).search(
+            [('dcasa_transporte', '=', True)]))
 
 
 @tagged('post_install', '-at_install')
@@ -139,8 +157,8 @@ class TestFleteWeb(UbicacionCase):
         cls.env['website']._dcasa_entregas()
         Carrier = cls.env['delivery.carrier'].sudo()
         cls.domicilio = Carrier.search([('dcasa_por_cotizar', '=', True), ('is_published', '=', True)], limit=1)
-        cls.ferguson = Carrier._dcasa_ferguson_crear()
-        cls.retiro = Carrier.search([('dcasa_por_cotizar', '=', False), ('dcasa_ferguson', '=', False),
+        cls.transporte = Carrier._dcasa_transporte_crear()
+        cls.retiro = Carrier.search([('dcasa_por_cotizar', '=', False), ('dcasa_transporte', '=', False),
                                      ('is_published', '=', True), ('delivery_type', '=', 'fixed')], limit=1)
         cls.sitio = cls.env['website'].get_current_website()
         cls.producto = cls.env['product.product'].create(
@@ -172,7 +190,7 @@ class TestFleteWeb(UbicacionCase):
             'website_id': self.sitio.id if web else False,
             'order_line': [Command.create({'product_id': (producto or self.producto).id, 'product_uom_qty': 1})],
         })
-        orden._set_delivery_method(carrier or self.ferguson)
+        orden._set_delivery_method(carrier or self.transporte)
         if aceptado:
             orden._dcasa_flete_aceptar(True)            # la casilla del paso de entrega (ver test_la_casilla_...)
         return orden
@@ -211,16 +229,16 @@ class TestFleteWeb(UbicacionCase):
                       'dcasa_flete_texto_casilla'):
             self.assertNotIn('$', nuevo[campo], 'sin cifras: se leen como el precio del envío')
         # El método: publicado, después de la entrega a domicilio y de despacho para Bodega (no es un retiro en tienda).
-        self.assertEqual(self.ferguson.name, 'Lo retiras en una sucursal de la empresa de transporte')
-        self.assertTrue(self.ferguson.is_published)
-        self.assertFalse(self.ferguson.dcasa_por_cotizar)
-        self.assertFalse(self.ferguson._dcasa_es_domicilio(), 'no lo lleva a la casa')
-        self.assertFalse(self.ferguson.name.lower().startswith('retiro'), 'Bodega: «Para despachar»')
-        if 'dcasa_es_retiro' in self.ferguson._fields:
-            self.assertFalse(self.ferguson.dcasa_es_retiro)
-        self.assertEqual(self.env['delivery.carrier']._dcasa_ferguson_crear(), self.ferguson, 'una sola vez')
-        self.assertEqual(self.env['website']._dcasa_ferguson_preparar(), self.ferguson)
-        self.assertEqual(self.ferguson.product_id.default_code, 'MID-ENTREGA', 'el producto de la entrega de la tienda')
+        self.assertEqual(self.transporte.name, 'Lo retiras en una sucursal de la empresa de transporte')
+        self.assertTrue(self.transporte.is_published)
+        self.assertFalse(self.transporte.dcasa_por_cotizar)
+        self.assertFalse(self.transporte._dcasa_es_domicilio(), 'no lo lleva a la casa')
+        self.assertFalse(self.transporte.name.lower().startswith('retiro'), 'Bodega: «Para despachar»')
+        if 'dcasa_es_retiro' in self.transporte._fields:
+            self.assertFalse(self.transporte.dcasa_es_retiro)
+        self.assertEqual(self.env['delivery.carrier']._dcasa_transporte_crear(), self.transporte, 'una sola vez')
+        self.assertEqual(self.env['website']._dcasa_transporte_preparar(), self.transporte)
+        self.assertEqual(self.transporte.product_id.default_code, 'MID-ENTREGA', 'el producto de la entrega')
 
     # ------------------------------------------------------------------ A: te lo llevamos a tu casa
     def test_sin_precio_de_la_tabla_a_domicilio_nunca_se_vuelve_flete(self):
@@ -234,7 +252,7 @@ class TestFleteWeb(UbicacionCase):
         self._no_se_paga(orden, 'sin_precio')
         metodos = orden._get_delivery_methods()
         self.assertNotIn(self.domicilio, metodos, 'no sale en la lista')
-        self.assertIn(self.ferguson, metodos)
+        self.assertIn(self.transporte, metodos)
         self.assertIn(self.retiro, metodos)
         self.assertEqual(orden._dcasa_flete_bloqueo_de_la_tienda(), 'sin_precio')
         mensaje = orden._dcasa_flete_mensaje('sin_precio')
@@ -280,7 +298,7 @@ class TestFleteWeb(UbicacionCase):
         self._transaccion(orden)
 
     def test_las_dos_entregas_piden_celular_y_correo(self):
-        casos = ((self.domicilio, self._con_casa(email=False)), (self.ferguson, self._cliente(phone=False)))
+        casos = ((self.domicilio, self._con_casa(email=False)), (self.transporte, self._cliente(phone=False)))
         for carrier, cliente in casos:
             orden = self._carrito(carrier, cliente=cliente)
             self._no_se_paga(orden, 'sin_contacto')
@@ -293,15 +311,57 @@ class TestFleteWeb(UbicacionCase):
         cliente._dcasa_poner_ubicacion(*CERCA, 'gps', precision=8, referencia='Casa 3', confirmada=True)
         self.assertTrue(retiro._dcasa_ubic_elegir_domicilio())
         self.assertEqual(retiro.carrier_id, self.domicilio)
-        ferguson = self._carrito(cliente=cliente)
-        self.assertFalse(ferguson._dcasa_ubic_elegir_domicilio(), 'esa opción la escogió el cliente')
-        self.assertEqual(ferguson.carrier_id, self.ferguson)
+        transporte = self._carrito(cliente=cliente)
+        self.assertFalse(transporte._dcasa_ubic_elegir_domicilio(), 'esa opción la escogió el cliente')
+        self.assertEqual(transporte.carrier_id, self.transporte)
         # Sin precio de la tabla para el punto, tampoco se pasa sola a domicilio.
         otro = self._cliente()
         lejos = self._carrito(self.retiro, cliente=otro)
         otro._dcasa_poner_ubicacion(*CERCA, 'gps', precision=8, referencia='Casa 3', confirmada=True)
         otro.sudo().dcasa_ubic_lugar_id = False
         self.assertFalse(lejos._dcasa_ubic_elegir_domicilio())
+
+    def test_la_venta_web_que_atiende_una_vendedora_no_se_frena(self):
+        """Una compra web que termina atendiendo una vendedora: ella pone el envío a mano (de cortesía, $0) y el
+        cliente paga por el enlace de pago, Mi cuenta o un abono. No se le exige la casa en el mapa ni el correo."""
+        orden = self._carrito(self.domicilio, cliente=self._cliente(email=False, city='Chitré'))
+        self.assertEqual(orden._dcasa_flete_bloqueo(), 'marcar_casa', 'el $0 que puso la tienda sola sí se frena')
+        envio = self._envio(orden)
+        self.assertFalse(envio._dcasa_envio_de_persona())
+        envio.with_user(self.gerencia_envios).write({'price_unit': 0, 'name': 'Envío de cortesía'})
+        envio.invalidate_recordset()
+        self.assertTrue(envio._dcasa_envio_de_persona())
+        self.assertTrue(envio._dcasa_envio_ajeno(), 'Juan y Andrés no lo reemplazan')
+        self.assertTrue(orden._dcasa_flete_atendida_por_persona())
+        self.assertEqual(orden._dcasa_flete_estado(), '')
+        self.assertEqual(orden._dcasa_flete_bloqueo(), '')
+        self._transaccion(orden)
+
+    def test_fuera_del_checkout_el_mensaje_no_manda_al_paso_de_entrega(self):
+        orden = self._carrito(aceptado=False)
+        self.assertIn('paso de entrega', orden._dcasa_flete_mensaje('sin_aceptar'))
+        with self.assertRaises(ValidationError) as checkout:
+            orden._check_cart_is_ready_to_be_paid()
+        self.assertIn('paso de entrega', str(checkout.exception))
+        with self.assertRaises(ValidationError) as enlace:
+            self._transaccion(orden)                    # enlace de pago, Mi cuenta, un abono
+        self.assertNotIn('paso de entrega', str(enlace.exception))
+        self.assertIn('Este pedido todavía no se puede pagar', str(enlace.exception))
+        self.assertIn('WhatsApp', str(enlace.exception))
+        for motivo in flete.FRENAN_EL_PAGO + ('sin_contacto', 'sin_aceptar', 'falta_flete', 'otro'):
+            mensaje = orden._dcasa_flete_mensaje(motivo, fuera_del_checkout=True)
+            self.assertNotIn('paso de entrega', mensaje, motivo)
+            self.assertNotIn(EMPRESA, mensaje, motivo)
+
+    def test_si_gerencia_cambia_el_monto_el_carrito_viejo_vuelve_a_sumar_el_flete(self):
+        orden = self._carrito()
+        self.assertEqual(orden._dcasa_flete_bloqueo(), '')
+        self.sitio.dcasa_flete_transporte = 7.0
+        self._no_se_paga(orden, 'falta_flete')
+        orden._set_delivery_method(self.transporte)                # lo que hace el paso de entrega
+        self.assertEqual(self._envio(orden).price_unit, 7.0)
+        self.assertEqual(orden._dcasa_flete_bloqueo(), '')
+        self._transaccion(orden)
 
     def test_un_envio_que_puso_una_persona_se_respeta(self):
         orden = self._carrito(self.domicilio)
@@ -356,14 +416,14 @@ class TestFleteWeb(UbicacionCase):
         self.assertEqual(orden.amount_delivery, 5.0)
         self.assertEqual(orden._dcasa_flete_estado(), 'flete')
         self.assertEqual(orden._dcasa_flete_bloqueo(), '')
-        self.assertIn(self.ferguson, orden._get_delivery_methods())
+        self.assertIn(self.transporte, orden._get_delivery_methods())
         self.assertIn(self.domicilio, orden._get_delivery_methods(), 'las dos opciones, para escoger')
         orden._check_cart_is_ready_to_be_paid()
         self._transaccion(orden)
         # Con la casa marcada, también puede escoger la empresa de transporte (las dos opciones).
         cerca = self._carrito(cliente=self._con_casa())
         self.assertEqual(cerca._dcasa_flete_estado(), 'flete')
-        self.assertEqual((self.domicilio | self.ferguson) - cerca._get_delivery_methods(), self.env['delivery.carrier'])
+        self.assertFalse((self.domicilio | self.transporte) - cerca._get_delivery_methods())
 
     def test_la_empresa_de_transporte_no_lleva_las_categorias_del_ajuste_ni_sus_subcategorias(self):
         Categoria = self.env['product.public.category']
@@ -372,29 +432,29 @@ class TestFleteWeb(UbicacionCase):
         bulto = self.env['product.product'].create({'name': 'Bulto de prueba', 'type': 'consu', 'list_price': 500,
                                                     'public_categ_ids': [Command.set(hija.ids)]})
         orden = self._carrito(self.retiro, producto=bulto)
-        self.assertEqual(orden._dcasa_flete_estado(self.ferguson), 'flete', 'de fábrica lleva todo')
-        self.sitio.dcasa_ferguson_categ_excluidas_ids = [Command.link(padre.id)]
-        self.assertEqual(orden._dcasa_flete_estado(self.ferguson), 'no_lleva')
-        self.assertNotIn(self.ferguson, orden._get_delivery_methods())
+        self.assertEqual(orden._dcasa_flete_estado(self.transporte), 'flete', 'de fábrica lleva todo')
+        self.sitio.dcasa_transporte_categ_excluidas_ids = [Command.link(padre.id)]
+        self.assertEqual(orden._dcasa_flete_estado(self.transporte), 'no_lleva')
+        self.assertNotIn(self.transporte, orden._get_delivery_methods())
         forzada = self._carrito(producto=bulto)
         self._no_se_paga(forzada, 'no_lleva')
         self.assertIn('no lleva algo de tu carrito', forzada._dcasa_flete_mensaje('no_lleva'))
         # Con eso en el carrito y sin precio de la tabla para la casa: solo «Retiro en tienda» o WhatsApp.
         cliente = self._sin_precio_de_la_tabla(self._con_casa())
         lejos = self._carrito(self.retiro, cliente=cliente, producto=bulto)
-        self.assertEqual(lejos._get_delivery_methods() & (self.domicilio | self.ferguson), self.env['delivery.carrier'])
+        self.assertFalse(lejos._get_delivery_methods() & (self.domicilio | self.transporte))
         self.assertEqual(lejos._dcasa_flete_bloqueo_de_la_tienda(), 'sin_precio')
         mensaje = lejos._dcasa_flete_mensaje('sin_precio')
         self.assertNotIn(EMPRESA, mensaje)
         self.assertIn('Retiro en tienda', mensaje)
-        self.sitio.dcasa_ferguson_categ_excluidas_ids = [Command.clear()]
-        self.assertEqual(orden._dcasa_flete_estado(self.ferguson), 'flete')
+        self.sitio.dcasa_transporte_categ_excluidas_ids = [Command.clear()]
+        self.assertEqual(orden._dcasa_flete_estado(self.transporte), 'flete')
 
     def test_con_el_flete_en_cero_la_empresa_de_transporte_no_sale(self):
         orden = self._carrito()
         self.sitio.dcasa_flete_transporte = 0
         self._no_se_paga(orden, 'sin_flete')
-        self.assertNotIn(self.ferguson, orden._get_delivery_methods(), 'la opción no sale en el checkout')
+        self.assertNotIn(self.transporte, orden._get_delivery_methods(), 'la opción no sale en el checkout')
         self.assertIn(self.retiro, orden._get_delivery_methods(), '«Retiro en tienda» sigue')
         orden._set_delivery_method(self.retiro)
         self.assertEqual(orden._dcasa_flete_bloqueo(), '')
@@ -409,16 +469,16 @@ class TestFleteWeb(UbicacionCase):
         viejo = self._carrito()
         self._envio(viejo).sudo().write({'price_unit': 0})        # la empresa de transporte sin el flete
         self._no_se_paga(viejo, 'falta_flete')
-        viejo._set_delivery_method(self.ferguson)                  # lo que hace /shop/payment al rehacer el carrito
+        viejo._set_delivery_method(self.transporte)                  # lo que hace /shop/payment al rehacer el carrito
         self.assertEqual(viejo.amount_delivery, 5.0)
         self._transaccion(viejo)
 
     def test_la_empresa_de_transporte_nunca_se_escoge_sola(self):
         orden = self._carrito(self.retiro)
-        self.assertEqual(orden._get_preferred_delivery_method(self.ferguson | self.domicilio), self.domicilio)
-        self.assertEqual(orden._get_preferred_delivery_method(self.ferguson), self.ferguson, 'si es la única')
+        self.assertEqual(orden._get_preferred_delivery_method(self.transporte | self.domicilio), self.domicilio)
+        self.assertEqual(orden._get_preferred_delivery_method(self.transporte), self.transporte, 'si es la única')
         escogida = self._carrito()
-        self.assertEqual(escogida._get_preferred_delivery_method(self.retiro | self.ferguson), self.ferguson,
+        self.assertEqual(escogida._get_preferred_delivery_method(self.retiro | self.transporte), self.transporte,
                          'la que ya escogió se queda')
 
     # ------------------------------------------------------------------ pagos en curso
@@ -439,7 +499,7 @@ class TestFleteWeb(UbicacionCase):
         orden = self._carrito(self.retiro, cliente=cliente)
         metodos = orden._get_delivery_methods()
         self.assertNotIn(self.domicilio, metodos)
-        self.assertNotIn(self.ferguson, metodos)
+        self.assertNotIn(self.transporte, metodos)
         self.assertIn(self.retiro, metodos)
         self.assertEqual(orden._dcasa_flete_bloqueo_de_la_tienda(), 'sin_entrega')
         mensaje = orden._dcasa_flete_mensaje('sin_entrega')
@@ -447,14 +507,14 @@ class TestFleteWeb(UbicacionCase):
         self.assertNotIn('Zona Vetada', mensaje, 'el mensaje no nombra ninguna zona')
         self.assertFalse(orden._dcasa_ubic_elegir_domicilio(), 'marcar la casa no la pasa a domicilio')
         self._transaccion(orden)                                   # con retiro sí se paga
-        for carrier in (self.domicilio, self.ferguson):            # quien la fuerce (un carrito viejo)
+        for carrier in (self.domicilio, self.transporte):            # quien la fuerce (un carrito viejo)
             forzada = self._carrito(carrier, cliente=cliente)
             self.assertFalse(forzada.order_line.filtered('dcasa_flete_web'), 'ni flete')
             self._no_se_paga(forzada, 'sin_entrega')
         # Sin zonas escritas (de fábrica), se entrega en todas.
         self.sitio.dcasa_flete_zonas_sin_entrega = False
         self.assertFalse(orden._dcasa_destino_sin_entrega())
-        self.assertIn(self.ferguson, orden._get_delivery_methods())
+        self.assertIn(self.transporte, orden._get_delivery_methods())
 
     def test_la_zona_sin_entrega_por_el_lugar_de_la_tabla_sin_acentos_ni_mayusculas(self):
         palabras = flete.palabras_de_zonas(ENCENDIDO['dcasa_flete_zonas_sin_entrega'])
@@ -553,7 +613,7 @@ class TestFleteWeb(UbicacionCase):
         self.assertEqual(casa._dcasa_domicilio_despacho_texto(antes), '')
         self.assertEqual(orden._dcasa_flete_despacho_texto(despues), '')
         self.sitio.dcasa_flete_hora_corte = 12
-        self.assertEqual(casa._dcasa_domicilio_despacho_texto(antes, carrier=self.ferguson), '', 'solo bajo A')
+        self.assertEqual(casa._dcasa_domicilio_despacho_texto(antes, carrier=self.transporte), '', 'solo bajo A')
         self.assertEqual(casa._dcasa_domicilio_despacho_texto(antes, carrier=self.retiro), '')
         self.assertEqual(self._carrito(self.domicilio, web=False)._dcasa_domicilio_despacho_texto(antes), '',
                          'una venta de mostrador no lo dice')
@@ -624,12 +684,12 @@ class TestFleteWeb(UbicacionCase):
         html = self._entregas(orden)
         self.assertIn('Te lo llevamos a tu casa', html)
         self.assertIn(OPCION_B, html)
-        ferguson = self._opcion(html, OPCION_B)
-        self.assertEqual(ferguson.count('o_dcasa_flete_linea'), 3, 'máximo 3 líneas cortas')
-        self.assertIn(f'<strong>$5</strong>: lo llevamos de la tienda a {EMPRESA}.', ferguson)
-        self.assertIn(f'{EMPRESA} <strong>NO</strong> lo lleva a tu casa', ferguson)
-        self.assertIn('name="o_dcasa_flete_casilla"', ferguson)
-        self.assertNotIn('checked', ferguson.split('name="o_dcasa_flete_casilla"')[1].split('>')[0])
+        transporte = self._opcion(html, OPCION_B)
+        self.assertEqual(transporte.count('o_dcasa_flete_linea'), 3, 'máximo 3 líneas cortas')
+        self.assertIn(f'<strong>$5</strong>: lo llevamos de la tienda a {EMPRESA}.', transporte)
+        self.assertIn(f'{EMPRESA} <strong>NO</strong> lo lleva a tu casa', transporte)
+        self.assertIn('name="o_dcasa_flete_casilla"', transporte)
+        self.assertNotIn('checked', transporte.split('name="o_dcasa_flete_casilla"')[1].split('>')[0])
         casa = self._opcion(html, 'Te lo llevamos a tu casa')
         self.assertIn('Hasta Villa Prueba II', casa)
         self.assertIn('o_dcasa_domicilio_despacho', casa, 'A lleva la hora de corte, como la empresa de transporte')
@@ -701,7 +761,7 @@ class TestFleteCasillaHttp(HttpCase):
         super().setUpClass()
         cls.env['website']._dcasa_entregas()
         cls.env['website'].get_current_website().write(ENCENDIDO)
-        cls.ferguson = cls.env['delivery.carrier'].sudo()._dcasa_ferguson_crear()
+        cls.transporte = cls.env['delivery.carrier'].sudo()._dcasa_transporte_crear()
         cls.producto = cls.env['product.product'].create({'name': 'Mesa casilla flete', 'list_price': 90,
                                                           'type': 'consu', 'sale_ok': True, 'is_published': True})
 
@@ -713,7 +773,7 @@ class TestFleteCasillaHttp(HttpCase):
                                                      'product_id': self.producto.id, 'quantity': 1})
         orden = self.env['sale.order'].search([('order_line.product_id', '=', self.producto.id)], limit=1)
         orden.partner_id.sudo().write({'phone': '+507 6555-0001', 'email': 'casilla@example.com'})
-        orden.sudo()._set_delivery_method(self.ferguson)
+        orden.sudo()._set_delivery_method(self.transporte)
         self.assertEqual(orden._dcasa_flete_bloqueo(), 'sin_aceptar')
         r = self.make_jsonrpc_request('/dcasa/flete/aceptar', {'aceptado': True})
         self.assertEqual(r, {'ok': True, 'aceptado': True})
@@ -721,6 +781,11 @@ class TestFleteCasillaHttp(HttpCase):
         self.assertEqual(orden._dcasa_flete_bloqueo(), '')
         r = self.make_jsonrpc_request('/dcasa/flete/aceptar', {'aceptado': 'true'})
         self.assertEqual(r, {'ok': True, 'aceptado': False}, 'solo un sí de verdad (booleano)')
+        # Con las dos entregas apagadas no hay casilla que guardar.
+        self.env['website'].get_current_website().dcasa_flete_activo = False
+        self.env.flush_all()
+        self.assertEqual(self.make_jsonrpc_request('/dcasa/flete/aceptar', {'aceptado': True}), {'ok': False})
+        self.assertFalse(orden.dcasa_flete_aceptado)
 
 
 BOTON_CONFIRMAR = """
@@ -738,10 +803,10 @@ BOTON_CONFIRMAR = """
             ?.closest('li').textContent.includes('Te lo llevamos a tu casa')};
         r.casa_sin_marcar = apagado();
         await escoger('Transportes Zeta');
-        r.ferguson_sin_casilla = apagado();
+        r.transporte_sin_casilla = apagado();
         radio('Transportes Zeta').closest('li').querySelector('input[name="o_dcasa_flete_casilla"]').click();
         await esperar(1500);
-        r.ferguson_con_casilla = apagado();
+        r.transporte_con_casilla = apagado();
         await escoger('Retiro en tienda');
         r.retiro = apagado();
         await escoger('Te lo llevamos a tu casa');
@@ -774,7 +839,7 @@ class TestBotonConfirmarEnElNavegador(ChromeMovilCase):
         cls.env['website'].get_current_website().write(ENCENDIDO)
         Carrier = cls.env['delivery.carrier'].sudo()
         cls.domicilio = Carrier.search([('dcasa_por_cotizar', '=', True), ('is_published', '=', True)], limit=1)
-        cls.ferguson = Carrier._dcasa_ferguson_crear()
+        cls.transporte = Carrier._dcasa_transporte_crear()
         cls.producto = cls.env['product.product'].create({'name': 'Mesa del botón', 'list_price': 90, 'type': 'consu',
                                                           'sale_ok': True, 'is_published': True})
         cls.usuario = new_test_user(cls.env, login='boton_flete', password='boton_flete-Clave-2026',
@@ -795,8 +860,8 @@ class TestBotonConfirmarEnElNavegador(ChromeMovilCase):
             browser.navigate_to(self.base_url() + '/shop/checkout', wait_stop=True)
             self.assertTrue(browser._wait_ready())
             r = self._evaluar(browser, BOTON_CONFIRMAR)
-        self.assertEqual(r, {'elegida': True, 'casa_sin_marcar': True, 'ferguson_sin_casilla': True,
-                             'ferguson_con_casilla': False, 'retiro': False, 'casa_otra_vez': True}, r)
+        self.assertEqual(r, {'elegida': True, 'casa_sin_marcar': True, 'transporte_sin_casilla': True,
+                             'transporte_con_casilla': False, 'retiro': False, 'casa_otra_vez': True}, r)
 
 
 @tagged('post_install', '-at_install')

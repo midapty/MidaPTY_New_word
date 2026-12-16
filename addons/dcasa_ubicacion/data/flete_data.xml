@@ -5,5 +5,5 @@
          tiene encendidas, la opción de la empresa de transporte (se crea una sola vez; lo que Gerencia cambie en ella se
          respeta). -->
     <function model="website" name="_dcasa_flete_en_correo"/>
-    <function model="website" name="_dcasa_ferguson_preparar"/>
+    <function model="website" name="_dcasa_transporte_preparar"/>
 </odoo>

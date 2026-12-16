@@ -45,7 +45,7 @@ ORIGENES_WEB = ('gps', 'pin', 'busqueda')
 # El punto que ya tenía guardado (lo compartió por el chat o pegó un enlace de mapa): el checkout abre con él.
 ORIGENES_GUARDADOS = ('whatsapp', 'enlace')
 MISMO_PUNTO_GRADOS = 1e-6          # ≈ 10 cm: el mismo punto que está guardado
-FALTA_EL_PUNTO = 'Marca tu casa en el mapa y toca «Sí, aquí es» (o elige «Escribir»).'
+FALTA_EL_PUNTO = 'Marca tu casa en el mapa y toca «Sí, aceptar» (o elige «Escribir»).'
 FALTAN_INDICACIONES = 'Escribe el número de casa y las indicaciones para el motorizado.'
 CAMPOS_CASA = ('dcasa_recibe', 'dcasa_tel_respaldo')
 SIN_PENDIENTE = {'dcasa_ubic_pend_lat': 0.0, 'dcasa_ubic_pend_lon': 0.0, 'dcasa_ubic_pend_precision': 0,
@@ -216,8 +216,8 @@ class UbicacionCheckout(DcasaCheckout):
         casa…»): se guarda en el carrito de esta sesión con fecha y hora (models/flete.py). Sin ella, /shop/payment y
         el pago no se abren."""
         orden = request.cart
-        if not orden:
-            return {'ok': False}
+        if not orden or not orden._dcasa_flete_activo():
+            return {'ok': False}        # sin carrito, o con las dos entregas apagadas: no hay casilla que guardar
         orden._dcasa_flete_aceptar(aceptado is True)
         return {'ok': True, 'aceptado': bool(orden.sudo().dcasa_flete_aceptado)}
 

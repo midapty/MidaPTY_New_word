@@ -259,7 +259,7 @@ class SaleOrder(models.Model):
             return False
         if orden.carrier_id.dcasa_por_cotizar or orden._dcasa_ubic_no_recalcular() == 'pago':
             return False
-        if orden.carrier_id.dcasa_ferguson:
+        if orden.carrier_id.dcasa_transporte:
             return False        # la empresa de transporte la escogió el cliente: no se cambia sola (models/flete.py)
         if orden._dcasa_destino_sin_entrega():
             return False        # zona sin entrega (Ajustes › Sitio web): se queda en «Retiro en tienda»
@@ -291,7 +291,7 @@ class SaleOrder(models.Model):
         if delivery_method and delivery_method.dcasa_por_cotizar:
             for orden in self:
                 orden._dcasa_marcar_envio_por_ubicacion()
-        elif delivery_method and delivery_method.dcasa_ferguson:
+        elif delivery_method and delivery_method.dcasa_transporte:
             for orden in self:
                 orden._dcasa_flete_marcar()     # el flete de la tienda a la empresa de transporte (models/flete.py)
         return resultado

@@ -1993,13 +1993,10 @@ LISTA_BLANCA = {
                    'pagar, y solo con «Las dos entregas de la tienda web» encendido (apagado de fábrica): a domicilio '
                    'sin la casa confirmada en el mapa o sin precio de la tabla; la empresa de transporte sin el '
                    'flete o sin la casilla; una zona sin entrega; sin celular o correo. No escribe nada propio.',
-    ('dcasa_ubicacion', 'website', 'create'):
-        OVERRIDE + ' Después de crear el sitio (con el permiso de Odoo ya revisado), si nace con «Las dos entregas de '
-                   'la tienda web» encendido crea, una sola vez, el método de entrega de la empresa de transporte '
-                   '(sin precio propio: el flete es el ajuste del sitio).',
-    ('dcasa_ubicacion', 'website', 'write'):
-        OVERRIDE + ' Igual que create: solo al ENCENDER «Las dos entregas de la tienda web» (quien ya pudo escribir '
-                   'en el sitio) crea, una sola vez, el método de entrega de la empresa de transporte.',
+    ('dcasa_ubicacion', 'res.config.settings', 'set_values'):
+        OVERRIDE + ' Después de guardar los Ajustes (solo administradores, como siempre en Odoo), si «Las dos entregas '
+                   'de la tienda web» queda encendido crea, una sola vez, el método de entrega de la empresa de '
+                   'transporte (sin precio propio: el flete es el ajuste del sitio).',
     ('dcasa_ubicacion', 'sale.order.line', 'create'):
         OVERRIDE + ' Solo QUITA la marca «flete de la tienda» (dcasa_flete_web) si no la pone el servidor: nadie la '
                    'fabrica por RPC.',

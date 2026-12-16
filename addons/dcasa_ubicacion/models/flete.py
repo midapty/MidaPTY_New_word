@@ -13,9 +13,9 @@ Encendido, el cliente ESCOGE entre dos opciones bien separadas, y el flete nunca
   celular y el correo (``sin_contacto``). Sin precio de la tabla para ese punto (lejos, sin revisar…) no se puede pagar
   (``sin_precio``): no sale en la lista y el paso de entrega dice qué hacer (B si se puede, «Retiro en tienda» o
   WhatsApp). Lo que ya calcularon Juan, Andrés o la Zona, o un envío que puso una persona, se respeta como antes.
-* **B. «Lo retiras en una sucursal de <la empresa de transporte>»** (el método ``dcasa_ferguson``; el nombre técnico se
-  conserva): el flete del ajuste ``website.dcasa_flete_transporte`` para llevarlo de la tienda a la empresa de
-  transporte, que lo manda de sucursal a sucursal y NO lo lleva a la casa: el cliente lo retira allá y le paga su parte
+* **B. «Lo retiras en una sucursal de <la empresa de transporte>»** (el método ``dcasa_transporte``): el flete
+  del ajuste ``website.dcasa_flete_transporte`` para llevarlo de la tienda a la empresa de transporte, que lo
+  manda de sucursal a sucursal y NO lo lleva a la casa: el cliente lo retira allá y le paga su parte
   al retirar. Con la casilla obligatoria (``sin_aceptar``). No sale si el carrito lleva un producto de las categorías
   que dice el ajuste (``no_lleva``), si el flete está en 0 (``sin_flete``: sin precio configurado no se cobra un flete
   inventado) ni a una zona sin entrega.
@@ -39,7 +39,7 @@ import pytz
 from markupsafe import Markup, escape
 from psycopg2.extras import Json
 
-from odoo import api, fields, models
+from odoo import SUPERUSER_ID, api, fields, models
 from odoo.addons.dcasa_base import _nombrar
 from odoo.addons.dcasa_envios.models.venta import CAMPOS_DE_LA_PERSONA
 from odoo.addons.website_dcasa.models.plazo_entrega import ANCLA_EN_CORREO, PLANTILLA_CONFIRMACION
@@ -60,8 +60,8 @@ MARCA_EMPRESA = '{empresa}'
 # La opción B: el método de entrega de la tienda web. El nombre NO empieza por «Retiro»: así Bodega no lo toma por un
 # retiro en la tienda (dcasa_barras marca solos los «Retiro…») y sale en «Para despachar», porque sí hay que llevarlo a
 # la empresa de transporte.
-FERGUSON_NOMBRE = 'Lo retiras en una sucursal de {empresa}'
-FERGUSON_LINEA = 'Flete de la tienda a {empresa} (lo retiras en su sucursal)'
+OPCION_B_NOMBRE = 'Lo retiras en una sucursal de {empresa}'
+OPCION_B_LINEA = 'Flete de la tienda a {empresa} (lo retiras en su sucursal)'
 
 # Los textos cortos de la opción B (letra grande, 2 o 3 líneas). Cada uno es un ajuste del sitio (vacío = no sale). Sin
 # cifras de lo que cobra la empresa de transporte: el cliente las lee como el precio del envío a su casa.
@@ -79,13 +79,13 @@ ESTADOS_ABIERTOS = ('draft', 'sent')
 
 # Por qué una opción no sale en la lista del paso de entrega (``_is_available_for_order``).
 NO_SALE_DOMICILIO = ('sin_entrega', 'sin_precio')
-NO_SALE_FERGUSON = ('sin_entrega', 'no_lleva', 'sin_flete')
+NO_SALE_TRANSPORTE = ('sin_entrega', 'no_lleva', 'sin_flete')
 # Los motivos que frenan el pago (las tres puertas del servidor).
 FRENAN_EL_PAGO = ('sin_entrega', 'marcar_casa', 'sin_precio', 'no_lleva', 'sin_flete')
 
 OPCIONES = {
     'domicilio': 'A domicilio',
-    'ferguson': 'Retiro en sucursal de {empresa}',
+    'transporte': 'Retiro en sucursal de {empresa}',
     'retiro': 'Retiro en tienda',
 }
 
@@ -196,7 +196,8 @@ class Website(models.Model):
         'Zonas a las que no se entrega',
         help='Provincias, distritos o ciudades separados por comas. Si la dirección del cliente nombra una, no sale la '
              'entrega a domicilio ni la de la empresa de transporte (queda «Retiro en tienda»). Vacío: se entrega en '
-             'todas.')
+             'todas. Se compara por coincidencia de texto (sin tildes ni mayúsculas) con la provincia, el distrito y '
+             'la ciudad: escribe nombres completos; un nombre corto puede coincidir con otros lugares.')
     dcasa_flete_hora_corte = fields.Integer(
         'Hora de corte del despacho (0 a 23, hora de Panamá)', default=0,
         help='Antes de esa hora sale el texto «antes de la hora de corte»; desde esa hora, el de «después». 0 = sin '
@@ -224,25 +225,11 @@ class Website(models.Model):
         'Empresa de transporte: pago, confirmación y correo', default=RESUMEN_DE_FABRICA,
         help='Segunda línea del recuadro del pago, la confirmación y el correo (la primera dice la opción y el flete). '
              'Vacío = no sale.')
-    dcasa_ferguson_categ_excluidas_ids = fields.Many2many(
-        'product.public.category', 'dcasa_ferguson_categ_excluida_rel', 'website_id', 'categ_id',
+    dcasa_transporte_categ_excluidas_ids = fields.Many2many(
+        'product.public.category', 'dcasa_transporte_categ_excluida_rel', 'website_id', 'categ_id',
         string='La empresa de transporte no lleva estas categorías',
         help='Si el carrito lleva un producto de estas categorías de la tienda (o de sus subcategorías), la opción de '
              'la empresa de transporte no sale. Vacío: lleva todo.')
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        sitios = super().create(vals_list)
-        if any(sitios.mapped('dcasa_flete_activo')):
-            self.env['delivery.carrier']._dcasa_ferguson_crear()
-        return sitios
-
-    def write(self, vals):
-        resultado = super().write(vals)
-        if vals.get('dcasa_flete_activo'):
-            # Al encender las dos entregas se crea (una sola vez) el método de la empresa de transporte.
-            self.env['delivery.carrier']._dcasa_ferguson_crear()
-        return resultado
 
     def _dcasa_flete_monto(self):
         self.ensure_one()
@@ -284,14 +271,14 @@ class Website(models.Model):
         return self._dcasa_flete_texto(campo)
 
     @api.model
-    def _dcasa_ferguson_preparar(self):
+    def _dcasa_transporte_preparar(self):
         """Al instalar o actualizar (data/flete_data.xml): si algún sitio tiene las dos entregas encendidas, el método
         de la empresa de transporte (solo si no existe: lo que Gerencia cambió en él se respeta). Con todo apagado no
         crea nada. Se puede repetir sin cambiar nada. Devuelve el método (o vacío)."""
         Carrier = self.env['delivery.carrier']
         if not self.sudo().search_count([('dcasa_flete_activo', '=', True)], limit=1):
             return Carrier
-        return Carrier._dcasa_ferguson_crear()
+        return Carrier._dcasa_transporte_crear()
 
 
 class ResConfigSettings(models.TransientModel):
@@ -308,26 +295,34 @@ class ResConfigSettings(models.TransientModel):
     dcasa_flete_texto_despues = fields.Char(related='website_id.dcasa_flete_texto_despues', readonly=False)
     dcasa_flete_texto_casilla = fields.Char(related='website_id.dcasa_flete_texto_casilla', readonly=False)
     dcasa_flete_texto_resumen = fields.Char(related='website_id.dcasa_flete_texto_resumen', readonly=False)
-    dcasa_ferguson_categ_excluidas_ids = fields.Many2many(
-        related='website_id.dcasa_ferguson_categ_excluidas_ids', readonly=False)
+    dcasa_transporte_categ_excluidas_ids = fields.Many2many(
+        related='website_id.dcasa_transporte_categ_excluidas_ids', readonly=False)
+
+    def set_values(self):
+        resultado = super().set_values()
+        if self.dcasa_flete_activo:
+            # Al encender las dos entregas en Ajustes se crea (una sola vez) el método de la empresa de transporte. Si
+            # alguien las enciende por otro camino, lo crea la siguiente actualización (``_dcasa_transporte_preparar``).
+            self.env['delivery.carrier']._dcasa_transporte_crear()
+        return resultado
 
 
 class DeliveryCarrier(models.Model):
     _inherit = 'delivery.carrier'
 
-    dcasa_ferguson = fields.Boolean(
+    dcasa_transporte = fields.Boolean(
         'Retiro en una sucursal de la empresa de transporte',
         help='La opción B de la tienda web: cobra el flete de la tienda a la empresa de transporte (Ajustes › Sitio '
              'web) y el cliente retira su pedido en la sucursal de esa empresa, donde le paga su envío. No lo lleva a '
              'la casa. Solo sale con «Las dos entregas de la tienda web» encendido.')
 
     @api.model
-    def _dcasa_ferguson_crear(self):
+    def _dcasa_transporte_crear(self):
         """El método de la empresa de transporte (opción B), creado una sola vez: publicado, de precio fijo (el precio
         lo pone el ajuste del sitio), con el producto de la entrega de la tienda (``MID-ENTREGA``) y después de la
         entrega a domicilio. Si ya existe (aunque esté archivado o despublicado), no se toca."""
         Carrier = self.sudo().with_context(active_test=False)
-        metodo = Carrier.search([('dcasa_ferguson', '=', True)], limit=1)
+        metodo = Carrier.search([('dcasa_transporte', '=', True)], limit=1)
         if metodo:
             return metodo
         Producto = self.env['product.product'].sudo().with_context(active_test=False)
@@ -335,9 +330,9 @@ class DeliveryCarrier(models.Model):
             'name': 'Entrega', 'default_code': 'MID-ENTREGA', 'type': 'service', 'list_price': 0,
             'sale_ok': False, 'purchase_ok': False, 'taxes_id': [(5, 0, 0)]})
         domicilio = Carrier.search([('dcasa_por_cotizar', '=', True)], order='sequence desc, id desc', limit=1)
-        nombre = FERGUSON_NOMBRE.replace(MARCA_EMPRESA, EMPRESA_DE_FABRICA)
+        nombre = OPCION_B_NOMBRE.replace(MARCA_EMPRESA, EMPRESA_DE_FABRICA)
         valores = {'name': nombre, 'delivery_type': 'fixed', 'fixed_price': 0, 'product_id': producto.id,
-                   'dcasa_ferguson': True, 'is_published': True, 'allow_cash_on_delivery': True,
+                   'dcasa_transporte': True, 'is_published': True, 'allow_cash_on_delivery': True,
                    'sequence': (domicilio.sequence + 1) if domicilio else 3}
         if 'dcasa_es_retiro' in Carrier._fields:
             valores['dcasa_es_retiro'] = False      # Bodega: «Para despachar» (se lleva a la empresa de transporte)
@@ -348,18 +343,18 @@ class DeliveryCarrier(models.Model):
     def _dcasa_es_domicilio(self):
         # La empresa de transporte no lo lleva a la casa: no lleva la frase del plazo a domicilio (website_dcasa) ni
         # se coordina como una entrega a la casa.
-        if self.dcasa_ferguson:
+        if self.dcasa_transporte:
             return False
         return super()._dcasa_es_domicilio()
 
     def _is_available_for_order(self, order):
         disponible = super()._is_available_for_order(order)
-        if disponible and self.dcasa_ferguson and not self._dcasa_flete_sitio(order).dcasa_flete_activo:
+        if disponible and self.dcasa_transporte and not self._dcasa_flete_sitio(order).dcasa_flete_activo:
             return False        # con las dos entregas apagadas, la opción B no existe para nadie
-        if disponible and (self.dcasa_por_cotizar or self.dcasa_ferguson):
+        if disponible and (self.dcasa_por_cotizar or self.dcasa_transporte):
             try:
                 estado = order._dcasa_flete_estado(self)
-                if estado in (NO_SALE_FERGUSON if self.dcasa_ferguson else NO_SALE_DOMICILIO):
+                if estado in (NO_SALE_TRANSPORTE if self.dcasa_transporte else NO_SALE_DOMICILIO):
                     return False
             except Exception:  # noqa: BLE001 - nunca tumba el checkout: sigue como antes
                 _logger.warning('Entrega web: no se pudo revisar el método %s.', self.id, exc_info=True)
@@ -371,7 +366,7 @@ class DeliveryCarrier(models.Model):
 
     def fixed_rate_shipment(self, order):
         resultado = super().fixed_rate_shipment(order)
-        if resultado.get('success') and self.dcasa_ferguson:
+        if resultado.get('success') and self.dcasa_transporte:
             # Opción B: el flete de la tienda a la empresa de transporte (el ajuste del sitio).
             sitio = self._dcasa_flete_sitio(order)
             resultado = dict(resultado, price=sitio._dcasa_flete_monto() if sitio else 0.0)
@@ -405,13 +400,25 @@ class SaleOrderLine(models.Model):
                 super(SaleOrderLine, con_flete).write({'dcasa_flete_web': False})
         return super().write(vals)
 
+    def _dcasa_envio_de_persona(self):
+        """¿Esta línea de envío la puso (o la tocó por última vez) una persona del equipo? Una usuaria interna que no
+        es el sistema: lo que hace el cliente en la tienda queda a nombre del visitante o de su usuario del portal, y
+        lo que hace el servidor, a nombre del sistema. Vale también con $0 (un envío de cortesía)."""
+        self.ensure_one()
+        linea = self.sudo()
+        if not linea.is_delivery or linea.display_type or linea.dcasa_flete_web or linea._dcasa_envio_del_sistema():
+            return False
+        quien = linea.write_uid
+        return bool(quien and quien.id != SUPERUSER_ID and not quien.share)
+
     def _dcasa_envio_ajeno(self):
         # El flete que puso la tienda no es «de una persona», ni el «por cotizar» en $0 que pone la entrega a domicilio
-        # de la tienda web sin precio de la tabla (así Juan y Andrés pueden sumar su envío calculado encima).
+        # de la tienda web sin precio de la tabla (así Juan y Andrés pueden sumar su envío calculado encima). El envío
+        # en $0 que puso una persona del equipo (de cortesía) sí es de ella.
         if not super()._dcasa_envio_ajeno() or self.dcasa_flete_web:
             return False
         orden = self.order_id
-        if not orden._dcasa_flete_activo():
+        if not orden._dcasa_flete_activo() or self._dcasa_envio_de_persona():
             return True         # con las dos entregas apagadas, como siempre
         return not (orden.website_id and orden.state in ESTADOS_ABIERTOS and self.is_delivery and not self.price_unit
                     and orden.carrier_id.dcasa_por_cotizar)
@@ -462,12 +469,12 @@ class SaleOrder(models.Model):
 
     # ------------------------------------------------------------------ qué escogió
     def _dcasa_entrega_opcion(self):
-        """``'domicilio'``, ``'ferguson'``, ``'retiro'`` o ``''`` (sin método ni envío)."""
+        """``'domicilio'``, ``'transporte'``, ``'retiro'`` o ``''`` (sin método ni envío)."""
         self.ensure_one()
         orden = self.sudo()
         carrier = orden.carrier_id
-        if carrier.dcasa_ferguson:
-            return 'ferguson'
+        if carrier.dcasa_transporte:
+            return 'transporte'
         if carrier.dcasa_por_cotizar:
             return 'domicilio'
         if carrier:
@@ -552,14 +559,15 @@ class SaleOrder(models.Model):
         self.ensure_one()
         orden = self.sudo()
         carrier = carrier if carrier is not None else orden.carrier_id
-        if not orden._dcasa_flete_activo() or not carrier or not (carrier.dcasa_por_cotizar or carrier.dcasa_ferguson):
+        if not orden._dcasa_flete_activo() or not carrier \
+                or not (carrier.dcasa_por_cotizar or carrier.dcasa_transporte):
             return ''
         if not orden._has_deliverable_products():
             return ''
         if orden._dcasa_destino_sin_entrega():
             return 'sin_entrega'
-        if carrier.dcasa_ferguson:
-            if orden._dcasa_ferguson_no_lleva():
+        if carrier.dcasa_transporte:
+            if orden._dcasa_transporte_no_lleva():
                 return 'no_lleva'
             return 'flete' if orden._dcasa_flete_monto() > 0 else 'sin_flete'
         lineas = orden.order_line - ignorar if ignorar else orden.order_line
@@ -568,7 +576,9 @@ class SaleOrder(models.Model):
         # El envío que Juan/Andrés/la Zona ya calcularon con la tabla.
         if orden._dcasa_flete_envio_calculado() - (ignorar or orden.env['sale.order.line']):
             return ''
-        if any(linea._dcasa_envio_ajeno() and linea.price_unit > 0 for linea in lineas):
+        # Un envío que puso una persona del equipo: con precio o de cortesía ($0), la venta la atiende ella.
+        if any(linea._dcasa_envio_de_persona() or (linea._dcasa_envio_ajeno() and linea.price_unit > 0)
+               for linea in lineas):
             return ''
         if orden._dcasa_debe_marcar_casa():
             return 'marcar_casa'
@@ -581,12 +591,12 @@ class SaleOrder(models.Model):
         destino = (self.partner_shipping_id or self.partner_id).sudo()
         return not (destino and destino.dcasa_ubic_confirmada and destino._dcasa_ubic_punto())
 
-    def _dcasa_ferguson_no_lleva(self):
+    def _dcasa_transporte_no_lleva(self):
         """¿El carrito lleva algo que la empresa de transporte no lleva? Cualquier producto de las categorías de la
         tienda que dice Ajustes › Sitio web (o de sus subcategorías). Sin categorías (de fábrica), nada."""
         self.ensure_one()
         orden = self.sudo()
-        excluidas = orden.website_id.dcasa_ferguson_categ_excluidas_ids
+        excluidas = orden.website_id.dcasa_transporte_categ_excluidas_ids
         if not excluidas:
             return False
         lineas = orden.order_line.filtered(lambda ln: not ln.display_type and not ln.is_delivery and ln.product_id)
@@ -624,11 +634,13 @@ class SaleOrder(models.Model):
         orden = self.sudo()
         if orden.state not in ESTADOS_ABIERTOS or not orden._dcasa_flete_activo():
             return ''
+        if orden._dcasa_flete_atendida_por_persona():
+            return ''           # la atiende una vendedora (puso el envío a mano, aunque sea $0): no se le exige nada
         estado = orden._dcasa_flete_estado()
         if estado in FRENAN_EL_PAGO:
             return estado
         carrier = orden.carrier_id
-        if not orden.website_id or not (carrier.dcasa_por_cotizar or carrier.dcasa_ferguson) \
+        if not orden.website_id or not (carrier.dcasa_por_cotizar or carrier.dcasa_transporte) \
                 or not orden._has_deliverable_products():
             return ''
         if orden._dcasa_falta_contacto():
@@ -638,9 +650,19 @@ class SaleOrder(models.Model):
                 lambda ln: ln.is_delivery and not ln.dcasa_promocion_envio_id and not ln.display_type)
             if orden.currency_id.compare_amounts(sum(envio.mapped('price_unit')), 0) <= 0:
                 return 'falta_flete'
+            # Un carrito de antes de que Gerencia cambiara el monto: el flete se vuelve a sumar en el paso de entrega.
+            del_flete = orden._dcasa_flete_linea()
+            if del_flete and orden.currency_id.compare_amounts(del_flete.price_unit, orden._dcasa_flete_monto()):
+                return 'falta_flete'
             if not orden.dcasa_flete_aceptado:
                 return 'sin_aceptar'        # la casilla obligatoria del paso de entrega
         return ''
+
+    def _dcasa_flete_atendida_por_persona(self):
+        """¿Una persona del equipo puso el envío de esta compra web (con precio o de cortesía)? Entonces la venta la
+        atiende ella (el enlace de pago, Mi cuenta, un abono): las reglas del paso de entrega no la frenan."""
+        self.ensure_one()
+        return any(linea._dcasa_envio_de_persona() for linea in self.sudo().order_line)
 
     def _dcasa_url_editar_casa(self):
         """«Marcar mi casa en el mapa» / «Corregir mi casa» del paso de entrega: el formulario de la dirección de
@@ -652,16 +674,16 @@ class SaleOrder(models.Model):
             return ''
         return f'/shop/address?partner_id={destino.id}&address_type=delivery'
 
-    def _dcasa_ferguson_metodo(self):
+    def _dcasa_transporte_metodo(self):
         """El método de la empresa de transporte publicado (o vacío)."""
         return self.env['delivery.carrier'].sudo().search(
-            [('dcasa_ferguson', '=', True), ('is_published', '=', True)], order='sequence, id', limit=1)
+            [('dcasa_transporte', '=', True), ('is_published', '=', True)], order='sequence, id', limit=1)
 
-    def _dcasa_ferguson_disponible(self):
+    def _dcasa_transporte_disponible(self):
         """¿Esta compra puede escoger retirar en la empresa de transporte? Nunca lanza un error."""
         try:
             self.ensure_one()
-            metodo = self._dcasa_ferguson_metodo()
+            metodo = self._dcasa_transporte_metodo()
             return bool(metodo) and metodo._is_available_for_order(self)
         except Exception:  # noqa: BLE001
             _logger.warning('Entrega web: no se pudo revisar la empresa de transporte.', exc_info=True)
@@ -685,15 +707,29 @@ class SaleOrder(models.Model):
     def _dcasa_flete_nombre_opcion(self):
         """«Lo retiras en una sucursal de <la empresa de transporte>»: el nombre de la opción B para el cliente."""
         self.ensure_one()
-        return self._dcasa_flete_con_empresa(FERGUSON_NOMBRE)
+        return self._dcasa_flete_con_empresa(OPCION_B_NOMBRE)
 
-    def _dcasa_flete_mensaje(self, motivo):
-        """Lo que lee el cliente cuando no se puede pagar (en palabras sencillas, con salida)."""
+    def _dcasa_flete_mensaje(self, motivo, fuera_del_checkout=False):
+        """Lo que lee el cliente cuando no se puede pagar (en palabras sencillas, con salida). ``fuera_del_checkout``:
+        el pago se abre desde un enlace de pago, Mi cuenta o un abono, donde no hay «paso de entrega» al que volver."""
+        if fuera_del_checkout:
+            falta = {
+                'sin_entrega': self.env._('por ahora no hacemos entregas en tu zona'),
+                'sin_precio': self.env._('todavía no tenemos el precio del envío hasta tu casa'),
+                'marcar_casa': self.env._('falta marcar tu casa en el mapa'),
+                'no_lleva': self.env._('la entrega escogida no lleva algo de tu pedido'),
+                'sin_flete': self.env._('la entrega escogida no está disponible'),
+                'sin_contacto': self.env._('faltan tu celular y tu correo'),
+                'sin_aceptar': self.env._('falta que aceptes las condiciones de la entrega escogida'),
+                'falta_flete': self.env._('falta sumar el flete'),
+            }.get(motivo) or self.env._('falta completar la entrega')
+            return self.env._('Este pedido todavía no se puede pagar: %s. Escríbenos por WhatsApp y lo resolvemos '
+                              'contigo.', falta)
         if motivo == 'sin_entrega':
             return self.env._('Por ahora no hacemos entregas en tu zona. Puedes elegir «Retiro en tienda» o '
                               'escribirnos por WhatsApp.')
         if motivo == 'sin_precio':
-            if self._dcasa_ferguson_disponible():
+            if self._dcasa_transporte_disponible():
                 return self.env._('No llegamos a domicilio hasta tu casa. Elige «%s», «Retiro en tienda» o '
                                   'escríbenos por WhatsApp.', self._dcasa_flete_nombre_opcion())
             return self.env._('No llegamos a domicilio hasta tu casa. Elige «Retiro en tienda» o escríbenos por '
@@ -719,12 +755,12 @@ class SaleOrder(models.Model):
         return self.env._('Por ahora no podemos mandarlo así. Elige «Retiro en tienda» o escríbenos por WhatsApp y te '
                           'ayudamos.')
 
-    def _dcasa_flete_exigir(self):
+    def _dcasa_flete_exigir(self, fuera_del_checkout=False):
         """Levanta un error con el mensaje para el cliente si no se puede pagar (ver ``_dcasa_flete_bloqueo``)."""
         for orden in self:
             motivo = orden._dcasa_flete_bloqueo()
             if motivo:
-                raise ValidationError(orden._dcasa_flete_mensaje(motivo))
+                raise ValidationError(orden._dcasa_flete_mensaje(motivo, fuera_del_checkout))
 
     def _check_cart_is_ready_to_be_paid(self):
         resultado = super()._check_cart_is_ready_to_be_paid()
@@ -735,8 +771,8 @@ class SaleOrder(models.Model):
         # La empresa de transporte se escoge, nunca llega sola. Si Odoo cambia el método
         # porque el de antes ya no sale, prefiere cualquier otro (el primero es «Retiro en tienda»).
         metodo = super()._get_preferred_delivery_method(available_delivery_methods)
-        if metodo and metodo.dcasa_ferguson and self.carrier_id != metodo:
-            otros = (available_delivery_methods or metodo.browse()).filtered(lambda m: not m.dcasa_ferguson)
+        if metodo and metodo.dcasa_transporte and self.carrier_id != metodo:
+            otros = (available_delivery_methods or metodo.browse()).filtered(lambda m: not m.dcasa_transporte)
             if otros:
                 return otros[0]
         return metodo
@@ -746,14 +782,14 @@ class SaleOrder(models.Model):
         transporte (con su nombre y su marca). Solo en el carrito y si de verdad le toca el flete."""
         self.ensure_one()
         orden = self.sudo()
-        if not orden.carrier_id.dcasa_ferguson:
+        if not orden.carrier_id.dcasa_transporte:
             return
         linea = orden.order_line.filtered(lambda ln: ln.is_delivery and not ln.dcasa_promocion_envio_id)[-1:]
         if not linea or linea.dcasa_envio_lugar_id or orden._dcasa_flete_estado(ignorar=linea) != 'flete':
             return
         if orden.currency_id.compare_amounts(linea.price_unit, orden._dcasa_flete_monto()):
             return
-        nombre = orden._dcasa_flete_con_empresa(FERGUSON_LINEA)
+        nombre = orden._dcasa_flete_con_empresa(OPCION_B_LINEA)
         if linea.dcasa_flete_web and linea.name == nombre:
             return
         linea.write({'name': nombre, 'dcasa_flete_web': True})
@@ -763,7 +799,7 @@ class SaleOrder(models.Model):
         """¿Esta compra web va (o iría, con ``carrier``) por la empresa de transporte con el flete? Para los textos."""
         self.ensure_one()
         carrier = carrier if carrier is not None else self.carrier_id
-        if not carrier.dcasa_ferguson:
+        if not carrier.dcasa_transporte:
             return False
         if self._dcasa_flete_linea():
             return True
@@ -840,10 +876,10 @@ class SaleOrder(models.Model):
             if not orden._dcasa_flete_activo() or not orden._has_deliverable_products():
                 return ''
             opcion = orden._dcasa_entrega_opcion()
-            if opcion == 'ferguson':
+            if opcion == 'transporte':
                 linea = orden._dcasa_flete_linea()
                 monto = linea.price_total if linea else orden._dcasa_flete_monto()
-                lineas = [self.env._('Entrega: %s.', orden._dcasa_entrega_opcion_texto('ferguson')),
+                lineas = [self.env._('Entrega: %s.', orden._dcasa_entrega_opcion_texto('transporte')),
                           self.env._('Flete %(monto)s: lo llevamos de la tienda a %(empresa)s.',
                                      monto=dinero_corto(monto), empresa=orden.website_id._dcasa_flete_empresa())]
                 resumen = orden.website_id._dcasa_flete_texto('dcasa_flete_texto_resumen')
@@ -866,7 +902,7 @@ class SaleOrder(models.Model):
         try:
             self.ensure_one()
             opcion = self._dcasa_entrega_opcion() if self._dcasa_flete_activo() else ''
-            return self._dcasa_entrega_opcion_texto(opcion) if opcion in ('domicilio', 'ferguson') else ''
+            return self._dcasa_entrega_opcion_texto(opcion) if opcion in ('domicilio', 'transporte') else ''
         except Exception:  # noqa: BLE001
             return ''
 
@@ -901,7 +937,7 @@ class SaleOrder(models.Model):
 
     def _dcasa_coordinar_con_transportista(self):
         # «Coordinar mi entrega por WhatsApp» (website_dcasa): con la empresa de transporte, el mensaje lo dice.
-        return super()._dcasa_coordinar_con_transportista() or self._dcasa_entrega_opcion() == 'ferguson'
+        return super()._dcasa_coordinar_con_transportista() or self._dcasa_entrega_opcion() == 'transporte'
 
 
 class PaymentTransaction(models.Model):
@@ -913,8 +949,10 @@ class PaymentTransaction(models.Model):
         # Cualquier pago nuevo de una venta web abierta (el checkout, Tilopay, el enlace de pago, «Pagar» de Mi cuenta):
         # si la entrega escogida no se puede pagar (ver ``_dcasa_flete_bloqueo``), no se abre. Un pago que ya existía
         # no se toca. Con las dos entregas apagadas (de fábrica) no frena nada.
+        # En el checkout ya lo frenó antes ``_check_cart_is_ready_to_be_paid`` con el mensaje del paso de entrega: aquí
+        # llega lo que se paga por fuera, y el mensaje no manda a un paso que ahí no existe.
         for transaccion in transacciones:
-            if transaccion.operation in ('refund', 'validation'):
+            if transaccion.operation == 'refund':
                 continue
-            transaccion.sale_order_ids.sudo()._dcasa_flete_exigir()
+            transaccion.sale_order_ids.sudo()._dcasa_flete_exigir(fuera_del_checkout=True)
         return transacciones
