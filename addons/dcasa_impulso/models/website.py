@@ -171,6 +171,11 @@ class Website(models.Model):
         pct = int(round(ahorro * 100 / lista)) if lista else 0
         return {'lista': lista, 'ahorro': ahorro, 'pct': pct} if pct >= 1 else None
 
+    def _dcasa_hero_dias_novedad(self):
+        """La etiqueta «Novedades» del hero (website_dcasa) usa los mismos días que la sección «Nuevos» de esta portada
+        («Días que un producto cuenta como nuevo»); sin ajuste guardado, los de fábrica de la portada."""
+        return self._impulso().dias_nuevos or super()._dcasa_hero_dias_novedad()
+
     def _dcasa_hero_extra(self, producto, precio):
         """El ahorro REAL en el carrusel de la portada (website_dcasa): precio de lista contra lo que cobra la tarifa,
         igual

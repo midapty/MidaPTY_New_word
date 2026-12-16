@@ -2,8 +2,8 @@
 <odoo>
     <!-- Carrusel de la portada (models/portada.py): Sitio web › Carrusel de la portada, para Gerencia y administradores.
          Una sola pantalla con el carrusel de la portada: el interruptor, los segundos que dura cada foto y abajo la
-         lista de productos, que se ordena arrastrando (el de arriba sale primero). Lista vacía o apagado = el hero de
-         solo texto. «Elegir por mí» llena la lista con productos de Belleza, Hogar y Salud con buena foto.
+         lista de productos, que se ordena arrastrando (el de arriba sale primero). Lista vacía = las novedades, elegidas solas;
+         apagado = el hero de solo texto. «Elegir por mí» llena la lista con productos de Belleza, Hogar y Salud con buena foto.
          Es el formulario de los ajustes del carrusel del sitio actual (``dcasa.portada.ajustes``, uno por sitio): Gerencia
          no escribe nada del sitio mismo (``website``), solo estos ajustes y la lista (models/portada.py). -->
     <record id="view_dcasa_portada_ajustes_form" model="ir.ui.view">
@@ -47,8 +47,10 @@
                             («Desde» si sus variantes cuestan distinto), una tras otra, en este orden. Cada foto lleva
                             a su producto. La columna «Sale en la portada» dice cuáles se pueden mostrar (publicados, a
                             la venta y con foto).</p>
-                        <p class="mb-0">Mientras la lista esté vacía, o con «Mostrar el carrusel» apagado, la portada
-                            muestra solo el texto. El cambio se ve en la página en unos segundos.</p>
+                        <p class="mb-0">Mientras la lista esté vacía, la portada pone sola las novedades: tus
+                            productos publicados con foto más nuevos, primero los que tienen existencias. Con «Mostrar
+                            el carrusel» apagado, la portada muestra solo el texto. El cambio se ve en la página en
+                            unos segundos.</p>
                     </div>
                 </sheet>
             </form>

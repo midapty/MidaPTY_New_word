@@ -57,7 +57,8 @@ class TestWebsitePages(HttpCase):
         response = self.url_open('/')
         self.assertEqual(response.status_code, 200)
         html = response.text
-        self.assertIn('PENDIENTE: titular de la portada', html)
+        self.assertIn('Date ese gusto hoy', html)
+        self.assertNotIn('PENDIENTE', html, 'nada sin escribir frente al cliente')
         self.assertIn('https://api.whatsapp.com/send?phone=50760000002', html)
         self.assertIn('o_dcasa_wa_float', html)
         self.assertIn('ventas@midapty.example', html, 'La cobertura y el contacto muestran los datos de la empresa')
@@ -193,10 +194,10 @@ class TestPortadaDinamica(HttpCase):
                              f'{archivo} (de otro negocio) ya no está en el módulo')
 
     def test_la_portada_simple_y_neutra(self):
-        """Hero de texto (PENDIENTE, sin foto), productos de la tienda, cobertura y contacto, y la banda final."""
+        """El hero con su titular, productos de la tienda, cobertura y contacto, y la banda final."""
         portada = self.url_open('/').text
         piezas = [
-            'PENDIENTE: titular de la portada',      # 1. hero
+            'Date ese gusto hoy',                    # 1. hero
             'Lo más buscado',                        # 2. productos
             'Vendemos en línea y te lo llevamos.',   # 3. cobertura
             'Explora el catálogo de Mi negocio.',       # 4. banda final
@@ -211,7 +212,7 @@ class TestPortadaDinamica(HttpCase):
         self.assertIn('WhatsApp para coordinar el pago', ' '.join(como_pedir.split()))
         self.assertNotIn('delivery', como_pedir)
         self.assertNotIn('en la misma página', como_pedir)
-        self.assertNotIn('PENDIENTE (lo decide', portada, 'lo pendiente no se muestra')
+        self.assertNotIn('PENDIENTE', portada, 'lo pendiente no se muestra')
         self.assertNotIn('Delivery', portada)
         self.assertIn('Entrega a domicilio', portada)
         for de_dcasa in ("D'CASA", 'D&#39;CASA', 'dcasapty', '60000001'):

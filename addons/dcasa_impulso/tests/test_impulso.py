@@ -167,14 +167,37 @@ class TestImpulsoYElCarruselDeLaPortada(_Base, HttpCase):
     el
     carrusel muestra el ahorro solo cuando el precio de lista es de verdad mayor que el cobrado."""
 
+    def _sin_carrusel(self):
+        """El carrusel apagado (encendido y con la lista vacía pondría solo las novedades)."""
+        self.env['dcasa.portada.diapositiva'].search([]).unlink()
+        self.env['dcasa.portada.ajustes']._dcasa_del_sitio(self._sitio(), crear=True).activo = False
+
     def _con_carrusel(self):
         sitio = self._sitio()
+        self.env['dcasa.portada.ajustes']._dcasa_del_sitio(sitio, crear=True).activo = True
         producto = self.env['product.template'].create({
             'name': 'ZZIMPULSO CARRUSEL', 'type': 'consu', 'sale_ok': True, 'is_published': True, 'list_price': 10.0,
             'image_1920': _foto_png()})
         self.env['dcasa.portada.diapositiva'].search([]).unlink()
         self.env['dcasa.portada.diapositiva'].create({'website_id': sitio.id, 'product_tmpl_id': producto.id})
         return sitio, producto
+
+    def test_novedades_del_hero_con_los_dias_de_nuevos_de_impulso(self):
+        """La etiqueta «Novedades» del hero usa los mismos días que la sección «Nuevos»."""
+        sitio = self._sitio()
+        self._encender(dias_nuevos=7)
+        self.assertEqual(sitio._dcasa_hero_dias_novedad(), 7)
+        producto = self.env['product.template'].create({
+            'name': 'ZZIMPULSO NOVEDAD', 'type': 'consu', 'sale_ok': True, 'is_published': True, 'list_price': 10.0,
+            'image_1920': _foto_png()})
+        self.assertTrue(sitio._dcasa_hero_son_novedades(producto))
+        self.env.flush_all()
+        self.cr.execute("UPDATE product_template SET create_date = create_date - INTERVAL '10 day' WHERE id = %s",
+                        (producto.id,))
+        self.env.invalidate_all()
+        self.assertFalse(sitio._dcasa_hero_son_novedades(producto), 'con 10 días ya no es nuevo si el ajuste dice 7')
+        self._ajuste(dias_nuevos=30)
+        self.assertTrue(sitio._dcasa_hero_son_novedades(producto))
 
     def test_el_carrusel_va_arriba_y_la_portada_de_impulso_debajo(self):
         self._con_carrusel()
@@ -186,7 +209,7 @@ class TestImpulsoYElCarruselDeLaPortada(_Base, HttpCase):
                         'el hero con las fotos va primero')
 
     def test_sin_carrusel_la_portada_de_impulso_sigue_igual(self):
-        self.env['dcasa.portada.diapositiva'].search([]).unlink()
+        self._sin_carrusel()
         self._encender()
         r = self.url_open('/')
         self.assertEqual(r.status_code, 200)
@@ -201,7 +224,7 @@ class TestImpulsoYElCarruselDeLaPortada(_Base, HttpCase):
                 'name': f'ZZVELOCIDAD {n}', 'type': 'consu', 'sale_ok': True, 'is_published': True,
                     'list_price': 10.0 + n,
                 'image_1920': _foto_png()})
-        self.env['dcasa.portada.diapositiva'].search([]).unlink()
+        self._sin_carrusel()
         self._encender()
         texto = self.url_open('/').text
         portada = texto.split('class="o_impulso_portada"', 1)[1]

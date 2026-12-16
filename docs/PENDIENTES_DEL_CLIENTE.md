@@ -64,7 +64,8 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
 ## 11. Textos legales y del sitio
 - **Qué se necesita:** política de privacidad, términos, garantía y cambios, revisados por su asesoría legal; y el mensaje
   de la portada (titular, beneficios, preguntas frecuentes).
-- **Hoy:** textos provisionales marcados «PENDIENTE», sin plazos ni promesas.
+- **Hoy:** textos legales provisionales, sin plazos ni promesas. El titular de la portada ya está puesto (2026-12-16:
+  «Date ese gusto hoy», a pedido del dueño; se cambia en `views/homepage_templates.xml`).
 
 ## 12. Catálogo
 - **Qué se necesita:** la decisión de la pregunta 7 y luego dar el «sí» para subirlo.

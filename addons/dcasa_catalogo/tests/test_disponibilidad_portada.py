@@ -1,7 +1,11 @@
 """Tarjetas de la portada (v3, aprobada): «Quedan pocas» o «Agotado» sobre la foto, con la
 misma regla y las mismas palabras que la ficha (``_dcasa_disponibilidad_ficha``), nunca el número. «Disponible» no se
 pinta. La etiqueta va después del nombre en el HTML (el lector de pantalla dice primero qué es)."""
+import base64
+import io
+
 from lxml import html as lhtml
+from PIL import Image
 
 from odoo.tests import HttpCase, tagged
 
@@ -68,3 +72,56 @@ class TestAgotadoEnLaListaDeLaTienda(HttpCase):
         self.assertEqual(sin[0].text_content().count('Agotado'), 0, 'lo que hay no lo dice')
         self.assertTrue(con[0].xpath('.//*[contains(@class, "o_dcasa_tienda_agotado")]'))
         self.assertFalse(sin[0].xpath('.//*[contains(@class, "o_dcasa_tienda_agotado")]'))
+
+
+@tagged('post_install', '-at_install')
+class TestNovedadesDelHeroConExistencias(HttpCase):
+    """El carrusel del hero, cuando nadie eligió productos (website_dcasa, ``_dcasa_hero_automaticos``): las novedades
+    con existencias van primero; lo agotado va después y, si todo está agotado, sale igual (la portada no se queda sin
+    fotos). Lo que no controla inventario no se agota."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.sitio = cls.env.ref('website.default_website')
+        cls.env['dcasa.portada.diapositiva'].search([]).unlink()
+        # Solo los productos de esta prueba: así el orden no depende de lo que traiga la base.
+        cls.env['product.template'].search([('is_published', '=', True)]).write({'is_published': False})
+        salida = io.BytesIO()
+        Image.new('RGB', (600, 600), (200, 170, 60)).save(salida, 'PNG')
+        base = {'type': 'consu', 'is_storable': True, 'sale_ok': True, 'is_published': True, 'list_price': 19.5,
+                'allow_out_of_stock_order': True, 'image_1920': base64.b64encode(salida.getvalue())}
+        Plantilla = cls.env['product.template']
+        cls.vieja_con = Plantilla.create({**base, 'name': 'ZZHERO VIEJA CON EXISTENCIAS'})
+        cls.agotada = Plantilla.create({**base, 'name': 'ZZHERO AGOTADA'})
+        cls.sin_inventario = Plantilla.create({**base, 'name': 'ZZHERO SIN INVENTARIO', 'is_storable': False})
+        cls.nueva_agotada = Plantilla.create({**base, 'name': 'ZZHERO NUEVA AGOTADA'})
+        cls.ubicacion = cls.env['stock.warehouse'].search(
+            [('company_id', '=', cls.env.company.id)], limit=1).lot_stock_id
+
+    def _fotos(self):
+        respuesta = self.url_open('/')
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertNotIn('PENDIENTE', respuesta.text)
+        arbol = lhtml.fromstring(respuesta.text)
+        return arbol.xpath('//div[contains(@class, "o_dcasa_vitrina_fotos")]/div'
+                           '//a[contains(@class, "o_dcasa_vitrina_enlace")]/@href')
+
+    def test_sin_existencias_salen_igual_las_mas_nuevas_primero(self):
+        todas = self.nueva_agotada | self.sin_inventario | self.agotada | self.vieja_con
+        todas.write({'is_storable': True})
+        self.assertEqual(self.sitio._dcasa_hero_automaticos(), tuple(todas.ids))
+        self.assertEqual(self._fotos(), todas.mapped('website_url'))
+
+    def test_con_existencias_van_primero_y_lo_agotado_despues(self):
+        self.env['stock.quant']._update_available_quantity(self.vieja_con.product_variant_id, self.ubicacion, 7)
+        # La selección vive en memoria y los movimientos de existencias no la tiran: se pone al día sola en un par de
+        # minutos (website_dcasa, SEGUNDOS_SELECCION). Aquí se tira a mano para no esperar.
+        self.registry.clear_cache()
+        orden = self.sin_inventario | self.vieja_con | self.nueva_agotada | self.agotada
+        self.assertEqual(self.sitio._dcasa_hero_automaticos(), tuple(orden.ids))
+        self.assertEqual(self._fotos(), orden.mapped('website_url'))
+        precio = lhtml.fromstring(self.url_open('/').text).xpath(
+            '//div[contains(@class, "o_dcasa_vitrina_foto")]//p[contains(@class, "o_dcasa_vitrina_precio")]')[0]
+        self.assertIn('19.50', precio.text_content())
+        self.assertIn('ITBMS', precio.text_content())

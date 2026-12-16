@@ -42,6 +42,12 @@ class Website(models.Model):
         (el carrito, la ficha, Juan y Andrés dicen el mismo)."""
         return self.env._('Combo %s', self._dcasa_campana_de())
 
+    def _dcasa_hero_con_existencias(self, productos):
+        """Para las novedades del carrusel de la portada (website_dcasa, ``_dcasa_hero_automaticos``): los que hoy no
+        dicen «Agotado», con la misma regla de la ficha (un producto que no controla inventario no se agota)."""
+        return super()._dcasa_hero_con_existencias(productos).filtered(
+            lambda producto: producto._dcasa_disponibilidad() != 'agotado')
+
 
 class Campana(models.Model):
     _inherit = 'dcasa.campana'
