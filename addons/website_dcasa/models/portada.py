@@ -20,10 +20,12 @@ import base64
 import io
 import logging
 import math
+import time
+from datetime import timedelta
 
 from PIL import Image
 
-from odoo import api, fields, models
+from odoo import api, fields, models, tools
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 from odoo.http import request
@@ -41,7 +43,26 @@ TAMANOS_HERO = '(min-width: 992px) 496px, 100vw'
 MAX_AUTOMATICAS = 8
 CANDIDATAS_AUTOMATICAS = 24
 
+# La selección del hero (qué productos y en qué orden) se guarda en memoria: la clave de la página guardada la pide en
+# CADA página pública (website_page._get_cache_key) y no puede costar consultas. Se tira al crear, cambiar o borrar un
+# producto en lo que la afecta, al tocar la lista del panel o sus ajustes, y además vence sola cada estos segundos: las
+# existencias cambian con cada venta y entrada de mercancía, y no se vigila cada movimiento (el orden «con existencias
+# primero» se pone al día en ese plazo como mucho).
+SEGUNDOS_SELECCION = 120
+# Lo que, al cambiar en un producto, puede cambiar la selección del hero.
+CAMPOS_QUE_CAMBIAN_EL_HERO = frozenset({
+    'is_published', 'website_published', 'sale_ok', 'active', 'image_1920', 'website_id', 'company_id', 'is_storable',
+    'type'})
+# Días que un producto cuenta como «novedad» si ningún módulo dice otra cosa (``Website._dcasa_hero_dias_novedad``).
+DIAS_NOVEDAD = 30
+
 _MEMO = '_dcasa_hero_carrusel'
+_MEMO_FIRMA = '_dcasa_hero_firma'
+
+
+def _tirar_seleccion(env):
+    """Olvida la selección guardada del hero (en este proceso al momento; en los demás, al confirmar)."""
+    env.registry.clear_cache()
 
 # Cuánto dura cada foto del hero (la dueña, 2026-12-12: «cambio muy rápido, alrededor de 1 segundo, configurable»).
 # De fábrica 1 s; Gerencia lo cambia en el panel, entre el mínimo y el máximo (más corto que 0,8 s ya no se alcanza a
@@ -111,7 +132,16 @@ class DcasaPortadaDiapositiva(models.Model):
         for vals in vals_list:
             if vals.get('ajustes_id') and not vals.get('website_id'):
                 vals['website_id'] = self.env['dcasa.portada.ajustes'].sudo().browse(vals['ajustes_id']).website_id.id
+        _tirar_seleccion(self.env)
         return super().create(vals_list)
+
+    def write(self, vals):
+        _tirar_seleccion(self.env)
+        return super().write(vals)
+
+    def unlink(self):
+        _tirar_seleccion(self.env)
+        return super().unlink()
 
     @api.model
     def _dcasa_sembrar(self):
@@ -212,7 +242,12 @@ class DcasaPortadaAjustes(models.Model):
         for vals in vals_list:
             if 'segundos' in vals:
                 vals['segundos'] = self._dcasa_normalizar_segundos(vals['segundos'])
+        _tirar_seleccion(self.env)
         return super().create(vals_list)
+
+    def unlink(self):
+        _tirar_seleccion(self.env)
+        return super().unlink()
 
     def write(self, vals):
         if 'website_id' in vals and any(ajustes.website_id.id != vals['website_id'] for ajustes in self):
@@ -222,6 +257,7 @@ class DcasaPortadaAjustes(models.Model):
                 'Los ajustes del carrusel no se pasan a otro sitio: cada sitio tiene los suyos.'))
         if 'segundos' in vals:
             vals = {**vals, 'segundos': self._dcasa_normalizar_segundos(vals['segundos'])}
+        _tirar_seleccion(self.env)
         return super().write(vals)
 
     @api.constrains('segundos')
@@ -325,11 +361,12 @@ class DcasaPortadaAjustes(models.Model):
 class Website(models.Model):
     _inherit = 'website'
 
-    def _dcasa_hero_segundos(self):
+    def _dcasa_hero_segundos(self, ajustes=None):
         """Los segundos de cada foto del hero: los de los ajustes del sitio o, si no hay ajustes o el valor no sirve
         (no es un número finito, o está fuera de rango: solo cabe en la base por SQL a mano), los de fábrica."""
         self.ensure_one()
-        ajustes = self.env['dcasa.portada.ajustes']._dcasa_del_sitio(self)
+        if ajustes is None:
+            ajustes = self.env['dcasa.portada.ajustes']._dcasa_del_sitio(self)
         valor = ajustes.segundos if ajustes else SEGUNDOS_HERO_FABRICA
         if not math.isfinite(valor) or not SEGUNDOS_HERO_MINIMO <= valor <= SEGUNDOS_HERO_MAXIMO:
             return SEGUNDOS_HERO_FABRICA
@@ -339,11 +376,12 @@ class Website(models.Model):
         """El tiempo para la plantilla, tal cual lo lee el CSS y el JavaScript (``--vitrina-tiempo: 3s``)."""
         return f'{self._dcasa_hero_segundos():g}s'
 
-    def _dcasa_hero_activo(self):
+    def _dcasa_hero_activo(self, ajustes=None):
         """¿Está encendido el carrusel? Sin ajustes guardados, sí (de fábrica); sin productos en la lista no hay nada
         que mostrar de todos modos."""
         self.ensure_one()
-        ajustes = self.env['dcasa.portada.ajustes']._dcasa_del_sitio(self)
+        if ajustes is None:
+            ajustes = self.env['dcasa.portada.ajustes']._dcasa_del_sitio(self)
         return bool(ajustes.activo) if ajustes else True
 
     def _dcasa_hero_ids(self):
@@ -362,7 +400,10 @@ class Website(models.Model):
         visitante puede comprar (publicados y a la venta en el sitio) y con foto, los más nuevos primero. Entre las
         ``CANDIDATAS_AUTOMATICAS`` más nuevas van primero las que tienen existencias y después las demás (si ninguna
         tiene, salen igual: la ficha ya dice «Agotado»); como mucho ``MAX_AUTOMATICAS``. El orden es estable: fecha de
-        creación y, a igual fecha, el id. Nada se inventa: nombre, foto y precio salen del producto."""
+        creación y, a igual fecha, el id. Nada se inventa: nombre, foto y precio salen del producto.
+
+        Esto es el cálculo (una búsqueda y las existencias de las candidatas); la portada y la clave de la página
+        guardada lo piden por ``_dcasa_hero_seleccion``, que lo guarda en memoria."""
         self.ensure_one()
         dominio = Domain.AND([self._dcasa_dominio_publicado(), [('image_1920', '!=', False)]])
         candidatas = self.env['product.template'].search(dominio, order='create_date desc, id desc',
@@ -370,22 +411,74 @@ class Website(models.Model):
         con = self._dcasa_hero_con_existencias(candidatas)
         return tuple((con + (candidatas - con))[:MAX_AUTOMATICAS].ids)
 
+    def _dcasa_hero_visibles(self, ids):
+        """De los productos ``ids``, los que la portada puede pintar (publicados, a la venta en el sitio y con foto),
+        en el mismo orden."""
+        if not ids:
+            return ()
+        visibles = set(self.env['product.template'].search(Domain.AND([
+            self._dcasa_dominio_publicado(), [('id', 'in', list(ids)), ('image_1920', '!=', False)]])).ids)
+        return tuple(i for i in ids if i in visibles)
+
+    @tools.ormcache('self.id', 'tramo')
+    def _dcasa_hero_seleccion_guardada(self, tramo):
+        """``(ids, automatico)`` de un carrusel encendido; ``tramo`` (el reloj partido en ``SEGUNDOS_SELECCION``) solo
+        hace que lo guardado venza solo."""
+        ids = self._dcasa_hero_visibles(self._dcasa_hero_ids())[:MAX_DIAPOSITIVAS]
+        if ids:
+            return ids, False
+        ids = self._dcasa_hero_automaticos()
+        return ids, bool(ids)
+
+    def _dcasa_hero_seleccion(self, ajustes=None):
+        """Qué productos pinta el hero y en qué orden, y si son las novedades elegidas solas: ``(ids, automatico)``.
+
+        * Apagado: nada.
+        * Con productos elegidos en el panel que se puedan pintar (publicados, a la venta y con foto): esos, en su
+          orden (``automatico`` falso).
+        * Con la lista vacía, o si ninguno de los elegidos se puede pintar: las novedades (``_dcasa_hero_automaticos``;
+          ``automatico`` verdadero). Sin ningún producto publicado con foto, nada.
+
+        Es UNA sola regla para lo que se pinta y para la clave de la página guardada, y sale de memoria
+        (``SEGUNDOS_SELECCION``)."""
+        self.ensure_one()
+        if not self._dcasa_hero_activo(ajustes):
+            return (), False
+        return self._dcasa_hero_seleccion_guardada(int(time.time() // SEGUNDOS_SELECCION))
+
     def _dcasa_hero_firma(self):
         """Lo que define el carrusel de este sitio (productos, orden, segundos por foto y si está encendido): va en la
-        clave de la caché de la portada, así cambiar cualquiera se ve al momento. Con la lista del panel vacía, los
-        productos son las novedades que se eligen solas: publicar uno nuevo también se ve al momento."""
+        clave de la caché de la portada, así cambiar cualquiera se ve al momento. Los productos son los que de verdad
+        se pintan (``_dcasa_hero_seleccion``): con la lista del panel vacía, las novedades, y publicar uno nuevo también
+        se ve al momento. Se pide en cada página pública: no busca productos (salen de memoria) y en una misma petición
+        se calcula una vez."""
         self.ensure_one()
-        activo = self._dcasa_hero_activo()
-        ids = ()
-        if activo:
-            ids = self._dcasa_hero_ids()
-            if ids:
-                # Solo los que hoy se pueden mostrar: si ninguno, la portada pone las novedades.
-                visibles = set(self.env['product.template'].search(
-                    Domain.AND([self._dcasa_dominio_publicado(), [('id', 'in', list(ids))]])).ids)
-                ids = tuple(i for i in ids if i in visibles)
-            ids = ids or self._dcasa_hero_automaticos()
-        return ids, self._dcasa_hero_segundos(), activo
+        memo = getattr(request, _MEMO_FIRMA, None) if request else None
+        if memo is not None and self.id in memo:
+            return memo[self.id]
+        # Los ajustes se leen una sola vez: encendido y segundos salen del mismo registro.
+        ajustes = self.env['dcasa.portada.ajustes']._dcasa_del_sitio(self)
+        firma = (self._dcasa_hero_seleccion(ajustes)[0], self._dcasa_hero_segundos(ajustes),
+                 self._dcasa_hero_activo(ajustes))
+        if request:
+            if memo is None:
+                memo = {}
+                setattr(request, _MEMO_FIRMA, memo)
+            memo[self.id] = firma
+        return firma
+
+    def _dcasa_hero_dias_novedad(self):
+        """Cuántos días cuenta un producto como «nuevo». ``dcasa_impulso`` pone los de su ajuste («Días que un producto
+        cuenta como nuevo»): la etiqueta del hero y su sección «Nuevos» dicen lo mismo."""
+        return DIAS_NOVEDAD
+
+    def _dcasa_hero_son_novedades(self, productos):
+        """¿Todos estos productos son de verdad recientes? Solo entonces el hero los anuncia como «Novedades» (un
+        catálogo viejo, o cargado de una vez hace meses, no es novedad aunque sea lo más nuevo que hay)."""
+        if not productos:
+            return False
+        desde = fields.Datetime.now() - timedelta(days=self._dcasa_hero_dias_novedad())
+        return all(fecha and fecha >= desde for fecha in productos.sudo().mapped('create_date'))
 
     def _dcasa_hero_precio(self, producto):
         """El precio real del producto para el visitante: ``{'precio', 'moneda', 'desde'}``.
@@ -420,9 +513,7 @@ class Website(models.Model):
         diapositivas = []
         if not ids:
             return diapositivas
-        dominio = Domain.AND([self._dcasa_dominio_publicado(), [('id', 'in', list(ids))]])
-        visibles = {p.id: p for p in self.env['product.template'].search(dominio)}
-        for producto in (visibles[i] for i in ids if i in visibles):
+        for producto in self.env['product.template'].browse(self._dcasa_hero_visibles(ids)):
             # La foto grande: WebP del ancho justo (/dcasa/img) y, de respaldo, el JPEG/PNG de Odoo a 512-1920 px.
             webp = self._dcasa_img_srcset(producto, ANCHOS_HERO)
             if not (webp or producto.with_context(bin_size=True).image_1920):
@@ -448,30 +539,28 @@ class Website(models.Model):
         return diapositivas
 
     def _dcasa_hero_armado(self):
-        """``(diapositivas, automatico)`` del hero. La precarga de la cabecera y la portada lo piden en la misma
-        petición: se calcula una vez.
+        """``(diapositivas, automatico, novedades)`` del hero, con los productos de ``_dcasa_hero_seleccion``. La
+        precarga de la cabecera y la portada lo piden en la misma petición: se calcula una vez.
 
-        * Apagado: nada (el hero de solo texto).
-        * Con productos elegidos en el panel: esos, en su orden (``automatico`` falso).
-        * Con la lista vacía, o si ninguno de los elegidos se puede mostrar: las novedades que se eligen solas
-          (``_dcasa_hero_automaticos``; ``automatico`` verdadero). Sin ningún producto publicado con foto, nada.
+        ``automatico``: nadie eligió (o nada de lo elegido se puede pintar) y salen solos los más nuevos.
+        ``novedades``: además son de verdad recientes (``_dcasa_hero_son_novedades``): solo entonces la etiqueta del
+        hero dice «Novedades»; si no, dice el nombre del negocio.
         """
         self.ensure_one()
         memo = getattr(request, _MEMO, None) if request else None
         if memo is not None and self.id in memo:
             return memo[self.id]
-        diapositivas, automatico = [], False
-        if self._dcasa_hero_activo():
-            diapositivas = self._dcasa_hero_diapositivas(self._dcasa_hero_ids(), MAX_DIAPOSITIVAS)
-            if not diapositivas:
-                diapositivas = self._dcasa_hero_diapositivas(self._dcasa_hero_automaticos(), MAX_AUTOMATICAS)
-                automatico = bool(diapositivas)
+        ids, automatico = self._dcasa_hero_seleccion()
+        diapositivas = self._dcasa_hero_diapositivas(ids, MAX_DIAPOSITIVAS)
+        automatico = automatico and bool(diapositivas)
+        novedades = automatico and self._dcasa_hero_son_novedades(
+            self.env['product.template'].browse([d['producto'].id for d in diapositivas]))
         if request:
             if memo is None:
                 memo = {}
                 setattr(request, _MEMO, memo)
-            memo[self.id] = (diapositivas, automatico)
-        return diapositivas, automatico
+            memo[self.id] = (diapositivas, automatico, novedades)
+        return diapositivas, automatico, novedades
 
     def _dcasa_hero_carrusel(self):
         """Diapositivas del hero: el producto, su nombre de cliente, su ficha, su precio real y su foto grande
@@ -479,5 +568,32 @@ class Website(models.Model):
         return self._dcasa_hero_armado()[0]
 
     def _dcasa_hero_automatico(self):
-        """¿Las diapositivas de hoy son las novedades elegidas solas (nadie eligió productos en el panel)?"""
+        """¿Las diapositivas de hoy se eligieron solas (nadie eligió productos en el panel)?"""
         return self._dcasa_hero_armado()[1]
+
+    def _dcasa_hero_novedades(self):
+        """¿El hero puede decir «Novedades»? Solo si sus productos se eligieron solos y todos son recientes."""
+        return self._dcasa_hero_armado()[2]
+
+
+class ProductTemplate(models.Model):
+    _inherit = 'product.template'
+
+    # La selección del hero vive en memoria (``Website._dcasa_hero_seleccion``): publicar, despublicar, archivar,
+    # borrar un producto o cambiarle la foto la tira, así la portada lo refleja al momento.
+    @api.model_create_multi
+    def create(self, vals_list):
+        productos = super().create(vals_list)
+        if any(producto.is_published for producto in productos):
+            _tirar_seleccion(self.env)
+        return productos
+
+    def write(self, vals):
+        if CAMPOS_QUE_CAMBIAN_EL_HERO.intersection(vals):
+            _tirar_seleccion(self.env)
+        return super().write(vals)
+
+    def unlink(self):
+        if any(self.mapped('is_published')):
+            _tirar_seleccion(self.env)
+        return super().unlink()

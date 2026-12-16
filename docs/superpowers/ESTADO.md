@@ -39,7 +39,8 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   con `scripts/actualizar_referencias_visuales.sh` (el test de píxeles se salta sin todos los módulos).
 - **2026-12-16, paquete `portada`:** el hero ya no dice «PENDIENTE»: titular «Date ese gusto hoy», subtítulo y «Ver el
   catálogo» (pedido del dueño). Con la lista del carrusel vacía, el hero pone solo las **novedades** (publicados con foto
-  más nuevos, hasta 8, primero los que tienen existencias; etiqueta «Novedades»); la lista del panel manda si tiene
+  más nuevos, hasta 8, primero los que tienen existencias; la etiqueta dice «Novedades» solo si todos son recientes,
+  con los días de «nuevo» de impulso; la selección vive en memoria 2 min y no cuesta consultas en cada página); la lista del panel manda si tiene
   productos; apagado o sin nada publicado = solo texto. Referencias `hero-portada-*.webp` y `hero-portada-carrusel-*.webp`
   regeneradas.
 

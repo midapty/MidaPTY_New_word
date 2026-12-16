@@ -5,8 +5,9 @@ static/src/js/portada.js). Lo que se fija aquí:
 * El ajuste: «Sitio web › Carrusel de la portada»: interruptor, segundos que dura cada foto (1 de fábrica, de 0,8 a 15) y la
   lista de productos, que se ordena arrastrando; «Elegir por mí» la llena con productos de Belleza, Hogar y Salud.
   Solo Gerencia y los administradores la ven y la cambian.
-* Con la lista vacía (o si nada de la lista se puede mostrar) el carrusel pone solo las novedades: los publicados con
-  foto más nuevos, y la etiqueta dice «Novedades». Apagado, o sin ningún producto publicado con foto = el hero de solo
+* Con la lista vacía (o si nada de la lista se puede mostrar) el carrusel pone solo los publicados con foto más nuevos,
+  y la etiqueta dice «Novedades» solo si todos son recientes (si no, el nombre del negocio). La selección sale de
+  memoria: la clave de la página guardada no busca productos en cada página, y publicar uno la cambia al momento. Apagado, o sin ningún producto publicado con foto = el hero de solo
   texto, sin foto. Ningún «PENDIENTE» frente al cliente. Con productos: el mismo
   hero con el carrusel en el marco de la derecha: una foto por producto con su alt, su categoría, su nombre, su precio real
   («Desde» solo si las variantes cuestan distinto) y su enlace; flechas, puntos y «Pausar» (nacen escondidos: sin
@@ -97,6 +98,19 @@ class TestCarruselPortada(HttpCase):
         """Una tienda sin nada publicado (catálogo vacío)."""
         self.env['product.template'].search([('is_published', '=', True)]).write({'is_published': False})
 
+    def _solo_las_cajas(self):
+        """En la tienda solo quedan publicadas las tres cajas de prueba (recién creadas): son todas las novedades."""
+        self._sin_publicados()
+        self.cremas.write({'is_published': True})
+
+    def _envejecer(self, productos, dias=400):
+        """Como si esos productos se hubieran creado hace ``dias`` días (la fecha de creación no se escribe por el ORM)."""
+        self.env.flush_all()
+        self.cr.execute("UPDATE product_template SET create_date = create_date - %s * INTERVAL '1 day' WHERE id IN %s",
+                        (dias, tuple(productos.ids)))
+        self.env.invalidate_all()
+        self.registry.clear_cache()
+
     def _etiqueta(self, arbol):
         return ' '.join(arbol.xpath('//div[contains(@class, "o_dcasa_hero_texto")]/p[contains(@class, "o_dcasa_kicker")]'
                                     )[0].text_content().split())
@@ -171,9 +185,11 @@ class TestCarruselPortada(HttpCase):
         """De fábrica, sin que nadie configure nada: los publicados con foto, los más nuevos primero, con su nombre, su
         precio real y su enlace. Lo que no está publicado o no tiene foto no sale."""
         self.Diapositiva.search([]).unlink()
+        self._solo_las_cajas()
         nuevas = self.cremas[::-1]   # creadas en la misma transacción: desempata el id, el más nuevo primero
         self.assertEqual(self.website._dcasa_hero_automaticos()[:3], tuple(nuevas.ids))
         self.assertTrue(self.website._dcasa_hero_automatico())
+        self.assertTrue(self.website._dcasa_hero_novedades(), 'recién creadas: son novedades de verdad')
         self.assertEqual(self.website._dcasa_hero_firma()[0], self.website._dcasa_hero_automaticos(),
                          'las novedades van en la clave de la portada guardada')
         texto, arbol = self._portada()
@@ -194,6 +210,87 @@ class TestCarruselPortada(HttpCase):
         self.assertIn('45', primera.xpath('.//p[contains(@class, "o_dcasa_vitrina_precio")]/strong')[0].text_content())
         self.assertIn('ITBMS', primera.xpath('.//p[contains(@class, "o_dcasa_vitrina_precio")]')[0].text_content())
         self.assertTrue(arbol.xpath('//head/link[@rel="preload"][@as="image"]'), 'la primera foto se precarga')
+
+    def test_la_etiqueta_dice_novedades_solo_si_los_productos_son_recientes(self):
+        """Un catálogo cargado hace tiempo no se anuncia como «Novedades»: salen los mismos productos (los más nuevos
+        que hay), pero la etiqueta es el nombre del negocio. Basta uno viejo entre los que se muestran."""
+        self.Diapositiva.search([]).unlink()
+        self._solo_las_cajas()
+        self.assertEqual(self._etiqueta(self._portada()[1]), 'Novedades')
+        self._envejecer(self.cremas[0], dias=modulo_portada.DIAS_NOVEDAD + 5)
+        self.assertTrue(self.website._dcasa_hero_automatico())
+        self.assertFalse(self.website._dcasa_hero_novedades())
+        ajustes = self._ajustes()
+        ajustes.segundos = 2   # otra clave de página guardada: la etiqueta cambia con el tiempo y la página vence sola
+        _texto, arbol = self._portada()
+        self.assertEqual(self._ids_de_las_fotos(arbol), self.cremas[::-1].ids, 'los productos son los mismos')
+        self.assertEqual(self._etiqueta(arbol), self.website.name)
+        self.assertEqual(self._vitrina(arbol).xpath('.//div[contains(@class, "o_dcasa_vitrina_escena")]/@aria-label'),
+                         ['Productos de la tienda'])
+
+    def test_la_clave_de_la_pagina_guardada_no_busca_productos(self):
+        """La firma se pide en CADA página pública: en caliente sale de memoria y no cuesta más que leer los ajustes
+        (encendido y segundos: dos consultas). En frío sí busca; y cada cambio que importa la pone al día al momento."""
+        self.Diapositiva.search([]).unlink()
+        self._ajustes()
+        self.env.flush_all()
+        fria = self.website._dcasa_hero_firma()
+        self.assertEqual(fria[0][:3], tuple(self.cremas[::-1].ids))
+        self.env.invalidate_all()
+        antes = self.cr.sql_log_count
+        self.assertEqual(self.website._dcasa_hero_firma(), fria)
+        self.assertLessEqual(self.cr.sql_log_count - antes, 2, 'en caliente: solo los ajustes del carrusel')
+        with patch.object(type(self.website), '_dcasa_hero_automaticos', side_effect=AssertionError('no se recalcula')):
+            self.assertEqual(self.website._dcasa_hero_firma(), fria)
+        # Con lista del panel, igual: sus productos visibles salen de memoria.
+        self._elegir(self.cremas[1], self.cremas[0])
+        manual = self.website._dcasa_hero_firma()
+        self.assertEqual(manual[0], (self.cremas[1].id, self.cremas[0].id))
+        self.env.flush_all()
+        self.env.invalidate_all()
+        antes = self.cr.sql_log_count
+        self.assertEqual(self.website._dcasa_hero_firma(), manual)
+        self.assertLessEqual(self.cr.sql_log_count - antes, 2)
+
+    def test_publicar_o_quitar_un_producto_cambia_la_clave_al_momento(self):
+        self.Diapositiva.search([]).unlink()
+        firma = self.website._dcasa_hero_firma()
+        nueva = self.env['product.template'].create({
+            'name': 'ZZCARRUSEL NOVEDAD DE HOY', 'type': 'consu', 'sale_ok': True, 'is_published': True,
+            'list_price': 9.0, 'image_1920': _foto((40, 160, 90))})
+        con_nueva = self.website._dcasa_hero_firma()
+        self.assertNotEqual(con_nueva, firma, 'publicar un producto nuevo cambia la clave')
+        self.assertEqual(con_nueva[0][0], nueva.id)
+        nueva.is_published = False
+        self.assertEqual(self.website._dcasa_hero_firma(), firma, 'despublicarlo, también')
+        nueva.is_published = True
+        nueva.image_1920 = False
+        self.assertEqual(self.website._dcasa_hero_firma(), firma, 'y quitarle la foto')
+        nueva.image_1920 = _foto((40, 160, 90))
+        self.assertEqual(self.website._dcasa_hero_firma(), con_nueva)
+        nueva.unlink()
+        self.assertEqual(self.website._dcasa_hero_firma(), firma)
+
+    def test_la_clave_usa_la_misma_regla_que_lo_que_se_pinta(self):
+        """Lista del panel con un producto publicado pero SIN foto: la portada pinta las novedades, y la clave de la
+        página guardada también son las novedades (publicar un producto la cambia)."""
+        publicado_sin_foto = self.sin_foto
+        self.assertTrue(publicado_sin_foto.is_published)
+        self._elegir(publicado_sin_foto)
+        novedades = self.website._dcasa_hero_automaticos()
+        self.assertEqual(self.website._dcasa_hero_seleccion(), (novedades, True))
+        self.assertEqual(self.website._dcasa_hero_firma()[0], novedades)
+        self.assertEqual(self._ids_de_las_fotos(self._portada()[1]), list(novedades))
+        nueva = self.env['product.template'].create({
+            'name': 'ZZCARRUSEL OTRA NOVEDAD', 'type': 'consu', 'sale_ok': True, 'is_published': True,
+            'list_price': 9.0, 'image_1920': _foto((90, 40, 160))})
+        self.assertEqual(self.website._dcasa_hero_firma()[0][0], nueva.id)
+        self.assertEqual(self._ids_de_las_fotos(self._portada()[1])[0], nueva.id, 'la portada se refresca')
+        # Y al revés: un elegido con foto manda, aunque otro de la lista no la tenga.
+        self._elegir(publicado_sin_foto, self.cremas[1])
+        self.assertEqual(self.website._dcasa_hero_seleccion(), ((self.cremas[1].id,), False))
+        self.assertEqual(self.website._dcasa_hero_firma()[0], (self.cremas[1].id,))
+        self.assertEqual(self._ids_de_las_fotos(self._portada()[1]), [self.cremas[1].id])
 
     def test_las_novedades_son_como_mucho_ocho(self):
         self.Diapositiva.search([]).unlink()
@@ -385,6 +482,7 @@ class TestCarruselPortada(HttpCase):
 
     def test_si_nada_de_la_lista_se_puede_mostrar_salen_las_novedades(self):
         """La portada no se queda sin fotos porque lo elegido dejó de estar publicado: mientras tanto, las novedades."""
+        self._solo_las_cajas()
         self._elegir(self.sin_publicar, self.sin_foto)
         _texto, arbol = self._portada()
         self.assertEqual(self._ids_de_las_fotos(arbol)[:3], self.cremas[::-1].ids)

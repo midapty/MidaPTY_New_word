@@ -114,8 +114,8 @@
     </template>
 
     <!-- El texto del hero, el mismo con carrusel y sin él (pedido del dueño, 2026-12-16). La etiqueta dice «Novedades»
-         solo cuando el carrusel muestra de verdad las novedades (los productos más nuevos, elegidos solos); si no, el
-         nombre del negocio. Nada de precios, descuentos ni promesas escritos a mano: la urgencia la ponen los productos
+         solo cuando el carrusel muestra de verdad novedades (productos elegidos solos y todos recientes:
+         website._dcasa_hero_novedades); si no, el nombre del negocio. Nada de precios, descuentos ni promesas escritos a mano: la urgencia la ponen los productos
          reales con su precio. Sin carrusel, el texto es editable desde Sitio web > Editar. -->
     <template id="hero_texto" name="dcasa: texto del hero">
         <div class="o_dcasa_hero_texto" data-anim-entrada="">
@@ -142,7 +142,7 @@
          (layout_templates.xml, layout_precarga_hero); las demás, perezosas. -->
     <template id="hero_carrusel" name="dcasa: hero con carrusel de fotos">
         <t t-set="dcasa_total" t-value="len(dcasa_vitrina)"/>
-        <t t-set="dcasa_novedades" t-value="website._dcasa_hero_automatico()"/>
+        <t t-set="dcasa_novedades" t-value="website._dcasa_hero_novedades()"/>
         <section class="o_dcasa_hero_vitrina" aria-labelledby="dcasa-hero-titulo">
             <t t-call="website_dcasa.hero_manchas"/>
             <div class="o_dcasa_vitrina o_dcasa_container" t-att-data-total="dcasa_total"

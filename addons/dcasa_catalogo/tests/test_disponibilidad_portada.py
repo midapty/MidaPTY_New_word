@@ -115,6 +115,9 @@ class TestNovedadesDelHeroConExistencias(HttpCase):
 
     def test_con_existencias_van_primero_y_lo_agotado_despues(self):
         self.env['stock.quant']._update_available_quantity(self.vieja_con.product_variant_id, self.ubicacion, 7)
+        # La selección vive en memoria y los movimientos de existencias no la tiran: se pone al día sola en un par de
+        # minutos (website_dcasa, SEGUNDOS_SELECCION). Aquí se tira a mano para no esperar.
+        self.registry.clear_cache()
         orden = self.sin_inventario | self.vieja_con | self.nueva_agotada | self.agotada
         self.assertEqual(self.sitio._dcasa_hero_automaticos(), tuple(orden.ids))
         self.assertEqual(self._fotos(), orden.mapped('website_url'))
