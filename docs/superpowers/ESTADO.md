@@ -137,6 +137,10 @@ inventados con esa forma.
   script de revisión). Quitarlos exige reescribir el historial, que está prohibido; lo decide la persona.
 
 ## Siguiente paso
+
+- **Barra de navegación del panel (pedido del dueño, 2026-12-16, para una próxima entrega; importante):** hoy son
+  «carpetas que se abren y se abren» y se termina bajando demasiado. Quiere algo sofisticado e intuitivo (acordeones o
+  similar), con menos clics y menos recorrido. Avisó que dará más detalles: pedirle una captura antes de diseñar.
 1. La persona (o quien tenga su autoridad) da el «sí» directo para: integrar el catálogo real, crear `main`, y, si quiere, abrir el PR.
 2. Terminar los arreglos «en curso», arreglar el cargador con las tres fallas, dejar la transferencia y el Yappy manual apagados de fábrica.
 3. Repetir la corrida completa de Odoo y los Workers; actualizar este archivo con los números.
