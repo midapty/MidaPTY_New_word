@@ -6,7 +6,8 @@
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, WORKER   para consultar el Worker
 #   SALIDA                                                ruta del JSON a escribir (modo 600)
 #   ODOO_ADMIN_PASSWORD (→ ADMIN_PASSWORD), ODOO_MASTER_PASSWORD, R2_ACCESS_KEY_ID,
-#   R2_SECRET_ACCESS_KEY, RESPALDO_TOKEN, BRIAN_API_KEY   se suben en cada despliegue
+#   R2_SECRET_ACCESS_KEY, RESPALDO_TOKEN                  se suben en cada despliegue
+#   BRIAN_API_KEY       si está en GitHub se sube; si no, vale la del panel de Cloudflare
 #   R2_ENDPOINT   opcional; por defecto https://<CLOUDFLARE_ACCOUNT_ID>.r2.cloudflarestorage.com
 #   TELEGRAM_BOT_TOKEN, BRIAN_TELEGRAM_SECRETO            opcionales: solo si existen
 #   RESEND_API_KEY      opcional: correo a clientes por Resend (docs/CORREO.md). Vacío: no se sube y no sale correo
@@ -76,6 +77,15 @@ for nombre in DCASA_PIN_PEPPER PGBACKREST_CIPHER_PASS; do
     echo "${nombre}: no existe en el Worker; se sube desde el secreto de GitHub (respaldado por el dueño)."
   fi
 done
+
+# La IA de Brian: en GitHub (se sube y pisa la del panel) o solo en el panel de Cloudflare del Worker (no se toca).
+if [[ -n "${BRIAN_API_KEY:-}" ]]; then
+  echo "BRIAN_API_KEY: viene de GitHub; se sube y reemplaza la del panel."
+elif tiene BRIAN_API_KEY; then
+  echo "BRIAN_API_KEY: no está en GitHub; se conserva la del panel de Cloudflare."
+else
+  echo "::warning::BRIAN_API_KEY no está en GitHub ni en el Worker «${WORKER}»: Brian queda sin IA hasta que se pegue (docs/PASO_A_PASO_CLAVES.md, paso 5)."
+fi
 
 # Endpoint S3 de R2 de la cuenta (secreto por contrato: lleva el ID de la cuenta).
 R2_ENDPOINT="${R2_ENDPOINT:-https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com}"

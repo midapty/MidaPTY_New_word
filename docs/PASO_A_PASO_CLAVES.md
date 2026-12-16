@@ -63,7 +63,9 @@ del dominio se le suma *Zone · Workers Routes · Edit* ([DOMINIO.md](DOMINIO.md
 
 ## Paso 5 — La IA de Brian (`BRIAN_API_KEY`) — proveedor PENDIENTE
 
-El despliegue no arranca sin esta llave, aunque en staging no se use a Brian. **Qué proveedor de IA usa Tommalo lo decide
+Sin esta llave Brian no tiene IA (el despliegue avisa, pero ya no se detiene). Puede ir en GitHub (*Settings ›
+Environments › production*; cada despliegue la sube y pisa la del panel) **o** solo en el panel de Cloudflare del Worker
+`midapty` (*Settings › Variables and Secrets*, tipo *Secret*): en un solo lugar. **Qué proveedor de IA usa Tommalo lo decide
 el cliente** (pregunta 9 de [PENDIENTES_DEL_CLIENTE.md](PENDIENTES_DEL_CLIENTE.md): importa por privacidad, porque algunos
 modelos entrenan con las conversaciones y la política de privacidad lo tiene que decir). Cuando decida:
 
