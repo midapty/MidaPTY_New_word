@@ -67,7 +67,7 @@ pruebas: a ningún entorno se despliega solo.**
 | Job | Qué hace |
 |---|---|
 | `lint` | ruff, XML, shellcheck (`docker/`, `scripts/`, `.github/scripts/`) y actionlint |
-| `odoo-tests` | instala los módulos en una base limpia y corre los tests, en **dos partes en paralelo** (`PARTE=1/2` y `2/2` de `scripts/test.sh`: las dos instalan todo y cada una prueba la mitad, repartida por cantidad de pruebas). Tope de 120 min por parte; si el registro se queda callado 20 min, `scripts/test.sh` vuelca las pilas de Odoo y corta; cada 10 min escribe «Progreso». Las dos partes tienen que pasar |
+| `odoo-tests` | instala los módulos en una base limpia y corre los tests, en **tres partes en paralelo (la 3 es solo `dcasa_cuadre`)** (`PARTE=1/2` y `2/2` de `scripts/test.sh`: las dos instalan todo y cada una prueba la mitad, repartida por cantidad de pruebas). Tope de 120 min por parte; si el registro se queda callado 20 min, `scripts/test.sh` vuelca las pilas de Odoo y corta; cada 10 min escribe «Progreso». Las dos partes tienen que pasar |
 | `edge` | typecheck y tests del Worker |
 | `docker` | **construye la imagen una sola vez**, la arranca con su PostgreSQL interno contra un S3 local (moto), prueba el sitio, `admin/admin`, y que el WAL llegue al bucket. Si la ejecución va a desplegar, guarda **esa** imagen como artefacto (dura 1 día; si el espacio de GitHub se llena, ver «Limpiar copias temporales» en [OPERACION.md](OPERACION.md)) |
 | `simulacro-restauracion` | `scripts/simulacro_restauracion.sh`: carga, mata PostgreSQL, borra el disco, restaura desde S3 y compara. Falla si el RPO pasa de 90 s o hay filas distintas/corruptas |

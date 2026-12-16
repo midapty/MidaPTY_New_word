@@ -35,6 +35,7 @@ fi
 MODULOS_A_PROBAR="$MODULES"
 if [[ -n "${PARTE:-}" && $# -eq 0 && -z "${TEST_TAGS:-}" ]]; then
   MODULOS_A_PROBAR="$("$PYTHON" - "$ROOT/addons" "$PARTE" "$MODULES" <<'PY'
+import os
 import re
 import sys
 from pathlib import Path
@@ -42,6 +43,16 @@ from pathlib import Path
 raiz, parte, modulos = Path(sys.argv[1]), sys.argv[2], sys.argv[3].split(',')
 indice, total = (int(n) for n in parte.split('/'))
 assert 1 <= indice <= total, parte
+# Los módulos AISLADOS (la prueba punta a punta de cuadre tarda más de 1 h al final de una corrida larga, y 4 min en una base
+# recién instalada) van solos en la ÚLTIMA parte; el resto se reparte en las demás.
+aislados = [m for m in os.environ.get('AISLADOS', 'dcasa_cuadre').split(',') if m in modulos]
+if total > 1 and aislados:
+    if indice == total:
+        print(','.join(sorted(aislados)))
+        print('Parte %s: solo los módulos aislados %s' % (parte, ','.join(aislados)), file=sys.stderr)
+        raise SystemExit(0)
+    modulos = [m for m in modulos if m not in aislados]
+    total -= 1
 peso = {m: sum(len(re.findall(r'^\s*(?:async )?def test_', f.read_text(encoding='utf-8', errors='replace'), re.M))
                for f in (raiz / m / 'tests').rglob('*.py')) for m in modulos}
 carga, reparto = [0] * total, {n: [] for n in range(total)}

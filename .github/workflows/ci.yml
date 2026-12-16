@@ -90,14 +90,14 @@ jobs:
     # se colgó). Cada parte instala TODOS los módulos y prueba la mitad (scripts/test.sh, PARTE), repartida por cantidad de
     # pruebas. Las dos tienen que pasar. El tope de tiempo es la red de seguridad: lo normal son ~1 h 20 min por parte, y si
     # el registro se queda callado 20 min, scripts/test.sh vuelca las pilas de Odoo y corta antes de llegar aquí.
-    name: Tests de Odoo (parte ${{ matrix.parte }} de 2)
+    name: Tests de Odoo (parte ${{ matrix.parte }} de 3)
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     if: github.event_name != 'workflow_dispatch' || inputs.desplegar_en != 'solo-juan-staging'
     strategy:
       fail-fast: false
       matrix:
-        parte: [1, 2]
+        parte: [1, 2, 3]
     services:
       postgres:
         image: postgres:16
@@ -133,7 +133,7 @@ jobs:
           DB_HOST: localhost
           PYTHON: python
           ODOO_RC: ${{ runner.temp }}/odoo-ci.conf
-          PARTE: ${{ matrix.parte }}/2
+          PARTE: ${{ matrix.parte }}/3
       - if: failure() || cancelled()
         # Solo diagnóstico: si GitHub no tiene espacio para guardarlo, no debe tapar el resultado de las pruebas.
         # También al cancelar o al pasar el tope de tiempo: es cuando más hace falta ver dónde se quedó.
