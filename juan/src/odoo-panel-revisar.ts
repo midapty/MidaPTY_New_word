@@ -30,7 +30,7 @@ import type { Config } from "./config";
 import type { Env } from "./env";
 import { HERRAMIENTAS_DEL_CONTRATO, NOMBRES_DE_HERRAMIENTAS_LOCALES, promptParaFugas } from "./dcasa/prompt";
 import { promptParaFugasZona } from "./dcasa/prompt-zona";
-import { datosNormalizados, hostsPermitidos } from "./dcasa/estricto";
+import { DOMINIOS_DEL_SITIO, datosNormalizados, hostsPermitidos } from "./dcasa/estricto";
 import { analizar, asegurarItbms, detectarFuga, extraerMontos, limpiarForma, parseMonto, separarGraves, sinTrucosDeTexto, type ContextoRevision, type TipoProblema } from "./dcasa/salvaguardas";
 import { oraciones } from "./dcasa/texto";
 import { leerZona, type ZonaEstado } from "./dcasa/zona";
@@ -155,7 +155,7 @@ function contextoDeRevision(p: PeticionRevisar, cfg: Config, urlSitio?: string):
     zona: {
       descuentoMaxPct: p.zona?.descuentoMaxPct ?? null,
       existenciasReales: new Set(p.existenciasOk),
-      dominiosPermitidos: hostsPermitidos(urlSitio, ...cfg.dominios_permitidos),
+      dominiosPermitidos: hostsPermitidos(urlSitio, ...DOMINIOS_DEL_SITIO, ...cfg.dominios_permitidos),
       datosPermitidos: new Set(p.datosOk),
       competidores: cfg.competidores,
       pocasRespaldado: p.disponibilidadOk.includes("pocas"),

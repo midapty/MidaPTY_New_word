@@ -102,6 +102,8 @@ jobs:
       WRANGLER_SEND_METRICS: "false"
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Dominio propio de la tienda (docs/DOMINIO.md): solo en el environment «production». Vacía = workers.dev.
+      DOMINIO_PROPIO: ${{ vars.DOMINIO_PROPIO }}
     steps:
       - name: Credenciales de despliegue
         # Corre antes del checkout: la carpeta juan/ todavía no existe, así que va en la raíz del espacio de trabajo.
@@ -125,8 +127,23 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           if [ "$ENTORNO" = "production" ]; then destino=""; else destino="$ENTORNO"; fi
+          args=(--env="$destino" --keep-vars --var "VERSION:$SHA")
+          # Con dominio propio, los enlaces que Juan completa («/shop/…») salen con el dominio, pero solo si la tienda YA
+          # responde ahí: si todavía no, se queda la dirección workers.dev de wrangler.jsonc (un enlace que no abre es peor).
+          if [ "$ENTORNO" = "production" ] && [ -n "${DOMINIO_PROPIO:-}" ]; then
+            if ! [[ "$DOMINIO_PROPIO" =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ ]]; then
+              echo "::error::DOMINIO_PROPIO = «${DOMINIO_PROPIO}» no es un dominio (p. ej. midapty.com)."; exit 1
+            fi
+            salud="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://${DOMINIO_PROPIO}/__edge/health" || true)"
+            if [ "$salud" = "200" ]; then
+              args+=(--var "URL_SITIO:https://${DOMINIO_PROPIO}")
+              echo "▶ URL_SITIO de Juan: https://${DOMINIO_PROPIO}"
+            else
+              echo "::warning::https://${DOMINIO_PROPIO} todavía no responde (salud ${salud:-nada}): Juan sigue con la dirección workers.dev de la tienda. Despliega primero Odoo a producción con el dominio (docs/DOMINIO.md) y vuelve a lanzar «Desplegar Juan»."
+            fi
+          fi
           # --keep-vars: no pisar las variables que la dueña cambió en el panel. Los secretos del panel nunca se tocan.
-          npx wrangler deploy --env="$destino" --keep-vars --var "VERSION:$SHA" 2>&1 | tee "$RUNNER_TEMP/despliegue.log"
+          npx wrangler deploy "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/despliegue.log"
           url="$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/despliegue.log" | head -1 || true)"
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Estado después de desplegar (GET /salud)

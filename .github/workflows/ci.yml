@@ -170,6 +170,9 @@ jobs:
       - name: El despliegue no da por sano otra versión ni una base sin actualizar (#97)
         working-directory: .
         run: .github/scripts/probar_esperar_salud.sh
+      - name: El dominio propio solo se conecta con la zona activa y el token con permiso (docs/DOMINIO.md)
+        working-directory: .
+        run: .github/scripts/probar_comprobar_dominio.sh
       - name: La espera de la carga del catálogo tolera reinicios y no insiste con un token malo
         working-directory: .
         run: .github/scripts/probar_cargar_catalogo.sh

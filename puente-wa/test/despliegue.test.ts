@@ -139,7 +139,7 @@ describe("wrangler.jsonc: producción y staging", () => {
       expect(Number(v.LIMITE_POR_MINUTO)).toBeLessThanOrEqual(12);
       expect(Number(v.LIMITE_POR_DIA)).toBeLessThanOrEqual(500);
       expect(Number(v.LIMITE_FRIOS_DIA)).toBeLessThanOrEqual(20); // PENDIENTE: quitar el tope (0) es decisión de la dueña de Tommalo
-      expect(v.MEDIOS_HOSTS_PERMITIDOS).toBe("midapty.example,midapty.workers.dev");
+      expect(v.MEDIOS_HOSTS_PERMITIDOS).toBe("midapty.com,midapty.example,midapty.workers.dev");
       expect(v.PUENTE_ACTIVO).toBe("on"); // el interruptor de emergencia; sin secretos igual no enciende nada
     }
   });

@@ -73,7 +73,7 @@
     "PUENTE_BASE_URL": "https://midapty-puente-wa.midapty.workers.dev",
     // Dominios de los que se pueden descargar imágenes y documentos para enviar (protección SSRF, además de
     // exigir https y direcciones públicas). Subdominios incluidos. Vacío = cualquier dominio público.
-    "MEDIOS_HOSTS_PERMITIDOS": "midapty.example,midapty.workers.dev",
+    "MEDIOS_HOSTS_PERMITIDOS": "midapty.com,midapty.example,midapty.workers.dev",
     // Ritmo de envío conservador (menos riesgo de que WhatsApp bloquee el número).
     "LIMITE_POR_MINUTO": "10",
     "LIMITE_POR_DIA": "400",
@@ -145,7 +145,7 @@
       "vars": {
         "PUENTE_ACTIVO": "on",
         "PUENTE_BASE_URL": "https://midapty-puente-wa-staging.midapty.workers.dev",
-        "MEDIOS_HOSTS_PERMITIDOS": "midapty.example,midapty.workers.dev",
+        "MEDIOS_HOSTS_PERMITIDOS": "midapty.com,midapty.example,midapty.workers.dev",
         "LIMITE_POR_MINUTO": "10",
         "LIMITE_POR_DIA": "400",
         "LIMITE_POR_DESTINATARIO_HORA": "30",

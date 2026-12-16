@@ -114,9 +114,11 @@ class TestCalculos(BaseCase):
             C.limites_del_periodo('ayer', ahora)
 
     def test_la_direccion_que_el_puente_puede_bajar(self):
-        buenas = ('https://midapty.example', 'https://www.midapty.example/x', 'https://midapty.workers.dev',
+        buenas = ('https://midapty.com', 'https://www.midapty.com/shop', 'https://midapty.com:443/a',
+                  'https://midapty.example', 'https://www.midapty.example/x', 'https://midapty.workers.dev',
                   'https://midapty-chatbot.midapty.workers.dev/a', 'https://midapty.example:443/a')
         malas = ('http://midapty.example', 'https://midapty.example.evil.com', 'https://evil.com/midapty.example',
+                 'http://midapty.com', 'https://midapty.com.evil.com', 'https://evilmidapty.com', 'https://midapty.co',
                  'https://evilmidapty.example', 'https://user@midapty.example', 'https://midapty.example:8443/', '',
                  None,
                  'ftp://midapty.example', 'https://127.0.0.1', 'https://midapty.example:abc/')
@@ -650,7 +652,7 @@ class TestConexiones(JuanCase):
     def test_lo_que_odoo_sabe_de_si_mismo_son_solo_si_o_no(self):
         odoo = self.panel.conexiones()['odoo']
         self.assertEqual((odoo['url_del_worker'], odoo['token_del_worker']), (True, True))
-        self.assertEqual(odoo['dominios_del_puente'], ['midapty.example', 'midapty.workers.dev'])
+        self.assertEqual(odoo['dominios_del_puente'], ['midapty.com', 'midapty.example', 'midapty.workers.dev'])
         self.assertIsInstance(odoo['direccion_de_odoo_sirve_al_puente'], bool)
         self.env['ir.config_parameter'].sudo().set_param('web.base.url', 'https://midapty.example')
         self.assertTrue(self.panel.conexiones()['odoo']['direccion_de_odoo_sirve_al_puente'])

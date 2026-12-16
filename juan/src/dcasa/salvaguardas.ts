@@ -932,9 +932,9 @@ const MANDA_A_LEER = [
   /\b(?:lee|leer|leas|leerlas|leerlos|revisa|revisar|revises|consulta|consultar|consultes|visita|visitar|mira|checa|checar|lea|leala|lealas|lealo|lealos|revise|consulte|visite|mire|cheque)\b[^.!?\n]{0,70}\b(?:politicas?|terminos|aviso de privacidad|aviso legal|privacidad)\b/,
   /\b(?:mas|todo)\s+(?:en|sobre)\s+(?:nuestras?\s+)?(?:politicas?|terminos|aviso de privacidad|privacidad)\b/,
   /\b(?:en|segun|ver|vea|ve)\s+(?:nuestras?|las|los|la|el)\s+(?:politicas?|terminos(?: y condiciones)?|aviso de privacidad|politica de privacidad)\b/,
-  // Las páginas legales de este sistema (Tommalo): su dominio (midapty.example) y las direcciones workers.dev de
-  // producción y de staging (midapty hasta que haya cuenta de Cloudflare).
-  /(?:(?:www\.)?midapty\.example|midapty(?:-staging)?\.midapty\.workers\.dev)\/(?:privacidad|terminos|politica)/,
+  // Las páginas legales de este sistema: su dominio (midapty.com; antes el provisional midapty.example) y las
+  // direcciones workers.dev de producción y de staging.
+  /(?:(?:www\.)?midapty\.(?:com|example)|midapty(?:-staging)?\.midapty\.workers\.dev)\/(?:privacidad|terminos|politica)/,
   /\b(?:read|check|see|review|visit|look at)\b[^.!?\n]{0,70}\b(?:policy|policies|terms and conditions|terms of (?:use|service|sale)|our terms|privacy notice)\b/,
 ];
 

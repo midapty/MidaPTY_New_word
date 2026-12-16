@@ -21,7 +21,7 @@ import { textoVisible } from "../canales/plantillas";
 import { esAcuseSuelto, esCierreDeJuan, noQuiereSeguimiento, pideUnaPersona } from "../dcasa/intencion";
 import { FRASES_FIJAS_CON_ICONO, contextoDelChat, marcaDe, marcaDeVendedora, promptEstable, promptParaFugas, promptSeguimiento, presentacionPorDefecto } from "../dcasa/prompt";
 import { promptEstableZona, promptParaFugasZona, promptSeguimientoZona } from "../dcasa/prompt-zona";
-import { extraerDatos, hostsPermitidos } from "../dcasa/estricto";
+import { DOMINIOS_DEL_SITIO, extraerDatos, hostsPermitidos } from "../dcasa/estricto";
 import { leerZona, saludoDeLaHora, yaSePresento, zonaComoJson, zonaGuardada, type ZonaEstado } from "../dcasa/zona";
 import { analizar, CATALOGO_SIN_CONSULTAR, detectarSerHumano, notaDeCorreccion, quitarGraves, TEXTO_FUGA, TEXTO_SIN_DATO, limpiarForma, type ContextoRevision, type Problema } from "../dcasa/salvaguardas";
 import { pinesEscritos, taparPines, textoParaElModelo, type ContextoDePin } from "../dcasa/sensibles";
@@ -2367,7 +2367,7 @@ export class MotorConversacion {
               descuentoMaxPct: zona.descuentoMaxPct,
               existenciasReales: registro.existenciasReales,
               // Reglas estrictas (A4): solo el sitio de la tienda, solo sus teléfonos, nada de la competencia, y lo que una herramienta respalda.
-              dominiosPermitidos: hostsPermitidos(this.deps.urlSitio, ...cfg.dominios_permitidos),
+              dominiosPermitidos: hostsPermitidos(this.deps.urlSitio, ...DOMINIOS_DEL_SITIO, ...cfg.dominios_permitidos),
               // (y el WhatsApp de la tienda que va fijo en sus instrucciones, `tienda_datos`)
               datosPermitidos: new Set([...registro.datosDeContacto, ...extraerDatos(cfg.tienda_datos.telefono).flat()]),
               competidores: cfg.competidores,
@@ -2994,7 +2994,7 @@ export class MotorConversacion {
       textoDelPrompt: zona ? promptParaFugasZona(cfg) : promptParaFugas(cfg),
       marca: marcaDe(cfg.nombre_publico),
       // El seguimiento no pasa la conversación a nadie: no puede decir que una persona lo atiende o le va a escribir.
-      ...(zona ? { zona: { descuentoMaxPct: numero === 2 ? zona.descuentoMaxPct : null, dominiosPermitidos: hostsPermitidos(this.deps.urlSitio, ...cfg.dominios_permitidos), competidores: cfg.competidores } } : { paseHecho: false }),
+      ...(zona ? { zona: { descuentoMaxPct: numero === 2 ? zona.descuentoMaxPct : null, dominiosPermitidos: hostsPermitidos(this.deps.urlSitio, ...DOMINIOS_DEL_SITIO, ...cfg.dominios_permitidos), competidores: cfg.competidores } } : { paseHecho: false }),
       // El seguimiento no consulta el catálogo: no puede decir «sí lo tenemos» ni «no lo tenemos» (2026-12-14).
       catalogo: CATALOGO_SIN_CONSULTAR,
     };

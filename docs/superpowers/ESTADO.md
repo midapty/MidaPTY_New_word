@@ -158,3 +158,14 @@ Orden con el respaldo real: actualizar los módulos (corre la migración MP- de 
 `scripts/depurar_textos_catalogo.py` (variable `CATALOGO_FOTOS`).
 Sin resolver (decide la dueña): costo estándar o promedio; avisar o bloquear; qué política de cambios/garantía publicar; 9 productos
 con enlaces externos (Drive/Canva/YouTube) en el texto; la vista del conteo en celular (390 px) es utilizable pero apretada.
+
+## Paquete «dominio» (rama `paquete/dominio`, sobre `integracion/ola2`)
+Preparado, **sin desplegar**: el paso de producción a `midapty.com` (y `www` → dominio) se enciende con la variable `DOMINIO_PROPIO`
+del environment `production` de GitHub; `edge/wrangler.jsonc` sigue con `"routes": []`, así que este código se puede subir antes de
+que el dominio esté activo en Cloudflare. El despliegue comprueba la zona y el permiso del token antes de tocar nada
+(`.github/scripts/comprobar_dominio.sh`), agrega los dos «Custom Domains» (`preparar_config.mjs`), usa el dominio como canónico y deja
+`workers.dev` encendido (salud, respaldo y catálogo siguen por `URL_SITIO`). Juan, el chat de la tienda y el puente aceptan ya
+`midapty.com` además de `workers.dev`. Pasos manuales, permisos del token, paneles externos y vuelta atrás: `docs/DOMINIO.md`.
+Falta (dueño): zona «Active», permiso *Zone › Workers Routes › Edit* en el token, crear la variable; luego los paneles de Yappy, Meta y
+Google. Sin comprobar en real: si un despliegue con la misma imagen reinicia el contenedor (el despliegue avisa si Odoo sigue con la
+dirección anterior).

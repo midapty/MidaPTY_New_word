@@ -10,7 +10,7 @@ import { sqlDeDurableObject } from "../motor/sql";
 import { obtenerConfig, obtenerHerramientas, odooDe } from "../odoo/fabrica";
 import { MotorTienda, type DepsTienda, type EntradaTienda } from "./motor";
 
-const HOSTS_CONOCIDOS = ["midapty.example", "www.midapty.example", "midapty.midapty.workers.dev", "midapty-staging.midapty.workers.dev"];
+const HOSTS_CONOCIDOS = ["midapty.com", "www.midapty.com", "midapty.example", "www.midapty.example", "midapty.midapty.workers.dev", "midapty-staging.midapty.workers.dev"];
 
 /** Los hosts del propio sitio (sus direcciones absolutas se vuelven relativas en las tarjetas): los conocidos y el de URL_SITIO. */
 export function hostsDelSitio(env: Pick<Env, "URL_SITIO">): string[] {
