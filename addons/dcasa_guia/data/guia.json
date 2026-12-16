@@ -7267,6 +7267,28 @@
    ]
   },
   {
+   "id": "flete-empresa-transporte",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Las dos entregas de la tienda web: a domicilio o retiro en la empresa de transporte",
+   "logras": "Viene apagado: mientras no lo enciendas, la tienda web entrega como siempre. Lo enciendes en Ajustes › Sitio web › «Las dos entregas de la tienda web». Encendido, el cliente escoge entre «Te lo llevamos a tu casa» y «Lo retiras en una sucursal de la empresa de transporte». A domicilio cobra el envío de la tabla de envíos y solo se paga con la casa marcada en el mapa (una dirección escrita no basta), su celular y su correo; si la tabla no da precio para esa casa, esa opción no sale y la página le dice qué hacer. La otra opción cobra el flete que tú escribas por llevar el pedido de la tienda a la empresa de transporte: esa empresa no lo lleva a la casa, el cliente lo retira en su sucursal y le paga su envío al retirar. El flete nunca reemplaza la entrega a domicilio. Con el flete en 0, esa opción no sale. «Retiro en tienda» no cambia.",
+   "destino": null,
+   "nota": "Solo Gerencia decide. El sistema no trae ninguna cifra ni regla: en el mismo lugar escribes el nombre de la empresa de transporte, el flete, las zonas a las que no entregas (separadas por comas; vacío = entregas en todas), la hora de corte del despacho (0 = sin hora de corte) con sus dos frases («antes» y «después»), y las categorías que esa empresa no lleva. También están los textos cortos que lee el cliente; un texto vacío no sale. No pongas ahí lo que cobra la empresa de transporte: el cliente lo lee como tu precio. La casilla «Entiendo que … NO lo lleva a mi casa…» es obligatoria: sin marcarla no se paga. En la orden ves «Entrega» (A domicilio, Retiro en sucursal o Retiro en tienda) y cuándo marcó la casilla. Si Juan o Andrés ya le sumaron el envío, se cobra ese envío.",
+   "palabras": [
+    "flete",
+    "empresa de transporte",
+    "transportista",
+    "envio a provincia",
+    "envio al interior",
+    "cotizar aparte",
+    "zonas sin entrega",
+    "hora de corte",
+    "retiro en sucursal",
+    "a domicilio",
+    "marcar la casa"
+   ]
+  },
+  {
    "id": "juan-plantillas-oficiales",
    "categoria": "tienda",
    "grupo": "Juan (el asistente de los clientes)",

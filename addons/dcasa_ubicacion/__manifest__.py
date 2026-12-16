@@ -21,10 +21,14 @@ Pedido del dueño de la tienda (2026-11-25), con la idea de Nébula y sus fallas
 * **Avisos** (models/avisos.py): al confirmar una venta a domicilio sin la casa en el mapa, el asistente le pide el
   punto por el chat (o queda un pendiente y «📲 Pedir ubicación por WhatsApp»); el día de la entrega, «🚚 Sale hoy:
   avisarle» (venta, entrega, lista y Brian: ``pedir_ubicacion_al_cliente`` y ``avisar_que_sale_hoy``).
+* **Las dos entregas de la tienda web** (models/flete.py; apagado de fábrica, se enciende en Ajustes › Sitio web): el
+  cliente escoge entre la entrega a su casa (la tabla, con la casa marcada en el mapa) y el retiro en una sucursal de
+  la empresa de transporte (el flete, el nombre, las zonas sin entrega y la hora de corte los escribe Gerencia; no hay
+  valores de fábrica), con textos cortos y una casilla obligatoria. El servidor no deja pagar lo que no se puede.
 * Claves (opcionales, en Cloudflare): ``GOOGLE_MAPS_CLAVE_NAVEGADOR`` (el mapa) y ``GOOGLE_MAPS_CLAVE_SERVIDOR`` (la
   calle). Sin ellas: GPS, búsqueda en la tabla y dirección escrita siguen funcionando.
 """,
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.2.0',
     'category': 'Sales/Sales',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
@@ -43,14 +47,18 @@ Pedido del dueño de la tienda (2026-11-25), con la idea de Nébula y sus fallas
         'views/casa_views.xml',
         'data/avisos_data.xml',
         'views/avisos_views.xml',
+        'views/flete_views.xml',
+        'data/flete_data.xml',
     ],
     'assets': {
         'website_dcasa.assets_internas': [
             'dcasa_ubicacion/static/src/scss/ubicacion.scss',
+            'dcasa_ubicacion/static/src/scss/flete.scss',
         ],
         'web.assets_frontend': [
             'dcasa_ubicacion/static/src/lib/mapa_entrega.js',
             'dcasa_ubicacion/static/src/interactions/checkout_ubicacion.js',
+            'dcasa_ubicacion/static/src/interactions/flete_casilla.js',
             'dcasa_ubicacion/static/src/scss/ubicacion_chat.scss',
         ],
     },

@@ -26,8 +26,14 @@ class DeliveryCarrier(models.Model):
         resultado = super().fixed_rate_shipment(order)
         if resultado.get('success') and self.dcasa_por_cotizar:
             envio = order._dcasa_envio_por_ubicacion()
+            calculado = order._dcasa_flete_envio_calculado() if not envio else None
             if envio:
                 resultado = dict(resultado, price=envio['total'])
+            elif calculado and order._dcasa_flete_conservar_envio(self):
+                # El envío que Juan/Andrés/la Zona ya calcularon con la tabla se respeta (models/flete.py).
+                resultado = dict(resultado, price=calculado.price_unit)
+            # Sin precio de la tabla queda «por cotizar». Con las dos entregas encendidas (models/flete.py) esa compra
+            # web no se puede pagar a domicilio: el flete es otra opción que el cliente escoge, nunca un reemplazo.
         return resultado
 
 
@@ -253,10 +259,14 @@ class SaleOrder(models.Model):
             return False
         if orden.carrier_id.dcasa_por_cotizar or orden._dcasa_ubic_no_recalcular() == 'pago':
             return False
+        if orden.carrier_id.dcasa_ferguson:
+            return False        # la empresa de transporte la escogió el cliente: no se cambia sola (models/flete.py)
+        if orden._dcasa_destino_sin_entrega():
+            return False        # zona sin entrega (Ajustes › Sitio web): se queda en «Retiro en tienda»
         domicilio = self.env['delivery.carrier'].sudo().search(
             [('dcasa_por_cotizar', '=', True), ('is_published', '=', True)], order='sequence, id', limit=1)
-        if not domicilio:
-            return False
+        if not domicilio or not domicilio._is_available_for_order(orden):
+            return False        # la entrega a domicilio no sale para esta compra (models/flete.py)
         orden._set_delivery_method(domicilio)
         return True
 
@@ -273,10 +283,17 @@ class SaleOrder(models.Model):
         return resultado
 
     def _set_delivery_method(self, delivery_method, rate=None):
+        if len(self) == 1 and self._dcasa_flete_conservar_envio(delivery_method):
+            # Con las dos entregas encendidas, el envío ya calculado con la tabla (Juan, Andrés, la Zona) no se cambia
+            # por el flete ni por el «por cotizar»: el total no cambia (models/flete.py).
+            return None
         resultado = super()._set_delivery_method(delivery_method, rate=rate)
         if delivery_method and delivery_method.dcasa_por_cotizar:
             for orden in self:
                 orden._dcasa_marcar_envio_por_ubicacion()
+        elif delivery_method and delivery_method.dcasa_ferguson:
+            for orden in self:
+                orden._dcasa_flete_marcar()     # el flete de la tienda a la empresa de transporte (models/flete.py)
         return resultado
 
     def _dcasa_marcar_envio_por_ubicacion(self):

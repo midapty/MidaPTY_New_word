@@ -25,3 +25,4 @@ from . import ir_http
 from . import seo
 from . import seo_ajustes
 from . import analitica_eventos
+from . import coordinar_entrega
