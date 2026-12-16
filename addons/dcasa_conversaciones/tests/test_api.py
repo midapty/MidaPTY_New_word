@@ -382,7 +382,8 @@ class TestEstadoYConfig(ApiCase):
             'texto_privacidad_corto', 'palabras_prohibidas', 'competidores', 'dominios_permitidos',
             'pausa_por_defecto_minutos', 'guardar_foto_perfil',
             'telegram_chats', 'telegram_abierto', 'comentarios',
-            'cobra_itbms'})   # Tommalo (2026-11-24): si el negocio cobra ITBMS (interruptor DCASA_COBRA_ITBMS)
+            'cobra_itbms',   # Tommalo (2026-11-24): si el negocio cobra ITBMS (interruptor DCASA_COBRA_ITBMS)
+            'tienda_datos'})
         # Lo que dice la base (que puede tenerlo encendido); que venga apagado de fábrica lo prueba test_comentarios.
         ajustes = self.env['dcasa.juan.ajustes'].obtener()
         self.assertEqual(cuerpo['comentarios']['activo'], bool(ajustes.comentarios_activo))

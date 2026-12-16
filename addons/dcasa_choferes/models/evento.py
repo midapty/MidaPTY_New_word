@@ -25,9 +25,11 @@ TIPOS = [
     ('cancela', 'Ya no hace falta'),
     ('sin_tomar', 'Nadie la tomó: se avisó a Bodega'),
     ('manda', 'La Zona o Gerencia la mandó al chofer'),
+    ('reprograma', 'Se reprogramó con el cliente'),
+    ('recibe_bodega', 'Bodega recibió lo devuelto'),
 ]
 ORIGENES = [('chofer', 'El chofer'), ('gerencia', 'Gerencia'), ('zona', 'El Seguimiento de ventas'),
-            ('sistema', 'El sistema')]
+            ('sistema', 'El sistema'), ('bodega', 'Bodega')]
 
 
 class DcasaChoferEvento(models.Model):
