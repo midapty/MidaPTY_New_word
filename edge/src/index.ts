@@ -428,7 +428,12 @@ export class OdooContainer extends Container<Env> {
         salida: colaDeSalida(new TextDecoder().decode(salida.stdout)),
       };
     } catch (error) {
-      return { estado: "fallo", duracionMs: Date.now() - inicio, motivo: String(error) };
+      // Hacia fuera (respuesta y log) solo la clase del fallo: su texto podría traer datos.
+      return {
+        estado: "fallo",
+        duracionMs: Date.now() - inicio,
+        motivo: error instanceof Error ? error.name : "Error",
+      };
     } finally {
       this.catalogoEnCurso = false;
     }

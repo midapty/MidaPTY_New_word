@@ -65,6 +65,25 @@ Lo que hay que saber:
 - No hay ninguna ruta por la que alguien de fuera pueda subir un archivo: la ruta del borde no recibe nada, solo dispara
   el script, y exige el token de respaldos.
 
+- **Publica sola, a propósito**: la carga publica en la tienda cada producto que tiene precio de venta y recibe su foto
+  principal (los 183). Así lo quiere la dueña: todo publicado. Sin existencias salen «Agotado» hasta que se cuenten. Para
+  cargar sin publicar habría que poner `DCASA_CATALOGO_PUBLICAR=0` en el entorno del contenedor (hoy no se usa).
+- Si la carga falla tres veces seguidas en el mismo punto, queda en «error» (en el resumen sale solo la clase del fallo;
+  el detalle está en el registro de Odoo), Odoo borra su copia del paquete y se detiene. Volver a lanzar el flujo lo
+  reintenta desde donde quedó.
+
+#### Si el paquete no se borró del almacén
+
+El último paso del flujo borra `catalogo-origen/paquete.tar.gz` y `catalogo-origen/paquete.tar.gz.sha256` del bucket del
+entorno (`midapty-staging` o `midapty-production`) y comprueba que el prefijo quedó vacío. Si no pudo, la ejecución lo
+dice con un aviso amarillo («No pude borrar el paquete…»). Entonces se borra a mano, de una de estas dos formas:
+
+- **Panel de Cloudflare** → *R2* → el bucket del entorno → carpeta `catalogo-origen/` → marcar los dos archivos → *Delete*.
+- Con el cliente de S3 y las llaves R2 del entorno (nunca pegadas en un chat):
+  `aws s3 rm --recursive --endpoint-url https://<cuenta>.r2.cloudflarestorage.com s3://<bucket>/catalogo-origen/`
+
+Ese prefijo solo lo usa esta carga: borrarlo entero no toca respaldos (`pgbackrest/`, volcados) ni adjuntos (`adjuntos/`).
+
 ### Costo: el origen no lo trae
 
 El archivo de origen trae `costo_proveedor`, pero es **el precio al que el proveedor le vende a un revendedor**, no lo

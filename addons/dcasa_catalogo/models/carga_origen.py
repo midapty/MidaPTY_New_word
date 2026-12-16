@@ -40,7 +40,7 @@ PAUSA_TRAS_FALLO_S = 5
 CANDADO = 5310412
 # Listas del resumen de la conversión que se guardan (referencias del origen, sin precios) y cuántas como mucho.
 LISTAS_DEL_RESUMEN = ('sin_precio', 'sin_nombre', 'revisar_precio', 'precio_no_representable', 'clave_repetida')
-MAXIMO_POR_LISTA = 20
+MAXIMO_POR_LISTA = 5
 
 # Catálogo ya convertido, por paquete: convertirlo (limpiar las descripciones) tarda, y la carga da muchas vueltas.
 _CONVERTIDO = {}
@@ -148,7 +148,8 @@ class CargaOrigen(models.AbstractModel):
         """Carga lo pendiente por trozos hasta terminar (o ``vueltas`` trozos). ``confirmar``: commit tras cada trozo.
 
         Un trozo que falla se deshace solo (savepoint), se anota y se reintenta; al tercer fallo seguido el pedido queda
-        en «error» con su motivo y se detiene (otro pedido lo reintenta). Devuelve el estado final."""
+        en «error» (con la clase del fallo; el detalle, en el registro de Odoo), se borra el paquete del disco y se
+        detiene (otro pedido lo vuelve a bajar y lo reintenta). Devuelve el estado final."""
         while (pendiente := self._pendiente()) and (vueltas is None or vueltas > 0):
             carpeta, paquete, pedido = pendiente
             estado = self._estado()
@@ -160,19 +161,33 @@ class CargaOrigen(models.AbstractModel):
                     self._una_vuelta(carpeta, catalogo, estado)
                 fallo = False
             except Exception as error:   # noqa: BLE001 (se anota y se reintenta; al tercer fallo seguido, se detiene)
+                if isinstance(error, OSError) and _leer(carpeta, 'PAQUETE') != paquete:
+                    # El descargador cambió (o quitó) el paquete mientras se cargaba: no es un fallo de la carga.
+                    # El trozo ya se deshizo; se vuelve a mirar qué hay en el disco.
+                    _CONVERTIDO.clear()
+                    continue
+                # El detalle (con el texto del fallo) queda en el registro de Odoo; hacia fuera solo sale su clase.
                 _logger.exception('Catálogo de origen: la carga falló en el producto %s.', estado.get('siguiente'))
-                estado = dict(self._estado(), paquete=paquete, pedido=pedido)
-                estado['intentos'] = estado.get('intentos', 0) + 1
+                # Solo se parte del estado guardado si es de ESTE paquete: el avance de otro paquete no vale aquí
+                # (un paquete nuevo heredaba el «siguiente» del anterior y quedaba «completo» sin cargar nada).
+                previo = self._estado()
+                if previo.get('paquete') != paquete:
+                    previo = {}
+                intentos = previo.get('intentos', 0) if previo.get('pedido') == pedido else 0
+                estado = dict(previo, paquete=paquete, pedido=pedido, intentos=intentos + 1)
                 estado['estado'] = 'error' if estado['intentos'] >= INTENTOS_MAXIMOS else 'en_curso'
-                estado['detalle'] = f'{type(error).__name__}: {error}'[:300]
+                estado['detalle'] = type(error).__name__
                 self._guardar(estado)
                 fallo = True
             if confirmar:
                 self.env.cr.commit()
-            if estado.get('estado') == 'completo':
+            if estado.get('estado') in ('completo', 'error'):
+                # Ya confirmado: fuera el paquete del disco (trae precios para revendedores), también si el pedido
+                # quedó en error definitivo; el reintento lo vuelve a bajar.
                 _CONVERTIDO.clear()
-                shutil.rmtree(carpeta, ignore_errors=True)   # ya confirmado: fuera el paquete del disco
-                _logger.info('Catálogo de origen: carga completa (%s productos del catálogo).', estado.get('total'))
+                shutil.rmtree(carpeta, ignore_errors=True)
+                _logger.info('Catálogo de origen: la carga terminó: %s (%s de %s productos del catálogo).',
+                             estado['estado'], estado.get('siguiente', 0), estado.get('total', '?'))
             elif fallo and confirmar:
                 time.sleep(PAUSA_TRAS_FALLO_S)
             if vueltas is not None:
@@ -187,6 +202,9 @@ class CargaOrigen(models.AbstractModel):
         resumen = dict(estado['resumen'], fotos_pendientes=[])
         hechos = cargar_parte(self.env, catalogo, carpeta, resumen, estado['siguiente'], PRODUCTOS_POR_VUELTA,
                               publicar=publicar)
+        if _leer(carpeta, 'PAQUETE') != estado['paquete']:
+            # Cambiaron el paquete a media vuelta: las fotos que no se encontraron no son «pendientes». Se deshace.
+            raise FileNotFoundError('el paquete del catálogo cambió durante la carga')
         resumen['fotos_pendientes'] = estado['resumen']['fotos_pendientes'] + len(resumen['fotos_pendientes'])
         estado.update(siguiente=estado['siguiente'] + hechos, resumen=resumen, intentos=0)
         estado.pop('detalle', None)

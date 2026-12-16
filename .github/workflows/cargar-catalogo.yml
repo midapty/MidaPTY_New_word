@@ -190,6 +190,21 @@ jobs:
         run: |
           # Trae precios para revendedores: no se queda guardado. Si la carga quedó a medias, volver a lanzar
           # este flujo lo sube otra vez y la carga sigue donde quedó.
+          # Un borrado que falla NO pasa en silencio: queda un aviso con lo que hay que borrar a mano.
+          quedan=()
           for objeto in paquete.tar.gz.sha256 paquete.tar.gz; do
-            aws s3 rm --only-show-errors --endpoint-url "$R2_ENDPOINT" "s3://${R2_BUCKET}/catalogo-origen/${objeto}" || true
+            if ! aws s3 rm --only-show-errors --endpoint-url "$R2_ENDPOINT" \
+                "s3://${R2_BUCKET}/catalogo-origen/${objeto}" >/dev/null 2>&1; then
+              quedan+=("catalogo-origen/${objeto}")
+            fi
           done
+          # Comprobación: el prefijo tiene que quedar vacío («None» = sin objetos; si no se puede listar, se avisa).
+          resto="$(aws s3api list-objects-v2 --endpoint-url "$R2_ENDPOINT" --bucket "$R2_BUCKET" \
+            --prefix catalogo-origen/ --query 'Contents[].Key' --output text 2>/dev/null || echo "?")"
+          if ((${#quedan[@]})) || [ "$resto" != "None" ]; then
+            aviso="No pude borrar el paquete del catálogo del almacén «${R2_BUCKET}» (prefijo catalogo-origen/). Trae precios para revendedores: hay que borrarlo a mano (docs/CATALOGO.md › «Si el paquete no se borró»)."
+            echo "::warning::${aviso}"
+            echo "⚠ ${aviso}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Paquete borrado del almacén."
+          fi

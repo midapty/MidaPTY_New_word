@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 RAIZ = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location('cargar_catalogo_nube', RAIZ / 'scripts/cargar_catalogo_nube.py')
@@ -122,7 +123,7 @@ class TestPrepararCarpeta(_Carpetas):
         self.assertIn('no se baja otra vez', self._preparar())
 
     def test_un_paquete_que_no_coincide_con_su_huella_no_se_usa(self):
-        with self.assertRaisesRegex(RuntimeError, 'no coincide con su huella'):
+        with self.assertRaisesRegex(nube.Aviso, 'no coincide con su huella'):
             self._preparar('0' * 64)
         self.assertFalse(self.destino.exists())
 
@@ -149,6 +150,50 @@ class TestSalida(unittest.TestCase):
         self.assertEqual(datos['avance'], '12/183')
         self.assertEqual(datos['resumen']['creados'], 12)
         self.assertNotIn('paquete', datos)
+
+    def test_la_ultima_linea_cabe_entera_en_lo_que_guarda_el_borde(self):
+        """El borde guarda los últimos 2000 caracteres: con listas largas la línea perdía su principio («CATALOGO»)."""
+        largas = {clave: [f'REFERENCIA-LARGA-{n:04d}-{"x" * 40}' for n in range(200)]
+                  for clave in ('sin_precio', 'sin_nombre', 'revisar_precio', 'precio_no_representable',
+                                'clave_repetida')}
+        estado = {'estado': 'error', 'siguiente': 183, 'total': 183, 'detalle': 'ValueError' + 'y' * 500,
+                  'existencias_de_prueba': 711,
+                  'resumen': {'creados': 183, 'fotos_puestas': 183, 'fotos_galeria': 836, 'publicados': 183,
+                              'fotos_pendientes': 0, 'textos_limpiados': 120, 'productos_en_el_origen': 183,
+                              'fotos_sin_archivo': 3, 'texto_suelto': 'no viaja', **largas}}
+        linea = nube.linea_final(estado, 'm' * 5000)
+        self.assertLess(len(linea), 1200)
+        datos = json.loads(linea.split(' ', 2)[2])
+        self.assertEqual(datos['resumen']['revisar_precio'], 200, 'de las listas sale solo cuántas son')
+        self.assertNotIn('REFERENCIA-LARGA', linea)
+        self.assertNotIn('texto_suelto', datos['resumen'])
+
+    def test_un_fallo_inesperado_solo_dice_su_clase(self):
+        """El texto de una excepción puede traer datos (una dirección, una ruta): hacia fuera no sale."""
+        salida = io.StringIO()
+        with redirect_stdout(salida), tempfile.NamedTemporaryFile('w', suffix='.conf') as conf, \
+                mock.patch.object(nube, 'fuente_del_paquete', side_effect=ValueError('DATO-QUE-NO-SALE')):
+            conf.write('[options]\ndb_name = tienda\n')
+            conf.flush()
+            codigo = nube.main([], {'ODOO_RC': conf.name})
+        self.assertEqual(codigo, nube.SALIDA_ERROR)
+        self.assertIn('fallo inesperado (ValueError)', salida.getvalue())
+        self.assertNotIn('DATO-QUE-NO-SALE', salida.getvalue())
+
+    def test_sin_paquete_no_hace_falta_el_conector_de_la_base(self):
+        """El CI corre estas pruebas sin psycopg2: solo se importa justo antes de conectarse."""
+        fuente = (RAIZ / 'scripts/cargar_catalogo_nube.py').read_text(encoding='utf-8')
+        cuerpo = fuente[fuente.index('def cargar_en_contenedor'):]
+        self.assertLess(cuerpo.index('return SALIDA_ERROR'), cuerpo.index('import psycopg2'))
+        self.assertNotIn('import psycopg2', fuente[:fuente.index('def cargar_en_contenedor')])
+
+    def test_el_pedido_se_escribe_de_una_vez(self):
+        with tempfile.TemporaryDirectory() as carpeta:
+            ruta = Path(carpeta) / 'PEDIDO'
+            ruta.write_text('viejo\n', encoding='utf-8')
+            nube.escribir_entero(ruta, 'nuevo\n')
+            self.assertEqual(ruta.read_text(encoding='utf-8'), 'nuevo\n')
+            self.assertEqual([p.name for p in Path(carpeta).iterdir()], ['PEDIDO'], 'no queda el temporal')
 
     def test_sin_paquete_en_el_almacen_dice_que_falta_y_no_toca_la_base(self):
         with tempfile.TemporaryDirectory() as vacia, tempfile.NamedTemporaryFile('w', suffix='.conf') as conf:

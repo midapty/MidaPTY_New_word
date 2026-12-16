@@ -102,14 +102,18 @@ class TestCargaDesdeLaCarpeta(_Base):
         super().setUp()
         self.carpeta = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.carpeta, True)
-        shutil.copyfile(EJEMPLO, os.path.join(self.carpeta, carga_origen.NOMBRE_JSON))
-        _carpeta_con_fotos(self.carpeta)
+        self._paquete_en_el_disco()
         entorno = patch.dict(os.environ, {'DCASA_CATALOGO_ORIGEN_DIR': self.carpeta})
         entorno.start()
         self.addCleanup(entorno.stop)
         self.addCleanup(carga_origen._CONVERTIDO.clear)
         carga_origen._CONVERTIDO.clear()
         self.Carga = self.env['dcasa.catalogo.carga.origen']
+
+    def _paquete_en_el_disco(self):
+        os.makedirs(self.carpeta, exist_ok=True)
+        shutil.copyfile(EJEMPLO, os.path.join(self.carpeta, carga_origen.NOMBRE_JSON))
+        _carpeta_con_fotos(self.carpeta)
 
     def _marcar(self, paquete='a' * 64, pedido='pedido-1'):
         for nombre, valor in (('PAQUETE', paquete), ('PEDIDO', pedido)):
@@ -158,8 +162,7 @@ class TestCargaDesdeLaCarpeta(_Base):
     def test_un_pedido_terminado_no_se_repite_solo(self):
         self._marcar()
         self._cargar()
-        os.makedirs(self.carpeta)
-        shutil.copyfile(EJEMPLO, os.path.join(self.carpeta, carga_origen.NOMBRE_JSON))
+        self._paquete_en_el_disco()
         self._marcar()
         self.assertFalse(self.Carga._pendiente(), 'el mismo pedido ya terminó: no se vuelve a cargar')
         self._marcar(pedido='pedido-2')
@@ -173,12 +176,71 @@ class TestCargaDesdeLaCarpeta(_Base):
             self.assertEqual(self._cargar(vueltas=1)['estado'], 'en_curso', 'un fallo suelto se reintenta')
             estado = self._cargar()
         self.assertEqual((estado['estado'], estado['intentos']), ('error', carga_origen.INTENTOS_MAXIMOS))
-        self.assertIn('archivo dañado', estado['detalle'])
-        self.assertTrue(os.path.isdir(self.carpeta), 'con error el paquete se queda para el reintento')
+        self.assertEqual(estado['detalle'], 'ValueError', 'hacia fuera solo la clase del fallo, nunca su texto')
+        self.assertNotIn('archivo dañado', json.dumps(estado, ensure_ascii=False))
+        self.assertFalse(os.path.exists(self.carpeta), 'con error definitivo el paquete tampoco se queda en el disco')
         self.assertFalse(self._producto('midapty-9001'))
-        # Otro pedido lo reintenta desde cero intentos.
+        # Otro pedido (el descargador vuelve a bajar el paquete) lo reintenta desde cero intentos.
+        self._paquete_en_el_disco()
         self._marcar(pedido='pedido-2')
         self.assertEqual(self._cargar()['estado'], 'completo')
+
+    def test_un_paquete_nuevo_que_falla_no_hereda_el_avance_del_anterior(self):
+        """Antes: «completo» de otro paquete + primer trozo que falla = el nuevo quedaba «completo» sin cargar nada."""
+        self._marcar(paquete='a' * 64)
+        completo = self._cargar()
+        self.assertEqual((completo['estado'], completo['siguiente']), ('completo', completo['total']))
+        self._paquete_en_el_disco()
+        self._marcar(paquete='b' * 64, pedido='pedido-2')
+        real = carga_origen.cargar_parte
+        with patch.object(carga_origen, 'cargar_parte', side_effect=ValueError('se cortó')), \
+                self.assertLogs(carga_origen._logger):
+            tras_fallo = self._cargar(vueltas=1)
+        self.assertEqual((tras_fallo['paquete'], tras_fallo['estado'], tras_fallo['intentos']),
+                         ('b' * 64, 'en_curso', 1))
+        self.assertEqual(tras_fallo.get('siguiente', 0), 0, 'el avance del paquete anterior no vale para este')
+        llamadas = []
+
+        def espia(env, catalogo, carpeta, resumen, desde, cuantos, **opciones):
+            llamadas.append(desde)
+            return real(env, catalogo, carpeta, resumen, desde, cuantos, **opciones)
+
+        with patch.object(carga_origen, 'cargar_parte', side_effect=espia):
+            estado = self._cargar()
+        self.assertEqual(llamadas[0], 0, 'el paquete nuevo se recorre desde el principio')
+        self.assertEqual((estado['estado'], estado['siguiente']), ('completo', estado['total']))
+        self.assertEqual(estado['intentos'], 0)
+
+    def test_los_intentos_de_otro_pedido_no_cuentan(self):
+        self._marcar()
+        with patch.object(carga_origen, 'cargar_parte', side_effect=ValueError('x')), \
+                self.assertLogs(carga_origen._logger):
+            self.assertEqual(self._cargar(vueltas=2)['intentos'], 2)
+            self._marcar(pedido='pedido-2')
+            estado = self._cargar(vueltas=1)
+        self.assertEqual((estado['pedido'], estado['estado'], estado['intentos']), ('pedido-2', 'en_curso', 1))
+
+    def test_si_cambian_el_paquete_a_media_carga_no_cuenta_como_fallo_ni_deja_nada(self):
+        self._marcar(paquete='a' * 64)
+        real = carga_origen.cargar_parte
+
+        def cambia_el_paquete(*args, **kwargs):
+            hechos = real(*args, **kwargs)
+            self._marcar(paquete='b' * 64, pedido='pedido-2')   # el descargador trajo otro paquete
+            return hechos
+
+        with patch.object(carga_origen, 'PRODUCTOS_POR_VUELTA', 2), \
+                patch.object(carga_origen, 'cargar_parte', side_effect=cambia_el_paquete) as parte:
+            a_medias = self._cargar(vueltas=1)
+            # El trozo hecho con el paquete «a» se deshizo y la misma llamada siguió con el «b», desde el principio.
+            self.assertEqual((a_medias['paquete'], a_medias['pedido']), ('b' * 64, 'pedido-2'))
+            self.assertEqual((a_medias['siguiente'], a_medias['resumen']['creados']), (2, 2), 'nada contado dos veces')
+            self.assertEqual(a_medias['intentos'], 0, 'no se anotó ningún fallo')
+            self.assertNotIn('detalle', a_medias)
+            parte.side_effect = real
+            estado = self._cargar()
+        self.assertEqual((estado['paquete'], estado['estado']), ('b' * 64, 'completo'))
+        self.assertEqual(estado['resumen']['creados'], estado['total'])
 
     def test_un_trozo_que_falla_no_deja_nada_a_medias(self):
         self._marcar()

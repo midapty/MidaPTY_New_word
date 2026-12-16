@@ -51,6 +51,10 @@ CAMPOS_VARIANTE = ('variante_id', 'sku_variante', 'sku', 'nombre', 'precio_suger
 CAMPOS_IMAGEN = ('archivo', 'rol', 'orden', 'estado')
 
 
+class Aviso(RuntimeError):
+    """Un fallo con un texto escrito aquí (sin datos ni secretos): es lo único que sale hacia fuera con su motivo."""
+
+
 def decir(texto):
     print(texto, flush=True)
 
@@ -148,7 +152,7 @@ class PaqueteR2:
         faltan = [n for n in ('R2_ENDPOINT', 'R2_BUCKET', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY')
                   if not entorno.get(n)]
         if faltan:
-            raise RuntimeError(f'faltan variables del almacén: {", ".join(faltan)}')
+            raise Aviso(f'faltan variables del almacén: {", ".join(faltan)}')
         import boto3  # noqa: PLC0415 (solo dentro del contenedor)
         from botocore.config import Config  # noqa: PLC0415
         self.cubo = entorno['R2_BUCKET']
@@ -182,13 +186,13 @@ def leer_configuracion(ruta):
     """``(parámetros de conexión, data_dir)`` del archivo de configuración de Odoo."""
     lector = configparser.ConfigParser(interpolation=None)
     if not lector.read(ruta, encoding='utf-8'):
-        raise RuntimeError(f'no puedo leer la configuración de Odoo ({ruta})')
+        raise Aviso(f'no puedo leer la configuración de Odoo ({ruta})')
     opciones = lector['options']
     conexion = {'dbname': opciones.get('db_name'), 'host': opciones.get('db_host') or None,
                 'port': opciones.get('db_port') or None, 'user': opciones.get('db_user') or None,
                 'password': opciones.get('db_password') or None, 'connect_timeout': 10}
     if not conexion['dbname'] or conexion['dbname'] == 'False':
-        raise RuntimeError('la configuración de Odoo no dice el nombre de la base')
+        raise Aviso('la configuración de Odoo no dice el nombre de la base')
     return ({k: v for k, v in conexion.items() if v not in (None, 'False')},
             opciones.get('data_dir') or '/var/lib/odoo/data')
 
@@ -227,7 +231,7 @@ def preparar_carpeta(fuente, huella, carpeta):
     carpeta.parent.mkdir(parents=True, exist_ok=True)
     libre = shutil.disk_usage(carpeta.parent).free
     if libre < ESPACIO_MINIMO:
-        raise RuntimeError(f'poco espacio en el disco ({libre // (1024 * 1024)} MB libres): no se baja el paquete')
+        raise Aviso(f'poco espacio en el disco ({libre // (1024 * 1024)} MB libres): no se baja el paquete')
     temporal = carpeta.with_name(carpeta.name + '.bajando')
     shutil.rmtree(temporal, ignore_errors=True)
     temporal.mkdir(mode=0o700)
@@ -236,13 +240,13 @@ def preparar_carpeta(fuente, huella, carpeta):
         inicio = time.monotonic()
         fuente.bajar(archivo)
         if huella_de(archivo) != huella:
-            raise RuntimeError('el paquete bajado no coincide con su huella: no se usa')
+            raise Aviso('el paquete bajado no coincide con su huella: no se usa')
         with tarfile.open(archivo, 'r:gz') as paquete:
             paquete.extractall(temporal, filter='data')   # sin rutas fuera de la carpeta, enlaces ni permisos raros
         tamano = archivo.stat().st_size
         archivo.unlink()
         if not (temporal / NOMBRE_JSON).is_file():
-            raise RuntimeError(f'el paquete no trae {NOMBRE_JSON}')
+            raise Aviso(f'el paquete no trae {NOMBRE_JSON}')
         temporal.rename(carpeta)
         marca.write_text(huella + '\n', encoding='utf-8')   # lo último: sin esta marca Odoo no toca la carpeta
         decir(f'· paquete bajado y comprobado: {tamano // (1024 * 1024)} MB en {time.monotonic() - inicio:.0f} s')
@@ -250,15 +254,27 @@ def preparar_carpeta(fuente, huella, carpeta):
         shutil.rmtree(temporal, ignore_errors=True)
 
 
+def escribir_entero(ruta, texto):
+    """Escribe ``ruta`` de una vez (temporal + cambio de nombre): Odoo nunca lee el archivo a medio escribir."""
+    temporal = ruta.with_name(ruta.name + '.nuevo')
+    temporal.write_text(texto, encoding='utf-8')
+    os.replace(temporal, ruta)
+
+
 def linea_final(estado, motivo=''):
-    resumen = estado.get('resumen') or {}
+    """La última línea de la salida: el estado y SOLO conteos (las listas de referencias se quedan en Odoo, en el
+    parámetro ``dcasa_catalogo.carga_origen``). Corta: el borde solo guarda los últimos 2000 caracteres de la salida."""
+    resumen = {clave: (len(valor) if isinstance(valor, (list, dict)) else valor)
+               for clave, valor in (estado.get('resumen') or {}).items()
+               if isinstance(valor, (int, float, list, dict)) and not isinstance(valor, bool)}
     datos = {'estado': estado.get('estado') or 'sin_empezar', 'avance': f"{estado.get('siguiente', 0)}/"
              f"{estado.get('total', 0)}", 'resumen': resumen}
-    for clave in ('existencias_de_prueba', 'detalle'):
-        if estado.get(clave) not in (None, ''):
-            datos[clave] = estado[clave]
+    if isinstance(estado.get('existencias_de_prueba'), int):
+        datos['existencias_de_prueba'] = estado['existencias_de_prueba']
+    if estado.get('detalle'):
+        datos['detalle'] = str(estado['detalle'])[:80]
     if motivo:
-        datos['motivo'] = motivo
+        datos['motivo'] = motivo[:200]
     return f"CATALOGO {datos['estado']} {json.dumps(datos, ensure_ascii=False)}"
 
 
@@ -289,7 +305,6 @@ def esperar_carga(conexion, pedido, espera_s, pausa_s=5, quieto_s=120):
 
 
 def cargar_en_contenedor(entorno):
-    import psycopg2  # noqa: PLC0415 (solo dentro del contenedor)
     parametros, data_dir = leer_configuracion(entorno.get('ODOO_RC') or '/var/lib/odoo/odoo.conf')
     carpeta = entorno.get('DCASA_CATALOGO_ORIGEN_DIR') or os.path.join(data_dir, 'catalogo_origen')
     fuente = fuente_del_paquete(entorno)
@@ -297,6 +312,7 @@ def cargar_en_contenedor(entorno):
     if len(huella) != 64 or any(c not in '0123456789abcdef' for c in huella):
         decir(linea_final({'estado': 'error'}, 'no hay ningún paquete del catálogo en el almacén (súbelo primero)'))
         return SALIDA_ERROR
+    import psycopg2  # noqa: PLC0415 (solo dentro del contenedor, y solo cuando ya hay paquete que cargar)
     conexion = psycopg2.connect(**parametros)
     try:
         with conexion.cursor() as cursor:
@@ -308,7 +324,7 @@ def cargar_en_contenedor(entorno):
             return SALIDA_COMPLETO
         preparar_carpeta(fuente, huella, carpeta)
         pedido = uuid.uuid4().hex
-        Path(carpeta, 'PEDIDO').write_text(pedido + '\n', encoding='utf-8')
+        escribir_entero(Path(carpeta, 'PEDIDO'), pedido + '\n')
         with conexion.cursor() as cursor:
             despierta = despertar_carga(cursor)
         conexion.commit()
@@ -338,8 +354,11 @@ def main(argumentos, entorno):
         return 2
     try:
         return cargar_en_contenedor(entorno)
-    except Exception as error:   # noqa: BLE001 (la última línea siempre dice qué pasó, sin secretos)
-        decir(linea_final({'estado': 'error'}, f'{type(error).__name__}: {error}'[:300]))
+    except Aviso as aviso:
+        decir(linea_final({'estado': 'error'}, str(aviso)))
+        return SALIDA_ERROR
+    except Exception as error:   # noqa: BLE001 (hacia fuera solo sale la clase del fallo: su texto podría traer datos)
+        decir(linea_final({'estado': 'error'}, f'fallo inesperado ({type(error).__name__})'))
         return SALIDA_ERROR
 
 
