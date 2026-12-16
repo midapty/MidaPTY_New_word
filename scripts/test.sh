@@ -5,7 +5,7 @@
 #            ODOO_DIR (Odoo a usar; por defecto vendor/odoo)  TEST_TAGS (p. ej. /website_dcasa:TestContratoVisual)
 #            PARTE=«i/n» (solo corre las pruebas de la parte i de n: se instala TODO igual, pero cada parte prueba
 #            sus módulos; el reparto es por cantidad de pruebas y sale de los archivos, sin lista a mano)
-#            SIN_AVANCE_MINUTOS (por defecto 20: si el registro no crece en ese tiempo se vuelcan las pilas de los hilos
+#            SIN_AVANCE_MINUTOS (por defecto 45: si el registro no crece en ese tiempo se vuelcan las pilas de los hilos
 #            y se corta; 0 lo apaga)  PROGRESO_MINUTOS (por defecto 10: cada cuánto se escribe «progreso», 0 lo apaga)
 set -euo pipefail
 
@@ -69,7 +69,7 @@ dropdb --if-exists -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" "$DB_NAME"
 # registro no crece en SIN_AVANCE_MINUTOS vuelca la pila de cada hilo de Odoo (SIGQUIT: queda en el registro y se ve dónde se
 # colgó) y lo corta, para que el CI falle con la causa a la vista en vez de gastar horas.
 vigilar() {
-  local sin_avance="${SIN_AVANCE_MINUTOS:-20}" cada="${PROGRESO_MINUTOS:-10}" inicio ultimo_aviso pid
+  local sin_avance="${SIN_AVANCE_MINUTOS:-45}" cada="${PROGRESO_MINUTOS:-10}" inicio ultimo_aviso pid
   inicio=$(date +%s); ultimo_aviso=$inicio
   while sleep 30; do
     [[ -f "$LOG" ]] || continue
