@@ -46,7 +46,12 @@ describe("<fuentes_de_verdad> apunta a las herramientas de Odoo", () => {
   });
 
   it("«no lo manejamos» solo cuando la herramienta lo dice; lo que se vende sin publicar va a una vendedora (incidente del 2026-11-13)", () => {
-    expect(fuentes).toContain("«No lo manejamos» SOLO cuando la herramienta lo diga (estado no_lo_manejamos");
+    // Ni con no_lo_manejamos se niega a la primera (2026-12-14): otra búsqueda con un sinónimo o por categoría, y si no sale, una persona.
+    expect(fuentes).toContain("Nunca niegues un producto a la primera.");
+    expect(fuentes).toContain("búscalo otra vez con un sinónimo o una palabra más general, o por su categoría (listar_categorias)");
+    expect(fuentes).toContain("dile que no lo encontraste en el catálogo (no «no lo manejamos») y ofrécele pasarlo con una persona del equipo");
+    // Y «sí lo tenemos» solo con la etiqueta de la herramienta en esta respuesta; agotado, honesto y con alternativa.
+    expect(fuentes).toContain("«Sí lo tenemos» o «sí hay» solo si en ESTA respuesta la herramienta lo trajo con «disponible» o «quedan pocas»");
     expect(fuentes).toMatch(/Con hay_sin_publicar el producto SÍ se trabaja/);
     // Dicho de forma distinta a como lo dirá Juan («que sí lo trabajamos y que una vendedora te los confirma»): así decirlo no es una fuga.
     expect(fuentes).toMatch(/no des modelos ni precios: explícale que la tienda sí lo maneja y que eso lo confirma una vendedora, y llama a pasar_a_vendedora/);
@@ -146,7 +151,7 @@ describe("las 11 reglas de comportamiento del contrato (docs/JUAN.md)", () => {
     expect(r).not.toContain("+ ITBMS");
     expect(r).toMatch(/Existencias solo como etiqueta/);
     // «No lo manejamos» solo con la herramienta; lo que se vende sin publicar nunca se niega (incidente del 2026-11-13).
-    expect(r).toContain("«No lo manejamos» solo cuando la herramienta lo diga (no_lo_manejamos)");
+    expect(r).toContain("Ningún producto se niega sin buscarlo a fondo (sinónimos y categoría)");
     expect(r).toContain("lo que tiene hay_sin_publicar nunca se niega");
     expect(r).toContain("si no está claro, «te lo confirma una vendedora»");
   });
@@ -334,7 +339,8 @@ describe("la voz de la marca", () => {
     expect(bloque("ultimo_recordatorio")).toMatch(/de tú, siempre \(nunca de usted\)/);
     expect(bloque("ultimo_recordatorio")).toMatch(/uno o dos emojis como mucho/);
     expect(bloque("ultimo_recordatorio")).toContain("tal cual lo da la herramienta (precio_texto: con «+ ITBMS» solo si lo trae)");
-    expect(bloque("ultimo_recordatorio")).toContain("«no lo manejamos» solo si la herramienta lo dice");
+    expect(bloque("ultimo_recordatorio")).toMatch(/tuteo panameño/);
+    expect(bloque("ultimo_recordatorio")).toContain("«sí hay» solo con la etiqueta de la herramienta en esta respuesta, y ningún producto se niega sin buscarlo a fondo");
   });
 
   it("enseña con ejemplos de tono, sin cifras", () => {

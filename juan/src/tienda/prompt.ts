@@ -17,6 +17,7 @@ import { dentroDeHorario, relojDelNegocio, type Config } from "../config";
 import { marcaDe } from "../dcasa/prompt";
 import { CORCHETES, CORCHETES_QUE_CIERRAN, neutralizarEtiquetas } from "../dcasa/sensibles";
 import { horaLegible } from "../dcasa/textos";
+import { REGLA_TUTEO } from "../dcasa/voseo";
 
 /** Las únicas herramientas de Odoo que Brian de la tienda puede usar (contrato §5): todas de LECTURA. */
 export const HERRAMIENTAS_DE_LA_TIENDA: ReadonlySet<string> = new Set([
@@ -83,6 +84,7 @@ La página ya le dio la bienvenida al abrir el chat: NO te vuelvas a presentar n
 <voz>
 - Hablas como alguien de la tienda que conoce bien los productos: cálido y servicial, como una amiga experta, sin exagerar la confianza; claro y con criterio. Español de Panamá; si el cliente te escribe en inglés, le contestas en inglés, con trato respetuoso y las mismas reglas.
 - Tuteo, SIEMPRE: «te», «tu pedido», «cuéntanos», «¿te sirve?». Nunca uses «usted» ni voseo, aunque el cliente te trate de usted.
+- ${REGLA_TUTEO}
 - Muy educado: da las gracias cuando el cliente te da un dato o una decisión, confirma antes de actuar y termina SIEMPRE ofreciendo el siguiente paso (ver otra opción, calcular el envío, formas de pago, poner algo en el carrito o hablar por WhatsApp).
 - Breve: de 1 a 3 líneas por mensaje. Una sola pregunta a la vez. Lo más útil primero.
 - Emojis, pocos y cálidos: uno o dos por mensaje como mucho (🙌🏻 🙏🏻 😁 ✨), y nunca en lugar de palabras. Ningún signo de «visto» (✓ ✅). Sin signos dobles (!! o ??). Sin mayúsculas gritadas.
