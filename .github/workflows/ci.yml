@@ -327,9 +327,12 @@ jobs:
         run: |
           portada="$(curl -fsS http://localhost:8069/)"
           grep -q "MidaPTY" <<<"$portada"
-          if grep -qiE "D'CASA|D&#39;CASA|dcasapty|Baby ?Caleb|babycaleb|6026|6757" <<<"$portada"; then
+          # Los teléfonos se buscan como teléfono entero (8 cifras, con o sin separador): cuatro cifras sueltas también
+          # salen por azar dentro de un token o de la firma de un archivo y hacían fallar el trabajo sin motivo.
+          ajeno="D'CASA|D&#39;CASA|dcasapty|Baby ?Caleb|babycaleb|(^|[^0-9A-Za-z])(507[ -]?)?(6026|6757)[ -]?[0-9]{4}([^0-9A-Za-z]|$)"
+          if grep -qiE "$ajeno" <<<"$portada"; then
             echo "::error::La portada todavía dice algo de otro negocio:"
-            grep -oiE ".{0,60}(D'CASA|D&#39;CASA|dcasapty|Baby ?Caleb|babycaleb|6026|6757).{0,60}" <<<"$portada" | head -5
+            grep -oiE ".{0,60}($ajeno).{0,60}" <<<"$portada" | head -5
             exit 1
           fi
           curl -fsS -o /dev/null http://localhost:8069/shop
