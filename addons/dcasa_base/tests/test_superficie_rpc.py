@@ -1988,9 +1988,24 @@ LISTA_BLANCA = {
     ('dcasa_ubicacion', 'stock.picking', 'action_dcasa_avisar_sale_hoy'):
         'Botón «🚚 Sale hoy: avisarle» de la entrega: exige poder leer la entrega (check_access) y llama al de su '
         'venta como el mismo usuario (que exige el grupo de ventas y poder escribir en la venta).',
+    ('dcasa_ubicacion', 'payment.transaction', 'create'):
+        OVERRIDE + ' Solo NIEGA (ValidationError) abrir un pago nuevo de una compra web cuya entrega no se puede '
+                   'pagar, y solo con «Las dos entregas de la tienda web» encendido (apagado de fábrica): a domicilio '
+                   'sin la casa confirmada en el mapa o sin precio de la tabla; la empresa de transporte sin el '
+                   'flete o sin la casilla; una zona sin entrega; sin celular o correo. No escribe nada propio.',
+    ('dcasa_ubicacion', 'res.config.settings', 'set_values'):
+        OVERRIDE + ' Después de guardar los Ajustes (solo administradores, como siempre en Odoo), si «Las dos entregas '
+                   'de la tienda web» queda encendido crea, una sola vez, el método de entrega de la empresa de '
+                   'transporte (sin precio propio: el flete es el ajuste del sitio).',
+    ('dcasa_ubicacion', 'sale.order.line', 'create'):
+        OVERRIDE + ' Solo QUITA la marca «flete de la tienda» (dcasa_flete_web) si no la pone el servidor: nadie la '
+                   'fabrica por RPC.',
+    ('dcasa_ubicacion', 'sale.order.line', 'write'):
+        OVERRIDE + ' Igual que create: la marca dcasa_flete_web solo la pone o quita el servidor.',
     ('dcasa_ubicacion', 'delivery.carrier', 'fixed_rate_shipment'):
-        OVERRIDE + ' Solo para la entrega a domicilio: el precio sale del punto confirmado de la dirección de entrega '
-                   'del pedido (la tabla de envíos aprobada); no escribe nada.',
+        OVERRIDE + ' Solo para la entrega a domicilio (el precio sale del punto confirmado de la dirección de entrega '
+                   'del pedido, con la tabla de envíos aprobada) y para el retiro en la empresa de transporte (el '
+                   'flete del ajuste del sitio); no escribe nada.',
     ('dcasa_ubicacion', 'sale.order', 'set_delivery_line'):
         OVERRIDE + ' Después de poner el envío (con el permiso de Odoo ya revisado), si es la entrega a domicilio y el '
                    'precio salió del punto, marca esa línea como la del sistema (su lugar y la promoción de hoy), '

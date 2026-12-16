@@ -45,7 +45,7 @@ ORIGENES_WEB = ('gps', 'pin', 'busqueda')
 # El punto que ya tenía guardado (lo compartió por el chat o pegó un enlace de mapa): el checkout abre con él.
 ORIGENES_GUARDADOS = ('whatsapp', 'enlace')
 MISMO_PUNTO_GRADOS = 1e-6          # ≈ 10 cm: el mismo punto que está guardado
-FALTA_EL_PUNTO = 'Marca tu casa en el mapa y toca «Sí, aquí es» (o elige «Escribir»).'
+FALTA_EL_PUNTO = 'Marca tu casa en el mapa y toca «Sí, aceptar» (o elige «Escribir»).'
 FALTAN_INDICACIONES = 'Escribe el número de casa y las indicaciones para el motorizado.'
 CAMPOS_CASA = ('dcasa_recibe', 'dcasa_tel_respaldo')
 SIN_PENDIENTE = {'dcasa_ubic_pend_lat': 0.0, 'dcasa_ubic_pend_lon': 0.0, 'dcasa_ubic_pend_precision': 0,
@@ -197,6 +197,29 @@ def _el_punto_del_mapa(ubicacion, formulario):
 
 
 class UbicacionCheckout(DcasaCheckout):
+
+    def _get_shop_payment_errors(self, order):
+        # /shop/payment: con las dos entregas encendidas (models/flete.py; apagado de fábrica), si la entrega escogida
+        # no se puede pagar (a domicilio sin la casa marcada o sin precio de la tabla, la empresa de transporte sin la
+        # casilla, una zona sin entrega), la página lo dice y no enseña las formas de pago. El servidor además lo frena
+        # al abrir el pago (``_check_cart_is_ready_to_be_paid`` y ``payment.transaction.create``).
+        errores = super()._get_shop_payment_errors(order)
+        motivo = order._dcasa_flete_bloqueo() if order else ''
+        if motivo:
+            errores.append((request.env._('Todavía no se puede pagar esta entrega'),
+                            order._dcasa_flete_mensaje(motivo)))
+        return errores
+
+    @route('/dcasa/flete/aceptar', type='jsonrpc', auth='public', website=True, methods=['POST'])
+    def dcasa_flete_aceptar(self, aceptado=False, **_kw):
+        """La casilla obligatoria de la empresa de transporte en el paso de entrega («Entiendo que … NO lo lleva a mi
+        casa…»): se guarda en el carrito de esta sesión con fecha y hora (models/flete.py). Sin ella, /shop/payment y
+        el pago no se abren."""
+        orden = request.cart
+        if not orden or not orden._dcasa_flete_activo():
+            return {'ok': False}        # sin carrito, o con las dos entregas apagadas: no hay casilla que guardar
+        orden._dcasa_flete_aceptar(aceptado is True)
+        return {'ok': True, 'aceptado': bool(orden.sudo().dcasa_flete_aceptado)}
 
     @route()
     def shop_address(self, partner_id=None, address_type='billing', use_delivery_as_billing=None, **query_params):

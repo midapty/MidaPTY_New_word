@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Al instalar y en cada actualización (si ya está, no cambia nada; models/flete.py): el bloque de la entrega en el
+         correo de confirmación del pedido (vacío mientras las dos entregas estén apagadas) y, solo si algún sitio las
+         tiene encendidas, la opción de la empresa de transporte (se crea una sola vez; lo que Gerencia cambie en ella se
+         respeta). -->
+    <function model="website" name="_dcasa_flete_en_correo"/>
+    <function model="website" name="_dcasa_transporte_preparar"/>
+</odoo>

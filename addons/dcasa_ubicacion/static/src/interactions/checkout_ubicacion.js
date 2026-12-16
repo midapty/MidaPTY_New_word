@@ -453,7 +453,10 @@ export class CheckoutUbicacion extends Interaction {
         // De un vistazo: la barriada (o el corregimiento) y el distrito; el precio, grande, con el camión al lado.
         this.zona.textContent = [r.barriada || r.corregimiento, r.distrito].filter(Boolean).join(", ")
             || "Fuera de nuestra lista";
-        this.precio.textContent = r.precio ? `Envío ${r.precio}` : "Envío: te lo confirmamos";
+        // Con las dos entregas encendidas (models/flete.py), sin precio de la tabla no se paga a domicilio: se dice.
+        const sinPrecio = this.el.dataset.fleteActivo
+            ? "A domicilio: no llegamos aquí (mira las opciones al seguir)" : "Envío: te lo confirmamos";
+        this.precio.textContent = r.precio ? `Envío ${r.precio}` : sinPrecio;
         this.hayCruce = !!r.aviso;
         this.cruce.textContent = r.aviso || "";
         this.llenarSiVacio("city", r.distrito || "");

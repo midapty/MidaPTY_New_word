@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Las dos entregas de la tienda web (models/flete.py): junto al plazo de la entrega a domicilio, en Ajustes › Sitio
+         web. De fábrica todo apagado y vacío: sin flete, sin nombre de empresa, sin zonas vetadas y sin hora de corte. -->
+    <record id="res_config_settings_view_form_flete" model="ir.ui.view">
+        <field name="name">res.config.settings.form.dcasa.flete</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="website_dcasa.res_config_settings_view_form_dcasa"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='dcasa_plazo_entrega']" position="after">
+                <setting id="dcasa_flete_transporte" string="Las dos entregas de la tienda web"
+                         help="Apagado, la tienda entrega como siempre. Encendido, el cliente escoge entre «Te lo llevamos a tu casa» (el precio de la tabla de envíos; solo se paga con la casa marcada en el mapa, su celular y su correo) y «Lo retiras en una sucursal de la empresa de transporte» (cobra el flete de aquí; esa empresa NO lo lleva a la casa: el cliente lo retira en su sucursal y le paga su envío al retirar). El flete nunca reemplaza la entrega a domicilio. Con el flete en 0, la opción de la empresa de transporte no sale.">
+                    <div class="d-flex align-items-baseline gap-2">
+                        <field name="dcasa_flete_activo"/><label for="dcasa_flete_activo" class="o_light_label" string="Encender las dos entregas"/>
+                    </div>
+                    <div invisible="not dcasa_flete_activo">
+                        <div class="row mt-2"><label class="col-lg-4 o_light_label" for="dcasa_flete_empresa" string="Empresa de transporte"/><field name="dcasa_flete_empresa" class="col-lg-8" placeholder="El nombre que lee el cliente"/></div>
+                        <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_flete_transporte" string="Flete hasta esa empresa, USD"/><field name="dcasa_flete_transporte" class="col-lg-8 o_dcasa_flete_monto"/></div>
+                        <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_flete_zonas_sin_entrega" string="Zonas sin entrega"/><field name="dcasa_flete_zonas_sin_entrega" class="col-lg-8" placeholder="Separadas por comas. Vacío: se entrega en todas"/></div>
+                        <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_flete_hora_corte" string="Hora de corte (0 a 23)"/><field name="dcasa_flete_hora_corte" class="col-lg-8"/></div>
+                        <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_transporte_categ_excluidas_ids" string="Esa empresa no lleva"/>
+                            <field name="dcasa_transporte_categ_excluidas_ids" widget="many2many_tags" class="col-lg-8" options="{'no_create': True}"/></div>
+                        <div class="mt-2 text-muted">Los textos cortos (vacío = no sale; la casilla es obligatoria y, vacía, sale la de fábrica). «{empresa}» se cambia por el nombre de arriba. No pongas lo que cobra la empresa de transporte: se lee como nuestro precio.</div>
+                        <div class="row mt-1"><label class="col-lg-4 o_light_label" for="dcasa_flete_texto_que" string="Qué cubre el flete"/><field name="dcasa_flete_texto_que" class="col-lg-8"/></div>
+                        <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_flete_texto_transporte" string="No lo lleva a la casa"/><field name="dcasa_flete_texto_transporte" class="col-lg-8"/></div>
+                        <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_flete_texto_antes" string="Antes de la hora de corte"/><field name="dcasa_flete_texto_antes" class="col-lg-8"/></div>
+                        <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_flete_texto_despues" string="Después de la hora de corte"/><field name="dcasa_flete_texto_despues" class="col-lg-8"/></div>
+                        <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_flete_texto_casilla" string="Casilla obligatoria"/><field name="dcasa_flete_texto_casilla" class="col-lg-8"/></div>
+                        <div class="row"><label class="col-lg-4 o_light_label" for="dcasa_flete_texto_resumen" string="Pago y correo"/><field name="dcasa_flete_texto_resumen" class="col-lg-8"/></div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Para el equipo, con las dos entregas encendidas: qué entrega escogió el cliente (a domicilio, la empresa de
+         transporte o retiro en tienda) y cuándo marcó la casilla (models/flete.py). -->
+    <record id="view_order_form_flete" model="ir.ui.view">
+        <field name="name">sale.order.form.dcasa.flete</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_shipping_id']" position="after">
+                <field name="dcasa_entrega_opcion" invisible="not dcasa_entrega_opcion" class="fw-bold"/>
+                <field name="dcasa_flete_aceptado" invisible="not dcasa_flete_aceptado"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- El pago (/shop/payment) y la confirmación (/shop/confirmation), con las dos entregas encendidas: bajo la tarjeta
+         de la dirección, la entrega que escogió («A domicilio» o «Retiro en sucursal de …», con el flete y que esa
+         empresa no lo lleva a la casa). -->
+    <template id="flete_bajo_la_direccion" inherit_id="website_sale.address_on_checkout" name="Entrega escogida: bajo la dirección en el pago y la confirmación">
+        <xpath expr="//div[hasclass('card')]" position="after">
+            <t t-set="dcasa_flete_orden" t-value="order and order._dcasa_flete_texto_compra(con_titulo=False)"/>
+            <div t-if="dcasa_flete_orden" class="o_dcasa_flete_caja" role="note" aria-label="La entrega que escogiste">
+                <i t-attf-class="fa {{'fa-home' if order._dcasa_entrega_opcion() == 'domicilio' else 'fa-road'}}" aria-hidden="true"/>
+                <div>
+                    <p class="o_dcasa_flete_titulo" t-esc="order._dcasa_flete_titulo_compra()"/>
+                    <p class="o_dcasa_flete_texto" t-out="dcasa_flete_orden"/>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>
