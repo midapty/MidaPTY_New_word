@@ -418,12 +418,14 @@ class TestBrianLeeLosGrupos(ContactosCase):
             self.assertNotIn('grupos_de_contactos', visibles)
 
     def test_devuelve_los_conteos_del_tablero_sin_datos_de_nadie(self):
+        # Con todos los módulos puede haber fichas que ya estaban en una ola antes de la prueba: se cuenta lo nuevo.
+        ya_antes = self.brian(self.gerente)['datos']['grupos']['Todas las fichas']['ya_en_una_ola']
         ola = self.preparar(tamano=3, nota='la primera')
         respuesta = self.brian(self.gerente)
         self.assertTrue(respuesta['ok'], respuesta)
         datos = respuesta['datos']
         self.assertEqual(datos['grupos']['Compró']['disponibles_para_invitar'], 0)
-        self.assertEqual(datos['grupos']['Todas las fichas']['ya_en_una_ola'], 3)
+        self.assertEqual(datos['grupos']['Todas las fichas']['ya_en_una_ola'], ya_antes + 3)
         self.assertEqual(datos['grupos']['Compró']['ya_son_socios'], 1)
         self.assertEqual(datos['ultimas_olas'][0]['ola'], ola.name)
         self.assertEqual(datos['ultimas_olas'][0]['fichas'], 3)
