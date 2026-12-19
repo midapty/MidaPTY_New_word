@@ -1,5 +1,5 @@
 /**
- * «Entregas» (Zona de Ataque, plan pago → chofer del 2026-12-18): las ventas de la Zona y en qué paso va cada una, para
+ * «Entregas» (Seguimiento de ventas, plan pago → chofer del 2026-12-18): las ventas de la Zona y en qué paso va cada una, para
  * que la persona sepa sin preguntar si Caja ya validó, si está esperando chofer, en camino o entregada.
  *
  * Se enchufa como una pestaña de la pantalla de la Zona (``dcasa_za_funciones``), sin tocar ese módulo; se enciende solo

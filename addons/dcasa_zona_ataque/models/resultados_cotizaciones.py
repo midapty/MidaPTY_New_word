@@ -3,8 +3,9 @@ por zona de ataque se tiene que acumular en la zona de ataque en las cotizacione
 ataque»).
 
 * **Qué cotización es de la Zona:** la que armó la Zona con ``cotizar`` (``dcasa_za_armada``: la marca que pone el
-  sistema al crearla y de la que sale el origen «Zona de Ataque»). Es más segura que el texto de «Documento de origen»
-  (se puede editar) y que ``dcasa_origen`` (si la arma Juan en modo Zona su origen dice «Chatbot», pero la armó la
+  sistema al crearla y de la que sale el origen «Seguimiento de ventas»). Es más segura que el texto de
+  «Documento de origen» (se puede editar) y que ``dcasa_origen`` (si la arma Juan en modo Zona su origen dice
+  «Chatbot», pero la armó la
   Zona). Un pedido de la tienda que la Zona solo mandó o cerró NO cuenta aquí: sigue siendo de quien lo armó.
 * **En qué periodo:** las armadas en el periodo (el día de Panamá en que se creó), igual que las cotizaciones de la
   tienda en «antes y con la Zona». Que se pague después no la mueve de periodo.
