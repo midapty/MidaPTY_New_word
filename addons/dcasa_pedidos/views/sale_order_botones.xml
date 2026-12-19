@@ -63,6 +63,10 @@
                 <button string="Duplicar" name="action_dcasa_duplicar" type="object" id="dcasa_duplicar"
                         class="o_dcasa_en_acciones" invisible="not id" groups="sales_team.group_sale_salesman"
                         confirm="Se crea un pedido nuevo en borrador con las mismas líneas, sin cobros, facturas ni entregas."/>
+                <button string="Descartar" name="action_dcasa_descartar_cotizacion" type="object"
+                        id="dcasa_descartar_cotizacion" class="btn-secondary" invisible="state not in ('draft', 'sent') or not id"
+                        groups="sales_team.group_sale_salesman"
+                        confirm="¿Descartar esta cotización? Queda cancelada; si te equivocas, la recuperas con «Establecer como cotización» en Acciones."/>
                 <button string="Cancelar pedido" name="action_dcasa_cancelar_pedido" type="object"
                         id="dcasa_cancelar_pedido" class="o_dcasa_en_acciones" invisible="state not in ('draft', 'sent', 'sale') or not id"
                         groups="sales_team.group_sale_salesman"/>
@@ -76,5 +80,16 @@
                 </div>
             </xpath>
         </field>
+    </record>
+
+    <!-- Lista de cotizaciones: marcar varias y «Acciones › Descartar cotizaciones» (el mismo método del botón). -->
+    <record id="accion_descartar_cotizaciones" model="ir.actions.server">
+        <field name="name">Descartar cotizaciones</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        <field name="state">code</field>
+        <field name="code">records.action_dcasa_descartar_cotizacion()</field>
     </record>
 </odoo>

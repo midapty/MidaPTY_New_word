@@ -531,6 +531,16 @@ class ProductProduct(models.Model):
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
+    # «Armar combo» (cama + colchón) solo sale si el catálogo tiene camas para armar combos: en una tienda sin camas el
+    # botón no tiene sentido (pedido del dueño, 2026-12-19: «eso aquí no aplica»). No se guarda: cambia con el catálogo.
+    dcasa_hay_camas_para_combo = fields.Boolean(compute='_compute_dcasa_hay_camas_para_combo')
+
+    @api.depends_context('uid')
+    def _compute_dcasa_hay_camas_para_combo(self):
+        hay = bool(self.env['product.template'].sudo().search_count([('dcasa_tipo_combo', '=', 'cama')], limit=1))
+        for orden in self:
+            orden.dcasa_hay_camas_para_combo = hay
+
     # ------------------------------------------------------------------
     # Emparejar y recalcular (reglas en el servidor)
     # ------------------------------------------------------------------

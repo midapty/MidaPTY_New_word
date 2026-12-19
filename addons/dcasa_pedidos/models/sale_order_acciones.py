@@ -357,6 +357,27 @@ class SaleOrder(models.Model):
         self._dcasa_exigir_equipo()
         return self._dcasa_abrir_asistente('dcasa.pedido.cancelar', self.env._('Cancelar pedido'))
 
+    def action_dcasa_descartar_cotizacion(self):
+        """«Descartar»: una cotización (borrador o enviada) se cancela de un clic, sin asistente ni motivo escrito.
+        Sirve para una o para varias desde la lista. Se deshace con «Establecer como cotización» (menú Acciones). Si
+        ya hay dinero cobrado por la pasarela, no se toca: ese camino es «Cancelar pedido» (con reembolso)."""
+        self._dcasa_exigir_equipo()
+        self._dcasa_bloquear()
+        _ = self.env._
+        for orden in self:
+            if orden.state not in ('draft', 'sent'):
+                raise UserError(_('%s ya no es una cotización: usa «Cancelar pedido» desde Acciones.', orden.name))
+            if orden.locked:
+                raise UserError(_('La cotización %s está bloqueada: desbloquéala primero.', orden.name))
+            if orden._dcasa_dinero()['cobrado'] > TOLERANCIA:
+                raise UserError(_('La cotización %s ya tiene dinero cobrado: usa «Cancelar pedido» desde Acciones '
+                                  'para devolverlo.', orden.name))
+        for orden in self:
+            orden._action_cancel()
+            orden._dcasa_nota_accion(_('Cotización descartada'), _('descartada desde el botón «Descartar».'),
+                                     [_('Se puede recuperar con «Establecer como cotización» (menú Acciones).')])
+        return True
+
     def action_dcasa_devolver_stock(self):
         self._dcasa_exigir_equipo()
         return self._dcasa_abrir_asistente('dcasa.pedido.devolver', self.env._('Devolver al stock'))

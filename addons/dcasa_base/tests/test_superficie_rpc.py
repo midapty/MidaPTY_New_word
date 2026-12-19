@@ -2152,6 +2152,9 @@ LISTA_BLANCA = {
         'Botón: exige poder escribir el pedido (_dcasa_exigir_persona_del_equipo) y solo devuelve la acción que abre '
         'el '
         'asistente; no cambia nada. ' + SIN_SUDO),
+    ('dcasa_pedidos', 'sale.order', 'action_dcasa_descartar_cotizacion'): (
+        'Botón: exige poder escribir el pedido; solo cancela cotizaciones (borrador o enviada) sin bloqueo ni dinero '
+        'cobrado, por _action_cancel de Odoo, y deja nota; lo demás lo niega. ' + SIN_SUDO),
     ('dcasa_pedidos', 'sale.order', 'action_dcasa_devolver_stock'): (
         'Botón: exige poder escribir el pedido y solo devuelve la acción que abre el asistente; no cambia nada. '
         + SIN_SUDO),
