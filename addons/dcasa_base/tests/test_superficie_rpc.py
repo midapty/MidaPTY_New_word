@@ -352,6 +352,9 @@ LISTA_BLANCA = {
         'Vista SQL de solo lectura (ACL de Gerencia); exige Gerencia o administrador y solo devuelve una acción.',
     ('dcasa_catalogo', 'dcasa.producto.repetido', 'action_unir'):
         'Exige Gerencia o administrador; solo abre el asistente de unir (no une nada).',
+    ('dcasa_catalogo', 'dcasa.crear.kit', 'action_crear'):
+        'Asistente de Gerencia (ACL); exige Gerencia o administrador ANTES de crear; el sudo solo crea las opciones '
+        'de combo y el producto del kit sin publicar, con el precio que escribe la persona.',
     ('dcasa_catalogo', 'dcasa.producto.unir', 'action_cambiar'):
         ASISTENTE + ' (product.group_product_manager). Solo intercambia los dos productos del asistente.',
     ('dcasa_catalogo', 'dcasa.producto.unir', 'action_unir'):

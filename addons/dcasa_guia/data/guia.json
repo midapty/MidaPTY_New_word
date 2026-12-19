@@ -2292,6 +2292,24 @@
    ]
   },
   {
+   "id": "crear-kit",
+   "categoria": "productos",
+   "grupo": "Productos",
+   "titulo": "Crear un kit o combo",
+   "logras": "Juntas varias piezas del catálogo (por ejemplo, un champú y dos cremas) y les pones un precio propio. Al venderlo, cada pieza sale de la bodega por separado. Lo ves luego en Kits/combos.",
+   "destino": {
+    "menu": "dcasa_catalogo.menu_crear_kit"
+   },
+   "nota": "El kit nace sin publicar: revísalo y publícalo cuando esté listo. El precio lo escribes tú.",
+   "palabras": [
+    "kit",
+    "combo",
+    "paquete de productos",
+    "armar kit",
+    "promocion de varios productos"
+   ]
+  },
+  {
    "id": "nombres-mayusculas",
    "categoria": "productos",
    "grupo": "Productos",

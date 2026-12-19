@@ -4,3 +4,7 @@ access_dcasa_producto_mayusculas_linea,dcasa producto mayusculas linea,model_dca
 access_dcasa_producto_repetido,dcasa producto repetido,model_dcasa_producto_repetido,product.group_product_manager,1,0,0,0
 access_dcasa_producto_unir,dcasa producto unir,model_dcasa_producto_unir,product.group_product_manager,1,1,1,1
 access_dcasa_catalogo_limpieza,dcasa catalogo limpieza,model_dcasa_catalogo_limpieza,product.group_product_manager,1,0,0,0
+access_dcasa_crear_kit,dcasa crear kit,model_dcasa_crear_kit,dcasa_base.group_gerencia,1,1,1,1
+access_dcasa_crear_kit_admin,dcasa crear kit admin,model_dcasa_crear_kit,base.group_system,1,1,1,1
+access_dcasa_crear_kit_linea,dcasa crear kit linea,model_dcasa_crear_kit_linea,dcasa_base.group_gerencia,1,1,1,1
+access_dcasa_crear_kit_linea_admin,dcasa crear kit linea admin,model_dcasa_crear_kit_linea,base.group_system,1,1,1,1
