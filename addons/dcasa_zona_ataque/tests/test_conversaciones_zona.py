@@ -99,7 +99,7 @@ class TestElPrimerMensaje(ZonaEnElQr):
         self.assertEqual((caso.etapa, caso.atiende), ('contactado', 'persona'))
         envio = self.envios()[-1]
         self.assertEqual((envio['canal'], envio['id_externo']), ('whatsapp_qr', '50761007001'))
-        self.assertIn('Buenos días, soy Hillary', envio['texto'])
+        self.assertIn('Buenos días, soy Hilda', envio['texto'])
         self.assertNotIn('BAJA', envio['texto'], 'el primer mensaje ya no lleva la frase de baja')
         asiento = self.env['dcasa.primer.contacto'].search([('partner_id', '=', partner.id)])
         self.assertEqual((asiento.motivo, asiento.usuario_id, asiento.origen_id), ('zona', self.persona, conv))
@@ -403,7 +403,7 @@ class TestJuanEnModoZona(ZonaEnElQr):
         self.assertTrue(conv.sudo().dcasa_za_corte, 'sigue congelado para ventas')
         self.assertEqual({c for c, _t in avisos}, {'111'}, 'solo a la persona de la Zona, nunca a la vendedora')
         self.assertIn('WhatsApp oficial', avisos[-1][1])
-        self.assertIn('Zona de Ataque', avisos[-1][1])
+        self.assertIn('Seguimiento de ventas', avisos[-1][1])
         self.assertEqual(conv.activity_ids.user_id, self.persona)
         traspaso = self.Evento.search([('caso_id', '=', caso.id), ('tipo', '=', 'traspaso')])
         self.assertEqual(traspaso.datos, {'oficial': True, 'a': self.persona.id})
@@ -535,7 +535,7 @@ class TestElOficialSeQuedaEnLaZona(ZonaEnElQr):
         self.del_cliente(conv, 'Hola, ya estoy de vuelta', minutos=5)
         antes = len(self.envios())
         self.za._pausar(self.persona)
-        with self.assertRaisesRegex(UserError, 'pausada'):
+        with self.assertRaisesRegex(UserError, 'pausad'):
             self.Caso.with_user(self.persona).za_enviar(caso.id, 'Hola')
         self.za._reanudar(self.persona)
         partner.dcasa_no_contactar = True

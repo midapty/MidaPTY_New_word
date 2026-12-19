@@ -1,4 +1,4 @@
-// Zona de Ataque — la pantalla de trabajo con la MISMA piel que Conversaciones (dcasa_conversaciones/static/src/scss).
+// Seguimiento de ventas — la pantalla de trabajo con la MISMA piel que Conversaciones (dcasa_conversaciones/static/src/scss).
 //
 // Pedido de la dueña (2026-12-18): «Debería ser igual que en conversaciones… es como si fuese un injerto… tiene que
 // parecer igual, con el mismo estilo y características que las conversaciones normales, solamente que se verá distinto
@@ -12,22 +12,21 @@
 // (`.btn` de Odoo, `.o_dcj_chip`, `.o_dcj_input`, `.o_dcj_hilo_cabecera`).
 //
 // Este archivo se carga DESPUÉS de las otras hojas de la pantalla (el nombre ordena detrás): a igual fuerza, gana.
-// Marca: azul #1340B1, el amarillo solo sobre azul, plano (sin degradados ni sombras dramáticas), Inter en el cuerpo
-// (Anton y Oswald solo donde Conversaciones también los usaría: nada de títulos en mayúsculas por todas partes).
+// Marca: la de la tienda (marino y dorado, docs/MARCA_MIDAPTY.md), plano, Poppins en todo.
 
 // --- 1. Los tokens: los de Conversaciones --------------------------------------------------------------------------------
 .o_za {
-    --za-azul: var(--dc-azul-600, #1340B1);
-    --za-azul-fuerte: var(--dc-azul-700, #0F3591);
-    --za-marino: var(--dc-azul-900, #0B1F52);
+    --za-azul: var(--dc-azul-600, #0F1E3D);
+    --za-azul-fuerte: var(--dc-azul-700, #0F1E3D);
+    --za-marino: var(--dc-azul-900, #0F1E3D);
     --za-azul-borde: var(--dc-azul-200, #C3D2F6);
     --za-azul-100: var(--dc-azul-100, #E4ECFD);
     --za-azul-suave: var(--dc-azul-50, #F2F6FE);
-    --za-relleno: var(--dc-azul-600, #1340B1);
-    --za-relleno-2: var(--dc-azul-700, #0F3591);
+    --za-relleno: var(--dc-azul-600, #0F1E3D);
+    --za-relleno-2: var(--dc-azul-700, #0F1E3D);
     --za-en-relleno: #FFFFFF;
-    --za-amarillo: var(--dc-amarillo, #FED00F);
-    --za-en-amarillo: #0B1F52;
+    --za-amarillo: var(--dc-amarillo, #C9A227);
+    --za-en-amarillo: #0F1E3D;
 
     --za-fondo: var(--dc-niebla, #F4F6FA);
     --za-superficie: var(--dc-blanco, #FFFFFF);
@@ -61,12 +60,12 @@
     --za-en-relleno-2: var(--dc-azul-200, #C3D2F6);   // texto de apoyo sobre el relleno (la hora de lo nuestro)
     --za-boton: var(--dc-blanco, #FFFFFF);            // el fondo del botón secundario (el `.btn-secondary` de Odoo)
     --za-boton-2: var(--dc-niebla, #F4F6FA);
-    --za-foco: var(--dc-azul-600, #1340B1);
+    --za-foco: var(--dc-azul-600, #0F1E3D);
     --za-radio: var(--dc-r-md, 12px);
     --za-radio-chico: var(--dc-r-sm, 8px);
     // Conversaciones no usa Anton ni Oswald en mayúsculas para sus títulos: Inter (la letra del panel), en negrita.
     // (Un `inherit` aquí no sirve: en una variable, «inherit» toma la variable del padre, no la letra.)
-    --za-f-cuerpo: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --za-f-cuerpo: var(--dc-letra, "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif);
     --za-f-titulo: var(--za-f-cuerpo);
     --za-f-sub: var(--za-f-cuerpo);
 

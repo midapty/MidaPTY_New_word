@@ -82,7 +82,7 @@ class TestAlConfirmarCajaElPago(CierreDeVentaCase):
         self.assertEqual(self.envios()[-1]['canal'], 'whatsapp_qr')
         self.assertIn('entrega', self.envios()[-1]['texto'])
         textos = [m.texto or '' for m in self.mensajes_de(chat, entrega)]
-        self.assertTrue(any(t.startswith('Buenos días, soy Hillary') for t in textos), 've lo que ya se habló')
+        self.assertTrue(any(t.startswith('Buenos días, soy Hilda') for t in textos), 've lo que ya se habló')
         self.assertTrue(chat.mensaje_ids.filtered(lambda m: 'La Zona cerró la venta' in (m.texto or '')))
 
     def test_el_reparto_es_parejo_y_queda_en_el_libro_del_reparto(self):

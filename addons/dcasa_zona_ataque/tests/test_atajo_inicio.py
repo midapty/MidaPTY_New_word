@@ -1,4 +1,4 @@
-"""El acceso «Zona de Ataque» del Inicio (dcasa_interfaz), que reemplaza al de Oportunidades.
+"""El acceso «Seguimiento de ventas» del Inicio (dcasa_interfaz), que reemplaza al de Oportunidades.
 
 Pedido de la dueña (2026-12-18): «elimina el botón de oportunidades de todos los usuarios del dashboard del inicio y
 reemplázalo solamente para zona de ataque y administrativos». Lo ven la persona de la Zona, Gerencia y los
@@ -38,7 +38,7 @@ class TestAtajoZonaDeAtaque(TransactionCase):
             self.assertEqual(atajo['accion'], 'dcasa_zona_ataque.accion_za_pantalla')
             self.assertEqual(self.env.ref(atajo['accion']).tag, 'dcasa_zona_ataque.pantalla')
             self.assertEqual((atajo['titulo'], atajo['detalle']),
-                             ('Zona de Ataque', 'Clientes que esperan tu mensaje'))
+                             ('Seguimiento de ventas', 'Clientes que esperan tu mensaje'))
             self.assertEqual((atajo['icono'], atajo['icono_svg']), ('fa-shield', 'escudo_espada'))
             self.assertIsNone(atajo['vista'])
             self.assertNotIn('cuenta', atajo, 'sin conteo: el Inicio no calcula la cola')

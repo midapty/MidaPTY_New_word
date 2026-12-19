@@ -172,7 +172,7 @@ class TestLosFrenosEnCadaCaminoNuevo(CajaCase):
         ajustes = self.env['dcasa.za.ajustes'].obtener()
         ajustes._pausar(self.persona)
         for nombre, camino in caminos.items():
-            with self.assertRaisesRegex(UserError, 'pausada', msg=nombre):
+            with self.assertRaisesRegex(UserError, 'pausad', msg=nombre):
                 camino()
         ajustes._reanudar(self.gerente)
         partner.dcasa_no_contactar = True
