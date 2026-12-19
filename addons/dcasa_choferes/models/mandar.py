@@ -1,7 +1,7 @@
 """«Mandar al chofer»: el Seguimiento de ventas o Gerencia manda un pedido listo y pagado a los choferes (decisión de la
 dueña, 2026-12-11).
 
-Hoy solo hay tres choferes y la persona de la Zona (Hillary) cierra la venta, valida el pago, **manda el pedido al
+Hoy solo hay tres choferes y la persona de la Zona cierra la venta, valida el pago, **manda el pedido al
 chofer** y le avisa por WhatsApp. Por eso, de fábrica (Envíos › Ajustes de los choferes › «Qué pedidos ven los
 choferes»), un pedido listo NO aparece solo en la lista del chofer: aparece cuando alguien lo manda con el botón «Mandar
 al chofer» (en el caso del cliente, en el Seguimiento de ventas, y en la venta). Con el modo «Todos los listos y

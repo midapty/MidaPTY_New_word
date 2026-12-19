@@ -5,7 +5,7 @@ import json
 from odoo import http
 from odoo.http import content_disposition, request
 
-# Marca Tommalo (docs/MARCA_MIDAPTY.md): el título en navy y la cabecera de la tabla en el relleno verde con la
+# Marca MidaPTY (docs/MARCA_MIDAPTY.md): el título en navy y la cabecera de la tabla en el relleno verde con la
 # letra navy (6.96); lo secundario en navy al 70 % ya mezclado con el blanco (5.12). La letra, la que Excel tenga:
 # Poppins no viaja dentro del archivo.
 TINTA = '#0F1E3D'

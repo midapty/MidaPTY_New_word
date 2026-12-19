@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- El correo «tu pedido va en camino» (decisión del dueño, 2026-12-12): corto, con tuteo, con el marco D'CASA de
+<!-- El correo «tu pedido va en camino» (decisión del dueño, 2026-12-12): corto, con tuteo, con el marco de la tienda de
      ``dcasa_correo`` (logo, titular, UN botón «Ver mi pedido» y pie). Dice la referencia del pedido y el estado («En
      camino»); NUNCA el nombre ni el teléfono del chofer ni dinero. Las palabras salen de ``motor/correo_en_camino.py`` (las
      mismas de Mi cuenta): se cambian allí, con su prueba, no en la pantalla (noupdate="0"). Lo manda la cola de

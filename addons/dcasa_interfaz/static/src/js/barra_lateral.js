@@ -3,8 +3,10 @@
  * (Inicio, Pedidos, Envíos, Productos, Clientes…) y no con la lista de apps de Odoo.
  *
  * Cómo está armada (el mapa viene de `panel.js`; ver panel_shopify.md §3):
- *  · GRUPOS con ícono (Lucide). Los primeros `visibles_arriba` van a la vista, el resto bajo «Ver más» (el grupo donde se
- *    está siempre queda a la vista). Abajo, fijos: Guía, Brian y Ajustes.
+ *  · GRUPOS con ícono (Lucide), TODOS a la vista: si no caben, la lista se desliza (sin «Ver más», pedido del dueño del
+ *    2026-12-19: «me genera ruido»). Abajo, fijos: Guía, Brian y Ajustes.
+ *  · Acordeón en todos los niveles: abrir un grupo cierra el que estaba abierto, y abrir una sección cierra sus hermanas
+ *    (pedido del dueño del 2026-12-19: «si toco otro menú, que se cierre el anterior»).
  *  · Un grupo con una sola entrada muestra sus secciones; uno con varias (Productos: catálogo, inventario, compras) muestra
  *    sus entradas y, bajo la abierta, sus secciones. Se pueden desplegar a cualquier profundidad (acordeón).
  *  · Se recoge a una franja de íconos y recuerda la preferencia. Abierta por defecto en pantallas anchas.
@@ -70,7 +72,7 @@ export class DcasaBarraLateral extends Component {
         this.menusSitio = this.env.services.website_custom_menus || null;
         this.state = useState({
             modo: leerModo(), encima: false, abiertos: {}, version: 0, elegido: null,
-            verMas: false, gruposAbiertos: {},
+            gruposAbiertos: {},
         });
         this.aplicarAncho();
         const refrescar = () => this.state.version++;
@@ -142,24 +144,9 @@ export class DcasaBarraLateral extends Component {
         return dondeEstoy(this.menu, this.panel, this.accionActual, this.state.elegido);
     }
 
-    /** Los que van a la vista: los primeros N y, si se está en uno de «Ver más», ese también. */
+    /** Todos los grupos van a la vista (sin «Ver más»): si no caben, la lista se desliza. */
     get gruposVisibles() {
-        const todos = this.gruposPrincipales;
-        const { grupo } = this.donde;
-        const arriba = todos.slice(0, this.panel.visibles);
-        if (grupo && !grupo.fijo && !arriba.some((g) => g.clave === grupo.clave)) {
-            arriba.push(grupo);
-        }
-        return arriba;
-    }
-
-    get gruposEscondidos() {
-        const visibles = this.gruposVisibles;
-        return this.gruposPrincipales.filter((g) => !visibles.some((v) => v.clave === g.clave));
-    }
-
-    alternarVerMas() {
-        this.state.verMas = !this.state.verMas;
+        return this.gruposPrincipales;
     }
 
     // El mapa se arma de nuevo en cada pintada: se compara por clave y por id, no por objeto.
@@ -182,7 +169,20 @@ export class DcasaBarraLateral extends Component {
     }
 
     alternarGrupo(grupo) {
-        this.state.gruposAbiertos[grupo.clave] = !this.grupoAbierto(grupo);
+        const abrir = !this.grupoAbierto(grupo);
+        if (abrir) {
+            this.cerrarOtrosGrupos(grupo);
+        }
+        this.state.gruposAbiertos[grupo.clave] = abrir;
+    }
+
+    /** Acordeón de grupos: solo uno abierto a la vez (el que se toca); los demás se recogen, también el actual. */
+    cerrarOtrosGrupos(grupo) {
+        for (const otro of this.panel.grupos) {
+            if (otro.clave !== grupo.clave) {
+                this.state.gruposAbiertos[otro.clave] = false;
+            }
+        }
     }
 
     /** Tocar un grupo abre su primera pantalla (como el menú de un panel de tienda) y lo despliega. */
@@ -193,6 +193,7 @@ export class DcasaBarraLateral extends Component {
             this.state.encima = true;
             return;
         }
+        this.cerrarOtrosGrupos(grupo);
         this.state.gruposAbiertos[grupo.clave] = true;
         this.abrirEntrada(grupo.entradas[0], ev);
     }

@@ -1,5 +1,5 @@
 // Barra lateral de navegación (desde 768 px). En el celular (menos de 768 px) se usa la barra de abajo y el cajón.
-// Organización de un panel de tienda: grupos con ícono, «Ver más», fijos abajo. Clara, plana, con el dorado solo en lo
+// Organización de un panel de tienda: grupos con ícono (todos a la vista, la lista se desliza), fijos abajo. Clara, plana, con el dorado solo en lo
 // elegido. La barra superior (azul marino) ocupa todo el ancho; la lateral empieza debajo de ella.
 
 // Un ícono Lucide (SVG en línea, trazo de 2 px): toma el color de la letra.
@@ -200,13 +200,6 @@
     margin: 0 0 2px;
     padding-left: 12px;
     &::before { left: 11px; }
-}
-
-// «Ver más» abre los grupos escondidos con el mismo aspecto que los de arriba (sin línea de agrupación).
-.o_dcasa_barra_masgrupos {
-    margin: 2px 0 0;
-    padding: 0;
-    &::before { display: none; }
 }
 
 .o_dcasa_barra_seccion {

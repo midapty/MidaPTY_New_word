@@ -155,6 +155,8 @@ class TestBuscarYFiltros(Comun, TransactionCase):
                 self.filtro(nombre)
 
     def test_vistas_con_datos_de_ejemplo(self):
+        # Muchos pedidos del mismo producto: con existencias de sobra, «lo apartado no se vende» no frena ninguno.
+        self.env['stock.quant']._update_available_quantity(self.producto, self.ubicacion, 100.0)
         cotizacion = self.pedido()                                              # por pagar
         web = self.pagado_por_la_web()                                          # por enviar, pasarela
         ce_sin_confirmar = self.pedido_confirmado()                             # por pagar, contra entrega

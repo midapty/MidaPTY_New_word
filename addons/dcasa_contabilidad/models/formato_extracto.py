@@ -7,7 +7,7 @@ formato, el asistente reconoce solo las columnas comunes (fecha, descripción, m
 débito/crédito, referencia).
 
 No se trae ningún formato «de fábrica» de Banco General, Banistmo, BAC, Caja de Ahorros o
-Yappy: cada uno se arma con un extracto real descargado por Tommalo (no se adivina el
+Yappy: cada uno se arma con un extracto real descargado por MidaPTY (no se adivina el
 formato de un banco).
 """
 from odoo import api, fields, models

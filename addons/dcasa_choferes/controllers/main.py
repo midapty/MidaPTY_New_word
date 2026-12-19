@@ -186,7 +186,7 @@ class MisEntregas(http.Controller):
         Chofer = request.env['dcasa.chofer'].sudo()
         chofer = Chofer._por_celular(celular)
         # Nunca se distingue «ese celular no existe» de «ese PIN está mal», «no tiene PIN» o «está bloqueado»: sería un
-        # buscador de quién es chofer de D'CASA. Mismo texto y, con el PIN de mentira, el mismo tiempo.
+        # buscador de quién es chofer de la tienda. Mismo texto y, con el PIN de mentira, el mismo tiempo.
         if not chofer or not chofer.pin_hash or chofer._bloqueado():
             Chofer._pin_de_mentira()
             return _pagina('dcasa_choferes.chofer_entrar', {'error': NO_COINCIDEN, 'celular': celular[:20]})

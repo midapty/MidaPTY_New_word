@@ -49,6 +49,13 @@
             <t t-call="dcasa_interfaz.InterruptorVariantes"/>
         </div>
         <div t-if="visible" class="o_dcasa_filtros_rapidos d-print-none" role="group" aria-label="Filtros rápidos">
+            <!-- Productos por variante (js/variantes_en_lista.js): un interruptor, no un filtro. Va PRIMERO (pedido del
+                 dueño, 2026-12-19): «Existencias por variante» es de lo primero que se mira y al final quedaba escondido
+                 en computadoras que no deslizan de lado. -->
+            <t t-if="variantes and !variantesEnSuFila">
+                <t t-call="dcasa_interfaz.InterruptorVariantes"/>
+                <span t-if="filtros.length or ordenes.length" class="o_dcasa_filtros_sep" aria-hidden="true"/>
+            </t>
             <span t-if="filtros.length" class="o_dcasa_filtros_titulo"><i class="fa fa-filter me-1" aria-hidden="true"/>Filtrar:</span>
             <t t-foreach="filtros" t-as="filtro" t-key="filtro.id">
                 <span t-if="nuevoGrupo(filtro, filtro_index)" class="o_dcasa_filtros_sep" aria-hidden="true"/>
@@ -75,11 +82,6 @@
                     <i t-if="orden.activo" class="fa fa-check me-1" aria-hidden="true"/>
                     <t t-out="orden.etiqueta"/>
                 </button>
-            </t>
-            <!-- Productos por variante (js/variantes_en_lista.js): un interruptor, no un filtro. -->
-            <t t-if="variantes and !variantesEnSuFila">
-                <span t-if="filtros.length or botonesOrden.length" class="o_dcasa_filtros_sep" aria-hidden="true"/>
-                <t t-call="dcasa_interfaz.InterruptorVariantes"/>
             </t>
         </div>
     </t>

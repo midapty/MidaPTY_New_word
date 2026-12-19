@@ -1,4 +1,4 @@
-"""Cómo se escriben las cosas en un documento de Tommalo (funciones puras, sin base).
+"""Cómo se escriben las cosas en un documento de MidaPTY (funciones puras, sin base).
 
 - Montos en letras en español de Panamá: «Trescientos Cincuenta y Tres Dólares con 09/100».
 - Cédula o RUC según la forma del número.

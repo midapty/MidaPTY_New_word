@@ -47,7 +47,7 @@ def clave_tolerante(texto):
 
 
 def precio_texto(precio):
-    """349.99 → «$349.99 + ITBMS» (el precio de Tommalo es sin ITBMS: el 7 % se suma al vender)."""
+    """349.99 → «$349.99 + ITBMS» (el precio de MidaPTY es sin ITBMS: el 7 % se suma al vender)."""
     return f'${float(precio or 0):,.2f} + ITBMS'
 
 

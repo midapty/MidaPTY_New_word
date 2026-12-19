@@ -1,4 +1,4 @@
-/** Formato de montos y fechas de la contabilidad de Tommalo (dólares, estilo Panamá). */
+/** Formato de montos y fechas de la contabilidad de MidaPTY (dólares, estilo Panamá). */
 
 const NUMERO = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
