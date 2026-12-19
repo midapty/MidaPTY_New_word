@@ -172,7 +172,11 @@ class TestNoSeVendeLoApartado(DatosApartado, TransactionCase):
         queen = self.v['Zzqueen ap']
         self.pedido((queen, 5))
         orden = self.borrador((queen, 1))
-        proveedor = self.env['payment.provider'].search([], limit=1)
+        # Una pasarela cualquiera menos «Pago contra entrega», que exige su propio flujo (website_dcasa).
+        proveedores = self.env['payment.provider'].search([])
+        if 'dcasa_contra_entrega' in proveedores._fields:
+            proveedores = proveedores.filtered(lambda p: not p.dcasa_contra_entrega)
+        proveedor = proveedores[:1]
         metodo = self.env['payment.method'].search([], limit=1)
         if not (proveedor and metodo):
             self.skipTest('sin pasarela en la base de pruebas')

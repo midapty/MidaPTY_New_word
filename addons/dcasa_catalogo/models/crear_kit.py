@@ -13,6 +13,7 @@ from odoo.exceptions import UserError
 class CrearKit(models.TransientModel):
     _name = 'dcasa.crear.kit'
     _description = 'Crear un kit/combo'
+    _rec_name = 'nombre'
 
     nombre = fields.Char('Nombre del kit', required=True)
     precio = fields.Float('Precio del kit', digits='Product Price',
