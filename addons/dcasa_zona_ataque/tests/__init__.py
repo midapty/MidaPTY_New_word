@@ -21,6 +21,7 @@ from . import test_agentes_za
 from . import test_agentes_za_conversaciones
 from . import test_comision
 from . import test_resultados
+from . import test_resultados_cotizaciones
 from . import test_telegram_zona
 from . import test_permisos_medicion
 from . import test_herramientas_za
@@ -86,3 +87,14 @@ from . import test_ventana_filtro
 from . import test_descarte_cotizaciones
 from . import test_guardia_precios_itbms
 from . import test_ritmo_qr_zona
+from . import test_avisos_al_instante
+from . import test_bot_zona
+from . import test_tarjeta_escribe_por
+from . import test_tema_conversaciones_navegador
+from . import test_atiende_la_persona
+from . import test_atajo_inicio
+from . import test_caja_herramientas
+from . import test_caja_herramientas_navegador
+from . import test_aviso_entrega_atrasada
+from . import test_usuario_persona_agente
+from . import test_franja_pedido

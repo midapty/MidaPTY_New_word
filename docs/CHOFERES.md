@@ -184,6 +184,8 @@ Son la identidad con la que D'CASA le habla a los servicios de aviso. **No van e
 1. **Generarlas** (una sola vez; con el Python donde está Odoo, que ya trae `cryptography`):
    `python3 scripts/generar_claves_push.py`. Imprime `DCASA_VAPID_PUBLIC` y `DCASA_VAPID_PRIVATE`; **no escribe ningún archivo**. Cópialas directo
    a donde van y limpia la pantalla. Nunca por chat, correo ni commit.
+   **Sin Python** (lo más fácil para el dueño): abrir `scripts/claves_avisos_choferes.html` en el navegador de la computadora y tocar
+   «Crear las claves». Las crea ahí mismo (WebCrypto, mismo formato; no manda nada a ningún lado) y da un botón «Copiar» para cada una.
 2. **Las tres variables**: `DCASA_VAPID_PUBLIC` (la clave pública), `DCASA_VAPID_PRIVATE` (la privada) y `DCASA_VAPID_SUBJECT` (un
    `mailto:` con un correo de la tienda, o una dirección `https://` de la tienda: Apple rechaza cualquier otra cosa).
 3. **Dónde (producción y staging)**: como **secretos del Worker** en Cloudflare (panel › Workers & Pages › el Worker › Settings › Variables
@@ -257,6 +259,22 @@ alguien).
 **La lista del chofer** muestra además **«llegó hace…»** (desde que quedó disponible) y las **piezas** («3 piezas»), sin dinero, y
 se ordena según «Orden de la lista». **Lo que el chofer ve sigue igual de acotado**: la lista blanca de `motor/reglas.py` solo
 agregó `llego` y `piezas`; sigue sin ver facturas, chats, ventas, vendedoras ni saldos (hay una prueba de fugas por HTTP).
+
+### «Entregas» en la Zona y envío o retiro obligatorio (18 dic 2026)
+
+Plan «del pago al chofer» que aprobó el dueño el 18 dic. El ajuste «Qué pedidos ven los choferes» quedó en «Todos los
+listos y pagados»: en cuanto Caja valida (o el cliente paga en la web), el pedido cae solo en la lista de los choferes.
+
+- **Pestaña «Entregas»** en la pantalla de la Zona (`za_mis_entregas`, `static/src/zona/js/entregas_zona.js`): las
+  ventas de la Zona de los últimos 45 días y en qué paso va cada una: Caja tiene que validar, falta el pago completo,
+  falta decir cómo se entrega, Bodega lo alista, pagado y listo, esperando chofer, en camino (con quién), el chofer no
+  pudo, retira en la tienda o entregado. Arriba lo que pide algo. La persona ve las de sus casos; Gerencia, todas. Sin
+  dinero ni dirección. Para una venta sin método: «Retira en la tienda» (`za_marcar_retiro`).
+- **Envío o retiro obligatorio**: en «Cerrar venta» hay «Retira en la tienda» al lado de «Cotizar envío»
+  (`za_cotizar(envio={'retiro': True})`: quita el envío y pone el método de retiro). Un comprobante no se manda a Caja
+  si la venta no tiene envío ni método de entrega. Solo se exige si existe un método marcado «Es retiro en la tienda».
+- Caja ya recibía un Telegram por cada comprobante nuevo (`_za_avisar_a_caja`). Pendiente: el recordatorio si pasa 1
+  hora sin validar.
 
 ### Orden de la lista del chofer (12 dic 2026)
 

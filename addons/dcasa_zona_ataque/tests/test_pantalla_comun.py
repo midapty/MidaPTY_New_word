@@ -20,11 +20,11 @@ _ids = itertools.count(1)
 _celulares = itertools.count(1)
 URL = '/odoo/zona-de-ataque'
 PERSONA, PERSONA2, GERENTE, VENDEDORA = 'za_ui_persona', 'za_ui_persona2', 'za_ui_gerente', 'za_ui_vendedora'
-TEXTO = "Buenos días, soy Hillary de D'CASA. ¿Pudiste ver la cotización de la cama?"
+TEXTO = "Buenos días, soy Hilda de Zeta. ¿Pudiste ver la cotización de la cama?"
 # Lo que contesta el Worker de Juan de mentira cuando le piden tres versiones del mensaje (``/odoo/sugerir``).
 VERSIONES = [
     {'tono': 'suave', 'texto': 'Hola, ¿cómo vas? Te escribo por si te quedó alguna duda; sin apuro.'},
-    {'tono': 'medio', 'texto': "Hola, soy Hillary de D'CASA. ¿Pudiste ver la cotización? Con gusto te ayudo a cerrarla."},
+    {'tono': 'medio', 'texto': "Hola, soy Hilda de Zeta. ¿Pudiste ver la cotización? Con gusto te ayudo a cerrarla."},
     {'tono': 'directo', 'texto': '¿Te la separo hoy? Dime y te mando cómo pagar.'},
 ]
 CUERPO_SUGERIR = {'ok': True, 'modelo': 'prueba', 'avisos': [], 'versiones': VERSIONES}
@@ -174,6 +174,10 @@ class PantallaCase(HttpCase):
         # La firma de estas pruebas es la de antes (la vendedora de origen: «Escribes como Hillary»), como en ``ZaCase``
         # (``FIRMA_POR_USUARIO``); la regla por usuario se prueba en ``test_firma_por_usuario``.
         self.env['dcasa.za.ajustes'].obtener().with_context(tracking_disable=True).write({'firma_por_usuario': False})
+        # La ráfaga se ofrece solo con «Clientes por hora» (2026-12-19): estas pruebas la tienen encendida; cada prueba
+        # de la ráfaga pone su propio tope.
+        if not self.env['dcasa.za.ajustes'].obtener().rafaga_por_hora:
+            self.env['dcasa.za.ajustes'].obtener().with_context(tracking_disable=True).rafaga_por_hora = 20
         # La espera de 48 y 72 horas entre un seguimiento y el siguiente queda apagada, como en ``ZaCase``: estas
         # pruebas de pantalla mandan varios mensajes seguidos a un mismo cliente y no tratan de la espera.
         for nombre in ('HORAS_DEL_PRIMER_SEGUIMIENTO', 'HORAS_DEL_SEGUNDO_SEGUIMIENTO'):

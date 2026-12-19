@@ -280,7 +280,12 @@ LISTA_BLANCA = {
     # --- dcasa_catalogo -----------------------------------------------------------------
     ('dcasa_catalogo', 'sale.order', 'action_dcasa_whatsapp'): SIN_SUDO,
     ('dcasa_catalogo', 'sale.order', 'action_confirm'):
-        OVERRIDE + ' Solo agrega que un combo sin sus piezas no se confirma; corre como el usuario, sin sudo().',
+        OVERRIDE + ' Solo agrega que un combo sin sus piezas no se confirma y que lo apartado para otros pedidos no se '
+                   'vende (2026-12-18); corre como el usuario. Con sudo() solo LEE el estado de los pagos del pedido '
+                   'y las existencias; no escribe nada.',
+    ('dcasa_catalogo', 'account.move', 'action_post'):
+        OVERRIDE + ' Solo agrega que una factura suelta (sin pedido) no se publica si se lleva lo apartado para otros '
+                   'pedidos (2026-12-18); corre como el usuario. Con sudo() solo LEE las existencias; no escribe nada.',
     # Combos cama + colchón que se arman en la venta (2026-10-22): el panel «Armar combo» corre como el usuario, sin
     # sudo: check_access('read'/'write') de la cotización ANTES de leer o escribir (la vendedora, solo lo suyo), y las
     # líneas se crean con el ORM (tope de descuento incluido). Solo lee productos a la venta.
@@ -1411,6 +1416,13 @@ LISTA_BLANCA = {
     ('dcasa_zona_ataque', 'dcasa.za.ajustes', 'action_pausar'):
         'Botón rojo del formulario: exige Gerencia o la persona de la Zona en el servidor.',
     ('dcasa_zona_ataque', 'dcasa.za.ajustes', 'action_reanudar'): 'Reanudar la Zona: exige Gerencia en el servidor.',
+    # --- dcasa_zona_ataque: el bot de Telegram de la Zona (models/telegram_bot_zona.py) ---------------------------
+    ('dcasa_zona_ataque', 'dcasa.za.ajustes', 'action_conectar_bot_zona'):
+        'Registra el webhook del bot de la Zona: exige Gerencia en el servidor ANTES de tocar nada; nunca lo llama '
+        'nada solo; el token solo se lee del entorno y no se escribe en ningún registro.',
+    ('dcasa_zona_ataque', 'res.users', 'action_dcasa_za_vincular_telegram'):
+        'Solo sobre el propio usuario, y solo si es persona de la Zona o Gerencia (no un agente de IA): el código se '
+        'guarda con hash, vence en 10 minutos y sirve una vez.',
     # --- dcasa_zona_ataque: cliente propio, tres versiones, ráfaga y envío masivo (todos exigen el rol) ---------------
     ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_registrar_cliente'):
         ZONA_API + ' Solo la persona de la Zona y Gerencia (un agente no): normaliza el celular, no duplica la ficha, '
@@ -1476,12 +1488,48 @@ LISTA_BLANCA = {
         ZONA_API + ' Solo deja la propuesta («cuadra» o «no cuadra»); no valida ni registra ningún pago.',
     ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_comprobantes'):
         ZONA_API + ' Solo lee: la lista SIN imagen ni texto del cliente.',
+    # --- La franja del pedido (rediseño, 2026-12-19) -------------------------------------------------------
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_franja_pedido'):
+        ZONA_API + ' Solo lee: el paso del pago (lo dice Caja o la pasarela; la Zona nunca lo declara) y el de Bodega.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_avisar_a_bodega'):
+        ZONA_API + ' Solo la persona o Gerencia (un agente no), con el pago ya confirmado y la venta del cliente del '
+                   'caso: deja una nota en la salida de bodega y un asiento en el libro; no toca inventario ni pagos.',
+    # --- La caja de escribir de la Zona con las herramientas de Conversaciones y «🚚 Envío» (2026-12-18) -------------
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_caja'):
+        ZONA_API + ' Solo lee: las respuestas rápidas (las mismas de Conversaciones), a quién mencionar y los límites.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_texto_rapida'):
+        ZONA_API + ' Solo arma el texto de una respuesta rápida para la caja (con los frenos del caso); no envía nada: '
+                   'sale con za_enviar y todos sus frenos.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_guardar_rapida'):
+        ZONA_API + ' Crea una respuesta rápida con los permisos de Conversaciones del usuario (sin sudo: solo quien '
+                   'puede crearlas allá, Gerencia de ventas); un agente no.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_subir_adjunto'):
+        ZONA_API + ' Sube un archivo propio para el próximo mensaje del caso (mismos tipos y tope que Conversaciones, '
+                   'mira el contenido; con los frenos del caso). No envía nada: sale con za_enviar.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_descartar_adjunto'):
+        ZONA_API + ' Solo borra un archivo SIN enviar que subió el mismo usuario.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_nota'):
+        ZONA_API + ' Nota interna (nunca sale al cliente) en el chat del QR y en el libro; menciona solo al equipo de '
+                   'ventas, como agregar_nota de Conversaciones.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_envio_buscar'):
+        ZONA_API + ' Solo lee: los lugares de la calculadora de envíos con el precio del motor del servidor.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_envio_precio'):
+        ZONA_API + ' Solo lee: el precio del motor de envíos, su ITBMS y el texto que se le mandaría al cliente.',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_enviar_envio'):
+        ZONA_API + ' Escribe por el camino de la Zona (_za_mandar) con todos los frenos; el texto y el monto los arma '
+                   'el servidor con el motor de envíos (la pantalla no manda montos).',
+    ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_envio_a_la_cotizacion'):
+        ZONA_API + ' Suma el envío del motor a la cotización de la Zona del caso (lo mismo que za_cotizar con envío); '
+                   'no le escribe al cliente.',
     ('dcasa_zona_ataque', 'dcasa.za.caso', 'za_cerrar_venta'):
         ZONA_API + ' Solo devuelve al panel de ventas una venta que YA tiene un pago confirmado (lo dice el dinero, no '
                    'la Zona); no confirma ni calcula nada de dinero.',
     ('dcasa_zona_ataque', 'dcasa.za.comprobante', 'write'):
         'Bloquea: el comprobante solo cambia con sus botones (el servidor, con sudo ya comprobado que es Caja).',
     ('dcasa_zona_ataque', 'dcasa.za.comprobante', 'unlink'): 'Bloquea: los comprobantes no se borran.',
+    ('dcasa_zona_ataque', 'dcasa.za.comprobante', 'create'):
+        OVERRIDE + ' Después de crear (con los permisos de siempre) solo manda el aviso al instante por Telegram a la '
+        'gente de la Zona (avisos_al_instante.py); no cambia qué se crea ni quién puede.',
     ('dcasa_zona_ataque', 'dcasa.za.comprobante', 'action_validar'):
         'Exige Caja (no un agente) en el servidor y solo devuelve la acción que abre el asistente; no escribe.',
     ('dcasa_zona_ataque', 'dcasa.za.comprobante', 'action_rechazar'):
@@ -1571,6 +1619,10 @@ LISTA_BLANCA = {
                    'por RPC nunca llega); sin sudo().',
     ('dcasa_zona_ataque', 'dcasa.conversacion', 'write'):
         OVERRIDE + ' Niega (AccessError) escribir a mano los campos de la Zona; lo demás sigue igual; sin sudo().',
+    ('dcasa_zona_ataque', 'dcasa.conversacion', 'devolver'):
+        PANEL_VENTAS + ' En el WhatsApp oficial de un caso abierto de la Zona, la persona o el agente de la Zona lo '
+                       'devuelven por za_devolver_al_asistente (exige el rol de la Zona y el turno en el servidor); lo '
+                       'demás sigue igual.',
     ('dcasa_zona_ataque', 'dcasa.mensaje', 'default_get'):
         OVERRIDE + ' Quita los valores por omisión de los campos de la Zona (un default_* del contexto no los '
                    'fabrica); solo lee.',
@@ -2373,6 +2425,14 @@ LISTA_BLANCA = {
         ZONA_API + ' Solo la persona de la Zona y Gerencia (no un agente); la venta tiene que ser del cliente del '
                    'caso; exige asignar (exigir_asignador) ANTES del sudo y manda al chofer lo listo y pagado completo '
                    '(idempotente); nunca toca pagos, facturas ni inventario.',
+    ('dcasa_choferes', 'dcasa.za.caso', 'za_mis_entregas'):
+        ZONA_API + ' «Entregas» (2026-12-18): solo la persona de la Zona y Gerencia (no un agente); solo lee en qué '
+                   'paso va cada venta de la Zona (la persona, las de sus casos; Gerencia, todas), sin dinero ni '
+                   'dirección.',
+    ('dcasa_choferes', 'dcasa.za.caso', 'za_marcar_retiro'):
+        ZONA_API + ' «Retira en la tienda» desde «Entregas» (2026-12-18): solo la persona del caso y Gerencia (no '
+                   'un agente); solo pone el método de retiro a una venta de la Zona que no dice cómo se entrega; '
+                   'nunca toca pagos, facturas ni inventario.',
     # --- Tablero de entregas, «Reprogramar» y «Recibido en bodega» (2026-12-15) -------------------------------------
     ('dcasa_choferes', 'dcasa.chofer.entrega', 'action_reprogramar'):
         CHOFERES_ASIGNA + ' Solo abre la ventana del día acordado con el cliente: no cambia nada.',

@@ -373,10 +373,10 @@ class TestM6LaZonaNoSeQuedaConLoDeOtros(CierreDineroCase):
 
     def test_una_venta_ya_pagada_de_otra_vendedora_no_se_marca_ni_se_cierra_a_mano(self):
         partner, _conv, lead, caso = self.caso_de_persona('Marta Vieja', '61050050')
-        self.za.za_enviar(caso.id, "Buenos días, soy Hillary de D'CASA.")
+        self.za.za_enviar(caso.id, "Buenos días, soy Hilda de Zeta.")
         vieja = self.confirmada(self.cotizacion(partner, lead))
         factura = self.facturada(vieja)
-        self.cobra_caja(factura)
+        self.cobra_caja_sin_que_la_zona_lo_vea(factura)   # (un pago de antes: la regla del 18 dic no lo ve)
         # Ya pagada y de otra vendedora: ni se manda a Caja ni se «revive» desde la Zona
         with self.assertRaisesRegex(UserError, 'otra vendedora'):
             self.za.za_enviar_pago(caso.id, vieja.id, 'web')
@@ -404,7 +404,7 @@ class TestM6LaZonaNoSeQuedaConLoDeOtros(CierreDineroCase):
         # El cliente ya había pagado una venta suya ANTES de que el caso existiera
         vieja = self.confirmada(self.cotizacion(partner, lead))
         factura = self.facturada(vieja)
-        self.cobra_caja(factura)
+        self.cobra_caja_sin_que_la_zona_lo_vea(factura)
         caso.sudo().pasado_en = fields.Datetime.now() + timedelta(days=1)   # el pase fue DESPUÉS de ese pago
         with self.assertRaisesRegex(UserError, 'antes de que'):
             self.za.za_cerrar_venta(caso.id, vieja.id)
@@ -417,7 +417,7 @@ class TestElComprobanteNoLoValidaQuienLoMando(CierreDineroCase):
 
     def test_b2_quien_lo_manda_a_caja_no_lo_valida_ni_lo_rechaza_aunque_tenga_caja(self):
         _p, caso, orden, _factura = self.vender('Marta Doble', '61050060')
-        self.za.za_enviar(caso.id, "Buenos días, soy Hillary de D'CASA.")
+        self.za.za_enviar(caso.id, "Buenos días, soy Hilda de Zeta.")
         # Quien manda el comprobante es una persona de la Zona que además tiene Caja
         self.persona.sudo().group_ids = [(4, self.env.ref('dcasa_base.group_caja').id)]
         comprobante = self.comprobante_del_cliente(caso, orden)
@@ -435,7 +435,7 @@ class TestLosTextosDeLosAvisos(CierreDineroCase):
 
     def comprobante(self, nombre, celular):
         _p, caso, orden, _factura = self.vender(nombre, celular)
-        self.za.za_enviar(caso.id, "Buenos días, soy Hillary de D'CASA.")
+        self.za.za_enviar(caso.id, "Buenos días, soy Hilda de Zeta.")
         return caso, orden, self.comprobante_del_cliente(caso, orden)
 
     def test_la_tarea_de_validar_solo_es_para_personas_de_caja(self):

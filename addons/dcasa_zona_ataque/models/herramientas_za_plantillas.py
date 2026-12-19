@@ -15,6 +15,8 @@ por plantilla cuenta como mensaje de la Zona para la atribución de 30 días (``
 por el QR.
 
 Todo lo nuevo es privado (``_h_*``, ``_za_*``): nada nuevo por RPC."""
+import re
+
 from odoo import api, models
 from odoo.addons.dcasa_brian.models.registro import herramienta
 from odoo.addons.dcasa_conversaciones.models import plantilla_meta as PM
@@ -27,6 +29,23 @@ from .herramientas_za import CAMPO_IA, GRUPOS_ZONA, PARAM_CASO
 HERRAMIENTAS_DE_PLANTILLAS = frozenset({'plantillas_oficiales', 'enviar_plantilla_oficial'})
 # Lo que se pone solo en una variable que el agente no manda.
 SI_NO_LA_PONES = {'firma': 'tu nombre de pila', 'nombre': 'el nombre de su ficha'}
+# Lo que sí parece un precio en «lo que le interesó»: un símbolo de moneda, la moneda dicha, centavos, miles con
+# separador, la palabra «precio» o un número después de «a», «en» o «por» («sofá en 450»).
+_PARECE_PRECIO = re.compile(
+    r'\$|\bb/\.|\busd\b|d[oó]lar|balboa|\d+[.,]\d{2}\b|\b\d{1,3}(?:[.,]\d{3})+\b|\bprecio|\bcuesta|\bvale\b'
+    r'|\b(?:a|en|por)\s+\d', re.IGNORECASE)
+_NUMERO_SUELTO = re.compile(r'\b\d{3,}\b')
+
+
+def interes_de_la_plantilla(producto):
+    """Lo que le interesó, listo para la plantilla, o vacío si no se puede decir tal cual. Como el de Sofía (corto, sin
+    montos), pero un código de modelo suelto («Cama 6220», «King 6877») NO es un precio (2026-12-17): solo se rechaza
+    lo que de verdad parece un precio (``_PARECE_PRECIO``)."""
+    texto = ' '.join(str(producto or '').split()).rstrip(' .,;:')
+    if not texto or _PARECE_PRECIO.search(texto):
+        return ''
+    # Los números sueltos que quedan son códigos de modelo: se tapan para que la regla de Sofía no los tome por montos.
+    return texto if RS.interes_seguro(_NUMERO_SUELTO.sub('N', texto)) else ''
 
 
 class BrianHerramientasZonaPlantillas(models.AbstractModel):
@@ -75,8 +94,9 @@ class BrianHerramientasZonaPlantillas(models.AbstractModel):
                 'enviadas': enviadas, 'gasto_estimado_usd': round(enviadas * precio, 2), 'tope_usd': tope,
                 'quedan_aprox': quedan,
                 'nota': 'El precio por plantilla es un estimado (Ajustes de Juan), no un dato de Meta.'},
-            'quien_puede_recibirla': 'Solo quien ya le escribió al WhatsApp oficial, lleva más de 24 horas sin '
-                                     'escribir, no pidió que no le escribamos, no es cliente (ya compró) y no tiene ya '
+            'quien_puede_recibirla': 'Quien ya le escribió al WhatsApp oficial y lleva más de 24 horas sin escribir, o '
+                                     'quien nunca le escribió pero tiene una cotización o un carrito abierto (máximo '
+                                     '30 de estos al día). Nunca a quien pidió que no le escribamos, ya compró o tiene '
                                      'otra plantilla sin contestar.',
             'el_precio_no_va_en_la_plantilla': 'Si contesta, Juan le da el precio en su respuesta.',
         }
@@ -122,17 +142,23 @@ class BrianHerramientasZonaPlantillas(models.AbstractModel):
                 '%s ya es cliente (ya compró): la Zona no le hace seguimiento, ni con plantilla. Atiéndelo por ventas.',
                 caso.partner_id.display_name))
         chat = caso.conversacion_oficial_id.sudo()
+        Plantillas = self.env['dcasa.plantilla.meta'].sudo()
+        if not chat and Plantillas._tiene_cotizacion_o_carrito(caso.partner_id):
+            # Decisión del dueño (2026-12-18): quien dejó su celular en una cotización o un carrito también recibe la
+            # plantilla aunque nunca le escribiera al oficial (con el tope del día de ``plantilla_meta``).
+            chat = Plantillas._conversacion_oficial_para(caso.partner_id, crear=True)
+            caso.write({'conversacion_oficial_id': chat.id})
         if not chat:
             raise UserError(self.env._(
-                'Este cliente no venía por el WhatsApp oficial: las plantillas son solo para quien ya le escribió '
-                'por ahí. Escríbele por el WhatsApp de seguimiento (escribir_al_cliente).'))
+                'Este cliente no venía por el WhatsApp oficial ni tiene una cotización o un carrito abierto: no se le '
+                'manda plantilla. Escríbele por el WhatsApp de seguimiento (escribir_al_cliente).'))
         plantilla = self.env['dcasa.plantilla.meta'].sudo().search(
             [('name', '=', (nombre_de_la_plantilla or '').strip())], order='estado', limit=1)
         if not plantilla:
             raise UserError(self.env._('No existe la plantilla «%s». Mira cuáles hay con plantillas_oficiales.',
                                        nombre_de_la_plantilla))
         # Lo que le interesó va en la plantilla tal cual: corto y sin montos (el precio va en la respuesta de Juan).
-        interes = RS.interes_seguro(producto)
+        interes = interes_de_la_plantilla(producto)
         # Si el filtro de Sofía tuvo que quitarle algo (un monto), no se manda recortado: se pide de nuevo.
         if not interes or interes != ' '.join(str(producto).split()).rstrip(' .,;:'):
             raise UserError(self.env._(
@@ -150,23 +176,33 @@ class BrianHerramientasZonaPlantillas(models.AbstractModel):
             datos={'plantilla': plantilla.name, 'mensaje_id': mensaje.id},
             brian_accion=self._za_accion_de_brian())
         enviada = mensaje.estado_envio == 'enviado'
+        persona = self.env['res.users']
         if mensaje.estado_envio in ('enviado', 'por_enviar'):
             # La Zona YA le escribió: el caso sale de «Nuevo» (la cola no se lo vuelve a poner arriba al agente) y
             # cuenta como contactado en los resultados.
             caso._subir_a('contactado', canal=chat_con_ia._za_canal_de(usuario), usuario=usuario)
-        datos = {
+            persona = chat_con_ia._za_callar_a_juan_tras_la_plantilla(caso)
+        return {
             'caso_id': caso.id, 'canal': 'whatsapp_cloud', 'plantilla': plantilla.name, 'mensaje_id': mensaje.id,
             'enviado': enviada, 'estado': mensaje.estado_envio, 'texto_enviado': mensaje.texto,
-            'escrito_por': usuario.name,
-            'nota': 'Salió por el WhatsApp oficial. Si contesta, Juan le responde (con el precio, si lo pide); no '
-                    'le mandes otra plantilla hasta que conteste.',
+            'escrito_por': usuario.name, 'nota': self._za_nota_de_la_plantilla(mensaje, persona),
         }
+
+    @api.private
+    @api.model
+    def _za_nota_de_la_plantilla(self, mensaje, persona):
+        """Lo que se le dice a quien mandó la plantilla: si salió, quién atiende la respuesta."""
         if mensaje.estado_envio == 'por_enviar':
-            datos['nota'] = ('Todavía no salió (el Worker no respondió): queda por enviar y se reintenta solo. No la '
-                             'mandes otra vez.')
-        elif mensaje.estado_envio == 'fallido':
-            datos['nota'] = f'No salió: {mensaje.error_envio or "Meta no la dejó pasar"}. No se cobra.'
-        return datos
+            return ('Todavía no salió (el Worker no respondió): queda por enviar y se reintenta solo. No la mandes '
+                    'otra vez.')
+        if mensaje.estado_envio == 'fallido':
+            return f'No salió: {mensaje.error_envio or "Meta no la dejó pasar"}. No se cobra.'
+        if persona:
+            return (f'Salió por el WhatsApp oficial. Si contesta, lo atiende {persona.name} desde la Zona (Juan no '
+                    'contesta: el seguimiento es de persona a persona; puede devolvérselo a Juan con '
+                    'devolver_al_asistente). No le mandes otra plantilla hasta que conteste.')
+        return ('Salió por el WhatsApp oficial. Si contesta, Juan le responde (con el precio, si lo pide); no le '
+                'mandes otra plantilla hasta que conteste.')
 
     @herramienta(
         nombre='enviar_plantilla_oficial',
