@@ -3,7 +3,7 @@
 
 * El contraste de cada par de colores nuevo, medido con el medidor de ``marca/colores.py`` (WCAG: 4.5 la letra, 3 los íconos).
 * Los estilos y el JavaScript llegan a la hoja y compilan; la marca de fábrica es la de MidaPTY.
-* En el navegador: buscador (Ctrl+K), «+ Crear», campana con su contador, grupos con «Ver más», recoger y abrir, atajos
+* En el navegador: buscador (Ctrl+K), «+ Crear», campana con su contador, grupos a la vista (sin «Ver más») con acordeón, recoger y abrir, atajos
   de teclado, la barra de abajo y el menú «Más» del celular, y el modo oscuro.
 """
 import os
@@ -206,26 +206,29 @@ class TestLaBarraEnElNavegador(HttpCase):
             }
         """, login='vendedora_barra')
 
-    def test_grupos_ver_mas_recoger_y_atajos(self):
+    def test_grupos_acordeon_recoger_y_atajos(self):
         self.probar("""
             const barra = await esperar(() => document.querySelector('nav.o_dcasa_barra'), 'la barra lateral');
             const info = (window.odoo && odoo.__WOWL_DEBUG__) ? null : null;
             const lista = barra.querySelector('.o_dcasa_barra_lista');
-            const arriba = [...lista.children].filter((li) => li.matches('.o_dcasa_barra_item:not(.o_dcasa_barra_vermas)'));
+            const arriba = [...lista.children].filter((li) => li.matches('.o_dcasa_barra_item'));
             if (arriba.length < 3) { throw new Error('la barra debe traer grupos: ' + arriba.length); }
             // Cada grupo lleva su ícono (SVG) y su nombre.
             for (const li of arriba) {
                 if (!li.querySelector('.o_dcasa_barra_app svg')) { throw new Error('grupo sin ícono: ' + li.textContent); }
             }
-            // «Ver más»: si hay grupos escondidos, se abren y se cierran.
-            const mas = barra.querySelector('.o_dcasa_barra_vermas_btn');
-            if (mas) {
-                igual(mas.getAttribute('aria-expanded'), 'false', 'Ver más cerrado');
-                mas.click();
-                await esperar(() => barra.querySelector('.o_dcasa_barra_masgrupos .o_dcasa_barra_item'), 'los grupos escondidos');
-                igual(mas.getAttribute('aria-expanded'), 'true', 'Ver más abierto');
-                mas.click();
-                await esperar(() => !barra.querySelector('.o_dcasa_barra_masgrupos'), 'que se escondan otra vez');
+            // Sin «Ver más»: todos los grupos a la vista (la lista se desliza si no caben).
+            if (barra.querySelector('.o_dcasa_barra_vermas_btn')) { throw new Error('no debe haber «Ver más»'); }
+            // Acordeón: abrir un grupo con su flecha cierra el que estaba abierto.
+            const flechas = [...lista.querySelectorAll(':scope > .o_dcasa_barra_item .o_dcasa_barra_flecha')];
+            if (flechas.length >= 2) {
+                flechas[0].click();
+                await esperar(() => flechas[0].getAttribute('aria-expanded') === 'true', 'el primer grupo abierto');
+                flechas[1].click();
+                await esperar(() => flechas[1].getAttribute('aria-expanded') === 'true', 'el segundo grupo abierto');
+                igual(flechas[0].getAttribute('aria-expanded'), 'false', 'al abrir otro, el primero se cierra');
+                const abiertos = [...lista.querySelectorAll('.o_dcasa_barra_flecha[aria-expanded="true"]')].length;
+                igual(abiertos, 1, 'un solo grupo abierto a la vez');
             }
             // Fijos de abajo.
             if (!barra.querySelector('.o_dcasa_barra_fijos .o_dcasa_barra_item')) { throw new Error('faltan los fijos'); }

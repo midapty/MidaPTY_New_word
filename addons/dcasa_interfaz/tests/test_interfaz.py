@@ -183,9 +183,7 @@ class TestInterfazWeb(HttpCase):
             await esperar(() => document.querySelector('nav.o_dcasa_barra.o_dcasa_barra_colapsada'), 'la franja');
             boton.click();
             await esperar(() => !document.body.classList.contains('o_dcasa_barra_colapsada'), 'la barra fija otra vez');
-            // Los grupos de más abajo (Finanzas) están bajo «Ver más».
-            const vermas = document.querySelector('.o_dcasa_barra_vermas_btn');
-            if (vermas) { vermas.click(); }
+            // Todos los grupos están a la vista (sin «Ver más»), Finanzas incluido.
             // El grupo de la app: se abre con su flecha o al tocarlo.
             const texto = (el) => el?.textContent.trim();
             const grupo = await esperar(() => [...document.querySelectorAll('.o_dcasa_barra_item')]
