@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.addons.dcasa_impulso.models.website import _MEMO
+from odoo.addons.website_dcasa.tests.vitrina_apagada import apagar_vitrina
 from odoo.addons.website_sale.tests.common import MockRequest
 from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, TransactionCase, tagged
@@ -139,6 +140,11 @@ class TestImpulsoTitulo(_Base, TransactionCase):
 @tagged('post_install', '-at_install')
 class TestImpulsoWeb(_Base, HttpCase):
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
+
     def test_hora_del_servidor_sin_cache(self):
         r = self.url_open('/impulso/hora')
         self.assertEqual(r.status_code, 200)
@@ -166,6 +172,11 @@ class TestImpulsoYElCarruselDeLaPortada(_Base, HttpCase):
     """La portada de impulso va DEBAJO del carrusel de fotos (website_dcasa); la tira de beneficios solo dice lo real; y
     el
     carrusel muestra el ahorro solo cuando el precio de lista es de verdad mayor que el cobrado."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
 
     def _sin_carrusel(self):
         """El carrusel apagado (encendido y con la lista vacía pondría solo las novedades)."""

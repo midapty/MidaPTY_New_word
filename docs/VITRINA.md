@@ -1,0 +1,41 @@
+# La vitrina de la tienda (`dcasa_vitrina`)
+
+Pedido del dueño (2026-12-19): la página no tenía personalidad, ni sentido de urgencia, ni coherencia; las páginas de
+producto y sus descripciones eran muy malas y el espaciado no era simétrico. Inspiración: Temu y Shein, con la marca
+aprobada (azul marino, dorado, Poppins; [MARCA_MIDAPTY.md](MARCA_MIDAPTY.md)).
+
+Vive en un módulo propio, **encima** de `website_dcasa` y de la tienda de impulso, para que esos dos sigan siendo espejo
+de la tienda de referencia (se les pueden traer mejoras) y lo propio de MidaPTY no se pise.
+
+## Qué hace
+
+| Pantalla | Antes | Ahora |
+|---|---|---|
+| Portada | Hero claro con una foto que cambia cada segundo, un carril «Lo más buscado» y bloques de texto | Hero azul marino con 4 fotos reales y su precio → categorías en burbujas (foto real y cuántos productos hay) → beneficios reales → campaña y ofertas (si están encendidas) → Novedades → **una sección por categoría** (Belleza, Hogar, Salud, Otros) → opiniones, Socios y cobertura |
+| Tarjeta de producto | Dos tarjetas distintas (portada e impulso) y la de /shop, cada una con sus medidas | **Una sola** en la portada y la ficha; la de /shop toma las mismas medidas. Nombre en 2 renglones, precio, «Agregar» a lo ancho |
+| Ficha | Descripción plegada y vacía a la vista; nada debajo | Categoría e insignias arriba, **puntos clave** junto al botón, la descripción completa y ordenada debajo con sus datos, y **«También te puede gustar»** |
+| Nombre | «Set Pijama Short 2 Piezas REF52408» | «Set Pijama Short 2 Piezas» (solo en el sitio; por dentro sigue igual) |
+| Descripción | El HTML del proveedor tal cual: párrafos vacíos, títulos en MAYÚSCULAS de varios tamaños, «disponible en bodega 500 unidades», enlaces a carpetas | Ordenada al pintar (`limpieza.py`): sin vacíos, títulos de dos tamaños, MAYÚSCULAS como frase y sin las líneas del proveedor |
+
+## Medidas (un solo sistema)
+
+`static/src/scss/vitrina.scss`: escala de 4 px, contenedor de 1152 px (el mismo ancho de la cabecera flotante), el mismo
+aire entre secciones (40 → 64 px) y entre tarjetas (12 → 20 px). Fila de 5 tarjetas en la computadora (filas completas),
+4 en la tableta y una fila que se desliza en el celular con la siguiente asomando.
+
+## Urgencia: solo con datos reales
+
+Nada se inventa. Lo que da urgencia sale del sistema y aparece solo si el dato existe:
+
+- «Quedan pocas» y «Agotado»: la regla de existencias de la ficha (nunca el número). **Con las existencias en 0 en el
+  sistema, toda la tienda sale «Agotado»: hay que cargar el inventario** (Inventario › Hacer inventario).
+- «-X %», «Oferta del día», «Más vendido», «Nuevo», «N vendidos en los últimos días», cuenta regresiva: los de la tienda
+  de impulso (Sitio web › Configuración › Tienda de impulso), que vienen **apagados**: los enciende Gerencia.
+- Beneficios: entrega a domicilio, formas de pago habilitadas y WhatsApp solo si hay número.
+
+## Pendiente o por decidir
+
+- Categorías: «Belleza» tiene 129 productos y mezcla ropa interior, fajas y joyería. Unas subcategorías (Fajas, Joyería,
+  Cuidado de la piel…) harían la portada y «También te puede gustar» mucho más precisos. Es una decisión del dueño.
+- Las descripciones se ordenan, pero no se reescriben: si una dice algo que no es cierto o le falta lo importante, se
+  corrige en el producto (Sitio web › Productos).

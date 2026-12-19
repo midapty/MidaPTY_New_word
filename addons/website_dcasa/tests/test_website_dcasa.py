@@ -2,6 +2,7 @@ import base64
 import json
 import re
 
+from odoo.addons.website_dcasa.tests.vitrina_apagada import apagar_vitrina
 from odoo.tests import HttpCase, TransactionCase, tagged
 from odoo.tools.misc import file_open
 
@@ -44,6 +45,11 @@ class TestWhatsappLink(TransactionCase):
 
 @tagged('post_install', '-at_install')
 class TestWebsitePages(HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
 
     def setUp(self):
         super().setUp()
@@ -120,6 +126,11 @@ class TestWebsitePages(HttpCase):
 @tagged('post_install', '-at_install')
 class TestPortadaDinamica(HttpCase):
     """Carriles de productos, compra en 1 clic y SEO de la portada."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
 
     def setUp(self):
         super().setUp()
@@ -372,6 +383,11 @@ class TestPortadaDinamica(HttpCase):
 @tagged('post_install', '-at_install')
 class TestMarcaYMovimiento(HttpCase):
     """Sin marca de Odoo, hero sin placa, reseñas reales y animaciones."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
 
     def test_sin_credito_de_odoo(self):
         for ruta in ('/', '/shop', '/socios'):

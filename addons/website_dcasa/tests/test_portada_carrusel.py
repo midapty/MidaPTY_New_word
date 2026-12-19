@@ -32,6 +32,7 @@ from psycopg2 import IntegrityError
 from odoo import Command
 from odoo.addons.website_dcasa.models import portada as modulo_portada
 from odoo.addons.website_dcasa.models.portada import CARRUSEL_INICIAL, PARAM_SEMBRADO
+from odoo.addons.website_dcasa.tests.vitrina_apagada import apagar_vitrina
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import Form, HttpCase, tagged
 from odoo.tests import common as comun
@@ -67,6 +68,7 @@ class TestCarruselPortada(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        apagar_vitrina(cls.env)
         cls.website = cls.env.ref('website.default_website')
         cls.Diapositiva = cls.env['dcasa.portada.diapositiva']
         cls.Diapositiva.search([]).unlink()

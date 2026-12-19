@@ -3,6 +3,7 @@ from unittest.mock import patch
 from lxml import etree
 
 from odoo.addons.website_dcasa.models import website as modulo_website
+from odoo.addons.website_dcasa.tests.vitrina_apagada import apagar_vitrina
 from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, TransactionCase, tagged
 
@@ -10,6 +11,11 @@ from odoo.tests import HttpCase, TransactionCase, tagged
 @tagged('post_install', '-at_install')
 class TestTiendaConfigurada(TransactionCase):
     """Auditoría de UX: un cliente puede pagar, elegir la entrega y escribir su dirección de Panamá."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
 
     def setUp(self):
         super().setUp()

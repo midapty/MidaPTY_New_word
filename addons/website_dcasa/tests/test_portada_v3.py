@@ -16,6 +16,7 @@ import contextlib
 from lxml import html as lhtml
 
 from odoo import Command
+from odoo.addons.website_dcasa.tests.vitrina_apagada import apagar_vitrina
 from odoo.tests import HttpCase, tagged
 from odoo.tests import common as comun
 from odoo.tests.common import ChromeBrowser
@@ -78,6 +79,7 @@ class TestPortadaV3(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        apagar_vitrina(cls.env)
         cls.website = cls.env.ref('website.default_website')
         Plantilla = cls.env['product.template']
         base = {'type': 'consu', 'is_storable': False, 'sale_ok': True, 'is_published': True, 'list_price': 149.99}

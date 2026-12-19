@@ -10,6 +10,7 @@ from PIL import Image
 
 from odoo.addons.website_dcasa.models import website as modulo_website
 from odoo.addons.website_dcasa.models.website import seo_portada
+from odoo.addons.website_dcasa.tests.vitrina_apagada import apagar_vitrina
 from odoo.tests import HttpCase, TransactionCase, tagged
 
 PAGINAS_PUBLICAS = ('/', '/shop', '/visitanos', '/socios', '/contactus', '/privacidad', '/terminos')
@@ -26,6 +27,11 @@ def _texto_visible(html):
 
 @tagged('post_install', '-at_install')
 class TestSitioFase0(HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
 
     def setUp(self):
         super().setUp()

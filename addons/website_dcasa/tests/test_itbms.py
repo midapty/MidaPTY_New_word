@@ -1,12 +1,18 @@
 import json
 import re
 
+from odoo.addons.website_dcasa.tests.vitrina_apagada import apagar_vitrina
 from odoo.tests import HttpCase, tagged
 
 
 @tagged('post_install', '-at_install')
 class TestPrecioMasItbms(HttpCase):
     """Los precios del sitio son sin ITBMS: la web dice «$39.99 + ITBMS» y el carrito suma el 7 %."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
 
     def setUp(self):
         super().setUp()
@@ -72,6 +78,11 @@ class TestPrecioMasItbms(HttpCase):
 @tagged('post_install', '-at_install')
 class TestPrecioDesde(HttpCase):
     """La lista de la tienda dice «Desde» solo cuando las variantes de un producto cuestan distinto."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
 
     def test_desde_solo_si_el_precio_varia(self):
         atributo = self.env['product.attribute'].create({
