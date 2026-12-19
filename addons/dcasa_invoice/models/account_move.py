@@ -310,7 +310,7 @@ class AccountMove(models.Model):
     # ------------------------------------------------------------------------
 
     def _dcasa_idioma_factura(self):
-        """Las facturas de Tommalo salen en español aunque el contacto tenga otro idioma."""
+        """Las facturas de MidaPTY salen en español aunque el contacto tenga otro idioma."""
         self.ensure_one()
         activos = dict(self.env['res.lang'].get_installed())
         return 'es_419' if 'es_419' in activos else self.partner_id.lang

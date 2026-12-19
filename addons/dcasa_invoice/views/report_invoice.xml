@@ -138,7 +138,7 @@
     </template>
 
     <template id="report_invoice_document_dcasa" inherit_id="account.report_invoice_document">
-        <!-- Cliente | Entrega | Datos (el layout Tommalo la pinta bajo el título) -->
+        <!-- Cliente | Entrega | Datos (el layout MidaPTY la pinta bajo el título) -->
         <xpath expr="//div[@name='no_shipping']/../.." position="replace">
             <t t-set="address">
                 <t t-call="dcasa_invoice.dcasa_cabecera">
@@ -157,7 +157,7 @@
 
         <!-- Títulos. Una factura de cliente con algo pagado y algo por pagar sale como ABONO (con su número): lo que
              se cobra, los impuestos y los asientos son los de la misma factura; solo cambia el papel. Ninguno dice
-             «Factura»: no es la fiscal de la DGI (Tommalo, 2026-11-24; _dcasa_titulo_documento). -->
+             «Factura»: no es la fiscal de la DGI (MidaPTY, 2026-11-24; _dcasa_titulo_documento). -->
         <xpath expr="//t[@name='invoice_title']" position="replace"><t name="invoice_title"><t t-out="o._dcasa_titulo_documento()"/></t></xpath>
         <xpath expr="//t[@name='draft_invoice_title']" position="replace"><t name="draft_invoice_title">Comprobante en borrador</t></xpath>
         <xpath expr="//t[@name='cancelled_invoice_title']" position="replace"><t name="cancelled_invoice_title">Comprobante anulado</t></xpath>

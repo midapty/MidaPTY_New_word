@@ -50,7 +50,7 @@
 }
 .o_control_panel .o_control_panel_actions:has(.o-form-buttonbox) { justify-content: flex-start !important; }
 
-// --- Filtros rápidos: una sola fila que se desliza, no tres renglones de chips -------------------------------------------
+// --- Filtros rápidos: en el celular una fila que se desliza; en la computadora, renglones ----------------------------
 .o_dcasa_filtros_rapidos {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -63,6 +63,16 @@
     &::-webkit-scrollbar { display: none; }
     .o_dcasa_chip { flex: 0 0 auto; font-weight: 400; }
     .o_dcasa_chip.o_activo { font-weight: 600; }
+}
+// En la computadora los chips bajan a otro renglón en vez de esconderse a la derecha: hay equipos sin deslizar de lado
+// (pedido del dueño, 2026-12-19). La fila que se desliza queda solo para el celular.
+@media (min-width: 768px) {
+    .o_dcasa_filtros_rapidos {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        mask-image: none;
+        row-gap: 6px;
+    }
 }
 
 // --- Listas «Cotizaciones abiertas» y «Entregas pendientes» del Inicio: cabecera blanca, un solo dorado ----------------

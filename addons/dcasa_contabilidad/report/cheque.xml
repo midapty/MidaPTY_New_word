@@ -24,7 +24,7 @@
         <field name="binding_model_id" eval="False"/>
     </record>
 
-    <!-- Cheque arriba (para papel de cheque carta) y talón con las facturas pagadas debajo. Marca Tommalo
+    <!-- Cheque arriba (para papel de cheque carta) y talón con las facturas pagadas debajo. Marca MidaPTY
          (docs/MARCA_MIDAPTY.md): Poppins y letra navy; la cabecera del talón en el relleno verde con la letra
          navy (6.96). -->
     <template id="cheque">

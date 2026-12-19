@@ -20,19 +20,6 @@
                 <t t-foreach="gruposVisibles" t-as="grupo" t-key="grupo.clave">
                     <t t-call="dcasa_interfaz.BarraLateral.grupo"/>
                 </t>
-                <li t-if="gruposEscondidos.length" class="o_dcasa_barra_item o_dcasa_barra_vermas">
-                    <button type="button" class="o_dcasa_barra_app o_dcasa_barra_vermas_btn" t-on-click="alternarVerMas"
-                            t-att-aria-expanded="state.verMas ? 'true' : 'false'"
-                            t-att-title="colapsada ? 'Ver más' : undefined">
-                        <span class="o_dcasa_ico" t-out="iconoSvg('ellipsis')"/>
-                        <span class="o_dcasa_barra_texto" t-out="state.verMas ? 'Ver menos' : 'Ver más'"/>
-                    </button>
-                    <ul t-if="state.verMas" class="o_dcasa_barra_masgrupos">
-                        <t t-foreach="gruposEscondidos" t-as="grupo" t-key="grupo.clave">
-                            <t t-call="dcasa_interfaz.BarraLateral.grupo"/>
-                        </t>
-                    </ul>
-                </li>
             </ul>
 
             <ul t-if="gruposFijos.length" class="o_dcasa_barra_fijos" aria-label="Más herramientas">

@@ -14,7 +14,7 @@
             <t t-set="o" t-value="docs[:1]"/>
             <t t-call="web.external_layout">
                 <div class="page o_dcasa_reporte_pdf">
-                    <!-- Marca Tommalo (docs/MARCA_MIDAPTY.md): letra navy; la cabecera de la tabla en el relleno verde
+                    <!-- Marca MidaPTY (docs/MARCA_MIDAPTY.md): letra navy; la cabecera de la tabla en el relleno verde
                          con la letra navy (6.96) y los totales con el filete naranja. El rojo de los avisos es un estado
                          (7.31 sobre blanco). La letra (Poppins) la pone el layout de la empresa. -->
                     <style>

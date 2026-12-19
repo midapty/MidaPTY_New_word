@@ -108,3 +108,23 @@ class TestPanelModerno(TransactionCase):
     def test_la_franja_del_bot_solo_para_gerencia(self):
         js = (ADDONS / 'dcasa_conversaciones/static/src/js/conversaciones.js').read_text(encoding='utf-8')
         self.assertIn('if (!this.almacen.usuario.es_gerencia) {\n            return null;', js)
+
+
+@tagged('post_install', '-at_install')
+class TestPedidoArribaYFiltrosAlaVista(TransactionCase):
+    """Pedido del dueño (2026-12-19): en la cotización todo arriba y los productos abajo; en Productos, «Existencias
+    por variante» primero y los filtros en renglones en la computadora (hay equipos que no deslizan de lado)."""
+
+    RAIZ = Path(__file__).resolve().parents[1] / 'static/src'
+
+    def test_la_cotizacion_pone_los_productos_abajo_a_todo_el_ancho(self):
+        scss = (self.RAIZ / 'scss/pantallas.scss').read_text(encoding='utf-8')
+        self.assertIn('> .o_widget_dcasa_mas_datos { grid-column: 1 / -1; grid-row: 2;', scss)
+        self.assertIn('> .o_notebook { grid-column: 1 / -1; grid-row: 5;', scss)
+
+    def test_existencias_por_variante_va_primero_en_la_fila(self):
+        xml = (self.RAIZ / 'xml/filtros_rapidos.xml').read_text(encoding='utf-8')
+        fila = xml[xml.index('class="o_dcasa_filtros_rapidos'):]
+        self.assertLess(fila.index('dcasa_interfaz.InterruptorVariantes'), fila.index('Filtrar:'))
+        scss = (self.RAIZ / 'scss/zz_pulido.scss').read_text(encoding='utf-8')
+        self.assertRegex(scss, r'@media \(min-width: 768px\) \{\s*\.o_dcasa_filtros_rapidos \{\s*flex-wrap: wrap;')

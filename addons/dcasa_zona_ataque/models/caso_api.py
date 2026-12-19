@@ -18,15 +18,17 @@ usuario{}}``. Los
   persona, ``todos`` para Gerencia y los agentes).
 * ``za_tarjeta(caso_id)`` → la fila de la cola con todo: eventos, ruta del cliente, cotización con sus líneas, la
 ventana del
-  WhatsApp oficial y por qué se puede o no escribir.
+  WhatsApp oficial y por qué se puede o no escribir. Trae también ``escribe_por`` (``'oficial'`` o ``'qr'``: por dónde
+  sale «Enviar» ahora) y ``oficial_ventana_hasta`` (ISO en UTC: hasta cuándo se le escribe por el oficial; ``None`` si
+  sale por el QR).
 * Cada fila (y la tarjeta) trae ``ventana_24h``: ``{estado: abierta|cerrada|sin_chat_oficial, cierra_a_las,
   cierra_en_minutos, etiqueta, nota, texto}``, la ventana de 24 horas del WhatsApp oficial con la hora de Panamá
   (``ventana.py``). Solo informa.
 * ``za_mensajes(caso_id, antes_de_id=None, limite=50)`` → ``{qr{conversacion_id, mensajes[], hay_mas, primer_id},
 oficial{…solo
   contexto…}, programados[]}``. Un agente nunca recibe un adjunto sensible (comprobante, cédula) ni su texto.
-* ``za_enviar(caso_id, texto, programar_para=None)`` → escribe por el QR (NUNCA por el oficial) con todos los frenos:
-botón rojo,
+* ``za_enviar(caso_id, texto, programar_para=None)`` → escribe por el QR (o por el oficial si el cliente contestó por
+ahí y la ventana de 24 horas está abierta, 2026-12-17) con todos los frenos: botón rojo,
   candado de turno, «No contactar», «un solo intento», horario y tope de la Zona, guardia de salida (``revisar_texto``;
   si no
   está o no contesta, NO se envía) y un envío repetido no sale dos veces. Con ``programar_para`` (ISO, de 1 minuto a 30
@@ -59,7 +61,14 @@ from odoo.exceptions import AccessError, UserError
 
 from . import reglas as R
 from .ajustes import es_agente, es_gerencia, es_persona
-from .conversacion import CLAVE_AVISOS_GUARDIA, CLAVE_PROGRAMAR, MOTIVO_ZONA, ProgramadoPor
+from .conversacion import (
+    CLAVE_AVISOS_GUARDIA,
+    CLAVE_PERMISO,
+    CLAVE_PROGRAMAR,
+    MOTIVO_ZONA,
+    PERMISO_DE_LA_ZONA,
+    ProgramadoPor,
+)
 from .evento import CLAVE_ACCION_DE_BRIAN
 
 _logger = logging.getLogger(__name__)
@@ -166,11 +175,16 @@ class ZaCasoApi(models.Model):
         ahora = fields.Datetime.now()
         ajustes = self.env['dcasa.za.ajustes'].obtener()
         dueno = self.reclamado_por
-        if dueno and dueno != usuario and self.reclamado_hasta and self.reclamado_hasta > ahora:
+        solo_agente = self.env['dcasa.za.caso']._za_solo_agente
+        # Una persona de la Zona (o Gerencia) siempre le gana el turno a un agente de IA: el chat es suyo (decisión
+        # del dueño, 2026-12-18: el agente escribe a nombre de la persona y ella decide si sigue o lo devuelve).
+        manda_la_persona = dueno and es_agente(dueno) and not es_persona(dueno) and not solo_agente(usuario)
+        if dueno and dueno != usuario and not manda_la_persona and self.reclamado_hasta \
+                and self.reclamado_hasta > ahora:
             hora = H.a_local(self.reclamado_hasta, self.env['dcasa.juan.ajustes'].obtener().horario()).strftime('%H:%M')
             raise UserError(self.env._('Lo atiende %(quien)s hasta las %(hora)s. Pídeselo o espera a que termine su '
                                        'turno.', quien=dueno.name, hora=hora))
-        if self.env['dcasa.za.caso']._za_solo_agente(usuario):
+        if solo_agente(usuario):
             if self.espera_persona:
                 raise UserError(self.env._(
                     'Este cliente espera a una persona de la Zona: un agente ya no escribe en ese chat.'))
@@ -292,9 +306,25 @@ class ZaCasoApi(models.Model):
         return ya_escrito
 
     @api.model
-    def za_cola(self, filtro=None, limite=LIMITE_COLA_POR_DEFECTO, offset=0):
-        """La cola priorizada de la Zona (ver el contrato arriba)."""
+    def za_cola(self, filtro=None, limite=LIMITE_COLA_POR_DEFECTO, offset=0, texto=None):
+        """La cola priorizada de la Zona (ver el contrato arriba). Con ``texto`` (el buscador de la pantalla, pedido del
+        dueño del 2026-12-18) solo los casos cuyo cliente coincide por nombre (sin tildes) o por los últimos números
+        del celular, los que más se parecen primero; los filtros y sus conteos valen dentro de lo encontrado."""
         usuario = self._za_quien()
+        rangos = None
+        if texto is not None:
+            if not isinstance(texto, str):
+                raise UserError(self.env._('Escribe un nombre o los últimos números del celular.'))
+            # Las mismas reglas que buscar_en_la_cola de los agentes (un solo buscador para la pantalla y el MCP).
+            from .herramientas_za_novedades import MAX_BUSQUEDA, MIN_DIGITOS, MIN_LETRAS, interpretar_busqueda
+            if texto.strip():
+                buscado = interpretar_busqueda(texto[:MAX_BUSQUEDA])
+                if not buscado:
+                    raise UserError(self.env._(
+                        'Escribe al menos %(letras)s letras del nombre o %(numeros)s números del celular.',
+                        letras=MIN_LETRAS, numeros=MIN_DIGITOS))
+                rangos = {caso.id: rango for rango, caso in
+                          self.env['brian.herramientas']._za_casos_que_coinciden(buscado)}
         limite = _entero(limite, 'limite', minimo=1, maximo=LIMITE_COLA)
         offset = _entero(offset, 'offset', minimo=0)
         if filtro is None:
@@ -305,7 +335,8 @@ class ZaCasoApi(models.Model):
             raise UserError(self.env._('Ese filtro no existe. Los que hay: %s.', ', '.join(R.FILTROS_DE_LA_COLA)))
         # Solo las columnas con que se filtra y se ordena: el resto (que solo pinta la página) se trae para las filas de
         # la página, no para los miles de casos.
-        abiertos = self.sudo().search_fetch([('abierto', '=', True)], CAMPOS_DE_LA_COLA, limit=MAX_CASOS_EN_LA_COLA)
+        dominio = [('abierto', '=', True)] + ([('id', 'in', list(rangos))] if rangos is not None else [])
+        abiertos = self.sudo().search_fetch(dominio, CAMPOS_DE_LA_COLA, limit=MAX_CASOS_EN_LA_COLA)
         ahora = fields.Datetime.now()
         # Todo en lote (una búsqueda de cotizaciones, una de apartados): no depende de cuántos casos haya.
         puntos = {c.id: c.puntuacion for c in abiertos}
@@ -334,7 +365,8 @@ class ZaCasoApi(models.Model):
         }
         conteos = {nombre: len(abiertos.filtered(funcion)) for nombre, funcion in por_filtro.items()}
         elegidos = abiertos.filtered(por_filtro[filtro]).sorted(
-            key=lambda c: (not c.espera_respuesta, ya_escrito(c), -puntos[c.id], c.pasado_en or ahora, c.id))
+            key=lambda c: ((rangos or {}).get(c.id, 0), not c.espera_respuesta, ya_escrito(c), -puntos[c.id],
+                           c.pasado_en or ahora, c.id))
         pagina = elegidos[offset:offset + limite]
         memoria = {}   # lo que se pregunta del cliente (equipo, ya compró) se pregunta una vez para la página
         contacto = self._za_contacto_de(pagina, memoria)
@@ -344,6 +376,7 @@ class ZaCasoApi(models.Model):
         return {
             'casos': [caso._za_fila(contacto, usuario, lote=lote) for caso in pagina],
             'total': len(elegidos), 'hay_mas': offset + len(pagina) < len(elegidos), 'filtro': filtro,
+            'texto': texto.strip() if rangos is not None else '',
             'conteos': conteos,
             'estado': {'pausada': ajustes.pausada, 'pausada_por': ajustes.pausada_por.name or '',
                        'pausada_en': _iso(ajustes.pausada_en), 'pausada_motivo': ajustes.pausada_motivo or '',
@@ -366,7 +399,13 @@ class ZaCasoApi(models.Model):
         fila = caso._za_fila(self._za_contacto_de(caso), usuario)
         oficial = caso.conversacion_oficial_id.sudo()
         horario = self.env['dcasa.juan.ajustes'].obtener().horario()
+        # Por dónde sale «Enviar» ahora (lo mismo que decide ``_za_enviar``): por el WhatsApp oficial mientras la
+        # ventana de 24 horas está abierta y el cliente escribió ahí después del pase; si no, por el QR (2026-12-18).
+        para_escribir = caso._za_oficial_para_escribir()
         fila.update({
+            'escribe_por': 'oficial' if para_escribir else 'qr',
+            'oficial_ventana_hasta': _iso(para_escribir.ultimo_mensaje_cliente + Q.VENTANA_24H) if para_escribir
+            else None,
             'vendedora_origen': caso.vendedora_origen_id.name or '',
             # Cómo va la entrega del último pedido del cliente (solo lectura; ``None`` si no tiene o sin choferes).
             'entrega': caso._za_entrega_visible(),
@@ -439,27 +478,30 @@ class ZaCasoApi(models.Model):
     # ------------------------------------------------------------------
 
     @api.model
-    def za_enviar(self, caso_id, texto, programar_para=None):
-        """Escribe al cliente por el QR (nunca por el WhatsApp oficial), con todos los frenos. Devuelve
+    def za_enviar(self, caso_id, texto, programar_para=None, responde_a=None, adjuntos_ids=None):
+        """Escribe al cliente por el QR, o por el WhatsApp oficial si contestó por ahí y la ventana de 24 horas está
+        abierta, con todos los frenos. Devuelve
         ``{enviado, programado, programado_para, mensaje, conversacion_id, ya_estaba, caso, aviso_guardia}``
         (``aviso_guardia``: en palabras sencillas, si la guardia de salida le quitó algo al mensaje; si no,
-        ``None``)."""
+        ``None``). ``responde_a``: el id de un mensaje del cliente que se cita («Citar», como en Conversaciones; si el
+        canal no sabe su id, sale sin la cita). ``adjuntos_ids``: los archivos subidos con ``za_subir_adjunto`` (fotos o
+        documentos propios; ver ``caja_api.py``): salen por el MISMO camino y con los mismos frenos que el texto."""
         usuario = self._za_quien(escribe=True)
-        return self._za_enviar(caso_id, texto, programar_para, usuario)
+        caso = self._za_caso_para(caso_id)
+        adjuntos = caso._za_adjuntos_de_la_caja(adjuntos_ids, usuario)
+        cita = caso._za_mensaje_a_citar(responde_a)
+        return self._za_enviar(caso_id, texto, programar_para, usuario, adjuntos=adjuntos, cita=cita)
 
     @api.private
     @api.model
-    def _za_enviar(self, caso_id, texto, programar_para, usuario, brian_accion=None):
+    def _za_enviar(self, caso_id, texto, programar_para, usuario, brian_accion=None, adjuntos=None, cita=None):
         """El envío de verdad (lo llaman ``za_enviar`` y, después, las herramientas del MCP con su acción de Brian).
         Quien
-        llama ya comprobó el rol. Corre con ``sudo``: todos los permisos se miran aquí."""
-        if not isinstance(texto, str):
-            raise UserError(self.env._('El mensaje tiene que ser texto.'))
-        texto = texto.strip()
-        if not texto:
-            raise UserError(self.env._('Escribe el mensaje antes de enviarlo.'))
-        if len(texto) > MAX_RESPUESTA:
-            raise UserError(self.env._('El mensaje es muy largo (máximo %s letras).', MAX_RESPUESTA))
+        llama ya comprobó el rol. Corre con ``sudo``: todos los permisos se miran aquí. ``adjuntos`` (ya validados por
+        ``_za_adjuntos_de_la_caja``) y ``cita`` (``_za_mensaje_a_citar``) son de la caja de la pantalla."""
+        texto = self._za_texto_valido(texto, adjuntos)
+        adjuntos = adjuntos or self.env['ir.attachment']
+        cita = cita or self.env['dcasa.mensaje']
         Conversacion = self.env['dcasa.conversacion']
         cuando = Conversacion._hora_de_envio(programar_para) if programar_para else None
         caso = self._za_caso_para(caso_id, bloquear=True)
@@ -471,29 +513,28 @@ class ZaCasoApi(models.Model):
                                                            **{CLAVE_AVISOS_GUARDIA: avisos_guardia})
         env = caso.env
         Conversacion = env['dcasa.conversacion']
-        if env['dcasa.za.ajustes'].obtener().pausada:
-            raise UserError(self.env._(
-                'El Seguimiento de ventas está pausado (botón rojo): nada se envía hasta que Gerencia lo reanude.'))
-        # Lo que PROHÍBE escribirle (el caso cerrado, «No contactar» en cualquiera de sus fichas, alguien del equipo, el
-        # cliente que volvió por el WhatsApp oficial) se dice antes que el turno, la espera mínima y el tope de
-        # insistencias: una baja nunca sale con el motivo de otro freno (la persona creería que basta esperar).
-        freno = caso._motivo_de_freno(con_qr=False)
+        # Lo que PROHÍBE escribirle (el botón rojo, el caso cerrado, «No contactar» en cualquiera de sus fichas, alguien
+        # del equipo, el cliente que volvió por el WhatsApp oficial) se dice antes que el turno, la espera mínima y el
+        # tope de insistencias: una baja nunca sale con el motivo de otro freno (la persona creería que basta esperar).
+        # Contestó por el WhatsApp oficial y la ventana de 24 horas está abierta: se le contesta por ahí (2026-12-17).
+        # «Volvió por el oficial» solo frena lo que saldría por el QR.
+        oficial = caso._za_oficial_para_escribir()
+        freno = caso._motivo_de_freno(con_qr=False, volvio=not oficial)
         if freno:
             raise UserError(freno)
         caso._za_exigir_turno(usuario)
+        if oficial:
+            return self._za_enviar_por_el_oficial(caso, oficial, texto, cuando, usuario, avisos_guardia,
+                                                  adjuntos=adjuntos, cita=cita)
         chat = caso.conversacion_id
         Mensaje = env['dcasa.mensaje']
         # Sigue la conversación si el cliente ya escribió por el QR o la Zona ya le escribió primero. Un chat que solo
         # trae una factura mandada por una vendedora NO cuenta: el primer mensaje de la Zona pasa por todos los frenos.
         sigue_la_conversacion = bool(chat) and bool(chat.ultimo_mensaje_cliente or caso.contactado_en)
-        if sigue_la_conversacion:
-            repetido = self._za_ya_salio(chat, texto, usuario)
-            if repetido:
-                return {'enviado': repetido.estado_envio == 'enviado',
-                        'programado': repetido.estado_envio == 'programado',
-                        'programado_para': _iso(repetido.programado_para), 'mensaje': repetido._como_dict(),
-                        'conversacion_id': chat.id, 'ya_estaba': True,
-                        'caso': caso._za_fila(self._za_contacto_de(caso), usuario)}
+        # Un doble clic o un reintento (el mismo texto hace un momento, o los archivos ya enviados) no sale dos veces.
+        repetido = caso._za_repetido_en_el_qr(chat, texto, adjuntos, usuario, sigue_la_conversacion)
+        if repetido:
+            return self._za_ya_estaba(caso, repetido, usuario)
         # Lo de quien ya es cliente y lo de insistirle sin respuesta es de lo que la persona escribe, no del material de
         # cierre (la cotización, el pago, la factura), que no pasa por aquí.
         caso._za_exigir_que_no_se_insista(chat, usuario)
@@ -502,8 +543,12 @@ class ZaCasoApi(models.Model):
                 '%s ya es cliente (ya compró): la Zona no le hace seguimiento. Atiéndelo por ventas.',
                 caso.partner_id.display_name))
         if sigue_la_conversacion:
-            texto = Conversacion._za_revisar_texto(caso, texto, usuario=usuario)   # los frenos y la guardia
-            mensaje = chat._crear_mensaje_de_odoo(texto, usuario=usuario, programado_para=cuando)
+            if texto:
+                texto = Conversacion._za_revisar_texto(caso, texto, usuario=usuario)   # los frenos y la guardia
+            else:   # solo archivos: la guardia lee textos; los frenos se vuelven a mirar igual
+                caso._za_exigir_sin_freno(con_qr=True, volvio=True)
+            mensaje = chat._crear_mensaje_de_odoo(texto, adjuntos or None, usuario=usuario, programado_para=cuando,
+                                                  cita=caso._za_cita_de(chat, cita))
             if not cuando:
                 mensaje._enviar()
                 if not mensaje.exists():   # el Worker ya había registrado su eco y se fusionaron
@@ -515,7 +560,8 @@ class ZaCasoApi(models.Model):
         else:
             contexto = {CLAVE_PROGRAMAR: ProgramadoPor(cuando)} if cuando else {}
             resultado = Conversacion.with_context(**contexto)._dcasa_iniciar_en_qr(
-                caso.partner_id, texto, MOTIVO_ZONA, origen=caso.conversacion_oficial_id or None)
+                caso.partner_id, texto, MOTIVO_ZONA, origen=caso.conversacion_oficial_id or None,
+                adjuntos=adjuntos or None)
             resultado = {'mensaje': resultado.get('mensaje'), 'enviado': bool(resultado.get('enviado')),
                          'programado': bool(resultado.get('programado')),
                          'programado_para': resultado.get('programado_para'),
@@ -526,6 +572,81 @@ class ZaCasoApi(models.Model):
         resultado.update({'ya_estaba': False, 'caso': caso._za_fila(self._za_contacto_de(caso), usuario),
                           'aviso_guardia': avisos_guardia[0] if avisos_guardia else None})
         return resultado
+
+    @api.model
+    def _za_texto_valido(self, texto, adjuntos=None):
+        """El texto de un mensaje, sin espacios de más: puede ir vacío solo si lleva archivos."""
+        if texto is None and adjuntos:
+            texto = ''
+        if not isinstance(texto, str):
+            raise UserError(self.env._('El mensaje tiene que ser texto.'))
+        texto = texto.strip()
+        if not texto and not adjuntos:
+            raise UserError(self.env._('Escribe el mensaje antes de enviarlo.'))
+        if len(texto) > MAX_RESPUESTA:
+            raise UserError(self.env._('El mensaje es muy largo (máximo %s letras).', MAX_RESPUESTA))
+        return texto
+
+    def _za_repetido_en_el_qr(self, chat, texto, adjuntos, usuario, sigue):
+        """El mensaje que ya salió por el QR con esto (un doble clic o un reintento), o vacío. Con archivos se mira si
+        ESOS archivos ya salieron; sin archivos, el mismo texto hace un momento (``_za_ya_salio``). El primer mensaje
+        con un archivo lleva texto (el saludo)."""
+        self.ensure_one()
+        if adjuntos:
+            repetido = self._za_adjuntos_ya_enviados(adjuntos, usuario)
+            if not repetido and not sigue and not texto:
+                raise UserError(self.env._('El primer mensaje lleva texto: escribe un saludo para acompañar el '
+                                           'archivo.'))
+            return repetido
+        return self._za_ya_salio(chat, texto, usuario) if sigue else self.env['dcasa.mensaje']
+
+    @api.private
+    @api.model
+    def _za_enviar_por_el_oficial(self, caso, oficial, texto, cuando, usuario, avisos_guardia, adjuntos=None,
+                                  cita=None):
+        """Le contesta al cliente por el WhatsApp oficial (la ventana de 24 horas está abierta; ``_za_enviar`` ya miró
+        el botón rojo, el caso, «No contactar», el equipo y el turno). Con el permiso de la Zona, la guardia de salida,
+        el doble clic, el tope de insistencias y queda como texto libre de la Zona. El chat sigue congelado para ventas
+        (lo nuevo nace escondido). No se programa: después la ventana se puede cerrar. ``adjuntos`` y ``cita``: los de
+        la caja (``caja_api.py``)."""
+        env = caso.env
+        if cuando:
+            raise UserError(self.env._(
+                'Por el WhatsApp oficial no se programa: sale ahora, mientras la ventana de 24 horas está abierta.'))
+        chat = oficial.with_env(env).with_context(**{CLAVE_PERMISO: PERMISO_DE_LA_ZONA})
+        if adjuntos:
+            repetido = caso._za_adjuntos_ya_enviados(adjuntos, usuario)
+            if repetido:
+                return self._za_ya_estaba(caso, repetido, usuario)
+        repetido = self._za_ya_salio(chat, texto, usuario) if not adjuntos else None
+        if repetido:
+            return {'enviado': repetido.estado_envio == 'enviado', 'programado': False, 'programado_para': None,
+                    'mensaje': repetido._como_dict(), 'conversacion_id': chat.id, 'ya_estaba': True,
+                    'caso': caso._za_fila(self._za_contacto_de(caso), usuario)}
+        caso._za_exigir_que_no_se_insista(chat, usuario)
+        if caso._ya_compro():
+            raise UserError(self.env._(
+                '%s ya es cliente (ya compró): la Zona no le hace seguimiento. Atiéndelo por ventas.',
+                caso.partner_id.display_name))
+        Conversacion = env['dcasa.conversacion']
+        if texto:
+            texto = Conversacion._za_revisar_texto(caso, texto, canal=chat.canal, usuario=usuario, con_qr=False,
+                                                   volvio=False)
+        else:   # solo archivos: la guardia lee textos; los frenos se vuelven a mirar igual
+            caso._za_exigir_sin_freno(con_qr=False, volvio=False)
+        mensaje = chat._crear_mensaje_de_odoo(texto, adjuntos or None, usuario=usuario,
+                                              cita=caso._za_cita_de(chat, cita))
+        mensaje._enviar()
+        if not mensaje.exists():   # el Worker ya había registrado su eco y se fusionaron
+            mensaje = env['dcasa.mensaje'].search([
+                ('conversacion_id', '=', chat.id), ('usuario_id', '=', usuario.id), ('origen', '=', 'odoo'),
+                ('tipo', '=', 'mensaje')], order='id desc', limit=1)
+        mensaje._za_marcar_libre()   # (el libro lo anota ``_tomar_al_enviar``, con el permiso de la Zona)
+        caso.invalidate_recordset()
+        return {'mensaje': mensaje._como_dict(), 'enviado': mensaje.estado_envio == 'enviado', 'programado': False,
+                'programado_para': None, 'conversacion_id': chat.id, 'ya_estaba': False,
+                'caso': caso._za_fila(self._za_contacto_de(caso), usuario),
+                'aviso_guardia': avisos_guardia[0] if avisos_guardia else None}
 
     @api.model
     def _za_ya_salio(self, chat, texto, usuario):
@@ -579,7 +700,8 @@ class ZaCasoApi(models.Model):
 
     @api.model
     def za_tomar(self, caso_id, minutos=None):
-        """Toma el caso (el candado de turno): Juan calla en su chat del QR mientras lo tienes. Devuelve la tarjeta."""
+        """Toma el caso (el candado de turno): Juan calla en su chat del QR y en su WhatsApp oficial mientras lo tienes
+        (los dos quedan asignados a quien lo toma: salen en sus «Mis conversaciones»). Devuelve la tarjeta."""
         usuario = self._za_quien(escribe=True)
         minutos = _entero(minutos, 'minutos', minimo=0, maximo=MAX_MINUTOS_TOMAR, permitir_nulo=True)
         aviso = None
@@ -600,6 +722,7 @@ class ZaCasoApi(models.Model):
             chat.with_user(usuario).sudo()._tomar(usuario, minutos)
         else:
             caso.sudo().write({'atiende': 'agente' if self._za_solo_agente(usuario) else 'persona'})
+        caso._za_oficial_con(usuario, minutos, toma=True)
         caso.sudo().write({'espera_persona': False, 'espera_persona_nota': False, 'espera_persona_a_id': False})
         self.env['dcasa.za.evento']._anotar(caso, 'tomar', self.env['dcasa.conversacion']._za_canal_de(usuario),
                                             self.env._('%s tomó el caso.', usuario.name), usuario)
@@ -607,6 +730,25 @@ class ZaCasoApi(models.Model):
         if aviso:
             tarjeta['aviso_turno'] = aviso
         return tarjeta
+
+    @api.private
+    def _za_oficial_con(self, persona, minutos=None, toma=False):
+        """Deja el WhatsApp oficial del caso (si tiene y no está cerrado) con ``persona`` (2026-12-18): Juan calla ahí y
+        el chat sale en sus «Mis conversaciones» de Conversaciones (``asignada_a``); muchos casos no tienen chat del QR.
+        ``toma``: la persona lo tomó («Tomar»: ``_tomar``, con su aviso y ``minutos`` de turno); si no, se lo pasaron
+        (``minutos=0``: sin reloj de vuelta a Juan, como tras una plantilla). Devuelve el chat (o vacío)."""
+        self.ensure_one()
+        oficial = self.conversacion_oficial_id.sudo()
+        if not oficial or oficial.estado == 'cerrada':
+            return oficial.browse()
+        zona = oficial.with_context(**{CLAVE_PERMISO: PERMISO_DE_LA_ZONA})
+        if toma:
+            zona._tomar(persona, minutos)
+        else:
+            zona._poner_en_humano(usuario=persona, minutos=minutos)
+            zona._notificar_panel('estado')
+            zona._avisar_estado_al_worker()
+        return oficial
 
     @api.model
     def za_devolver_al_asistente(self, caso_id, nota=None):
@@ -618,8 +760,11 @@ class ZaCasoApi(models.Model):
             raise UserError(self.env._('La nota para el asistente tiene que ser texto.'))
         caso = self._za_caso_para(caso_id, bloquear=True)
         ahora = fields.Datetime.now()
-        if caso.reclamado_por and caso.reclamado_por != usuario and caso.reclamado_hasta \
-                and caso.reclamado_hasta > ahora and not es_gerencia(usuario):
+        dueno = caso.reclamado_por
+        # Como al escribir: una persona de la Zona le gana el turno a un agente de IA y lo devuelve cuando quiera.
+        manda_la_persona = dueno and es_agente(dueno) and not es_persona(dueno) and not self._za_solo_agente(usuario)
+        if dueno and dueno != usuario and caso.reclamado_hasta and caso.reclamado_hasta > ahora \
+                and not es_gerencia(usuario) and not manda_la_persona:
             raise UserError(self.env._('Lo atiende %s: pídeselo o espera a que termine su turno.',
                                        caso.reclamado_por.name))
         if self._za_solo_agente(usuario) and caso.atiende == 'persona':
@@ -627,6 +772,11 @@ class ZaCasoApi(models.Model):
         chat = caso.conversacion_id.sudo()
         if chat and chat.estado != 'cerrada':
             chat._devolver(usuario, nota)
+        # El WhatsApp oficial que tiene la Zona (tras una plantilla o un «hace falta una persona»): vuelve a Juan, que
+        # contesta ahí como siempre (2026-12-17).
+        oficial = caso.conversacion_oficial_id.sudo()
+        if oficial and oficial.estado == 'humano' and oficial.dcasa_za_corte:
+            oficial._devolver(usuario, nota)
         caso.sudo().write({'reclamado_por': False, 'reclamado_hasta': False, 'espera_persona': False,
                            'espera_persona_nota': False, 'espera_persona_a_id': False,
                            'atiende': 'juan' if chat else 'espera'})

@@ -7,7 +7,7 @@ chofer (``tomada → tomada``) NO avisa otra vez.
 
 **Cómo.** Usa la capa de correo que ya existe (``dcasa_correo``): no hay otra. Aquí solo se ESCRIBE una fila en la
 cola ``dcasa.correo.envio`` (tipo «camino», dentro de la misma transacción de quien toca el botón y en un savepoint);
-después el cron de la cola arma el correo con el marco D'CASA (logo, titular, un botón, pie) y la cola de Odoo lo
+después el cron de la cola arma el correo con el marco de la tienda (logo, titular, un botón, pie) y la cola de Odoo lo
 manda por Resend. Así:
 
 * **Un solo correo por entrega**, aunque el chofer toque dos veces o entre desde dos teléfonos: la llave de la cola es

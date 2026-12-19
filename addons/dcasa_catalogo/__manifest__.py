@@ -58,6 +58,7 @@ Carga el catálogo del negocio en Odoo: el mismo producto para el inventario, la
         'views/report_combos.xml',
         'security/ir.model.access.csv',
         'views/productos_limpios_views.xml',
+        'views/kits_views.xml',
     ],
     'assets': {
         'web.assets_frontend': [

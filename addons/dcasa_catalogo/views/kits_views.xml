@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Kits/combos de Mida (models/crear_kit.py): varias piezas del catálogo que se venden a un precio propio. -->
+    <record id="crear_kit_form" model="ir.ui.view">
+        <field name="name">dcasa.crear.kit.form</field>
+        <field name="model">dcasa.crear.kit</field>
+        <field name="arch" type="xml">
+            <form string="Crear kit">
+                <sheet>
+                    <group>
+                        <field name="nombre" placeholder="Ej.: Kit de cuidado capilar"/>
+                        <field name="precio"/>
+                        <field name="suma_normal" readonly="1"/>
+                    </group>
+                    <field name="linea_ids">
+                        <list editable="bottom">
+                            <field name="product_id"/>
+                            <field name="cantidad"/>
+                            <field name="precio_normal" readonly="1"/>
+                        </list>
+                    </field>
+                    <p class="text-muted">
+                        El kit nace sin publicar. Al venderlo, cada pieza sale de la bodega por separado.
+                    </p>
+                </sheet>
+                <footer>
+                    <button string="Crear kit" name="action_crear" type="object" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="accion_crear_kit" model="ir.actions.act_window">
+        <field name="name">Crear kit</field>
+        <field name="res_model">dcasa.crear.kit</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="accion_kits" model="ir.actions.act_window">
+        <field name="name">Kits/combos</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('type', '=', 'combo')]</field>
+        <field name="context">{'default_type': 'combo'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay kits</p>
+            <p>Usa «Crear kit» para juntar varias piezas del catálogo y venderlas a un precio propio.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_kits" name="Kits/combos" parent="sale.product_menu_catalog" action="accion_kits"
+              sequence="40" groups="dcasa_base.group_gerencia,base.group_system"/>
+    <menuitem id="menu_crear_kit" name="Crear kit" parent="sale.product_menu_catalog" action="accion_crear_kit"
+              sequence="41" groups="dcasa_base.group_gerencia,base.group_system"/>
+</odoo>
