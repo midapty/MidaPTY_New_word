@@ -33,7 +33,7 @@
                 <t t-set="m" t-value="formatos[o.id]"/>
                 <t t-call="web.external_layout">
                     <div class="page o_dcasa_consolidacion_pdf">
-                        <!-- Marca Tommalo (docs/MARCA_MIDAPTY.md): letra navy; la cabecera de la tabla con el filete
+                        <!-- Marca MidaPTY (docs/MARCA_MIDAPTY.md): letra navy; la cabecera de la tabla con el filete
                              naranja, la columna del consolidado en la superficie crema y los avisos en su rojo de estado. -->
                         <style>
                             .o_dcasa_consolidacion_pdf { font-size: 12px; color: #0f1e3d; }

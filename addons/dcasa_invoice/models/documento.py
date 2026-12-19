@@ -12,7 +12,7 @@ El equipo lo escanea con el Escáner (``dcasa_barras``) o con la cámara del tel
 sistema (la ruta ``/doc/…`` está en ``controllers/documento.py``: pide sesión y comprueba el permiso de quien
 escanea). Si el QR llega a manos de un cliente solo le lleva a la pantalla de entrada del sistema.
 
-Todo el código de este archivo es de uso interno de los módulos de Tommalo: ningún método es público (nada se llama por
+Todo el código de este archivo es de uso interno de los módulos de MidaPTY: ningún método es público (nada se llama por
 RPC), y lo que abre un documento siempre se comprueba con los permisos de quien lo pide.
 """
 import base64
@@ -62,7 +62,7 @@ def url_del_documento(base, tipo, referencia):
 
 
 def leer_url(texto):
-    """``(tipo, referencia)`` si el texto es la dirección de un documento de Tommalo; si no, ``None``.
+    """``(tipo, referencia)`` si el texto es la dirección de un documento de MidaPTY; si no, ``None``.
 
     Acepta la dirección completa (cualquier dominio: el QR impreso puede ser de antes de un cambio de dominio), con o
     sin ``https://``, o solo la ruta; el tipo puede venir en minúsculas; lo que venga después de ``?`` o ``#`` se

@@ -12,7 +12,7 @@ class IrQwebFieldMonetary(models.AbstractModel):
     def value_to_html(self, value, options):
         html = super().value_to_html(value, options)
         # Odoo separa el símbolo con un espacio duro («$ 98.12»). En un documento
-        # impreso de Tommalo se escribe pegado, como en Panamá: «$98.12».
+        # impreso de MidaPTY se escribe pegado, como en Panamá: «$98.12».
         # Y un monto negativo lleva el signo delante del símbolo: «-$9.35», no «$-9.35».
         moneda = options.get('display_currency')
         if self.env.context.get('dcasa_moneda_compacta') and moneda and moneda.position == 'before' \

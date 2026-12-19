@@ -23,7 +23,7 @@
                 <meta name="viewport" content="width=device-width, initial-scale=1"/>
                 <meta name="robots" content="noindex"/>
                 <title t-out="titulo"/>
-                <!-- Marca Tommalo (docs/MARCA_MIDAPTY.md): crema y navy, Poppins, el filete naranja arriba y el
+                <!-- Marca MidaPTY (docs/MARCA_MIDAPTY.md): crema y navy, Poppins, el filete naranja arriba y el
                      botón en pastilla naranja con la letra navy (5.56). -->
                 <style>
                     @font-face { font-family: 'Tienda Poppins'; font-weight: 400 500; font-display: swap; src: url('/dcasa_base/static/src/fonts/Poppins-Regular-latin.woff2') format('woff2'); }
