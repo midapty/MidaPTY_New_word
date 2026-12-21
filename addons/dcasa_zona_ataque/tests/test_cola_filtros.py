@@ -19,7 +19,7 @@ from odoo.tests import tagged
 from .common import AHORA
 from .test_cierre import CierreDeVentaCase
 
-TEXTO = "Buenos días, soy Hilda de D'CASA. ¿Pudiste ver la cama?"
+TEXTO = "Buenos días, soy Hillary de D'CASA. ¿Pudiste ver la cama?"
 
 
 @tagged('post_install', '-at_install')

@@ -1,6 +1,6 @@
 """«Asignar en bloque», los ACUMULADOS, con la Zona instalada (pedido del dueño, 2026-12-20: «esos 6000 casos […] que
-nadie le pudo dar seguimiento, pero que Hilda sí les está dando, así que Duet necesita todos los permisos para poder
-asignarlos a Hilda y poderles enviar mensajes de forma fácil»).
+nadie le pudo dar seguimiento, pero que Hillary sí les está dando, así que Duet necesita todos los permisos para poder
+asignarlos a Hillary y poderles enviar mensajes de forma fácil»).
 
 Los que nadie sigue entran a la cola de la Zona (por turno) o como casos de la persona de la Zona que se elija; el
 asistente de IA de Gerencia lo aplica por el MCP con el interruptor encendido y después les manda la plantilla
@@ -48,7 +48,7 @@ class TestAcumuladosALaZona(AcumuladosZonaCase):
     def test_a_la_zona_entran_a_la_cola_por_turno_y_los_que_tienen_vendedora_no(self):
         partner, conv, lead = self.huerfano('Acum Zona Uno', '61019001')
         partner2, _conv2, lead2 = self.huerfano('Acum Zona Dos', '61019002')
-        partner3, _conv3, lead3 = self.cliente('Acum Con Hilda', '61019003', horas=24 * 60)   # de la vendedora
+        partner3, _conv3, lead3 = self.cliente('Acum Con Hillary', '61019003', horas=24 * 60)   # de la vendedora
         simulado = self.acum()
         self.assertNotIn('problema', simulado)
         self.assertEqual(simulado['sin_vendedora']['a_la_zona'], 2)
@@ -119,7 +119,7 @@ class TestAcumuladosALaZona(AcumuladosZonaCase):
     def test_sin_personas_en_la_zona_no_hace_nada(self):
         (self.persona | self.persona2 | self.persona_con_llave).write({'active': False})
         partner, _conv, _lead = self.huerfano('Acum Sin Personas', '61019014')
-        self.assertIn('Nadie trabaja la Zona', self.acum()['problema'])
+        self.assertIn('Nadie trabaja en el Seguimiento de ventas', self.acum()['problema'])
         respuesta = self.correr(self.gerente, NOMBRE, {'tipos': 'acumulados', 'confirmar': True})
         self.assertFalse(respuesta['ok'])
         self.assertFalse(self.el_caso(partner))

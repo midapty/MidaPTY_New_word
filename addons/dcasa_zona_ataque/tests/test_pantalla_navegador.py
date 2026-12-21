@@ -254,7 +254,7 @@ class TestElClienteEnElNavegador(PantallaCase):
             document.querySelector('.o_za_ficha_datos').click();
             const ficha = await esperar(() => document.querySelector('.o_za_lado_ficha'), 'la ficha del cliente');
             const hechos = texto(ficha.querySelector('[data-vista=datos]'));
-            if (!hechos.includes('Preguntó y no cerró') || !/[$][0-9]{3}[.][0-9]{2} cotizado/.test(hechos) || !hechos.includes('Escribes como Hilda')) { throw new Error('Los hechos: ' + hechos); }
+            if (!hechos.includes('Preguntó y no cerró') || !/[$][0-9]{3}[.][0-9]{2} cotizado/.test(hechos) || !hechos.includes('Escribes como Hillary')) { throw new Error('Los hechos: ' + hechos); }
             // Sus cotizaciones, con sus productos.
             const cotizaciones = ficha.querySelector('.o_za_vista[data-vista=cotizaciones]');
             await esperar(() => texto(cotizaciones).includes('Cotización S'), 'la cotización con sus líneas');
@@ -403,7 +403,7 @@ class TestElClienteEnElNavegador(PantallaCase):
     def test_lo_del_oficial_se_ve_abierto_en_gris_cuando_se_escribe_por_el_qr(self):
         caso = self.cliente('Flor Con Oficial', persona=self.persona)
         self.la_zona_escribe(caso)
-        self.el_cliente_contesta(caso, 'Hola Hilda, aquí sigo', minutos=1)
+        self.el_cliente_contesta(caso, 'Hola Hillary, aquí sigo', minutos=1)
         codigo = """
             await abrir('Flor Con Oficial');
             const oficial = await esperar(() => document.querySelector('section.o_za_oficial'), 'lo del WhatsApp oficial');
@@ -540,7 +540,7 @@ class TestElRelojEnElNavegador(PantallaCase):
         self.la_zona_escribe(contesto)
         self.el_cliente_contesta(contesto, 'Hola, ya la vi', minutos=1)
         otro = self.cliente('Joel Sin Respuesta', persona=self.persona)
-        self.la_zona_escribe(otro, 'Buenos días, soy Hilda de D\'CASA. ¿Seguimos con la cama?')
+        self.la_zona_escribe(otro, 'Buenos días, soy Hillary de D\'CASA. ¿Seguimos con la cama?')
         codigo = """
             await esperar(() => tarjetas().length === 2, 'las dos de Pamela');
             // Las cifras de hoy salen de la API: dos mensajes enviados (se ven en «Resultados»)
@@ -1054,7 +1054,7 @@ class TestLaBarraInferiorEnElCelular(PantallaCase):
         """)
 
     def test_con_un_cliente_abierto_tomar_y_cerrar_venta_al_frente_y_la_caja_compacta(self):
-        """Boceto de Hilda (2026-12-19): «Tomar» y «Cerrar venta» grandes y a la vista, «⋯» con lo demás (nada en una
+        """Boceto de Hillary (2026-12-19): «Tomar» y «Cerrar venta» grandes y a la vista, «⋯» con lo demás (nada en una
         hoja de «Más»), y la caja en una fila de chips con «+» y el botón redondo ➤."""
         self.sembrar()
         self.navegador("""

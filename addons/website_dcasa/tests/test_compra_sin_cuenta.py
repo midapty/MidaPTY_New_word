@@ -139,8 +139,8 @@ class TestCompraSinCuenta(HttpCase):
         publico = self.website.user_id
         self.assertFalse(orden.with_user(publico)._dcasa_socio_del_carrito())
         self.assertFalse(orden._dcasa_socio_del_carrito(), 'Su ficha comercial no es socia')
-        self.url_open('/socios/carrito/usar', data={
-            'csrf_token': self._csrf(), 'premio_id': self.env.ref('dcasa_socios.premio_desc_10').id})
+        premio = self.env['dcasa.premio'].sudo().search([], order='id', limit=1)
+        self.url_open('/socios/carrito/usar', data={'csrf_token': self._csrf(), 'premio_id': premio.id or 0})
         orden.invalidate_recordset()
         self.assertFalse(orden.order_line.dcasa_canje_id, 'No se canjeó nada')
         self.assertNotIn('1,500', self.url_open('/shop/cart').text)

@@ -90,7 +90,7 @@ class ZaCasoCierre(models.Model):
     # ------------------------------------------------------------------
 
     def _za_saludo(self, usuario=None):
-        """«¡Hola Marta! Soy Hilda de (el negocio).» (el primer mensaje por el QR): con el nombre de quien atiende el
+        """«¡Hola Marta! Soy Hillary de (el negocio).» (el primer mensaje por el QR): con el nombre de quien atiende el
         caso (el usuario de la Zona; ver ``_za_firma_de``); sin nadie que firme, «Te escribimos de (el negocio)»."""
         self.ensure_one()
         nombre = (self.partner_id.sudo().name or '').strip().split(' ')[0].title()

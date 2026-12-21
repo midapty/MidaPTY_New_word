@@ -166,7 +166,7 @@ class PantallaCase(HttpCase):
                                      groups='base.group_user,dcasa_zona_ataque.group_za_persona')
         cls.gerente = new_test_user(cls.env, login=GERENTE, name='Gema Gerente',
                                     groups='base.group_user,sales_team.group_sale_manager')
-        cls.vendedora = new_test_user(cls.env, login=VENDEDORA, name='Hilda Gómez',
+        cls.vendedora = new_test_user(cls.env, login=VENDEDORA, name='Hillary Gómez',
                                       groups='base.group_user,sales_team.group_sale_salesman')
         cls.producto = cls.env['product.product'].create({'name': 'Cama de prueba de la pantalla', 'list_price': 300.0})
         cls.Caso = cls.env['dcasa.za.caso']
@@ -184,7 +184,7 @@ class PantallaCase(HttpCase):
         parche = patch('requests.request', side_effect=self._worker)
         parche.start()
         self.addCleanup(parche.stop)
-        # La firma de estas pruebas es la de antes (la vendedora de origen: «Escribes como Hilda»), como en ``ZaCase``
+        # La firma de estas pruebas es la de antes (la vendedora de origen: «Escribes como Hillary»), como en ``ZaCase``
         # (``FIRMA_POR_USUARIO``); la regla por usuario se prueba en ``test_firma_por_usuario``.
         self.env['dcasa.za.ajustes'].obtener().with_context(tracking_disable=True).write({'firma_por_usuario': False})
         # La ráfaga se ofrece solo con «Clientes por hora» (2026-12-19): estas pruebas la tienen encendida; cada prueba

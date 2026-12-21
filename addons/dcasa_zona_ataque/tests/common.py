@@ -49,8 +49,8 @@ class ZaCase(SofiaQrCase):
     # instala el módulo.
     ESCRIBIR_SIN_ESPERAS = False
     # «Firmar con el nombre del usuario que atiende el caso» (Ajustes del seguimiento, 2026-12-11) viene ENCENDIDO de
-    # fábrica; casi todas las pruebas de aquí fijan la firma de antes (la vendedora original: «Hilda Gómez» → «soy
-    # Hilda»), así que se APAGA en la preparación de cada prueba. ``test_firma_por_usuario`` pone ``True`` para
+    # fábrica; casi todas las pruebas de aquí fijan la firma de antes (la vendedora original: «Hillary Gómez» → «soy
+    # Hillary»), así que se APAGA en la preparación de cada prueba. ``test_firma_por_usuario`` pone ``True`` para
     # probar la regla nueva (o ``None`` para dejar el valor tal como lo instala el módulo).
     FIRMA_POR_USUARIO = False
 
@@ -71,7 +71,7 @@ class ZaCase(SofiaQrCase):
                                   groups='base.group_user,base.group_system')
         cls.caja = new_test_user(cls.env, login='za_caja', name='Caja Prueba',
                                  groups='base.group_user,dcasa_base.group_caja')
-        cls.vendedora.name = 'Hilda Gómez'
+        cls.vendedora.name = 'Hillary Gómez'
         cls.za = cls.env['dcasa.za.ajustes'].obtener()
         # El envío masivo está apagado de fábrica (decisión del dueño, 2026-12-18); sus pruebas lo encienden aquí.
         cls.env['ir.config_parameter'].sudo().set_param('dcasa_zona_ataque.envio_masivo_encendido', '1')

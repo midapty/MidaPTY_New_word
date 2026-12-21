@@ -112,7 +112,7 @@ class JuanClienteRevisar(models.AbstractModel):
 
         ``precios_ok``: los montos que sí se pueden decir (``['$1,234.00']``: los de la cotización o factura de Odoo).
         Sin ellos, el Worker solo deja pasar los del catálogo. Extras opcionales (solo viajan si se dan; sin ellos, la
-        revisión más estricta): ``autor`` («persona» puede decir «soy Hilda de Tommalo»; «agente», nunca que es una
+        revisión más estricta): ``autor`` («persona» puede decir «soy Hillary de Tommalo»; «agente», nunca que es una
         persona), ``zona`` (la llave ``estado['zona']`` del contrato C1: deja pasar un descuento dicho con su porcentaje
         y dentro del tope), ``precios_producto`` (precios de lista: si se dicen sin «+ ITBMS», se les agrega) y
         ``existencias_ok`` (unidades que dijo la herramienta de existencias; solo valen con ``zona``) y

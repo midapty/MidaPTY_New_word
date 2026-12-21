@@ -193,7 +193,7 @@
                                     </span>
                                     <DcasaEtapaChip t-if="c.etapa_venta and c.etapa_venta.clave" etapa="c.etapa_venta"/>
                                     <span t-elif="c.desenlace and c.desenlace.etiqueta" class="o_dcj_fila_desenlace" t-out="c.desenlace.etiqueta"/>
-                                    <span t-if="c.zona" class="o_dcev_zona" t-att-title="'Lo trabajal Seguimiento de ventas'"><i class="fa fa-bolt" aria-hidden="true"/> <t t-out="c.zona.texto"/></span>
+                                    <span t-if="c.zona" class="o_dcev_zona" t-att-title="'Lo trabaja el Seguimiento de ventas'"><i class="fa fa-bolt" aria-hidden="true"/> <t t-out="c.zona.texto"/></span>
                                     <span t-if="c.asignada_a" class="o_dcj_asignada" title="La atiende"><i class="fa fa-user-o" aria-hidden="true"/> <t t-out="c.asignada_a.nombre"/></span>
                                     <span t-foreach="c.etiquetas" t-as="e" t-key="e.id" class="o_dcj_etiqueta"
                                           t-att-style="'background:' + colorDeEtiqueta(e.color).fondo + ';color:' + colorDeEtiqueta(e.color).texto"

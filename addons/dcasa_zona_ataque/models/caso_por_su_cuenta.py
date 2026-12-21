@@ -1,6 +1,6 @@
 """La Zona le escribe a alguien fuera de la cola: se abre su caso en ese momento (decisión de la dueña, 2026-12-20).
 
-Caso real: Belkys Nazareth (cotización S03283, de Juan) la siguió Hilda varios días desde Conversaciones, pero no
+Caso real: Belkys Nazareth (cotización S03283, de Juan) la siguió Hillary varios días desde Conversaciones, pero no
 tenía caso en la Zona: su venta no habría contado. «La Zona lo consiguió por su cuenta.»
 
 Cuando un mensaje de una persona o de un agente de la Zona SALE DE VERDAD (``estado_envio`` pasa a «enviado») por el QR

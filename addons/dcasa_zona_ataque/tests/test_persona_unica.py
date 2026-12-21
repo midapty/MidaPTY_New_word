@@ -1,4 +1,4 @@
-"""Varias cuentas, UNA persona de la Zona (2026-12-20: «todos los usuarios de Hilda son el mismo»): los resultados
+"""Varias cuentas, UNA persona de la Zona (2026-12-20: «todos los usuarios de Hillary son el mismo»): los resultados
 suman bajo la principal (ventas, embudo, cotizaciones, esfuerzo y comisión), el libro no se reescribe, «Anotar pago»
 le paga a la principal una sola vez, la herramienta ``unir_cuentas_de_la_zona`` simula, aplica, no adivina y pide el
 permiso, y «Respondió» cuenta también lo que el cliente escribió por el WhatsApp oficial."""

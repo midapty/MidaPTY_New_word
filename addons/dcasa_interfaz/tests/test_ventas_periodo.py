@@ -244,7 +244,7 @@ class TestVentasPorPeriodo(VentasCommon):
     def test_las_cotizaciones_de_la_tienda_y_las_de_la_web_van_en_paneles_aparte(self):
         """Pedido de la dueña (2026-11-03): «para no revolver todas las cotizaciones en un solo panel». Un carrito vacío
         o de un visitante sin identificar no es una cotización."""
-        sitio = self.env['website'].search([], limit=1) or self.env['website'].create({'name': 'D\'CASA prueba'})
+        sitio = self.env['website'].search([], limit=1) or self.env['website'].create({'name': 'Tienda de prueba'})
         tienda = self.pedido(confirmar=False, producto=self.lampara)
         Order = self.env['sale.order'].sudo()
         web = Order.create({'partner_id': self.cliente.id, 'website_id': sitio.id,
@@ -272,7 +272,7 @@ class TestVentasPorPeriodo(VentasCommon):
     def test_en_linea_van_primero_las_recientes_y_con_datos_completos(self):
         """Pedido del dueño (2026-12-20): en «Chatbot, web y Zona» arriba las más recientes y, entre ellas, las del
         cliente con más datos (cédula, correo, dirección, teléfono). La lista de la tienda no cambia."""
-        sitio = self.env['website'].search([], limit=1) or self.env['website'].create({'name': 'D\'CASA prueba'})
+        sitio = self.env['website'].search([], limit=1) or self.env['website'].create({'name': 'Tienda de prueba'})
         Order = self.env['sale.order'].sudo()
         Partner = self.env['res.partner'].sudo()
         incompleto = Partner.create({'name': 'Cliente Sin Datos'})
@@ -281,7 +281,8 @@ class TestVentasPorPeriodo(VentasCommon):
 
         def web(cliente, dias):
             orden = Order.create({'partner_id': cliente.id, 'website_id': sitio.id,
-                                  'order_line': [Command.create({'product_id': self.cama.id, 'product_uom_qty': 1})]})
+                                  'order_line': [Command.create({'product_id': self.lampara.id,
+                                                                 'product_uom_qty': 1})]})
             orden.date_order = fields.Datetime.now() - timedelta(days=dias)
             return orden
         vieja = web(incompleto, 40)

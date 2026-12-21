@@ -70,7 +70,7 @@ class TestSofiaBloqueZona(ZaCase):
         partner, conv, lead = self.huerfano('Bloque Sin Personas', '61009005')
         propuesta = self.propuesta('asignar', lead, conv)
         Sofia = self.Sofia.with_user(self.gerente)
-        self.assertIn('Nadie trabaja la Zona', Sofia._asignar_en_bloque()['problema'])
+        self.assertIn('Nadie trabaja en el Seguimiento de ventas', Sofia._asignar_en_bloque()['problema'])
         with self.assertRaises(UserError):
             Sofia._asignar_en_bloque(aplicar=True)
         self.assertEqual(propuesta.estado, 'pendiente')

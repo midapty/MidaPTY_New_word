@@ -19,7 +19,7 @@ from odoo.tests import tagged
 from .common import AHORA
 from .test_cierre_comun import CierreCase
 
-SALUDO = "Buenos días, soy Hilda de D'CASA. ¿Pudiste ver la cama?"
+SALUDO = "Buenos días, soy Hillary de D'CASA. ¿Pudiste ver la cama?"
 RESUMEN = 'Pidió precio de la cama y se le mandó la cotización. Preguntó cómo pagar.'
 
 
@@ -116,13 +116,13 @@ class TestElegirLaCotizacionQueSeManda(FichaCase):
         self.assertEqual(r['orden']['id'], primera.id)
         envio = self.envios()[-1]
         self.assertIn('Te paso la de las dos camas.', envio['texto'])
-        self.assertIn('Soy Hilda', envio['texto'], 'el primer mensaje por el QR va firmado aunque se cambie el texto')
+        self.assertIn('Soy Hillary', envio['texto'], 'el primer mensaje por el QR va firmado aunque se cambie el texto')
         self.assertEqual((primera.state, segunda.state), ('sent', 'draft'))
         # La segunda, sin cambiar el texto: el de siempre, ya sin saludo.
         self.za.za_enviar_cotizacion(caso.id, orden_id=segunda.id)
         envio = self.envios()[-1]
         self.assertIn(f'Aquí tienes tu cotización {segunda.name}', envio['texto'])
-        self.assertNotIn('Soy Hilda', envio['texto'])
+        self.assertNotIn('Soy Hillary', envio['texto'])
 
 
 @tagged('post_install', '-at_install')
@@ -186,7 +186,7 @@ class TestReintentarLoQueNoSalio(FichaCase):
         with self.assertRaisesRegex(UserError, 'no es de este cliente'):
             self.za.za_reintentar(otro.id, mensaje.id)
         self.za.za_pausar()
-        with self.assertRaisesRegex(UserError, 'pausada'):
+        with self.assertRaisesRegex(UserError, 'pausad'):
             self.za.za_reintentar(caso.id, mensaje.id)
         self.env['dcasa.za.ajustes'].obtener()._reanudar(self.gerente)
         partner.dcasa_no_contactar = True

@@ -38,8 +38,8 @@ class TestLoPuroDeLasPlantillas(JuanCase):
         self.assertTrue(P.problema_de_huecos(texto))
 
     def test_armar_el_texto(self):
-        self.assertEqual(P.armar_texto('Hola {{1}}, soy {{2}}.', ['Karen', 'Hilda']),
-                         'Hola Karen, soy Hilda.')
+        self.assertEqual(P.armar_texto('Hola {{1}}, soy {{2}}.', ['Karen', 'Hillary']),
+                         'Hola Karen, soy Hillary.')
         # Un hueco sin valor se deja como está (nunca revienta).
         self.assertEqual(P.armar_texto('Hola {{1}} {{2}}', ['Karen']), 'Hola Karen {{2}}')
 
@@ -49,7 +49,7 @@ class TestLoPuroDeLasPlantillas(JuanCase):
         self.assertEqual(P.limpiar_valor(None), '')
 
     def test_nombre_de_pila(self):
-        self.assertEqual(P.nombre_de_pila('Hilda-Hark'), 'Hilda')
+        self.assertEqual(P.nombre_de_pila('Hillary-Hark'), 'Hillary')
         self.assertEqual(P.nombre_de_pila('Vendedora Prueba'), 'Vendedora')
         self.assertEqual(P.nombre_de_pila('KAREN PÉREZ'), 'Karen')
         self.assertEqual(P.nombre_de_pila('María del Carmen'), 'María')
@@ -113,7 +113,7 @@ class TestCatalogoDePlantillas(JuanCase):
             self.assertFalse(P.RE_DINERO.search(plantilla.texto), 'el precio va en la respuesta, no en la plantilla')
             self.assertEqual(plantilla.categoria, 'marketing')
         # Quien firma ya no es un nombre fijo: es una variable.
-        self.assertNotIn('Hilda', interes.texto)
+        self.assertNotIn('Hillary', interes.texto)
 
     def test_el_nombre_en_meta_y_el_idioma_se_validan(self):
         for malo in ('Con Espacios', 'mayúsculas', 'con-guion', '', 'x' * 513):
@@ -235,8 +235,8 @@ class TestEnviarUnaPlantilla(PlantillasCase):
         mensaje = self.enviar(usuario=self.gerente)
         self.assertEqual(mensaje.plantilla_variables[1], 'Gerente')
         otro = self.chat('50760002222')
-        mensaje = self.enviar(otro, firma='Hilda')
-        self.assertEqual(mensaje.plantilla_variables[1], 'Hilda')
+        mensaje = self.enviar(otro, firma='Hillary')
+        self.assertEqual(mensaje.plantilla_variables[1], 'Hillary')
 
     def test_el_nombre_sale_de_la_ficha_o_se_pide(self):
         mensaje = self.enviar()

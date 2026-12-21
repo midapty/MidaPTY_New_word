@@ -119,7 +119,7 @@ class TestElAgenteCierraUnaVentaPorMcp(McpCierreCase):
         self.assertEqual({e['id_externo'] for e in envios}, {'50761009501'})
         self.assertEqual([[a['tipo'] for a in e.get('adjuntos', [])] for e in envios],
                          [['documento'], ['imagen'], []])
-        self.assertIn("Soy Hilda de Mi negocio", envios[0]['texto'])
+        self.assertIn("Soy Hillary de Mi negocio", envios[0]['texto'])
         self.assertEqual((orden.state, orden.dcasa_za_caso_id), ('sent', self.caso))
         # Cada una quedó en la bitácora de Brian como del agente, por el MCP, y en el libro de la Zona.
         for nombre in ('buscar_productos_za', 'ver_caso', 'cotizar', 'enviar_cotizacion_por_qr', 'enviar_foto_por_qr',

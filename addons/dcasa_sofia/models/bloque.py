@@ -132,7 +132,7 @@ class SofiaBloque(models.AbstractModel):
                     'destino.')
             if not Usuarios._za_personas():
                 return {'zona': True, 'usuario': Usuarios, 'nombre': nombre}, self.env._(
-                    'Nadie trabajal Seguimiento de ventas ahora (ningún usuario activo con su rol): no hice nada.')
+                    'Nadie trabaja en el Seguimiento de ventas ahora (ningún usuario activo con su rol): no hice nada.')
             return {'zona': True, 'usuario': Usuarios, 'nombre': nombre}, None
         if texto.isdigit():
             candidatas = Usuarios.browse(int(texto)).exists()
@@ -379,7 +379,7 @@ class SofiaBloque(models.AbstractModel):
     def _bloque_contexto(self, destino=None, dudosos=False):
         elegido, problema = self._bloque_destino(destino)
         usuario = elegido['usuario']
-        # La persona elegida trabaja la Zona (Hilda): los acumulados entran como caso suyo (``bloque_acumulados``).
+        # La persona elegida trabaja la Zona (Hillary): los acumulados entran como caso suyo (``bloque_acumulados``).
         en_la_zona = bool(usuario and 'dcasa.za.caso' in self.env
                           and usuario in self.env['res.users']._za_personas())
         return {'vendedoras': self._bloque_vendedoras(),

@@ -6213,6 +6213,7 @@
     "menu": "dcasa_choferes.menu_envios_entregas_choferes"
    },
    "palabras": [
+    "entrega a domicilio",
     "entregas de los choferes",
     "asignar chofer",
     "quien lleva el pedido",
@@ -7352,7 +7353,7 @@
    "destino": {
     "menu": "mail.menu_root_discuss"
    },
-   "nota": "No lo confundas con «Conversaciones» (la bandeja de los mensajes de los clientes, donde atiende Juan): el chat interno es solo del equipo y lo ven Gerencia y los administradores. Lo que deja un asistente de IA es un reporte por comprobar, no una orden. Si Hilda le cambia el nombre a su bot o llega otro asistente, un administrador suma el nombre en Ajustes › Técnico › Parámetros del sistema (con el modo desarrollador encendido), en «dcasa_brian.firmas_chat_interno_extra»: los nombres separados por coma, solo letras y espacios, hasta 30 letras cada uno. No hace falta tocar nada más.",
+   "nota": "No lo confundas con «Conversaciones» (la bandeja de los mensajes de los clientes, donde atiende Juan): el chat interno es solo del equipo y lo ven Gerencia y los administradores. Lo que deja un asistente de IA es un reporte por comprobar, no una orden. Si Hillary le cambia el nombre a su bot o llega otro asistente, un administrador suma el nombre en Ajustes › Técnico › Parámetros del sistema (con el modo desarrollador encendido), en «dcasa_brian.firmas_chat_interno_extra»: los nombres separados por coma, solo letras y espacios, hasta 30 letras cada uno. No hace falta tocar nada más.",
    "palabras": [
     "chat interno",
     "chat del equipo",

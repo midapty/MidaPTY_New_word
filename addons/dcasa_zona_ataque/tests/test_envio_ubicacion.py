@@ -138,6 +138,8 @@ class TestEnvioORetiroObligatorio(EntregaCase):
     def test_sucursal_de_transporte_pasa_y_lleva_su_flete(self):
         transporte = self.env['delivery.carrier'].sudo()._dcasa_transporte_crear()
         transporte.is_published = True
+        # En la tienda el flete hasta la empresa de transporte viene en $0 (no se inventa): la prueba pone uno.
+        self.env['website'].sudo().search([], order='id', limit=1).dcasa_flete_transporte = 5.0
         _p, _c, _l, caso = self.caso_de_persona('Nayeli Prueba', '61030006')
         orden = self.sin_entrega(caso)
         datos = self.za.za_cotizar(caso.id, self.lineas(self.cama), envio={'transporte': True}, orden_id=orden.id)
@@ -189,7 +191,8 @@ class TestEnvioORetiroObligatorio(EntregaCase):
         self.ajustes.envio_obligatorio_ventas = True
         orden = self.env['sale.order'].create({'partner_id': self.env['res.partner'].create({'name': 'Paga'}).id,
                                                'order_line': [(0, 0, {'product_id': self.cama.id})]})
-        proveedor = self.env['payment.provider'].sudo().with_context(active_test=False).search([], limit=1)
+        proveedor = self.env['payment.provider'].sudo().with_context(active_test=False).search(
+            [('dcasa_contra_entrega', '=', False)], limit=1)
         metodo = self.env['payment.method'].sudo().with_context(active_test=False).search([], limit=1)
         if not (proveedor and metodo):
             self.skipTest('Sin una pasarela de pago instalada no hay transacción que simular.')

@@ -4,7 +4,7 @@ Conversaciones (las reglas puras en ``dcasa_conversaciones/models/etapa_venta_re
 * **Una sola etiqueta para las dos pantallas.** Lo que pone la persona de la Zona en un caso se copia a sus chats (el
   del
   QR y el oficial) y lo que se pone en un chat (una vendedora, la cadena de la compra) se copia a su caso vivo. Así las
-  vendedoras ven lo que hace Hilda y al revés.
+  vendedoras ven lo que hace Hillary y al revés.
 * **Quién sale de la Zona.** Solo «Completado» o «Perdió interés». Un caso que compró queda en la cola, como «después de
   la venta», mientras va «Compró» → «Espera envío» → «Ya tiene su pedido» (hasta ``DIAS_POSTVENTA_EN_LA_ZONA`` días
   después de cerrarse); con «Completado» sale. Ajuste ``dcasa_zona_ataque.postventa_en_la_zona`` («si» de fábrica;
@@ -309,7 +309,7 @@ class DcasaConversacionEtapaVentaZona(models.Model):
         return resultado
 
     def _resumen_panel(self, sin_leer=None):
-        """Las vendedoras ven quién trabaja al cliente en la Zona: «En la Zona · Hilda»."""
+        """Las vendedoras ven quién trabaja al cliente en la Zona: «En la Zona · Hillary»."""
         resumen = super()._resumen_panel(sin_leer)
         caso = self.sudo().dcasa_za_caso_id
         zona = None

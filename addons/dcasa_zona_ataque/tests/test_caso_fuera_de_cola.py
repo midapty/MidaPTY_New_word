@@ -1,5 +1,5 @@
 """La Zona le escribe a alguien fuera de la cola: se abre su caso en ese momento (decisión de la dueña, 2026-12-20; caso
-real: Belkys Nazareth, seguida por Hilda desde Conversaciones sin caso en la Zona)."""
+real: Belkys Nazareth, seguida por Hillary desde Conversaciones sin caso en la Zona)."""
 from datetime import timedelta
 from unittest.mock import patch
 

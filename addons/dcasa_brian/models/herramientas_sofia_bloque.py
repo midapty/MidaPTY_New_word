@@ -116,7 +116,7 @@ class BrianHerramientasSofiaBloque(models.AbstractModel):
         nivel='construccion', categoria='ventas', grupos=(GERENCIA_VENTAS,), texto_externo=True,
         ejemplos=['asigna en bloque las de Sofía', 'pasa a la Zona los clientes sin vendedora',
                   'los huérfanos dáselos a Ana → destino=Ana',
-                  'los acumulados que nadie siguió dáselos a Hilda → tipos=acumulados, destino=Hilda',
+                  'los acumulados que nadie siguió dáselos a Hillary → tipos=acumulados, destino=Hillary',
                   'los acumulados con más de 60 días sin movimiento a la Zona → tipos=acumulados:60'],
     )
     def _h_asignar_vendedora_en_bloque(self, tipos=None, destino=None, limite=None, confirmar=False,

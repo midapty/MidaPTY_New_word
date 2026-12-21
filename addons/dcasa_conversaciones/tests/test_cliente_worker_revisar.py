@@ -76,7 +76,7 @@ class TestRevisarTexto(JuanCase):
         self.assertEqual(len(enviados[3]), 200, 'tope de montos')
 
     def test_los_extras_de_juan_solo_viajan_si_se_dan(self):
-        zona = {'activo': True, 'firma': 'Hilda', 'descuento_max_pct': 5.0, 'puede_confirmar_pagos': False,
+        zona = {'activo': True, 'firma': 'Hillary', 'descuento_max_pct': 5.0, 'puede_confirmar_pagos': False,
                 'seguimiento_n': None, 'seguimientos_max': 2, 'urgencia_solo_con_stock': True}
         self.Cliente.revisar_texto(TEXTO, 'whatsapp_qr', ['$499.00'], autor='persona', zona=zona,
                                    precios_producto={'$399.00'}, existencias_ok=[2, 2, True, -1, 'x', 7])
@@ -307,7 +307,7 @@ class TestRevisarTexto(JuanCase):
 class TestSugerirVersiones(JuanCase):
 
     VERSIONES = [{'tono': 'suave', 'texto': 'Hola María, ¿viste la cama que te mostré?'},
-                 {'tono': 'medio', 'texto': 'Hola María, soy Hilda de D\'CASA. ¿Seguimos con tu cama queen?'},
+                 {'tono': 'medio', 'texto': 'Hola María, soy Hillary de D\'CASA. ¿Seguimos con tu cama queen?'},
                  {'tono': 'directo', 'texto': 'María, la queen que te gustó sigue disponible. ¿La apartamos?'}]
 
     def setUp(self):
@@ -344,7 +344,7 @@ class TestSugerirVersiones(JuanCase):
         self.assertFalse([c for c in self.worker.call_args_list if c.args[1].endswith('/odoo/enviar')])
 
     def test_con_zona_las_versiones_siguen_el_modo_zona(self):
-        zona = {'activo': True, 'firma': 'Hilda', 'descuento_max_pct': None, 'puede_confirmar_pagos': False,
+        zona = {'activo': True, 'firma': 'Hillary', 'descuento_max_pct': None, 'puede_confirmar_pagos': False,
                 'seguimiento_n': 1, 'seguimientos_max': 2, 'urgencia_solo_con_stock': True}
         self.pedir(zona=zona)
         self.pedir(zona='no es un diccionario')

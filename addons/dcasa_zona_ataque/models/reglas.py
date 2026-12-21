@@ -144,21 +144,21 @@ def es_de_anuncios(*nombres):
 
 
 def primer_nombre(nombre):
-    """«Hilda Gómez» → «Hilda» (vacío si no hay nombre)."""
+    """«Hillary Gómez» → «Hillary» (vacío si no hay nombre)."""
     palabras = str(nombre or '').split()
     return palabras[0] if palabras else ''
 
 
 _PARTES_DE_UN_NOMBRE = re.compile(r'[\s(),.;:/\\]+')
-# El usuario de un agente de IA se llama «<Nombre>-<Agente>» («Hilda-Hark»): lo de antes del guion es el nombre de
+# El usuario de un agente de IA se llama «<Nombre>-<Agente>» («Hillary-Hark»): lo de antes del guion es el nombre de
 # pila.
 _PARTES_DE_UN_AGENTE = re.compile(r'[\s(),.;:/\\_-]+')
 
 
 def nombre_de_pila(nombre, es_agente=False):
     """El nombre de pila con el que firma un usuario de la Zona: «Pamela Zona» → «Pamela»; «hillary medina (Avalon)» →
-    «Hilda» (si viene todo en minúscula o en mayúscula se escribe bien; uno mixto, como «McDonald», se respeta).
-    ``es_agente``: el usuario de un agente de IA, «Hilda-Hark» → «Hilda». Una persona con nombre compuesto con guion
+    «Hillary» (si viene todo en minúscula o en mayúscula se escribe bien; uno mixto, como «McDonald», se respeta).
+    ``es_agente``: el usuario de un agente de IA, «Hillary-Hark» → «Hillary». Una persona con nombre compuesto con guion
     («Ana-María») lo conserva. Vacío si no hay ni una letra."""
     partes = (_PARTES_DE_UN_AGENTE if es_agente else _PARTES_DE_UN_NOMBRE).split(str(nombre or '').strip())
     primera = next((parte for parte in partes if any(letra.isalpha() for letra in parte)), '')

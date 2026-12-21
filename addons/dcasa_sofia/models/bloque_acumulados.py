@@ -21,7 +21,7 @@ de IA), y que no está ni estuvo en el Seguimiento de ventas.
    oportunidad, no se toca; si hay varias oportunidades del mismo celular, va la más nueva.
 5. Lo que queda va al **destino**: el Seguimiento de ventas (se abre su caso y le toca a quien diga el turno de la
 Zona) o
-   una persona. Si esa persona trabaja la Zona (Hilda), se abre su caso a SU nombre y la oportunidad queda con ella;
+   una persona. Si esa persona trabaja la Zona (Hillary), se abre su caso a SU nombre y la oportunidad queda con ella;
    si es una vendedora, la oportunidad (y el chat con una persona que nadie atiende) quedan con ella, como en
    ``bloque.py``.
 

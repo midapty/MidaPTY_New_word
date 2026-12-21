@@ -28,7 +28,7 @@ function montar(config: Partial<Config> | Record<string, unknown> = {}, falla?: 
   return { cfg, configuracion, llamar, revisar };
 }
 
-const ZONA = { activo: true, firma: "Hilda", descuento_max_pct: 5, puede_confirmar_pagos: false, seguimiento_n: null, seguimientos_max: 2, urgencia_solo_con_stock: true };
+const ZONA = { activo: true, firma: "Hillary", descuento_max_pct: 5, puede_confirmar_pagos: false, seguimiento_n: null, seguimientos_max: 2, urgencia_solo_con_stock: true };
 
 describe("la ruta", () => {
   it("pide el token de Odoo como el resto de /odoo/*", async () => {
@@ -52,7 +52,7 @@ describe("la ruta", () => {
 
 describe("un texto limpio sale tal cual", () => {
   it("devuelve {ok, texto, quitado, avisos} y conserva los saltos de línea", async () => {
-    const texto = "Hola Karen, soy Hilda de la tienda.\nTe cuento de la cama queen.\n\n¿Te armo la cotización?";
+    const texto = "Hola Karen, soy Hillary de la tienda.\nTe cuento de la cama queen.\n\n¿Te armo la cotización?";
     const r = await montar().revisar({ texto, canal: "whatsapp_qr" });
     expect(r.status).toBe(200);
     expect(r.cuerpo).toEqual({ ok: true, texto, quitado: [], avisos: [] });
@@ -312,7 +312,7 @@ describe("la revisión como función", () => {
   it("validarRevisar normaliza lo opcional", () => {
     const p = validarRevisar({ texto: "Hola", canal: "whatsapp_qr", precios_ok: ["$1,234.00", 5], zona: ZONA }) as PeticionRevisar;
     expect(p).toMatchObject({ texto: "Hola", canal: "whatsapp_qr", preciosOk: [1234, 5], preciosProducto: [], autor: "agente" });
-    expect(p.zona).toMatchObject({ firma: "Hilda", descuentoMaxPct: 5 });
+    expect(p.zona).toMatchObject({ firma: "Hillary", descuentoMaxPct: 5 });
     expect((validarRevisar({ texto: "Hola", zona: { activo: false } }) as PeticionRevisar).zona).toBeNull();
   });
 

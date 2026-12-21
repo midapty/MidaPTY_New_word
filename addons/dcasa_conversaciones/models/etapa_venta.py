@@ -1,7 +1,7 @@
 """La etiqueta de venta en Conversaciones (pedido del dueño, 2026-12-20; las reglas puras en ``etapa_venta_reglas.py``).
 
 Una sola etiqueta por conversación (``etapa_venta``), la misma que ve el Seguimiento de ventas en el caso del cliente
-(``dcasa_zona_ataque/models/etapa_venta.py`` la copia en los dos sentidos: lo que pone Hilda lo ven las vendedoras y
+(``dcasa_zona_ataque/models/etapa_venta.py`` la copia en los dos sentidos: lo que pone Hillary lo ven las vendedoras y
 al
 revés).
 

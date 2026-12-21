@@ -853,7 +853,7 @@ class TestMisResultadosEnElNavegador(FuncionesCase):
             // Sin clientes en el periodo la tasa no se puede calcular: es «—», no «0 %»
             if (texto(document.querySelector('.o_za_mr_tasa .o_za_mr_cifra')) !== '—') { throw new Error('Debía ser «—»: ' + texto(document.querySelector('.o_za_mr_tasa .o_za_mr_cifra'))); }
             // Nada de las vendedoras
-            if (aqui('.o_za_mis_resultados', 'Hilda')) { throw new Error('No debía verse una vendedora'); }
+            if (aqui('.o_za_mis_resultados', 'Hillary')) { throw new Error('No debía verse una vendedora'); }
             // El periodo cambia lo que se pide
             await clic('.o_za_mr_periodo', '7 días');
             await esperar(() => texto(document.querySelector('.o_za_mr_cabeza .o_za_ayuda')).length > 0 && !document.querySelector('.o_za_cargando'), 'el periodo');

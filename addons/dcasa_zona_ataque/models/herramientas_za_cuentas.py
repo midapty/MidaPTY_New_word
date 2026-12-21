@@ -1,7 +1,7 @@
 """``unir_cuentas_de_la_zona``: la herramienta MCP con que Gerencia dice qué cuentas son de UNA persona de la Zona
-(decisión de la dueña, 2026-12-20: «todos los usuarios de Hilda son el mismo»; ver ``persona_unica.py``).
+(decisión de la dueña, 2026-12-20: «todos los usuarios de Hillary son el mismo»; ver ``persona_unica.py``).
 
-No se adivina nada: en producción hay varios usuarios que se llaman igual («Hilda Medina»). Cada nombre se busca
+No se adivina nada: en producción hay varios usuarios que se llaman igual («Hillary Medina»). Cada nombre se busca
 primero por login o correo exacto (o «#id»); si un nombre coincide con más de un usuario, NO se une ninguno de esos y
 se devuelven todos los candidatos (nombre, login, id, si es agente de IA, si está archivado) para volver a llamarla
 con el login. Primero simula; ``confirmar=true`` aplica. ``quitar=true`` desune.
@@ -54,7 +54,7 @@ class BrianHerramientasZaCuentas(models.AbstractModel):
             'quitar': {'type': 'boolean', 'description': 'true = desune esas cuentas de la persona.'},
         },
         requeridos=['principal', 'cuentas'], nivel='construccion', categoria='usuarios', grupos=GRUPOS_GERENCIA,
-        ejemplos=['las cuentas de Hilda → principal=hilda@midapty.example, cuentas=hilda-ventas, hilda-agente',
+        ejemplos=['las cuentas de Hillary → principal=hilda@midapty.example, cuentas=hilda-ventas, hilda-agente',
                   'aplícalo → confirmar=true'],
     )
     def _h_unir_cuentas_de_la_zona(self, principal, cuentas, confirmar=False, quitar=False):

@@ -67,7 +67,7 @@ class ZaCaso(models.Model):
     origen = fields.Selection(R.ORIGENES, 'Cómo llegó', required=True, readonly=True, default='sofia')
     vendedora_origen_id = fields.Many2one(
         'res.users', 'Vendedora de origen', readonly=True, ondelete='set null',
-        help='De quién era el cliente: con su nombre firma la Zona («Buenos días, soy Hilda de …» y el nombre del '
+        help='De quién era el cliente: con su nombre firma la Zona («Buenos días, soy Hillary de …» y el nombre del '
              'negocio).')
     firma = fields.Char('Firma', compute='_compute_firma')
     persona_id = fields.Many2one(
@@ -221,7 +221,7 @@ class ZaCaso(models.Model):
         agente de IA si no es una de ellas.
 
         La firma de un asistente de IA NUNCA llega al cliente (la dueña, 2026-12-11: «Stacy» —el bot de otra empresa—,
-        «Claude», «Grok» y «Claude Duet» firman solo el chat interno; ante el cliente firma Hilda): si el nombre de
+        «Claude», «Grok» y «Claude Duet» firman solo el chat interno; ante el cliente firma Hillary): si el nombre de
         pila del usuario (o su nombre entero) es una firma del chat interno (sin mayúsculas ni tildes; ver
         ``_za_firmas_de_asistentes``), no se usa y se cae al respaldo; tampoco se usa un respaldo que sea una de ellas.
         ``firmas``: esa lista."""
