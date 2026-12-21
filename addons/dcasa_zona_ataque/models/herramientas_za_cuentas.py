@@ -1,7 +1,7 @@
 """``unir_cuentas_de_la_zona``: la herramienta MCP con que Gerencia dice qué cuentas son de UNA persona de la Zona
-(decisión de la dueña, 2026-12-20: «todos los usuarios de Hillary son el mismo»; ver ``persona_unica.py``).
+(decisión de la dueña, 2026-12-20: «todos los usuarios de una persona son el mismo»; ver ``persona_unica.py``).
 
-No se adivina nada: en producción hay varios usuarios que se llaman igual («Hillary Medina»). Cada nombre se busca
+No se adivina nada: en producción hay varios usuarios que se llaman igual. Cada nombre se busca
 primero por login o correo exacto (o «#id»); si un nombre coincide con más de un usuario, NO se une ninguno de esos y
 se devuelven todos los candidatos (nombre, login, id, si es agente de IA, si está archivado) para volver a llamarla
 con el login. Primero simula; ``confirmar=true`` aplica. ``quitar=true`` desune.

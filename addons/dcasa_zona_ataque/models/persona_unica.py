@@ -1,8 +1,8 @@
-"""Varias cuentas, UNA persona de la Zona (decisión de la dueña, 2026-12-20: «todos los usuarios de Hillary son el
+"""Varias cuentas, UNA persona de la Zona (decisión de la dueña, 2026-12-20: «todos los usuarios de una persona son el
 mismo»; «se adjudica todo el trabajo a ella»).
 
-Una persona de la Zona puede trabajar con más de un usuario de Odoo: su cuenta personal, otra cuenta (p. ej. el login
-``hillary-hark``) y los usuarios de sus agentes de IA (Stacy firma como Hillary). Para la Zona son la MISMA persona.
+Una persona de la Zona puede trabajar con más de un usuario de Odoo: su cuenta personal, otra cuenta (p. ej. un login
+aparte) y los usuarios de sus agentes de IA (que firman con su nombre). Para la Zona son la MISMA persona.
 
 * **Cómo se dice:** ``res.users.dcasa_za_cuenta_de_id`` («Es una cuenta de…») apunta a la cuenta PRINCIPAL. Un solo
   nivel: la principal no apunta a nadie y nadie apunta a una cuenta que a su vez apunta a otra. Solo Gerencia o un
