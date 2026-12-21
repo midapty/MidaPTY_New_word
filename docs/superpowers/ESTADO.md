@@ -3,6 +3,19 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## En producción el 2026-12-19 (PR #7, `a2700facaa67`)
+
+- Squash `5913b58` en `main`; imagen `sha256:ba0575ea9ad65623018de68bc9bc7a751260426306c85bcc8475afe9760d6098`
+  (CI 50539975436 a staging, Desplegar 50553524682 a producción, Juan 50555519280). Salud: `version a2700facaa67`,
+  `base_al_dia: true`, `humo: ok`.
+- Qué entró: al día con la referencia (lo apartado no se vende, comprar como invitado, Seguimiento de ventas con sus
+  mejoras y la regla de comisiones), menú del panel en acordeón sin «Ver más», auditoría de nombres, cotización con todo
+  arriba y productos abajo, «Descartar» de un clic, «Existencias por variante» primero, kits fijos (`dcasa.crear.kit`,
+  combo de Odoo con una opción por unidad; precio de Gerencia; nace sin publicar).
+- Falta: rediseño de la web (la red de la sesión no abre el sitio), Servientrega (cuenta y claves; API en
+  servientregaapi.com), Juan sin `JUAN_URL`/`JUAN_WORKER_TOKEN`, Meta, correo y pagos (lista completa en el documento
+  «Mida PTY: lista para salir a producción»).
+
 ## Catálogo real a la nube (2026-12-16, paquete `catalogo-nube`)
 - Flujo manual «Cargar catálogo» (`.github/workflows/cargar-catalogo.yml`): paquete (JSON reducido + fotos) al almacén
   privado del entorno → `POST /__edge/catalogo` (token de respaldos) → `dcasa-cargar-catalogo` dentro del contenedor →
