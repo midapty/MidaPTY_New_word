@@ -3,7 +3,18 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
-## Contabilidad de choferes: «Mi cuenta», entregados aparte y día de pago (2026-12-21; NO desplegado)
+## En producción el 2026-12-21 (PR #10 + PR #8, `63b4420d5d88`)
+
+- Squash `86b26aa` en `main` (árbol igual al probado); imagen
+  `sha256:fe69d45fbf09b714112c5480bfbe8d40fb910698511b2268ba8f938fb674a5e6` (CI 50892591321 a staging, Desplegar
+  50909951906 a producción con respaldo previo, Juan 50914022514). Salud: `version 63b4420d5d88`, `base_al_dia: true`,
+  `humo: ok`. Caída de Odoo de unos 10 minutos, a las 5:05 PM de Panamá (el dueño pidió no esperar a la noche).
+- Qué entró: las dos secciones de abajo (choferes y al día con la referencia) y el rediseño de la vitrina (PR #8,
+  `dcasa_vitrina`).
+- Falta configurar (personas, no código): cuenta y diario de envíos por pagar (contadora), día de pago y alta de
+  choferes (Gerencia).
+
+## Contabilidad de choferes: «Mi cuenta», entregados aparte y día de pago (2026-12-21; en producción)
 
 Auditoría (Claude Doc «Auditoría: contabilidad de choferes (Mida)»): el sistema ya separa el envío de la venta con la
 cuenta de «envíos por pagar», pero en Mida esa cuenta está VACÍA (el envío hoy infla las ventas) y no hay chofer de
@@ -12,7 +23,7 @@ Decisiones del dueño: el chofer SÍ ve su cuenta; una línea de envío por pedi
 misma rama: `/choferes/mi-cuenta`, `/choferes/entregados` (por semana, de 10 en 10) y «Día de pago de los choferes»
 (aviso en la campana a Gerencia y Caja). Ver docs/CHOFERES.md. Falta: que Gerencia escoja el día y la contadora la cuenta.
 
-## Al día con la tienda de referencia (2026-12-21, rama `claude/project-thread-kr8wbh`; NO desplegado)
+## Al día con la tienda de referencia (2026-12-21, rama `claude/project-thread-kr8wbh`; en producción)
 
 Se trajeron las entregas #175 a #180 de la tienda de referencia (de `d991108c` a `2416e5be`), adaptadas a Mida:
 
@@ -27,7 +38,6 @@ Se trajeron las entregas #175 a #180 de la tienda de referencia (de `d991108c` a
   entrar con Google con menos pasos.
 - **No se trajo:** el modo oscuro gris (Mida sigue con su noche azul marino y dorado) ni las capturas y bitácoras de la
   tienda de referencia. Nombres, teléfonos, RUC y correos ajenos cambiados; el escáner queda en cero.
-- **Falta:** CI, prueba y el «sí» del dueño para producción.
 
 ## En producción el 2026-12-19 (PR #7, `a2700facaa67`)
 
