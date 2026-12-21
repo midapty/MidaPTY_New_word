@@ -9,6 +9,7 @@ import re
 from urllib.parse import unquote
 
 from odoo.addons.website_dcasa.tests.test_imagen import foto
+from odoo.addons.website_dcasa.tests.vitrina_apagada import apagar_vitrina
 from odoo.tests import HttpCase, tagged
 
 REFERENCIA = 'ZZPROV-9981-X'
@@ -17,6 +18,11 @@ CLAVE = REFERENCIA.lower()
 
 @tagged('post_install', '-at_install')
 class TestCodigoPublicoEnLaWeb(HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
 
     def setUp(self):
         super().setUp()

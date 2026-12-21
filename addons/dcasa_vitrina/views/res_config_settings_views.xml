@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_vitrina" model="ir.ui.view">
+        <field name="name">res.config.settings.form.vitrina</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="website.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='website_info_settings']" position="inside">
+                <setting id="dcasa_vitrina" string="Vitrina nueva"
+                         help="Encendida: la portada por categorías, la misma tarjeta de producto en todo el sitio, la ficha con su descripción ordenada y «También te puede gustar», y los nombres sin la referencia del proveedor. Apagada: el sitio vuelve a verse como antes del rediseño.">
+                    <field name="dcasa_vitrina_activa"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

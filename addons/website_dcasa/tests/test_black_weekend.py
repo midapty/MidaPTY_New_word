@@ -18,6 +18,7 @@ from odoo.addons.website_dcasa.models.black_weekend import (
     og_alt,
 )
 from odoo.addons.website_dcasa.tests.test_imagen import foto
+from odoo.addons.website_dcasa.tests.vitrina_apagada import apagar_vitrina
 from odoo.tests import HttpCase, TransactionCase, tagged
 from odoo.tools.misc import file_path
 
@@ -169,6 +170,11 @@ class TestVentanaBlackWeekend(_Base, TransactionCase):
 
 @tagged('post_install', '-at_install')
 class TestPaginasBlackWeekend(_Base, HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
 
     def setUp(self):
         super().setUp()

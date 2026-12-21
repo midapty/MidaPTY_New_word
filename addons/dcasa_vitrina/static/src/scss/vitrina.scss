@@ -1,0 +1,871 @@
+// MidaPTY — la vitrina: portada, tarjetas, tienda y ficha con UN solo sistema de medidas (docs/VITRINA.md).
+//
+// Marca: la de docs/MARCA_MIDAPTY.md, sin colores nuevos. Los tokens $bc-* vienen de website_dcasa/tokens.scss (va antes en
+// el paquete). Reglas: el dorado y el dorado claro son RELLENO (encima, letra azul marino); la letra dorada chica es
+// #8A6D12; Poppins Bold en titulares y Regular en textos.
+//
+// Medidas: todo sale de la escala de 4 px de abajo. Un contenedor (1240 px), un aire entre secciones, un espacio entre
+// tarjetas. Así la portada, la tienda y la ficha quedan alineadas y simétricas.
+
+$v-1: .25rem;   // 4
+$v-2: .5rem;    // 8
+$v-3: .75rem;   // 12
+$v-4: 1rem;     // 16
+$v-5: 1.5rem;   // 24
+$v-6: 2rem;     // 32
+$v-7: 3rem;     // 48
+$v-8: 4rem;     // 64
+
+$v-contenedor: 72rem;                    // 1152 px: el mismo ancho de la cabecera flotante
+$v-aire: clamp(1rem, 4vw, 1.5rem);       // margen a los lados: 16 px en el celular, 24 px en la computadora
+$v-seccion: clamp(2.5rem, 5vw, 4rem);    // aire arriba y abajo de cada sección: 40 → 64 px
+$v-hueco: clamp(.75rem, 1.6vw, 1.25rem); // espacio entre tarjetas: 12 → 20 px
+$v-radio: 16px;
+$v-radio-chico: 10px;
+$v-suave: #FCF8E9;      // fondo de lo elegido (dorado claro al 25 %), ya en la marca
+$v-hundido: #F5F6F7;    // azul marino al 4 %, ya en la marca
+$v-apoyo: #576277;      // letra de apoyo (6.1)
+$v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre blanco), solo en «-X %» y «Agotado»
+
+.o_vitrina_contenedor {
+    width: 100%;
+    max-width: calc(#{$v-contenedor} + 2 * #{$v-aire});
+    margin-inline: auto;
+    padding-inline: $v-aire;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Titulares de sección
+// ---------------------------------------------------------------------------------------------------------------------
+.o_vitrina_cabeza {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $v-4;
+    margin-bottom: $v-5;
+}
+
+.o_vitrina_antetitulo {
+    margin: 0 0 $v-1;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: $bc-accent-strong;
+}
+
+.o_vitrina_titulo {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    color: $bc-fg;
+}
+
+.o_vitrina_titulo_chico {
+    margin: 0 0 $v-4;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: $bc-fg;
+}
+
+.o_vitrina_ver_todo {
+    display: inline-flex;
+    align-items: center;
+    gap: $v-1;
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0 $v-4;
+    border: 1px solid $bc-line;
+    border-radius: 999px;
+    font-size: .875rem;
+    font-weight: 700;
+    color: $bc-fg;
+    text-decoration: none;
+    transition: background-color .2s, border-color .2s;
+
+    &:hover, &:focus-visible {
+        background: $v-suave;
+        border-color: $bc-accent-edge;
+        color: $bc-fg;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Secciones: el mismo aire arriba y abajo; una de cada dos con fondo suave (ritmo sin líneas).
+// ---------------------------------------------------------------------------------------------------------------------
+.o_vitrina_seccion {
+    padding-block: $v-seccion;
+    background: $bc-bg;
+}
+
+.o_vitrina_seccion_suave {
+    background: $v-suave;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Fila de tarjetas: 5 columnas en la computadora, 4 en la tableta; en el celular se desliza con la siguiente asomando.
+// ---------------------------------------------------------------------------------------------------------------------
+.o_vitrina_fila {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: $v-hueco;
+
+    @media (max-width: 1199.98px) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+
+        > .o_vitrina_fila_item:nth-child(n + 9) { display: none; }
+    }
+
+    @media (max-width: 767.98px) {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: $v-aire;
+        margin-inline: calc(-1 * #{$v-aire});
+        padding-inline: $v-aire;
+        padding-bottom: $v-2;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar { display: none; }
+
+        > .o_vitrina_fila_item {
+            flex: 0 0 44%;
+            scroll-snap-align: start;
+
+            &:nth-child(n + 9) { display: block; }
+        }
+    }
+}
+
+.o_vitrina_fila_item {
+    min-width: 0;
+    display: flex;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// La tarjeta (una sola en toda la vitrina)
+// ---------------------------------------------------------------------------------------------------------------------
+.o_vitrina_card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: $bc-surface;
+    border: 1px solid $bc-line;
+    border-radius: $v-radio;
+    overflow: hidden;
+    transition: box-shadow .25s, transform .25s, border-color .25s;
+
+    &:hover {
+        border-color: rgba(15, 30, 61, .22);
+        box-shadow: 0 16px 40px -24px rgba(15, 30, 61, .35);
+        transform: translateY(-2px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+        &:hover { transform: none; }
+    }
+
+    &.is-agotado .o_vitrina_card_foto img { opacity: .55; }
+}
+
+.o_vitrina_card_foto {
+    position: relative;
+    display: block;
+    flex: 0 0 auto;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: #FFFFFF;
+    border-bottom: 1px solid $bc-line;
+
+    picture { display: contents; }
+
+    img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: $v-2;
+    }
+}
+
+.o_vitrina_insignias {
+    position: absolute;
+    top: $v-2;
+    left: $v-2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $v-1;
+}
+
+.o_vitrina_insignia {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: 0 $v-2;
+    border-radius: 6px;
+    background: $bc-fg;
+    color: #FFFFFF;
+    font-size: .6875rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.o_vitrina_insignia_oferta { background: $v-oferta; }
+.o_vitrina_insignia_nuevo { background: $bc-sage; color: $bc-fg; }
+
+.o_vitrina_estado {
+    position: absolute;
+    top: $v-2;
+    right: $v-2;
+    padding: $v-1 $v-2;
+    border-radius: 6px;
+    font-size: .6875rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.o_vitrina_estado_pocas { background: $bc-accent; color: $bc-fg; }
+.o_vitrina_estado_agotado { background: $v-hundido; color: $bc-fg; border: 1px solid $bc-line; }
+
+.o_vitrina_card_cuerpo {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    gap: $v-2;
+    padding: $v-3;
+}
+
+.o_vitrina_card_nombre {
+    margin: 0;
+    font-size: .875rem;
+    font-weight: 400;
+    line-height: 1.35;
+    min-height: calc(2 * 1.35em);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+
+    a {
+        color: $bc-fg;
+        text-decoration: none;
+
+        // Toda la tarjeta lleva al producto (el botón y el formulario quedan por encima).
+        &::after { content: ''; position: absolute; inset: 0; z-index: 0; }
+    }
+}
+
+.o_vitrina_card_precio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 $v-1;
+    margin: 0;
+    margin-top: auto;
+    color: $bc-fg;
+    white-space: nowrap;
+
+    strong {
+        font-size: 1.125rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    del { font-size: .8125rem; color: $v-apoyo; }
+
+    .o_dcasa_mas_itbms { font-size: .625rem; color: $v-apoyo; }
+}
+
+.o_vitrina_desde { font-size: .75rem; color: $v-apoyo; }
+
+.o_vitrina_card_rapido {
+    margin: 0;
+    font-size: .75rem;
+    color: $bc-accent-strong;
+    font-weight: 700;
+}
+
+.o_vitrina_card_accion {
+    position: relative;
+    z-index: 1;
+
+    form { margin: 0; }
+}
+
+.o_vitrina_btn_agregar, .o_vitrina_btn_ver {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $v-2;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 $v-3;
+    border-radius: 999px;
+    font-size: .875rem;
+    font-weight: 700;
+
+    white-space: nowrap;
+
+    svg { width: 20px; height: 20px; flex-shrink: 0; }
+}
+
+.o_vitrina_btn_ver {
+    border: 1px solid rgba(15, 30, 61, .55);
+    background: transparent;
+    color: $bc-fg;
+
+    &:hover, &:focus-visible { background: $v-suave; color: $bc-fg; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Hero: banda azul marino a todo lo ancho con el mosaico de fotos reales.
+// ---------------------------------------------------------------------------------------------------------------------
+.o_vitrina_hero {
+    position: relative;
+    overflow: hidden;
+    background: $bc-fg;
+    color: #FFFFFF;
+    // La cabecera flotante de website_dcasa va encima: el hero empieza debajo de ella.
+    padding-top: calc(var(--dcasa-cabecera, 6.5rem) + #{$v-5});
+    padding-bottom: calc(#{$v-8} + #{$v-5});
+
+    // Un brillo dorado suave en la esquina: el único adorno.
+    &::before {
+        content: '';
+        position: absolute;
+        width: 46rem;
+        height: 46rem;
+        right: -14rem;
+        top: -18rem;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(201, 162, 39, .35), rgba(201, 162, 39, 0));
+        pointer-events: none;
+    }
+}
+
+.o_vitrina_hero_rejilla {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: $v-7;
+
+    @media (max-width: 991.98px) {
+        grid-template-columns: 1fr;
+        gap: $v-6;
+    }
+}
+
+.o_vitrina_hero_solo .o_vitrina_hero_rejilla {
+    grid-template-columns: 1fr;
+    text-align: center;
+
+    .o_vitrina_hero_botones { justify-content: center; }
+    .o_vitrina_hero_sub { margin-inline: auto; }
+}
+
+.o_vitrina_hero_pildora {
+    display: inline-block;
+    margin: 0 0 $v-4;
+    padding: $v-1 $v-3;
+    border-radius: 999px;
+    background: $bc-sage;
+    color: $bc-fg;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+#wrapwrap .o_vitrina_hero_titulo {
+    margin: 0 0 $v-4;
+    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -.035em;
+    color: #FFFFFF;
+
+    span { color: $bc-sage; }   // dorado sobre azul marino: 6.8, y es texto grande
+}
+
+.o_vitrina_hero_sub {
+    max-width: 30rem;
+    margin: 0 0 $v-6;
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, .86);
+}
+
+.o_vitrina_hero_botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $v-3;
+
+    .btn { min-height: 52px; padding-inline: $v-6; font-weight: 700; }
+
+    @media (max-width: 575.98px) {
+        flex-wrap: nowrap;
+        .btn { flex: 1 1 0; padding-inline: $v-3; font-size: 1rem; white-space: nowrap; }
+    }
+}
+
+// Sobre el azul marino del hero, la cabecera flotante va casi opaca (si no, el vidrio se tiñe de azul).
+#wrapwrap:has(.o_vitrina_hero) > header#top:not(.o_header_is_scrolled) .o_main_nav::before {
+    background: rgba(255, 255, 255, .94);
+}
+
+.o_vitrina_btn_claro {
+    border: 1px solid rgba(255, 255, 255, .55);
+    color: #FFFFFF;
+    background: transparent;
+
+    &:hover, &:focus-visible { background: rgba(255, 255, 255, .1); color: #FFFFFF; border-color: #FFFFFF; }
+}
+
+// El mosaico: 4 fotos en 2 × 2, la primera y la última un poco más altas para que no se vea como una cuadrícula de
+// formulario. En el celular, una fila de 4 miniaturas.
+.o_vitrina_mosaico {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $v-4;
+
+    @media (max-width: 991.98px) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: $v-2;
+    }
+}
+
+.o_vitrina_mosaico_item:nth-child(even) { transform: translateY($v-5); }
+
+@media (max-width: 991.98px) {
+    .o_vitrina_mosaico_item:nth-child(even) { transform: none; }
+}
+
+.o_vitrina_mosaico_enlace {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    border-radius: $v-radio;
+    background: #FFFFFF;
+    overflow: hidden;
+    box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .55);
+    transition: transform .3s;
+
+    &:hover { transform: scale(1.02); }
+
+    picture { display: contents; }
+
+    img { width: 100%; height: 100%; object-fit: contain; padding: $v-3; }
+
+    @media (max-width: 991.98px) {
+        border-radius: $v-radio-chico;
+        img { padding: $v-1; }
+    }
+}
+
+.o_vitrina_mosaico_precio {
+    position: absolute;
+    left: $v-3;
+    bottom: $v-3;
+    padding: $v-1 $v-3;
+    border-radius: 999px;
+    background: $bc-fg;
+    color: #FFFFFF;
+    font-size: .875rem;
+    font-weight: 700;
+
+    @media (max-width: 991.98px) { display: none; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Categorías en burbujas: suben sobre el final del hero.
+// ---------------------------------------------------------------------------------------------------------------------
+.o_vitrina_categorias {
+    position: relative;
+    margin-top: -2.5rem;
+    z-index: 1;
+}
+
+.o_vitrina_burbujas {
+    list-style: none;
+    margin: 0;
+    padding: $v-5;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: $v-4;
+    background: $bc-surface;
+    border: 1px solid $bc-line;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px -30px rgba(15, 30, 61, .35);
+
+    @media (max-width: 767.98px) {
+        display: flex;
+        overflow-x: auto;
+        padding: $v-4;
+        gap: $v-3;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar { display: none; }
+
+        > li { flex: 0 0 5.5rem; }
+    }
+}
+
+.o_vitrina_burbuja {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $v-1;
+    text-align: center;
+    text-decoration: none;
+    color: $bc-fg;
+
+    &:hover .o_vitrina_burbuja_foto, &:focus-visible .o_vitrina_burbuja_foto { border-color: $bc-accent-edge; }
+}
+
+.o_vitrina_burbuja_foto {
+    display: grid;
+    place-items: center;
+    width: clamp(4.5rem, 8vw, 6.5rem);
+    aspect-ratio: 1;
+    margin-bottom: $v-1;
+    border-radius: 50%;
+    border: 2px solid $bc-line;
+    background: $v-suave;
+    overflow: hidden;
+    transition: border-color .2s;
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.o_vitrina_burbuja_todo .o_vitrina_burbuja_foto { background: $bc-fg; color: $bc-sage; border-color: $bc-fg; }
+
+.o_vitrina_burbuja_nombre { font-size: .9375rem; font-weight: 700; line-height: 1.2; }
+.o_vitrina_burbuja_n { font-size: .75rem; color: $v-apoyo; }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Beneficios reales
+// ---------------------------------------------------------------------------------------------------------------------
+.o_vitrina_beneficios { padding-top: $v-6; }
+
+.o_vitrina_beneficios_lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--columnas, 3), minmax(0, 1fr));
+    gap: $v-4;
+
+    @media (max-width: 767.98px) {
+        display: flex;
+        overflow-x: auto;
+        gap: $v-2;
+        margin-inline: calc(-1 * #{$v-aire});
+        padding-inline: $v-aire;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar { display: none; }
+
+        > li { flex: 0 0 auto; max-width: 16rem; padding: $v-3; }
+    }
+}
+
+.o_vitrina_beneficio {
+    display: flex;
+    align-items: center;
+    gap: $v-3;
+    padding: $v-4;
+    border-radius: $v-radio;
+    background: $v-hundido;
+    min-width: 0;
+
+    strong { display: block; font-size: .875rem; color: $bc-fg; }
+
+    span, a { font-size: .8125rem; color: $v-apoyo; }
+
+    a { color: $bc-accent-strong; font-weight: 700; }
+
+    > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+
+.o_vitrina_beneficio_icono {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: $bc-sage;
+    color: $bc-fg !important;
+    font-size: 1rem !important;
+}
+
+// La portada de la vitrina no deja aire de más entre las piezas de la tienda de impulso.
+.o_vitrina_home .o_impulso_portada { padding-top: 0; }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Ficha de producto
+// ---------------------------------------------------------------------------------------------------------------------
+.o_vitrina .o_wsale_product_page {
+    #product_detail > .o_wsale_content_contained,
+    #product_detail_main {
+        max-width: calc(#{$v-contenedor} + 2 * #{$v-aire});
+        margin-inline: auto;
+    }
+
+    #product_detail_main { --bs-gutter-x: #{$v-7}; }
+
+    #product_details h1 {
+        font-size: clamp(1.5rem, 2.4vw, 2rem) !important;
+        line-height: 1.2 !important;
+        letter-spacing: -.02em;
+        margin-bottom: $v-3;
+    }
+
+    .product_price .oe_price, .product_price .oe_price .oe_currency_value {
+        font-size: clamp(1.75rem, 3vw, 2.25rem);
+        font-weight: 700;
+    }
+
+    .o_wsale_product_details_content_section_price { margin-bottom: $v-5 !important; }
+
+    // El botón de comprar, grande y a lo ancho.
+    #add_to_cart, .o_we_buy_now, #o_wsale_cta_wrapper .btn-primary {
+        min-height: 56px;
+        font-size: 1.0625rem;
+        font-weight: 700;
+    }
+
+    #o_wsale_cta_wrapper { gap: $v-3; }
+
+    // La categoría y las insignias ya van arriba del nombre: abajo no se repiten.
+    .o_impulso_urgencia_ficha .o_impulso_insignia_nuevo,
+    .o_impulso_urgencia_ficha .o_impulso_insignia_vendido { display: none; }
+
+    // La foto, más protagonista: 7 de 12 columnas en la computadora.
+    @media (min-width: 992px) {
+        #product_detail_main > .o_wsale_product_images { flex: 0 0 58%; max-width: 58%; }
+        #product_detail_main > #product_details { flex: 1 1 0; }
+    }
+
+    .o_dcasa_sellos {
+        grid-template-columns: 1fr 1fr;
+        padding: $v-4;
+        border-radius: $v-radio;
+        background: $v-hundido;
+        border: 0;
+        font-size: .8125rem;
+
+        @media (max-width: 575.98px) { grid-template-columns: 1fr; }
+    }
+}
+
+.o_vitrina_ficha_arriba {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $v-2;
+    margin: 0 0 $v-3;
+}
+
+// El acordeón de la ficha: «Descripción» (abierta) y «Detalles», entre el botón de comprar y la tarjeta de entrega.
+.o_vitrina_acordeon {
+    margin: $v-5 0;
+    border-top: 1px solid $bc-line;
+}
+
+.o_vitrina_pliegue {
+    border-bottom: 1px solid $bc-line;
+
+    > summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: $v-3;
+        min-height: 3rem;
+        padding: $v-3 0;
+        cursor: pointer;
+        list-style: none;
+        font-size: 1rem;
+        font-weight: 700;
+        color: $bc-fg;
+
+        &::-webkit-details-marker { display: none; }
+        &:focus-visible { outline: 2px solid $bc-accent-edge; outline-offset: 2px; border-radius: $v-radio-chico; }
+
+        i { font-size: .8125rem; color: $v-apoyo; transition: transform .2s ease; }
+    }
+
+    &[open] > summary i { transform: rotate(180deg); }
+
+    @media (prefers-reduced-motion: reduce) { > summary i { transition: none; } }
+}
+
+.o_vitrina_pliegue_cuerpo { padding: 0 0 $v-5; }
+
+// La descripción: un ancho de lectura cómodo, un solo tamaño de letra y títulos de dos tamaños.
+.o_vitrina_prosa {
+    font-size: .9375rem;
+    line-height: 1.7;
+    color: #3F4B64;
+
+    > :first-child { margin-top: 0; }
+
+    p { margin: 0 0 $v-4; }
+
+    h3, h4 { margin: $v-6 0 $v-3; font-weight: 700; color: $bc-fg; line-height: 1.3; }
+    h3 { font-size: 1.125rem; }
+    h4 { font-size: 1rem; }
+
+    strong, b { color: $bc-fg; }
+
+    ul, ol { margin: 0 0 $v-4; padding-left: 1.25rem; }
+    li { margin-bottom: $v-2; }
+    li > p { margin: 0; }
+    ul li::marker { color: $bc-accent-edge; }
+
+    img { max-width: 100%; height: auto; border-radius: $v-radio-chico; }
+    table { width: 100%; font-size: .9375rem; }
+    td, th { padding: $v-2; border-bottom: 1px solid $bc-line; }
+}
+
+.o_vitrina_prosa_vacia { color: $v-apoyo; margin: 0; }
+
+.o_vitrina_datos {
+    margin: 0;
+    display: grid;
+    gap: $v-3;
+
+    > div {
+        display: flex;
+        justify-content: space-between;
+        gap: $v-4;
+        padding-bottom: $v-3;
+        border-bottom: 1px solid $bc-line;
+
+        &:last-child { border-bottom: 0; padding-bottom: 0; }
+    }
+
+    dt { font-weight: 400; color: $v-apoyo; font-size: .875rem; }
+    dd { margin: 0; font-weight: 700; color: $bc-fg; font-size: .875rem; text-align: right; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// La tienda (/shop y categorías): la tarjeta de Odoo con las mismas medidas que la de la vitrina.
+// ---------------------------------------------------------------------------------------------------------------------
+.o_vitrina .o_wsale_products_grid_table_wrapper {
+    --o-wsale-products-grid-gap: #{$v-hueco};
+}
+
+.o_vitrina #products_grid {
+    .oe_product_cart {
+        border: 1px solid $bc-line !important;
+        border-radius: $v-radio !important;
+        overflow: hidden;
+        background: $bc-surface;
+        box-shadow: none !important;
+        transition: box-shadow .25s, border-color .25s;
+
+        &:hover { border-color: rgba(15, 30, 61, .22) !important; box-shadow: 0 16px 40px -24px rgba(15, 30, 61, .35) !important; }
+    }
+
+    .oe_product_image {
+        background: #FFFFFF;
+        border-bottom: 1px solid $bc-line;
+
+        img { object-fit: contain !important; padding: $v-2; }
+    }
+
+    // La segunda foto solo aparece al pasar el puntero (antes se veía encima de la primera, lavada).
+    .oe_product_image_img_wrapper_secondary { opacity: 0; transition: opacity .25s; background: #FFFFFF; }
+    .oe_product_cart:hover .oe_product_image_img_wrapper_secondary { opacity: 1; }
+
+    .o_wsale_product_information { padding: $v-3 !important; }
+
+    .o_wsale_products_item_title {
+        margin-bottom: $v-2;
+
+        a {
+            font-size: .875rem !important;
+            font-weight: 400 !important;
+            line-height: 1.35;
+            color: $bc-fg;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: calc(2 * 1.35em);
+        }
+    }
+
+    .product_price {
+        .oe_currency_value, .oe_price { font-size: 1.125rem !important; font-weight: 700; }
+    }
+}
+
+.o_vitrina #o_wsale_products_grid.grid {
+    gap: $v-hueco !important;
+    row-gap: $v-hueco !important;
+}
+
+.o_vitrina #products_grid .o_wsale_product_btn {
+    width: 100%;
+
+    .btn {
+        width: 100% !important;
+        height: 44px !important;
+        border-radius: 999px !important;
+    }
+}
+
+// Las insignias de la tienda de impulso en /shop, con la misma forma que las de la vitrina.
+.o_vitrina #products_grid .o_impulso_insignia {
+    min-height: 22px;
+    padding: 0 $v-2;
+    border: 0;
+    border-radius: 6px;
+    background: $bc-fg;
+    color: #FFFFFF;
+    font-size: .6875rem;
+    font-weight: 700;
+    box-shadow: none;
+}
+
+.o_vitrina #products_grid .o_impulso_insignia_nuevo { background: $bc-sage; color: $bc-fg; }
+.o_vitrina #products_grid .o_impulso_insignia_pct { background: $v-oferta; color: #FFFFFF; }
+
+// Las categorías de arriba de la tienda: pastillas.
+.o_vitrina #o_wsale_categories_filmstrip {
+    .o_wsale_filmstrip { gap: $v-2; }
+
+    .o_wsale_filmstrip_item {
+        align-items: center;
+        min-height: 40px;
+        padding: 0 $v-4;
+        border: 1px solid $bc-line;
+        border-radius: 999px;
+        background: $bc-surface;
+        font-size: .875rem;
+        font-weight: 700;
+        color: $bc-fg;
+        transition: background-color .2s, border-color .2s;
+    }
+
+    .o_wsale_filmstrip_link:hover .o_wsale_filmstrip_item { border-color: $bc-accent-edge; background: $v-suave; }
+    .btn-check:checked + .o_wsale_filmstrip_item { background: $bc-fg; border-color: $bc-fg; color: #FFFFFF; }
+}
+
+// Un solo «Agregar al carrito» a la vista: la barra fija del celular se va mientras se ve el botón de la ficha.
+.o_vitrina .o_impulso_barra_movil.o_vitrina_barra_oculta { display: none !important; }

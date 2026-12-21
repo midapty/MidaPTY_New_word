@@ -13,6 +13,7 @@ oscuro). Lo que se fija aquí:
 import re
 
 from odoo.addons.website_dcasa.models.black_weekend import PARAM_ACTIVO, PARAM_FIN, PARAM_INICIO
+from odoo.addons.website_dcasa.tests.vitrina_apagada import apagar_vitrina
 from odoo.tests import HttpCase, tagged
 
 # Páginas con su cabecera de página (o el hero de la portada): la pastilla va encima (o_header_overlay).
@@ -123,6 +124,11 @@ REVISAR_MARCA = r"""
 
 @tagged('post_install', '-at_install')
 class TestDisenoUniforme(HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
 
     def setUp(self):
         super().setUp()
