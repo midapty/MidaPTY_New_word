@@ -34,6 +34,7 @@ Nada inventa: ni precios, ni descuentos, ni cifras, ni promesas.
     'assets': {
         'web.assets_frontend': [
             'dcasa_vitrina/static/src/scss/vitrina.scss',
+            'dcasa_vitrina/static/src/js/vitrina.js',
         ],
     },
     'installable': True,

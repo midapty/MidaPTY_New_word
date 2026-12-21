@@ -33,6 +33,18 @@ class ProductTemplate(models.Model):
         self.ensure_one()
         return ordenar_descripcion(self.description_ecommerce, self.name)
 
+    def _vitrina_detalles(self):
+        """Filas ``(dato, valor)`` del pliegue «Detalles»: solo lo que el producto tiene escrito (nada inventado)."""
+        self.ensure_one()
+        filas = []
+        if categoria := self._vitrina_categoria():
+            filas.append((self.env._('Categoría'), categoria.name))
+        if self.dcasa_medidas:
+            filas.append((self.env._('Medidas'), self.dcasa_medidas))
+        if self.weight:
+            filas.append((self.env._('Peso'), f'{self.weight:g} {self.weight_uom_name or ""}'.strip()))
+        return filas
+
     def _vitrina_categoria(self):
         """La categoría principal del producto en la tienda (la de arriba del árbol), o vacía."""
         self.ensure_one()

@@ -1,19 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- La ficha como página de venta: arriba la categoría y las insignias reales, el nombre sin código, el precio y,
-         junto al botón, los puntos clave (las primeras viñetas de la descripción, tal como están escritas). Debajo, a
-         todo lo ancho, la descripción ordenada (limpieza.py) con sus datos al lado y «También te puede gustar» (de la
-         misma categoría). La descripción plegada de antes se quita: ahora se lee completa. -->
+    <!-- La ficha como página de venta (lo pidió el dueño, 2026-12-21): arriba las insignias reales, el nombre sin
+         código, el precio y el botón de comprar. Justo debajo del botón, un acordeón con la «Descripción» (abierta,
+         ordenada por limpieza.py) y los «Detalles» (plegados); después, la tarjeta de entrega y atención. Nada se repite:
+         la categoría está en la ruta de arriba, el código junto al título y un solo «Agregar al carrito». Debajo de la
+         ficha, «También te puede gustar». -->
 
-    <template id="ficha_encabezado" inherit_id="website_sale.product_title" priority="90" name="Vitrina: categoría e insignias en la ficha">
+    <template id="ficha_encabezado" inherit_id="website_sale.product_title" priority="90" name="Vitrina: insignias en la ficha">
         <xpath expr="//h1[@t-field='product.name']" position="before">
             <t t-if="website and website.dcasa_vitrina_activa">
-            <t t-set="vitrina_cat" t-value="product._vitrina_categoria()"/>
-            <t t-set="vitrina_estado" t-value="product._dcasa_disponibilidad_ficha()['estado']"/>
             <t t-set="vitrina_item" t-value="(website._impulso_items(product) or [{}])[0] if website else {}"/>
-            <p class="o_vitrina_ficha_arriba">
-                <a t-if="vitrina_cat" t-att-href="'/shop/category/%s' % request.env['ir.http']._slug(vitrina_cat)"
-                   class="o_vitrina_ficha_cat" t-out="vitrina_cat.name"/>
+            <p t-if="vitrina_item.get('ahorro') or vitrina_item.get('mas_vendido') or vitrina_item.get('nuevo')"
+               class="o_vitrina_ficha_arriba">
                 <span t-if="vitrina_item.get('ahorro')" class="o_vitrina_insignia o_vitrina_insignia_oferta">-<t t-out="vitrina_item['ahorro']['pct']"/>%</span>
                 <span t-if="vitrina_item.get('mas_vendido')" class="o_vitrina_insignia">Más vendido</span>
                 <span t-elif="vitrina_item.get('nuevo')" class="o_vitrina_insignia o_vitrina_insignia_nuevo">Nuevo</span>
@@ -22,39 +20,36 @@
         </xpath>
     </template>
 
-    <template id="ficha_puntos" inherit_id="website_sale.product" priority="90" name="Vitrina: puntos clave en la ficha">
-        <xpath expr="//div[hasclass('o_wsale_product_details_content_section_cta')]" position="before">
-            <t t-set="vitrina_on" t-value="website and website.dcasa_vitrina_activa"/>
-            <t t-set="vitrina_desc" t-value="product._vitrina_descripcion() if vitrina_on else ('', [])"/>
-            <ul t-if="vitrina_desc[1]" class="o_vitrina_puntos" role="list" aria-label="Lo más importante">
-                <li t-foreach="vitrina_desc[1]" t-as="punto">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
-                         stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-                    <span t-out="punto"/>
-                </li>
-            </ul>
-        </xpath>
-        <!-- Debajo de la ficha: la descripción y «También te puede gustar». -->
-        <xpath expr="//section[@id='product_detail']" position="after">
-            <t t-if="website and website.dcasa_vitrina_activa">
+    <!-- El acordeón va entre el botón de comprar y la tarjeta de entrega («sellos»). <details> abre y cierra sin
+         código y se lee bien con lector de pantalla. -->
+    <template id="ficha_acordeon" inherit_id="website_dcasa.product_cta_dcasa" priority="90" name="Vitrina: descripción y detalles plegables">
+        <xpath expr="//ul[hasclass('o_dcasa_sellos')]" position="before">
+            <t t-if="website and website.dcasa_vitrina_activa and product">
             <t t-set="vitrina_desc" t-value="product._vitrina_descripcion()"/>
-            <section class="o_vitrina_descripcion" aria-labelledby="vitrina-desc-titulo">
-                <div class="o_vitrina_contenedor o_vitrina_descripcion_rejilla">
-                    <div class="o_vitrina_descripcion_texto">
-                        <h2 id="vitrina-desc-titulo" class="o_vitrina_titulo_chico">Descripción</h2>
+            <t t-set="vitrina_detalles" t-value="product._vitrina_detalles()"/>
+            <div class="o_vitrina_acordeon">
+                <details class="o_vitrina_pliegue o_vitrina_descripcion" open="">
+                    <summary><span>Descripción</span><i class="fa fa-chevron-down" aria-hidden="true"/></summary>
+                    <div class="o_vitrina_pliegue_cuerpo">
                         <div t-if="vitrina_desc[0]" class="o_vitrina_prosa" t-out="vitrina_desc[0]"/>
                         <p t-else="" class="o_vitrina_prosa_vacia">¿Tienes dudas sobre este producto? Pregúntale a nuestro asistente del chat.</p>
                     </div>
-                    <aside class="o_vitrina_datos" aria-label="Datos del producto">
-                        <h2 class="o_vitrina_titulo_chico">Datos</h2>
-                        <dl>
-                            <div t-if="product._vitrina_categoria()"><dt>Categoría</dt><dd t-out="product._vitrina_categoria().name"/></div>
-                            <div t-if="product.dcasa_medidas"><dt>Medidas</dt><dd t-out="product.dcasa_medidas"/></div>
-                            <div><dt>Entrega</dt><dd>A domicilio en Panamá</dd></div>
-                        </dl>
-                    </aside>
-                </div>
-            </section>
+                </details>
+                <details t-if="vitrina_detalles" class="o_vitrina_pliegue o_vitrina_detalles">
+                    <summary><span>Detalles</span><i class="fa fa-chevron-down" aria-hidden="true"/></summary>
+                    <dl class="o_vitrina_pliegue_cuerpo o_vitrina_datos">
+                        <div t-foreach="vitrina_detalles" t-as="fila"><dt t-out="fila[0]"/><dd t-out="fila[1]"/></div>
+                    </dl>
+                </details>
+            </div>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Debajo de la ficha: «También te puede gustar». -->
+    <template id="ficha_relacionados" inherit_id="website_sale.product" priority="90" name="Vitrina: también te puede gustar">
+        <xpath expr="//section[@id='product_detail']" position="after">
+            <t t-if="website and website.dcasa_vitrina_activa">
             <t t-call="dcasa_vitrina.seccion">
                 <t t-set="items" t-value="website._vitrina_relacionados(product)"/>
                 <t t-set="clase" t-value="'o_vitrina_seccion_suave o_vitrina_relacionados'"/>
@@ -67,7 +62,7 @@
         </xpath>
     </template>
 
-    <!-- La descripción plegada («Descripción del producto») ya no hace falta: ahora va abierta, debajo. -->
+    <!-- La descripción plegada de antes ya no hace falta: la reemplaza el acordeón. -->
     <template id="ficha_sin_plegada" inherit_id="dcasa_catalogo.producto_descripcion_abajo" name="Vitrina: sin la descripción plegada">
         <xpath expr="//details[hasclass('o_dcasa_ficha_descripcion')]" position="attributes">
             <attribute name="t-if">product.description_ecommerce and not (website and website.dcasa_vitrina_activa)</attribute>

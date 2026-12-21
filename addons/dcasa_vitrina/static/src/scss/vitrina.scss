@@ -680,56 +680,44 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
     margin: 0 0 $v-3;
 }
 
-.o_vitrina_ficha_cat {
-    font-size: .75rem;
-    font-weight: 700;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: $bc-accent-strong;
-    text-decoration: none;
-
-    &:hover { text-decoration: underline; color: $bc-accent-strong; }
-}
-
-.o_vitrina_puntos {
-    list-style: none;
-    margin: 0 0 $v-5;
-    padding: $v-4;
-    display: grid;
-    gap: $v-2;
-    border-radius: $v-radio;
-    background: $v-suave;
-
-    li {
-        display: flex;
-        gap: $v-2;
-        align-items: flex-start;
-        font-size: .9375rem;
-        line-height: 1.45;
-        color: $bc-fg;
-    }
-
-    svg { flex-shrink: 0; margin-top: .15em; color: $bc-accent-strong; }
-}
-
-.o_vitrina_descripcion {
-    padding-block: $v-seccion;
+// El acordeón de la ficha: «Descripción» (abierta) y «Detalles», entre el botón de comprar y la tarjeta de entrega.
+.o_vitrina_acordeon {
+    margin: $v-5 0;
     border-top: 1px solid $bc-line;
 }
 
-.o_vitrina_descripcion_rejilla {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    gap: $v-7;
-    align-items: start;
+.o_vitrina_pliegue {
+    border-bottom: 1px solid $bc-line;
 
-    @media (max-width: 991.98px) { grid-template-columns: 1fr; gap: $v-6; }
+    > summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: $v-3;
+        min-height: 3rem;
+        padding: $v-3 0;
+        cursor: pointer;
+        list-style: none;
+        font-size: 1rem;
+        font-weight: 700;
+        color: $bc-fg;
+
+        &::-webkit-details-marker { display: none; }
+        &:focus-visible { outline: 2px solid $bc-accent-edge; outline-offset: 2px; border-radius: $v-radio-chico; }
+
+        i { font-size: .8125rem; color: $v-apoyo; transition: transform .2s ease; }
+    }
+
+    &[open] > summary i { transform: rotate(180deg); }
+
+    @media (prefers-reduced-motion: reduce) { > summary i { transition: none; } }
 }
+
+.o_vitrina_pliegue_cuerpo { padding: 0 0 $v-5; }
 
 // La descripción: un ancho de lectura cómodo, un solo tamaño de letra y títulos de dos tamaños.
 .o_vitrina_prosa {
-    max-width: 46rem;
-    font-size: 1rem;
+    font-size: .9375rem;
     line-height: 1.7;
     color: #3F4B64;
 
@@ -753,18 +741,14 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
     td, th { padding: $v-2; border-bottom: 1px solid $bc-line; }
 }
 
-.o_vitrina_prosa_vacia { color: $v-apoyo; }
+.o_vitrina_prosa_vacia { color: $v-apoyo; margin: 0; }
 
 .o_vitrina_datos {
-    position: sticky;
-    top: calc(var(--dcasa-cabecera, 6.5rem) + #{$v-4});
-    padding: $v-5;
-    border-radius: $v-radio;
-    border: 1px solid $bc-line;
+    margin: 0;
+    display: grid;
+    gap: $v-3;
 
-    dl { margin: 0; display: grid; gap: $v-3; }
-
-    dl > div {
+    > div {
         display: flex;
         justify-content: space-between;
         gap: $v-4;
@@ -776,8 +760,6 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
 
     dt { font-weight: 400; color: $v-apoyo; font-size: .875rem; }
     dd { margin: 0; font-weight: 700; color: $bc-fg; font-size: .875rem; text-align: right; }
-
-    @media (max-width: 991.98px) { position: static; }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -884,3 +866,6 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
     .o_wsale_filmstrip_link:hover .o_wsale_filmstrip_item { border-color: $bc-accent-edge; background: $v-suave; }
     .btn-check:checked + .o_wsale_filmstrip_item { background: $bc-fg; border-color: $bc-fg; color: #FFFFFF; }
 }
+
+// Un solo «Agregar al carrito» a la vista: la barra fija del celular se va mientras se ve el botón de la ficha.
+.o_vitrina .o_impulso_barra_movil.o_vitrina_barra_oculta { display: none !important; }

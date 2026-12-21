@@ -44,6 +44,23 @@ class TestVitrina(HttpCase):
         self.assertIn('También te puede gustar', html)
         self.assertIn('Crema de Noche de Prueba', html, 'Los relacionados salen de la misma categoría.')
 
+    def test_ficha_acordeon_entre_el_boton_y_la_entrega(self):
+        """El orden que pidió el dueño: botón de comprar, luego Descripción y Detalles plegables, luego la entrega."""
+        html = self.url_open(self.producto.website_url).text
+        boton = html.index('id="add_to_cart"')
+        acordeon = html.index('o_vitrina_acordeon')
+        sellos = html.index('o_dcasa_sellos')
+        self.assertLess(boton, acordeon)
+        self.assertLess(acordeon, sellos)
+        self.assertRegex(html, r'<details[^>]*o_vitrina_descripcion[^>]*open', 'La descripción va abierta.')
+        self.assertRegex(html, r'<summary>\s*<span>Detalles</span>')
+        self.assertIn('Hidrata la piel.', html[acordeon:sellos], 'La descripción va dentro del acordeón.')
+        # Nada repetido: un solo botón de comprar en la ficha y la descripción una sola vez.
+        self.assertEqual(html.count('id="add_to_cart"'), 1)
+        self.assertEqual(html.count('Hidrata la piel.'), 1)
+        self.assertNotIn('o_vitrina_puntos', html)
+        self.assertNotIn('o_dcasa_ficha_descripcion', html, 'La descripción plegada de antes no sale.')
+
     def test_beneficios_sin_inventar(self):
         beneficios = self.sitio._vitrina_beneficios()
         titulos = [b['titulo'] for b in beneficios]
