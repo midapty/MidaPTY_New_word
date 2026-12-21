@@ -338,13 +338,32 @@
 
     <!-- Auditoría móvil: el texto largo del proveedor iba ANTES del precio (en el celular el precio quedaba a 5000 px).
          Ahora el precio, las variantes y el botón van arriba y la descripción va abajo, plegada. -->
-    <template id="producto_descripcion_abajo" inherit_id="website_sale.product" name="dcasa: descripción debajo del botón"
-              priority="40">
-        <xpath expr="//div[hasclass('o_wsale_product_details_content_section_cta')]" position="after">
-            <details t-if="product.description_ecommerce" class="o_dcasa_ficha_descripcion mb-3">
-                <summary class="fw-bold">Descripción del producto</summary>
-                <div t-field="product.description_ecommerce" class="oe_structure mt-2 text-muted"/>
-            </details>
+    <!-- Ficha (pedido del dueño, 2026-12-21): debajo de «Agregar al carrito» va primero un acordeón con la descripción
+         y los detalles, y DESPUÉS la tarjeta de entrega (los sellos de website_dcasa). Cada parte se abre y se cierra
+         sola; la descripción viene abierta. Los detalles son las características de un solo valor del producto: la tabla
+         que Odoo pinta más abajo (si está) se esconde en catalogo.scss para no repetir la misma información. -->
+    <template id="producto_descripcion_abajo" inherit_id="website_sale.cta_wrapper" priority="40"
+              name="dcasa: descripción y detalles en acordeón, antes de la entrega">
+        <xpath expr="//ul[hasclass('o_dcasa_sellos')]" position="before">
+            <t t-set="dcasa_detalles"
+               t-value="product.valid_product_template_attribute_line_ids._prepare_single_value_for_display() if product else {}"/>
+            <div t-if="product and (product.description_ecommerce or dcasa_detalles)" class="o_dcasa_ficha_acordeon">
+                <details t-if="product.description_ecommerce" class="o_dcasa_ficha_descripcion" open="">
+                    <summary>Descripción</summary>
+                    <div t-field="product.description_ecommerce" class="o_dcasa_ficha_acordeon_cuerpo"/>
+                </details>
+                <details t-if="dcasa_detalles" class="o_dcasa_ficha_detalles">
+                    <summary>Detalles</summary>
+                    <ul class="o_dcasa_ficha_acordeon_cuerpo list-unstyled mb-0">
+                        <li t-foreach="dcasa_detalles" t-as="atributo">
+                            <strong t-field="atributo.name"/>:
+                            <t t-foreach="dcasa_detalles[atributo]" t-as="linea">
+                                <span t-field="linea.product_template_value_ids._only_active().name"/><t t-if="not linea_last">, </t>
+                            </t>
+                        </li>
+                    </ul>
+                </details>
+            </div>
         </xpath>
     </template>
 
