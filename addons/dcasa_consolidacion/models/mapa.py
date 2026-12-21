@@ -1,6 +1,6 @@
 """Mapa de cuentas: a qué cuenta consolidada va cada cuenta de cada empresa.
 
-Por omisión las cuentas se unen por **código** (las empresas de Tommalo usan el mismo plan ``l10n_pa``).
+Por omisión las cuentas se unen por **código** (las empresas de MidaPTY usan el mismo plan ``l10n_pa``).
 Este mapa solo hace falta cuando los planes difieren: lo que esté aquí manda sobre el código.
 Una cuenta que no está en el mapa se une por su código; una cuenta que solo existe en una empresa
 aparece igual en el consolidado.

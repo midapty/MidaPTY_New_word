@@ -1,7 +1,7 @@
 """Las reglas de los avisos push de «Mis entregas», en Python puro y sin base de datos (docs/CHOFERES.md › «Avisos en
 el celular»).
 
-* **Las claves VAPID** (la identidad con la que D'CASA le habla a los servicios de aviso de Google, Apple y Mozilla)
+* **Las claves VAPID** (la identidad con la que la tienda le habla a los servicios de aviso de Google, Apple y Mozilla)
   **nunca van en el repositorio ni en la base**: se leen de las variables de entorno ``DCASA_VAPID_PUBLIC``,
   ``DCASA_VAPID_PRIVATE`` y ``DCASA_VAPID_SUBJECT`` (:func:`leer_vapid`). Si falta alguna o no se corresponden, la
   función queda apagada: la lista del chofer sigue refrescándose sola cada minuto.

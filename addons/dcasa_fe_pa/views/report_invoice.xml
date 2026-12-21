@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- La factura impresa de Tommalo muestra el CUFE y el QR de la DGI cuando existen.
+    <!-- La factura impresa de MidaPTY muestra el CUFE y el QR de la DGI cuando existen.
          Sin documento autorizado (o en contingencia) no se imprime nada nuevo: el formato
          de dcasa_invoice queda tal cual. -->
     <template id="report_invoice_document_dcasa_fe" inherit_id="account.report_invoice_document">

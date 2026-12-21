@@ -243,11 +243,10 @@ class TestLoDuroGanaConElInterruptorEncendido(SinEsperasCase):
         self.assertEqual(len(self.envios()), antes)
         self.assertFalse(self.contacto(caso)[0])
 
-    def test_el_equipo_y_volver_por_el_oficial_ganan(self):
+    def test_el_equipo_gana_y_volver_por_el_oficial_sale_por_ahi(self):
         _p, conv, _l, caso, _chat = self.contactado('Marta Oficial Libre', '61013103')
         self.del_cliente(conv, 'Hola, ¿siguen ahí?', minutos=10)
-        with self.assertRaisesRegex(UserError, 'oficial'):
-            self.escribe(caso, texto_n(2))
+        self.assertEqual(self.escribe(caso, texto_n(2))['conversacion_id'], conv.id)   # 2026-12-17
         _p, _c, _l, otro, _chat = self.contactado('Marta Equipo Libre', '61013104')
         otro.sudo().write({'partner_id': self.vendedora2.partner_id.id})
         with self.assertRaisesRegex(UserError, 'equipo'):
@@ -299,7 +298,7 @@ class TestElMaterialDeCierreSinEsperas(PagosCase):
 
     def contactada(self, nombre='Marta Libre', celular='61013201', fuera=False):
         partner, conv, lead, caso = self.caso_de_persona(nombre, celular)
-        self.za.za_enviar(caso.id, "Hola, soy Hillary de D'CASA. ¿Todavía estás buscando muebles?")
+        self.za.za_enviar(caso.id, "Hola, soy Hilda de Zeta. ¿Todavía estás buscando muebles?")
         for n in (2, 3, 4):   # tres más sin respuesta: pasa el tope de antes
             self.za.za_enviar(caso.id, texto_n(n))
         if fuera:
@@ -323,7 +322,7 @@ class TestElMaterialDeCierreSinEsperas(PagosCase):
 
     def test_apagado_lo_de_antes_a_quien_se_le_escribio_fuera_de_la_zona(self):
         _p, _c, _l, caso = self.caso_de_persona('Kerube Apagado Cierre', '61013203')
-        self.za.za_enviar(caso.id, "Hola, soy Hillary de D'CASA. ¿Todavía estás buscando muebles?")
+        self.za.za_enviar(caso.id, "Hola, soy Hilda de Zeta. ¿Todavía estás buscando muebles?")
         caso.sudo().write({'contactado_en': False})
         self.env['dcasa.za.ajustes'].obtener().escribir_sin_esperas = False
         self.cotizada(caso)

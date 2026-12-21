@@ -811,3 +811,21 @@ class TestEstilosDelPanel(TransactionCase):
         self.assertTrue(os.path.exists(ruta))
         css = sass.compile(filename=ruta)
         self.assertIn('.o_dcasa_armar_combo', css)
+
+
+@tagged('post_install', '-at_install')
+class TestBotonArmarComboSoloConCamas(CombosCommon):
+    """«Armar combo» arma cama + colchón: en un catálogo sin camas (belleza, hogar, salud) el botón no aparece."""
+
+    def test_el_boton_depende_de_que_haya_camas(self):
+        orden = self.env['sale.order'].create({'partner_id': self.env['res.partner'].create({'name': 'Zeta'}).id})
+        self.assertTrue(orden.dcasa_hay_camas_para_combo)
+        camas = self.env['product.template'].search([('dcasa_tipo_combo', '=', 'cama')])
+        camas.action_archive()
+        orden.invalidate_recordset(['dcasa_hay_camas_para_combo'])
+        self.assertFalse(orden.dcasa_hay_camas_para_combo)
+
+    def test_la_vista_esconde_el_boton_sin_camas(self):
+        arch = self.env.ref('dcasa_catalogo.view_order_form_combos').arch_db
+        self.assertEqual(arch.count('not parent.dcasa_hay_camas_para_combo'), 2)
+        self.assertIn('name="dcasa_hay_camas_para_combo"', arch)

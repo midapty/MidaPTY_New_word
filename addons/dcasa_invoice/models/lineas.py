@@ -1,4 +1,4 @@
-"""Cómo se lee una línea (de factura o de pedido) en un documento de Tommalo.
+"""Cómo se lee una línea (de factura o de pedido) en un documento de MidaPTY.
 
 * El código va en su propia columna: la descripción no repite «[IM-2001] … / IM-2001».
 * Flete, envío y servicios (armado, instalación) se imprimen en un bloque aparte,
@@ -14,7 +14,7 @@ Qué es «flete / envío» (en este orden; basta con una):
 
 Qué es «servicio»: cualquier producto de tipo servicio (Odoo ``type == 'service'``). El
 flete es un servicio más; solo cambia el título del bloque. Cada línea decide si va aparte
-con ``_dcasa_va_aparte()``; otros módulos lo cambian (el premio de Socios Tommalo es un
+con ``_dcasa_va_aparte()``; otros módulos lo cambian (el premio de Socios MidaPTY es un
 servicio, pero se queda entre los productos porque es un descuento, no algo que se cobra).
 """
 import re

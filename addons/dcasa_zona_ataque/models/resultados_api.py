@@ -23,6 +23,9 @@ Zona: nada)::
     embudo{pasos[{clave, nombre, cuantos, pct_del_total, pct_del_anterior}],   # llegaron
     → escribió → respondió → compró perdidos{total, por_motivo[]}, abiertos},
     compraron_sin_mensaje{clientes, ventas, monto, texto},   # INFORMATIVO: pagaron sin que la Zona les escribiera
+    cotizaciones_zona{cotizaciones{cuantas, monto}, pagadas{cuantas, monto, pct, pct_monto}, abiertas{…},
+    vencidas{…}, confirmadas_sin_pagar{…}, texto, por_persona[{usuario|null, … las mismas cifras …}]},
+    # las que ARMÓ la Zona en el periodo (sin ITBMS); ver resultados_cotizaciones.py
     ventas{filas[], total, hay_mas, monto,
     filtro}, esfuerzo{por_persona[{usuario, mensajes, horas_conectada, dias_activos, mensajes_por_dia}], por_dia[],
     mensajes, horas_conectada, mensajes_por_dia, detalle[]},     # el mismo detalle de ``za_esfuerzo``
@@ -46,6 +49,7 @@ personas::
     {es_persona, periodo{desde, hasta, dias}, generado_en, persona{id, nombre},
      estrellas{vendido, tasa_cierre, recuperado},                   # como arriba, solo suyas
      embudo{pasos[], perdidos{}, abiertos},
+     cotizaciones_zona{… como arriba, solo las suyas y sin ``por_persona`` …},
      ventas[{… como arriba, sin ``vendedora`` ni ``atribuida_a`` …}],
      comision{devengado, pagado, pendiente, hoy, mes, reglas{…}},   # en tiempo real, del libro
      esfuerzo{mensajes, horas_conectada, mensajes_por_dia, por_dia[], detalle[]}}
@@ -60,7 +64,7 @@ from odoo import api, fields, models
 from odoo.addons.dcasa_conversaciones.models import horario as H
 from odoo.exceptions import AccessError, UserError
 
-from .ajustes import es_persona
+from .ajustes import es_gerencia, es_persona
 from .resultados import FILTROS_DE_VENTAS, LIMITE_DE_FILAS, dinero
 
 MAX_DIAS_PERSONA = 366
@@ -112,6 +116,7 @@ class ZaCasoResultadosApi(models.Model):
             'antes_vs_con': self._res_antes_vs_con(desde, hasta, ventas),
             'embudo': self._res_embudo(cohorte),
             'compraron_sin_mensaje': self._res_sin_mensaje(cohorte),
+            'cotizaciones_zona': self._res_cotizaciones_zona(desde, hasta),
             'ventas': self._res_filas(cobradas, ventas, filtro),
             'esfuerzo': self._res_esfuerzo(desde, hasta),
             'comision': comision,
@@ -191,27 +196,48 @@ class ZaCasoResultadosApi(models.Model):
             'periodo': {'desde': fields.Date.to_string(desde), 'hasta': fields.Date.to_string(hasta), 'dias': dias},
             'generado_en': H.a_iso(fields.Datetime.now()), 'persona': {'id': usuario.id, 'nombre': usuario.name}}
         persona = usuario.sudo()
-        if not base['es_persona']:
-            # Gerencia que no es persona: no tiene cifras propias. (Los resultados de todas están en la pantalla de
-            # Gerencia.) Se devuelve la misma forma, en cero.
+        de_todas = not base['es_persona'] and es_gerencia(usuario)
+        if de_todas:
+            # Gerencia (o un administrador) que no trabaja la cola ve aquí mismo las cifras de TODA la Zona (pedido
+            # del dueño, 2026-12-18: «soy administrador, debería poder ver todo»). Las mismas que su pantalla.
+            persona = None
+        elif not base['es_persona']:
+            # Quien no es persona ni Gerencia: no tiene cifras propias. Se devuelve la misma forma, en cero.
             persona = self.env['res.users']
+        base['de_todas'] = de_todas
         ventas = self._res_ventas(desde, hasta, persona)
         cohorte = self._res_cohorte(desde, hasta, persona)
         rutas = self._res_rutas(ventas.caso_id)
         comision = self._res_comision(desde, hasta, persona, gerencia=False)
-        saldo = {k: v for k, v in (comision['personas'][0] if comision['personas'] else {
-            'devengado': 0.0, 'pagado': 0.0, 'pendiente': 0.0}).items() if k != 'usuario'}
+        if de_todas:
+            saldo = {k: comision[k] for k in ('devengado', 'pagado', 'pendiente')}
+            todas = self.env['res.users'].sudo().browse([f['usuario']['id'] for f in comision['personas']])
+            hoy_y_mes = {'hoy': self._res_devengado_de(todas, hoy, hoy),
+                         'mes': self._res_devengado_de(todas, hoy.replace(day=1), hoy)}
+        else:
+            saldo = {k: v for k, v in (comision['personas'][0] if comision['personas'] else {
+                'devengado': 0.0, 'pagado': 0.0, 'pendiente': 0.0}).items() if k != 'usuario'}
+            hoy_y_mes = {'hoy': self._res_devengado(persona, hoy, hoy),
+                         'mes': self._res_devengado(persona, hoy.replace(day=1), hoy)}
         return {
             **base,
             'estrellas': self._res_estrellas(ventas, cohorte),
             'embudo': self._res_embudo(cohorte),
+            'cotizaciones_zona': self._res_cotizaciones_zona(desde, hasta, persona),
             'ventas': [self._res_fila_de_venta(v, rutas.get(v.caso_id.id, []), False)
                        for v in ventas[:LIMITE_DE_FILAS]],
-            'comision': {**saldo, 'hoy': self._res_devengado(persona, hoy, hoy),
-                         'mes': self._res_devengado(persona, hoy.replace(day=1), hoy),
-                         'reglas': comision['reglas']},
+            'comision': {**saldo, **hoy_y_mes, 'reglas': comision['reglas']},
             'esfuerzo': self._res_esfuerzo(desde, hasta, persona),
         }
+
+    @api.model
+    def _res_devengado_de(self, personas, desde, hasta):
+        """Lo devengado entre varias personas (Gerencia que ve toda la Zona)."""
+        if not personas:
+            return 0.0
+        inicio, fin = self._res_limites(desde, hasta)
+        saldos = self.env['dcasa.za.comision.movimiento']._saldos(personas, inicio, fin)
+        return dinero(sum(saldos[u.id]['devengado'] for u in personas))
 
     @api.model
     def _res_devengado(self, persona, desde, hasta):
