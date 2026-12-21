@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La ficha como página de venta (lo pidió el dueño, 2026-12-21): arriba las insignias reales, el nombre sin
+         código, el precio y el botón de comprar. Justo debajo del botón, un acordeón con la «Descripción» (abierta,
+         ordenada por limpieza.py) y los «Detalles» (plegados); después, la tarjeta de entrega y atención. Nada se repite:
+         la categoría está en la ruta de arriba, el código junto al título y un solo «Agregar al carrito». Debajo de la
+         ficha, «También te puede gustar». -->
+
+    <template id="ficha_encabezado" inherit_id="website_sale.product_title" priority="90" name="Vitrina: insignias en la ficha">
+        <xpath expr="//h1[@t-field='product.name']" position="before">
+            <t t-if="website and website.dcasa_vitrina_activa">
+            <t t-set="vitrina_item" t-value="(website._impulso_items(product) or [{}])[0] if website else {}"/>
+            <p t-if="vitrina_item.get('ahorro') or vitrina_item.get('mas_vendido') or vitrina_item.get('nuevo')"
+               class="o_vitrina_ficha_arriba">
+                <span t-if="vitrina_item.get('ahorro')" class="o_vitrina_insignia o_vitrina_insignia_oferta">-<t t-out="vitrina_item['ahorro']['pct']"/>%</span>
+                <span t-if="vitrina_item.get('mas_vendido')" class="o_vitrina_insignia">Más vendido</span>
+                <span t-elif="vitrina_item.get('nuevo')" class="o_vitrina_insignia o_vitrina_insignia_nuevo">Nuevo</span>
+            </p>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- El acordeón va entre el botón de comprar y la tarjeta de entrega («sellos»). <details> abre y cierra sin
+         código y se lee bien con lector de pantalla. -->
+    <template id="ficha_acordeon" inherit_id="website_dcasa.product_cta_dcasa" priority="90" name="Vitrina: descripción y detalles plegables">
+        <xpath expr="//ul[hasclass('o_dcasa_sellos')]" position="before">
+            <t t-if="website and website.dcasa_vitrina_activa and product">
+            <t t-set="vitrina_desc" t-value="product._vitrina_descripcion()"/>
+            <t t-set="vitrina_detalles" t-value="product._vitrina_detalles()"/>
+            <div class="o_vitrina_acordeon">
+                <details class="o_vitrina_pliegue o_vitrina_descripcion" open="">
+                    <summary><span>Descripción</span><i class="fa fa-chevron-down" aria-hidden="true"/></summary>
+                    <div class="o_vitrina_pliegue_cuerpo">
+                        <div t-if="vitrina_desc[0]" class="o_vitrina_prosa" t-out="vitrina_desc[0]"/>
+                        <p t-else="" class="o_vitrina_prosa_vacia">¿Tienes dudas sobre este producto? Pregúntale a nuestro asistente del chat.</p>
+                    </div>
+                </details>
+                <details t-if="vitrina_detalles" class="o_vitrina_pliegue o_vitrina_detalles">
+                    <summary><span>Detalles</span><i class="fa fa-chevron-down" aria-hidden="true"/></summary>
+                    <dl class="o_vitrina_pliegue_cuerpo o_vitrina_datos">
+                        <div t-foreach="vitrina_detalles" t-as="fila"><dt t-out="fila[0]"/><dd t-out="fila[1]"/></div>
+                    </dl>
+                </details>
+            </div>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Debajo de la ficha: «También te puede gustar». -->
+    <template id="ficha_relacionados" inherit_id="website_sale.product" priority="90" name="Vitrina: también te puede gustar">
+        <xpath expr="//section[@id='product_detail']" position="after">
+            <t t-if="website and website.dcasa_vitrina_activa">
+            <t t-call="dcasa_vitrina.seccion">
+                <t t-set="items" t-value="website._vitrina_relacionados(product)"/>
+                <t t-set="clase" t-value="'o_vitrina_seccion_suave o_vitrina_relacionados'"/>
+                <t t-set="idtitulo" t-value="'vitrina-relacionados'"/>
+                <t t-set="antetitulo">Sigue mirando</t>
+                <t t-set="titulo">También te puede gustar</t>
+                <t t-set="enlace" t-value="product._vitrina_categoria() and '/shop/category/%s' % request.env['ir.http']._slug(product._vitrina_categoria()) or '/shop'"/>
+            </t>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- La descripción plegada de antes ya no hace falta: la reemplaza el acordeón. -->
+    <template id="ficha_sin_plegada" inherit_id="dcasa_catalogo.producto_descripcion_abajo" name="Vitrina: sin la descripción plegada">
+        <xpath expr="//details[hasclass('o_dcasa_ficha_descripcion')]" position="attributes">
+            <attribute name="t-if">product.description_ecommerce and not (website and website.dcasa_vitrina_activa)</attribute>
+        </xpath>
+    </template>
+
+    <!-- La marca de la vitrina en la página: los estilos de la tienda y la ficha solo se aplican con ella encendida. -->
+    <template id="layout_marca" inherit_id="website.layout" name="Vitrina: marca en la página">
+        <xpath expr="//div[@id='wrapwrap']" position="attributes">
+            <attribute name="t-attf-class" add="#{'o_vitrina' if website and website.dcasa_vitrina_activa else ''}" separator=" "/>
+        </xpath>
+    </template>
+</odoo>

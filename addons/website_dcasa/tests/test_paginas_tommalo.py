@@ -4,6 +4,7 @@ tips, cómo comprar, preguntas frecuentes) se quitaron por completo; la banda fi
 sigue funcionando (sin nada publicado, no sale)."""
 import re
 
+from odoo.addons.website_dcasa.tests.vitrina_apagada import apagar_vitrina
 from odoo.tests import HttpCase, tagged
 
 RUTAS_QUITADAS = ('/beneficios', '/historia', '/tips', '/como-comprar', '/faq')
@@ -12,6 +13,11 @@ DE_OTROS = ("D'CASA", 'D&#39;CASA', 'dcasapty', 'La Chorrera', 'Baby Caleb', 'Na
 
 @tagged('post_install', '-at_install')
 class TestPaginasTommalo(HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
 
     def test_las_paginas_de_marketing_no_existen(self):
         for ruta in RUTAS_QUITADAS:
@@ -49,6 +55,11 @@ class TestPaginasTommalo(HttpCase):
 class TestTarjetaDelHero(HttpCase):
     """``_dcasa_hero_tarjeta``: el producto publicado más barato, leído de Odoo; con el catálogo vacío no sale nada. La
     portada no la dibuja (sin tarjeta fija de producto)."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
 
     def _producto(self, nombre, precio, publicado=True):
         return self.env['product.template'].create({

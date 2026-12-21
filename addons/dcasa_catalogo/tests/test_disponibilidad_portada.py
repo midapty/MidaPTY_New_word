@@ -7,6 +7,7 @@ import io
 from lxml import html as lhtml
 from PIL import Image
 
+from odoo.addons.website_dcasa.tests.vitrina_apagada import apagar_vitrina
 from odoo.tests import HttpCase, tagged
 
 
@@ -16,6 +17,7 @@ class TestDisponibilidadEnLaPortada(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        apagar_vitrina(cls.env)
         Plantilla = cls.env['product.template']
         base = {'type': 'consu', 'is_storable': True, 'sale_ok': True, 'is_published': True,
                 'allow_out_of_stock_order': True, 'list_price': 89.99}
@@ -53,6 +55,11 @@ class TestDisponibilidadEnLaPortada(HttpCase):
 class TestAgotadoEnLaListaDeLaTienda(HttpCase):
     """/shop: la tarjeta dice «Agotado» cuando no hay existencias (antes solo lo decía la ficha)."""
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        apagar_vitrina(cls.env)
+
     def test_la_lista_de_la_tienda_dice_agotado_solo_en_lo_agotado(self):
         Plantilla = self.env['product.template']
         base = {'type': 'consu', 'is_storable': True, 'sale_ok': True, 'is_published': True, 'list_price': 25.0}
@@ -83,6 +90,7 @@ class TestNovedadesDelHeroConExistencias(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        apagar_vitrina(cls.env)
         cls.sitio = cls.env.ref('website.default_website')
         cls.env['dcasa.portada.diapositiva'].search([]).unlink()
         # Solo los productos de esta prueba: así el orden no depende de lo que traiga la base.

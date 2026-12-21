@@ -3,6 +3,14 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Rediseño de la vitrina (2026-12-19, rama `claude/project-thread-7t0brz`, módulo nuevo `dcasa_vitrina`)
+- Portada por categorías (hero azul marino con 4 fotos reales, burbujas de categorías, beneficios reales, Novedades y una
+  sección por categoría), una sola tarjeta de producto, ficha de venta (puntos clave, descripción completa ordenada,
+  «También te puede gustar») y nombres sin la referencia del proveedor en el sitio. Ver docs/VITRINA.md.
+- Probado en local con el catálogo real (183 productos) y existencias de prueba; capturas en el hilo. **No desplegado.**
+- Hallazgo: en producción las existencias están en 0 y la tienda de impulso apagada: toda la tienda sale «Agotado» y sin
+  insignias. Lo arregla cargar el inventario y encender las piezas de impulso (decisión del dueño).
+
 ## Catálogo real a la nube (2026-12-16, paquete `catalogo-nube`)
 - Flujo manual «Cargar catálogo» (`.github/workflows/cargar-catalogo.yml`): paquete (JSON reducido + fotos) al almacén
   privado del entorno → `POST /__edge/catalogo` (token de respaldos) → `dcasa-cargar-catalogo` dentro del contenedor →

@@ -10,6 +10,7 @@ import re
 from unittest.mock import patch
 
 from odoo import Command
+from odoo.addons.website_dcasa.tests.vitrina_apagada import apagar_vitrina
 from odoo.tests import new_test_user, tagged
 
 from .http_flush import HttpConFlush
@@ -24,6 +25,7 @@ class TestEventosDeCompraGA4(HttpConFlush):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        apagar_vitrina(cls.env)
         cls.website = cls.env.ref('website.default_website')
         cls.mesa = cls.env['product.product'].create({
             'name': 'MESA GA4 PRUEBA', 'type': 'consu', 'list_price': 120.0, 'is_published': True, 'sale_ok': True,
