@@ -17,13 +17,21 @@ Plataforma de choferes, fase 1 (pedido de la dueña, 2026-12-10). Ver docs/CHOFE
   inventario ni dinero.
 * **Gerencia y la persona del Seguimiento de ventas** asignan, sueltan o vuelven a ofrecer un pedido (Envíos › Entregas
   de los choferes); Gerencia da de alta a los choferes y les reinicia el PIN (Envíos › Choferes).
-* Lo que el chofer NUNCA ve: facturas, precios, chats, ventas, clientes que no sean de sus entregas tomadas, su saldo.
+* Lo que el chofer NUNCA ve: facturas, precios, chats, ventas, clientes que no sean de sus entregas tomadas. Su
+  cuenta (lo que generó, lo que se le debe y el efectivo que cobró) la ve solo en «Mi cuenta» (dcasa_choferes_auto).
+* Lo que ya cerró va aparte, en «Mis entregados» (por semana, de 10 en 10): la pantalla principal es solo lo pendiente.
 * Fuera de esta fase (anotado en docs/CHOFERES.md): avisos push con app instalable y viajes por lote.
 """,
     # 19.0.1.1.0 (2026-12-12): el orden de la lista del chofer de fábrica pasa a «por zona, el más antiguo primero»
     # (migrations/19.0.1.1.0) y el aviso por correo «tu pedido va en camino» (depende de dcasa_correo).
     # 19.0.1.2.0 (2026-12-15): el tablero de entregas, «Reprogramar» y «Recibido en bodega».
-    'version': '19.0.1.2.0',
+    # 19.0.1.3.0 (2026-12-19): «Listo en bodega» (validar la salida no es «Entregado»), la escalera del envío en la
+    # venta, la Zona y Mi cuenta, «Entregado» a mano, la dirección completa en la nota y «Entregas pendientes» partido.
+    # 19.0.1.4.0 (2026-12-20): Gerencia mueve tarjetas del tablero de entregas (arrastrar o «Mover a…»), el
+    # «Historial» y la foto que se limpia sola al cambiar el día.
+    # 19.0.1.5.0 (2026-12-20): Gerencia deshace un «Entregado» marcado por error (tipo «deshace» en el libro; «Deshacer
+    # entregado» en la ficha, el «Historial» y desde «Entregado hoy» en el tablero).
+    'version': '19.0.1.5.0',
     'category': 'Inventory/Delivery',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
@@ -59,6 +67,10 @@ Plataforma de choferes, fase 1 (pedido de la dueña, 2026-12-10). Ver docs/CHOFE
         'views/correo_en_camino_views.xml',
         # El tablero de entregas (Envíos › Tablero de entregas), «Reprogramar» y «Recibido en bodega».
         'views/tablero_views.xml',
+        # «Listo en bodega» y la escalera del envío: la venta, «Entregado» a mano, el ajuste de las vendedoras, la vista
+        # partida de «Entregas pendientes» y la dirección completa en la nota de entrega.
+        'views/logistica_views.xml',
+        'views/nota_entrega_templates.xml',
     ],
     'assets': {
         # La función «Mandar al chofer» del detalle del cliente en el Seguimiento de ventas (se enchufa en
@@ -70,6 +82,10 @@ Plataforma de choferes, fase 1 (pedido de la dueña, 2026-12-10). Ver docs/CHOFE
             'dcasa_choferes/static/src/tablero/*.js',
             'dcasa_choferes/static/src/tablero/*.xml',
             'dcasa_choferes/static/src/tablero/*.scss',
+            # Inicio › «Entregas pendientes» partido en dos (con el borde que se arrastra) y la escalera de la venta.
+            'dcasa_choferes/static/src/logistica/*.js',
+            'dcasa_choferes/static/src/logistica/*.xml',
+            'dcasa_choferes/static/src/logistica/*.scss',
             ('remove', 'dcasa_choferes/static/src/tablero/*.dark.scss'),
         ],
         # De noche el relleno de la marca es dorado: el número de «Por mandar» y el chip «Web» cambian de tinta.

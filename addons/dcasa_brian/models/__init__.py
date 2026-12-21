@@ -25,3 +25,5 @@ from . import apikeys
 # Brian al día con el negocio (2026-12-13): pedidos por estado, cuadre, cuenta de chofer, inventario, ofertas, abono y
 # «cómo hago».
 from . import herramientas_negocio
+# «Asignar en bloque» de Sofía (2026-12-20): simula y, con el visto bueno de una persona, aplica.
+from . import herramientas_sofia_bloque

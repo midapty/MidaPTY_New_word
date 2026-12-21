@@ -6,11 +6,14 @@ import { Component, useState } from "@odoo/owl";
 import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 import { esCelular } from "./preferencias";
+import { DcasaDesenlace } from "./desenlace";
+import { DcasaEtapaChip, DcasaEtapaVenta } from "./etapa_venta";
 import { colorDeEtiqueta, cuando, dolares, hora, iniciales, iconoDeCanal, numero } from "./utilidades";
 
 export class FichaCliente extends Component {
     static template = "dcasa_conversaciones.Ficha";
     static props = { almacen: Object };
+    static components = { DcasaDesenlace, DcasaEtapaChip, DcasaEtapaVenta };
 
     setup() {
         this.almacen = useState(this.props.almacen);
@@ -82,6 +85,16 @@ export class FichaCliente extends Component {
             return { texto: `Se enviaron ${s.enviados} de ${s.maximo} seguimientos.`, cancelar: false };
         }
         return { texto: "Sin seguimiento programado.", cancelar: false };
+    }
+
+    /** «En qué quedó» (✅ Compró · ❌ Perdido · ⏰ Volver a escribir el…): lo guarda el almacén. */
+    marcarDesenlace(accion, datos) {
+        return this.almacen.marcarDesenlace(accion, datos);
+    }
+
+    /** La etiqueta de venta con un toque: la guarda el almacén. */
+    ponerEtapaVenta(clave, datos) {
+        return this.almacen.ponerEtapaVenta(clave, datos);
     }
 
     cancelarSeguimiento() {

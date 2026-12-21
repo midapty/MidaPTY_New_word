@@ -11,3 +11,15 @@ from . import correo_en_camino, correo_ganchos  # noqa: F401
 # El tablero de entregas (Envíos › Tablero de entregas): reprogramar, recibir en bodega lo devuelto, la foto del tablero
 # y sus ganchos en el libro y en el cron.
 from . import reprogramar, tablero, tablero_ganchos  # noqa: F401
+# El paso «Chofer» de la franja del pedido de la Zona (boceto del rediseño, 2026-12-19) y sus botones (los del tablero).
+from . import franja_zona  # noqa: F401
+# «Listo en bodega» y la escalera Pagado → Listo en bodega → Con el chofer → En camino → Entregado (19 dic 2026): la
+# venta, «Entregado» a mano, el ajuste de las vendedoras, la dirección de la nota de entrega y el panel de «Entregas
+# pendientes».
+from . import logistica, logistica_panel  # noqa: F401
+# La etiqueta de venta con la escalera del envío (2026-12-20): «Espera envío» hasta que el chofer marca «Entregado».
+from . import etapa_venta  # noqa: F401
+# Gerencia mueve una tarjeta del tablero de entregas de una columna a otra (arrastrar o «Mover a…», 20 dic 2026).
+from . import tablero_mover  # noqa: F401
+# Deshacer un «Entregado» marcado por error (Gerencia, decisión de la dueña, 20 dic 2026).
+from . import deshacer  # noqa: F401

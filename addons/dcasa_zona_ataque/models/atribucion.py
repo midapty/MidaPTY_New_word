@@ -252,7 +252,7 @@ class ZaAtribucion(models.Model):
         try:
             return move.sudo()._dcasa_factor_online().get(move.id, 0.0) > 0.5
         except Exception:   # noqa: BLE001 — sin esa medida, la venta se trata como no online
-            _logger.exception('Seguimiento de ventas: no se pudo medir si la factura %s es online.', move.id)
+            _logger.exception('Seguimiento: no se pudo medir si la factura %s es online.', move.id)
             return False
 
     # ------------------------------------------------------------------
@@ -364,7 +364,7 @@ class ZaAtribucion(models.Model):
                 return [(m.ts, 'cliente' if m.autor == 'cliente' else 'zona',
                          m.usuario_id if m.direccion == 'saliente' else self.env['res.users']) for m in mensajes]
         except Exception:   # noqa: BLE001 — un extra: sin él la atribución sigue como antes
-            _logger.exception('Seguimiento de ventas: no se pudo leer el chat oficial del caso %s.', caso.id)
+            _logger.exception('Seguimiento: no se pudo leer el chat oficial del caso %s.', caso.id)
             return []
 
     @api.model
@@ -399,7 +399,7 @@ class ZaAtribucion(models.Model):
                     ('estado_envio', '=', 'enviado'), ('ts', '>=', caso.pasado_en), ('ts', '<', antes_de)])
                 return [(mensaje.ts, 'zona') for mensaje in plantillas]
         except Exception:   # noqa: BLE001 — un extra: sin él la atribución sigue como antes
-            _logger.exception('Seguimiento de ventas: no se pudieron leer las plantillas del caso %s.', caso.id)
+            _logger.exception('Seguimiento: no se pudieron leer las plantillas del caso %s.', caso.id)
             return []
 
     @api.model
@@ -620,12 +620,13 @@ class ZaAtribucion(models.Model):
             with self.env.cr.savepoint():
                 return hacer()
         except Exception:   # noqa: BLE001 — lo que se anota alrededor de la venta nunca la pierde
-            _logger.exception('Seguimiento de ventas: falló «%s» en la venta atribuida %s', que, self.id)
+            _logger.exception('Seguimiento: falló «%s» en la venta atribuida %s', que, self.id)
             return None
 
     def _anotar_la_venta(self, ordenes, move):
-        """La ruta del cliente («compró»), el libro de la Zona y el dato en la orden. No cierra el caso: eso lo hacen el
-        cierre de la Zona (con el primer pago de lo que ella cerró) y el mantenimiento (al ganarse la oportunidad)."""
+        """La ruta del cliente («compró»), el libro de la Zona, el dato en la orden y, si el caso seguía abierto, su
+        cierre con el desenlace «Compró» (``desenlace.py``; también lo cierran el cierre de la Zona con el primer pago y
+        el mantenimiento)."""
         self.ensure_one()
         caso, partner = self.caso_id.sudo(), self.partner_id.sudo()
         persona = self.persona_id
@@ -652,9 +653,19 @@ class ZaAtribucion(models.Model):
             # entrega.
             ordenes.sudo()._za_escribir_medicion(dcasa_za_atribuida_caso_id=caso.id,
                                                  dcasa_za_canal_de_compra=self.canal_de_compra)
+        def el_caso():
+            # El desenlace (2026-12-19): si el caso sigue abierto y esta es su compra (hecha después del pase y con
+            # pago), se cierra «Compró» con quién vendió. Solo cierra: la atribución y la comisión son las de arriba.
+            if caso.abierto:
+                # La venta que cerró la Zona no: la cierra su propio gancho (con la entrega) o su reintento.
+                orden = next((o for o in ordenes if o.sudo().dcasa_za_caso_id != caso
+                              and caso._za_es_compra_del_caso(o)), None)
+                if orden:
+                    caso._za_cerrar_por_compra(orden)
         self._seguro('anotar «Compró» en la ruta', la_ruta)
         self._seguro('anotar la venta en el libro de la Zona', el_libro)
         self._seguro('dejar el dato en la orden', el_dato)
+        self._seguro('cerrar el caso porque ya compró', el_caso)
 
     # ------------------------------------------------------------------
     # Devoluciones y anulaciones: siempre restan
@@ -722,7 +733,7 @@ class ZaAtribucion(models.Model):
                         venta._anular(motivo)
                     anuladas += 1
             except Exception:   # noqa: BLE001 — una venta rara no frena a las demás
-                _logger.exception('Seguimiento de ventas: no pude revisar la venta atribuida %s', venta.id)
+                _logger.exception('Seguimiento: no pude revisar la venta atribuida %s', venta.id)
         return anuladas
 
     # ------------------------------------------------------------------
@@ -766,7 +777,7 @@ class ZaAtribucion(models.Model):
                 with self.env.cr.savepoint():
                     dejaron += 1 if venta._revisar_regla_del_mensaje() else 0
             except Exception:   # noqa: BLE001 — una venta rara no frena a las demás
-                _logger.exception('Seguimiento de ventas: no pude revisar la regla del mensaje de la venta '
+                _logger.exception('Seguimiento: no pude revisar la regla del mensaje de la venta '
                                   '%s', venta.id)
         return dejaron
 
@@ -799,7 +810,7 @@ class ZaAtribucion(models.Model):
                 with self.env.cr.savepoint():
                     hechas += 1 if self._atribuir_factura(move, en_vivo=False) else 0
             except Exception:   # noqa: BLE001 — una factura rara no frena a las demás
-                _logger.exception('Seguimiento de ventas: no pude atribuir la factura %s', move.id)
+                _logger.exception('Seguimiento: no pude atribuir la factura %s', move.id)
         # Las de los últimos días que quedaron «sin mensaje» se miran otra vez: desde el 2026-12-18 también cuenta lo
         # que la persona de la Zona contestó por el WhatsApp oficial, y una venta así puede ahora sí ser de la Zona.
         recientes = self.sudo().search([('estado', '=', 'sin_mensaje'),
@@ -810,7 +821,7 @@ class ZaAtribucion(models.Model):
                 with self.env.cr.savepoint():
                     hechas += 1 if self._atribuir_factura(move, en_vivo=False) else 0
             except Exception:   # noqa: BLE001 — una factura rara no frena a las demás
-                _logger.exception('Seguimiento de ventas: no pude volver a mirar la factura %s', move.id)
+                _logger.exception('Seguimiento: no pude volver a mirar la factura %s', move.id)
         return hechas
 
     @api.model
@@ -829,7 +840,7 @@ class ZaAtribucion(models.Model):
                 with self.env.cr.savepoint():
                     resumen[nombre] = paso()
             except Exception:   # noqa: BLE001
-                _logger.exception('Seguimiento de ventas: falló el paso «%s» de la medición.', nombre)
+                _logger.exception('Seguimiento: falló el paso «%s» de la medición.', nombre)
                 resumen[nombre] = None
         return resumen
 

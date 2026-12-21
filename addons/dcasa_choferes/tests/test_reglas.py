@@ -1,6 +1,6 @@
 """Las reglas de «Mis entregas» sin base de datos: los estados y sus pasos, la nota de cada resultado, la lista blanca
 de lo que ve el chofer y el texto de los kilómetros."""
-from datetime import datetime
+from datetime import date, datetime
 
 from odoo.tests import BaseCase, tagged
 
@@ -222,3 +222,20 @@ class TestReglasDeLosChoferes(BaseCase):
         for clave in ('llego', 'piezas'):
             self.assertIn(clave, reglas.CLAVES_TOMADA, 'lo que ve antes de tomar, lo ve también tomado')
             self.assertNotIn(clave, reglas.CLAVES_HISTORIAL)
+
+    def test_los_entregados_por_semana_y_por_pagina(self):
+        self.assertEqual(reglas.semana_de(date(2026, 12, 21)), (date(2026, 12, 21), date(2026, 12, 27)))
+        self.assertEqual(reglas.semana_de(date(2026, 12, 20)), (date(2026, 12, 14), date(2026, 12, 20)))
+        self.assertEqual(reglas.texto_semana(date(2026, 12, 14), date(2026, 12, 20)),
+                         'Semana del 14 al 20 de diciembre')
+        self.assertEqual(reglas.texto_semana(date(2026, 12, 28), date(2027, 1, 3)),
+                         'Semana del 28 de diciembre al 3 de enero')
+        filas = [{'dia': date(2026, 12, 21)}, {'dia': date(2026, 12, 20)}, {'dia': date(2026, 12, 15)}]
+        grupos = reglas.agrupar_por_semana(filas)
+        self.assertEqual([(texto, len(f)) for texto, f in grupos],
+                         [('Semana del 21 al 27 de diciembre', 1), ('Semana del 14 al 20 de diciembre', 2)])
+        for texto, esperado in (('2', 2), (' 3 ', 3), ('0', 1), ('-1', 1), ('x', 1), ('', 1), (None, 1),
+                                ('999999', 1)):
+            with self.subTest(texto):
+                self.assertEqual(reglas.pagina_valida(texto), esperado)
+        self.assertEqual(reglas.CLAVES_CUENTA, ('numero', 'fecha', 'monto'))

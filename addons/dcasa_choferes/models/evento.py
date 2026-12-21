@@ -27,9 +27,18 @@ TIPOS = [
     ('manda', 'La Zona o Gerencia la mandó al chofer'),
     ('reprograma', 'Se reprogramó con el cliente'),
     ('recibe_bodega', 'Bodega recibió lo devuelto'),
+    # «Listo en bodega» (19 dic 2026): se vuelve a mandar lo que se había cerrado al validar la salida, el chofer avisa
+    # que ya va en camino y, si el chofer no lo marcó, Gerencia o la Zona lo marcan entregado a mano.
+    ('reabre', 'Lista en bodega: se mandó otra vez'),
+    ('en_camino', 'El chofer va en camino'),
+    ('entrega_mano', 'Entregada: marcada a mano'),
+    # Tablero de entregas (20 dic 2026): Gerencia quita de la lista de los choferes lo mandado que nadie tomó.
+    ('retira', 'Gerencia la quitó de la lista de los choferes'),
+    # Deshacer «Entregado» (20 dic 2026): Gerencia corrige un «Entregado» marcado por error; la fila «Entregada» queda.
+    ('deshace', 'Se deshizo la entrega'),
 ]
 ORIGENES = [('chofer', 'El chofer'), ('gerencia', 'Gerencia'), ('zona', 'El Seguimiento de ventas'),
-            ('sistema', 'El sistema'), ('bodega', 'Bodega')]
+            ('sistema', 'El sistema'), ('bodega', 'Bodega'), ('tienda', 'Ventas de la tienda')]
 
 
 class DcasaChoferEvento(models.Model):

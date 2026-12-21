@@ -66,7 +66,7 @@ class SofiaZonaWeb(models.AbstractModel):
         except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:
             raise
         except Exception:   # noqa: BLE001 — el aviso es un extra
-            _logger.warning('Seguimiento de ventas: no se pudo avisar de los clientes que Sofía pasó.', exc_info=True)
+            _logger.warning('Seguimiento: no se pudo avisar de los clientes que Sofía pasó.', exc_info=True)
 
     # ------------------------------------------------------------------
     # Quiénes podrían pasar
@@ -92,7 +92,7 @@ class SofiaZonaWeb(models.AbstractModel):
                 with self.env.cr.savepoint():
                     pasados += 1 if self._za_resolver_web(fila, ctx, ajustes_za) else 0
             except Exception:   # noqa: BLE001 — lo de un cliente nunca tumba la revisión
-                _logger.exception('Seguimiento de ventas: no pude decidir qué hacer con %s', fila['clave'])
+                _logger.exception('Seguimiento: no pude decidir qué hacer con %s', fila['clave'])
                 ctx['omitidas']['errores'] = ctx['omitidas'].get('errores', 0) + 1
             if pasados >= MAX_PASES_POR_REVISION:
                 ctx['omitidas']['pasar_za_web'] = len(candidatos) - i - 1

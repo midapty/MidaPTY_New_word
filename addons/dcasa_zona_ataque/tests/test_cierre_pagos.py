@@ -77,7 +77,9 @@ class TestEnviarCotizacion(PagosCase):
         self.za.za_enviar_cotizacion(caso.id, ajena.id, 'Mira, esta es la que armó Hillary')
         self.assertEqual(ajena.dcasa_za_caso_id, caso)
         self.assertEqual(ajena.state, 'sent')
-        self.assertEqual(self.ultimo_envio()['texto'].split('\n\n')[0], 'Mira, esta es la que armó Hillary')
+        # Es el primer mensaje por el QR: el texto propio también sale con el saludo y la firma (2026-12-19).
+        self.assertEqual(self.ultimo_envio()['texto'].split('\n\n')[0],
+                         "¡Hola Marta! Soy Hillary de Mi negocio. Mira, esta es la que armó Hillary")
 
     def test_sin_cotizacion_o_sin_nada_que_cobrar_lo_dice(self):
         _p, _c, _l, caso = self.caso_de_persona()
@@ -210,6 +212,7 @@ class TestEnviarPago(PagosCase):
 
     def preparar(self, confirmada=False):
         partner, conv, lead, caso = self.caso_de_persona()
+        self.completar_datos(partner)   # el enlace de pago solo sale con los datos completos (2026-12-19)
         orden = self.cotizada(caso)
         if confirmada:
             self.confirmada(orden)
@@ -288,7 +291,9 @@ class TestEnviarPago(PagosCase):
         for como in ('tarjeta', 'yappy'):
             with self.assertRaises(UserError) as error:
                 self.za.za_enviar_pago(caso.id, orden.id, como)
-            self.assertIn('Usa el sitio web o los abonos', str(error.exception), como)
+            # Ya no manda a «los abonos» (2026-12-20): el enlace cobra el total con lo que esté encendido.
+            self.assertIn('usa «Enlace de pago»', str(error.exception), como)
+            self.assertNotIn('abono', str(error.exception).lower(), como)
             self.assertNotIn('transferencia', str(error.exception).lower(), como)
 
     def test_si_la_guardia_le_quita_la_cuenta_o_el_enlace_no_se_manda_a_medias(self):

@@ -33,7 +33,7 @@ class ZaAtribucionTelegram(models.Model):
                 if cron:
                     cron.sudo()._trigger()
         except Exception:   # noqa: BLE001 — el aviso es un extra
-            _logger.warning('Seguimiento de ventas: no se pudo pedir el aviso de la venta.', exc_info=True)
+            _logger.warning('Seguimiento: no se pudo pedir el aviso de la venta.', exc_info=True)
 
     def _texto_del_aviso(self):
         """El mensaje de una venta: cuánto, de quién, por dónde compró y el camino que hizo el cliente."""
@@ -89,7 +89,7 @@ class ZaAtribucionTelegram(models.Model):
                     self.env['dcasa.za.ajustes'].obtener()._avisar_a_gerencia(venta._texto_del_aviso())
                     mandados += 1
             except Exception:   # noqa: BLE001 — el aviso es un extra
-                _logger.warning('Seguimiento de ventas: no se pudo avisar la venta %s.', venta.id, exc_info=True)
+                _logger.warning('Seguimiento: no se pudo avisar la venta %s.', venta.id, exc_info=True)
         return mandados
 
     # ------------------------------------------------------------------
@@ -147,6 +147,6 @@ class ZaAtribucionTelegram(models.Model):
                 self.env['dcasa.za.ajustes'].obtener()._avisar_a_gerencia(self._texto_del_resumen(hoy))
                 return True
         except Exception:   # noqa: BLE001 — el resumen es un extra
-            _logger.warning('Seguimiento de ventas: no se pudo mandar el resumen de la noche.', exc_info=True)
+            _logger.warning('Seguimiento: no se pudo mandar el resumen de la noche.', exc_info=True)
             return False
 

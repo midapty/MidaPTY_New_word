@@ -156,7 +156,7 @@ class SofiaZona(models.AbstractModel):
                 with self.env.cr.savepoint():
                     pasados += 1 if self._za_resolver(fila, ctx, ajustes_za) else 0
             except Exception:   # noqa: BLE001 — lo de un cliente nunca tumba la revisión
-                _logger.exception('Seguimiento de ventas: no pude decidir qué hacer con %s', fila['clave'])
+                _logger.exception('Seguimiento: no pude decidir qué hacer con %s', fila['clave'])
                 ctx['omitidas']['errores'] = ctx['omitidas'].get('errores', 0) + 1
             if pasados >= MAX_PASES_POR_REVISION:
                 ctx['omitidas']['pasar_za'] = len(candidatos) - i - 1   # los que faltan pasan en la siguiente revisión

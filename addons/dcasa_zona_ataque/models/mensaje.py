@@ -69,7 +69,7 @@ class DcasaMensaje(models.Model):
                 with self.env.cr.savepoint():
                     mensaje._za_frenar_el_reintento()
             except Exception:   # noqa: BLE001 — un mensaje raro no deja sin revisar a los demás
-                _logger.exception('Seguimiento de ventas: no pude revisar el reintento del mensaje %s', mensaje.id)
+                _logger.exception('Seguimiento: no pude revisar el reintento del mensaje %s', mensaje.id)
         return super()._cron_reintentar_envios()
 
     def _za_frenar_el_reintento(self):

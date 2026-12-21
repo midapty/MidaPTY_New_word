@@ -31,6 +31,11 @@ from .ajustes import es_agente, es_persona
 
 _logger = logging.getLogger(__name__)
 
+# El mantenimiento (cada 30 minutos) revisa los casos abiertos por tandas que dan la vuelta: cuántos por corrida y dónde
+# quedó la última (el id del último caso revisado).
+MAX_CASOS_POR_MANTENIMIENTO = 2000
+PARAM_MANTENIMIENTO = 'dcasa_zona_ataque.mantenimiento_ultimo_caso'
+
 CANAL_QR = Q.CANAL_QR
 CANAL_OFICIAL = PM.CANAL_OFICIAL   # el WhatsApp oficial (API de Meta)
 MOTIVO_EN_EL_LIBRO = 'zona'   # el motivo del libro de primeros mensajes (dcasa.primer.contacto)
@@ -512,10 +517,11 @@ class ZaCaso(models.Model):
         equipo = equipo if equipo is not None else self.env['res.partner']._dcasa_contactos_del_equipo()
         return bool((self.partner_id | self.partner_id.commercial_partner_id) & equipo)
 
-    def _freno_de_la_ficha(self, memoria=None):
+    def _freno_de_la_ficha(self, memoria=None, contesta=False):
         """Por qué no se le escribe a este cliente por QUIÉN ES (``''`` si nada lo frena): una de sus fichas pidió que
         no le escribamos, es del equipo o ya es cliente (compró). ``memoria``: un diccionario para no repetir las
-        preguntas con muchos casos."""
+        preguntas con muchos casos. ``contesta``: el cliente escribió y se le contesta; «ya compró» no frena eso (lo
+        que una vendedora hace en Conversaciones; el envío vuelve a frenar a un agente de IA)."""
         self.ensure_one()
         memoria = {} if memoria is None else memoria
         partner = self.partner_id.sudo()
@@ -526,6 +532,8 @@ class ZaCaso(models.Model):
             memoria['equipo'] = self.env['res.partner']._dcasa_contactos_del_equipo()
         if self._es_del_equipo(memoria['equipo']):
             return self.env._('%s es del equipo del negocio: no se le escribe como cliente.', partner.display_name)
+        if contesta:
+            return ''   # «ya compró» frena el seguimiento, no que una persona le conteste (G9, 2026-12-19)
         if ('compro', partner.id) not in memoria:
             memoria[('compro', partner.id)] = self._ya_compro()
         if memoria[('compro', partner.id)]:
@@ -565,11 +573,11 @@ class ZaCaso(models.Model):
                 salida[caso.id] = (False, qr[1], False)
                 continue
             partner = caso.partner_id.sudo()
-            freno = caso._freno_de_la_ficha(memoria)
+            oficial, chat_qr = caso.conversacion_oficial_id.sudo(), caso.conversacion_id.sudo()
+            freno = caso._freno_de_la_ficha(memoria, contesta=bool(chat_qr and chat_qr.ultimo_mensaje_cliente))
             if freno:
                 salida[caso.id] = (False, freno, False)
                 continue
-            oficial, chat_qr = caso.conversacion_oficial_id.sudo(), caso.conversacion_id.sudo()
             volvio = caso._volvio_por_el_oficial(ahora)
             if volvio:
                 salida[caso.id] = (False, self.env._(
@@ -606,7 +614,7 @@ class ZaCaso(models.Model):
         if za.pausada:
             return (False, self.env._('La Zona está pausada (botón rojo).'), False)
         if self._za_oficial_para_escribir(ahora):
-            freno = self._freno_de_la_ficha(memoria)
+            freno = self._freno_de_la_ficha(memoria, contesta=True)   # escribió por el oficial: se le contesta
             return (False, freno, False) if freno else (True, '', False)
         return None
 
@@ -856,7 +864,7 @@ class ZaCaso(models.Model):
                     chat._programado_ya_no_sale(programado, motivo)
                     cancelados += 1
             except Exception:   # noqa: BLE001 — cerrar el caso no depende de que se pueda avisar
-                _logger.exception('Seguimiento de ventas: no pude cancelar el mensaje programado %s', programado.id)
+                _logger.exception('Seguimiento: no pude cancelar el mensaje programado %s', programado.id)
         return cancelados
 
     # ------------------------------------------------------------------
@@ -866,16 +874,42 @@ class ZaCaso(models.Model):
     @api.model
     def _cron_mantenimiento(self):
         """Pone al día los casos abiertos con lo que pasó fuera de la Zona: si su oportunidad se ganó o se perdió, el
-        caso
-        se cierra; si se cotizó, sube a «Cotizado». Nunca falla por un caso raro. Devuelve cuántos movió."""
+        caso se cierra; si se cotizó, sube a «Cotizado». Nunca falla por un caso raro. Devuelve cuántos movió.
+
+        Por tandas de ``MAX_CASOS_POR_MANTENIMIENTO`` que RECORREN todos los abiertos (2026-12-21): cada corrida sigue
+        donde quedó la anterior (por id, el último guardado en ``PARAM_MANTENIMIENTO``) y, al llegar al final, vuelve
+        a empezar. Antes eran «los 2,000 más nuevos» y, con más de 6,000 abiertos, los viejos nunca se ponían al día."""
         movidos = 0
-        for caso in self.sudo().search([('abierto', '=', True)], limit=2000):
+        for caso in self._za_tanda_de_mantenimiento():
             try:
                 with self.env.cr.savepoint():
                     movidos += 1 if caso._sincronizar() else 0
             except Exception:   # noqa: BLE001 — un caso raro no deja a los demás sin revisar
-                _logger.exception('Seguimiento de ventas: no pude poner al día el caso %s', caso.id)
+                _logger.exception('Seguimiento: no pude poner al día el caso %s', caso.id)
         return movidos
+
+    @api.private
+    @api.model
+    def _za_tanda_de_mantenimiento(self):
+        """La tanda de esta corrida: los abiertos con id mayor al último revisado, en orden de id; si no alcanzan, se
+        completa desde el principio (sin repetir). Guarda dónde quedó. Así ningún caso abierto se queda sin revisar:
+        con N abiertos, cada uno se revisa al menos una vez cada ``ceil(N / tanda)`` corridas."""
+        Parametro = self.env['ir.config_parameter'].sudo()
+        tamano = MAX_CASOS_POR_MANTENIMIENTO
+        try:
+            ultimo = int(Parametro.get_param(PARAM_MANTENIMIENTO) or 0)
+        except ValueError:
+            ultimo = 0
+        Caso = self.sudo()
+        tanda = Caso.search([('abierto', '=', True), ('id', '>', ultimo)], order='id', limit=tamano)
+        if len(tanda) < tamano and ultimo:
+            tanda |= Caso.search([('abierto', '=', True), ('id', '<=', ultimo)], order='id',
+                                 limit=tamano - len(tanda))
+        # Dónde quedó: el último de la tanda en el recorrido (si dio la vuelta, el último de la vuelta nueva).
+        vuelta = tanda.filtered(lambda caso: caso.id <= ultimo) if ultimo else Caso
+        fin = (vuelta or tanda)[-1:].id if tanda else 0
+        Parametro.set_param(PARAM_MANTENIMIENTO, str(fin))
+        return tanda
 
     @api.private
     def _sincronizar(self):

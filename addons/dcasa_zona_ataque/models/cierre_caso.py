@@ -104,7 +104,7 @@ class ZaCasoCierre(models.Model):
                     Enlace._enviar(chat_id, texto)
                     enviados += 1
             except Exception:   # noqa: BLE001
-                _logger.warning('Seguimiento de ventas: no se pudo avisar por Telegram.', exc_info=True)
+                _logger.warning('Seguimiento: no se pudo avisar por Telegram.', exc_info=True)
         return enviados
 
     def _za_avisar_despues(self, usuarios, texto):
@@ -125,9 +125,9 @@ class ZaCasoCierre(models.Model):
                         try:
                             Enlace._enviar(chat_id, texto)
                         except Exception:   # noqa: BLE001 — un aviso que falla no afecta nada
-                            _logger.warning('Seguimiento de ventas: no se pudo avisar por Telegram.', exc_info=True)
+                            _logger.warning('Seguimiento: no se pudo avisar por Telegram.', exc_info=True)
             except Exception:   # noqa: BLE001
-                _logger.warning('Seguimiento de ventas: no se pudieron mandar los avisos de Telegram.', exc_info=True)
+                _logger.warning('Seguimiento: no se pudieron mandar los avisos de Telegram.', exc_info=True)
         self.env.cr.postcommit.add(mandar)
         return len(chats)
 
@@ -243,7 +243,7 @@ class ZaCasoCierre(models.Model):
             except (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
                 raise
             except Exception:   # noqa: BLE001 — una venta rara no frena a las demás
-                _logger.exception('Seguimiento de ventas: no se pudo reintentar la entrega de la venta %s', orden.id)
+                _logger.exception('Seguimiento: no se pudo reintentar la entrega de la venta %s', orden.id)
         return devueltas
 
     # ------------------------------------------------------------------
@@ -261,7 +261,7 @@ class ZaCasoCierre(models.Model):
         except (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
             raise
         except Exception:   # noqa: BLE001 — la entrega no puede deshacer el cierre ni el pago
-            _logger.exception('Seguimiento de ventas: no se pudo dar la entrega de la venta %s', orden.id)
+            _logger.exception('Seguimiento: no se pudo dar la entrega de la venta %s', orden.id)
             if primera_vez:
                 self._za_avisar_sin_entrega(orden)
             return self.env['res.users']

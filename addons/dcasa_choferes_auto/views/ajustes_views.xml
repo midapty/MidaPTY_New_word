@@ -17,6 +17,7 @@
                 <p class="text-muted">Los números de fábrica son solo un punto de partida: cámbialos a lo que te sirva.</p>
                 <h3>Al liquidar a un chofer</h3>
                 <group>
+                    <field name="dia_pago"/>
                     <field name="cobrar_factura_al_liquidar"/>
                 </group>
             </xpath>

@@ -30,7 +30,7 @@ Messenger e Instagram con el nombre público del negocio. El motor de IA vive en
 
 Contrato completo: docs/JUAN.md. Guía para la dueña: docs/JUAN_ODOO.md.
 """,
-    'version': '19.0.1.9.0',
+    'version': '19.0.1.11.0',
     'category': 'Sales/CRM',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
@@ -45,11 +45,13 @@ Contrato completo: docs/JUAN.md. Guía para la dueña: docs/JUAN_ODOO.md.
         'data/ir_cron_qr_caida.xml',
         'data/ir_cron_ritmo_qr.xml',
         'data/ir_cron_panel.xml',
+        'data/ir_cron_desenlace.xml',
         'data/ir_cron_grupos.xml',
         'data/crm_data.xml',
         'data/conocimiento_data.xml',
         'data/etiquetas_data.xml',
         'data/plantilla_meta_data.xml',
+        'data/plantillas_precio_20dic.xml',
         'views/ajustes_views.xml',
         'views/ajustes_qr_caida_views.xml',
         'views/ajustes_ritmo_qr_views.xml',
@@ -70,6 +72,11 @@ Contrato completo: docs/JUAN.md. Guía para la dueña: docs/JUAN_ODOO.md.
             'dcasa_conversaciones/static/src/scss/*.scss',
             'dcasa_conversaciones/static/src/js/*.js',
             'dcasa_conversaciones/static/src/xml/*.xml',
+        ],
+        # La noche de la etiqueta de venta: solo en el paquete oscuro y DESPUÉS de la hoja clara. Va en su carpeta
+        # para que el comodín de la hoja clara (scss/*.scss) no la alcance.
+        'web.assets_web_dark': [
+            'dcasa_conversaciones/static/src/oscuro/*.dark.scss',
         ],
     },
     'installable': True,

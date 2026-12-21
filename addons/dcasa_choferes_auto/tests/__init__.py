@@ -11,3 +11,4 @@ from . import (  # noqa: F401
     test_menus_guia,
 )
 from . import test_asignar_sin_aviso
+from . import test_mi_cuenta  # noqa: F401

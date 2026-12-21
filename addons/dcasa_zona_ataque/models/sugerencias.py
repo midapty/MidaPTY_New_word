@@ -108,7 +108,7 @@ class ZaCasoSugerencias(models.Model):
             key=lambda v: orden.get(v['tono'], len(orden)))
         if not versiones:
             return self._za_sin_versiones('vacio')
-        _logger.info('Seguimiento de ventas: %d versiones del mensaje del caso %s (modelo '
+        _logger.info('Seguimiento: %d versiones del mensaje del caso %s (modelo '
                      '%s).', len(versiones), caso.id,
                      str(respuesta.get('modelo') or '-')[:60])
         return {'ok': True, 'versiones': versiones,

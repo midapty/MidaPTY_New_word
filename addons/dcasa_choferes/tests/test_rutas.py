@@ -9,6 +9,7 @@ from PIL import Image
 
 from odoo.addons.dcasa_choferes.controllers import main as ruta
 from odoo.addons.dcasa_choferes.models import entrega as modelo_entrega
+from odoo.addons.dcasa_choferes.motor import reglas
 from odoo.tests import HttpCase, tagged
 
 from .common import CELULAR_LUIS, CELULAR_MARIO, OTRO_PIN, PIN, ChoferesComun
@@ -452,9 +453,13 @@ class TestRutasDelChofer(ChoferesComun, HttpCase):
         self.assertTrue(evento.foto)
         lista = self.url_open(LISTA).text
         self.assertIn('Listo: quedó anotado como «Entregado»', lista)
-        self.assertIn('Lo que cerraste hace poco', lista)
-        self.assertIn(entrega.name, lista)
-        self.assertNotIn('Calle de prueba', lista, 'ya no ve la dirección')
+        self.assertNotIn(entrega.name, lista, 'lo cerrado no ensucia la pantalla principal')
+        self.assertIn('/choferes/entregados', lista)
+        entregados = self.url_open('/choferes/entregados').text
+        self.assertIn(entrega.name, entregados)
+        self.assertIn('Entregada', entregados)
+        self.assertRegex(entregados, r'Semana del \d+')
+        self.assertNotIn('Calle de prueba', entregados, 'ya no ve la dirección')
         cerrada = self.url_open(f'/choferes/entrega/{entrega.codigo}')
         self.assertEqual(cerrada.status_code, 200)
         self.assertIn('ya no se ven', cerrada.text)
@@ -519,6 +524,32 @@ class TestRutasDelChofer(ChoferesComun, HttpCase):
                 self.assertIn('qué quieres marcar', respuesta.text)
         self.env.invalidate_all()
         self.assertEqual(entrega.estado, 'tomada')
+
+    def test_mis_entregados_van_aparte_por_semana_y_de_a_pocos(self):
+        """Pedido del dueño (2026-12-21): lo pendiente y lo entregado, claro y separado; sin lista infinita."""
+        primera = self.llevar('luis', self.luis)
+        primera._marcar(self.luis, 'entregada')
+        segunda = self.disponible(self.entrega_flete)
+        segunda._tomar(self.luis)
+        segunda._marcar(self.luis, 'no_estuvo', 'No contestaron el teléfono')
+        with patch.object(reglas, 'POR_PAGINA_ENTREGADOS', 1):
+            uno = self.url_open('/choferes/entregados').text
+            dos = self.url_open('/choferes/entregados?pagina=2').text
+            rara = self.url_open('/choferes/entregados?pagina=-3').text
+        self.assertIn(segunda.name, uno, 'lo más nuevo primero')
+        self.assertNotIn(primera.name, uno)
+        self.assertIn('pagina=2', uno)
+        self.assertIn(primera.name, dos)
+        self.assertIn('pagina=1', dos)
+        self.assertNotIn('pagina=3', dos, 'no hay más')
+        self.assertIn(segunda.name, rara, 'una página que no sirve es la primera')
+        self.assertNotIn('No contestaron', uno, 'la nota es para la tienda, no se repite aquí')
+        # Otro chofer no ve lo de Luis.
+        self.entrar('mario', CELULAR_MARIO, PIN)
+        self.assertNotIn(primera.name, self.url_open('/choferes/entregados').text)
+        # Sin sesión, a entrar.
+        self.opener.cookies.clear()
+        self.assertNotEqual(self.ver('/choferes/entregados').status_code, 200)
 
     def test_la_nota_no_inyecta_html_en_ninguna_pantalla(self):
         entrega = self.llevar('luis', self.luis)

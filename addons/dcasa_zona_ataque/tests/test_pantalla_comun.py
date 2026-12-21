@@ -71,13 +71,20 @@ const abrir = async (nombre) => {
 };
 const modulo = (nombre) => odoo.loader.modules.get('@dcasa_zona_ataque/pantalla/js/' + nombre);
 const za = () => modulo('store').ZaStore.actual;
-// Rediseño del 2026-12-14: «Ráfaga» y «Lote de hoy» viven en «Más ▾» de la barra, y los filtros que no están en la fila,
-// en «Más ▾» de los filtros. Estas ayudas abren el menú si hace falta y devuelven el botón.
+// «Nuevo cliente» y «Ráfaga» salieron de la pantalla (pedido del dueño, 2026-12-20; ``oculta`` en ``funciones.js``): sus
+// componentes y sus métodos siguen, y estas pruebas los siguen cuidando: ``atajo`` las vuelve a mostrar SOLO en la prueba.
+const mostrarOculta = async (id) => {
+    await esperar(() => za() && !za().cargando, 'la pantalla lista');
+    const conocida = modulo('funciones').FUNCIONES_CONOCIDAS.find((f) => f.id === id);
+    if (conocida && conocida.oculta) {
+        conocida.oculta = false;
+        za().estado = { ...za().estado };
+    }
+};
 const atajo = async (id) => {
     const sel = '.o_za_atajo[data-funcion=' + id + ']';
     if (document.querySelector(sel)) { return document.querySelector(sel); }
-    const mas = await esperar(() => document.querySelector('.o_za_barra_mas'), '«Más» de la barra');
-    if (mas.getAttribute('aria-expanded') !== 'true') { mas.click(); }
+    await mostrarOculta(id);
     return esperar(() => document.querySelector(sel), 'el botón ' + id);
 };
 const abrirMasFiltros = async () => {
@@ -89,6 +96,12 @@ const filtro = async (clave) => {
     const sel = '.o_za_chip[data-filtro=' + clave + ']';
     if (!document.querySelector(sel)) { await abrirMasFiltros(); }
     return esperar(() => document.querySelector(sel), 'el filtro ' + clave);
+};
+// La pantalla abre en «Míos» (pedido del dueño, 2026-12-19); Gerencia, que no tiene casos suyos, toca «Míos» para ver a todos.
+const verTodos = async () => {
+    const mios = await esperar(() => document.querySelector('.o_za_chips .o_za_chip[data-filtro=mios]'), 'el filtro «Míos»');
+    if (mios.getAttribute('aria-pressed') === 'true') { mios.click(); }
+    await esperar(() => !document.querySelector('.o_za_chip.o_activa'), 'sin filtros');
 };
 const sinScrollDeLado = (donde) => {
     if (document.documentElement.scrollWidth > window.innerWidth + 1 || document.body.scrollWidth > window.innerWidth + 1) {

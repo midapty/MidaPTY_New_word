@@ -29,12 +29,16 @@ section-order = ["future", "standard-library", "third-party", "first-party", "lo
 "addons/dcasa_conversaciones/tests/test_resumen_por_rango_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
 "addons/dcasa_zona_ataque/tests/test_pantalla_comun.py" = ["E501"]  # JavaScript del navegador embebido en texto
 "addons/dcasa_zona_ataque/tests/test_pantalla_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
+"addons/dcasa_zona_ataque/tests/test_ficha_p0_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
 "addons/dcasa_zona_ataque/tests/test_ventana_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
 "addons/dcasa_zona_ataque/tests/test_plantilla_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
 "addons/dcasa_zona_ataque/tests/test_pantalla_funciones_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
 "addons/dcasa_zona_ataque/tests/test_comprobante_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
+"addons/dcasa_zona_ataque/tests/test_etapa_venta_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
+"addons/dcasa_conversaciones/tests/test_etapa_venta_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
 "addons/dcasa_zona_ataque/tests/test_puesta_en_marcha_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
 "addons/dcasa_zona_ataque/tests/test_caja_herramientas_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
+"addons/dcasa_zona_ataque/tests/test_envio_ubicacion_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
 "addons/dcasa_zona_ataque/tests/test_primeros_hoy_navegador.py" = ["E501"]  # JavaScript del navegador embebido en texto
 # Se corren con `odoo shell`, que inyecta `env`; son medidores de un solo uso, no código de la tienda.
 "scripts/rendimiento/*.py" = ["F821", "E701", "E702", "E741", "E402", "E501", "B007", "PLR0912", "PLR0915", "UP031", "I001"]

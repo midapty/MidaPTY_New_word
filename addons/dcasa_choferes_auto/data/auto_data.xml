@@ -34,6 +34,13 @@
         <field name="delay_count">0</field>
     </record>
 
+    <record id="actividad_dia_pago" model="mail.activity.type">
+        <field name="name">Choferes: día de pago</field>
+        <field name="icon">fa-calendar-check-o</field>
+        <field name="res_model">dcasa.chofer.ajustes</field>
+        <field name="delay_count">0</field>
+    </record>
+
     <record id="cron_alertas_choferes" model="ir.cron">
         <field name="name">Choferes: alertas en la campana</field>
         <field name="model_id" ref="model_dcasa_chofer"/>

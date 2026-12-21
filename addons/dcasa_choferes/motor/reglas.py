@@ -7,7 +7,12 @@
   fallido caso por caso y Bodega corrige a mano lo devuelto: necesitan saber por qué).
 * **Lo que ve un chofer** (``CLAVES_DISPONIBLE``, ``CLAVES_TOMADA``, ``CLAVES_HISTORIAL``): una lista blanca de claves.
   Lo que no está aquí nunca sale hacia el chofer: ni precios, ni facturas, ni el número de la venta, ni la vendedora, ni
-  chats, ni su saldo. :func:`recortar` la aplica de última, aunque quien armó el dato se haya pasado.
+  chats. :func:`recortar` la aplica de última, aunque quien armó el dato se haya pasado.
+* **Su cuenta** (decisión del dueño, 2026-12-21: «el chofer debería ver su saldo, lo que ha generado y lo que se le
+  debe»): solo en «Mi cuenta» (``dcasa_choferes_auto``), con la lista blanca ``CLAVES_CUENTA``: el número de SU viaje,
+  la fecha y el monto de SU envío o del efectivo que cobró. Nunca el precio de lo que lleva ni la factura del cliente.
+* **Sus entregados** van aparte de lo pendiente, de ``POR_PAGINA_ENTREGADOS`` en ``POR_PAGINA_ENTREGADOS`` y por
+  semana (:func:`semana_de`): la pantalla principal solo trae lo que lleva y lo disponible.
 """
 import math
 import re
@@ -45,6 +50,20 @@ TIPO_REPROGRAMA = 'reprograma'
 TRANSICIONES_REPROGRAMAR = frozenset({
     ('pendiente', 'pendiente'), ('disponible', 'pendiente'), ('tomada', 'pendiente'), ('no_estuvo', 'pendiente'),
 })
+# «Listo en bodega» (decisión del dueño, 19 dic 2026): validar la salida ya no es «entregado». Dos pasos nuevos, cada
+# uno SOLO con su tipo: volver a mandar lo que se había cerrado como «Bodega la despachó sin chofer» (``reabre``) y,
+# si el chofer no lo marcó, «Entregado» a mano por Gerencia o la Zona (``entrega_mano``, nota opcional).
+TIPO_REABRE = 'reabre'
+TRANSICIONES_REABRIR = frozenset({('cancelada', 'disponible')})
+TIPO_ENTREGA_MANO = 'entrega_mano'
+TRANSICIONES_A_MANO = frozenset({
+    ('pendiente', 'entregada'), ('disponible', 'entregada'), ('tomada', 'entregada'), ('no_estuvo', 'entregada'),
+})
+# «Deshacer entregado» (decisión de la dueña, 20 dic 2026): Gerencia (o un administrador) devuelve una entrega marcada
+# «Entregada» por error a «tomada» (el mismo chofer), «disponible» o «no estuvo en casa», con nota obligatoria. SOLO con
+# ``tipo='deshace'``: el libro conserva la fila «Entregada» y suma otra «Se deshizo la entrega».
+TIPO_DESHACE = 'deshace'
+TRANSICIONES_DESHACER = frozenset({('entregada', 'tomada'), ('entregada', 'disponible'), ('entregada', 'no_estuvo')})
 
 # --- Cómo salió el viaje ---------------------------------------------------------------------------------------------
 RESULTADOS = {
@@ -132,8 +151,49 @@ CLAVES_DISPONIBLE = ('codigo', 'numero', 'zona', 'km', 'productos', 'fecha', 'll
 CLAVES_TOMADA = CLAVES_DISPONIBLE + (
     'cliente', 'direccion', 'referencia', 'recibe', 'nota_venta', 'telefono', 'telefono_tel', 'avisar_llegue',
     'respaldo', 'respaldo_tel', 'respaldo_whatsapp', 'waze', 'google', 'tiene_punto', 'confiable', 'origen_punto',
-    'foto_casa', 'sin_punto', 'tomada_el')
+    'foto_casa', 'sin_punto', 'tomada_el', 'direccion_mapa', 'en_camino')
 CLAVES_HISTORIAL = ('codigo', 'numero', 'zona', 'estado', 'estado_texto', 'cuando')
+
+
+# Una fila de «Mi cuenta»: el número del viaje (el suyo, no el de la venta), cuándo y cuánto.
+CLAVES_CUENTA = ('numero', 'fecha', 'monto')
+POR_PAGINA_ENTREGADOS = 10
+MAX_PAGINAS_ENTREGADOS = 500
+MESES = ('enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre',
+         'noviembre', 'diciembre')
+
+
+def semana_de(dia):
+    """El lunes y el domingo de la semana de ``dia`` (una fecha)."""
+    lunes = dia - timedelta(days=dia.weekday())
+    return lunes, lunes + timedelta(days=6)
+
+
+def texto_semana(lunes, domingo):
+    """«Semana del 15 al 21 de diciembre»; si cruza de mes, «Semana del 29 de diciembre al 4 de enero»."""
+    if lunes.month == domingo.month:
+        return f'Semana del {lunes.day} al {domingo.day} de {MESES[domingo.month - 1]}'
+    return f'Semana del {lunes.day} de {MESES[lunes.month - 1]} al {domingo.day} de {MESES[domingo.month - 1]}'
+
+
+def pagina_valida(texto):
+    """La página que pidió el chofer (``?pagina=``): un entero de 1 a ``MAX_PAGINAS_ENTREGADOS``; lo demás es 1."""
+    try:
+        pagina = int(str(texto or '1').strip())
+    except ValueError:
+        return 1
+    return pagina if 1 <= pagina <= MAX_PAGINAS_ENTREGADOS else 1
+
+
+def agrupar_por_semana(filas):
+    """``[(texto_semana, [fila, ...]), ...]`` en el orden en que llegan; cada fila trae ``dia`` (una fecha)."""
+    grupos = []
+    for fila in filas:
+        texto = texto_semana(*semana_de(fila['dia']))
+        if not grupos or grupos[-1][0] != texto:
+            grupos.append((texto, []))
+        grupos[-1][1].append(fila)
+    return grupos
 
 
 def recortar(datos, claves):
@@ -144,7 +204,10 @@ def recortar(datos, claves):
 def puede_pasar(de, a, tipo=None):
     if (de, a) in TRANSICIONES:
         return True
-    return tipo == TIPO_REPROGRAMA and (de, a) in TRANSICIONES_REPROGRAMAR
+    return ((tipo == TIPO_REPROGRAMA and (de, a) in TRANSICIONES_REPROGRAMAR)
+            or (tipo == TIPO_REABRE and (de, a) in TRANSICIONES_REABRIR)
+            or (tipo == TIPO_ENTREGA_MANO and (de, a) in TRANSICIONES_A_MANO)
+            or (tipo == TIPO_DESHACE and (de, a) in TRANSICIONES_DESHACER))
 
 
 # --- El aviso a Bodega ----------------------------------------------------------------------------

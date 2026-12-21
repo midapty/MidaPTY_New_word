@@ -10,4 +10,5 @@ from . import (  # noqa: F401
     resumen,
     alertas,
     cobro,
+    mi_cuenta,
 )

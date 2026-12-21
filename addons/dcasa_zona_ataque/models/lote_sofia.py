@@ -27,12 +27,12 @@ class SofiaLote(models.AbstractModel):
             if viejas:
                 viejas.linea_ids.filtered(lambda lin: lin.estado == 'borrador').write({'estado': 'quitada'})
                 viejas.write({'estado': 'descartado'})
-                _logger.info('Seguimiento de ventas: envío masivo apagado; se descartaron %s listas en borrador.',
+                _logger.info('Seguimiento: envío masivo apagado; se descartaron %s listas en borrador.',
                              len(viejas))
             return
         lotes = self.env['dcasa.za.lote'].sudo()._armar(origen='sofia', corrida=corrida)
         for lote in lotes:
-            _logger.info('Seguimiento de ventas: Sofía armó la lista del envío masivo %s (%s clientes).', lote.id,
+            _logger.info('Seguimiento: Sofía armó la lista del envío masivo %s (%s clientes).', lote.id,
                          len(lote.linea_ids))
         self._za_avisar_las_listas(lotes)
 
@@ -53,4 +53,4 @@ class SofiaLote(models.AbstractModel):
             except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:
                 raise
             except Exception:   # noqa: BLE001 — el aviso es un extra
-                _logger.warning('Seguimiento de ventas: no se pudo avisar de la lista %s.', lote.id, exc_info=True)
+                _logger.warning('Seguimiento: no se pudo avisar de la lista %s.', lote.id, exc_info=True)

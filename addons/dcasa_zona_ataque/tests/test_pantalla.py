@@ -171,7 +171,7 @@ class TestLaGuiaYLosArchivos(ZaCase):
         guia = json.loads(leer('dcasa_guia/data/guia.json'))
         tarea = next(t for t in guia['tareas'] if t['id'] == 'zona-ataque')
         self.assertEqual(self.env.ref(tarea['destino']['menu']), self.env.ref('dcasa_zona_ataque.menu_za'))
-        for frase in ('Programar', 'Tomar', 'Devolver al asistente', 'Descartar', 'botón rojo', 'celular',
+        for frase in ('Programar', 'Tomar', 'Devolver al asistente', 'Descartar', 'Pausar', 'Ajustes', 'celular',
                       'Cerrar venta', 'Nuevo cliente', 'Sugerir', 'Ráfaga', 'Lote de hoy', 'Resultados', 'Caja'):
             self.assertIn(frase, tarea['logras'] + tarea['nota'], frase)
         self.assertLessEqual(len(tarea['titulo']), 90)
@@ -265,7 +265,9 @@ class TestLaGuiaYLosArchivos(ZaCase):
             bloque = re.search(r'export const ' + constante + r' = \[(.*?)\n\];', formato, re.S).group(1)
             return re.findall(r'clave: "([a-z_]+)"', bloque)
 
-        self.assertEqual(sorted(claves('FILTROS')), sorted(R.FILTROS_DE_LA_COLA), 'los filtros de la pantalla')
+        # «todos» no es un botón en la pantalla: sin filtros ya se ven todos (como en Conversaciones, 2026-12-19).
+        self.assertEqual(sorted(claves('FILTROS')), sorted(set(R.FILTROS_DE_LA_COLA) - {'todos'}),
+                         'los filtros de la pantalla')
         self.assertEqual(claves('MOTIVOS_DE_DESCARTE'), [clave for clave, _nombre in R.MOTIVOS_DE_PERDIDA],
                          'los motivos para descartar, en el mismo orden')
         for filtro in claves('FILTROS'):   # cada filtro existe de verdad en el servidor

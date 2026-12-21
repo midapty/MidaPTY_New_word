@@ -64,8 +64,9 @@
                     <p class="text-muted">
                         El chofer no es usuario de Odoo: entra a <b>/choferes</b> con este celular y un PIN. Toca «Dar un PIN
                         nuevo» y díctaselo: al entrar elige el suyo. Solo ve los pedidos disponibles (zona y qué lleva, sin
-                        dinero) y, cuando toma uno, la dirección y el teléfono de ESE pedido; nunca facturas, chats, ventas
-                        ni su saldo. Si lo suspendes, su sesión se corta al instante.
+                        dinero) y, cuando toma uno, la dirección y el teléfono de ESE pedido; nunca facturas, chats ni ventas.
+                        En «Mi cuenta» ve solo lo suyo: lo que generó, lo que se le debe y el efectivo que cobró. Si lo
+                        suspendes, su sesión se corta al instante.
                     </p>
                 </sheet>
                 <chatter/>

@@ -3,6 +3,44 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Contabilidad de choferes: «Mi cuenta», entregados aparte y día de pago (2026-12-21; NO desplegado)
+
+Auditoría (Claude Doc «Auditoría: contabilidad de choferes (Mida)»): el sistema ya separa el envío de la venta con la
+cuenta de «envíos por pagar», pero en Mida esa cuenta está VACÍA (el envío hoy infla las ventas) y no hay chofer de
+siempre ni diario: lo escoge la contadora en Envíos › Ajustes de envíos por pagar. Mida aún no tiene choferes de alta.
+Decisiones del dueño: el chofer SÍ ve su cuenta; una línea de envío por pedido; pago semanal para todos. Hecho en la
+misma rama: `/choferes/mi-cuenta`, `/choferes/entregados` (por semana, de 10 en 10) y «Día de pago de los choferes»
+(aviso en la campana a Gerencia y Caja). Ver docs/CHOFERES.md. Falta: que Gerencia escoja el día y la contadora la cuenta.
+
+## Al día con la tienda de referencia (2026-12-21, rama `claude/project-thread-kr8wbh`; NO desplegado)
+
+Se trajeron las entregas #175 a #180 de la tienda de referencia (de `d991108c` a `2416e5be`), adaptadas a Mida:
+
+- **Seguimiento de ventas:** pantalla nueva sin encabezado ni botón rojo (pausar va en Ajustes), filtros segmentados
+  que abren en «Míos», ficha del cliente en panel, etiqueta de venta (11 etiquetas, también en Conversaciones), enlace de
+  pago, envío o retiro obligatorio antes de mandar el comprobante, casos fuera de la cola, cuentas de una persona.
+- **Envíos:** «Listo en bodega», escalera del envío en la venta, Gerencia mueve tarjetas del tablero, vista partida de
+  «Entregas pendientes». La sucursal de transporte usa el método `dcasa_transporte` de Mida y el nombre de la empresa del
+  ajuste del sitio (nada fijo). El gancho `_pedido_liberado_por_pago` y la exclusión de `dcasa_transportista_id` se
+  conservan.
+- **Tienda y cuentas:** compra web sin cuenta (lo escrito va a un contacto «Compra web sin cuenta» dentro de la ficha),
+  entrar con Google con menos pasos.
+- **No se trajo:** el modo oscuro gris (Mida sigue con su noche azul marino y dorado) ni las capturas y bitácoras de la
+  tienda de referencia. Nombres, teléfonos, RUC y correos ajenos cambiados; el escáner queda en cero.
+- **Falta:** CI, prueba y el «sí» del dueño para producción.
+
+## En producción el 2026-12-19 (PR #7, `a2700facaa67`)
+
+- Squash `5913b58` en `main`; imagen `sha256:ba0575ea9ad65623018de68bc9bc7a751260426306c85bcc8475afe9760d6098`
+  (CI 50539975436 a staging, Desplegar 50553524682 a producción, Juan 50555519280). Salud: `version a2700facaa67`,
+  `base_al_dia: true`, `humo: ok`.
+- Qué entró: al día con la referencia (lo apartado no se vende, comprar como invitado, Seguimiento de ventas con sus
+  mejoras y la regla de comisiones), menú del panel en acordeón sin «Ver más», auditoría de nombres, cotización con todo
+  arriba y productos abajo, «Descartar» de un clic, «Existencias por variante» primero, kits fijos (`dcasa.crear.kit`,
+  combo de Odoo con una opción por unidad; precio de Gerencia; nace sin publicar).
+- Falta: rediseño de la web (la red de la sesión no abre el sitio), Servientrega (cuenta y claves; API en
+  servientregaapi.com), Juan sin `JUAN_URL`/`JUAN_WORKER_TOKEN`, Meta, correo y pagos (lista completa en el documento
+  «Mida PTY: lista para salir a producción»).
 ## Rediseño de la vitrina (2026-12-19, rama `claude/project-thread-7t0brz`, módulo nuevo `dcasa_vitrina`)
 - Portada por categorías (hero azul marino con 4 fotos reales, burbujas de categorías, beneficios reales, Novedades y una
   sección por categoría), una sola tarjeta de producto, ficha de venta (puntos clave, descripción completa ordenada,

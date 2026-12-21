@@ -3,12 +3,11 @@
 * ``GET /choferes``: entrar con el celular y el PIN. ``POST /choferes/entrar``: lo comprueba (con el mismo texto y el
   mismo tiempo para «no existe», «PIN malo» y «cuenta bloqueada»: no es un buscador de quién es chofer). ``POST
   /choferes/salir``. ``GET|POST /choferes/pin``: elegir el PIN (obligatorio con uno temporal).
-* ``GET /choferes/entregas``: los pedidos disponibles (zona, km y qué lleva, sin dinero), los que lleva y lo que cerró
-  hace poco. ``GET /choferes/entrega/<código>``: un pedido (disponible: la vista previa con «Tomar»; tomado por él: la
-  dirección, el teléfono y las rutas, y los tres botones de «cómo salió»). ``POST …/tomar``, ``POST …/marcar`` y ``POST
-  …/dejar`` (devolverlo a «disponible», con un motivo corto). ``GET …/fachada``: la foto de la casa, solo de un
-  pedido que
-  él lleva.
+* ``GET /choferes/entregas``: los pedidos disponibles (zona, km y qué lleva, sin dinero) y los que lleva. ``GET
+  /choferes/entregados?pagina=N``: lo que ya cerró, por semana y de 10 en 10. ``GET /choferes/entrega/<código>``: un
+  pedido (disponible: la vista previa con «Tomar»; tomado por él: la dirección, el teléfono y las rutas, y los tres
+  botones de «cómo salió»). ``POST …/tomar``, ``POST …/marcar`` y ``POST …/dejar`` (devolverlo a «disponible», con un
+  motivo corto). ``GET …/fachada``: la foto de la casa, solo de un pedido que él lleva.
 * **Viajes por lote**: ``POST /choferes/tomar-varios`` toma juntos los pedidos marcados (cada uno con su propio
 estado y su
   propio libro) y ``GET /choferes/ruta`` muestra lo que lleva en el orden sugerido de paradas (``motor/ruta.py``),
@@ -29,7 +28,6 @@ de la entrega.
 import logging
 import secrets
 import threading
-from datetime import timedelta
 
 from odoo import fields, http
 from odoo.addons.dcasa_base.negocio import nombre_del_negocio
@@ -54,7 +52,6 @@ ESPERA_S = 60
 MAX_CUERPO = 4096                                         # un formulario sin foto
 MAX_CUERPO_FOTO = casa.MAX_FOTO_BYTES + 256 * 1024      # la foto más lo demás del formulario
 MAX_DISPONIBLES = 100
-MAX_CERRADAS = 20
 REFRESCO_S = 60                                           # la lista se pide sola cada minuto
 _FOTOS_A_LA_VEZ = threading.BoundedSemaphore(2)
 NO_COINCIDEN = ('Ese celular y ese PIN no coinciden. Después de varios intentos fallidos hay que esperar un rato para '
@@ -268,16 +265,43 @@ class MisEntregas(http.Controller):
                              key=lambda e: e._clave_de_orden(orden))
         mias = sorted(Entrega.search([('chofer_id', '=', chofer.id), ('estado', '=', 'tomada')], order='id'),
                       key=lambda e: e._clave_de_orden(orden))
-        desde = fields.Datetime.now() - timedelta(days=reglas.DIAS_HISTORIAL)
-        cerradas = Entrega.search([('chofer_id', '=', chofer.id), ('estado', 'in', reglas.CERRADOS_POR_EL_CHOFER),
-                                   ('cerrada_el', '>=', desde)], order='cerrada_el desc, id desc', limit=MAX_CERRADAS)
+        # Lo que ya cerró NO va aquí (pedido del dueño, 2026-12-21: «que no ensucie»): va en «Mis entregados».
         return _pagina('dcasa_choferes.chofer_lista', {
             'chofer': chofer,
             'disponibles': [e._vista_disponible() for e in disponibles if e.chofer_id != chofer],
             'mias': [e._vista_tomada() for e in mias],
-            'cerradas': [e._vista_historial() for e in cerradas],
             'cupo': self._cupo(len(mias)),
         }, refrescar=True)
+
+    @http.route(RAIZ + '/entregados', type='http', auth='public', methods=['GET'])
+    def entregados(self, pagina='1', **_parametros):
+        """«Mis entregados»: lo que cerró (entregado, no estuvo, se devolvió o ya no hacía falta), lo más nuevo
+        primero, agrupado por semana y de ``POR_PAGINA_ENTREGADOS`` en ``POR_PAGINA_ENTREGADOS`` (sin lista
+        infinita). Sin dirección ni teléfono: solo el número del viaje, la zona y cómo salió."""
+        chofer, salida = self._con_sesion()
+        if salida:
+            return salida
+        if _limite():
+            return _tope(chofer)
+        pagina = reglas.pagina_valida(pagina)
+        por_pagina = reglas.POR_PAGINA_ENTREGADOS
+        Entrega = request.env['dcasa.chofer.entrega'].sudo()
+        cerradas = Entrega.search([('chofer_id', '=', chofer.id), ('estado', 'in', reglas.CERRADOS_POR_EL_CHOFER)],
+                                  order='cerrada_el desc, id desc', offset=(pagina - 1) * por_pagina,
+                                  limit=por_pagina + 1)
+        filas = []
+        for entrega in cerradas[:por_pagina]:
+            fila = entrega._vista_historial()
+            cuando = entrega.cerrada_el or entrega.write_date
+            fila['dia'] = fields.Datetime.context_timestamp(Entrega, cuando).date()
+            filas.append(fila)
+        return _pagina('dcasa_choferes.chofer_entregados', {
+            'chofer': chofer,
+            'semanas': reglas.agrupar_por_semana(filas),
+            'pagina': pagina,
+            'anterior': pagina - 1 if pagina > 1 else 0,
+            'siguiente': pagina + 1 if len(cerradas) > por_pagina else 0,
+        })
 
     def _cupo(self, lleva):
         """Lo que se le dice al chofer del tope de pedidos a la vez: ``tope`` (0 = sin tope), cuántos lleva y si ya
@@ -405,6 +429,27 @@ class MisEntregas(http.Controller):
             return self._pedido_con_error(entrega, chofer, error.args[0], resultado='dejar', nota=motivo)
         _aviso('Listo: dejaste el pedido. Ya lo puede tomar otro chofer y tú dejas de ver su dirección.', 'ok')
         return _a(RAIZ + '/entregas')
+
+    @http.route(RAIZ + '/entrega/<string:codigo>/en-camino', type='http', auth='public', methods=['POST'],
+                max_content_length=MAX_CUERPO)
+    def en_camino(self, codigo, **_parametros):
+        """«Ya voy en camino»: el chofer sale con el pedido (sigue siendo suyo; el cliente y la tienda ven «En
+        camino»)."""
+        chofer, salida = self._con_sesion()
+        if salida:
+            return salida
+        if _limite():
+            return _tope(chofer)
+        entrega = self._pedido(codigo, chofer, mio=True)
+        if not entrega:
+            return _no_hay(chofer)
+        try:
+            entrega._salir(chofer)
+        except EntregaNoDisponible as error:
+            _aviso(error.args[0], 'error')
+            return _a(RAIZ + '/entregas')
+        _aviso('Listo: la tienda y el cliente ven que vas en camino. ¡Buen viaje!', 'ok')
+        return _a(RAIZ + '/entrega/' + entrega.codigo)
 
     @http.route(RAIZ + '/entrega/<string:codigo>/marcar', type='http', auth='public', methods=['POST'],
                 max_content_length=MAX_CUERPO_FOTO)

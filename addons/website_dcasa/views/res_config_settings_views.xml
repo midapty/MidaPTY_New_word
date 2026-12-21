@@ -28,7 +28,7 @@
                     <field name="dcasa_contra_entrega_dias"/>
                 </setting>
                 <setting id="dcasa_invitado_con_dato_registrado" string="Clientes que ya conocemos, sin cuenta"
-                         help="Quien compra sin cuenta y escribe un celular, correo o RUC que ya tenemos (por ejemplo, porque escribió por WhatsApp). Con «Sí» sigue comprando: la compra va a una ficha aparte y el pedido lleva una nota para unirlas en Socios › Posibles duplicados. No se le enseña nada de la ficha que ya existía.">
+                         help="Quien compra sin cuenta y escribe un celular, correo o RUC que ya tenemos (por ejemplo, porque escribió por WhatsApp). Con «Sí» sigue comprando: lo que escribe queda en un contacto «Compra web sin cuenta» dentro de esa ficha y el pedido lleva una nota. No se le enseña nada de la ficha ni se cambia.">
                     <field name="dcasa_invitado_con_dato_registrado"/>
                 </setting>
                 <setting id="dcasa_web_sin_pago" string="Compras web sin pago"

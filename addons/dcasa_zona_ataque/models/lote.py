@@ -48,6 +48,8 @@ TEXTOS_DE = [('plantilla', 'Plantilla de respaldo'), ('ia', 'Escrito por IA'), (
 # encender solo poniendo este parámetro del sistema en «1» (Ajustes › Técnico › Parámetros del sistema).
 PARAM_ENVIO_MASIVO = 'dcasa_zona_ataque.envio_masivo_encendido'
 MAX_LINEAS_POR_LOTE = 300
+# Ya no es un tope (2026-12-21): el envío masivo mira TODOS los casos nuevos sin escribir (filtrados en la base), no los
+# 3,000 más nuevos. Pasado este número solo queda un aviso en el log.
 MAX_CASOS_A_MIRAR = 3000
 CASOS_POR_TANDA_DE_REVISION = 50
 
@@ -106,7 +108,10 @@ class ZaLote(models.Model):
         ahora = fields.Datetime.now()
         hoy = self._hoy()
         abiertos = Caso.search([('abierto', '=', True), ('etapa', '=', 'nuevo'), ('contactado_en', '=', False),
-                                ('espera_persona', '=', False)], limit=MAX_CASOS_A_MIRAR)
+                                ('espera_persona', '=', False)])
+        if len(abiertos) > MAX_CASOS_A_MIRAR:
+            _logger.warning('Seguimiento de ventas: el envío masivo mira %s casos (más de %s): se está poniendo lento.',
+                            len(abiertos), MAX_CASOS_A_MIRAR)
         ocupados = set(Linea.search([
             ('caso_id', 'in', abiertos.ids), '|', ('estado', 'in', ESTADOS_QUE_OCUPAN),
             '&', ('estado', 'in', ('quitada', 'saltada')), ('lote_id.fecha', '=', hoy)]).caso_id.ids)
@@ -168,7 +173,7 @@ class ZaLote(models.Model):
             valores = self._valores_de(caso, orden, apartado)
             texto = Plantilla._armar(clave, valores, textos)
             if not texto:
-                _logger.warning('Seguimiento de ventas: no se pudo armar el mensaje del envío masivo del caso %s (%s).',
+                _logger.warning('Seguimiento: no se pudo armar el mensaje del envío masivo del caso %s (%s).',
                                 caso.id, clave)
                 continue
             referencia = apartado or orden
