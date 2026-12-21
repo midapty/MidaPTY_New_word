@@ -10,6 +10,10 @@ MINUTOS_SIN_COBRAR = 30
 HORAS_SIN_RENDIR = 24
 HORAS_ATRASADA = 6
 MAXIMO = 24 * 60 * 14
+# Decisión del dueño (2026-12-21): a todos los choferes se les paga cada semana. El día lo escoge Gerencia (vacío de
+# fábrica: no se inventa uno); ese día le llega a Caja el aviso con la lista de a quién se le paga y cuánto.
+DIAS_DE_PAGO = [('0', 'Lunes'), ('1', 'Martes'), ('2', 'Miércoles'), ('3', 'Jueves'), ('4', 'Viernes'), ('5', 'Sábado'),
+                ('6', 'Domingo')]
 
 
 class DcasaChoferAjustesAuto(models.Model):
@@ -49,6 +53,15 @@ class DcasaChoferAjustesAuto(models.Model):
         'solo si Caja prefiere registrar ese pago por su cuenta.',
     )
 
+    dia_pago = fields.Selection(
+        DIAS_DE_PAGO,
+        'Día de pago de los choferes',
+        tracking=True,
+        help='A los choferes se les paga una vez por semana. Ese día le llega a Caja y a Gerencia un aviso en la '
+        'campana con la lista de a quién se le paga y cuánto; el aviso se quita solo cuando ya no queda nada por '
+        'liquidar. Vacío: no hay aviso.',
+    )
+
     _sin_cobrar_valido = models.Constraint(
         f'CHECK(minutos_sin_cobrar >= 0 AND minutos_sin_cobrar <= {MAXIMO})',
         'Los minutos van de 0 (apagado) a 14 días.',
@@ -70,4 +83,5 @@ class DcasaChoferAjustesAuto(models.Model):
             'horas_sin_rendir': ficha.horas_sin_rendir if ficha else HORAS_SIN_RENDIR,
             'horas_atrasada': ficha.horas_atrasada if ficha else HORAS_ATRASADA,
             'cobrar_factura_al_liquidar': ficha.cobrar_factura_al_liquidar if ficha else True,
+            'dia_pago': ficha.dia_pago if ficha else False,
         }

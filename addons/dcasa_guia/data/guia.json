@@ -6349,6 +6349,33 @@
    ]
   },
   {
+   "id": "choferes-dia-de-pago",
+   "categoria": "vender",
+   "tambien": [
+    "facturar"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Escoger el día de la semana en que se les paga a los choferes",
+   "logras": "En Envíos › Ajustes de los choferes, en «Día de pago de los choferes», escoges el día. Ese día, a Gerencia y a Caja les llega un aviso en la campana con la lista de cada chofer: lo que se le debe por sus envíos, el efectivo que tiene que entregar y el saldo. Luego lo liquidas en Envíos › Liquidar choferes.",
+   "nota": "Vacío, no llega ningún aviso. El aviso se va poniendo al día y se quita solo cuando ya no queda nada por liquidar. El chofer ve lo suyo en «Mi cuenta», en su celular: lo que se le debe, el efectivo que tiene que entregar y los pagos que ya recibió.",
+   "destino": {
+    "menu": "dcasa_choferes.menu_envios_choferes_ajustes"
+   },
+   "palabras": [
+    "dia de pago",
+    "pago semanal de choferes",
+    "cuando se le paga al chofer",
+    "pagar choferes cada semana",
+    "mi cuenta del chofer",
+    "saldo del chofer en su celular",
+    "choferes"
+   ],
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ]
+  },
+  {
    "id": "choferes-aviso-sin-tomar",
    "categoria": "vender",
    "grupo": "Envíos",

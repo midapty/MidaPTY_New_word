@@ -43,6 +43,7 @@ El envío NO es venta: este módulo no escribe ni ingresos ni gastos; solo usa l
         'views/resumen_views.xml',
         'views/ajustes_views.xml',
         'views/repartidor_templates.xml',
+        'views/mi_cuenta_templates.xml',
         'views/menus.xml',
     ],
     'assets': {

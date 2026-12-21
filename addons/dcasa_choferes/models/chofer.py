@@ -1,8 +1,9 @@
 """La ficha del chofer: quién es y con qué entra a ``/choferes`` (su celular y un PIN). NO es un usuario de Odoo.
 
 Un chofer no tiene correo, ni clave, ni permisos en el panel: solo esta ficha y una sesión de ``/choferes``. Eso deja
-fuera, por construcción, todo lo que el panel enseña (facturas, chats, ventas, el saldo de nadie): el chofer solo
-llega a las rutas de ``controllers/main.py``, que solo devuelven lo de ``motor/reglas.py``.
+fuera, por construcción, todo lo que el panel enseña (facturas, chats, ventas, el saldo de otros): el chofer solo
+llega a las rutas de ``controllers/main.py`` (y a «Mi cuenta», de ``dcasa_choferes_auto``, con SU cuenta), que solo
+devuelven lo de ``motor/reglas.py``.
 
 El PIN sigue el patrón de ``/socios`` (``dcasa_socios``): seis números, derivados con PBKDF2-SHA256 y una sal por
 ficha, a los que antes se les antepone la pimienta ``DCASA_PIN_PEPPER`` (una variable de entorno que vive fuera de la

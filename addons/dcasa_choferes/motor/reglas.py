@@ -7,7 +7,12 @@
   fallido caso por caso y Bodega corrige a mano lo devuelto: necesitan saber por qué).
 * **Lo que ve un chofer** (``CLAVES_DISPONIBLE``, ``CLAVES_TOMADA``, ``CLAVES_HISTORIAL``): una lista blanca de claves.
   Lo que no está aquí nunca sale hacia el chofer: ni precios, ni facturas, ni el número de la venta, ni la vendedora, ni
-  chats, ni su saldo. :func:`recortar` la aplica de última, aunque quien armó el dato se haya pasado.
+  chats. :func:`recortar` la aplica de última, aunque quien armó el dato se haya pasado.
+* **Su cuenta** (decisión del dueño, 2026-12-21: «el chofer debería ver su saldo, lo que ha generado y lo que se le
+  debe»): solo en «Mi cuenta» (``dcasa_choferes_auto``), con la lista blanca ``CLAVES_CUENTA``: el número de SU viaje,
+  la fecha y el monto de SU envío o del efectivo que cobró. Nunca el precio de lo que lleva ni la factura del cliente.
+* **Sus entregados** van aparte de lo pendiente, de ``POR_PAGINA_ENTREGADOS`` en ``POR_PAGINA_ENTREGADOS`` y por
+  semana (:func:`semana_de`): la pantalla principal solo trae lo que lleva y lo disponible.
 """
 import math
 import re
@@ -148,6 +153,47 @@ CLAVES_TOMADA = CLAVES_DISPONIBLE + (
     'respaldo', 'respaldo_tel', 'respaldo_whatsapp', 'waze', 'google', 'tiene_punto', 'confiable', 'origen_punto',
     'foto_casa', 'sin_punto', 'tomada_el', 'direccion_mapa', 'en_camino')
 CLAVES_HISTORIAL = ('codigo', 'numero', 'zona', 'estado', 'estado_texto', 'cuando')
+
+
+# Una fila de «Mi cuenta»: el número del viaje (el suyo, no el de la venta), cuándo y cuánto.
+CLAVES_CUENTA = ('numero', 'fecha', 'monto')
+POR_PAGINA_ENTREGADOS = 10
+MAX_PAGINAS_ENTREGADOS = 500
+MESES = ('enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre',
+         'noviembre', 'diciembre')
+
+
+def semana_de(dia):
+    """El lunes y el domingo de la semana de ``dia`` (una fecha)."""
+    lunes = dia - timedelta(days=dia.weekday())
+    return lunes, lunes + timedelta(days=6)
+
+
+def texto_semana(lunes, domingo):
+    """«Semana del 15 al 21 de diciembre»; si cruza de mes, «Semana del 29 de diciembre al 4 de enero»."""
+    if lunes.month == domingo.month:
+        return f'Semana del {lunes.day} al {domingo.day} de {MESES[domingo.month - 1]}'
+    return f'Semana del {lunes.day} de {MESES[lunes.month - 1]} al {domingo.day} de {MESES[domingo.month - 1]}'
+
+
+def pagina_valida(texto):
+    """La página que pidió el chofer (``?pagina=``): un entero de 1 a ``MAX_PAGINAS_ENTREGADOS``; lo demás es 1."""
+    try:
+        pagina = int(str(texto or '1').strip())
+    except ValueError:
+        return 1
+    return pagina if 1 <= pagina <= MAX_PAGINAS_ENTREGADOS else 1
+
+
+def agrupar_por_semana(filas):
+    """``[(texto_semana, [fila, ...]), ...]`` en el orden en que llegan; cada fila trae ``dia`` (una fecha)."""
+    grupos = []
+    for fila in filas:
+        texto = texto_semana(*semana_de(fila['dia']))
+        if not grupos or grupos[-1][0] != texto:
+            grupos.append((texto, []))
+        grupos[-1][1].append(fila)
+    return grupos
 
 
 def recortar(datos, claves):

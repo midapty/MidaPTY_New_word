@@ -615,8 +615,9 @@ foto del chofer, ni las notas del libro, ni el número o el código de la entreg
 
 ## Lo que el chofer nunca ve
 
-Precios, totales, facturas, pagos, **el número de la venta**, la vendedora, conversaciones, correo, cédula, otras direcciones
-y su propio **saldo**; tampoco los pedidos de otro chofer. Se garantiza en capas:
+Precios, totales, facturas, **el número de la venta**, la vendedora, conversaciones, correo, cédula y otras direcciones;
+tampoco los pedidos ni la cuenta de otro chofer. Su propia cuenta SÍ la ve, solo en «Mi cuenta» (ver abajo). Se garantiza en
+capas:
 
 1. **No es usuario de Odoo**: su sesión (`dcasa_chofer`: la ficha y la «huella» de su PIN) no abre el panel, ni `/my`, ni
    `call_kw` (probado: sigue siendo el usuario público).
@@ -626,6 +627,25 @@ y su propio **saldo**; tampoco los pedidos de otro chofer. Se garantiza en capas
 3. **Un pedido ajeno y uno inventado dan la misma respuesta** (404 con la misma página). El código del pedido es al azar
    (`token_urlsafe`), no el número de la venta.
 4. «Avisar que llegué» sale **sin el número de la venta** en el mensaje.
+
+## «Mi cuenta», «Mis entregados» y el día de pago (decisiones del dueño, 2026-12-21)
+
+El dueño cambió la regla vieja «el chofer nunca ve su saldo»: *«el chofer debería ver su saldo, lo que ha generado y lo
+que se le debe; cuando Caja valida los pagos, ya no lo debería ver como por cobrar… el historial no debe ensuciar el
+dashboard»*. Y escogió: una línea de envío por pedido en la factura (como ya estaba) y **pago semanal para todos**.
+
+- **«Mi cuenta»** (`GET /choferes/mi-cuenta`, `dcasa_choferes_auto`): su saldo en palabras desde su lado («La tienda te
+  debe…», «Tienes que entregar… a la tienda», «Estás al día»), lo que se le debe por cada envío entregado y no pagado, el
+  efectivo que tiene que entregar, lo que generó este mes y sus últimos 10 pagos. Sale de `_cuenta_pendiente` (la misma
+  fuente de «Liquidar») y de la vista `dcasa.chofer.cuenta`: al liquidarlo, lo pagado sale de «se te debe» y pasa a
+  «Pagos recibidos». Cada fila trae solo `reglas.CLAVES_CUENTA` (número de SU viaje, fecha y monto). Lo que está en
+  revisión (la factura cambió, o Bodega no ha validado la salida) se cuenta sin monto.
+- **«Mis entregados»** (`GET /choferes/entregados?pagina=N`, `dcasa_choferes`): lo que ya cerró, lo más nuevo primero,
+  agrupado por semana y de 10 en 10. La pantalla principal ya no trae «Lo que cerraste hace poco»: solo lo que lleva y
+  lo disponible, con dos accesos abajo («Mis entregados» y «Mi cuenta»).
+- **Día de pago** (Envíos › Ajustes de los choferes › «Día de pago de los choferes», vacío de fábrica): ese día, a
+  Gerencia y a Caja (quien puede liquidar) les llega en la campana la lista de cada chofer con algo por liquidar. Se pone
+  al día en cada pasada del cron de alertas y se quita sola cuando ya no queda nada por liquidar.
 
 ## Seguridad de la entrada
 

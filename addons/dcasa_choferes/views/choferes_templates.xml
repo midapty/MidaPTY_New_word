@@ -123,6 +123,10 @@
         .historial li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0;
                         border-top: 1px solid var(--borde); }
         .historial .res { color: var(--navy); font-weight: 600; text-align: right; }
+        .subtitulo { margin: 18px 0 4px; font-family: Poppins, Arial, sans-serif; font-weight: 600; font-size: 1rem;
+                     color: var(--navy); }
+        .accesos, .paginas { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 8px; }
+        .accesos .boton, .paginas .boton { flex: 1 1 12rem; margin: 0; }
         .pie { padding-top: 16px; padding-bottom: 24px; color: var(--gris); font-size: .8rem; }
         @media (min-width: 720px) { h1 { font-size: 2.4rem; } }
     ]]></style>
@@ -249,17 +253,34 @@
                     <button class="boton" type="submit">Tomar los marcados</button>
                 </div>
             </form>
-            <t t-if="cerradas">
-                <h2 class="seccion">Lo que cerraste hace poco</h2>
+            <nav class="accesos" aria-label="Más">
+                <a class="boton contorno" href="/choferes/entregados">Mis entregados</a>
+            </nav>
+            <form method="get" action="/choferes/entregas"><button class="boton contorno" type="submit">Actualizar ahora</button></form>
+            <a class="atras" href="/choferes/pin">Cambiar mi PIN</a>
+        </t>
+    </template>
+
+    <!-- «Mis entregados»: lo que ya cerró, por semana y de 10 en 10 (sin dirección ni teléfono). -->
+    <template id="chofer_entregados" name="Mis entregas: mis entregados">
+        <t t-call="dcasa_choferes.chofer_base">
+            <t t-set="titulo">Mis entregados</t>
+            <a class="atras" href="/choferes/entregas">← Mis entregas</a>
+            <h2 class="seccion">Mis entregados</h2>
+            <p class="vacio" t-if="not semanas">Todavía no has cerrado ningún pedido.</p>
+            <section t-foreach="semanas" t-as="semana" class="semana">
+                <h3 class="subtitulo" t-out="semana[0]"/>
                 <ul class="historial">
-                    <li t-foreach="cerradas" t-as="p">
+                    <li t-foreach="semana[1]" t-as="p">
                         <span><b t-out="p['numero']"/><br/><t t-out="p['zona'] or 'Zona por confirmar'"/></span>
                         <span class="res"><t t-out="p['estado_texto']"/></span>
                     </li>
                 </ul>
-            </t>
-            <form method="get" action="/choferes/entregas"><button class="boton contorno" type="submit">Actualizar ahora</button></form>
-            <a class="atras" href="/choferes/pin">Cambiar mi PIN</a>
+            </section>
+            <nav class="paginas" t-if="anterior or siguiente" aria-label="Páginas">
+                <a t-if="anterior" class="boton contorno" t-att-href="'/choferes/entregados?pagina=%s' % anterior">← Más nuevos</a>
+                <a t-if="siguiente" class="boton contorno" t-att-href="'/choferes/entregados?pagina=%s' % siguiente">Más antiguos →</a>
+            </nav>
         </t>
     </template>
 

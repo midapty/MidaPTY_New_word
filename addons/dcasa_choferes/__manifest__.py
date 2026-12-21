@@ -17,7 +17,9 @@ Plataforma de choferes, fase 1 (pedido de la dueña, 2026-12-10). Ver docs/CHOFE
   inventario ni dinero.
 * **Gerencia y la persona del Seguimiento de ventas** asignan, sueltan o vuelven a ofrecer un pedido (Envíos › Entregas
   de los choferes); Gerencia da de alta a los choferes y les reinicia el PIN (Envíos › Choferes).
-* Lo que el chofer NUNCA ve: facturas, precios, chats, ventas, clientes que no sean de sus entregas tomadas, su saldo.
+* Lo que el chofer NUNCA ve: facturas, precios, chats, ventas, clientes que no sean de sus entregas tomadas. Su
+  cuenta (lo que generó, lo que se le debe y el efectivo que cobró) la ve solo en «Mi cuenta» (dcasa_choferes_auto).
+* Lo que ya cerró va aparte, en «Mis entregados» (por semana, de 10 en 10): la pantalla principal es solo lo pendiente.
 * Fuera de esta fase (anotado en docs/CHOFERES.md): avisos push con app instalable y viajes por lote.
 """,
     # 19.0.1.1.0 (2026-12-12): el orden de la lista del chofer de fábrica pasa a «por zona, el más antiguo primero»
