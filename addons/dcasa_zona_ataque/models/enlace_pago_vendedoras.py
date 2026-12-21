@@ -1,7 +1,7 @@
 """«🔗 Enlace de pago» para las vendedoras de tienda en «Conversaciones» (decisión de la dueña, 2026-12-21).
 
-Hasta hoy el enlace de pago era solo de la Zona de Ataque (``enlace_pago.py``). La dueña lo abre también a las
-vendedoras, en su panel de siempre, detrás de un interruptor **apagado de fábrica**: Ajustes de la Zona de Ataque ›
+Hasta hoy el enlace de pago era solo del Seguimiento de ventas (``enlace_pago.py``). La dueña lo abre también a las
+vendedoras, en su panel de siempre, detrás de un interruptor **apagado de fábrica**: Ajustes del Seguimiento ›
 «Enlace de pago para las vendedoras» (``dcasa.za.ajustes.enlace_pago_vendedoras``). Lo cambian solo Gerencia y los
 administradores (los permisos del modelo de ajustes); la persona y el agente de la Zona solo lo leen.
 
