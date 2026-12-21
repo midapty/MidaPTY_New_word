@@ -140,7 +140,9 @@ class TestMenusYGuiaDeLaCuenta(CuentasComun):
 
 @tagged('post_install', '-at_install')
 class TestElChoferNoVeSuSaldo(CuentasComun, HttpCase):
-    """Desde su teléfono: con una deuda por pagar y su contacto ligado, el chofer no ve ni un monto ni la deuda."""
+    """Desde su teléfono: con una deuda por pagar y su contacto ligado, sus pantallas de trabajo (la lista, el viaje, el
+    PIN y «Mis entregados») no traen ni un monto ni la deuda. Su cuenta la ve SOLO en «Mi cuenta» (decisión del dueño,
+    2026-12-21; ``dcasa_choferes_auto``), que se prueba allá."""
 
     def setUp(self):
         super().setUp()
@@ -154,13 +156,14 @@ class TestElChoferNoVeSuSaldo(CuentasComun, HttpCase):
         self.assertEqual((respuesta.status_code, respuesta.headers['Location']), (303, LISTA))
 
     def paginas_del_chofer(self, deuda, entrega):
-        """Todo lo que el chofer puede abrir: su lista, el viaje, la foto y lo que cerró."""
+        """Sus pantallas de trabajo: su lista, el viaje, el PIN y lo que cerró («Mis entregados»)."""
         paginas = [self.url_open(LISTA, allow_redirects=False),
                    self.url_open(f'/choferes/entrega/{entrega.codigo}', allow_redirects=False),
-                   self.url_open('/choferes/pin', allow_redirects=False)]
+                   self.url_open('/choferes/pin', allow_redirects=False),
+                   self.url_open('/choferes/entregados', allow_redirects=False)]
         for pagina in paginas:
             self.assertEqual(pagina.status_code, 200, 'las pantallas del chofer sí abren: la prueba mira algo real')
-        self.assertIn(entrega.name, paginas[0].text)
+        self.assertIn(entrega.name, paginas[0].text + paginas[3].text)
         return [pagina.text for pagina in paginas]
 
     def test_sus_pantallas_no_traen_dinero_ni_deuda_ni_su_contacto(self):
