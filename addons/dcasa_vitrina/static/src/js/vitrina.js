@@ -17,7 +17,7 @@ export class VitrinaUnSoloBoton extends Interaction {
         }
         const observador = new IntersectionObserver(([entrada]) => {
             this.el.classList.toggle("o_vitrina_barra_oculta", entrada.isIntersecting);
-        });
+        }, { rootMargin: "-110px 0px 0px 0px" }); // el botón tapado por el menú fijo de arriba no cuenta como visible
         observador.observe(boton);
         this.registerCleanup(() => observador.disconnect());
     }
