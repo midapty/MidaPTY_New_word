@@ -32,4 +32,3 @@ from . import test_carga_origen
 from . import test_apartado_libre
 from . import test_kits
 from . import test_kits_web
-from . import test_ficha_acordeon

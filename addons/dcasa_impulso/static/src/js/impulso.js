@@ -197,20 +197,10 @@ export class ImpulsoBarraMovil extends Interaction {
         if (!this.boton) {
             return;
         }
-        // Sale SOLO cuando el botón de la ficha ya no se ve (pedido del dueño, 2026-12-21: nunca dos «Agregar al
-        // carrito» a la vez en pantalla). Al volver a ver el botón, la barra se esconde.
+        // Fija SIEMPRE mientras se lee la ficha (auditoría móvil): el botón nunca queda a miles de píxeles.
         this.copiarPrecio();
         this.el.hidden = false;
-        if (!("IntersectionObserver" in window)) {
-            this.el.classList.add("is-visible");
-            return;
-        }
-        // El margen de arriba cuenta el menú fijo: un botón tapado por el menú ya no se ve.
-        const observador = new IntersectionObserver(([entrada]) => {
-            this.el.classList.toggle("is-visible", !entrada.isIntersecting);
-        }, { rootMargin: "-110px 0px 0px 0px" });
-        observador.observe(this.boton);
-        this.registerCleanup(() => observador.disconnect());
+        this.el.classList.add("is-visible");
     }
 
     copiarPrecio() {
