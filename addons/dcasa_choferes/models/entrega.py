@@ -759,9 +759,10 @@ class DcasaChoferEntrega(models.Model):
             pedido = salida.sale_id
             # Una salida que Caja ya le asignó a un repartidor/transportista (contra entrega cobrado por él con
             # Yappy o tarjeta, dcasa_cobro_entrega) NO se ofrece a los choferes: la mercancía ya la lleva otra
-            # persona y se ofrecería dos veces. ``dcasa_transportista_id`` lo pone website_dcasa. Y el pago pasa por
-            # el gancho ``_pedido_liberado_por_pago`` (dcasa_abono_precio lo amplía).
-            if not pedido or salida.dcasa_transportista_id \
+            # persona y se ofrecería dos veces. ``dcasa_transportista_id`` lo pone website_dcasa. Lo que una persona
+            # mandó al chofer a propósito (``mandada_el``, p. ej. Gerencia al deshacer un «Entregado») sí cuenta. Y el
+            # pago pasa por el gancho ``_pedido_liberado_por_pago`` (dcasa_abono_precio lo amplía).
+            if not pedido or (salida.dcasa_transportista_id and salida.id not in mandadas) \
                     or not self._pedido_liberado_por_pago(pedido, pagos.get(pedido.id)):
                 return False
             if salida.state != 'done' and Bodega._estado(Bodega._movimientos(salida)) != 'lista':
