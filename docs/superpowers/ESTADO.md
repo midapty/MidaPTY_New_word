@@ -3,6 +3,15 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Contabilidad de choferes: «Mi cuenta», entregados aparte y día de pago (2026-12-21; NO desplegado)
+
+Auditoría (Claude Doc «Auditoría: contabilidad de choferes (Mida)»): el sistema ya separa el envío de la venta con la
+cuenta de «envíos por pagar», pero en Mida esa cuenta está VACÍA (el envío hoy infla las ventas) y no hay chofer de
+siempre ni diario: lo escoge la contadora en Envíos › Ajustes de envíos por pagar. Mida aún no tiene choferes de alta.
+Decisiones del dueño: el chofer SÍ ve su cuenta; una línea de envío por pedido; pago semanal para todos. Hecho en la
+misma rama: `/choferes/mi-cuenta`, `/choferes/entregados` (por semana, de 10 en 10) y «Día de pago de los choferes»
+(aviso en la campana a Gerencia y Caja). Ver docs/CHOFERES.md. Falta: que Gerencia escoja el día y la contadora la cuenta.
+
 ## Al día con la tienda de referencia (2026-12-21, rama `claude/project-thread-kr8wbh`; NO desplegado)
 
 Se trajeron las entregas #175 a #180 de la tienda de referencia (de `d991108c` a `2416e5be`), adaptadas a Mida:
