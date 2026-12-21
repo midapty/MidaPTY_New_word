@@ -16,12 +16,15 @@ dedican a CERRAR las ventas que se quedaron sin seguimiento. Este módulo es el 
 salida);
 * la API de servidor para la pantalla y las herramientas del MCP (``za_*``).
 """,
-    'version': '19.0.1.0.4',
+    'version': '19.0.1.0.7',
     'category': 'Sales/CRM',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
-    'depends': ['dcasa_base', 'dcasa_conversaciones', 'dcasa_sofia', 'dcasa_brian', 'dcasa_socios',
-                'dcasa_contactos', 'crm', 'sale_crm'],
+    # dcasa_ubicacion (2026-12-19): el punto exacto del cliente, su enlace del mapa y la sucursal de la empresa de
+    # transporte para el
+    # envío o retiro obligatorio y «🚚 Envío» con su ubicación.
+    'depends': ['dcasa_base', 'dcasa_invoice', 'dcasa_conversaciones', 'dcasa_sofia', 'dcasa_brian', 'dcasa_socios',
+                'dcasa_contactos', 'dcasa_ubicacion', 'crm', 'sale_crm'],
     'data': [
         'security/za_security.xml',
         'security/ir.model.access.csv',
@@ -53,6 +56,12 @@ salida);
         'data/ir_cron_entrega_atrasada.xml',
         # El bot de Telegram de la Zona: «Conectar el bot de la Zona» (Gerencia) y «Vincular Telegram de la Zona».
         'views/telegram_bot_zona_views.xml',
+        # Envío o retiro obligatorio (2026-12-19): sus interruptores en Ajustes de la Zona.
+        'views/ajustes_entrega_views.xml',
+        # La Zona le escribe a alguien fuera de la cola (2026-12-20): «Abrir el caso…», encendido de fábrica.
+        'views/ajustes_fuera_de_cola_views.xml',
+        # Varias cuentas, UNA persona (2026-12-20): «Cuentas de cada persona» y «Es una cuenta de…».
+        'views/ajustes_cuentas_views.xml',
     ],
     'assets': {
         'web.assets_backend': [
@@ -69,7 +78,7 @@ salida);
             'dcasa_zona_ataque/static/src/pantalla/js/*.js',
             'dcasa_zona_ataque/static/src/pantalla/xml/*.xml',
         ],
-        # La noche de la pantalla de resultados (azul medianoche suave): solo en el paquete oscuro y DESPUÉS de la hoja
+        # La noche de la pantalla de resultados (los grises de Odoo): solo en el paquete oscuro y DESPUÉS de la hoja
         # clara, para pisar sus variables. Va en su propia carpeta para que el comodín de la hoja clara no la alcance.
         'web.assets_web_dark': [
             # La noche de la marca (--za-*): también DESPUÉS de la clara; nombrada una por una porque vive en `comun/`.

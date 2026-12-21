@@ -11,7 +11,7 @@ from odoo.tests import tagged
 
 from .common import AHORA, ZaCase
 
-TEXTO = "Buenos días, soy Hillary de D'CASA. ¿Pudiste ver la cama?"
+TEXTO = "Buenos días, soy Hilda de D'CASA. ¿Pudiste ver la cama?"
 
 
 @tagged('post_install', '-at_install')
@@ -32,7 +32,8 @@ class TestLaCola(ZaCase):
                          ['Contesto Ahora', 'Cotizada Cara', 'Fria Sin Nada'])
         self.assertTrue(cola['casos'][0]['espera_respuesta'])
         self.assertGreater(cola['casos'][1]['puntuacion'], cola['casos'][2]['puntuacion'])
-        self.assertEqual(cola['filtro'], 'mios', 'la persona ve por omisión los suyos')
+        self.assertEqual((cola['filtro'], cola['filtros']), ('todos', []),
+                         'sin filtros se ven todos, también la persona (como Conversaciones, 2026-12-19)')
         self.assertEqual((cola['total'], cola['hay_mas']), (3, False))
 
     def test_los_filtros_y_sus_conteos(self):
@@ -54,7 +55,8 @@ class TestLaCola(ZaCase):
         self.assertEqual({x['id'] for x in za.za_cola('libres')['casos']}, {c.id})
         self.assertEqual({x['id'] for x in za.za_cola('esperan_persona')['casos']}, {c.id})
         self.assertEqual({x['id'] for x in self.Caso.with_user(self.persona).za_cola('mios')['casos']}, {a.id})
-        self.assertEqual(za.za_cola()['filtro'], 'todos', 'Gerencia abre en «Todos» (rediseño del 2026-12-14)')
+        self.assertEqual(za.za_cola()['filtro'], 'todos', 'sin filtros: todos')
+        self.assertEqual(len(self.Caso.with_user(self.persona).za_cola()['casos']), 3, 'la persona también ve a todos')
 
     def test_argumentos_invalidos_dan_errores_claros(self):
         za = self.Caso.with_user(self.persona)
@@ -100,7 +102,7 @@ class TestTarjetaYMensajes(ZaCase):
         orden = self.cotizacion(partner, lead)
         tarjeta = self.Caso.with_user(self.persona).za_tarjeta(caso.id)
         self.assertEqual((tarjeta['etapa'], tarjeta['motivo_ingreso'], tarjeta['firma'], tarjeta['vendedora_origen']),
-                         ('nuevo', 'caliente', 'Hillary', 'Hillary Gómez'))
+                         ('nuevo', 'caliente', 'Hilda', 'Hilda Gómez'))
         self.assertEqual(tarjeta['cotizacion']['numero'], orden.name)
         self.assertEqual(len(tarjeta['cotizacion']['lineas']), 1)
         self.assertTrue(tarjeta['contacto']['se_puede'])
@@ -119,7 +121,7 @@ class TestTarjetaYMensajes(ZaCase):
         res = self.Caso.with_user(self.persona).za_mensajes(caso.id)
         textos_qr = [m['texto'] for m in res['qr']['mensajes']]
         self.assertEqual(textos_qr[-1], 'Sí, dime')
-        self.assertTrue(any('soy Hillary' in t for t in textos_qr))
+        self.assertTrue(any('soy Hilda' in t for t in textos_qr))
         self.assertEqual(res['qr']['conversacion_id'], caso.conversacion_id.id)
         self.assertEqual([m['texto'] for m in res['oficial']['mensajes']], ['Me interesa la queen'],
                          'lo del oficial de los últimos 7 días, como contexto')
@@ -363,10 +365,10 @@ class TestDescartarYEsfuerzo(ZaCase):
         propuesta = self.propuestas(partner_id=partner.id, tipo='seguir_qr')
         self.assertEqual(propuesta.cola, 'ataque')
         texto = self.Sofia._texto(propuesta, self.persona)
-        self.assertIn(f"Soy Hillary de {self.env['dcasa.juan.ajustes'].obtener().nombre_publico}", texto)
+        self.assertIn(f"Soy Hilda de {self.env['dcasa.juan.ajustes'].obtener().nombre_publico}", texto)
         res = self.Sofia.with_user(self.persona).aplicar(propuesta.id, 'seguir_qr', texto=texto)
         self.assertIn('Enviado por el WhatsApp de seguimiento', res['resultado'])
         self.assertEqual((caso.etapa, caso.atiende), ('contactado', 'persona'))
         self.assertEqual(caso.conversacion_id.dcasa_za_caso_id, caso)
         self.assertEqual(self.envios()[-1]['id_externo'], '50761009405')
-        self.assertIn('Soy Hillary', self.envios()[-1]['texto'])
+        self.assertIn('Soy Hilda', self.envios()[-1]['texto'])

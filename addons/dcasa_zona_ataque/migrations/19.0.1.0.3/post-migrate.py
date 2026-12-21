@@ -22,9 +22,9 @@ def migrate(cr, version):
     try:
         with cr.savepoint():
             dejaron = env['dcasa.za.atribucion']._poner_al_dia_la_regla_del_mensaje()
-            _logger.info('Seguimiento de ventas: %s venta(s) atribuida(s) dejaron de contar (la Zona no les '
+            _logger.info('Seguimiento: %s venta(s) atribuida(s) dejaron de contar (la Zona no les '
                          'había escrito antes '
                          'del pago).', dejaron)
     except Exception:   # noqa: BLE001 — una actualización nunca se cae por esto: el cron lo reintenta
-        _logger.exception('Seguimiento de ventas: no se pudo revisar la regla del mensaje al actualizar; lo hará el '
+        _logger.exception('Seguimiento: no se pudo revisar la regla del mensaje al actualizar; lo hará el '
                           'cron.')

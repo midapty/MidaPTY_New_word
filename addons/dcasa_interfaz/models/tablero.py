@@ -60,6 +60,8 @@ MAXIMO_DIAS_DE_RANGO = 366
 PARAM_STOCK_BAJO = 'dcasa.stock_bajo_umbral'
 STOCK_BAJO_DEFECTO = 5
 FILAS_DE_LISTA = 5
+# Las cotizaciones en línea se escogen entre las más recientes (ver ``_lista_de_cotizaciones``).
+RECIENTES_A_ORDENAR = 30
 # Lo que se lee de cada entrega para su fila del panel «Entregas pendientes» (``_fila_de_entrega``).
 CAMPOS_DE_ENTREGA = ['name', 'partner_id', 'origin', 'scheduled_date', 'state']
 # La etiqueta de origen en las listas del Inicio (las de la tienda no llevan: son todas de una vendedora).
@@ -154,7 +156,7 @@ class DcasaTablero(models.AbstractModel):
         Facturación › Clientes › Facturas). Quien vende sin controlar (``permisos['completo']`` en falso) tiene solo
         Productos, Facturas, Conversaciones y Escáner (y Marketing si tiene ese rol, y el Seguimiento de ventas si es
         su persona); el Valor del inventario y el Resumen contable son de quien controla la tienda. Oportunidades
-        ya no tiene acceso en el Inicio (2026-12-18): lo reemplaza el Seguimiento de ventas.
+        ya no tiene acceso en el Inicio (2026-12-18): lo reemplazal Seguimiento de ventas.
         """
         atajos = []
         if permisos['catalogo'] and self.env.ref('sale.product_template_action', raise_if_not_found=False):
@@ -202,7 +204,8 @@ class DcasaTablero(models.AbstractModel):
                 'icono': 'fa-refresh', 'accion': 'dcasa_marketing.accion_rotacion', 'vista': None})
         # Seguimiento de ventas (dcasa_zona_ataque, pedido de la dueña del 2026-12-18:
         # «elimina el botón de oportunidades…
-        # y reemplázalo solamente para zona de ataque y administrativos»). Reemplaza a Oportunidades, que ya no sale
+        # y reemplázalo solamente para seguimiento de ventas y administrativos»). Reemplaza a Oportunidades, que ya no
+        # sale
         # para nadie (el menú del CRM sigue). Lo ven la persona de la Zona, Gerencia y los administradores, nunca un
         # agente de IA. Va antes del corte de quien no tiene el panel completo: la persona de la Zona lo ve igual. Sin
         # conteo: nada de calcular campos no guardados sobre todos los casos al abrir el Inicio.
@@ -493,7 +496,7 @@ class DcasaTablero(models.AbstractModel):
     # ------------------------------------------------------------------
 
     def _lista_de_cotizaciones(self, hoy, en_linea=False):
-        """Las cotizaciones abiertas, con las más antiguas primero para cerrarlas.
+        """Las cotizaciones abiertas: las de la tienda con las más antiguas primero; las en línea, las más recientes.
 
         * ``en_linea=False``: las de la tienda (las arma una vendedora).
         * ``en_linea=True``: las del chatbot (Juan), las de la página web y las que arma el agente del Seguimiento de
@@ -512,9 +515,25 @@ class DcasaTablero(models.AbstractModel):
             abiertas.append(('dcasa_origen', '=', 'vendedora'))
             titulo = self.env._('Cotizaciones abiertas')
         total = Order.search_read(abiertas, ['amount_untaxed', 'amount_total'])
-        filas = Order.search_read(abiertas, ['name', 'partner_id', 'amount_total', 'user_id', 'date_order',
-                                             'dcasa_origen'],
-                                  order='date_order asc, id asc', limit=FILAS_DE_LISTA)
+        campos = ['name', 'partner_id', 'amount_total', 'user_id', 'date_order', 'dcasa_origen']
+        if en_linea:
+            # Las del chatbot, la web y la Zona son cientos: arriba las MÁS RECIENTES y, entre ellas, las del cliente
+            # con más datos completos (las que se pueden cerrar ya). Pedido del dueño, 2026-12-20. La de la tienda
+            # sigue con las más antiguas primero.
+            recientes = Order.search_read(abiertas, campos, order='date_order desc, id desc',
+                                          limit=RECIENTES_A_ORDENAR)
+            fichas = {f['id']: f for f in self.env['res.partner'].search_read(
+                [('id', 'in', list({o['partner_id'][0] for o in recientes if o['partner_id']}))],
+                ['vat', 'email', 'street', 'phone'])}
+
+            def datos_completos(orden):
+                ficha = fichas.get(orden['partner_id'] and orden['partner_id'][0]) or {}
+                return sum(1 for campo in ('vat', 'email', 'street', 'phone') if (ficha.get(campo) or '').strip())
+            # ``recientes`` ya viene de la más nueva a la más vieja: ``sorted`` es estable, así que a igual cantidad
+            # de datos queda primero la más reciente.
+            filas = sorted(recientes, key=lambda o: -datos_completos(o))[:FILAS_DE_LISTA]
+        else:
+            filas = Order.search_read(abiertas, campos, order='date_order asc, id asc', limit=FILAS_DE_LISTA)
         return {
             'cantidad': len(total),
             'sin_itbms': sum(o['amount_untaxed'] for o in total),

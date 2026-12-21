@@ -412,7 +412,7 @@ class ZaCasoLote(models.Model):
             motivo = str(error.args[0] if error.args else error)
             return ('para' if self._za_error_de_todos(motivo) else 'salta'), motivo
         except Exception:   # noqa: BLE001 — lo de un cliente nunca tumba a los demás
-            _logger.exception('Seguimiento de ventas: falló el envío masivo al caso %s', linea.caso_id.id)
+            _logger.exception('Seguimiento: falló el envío masivo al caso %s', linea.caso_id.id)
             return 'salta', self.env._('No se pudo enviar (error inesperado; quedó anotado para soporte).')
         return 'ok', resultado
 

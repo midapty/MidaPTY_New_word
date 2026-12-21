@@ -278,7 +278,7 @@ class ZaComprobante(models.Model):
                 if aviso:
                     caso._za_avisar_a(caso.persona_id or self.env['res.users']._za_personas()[:1], aviso)
         except Exception:   # noqa: BLE001 — el aviso es un extra: lo que Caja hizo ya quedó
-            _logger.exception('Seguimiento de ventas: no se pudo dejar dicho lo del comprobante %s', self.id)
+            _logger.exception('Seguimiento: no se pudo dejar dicho lo del comprobante %s', self.id)
 
     @api.private
     def _proponer(self, cuadra, nota, usuario):

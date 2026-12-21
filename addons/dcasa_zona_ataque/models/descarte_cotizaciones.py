@@ -71,7 +71,7 @@ class ZaCasoDescarteDeCotizaciones(models.Model):
         try:
             se_anulan, cobrandose, motivos = self._za_cotizaciones_por_anular()
         except Exception:   # noqa: BLE001 — descartar al cliente no depende de poder buscar sus cotizaciones
-            _logger.exception('Seguimiento de ventas: no pude buscar las cotizaciones del caso %s al '
+            _logger.exception('Seguimiento: no pude buscar las cotizaciones del caso %s al '
                               'descartarlo.', self.id)
             return resultado
         env = self.env
@@ -89,7 +89,7 @@ class ZaCasoDescarteDeCotizaciones(models.Model):
                                        author_id=usuario.partner_id.id)
                 resultado['anuladas'].append(orden.name)
             except Exception as error:   # noqa: BLE001 — una cotización rara no impide descartar al cliente
-                _logger.exception('Seguimiento de ventas: no pude anular la cotización %s al descartar el caso %s.',
+                _logger.exception('Seguimiento: no pude anular la cotización %s al descartar el caso %s.',
                                   orden.name, self.id)
                 resultado['no_anuladas'].append({'numero': orden.name, 'por_que': str(error)[:200]})
         for orden in cobrandose:

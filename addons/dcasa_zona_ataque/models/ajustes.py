@@ -361,7 +361,7 @@ class ZaAjustes(models.Model):
                 for enlace in Enlace.search([('activo', '=', True), ('user_id', 'in', gerencia.ids)], limit=10):
                     Enlace._enviar(enlace.chat_id, texto)
         except Exception:   # noqa: BLE001 — el aviso es un extra
-            _logger.warning('Seguimiento de ventas: no se pudo avisar a Gerencia por Telegram.', exc_info=True)
+            _logger.warning('Seguimiento: no se pudo avisar a Gerencia por Telegram.', exc_info=True)
 
     # ------------------------------------------------------------------
     # Si WhatsApp bloquea o limita el número: la Zona se pausa sola
@@ -373,7 +373,7 @@ class ZaAjustes(models.Model):
         try:
             return self.env['dcasa.conversacion']._dcasa_qr_estado()
         except Exception:   # noqa: BLE001 — sin saber, no se decide nada
-            _logger.warning('Seguimiento de ventas: no se pudo preguntar por el estado del puente.', exc_info=True)
+            _logger.warning('Seguimiento: no se pudo preguntar por el estado del puente.', exc_info=True)
             return None
 
     @api.private
@@ -455,7 +455,7 @@ class ZaAjustes(models.Model):
                             if Enlace._enviar(enlace.chat_id, texto):
                                 con_telegram |= enlace.user_id
                     except Exception:   # noqa: BLE001 — si Telegram falla, le toca la actividad
-                        _logger.warning('Seguimiento de ventas: no se pudo avisar del bloqueo por '
+                        _logger.warning('Seguimiento: no se pudo avisar del bloqueo por '
                                         'Telegram.', exc_info=True)
                 self.sudo().message_post(body=texto.replace('\n', '<br/>'), subtype_xmlid='mail.mt_note')
                 for usuario in destinatarios - con_telegram:
@@ -463,7 +463,7 @@ class ZaAjustes(models.Model):
                         'mail.mail_activity_data_todo', summary=self.env._('WhatsApp bloqueó o limitó el número'),
                         note=texto.replace('\n', '<br/>'), user_id=usuario.id)
         except Exception:   # noqa: BLE001 — el aviso es un extra
-            _logger.warning('Seguimiento de ventas: no se pudo avisar del bloqueo de WhatsApp.', exc_info=True)
+            _logger.warning('Seguimiento: no se pudo avisar del bloqueo de WhatsApp.', exc_info=True)
 
     @api.model
     def _cron_vigilar_bloqueo(self):
@@ -471,7 +471,7 @@ class ZaAjustes(models.Model):
         try:
             return self.obtener()._vigilar_bloqueo()
         except Exception:   # noqa: BLE001 — un fallo aquí no puede dejar al cron en rojo cada 5 minutos
-            _logger.exception('Seguimiento de ventas: falló la vigilancia del bloqueo de WhatsApp.')
+            _logger.exception('Seguimiento: falló la vigilancia del bloqueo de WhatsApp.')
             return None
 
     def action_pausar(self):

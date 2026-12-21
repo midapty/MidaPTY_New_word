@@ -158,7 +158,7 @@ class ZaComisionReglas(models.Model):
         try:
             version = self._vigentes(ahora)
         except Exception:   # noqa: BLE001 — una venta no se frena por no poder leer una cifra
-            _logger.exception('Seguimiento de ventas: no se pudieron leer las cifras de la comisión.')
+            _logger.exception('Seguimiento: no se pudieron leer las cifras de la comisión.')
             version = self.browse()
         return {'numero': version.numero or 0, 'comision_pct': version.comision_pct or 0.0,
                 'tienda_pct': version.tienda_pct or 0.0, 'bono_pct': version.bono_pct or 0.0,

@@ -33,6 +33,10 @@ def claves_de(valor):
 class McpCierreCase(McpDeLaZonaCase, AgenteCierreCase):
     """El MCP por HTTP con los productos, el tope y los pasos de la venta del cierre. El caso es el de «Marta Zona»."""
 
+    def setUp(self):
+        super().setUp()
+        self.completar_datos(self.partner)   # el enlace de pago solo sale con los datos completos (2026-12-19)
+
     def producto_de(self, busqueda, nombre='CAMA CIERRE DE PRUEBA'):
         (fila,) = [p for p in busqueda['productos'] if p['nombre'] == nombre]
         return fila
@@ -97,6 +101,10 @@ class TestElAgenteCierraUnaVentaPorMcp(McpCierreCase):
         self.assertEqual((cotizacion['subtotal'], cotizacion['estado']), (600.0, 'draft'))
         orden = self.env['sale.order'].browse(cotizacion['id'])
         self.assertEqual(orden.order_line.mapped('price_unit'), [300.0])
+        # Envío o retiro obligatorio (2026-12-19): sin decir cómo se entrega no sale el enlace de pago; retira.
+        retiro = self.env['dcasa.za.caso']._za_metodo_retiro()
+        if retiro:
+            orden.sudo().carrier_id = retiro
         # La manda, con su foto y cómo pagar: todo por el QR y firmado por la vendedora de origen.
         enviada = self.bien_mcp(self.agente_zona, 'enviar_cotizacion_por_qr', {'caso_id': self.caso.id})
         self.assertTrue(enviada['enviado'])
@@ -111,7 +119,7 @@ class TestElAgenteCierraUnaVentaPorMcp(McpCierreCase):
         self.assertEqual({e['id_externo'] for e in envios}, {'50761009501'})
         self.assertEqual([[a['tipo'] for a in e.get('adjuntos', [])] for e in envios],
                          [['documento'], ['imagen'], []])
-        self.assertIn("Soy Hillary de Mi negocio", envios[0]['texto'])
+        self.assertIn("Soy Hilda de Mi negocio", envios[0]['texto'])
         self.assertEqual((orden.state, orden.dcasa_za_caso_id), ('sent', self.caso))
         # Cada una quedó en la bitácora de Brian como del agente, por el MCP, y en el libro de la Zona.
         for nombre in ('buscar_productos_za', 'ver_caso', 'cotizar', 'enviar_cotizacion_por_qr', 'enviar_foto_por_qr',

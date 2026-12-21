@@ -77,3 +77,38 @@ from . import telegram_bot_zona
 # rápidas, archivos propios, citar, notas con menciones y el precio del envío. Va al final: extiende ``_za_enviar``
 # (caso_api) y los montos que la guardia deja pasar (caso_precios).
 from . import caja_api
+# El enlace de pago de la Zona (2026-12-19): el cliente paga el total en línea sin iniciar sesión, solo con sus datos
+# completos. Va al final: usa la API del cierre y la cotización.
+from . import enlace_pago
+# «✨ Resumen ▾» de la ficha (2026-12-19): el resumen con IA de Conversaciones, para el caso.
+from . import resumen_caso
+# En qué quedó cada caso (2026-12-19, caso real 2698): ✅ Compró solo con el pago (y la red de seguridad del
+# mantenimiento), las cotizaciones viejas reemplazadas por la compra, ❌ Perdido, ⏰ Volver a escribir el… y la API de
+# «⋯». Va al final: extiende la cola, la fila, el cierre con el pago y las herramientas de los agentes.
+from . import desenlace
+# Envío o retiro obligatorio (2026-12-19): retiro, sucursal de la empresa de transporte o a domicilio con su zona, su
+# precio y la
+# ubicación exacta; los interruptores de la Zona (encendido), Ventas y Juan (apagados). Va al final: lo usan la
+# cotización, el comprobante a Caja y el enlace de pago.
+from . import entrega_obligatoria
+# «🚚 Envío» con la ubicación exacta (2026-12-19): «Calcular con su ubicación», «Pedir ubicación al cliente» y pegar un
+# enlace de Google Maps. Va después de la caja (usa su calculadora).
+from . import envio_ubicacion
+# La Zona como «Super CRM de ventas» (2026-12-20): la etiqueta de venta del caso, espejo de Conversaciones; quién sale
+# de la cola (Completado o Perdió interés) y el «En la Zona · persona» que ven las vendedoras. Va al final: extiende la
+# cola, la fila, el cierre y las herramientas de los agentes.
+from . import etapa_venta
+# La Zona le escribe a alguien fuera de la cola (2026-12-20, caso real Belkys Nazareth): al salir el mensaje se abre su
+# caso «por su cuenta», para que la venta cuente. Va al final: usa el caso, el chat y los ajustes.
+from . import caso_por_su_cuenta
+# «Entradas por mes» de Resultados (2026-12-20): la marca nuevo / del acumulado de cada caso (al abrirlo) y la tabla por
+# mes de Panamá; la herramienta de Brian ``zona_entradas_por_mes`` (Gerencia). Va al final: extiende el ``create`` del
+# caso y lee las atribuciones.
+from . import resultados_entradas
+from . import herramientas_za_entradas
+
+# Varias cuentas, UNA persona (2026-12-20, «todos los usuarios de Hilda son el mismo»): «Es una cuenta de…» en el
+# usuario, los resultados y la comisión sumados bajo la principal, «Respondió» por el QR o el oficial y la herramienta
+# ``unir_cuentas_de_la_zona``. Va al final: extiende los resultados, el libro, la atribución y los ajustes.
+from . import persona_unica
+from . import herramientas_za_cuentas

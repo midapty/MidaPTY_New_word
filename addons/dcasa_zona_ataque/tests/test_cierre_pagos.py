@@ -51,7 +51,7 @@ class TestEnviarCotizacion(PagosCase):
         self.assertEqual([a['tipo'] for a in envio['adjuntos']], ['documento'])
         self.assertIn(f'cotización {orden.name}', envio['texto'])
         self.assertIn('Los precios son más ITBMS', envio['texto'])
-        self.assertIn("Soy Hillary de Mi negocio", envio['texto'], 'el primero se presenta con la vendedora original')
+        self.assertIn("Soy Hilda de Mi negocio", envio['texto'], 'el primero se presenta con la vendedora original')
         self.assertNotIn('BAJA', envio['texto'], 'el primero ya no lleva la frase de baja')
         self.assertEqual((orden.state, orden.dcasa_za_caso_id), ('sent', caso))
         self.assertEqual(resultado['orden']['numero'], orden.name)
@@ -74,10 +74,12 @@ class TestEnviarCotizacion(PagosCase):
     def test_con_una_cotizacion_de_la_vendedora_manda_la_que_se_diga_y_la_hace_de_la_zona(self):
         partner, _conv, lead, caso = self.caso_de_persona()
         ajena = self.cotizacion(partner, lead)
-        self.za.za_enviar_cotizacion(caso.id, ajena.id, 'Mira, esta es la que armó Hillary')
+        self.za.za_enviar_cotizacion(caso.id, ajena.id, 'Mira, esta es la que armó Hilda')
         self.assertEqual(ajena.dcasa_za_caso_id, caso)
         self.assertEqual(ajena.state, 'sent')
-        self.assertEqual(self.ultimo_envio()['texto'].split('\n\n')[0], 'Mira, esta es la que armó Hillary')
+        # Es el primer mensaje por el QR: el texto propio también sale con el saludo y la firma (2026-12-19).
+        self.assertEqual(self.ultimo_envio()['texto'].split('\n\n')[0],
+                         "¡Hola Marta! Soy Hilda de D'CASA. Mira, esta es la que armó Hilda")
 
     def test_sin_cotizacion_o_sin_nada_que_cobrar_lo_dice(self):
         _p, _c, _l, caso = self.caso_de_persona()
@@ -114,7 +116,7 @@ class TestEnviarCotizacion(PagosCase):
         self.za.za_enviar_cotizacion(caso.id)
         self.za.za_enviar_cotizacion(caso.id, texto='Te la mando otra vez con el cambio')
         envio = self.ultimo_envio()
-        self.assertNotIn('Soy Hillary', envio['texto'])
+        self.assertNotIn('Soy Hilda', envio['texto'])
         self.assertNotIn('BAJA', envio['texto'])
         self.assertEqual(self.env['dcasa.primer.contacto'].search_count([('partner_id', '=', caso.partner_id.id)]), 1)
 
@@ -210,6 +212,7 @@ class TestEnviarPago(PagosCase):
 
     def preparar(self, confirmada=False):
         partner, conv, lead, caso = self.caso_de_persona()
+        self.completar_datos(partner)   # el enlace de pago solo sale con los datos completos (2026-12-19)
         orden = self.cotizada(caso)
         if confirmada:
             self.confirmada(orden)
@@ -288,7 +291,9 @@ class TestEnviarPago(PagosCase):
         for como in ('tarjeta', 'yappy'):
             with self.assertRaises(UserError) as error:
                 self.za.za_enviar_pago(caso.id, orden.id, como)
-            self.assertIn('Usa el sitio web o los abonos', str(error.exception), como)
+            # Ya no manda a «los abonos» (2026-12-20): el enlace cobra el total con lo que esté encendido.
+            self.assertIn('usa «Enlace de pago»', str(error.exception), como)
+            self.assertNotIn('abono', str(error.exception).lower(), como)
             self.assertNotIn('transferencia', str(error.exception).lower(), como)
 
     def test_si_la_guardia_le_quita_la_cuenta_o_el_enlace_no_se_manda_a_medias(self):

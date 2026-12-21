@@ -115,7 +115,7 @@ class ZaCasoAlerta(models.Model):
                     return 0
                 return self._za_alertar_sin_atender(ahora)
         except Exception:   # noqa: BLE001 — la alerta es un extra
-            _logger.warning('Seguimiento de ventas: no se pudo revisar la alerta de casos sin atender.', exc_info=True)
+            _logger.warning('Seguimiento: no se pudo revisar la alerta de casos sin atender.', exc_info=True)
             return 0
 
     @api.private
@@ -158,7 +158,7 @@ class ZaCasoAlerta(models.Model):
                     caso._za_avisar_que_esta_sin_atender(persona, horas, ahora)
                 avisados.setdefault((persona, horas), []).append(caso)
             except Exception:   # noqa: BLE001 — un caso raro no deja a los demás sin avisar
-                _logger.warning('Seguimiento de ventas: no se pudo avisar del caso %s sin atender.', caso.id,
+                _logger.warning('Seguimiento: no se pudo avisar del caso %s sin atender.', caso.id,
                                 exc_info=True)
         for (persona, horas), casos in avisados.items():
             self._za_telegram_sin_atender(persona, casos, horas)
@@ -202,5 +202,5 @@ class ZaCasoAlerta(models.Model):
             with self.env.cr.savepoint():
                 return self.env['dcasa.conversacion']._avisar_por_telegram(texto, usuarios=persona)
         except Exception:   # noqa: BLE001 — el aviso es un extra
-            _logger.warning('Seguimiento de ventas: no se pudo mandar el Telegram de casos sin atender.', exc_info=True)
+            _logger.warning('Seguimiento: no se pudo mandar el Telegram de casos sin atender.', exc_info=True)
             return 0

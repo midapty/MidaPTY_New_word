@@ -1,7 +1,9 @@
 """Quien compra sin cuenta con un celular, correo o RUC que ya son de una ficha NO cae en esa ficha: un dato escrito
 en la tienda no prueba quién es la persona, y colgarse de su ficha le daba en el checkout las direcciones de ella
 (revisión adversarial, 2026-10-17; de punta a punta en test_privacidad_checkout.py). El candado de dcasa_contactos
-sigue: una persona, una ficha; la compra con datos ajenos no sigue y el aviso al visitante no dice de quién son."""
+sigue: una persona, una ficha. Con el ajuste «Clientes que ya conocemos, sin cuenta» en «Sí» (de fábrica) la compra
+sigue en un contacto de compra sin cuenta dentro de la ficha (dcasa_contactos, compra_sin_cuenta.py); en «No», no
+sigue y el aviso al visitante no dice de quién son."""
 from odoo.addons.http_routing.tests.common import MockRequest
 from odoo.addons.website_dcasa.controllers.main import DcasaCheckout
 from odoo.exceptions import ValidationError
@@ -43,16 +45,19 @@ class TestDireccionDelVisitante(TransactionCase):
         self.assertFalse(self.ficha.child_ids, 'Nada del visitante cuelga de la ficha')
         self.assertEqual(self.ficha.name, 'Clienta Fiel Tienda')  # sus datos no se tocan
 
-    def test_de_fabrica_un_dato_de_una_ficha_va_a_una_ficha_aparte(self):
-        """De fábrica (2026-12-19): la compra sigue con una ficha nueva, sin padre, y la existente no se toca."""
+    def test_de_fabrica_un_dato_de_una_ficha_va_a_un_contacto_de_compra_sin_cuenta(self):
+        """De fábrica (2026-12-19): la compra sigue en un contacto nuevo dentro de la ficha, que es su propia ficha
+        comercial (dcasa_contactos, compra_sin_cuenta.py); la ficha no se toca ni se duplica."""
         for extra in self.DATOS_DE_LA_FICHA:
             with self.subTest(**extra), self.env.cr.savepoint():
                 nueva = self._crear('delivery', **extra)
                 self.assertNotEqual(nueva, self.ficha)
-                self.assertFalse(nueva.parent_id)
+                self.assertEqual(nueva.parent_id, self.ficha)
+                self.assertTrue(nueva.dcasa_compra_sin_cuenta)
+                self.assertEqual(nueva.commercial_partner_id, nueva)
                 self.assertEqual(nueva.name, 'Quien compra')
+                self.assertEqual(self.ficha.name, 'Clienta Fiel Tienda')
         self.ficha.invalidate_recordset()
-        self.assertFalse(self.ficha.child_ids, 'Nada del visitante cuelga de la ficha')
         self.assertEqual(self.ficha.name, 'Clienta Fiel Tienda')  # sus datos no se tocan
 
     def test_quien_es_nuevo_se_crea_como_siempre(self):

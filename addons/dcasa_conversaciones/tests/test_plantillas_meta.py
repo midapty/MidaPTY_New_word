@@ -38,8 +38,8 @@ class TestLoPuroDeLasPlantillas(JuanCase):
         self.assertTrue(P.problema_de_huecos(texto))
 
     def test_armar_el_texto(self):
-        self.assertEqual(P.armar_texto('Hola {{1}}, soy {{2}}.', ['Karen', 'Hillary']),
-                         'Hola Karen, soy Hillary.')
+        self.assertEqual(P.armar_texto('Hola {{1}}, soy {{2}}.', ['Karen', 'Hilda']),
+                         'Hola Karen, soy Hilda.')
         # Un hueco sin valor se deja como está (nunca revienta).
         self.assertEqual(P.armar_texto('Hola {{1}} {{2}}', ['Karen']), 'Hola Karen {{2}}')
 
@@ -49,7 +49,7 @@ class TestLoPuroDeLasPlantillas(JuanCase):
         self.assertEqual(P.limpiar_valor(None), '')
 
     def test_nombre_de_pila(self):
-        self.assertEqual(P.nombre_de_pila('Hillary-Hark'), 'Hillary')
+        self.assertEqual(P.nombre_de_pila('Hilda-Hark'), 'Hilda')
         self.assertEqual(P.nombre_de_pila('Vendedora Prueba'), 'Vendedora')
         self.assertEqual(P.nombre_de_pila('KAREN PÉREZ'), 'Karen')
         self.assertEqual(P.nombre_de_pila('María del Carmen'), 'María')
@@ -74,9 +74,19 @@ class TestCatalogoDePlantillas(JuanCase):
             'plantillas_oficiales_activas', 'plantillas_precio_usd', 'plantillas_tope_mensual_usd',
             'plantillas_ventas_minimas'])
         self.assertFalse(valores['plantillas_oficiales_activas'], 'apagado de fábrica')
-        self.assertEqual(valores['plantillas_tope_mensual_usd'], 75.0)
+        self.assertEqual(valores['plantillas_tope_mensual_usd'], 3000.0)   # decisión del dueño, 2026-12-20
         self.assertEqual(valores['plantillas_ventas_minimas'], 3)
-        self.assertEqual(valores['plantillas_precio_usd'], 0.085, 'el estimado, editable')
+        self.assertEqual(valores['plantillas_precio_usd'], 0.13, 'el estimado, editable (lo que facturó Meta)')
+
+    def test_el_ajuste_del_20dic_solo_cambia_los_valores_viejos_de_fabrica(self):
+        ajustes = self.env['dcasa.juan.ajustes'].obtener()
+        ajustes.write({'plantillas_precio_usd': 0.085, 'plantillas_tope_mensual_usd': 75.0})
+        self.env['dcasa.juan.ajustes']._dcasa_precio_y_tope_20dic()
+        self.assertEqual((ajustes.plantillas_precio_usd, ajustes.plantillas_tope_mensual_usd), (0.13, 3000.0))
+        ajustes.write({'plantillas_precio_usd': 0.2, 'plantillas_tope_mensual_usd': 500.0})
+        self.env['dcasa.juan.ajustes']._dcasa_precio_y_tope_20dic()
+        self.assertEqual((ajustes.plantillas_precio_usd, ajustes.plantillas_tope_mensual_usd), (0.2, 500.0),
+                         'lo que Gerencia cambió a mano no se toca')
 
     def test_el_gasto_del_mes_no_es_una_columna_guardada(self):
         campos = self.env['dcasa.juan.ajustes']._fields
@@ -103,7 +113,7 @@ class TestCatalogoDePlantillas(JuanCase):
             self.assertFalse(P.RE_DINERO.search(plantilla.texto), 'el precio va en la respuesta, no en la plantilla')
             self.assertEqual(plantilla.categoria, 'marketing')
         # Quien firma ya no es un nombre fijo: es una variable.
-        self.assertNotIn('Hillary', interes.texto)
+        self.assertNotIn('Hilda', interes.texto)
 
     def test_el_nombre_en_meta_y_el_idioma_se_validan(self):
         for malo in ('Con Espacios', 'mayúsculas', 'con-guion', '', 'x' * 513):
@@ -225,8 +235,8 @@ class TestEnviarUnaPlantilla(PlantillasCase):
         mensaje = self.enviar(usuario=self.gerente)
         self.assertEqual(mensaje.plantilla_variables[1], 'Gerente')
         otro = self.chat('50760002222')
-        mensaje = self.enviar(otro, firma='Hillary')
-        self.assertEqual(mensaje.plantilla_variables[1], 'Hillary')
+        mensaje = self.enviar(otro, firma='Hilda')
+        self.assertEqual(mensaje.plantilla_variables[1], 'Hilda')
 
     def test_el_nombre_sale_de_la_ficha_o_se_pide(self):
         mensaje = self.enviar()

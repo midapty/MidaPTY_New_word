@@ -8,3 +8,5 @@ from . import panel
 from . import manana
 from . import crm_lead
 from . import redaccion_propuesta
+from . import bloque
+from . import bloque_acumulados

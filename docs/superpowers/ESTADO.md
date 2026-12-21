@@ -3,6 +3,23 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Al día con la tienda de referencia (2026-12-21, rama `claude/project-thread-kr8wbh`; NO desplegado)
+
+Se trajeron las entregas #175 a #180 de la tienda de referencia (de `d991108c` a `2416e5be`), adaptadas a Mida:
+
+- **Seguimiento de ventas:** pantalla nueva sin encabezado ni botón rojo (pausar va en Ajustes), filtros segmentados
+  que abren en «Míos», ficha del cliente en panel, etiqueta de venta (11 etiquetas, también en Conversaciones), enlace de
+  pago, envío o retiro obligatorio antes de mandar el comprobante, casos fuera de la cola, cuentas de una persona.
+- **Envíos:** «Listo en bodega», escalera del envío en la venta, Gerencia mueve tarjetas del tablero, vista partida de
+  «Entregas pendientes». La sucursal de transporte usa el método `dcasa_transporte` de Mida y el nombre de la empresa del
+  ajuste del sitio (nada fijo). El gancho `_pedido_liberado_por_pago` y la exclusión de `dcasa_transportista_id` se
+  conservan.
+- **Tienda y cuentas:** compra web sin cuenta (lo escrito va a un contacto «Compra web sin cuenta» dentro de la ficha),
+  entrar con Google con menos pasos.
+- **No se trajo:** el modo oscuro gris (Mida sigue con su noche azul marino y dorado) ni las capturas y bitácoras de la
+  tienda de referencia. Nombres, teléfonos, RUC y correos ajenos cambiados; el escáner queda en cero.
+- **Falta:** CI, prueba y el «sí» del dueño para producción.
+
 ## En producción el 2026-12-19 (PR #7, `a2700facaa67`)
 
 - Squash `5913b58` en `main`; imagen `sha256:ba0575ea9ad65623018de68bc9bc7a751260426306c85bcc8475afe9760d6098`

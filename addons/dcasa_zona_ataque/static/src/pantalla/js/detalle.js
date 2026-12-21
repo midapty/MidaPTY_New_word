@@ -4,6 +4,12 @@
  * «Tomar», «Devolver al asistente» y «Descartar». En el celular ocupa toda la pantalla; en la computadora, el panel de
  * al lado.
  *
+ * Como el boceto del rediseño (2026-12-19): «Tomar» y «Cerrar venta» al frente (también en el celular), el 👤 y «⋯» con
+ * lo demás; «Ver más: Datos · Cotizaciones · Historial» y «✨ Resumen ▾» (el resumen con IA de Conversaciones,
+ * ``za_resumen``); la caja en una fila de chips con «+» (Adjuntar · Nota interna · Programar) y un botón que dice por
+ * dónde sale («Enviar por el oficial» o «Enviar por el QR»); si no sale por ninguno, dice qué hacer. Los mensajes
+ * llevan palomitas y «Reintentar» si no salieron (``za_reintentar``), como en Conversaciones.
+ *
  * Por dónde sale «Enviar» lo dice el servidor (``escribe_por`` de la ficha, 2026-12-18): con la ventana de 24 horas del
  * oficial abierta y el cliente escribiéndole ahí después del pase, sale por el WhatsApp oficial; entonces ese chat se ve
  * abierto, como el chat de trabajo, abajo junto a la caja. Si no, sale por el QR y lo del oficial se ve abierto pero en
@@ -19,11 +25,17 @@
  */
 import { Component, onMounted, onPatched, onWillUnmount, useEffect, useEnv, useRef, useState } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
-import { elementosDelHilo, fusionarMensajes, mensajeDeError, tamano } from "@dcasa_conversaciones/js/utilidades";
+import { elementosDelHilo, fusionarMensajes, iconoDeArchivo, mensajeDeError, tamano } from "@dcasa_conversaciones/js/utilidades";
+import { VisorImagenes } from "@dcasa_conversaciones/js/visor";
 import { MODELO } from "./store";
 import { ZaPlantillaOficial } from "./plantilla_oficial";
 import { ZaFranjaPedido } from "./franja_pedido";
+import { ZaDesenlace } from "./desenlace";
+import { ZaEtapaVenta } from "./etapa_venta";
 import { ZaCajaHerramientas, ZaPanelEnvio, ZaPanelFoto, cajaVacia } from "./caja_herramientas";
+import { ZaDialogoCotizacion } from "./cotizacion";
+import { ZaEnlaceDePago } from "./enlace_pago";
+import { ZaSeparadorLado, estiloDelLado, fichaRecordada, recordarFicha, usarAnchoDelLado } from "./separador";
 import { TONOS } from "./tres_versiones";
 import {
     ETAPAS, ETAPAS_ABIERTAS, MOTIVOS_DE_DESCARTE, aCampoDeFecha, cuando, deCampoDeFecha, dolares, fechaDeDia, fechaYHora, filasDeLaCaja,
@@ -31,6 +43,7 @@ import {
 } from "./formato";
 
 const MAX_TEXTO = 4000;
+const HORA_MS = 60 * 60 * 1000;
 const CERCA_DEL_FONDO = 120;
 const MS_DEL_AVISO = 6000;
 
@@ -48,7 +61,51 @@ export class ZaMensaje extends Component {
         alMandarComprobante: { type: Function, optional: true },
         // «Citar»: responder a este mensaje del cliente (como en Conversaciones).
         alCitar: { type: Function, optional: true },
+        // «Reintentar» un mensaje nuestro que no salió (como en Conversaciones).
+        alReintentar: { type: Function, optional: true },
+        reintentando: { type: Boolean, optional: true },
+        // Tocar una foto la abre en el visor (el mismo de Conversaciones).
+        alAbrirImagen: { type: Function, optional: true },
     };
+
+    abrirImagen(a) {
+        this.props.alAbrirImagen?.(a);
+    }
+
+    /** A dónde lleva un archivo que no es foto, audio ni video: un PDF se abre a la vista (sin descargarlo). */
+    enlaceDe(a) {
+        const esPdf = /pdf/i.test(a.mime || "") || /\.pdf$/i.test(a.nombre || "");
+        return esPdf && a.id ? "/web/content/" + a.id : a.url;
+    }
+
+    iconoDeArchivo(mime, nombre) {
+        return iconoDeArchivo(mime, nombre);
+    }
+
+    /** Las palomitas de un mensaje nuestro, solo si el canal las dio (las mismas reglas de Conversaciones). */
+    get palomitas() {
+        const m = this.m;
+        if (m.tipo !== "mensaje" || m.autor === "cliente" || !m.estado_canal) {
+            return null;
+        }
+        if (m.estado_canal === "fallido") {
+            return { clase: "fallido", dobles: false, titulo: "No llegó: " + (m.error || "WhatsApp avisó que no lo pudo entregar.") };
+        }
+        if (m.estado_canal === "leido") {
+            return { clase: "leido", dobles: true, titulo: "Leído" + (m.canal_leido_en ? " " + hora(m.canal_leido_en) : "") };
+        }
+        if (m.estado_canal === "entregado") {
+            return { clase: "entregado", dobles: true, titulo: "Entregado" + (m.canal_entregado_en ? " " + hora(m.canal_entregado_en) : "") };
+        }
+        return { clase: "enviado", dobles: false, titulo: "Enviado" };
+    }
+
+    /** ¿Va «Reintentar»? En un mensaje nuestro (de Odoo) que quedó por enviar o que no salió. */
+    get puedeReintentar() {
+        const m = this.m;
+        return !!this.props.alReintentar && m.origen === "odoo" && m.tipo === "mensaje"
+            && ["por_enviar", "fallido"].includes(m.estado_envio);
+    }
 
     /** ¿Va «Citar»? Solo en un mensaje del cliente, y si el detalle lo ofrece. */
     get puedeCitar() {
@@ -158,6 +215,7 @@ export class ZaDetalle extends Component {
     static template = "dcasa_zona_ataque.Detalle";
     static components = {
         ZaMensaje, ZaFormularioComprobante, ZaPlantillaOficial, ZaCajaHerramientas, ZaPanelEnvio, ZaPanelFoto, ZaFranjaPedido,
+        ZaDesenlace, ZaEtapaVenta, ZaSeparadorLado, VisorImagenes, ZaDialogoCotizacion, ZaEnlaceDePago,
     };
     static props = { casoId: Number, estrecha: { type: Boolean, optional: true }, alCerrar: Function };
 
@@ -168,6 +226,7 @@ export class ZaDetalle extends Component {
         this.cuerpo = useRef("cuerpo");
         this.caja = useRef("caja");
         this.titulo = useRef("titulo");
+        this.principal = useRef("principal");
         this.motivos = MOTIVOS_DE_DESCARTE;
         this.maxTexto = MAX_TEXTO;
         this.relojes = new Set();
@@ -207,11 +266,48 @@ export class ZaDetalle extends Component {
             // archivos, cita y menciones) y el panel abierto al lado («foto» o «envio»).
             caja: cajaVacia(),
             herramienta: null,
+            // El panel de la derecha: ¿está abierta la ficha del cliente? (se recuerda por persona; en el celular nace
+            // cerrada). El menú de la etiqueta de venta; «✨ Resumen»; el «+» de la caja.
+            ficha: !this.props.estrecha && fichaRecordada(),
+            anchoChat: "",
+            etiqueta: false,
+            copiado: false,
+            resumen: { abierto: false, cargando: false, datos: null, error: "" },
+            menuCaja: false,
+            // Las cotizaciones abiertas del cliente (``za_cotizaciones``) y la que se eligió para mandar en PDF.
+            cotizaciones: [],
+            cotizacionElegida: null,
+            cotizacionNueva: false,
+            // Lo que dijo ``za_caja`` (lo carga la caja): si el resumen con IA está encendido.
+            resumenIa: false,
+            reintentando: null,
         });
+        /** El ancho del panel de la derecha (se arrastra su borde; se recuerda por persona). */
+        this.anchoLado = usarAnchoDelLado();
+        /** El visor de fotos de Conversaciones pide un «almacén» con ``visor`` y ``cerrarVisor()``: este es el de la Zona. */
+        this.visor = useState({
+            visor: null,
+            cerrarVisor() {
+                this.visor = null;
+            },
+        });
+        this.abrirImagen = (a) => this.verImagen(a);
+        /** Lo que «Cotización en PDF» (el diálogo de Conversaciones) le pide a su almacén, con la API de la Zona. */
+        this.almacenDeCotizacion = useState(this.crearAlmacenDeCotizacion());
         /** Las herramientas de la caja (se registran al montarse): el teclado de «/» y «@» pasa primero por ellas. */
         this.herramientas = null;
         /** «Citar» para los mensajes del cliente (una sola función: no cambia en cada repintado). */
         this.citarMensaje = (m) => this.citar(m);
+        this.reintentarMensaje = (m) => this.reintentar(m);
+        // Esc cierra los menús abiertos («⋯», «+» y «Resumen»).
+        this.alTeclaGlobal = (ev) => {
+            if (ev.key === "Escape" && (this.state.mas || this.state.menuCaja || this.state.resumen.abierto || this.state.etiqueta)) {
+                this.state.mas = false;
+                this.state.menuCaja = false;
+                this.state.resumen.abierto = false;
+                this.state.etiqueta = false;
+            }
+        };
         onMounted(() => {
             // En el celular el cliente reemplaza a la lista: el foco pasa a su nombre (el teclado y el lector de pantalla no
             // se quedan en una tarjeta que ya no se ve).
@@ -219,6 +315,17 @@ export class ZaDetalle extends Component {
                 this.titulo.el.focus({ preventScroll: true });
             }
             this.cargar();
+            document.addEventListener("keydown", this.alTeclaGlobal);
+            // La columna del chat mide su propio ancho: angosta, la cabecera y las herramientas se compactan (zz_comodidad.scss).
+            try {
+                this.vigiaDeAncho = new ResizeObserver((entradas) => {
+                    const w = entradas[0]?.contentRect?.width || 0;
+                    this.state.anchoChat = w <= 600 ? "o_chat_a o_chat_b o_chat_c" : w <= 700 ? "o_chat_a o_chat_b" : w <= 820 ? "o_chat_a" : "";
+                });
+                this.vigiaDeAncho.observe(this.principal.el);
+            } catch {
+                /* sin ResizeObserver la pantalla sirve igual, sin compactarse */
+            }
         });
         onPatched(() => {
             if (this.pegarAlFondo && this.cuerpo.el) {
@@ -227,10 +334,25 @@ export class ZaDetalle extends Component {
             }
         });
         onWillUnmount(() => {
+            this.za.capasDelCliente = 0;
+            this.za.ladoAbierto = false;
+            this.vigiaDeAncho?.disconnect();
+            document.removeEventListener("keydown", this.alTeclaGlobal);
             for (const reloj of this.relojes) {
                 clearTimeout(reloj);
             }
         });
+        // El «atrás» del teléfono cierra primero lo de más arriba (las fotos, una ventana, el panel) y después el chat:
+        // la pantalla cuenta estas capas (``capasDelCliente``) y pide cerrar la de arriba (``cerrarCapaPedida``).
+        useEffect((capas, lado) => {
+            this.za.capasDelCliente = capas;
+            this.za.ladoAbierto = !!lado;
+        }, () => [this.capas, this.lado]);
+        useEffect((pedido) => {
+            if (pedido) {
+                this.cerrarLaDeArriba();
+            }
+        }, () => [this.za.cerrarCapaPedida]);
         // «Descartar» desde la tarjeta de la lista: la ficha se abre con los motivos a la vista (un toque y queda).
         useEffect(() => {
             if (this.za.descartarAlAbrir === this.props.casoId) {
@@ -241,6 +363,14 @@ export class ZaDetalle extends Component {
                 this.state.errorAccion = null;
             }
         }, () => [this.za.descartarAlAbrir]);
+        // «📍 Ubicación y envío» desde «Cerrar venta»: abre «🚚 Envío» al lado del chat (2026-12-19).
+        useEffect(() => {
+            const pedida = this.za.herramientaPedida;
+            if (pedida && pedida.casoId === this.props.casoId) {
+                this.za.herramientaPedida = null;
+                this.abrirHerramienta(pedida.id, { abrir: true });
+            }
+        }, () => [this.za.herramientaPedida]);
         // Cada vez que la cola se refresca, el chat y la ficha también (sin spinner, sin saltos).
         useEffect(() => {
             if (this.state.tarjeta) {
@@ -257,6 +387,11 @@ export class ZaDetalle extends Component {
     /** La franja del pedido sale si el servidor la trae (``za_franja_pedido``). */
     get hayFranja() {
         return (this.za.estado.funciones || []).includes("za_franja_pedido");
+    }
+
+    /** Cambia cuando se manda un comprobante o Caja lo resuelve: la franja se recarga sin volver a montarse. */
+    get senalDeComprobantes() {
+        return (this.state.comprobantes || []).map((c) => c.id + ":" + c.estado).join(",");
     }
 
     get tarjeta() {
@@ -286,11 +421,10 @@ export class ZaDetalle extends Component {
         return this.tarjeta?.escribe_por === "oficial";
     }
 
-    /** Lo del oficial: su rótulo y su nota, según se escriba por ahí o por el QR. */
+    /** Lo del oficial: un rótulo fino (como el de los días) y su nota en el globo de ayuda. La ventana se dice arriba. */
     get oficial() {
         if (this.escribeOficial) {
-            const hasta = this.tarjeta.oficial_ventana_hasta ? " hasta las " + hora(this.tarjeta.oficial_ventana_hasta) : "";
-            return { clase: "o_activo", titulo: "WhatsApp oficial · ventana abierta" + hasta, nota: "lo que escribas sale por aquí" };
+            return { clase: "o_activo", titulo: "WhatsApp oficial", nota: "Lo que escribas sale por aquí." };
         }
         const abierta = this.ventana?.estado === "abierta";
         return {
@@ -300,11 +434,52 @@ export class ZaDetalle extends Component {
         };
     }
 
+    /** El botón de enviar: «Enviar» a la vista; por dónde sale lo dice la cabecera (y el lector de pantalla lo oye aquí). */
+    get botonEnviar() {
+        if (this.esNota) {
+            return { texto: "Guardar nota", corto: "Guardar nota" };
+        }
+        return { texto: this.escribeOficial ? "Enviar por el oficial" : "Enviar por el QR", corto: "Enviar" };
+    }
+
+    /** La pista de la caja de texto, corta (cabe en una línea también en el celular). */
+    get pista() {
+        if (this.esNota) {
+            return "Nota interna (@ avisa a una compañera)";
+        }
+        return this.props.estrecha ? "Escribe tu respuesta…" : "Escribe tu respuesta… (/ para rápidas)";
+    }
+
+    /** ¿No se puede escribir por ningún lado ahora? (el QR no se puede y no se escribe por el oficial). */
+    get sinCanal() {
+        return !this.motivoSinCaja && !this.escribeOficial && !!this.contacto && this.contacto.clase === "o_no";
+    }
+
+    /** Qué hacer cuando no sale por ningún lado, en palabras sencillas. */
+    get queHacer() {
+        const c = this.tarjeta?.contacto || {};
+        if (this.puedePlantilla) {
+            return this.props.estrecha
+                ? "la ventana del oficial está cerrada: manda una plantilla (toca «+» y luego «Plantilla»)."
+                : "la ventana del oficial está cerrada: manda una plantilla con el chip «Plantilla».";
+        }
+        if (c.cuando_si) {
+            return "prográmalo con «+ › Programar» para " + cuando(c.cuando_si) + ", o usa una nota interna mientras tanto.";
+        }
+        if (/conect|ca[ií]d|desconect/i.test(c.por_que_no || "")) {
+            return "el WhatsApp de seguimiento (QR) está caído: avísale a Gerencia para que lo vuelva a conectar.";
+        }
+        if (this.ventana?.estado === "abierta") {
+            return "el cliente tiene la ventana del oficial abierta: en cuanto vuelva a escribir por ahí, le contestas desde aquí por el oficial.";
+        }
+        return "deja una nota interna o devuélvelo al asistente desde «⋯»; si urge, avísale a Gerencia.";
+    }
+
     /** Sobre la caja: por dónde sale lo que se escribe. */
     get saleRotulo() {
         return this.escribeOficial
-            ? { clase: "o_oficial", icono: "fa-whatsapp", texto: "Sale por el WhatsApp oficial" }
-            : { clase: "o_qr", icono: "fa-qrcode", texto: "Sale por el QR" };
+            ? { clase: "o_oficial", icono: "fa-whatsapp", texto: "Sale por el WhatsApp oficial", corto: "Sale por el oficial" }
+            : { clase: "o_qr", icono: "fa-qrcode", texto: "Sale por el QR", corto: "Sale por el QR" };
     }
 
     /** La cotización y el apartado con sus líneas (los que existan). */
@@ -371,7 +546,8 @@ export class ZaDetalle extends Component {
 
     get filas() {
         // Cuántas letras caben en una línea (en el celular, menos): para que la caja muestre todo lo escrito.
-        return filasDeLaCaja(this.state.texto, 2, 8, this.props.estrecha ? 30 : 64);
+        // Una línea que crece con lo escrito (como en Conversaciones): vacía no le quita alto al chat.
+        return filasDeLaCaja(this.state.texto, 1, this.props.estrecha ? 5 : 8, this.props.estrecha ? 30 : 64);
     }
 
     /** Por qué la caja no deja escribir (o vacío si deja). */
@@ -443,6 +619,91 @@ export class ZaDetalle extends Component {
         return this.za.funcionesEn("caso");
     }
 
+    /** «Cerrar venta» va al frente, grande; las demás funciones del caso (p. ej. «Mandar al chofer»), en «⋯». */
+    get funcionCerrarVenta() {
+        return this.funcionesDelCaso.find((f) => f.id === "cerrar_venta") || null;
+    }
+
+    /** ¿Ya está «Cerrar caso…» (``desenlace.js``, otra pieza)? Si no, «⋯» muestra su renglón apagado. */
+    get tieneDesenlace() {
+        return this.funcionesDelCaso.some((f) => f.id === "desenlace");
+    }
+
+    /** Tras marcar en qué quedó el caso: recarga la ficha sin parpadeo. */
+    alCambiarDesenlace() {
+        return this.cargar({ silencioso: true });
+    }
+
+    get otrasFuncionesDelCaso() {
+        return this.funcionesDelCaso.filter((f) => f.id !== "cerrar_venta");
+    }
+
+    /** Qué se ve en el panel de la derecha: la función del caso, una herramienta, la ficha, o nada (``null``). */
+    get lado() {
+        if (!this.tarjeta) {
+            return null;
+        }
+        if (this.funcionAbierta?.lugar === "caso") {
+            return "funcion";
+        }
+        if (["envio", "foto"].includes(this.state.herramienta)) {
+            return "herramienta";
+        }
+        return this.state.ficha ? "ficha" : null;
+    }
+
+    get estiloDelLado() {
+        return this.props.estrecha ? "" : estiloDelLado(this.anchoLado.ancho);
+    }
+
+    /** Cuántas cosas hay abiertas ENCIMA del chat (para el «atrás» del teléfono). */
+    get capas() {
+        return (this.lado ? 1 : 0) + (["cotizacion", "pago"].includes(this.state.herramienta) ? 1 : 0) + (this.visor.visor ? 1 : 0);
+    }
+
+    cerrarLaDeArriba() {
+        const s = this.state;
+        if (this.visor.visor) {
+            this.visor.visor = null;
+        } else if (["cotizacion", "pago"].includes(s.herramienta)) {
+            s.herramienta = null;
+        } else if (this.lado === "funcion") {
+            this.cerrarFuncion();
+        } else if (this.lado === "herramienta") {
+            s.herramienta = null;
+        } else if (this.lado === "ficha") {
+            s.ficha = false;
+        }
+    }
+
+    /** La etiqueta de venta del caso (``null`` si todavía no tiene). */
+    get etiquetaDeVenta() {
+        const e = this.tarjeta?.etapa_venta;
+        return e?.clave ? e : null;
+    }
+
+    /** Lo que el servidor explica de por qué cayó aquí, solo si dice algo más que el nombre del motivo. */
+    get motivoAparte() {
+        const t = this.tarjeta;
+        const limpio = (x) => String(x || "").replace(/[.\s]+$/, "").trim().toLowerCase();
+        return t?.motivo_texto && limpio(t.motivo_texto) !== limpio(t.motivo_ingreso_nombre) ? t.motivo_texto : "";
+    }
+
+    /** Las ventas del cliente a las que se les puede sacar el enlace de pago (con algo por cobrar y sin pago). */
+    get ordenesParaPago() {
+        return (this.tarjeta?.ordenes || []).filter((o) => ["draft", "sent", "sale"].includes(o.estado) && o.total > 0 && !o.pago_confirmado);
+    }
+
+    get nombreDeHerramienta() {
+        return { envio: "Envío", cotizacion: "Cotización en PDF", foto: "Foto del catálogo", pago: "Enlace de pago" }[this.state.herramienta] || "";
+    }
+
+    /** «✨ Resumen ▾»: con el resumen con IA encendido (Ajustes de Juan) y para la persona o Gerencia. */
+    get hayResumen() {
+        const u = this.za.usuario;
+        return this.state.resumenIa && !!u && (u.es_persona || u.es_gerencia);
+    }
+
     get funcionesDeLaCaja() {
         return this.za.funcionesEn("caja");
     }
@@ -498,9 +759,11 @@ export class ZaDetalle extends Component {
             s.cargando = true;
         }
         try {
-            const [tarjeta, mensajes] = await Promise.all([
+            const [tarjeta, mensajes, cotizaciones] = await Promise.all([
                 this.orm.silent.call(MODELO, "za_tarjeta", [id]),
                 this.orm.silent.call(MODELO, "za_mensajes", [id]),
+                // Las cotizaciones abiertas del cliente (para «Ver más» y «Cotización PDF»): sin ellas la ficha sigue.
+                this.orm.silent.call(MODELO, "za_cotizaciones", [id]).catch(() => null),
             ]);
             if (version !== this.vCarga) {
                 return;
@@ -508,6 +771,9 @@ export class ZaDetalle extends Component {
             const estabaAbajo = this.estaAbajo();
             s.tarjeta = tarjeta;
             this.za.actualizarFila(tarjeta);
+            if (cotizaciones) {
+                s.cotizaciones = cotizaciones.cotizaciones;
+            }
             s.programados = mensajes.programados;
             s.oficial = mensajes.oficial;
             const antes = s.qr.mensajes;
@@ -544,7 +810,8 @@ export class ZaDetalle extends Component {
             return;
         }
         try {
-            const r = await this.orm.silent.call(MODELO, "za_comprobantes", ["todos", 100]);
+            // Los de ESTE cliente (no los últimos 100 de todo el sistema: con más, los de un caso viejo se perdían).
+            const r = await this.orm.silent.call(MODELO, "za_comprobantes", ["todos", 100, this.props.casoId]);
             if (version === this.vCarga) {
                 this.state.comprobantes = r.comprobantes.filter((c) => c.caso_id === this.props.casoId);
             }
@@ -811,13 +1078,93 @@ export class ZaDetalle extends Component {
         }
     }
 
-    /** «Más» (celular): la hoja con las acciones del cliente. */
+    /** «⋯»: Devolver al asistente, Descartar y las demás funciones del caso. */
     alternarMas() {
         this.state.mas = !this.state.mas;
+        this.state.menuCaja = false;
+        this.state.resumen.abierto = false;
+        this.state.etiqueta = false;
     }
 
     cerrarMas() {
         this.state.mas = false;
+    }
+
+    /** Tocar fuera cierra el menú que esté abierto («⋯», la etiqueta de venta o «✨ Resumen»). */
+    cerrarMenus() {
+        this.state.mas = false;
+        this.state.etiqueta = false;
+        this.state.resumen.abierto = false;
+    }
+
+    /** La etiqueta de venta de la cabecera: un toque abre sus opciones; otro toque en una y queda. */
+    alternarEtiqueta() {
+        this.state.etiqueta = !this.state.etiqueta;
+        this.state.mas = false;
+        this.state.menuCaja = false;
+        this.state.resumen.abierto = false;
+    }
+
+    /** Se guardó la etiqueta: el menú se cierra solo, salvo que pida algo más (el día del «Seguimiento»). */
+    async alCambiarEtiqueta(r, pedido = {}) {
+        await this.cargar({ silencioso: true });
+        if (!(pedido.clave === "seguimiento" && !pedido.fecha)) {
+            this.state.etiqueta = false;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // El panel de la derecha: la ficha del cliente (👤)
+    // ------------------------------------------------------------------
+
+    /** 👤: abre o cierra la ficha. Si había otra cosa en el panel (envío, cerrar venta), la ficha la reemplaza. */
+    alternarFicha() {
+        const s = this.state;
+        const abrir = this.lado !== "ficha";
+        s.mas = false;
+        s.etiqueta = false;
+        if (abrir) {
+            s.funcion = this.funcionAbierta?.lugar === "caso" ? null : s.funcion;
+            s.herramienta = ["envio", "foto"].includes(s.herramienta) ? null : s.herramienta;
+        }
+        s.ficha = abrir;
+        if (!this.props.estrecha) {
+            recordarFicha(abrir);
+        }
+    }
+
+    cerrarFicha() {
+        this.state.ficha = false;
+        if (!this.props.estrecha) {
+            recordarFicha(false);
+        }
+    }
+
+    async copiarCelular() {
+        try {
+            await navigator.clipboard.writeText(this.tarjeta?.cliente?.celular || "");
+            this.state.copiado = true;
+            const reloj = setTimeout(() => {
+                this.relojes.delete(reloj);
+                this.state.copiado = false;
+            }, 2000);
+            this.relojes.add(reloj);
+        } catch {
+            /* sin portapapeles: el número se puede seleccionar a mano */
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Las fotos: el visor de Conversaciones
+    // ------------------------------------------------------------------
+
+    /** Abre la foto en el visor, con todas las fotos del chat para pasar de una a otra con las flechas. */
+    verImagen(adjunto) {
+        const todos = [...this.state.oficial.mensajes, ...this.state.qr.mensajes, ...this.state.programados];
+        const fotos = todos.flatMap((m) => (m.adjuntos || []).filter((a) => a.tipo === "imagen"));
+        const imagenes = fotos.length ? fotos : [adjunto];
+        const indice = Math.max(0, imagenes.findIndex((a) => a.id === adjunto.id));
+        this.visor.visor = { imagenes, indice };
     }
 
     tomar() {
@@ -855,6 +1202,11 @@ export class ZaDetalle extends Component {
         this.state.descartando = !this.state.descartando;
         this.state.devolviendo = false;
         this.state.errorAccion = null;
+    }
+
+    /** «En qué quedó» (js/desenlace.js) guardó algo: la ficha se recarga para pintar el desenlace nuevo. */
+    alCambiarDesenlace() {
+        return this.cargar({ silencioso: true });
     }
 
     descartar(motivo) {
@@ -955,8 +1307,12 @@ export class ZaDetalle extends Component {
     abrirFuncion(id) {
         const s = this.state;
         s.mas = false;
+        s.menuCaja = false;
         if (this.za.funciones.find((f) => f.id === id)?.lugar === "caso") {
             s.herramienta = null;   // un solo panel al lado del chat
+        }
+        if (this.herramientas) {
+            this.herramientas.state.rapidasAbiertas = false;   // una cosa a la vez sobre la caja
         }
         if (id === "tres_versiones" && s.funcion === id && s.tono) {
             // Venía de un tono (vista compacta): «Sugerir» muestra las tres sin volver a pedirlas.
@@ -993,11 +1349,17 @@ export class ZaDetalle extends Component {
     }
 
     /** «Foto del catálogo» o «🚚 Envío»: un panel al lado del chat (cierra la función del caso que estuviera abierta). */
-    abrirHerramienta(id) {
+    abrirHerramienta(id, { abrir = false } = {}) {
         const s = this.state;
         s.mas = false;
-        s.herramienta = s.herramienta === id ? null : id;
-        if (s.herramienta && this.funcionAbierta?.lugar === "caso") {
+        s.menuCaja = false;
+        if (id === "cotizacion" && !abrir && s.herramienta !== id) {
+            s.cotizacionElegida = null;   // desde el chip: la más nueva
+            s.cotizacionNueva = false;
+        }
+        s.herramienta = s.herramienta === id && !abrir ? null : id;
+        // «Envío» y «Foto» van al panel de la derecha (uno a la vez); la cotización y el enlace de pago son ventanas.
+        if (["envio", "foto"].includes(s.herramienta) && this.funcionAbierta?.lugar === "caso") {
             s.funcion = null;
         }
     }
@@ -1026,6 +1388,209 @@ export class ZaDetalle extends Component {
     /** Lo que una función del caso cambió: se vuelve a pedir todo (tarjeta y chat). */
     alCambiarElCaso() {
         return this.cargar({ silencioso: true });
+    }
+
+    // ------------------------------------------------------------------
+    // «Ver más», «✨ Resumen ▾», el «+» de la caja y «Reintentar»
+    // ------------------------------------------------------------------
+
+    alternarResumen() {
+        const r = this.state.resumen;
+        r.abierto = !r.abierto;
+        this.state.mas = false;
+        this.state.etiqueta = false;
+        this.state.menuCaja = false;
+        if (r.abierto && !r.datos && !r.cargando) {
+            this.cargarResumen(false);
+        }
+    }
+
+    /** El resumen con IA (``za_resumen``); «Actualizar» pide uno nuevo. Cuesta un poco de IA: solo al tocarlo. */
+    async cargarResumen(regenerar) {
+        const r = this.state.resumen;
+        if (r.cargando) {
+            return;
+        }
+        r.cargando = true;
+        r.error = "";
+        const casoId = this.props.casoId;
+        try {
+            const datos = await this.orm.call(MODELO, "za_resumen", [casoId], { regenerar: !!regenerar });
+            if (casoId === this.props.casoId) {
+                r.datos = datos;
+            }
+        } catch (error) {
+            r.error = mensajeDeError(error);
+        } finally {
+            r.cargando = false;
+        }
+    }
+
+    /** Lo que trajo ``za_caja`` (la caja lo carga al abrir el cliente). */
+    alCargarLaCaja(datos) {
+        this.state.resumenIa = !!datos?.resumen_ia;
+    }
+
+    alternarMenuCaja() {
+        this.state.menuCaja = !this.state.menuCaja;
+        this.state.mas = false;
+        this.state.resumen.abierto = false;
+    }
+
+    cerrarMenuCaja() {
+        this.state.menuCaja = false;
+    }
+
+    /** «+ › Adjuntar»: el selector de archivos de la caja. */
+    adjuntar() {
+        this.state.menuCaja = false;
+        this.herramientas?.elegirArchivos();
+    }
+
+    /** «+ › Nota interna» (o volver a «Respuesta»). */
+    cambiarModo(modo) {
+        this.state.menuCaja = false;
+        if (this.herramientas) {
+            this.herramientas.cambiarModo(modo);
+        } else {
+            this.state.caja.modo = modo;
+        }
+        if (modo === "nota") {
+            this.state.programando = false;
+        }
+        this.caja.el?.focus({ preventScroll: true });
+    }
+
+    /** Los atajos de «Programar» (como en Conversaciones): en 1 hora, o mañana a las 8:00 a. m. (hora de Panamá). */
+    ponerAtajo(cual) {
+        const ahora = Date.now();
+        if (cual === "hora") {
+            this.state.cuando = aCampoDeFecha(new Date(ahora + HORA_MS).toISOString());
+        } else {
+            this.state.cuando = aCampoDeFecha(new Date(ahora + 24 * HORA_MS).toISOString()).slice(0, 10) + "T08:00";
+        }
+    }
+
+    /** «Reintentar» un mensaje que no salió (``za_reintentar``: con los frenos del caso). */
+    async reintentar(m) {
+        const s = this.state;
+        if (s.reintentando) {
+            return;
+        }
+        s.reintentando = m.id;
+        s.errorEnvio = null;
+        try {
+            const r = await this.orm.call(MODELO, "za_reintentar", [this.props.casoId, m.id]);
+            if (r.caso) {
+                s.tarjeta = { ...s.tarjeta, ...r.caso };
+                this.za.actualizarFila(r.caso);
+            }
+            this.avisar(r.salio ? "Listo: ahora sí salió." : "Sigue sin salir: se reintenta solo. Si no sale, avísale a Gerencia.");
+            await this.cargar({ silencioso: true });
+        } catch (error) {
+            s.errorEnvio = mensajeDeError(error);
+        } finally {
+            s.reintentando = null;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Las cotizaciones: elegir cuál mandar o armar una nueva
+    // ------------------------------------------------------------------
+
+    /** «Mandar» una cotización de la ficha: abre «Cotización en PDF» con esa ya elegida. */
+    elegirCotizacion(c) {
+        this.state.cotizacionElegida = c.id;
+        this.state.cotizacionNueva = false;
+        this.abrirHerramienta("cotizacion", { abrir: true });
+    }
+
+    /** «Armar una cotización nueva»: la misma ventana de Conversaciones, directo en «buscar productos». */
+    nuevaCotizacion() {
+        this.state.cotizacionElegida = null;
+        this.state.cotizacionNueva = true;
+        this.abrirHerramienta("cotizacion", { abrir: true });
+    }
+
+    /** Abre «Cerrar venta» en una cotización NUEVA (``nueva``) o en la que se diga (``ordenId``): descuentos y combos. */
+    armarCotizacion({ nueva = false, ordenId = null } = {}) {
+        if (!this.funcionCerrarVenta) {
+            return;
+        }
+        this.za.cotizacionPedida = { casoId: this.props.casoId, nueva, ordenId, vez: Date.now() };
+        this.state.herramienta = null;
+        this.state.mas = false;
+        this.state.funcion = "cerrar_venta";
+    }
+
+    /**
+     * El «almacén» que usa la ventana «Cotización en PDF» de Conversaciones (``DialogoCotizacion``), con la API de la
+     * Zona: las cotizaciones abiertas del cliente (``za_cotizaciones``), el catálogo (``za_buscar_productos``), crear un
+     * borrador (``za_cotizar`` con ``nueva``) y mandarla en PDF (``za_enviar_cotizacion``, con todos los frenos).
+     */
+    crearAlmacenDeCotizacion() {
+        const detalle = this;
+        const comoLaPide = (c) => ({ ...c, nombre: c.numero });
+        return {
+            panel: "cotizacion",
+            notification: this.notification,
+            get elegida() {
+                return detalle.state.cotizacionElegida;
+            },
+            get empezarNueva() {
+                return detalle.state.cotizacionNueva;
+            },
+            get puedeEscribir() {
+                return detalle.puedeEscribir;
+            },
+            get puedeCambiar() {
+                return !!detalle.funcionCerrarVenta;
+            },
+            cerrarPanel() {
+                detalle.state.herramienta = null;
+            },
+            async cotizacionesAbiertas() {
+                const r = await detalle.orm.call(MODELO, "za_cotizaciones", [detalle.props.casoId]);
+                detalle.state.cotizaciones = r.cotizaciones;
+                return { cliente: true, cotizaciones: r.cotizaciones.map(comoLaPide) };
+            },
+            async buscarCatalogo(consulta) {
+                const r = await detalle.orm.silent.call(MODELO, "za_buscar_productos", [consulta, 8]);
+                return {
+                    productos: r.productos.map((p) => ({
+                        id: p.id, nombre: p.nombre, precio_texto: p.precio_texto, es_combo: p.es_combo,
+                        variante_id: p.es_combo ? null : p.producto_id,
+                        variantes: p.es_combo ? [] : (p.variantes || []).map((v) => ({ id: v.producto_id, nombre: v.nombre, precio_texto: v.precio_texto })),
+                    })),
+                };
+            },
+            async crearCotizacion(lineas) {
+                const r = await detalle.orm.call(MODELO, "za_cotizar", [
+                    detalle.props.casoId, lineas.map((l) => ({ producto_id: l.variante_id, cantidad: l.cantidad })),
+                ], { nueva: true });
+                const lista = await detalle.orm.call(MODELO, "za_cotizaciones", [detalle.props.casoId]);
+                detalle.state.cotizaciones = lista.cotizaciones;
+                detalle.cargar({ silencioso: true });
+                const nueva = lista.cotizaciones.find((c) => c.id === r.id) || { ...r, productos: "", texto: "" };
+                return { cotizacion: comoLaPide(nueva) };
+            },
+            async enviarCotizacion(ordenId, texto, editado) {
+                const kwargs = { orden_id: ordenId };
+                if (editado && texto) {
+                    kwargs.texto = texto;   // solo si se cambió: así el servidor arma el de siempre (con el saludo si toca)
+                }
+                const r = await detalle.orm.call(MODELO, "za_enviar_cotizacion", [detalle.props.casoId], kwargs);
+                detalle.despuesDeEnviar(r, { deLaCaja: false, exito: "Cotización " + (r.orden?.numero || "") + " mandada en PDF." });
+                return { ...r, enviado: r.mensaje?.estado_envio !== "por_enviar" };
+            },
+            cambiar(ordenId) {
+                detalle.armarCotizacion({ ordenId });
+            },
+        };
+    }
+
+    fechaDeDia(texto) {
+        return fechaDeDia(texto);
     }
 
     // ------------------------------------------------------------------

@@ -28,7 +28,7 @@ function montar(config: Partial<Config> | Record<string, unknown> = {}, falla?: 
   return { cfg, configuracion, llamar, revisar };
 }
 
-const ZONA = { activo: true, firma: "Hillary", descuento_max_pct: 5, puede_confirmar_pagos: false, seguimiento_n: null, seguimientos_max: 2, urgencia_solo_con_stock: true };
+const ZONA = { activo: true, firma: "Hilda", descuento_max_pct: 5, puede_confirmar_pagos: false, seguimiento_n: null, seguimientos_max: 2, urgencia_solo_con_stock: true };
 
 describe("la ruta", () => {
   it("pide el token de Odoo como el resto de /odoo/*", async () => {
@@ -52,7 +52,7 @@ describe("la ruta", () => {
 
 describe("un texto limpio sale tal cual", () => {
   it("devuelve {ok, texto, quitado, avisos} y conserva los saltos de línea", async () => {
-    const texto = "Hola Karen, soy Hillary de la tienda.\nTe cuento de la cama queen.\n\n¿Te armo la cotización?";
+    const texto = "Hola Karen, soy Hilda de la tienda.\nTe cuento de la cama queen.\n\n¿Te armo la cotización?";
     const r = await montar().revisar({ texto, canal: "whatsapp_qr" });
     expect(r.status).toBe(200);
     expect(r.cuerpo).toEqual({ ok: true, texto, quitado: [], avisos: [] });
@@ -312,7 +312,7 @@ describe("la revisión como función", () => {
   it("validarRevisar normaliza lo opcional", () => {
     const p = validarRevisar({ texto: "Hola", canal: "whatsapp_qr", precios_ok: ["$1,234.00", 5], zona: ZONA }) as PeticionRevisar;
     expect(p).toMatchObject({ texto: "Hola", canal: "whatsapp_qr", preciosOk: [1234, 5], preciosProducto: [], autor: "agente" });
-    expect(p.zona).toMatchObject({ firma: "Hillary", descuentoMaxPct: 5 });
+    expect(p.zona).toMatchObject({ firma: "Hilda", descuentoMaxPct: 5 });
     expect((validarRevisar({ texto: "Hola", zona: { activo: false } }) as PeticionRevisar).zona).toBeNull();
   });
 
@@ -400,5 +400,83 @@ describe("la Zona: «¿Te la aparto?» y «quedan pocas» (pedido de la dueña, 
   it("un número de existencias inventado sigue frenado aunque haya «pocas»", async () => {
     const r = await montar().revisar({ texto: "Hola Karen. Nos quedan 3 de esa cama.", zona: ZONA, disponibilidad_ok: ["pocas"] });
     expect(r.cuerpo.quitado.length).toBeGreaterThan(0);
+  });
+});
+
+describe("los emojis por las herramientas de Conversaciones (`emojis_ok`, pedido del dueño, 2026-12-19)", () => {
+  it("con `emojis_ok` el emoji se queda sin la llave `zona`; los signos dobles se siguen arreglando", async () => {
+    const r = await montar().revisar({ texto: "¡¡Buenos días, Steven!! 😊 Tu pedido ya está listo en bodega 📦", emojis_ok: true });
+    expect(r.cuerpo.texto).toBe("¡Buenos días, Steven! 😊 Tu pedido ya está listo en bodega 📦");
+    expect(r.cuerpo.avisos).toEqual(["Arreglé la forma: la marca no usa signos dobles ni formato de documento."]);
+  });
+
+  it("`emojis_ok: false` o sin el dato: la voz de siempre, con emojis medidos (como mucho `MAX_EMOJIS`)", async () => {
+    for (const emojis_ok of [false, undefined]) {
+      const r = await montar().revisar({ texto: "Tu pedido ya está listo 📦🎉😊🚚", emojis_ok });
+      expect(r.cuerpo.texto).toBe("Tu pedido ya está listo 📦🎉");
+    }
+  });
+
+  it("un `emojis_ok` que no es true/false no se entiende: no se revisa (Odoo no envía)", async () => {
+    const r = await montar().revisar({ texto: "Hola", emojis_ok: "sí" });
+    expect(r.status).toBe(400);
+    expect(r.cuerpo).toMatchObject({ ok: false, causa: "no_se_pudo_revisar" });
+  });
+});
+
+describe("una PERSONA en la Zona: avisar en vez de quitar (`modo: \"avisar\"`, paridad con Conversaciones, 2026-12-19)", () => {
+  const CIFRA = "Claro, Karen. La cama queda en $399.00 + ITBMS. ¿Te armo la cotización?";
+
+  it("la cifra sin respaldo NO se quita: sale como la escribió y vuelve en `a_revisar` con su aviso", async () => {
+    const r = await montar().revisar({ texto: CIFRA, zona: ZONA, autor: "persona", modo: "avisar" });
+    expect(r.cuerpo.ok).toBe(true);
+    expect(r.cuerpo.texto).toBe(CIFRA);
+    expect(r.cuerpo.quitado).toEqual([]);
+    expect(r.cuerpo.a_revisar).toEqual(["La cama queda en $399.00 + ITBMS."]);
+    expect(r.cuerpo.avisos).toContain("Salió como lo escribiste, pero lleva una cifra de dinero que no salió del catálogo: confírmalo tú.");
+  });
+
+  it("conserva los saltos de línea y los emojis de la persona", async () => {
+    const texto = "Hola Karen 😊\nEs un remate de fin de año.\n¿Te armo la cotización?";
+    const r = await montar().revisar({ texto, zona: ZONA, autor: "persona", modo: "avisar" });
+    expect(r.cuerpo.texto).toBe(texto);
+    expect(r.cuerpo.a_revisar.length).toBeGreaterThan(0);
+  });
+
+  it("un texto limpio sale igual y `a_revisar` viene vacío", async () => {
+    const r = await montar().revisar({ texto: "Hola Karen, ¿qué cama buscas?", zona: ZONA, autor: "persona", modo: "avisar" });
+    expect(r.cuerpo).toEqual({ ok: true, texto: "Hola Karen, ¿qué cama buscas?", quitado: [], avisos: [], a_revisar: [] });
+  });
+
+  it("lo que protege el dinero y los datos del cliente se quita SIEMPRE, también a una persona (un enlace ajeno)", async () => {
+    const r = await montar().revisar({ texto: "Hola Karen. Paga aquí: https://pagos-raros.example.com/x ¿Te ayudo en algo más?", zona: ZONA, autor: "persona", modo: "avisar" });
+    expect(r.cuerpo.texto).not.toContain("pagos-raros");
+    expect(r.cuerpo.quitado.join(" ")).toContain("pagos-raros");
+    expect(r.cuerpo.avisos.some((a: string) => a.startsWith("Quité un enlace que no es de la tienda"))).toBe(true);
+  });
+
+  it("un AGENTE de IA nunca usa el modo avisar: se le quita como siempre", async () => {
+    for (const autor of ["agente", undefined]) {
+      const r = await montar().revisar({ texto: CIFRA, zona: ZONA, autor, modo: "avisar" });
+      expect(r.cuerpo.texto).toBe("Claro, Karen. ¿Te armo la cotización?");
+      expect(r.cuerpo.quitado).toEqual(["La cama queda en $399.00 + ITBMS."]);
+      expect(r.cuerpo.a_revisar).toBeUndefined();
+    }
+  });
+
+  it("algo sin completar se sigue rechazando entero, también a una persona", async () => {
+    const r = await montar().revisar({ texto: "Hola [CONFIRMAR: nombre], tu cama ya está.", zona: ZONA, autor: "persona", modo: "avisar" });
+    expect(r.cuerpo.texto).toBe("");
+  });
+
+  it("un `modo` que no existe no se entiende: no se revisa", async () => {
+    const r = await montar().revisar({ texto: "Hola", modo: "relajado" });
+    expect(r.status).toBe(400);
+  });
+
+  it("validarRevisar: avisar solo con autor persona", () => {
+    expect((validarRevisar({ texto: "Hola", modo: "avisar", autor: "persona" }) as PeticionRevisar).modo).toBe("avisar");
+    expect((validarRevisar({ texto: "Hola", modo: "avisar" }) as PeticionRevisar).modo).toBe("quitar");
+    expect((validarRevisar({ texto: "Hola", emojis_ok: true }) as PeticionRevisar).emojisOk).toBe(true);
   });
 });

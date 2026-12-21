@@ -195,7 +195,7 @@ return true;
 })()
 """
 
-# Los colores de verdad que el navegador pinta (día y noche): el hueso o el azul medianoche de fondo, las tarjetas
+# Los colores de verdad que el navegador pinta (día y noche): el hueso o el gris de Odoo de fondo, las tarjetas
 # blancas (o un tono más claras que el fondo) de borde fino y 16 px, el azul de marca solo en el botón primario, el rojo
 # sobrio en «Desactivar», Poppins en el título y los números con cifras alineadas.
 MARCA = """

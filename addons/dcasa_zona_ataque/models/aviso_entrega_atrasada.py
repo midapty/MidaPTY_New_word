@@ -117,7 +117,7 @@ class SaleOrderEntregaAtrasada(models.Model):
                     return 0
                 return self._za_recordar_entregas_web(ahora)
         except Exception:   # noqa: BLE001 — el recordatorio es un extra
-            _logger.warning('Seguimiento de ventas: no se pudo revisar las compras web que no salen.', exc_info=True)
+            _logger.warning('Seguimiento: no se pudo revisar las compras web que no salen.', exc_info=True)
             return 0
 
     @api.model
@@ -160,5 +160,5 @@ class SaleOrderEntregaAtrasada(models.Model):
             with self.env.cr.savepoint():
                 self._za_mandar_a_la_zona(texto)
         except Exception:   # noqa: BLE001
-            _logger.warning('Seguimiento de ventas: no se pudo mandar el recordatorio de compras web.', exc_info=True)
+            _logger.warning('Seguimiento: no se pudo mandar el recordatorio de compras web.', exc_info=True)
         return len(atrasadas)

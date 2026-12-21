@@ -76,7 +76,7 @@ class TestRevisarTexto(JuanCase):
         self.assertEqual(len(enviados[3]), 200, 'tope de montos')
 
     def test_los_extras_de_juan_solo_viajan_si_se_dan(self):
-        zona = {'activo': True, 'firma': 'Hillary', 'descuento_max_pct': 5.0, 'puede_confirmar_pagos': False,
+        zona = {'activo': True, 'firma': 'Hilda', 'descuento_max_pct': 5.0, 'puede_confirmar_pagos': False,
                 'seguimiento_n': None, 'seguimientos_max': 2, 'urgencia_solo_con_stock': True}
         self.Cliente.revisar_texto(TEXTO, 'whatsapp_qr', ['$499.00'], autor='persona', zona=zona,
                                    precios_producto={'$399.00'}, existencias_ok=[2, 2, True, -1, 'x', 7])
@@ -89,6 +89,30 @@ class TestRevisarTexto(JuanCase):
         self.assertEqual(sin_extras, {'texto': TEXTO, 'canal': 'whatsapp_qr', 'precios_ok': [],
                                       'datos_ok': self.datos_ok},
                          'lo que no sirve no viaja: la revisión queda en la más estricta')
+
+    def test_emojis_ok_y_el_modo_avisar_viajan_solo_como_se_dan(self):
+        """2026-12-19: ``emojis_ok`` (solo ``True``) y ``modo='avisar'`` (solo con una persona; a un agente, nunca)."""
+        self.Cliente.revisar_texto(TEXTO, emojis_ok=True)
+        self.Cliente.revisar_texto(TEXTO, emojis_ok='sí', modo='avisar')                 # sin persona: no viaja
+        self.Cliente.revisar_texto(TEXTO, autor='agente', modo='avisar')
+        self.Cliente.revisar_texto(TEXTO, autor='persona', modo='avisar')
+        self.Cliente.revisar_texto(TEXTO, autor='persona', modo='relajado')
+        emojis, nada, agente, persona, raro = (p.kwargs['json'] for p in self.pedidos())
+        self.assertIs(emojis['emojis_ok'], True)
+        self.assertNotIn('modo', emojis)
+        for pedido in (nada, agente, raro):
+            self.assertNotIn('modo', pedido)
+            self.assertNotIn('emojis_ok', pedido)
+        self.assertEqual(persona['modo'], 'avisar')
+
+    def test_a_revisar_viene_solo_si_el_worker_lo_trae_y_lo_que_no_se_entiende_no_pasa(self):
+        self.worker.return_value = respuesta_http(
+            {'ok': True, 'texto': TEXTO, 'quitado': [], 'avisos': ['Salió como lo escribiste…'],
+             'a_revisar': ['La cama queda en $399.00.']})
+        r = self.Cliente.revisar_texto(TEXTO, autor='persona', modo='avisar')
+        self.assertEqual((r['ok'], r['texto'], r['a_revisar']), (True, TEXTO, ['La cama queda en $399.00.']))
+        self.worker.return_value = respuesta_http({'ok': True, 'texto': TEXTO, 'a_revisar': 'no es una lista'})
+        self.assertEqual(self.Cliente.revisar_texto(TEXTO, autor='persona', modo='avisar'), FALLA_CERRADA)
 
     def test_la_etiqueta_pocas_viaja_solo_si_odoo_la_respalda(self):
         """«quedan pocas» (pedido de la dueña, 2026-12-10): Odoo declara ``disponibilidad_ok``; otra no viaja."""
@@ -283,7 +307,7 @@ class TestRevisarTexto(JuanCase):
 class TestSugerirVersiones(JuanCase):
 
     VERSIONES = [{'tono': 'suave', 'texto': 'Hola María, ¿viste la cama que te mostré?'},
-                 {'tono': 'medio', 'texto': 'Hola María, soy Hillary de D\'CASA. ¿Seguimos con tu cama queen?'},
+                 {'tono': 'medio', 'texto': 'Hola María, soy Hilda de D\'CASA. ¿Seguimos con tu cama queen?'},
                  {'tono': 'directo', 'texto': 'María, la queen que te gustó sigue disponible. ¿La apartamos?'}]
 
     def setUp(self):
@@ -320,7 +344,7 @@ class TestSugerirVersiones(JuanCase):
         self.assertFalse([c for c in self.worker.call_args_list if c.args[1].endswith('/odoo/enviar')])
 
     def test_con_zona_las_versiones_siguen_el_modo_zona(self):
-        zona = {'activo': True, 'firma': 'Hillary', 'descuento_max_pct': None, 'puede_confirmar_pagos': False,
+        zona = {'activo': True, 'firma': 'Hilda', 'descuento_max_pct': None, 'puede_confirmar_pagos': False,
                 'seguimiento_n': 1, 'seguimientos_max': 2, 'urgencia_solo_con_stock': True}
         self.pedir(zona=zona)
         self.pedir(zona='no es un diccionario')

@@ -55,7 +55,7 @@ class ZaCasoMedicion(models.Model):
                 if not ajustes.inicio_en:
                     ajustes.sudo().write({'inicio_en': min(casos.mapped('pasado_en') or [fields.Datetime.now()])})
         except Exception:   # noqa: BLE001 — marcar el inicio nunca impide abrir un caso
-            _logger.exception('Seguimiento de ventas: no se pudo marcar el inicio de la Zona.')
+            _logger.exception('Seguimiento: no se pudo marcar el inicio de la Zona.')
         return casos
 
     # ------------------------------------------------------------------
@@ -112,7 +112,7 @@ class ZaCasoMedicion(models.Model):
             with self.env.cr.savepoint():
                 orden.sudo()._za_escribir_medicion(dcasa_za_canal_de_compra='chat')
         except Exception:   # noqa: BLE001 — la medición nunca frena el cierre de una venta
-            _logger.exception('Seguimiento de ventas: no se pudo marcar la venta cerrada por la Zona.')
+            _logger.exception('Seguimiento: no se pudo marcar la venta cerrada por la Zona.')
         self._za_calcular_lo_que_esperaba_la_entrega()
         return resultado
 
@@ -128,4 +128,4 @@ class ZaCasoMedicion(models.Model):
                 if ventas:
                     ventas._pedir_el_aviso()
         except Exception:   # noqa: BLE001 — la medición nunca frena el cierre de una venta
-            _logger.exception('Seguimiento de ventas: no se pudo calcular la comisión que esperaba la entrega.')
+            _logger.exception('Seguimiento: no se pudo calcular la comisión que esperaba la entrega.')

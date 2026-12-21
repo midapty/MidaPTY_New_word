@@ -12,6 +12,8 @@ import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
+from odoo.addons.dcasa_conversaciones.models import desenlace_reglas as D
+
 # Quién puede leer los campos de la Zona que cuelgan de modelos de ventas (oportunidad, venta, chat, mensaje): la
 # vendedora no.
 GRUPOS_DE_LA_ZONA = ('dcasa_zona_ataque.group_za_persona,dcasa_zona_ataque.group_za_agente,'
@@ -34,10 +36,9 @@ MOTIVOS_DE_INGRESO = [
     ('intencion', 'Mostró intención de compra'),
     ('propio', 'Cliente propio de la Zona'),
 ]
-MOTIVOS_DE_PERDIDA = [
-    ('no_le_interesa', 'No le interesa'), ('compro_en_otro_lado', 'Compró en otro lado'),
-    ('numero_equivocado', 'Número equivocado'), ('duplicado', 'Duplicado'), ('otro', 'Otro'),
-]
+# Los motivos de «Perdido» son los mismos en la Zona y en Conversaciones (el desenlace, 2026-12-19): viven en
+# ``dcasa_conversaciones/models/desenlace_reglas.py``.
+MOTIVOS_DE_PERDIDA = D.MOTIVOS_DE_PERDIDA
 INGRESO_POR = [('sofia', 'Sofía'), ('gerencia', 'Gerencia'), ('persona', 'La persona de la Zona')]
 ORIGENES = [('sofia', 'Lo pasó Sofía'), ('propio', 'Lo consiguió la Zona por su cuenta')]
 # Quién tiene el chat ahora. «espera» = nadie lo ha tomado o espera a una persona (Juan en modo Zona contesta solo).
@@ -143,21 +144,21 @@ def es_de_anuncios(*nombres):
 
 
 def primer_nombre(nombre):
-    """«Hillary Gómez» → «Hillary» (vacío si no hay nombre)."""
+    """«Hilda Gómez» → «Hilda» (vacío si no hay nombre)."""
     palabras = str(nombre or '').split()
     return palabras[0] if palabras else ''
 
 
 _PARTES_DE_UN_NOMBRE = re.compile(r'[\s(),.;:/\\]+')
-# El usuario de un agente de IA se llama «<Nombre>-<Agente>» («Hillary-Hark»): lo de antes del guion es el nombre de
+# El usuario de un agente de IA se llama «<Nombre>-<Agente>» («Hilda-Hark»): lo de antes del guion es el nombre de
 # pila.
 _PARTES_DE_UN_AGENTE = re.compile(r'[\s(),.;:/\\_-]+')
 
 
 def nombre_de_pila(nombre, es_agente=False):
     """El nombre de pila con el que firma un usuario de la Zona: «Pamela Zona» → «Pamela»; «hillary medina (Avalon)» →
-    «Hillary» (si viene todo en minúscula o en mayúscula se escribe bien; uno mixto, como «McDonald», se respeta).
-    ``es_agente``: el usuario de un agente de IA, «Hillary-Hark» → «Hillary». Una persona con nombre compuesto con guion
+    «Hilda» (si viene todo en minúscula o en mayúscula se escribe bien; uno mixto, como «McDonald», se respeta).
+    ``es_agente``: el usuario de un agente de IA, «Hilda-Hark» → «Hilda». Una persona con nombre compuesto con guion
     («Ana-María») lo conserva. Vacío si no hay ni una letra."""
     partes = (_PARTES_DE_UN_AGENTE if es_agente else _PARTES_DE_UN_NOMBRE).split(str(nombre or '').strip())
     primera = next((parte for parte in partes if any(letra.isalpha() for letra in parte)), '')

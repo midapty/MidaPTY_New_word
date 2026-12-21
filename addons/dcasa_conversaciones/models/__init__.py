@@ -45,3 +45,9 @@ from . import plantilla_meta, mensaje_plantilla, ajustes_plantillas
 # de solo lectura para Gerencia (2026-12-12, docs/CONTACTOS_LIMPIEZA.md). No envía nada.
 from . import contacto_grupos, contacto_ola, contacto_tablero, herramientas_contactos
 # Solo para el entorno de prueba.
+from . import ejemplos
+# En qué quedó cada conversación (2026-12-19): ✅ Compró (solo, con el pago) · 🚚 En entrega / 📦 Entregado ·
+# ❌ Perdido · ⏰ Volver a escribir el… El mismo vocabulario de la Zona (desenlace_reglas). Va al final.
+from . import desenlace_reglas, desenlace
+# La etiqueta de venta (2026-12-20): un solo vocabulario con la Zona («Super CRM de ventas»), espejo del desenlace.
+from . import etapa_venta_reglas, etapa_venta, brian_etapa_venta

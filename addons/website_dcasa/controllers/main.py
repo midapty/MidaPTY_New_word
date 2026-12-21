@@ -1,4 +1,3 @@
-import logging
 from urllib.parse import urlencode
 
 from odoo import http
@@ -6,7 +5,7 @@ from odoo.addons.account.controllers.terms import TermsController
 from odoo.addons.dcasa_base.models.codigo_publico import normalizar_codigo_publico
 from odoo.addons.dcasa_base.negocio import nombre_del_negocio
 from odoo.addons.dcasa_base.nombres import nombre_para_cliente
-from odoo.addons.dcasa_contactos.models.res_partner import DATOS, SIN_DUPLICADOS
+from odoo.addons.dcasa_contactos.models import claves
 from odoo.addons.website.controllers.main import Website
 from odoo.addons.website_dcasa.models.black_weekend import RUTA as RUTA_BLACK_WEEKEND
 from odoo.addons.website_dcasa.models.black_weekend import RUTA_PROMOCIONES
@@ -14,9 +13,9 @@ from odoo.addons.website_sale.controllers.main import WebsiteSale
 from odoo.fields import Domain
 from odoo.http import request
 
-_logger = logging.getLogger(__name__)
-
-# Ajustes › Sitio web › «Comprar como invitado con un dato ya registrado» ('si' / 'no'; sin parámetro, 'si').
+# Ajustes › Sitio web › «Clientes que ya conocemos, sin cuenta» ('si' / 'no'; sin parámetro, 'si'). Viene de la rama
+# mida/compra-invitado-dato-registrado (41217570); desde el 2026-12-19 con «Sí» la compra va a un contacto de compra
+# sin cuenta DENTRO de la ficha (dcasa_contactos, compra_sin_cuenta.py), no a una ficha aparte.
 PARAMETRO_INVITADO = 'website_dcasa.invitado_con_dato_registrado'
 
 # Nombre de la tienda en las migas de los datos estructurados (Odoo escribe «All Products»
@@ -115,9 +114,12 @@ class DcasaCheckout(WebsiteSale):
             if campo not in invalidos:
                 invalidos.add(campo)
                 mensajes.append(mensaje)
-        # Sin cuenta, un celular, correo o RUC que ya es de una ficha no crea otra (una persona, una ficha) ni cae en
-        # la de esa persona (revisión adversarial, 2026-10-17). Se avisa en el formulario, sin decir de quién es; si no,
-        # el candado de dcasa_contactos fallaba al crear y «Confirmar» no avanzaba sin decir nada.
+        # Sin cuenta, un celular o un correo que ya es de una ficha NO frena la compra (pedido del dueño, 2026-12-19:
+        # una clienta de WhatsApp no pudo comprar). La dirección nueva queda en un contacto de compra sin cuenta que
+        # cuelga de esa ficha (``_complete_address_values``): no ve ni cambia nada de ella. Solo queda el aviso de
+        # siempre si el visitante EDITA la ficha suelta que ya creó y le pone el dato de otra (no se adivina).
+        # Con el ajuste en «No», como antes del 2026-12-19: sin cuenta, un dato que ya es de una ficha se avisa en el
+        # formulario (sin decir de quién es) y la compra no sigue.
         cart = request.cart
         if not partner_sudo and cart and cart._is_anonymous_cart() and not _invitado_con_dato_registrado():
             for campo, etiqueta in (('phone', 'celular'), ('email', 'correo'), ('vat', 'ruc')):
@@ -128,85 +130,90 @@ class DcasaCheckout(WebsiteSale):
                 if ficha:
                     invalidos.add(campo)
                     mensajes.append(Partner._dcasa_mensaje_duplicado(etiqueta, valor, ficha))
+        if (partner_sudo and cart and request.env.user._is_public() and partner_sudo == cart.partner_id
+                and partner_sudo._dcasa_es_ficha()):
+            for campo, etiqueta in (('phone', 'celular'), ('email', 'correo'), ('vat', 'ruc')):
+                valor = address_values.get(campo)
+                if not valor or campo in invalidos:
+                    continue
+                clave = {'celular': claves.llave_telefono, 'correo': claves.llave_correo,
+                         'ruc': claves.llave_vat}[etiqueta](valor)
+                otra = clave and partner_sudo._dcasa_otra_ficha(etiqueta, clave)
+                if otra:
+                    invalidos.add(campo)
+                    mensajes.append(Partner._dcasa_mensaje_duplicado(etiqueta, valor, otra))
         return invalidos, faltantes, mensajes
 
-    # Nunca se cuelga la dirección de un visitante sin cuenta de la ficha que ya tenía ese celular, correo o RUC
-    # (revisión adversarial, 2026-10-17): le daba en el checkout las direcciones, los teléfonos y los correos de ESA
-    # persona (Odoo enseña y deja usar todas las de la ficha comercial), le dejaba editarlas y le ponía la compra en su
-    # «Mi cuenta». Un dato escrito en la tienda no prueba quién es la persona. Ver tests/test_privacidad_checkout.py.
-    def _create_or_update_address(self, partner_sudo, address_type='billing', use_delivery_as_billing=False,
-                                  callback='/my/addresses', required_fields=False, verify_address_values=True,
-                                  **form_data):
-        """Compra como invitado con un dato ya registrado (2026-12-19, quejas de clientes: «no me deja entrar»).
+    def _complete_address_values(self, address_values, *args, order_sudo=False, **kwargs):
+        """La primera dirección de quien compra sin cuenta: si su celular (o, si no, su correo) ya es de una ficha, la
+        dirección se crea como contacto de compra sin cuenta de esa ficha (dcasa_contactos, compra_sin_cuenta.py). Lo
+        que escribió es lo único que ve y lo que lleva su factura."""
+        super()._complete_address_values(address_values, *args, order_sudo=order_sudo, **kwargs)
+        # Un carrito anónimo es siempre de quien no entró (al entrar, el carrito pasa a su ficha).
+        if not (order_sudo and order_sudo._is_anonymous_cart() and _invitado_con_dato_registrado()):
+            return
+        Partner = request.env['res.partner'].sudo()
+        duena = Partner._dcasa_duena_del_dato(address_values.get('phone'), address_values.get('email'),
+                                              address_values.get('vat'))
+        if duena:
+            address_values.update(Partner._dcasa_valores_compra_sin_cuenta(duena))
 
-        Quien escribió por WhatsApp o compró en la tienda ya tiene ficha, casi nunca cuenta con contraseña, y la
-        entrada con celular y PIN no cuenta en el checkout: el aviso «ya está registrado, entra con tu cuenta» era un
-        callejón sin salida. Con el ajuste «Comprar como invitado con un dato ya registrado» en «Sí», el visitante
-        sin cuenta sigue: su dirección va a una ficha NUEVA y aparte (nada de la ficha existente se le enseña ni se le
-        entrega) y el pedido lleva una nota para el equipo; las dos fichas salen en Socios › Posibles duplicados para
-        unirlas con «Revisar y unir»."""
-        orden = request.cart
-        repetidos = [] if partner_sudo else _datos_registrados(orden, form_data)
-        if not repetidos:
-            return super()._create_or_update_address(
-                partner_sudo, address_type=address_type, use_delivery_as_billing=use_delivery_as_billing,
-                callback=callback, required_fields=required_fields, verify_address_values=verify_address_values,
-                **form_data)
-        request.update_context(**{SIN_DUPLICADOS: True})
-        try:
-            partner, respuesta = super()._create_or_update_address(
-                partner_sudo, address_type=address_type, use_delivery_as_billing=use_delivery_as_billing,
-                callback=callback, required_fields=required_fields, verify_address_values=verify_address_values,
-                **form_data)
-        finally:
-            request.update_context(**{SIN_DUPLICADOS: False})
-        if partner and not respuesta.get('invalid_fields'):
-            _avisar_dato_registrado(orden, partner, repetidos)
-        return partner, respuesta
+    def _create_or_update_address(self, partner_sudo, *args, **kwargs):
+        nueva = not partner_sudo
+        partner_sudo, respuesta = super()._create_or_update_address(partner_sudo, *args, **kwargs)
+        if nueva and partner_sudo and partner_sudo.dcasa_compra_sin_cuenta:
+            self._dcasa_anotar_compra_sin_cuenta(kwargs.get('order_sudo'), partner_sudo)
+        return partner_sudo, respuesta
 
     def _create_new_address(self, address_values, address_type, use_delivery_as_billing, order_sudo):
-        """Lo mismo para el pago exprés: ficha aparte, nunca colgada de la que ya tenía ese dato."""
-        repetidos = _datos_registrados(order_sudo, address_values)
-        if not repetidos:
-            return super()._create_new_address(address_values, address_type, use_delivery_as_billing, order_sudo)
-        request.update_context(**{SIN_DUPLICADOS: True})
-        try:
-            partner = super()._create_new_address(address_values, address_type, use_delivery_as_billing, order_sudo)
-        finally:
-            request.update_context(**{SIN_DUPLICADOS: False})
-        _avisar_dato_registrado(order_sudo, partner, repetidos)
-        return partner
+        """El pago exprés crea la dirección por aquí: la misma regla (y la misma nota)."""
+        partner_sudo = super()._create_new_address(address_values, address_type, use_delivery_as_billing, order_sudo)
+        if partner_sudo.dcasa_compra_sin_cuenta:
+            self._dcasa_anotar_compra_sin_cuenta(order_sudo, partner_sudo)
+        return partner_sudo
 
+    @staticmethod
+    def _dcasa_anotar_compra_sin_cuenta(order_sudo, contacto):
+        """Notas internas para el equipo (nunca las ve el cliente): en el pedido y en la ficha de la que cuelga."""
+        ficha = contacto.parent_id
+        if order_sudo:
+            order_sudo.message_post(
+                body=request.env._(
+                    'Compra web sin cuenta: el celular o el correo que escribió ya era de un cliente («%(ficha)s»). '
+                    'Lo que escribió quedó en su propio contacto, «%(contacto)s», dentro de esa ficha: el pedido y la '
+                    'factura usan esos datos. No se le enseñó nada de la ficha ni se cambió. Si es la misma persona, '
+                    'en ese contacto toca «Es la misma persona».', ficha=ficha.display_name, contacto=contacto.name),
+                message_type='comment', subtype_xmlid='mail.mt_note')
+        if ficha:
+            ficha._dcasa_dejar_rastro(request.env._(
+                'Compra web sin cuenta con su celular o su correo%(pedido)s: los datos de esa compra quedaron en el '
+                'contacto «%(contacto)s».', pedido=f' ({order_sudo.name})' if order_sudo else '',
+                contacto=contacto.name))
 
-def _datos_registrados(orden, valores):
-    """Qué datos (``celular``, ``correo``, ``ruc``) de un visitante sin cuenta ya son de una ficha, si el ajuste deja
-    seguir; si no (o con cuenta), vacío: entonces manda el aviso de siempre."""
-    if not (orden and orden._is_anonymous_cart() and _invitado_con_dato_registrado()):
-        return []
-    Partner = request.env['res.partner'].sudo()
-    return [etiqueta for campo, etiqueta in (('phone', 'celular'), ('email', 'correo'), ('vat', 'ruc'))
-            if valores.get(campo) and Partner._dcasa_buscar_ficha(**{etiqueta: valores.get(campo)})]
+    def _prepare_address_data(self, partner_sudo, **kwargs):
+        """Sin las direcciones de una compra web sin cuenta que cuelgan de la ficha: son de otra compra (quizá de otra
+        persona) hasta que el equipo confirme que es la misma persona."""
+        datos = super()._prepare_address_data(partner_sudo, **kwargs)
+        comercial = partner_sudo.commercial_partner_id
+
+        def ajena(direccion):
+            raiz = direccion.commercial_partner_id
+            return raiz != comercial and raiz.dcasa_compra_sin_cuenta
+
+        for clave in ('billing_addresses', 'delivery_addresses'):
+            if clave in datos:
+                datos[clave] = datos[clave].filtered(lambda direccion: not ajena(direccion))
+        return datos
+
+    # Sin colgar al visitante de la ficha misma (revisión adversarial, 2026-10-17): si el pedido fuera de la ficha, Odoo
+    # le enseñaría en el checkout las direcciones, los teléfonos y los correos de ESA persona, le dejaría editarlas y le
+    # pondría la compra en su «Mi cuenta». Por eso el contacto de compra sin cuenta es su propia ficha comercial. Un
+    # dato escrito en la tienda no prueba quién es la persona. Ver tests/test_privacidad_checkout.py.
 
 
 def _invitado_con_dato_registrado():
-    """¿Puede comprar sin cuenta quien escribe un celular, correo o RUC que ya es de una ficha? De fábrica, sí."""
-    valor = request.env['ir.config_parameter'].sudo().get_param(PARAMETRO_INVITADO, 'si')
-    return valor != 'no'
-
-
-def _avisar_dato_registrado(order_sudo, partner, repetidos):
-    """Nota interna en el pedido (nunca la ve el cliente). Un error aquí no frena la compra."""
-    try:
-        with request.env.cr.savepoint():
-            nombres = ', '.join(DATOS[etiqueta] for etiqueta in repetidos)
-            order_sudo.message_post(
-                body=request.env._(
-                    'Compra como invitado: el cliente escribió un %(datos)s que ya es de otra ficha. Se le creó una '
-                    'ficha aparte (%(ficha)s) para no frenar la compra. Revísala en Socios › Posibles duplicados y '
-                    'únela con «Revisar y unir» si es la misma persona.', datos=nombres, ficha=partner.display_name),
-                message_type='comment', subtype_xmlid='mail.mt_note')
-    except Exception:  # noqa: BLE001
-        _logger.warning('Tienda: no se pudo dejar la nota de dato registrado en %s.', order_sudo.name, exc_info=True)
+    """¿Puede comprar sin cuenta quien escribe un celular o un correo que ya es de una ficha? De fábrica, sí."""
+    return request.env['ir.config_parameter'].sudo().get_param(PARAMETRO_INVITADO, 'si') != 'no'
 
 
 def _sitemap_black_weekend(env, rule, qs):

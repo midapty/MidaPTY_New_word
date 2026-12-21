@@ -3,9 +3,14 @@
  * dueña, 2026-12-18), más la calculadora de envíos a un clic.
  *
  *  - Respuestas rápidas: LAS MISMAS de Conversaciones (``dcasa.respuesta.rapida``). Se eligen con el botón o escribiendo
- *    «/» en la caja; quien puede (Gerencia de ventas) guarda lo escrito como una nueva.
+ *    «/» en la caja; Gerencia de ventas y la persona de la Zona guardan lo escrito como una nueva (2026-12-19).
  *  - Adjuntar fotos y documentos propios (también arrastrándolos sobre el chat o pegándolos).
- *  - Foto del catálogo y Cotización en PDF, directo, sin abrir «Cerrar venta».
+ *  - Foto del catálogo y Cotización en PDF, directo, sin abrir «Cerrar venta». «Cotización» abre la MISMA ventana de
+ *    Conversaciones (``cotizacion.js``): elegir una de las abiertas del cliente y mandarla, o armar una nueva.
+ *  - «🔗 Enlace de pago»: un botón propio (``enlace_pago.js``), encendido cuando el cliente ya tiene una cotización.
+ *  - La fila de chips del boceto del rediseño: ⚡ Rápidas · ✨ Sugerir · 📄 Cotización PDF · 🖼 Foto · 🚚 Envío (Sugerir y
+ *    lo que enchufa el detalle llegan por las ranuras ``sugerir`` y ``extras``). Adjuntar y la nota interna viven en el
+ *    «+» de la caja (en el detalle), que llama a ``elegirArchivos`` y ``cambiarModo``.
  *  - Citar un mensaje del cliente (el botón «Citar» de cada mensaje).
  *  - Nota interna (el cliente no la ve) y mencionar a una compañera con «@».
  *  - 🚚 Envío: la calculadora en un panel al lado; «Mandar el precio al cliente» y «Agregar a la cotización».
@@ -64,10 +69,18 @@ export class ZaCajaHerramientas extends Component {
         // En el celular, mientras se descarta o se devuelve el caso, la fila de herramientas se esconde: así la caja
         // de escribir sigue a la vista (como las etiquetas de la cabecera).
         compacta: { type: Boolean, optional: true },
+        // ¿Tiene el cliente alguna cotización abierta? (las trae el detalle con ``za_cotizaciones``).
+        hayCotizaciones: { type: Boolean, optional: true },
+        // En el celular las herramientas viven en la hoja del «+»: ``cajon`` dice si está abierta y ``alUsar`` la cierra.
+        cajon: { type: Boolean, optional: true },
+        alUsar: { type: Function, optional: true },
         ponerTexto: Function,
         abrirHerramienta: Function,
         alEnviar: Function,
         registrar: Function,
+        // Lo que trajo ``za_caja`` (p. ej. si el resumen con IA está encendido), para el detalle.
+        alCargar: { type: Function, optional: true },
+        slots: { type: Object, optional: true },
     };
 
     setup() {
@@ -130,6 +143,7 @@ export class ZaCajaHerramientas extends Component {
     async cargar() {
         try {
             this.state.datos = await this.orm.silent.call(MODELO, "za_caja", [this.props.casoId]);
+            this.props.alCargar?.(this.state.datos);
         } catch {
             /* sin la lista la caja sigue sirviendo para escribir */
         }
@@ -144,7 +158,7 @@ export class ZaCajaHerramientas extends Component {
     }
 
     get hayCotizacion() {
-        return !!this.props.tarjeta?.cotizacion;
+        return !!this.props.tarjeta?.cotizacion || !!this.props.hayCotizaciones;
     }
 
     // --- Modo: respuesta o nota interna -------------------------------------------------------------------
@@ -223,6 +237,7 @@ export class ZaCajaHerramientas extends Component {
             this.state.datos.rapidas = r.rapidas;
             this.state.guardando = null;
             this.notification.add(`Guardada como ${r.rapida.atajo}: ya la puede usar todo el equipo, aquí y en Conversaciones.`, { type: "success" });
+            this.state.rapidasAbiertas = false;
         } catch (error) {
             g.error = mensajeDeError(error);
             g.ocupado = false;
@@ -408,21 +423,23 @@ export class ZaCajaHerramientas extends Component {
         return tamano(bytes);
     }
 
-    // --- Lo que sale directo: la cotización en PDF ----------------------------------------------------------------
+    // --- La cotización en PDF: abre el selector (elegir cuál, cambiar el texto o armar una nueva) ------------------
 
-    async enviarCotizacion() {
-        if (this.state.ocupado || !this.hayCotizacion) {
-            return;
-        }
-        this.state.ocupado = "cotizacion";
-        this.state.error = "";
-        try {
-            const r = await this.orm.call(MODELO, "za_enviar_cotizacion", [this.props.casoId]);
-            this.props.alEnviar(r, "Cotización " + (r.orden?.numero || "") + " mandada en PDF.");
-        } catch (error) {
-            this.state.error = mensajeDeError(error);
-        } finally {
-            this.state.ocupado = "";
+    abrirCotizacion() {
+        this.state.rapidasAbiertas = false;
+        this.props.abrirHerramienta("cotizacion");
+    }
+
+    /** «🔗 Enlace de pago»: su propio botón (no va atado al envío ni metido en «Cerrar venta»). */
+    abrirPago() {
+        this.state.rapidasAbiertas = false;
+        this.props.abrirHerramienta("pago");
+    }
+
+    /** Se tocó una herramienta de la hoja del celular: la hoja se cierra. */
+    alUsar(ev) {
+        if (this.props.cajon && ev.target.closest("button")) {
+            this.props.alUsar?.();
         }
     }
 }
@@ -497,6 +514,12 @@ export class ZaPanelFoto extends Component {
  * «🚚 Envío»: la calculadora de envíos al lado del chat. Se busca el lugar como lo dice el cliente; el precio, el ITBMS y
  * el texto los da el servidor (el motor de ``dcasa_envios``). «Mandar el precio al cliente» sale por
  * ``za_enviar_envio``; «Agregar a la cotización» hace lo mismo que el envío de «Cerrar venta».
+ *
+ * Arriba, la UBICACIÓN EXACTA del cliente (2026-12-19, ``envio_ubicacion.py``): la zona sola no basta para mandarlo a
+ * domicilio. Con su punto, «Calcular con su ubicación» (el mismo lugar de la tabla y el mismo motor que usa Juan) y
+ * «Agregar a la cotización» (suma ese envío y pone esa dirección de entrega). Sin su punto, «Pedir ubicación al
+ * cliente» (el enlace del mapa de Juan, por el camino de la Zona) o pegar el enlace de Google Maps que mandó. Mientras
+ * el enlace espera, el panel mira cada 15 segundos si ya lo marcó.
  */
 export class ZaPanelEnvio extends Component {
     static template = "dcasa_zona_ataque.PanelEnvio";
@@ -507,11 +530,25 @@ export class ZaPanelEnvio extends Component {
         this.buscador = useRef("buscador");
         this.state = useState({
             q: "", buscando: false, resultado: null, elegido: null, precio: null, cargando: false, ocupado: "", error: "", exito: "",
+            // La ubicación exacta: lo que dice el servidor (``za_envio_ubicacion``), si el precio es con ella y lo pegado.
+            ubic: null, conUbicacion: false, pegar: false, pegado: "",
         });
         this.reloj = null;
         this.vuelta = 0;
-        onMounted(() => this.buscador.el?.focus());
-        onWillUnmount(() => clearTimeout(this.reloj));
+        this.vigia = null;
+        onMounted(() => {
+            this.cargarUbicacion();
+            // Mientras el enlace del mapa espera al cliente, se mira cada 15 s si ya marcó su casa.
+            this.vigia = setInterval(() => {
+                if (this.state.ubic?.estado === "pedida" && !this.state.ocupado) {
+                    this.cargarUbicacion();
+                }
+            }, 15000);
+        });
+        onWillUnmount(() => {
+            clearTimeout(this.reloj);
+            clearInterval(this.vigia);
+        });
     }
 
     get lugares() {
@@ -520,6 +557,27 @@ export class ZaPanelEnvio extends Component {
 
     get tarifa() {
         return this.state.resultado?.tarifa || null;
+    }
+
+    get ubic() {
+        return this.state.ubic;
+    }
+
+    /** Lo que le falta a la cotización para decir cómo se entrega (si está encendida la regla). */
+    get faltaEntrega() {
+        return this.state.ubic?.entrega?.mensaje || "";
+    }
+
+    async cargarUbicacion() {
+        try {
+            const antes = this.state.ubic?.estado;
+            this.state.ubic = await this.orm.silent.call(MODELO, "za_envio_ubicacion", [this.props.casoId]);
+            if (antes === "pedida" && this.state.ubic.estado === "recibida") {
+                this.state.exito = "📍 Ubicación recibida: ya puedes calcular el envío con su ubicación.";
+            }
+        } catch {
+            /* sin esto la calculadora sigue sirviendo con el lugar escrito */
+        }
     }
 
     alEscribir(ev) {
@@ -560,6 +618,7 @@ export class ZaPanelEnvio extends Component {
     async elegir(lugar) {
         const s = this.state;
         s.elegido = lugar.id;
+        s.conUbicacion = false;
         s.precio = null;
         s.error = "";
         s.exito = "";
@@ -573,9 +632,93 @@ export class ZaPanelEnvio extends Component {
         }
     }
 
+    /** «Calcular con su ubicación»: el precio al lugar de la tabla de SU punto (como lo cotiza Juan). */
+    async calcularConUbicacion() {
+        const s = this.state;
+        if (s.ocupado) {
+            return;
+        }
+        s.error = "";
+        s.exito = "";
+        s.ocupado = "calcular";
+        try {
+            const r = await this.orm.call(MODELO, "za_envio_con_ubicacion", [this.props.casoId]);
+            s.ubic = r.ubicacion;
+            s.precio = r;
+            s.elegido = r.lugar_id;
+            s.conUbicacion = true;
+        } catch (error) {
+            s.error = mensajeDeError(error);
+        } finally {
+            s.ocupado = "";
+        }
+    }
+
+    /** «Pedir ubicación al cliente»: el enlace del mapa de Juan sale por el camino de la Zona (con sus frenos). */
+    async pedirUbicacion() {
+        const s = this.state;
+        if (s.ocupado || !this.props.puedeEscribir) {
+            return;
+        }
+        s.ocupado = "pedir";
+        s.error = "";
+        s.exito = "";
+        try {
+            const r = await this.orm.call(MODELO, "za_pedir_ubicacion", [this.props.casoId]);
+            s.ubic = r.ubicacion || s.ubic;
+            if (r.ya_estaba) {
+                s.exito = "Ya se lo mandaste hace un momento: espera a que marque su casa.";
+            } else {
+                s.exito = "Le mandaste el enlace del mapa. Cuando marque su casa, sale aquí «📍 Ubicación recibida».";
+                this.props.alEnviar(r, "Enlace del mapa mandado: esperando su ubicación.");
+            }
+        } catch (error) {
+            s.error = mensajeDeError(error);
+        } finally {
+            s.ocupado = "";
+        }
+    }
+
+    alternarPegar() {
+        this.state.pegar = !this.state.pegar;
+        this.state.error = "";
+    }
+
+    alEscribirPegado(ev) {
+        this.state.pegado = ev.target.value;
+    }
+
+    /** Guarda el enlace de Google Maps (o Waze) o las coordenadas que el cliente mandó por otro lado. */
+    async guardarPegado() {
+        const s = this.state;
+        const texto = s.pegado.trim();
+        if (s.ocupado) {
+            return;
+        }
+        if (!texto) {
+            s.error = "Pega el enlace de Google Maps (o de Waze) o las coordenadas que mandó el cliente.";
+            return;
+        }
+        s.ocupado = "pegar";
+        s.error = "";
+        s.exito = "";
+        try {
+            const r = await this.orm.call(MODELO, "za_poner_ubicacion", [this.props.casoId, texto]);
+            s.ubic = r.ubicacion;
+            s.pegado = "";
+            s.pegar = false;
+            s.exito = "📍 Ubicación guardada" + (r.ubicacion.zona ? ": " + r.ubicacion.zona : "") + ".";
+        } catch (error) {
+            s.error = mensajeDeError(error);
+        } finally {
+            s.ocupado = "";
+        }
+    }
+
     volver() {
         this.state.elegido = null;
         this.state.precio = null;
+        this.state.conUbicacion = false;
         this.state.exito = "";
         this.state.error = "";
     }
@@ -606,13 +749,19 @@ export class ZaPanelEnvio extends Component {
         s.ocupado = "agregar";
         s.error = "";
         try {
-            const r = await this.orm.call(MODELO, "za_envio_a_la_cotizacion", [this.props.casoId, s.precio.lugar_id]);
+            const r = s.conUbicacion
+                ? await this.orm.call(MODELO, "za_envio_agregar_con_ubicacion", [this.props.casoId])
+                : await this.orm.call(MODELO, "za_envio_a_la_cotizacion", [this.props.casoId, s.precio.lugar_id]);
             const e = r.envio || {};
             if (e.agregado) {
                 s.exito = `Envío sumado a la cotización ${r.numero}. Total: ${r.total_texto}.`;
+                if (r.entrega?.mensaje) {
+                    s.error = r.entrega.mensaje;
+                }
             } else {
                 s.error = e.frase || e.frase_para_el_cliente || "No se pudo sumar el envío.";
             }
+            await this.cargarUbicacion();
             await this.props.alCambiar();
         } catch (error) {
             s.error = mensajeDeError(error);

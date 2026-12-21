@@ -4,7 +4,7 @@
 // el cuerpo. El amarillo de la marca no se usa en esta pantalla (nunca toca el blanco).
 //
 // Los colores salen de las variables del panel (`--dc-*`, las que cambian de noche) y de la familia de la pantalla de
-// trabajo (`--za-*`) con su valor de claro de reserva. La noche (azul medianoche suave) vive en `resultados.dark.scss`.
+// trabajo (`--za-*`) con su valor de claro de reserva. La noche (los grises de Odoo) vive en `resultados.dark.scss`.
 //
 // Primero el celular: una columna, todo a un toque (40 px como mínimo) y cada fila de una tabla es una tarjeta. Nada
 // produce scroll de lado en la página.
@@ -504,4 +504,19 @@
         .o_zr_tabla_ventas td[data-label="Pagó"], .o_zr_tabla_ventas td[data-label="Venta"],
         .o_zr_tabla_ventas td[data-label="Zona gana"] { white-space: nowrap; }
     }
+}
+
+// --- Entradas por mes (2026-12-20): el número de casos grande y, debajo, contactados y ventas ----------------------------
+.o_zr {
+    .o_zr_tabla_entradas {
+        .o_zr_entradas_casos { display: block; font-family: var(--zr-f-sub); font-size: 1.15rem; color: var(--zr-marino); }
+        td[data-grupo="nuevos"] .o_zr_entradas_casos { color: var(--zr-azul); }
+        .o_zr_entradas_mes { text-transform: capitalize; white-space: nowrap; }
+        .o_zr_entradas_total { background: var(--zr-azul-suave); }
+        .o_zr_entradas_total th, .o_zr_entradas_total .o_zr_entradas_casos { font-weight: 700; }
+    }
+}
+@media (max-width: 767.98px) {
+    .o_zr .o_zr_tabla_entradas td .o_zr_entradas_casos { display: inline; margin-left: auto; }
+    .o_zr .o_zr_tabla_entradas td .o_zr_entradas_detalle { display: block; flex-basis: 100%; text-align: right; }
 }

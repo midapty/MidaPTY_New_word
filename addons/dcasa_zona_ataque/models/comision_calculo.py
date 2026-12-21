@@ -38,7 +38,7 @@ class ZaAtribucionComision(models.Model):
                 with self.env.cr.savepoint():
                     venta._calcular_comision()
             except Exception:   # noqa: BLE001 — una comisión nunca hace fallar una venta
-                _logger.exception('Seguimiento de ventas: no se pudo calcular la comisión de la venta atribuida '
+                _logger.exception('Seguimiento: no se pudo calcular la comisión de la venta atribuida '
                                   '%s', venta.id)
 
     def _calcular_comision(self):
@@ -85,7 +85,7 @@ class ZaAtribucionComision(models.Model):
         else:
             # Una venta calculada con el reparto de antes del 2026-12-12 (no hay ninguna en producción: nadie puso
             # cifras): no se recalcula con la fórmula nueva; se avisa para que Gerencia la ajuste a mano.
-            _logger.warning('Seguimiento de ventas: la venta %s se calculó con el reparto anterior; ajústala a mano.',
+            _logger.warning('Seguimiento: la venta %s se calculó con el reparto anterior; ajústala a mano.',
                             venta.id)
             return
         venta._asentar_diferencias(motivo, objetivo=objetivo)
@@ -139,5 +139,5 @@ class ZaAtribucionComision(models.Model):
                 with self.env.cr.savepoint():
                     hechas += 1 if venta._calcular_comision() else 0
             except Exception:   # noqa: BLE001
-                _logger.exception('Seguimiento de ventas: sigue sin poder calcularse la venta atribuida %s', venta.id)
+                _logger.exception('Seguimiento: sigue sin poder calcularse la venta atribuida %s', venta.id)
         return hechas

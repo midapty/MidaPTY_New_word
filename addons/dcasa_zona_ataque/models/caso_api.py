@@ -8,14 +8,15 @@ listos para JSON. Todo lo que cambia algo queda en el libro (``dcasa.za.evento``
 
 CONTRATO PARA QUIEN HAGA LA PANTALLA O LAS HERRAMIENTAS
 -------------------------------------------------------
-* ``za_cola(filtro=None, limite=100, offset=0)`` → ``{casos[], total, hay_mas, filtro, conteos{}, estado{},
-usuario{}}``. Los
-  casos vienen ordenados: primero los que **acaban de contestar** (``espera_respuesta``), luego por ``puntuacion`` (lo
-  cotizado
-  o el carrito más el interés), luego los más viejos. Filtros: ``mios`` · ``todos`` · ``libres`` · ``respondieron`` ·
-  ``cotizacion`` · ``calientes`` · ``apartados`` · ``sin_seguimiento`` · ``esperan_persona`` (sin filtro: ``mios`` para
-  la
-  persona, ``todos`` para Gerencia y los agentes).
+* ``za_cola(filtro=None, limite=100, offset=0, texto=None, filtros=None)`` → ``{casos[], total, hay_mas, filtro,
+  filtros[], conteos{}, encabezado{}, estado{}, usuario{}}``. Los casos vienen ordenados: primero los que **acaban de
+  contestar** (``espera_respuesta``), luego por ``puntuacion`` (lo cotizado o el carrito más el interés), luego los más
+  viejos. Filtros (``R.FILTROS_DE_LA_COLA``): ``mios`` · ``todos`` · ``libres`` · ``respondieron`` · ``cotizacion`` ·
+  ``calientes`` · ``apartados`` · ``sin_seguimiento`` · ``esperan_persona`` · ``por_escribir`` · ``ya_escritos`` ·
+  ``ventana_abierta`` · ``ventana_cerrada``. Como en Conversaciones (pedido del dueño, 2026-12-19): ``filtros`` es una
+  LISTA de claves que se combinan con Y; vacía (o sin filtro) = **todos**, también para la persona. ``filtro`` (un
+  texto) se sigue aceptando para las herramientas del MCP y la ráfaga. Cada conteo dice cuántos quedarían si se prende
+  ese filtro además de los que ya están; ``encabezado.esperan`` cuenta a todos los que esperan, sin búsqueda ni filtros.
 * ``za_tarjeta(caso_id)`` → la fila de la cola con todo: eventos, ruta del cliente, cotización con sus líneas, la
 ventana del
   WhatsApp oficial y por qué se puede o no escribir. Trae también ``escribe_por`` (``'oficial'`` o ``'qr'``: por dónde
@@ -54,17 +55,21 @@ from psycopg2.errors import LockNotAvailable
 
 from odoo import api, fields, models
 from odoo.addons.dcasa_conversaciones.models import crm_reglas as CRM
+from odoo.addons.dcasa_conversaciones.models import etapa_venta_reglas as EV
 from odoo.addons.dcasa_conversaciones.models import horario as H
 from odoo.addons.dcasa_conversaciones.models import seguimiento_qr as Q
 from odoo.addons.dcasa_conversaciones.models.conversacion_panel import MAX_RESPUESTA
 from odoo.exceptions import AccessError, UserError
+from odoo.fields import Domain
 
 from . import reglas as R
 from .ajustes import es_agente, es_gerencia, es_persona
 from .conversacion import (
+    CLAVE_A_MANO,
     CLAVE_AVISOS_GUARDIA,
     CLAVE_PERMISO,
     CLAVE_PROGRAMAR,
+    ESCRITO_A_MANO,
     MOTIVO_ZONA,
     PERMISO_DE_LA_ZONA,
     ProgramadoPor,
@@ -80,7 +85,7 @@ MAX_CASOS_EN_LA_COLA = 3000
 # columnas del caso solo se trae para las filas de la página.
 CAMPOS_DE_LA_COLA = ('abierto', 'etapa', 'motivo_ingreso', 'persona_id', 'reclamado_por', 'reclamado_hasta',
                      'espera_persona', 'pasado_en', 'partner_id', 'lead_id', 'conversacion_id',
-                     'conversacion_oficial_id')
+                     'conversacion_oficial_id', 'etapa_venta')
 LIMITE_HILO = 100
 LIMITE_HILO_POR_DEFECTO = 50
 MAX_NOTA = 300
@@ -306,7 +311,43 @@ class ZaCasoApi(models.Model):
         return ya_escrito
 
     @api.model
-    def za_cola(self, filtro=None, limite=LIMITE_COLA_POR_DEFECTO, offset=0, texto=None):
+    def _za_filtros_pedidos(self, filtro, filtros):
+        """La lista de filtros que se combinan (Y), sin repetidos y en el orden de ``R.FILTROS_DE_LA_COLA``. ``filtros``
+        (una lista, la pantalla) manda sobre ``filtro`` (un texto, el MCP y la ráfaga). «todos» no filtra: es como no
+        mandar ninguno. Sin nada, ninguno = todos los clientes, también para la persona de la Zona (pedido del dueño,
+        2026-12-19: «si deselecciono un filtro deberían aparecer todos, así como en las conversaciones»)."""
+        if filtros is None:
+            filtros = [] if filtro is None else [filtro]
+        elif filtro is not None:
+            raise UserError(self.env._('Manda «filtro» o «filtros», no los dos.'))
+        if not isinstance(filtros, (list, tuple)) or len(filtros) > len(R.FILTROS_DE_LA_COLA) \
+                or any(not isinstance(clave, str) for clave in filtros):
+            raise UserError(self.env._('Los filtros van en una lista de nombres.'))
+        malos = [clave for clave in filtros if clave not in R.FILTROS_DE_LA_COLA]
+        if malos:
+            raise UserError(self.env._('Ese filtro no existe. Los que hay: %s.', ', '.join(R.FILTROS_DE_LA_COLA)))
+        return [clave for clave in R.FILTROS_DE_LA_COLA if clave in filtros and clave != 'todos']
+
+    @api.model
+    def _za_dominio_de_la_cola(self):
+        """PUNTO DE EXTENSIÓN. Los casos que ve la cola (``etapa_venta.py`` suma los que compraron y siguen en la
+        Zona hasta «Completado» y saca los de «Completado» y «Perdió interés»)."""
+        return [('abierto', '=', True)]
+
+    @api.private
+    def _za_escribio_en(self):
+        """Cuándo escribió el cliente por última vez DESPUÉS de entrar a la Zona (por el QR o por el oficial), o
+        ``False`` si no ha escrito. Con eso el caso sube al bloque de arriba de la cola y ahí se queda."""
+        self.ensure_one()
+        caso = self.sudo()
+        momentos = [m for m in (caso.conversacion_id.ultimo_mensaje_cliente,
+                                caso.conversacion_oficial_id.ultimo_mensaje_cliente) if m]
+        ultimo = max(momentos) if momentos else False
+        return ultimo if ultimo and caso.pasado_en and ultimo > caso.pasado_en else False
+
+    @api.model
+    def za_cola(self, filtro=None, limite=LIMITE_COLA_POR_DEFECTO, offset=0, texto=None, filtros=None,
+                etapa_venta=None):
         """La cola priorizada de la Zona (ver el contrato arriba). Con ``texto`` (el buscador de la pantalla, pedido del
         dueño del 2026-12-18) solo los casos cuyo cliente coincide por nombre (sin tildes) o por los últimos números
         del celular, los que más se parecen primero; los filtros y sus conteos valen dentro de lo encontrado."""
@@ -327,15 +368,14 @@ class ZaCasoApi(models.Model):
                           self.env['brian.herramientas']._za_casos_que_coinciden(buscado)}
         limite = _entero(limite, 'limite', minimo=1, maximo=LIMITE_COLA)
         offset = _entero(offset, 'offset', minimo=0)
-        if filtro is None:
-            # La persona abre en sus casos; Gerencia, en «Todos» (el primero de la fila de filtros desde el rediseño del
-            # 2026-12-14: «Por escribir» quedó dentro de «Más»). Las herramientas del MCP siempre mandan su filtro.
-            filtro = 'mios' if es_persona(usuario) and not es_gerencia(usuario) else 'todos'
-        if filtro not in R.FILTROS_DE_LA_COLA:
-            raise UserError(self.env._('Ese filtro no existe. Los que hay: %s.', ', '.join(R.FILTROS_DE_LA_COLA)))
+        activos = self._za_filtros_pedidos(filtro, filtros)
         # Solo las columnas con que se filtra y se ordena: el resto (que solo pinta la página) se trae para las filas de
         # la página, no para los miles de casos.
-        dominio = [('abierto', '=', True)] + ([('id', 'in', list(rangos))] if rangos is not None else [])
+        if etapa_venta is not None and etapa_venta != 'sin' and not EV.es_valida(etapa_venta):
+            raise UserError(self.env._('Esa etiqueta de venta no existe.'))
+        dominio = Domain(self._za_dominio_de_la_cola())
+        if rangos is not None:
+            dominio &= Domain('id', 'in', list(rangos))
         abiertos = self.sudo().search_fetch(dominio, CAMPOS_DE_LA_COLA, limit=MAX_CASOS_EN_LA_COLA)
         ahora = fields.Datetime.now()
         # Todo en lote (una búsqueda de cotizaciones, una de apartados): no depende de cuántos casos haya.
@@ -363,10 +403,39 @@ class ZaCasoApi(models.Model):
             'ventana_abierta': lambda c: c.ventana_estado == 'abierta',
             'ventana_cerrada': lambda c: c.ventana_estado == 'cerrada',
         }
-        conteos = {nombre: len(abiertos.filtered(funcion)) for nombre, funcion in por_filtro.items()}
-        elegidos = abiertos.filtered(por_filtro[filtro]).sorted(
-            key=lambda c: ((rangos or {}).get(c.id, 0), not c.espera_respuesta, ya_escrito(c), -puntos[c.id],
-                           c.pasado_en or ahora, c.id))
+        # Los filtros prendidos se combinan con Y (como en Conversaciones); cada conteo es lo que quedaría si se prende
+        # ese filtro ADEMÁS de los que ya están (el de uno ya prendido es el total).
+        def con_filtros(casos):
+            for clave in activos:
+                casos = casos.filtered(por_filtro[clave])
+            return casos
+        filtrados = con_filtros(abiertos)
+        # Cuántos hay de cada etiqueta de venta con los filtros de arriba (el menú de etiquetas los muestra).
+        conteos_etapa = {}
+        for caso in filtrados:
+            conteos_etapa[caso.etapa_venta or 'sin'] = conteos_etapa.get(caso.etapa_venta or 'sin', 0) + 1
+        if etapa_venta:
+            abiertos = abiertos.filtered(lambda c: (c.etapa_venta or 'sin') == etapa_venta)
+            filtrados = con_filtros(abiertos)
+        conteos = {nombre: len(filtrados.filtered(funcion)) for nombre, funcion in por_filtro.items()}
+        # La cifra de arriba («N esperan respuesta») no cambia con el buscador ni con los filtros.
+        if rangos is None:
+            esperan = len(abiertos.filtered('espera_respuesta'))
+        else:
+            esperan = len(self.sudo().search_fetch([('abierto', '=', True)], CAMPOS_DE_LA_COLA,
+                                                   limit=MAX_CASOS_EN_LA_COLA).filtered('espera_respuesta'))
+        # El orden del dueño (2026-12-20, «Super CRM de ventas»): arriba quienes escribieron desde que entraron a la
+        # Zona, el que escribió más reciente primero; dentro, primero los que todavía esperan respuesta. Se quedan
+        # arriba aunque ya se les contestó, hasta que salen con «Completado» o «Perdió interés». Después, los que
+        # compraron y esperan su entrega van al final; los demás, por prioridad como siempre.
+        escribio = {c.id: c._za_escribio_en() for c in filtrados}
+
+        def orden(c):
+            momento = escribio[c.id]
+            return ((rangos or {}).get(c.id, 0), not momento, not c.espera_respuesta,
+                    -momento.timestamp() if momento else 0, not c.abierto, ya_escrito(c), -puntos[c.id],
+                    c.pasado_en or ahora, c.id)
+        elegidos = filtrados.sorted(key=orden)
         pagina = elegidos[offset:offset + limite]
         memoria = {}   # lo que se pregunta del cliente (equipo, ya compró) se pregunta una vez para la página
         contacto = self._za_contacto_de(pagina, memoria)
@@ -375,9 +444,19 @@ class ZaCasoApi(models.Model):
         disponible, por_que = self.env['dcasa.conversacion']._dcasa_qr_disponible()
         return {
             'casos': [caso._za_fila(contacto, usuario, lote=lote) for caso in pagina],
-            'total': len(elegidos), 'hay_mas': offset + len(pagina) < len(elegidos), 'filtro': filtro,
+            'total': len(elegidos), 'hay_mas': offset + len(pagina) < len(elegidos),
+            # ``filtro`` (un texto) para el MCP: el que se pidió, «todos» si no hay ninguno o el único prendido.
+            'filtro': filtro if filtro is not None else (activos[0] if len(activos) == 1 else 'todos' if not activos
+                                                         else None),
+            'filtros': activos,
             'texto': texto.strip() if rangos is not None else '',
             'conteos': conteos,
+            'etapa_venta': etapa_venta or None,
+            'conteos_etapa': conteos_etapa,
+            'etapas_venta': {'opciones': EV.opciones(agente=self._za_solo_agente(usuario)),
+                             'motivos': [{'clave': clave, 'nombre': nombre} for clave, nombre in R.MOTIVOS_DE_PERDIDA],
+                             'ayuda': EV.AYUDA},
+            'encabezado': {'esperan': esperan},
             'estado': {'pausada': ajustes.pausada, 'pausada_por': ajustes.pausada_por.name or '',
                        'pausada_en': _iso(ajustes.pausada_en), 'pausada_motivo': ajustes.pausada_motivo or '',
                        'whatsapp_bloqueado': bool(ajustes.bloqueo_desde), 'qr_disponible': disponible,
@@ -490,7 +569,10 @@ class ZaCasoApi(models.Model):
         caso = self._za_caso_para(caso_id)
         adjuntos = caso._za_adjuntos_de_la_caja(adjuntos_ids, usuario)
         cita = caso._za_mensaje_a_citar(responde_a)
-        return self._za_enviar(caso_id, texto, programar_para, usuario, adjuntos=adjuntos, cita=cita)
+        # Lo escribió a mano en la caja: si es una persona, la guardia le avisa en vez de quitarle oraciones y, si la
+        # guardia no contesta, sale igual (como en Conversaciones). Un agente sigue con todos los frenos.
+        a_mano = self.with_context(**{CLAVE_A_MANO: ESCRITO_A_MANO})
+        return a_mano._za_enviar(caso_id, texto, programar_para, usuario, adjuntos=adjuntos, cita=cita)
 
     @api.private
     @api.model
@@ -538,11 +620,15 @@ class ZaCasoApi(models.Model):
         # Lo de quien ya es cliente y lo de insistirle sin respuesta es de lo que la persona escribe, no del material de
         # cierre (la cotización, el pago, la factura), que no pasa por aquí.
         caso._za_exigir_que_no_se_insista(chat, usuario)
-        if caso._ya_compro():
+        escribio = bool(chat and chat.ultimo_mensaje_cliente)
+        if caso._ya_compro() and not self._za_contesta_una_persona(caso, usuario, escribio):
             raise UserError(self.env._(
                 '%s ya es cliente (ya compró): la Zona no le hace seguimiento. Atiéndelo por ventas.',
                 caso.partner_id.display_name))
         if sigue_la_conversacion:
+            if not escribio:
+                # Insistirle a quien no ha contestado es seguimiento, no contestar: la guardia estricta de siempre.
+                Conversacion = Conversacion.with_context(**{CLAVE_A_MANO: None})
             if texto:
                 texto = Conversacion._za_revisar_texto(caso, texto, usuario=usuario)   # los frenos y la guardia
             else:   # solo archivos: la guardia lee textos; los frenos se vuelven a mirar igual
@@ -559,6 +645,9 @@ class ZaCasoApi(models.Model):
                          'programado': bool(cuando), 'programado_para': _iso(cuando), 'conversacion_id': chat.id}
         else:
             contexto = {CLAVE_PROGRAMAR: ProgramadoPor(cuando)} if cuando else {}
+            # El PRIMER mensaje por el QR (escribirle primero a alguien) sigue con la guardia estricta, también a una
+            # persona: en Conversaciones nadie escribe primero por el QR y es lo que cuida el número.
+            contexto[CLAVE_A_MANO] = None
             resultado = Conversacion.with_context(**contexto)._dcasa_iniciar_en_qr(
                 caso.partner_id, texto, MOTIVO_ZONA, origen=caso.conversacion_oficial_id or None,
                 adjuntos=adjuntos or None)
@@ -602,6 +691,14 @@ class ZaCasoApi(models.Model):
 
     @api.private
     @api.model
+    def _za_contesta_una_persona(self, caso, usuario, el_cliente_escribio):
+        """«Ya compró» frena el SEGUIMIENTO de la Zona (escribirle primero, insistir), no que una persona le CONTESTE a
+        un cliente que escribió (G9 de la auditoría, 2026-12-19: en Conversaciones una vendedora le contesta a quien ya
+        compró). Un agente de IA sigue frenado."""
+        return el_cliente_escribio and self.env['dcasa.conversacion']._za_a_mano_de_persona(usuario)
+
+    @api.private
+    @api.model
     def _za_enviar_por_el_oficial(self, caso, oficial, texto, cuando, usuario, avisos_guardia, adjuntos=None,
                                   cita=None):
         """Le contesta al cliente por el WhatsApp oficial (la ventana de 24 horas está abierta; ``_za_enviar`` ya miró
@@ -624,7 +721,8 @@ class ZaCasoApi(models.Model):
                     'mensaje': repetido._como_dict(), 'conversacion_id': chat.id, 'ya_estaba': True,
                     'caso': caso._za_fila(self._za_contacto_de(caso), usuario)}
         caso._za_exigir_que_no_se_insista(chat, usuario)
-        if caso._ya_compro():
+        # (por el oficial siempre contesta: el cliente escribió ahí después del pase)
+        if caso._ya_compro() and not self._za_contesta_una_persona(caso, usuario, True):
             raise UserError(self.env._(
                 '%s ya es cliente (ya compró): la Zona no le hace seguimiento. Atiéndelo por ventas.',
                 caso.partner_id.display_name))

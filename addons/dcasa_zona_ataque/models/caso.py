@@ -67,7 +67,7 @@ class ZaCaso(models.Model):
     origen = fields.Selection(R.ORIGENES, 'Cómo llegó', required=True, readonly=True, default='sofia')
     vendedora_origen_id = fields.Many2one(
         'res.users', 'Vendedora de origen', readonly=True, ondelete='set null',
-        help='De quién era el cliente: con su nombre firma la Zona («Buenos días, soy Hillary de …» y el nombre del '
+        help='De quién era el cliente: con su nombre firma la Zona («Buenos días, soy Hilda de …» y el nombre del '
              'negocio).')
     firma = fields.Char('Firma', compute='_compute_firma')
     persona_id = fields.Many2one(
@@ -221,7 +221,7 @@ class ZaCaso(models.Model):
         agente de IA si no es una de ellas.
 
         La firma de un asistente de IA NUNCA llega al cliente (la dueña, 2026-12-11: «Stacy» —el bot de otra empresa—,
-        «Claude», «Grok» y «Claude Duet» firman solo el chat interno; ante el cliente firma Hillary): si el nombre de
+        «Claude», «Grok» y «Claude Duet» firman solo el chat interno; ante el cliente firma Hilda): si el nombre de
         pila del usuario (o su nombre entero) es una firma del chat interno (sin mayúsculas ni tildes; ver
         ``_za_firmas_de_asistentes``), no se usa y se cae al respaldo; tampoco se usa un respaldo que sea una de ellas.
         ``firmas``: esa lista."""
@@ -512,10 +512,11 @@ class ZaCaso(models.Model):
         equipo = equipo if equipo is not None else self.env['res.partner']._dcasa_contactos_del_equipo()
         return bool((self.partner_id | self.partner_id.commercial_partner_id) & equipo)
 
-    def _freno_de_la_ficha(self, memoria=None):
+    def _freno_de_la_ficha(self, memoria=None, contesta=False):
         """Por qué no se le escribe a este cliente por QUIÉN ES (``''`` si nada lo frena): una de sus fichas pidió que
         no le escribamos, es del equipo o ya es cliente (compró). ``memoria``: un diccionario para no repetir las
-        preguntas con muchos casos."""
+        preguntas con muchos casos. ``contesta``: el cliente escribió y se le contesta; «ya compró» no frena eso (lo
+        que una vendedora hace en Conversaciones; el envío vuelve a frenar a un agente de IA)."""
         self.ensure_one()
         memoria = {} if memoria is None else memoria
         partner = self.partner_id.sudo()
@@ -526,6 +527,8 @@ class ZaCaso(models.Model):
             memoria['equipo'] = self.env['res.partner']._dcasa_contactos_del_equipo()
         if self._es_del_equipo(memoria['equipo']):
             return self.env._('%s es del equipo del negocio: no se le escribe como cliente.', partner.display_name)
+        if contesta:
+            return ''   # «ya compró» frena el seguimiento, no que una persona le conteste (G9, 2026-12-19)
         if ('compro', partner.id) not in memoria:
             memoria[('compro', partner.id)] = self._ya_compro()
         if memoria[('compro', partner.id)]:
@@ -565,11 +568,11 @@ class ZaCaso(models.Model):
                 salida[caso.id] = (False, qr[1], False)
                 continue
             partner = caso.partner_id.sudo()
-            freno = caso._freno_de_la_ficha(memoria)
+            oficial, chat_qr = caso.conversacion_oficial_id.sudo(), caso.conversacion_id.sudo()
+            freno = caso._freno_de_la_ficha(memoria, contesta=bool(chat_qr and chat_qr.ultimo_mensaje_cliente))
             if freno:
                 salida[caso.id] = (False, freno, False)
                 continue
-            oficial, chat_qr = caso.conversacion_oficial_id.sudo(), caso.conversacion_id.sudo()
             volvio = caso._volvio_por_el_oficial(ahora)
             if volvio:
                 salida[caso.id] = (False, self.env._(
@@ -606,7 +609,7 @@ class ZaCaso(models.Model):
         if za.pausada:
             return (False, self.env._('La Zona está pausada (botón rojo).'), False)
         if self._za_oficial_para_escribir(ahora):
-            freno = self._freno_de_la_ficha(memoria)
+            freno = self._freno_de_la_ficha(memoria, contesta=True)   # escribió por el oficial: se le contesta
             return (False, freno, False) if freno else (True, '', False)
         return None
 
@@ -856,7 +859,7 @@ class ZaCaso(models.Model):
                     chat._programado_ya_no_sale(programado, motivo)
                     cancelados += 1
             except Exception:   # noqa: BLE001 — cerrar el caso no depende de que se pueda avisar
-                _logger.exception('Seguimiento de ventas: no pude cancelar el mensaje programado %s', programado.id)
+                _logger.exception('Seguimiento: no pude cancelar el mensaje programado %s', programado.id)
         return cancelados
 
     # ------------------------------------------------------------------
@@ -874,7 +877,7 @@ class ZaCaso(models.Model):
                 with self.env.cr.savepoint():
                     movidos += 1 if caso._sincronizar() else 0
             except Exception:   # noqa: BLE001 — un caso raro no deja a los demás sin revisar
-                _logger.exception('Seguimiento de ventas: no pude poner al día el caso %s', caso.id)
+                _logger.exception('Seguimiento: no pude poner al día el caso %s', caso.id)
         return movidos
 
     @api.private

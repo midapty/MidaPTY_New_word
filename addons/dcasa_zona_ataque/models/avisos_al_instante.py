@@ -48,7 +48,7 @@ def en_silencio(env, que, funcion, *args, **kwargs):
         with env.cr.savepoint(flush=False):
             return funcion(*args, **kwargs)
     except Exception:   # noqa: BLE001 — un aviso es un extra: nunca frena nada
-        _logger.warning('Seguimiento de ventas: no se pudo %s.', que, exc_info=True)
+        _logger.warning('Seguimiento: no se pudo %s.', que, exc_info=True)
         return 0
 
 
@@ -197,7 +197,7 @@ class SaleOrderAvisosAlInstante(models.Model):
             avisar = bool(self.env['dcasa.za.ajustes'].obtener().aviso_venta_web and self.sudo().filtered(
                 lambda o: o.website_id and not o.dcasa_aviso_zona_venta_en))
         except Exception:   # noqa: BLE001 — el aviso es un extra
-            _logger.warning('Seguimiento de ventas: no se pudo revisar el aviso de venta web.', exc_info=True)
+            _logger.warning('Seguimiento: no se pudo revisar el aviso de venta web.', exc_info=True)
         if not avisar:
             return super()._action_confirm()
         resultado = super(SaleOrderAvisosAlInstante, self.with_context(**{CLAVE_SIN_ZONA: True}))._action_confirm()

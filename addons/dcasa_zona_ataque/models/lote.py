@@ -168,7 +168,7 @@ class ZaLote(models.Model):
             valores = self._valores_de(caso, orden, apartado)
             texto = Plantilla._armar(clave, valores, textos)
             if not texto:
-                _logger.warning('Seguimiento de ventas: no se pudo armar el mensaje del envío masivo del caso %s (%s).',
+                _logger.warning('Seguimiento: no se pudo armar el mensaje del envío masivo del caso %s (%s).',
                                 caso.id, clave)
                 continue
             referencia = apartado or orden
