@@ -425,6 +425,8 @@ class DcasaBrianTiendaAPI(http.Controller):
         herramientas = request.env['brian.herramientas'].sudo()
         if herramientas._j_envios_encendidos():
             return _json({'ok': False, 'motivo': 'sin_tarifa'})
+        if orden.sudo()._dcasa_envio_gratis_activo():
+            return _json({'ok': False, 'motivo': 'sin_tarifa'})     # el envío de la tienda ya es gratis: no se suma
         lugar = request.env['dcasa.envio.lugar'].sudo().browse(lugar_id).exists()
         if not lugar or not lugar.active:
             return _json({'ok': False, 'motivo': 'lugar'})

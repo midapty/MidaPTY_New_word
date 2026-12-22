@@ -225,3 +225,14 @@ que el dominio esté activo en Cloudflare. El despliegue comprueba la zona y el 
 Falta (dueño): zona «Active», permiso *Zone › Workers Routes › Edit* en el token, crear la variable; luego los paneles de Yappy, Meta y
 Google. Sin comprobar en real: si un despliegue con la misma imagen reinicia el contenedor (el despliegue avisa si Odoo sigue con la
 dirección anterior).
+
+## Precios con flete, ITBMS apagado y «Envío gratis» (2026-12-22, rama `claude/project-thread-8em59j`; NO desplegado)
+
+- **Precios (ya en producción, por el MCP):** 147 productos con el precio con flete del Excel del dueño, tal cual, sin
+  dividirlo entre 1.07. Aparte: 6 con precio dudoso (variantes de costo distinto), 2 sin precio en el Excel y 6 que no
+  existen en Mida. Las existencias siguen sin cargarse: el dueño no ha confirmado las cantidades.
+- **ITBMS:** `DCASA_COBRA_ITBMS=0` hasta el cierre del año (lo dirá la contadora). `volver_a_cobrar_itbms` lo deshace:
+  poner `1` y desplegar. **Hasta que esto se suba, el carrito sigue sumando el 7 %.**
+- **Costos:** herramienta `poner_costos` de Brian (Gerencia). Falta cargar los del Excel después de subirla.
+- **«Envío gratis en todo Panamá»:** `website.dcasa_envio_gratis`, apagado de fábrica (docs/ENVIOS.md). Falta el «sí» del
+  dueño para encenderlo; antes, decidir qué responde Juan cuando preguntan por el costo del envío.

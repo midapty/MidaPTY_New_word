@@ -7705,6 +7705,25 @@
    ]
   },
   {
+   "id": "envio-gratis-web",
+   "categoria": "tienda",
+   "grupo": "Tienda en línea",
+   "titulo": "Anunciar «Envío gratis en todo Panamá» en la tienda",
+   "logras": "En Ajustes del sitio web, en «Envío gratis en todo Panamá», enciendes el anuncio de arriba de la tienda y, a la vez, la entrega a domicilio sale «Gratis» en el carrito. Van juntos para que nunca digan cosas distintas.",
+   "destino": {
+    "menu": "website.menu_website_website_settings"
+   },
+   "nota": "Viene apagado. Enciéndelo solo si el precio de tus productos ya incluye el envío: es gratis a cualquier parte del país, también Bocas del Toro y Darién. Si lo apagas, la entrega vuelve a salir «Por cotizar» y los pedidos de antes siguen gratis. No rige si tienes encendidas «Las dos entregas de la tienda web». Esta pantalla es del administrador.",
+   "palabras": [
+    "envio gratis",
+    "anuncio de envio gratis",
+    "entrega gratis",
+    "flete gratis",
+    "por cotizar",
+    "costo del envio en la tienda"
+   ]
+  },
+  {
    "id": "zona-ataque-vigencia-cotizacion",
    "categoria": "vender",
    "grupo": "Hoy",

@@ -330,3 +330,17 @@ class TestPostcompraConVariantes(_Base, TransactionCase):
         html = self._html(variantes)
         self.assertIn('o_impulso_upsell_item', html)
         self.assertNotIn('/impulso/postcompra/agregar', html)
+
+
+@tagged('post_install', '-at_install')
+class TestEnvioGratisDelSitio(_Base, TransactionCase):
+    """«Envío gratis en todo Panamá» (website_dcasa) se anuncia aunque la tienda de impulso esté apagada."""
+
+    def test_un_solo_anuncio_y_sin_desde_cuanto(self):
+        sitio = self._sitio()
+        self._ajuste(activo=False)
+        self.assertEqual(sitio._impulso_anuncios(), [])
+        sitio.dcasa_envio_gratis = True
+        self.assertEqual([a['texto'] for a in sitio._impulso_anuncios()], ['Envío gratis en todo Panamá'])
+        self._encender()
+        self.assertIsNone(sitio._impulso_umbral_envio(), '«gratis desde $50» contradice «gratis siempre»')

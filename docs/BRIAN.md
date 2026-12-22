@@ -424,6 +424,7 @@ precio normal. Brian corre como quien le habla (tope de descuento y «solo lo su
 | `cambiar_combo(venta, cama_nueva? / colchon_nuevo?, cama_actual?)` | Cambia la cama o el colchón del combo (con varios combos, `cama_actual` dice cuál); el precio se vuelve a calcular | construcción | Ventas |
 | `poner_precio_en_combo(colchon, precio)` | El precio en combo de un colchón en una medida (sin ITBMS, menor que el normal; 0 lo quita) | construcción | Gerencia |
 | `poner_precio_por_par(producto, precio)` | La promoción «2 por…» de un producto: lo que cuestan 2 juntas, sin ITBMS (menor que 2 sueltas y partible en dos al centavo; 0 la quita). Cada par va a ese precio y una suelta a su precio normal (`docs/CATALOGO.md` › «La promoción por pares») | construcción | Gerencia |
+| `poner_costos(costos)` | El costo de uno o varios productos («LAM-001 = 12.50; …», hasta 50). Con el nombre, a todas las variantes; con el código, solo a esa. No toca un producto con existencias: eso cambia el valor del inventario y va en Inventario › Precios y costos | construcción | Gerencia |
 | `poner_combo_de_campana(cama, precio, colchones?)` | El combo de la campaña de una cama: el total cama + un colchón del anuncio (sin ITBMS) y los colchones de su medida que entran (0 lo quita). Dice si ya rige | construcción | Gerencia |
 | `poner_precios_de_hoy(venta)` | Una cotización hecha antes de una oferta: pasa a los precios de hoy las líneas que hoy salen más baratas (nunca sube un precio, no toca uno puesto a mano) | construcción | Ventas |
 

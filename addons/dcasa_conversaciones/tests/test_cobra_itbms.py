@@ -14,3 +14,10 @@ class TestCobraItbmsEnLaConfiguracion(TransactionCase):
         self.assertIs(ajustes.como_json()['cobra_itbms'], True, 'de fábrica, como Tommalo')
         aplicar_sin_itbms(self.env)
         self.assertIs(ajustes.como_json()['cobra_itbms'], False)
+
+    def test_la_nota_de_precios_de_juan_no_habla_de_un_impuesto_que_no_se_cobra(self):
+        herramientas = self.env['brian.herramientas']
+        self.assertIn('ITBMS', herramientas._j_aviso_precios())
+        aplicar_sin_itbms(self.env)
+        self.assertNotIn('ITBMS', herramientas._j_aviso_precios())
+        self.assertIn('disponibilidad', herramientas._j_aviso_precios())

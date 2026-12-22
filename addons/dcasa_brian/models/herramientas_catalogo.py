@@ -1,4 +1,6 @@
 """Herramientas del catálogo: productos, precios, medidas, web y existencias."""
+import math
+
 from odoo import api, models
 from odoo.addons.dcasa_base import itbms_de_venta
 
@@ -12,6 +14,7 @@ PARAM_PRODUCTO = {'type': 'string', 'description': 'Nombre o código del product
 PARAM_CATEGORIA = {'type': 'string', 'description': 'Categoría, p. ej. «Jabones» o «Salas».'}
 CAMPOS_EDITABLES = {'precio': 'list_price', 'nombre': 'name', 'descripcion': 'description_sale',
                     'medidas': 'dcasa_medidas', 'codigo': 'default_code'}
+MAX_COSTOS = 50
 
 
 class BrianHerramientasCatalogo(models.AbstractModel):
@@ -349,6 +352,57 @@ class BrianHerramientasCatalogo(models.AbstractModel):
             raise BrianError(f'El código «{valor}» ya es de otro producto.')
         plantilla[CAMPOS_EDITABLES[campo]] = valor or False
         return {'mensaje': f'Actualicé {campo} de «{plantilla.display_name}».', **self._b_ficha_producto(plantilla)}
+
+    @herramienta(
+        nombre='poner_costos',
+        descripcion='Pone el costo (lo que le cuesta al negocio cada unidad, sin ITBMS) de uno o varios productos. Con '
+                    'el nombre del producto, a todas sus variantes; con el código de una variante, solo a esa. No '
+                    'cambia el precio de venta. Solo Gerencia ve y pone costos.',
+        parametros={'costos': {'type': 'string',
+                               'description': 'Producto = costo, separados por «;», p. ej. «LAM-001 = 12.50; jabón '
+                                              'grande = 3». Máximo 50.'}},
+        requeridos=['costos'],
+        nivel='construccion', categoria='catalogo', grupos=GERENTE_VENTAS,
+        ejemplos=['el LAM-001 me cuesta $12.50 → costos=«LAM-001 = 12.50»'],
+    )
+    def _h_poner_costos(self, costos):
+        pares = [parte.strip() for parte in str(costos or '').split(';') if parte.strip()]
+        if not pares:
+            raise BrianError('Dime el producto y su costo, p. ej. «LAM-001 = 12.50».')
+        if len(pares) > MAX_COSTOS:
+            raise BrianError(f'Son {len(pares)} productos: máximo {MAX_COSTOS} a la vez.')
+        listos, fallaron = [], []
+        for par in pares:
+            referencia, separador, texto = par.rpartition('=')
+            try:
+                if not separador:
+                    raise BrianError('falta el «=» con el costo')
+                try:
+                    costo = float(texto.replace('$', '').replace(',', '').strip())
+                except ValueError as error:
+                    raise BrianError(f'«{texto.strip()}» no es un costo') from error
+                if not 0 < costo < math.inf:
+                    raise BrianError('el costo tiene que ser mayor que cero')
+                variantes = self._b_variantes_del_costo(referencia.strip())
+                # Con mercancía, cambiar el costo cambia el valor del inventario en la contabilidad: eso, en el panel.
+                if any(variantes.mapped('qty_available')):
+                    raise BrianError('ya tiene existencias: cambiarle el costo cambia el valor del inventario. Hazlo '
+                                     'en Inventario › Precios y costos')
+                variantes.write({'standard_price': costo})
+                listos.append(f'{variantes.product_tmpl_id.name}: {c.moneda(costo)}')
+            except BrianError as error:
+                fallaron.append(f'{referencia.strip() or par}: {error}')
+        if not listos:
+            raise BrianError('No puse ningún costo. ' + ' | '.join(fallaron))
+        return {'mensaje': f'Costo puesto en {c.plural(len(listos), "producto")}.', 'costos': listos,
+                **({'no_se_pudo': fallaron} if fallaron else {})}
+
+    @api.model
+    def _b_variantes_del_costo(self, referencia):
+        """La variante exacta si dan su código; si no, todas las variantes del producto."""
+        variante = self.env['product.product'].search([('default_code', '=ilike', referencia)], limit=2) \
+            if referencia else self.env['product.product']
+        return variante if len(variante) == 1 else self._b_plantilla(referencia).product_variant_ids
 
     @herramienta(
         nombre='poner_precio_por_par',

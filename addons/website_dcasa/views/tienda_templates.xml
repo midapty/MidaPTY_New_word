@@ -4,7 +4,12 @@
          de Odoo («Gratis» si es 0); la clase lo reemplaza por «Por cotizar» (ver dcasa.scss). -->
     <template id="entrega_por_cotizar" inherit_id="website_sale.delivery_method" name="dcasa: entrega por cotizar">
         <xpath expr="//span[hasclass('o_wsale_delivery_price_badge')]" position="attributes">
-            <attribute name="t-attf-class">o_wsale_delivery_price_badge text-muted fw-bold text-end {{'o_dcasa_por_cotizar' if dm.dcasa_por_cotizar else ''}}</attribute>
+            <attribute name="t-attf-class">o_wsale_delivery_price_badge text-muted fw-bold text-end {{'o_dcasa_por_cotizar' if dm._dcasa_sale_por_cotizar(website_sale_order or request.cart) else ''}}</attribute>
+        </xpath>
+        <!-- El método se llama «… te cotizamos por WhatsApp»: con el envío gratis del sitio eso ya no es verdad. -->
+        <xpath expr="//span[@name='o_delivery_method_name']" position="attributes">
+            <attribute name="t-field"/>
+            <attribute name="t-out">dm._dcasa_nombre_en_la_tienda(website_sale_order or request.cart)</attribute>
         </xpath>
     </template>
 
@@ -34,7 +39,7 @@
 
     <template id="resumen_entrega_por_cotizar" inherit_id="website_sale.total" name="dcasa: resumen con entrega por cotizar">
         <xpath expr="//tr[@name='o_order_delivery']/td[2]" position="inside">
-            <small t-if="website_sale_order.carrier_id.dcasa_por_cotizar" class="d-block text-muted fw-normal">por cotizar</small>
+            <small t-if="website_sale_order.carrier_id and website_sale_order.carrier_id._dcasa_sale_por_cotizar(website_sale_order)" class="d-block text-muted fw-normal">por cotizar</small>
         </xpath>
     </template>
 

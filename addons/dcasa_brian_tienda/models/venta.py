@@ -58,6 +58,8 @@ class SaleOrder(models.Model):
         """Las mismas reglas con que se sumó (``POST /dcasa/brian/v1/carrito/envio``): «Juan cotiza envíos» encendido,
         la tarifa aprobada y el lugar activo, revisado y con un precio claro para el cliente."""
         self.ensure_one()
+        if self._dcasa_envio_gratis_activo():
+            return False        # «Envío gratis en todo Panamá» (website_dcasa): en la tienda no se cobra ningún envío
         herramientas = self.env['brian.herramientas'].sudo()
         if herramientas._j_envios_encendidos():
             return False

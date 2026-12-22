@@ -235,6 +235,10 @@ class Website(models.Model):
         self.ensure_one()
         return max(self.dcasa_flete_transporte or 0.0, 0.0)
 
+    def _dcasa_envio_gratis_activo(self):
+        # Con «Las dos entregas de la tienda web» el envío se cobra: el envío gratis no rige (ni se anuncia).
+        return super()._dcasa_envio_gratis_activo() and not self.sudo().dcasa_flete_activo
+
     def _dcasa_flete_empresa(self):
         """El nombre de la empresa de transporte como lo lee el cliente (nunca vacío)."""
         self.ensure_one()
