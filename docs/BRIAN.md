@@ -796,7 +796,8 @@ Reglas del canal MCP:
   `isError: true` con el resumen y el `accion_id`, y la acción queda «por confirmar». La
   confirma una persona en el panel o en Telegram (si el usuario tiene el chat vinculado, le
   llegan al instante el detalle exacto y los botones Permitir / Rechazar). `rechazar_accion`
-  siempre existe.
+  siempre existe. En el panel: *Brian › Registro de acciones*, filtro «Por confirmar», abrir la acción y **Permitir**
+  o **Rechazar**. Lo que pidió una persona con su llave lo decide ella o un administrador; queda «Permitida por».
 * Solo si un administrador pone el parámetro del sistema `dcasa_brian.mcp_permite_confirmar`
   en `True` aparece la herramienta `confirmar_accion` (marcada `destructiveHint`), pensada para
   clientes que piden aprobación humana en cada llamada. Por defecto está apagado.

@@ -254,6 +254,8 @@ dirección anterior).
   La factura electrónica (`dcasa_fe_pa`) pide un ITBMS en cada línea: si se enciende con el ITBMS apagado, los productos
   necesitan antes el «ITBMS 0 % exento».
 - **Costos:** herramienta `poner_costos` de Brian (Gerencia). Falta cargar los del Excel después de subirla.
+- **Permitir en el registro:** lo sensible que pide una persona por el MCP ya se permite o rechaza en *Brian › Registro de
+  acciones* (quien lo pidió o un administrador). Antes solo se podía por Telegram, y en producción no hay chat vinculado.
 - **Stock:** el dueño mandó cargar las unidades del Excel tal cual (2026-12-22). `cargar_existencias` lo hace con una
   confirmación por lista. Orden después de subir: ITBMS apagado, costos y, al final, el stock.
 - **«Envío gratis en todo Panamá»:** `website.dcasa_envio_gratis`, apagado de fábrica (docs/ENVIOS.md). Falta el «sí» del
