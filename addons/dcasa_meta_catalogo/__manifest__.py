@@ -29,6 +29,7 @@ Viene APAGADO: la dirección no entrega nada hasta que Gerencia lo enciende. Ver
         'views/meta_catalogo_views.xml',
         'views/product_views.xml',
         'data/product_feed_data.xml',
+        'data/nombre_real.xml',
     ],
     'installable': True,
 }

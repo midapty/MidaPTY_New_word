@@ -11,6 +11,13 @@ habría rechazado. Ahora entra, se guarda y se contesta; el identificador nunca 
 suben los dos, **Odoo primero**. En la misma rama, Instagram por inicio de sesión de Instagram envía a
 `<user_id>/messages` (antes `me/messages`, que Meta puede rechazar). Ver docs/JUAN_CANALES.md §1. Sin probar en vivo (Juan aún no está conectado a WhatsApp).
 
+## El nombre de fábrica se quedaba en textos guardados (2026-12-22; NO desplegado)
+
+La instalación guarda textos con «Mi negocio» y el arranque pone el nombre después: la bienvenida de Juan («Somos Mi
+negocio.»), la marca del catálogo para Meta y el título de Contacto para Google se quedaban con el viejo. Ahora cada
+módulo cambia ese texto exacto al actualizar y al poner el nombre; lo que alguien escribió no se toca. El almacén, sus
+rutas y sus secuencias (solo los ve el equipo) siguen con el nombre de fábrica.
+
 ## Factura fiscal con emisor aparte (2026-12-22; NO desplegado)
 
 El dueño: el comprobante sale solo con el nombre de la tienda y la factura fiscal la emite otra sociedad. Antes no se

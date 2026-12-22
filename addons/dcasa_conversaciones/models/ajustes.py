@@ -15,7 +15,7 @@ import re
 
 from odoo import api, fields, models
 from odoo.addons.dcasa_base import sin_itbms
-from odoo.addons.dcasa_base.negocio import nombre_del_negocio
+from odoo.addons.dcasa_base.negocio import NOMBRES_DE_ANTES, nombre_del_negocio
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from . import horario as H
@@ -91,8 +91,13 @@ CONOCIMIENTO_LETRAS_MAXIMO = 5000
 # Lo que no cambia: Juan nunca afirma ser humano y, si alguien pregunta de verdad, dice que es el asistente virtual.
 def bienvenida_de_fabrica(env):
     """El primer mensaje de fábrica: se presenta con el nombre del negocio (empresa o sitio), nunca uno fijo."""
-    nombre = nombre_del_negocio(env)
+    return saludo_con_nombre(nombre_del_negocio(env))
+
+
+def saludo_con_nombre(nombre):
     return f"Buenas, un gusto atenderle. Somos {nombre}." if nombre else "Buenas, un gusto atenderle."
+
+
 # Comentarios de Instagram y Facebook (2026-11-12, la dueña: «Corto y lo demás por privado»). Lo público nunca lleva
 # nada que escriba quien comenta, ni su nombre (decisión del coordinador, 2.ª vuelta de la revisión, 2026-11-13): sin
 # {nombre}.
@@ -543,6 +548,18 @@ class JuanAjustes(models.Model):
         """El único registro de ajustes (lo crea con los valores por defecto si no existe)."""
         ajustes = self.sudo().search([], limit=1)
         return ajustes or self.sudo().create({})
+
+    @api.model
+    def _dcasa_saludo_con_el_nombre_real(self):
+        """La bienvenida se guardó al instalar, cuando el negocio todavía se llamaba como de fábrica («Somos Mi
+        negocio.»), y al poner el nombre real se quedaba con el viejo. Cambia solo ese texto exacto: lo que alguien
+        escribió en Ajustes no se toca. Corre en cada actualización y es seguro de repetir."""
+        viejos = {saludo_con_nombre(nombre) for nombre in NOMBRES_DE_ANTES}
+        for ajustes in self.sudo().search([]):
+            nuevo = saludo_con_nombre((ajustes.nombre_publico or '').strip())
+            actual = (ajustes.mensaje_bienvenida or '').strip()
+            if actual in viejos and actual != nuevo:
+                ajustes.mensaje_bienvenida = nuevo
 
     @api.model_create_multi
     def create(self, vals_list):
