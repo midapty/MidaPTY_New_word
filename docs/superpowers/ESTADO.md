@@ -3,7 +3,7 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
-## Factura fiscal con emisor aparte (2026-12-22; NO desplegado)
+## Factura fiscal con emisor aparte (2026-12-22; en producción con el PR 13, versión `7cb1107`)
 
 El dueño: el comprobante sale solo con el nombre de la tienda y la factura fiscal la emite otra sociedad. Antes no se
 podía: la única ficha (`res.company`) sale en el comprobante, el pie, la página y el XML. Ahora `dcasa_fe_pa` tiene un
