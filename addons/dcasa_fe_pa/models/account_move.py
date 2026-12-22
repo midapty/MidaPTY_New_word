@@ -95,12 +95,21 @@ class AccountMove(models.Model):
     def _l10n_pa_fe_problemas_emisor(self):
         company, problemas = self.company_id, []
         _ = self.env._
-        if not company.vat:
-            problemas.append(_('La empresa no tiene RUC.'))
-        if not company.l10n_pa_dv:
-            problemas.append(_('La empresa no tiene DV.'))
-        if not company.street:
-            problemas.append(_('La empresa no tiene dirección.'))
+        ficha = company._l10n_pa_fe_emisor_ficha()
+        if ficha['aparte']:
+            if not ficha['nombre']:
+                problemas.append(_('El emisor fiscal no tiene razón social.'))
+            if not ficha['dv']:
+                problemas.append(_('El emisor fiscal no tiene DV.'))
+            if not ficha['direccion']:
+                problemas.append(_('El emisor fiscal no tiene dirección.'))
+        else:
+            if not ficha['ruc']:
+                problemas.append(_('La empresa no tiene RUC.'))
+            if not ficha['dv']:
+                problemas.append(_('La empresa no tiene DV.'))
+            if not company.street:
+                problemas.append(_('La empresa no tiene dirección.'))
         if not company.partner_id._l10n_pa_fe_ubicacion():
             problemas.append(_('La empresa no tiene completa su ubicación DGI (código, corregimiento, distrito '
                                'y provincia).'))
@@ -203,14 +212,14 @@ class AccountMove(models.Model):
 
     def _l10n_pa_fe_emisor(self):
         company = self.company_id
-        direccion = ', '.join(p for p in (company.street, company.street2, company.city) if p)
+        ficha = company._l10n_pa_fe_emisor_ficha()
         return {
-            'tipo_ruc': company.l10n_pa_fe_tipo_ruc, 'ruc': company.vat.strip(), 'dv': company.l10n_pa_dv.zfill(2),
-            'nombre': company.name[:200], 'sucursal': company.l10n_pa_fe_sucursal or '0000',
-            'coordenadas': company.l10n_pa_fe_coordenadas, 'direccion': direccion[:100],
+            'tipo_ruc': company.l10n_pa_fe_tipo_ruc, 'ruc': ficha['ruc'], 'dv': ficha['dv'].zfill(2),
+            'nombre': ficha['nombre'][:200], 'sucursal': company.l10n_pa_fe_sucursal or '0000',
+            'coordenadas': company.l10n_pa_fe_coordenadas, 'direccion': ficha['direccion'][:100],
             'ubicacion': company.partner_id._l10n_pa_fe_ubicacion(),
-            'telefonos': [formato.telefono_fmt(company.phone)] if company.phone else [],
-            'correos': [company.email] if company.email else [],
+            'telefonos': [formato.telefono_fmt(ficha['telefono'])] if ficha['telefono'] else [],
+            'correos': [ficha['correo']] if ficha['correo'] else [],
         }
 
     def _l10n_pa_fe_receptor(self):

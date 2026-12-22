@@ -64,6 +64,10 @@ class DcasaFeDocumento(models.Model):
     protocolo = fields.Char(string='Protocolo de autorización')
     fecha_autorizacion = fields.Datetime(string='Autorizado el')
     payload = fields.Text(string='Documento (XML)')
+    # Quién la emitió, tal como fue a la DGI: la impresión no cambia si después se edita la ficha fiscal.
+    emisor_nombre = fields.Char(string='Emisor fiscal')
+    emisor_ruc = fields.Char(string='RUC del emisor')
+    emisor_dv = fields.Char(string='DV del emisor')
     validacion_xsd = fields.Selection(
         [('sin_xsd', 'Sin XSD oficial cargado'), ('valido', 'Válido según XSD'), ('invalido', 'No valida')],
         string='Validación XSD')
@@ -204,6 +208,8 @@ class DcasaFeDocumento(models.Model):
         errores_xsd = generador.validar_xsd(xml)
         self.write({
             'cufe': datos['cufe'], 'payload': xml.decode(),
+            'emisor_nombre': datos['emisor']['nombre'], 'emisor_ruc': datos['emisor']['ruc'],
+            'emisor_dv': datos['emisor']['dv'],
             'validacion_xsd': 'sin_xsd' if errores_xsd is None else ('invalido' if errores_xsd else 'valido'),
         })
         if errores_xsd:
