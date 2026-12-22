@@ -75,6 +75,11 @@ class AvisosCase(UbicacionCase):
 @tagged('post_install', '-at_install')
 class TestPedirUbicacionAlComprar(AvisosCase):
 
+    def test_el_identificador_de_whatsapp_no_se_usa_como_celular(self):
+        """Quien no muestra su celular escribe con un identificador: sus cifras serían el WhatsApp de otra persona."""
+        conv = self.conversacion(canal='whatsapp_cloud', id_externo='PA.50761239002')
+        self.assertEqual(self.venta(conv.partner_id)._dcasa_celular_para_whatsapp(), '')
+
     def test_sin_chat_queda_un_pendiente_y_el_boton_abre_whatsapp(self):
         cliente = self.env['res.partner'].create({'name': 'Rosa Sinchat', 'phone': '+507 6123-9001'})
         orden = self.venta(cliente)

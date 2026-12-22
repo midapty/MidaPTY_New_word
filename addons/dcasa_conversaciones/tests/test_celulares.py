@@ -23,6 +23,16 @@ class TestCelulares(BaseCase):
             with self.subTest(texto=texto):
                 self.assertEqual(C.interpretar(texto), (None, ''))
 
+    def test_el_identificador_de_quien_no_muestra_su_celular_no_es_un_numero(self):
+        # Las cifras del segundo y el tercero serían un celular de Panamá: el mensaje le llegaría a otra persona.
+        for texto in ('PA.13491208655302741918', 'PA.50760000001', 'PA.6000abc0001', 'US.ENT.13055550123'):
+            with self.subTest(texto=texto):
+                self.assertTrue(C.es_id_sin_celular(texto))
+                self.assertEqual(C.interpretar(texto), (None, ''))
+        for texto in ('50760000001', '+507 6000-0001', 'Cel. 6000-0001', 'PA.', 'PA.1\n', '', None):
+            with self.subTest(texto=texto):
+                self.assertFalse(C.es_id_sin_celular(texto))
+
     def test_mismo_numero(self):
         self.assertTrue(C.mismo_numero('50760000001', '6000-0001'))
         self.assertTrue(C.mismo_numero('+507 6000-0001', '60000001'))

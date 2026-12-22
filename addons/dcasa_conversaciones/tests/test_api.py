@@ -226,6 +226,28 @@ class TestMensaje(ApiCase):
         # El chat_id de Telegram puede llegar como número.
         self.assertTrue(self.post('mensaje', self.mensaje(canal='telegram', id_externo=987654321)).json()['ok'])
 
+    def test_cliente_de_whatsapp_que_no_muestra_su_celular(self):
+        """Meta manda un identificador en vez del celular: el mensaje se guarda y sus cifras no son un número."""
+        dueno_del_numero = self.env['res.partner'].sudo().create({'name': 'Otra persona', 'phone': '6123-9876'})
+        ident = 'PA.50761239876'
+        r = self.post('mensaje', self.mensaje(canal='whatsapp_cloud', id_externo=ident, nombre='Ana', celular=None))
+        self.assertEqual(r.status_code, 200, r.text)
+        conv = self.env['dcasa.conversacion'].sudo().search([('id_externo', '=', ident)])
+        self.assertEqual((len(conv), len(conv.mensaje_ids), conv.partner_id.name), (1, 1, 'Ana'))
+        self.assertNotEqual(conv.partner_id, dueno_del_numero)
+        self.assertFalse(conv.partner_id.phone)
+        self.assertFalse(conv.celular)
+        self.assertEqual(self.env['dcasa.conversacion']._dcasa_celular_de(conv.partner_id, conv), '')
+        largo = 'PA.' + 'a1' * 64     # el más largo que da Meta: 131 caracteres
+        self.assertEqual(self.post('mensaje', self.mensaje(
+            canal='whatsapp_cloud', id_externo=largo, id_mensaje='wamid.LARGO', celular=None)).status_code, 200)
+
+    def test_el_identificador_solo_vale_en_el_whatsapp_oficial(self):
+        for canal, ident in (('whatsapp_qr', 'PA.13491208655302741918'), ('whatsapp_cloud', 'PA.' + 'a' * 129),
+                             ('whatsapp_cloud', 'pa.123'), ('whatsapp_cloud', 'hola')):
+            with self.subTest(canal=canal, ident=ident):
+                self.assertEqual(self.post('mensaje', self.mensaje(canal=canal, id_externo=ident)).status_code, 400)
+
     def test_fecha_del_futuro_se_recorta_a_ahora(self):
         self.post('mensaje', self.mensaje(ts='2099-01-01T00:00:00Z'))
         self.assertLess(self.conversacion().mensaje_ids.ts.year, 2099)

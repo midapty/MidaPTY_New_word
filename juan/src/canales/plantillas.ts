@@ -8,6 +8,7 @@
 // El TEXTO de la plantilla no viaja: lo tiene Meta. Viajan su nombre, su idioma y lo que llena {{1}}, {{2}}… en orden. El precio de una
 // oferta va en la respuesta de Juan cuando el cliente contesta, nunca en la plantilla (decisión de la dueña, 2026-12-11).
 
+import { destinatario } from "./bsuid";
 import { cortarSinPartirEmoji, EnvioRechazadoError, type PlantillaSaliente } from "./tipos";
 
 /** El nombre de una plantilla en Meta: minúsculas, números y guion bajo. */
@@ -50,7 +51,7 @@ export function validarPlantilla(p: PlantillaSaliente): PlantillaSaliente {
 /** El cuerpo que pide la Graph API (`POST /<número>/messages`): un mensaje `template` con los parámetros del cuerpo, en orden. */
 export function cuerpoDePlantilla(p: PlantillaSaliente): Record<string, unknown> {
   return {
-    to: p.para,
+    ...destinatario(p.para),
     type: "template",
     template: {
       name: p.nombre,
@@ -66,7 +67,7 @@ export function cuerpoDePlantilla(p: PlantillaSaliente): Record<string, unknown>
  * (pago, bloqueo, spam) y el 131070 (otra app controla el chat) NO están: pasan (o se arreglan) con el tiempo y Odoo los reintenta.
  * Lista tomada de las tablas de códigos de error de la Cloud API; si Meta agrega uno, cae en «reintentable» (el caso seguro).
  */
-const CODIGOS_PERMANENTES = new Set([100, 131008, 131009, 131026, 131049]);
+const CODIGOS_PERMANENTES = new Set([100, 131008, 131009, 131026, 131049, 131062]); // 131062: no se le puede mandar a quien no muestra su teléfono
 
 export function rechazoPermanente(estado: number, codigo: number | undefined): boolean {
   if (estado < 400 || estado >= 500 || codigo === undefined) return false;

@@ -3,6 +3,14 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## WhatsApp: clientes que no muestran su teléfono (2026-12-22; NO desplegado)
+
+Meta omite el teléfono de quien usa nombre de usuario y manda un identificador. Juan ignoraba ese mensaje y Odoo lo
+habría rechazado. Ahora entra, se guarda y se contesta; el identificador nunca se toma por un celular. Toca a Juan
+(`bsuid.ts`, `whatsappCloud.ts`) y a Odoo (`celulares.py`, API de Juan, puntos, Seguimiento, avisos de entrega): se
+suben los dos, **Odoo primero**. En la misma rama, Instagram por inicio de sesión de Instagram envía a
+`<user_id>/messages` (antes `me/messages`, que Meta puede rechazar). Ver docs/JUAN_CANALES.md §1. Sin probar en vivo (Juan aún no está conectado a WhatsApp).
+
 ## Factura fiscal con emisor aparte (2026-12-22; NO desplegado)
 
 El dueño: el comprobante sale solo con el nombre de la tienda y la factura fiscal la emite otra sociedad. Antes no se
