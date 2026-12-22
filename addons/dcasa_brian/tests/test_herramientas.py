@@ -208,6 +208,37 @@ class TestHerramientas(TransactionCase):
             'producto': 'BRN-SIL', 'cantidad': 4, 'almacen': almacenes[:1].name, 'motivo': 'conteo de prueba'})))
         self.assertEqual(silla.qty_available, 4)
 
+    def test_poner_costos_solo_gerencia_y_sin_existencias(self):
+        uno, dos = self.env['product.template'].create([
+            {'name': 'Brianzeta Costo Uno', 'default_code': 'BRC-1', 'list_price': 30, 'is_storable': True},
+            {'name': 'Brianzeta Costo Dos', 'default_code': 'BRC-2', 'list_price': 20, 'is_storable': True}])
+        self.assertFalse(self.ejecutar(self.vendedor, 'poner_costos', {'costos': 'BRC-1 = 8.50'})['ok'])
+        self.assertEqual(uno.standard_price, 0)
+        datos = self.ok(self.ejecutar(self.gerente, 'poner_costos', {
+            'costos': 'BRC-1 = $8.50; Brianzeta Costo Dos = 4; NO-EXISTE-X = 3; BRC-2 = nada; BRC-2 = -1; '
+                      'BRC-2 = nan'}))
+        self.assertEqual((uno.standard_price, dos.standard_price), (8.5, 4.0))
+        self.assertEqual(uno.list_price, 30, 'el precio de venta no cambia')
+        self.assertEqual((len(datos['costos']), len(datos['no_se_pudo'])), (2, 4))
+        self.env['stock.quant']._update_available_quantity(
+            uno.product_variant_id, self.env['stock.warehouse'].search([], limit=1).lot_stock_id, 3)
+        respuesta = self.ejecutar(self.gerente, 'poner_costos', {'costos': 'BRC-1 = 9'})
+        self.assertIn('existencias', respuesta['error'])
+        self.assertEqual(uno.standard_price, 8.5)
+
+    def test_poner_costos_a_un_producto_con_variantes(self):
+        atributo = self.env['product.attribute'].create({'name': 'Talla BRC', 'value_ids': [
+            (0, 0, {'name': 'S'}), (0, 0, {'name': 'M'})]})
+        faja = self.env['product.template'].create({
+            'name': 'Brianzeta Faja Costo', 'attribute_line_ids': [(0, 0, {
+                'attribute_id': atributo.id, 'value_ids': [(6, 0, atributo.value_ids.ids)]})]})
+        chica, mediana = faja.product_variant_ids
+        chica.default_code = 'BRC-F-S'
+        self.ok(self.ejecutar(self.gerente, 'poner_costos', {'costos': 'Brianzeta Faja Costo = 7'}))
+        self.assertEqual((chica.standard_price, mediana.standard_price), (7.0, 7.0))
+        self.ok(self.ejecutar(self.gerente, 'poner_costos', {'costos': 'BRC-F-S = 9'}))
+        self.assertEqual((chica.standard_price, mediana.standard_price), (9.0, 7.0), 'con su código, solo esa')
+
     # ------------------------------------------------------------------
     # Clientes y puntos
     # ------------------------------------------------------------------

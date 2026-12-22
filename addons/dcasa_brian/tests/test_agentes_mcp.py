@@ -367,6 +367,35 @@ class TestLoSensibleDeUnAgente(_Base, TransactionCase):
         self.assertFalse(malo['ok'])
         self.assertIn('no es de un agente', malo['error'])
 
+    def por_mcp(self, usuario, nombre):
+        resultado = self.herramientas(usuario).ejecutar('prueba_ag_sensible', {'nombre': nombre}, canal='mcp')
+        return self.env['brian.accion'].browse(resultado['accion_id'])
+
+    def test_lo_que_una_persona_pide_por_mcp_se_permite_en_el_registro(self):
+        accion = self.por_mcp(self.normal, 'Por MCP')
+        for ajeno in (self.gerente, self.agente, self.jefe_agente):
+            self.assertFalse(self.herramientas(ajeno).confirmar_de_mcp(accion.id)['ok'], ajeno.login)
+        self.assertEqual(accion.estado, 'por_confirmar')
+        self.assertEqual(accion.with_user(self.normal).action_permitir_de_mcp()['params']['type'], 'success')
+        self.assertEqual((accion.estado, accion.confirmado_por), ('hecha', self.normal))
+        self.assertFalse(self.herramientas(self.normal).confirmar_de_mcp(accion.id)['ok'], 'una sola vez')
+
+    def test_un_administrador_decide_lo_pedido_por_mcp(self):
+        accion = self.por_mcp(self.normal, 'Por MCP, permite el jefe')
+        self.assertEqual(accion.with_user(self.jefe).action_permitir_de_mcp()['params']['type'], 'success')
+        self.assertEqual((accion.estado, accion.confirmado_por), ('hecha', self.jefe))
+        contacto = self.env['res.partner'].search([('name', '=', 'Por MCP, permite el jefe')])
+        self.assertEqual(contacto.create_uid, self.normal, 'corre con los permisos de quien la pidió')
+        otra = self.por_mcp(self.normal, 'Por MCP, rechazada')
+        self.assertEqual(otra.with_user(self.jefe).action_rechazar_de_mcp()['params']['type'], 'success')
+        self.assertEqual(otra.estado, 'rechazada')
+        self.assertFalse(self.env['res.partner'].search([('name', '=', 'Por MCP, rechazada')]))
+
+    def test_confirmar_de_mcp_no_toca_lo_de_un_agente_ni_lo_del_chat(self):
+        self.assertFalse(self.herramientas(self.jefe).confirmar_de_mcp(self.propuesta('De un agente').id)['ok'])
+        chat = self.herramientas(self.normal).ejecutar('prueba_ag_sensible', {'nombre': 'Del chat'})
+        self.assertFalse(self.herramientas(self.normal).confirmar_de_mcp(chat['accion_id'])['ok'])
+
     def test_rechazar_la_accion_de_un_agente(self):
         accion = self.propuesta('Contacto rechazado')
         self.assertFalse(self.herramientas(self.normal).rechazar_de_agente(accion.id)['ok'])

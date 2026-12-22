@@ -397,6 +397,7 @@
                             <span t-if="item['piezas']" class="o_dcasa_mc_nota d-block">Incluye: <t t-out="', '.join(item['piezas'])"/></span>
                         </span>
                         <strong t-if="item['por_cotizar']" class="o_dcasa_mc_nota">Costo por WhatsApp</strong>
+                        <strong t-elif="item['gratis']">Gratis</strong>
                         <strong t-else="" t-out="item['importe_fmt']"/>
                     </li>
                 </ul>

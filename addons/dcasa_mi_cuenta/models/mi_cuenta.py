@@ -252,7 +252,8 @@ class DcasaMiCuenta(models.AbstractModel):
                 'importe': importe,
                 'importe_fmt': monto(importe),
                 'flete': flete,
-                'por_cotizar': flete and not importe,
+                'por_cotizar': flete and not importe and not linea.dcasa_envio_gratis,
+                'gratis': flete and not importe and linea.dcasa_envio_gratis,
                 'principal': producto.type != 'service' and not flete and not linea.dcasa_canje_id,
                 'piezas': [self._mc_nombre(pieza.product_id, pieza.name) for pieza in piezas],
             })
@@ -263,6 +264,7 @@ class DcasaMiCuenta(models.AbstractModel):
         for linea in factura.invoice_line_ids.filtered(lambda li: li.display_type == 'product'):
             producto = linea.product_id
             flete = L.es_flete(producto)
+            gratis = flete and not linea.price_total and any(linea.sale_line_ids.mapped('dcasa_envio_gratis'))
             items.append({
                 'producto': producto,
                 'nombre': self._mc_nombre(producto, linea.name),
@@ -270,7 +272,8 @@ class DcasaMiCuenta(models.AbstractModel):
                 'importe': linea.price_total,
                 'importe_fmt': monto(linea.price_total),
                 'flete': flete,
-                'por_cotizar': flete and not linea.price_total,
+                'por_cotizar': flete and not linea.price_total and not gratis,
+                'gratis': gratis,
                 'principal': bool(producto) and producto.type != 'service' and not flete,
                 'piezas': [],
             })

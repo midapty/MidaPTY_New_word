@@ -424,6 +424,8 @@ precio normal. Brian corre como quien le habla (tope de descuento y «solo lo su
 | `cambiar_combo(venta, cama_nueva? / colchon_nuevo?, cama_actual?)` | Cambia la cama o el colchón del combo (con varios combos, `cama_actual` dice cuál); el precio se vuelve a calcular | construcción | Ventas |
 | `poner_precio_en_combo(colchon, precio)` | El precio en combo de un colchón en una medida (sin ITBMS, menor que el normal; 0 lo quita) | construcción | Gerencia |
 | `poner_precio_por_par(producto, precio)` | La promoción «2 por…» de un producto: lo que cuestan 2 juntas, sin ITBMS (menor que 2 sueltas y partible en dos al centavo; 0 la quita). Cada par va a ese precio y una suelta a su precio normal (`docs/CATALOGO.md` › «La promoción por pares») | construcción | Gerencia |
+| `cargar_existencias(lista, motivo, almacen?)` | Cada producto queda con su cantidad («LAM-001 = 4; SOF-002 = 12», hasta 200) con una sola confirmación. Todo o nada; devuelve lo de antes para volver atrás | sensible | Inventario |
+| `poner_costos(costos)` | El costo de uno o varios productos («LAM-001 = 12.50; …», hasta 50). Con el nombre, a todas las variantes; con el código, solo a esa. No toca un producto con existencias: eso cambia el valor del inventario y va en Inventario › Precios y costos | construcción | Gerencia |
 | `poner_combo_de_campana(cama, precio, colchones?)` | El combo de la campaña de una cama: el total cama + un colchón del anuncio (sin ITBMS) y los colchones de su medida que entran (0 lo quita). Dice si ya rige | construcción | Gerencia |
 | `poner_precios_de_hoy(venta)` | Una cotización hecha antes de una oferta: pasa a los precios de hoy las líneas que hoy salen más baratas (nunca sube un precio, no toca uno puesto a mano) | construcción | Ventas |
 
@@ -794,7 +796,8 @@ Reglas del canal MCP:
   `isError: true` con el resumen y el `accion_id`, y la acción queda «por confirmar». La
   confirma una persona en el panel o en Telegram (si el usuario tiene el chat vinculado, le
   llegan al instante el detalle exacto y los botones Permitir / Rechazar). `rechazar_accion`
-  siempre existe.
+  siempre existe. En el panel: *Brian › Registro de acciones*, filtro «Por confirmar», abrir la acción y **Permitir**
+  o **Rechazar**. Lo que pidió una persona con su llave lo decide ella o un administrador; queda «Permitida por».
 * Solo si un administrador pone el parámetro del sistema `dcasa_brian.mcp_permite_confirmar`
   en `True` aparece la herramienta `confirmar_accion` (marcada `destructiveHint`), pensada para
   clientes que piden aprobación humana en cada llamada. Por defecto está apagado.

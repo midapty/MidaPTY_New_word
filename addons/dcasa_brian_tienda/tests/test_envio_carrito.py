@@ -87,6 +87,20 @@ class TestEnvioEnElCarrito(TiendaCase):
         orden = self.orden()
         self.assertAlmostEqual(orden.amount_untaxed, 114.99)
 
+    def test_con_envio_gratis_en_todo_panama_el_chat_no_cobra_envio(self):
+        """La tienda anuncia «Envío gratis en todo Panamá»: ni se suma uno nuevo ni se queda el que ya estaba."""
+        self.agregar(self.base_crema, 1)
+        self.sumar(self.costa)
+        self.assertEqual(self.envios(), [45.0])
+        orden = self.orden()
+        orden.website_id.dcasa_envio_gratis = True
+        self.assertEqual(self.url_open(f'{RAIZ}/carrito').status_code, 200)
+        self.env.invalidate_all()
+        self.assertEqual(self.envios(orden), [0.0], 'el envío cobrado antes de encenderlo sale del carrito')
+        self.assertTrue(orden.order_line.filtered('is_delivery').dcasa_envio_gratis)
+        self.assertEqual(self.sumar(self.costa).json(), {'ok': False, 'motivo': 'sin_tarifa'})
+        self.assertEqual(self.envios(orden), [0.0])
+
     def test_otro_lugar_lo_reemplaza_y_el_mismo_ya_estaba(self):
         self.agregar(self.base_crema, 3)
         self.sumar(self.costa)

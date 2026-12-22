@@ -424,6 +424,36 @@ class TestHerramientasRonda6(TransactionCase):
         self.assertEqual(sorted(hecho['datos']['cambiados']), ['[R6-LAMPARA] RONDA6 LÁMPARA ROBLE',
                                                               '[R6-MESA] RONDA6 MESA PINO'])
 
+    def test_cargar_existencias_cada_producto_con_la_suya(self):
+        self._con_existencias(self.lampara, 5)
+        propuesta = self.ejecutar(self.gerente, 'cargar_existencias', {
+            'lista': 'R6-LAMPARA = 12; R6-MESA=7; R6-CERO = 0', 'almacen': self._almacen(), 'motivo': 'carga'})
+        self.assertTrue(propuesta.get('requiere_confirmacion'))
+        self.assertIn('3 productos', propuesta['resumen'])
+        self.assertIn('5 → 19 unidades', propuesta['resumen'])
+        self.assertEqual((self.lampara.qty_available, self.mesa.qty_available), (5, 0), 'Nada cambia antes del clic')
+        hecho = self.confirmar(self.gerente, propuesta)
+        self.assertTrue(hecho['ok'], hecho)
+        self.assertEqual((self.lampara.qty_available, self.mesa.qty_available), (12, 7))
+        self.assertEqual(hecho['datos']['antes'], 'R6-LAMPARA = 5; R6-MESA = 0', 'lo de antes, para volver atrás')
+        vuelta = self.ejecutar(self.gerente, 'cargar_existencias', {
+            'lista': hecho['datos']['antes'], 'almacen': self._almacen(), 'motivo': 'vuelta atrás'})
+        self.assertTrue(self.confirmar(self.gerente, vuelta)['ok'])
+        self.assertEqual((self.lampara.qty_available, self.mesa.qty_available), (5, 0))
+
+    def test_cargar_existencias_es_todo_o_nada_y_solo_de_gerencia(self):
+        for lista in ('R6-MESA = 7; NO-EXISTE-R6 = 3', 'R6-MESA = 7; R6-LAMPARA = -1', 'R6-MESA = 7; R6-MESA = 8',
+                      'R6-MESA = 7; R6-LAMPARA = 1.5', 'R6-MESA', ''):
+            with self.subTest(lista=lista):
+                respuesta = self.ejecutar(self.gerente, 'cargar_existencias', {
+                    'lista': lista, 'almacen': self._almacen(), 'motivo': 'prueba'})
+                if respuesta.get('requiere_confirmacion'):
+                    respuesta = self.confirmar(self.gerente, respuesta)
+                self.assertFalse(respuesta['ok'])
+                self.assertEqual(self.mesa.qty_available, 0)
+        self.assertFalse(self.ejecutar(self.vendedor, 'cargar_existencias', {
+            'lista': 'R6-MESA = 7', 'motivo': 'prueba'})['ok'])
+
     def test_existencias_en_bloque_con_una_cantidad_distinta_de_cero(self):
         self._con_existencias(self.lampara, 5)
         propuesta = self.ejecutar(self.gerente, 'ajustar_existencias_en_bloque', {

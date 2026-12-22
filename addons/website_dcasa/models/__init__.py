@@ -4,6 +4,7 @@ from . import website_page
 from . import website_menu
 from . import tienda
 from . import plazo_entrega
+from . import envio_gratis
 from . import ir_qweb
 from . import producto
 from . import imagen

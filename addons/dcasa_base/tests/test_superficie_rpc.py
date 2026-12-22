@@ -1137,6 +1137,11 @@ LISTA_BLANCA = {
     ('dcasa_brian', 'brian.accion', 'action_rechazar_de_agente'):
         'Botón del registro (2026-12-06): check_access("read") y luego rechazar_de_agente, con las mismas '
         'comprobaciones que permitir; solo cierra la acción, no hace nada más.',
+    ('dcasa_brian', 'brian.accion', 'action_permitir_de_mcp'):
+        'Botón del registro (2026-12-22): check_access("read") y luego confirmar_de_mcp, que exige a quien pidió la '
+        'acción o a un administrador (nunca a un agente) ANTES de correrla con los permisos de quien la pidió.',
+    ('dcasa_brian', 'brian.accion', 'action_rechazar_de_mcp'):
+        'Botón del registro (2026-12-22): check_access("read") y luego rechazar_de_mcp, con las mismas comprobaciones.',
     ('dcasa_brian', 'res.config.settings', 'set_values'): OVERRIDE + ' res.config.settings es solo de administradores.',
     ('dcasa_brian', 'res.config.settings', 'action_dcasa_brian_probar'): 'Exige base.group_system (gasta la clave).',
     ('dcasa_brian', 'brian.telegram.enlace', 'action_vincular'): 'Genera el código del propio usuario interno.',

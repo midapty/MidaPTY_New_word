@@ -194,10 +194,24 @@ class BrianAccion(models.Model):
         resultado = self.env['brian.herramientas'].rechazar_de_agente(self.id)
         return self._aviso_de_decision(resultado, self.env._('Listo: la acción se rechazó, no se hizo nada.'))
 
+    def action_permitir_de_mcp(self):
+        """«Permitir» lo que una persona pidió por el MCP: lo decide ella o un administrador (``confirmar_de_mcp``)."""
+        self.ensure_one()
+        self.check_access('read')
+        resultado = self.env['brian.herramientas'].confirmar_de_mcp(self.id)
+        return self._aviso_de_decision(resultado, self.env._('Listo: la acción se hizo.'))
+
+    def action_rechazar_de_mcp(self):
+        """«Rechazar» lo que una persona pidió por el MCP: no se hace nada."""
+        self.ensure_one()
+        self.check_access('read')
+        resultado = self.env['brian.herramientas'].rechazar_de_mcp(self.id)
+        return self._aviso_de_decision(resultado, self.env._('Listo: la acción se rechazó, no se hizo nada.'))
+
     def _aviso_de_decision(self, resultado, bien):
         ok = bool(resultado.get('ok'))
         return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
-            'title': self.env._('Acción de un agente'),
+            'title': self.env._('Acción por confirmar'),
             'message': bien if ok else (resultado.get('error') or self.env._('No se pudo.')),
             'type': 'success' if ok else 'warning', 'sticky': not ok,
             'next': {'type': 'ir.actions.client', 'tag': 'reload'}}}

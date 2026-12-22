@@ -198,10 +198,10 @@
                 <small class="d-block text-muted o_dcasa_entrega_destino"
                        t-esc="'Hasta ' + dcasa_envio_ubic['lugar'].name + (', ' + dcasa_envio_ubic['lugar'].dist if dcasa_envio_ubic['lugar'].dist else '')"/>
             </t>
-            <span t-else="" name="o_delivery_method_name" t-field="dm.name"/>
+            <span t-else="" name="o_delivery_method_name" t-out="dm._dcasa_nombre_en_la_tienda(dcasa_orden)"/>
         </xpath>
         <xpath expr="//span[hasclass('o_wsale_delivery_price_badge')]" position="attributes">
-            <attribute name="t-attf-class">o_wsale_delivery_price_badge text-muted fw-bold text-end {{'o_dcasa_falta_casa' if dcasa_marcar else ('o_dcasa_por_cotizar' if dm.dcasa_por_cotizar and not dcasa_envio_ubic and not dcasa_web else '')}}</attribute>
+            <attribute name="t-attf-class">o_wsale_delivery_price_badge text-muted fw-bold text-end {{'o_dcasa_falta_casa' if dcasa_marcar else ('o_dcasa_por_cotizar' if dm._dcasa_sale_por_cotizar(dcasa_orden) and not dcasa_envio_ubic and not dcasa_web else '')}}</attribute>
         </xpath>
         <!-- A con las dos entregas encendidas y una hora de corte escrita: la línea de la hora de corte (igual que la
              empresa de transporte) en lugar de la frase general del plazo, para que no se contradigan. Sin hora de
@@ -253,7 +253,7 @@
     <template id="resumen_con_precio_del_punto" inherit_id="website_dcasa.resumen_entrega_por_cotizar" priority="60"
               name="Ubicación: resumen sin «por cotizar» cuando el precio sale del punto">
         <xpath expr="//small[hasclass('text-muted')]" position="attributes">
-            <attribute name="t-if">website_sale_order.carrier_id.dcasa_por_cotizar and not website_sale_order._dcasa_flete_activo() and not website_sale_order._dcasa_envio_por_ubicacion()</attribute>
+            <attribute name="t-if">website_sale_order.carrier_id and website_sale_order.carrier_id._dcasa_sale_por_cotizar(website_sale_order) and not website_sale_order._dcasa_flete_activo() and not website_sale_order._dcasa_envio_por_ubicacion()</attribute>
         </xpath>
     </template>
 

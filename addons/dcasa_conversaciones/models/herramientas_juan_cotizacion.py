@@ -21,6 +21,7 @@ import logging
 from datetime import timedelta
 
 from odoo import api, fields, models
+from odoo.addons.dcasa_base import sin_itbms
 from odoo.addons.dcasa_base.models.codigo_publico import normalizar_codigo_publico
 from odoo.addons.dcasa_base.nombres import nombre_para_cliente
 from odoo.addons.dcasa_brian.models.registro import BrianError, herramienta
@@ -36,8 +37,8 @@ _logger = logging.getLogger(__name__)
 MAX_LINEAS_AUTOMATICAS = 10
 TOPE_NUEVAS_POR_DIA = 5
 VIGENCIA_PARA_REUTILIZAR = timedelta(hours=2)
-NOTA_DE_COTIZACION = ('Es una cotización: no es una venta ni reserva nada. Los precios son sin ITBMS y el 7 % se suma '
-                      'en el total. El costo del envío lo dices solo con lo que devuelva cotizar_envio (y, si el '
+NOTA_DE_COTIZACION = ('Es una cotización: no es una venta ni reserva nada. %sEl costo '
+                      'del envío lo dices solo con lo que devuelva cotizar_envio (y, si el '
                       'cliente quiere, lo sumas con agregar_envio); la fecha de entrega, el financiamiento, el '
                       'apartado o un descuento de esta compra los confirma una vendedora. El PDF sale junto con tu '
                       'respuesta: no lo anuncies como enviado, di que va adjunto.')
@@ -331,4 +332,5 @@ class BrianHerramientasJuanCotizacion(models.AbstractModel):
         if lead:
             lead._dcasa_al_cotizar(orden)   # «Propuesta» y temperatura: solo con una cotización que sí salió
         return {'creada': True, 'reutilizada': reutilizada, 'cotizacion': datos, 'documento': documento,
-                'nota': NOTA_DE_COTIZACION}
+                'nota': NOTA_DE_COTIZACION % (
+                    '' if sin_itbms(self.env) else 'Los precios son sin ITBMS y el 7 % se suma en el total. ')}

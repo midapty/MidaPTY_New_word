@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from markupsafe import Markup
 
 from odoo import api, fields, models
-from odoo.addons.dcasa_base import whatsapp
+from odoo.addons.dcasa_base import sin_itbms, whatsapp
 from odoo.addons.dcasa_base.negocio import NOMBRE_DE_FABRICA, nombre_del_negocio
 from odoo.addons.dcasa_socios.models import reglas as reglas_socios
 from odoo.exceptions import ValidationError
@@ -214,6 +214,11 @@ class Website(models.Model):
         texto = f'Hola {self._dcasa_marca()}, me interesa: {product._dcasa_nombre_cliente()}'
         codigo = product.dcasa_codigo_publico
         return self._dcasa_whatsapp_url(f'{texto} (código {codigo})' if codigo else texto)
+
+    def _dcasa_cobra_itbms(self):
+        """¿Este negocio cobra ITBMS? (DCASA_COBRA_ITBMS en docker/negocio.env). Para los textos que no son de un
+        producto: los términos y la página de la campaña."""
+        return not sin_itbms(self.env)
 
     def _dcasa_mas_itbms(self, producto):
         """¿Va «+ ITBMS» junto al precio? Sí, si la tienda muestra el precio sin impuesto y el

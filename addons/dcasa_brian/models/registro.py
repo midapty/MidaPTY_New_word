@@ -664,3 +664,53 @@ class BrianHerramientas(models.AbstractModel):
             return {'ok': False, 'error': error}
         accion.marcar('rechazada', error=f'Rechazada por {self.env.user.name}.')
         return {'ok': True}
+
+    # ------------------------------------------------------------------
+    # Lo sensible que una PERSONA pidió por el MCP se decide en el registro (no tiene conversación)
+    # ------------------------------------------------------------------
+
+    @api.model
+    def _accion_de_mcp_para_decidir(self, accion_id):
+        """``(acción, error)``: la acción que alguien pidió por el MCP con su llave (no un agente), con candado de fila.
+
+        La decide quien la pidió o un administrador. Las de un agente van por ``confirmar_de_agente`` y las del chat,
+        en su conversación."""
+        cerrada = 'Esa acción ya no está pendiente de confirmación.'
+        if isinstance(accion_id, bool) or not isinstance(accion_id, int) or accion_id < 1:
+            return None, cerrada
+        accion = self.env['brian.accion'].sudo().browse(accion_id).exists()
+        if not accion:
+            return None, cerrada
+        self.env.cr.execute('SELECT id FROM brian_accion WHERE id = %s FOR UPDATE', [accion.id])
+        accion.invalidate_recordset()
+        if accion.estado != 'por_confirmar':
+            return None, cerrada
+        duenio, persona = accion.create_uid, self.env.user
+        if accion.canal != 'mcp' or duenio._brian_es_agente():
+            return None, 'Esa acción no se decide aquí.'
+        administrador = persona.has_group('base.group_system') and persona._brian_puede_confirmar_agentes()
+        if persona != duenio and not administrador:
+            return None, 'Esa acción la confirma quien la pidió o un administrador.'
+        return accion, None
+
+    @api.private
+    @api.model
+    def confirmar_de_mcp(self, accion_id):
+        """«Permitir» en el registro: corre con los permisos de quien la pidió y queda ``confirmado_por``."""
+        accion, error = self._accion_de_mcp_para_decidir(accion_id)
+        if error:
+            return {'ok': False, 'error': error}
+        persona = self.env.user
+        resultado = self.with_user(accion.create_uid).confirmar(accion.id)
+        accion.marcar(accion.estado, confirmado_por=persona.id)
+        return resultado
+
+    @api.private
+    @api.model
+    def rechazar_de_mcp(self, accion_id):
+        """«Rechazar» en el registro: no se hace nada y queda dicho quién la rechazó."""
+        accion, error = self._accion_de_mcp_para_decidir(accion_id)
+        if error:
+            return {'ok': False, 'error': error}
+        accion.marcar('rechazada', error=f'Rechazada por {self.env.user.name}.')
+        return {'ok': True}
