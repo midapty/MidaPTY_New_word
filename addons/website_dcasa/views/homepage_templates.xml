@@ -307,14 +307,14 @@
                         <h3><span class="o_dcasa_icono_circulo" aria-hidden="true"><i class="fa fa-truck"/></span>Entrega a domicilio</h3>
                         <dl class="o_dcasa_cobertura_zonas">
                             <div t-if="website.dcasa_zonas_entrega"><dt>Zonas de entrega</dt><dd t-out="website.dcasa_zonas_entrega"/></div>
-                            <div><dt>Costo del envío</dt><dd><t t-if="website._dcasa_envio_gratis_activo()">Gratis en todo Panamá</t><t t-else="">Se cotiza por WhatsApp</t></dd></div>
+                            <div><dt>Costo del envío</dt><dd><t t-if="website._dcasa_envio_gratis_activo()">Gratis</t><t t-else="">Se cotiza por WhatsApp</t></dd></div>
                         </dl>
                     </div>
                     <div class="o_dcasa_cobertura_tarjeta">
                         <h3><span class="o_dcasa_icono_circulo" aria-hidden="true"><i class="fa fa-comment-o"/></span>Cómo pedir</h3>
                         <p>Vendemos únicamente en línea. Elige en el catálogo y agrégalo al carrito. Al hacer tu
                             pedido te escribimos por WhatsApp para coordinar <t t-if="website._dcasa_envio_gratis_activo()">el pago y la entrega, que es
-                            gratis en todo Panamá</t><t t-else="">el pago y el costo de la entrega, que depende de
+                            gratis</t><t t-else="">el pago y el costo de la entrega, que depende de
                             tu zona</t>. Si prefieres que te ayudemos a elegir, escríbenos por WhatsApp.</p>
                     </div>
                 </div>
