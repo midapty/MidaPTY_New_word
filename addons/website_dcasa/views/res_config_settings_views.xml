@@ -14,6 +14,10 @@
                          help="La frase que lee el cliente que pide entrega a domicilio: en la tienda (entrega, pago y confirmación), en el correo de confirmación y en Mi cuenta. La escribes tú, con tus palabras: el sistema no trae ningún plazo. No sale con «Retiro en tienda». Vacía = no se muestra (si pones un número en «Días hábiles para despachar», se usa esa frase en su lugar).">
                     <field name="dcasa_plazo_entrega" placeholder="Escribe aquí lo que le dices al cliente sobre cuándo sale su pedido"/>
                 </setting>
+                <setting id="dcasa_envio_gratis" string="Envío gratis en todo Panamá"
+                         help="Enciéndelo solo si el precio de tus productos ya incluye el envío. La tienda lo anuncia arriba en todas las páginas y la entrega a domicilio de las compras web sale «Gratis», a cualquier parte del país. Apagado, el envío sale «Por cotizar».">
+                    <field name="dcasa_envio_gratis"/>
+                </setting>
                 <setting id="dcasa_zonas" string="Zonas de entrega"
                          help="Dónde entregas, con tus palabras. Sale en la portada y en Contacto. Vacío = no se dice nada de zonas.">
                     <field name="dcasa_zonas_entrega" placeholder="Escribe aquí tus zonas de entrega"/>

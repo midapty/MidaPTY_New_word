@@ -528,8 +528,8 @@ fi
 # --- 2c'. Sin ITBMS (negocios que no lo cobran, p. ej. Tommalo) -------------
 # DCASA_COBRA_ITBMS=0 (Tommalo, docker/negocio.env: ver «1b»): la empresa sin impuesto de venta por
 # defecto y los productos sin ITBMS (addons/dcasa_base: aplicar_sin_itbms). Sin la variable (o "1") no se toca nada:
-# así se comporta D'CASA y así corren las pruebas. Una vez por versión, como las existencias de prueba. Volver a
-# cobrarlo no es automático: se ponen los impuestos a mano (docs/MIDAPTY.md).
+# así se comporta D'CASA y así corren las pruebas. Una vez por versión, como las existencias de prueba. Volver a "1"
+# lo deshace (volver_a_cobrar_itbms): cada producto recupera el impuesto que llevaba.
 if [[ "${DCASA_COBRA_ITBMS:-1}" == "0" ]] && [[ "${NO_BAJAR:-0}" != "1" ]] \
   && [[ "$(sql "SELECT state FROM ir_module_module WHERE name = 'dcasa_base'")" == "installed" ]] \
   && [[ "$(sql "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.sin_itbms_version'")" != "$APP_VERSION" ]]; then
@@ -543,6 +543,20 @@ PY
     set_param dcasa_base.sin_itbms_version "$APP_VERSION"
   else
     echo "⚠ No se pudo quitar el ITBMS: Odoo arranca igual y se reintenta en el próximo arranque." >&2
+  fi
+elif [[ "${DCASA_COBRA_ITBMS:-1}" == "1" ]] && [[ "${NO_BAJAR:-0}" != "1" ]] \
+  && [[ "$(sql "SELECT state FROM ir_module_module WHERE name = 'dcasa_base'")" == "installed" ]] \
+  && [[ "$(sql "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.sin_itbms'")" == "1" ]]; then
+  echo "▶ Con ITBMS otra vez: la empresa y los productos vuelven a sumar el 7 %"
+  if odoo_shell DCASA_ITBMS_OK <<'PY'; then
+from odoo.addons.dcasa_base import volver_a_cobrar_itbms
+print(f'· {volver_a_cobrar_itbms(env)} productos con ITBMS')
+env.cr.commit()
+print('DCASA_ITBMS_OK')
+PY
+    set_param dcasa_base.sin_itbms_version ""
+  else
+    echo "⚠ No se pudo volver a poner el ITBMS: Odoo arranca igual y se reintenta en el próximo arranque." >&2
   fi
 fi
 

@@ -654,6 +654,71 @@ class BrianHerramientasOperacion(models.AbstractModel):
         }
 
     @api.model
+    def _b_existencias_de_la_lista(self, lista, almacen=None):
+        """``(bodega, [(variante, cantidad de antes, cantidad nueva)])`` de «LAM-001 = 4; SOF-002 = 0». Todo o nada: si
+        una línea no se entiende o el producto no es uno solo, no se propone ninguna."""
+        bodega = self._b_bodega_para_ajustar(almacen)
+        pares = [parte.strip() for parte in str(lista or '').split(';') if parte.strip()]
+        if not pares:
+            raise BrianError('Dime el producto y su cantidad, p. ej. «LAM-001 = 4; SOF-002 = 12».')
+        if len(pares) > MAX_BLOQUE:
+            raise BrianError(f'Son {len(pares)} productos; el máximo por vez es {MAX_BLOQUE}. Pártelo.')
+        cantidades, fallaron = {}, []
+        for par in pares:
+            referencia, separador, texto = par.rpartition('=')
+            try:
+                if not separador or not texto.strip().isdecimal():
+                    raise BrianError('la cantidad tiene que ser un número entero, p. ej. «LAM-001 = 4»')
+                variante = self._b_producto(referencia.strip())
+                if not variante.is_storable:
+                    raise BrianError('no lleva inventario')
+                if variante in cantidades:
+                    raise BrianError('está dos veces en la lista')
+                cantidades[variante] = int(texto)
+            except BrianError as error:
+                fallaron.append(f'{referencia.strip() or par}: {error}')
+        if fallaron:
+            raise BrianError(f'No cambié nada: {c.plural(len(fallaron), "línea")} con problema. '
+                             + ' | '.join(fallaron[:c.MAX_FILAS]))
+        return bodega, [(v, v.with_context(location=bodega.lot_stock_id.id).qty_available, cantidad)
+                        for v, cantidad in cantidades.items()]
+
+    @herramienta(
+        nombre='cargar_existencias',
+        descripcion='Ajuste de inventario con una lista: cada producto queda con SU cantidad, con una sola '
+                    'confirmación. Un producto con tallas o colores va por el código de cada variante. Si una línea '
+                    'falla, no cambia ninguna.',
+        parametros={
+            'lista': {'type': 'string', 'description': 'Producto = cantidad que debe quedar, separados por «;», p. ej. '
+                                                       '«LAM-001 = 4; SOF-002 = 12». Máximo 200.'},
+            'motivo': {'type': 'string', 'description': 'Por qué se ajusta (queda en la bitácora de bodega), p. ej. '
+                                                        '«carga inicial». Pregúntalo.'},
+            'almacen': {'type': 'string', 'description': 'Nombre del almacén. Opcional si solo hay uno.'},
+        },
+        requeridos=['lista', 'motivo'],
+        nivel='sensible', categoria='catalogo', grupos=GERENTE_INVENTARIO,
+        ejemplos=['hay 4 LAM-001 y 12 SOF-002 → lista=«LAM-001 = 4; SOF-002 = 12», motivo=«conteo»'],
+    )
+    def _h_cargar_existencias(self, lista, motivo=None, almacen=None):
+        motivo = (motivo or '').strip()
+        if not motivo:
+            raise BrianError('Dime el motivo del ajuste (p. ej. «carga inicial»): queda en la bitácora.')
+        bodega, filas = self._b_existencias_de_la_lista(lista, almacen)
+        cambian = [fila for fila in filas if round(fila[1], 4) != fila[2]]
+        if cambian:
+            quants = self.env['stock.quant'].with_context(inventory_mode=True).create([
+                {'product_id': v.id, 'location_id': bodega.lot_stock_id.id, 'inventory_quantity': cantidad}
+                for v, _antes, cantidad in cambian])
+            quants.with_context(inventory_name=motivo, dcasa_origen='brian').action_apply_inventory()
+        return {
+            'mensaje': f'Existencias puestas en {c.plural(len(cambian), "producto")} ({bodega.name}): '
+                       f'{c.cantidad(sum(f[1] for f in cambian))} → {c.cantidad(sum(f[2] for f in cambian))} unidades.'
+                       + (f' {len(filas) - len(cambian)} ya estaban así.' if len(filas) > len(cambian) else ''),
+            # Lo de antes, para poder volver atrás con esta misma herramienta.
+            'antes': '; '.join(f'{v.default_code or v.display_name} = {c.cantidad(antes)}' for v, antes, _c in cambian),
+        }
+
+    @api.model
     def _b_valor_de_precio(self, valor, porcentaje):
         """``(precio fijo o None, porcentaje o None)`` validados."""
         if (valor in (None, '')) == (porcentaje in (None, '')):
@@ -803,6 +868,23 @@ class BrianPoliticaOperacion(models.AbstractModel):
             lineas.append(f'Ya están así: {len(iguales)}.')
         if sin_inventario:
             lineas.append(f'Se saltan {len(sin_inventario)} (no llevan inventario).')
+        if (argumentos.get('motivo') or '').strip():
+            lineas.append(f'Motivo (queda en la bitácora de bodega): {argumentos["motivo"].strip()}')
+        return '\n'.join(lineas)
+
+    @api.model
+    def _resumir_cargar_existencias(self, argumentos):
+        """La tarjeta dice cuántos productos y unidades, y las primeras líneas, antes del clic."""
+        try:
+            bodega, filas = self.env['brian.herramientas']._b_existencias_de_la_lista(
+                argumentos.get('lista'), argumentos.get('almacen'))
+        except BrianError:
+            return ''
+        lineas = [f'Cargar existencias de {c.plural(len(filas), "producto")} en {bodega.name}: '
+                  f'{c.cantidad(sum(f[1] for f in filas))} → {c.cantidad(sum(f[2] for f in filas))} unidades.']
+        lineas += [f'• {v.display_name}: {c.cantidad(antes)} → {c.cantidad(nueva)}' for v, antes, nueva in filas[:10]]
+        if len(filas) > 10:
+            lineas.append(f'• … y {len(filas) - 10} más')
         if (argumentos.get('motivo') or '').strip():
             lineas.append(f'Motivo (queda en la bitácora de bodega): {argumentos["motivo"].strip()}')
         return '\n'.join(lineas)

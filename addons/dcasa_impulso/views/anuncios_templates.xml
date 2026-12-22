@@ -20,7 +20,7 @@
          mensajes con dato real no se dibuja nada. -->
     <template id="impulso_barra_anuncios" inherit_id="website.layout" name="Impulso: barra de anuncios">
         <xpath expr="//div[@id='wrapwrap']" position="before">
-            <t t-if="website and website._impulso_on('anuncios')">
+            <t t-if="website and (website._impulso_on('anuncios') or website._dcasa_envio_gratis_activo())">
                 <t t-set="impulso_anuncios" t-value="website._impulso_anuncios()"/>
                 <div t-if="impulso_anuncios" class="o_impulso_anuncios" role="region" aria-label="Anuncios"
                      t-att-data-total="len(impulso_anuncios)">

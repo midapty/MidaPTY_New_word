@@ -510,3 +510,21 @@ DHL entre otros». Código: `addons/website_dcasa/models/transportista.py` y `ad
   `{'guia', 'rastreo_url'}`, `_api_rastrear(entrega)` → `{'estado', 'detalle'}` y
   `_api_leer_liquidacion(desde, hasta)` → lista de `{'guia', 'cobrado', 'liquidado'}`. Hoy los tres avisan que no hay
   conector. Los ganchos solo LEEN o crean la guía: lo que entra al libro del efectivo lo anota siempre una persona.
+
+## «Envío gratis en todo Panamá» en la tienda (2026-12-22)
+
+Decisión del dueño: el precio de cada producto ya incluye el envío. Un solo interruptor, **Ajustes › Sitio web › «Envío
+gratis en todo Panamá»** (`website.dcasa_envio_gratis`), **apagado de fábrica**: subir el código no cambia nada.
+
+- **Encendido:** el anuncio de arriba, la portada y la ficha dicen «Envío gratis en todo Panamá»; en la entrega y en el
+  resumen, la entrega a domicilio sale «Gratis» y no «Por cotizar»; la línea del pedido se llama «Entrega a domicilio:
+  envío gratis» y queda marcada (`sale.order.line.dcasa_envio_gratis`), así que Mi cuenta dice «Gratis» aunque luego se
+  apague.
+- **Van juntos a propósito:** no se puede anunciar gratis y pedir después el costo por WhatsApp.
+- **No cambia:** el ITBMS (se suma en el carrito), el pago contra entrega, el retiro ni los pedidos hechos a mano.
+- **No rige** con «Las dos entregas de la tienda web» encendidas, que cobran su propia tarifa. El anuncio «gratis desde
+  $X» de la tienda de impulso se calla mientras este esté encendido.
+- Es gratis a **cualquier** punto del país, también Bocas del Toro y Darién.
+- **El chat de la tienda** no suma ningún envío al carrito mientras esté encendido. **Lo que responden Juan y el chat
+  cuando preguntan «¿cuánto cuesta el envío?» no cambia con este interruptor**: antes de encenderlo, apagar «Juan cotiza
+  envíos» (así lo pasa a una vendedora) o enseñarle la respuesta.

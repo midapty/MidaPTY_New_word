@@ -20,7 +20,8 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
 
 ## 3. ¿Tommalo cobra ITBMS (el impuesto del 7 %)?
 - **Por qué importa:** cambia todos los precios que ve el cliente y las facturas.
-- **Hoy:** la base cobra el 7 % (`DCASA_COBRA_ITBMS=1` en `docker/negocio.env`).
+- **Hoy (2026-12-22):** apagado (`DCASA_COBRA_ITBMS=0` en `docker/negocio.env`): el cliente paga el precio que ve. El
+  dueño espera el cierre del año. Si toca cobrarlo: se pone `1` y se despliega; el 7 % se suma encima en el carrito.
 - **Recomendamos:** confirmarlo con quien lleve la contabilidad antes de abrir al público.
 
 ## 4. ¿Tommalo tiene tienda física?

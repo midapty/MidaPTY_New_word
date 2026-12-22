@@ -24,7 +24,7 @@ class DeliveryCarrier(models.Model):
 
     def fixed_rate_shipment(self, order):
         resultado = super().fixed_rate_shipment(order)
-        if resultado.get('success') and self.dcasa_por_cotizar:
+        if resultado.get('success') and self.dcasa_por_cotizar and not order._dcasa_envio_gratis_activo():
             envio = order._dcasa_envio_por_ubicacion()
             calculado = order._dcasa_flete_envio_calculado() if not envio else None
             if envio:
@@ -132,6 +132,8 @@ class SaleOrder(models.Model):
         """``{'lugar', 'total', 'total_txt'}`` si la dirección de entrega tiene un punto confirmado con precio; si no,
         ``None`` (sin punto, escrita a mano, sin lugar a 3 km, tarifa en revisión, lugar sin revisar o aparte)."""
         self.ensure_one()
+        if self._dcasa_envio_gratis_activo():
+            return None         # «Envío gratis en todo Panamá» (website_dcasa): la tabla de precios no se usa
         destino = (self.partner_shipping_id or self.partner_id).sudo()
         if not destino or not destino.dcasa_ubic_confirmada or not destino._dcasa_ubic_punto():
             return None
