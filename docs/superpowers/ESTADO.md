@@ -251,6 +251,8 @@ dirección anterior).
   existen en Mida. 
 - **ITBMS:** `DCASA_COBRA_ITBMS=0` hasta el cierre del año (lo dirá la contadora). `volver_a_cobrar_itbms` lo deshace:
   poner `1` y desplegar. **Hasta que esto se suba, el carrito sigue sumando el 7 %.**
+  La factura electrónica (`dcasa_fe_pa`) pide un ITBMS en cada línea: si se enciende con el ITBMS apagado, los productos
+  necesitan antes el «ITBMS 0 % exento».
 - **Costos:** herramienta `poner_costos` de Brian (Gerencia). Falta cargar los del Excel después de subirla.
 - **Stock:** el dueño mandó cargar las unidades del Excel tal cual (2026-12-22). `cargar_existencias` lo hace con una
   confirmación por lista. Orden después de subir: ITBMS apagado, costos y, al final, el stock.
