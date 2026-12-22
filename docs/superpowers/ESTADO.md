@@ -3,6 +3,14 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Factura fiscal con emisor aparte (2026-12-22; NO desplegado)
+
+El dueño: el comprobante sale solo con el nombre de la tienda y la factura fiscal la emite otra sociedad. Antes no se
+podía: la única ficha (`res.company`) sale en el comprobante, el pie, la página y el XML. Ahora `dcasa_fe_pa` tiene un
+«Emisor fiscal» aparte en *Ajustes › Empresas › Factura electrónica (DGI)* (razón social, RUC, DV, dirección, teléfono
+y correo), que va solo al XML de la DGI y al bloque de la FE impresa (guardado en el documento). Ver
+docs/FACTURA_ELECTRONICA.md. No se cargó ningún dato real: los escribe la persona tras hablar con la contadora.
+
 ## En producción el 2026-12-21 (PR #10 + PR #8, `63b4420d5d88`)
 
 - Squash `86b26aa` en `main` (árbol igual al probado); imagen

@@ -63,6 +63,9 @@
                             <field name="ambiente" readonly="1"/>
                             <field name="adaptador" readonly="1"/>
                             <field name="cufe" readonly="1"/>
+                            <field name="emisor_nombre" readonly="1" invisible="not emisor_nombre"/>
+                            <field name="emisor_ruc" readonly="1" invisible="not emisor_ruc"/>
+                            <field name="emisor_dv" readonly="1" invisible="not emisor_dv"/>
                             <field name="protocolo" readonly="1"/>
                             <field name="fecha_autorizacion" readonly="1"/>
                             <field name="qr" readonly="1" widget="url" invisible="not qr"/>

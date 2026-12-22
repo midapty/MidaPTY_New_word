@@ -1315,6 +1315,37 @@
    ]
   },
   {
+   "id": "factura-fiscal-emisor",
+   "categoria": "facturar",
+   "grupo": "DGI",
+   "titulo": "Que la factura fiscal la emita otra sociedad",
+   "logras": "Tu comprobante, tu página y tus correos siguen con el nombre de tu tienda, y la factura fiscal sale a nombre de la sociedad que factura, con su RUC.",
+   "destino": {
+    "menu": "base.menu_action_res_company_form"
+   },
+   "pasos": [
+    {
+     "texto": "Abre tu empresa y entra en la pestaña «Factura electrónica (DGI)»."
+    },
+    {
+     "texto": "En «Emisor fiscal» escribe la razón social, el RUC, el DV y la dirección fiscal de la sociedad que factura."
+    },
+    {
+     "texto": "No pongas ese RUC en la ficha de arriba de la empresa: lo que va ahí sale en el comprobante y en la página."
+    }
+   ],
+   "palabras": [
+    "emisor fiscal",
+    "ruc fiscal",
+    "otra sociedad",
+    "factura fiscal"
+   ],
+   "nota": "Esos datos solo van a la DGI y al bloque de la factura electrónica impresa. Confirma con tu contadora los datos exactos antes de escribirlos.",
+   "tambien": [
+    "impuestos"
+   ]
+  },
+  {
    "id": "banco-importar",
    "categoria": "bancos",
    "grupo": "Banco",
