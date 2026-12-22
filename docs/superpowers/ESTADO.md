@@ -230,9 +230,11 @@ dirección anterior).
 
 - **Precios (ya en producción, por el MCP):** 147 productos con el precio con flete del Excel del dueño, tal cual, sin
   dividirlo entre 1.07. Aparte: 6 con precio dudoso (variantes de costo distinto), 2 sin precio en el Excel y 6 que no
-  existen en Mida. Las existencias siguen sin cargarse: el dueño no ha confirmado las cantidades.
+  existen en Mida. 
 - **ITBMS:** `DCASA_COBRA_ITBMS=0` hasta el cierre del año (lo dirá la contadora). `volver_a_cobrar_itbms` lo deshace:
   poner `1` y desplegar. **Hasta que esto se suba, el carrito sigue sumando el 7 %.**
 - **Costos:** herramienta `poner_costos` de Brian (Gerencia). Falta cargar los del Excel después de subirla.
+- **Stock:** el dueño mandó cargar las unidades del Excel tal cual (2026-12-22). `cargar_existencias` lo hace con una
+  confirmación por lista. Orden después de subir: ITBMS apagado, costos y, al final, el stock.
 - **«Envío gratis en todo Panamá»:** `website.dcasa_envio_gratis`, apagado de fábrica (docs/ENVIOS.md). Falta el «sí» del
   dueño para encenderlo; antes, decidir qué responde Juan cuando preguntan por el costo del envío.

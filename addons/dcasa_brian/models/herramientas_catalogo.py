@@ -385,7 +385,10 @@ class BrianHerramientasCatalogo(models.AbstractModel):
                     raise BrianError('el costo tiene que ser mayor que cero')
                 variantes = self._b_variantes_del_costo(referencia.strip())
                 # Con mercancía, cambiar el costo cambia el valor del inventario en la contabilidad: eso, en el panel.
-                if any(variantes.mapped('qty_available')):
+                # sudo: basta con saber si hay, en cualquier almacén.
+                if self.env['stock.quant'].sudo().search_count([
+                        ('product_id', 'in', variantes.ids), ('location_id.usage', '=', 'internal'),
+                        ('quantity', '!=', 0)], limit=1):
                     raise BrianError('ya tiene existencias: cambiarle el costo cambia el valor del inventario. Hazlo '
                                      'en Inventario › Precios y costos')
                 variantes.write({'standard_price': costo})
