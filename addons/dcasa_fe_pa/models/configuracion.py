@@ -95,6 +95,51 @@ class ResCompany(models.Model):
                                          'contingencia y se transmiten cuando el PAC responda.')
     l10n_pa_fe_contingencia_inicio = fields.Datetime(string='Contingencia desde')
     l10n_pa_fe_contingencia_motivo = fields.Char(string='Motivo de la contingencia', size=C.MOTIVO_MAX)
+    # Emisor fiscal aparte: la sociedad que emite la factura fiscal cuando no es el nombre de la tienda (p. ej. la
+    # tienda vende con su nombre comercial y factura una sociedad). Vive SOLO aquí: no sale en el comprobante, ni en el
+    # pie de los documentos, ni en la página, ni en los correos; solo en el XML de la DGI y en el bloque de la factura
+    # electrónica impresa. Vacío (sin RUC aparte): el emisor es la ficha de la empresa, como siempre.
+    l10n_pa_fe_razon_social = fields.Char(
+        string='Razón social del emisor fiscal', size=200,
+        help='La sociedad que emite la factura fiscal ante la DGI. Déjalo vacío si factura la misma empresa.')
+    l10n_pa_fe_ruc = fields.Char(string='RUC del emisor fiscal', size=20)
+    l10n_pa_fe_dv = fields.Char(string='DV del emisor fiscal', size=2)
+    l10n_pa_fe_direccion = fields.Char(string='Dirección fiscal', size=100)
+    l10n_pa_fe_telefono = fields.Char(string='Teléfono del emisor fiscal')
+    l10n_pa_fe_correo = fields.Char(string='Correo del emisor fiscal')
+
+    @api.constrains('l10n_pa_fe_dv')
+    def _check_l10n_pa_fe_dv(self):
+        for company in self:
+            dv = (company.l10n_pa_fe_dv or '').strip()
+            if dv and (len(dv) > 2 or not dv.isdigit()):
+                raise ValidationError(self.env._('El DV del emisor fiscal son 1 o 2 dígitos, p. ej. 45.'))
+
+    def _l10n_pa_fe_emisor_aparte(self):
+        """True si la factura fiscal la emite una sociedad aparte (tiene su propio RUC)."""
+        self.ensure_one()
+        return bool((self.l10n_pa_fe_ruc or '').strip())
+
+    def _l10n_pa_fe_emisor_ficha(self):
+        """Quién emite la factura fiscal: nombre, RUC, DV, dirección, teléfono y correo (textos, vacíos si faltan).
+
+        Con emisor aparte se usan solo sus campos (nunca se mezclan con los del nombre comercial). Sin él, la ficha
+        de la empresa, como siempre."""
+        self.ensure_one()
+        if self._l10n_pa_fe_emisor_aparte():
+            return {
+                'aparte': True, 'nombre': (self.l10n_pa_fe_razon_social or '').strip(),
+                'ruc': self.l10n_pa_fe_ruc.strip(), 'dv': (self.l10n_pa_fe_dv or '').strip(),
+                'direccion': (self.l10n_pa_fe_direccion or '').strip(),
+                'telefono': (self.l10n_pa_fe_telefono or '').strip(),
+                'correo': (self.l10n_pa_fe_correo or '').strip(),
+            }
+        return {
+            'aparte': False, 'nombre': (self.name or '').strip(), 'ruc': (self.vat or '').strip(),
+            'dv': (self.l10n_pa_dv or '').strip(),
+            'direccion': ', '.join(p for p in (self.street, self.street2, self.city) if p),
+            'telefono': (self.phone or '').strip(), 'correo': (self.email or '').strip(),
+        }
 
     @api.constrains('l10n_pa_fe_sucursal')
     def _check_l10n_pa_fe_sucursal(self):

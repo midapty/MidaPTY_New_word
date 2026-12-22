@@ -37,6 +37,24 @@
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
                 <page string="Factura electrónica (DGI)" name="dcasa_fe_pa">
+                    <div class="alert alert-info mb-3" role="note">
+                        Si la factura fiscal la emite otra sociedad (no el nombre de la tienda), escribe aquí sus datos
+                        en «Emisor fiscal». Esos datos van solo a la DGI y a la factura electrónica: el comprobante, la
+                        página y los correos siguen saliendo con el nombre de la tienda. No pongas ese RUC en la ficha
+                        de arriba.
+                    </div>
+                    <group string="Emisor fiscal (si factura otra sociedad)" name="dcasa_fe_emisor_fiscal">
+                        <group>
+                            <field name="l10n_pa_fe_razon_social"/>
+                            <field name="l10n_pa_fe_ruc"/>
+                            <field name="l10n_pa_fe_dv"/>
+                        </group>
+                        <group>
+                            <field name="l10n_pa_fe_direccion"/>
+                            <field name="l10n_pa_fe_telefono"/>
+                            <field name="l10n_pa_fe_correo"/>
+                        </group>
+                    </group>
                     <group>
                         <group string="Emisor">
                             <field name="l10n_pa_fe_activo"/>
