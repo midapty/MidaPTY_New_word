@@ -51,8 +51,8 @@
     <!-- Con una fecha a la vista, la tarjeta de abajo no puede decir «fecha por WhatsApp». -->
     <template id="ficha_sellos" inherit_id="website_dcasa.product_cta_dcasa" name="Ficha que vende: sin contradecir la fecha">
         <xpath expr="//ul[hasclass('o_dcasa_sellos')]/li[1]/span/t[@t-else]" position="replace">
-            <t t-elif="fv_fecha"><strong>Entrega a domicilio.</strong> Costo por WhatsApp.</t>
-            <t t-else=""><strong>Entrega a domicilio.</strong> Costo y fecha por WhatsApp.</t>
+            <t t-elif="fv_fecha"><strong>Entrega a domicilio.</strong> <t t-out="website._dcasa_costo_envio_texto('ficha_con_fecha', product)"/></t>
+            <t t-else=""><strong>Entrega a domicilio.</strong> <t t-out="website._dcasa_costo_envio_texto('ficha', product)"/></t>
         </xpath>
     </template>
 </odoo>

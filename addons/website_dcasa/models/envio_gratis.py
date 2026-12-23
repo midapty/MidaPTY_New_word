@@ -29,8 +29,10 @@ class Website(models.Model):
         return bool(self) and bool(self.sudo().dcasa_envio_gratis)
 
     def _dcasa_costo_envio_texto(self, donde, producto=None):
-        """Cómo se sabe el costo del envío, en la «portada», en la «ficha» de un ``producto`` o en cómo «pedir»."""
+        """Cómo se sabe el costo del envío, en la «portada», en la «ficha» de un ``producto`` (o «ficha_con_fecha», si
+        ya dice la fecha) o en cómo «pedir»."""
         return {'portada': 'Se cotiza por WhatsApp', 'ficha': 'Costo y fecha por WhatsApp.',
+                'ficha_con_fecha': 'Costo por WhatsApp.',
                 'pedir': 'el pago y el costo de la entrega, que depende de tu zona'}[donde]
 
 
