@@ -49,7 +49,8 @@ código no cambia la tienda.
 Las cifras **no van en este repositorio**, que es público: están en la biblioteca del proyecto, en `envios/`, como listas
 listas para «Pegar una lista» (una por origen y por servicio). Lo que hay que saber antes de cargarlas:
 
-- Se carga **un solo origen**: Ciudad de Panamá o Colón, de donde salgan los paquetes. **PENDIENTE.**
+- **Hoy todo sale de Colón** (dueño, 2026-12-23), que es el origen de fábrica. Se cargan las listas de los dos orígenes y
+  *Ajustes › Sitio web › «De dónde salen los paquetes»* escoge cuál rige; la otra se queda guardada.
 - Los lugares que solo dan precio desde Colón y **todos los retiros en agencia** van «Por confirmar»: el cotizador da
   precio por zona, no dice si hay agencia ahí. Se pasan a «Se ofrece» al confirmarlos con Servientrega.
 - El cotizador no ofrece contra entrega; por eso la mensajería se paga antes.

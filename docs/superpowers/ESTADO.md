@@ -268,7 +268,7 @@ dirección anterior).
   económica marcada en el paso de entrega.
 - **Comprobado:** los 159 productos con precio del Excel traen el envío por dentro.
 - **Las tarifas de Servientrega ya llegaron** (705 lugares, dos orígenes). Las listas para cargar están en la biblioteca
-  del proyecto (`envios/`), no aquí: el repositorio es público. Cargadas con éxito en la base de prueba.
-- **Falta (dueño):** cómo cobrar la diferencia, qué tarifa lleva Panamá Oeste, de dónde salen los paquetes, confirmar con
+  del proyecto (`envios/`), no aquí: el repositorio es público. Cargadas con éxito en la base de prueba. Origen de fábrica: Colón (dicho por el dueño); se cambia en Ajustes.
+- **Falta (dueño):** cómo cobrar la diferencia, qué tarifa lleva Panamá Oeste, confirmar con
   Servientrega las agencias y los lugares que solo dan precio desde Colón, el usuario y la clave del servicio web de Servientrega, y su «sí» para encenderlo.
 - **Falta (código):** la conexión con Servientrega (sin clave no se puede probar) y que Juan lea estas tarifas.

@@ -32,7 +32,7 @@
         </xpath>
         <xpath expr="//input[@id='o_city']" position="after">
             <datalist t-if="request.website.sudo().dcasa_zonas_activo" id="dcasa_zona_lugares">
-                <option t-foreach="request.env['dcasa.envio.zona.tarifa']._lugares_de_mensajeria()" t-as="lugar"
+                <option t-foreach="request.env['dcasa.envio.zona.tarifa']._lugares_de_mensajeria(request.website.sudo().dcasa_zonas_origen)" t-as="lugar"
                         t-att-value="lugar[0]" t-att-label="lugar[1]"/>
             </datalist>
         </xpath>

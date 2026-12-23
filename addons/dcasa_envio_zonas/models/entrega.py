@@ -121,7 +121,8 @@ class SaleOrder(models.Model):
         if not servicio or not orden.website_id._dcasa_zonas_rige():
             return None
         provincia, lugares = orden._dcasa_zona_destino()
-        tarifa = self.env['dcasa.envio.zona.tarifa']._buscar(servicio, provincia, *lugares)
+        tarifa = self.env['dcasa.envio.zona.tarifa']._buscar(
+            servicio, orden.website_id.dcasa_zonas_origen, provincia, *lugares)
         if not tarifa:
             return None
         incluido = min(max(orden._dcasa_zona_incluido(), 0.0), tarifa.precio)

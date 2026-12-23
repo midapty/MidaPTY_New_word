@@ -1,6 +1,8 @@
 """Los ajustes del envío por provincia (Ajustes › Sitio web). Apagado de fábrica y sin cifras."""
 from odoo import api, fields, models
 
+from .tarifa import ORIGENES
+
 # Las provincias y comarcas de Panamá (ISO 3166-2:PA). Odoo no trae ninguna.
 PROVINCIAS = [
     ('1', 'Bocas del Toro'), ('2', 'Coclé'), ('3', 'Colón'), ('4', 'Chiriquí'), ('5', 'Darién'), ('6', 'Herrera'),
@@ -24,6 +26,10 @@ class Website(models.Model):
              'cliente paga la tarifa completa.')
     dcasa_zonas_empresa = fields.Char(
         'Nombre de la empresa de mensajería', help='Como lo lee el cliente. Vacío: «Empresa de mensajería».')
+
+    dcasa_zonas_origen = fields.Selection(
+        ORIGENES, 'De dónde salen los paquetes', required=True, default='colon',
+        help='Escoge qué tarifas de la mensajería rigen. Las del otro origen se quedan guardadas.')
 
     def _dcasa_zonas_rige(self):
         """¿Rige el envío por provincia? No, con el envío gratis del sitio o con las dos entregas (dcasa_ubicacion)."""
@@ -75,4 +81,5 @@ class ResConfigSettings(models.TransientModel):
 
     dcasa_zonas_activo = fields.Boolean(related='website_id.dcasa_zonas_activo', readonly=False)
     dcasa_zonas_incluido = fields.Float(related='website_id.dcasa_zonas_incluido', readonly=False)
+    dcasa_zonas_origen = fields.Selection(related='website_id.dcasa_zonas_origen', readonly=False)
     dcasa_zonas_empresa = fields.Char(related='website_id.dcasa_zonas_empresa', readonly=False)

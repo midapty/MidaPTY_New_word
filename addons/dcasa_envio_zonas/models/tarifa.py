@@ -6,6 +6,7 @@ from odoo.exceptions import ValidationError
 
 SERVICIOS = [('propio', 'Reparto propio'), ('mensajeria', 'Mensajería a domicilio'),
              ('agencia', 'Mensajería, retiro en agencia')]
+ORIGENES = [('colon', 'Colón'), ('panama', 'Ciudad de Panamá')]
 ESTADOS = [('si', 'Se ofrece'), ('confirmar', 'Por confirmar'), ('no', 'Sin cobertura')]
 
 
@@ -18,9 +19,12 @@ def normal(texto):
 class EnvioZonaTarifa(models.Model):
     _name = 'dcasa.envio.zona.tarifa'
     _description = 'Tarifa de envío por provincia'
-    _order = 'servicio desc, state_id, distrito_llave, id'
+    _order = 'servicio desc, origen, state_id, distrito_llave, id'
 
     servicio = fields.Selection(SERVICIOS, 'Quién lo lleva', required=True, default='propio')
+    origen = fields.Selection([('todos', 'Cualquiera'), *ORIGENES], 'Sale de', required=True, default='todos',
+                              help='De dónde sale el paquete. Rige la del origen escogido en Ajustes › Sitio web, o la '
+                                   'de «Cualquiera».')
     state_id = fields.Many2one('res.country.state', 'Provincia', required=True, ondelete='restrict',
                                domain="[('country_id.code', '=', 'PA')]")
     distrito = fields.Char('Distrito o lugar', help='Vacío: vale para toda la provincia. Con un distrito o un '
@@ -33,8 +37,8 @@ class EnvioZonaTarifa(models.Model):
                               help='Solo «Se ofrece» le sale al cliente. Un lugar por confirmar o sin cobertura '
                                    'tampoco toma la tarifa de su provincia.')
 
-    _unica = models.Constraint('UNIQUE(servicio, state_id, distrito_llave)',
-                               'Ya hay una tarifa de ese servicio para ese lugar.')
+    _unica = models.Constraint('UNIQUE(servicio, origen, state_id, distrito_llave)',
+                               'Ya hay una tarifa de ese servicio para ese lugar y ese origen.')
 
     @api.depends('distrito')
     def _compute_distrito_llave(self):
@@ -55,18 +59,21 @@ class EnvioZonaTarifa(models.Model):
             tarifa.display_name = f'{servicios.get(tarifa.servicio, "")}: {lugar}'
 
     @api.model
-    def _buscar(self, servicio, provincia, *lugares):
-        """La tarifa de ``servicio`` para el primero de los ``lugares`` (del más preciso al más amplio) que esté en la
-        lista o, si ninguno está, la de toda la provincia. Vacía si no hay o si ese lugar no se ofrece."""
+    def _buscar(self, servicio, origen, provincia, *lugares):
+        """La tarifa de ``servicio`` desde ``origen`` para el primero de los ``lugares`` (del más preciso al
+        más amplio) que esté en la lista o, si ninguno está, la de toda la provincia. Vacía si no hay o si ese lugar no
+        se ofrece."""
         if not provincia:
             return self.browse()
         llaves = list(dict.fromkeys([*map(normal, lugares), '']))
         halladas = self.sudo().search([('servicio', '=', servicio), ('state_id', '=', provincia.id),
-                                       ('distrito_llave', 'in', llaves)])
-        return halladas.sorted(lambda t: llaves.index(t.distrito_llave or ''))[:1].filtered(lambda t: t.estado == 'si')
+                                       ('origen', 'in', (origen, 'todos')), ('distrito_llave', 'in', llaves)])
+        tarifa = halladas.sorted(lambda t: (llaves.index(t.distrito_llave or ''), t.origen == 'todos'))[:1]
+        return tarifa.filtered(lambda t: t.estado == 'si')
 
     @api.model
-    def _lugares_de_mensajeria(self):
-        """``[(lugar, provincia)]`` donde llega la mensajería, para sugerirlos en la dirección."""
-        tarifas = self.sudo().search([('servicio', '!=', 'propio'), ('estado', '=', 'si'), ('distrito', '!=', False)])
+    def _lugares_de_mensajeria(self, origen):
+        """``[(lugar, provincia)]`` donde llega la mensajería desde ``origen``, para sugerirlos en la dirección."""
+        tarifas = self.sudo().search([('servicio', '!=', 'propio'), ('estado', '=', 'si'),
+                                      ('origen', 'in', (origen, 'todos')), ('distrito', '!=', False)])
         return sorted({(t.distrito, t.state_id.name) for t in tarifas})

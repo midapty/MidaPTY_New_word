@@ -185,10 +185,10 @@ class TestZonas(ZonasDatos, TransactionCase):
         Cargar.create({'servicio': 'mensajeria',
                        'texto': 'chiriqui; baru; $16.50\nChiriquí\tDavid\t9,25\n\nLos Santos; 10'}).action_cargar()
         buscar = self.Tarifa._buscar
-        self.assertEqual(buscar('mensajeria', self.provincias['Chiriquí'], 'Barú').precio, 16.5)
-        self.assertEqual(buscar('mensajeria', self.provincias['Chiriquí'], 'David').precio, 9.25)
-        self.assertEqual(buscar('mensajeria', self.provincias['Los Santos'], 'Macaracas').precio, 10)
-        self.assertEqual(buscar('mensajeria', self.provincias['Panamá']).precio, 7, 'lo que no vino se queda')
+        self.assertEqual(buscar('mensajeria', 'colon', self.provincias['Chiriquí'], 'Barú').precio, 16.5)
+        self.assertEqual(buscar('mensajeria', 'colon', self.provincias['Chiriquí'], 'David').precio, 9.25)
+        self.assertEqual(buscar('mensajeria', 'colon', self.provincias['Los Santos'], 'Macaracas').precio, 10)
+        self.assertEqual(buscar('mensajeria', 'colon', self.provincias['Panamá']).precio, 7, 'lo que no vino se queda')
 
     def test_una_lista_con_un_renglon_malo_no_carga_nada(self):
         antes = self.Tarifa.search_count([])
@@ -209,7 +209,7 @@ class TestZonas(ZonasDatos, TransactionCase):
         self.Tarifa.search([('distrito', '=', 'Volcán')]).estado = 'si'
         orden = self.orden_web(self.mensajeria, cliente=self.cliente_de('Chiriquí', 'Volcan'))
         self.assertEqual(self.linea(orden).price_unit, 6)
-        self.assertEqual(self.Tarifa._lugares_de_mensajeria(), [('Barú', 'Chiriquí'), ('Volcán', 'Chiriquí')])
+        self.assertEqual(self.Tarifa._lugares_de_mensajeria('colon'), [('Barú', 'Chiriquí'), ('Volcán', 'Chiriquí')])
         with self.assertRaises(UserError):
             self.env['dcasa.envio.zona.cargar'].create(
                 {'servicio': 'mensajeria', 'texto': 'Colón; Portobelo; ; por confirmar'}).action_cargar()
@@ -237,6 +237,22 @@ class TestZonas(ZonasDatos, TransactionCase):
         self.assertEqual(self.linea(self.orden_web(self.mensajeria, cliente=cliente)).price_unit, 5)
         cliente.dcasa_provincia = 'Panamá'
         self.assertEqual(self.linea(self.orden_web(self.mensajeria, cliente=cliente)).price_unit, 2)
+
+    def test_el_origen_escoge_las_tarifas_y_guarda_las_del_otro(self):
+        self.assertEqual(self.website.dcasa_zonas_origen, 'colon')
+        for origen, precio in (('colon', 10), ('panama', 14)):
+            self.env['dcasa.envio.zona.cargar'].create(
+                {'servicio': 'mensajeria', 'origen': origen, 'texto': f'Chiriquí; David; {precio}'}).action_cargar()
+        cliente = self.cliente_de('Chiriquí', 'David')
+        orden = self.orden_web(self.mensajeria, cliente=cliente)
+        self.assertEqual(self.linea(orden).price_unit, 2)
+        self.website.dcasa_zonas_origen = 'panama'
+        with self.assertRaises(ValidationError):
+            orden._check_cart_is_ready_to_be_paid()
+        self.assertEqual(self.linea(self.orden_web(self.mensajeria, cliente=cliente)).price_unit, 6)
+        self.assertEqual(self.Tarifa.search_count([('distrito', '=', 'David')]), 2)
+        # El reparto propio no depende del origen de la mensajería.
+        self.assertEqual(self.linea(self.orden_web(self.domicilio, cliente=cliente)).price_unit, 4)
 
     def test_solo_gerencia_cambia_las_tarifas(self):
         vendedora = new_test_user(self.env, login='vend_zonas', groups='base.group_user,sales_team.group_sale_salesman')

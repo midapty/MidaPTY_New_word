@@ -4,7 +4,7 @@ import re
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-from .tarifa import ESTADOS, SERVICIOS, normal
+from .tarifa import ESTADOS, ORIGENES, SERVICIOS, normal
 
 PRECIO = re.compile(r'^(?:B/\.|US\$|\$)?\s*(\d{1,4}(?:[.,]\d{1,2})?)$')
 PALABRAS = {normal(nombre): estado for estado, nombre in ESTADOS}
@@ -15,6 +15,7 @@ class EnvioZonaCargar(models.TransientModel):
     _description = 'Pegar tarifas de envío por provincia'
 
     servicio = fields.Selection(SERVICIOS, 'Quién lo lleva', required=True, default='mensajeria')
+    origen = fields.Selection(ORIGENES, 'Sale de', required=True, default='colon')
     texto = fields.Text('La lista', required=True)
 
     @api.model
@@ -48,12 +49,14 @@ class EnvioZonaCargar(models.TransientModel):
         self.ensure_one()
         Tarifa = self.env['dcasa.envio.zona.tarifa']
         Tarifa.check_access('write')
+        origen = 'todos' if self.servicio == 'propio' else self.origen
         for provincia, distrito, precio, estado in self._leer(self.texto):
-            actual = Tarifa.search([('servicio', '=', self.servicio), ('state_id', '=', provincia.id),
+            actual = Tarifa.search([('servicio', '=', self.servicio), ('origen', '=', origen),
+                                    ('state_id', '=', provincia.id),
                                     ('distrito_llave', '=', normal(distrito))], limit=1)
             if actual:
                 actual.write({'precio': precio, 'estado': estado})
             else:
-                Tarifa.create({'servicio': self.servicio, 'state_id': provincia.id, 'distrito': distrito,
-                               'precio': precio, 'estado': estado})
+                Tarifa.create({'servicio': self.servicio, 'origen': origen, 'state_id': provincia.id,
+                               'distrito': distrito, 'precio': precio, 'estado': estado})
         return self.env['ir.actions.act_window']._for_xml_id('dcasa_envio_zonas.accion_tarifas')

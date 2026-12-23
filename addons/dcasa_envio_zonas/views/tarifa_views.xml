@@ -10,6 +10,7 @@
                     no se le ofrecen al cliente. Lo que ya existe se actualiza; lo que no viene en la lista se queda como está.</p>
                 <group>
                     <field name="servicio"/>
+                    <field name="origen" invisible="servicio == 'propio'"/>
                     <field name="texto" placeholder="Provincia; Lugar; Precio"/>
                 </group>
                 <footer>
@@ -37,6 +38,7 @@
                             groups="dcasa_base.group_gerencia,base.group_system"/>
                 </header>
                 <field name="servicio"/>
+                <field name="origen"/>
                 <field name="state_id" options="{'no_create': True, 'no_open': True}"/>
                 <field name="distrito" placeholder="Vacío: toda la provincia"/>
                 <field name="precio"/>
@@ -55,6 +57,9 @@
                 <filter name="propio" string="Reparto propio" domain="[('servicio', '=', 'propio')]"/>
                 <filter name="mensajeria" string="Mensajería a domicilio" domain="[('servicio', '=', 'mensajeria')]"/>
                 <filter name="agencia" string="Retiro en agencia" domain="[('servicio', '=', 'agencia')]"/>
+                <separator/>
+                <filter name="colon" string="Sale de Colón" domain="[('origen', '=', 'colon')]"/>
+                <filter name="panama" string="Sale de Ciudad de Panamá" domain="[('origen', '=', 'panama')]"/>
                 <separator/>
                 <filter name="confirmar" string="Por confirmar" domain="[('estado', '=', 'confirmar')]"/>
             </search>
