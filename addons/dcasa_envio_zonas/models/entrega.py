@@ -111,9 +111,28 @@ class SaleOrder(models.Model):
         lineas = orden.order_line.filtered(
             lambda ln: not ln.display_type and not ln.is_delivery and ln.product_id.type != 'service'
             and not ln.combo_item_id and ln.product_uom_qty > 0)
-        por_unidad = orden.website_id.dcasa_zonas_incluido
-        return sum(min(por_unidad * ln.product_uom_qty, max(sum((ln | ln.linked_line_ids).mapped('price_subtotal')), 0))
+        return sum(min(ln.dcasa_envio_parte * ln.product_uom_qty,
+                       max(sum((ln | ln.linked_line_ids).mapped('price_subtotal')), 0))
                    for ln in lineas)
+
+    def _dcasa_zona_la_pone_la_tienda(self, diferencia, envio, tope):
+        """¿La tienda pone esta ``diferencia``? Si es pequeña y a la compra le queda el margen mínimo después de pagar
+        los productos y el ``envio`` completo. El tope y el margen son ajustes del sitio. Sin el costo
+        de un producto no se sabe: la paga el cliente. No cuenta publicidad, empaque ni devoluciones."""
+        self.ensure_one()
+        orden = self.sudo().with_company(self.company_id)
+        sitio = orden.website_id
+        if orden.currency_id.compare_amounts(diferencia, tope) > 0:
+            return False
+        lineas = orden.order_line.filtered(lambda ln: not ln.display_type and not ln.is_delivery)
+        fisicas = lineas.filtered(lambda ln: ln.product_id.type == 'consu' and ln.product_uom_qty > 0)
+        if not fisicas or any(ln.product_id.standard_price <= 0 for ln in fisicas):
+            return False
+        ventas = sum(lineas.mapped('price_subtotal'))
+        costo = sum(ln.product_id.standard_price * ln.product_uom_id._compute_quantity(
+            ln.product_uom_qty, ln.product_id.uom_id) for ln in fisicas)
+        return ventas > 0 and orden.currency_id.compare_amounts(
+            ventas - costo - envio, ventas * sitio.dcasa_zonas_margen / 100) >= 0
 
     def _dcasa_zona_agencia(self):
         """La agencia donde este cliente retiraría: la única que se muestra en su lugar. Con varias no se ofrece
@@ -147,11 +166,16 @@ class SaleOrder(models.Model):
         if servicio == 'propio' and orden._dcasa_envio_gratis_activo():
             # El pedido se ganó el envío gratis: lo cumple el reparto de la tienda; la mensajería sigue con su precio.
             return {'tarifa': tarifa.precio, 'incluido': 0.0, 'lugar': tarifa.state_id.name, 'paga': 0.0,
-                    'gratis': True}
+                    'gratis': True, 'dias': tarifa.dias}
         total = tarifa.precio + (orden.website_id.dcasa_zonas_cargo if carrier.dcasa_zona_mensajeria else 0.0)
         incluido = min(max(orden._dcasa_zona_incluido(), 0.0), total)
-        return {'tarifa': total, 'incluido': incluido, 'lugar': tarifa.state_id.name,
-                'paga': orden.currency_id.round(total - incluido), 'gratis': False}
+        paga = orden.currency_id.round(total - incluido)
+        tope = orden.website_id.dcasa_zonas_absorbe if carrier.dcasa_zona_mensajeria \
+            else orden.website_id.dcasa_zonas_absorbe_propio
+        if paga and incluido and orden._dcasa_zona_la_pone_la_tienda(paga, total, tope):
+            paga = 0.0
+        return {'tarifa': total, 'incluido': incluido, 'lugar': tarifa.state_id.name, 'paga': paga, 'gratis': False,
+                'dias': tarifa.dias}
 
     def _dcasa_zona_textos(self, carrier, metodos):
         """Lo que lee el cliente bajo cada opción: la cuenta, si es la más económica y si se paga antes."""
@@ -170,7 +194,11 @@ class SaleOrder(models.Model):
                                 incluido=dinero(propio['incluido']))
         else:
             cuenta = self.env._('Envío a %s.', propio['lugar'])
-        return {'cuenta': cuenta, 'recomendado': bool(otros) and propio['paga'] < min(otros),
+        dias = propio['dias']
+        return {'cuenta': cuenta,
+                'dias': dias and (self.env._('Entrega: 1 día, aproximado.') if dias == 1
+                                  else self.env._('Entrega: %s días, aproximado.', dias)),
+                'recomendado': bool(otros) and propio['paga'] < min(otros),
                 'pago_antes': carrier.dcasa_zona_mensajeria and (
                     carrier.dcasa_zona_agencia or not self.sudo().website_id.dcasa_zonas_recaudo),
                 'agencia': carrier.dcasa_zona_agencia and self._dcasa_zona_agencia()._como_llegar()}

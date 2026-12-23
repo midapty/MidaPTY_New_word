@@ -22,7 +22,8 @@ class ZonasDatos(PlazoDatos):
     def preparar_zonas(cls):
         cls.provincias = {p.name: p for p in cls.env['website']._dcasa_zonas_provincias()}
         cls.Tarifa = cls.env['dcasa.envio.zona.tarifa']
-        cls.website.write({'dcasa_zonas_activo': True, 'dcasa_zonas_incluido': 8.0, 'dcasa_zonas_empresa': EMPRESA})
+        cls.website.write({'dcasa_zonas_activo': True, 'dcasa_zonas_empresa': EMPRESA})
+        cls.mueble.product_tmpl_id.dcasa_envio_parte = 8
         metodos = cls.env['delivery.carrier'].search([('dcasa_zona_mensajeria', '=', True)])
         cls.agencia = metodos.filtered('dcasa_zona_agencia')
         cls.mensajeria = metodos - cls.agencia
@@ -58,7 +59,9 @@ class TestZonasApagado(PlazoDatos, TransactionCase):
     def test_de_fabrica_apagado_y_sin_cifras(self):
         nuevo = self.env['website'].create({'name': 'Sitio sin zonas'})
         self.assertFalse(nuevo.dcasa_zonas_activo)
-        self.assertFalse(nuevo.dcasa_zonas_incluido)
+        self.assertEqual((nuevo.dcasa_zonas_modo, nuevo.dcasa_zonas_absorbe, nuevo.dcasa_zonas_margen),
+                         ('incluido', 2, 30), 'los dos topes son los que dijo el dueño')
+        self.assertFalse(self.env['product.template'].search_count([('dcasa_envio_parte', '!=', 0)]))
         self.assertFalse(self.env['dcasa.envio.zona.tarifa'].search_count([]))
         self.assertFalse(self.env['delivery.carrier'].with_context(active_test=False).search_count(
             [('dcasa_zona_mensajeria', '=', True)]))
@@ -110,7 +113,7 @@ class TestZonas(ZonasDatos, TransactionCase):
         self.assertEqual(self.linea(orden).price_unit, 0)
 
     def test_sin_descuento_se_cobra_la_tarifa_completa(self):
-        self.website.dcasa_zonas_incluido = 0
+        self.mueble.product_tmpl_id.dcasa_envio_parte = 0
         orden = self.orden_web(self.domicilio, cliente=self.cliente_de('Chiriquí'))
         self.assertEqual(self.linea(orden).price_unit, 12)
 
@@ -129,7 +132,8 @@ class TestZonas(ZonasDatos, TransactionCase):
         opciones = self.env['product.combo'].create([{
             'name': f'Parte {n}', 'combo_item_ids': [Command.create({'product_id': self.mueble.id})]} for n in (1, 2)])
         combo = self.env['product.product'].create({
-            'name': 'COMBO DE PRUEBA', 'type': 'combo', 'list_price': 50, 'combo_ids': [Command.set(opciones.ids)]})
+            'name': 'COMBO DE PRUEBA', 'type': 'combo', 'list_price': 50, 'dcasa_envio_parte': 8,
+            'combo_ids': [Command.set(opciones.ids)]})
         padre = self.env['sale.order.line'].create({
             'order_id': orden.id, 'product_id': combo.id, 'product_uom_qty': 1, 'price_unit': 0})
         self.env['sale.order.line'].create([{
@@ -510,6 +514,119 @@ class TestMensajeria(ZonasDatos, TransactionCase):
         self.assertNotIn(una.origin, sin_guia)
         self.assertIn('G1', anotadas)
 
+    # --- Envío incluido o aparte --------------------------------------------------------------------------------------
+
+    def test_ir_y_volver_no_suma_ni_resta_dos_veces(self):
+        producto = self.mueble.product_tmpl_id
+        precio = producto.list_price
+        for _vez in range(2):
+            producto._dcasa_envio_cambiar_modo('aparte')
+        self.assertEqual((producto.list_price, producto.dcasa_envio_quitado), (precio - 8, 8))
+        self.assertEqual(producto._dcasa_envio_en_el_precio(), 0)
+        # Gerencia sube el precio y cambia la parte en el medio: al volver se suma lo que de verdad se quitó.
+        producto.write({'list_price': precio - 5, 'dcasa_envio_parte': 6})
+        for _vez in range(2):
+            producto._dcasa_envio_cambiar_modo('incluido')
+        self.assertEqual((producto.list_price, producto.dcasa_envio_quitado), (precio + 3, 0))
+        self.assertEqual(producto._dcasa_envio_en_el_precio(), 6)
+
+    def test_el_interruptor_cambia_carritos_y_no_pedidos(self):
+        cliente = self.cliente_de('Chiriquí', 'David')
+        carrito = self.orden_web(self.mensajeria, cliente=cliente)
+        hecho = self.orden_web(self.mensajeria, cliente=self.cliente_de('Chiriquí', 'David'))
+        hecho.action_confirm()
+        a_mano = self.orden_web(web=False, cliente=cliente)
+        precio, total = self.mueble.list_price, hecho.amount_total
+        linea = carrito.order_line - self.linea(carrito)
+        asistente = self.env['dcasa.envio.modo'].create({})
+        asistente.action_aparte()
+        self.assertEqual(self.website.dcasa_zonas_modo, 'aparte')
+        self.assertEqual((linea.price_unit, linea.dcasa_envio_parte), (precio - 8, 0))
+        with self.assertRaises(ValidationError):
+            carrito._check_cart_is_ready_to_be_paid()       # el envío viejo ya no vale: vuelve al paso de entrega
+        carrito._set_delivery_method(self.mensajeria)
+        self.assertEqual(self.linea(carrito).price_unit, 9)
+        self.assertEqual((hecho.amount_total, hecho.dcasa_envio_incluido), (total, 8))
+        self.assertEqual((a_mano.order_line.price_unit, a_mano.order_line.dcasa_envio_parte), (precio, 8))
+        asistente.action_incluido()
+        carrito._set_delivery_method(self.mensajeria)
+        self.assertEqual((linea.price_unit, linea.dcasa_envio_parte), (precio, 8))
+        self.assertEqual(self.linea(carrito).price_unit, 1)
+
+    def test_un_producto_con_otro_precio_a_mano_no_se_mueve(self):
+        producto = self.mueble.product_tmpl_id
+        precio = producto.list_price
+        lista = self.env['product.pricelist'].create({'name': 'Lista fija', 'item_ids': [Command.create({
+            'applied_on': '1_product', 'product_tmpl_id': producto.id, 'compute_price': 'fixed', 'fixed_price': 20})]})
+        asistente = self.env['dcasa.envio.modo'].create({})
+        asistente.action_aparte()
+        self.assertEqual((producto.list_price, producto._dcasa_envio_en_el_precio()), (precio, 8))
+        self.assertIn(producto.name, asistente.resultado)
+        lista.item_ids.unlink()
+        asistente.action_aparte()
+        self.assertEqual(producto.list_price, precio - 8)
+
+    def test_anotar_la_parte_no_cambia_precios_y_alcanza_a_los_carritos(self):
+        producto = self.mueble.product_tmpl_id
+        producto.write({'dcasa_envio_parte': 0, 'is_published': True, 'sale_ok': True})
+        barato = self.env['product.template'].create({'name': 'BARATO', 'list_price': 5, 'is_published': True})
+        carrito = self.orden_web(cliente=self.cliente_de('Chiriquí', 'David'))
+        self.assertEqual(carrito.order_line.dcasa_envio_parte, 0)
+        precio = producto.list_price
+        asistente = self.env['dcasa.envio.modo'].create({'parte': 8})
+        asistente.action_anotar()
+        self.assertEqual((producto.list_price, producto.dcasa_envio_parte), (precio, 8))
+        self.assertEqual(carrito.order_line.dcasa_envio_parte, 8)
+        self.assertFalse(barato.dcasa_envio_parte)
+        self.assertIn('BARATO', asistente.resultado)
+
+    def test_solo_gerencia_mueve_los_precios_y_nadie_escribe_lo_quitado(self):
+        producto = self.mueble.product_tmpl_id
+        with self.assertRaises(AccessError):
+            producto.dcasa_envio_quitado = 3
+        with self.assertRaises(ValidationError):
+            producto.dcasa_envio_parte = producto.list_price
+        vendedora = new_test_user(self.env, login='vend_modo',
+                                  groups='base.group_user,sales_team.group_sale_salesman')
+        with self.assertRaises(AccessError):
+            producto.with_user(vendedora).dcasa_envio_parte = 2
+        with self.assertRaises(AccessError):
+            producto.with_user(vendedora)._dcasa_envio_cambiar_modo('aparte')
+        with self.assertRaises(AccessError):
+            self.env['dcasa.envio.modo'].with_user(vendedora).create({})
+
+    def test_la_tienda_pone_una_diferencia_pequena_si_queda_margen(self):
+        cliente = self.cliente_de('Chiriquí', 'David')
+        self.mueble.list_price = 40
+
+        def paga(metodo):
+            return self.orden_web(cliente=cliente)._dcasa_zona_precio(metodo)['paga']
+
+        self.mueble.standard_price = 0
+        self.assertEqual(paga(self.mensajeria), 1, 'sin costo no se sabe el margen')
+        self.mueble.standard_price = 19         # 40 - 19 - 9 = 12, justo el 30 %
+        self.assertEqual((paga(self.mensajeria), paga(self.domicilio)), (0, 4), 'una diferencia de 4 pasa el tope')
+        self.mueble.standard_price = 19.01
+        self.assertEqual(paga(self.mensajeria), 1)
+        self.mueble.standard_price = 10
+        self.website.dcasa_zonas_absorbe = 0
+        self.assertEqual(paga(self.mensajeria), 1)
+        self.website.dcasa_zonas_absorbe_propio = 4
+        self.assertEqual(paga(self.domicilio), 0)
+        self.mueble.product_tmpl_id._dcasa_envio_cambiar_modo('aparte')
+        self.website.write({'dcasa_zonas_absorbe': 20, 'dcasa_zonas_absorbe_propio': 20})
+        self.assertEqual(paga(self.mensajeria), 9, 'con el envío aparte, el cliente paga la tarifa')
+
+    def test_los_dias_de_cada_opcion(self):
+        orden = self.orden_web(cliente=self.cliente_de('Chiriquí', 'David'))
+        self.assertFalse(orden._dcasa_zona_textos(self.mensajeria, self.mensajeria)['dias'])
+        self.env['dcasa.envio.zona.cargar'].create({
+            'servicio': 'mensajeria', 'texto': 'Chiriquí; David; 9; 3 días\nChiriquí; Boquete; 9; 1 día; por confirmar'
+        }).action_cargar()
+        self.assertIn('3 días', orden._dcasa_zona_textos(self.mensajeria, self.mensajeria)['dias'])
+        boquete = self.Tarifa.search([('distrito', '=', 'Boquete')])
+        self.assertEqual((boquete.dias, boquete.estado), (1, 'confirmar'))
+
     # --- La venta y el envío, por separado ----------------------------------------------------------------------------
 
     def test_la_venta_y_el_envio_por_separado(self):
@@ -523,7 +640,7 @@ class TestMensajeria(ZonasDatos, TransactionCase):
         orden.dcasa_envio_costo = 6.5
         self.assertTrue(orden.dcasa_envio_costo_anotado)
         self.assertEqual(orden.dcasa_envio_resultado, 8 + orden.dcasa_envio_cobrado - 6.5)
-        self.website.dcasa_zonas_incluido = 3
+        self.mueble.product_tmpl_id.dcasa_envio_parte = 3
         self.assertEqual((orden.dcasa_envio_incluido, orden.amount_total), (8, total), 'lo ya vendido no cambia')
         with self.assertRaises(ValidationError):
             orden.dcasa_envio_costo = -1
@@ -566,6 +683,17 @@ class TestZonasEnLaTienda(ZonasDatos, PlazoEnLaTienda, HttpCase):
         self.assertIn('Envío a Chiriquí: $12. Tus productos ya traen $8 para el envío.', html)
         self.assertNotIn('o_dcasa_por_cotizar', html)
 
+    def test_la_tienda_no_dice_que_el_envio_se_cotiza_por_whatsapp(self):
+        ficha = self.mueble.product_tmpl_id.website_url
+        self.assertIn('El precio ya trae el envío.', self.url_open(ficha).text)
+        self.assertNotIn('Se cotiza por WhatsApp', self.url_open('/').text)
+        self.env['dcasa.envio.modo'].create({}).action_aparte()
+        self.env.flush_all()
+        self.assertIn('Escoges quién te lo lleva', self.url_open(ficha).text)
+        self.website.dcasa_zonas_activo = False
+        self.env.flush_all()
+        self.assertIn('Costo y fecha por WhatsApp.', self.url_open(ficha).text)
+
     def test_la_direccion_pide_la_provincia_solo_encendido(self):
         self.llenar_el_carrito()
         ruta = '/shop/address?address_type=delivery'
@@ -573,6 +701,7 @@ class TestZonasEnLaTienda(ZonasDatos, PlazoEnLaTienda, HttpCase):
         self.assertNotIn('o_dcasa_sin_provincia', html)
         self.assertRegex(html, r'<option value="Barú" label="Chiriquí"')
         self.assertIn('list="dcasa_zona_lugares"', html)
+        self.assertRegex(html, r'<label class="[^"]*label-optional[^"]*" for="o_zip"')
         self.website.dcasa_zonas_activo = False
         self.env.flush_all()
         html = self.url_open(ruta).text

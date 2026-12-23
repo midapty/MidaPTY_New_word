@@ -10,7 +10,11 @@
                          help="Encendido, el paso de entrega da el precio según la provincia del cliente (Envíos › Tarifas por provincia) y marca la opción más económica. Con «Envío gratis en todo Panamá» o «Las dos entregas de la tienda web» encendidos, no rige.">
                     <field name="dcasa_zonas_activo"/>
                     <div invisible="not dcasa_zonas_activo">
-                        <div class="row mt-2"><label class="col-lg-6 o_light_label" for="dcasa_zonas_incluido" string="Envío que ya trae el precio de cada unidad, USD"/><field name="dcasa_zonas_incluido" class="col-lg-6"/></div>
+                        <div class="row mt-2"><label class="col-lg-6 o_light_label" for="dcasa_zonas_modo" string="El precio de los productos"/><field name="dcasa_zonas_modo" class="col-lg-6"/></div>
+                        <div class="text-muted">Se cambia en Envíos › Envío incluido o aparte.</div>
+                        <div class="row"><label class="col-lg-6 o_light_label" for="dcasa_zonas_absorbe" string="Diferencia que pone la tienda con la mensajería, hasta USD"/><field name="dcasa_zonas_absorbe" class="col-lg-6"/></div>
+                        <div class="row"><label class="col-lg-6 o_light_label" for="dcasa_zonas_absorbe_propio" string="Y con el reparto propio, hasta USD"/><field name="dcasa_zonas_absorbe_propio" class="col-lg-6"/></div>
+                        <div class="row"><label class="col-lg-6 o_light_label" for="dcasa_zonas_margen" string="Solo si queda este margen, %"/><field name="dcasa_zonas_margen" class="col-lg-6"/></div>
                         <div class="row"><label class="col-lg-6 o_light_label" for="dcasa_zonas_origen" string="De dónde salen los paquetes"/><field name="dcasa_zonas_origen" class="col-lg-6"/></div>
                         <div class="row"><label class="col-lg-6 o_light_label" for="dcasa_zonas_empresa" string="Empresa de mensajería"/><field name="dcasa_zonas_empresa" class="col-lg-6" placeholder="El nombre que lee el cliente"/></div>
                         <div class="row"><label class="col-lg-6 o_light_label" for="dcasa_zonas_cargo" string="Cargo por gestión de la mensajería, USD"/><field name="dcasa_zonas_cargo" class="col-lg-6"/></div>

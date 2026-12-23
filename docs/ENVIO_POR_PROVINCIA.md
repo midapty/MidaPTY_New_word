@@ -15,8 +15,8 @@ código no cambia la tienda.
 - **Qué lugar es**: primero el corregimiento del punto del mapa, luego la ciudad que escribió el cliente y por último el
   distrito del mapa. El campo Ciudad sugiere los lugares donde llega la mensajería. Si ninguno está en la lista y la
   provincia no tiene tarifa general, la mensajería no sale: no se adivina un precio.
-- **Ajustes › Sitio web › «Envío por provincia»**: el interruptor, el nombre de la empresa de mensajería y **el envío que
-  ya trae el precio de cada unidad**.
+- **Días**: en la lista, después del precio (`; 3 días`). El cliente los ve junto a cada opción; vacío, no se le dice nada.
+- **Ajustes › Sitio web › «Envío por provincia»**: el interruptor, el nombre de la empresa de mensajería y los topes de abajo.
 - **Lo que paga el cliente** = tarifa − (lo que ya trae cada unidad × unidades del carrito), nunca menos de cero. Un
   regalo en $0 y un servicio no traen envío, un combo cuenta una vez y ninguna línea descuenta más de lo que se paga por ella.
 - **En el paso de entrega** sale el precio de cada opción, la cuenta («Envío a …: $X. Tus productos ya traen $Y para el
@@ -38,7 +38,6 @@ código no cambia la tienda.
 ## Lo que NO cambia todavía
 
 - Juan y el chat de la tienda no leen estas tarifas: siguen con la calculadora.
-- Los textos «Costo y fecha por WhatsApp» de la portada y la ficha siguen iguales.
 - La tarifa no sube con el peso ni con el valor del pedido. El cotizador de Servientrega sí sube con los dos (el valor
   declarado parece sumar 1% más ITBMS): un pedido grande o caro le cuesta a la tienda un poco más que lo que dice la lista.
 
@@ -46,8 +45,29 @@ código no cambia la tienda.
 
 - En el Excel del dueño, los 159 productos con precio traen la misma suma de envío por dentro. La tienda vende con
   el precio con flete: cobrar el envío completo aparte lo cobraría dos veces.
-- Quién paga la diferencia (descontarlo, gratis en todo el país o quitarlo del precio) lo decide el dueño.
-  **PENDIENTE.** También si Panamá Oeste va con la tarifa de la capital o con la del interior.
+- Quién paga la diferencia cuando la red propia cuesta más que lo que trae el precio lo decide el dueño. **PENDIENTE.** También si Panamá Oeste va con la tarifa de la capital o con la del interior.
+
+## Envío incluido o aparte (interruptor)
+
+Pedido del dueño (2026-12-23). **Envíos › Envío incluido o aparte** (Gerencia):
+
+1. **Anotar** cuánto del precio de cada producto es envío (`dcasa_envio_parte`). No cambia precios. Sin anotar, el producto no
+   descuenta nada del envío.
+2. **Pasar a envío aparte**: le resta esa parte al precio que el producto tenga ese día y la guarda (`dcasa_envio_quitado`). El
+   cliente paga la tarifa de quien escoja. **Volver a envío incluido** suma exactamente lo que se quitó.
+
+- Repetirlo no resta ni suma dos veces, y un precio cambiado en el medio se respeta.
+- Los pedidos hechos y las cotizaciones a mano no cambian (cada línea guarda el envío que traía: `sale.order.line.dcasa_envio_parte`).
+  Los carritos abiertos de la tienda se ponen al día.
+- **No se mueven** los productos con otro precio puesto a mano (campaña, par, combo, lista fija): la pantalla los nombra. El
+  cliente paga lo correcto igual, porque el descuento va por producto.
+- **Cuidado:** mientras rige «aparte», quien escriba o importe un precio lo escribe **sin** el envío.
+- El precio cambia en todo el sistema (web, Juan, catálogo de Meta), no solo en la tienda.
+
+**Diferencia que pone la tienda** (solo con el envío incluido): si la tarifa pasa lo que trae el precio por el tope o menos, y a la
+compra le queda el margen mínimo, el cliente no la paga. Hay un tope para la mensajería y otro para el reparto propio (2 y 2), y
+el margen es 30%: cifras del dueño, que se cambian en Ajustes. Margen = (vendido − costo de los productos − envío completo) ÷ vendido, sin
+ITBMS. **No cuenta** publicidad, empaque ni devoluciones. Un producto sin costo anotado no cuenta: el cliente paga la diferencia.
 
 ## Las tarifas de Servientrega (Excel del dueño, 2026-12-23)
 

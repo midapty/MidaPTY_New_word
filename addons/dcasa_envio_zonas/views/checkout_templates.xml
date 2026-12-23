@@ -11,6 +11,7 @@
                 <span t-if="dcasa_zona['recomendado']" class="o_dcasa_zona_recomendado">Recomendado: el más económico</span>
                 <p class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['cuenta']"/>
                 <p t-if="dcasa_zona['agencia']" class="o_dcasa_zona_cuenta mb-0">Lo retiras tú en <t t-esc="dcasa_zona['agencia']"/>.</p>
+                <p t-if="dcasa_zona['dias']" class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['dias']"/>
                 <p t-if="dcasa_zona['pago_antes']" class="o_dcasa_zona_cuenta mb-0">Se paga antes de enviarlo.</p>
             </div>
         </xpath>
@@ -24,6 +25,13 @@
             <attribute name="t-att-style">(not country_states or (country_states[0].country_id.code == 'PA' and not request.website.sudo().dcasa_zonas_activo)) and 'display: none'</attribute>
             <attribute name="t-attf-class">col-lg-6 mb-2 {{'o_dcasa_sin_provincia' if country_states and country_states[0].country_id.code == 'PA' and not request.website.sudo().dcasa_zonas_activo else ''}}</attribute>
             <attribute name="class"/>
+        </xpath>
+        <!-- El código postal nunca fue obligatorio (website_dcasa), pero Odoo le pone el asterisco: sobra. -->
+        <xpath expr="(//label[@for='o_zip'])[1]" position="attributes">
+            <attribute name="class" add="label-optional" separator=" "/>
+        </xpath>
+        <xpath expr="(//label[@for='o_zip'])[2]" position="attributes">
+            <attribute name="class" add="label-optional" separator=" "/>
         </xpath>
         <!-- La tarifa de la mensajería va por lugar: se sugieren los nombres de su lista para que el cliente escriba uno
              que tenga precio. Puede escribir otro; entonces la mensajería no sale. -->

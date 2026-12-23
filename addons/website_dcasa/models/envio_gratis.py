@@ -28,6 +28,11 @@ class Website(models.Model):
         """¿Rige «Envío gratis en todo Panamá» en este sitio? La única pregunta que hacen las pantallas y el pedido."""
         return bool(self) and bool(self.sudo().dcasa_envio_gratis)
 
+    def _dcasa_costo_envio_texto(self, donde, producto=None):
+        """Cómo se sabe el costo del envío, en la «portada», en la «ficha» de un ``producto`` o en cómo «pedir»."""
+        return {'portada': 'Se cotiza por WhatsApp', 'ficha': 'Costo y fecha por WhatsApp.',
+                'pedir': 'el pago y el costo de la entrega, que depende de tu zona'}[donde]
+
 
 class SaleOrder(models.Model):
     _inherit = 'sale.order'

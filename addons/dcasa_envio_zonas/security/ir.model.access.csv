@@ -12,3 +12,5 @@ access_envio_agencia_cargar_admin,dcasa.envio.agencia.cargar administrador,model
 access_envio_guias_bodega,dcasa.envio.guias bodega,model_dcasa_envio_guias,stock.group_stock_user,1,1,1,1
 access_envio_guias_linea_bodega,dcasa.envio.guias.linea bodega,model_dcasa_envio_guias_linea,stock.group_stock_user,1,1,1,1
 access_envio_guias_revisar_bodega,dcasa.envio.guias.revisar bodega,model_dcasa_envio_guias_revisar,stock.group_stock_user,1,1,1,1
+access_envio_modo_gerencia,dcasa.envio.modo gerencia,model_dcasa_envio_modo,dcasa_base.group_gerencia,1,1,1,1
+access_envio_modo_admin,dcasa.envio.modo administrador,model_dcasa_envio_modo,base.group_system,1,1,1,1

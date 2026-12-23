@@ -1866,6 +1866,16 @@ LISTA_BLANCA = {
         OVERRIDE + ' Propone las entregas escogidas que la persona puede leer; no escribe nada.',
     ('dcasa_envio_zonas', 'dcasa.envio.guias.revisar', 'action_revisar'):
         ASISTENTE + ' Exige escribir entregas; solo anota la guía en una entrega ya aprobada y sin guía.',
+    ('dcasa_envio_zonas', 'dcasa.envio.modo', 'action_anotar'):
+        ASISTENTE + ' Exige poder cambiar precios (Gerencia o administrador); no cambia ningún precio.',
+    ('dcasa_envio_zonas', 'dcasa.envio.modo', 'action_aparte'):
+        ASISTENTE + ' Exige poder cambiar precios (Gerencia o administrador), comprobado en el servidor.',
+    ('dcasa_envio_zonas', 'dcasa.envio.modo', 'action_incluido'):
+        ASISTENTE + ' Exige poder cambiar precios (Gerencia o administrador), comprobado en el servidor.',
+    ('dcasa_envio_zonas', 'product.template', 'create'):
+        OVERRIDE + ' Solo agrega frenos: la parte de envío es de Gerencia y lo quitado no se escribe a mano.',
+    ('dcasa_envio_zonas', 'product.template', 'write'):
+        OVERRIDE + ' Solo agrega frenos: la parte de envío es de Gerencia y lo quitado no se escribe a mano.',
     ('dcasa_envio_zonas', 'sale.order', 'write'):
         OVERRIDE + ' Solo agrega un freno: el método no cambia con el envío ya aprobado para la mensajería.',
     ('dcasa_envio_zonas', 'stock.picking', 'action_dcasa_aprobar_guia'):

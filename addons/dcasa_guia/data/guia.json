@@ -6050,7 +6050,7 @@
    "grupo": "Envíos",
    "titulo": "Poner cuánto cuesta el envío a cada provincia",
    "logras": "En Envíos › Tarifas por provincia escribes cuánto cuesta mandar un pedido a cada provincia (y, si cambia, a cada lugar) con tu propio reparto y con la empresa de mensajería, a domicilio o con retiro en agencia. Con «Pegar una lista» las cargas todas de una vez. Cuando enciendes «Envío por provincia» en los ajustes del sitio web, el cliente ve el precio de cada opción al pagar y la más económica sale marcada.",
-   "nota": "Solo Gerencia. Viene apagado y sin ninguna tarifa. Si el precio de tus productos ya trae el envío, escribe cuánto en los ajustes del sitio web: se descuenta por cada unidad para no cobrarlo dos veces. Un lugar «Por confirmar» o «Sin cobertura» no se le ofrece al cliente. Lo que va con la empresa de mensajería se paga antes de enviarlo.",
+   "nota": "Solo Gerencia. Viene apagado y sin ninguna tarifa. Si el precio de tus productos ya trae el envío, anótalo en Envíos › Envío incluido o aparte: se descuenta por cada unidad para no cobrarlo dos veces. Un lugar «Por confirmar» o «Sin cobertura» no se le ofrece al cliente. Lo que va con la empresa de mensajería se paga antes de enviarlo.",
    "destino": {
     "menu": "dcasa_envio_zonas.menu_tarifas"
    },
@@ -6061,6 +6061,26 @@
     "mensajeria",
     "envio mas economico",
     "cuanto cuesta el envio al interior"
+   ]
+  },
+  {
+   "id": "envio-incluido-o-aparte",
+   "categoria": "tienda",
+   "tambien": [
+    "facturar"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Poner los precios con el envío incluido o aparte",
+   "logras": "En Envíos › Envío incluido o aparte anotas cuánto del precio de tus productos es envío y escoges: con el envío incluido, los precios quedan como están; con el envío aparte, bajan esa parte y el cliente paga la tarifa de quien escoja para llevarlo. Puedes ir y volver cuando quieras: no se resta ni se suma dos veces, y los pedidos ya hechos no cambian. Los productos con otro precio puesto a mano, como una campaña o un combo, se quedan igual y la pantalla te dice cuáles son.",
+   "destino": {
+    "menu": "dcasa_envio_zonas.menu_modo"
+   },
+   "palabras": [
+    "envio incluido",
+    "envio aparte",
+    "quitar el envio del precio",
+    "precio sin envio",
+    "cobrar el envio aparte"
    ]
   },
   {

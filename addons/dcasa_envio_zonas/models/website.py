@@ -2,6 +2,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
+from .parte import MODOS
 from .tarifa import ORIGENES
 
 # Las provincias y comarcas de Panamá (ISO 3166-2:PA). Odoo no trae ninguna.
@@ -21,10 +22,20 @@ class Website(models.Model):
         help='Apagado (de fábrica): la entrega a domicilio sale como siempre. Encendido: el paso de entrega da el '
              'precio con la tarifa de la provincia del cliente y marca la opción más económica. La provincia pasa a '
              'ser obligatoria en la dirección.')
-    dcasa_zonas_incluido = fields.Float(
-        'Envío que ya trae el precio de cada unidad (USD)', digits=(10, 2), default=0.0,
-        help='Se descuenta de la tarifa por cada unidad del carrito, para no cobrar el envío dos veces. En 0, el '
-             'cliente paga la tarifa completa.')
+    dcasa_zonas_modo = fields.Selection(
+        MODOS, 'El precio de los productos', required=True, default='incluido', readonly=True,
+        help='Lo cambia «Envíos › Envío incluido o aparte», que mueve los precios a la vez.')
+    dcasa_zonas_absorbe = fields.Float(
+        'Diferencia que pone la tienda con la mensajería (USD)', digits=(10, 2), default=2.0,
+        help='Con el envío dentro del precio: si la tarifa pasa lo que trae el precio por esta cantidad o menos, el '
+             'cliente no paga la diferencia. Solo si a la compra le queda el margen mínimo. En 0, la paga siempre.')
+    dcasa_zonas_absorbe_propio = fields.Float(
+        'Diferencia que pone la tienda con el reparto propio (USD)', digits=(10, 2), default=2.0,
+        help='Lo mismo, para la red de la tienda.')
+    dcasa_zonas_margen = fields.Float(
+        'Margen mínimo para poner esa diferencia (%)', digits=(5, 1), default=30.0,
+        help='Lo vendido menos el costo de los productos y el envío completo, entre lo vendido, sin ITBMS. Un producto '
+             'sin costo anotado no cuenta: el cliente paga la diferencia.')
     dcasa_zonas_empresa = fields.Char(
         'Nombre de la empresa de mensajería', help='Como lo lee el cliente. Vacío: «Empresa de mensajería».')
 
@@ -41,6 +52,13 @@ class Website(models.Model):
         help='Encendido, un pedido que va a domicilio con la mensajería puede pagarse contra entrega. No lo enciendas '
              'hasta saber cuánto cobra la empresa por recaudar y cuándo deposita: ese costo no se suma solo.')
 
+    @api.constrains('dcasa_zonas_absorbe', 'dcasa_zonas_absorbe_propio', 'dcasa_zonas_margen')
+    def _check_dcasa_zonas_absorbe(self):
+        if any(min(sitio.dcasa_zonas_absorbe, sitio.dcasa_zonas_absorbe_propio) < 0
+               or not 0 <= sitio.dcasa_zonas_margen < 100 for sitio in self):
+            raise ValidationError(self.env._('La diferencia que pone la tienda no puede ser negativa y el margen va '
+                                             'de 0 a menos de 100.'))
+
     @api.constrains('dcasa_zonas_cargo')
     def _check_dcasa_zonas_cargo(self):
         if any(sitio.dcasa_zonas_cargo < 0 for sitio in self):
@@ -51,6 +69,17 @@ class Website(models.Model):
         sitio = self.sudo()
         return bool(sitio) and sitio.dcasa_zonas_activo and not sitio.dcasa_flete_activo \
             and not sitio._dcasa_envio_gratis_activo()
+
+    def _dcasa_costo_envio_texto(self, donde, producto=None):
+        if not self._dcasa_zonas_rige():
+            return super()._dcasa_costo_envio_texto(donde, producto)
+        if donde == 'pedir':
+            return self.env._('el pago y la entrega. El costo del envío lo ves antes de pagar')
+        incluido = producto._dcasa_envio_en_el_precio() if producto else self.sudo().dcasa_zonas_modo == 'incluido'
+        if incluido:
+            return self.env._('El precio ya trae el envío. Si a tu provincia le toca una diferencia, la ves antes de '
+                              'pagar.')
+        return self.env._('Escoges quién te lo lleva y ves el costo antes de pagar.')
 
     def _dcasa_zonas_empresa(self):
         return (self.sudo().dcasa_zonas_empresa or '').strip() or self.env._(EMPRESA_DE_FABRICA)
@@ -99,7 +128,10 @@ class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
     dcasa_zonas_activo = fields.Boolean(related='website_id.dcasa_zonas_activo', readonly=False)
-    dcasa_zonas_incluido = fields.Float(related='website_id.dcasa_zonas_incluido', readonly=False)
+    dcasa_zonas_modo = fields.Selection(related='website_id.dcasa_zonas_modo')
+    dcasa_zonas_absorbe = fields.Float(related='website_id.dcasa_zonas_absorbe', readonly=False)
+    dcasa_zonas_absorbe_propio = fields.Float(related='website_id.dcasa_zonas_absorbe_propio', readonly=False)
+    dcasa_zonas_margen = fields.Float(related='website_id.dcasa_zonas_margen', readonly=False)
     dcasa_zonas_cargo = fields.Float(related='website_id.dcasa_zonas_cargo', readonly=False)
     dcasa_zonas_recaudo = fields.Boolean(related='website_id.dcasa_zonas_recaudo', readonly=False)
     dcasa_zonas_origen = fields.Selection(related='website_id.dcasa_zonas_origen', readonly=False)

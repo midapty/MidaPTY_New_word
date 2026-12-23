@@ -271,6 +271,9 @@ dirección anterior).
   del proyecto (`envios/`), no aquí: el repositorio es público. Cargadas con éxito en la base de prueba. Origen de fábrica: Colón (dicho por el dueño); se cambia en Ajustes.
 - **Puente sin servicio web:** «Quién lo lleva» (un solo responsable), aprobación de Gerencia, archivo CSV de guías, revisión
   de guías contra pedidos, agencias, cargo por gestión ($0) y recaudo (apagado). Ventas y envíos por separado, por pedido.
+- **Envío incluido o aparte:** saca y devuelve la parte de envío de los precios sin contarla dos veces; el cliente escoge quién lo
+  lleva, con precio y días; la tienda pone una diferencia pequeña si queda margen. Los textos ya no dicen que se cotiza por WhatsApp
+  cuando rige el envío por provincia, y el código postal perdió el asterisco.
 - **Falta (dueño):** un ejemplo del «Informe General» y probar el CSV con una guía real; cómo cobrar la diferencia, qué tarifa lleva Panamá Oeste, confirmar con
   Servientrega las agencias y los lugares que solo dan precio desde Colón, el usuario y la clave del servicio web de Servientrega, y su «sí» para encenderlo.
 - **Falta (código):** la conexión con Servientrega (sin clave no se puede probar) y que Juan lea estas tarifas.

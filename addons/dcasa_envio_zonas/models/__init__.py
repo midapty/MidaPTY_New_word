@@ -1,4 +1,5 @@
 from . import tarifa
+from . import parte
 from . import website
 from . import entrega
 from . import cargar

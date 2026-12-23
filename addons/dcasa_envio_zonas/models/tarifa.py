@@ -33,6 +33,8 @@ class EnvioZonaTarifa(models.Model):
     precio = fields.Float('Tarifa (USD)', digits=(10, 2), required=True,
                           help='El envío completo, antes de descontar lo que ya trae el precio de los productos.')
 
+    dias = fields.Integer('Días de entrega', help='Lo que tarda, aproximado. El cliente lo ve junto al precio. '
+                                                  'En 0, no se le dice nada.')
     estado = fields.Selection(ESTADOS, 'Estado', required=True, default='si',
                               help='Solo «Se ofrece» le sale al cliente. Un lugar por confirmar o sin cobertura '
                                    'tampoco toma la tarifa de su provincia.')
@@ -48,8 +50,10 @@ class EnvioZonaTarifa(models.Model):
     @api.constrains('precio', 'estado')
     def _check_precio(self):
         # En 0 se leería como un envío gratis que nadie decidió.
-        if any(tarifa.precio < 0 or (not tarifa.precio and tarifa.estado != 'no') for tarifa in self):
-            raise ValidationError(self.env._('La tarifa tiene que ser mayor que cero.'))
+        if any(min(tarifa.precio, tarifa.dias) < 0 or (not tarifa.precio and tarifa.estado != 'no')
+               for tarifa in self):
+            raise ValidationError(self.env._('La tarifa tiene que ser mayor que cero, y los días, no '
+                                             'negativos.'))
 
     @api.depends('servicio', 'state_id', 'distrito')
     def _compute_display_name(self):
