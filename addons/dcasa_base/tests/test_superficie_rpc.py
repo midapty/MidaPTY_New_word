@@ -2434,6 +2434,9 @@ LISTA_BLANCA = {
     ('dcasa_impulso', 'sale.order.line', 'unlink'): (
         OVERRIDE + ' Solo recalcula las promos del carrito web tras el cambio; el permiso de quitar líneas es el de '
                    'Odoo y el sudo() solo pone la línea de descuento del propio sistema.'),
+    ('dcasa_cierre_venta', 'payment.transaction', 'create'): (
+        OVERRIDE + ' Solo BLOQUEA: niega un pago al recibir en un pedido que lleva el descuento por pagar por '
+                   'adelantado. El sudo() solo lee el pedido y sus líneas; no abre ningún permiso.'),
     # --- Pago contra entrega, efectivo del chofer y transportistas (website_dcasa) ----------------------------------
     ('website_dcasa', 'dcasa.efectivo.movimiento', 'create'): (
         'Solo BLOQUEA: el libro del efectivo solo lo escribe el servidor con sudo (_registrar, action_corregir); '

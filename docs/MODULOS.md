@@ -34,6 +34,7 @@ pero sin efecto hasta que alguien lo enciende.
 | `dcasa_mi_cuenta` | Panel del cliente en `/mi-cuenta` | website_dcasa, socios, invoice | — | No | [SOCIOS.md › Mi cuenta](SOCIOS.md#mi-cuenta) |
 | `website_dcasa` | Sitio y tienda, editados desde el código | base, socios, contactos | — | El constructor visual de Odoo, **sí** (a propósito) | [OPERACION.md](OPERACION.md) · REDISENO.md |
 | `dcasa_vitrina` | La cara de la tienda: portada por categorías, una sola tarjeta, ficha de venta y textos del catálogo ordenados | website_dcasa, impulso, catalogo | — | No | [VITRINA.md](VITRINA.md) |
+| `dcasa_cierre_venta` | Carrito al lado, producto extra al pagar, premio por pagar por adelantado y envío gratis desde un monto | impulso, ubicacion, abono_precio, website_dcasa | — | **Sí**, las cuatro piezas (Tienda de impulso) | [CIERRE_DE_VENTA.md](CIERRE_DE_VENTA.md) |
 | `dcasa_catalogo` | Carga el catálogo (Excel + fotos) y el código público del producto | base, website_dcasa | — | No | [CATALOGO.md](CATALOGO.md) |
 | `dcasa_interfaz` | Inicio por rol, Estadísticas, íconos, sin avisos de Enterprise | base, catalogo | — | No | auditoria/ronda6/panel.md · [TEMA_POR_HORARIO.md](TEMA_POR_HORARIO.md) |
 | `dcasa_contabilidad` | Reportes contables, bancos, conciliación, cierre de mes, presupuestos, cheques | base, invoice, interfaz | — | No | [CONTABILIDAD.md](CONTABILIDAD.md) |

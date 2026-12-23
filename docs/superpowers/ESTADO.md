@@ -3,6 +3,17 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Cierre de venta (2026-12-23, rama `claude/project-thread-iz295l`, módulo nuevo `dcasa_cierre_venta`; NO desplegado)
+
+El dueño quiere todas las herramientas de venta en el código, apagadas, para encenderlas cuando quiera. Van cuatro, en
+*Tienda de impulso*: carrito al lado, producto extra al pagar, premio por pagar por adelantado (en vez de contra entrega)
+y «Envío gratis desde $X» aplicado de verdad (antes solo se anunciaba). Reglas en docs/CIERRE_DE_VENTA.md.
+
+- La regla del envío gratis cuelga del pedido: `sale.order._dcasa_envio_gratis_activo()`. El envío por provincia (PR #15,
+  `dcasa_envio_zonas`) hoy le pregunta solo al sitio: el segundo que entre a `main` tiene que unirlos.
+- Falta: el monto y el porcentaje (los escribe el dueño) y el resto de la lista, que espera la auditoría de la
+  competencia.
+
 ## Factura fiscal con emisor aparte (2026-12-22; NO desplegado)
 
 El dueño: el comprobante sale solo con el nombre de la tienda y la factura fiscal la emite otra sociedad. Antes no se

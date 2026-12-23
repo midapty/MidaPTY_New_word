@@ -1,0 +1,51 @@
+// El carrito al lado. Marca: azul marino #0F1E3D sobre blanco (16.5) y sobre dorado claro #F3E3A6 (12.8).
+$cv-navy: #0F1E3D;
+$cv-linea: rgba(15, 30, 61, .12);
+
+.o_cierre_carrito {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: unquote("min(26rem, 92vw)"); // libsass no mezcla rem y vw
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    color: $cv-navy;
+    &::backdrop { background: rgba(15, 30, 61, .55); }
+}
+.o_cierre_carrito_cuerpo { display: flex; flex-direction: column; height: 100%; }
+.o_cierre_cabeza {
+    display: flex; align-items: center; justify-content: space-between; padding: .5rem .5rem .5rem 1rem;
+    border-bottom: 1px solid $cv-linea;
+    h2 { margin: 0; font-size: 1.15rem; }
+    .o_cierre_cerrar { width: 44px; height: 44px; border: 0; background: none; color: inherit; font-size: 1.1rem; }
+}
+.o_cierre_aviso { margin: .75rem 1rem 0; }
+.o_cierre_vacio { padding: 3rem 1rem; text-align: center; }
+.o_cierre_lista {
+    flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 1rem;
+    h3 { margin: 1.25rem 0 0; font-size: 1rem; }
+}
+.o_cierre_linea {
+    display: flex; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid $cv-linea; font-size: .9rem;
+    img { flex: none; width: 64px; height: 64px; object-fit: contain; border-radius: 8px; background: #F7F5EE; }
+    a:not(.btn) { color: inherit; font-weight: 600; text-decoration: none; }
+}
+.o_cierre_linea_datos { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .15rem; }
+.o_cierre_linea_pie { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .35rem; }
+.o_cierre_cantidad {
+    display: inline-flex; align-items: center; border: 1px solid $cv-linea; border-radius: 999px;
+    span { min-width: 1.5rem; text-align: center; }
+    button { width: 44px; height: 44px; border: 0; background: none; color: inherit; font-size: .8rem; }
+}
+.o_cierre_pie { padding: 1rem 1rem calc(.5rem + env(safe-area-inset-bottom)); border-top: 1px solid $cv-linea; }
+.o_cierre_total { display: flex; justify-content: space-between; margin: 0 0 .75rem; font-size: 1.1rem; }
+.o_cierre_pie_otros { display: flex; align-items: center; justify-content: space-between; .btn { min-height: 44px; padding-inline: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+    .o_cierre_carrito[open] { animation: o-cierre-entra .22s ease-out; }
+    @keyframes o-cierre-entra { from { transform: translateX(100%); } }
+}

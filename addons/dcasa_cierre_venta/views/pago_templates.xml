@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Antes de los métodos de pago: el producto extra y, si rige el premio, «Pagar ahora» o «Pagar al recibir». Cada botón
+         manda un formulario y la pantalla se vuelve a dibujar con las cifras del servidor. -->
+    <template id="pago_cierre" inherit_id="website_sale.payment" name="Cierre: producto extra y premio por pagar antes" priority="40">
+        <xpath expr="//div[@id='payment_method']" position="before">
+            <div t-if="cierre_aviso" class="alert alert-warning" role="alert" t-out="cierre_aviso"/>
+            <t t-set="cierre_sumadas" t-value="website_sale_order._cierre_extra_lineas()"/>
+            <t t-set="cierre_item" t-value="website_sale_order._cierre_extra_ofrecido()"/>
+            <form t-if="cierre_sumadas" action="/impulso/extra/quitar" method="post" class="o_cierre_extra o_cierre_extra_sumado">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <p class="o_cierre_extra_texto" role="status"><i class="fa fa-check-circle" aria-hidden="true"/>
+                    Sumaste <strong t-out="cierre_sumadas[0].product_id.product_tmpl_id._dcasa_nombre_cliente()"/> a tu pedido.</p>
+                <button type="submit" class="btn btn-link o_cierre_quitar">Quitar</button>
+            </form>
+            <form t-elif="cierre_item" action="/impulso/extra/agregar" method="post" class="o_cierre_extra">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="product_template_id" t-att-value="cierre_item['producto'].id"/>
+                <img t-att-src="website.image_url(cierre_item['producto'], 'image_256')" alt="" width="72" height="72" loading="lazy"/>
+                <p class="o_cierre_extra_texto"><span>¿Lo sumas a tu pedido?</span>
+                    <strong t-out="cierre_item['producto']._dcasa_nombre_cliente()"/></p>
+                <button type="submit" class="btn btn-secondary"
+                        t-attf-aria-label="Sumar a mi pedido: {{ cierre_item['producto']._dcasa_nombre_cliente() }}">Sumar por
+                    <span t-out="cierre_item['precio']" t-options="{'widget': 'monetary', 'display_currency': cierre_item['moneda']}"/></button>
+            </form>
+
+            <t t-set="cierre_pago" t-value="website_sale_order._cierre_pago_estado()"/>
+            <form t-if="cierre_pago" action="/impulso/pago/forma" method="post" class="o_cierre_formas" aria-labelledby="o_cierre_formas_titulo">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <h2 id="o_cierre_formas_titulo" class="o_cierre_formas_titulo">¿Cuándo quieres pagar?</h2>
+                <button type="submit" name="forma" value="adelantado" class="o_cierre_forma"
+                        t-att-aria-pressed="'true' if cierre_pago['forma'] == 'adelantado' else 'false'">
+                    <span class="o_cierre_forma_nombre">Pagar ahora
+                        <span class="o_cierre_forma_ahorro">Ahorras <t t-out="cierre_pago['ahorro']" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></span></span>
+                    <strong t-out="cierre_pago['ahora']" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
+                </button>
+                <button type="submit" name="forma" value="entrega" class="o_cierre_forma"
+                        t-att-aria-pressed="'true' if cierre_pago['forma'] == 'entrega' else 'false'">
+                    <span class="o_cierre_forma_nombre">Pagar al recibir</span>
+                    <strong t-out="cierre_pago['completo']" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
+                </button>
+            </form>
+        </xpath>
+    </template>
+
+    <!-- El resumen del pedido (pago y confirmación): el descuento, que ya está restado en el subtotal. -->
+    <template id="total_pago_adelantado" inherit_id="website_sale.total" name="Cierre: descuento por pagar antes en el total">
+        <xpath expr="//tr[@name='o_order_total_untaxed']" position="before">
+            <t t-set="cierre_premio" t-value="website_sale_order._cierre_premio_lineas()"/>
+            <tr t-if="cierre_premio" name="cierre_pago_adelantado">
+                <td class="border-0 pb-2 ps-0 pt-0 text-start text-muted" colspan="2">Descuento por pagar ahora</td>
+                <td class="text-end border-0 pb-2 pe-0 pt-0"><span t-out="sum(cierre_premio.mapped('price_subtotal'))"
+                    t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></td>
+            </tr>
+        </xpath>
+    </template>
+</odoo>
