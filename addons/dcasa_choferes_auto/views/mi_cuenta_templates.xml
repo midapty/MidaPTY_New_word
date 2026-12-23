@@ -4,9 +4,9 @@
     <template id="chofer_mi_cuenta" name="Mis entregas: mi cuenta">
         <t t-call="dcasa_choferes.chofer_base">
             <t t-set="titulo">Mi cuenta</t>
-            <a class="atras" href="/choferes/entregas">← Mis entregas</a>
-            <h2 class="seccion">Mi cuenta</h2>
-            <article class="tarjeta saldo">
+            <t t-set="atras" t-value="'/choferes/cuenta'"/>
+            <t t-set="atras_texto">Cuenta</t>
+            <article class="tarjeta mia">
                 <p class="num">Tu saldo</p>
                 <p class="zona" t-out="cuenta['saldo_frase']"/>
                 <dl class="fila-datos">
@@ -23,31 +23,31 @@
                 </p>
             </article>
 
-            <h3 class="subtitulo">Lo que se te debe</h3>
+            <h2>Lo que se te debe</h2>
             <p class="vacio" t-if="not cuenta['debe']">No se te debe nada por ahora.</p>
             <ul class="historial" t-if="cuenta['debe']">
                 <li t-foreach="cuenta['debe']" t-as="f">
-                    <span><b t-out="f['numero']"/><br/><t t-out="f['fecha']"/></span>
-                    <span class="res" t-out="f['monto']"/>
+                    <span class="txt"><span class="t num" t-out="f['numero']"/><span class="s" t-out="f['fecha']"/></span>
+                    <b t-out="f['monto']"/>
                 </li>
             </ul>
 
             <t t-if="cuenta['efectivo']">
-                <h3 class="subtitulo">Efectivo que tienes que entregar</h3>
+                <h2>Efectivo que tienes que entregar</h2>
                 <ul class="historial">
                     <li t-foreach="cuenta['efectivo']" t-as="f">
-                        <span><b t-out="f['numero'] or 'Pedido contra entrega'"/></span>
-                        <span class="res" t-out="f['monto']"/>
+                        <span class="txt"><span class="t num" t-out="f['numero'] or 'Pedido contra entrega'"/></span>
+                        <b t-out="f['monto']"/>
                     </li>
                 </ul>
             </t>
 
-            <h3 class="subtitulo">Pagos recibidos</h3>
+            <h2>Pagos recibidos</h2>
             <p class="vacio" t-if="not cuenta['pagos']">Todavía no hay pagos anotados.</p>
             <ul class="historial" t-if="cuenta['pagos']">
                 <li t-foreach="cuenta['pagos']" t-as="f">
-                    <span><b t-out="f['numero'] or 'Envío'"/><br/><t t-out="f['fecha']"/></span>
-                    <span class="res" t-out="f['monto']"/>
+                    <span class="txt"><span class="t num" t-out="f['numero'] or 'Envío'"/><span class="s" t-out="f['fecha']"/></span>
+                    <b t-out="f['monto']"/>
                 </li>
             </ul>
             <p class="vacio">La tienda te paga una vez por semana. Cuando te paga, lo pagado sale de «Lo que se te debe» y
@@ -55,10 +55,11 @@
         </t>
     </template>
 
-    <!-- El acceso desde la pantalla principal, junto a «Mis entregados». -->
-    <template id="chofer_lista_mi_cuenta" name="Mis entregas: acceso a mi cuenta" inherit_id="dcasa_choferes.chofer_lista">
-        <xpath expr="//nav[hasclass('accesos')]" position="inside">
-            <a class="boton contorno" href="/choferes/mi-cuenta">Mi cuenta</a>
+    <!-- El acceso desde la pestaña «Cuenta». -->
+    <template id="chofer_lista_mi_cuenta" name="Mis entregas: acceso a mi cuenta" inherit_id="dcasa_choferes.chofer_cuenta">
+        <xpath expr="//ul[hasclass('opciones')]" position="inside">
+            <li><a href="/choferes/mi-cuenta"><span class="txt"><span class="t">Mi cuenta: mis viajes y mis pagos</span></span>
+                <svg class="ico chico" aria-hidden="true"><use href="#i-flecha"/></svg></a></li>
         </xpath>
     </template>
 </odoo>

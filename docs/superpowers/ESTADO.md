@@ -3,6 +3,34 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Al día con la tienda de referencia, segunda vuelta (2026-12-23, rama `claude/project-thread-qtugl6`; NO desplegado)
+
+Se trajo lo que la tienda de referencia hizo desde `2416e5be`: #182, #184, #185 y su última tanda sin unir (`0ee4eb0a` más
+los dos arreglos de facturas `f8672f0b` y `a517707c`), adaptado a Mida:
+
+- **Choferes:** la app en cinco pestañas (Disponibles, Mías, Ruta, Historial, Cuenta) y «Disponible / No estoy». «Mi
+  cuenta» y los entregados por semana de Mida se conservan.
+- **Mis pedidos:** página propia con filtros y la línea Pago → Bodega → Chofer, la misma arriba del chat.
+- **Pagos por validar** en columnas, y mandar el comprobante a Caja desde Conversaciones (interruptor apagado).
+- **Envío en el chat:** «🚚 Envío» y «¿Cómo se entrega?» en Conversaciones y en la Zona, «Mensajería» como forma de entrega.
+- **Enlace de pago:** vence, no cobra lo agotado y el cliente puede completar sus datos (esto último, apagado).
+
+**Propio de Mida (el dueño, 2026-12-23):** los datos de envío son OBLIGATORIOS para las vendedoras. `DCASA_ENVIO_OBLIGATORIO=1`
+(`docker/negocio.env`) lo enciende una sola vez al arrancar, con «Envío en el chat para las vendedoras» y «Pagos por validar» en
+el Inicio de Caja; lo que cambie
+Gerencia se respeta. Vale sin tienda física (en la referencia la regla no corría sin «Retiro en tienda»), y mientras no haya
+tarifa una persona le pone el precio al envío a domicilio (`dcasa.envio.reglas._precio_a_mano`).
+
+**No se trajo / quedó apagado:** el «pago semanal» de choferes de la referencia (sin unir allá; Mida ya tiene lo suyo); la
+comisión por ventas sin mensaje (`venta_propia_desde` vacía: es dinero, la decide el dueño); WhatsApp interno.
+
+**Pruebas del navegador que ya fallaban en `main` y siguen igual (no son de esta rama):** la caja de responder de Conversaciones
+en el celular espera estar pegada al borde de abajo y la barra inferior de Mida ocupa esos 60 px (`TestCajaDeDosRenglonesEnElCelular`,
+`TestPanelEnElCelular`); la caja vacía mide 135 px y no 130 (`TestDisposicionDeEscritorio`); «Enviar» a 768 px; y el aviso de
+«Sugerir» sin bot. Hay que ajustar esas pruebas (o la caja) en otra propuesta.
+
+**Falta (personas):** la tarifa de envíos (otro hilo), alta de choferes, y cuenta y diario de envíos por pagar.
+
 ## Factura fiscal con emisor aparte (2026-12-22; NO desplegado)
 
 El dueño: el comprobante sale solo con el nombre de la tienda y la factura fiscal la emite otra sociedad. Antes no se

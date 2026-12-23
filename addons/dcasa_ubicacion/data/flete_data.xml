@@ -6,4 +6,6 @@
          respeta). -->
     <function model="website" name="_dcasa_flete_en_correo"/>
     <function model="website" name="_dcasa_transporte_preparar"/>
+    <!-- «Mensajería» (2026-12-23, models/mensajeria.py): sin publicar en la tienda y SIN tarifa. Se crea una sola vez. -->
+    <function model="delivery.carrier" name="_dcasa_mensajeria_crear"/>
 </odoo>

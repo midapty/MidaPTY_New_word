@@ -105,7 +105,7 @@ ODOO_PID=""
 # sobre el entorno: Cloudflare puede encender una imagen nueva con las variables del arranque anterior, y así fue como
 # staging (20a754a, 2026-11-25) arrancó sin ellas y siguió con ITBMS y con pago y retiro en la tienda. Sin el archivo
 # (p. ej. corriendo el guion fuera de la imagen) quedan las del entorno, como antes.
-NEGOCIO_NOMBRES=" NEGOCIO_NOMBRE DCASA_COBRA_ITBMS DCASA_TIENDA_FISICA DCASA_CONOCIMIENTO_INICIAL DCASA_PAGOS_MANUALES "
+NEGOCIO_NOMBRES=" NEGOCIO_NOMBRE DCASA_COBRA_ITBMS DCASA_TIENDA_FISICA DCASA_CONOCIMIENTO_INICIAL DCASA_PAGOS_MANUALES DCASA_ENVIO_OBLIGATORIO "
 negocio_archivo=""
 for f in "${DCASA_NEGOCIO_ENV:-}" /usr/local/lib/dcasa/negocio.env "$(dirname "$(readlink -f "$0")")/negocio.env"; do
   if [[ -n "$f" && -r "$f" ]]; then negocio_archivo="$f"; break; fi
@@ -597,6 +597,25 @@ PY
     :
   else
     echo "⚠ No se pudo apagar la transferencia y el Yappy: Odoo arranca igual y se reintenta en el próximo arranque." >&2
+  fi
+fi
+
+# --- 2c4. Datos de envío obligatorios para las vendedoras (el dueño, 2026-12-23) --------------
+# DCASA_ENVIO_OBLIGATORIO=1 (docker/negocio.env): una venta no se confirma sin decir cómo le llega al cliente
+# (addons/dcasa_zona_ataque/models/entrega_obligatoria.py: _dcasa_aplicar_envio_obligatorio). UNA sola vez: lo que Gerencia
+# cambie después en Ajustes no se vuelve a pisar. Sin la variable (o "0") no se toca nada.
+if [[ "${DCASA_ENVIO_OBLIGATORIO:-0}" == "1" ]] && [[ "${NO_BAJAR:-0}" != "1" ]] \
+  && [[ "$(sql "SELECT state FROM ir_module_module WHERE name = 'dcasa_zona_ataque'")" == "installed" ]] \
+  && [[ -z "$(sql "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_zona_ataque.envio_obligatorio_puesto'")" ]]; then
+  echo "▶ Datos de envío obligatorios para las vendedoras: encendido"
+  if odoo_shell DCASA_ENVIO_OBLIGATORIO_OK <<'PY'; then
+print(f"· {'Encendido' if env['dcasa.za.ajustes']._dcasa_aplicar_envio_obligatorio() else 'Ya estaba'}")
+env.cr.commit()
+print('DCASA_ENVIO_OBLIGATORIO_OK')
+PY
+    :
+  else
+    echo "⚠ No se pudieron encender los datos de envío obligatorios: Odoo arranca igual y se reintenta en el próximo arranque." >&2
   fi
 fi
 

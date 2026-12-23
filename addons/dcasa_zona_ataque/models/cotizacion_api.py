@@ -39,7 +39,6 @@ import math
 from markupsafe import Markup, escape
 
 from odoo import api, fields, models
-from odoo.addons.dcasa_brian.models.registro import BrianError
 from odoo.addons.dcasa_conversaciones.models import publico as P
 from odoo.exceptions import UserError
 from odoo.fields import Domain
@@ -258,8 +257,7 @@ class ZaCasoCotizacion(models.Model):
     def _za_falta_como_se_entrega(self, orden):
         """¿Falta decir cómo se entrega? (``entrega_obligatoria.py``: retiro, sucursal de la empresa de transporte, o a
         domicilio con
-        su zona, el precio del envío y la ubicación exacta.) Solo con el interruptor de la Zona encendido (de fábrica)
-        y si hay un método de retiro (si no, la persona no tendría cómo escogerlo)."""
+        su zona, el precio del envío y la ubicación exacta.) Solo con el interruptor de la Zona encendido."""
         return bool(self._za_lo_que_falta_para_entregar(orden))
 
     @api.model
@@ -440,90 +438,10 @@ class ZaCasoCotizacion(models.Model):
         return self.env._('Aquí tienes tu cotización %s. Los precios son más ITBMS.', orden.name)
 
     def _za_poner_envio(self, orden, envio):
-        """Cotiza el envío con la calculadora (la misma de Juan: precio de la tarifa y promoción vigente) y lo suma a
-        la cotización. Un lugar que no está claro NO es un error: se dice qué hace falta y la cotización queda sin
-        envío."""
+        """Cómo se entrega la cotización (``{'lugar': …}``, ``{'retiro': True}``, ``{'transporte': True}``…). Las reglas
+        viven en ``dcasa.envio.reglas._poner``: las mismas de Conversaciones."""
         self.ensure_one()
-        herramientas = self.env['brian.herramientas']
-        try:
-            if envio.get('quitar'):
-                orden.order_line.filtered(lambda lin: lin._dcasa_es_envio()).unlink()
-                return {'estado': 'quitado', 'agregado': False}
-            if envio.get('retiro'):
-                # «Retira en la tienda» (plan pago → chofer, 2026-12-18): sin envío y con el método de retiro, así
-                # Bodega lo pone en «Para retirar en tienda» y no le cae a un chofer.
-                # (La misma regla que usa el enlace de pago: ``dcasa.enlace.pago._poner_retiro``.)
-                self.env['dcasa.enlace.pago']._poner_retiro(orden)
-                return {'estado': 'retiro', 'agregado': False, 'retiro': True,
-                        'frase': self.env._('Retira en la tienda: no lleva envío.')}
-            if envio.get('transporte'):
-                return self._za_poner_transporte(orden)
-            self._za_pasar_a_domicilio(orden)
-            if not self.env['dcasa.envio.tarifa'].sudo()._estado_publico()['aprobada']:
-                return {'estado': 'en_revision', 'agregado': False, 'frase': self.env._(
-                    'La tarifa de envíos todavía no está aprobada por Gerencia: no hay precio de envío todavía.')}
-            if envio.get('lugar_id') is not None:
-                tarjeta = herramientas._j_envio_tarjeta(herramientas._j_envio_lugar(envio['lugar_id']))
-            else:
-                tarjeta = herramientas._j_envio_buscar(envio.get('lugar'))
-                if 'estado' in tarjeta:   # no encontrado, varios o dos iguales con otro precio
-                    return {'agregado': False, **{k: v for k, v in tarjeta.items() if k != 'instruccion'}}
-            sin_precio = herramientas._j_envio_sin_precio_para_el_cliente(tarjeta)
-            if sin_precio:
-                return {'agregado': False, **{k: v for k, v in sin_precio.items() if k != 'instruccion'}}
-            lugar = self.env['dcasa.envio.lugar'].sudo().browse(tarjeta['id'])
-            puesto = orden._dcasa_envio_poner(lugar, tarjeta['total'])
-            if not puesto['puesto']:
-                return {'agregado': False, 'estado': puesto['motivo'], 'frase': self.env._(
-                    'No se pudo sumar el envío (%s).', puesto['motivo'])}
-            datos, _orden, _resultado = herramientas._j_envio_con_promocion(
-                None, tarjeta, orden=orden, resultado=puesto['resultado'],
-                prometido=puesto.get('terminos') if puesto.get('ya_estaba') else None)
-            return {'agregado': True, 'estado': 'precio', 'lugar': datos['lugar'],
-                    'envio_normal_texto': datos['envio_normal_texto'], 'promocion': datos['promocion'],
-                    'frase': datos['frase_para_el_cliente']}
-        except BrianError as error:   # los errores de uso de las herramientas de Juan, en español
-            raise UserError(str(error)) from None
-
-    def _za_pasar_a_domicilio(self, orden):
-        """Antes de sumar el envío a domicilio: si retiraba en la tienda o en la empresa de transporte, ya no."""
-        if orden.carrier_id.dcasa_transporte:
-            # El flete a la empresa de transporte sale (si no, el envío de la tabla lo vería «de persona» y no se
-            # sumaría).
-            orden.order_line.filtered(lambda lin: lin._dcasa_es_envio()).unlink()
-            orden.carrier_id = False
-        elif self._za_es_retiro(orden):
-            orden.carrier_id = False   # ahora va a domicilio: el envío de abajo lo dice
-
-    def _za_poner_transporte(self, orden):
-        """«Sucursal de la empresa de transporte» (2026-12-19): el cliente lo retira en una sucursal de la empresa de
-        transporte. Lo mismo que la opción B de la tienda web (``dcasa_ubicacion/models/flete.py``): su método
-        (``dcasa_transporte``) y el flete de la tienda a esa empresa del ajuste del sitio; no si el carrito lleva algo
-        de las categorías que esa empresa no lleva (Ajustes › Sitio web). No lo lleva a la casa: eso se le dice al
-        cliente. El nombre de la empresa sale del ajuste del sitio, nunca fijo."""
-        self.ensure_one()
-        orden = orden.sudo()
-        sitio = orden.website_id or self.env['website'].sudo().search([], order='id', limit=1)
-        empresa = sitio._dcasa_flete_empresa() if sitio else self.env._('la empresa de transporte')
-        metodo = orden._dcasa_transporte_metodo()
-        if not metodo:
-            raise UserError(self.env._(
-                'No hay un método de entrega «Lo retiras en una sucursal de %s» publicado. Pídele a Gerencia que lo '
-                'revise en Inventario › Configuración › Métodos de entrega.', empresa))
-        monto = sitio._dcasa_flete_monto() if sitio else 0.0
-        if orden._dcasa_transporte_no_lleva():
-            raise UserError(self.env._('%s no lleva algo de este pedido: escoge «Retira en la tienda» o el envío a '
-                                       'domicilio.', empresa[:1].upper() + empresa[1:]))
-        if orden.currency_id.compare_amounts(monto, 0) <= 0:
-            raise UserError(self.env._('El flete hasta %(empresa)s está en $0 en Ajustes › Sitio web: pídele a '
-                                       'Gerencia que lo ponga antes de escoger esta entrega.', empresa=empresa))
-        orden.order_line.filtered(lambda lin: lin._dcasa_es_envio()).unlink()
-        orden.set_delivery_line(metodo, monto)
-        return {'estado': 'transporte', 'agregado': True, 'transporte': True,
-                'frase': self.env._('Lo retira en una sucursal de %(empresa)s: lleva el flete de la tienda hasta allá '
-                                    '(%(monto)s). %(empresa_m)s NO lo lleva a la casa y le cobra su parte al retirar.',
-                                    empresa=empresa, monto=f'${monto:,.2f}',
-                                    empresa_m=empresa[:1].upper() + empresa[1:])}
+        return self.env['dcasa.envio.reglas']._poner(orden, envio)
 
     # ------------------------------------------------------------------
     # Quitar una línea

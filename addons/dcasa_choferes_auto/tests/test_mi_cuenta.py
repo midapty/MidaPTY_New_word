@@ -52,7 +52,7 @@ class TestMiCuenta(AutoComun, HttpCase):
             self.assertIn(visible, pagina.text)
         for privado in (pedido.name, pedido.partner_id.name, pedido.invoice_ids.name):
             self.assertNotIn(privado, pagina.text, 'ni la venta, ni el cliente, ni la factura')
-        self.assertIn(CUENTA, self.url_open('/choferes/entregas').text, 'el acceso está en la pantalla principal')
+        self.assertIn(CUENTA, self.url_open('/choferes/cuenta').text, 'el acceso está en la pestaña «Cuenta»')
 
         # Caja lo liquida: ya no se le debe nada y aparece en «Pagos recibidos».
         self.liquidar(self.luis)

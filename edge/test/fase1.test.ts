@@ -671,6 +671,7 @@ describe("identidad del negocio dentro de la imagen (docker/negocio.env)", () =>
       DCASA_TIENDA_FISICA: "0",
       DCASA_CONOCIMIENTO_INICIAL: "",
       DCASA_PAGOS_MANUALES: "0",
+      DCASA_ENVIO_OBLIGATORIO: "1",
     });
     for (const linea of negocioEnv.split("\n").filter((l) => l.trim() && !l.startsWith("#"))) {
       expect(linea).toMatch(/^[A-Z_]+=[A-Za-z0-9_]*$/); // el formato que entiende el arranque

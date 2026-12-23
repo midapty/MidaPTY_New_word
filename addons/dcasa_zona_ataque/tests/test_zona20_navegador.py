@@ -236,8 +236,8 @@ class TestLaComodidadDelChat(Zona20Case):
             }
             // «Clientes · Resultados» UNA sola vez, sobre la lista.
             const pestanas = [...document.querySelectorAll('.o_za_pestana')].map(texto);
-            // «Entregas» sale solo con los choferes instalados; las tres, una sola vez.
-            if (pestanas.filter((p) => p !== 'Entregas').join('|') !== 'Clientes|Resultados' || pestanas.filter((p) => p === 'Entregas').length > 1) { throw new Error('Las pestañas: ' + pestanas.join('|')); }
+            // «Mis pedidos» (de los choferes) es una página propia: en la computadora no es una pestaña de la Zona.
+            if (pestanas.join('|') !== 'Clientes|Resultados') { throw new Error('Las pestañas: ' + pestanas.join('|')); }
             if (document.querySelectorAll('.o_za_barra').length !== 1 || !document.querySelector('.o_za_col_cola > .o_za_barra')) { throw new Error('La fila de pestañas va una vez, sobre la lista'); }
             const veces = (palabra) => [...document.querySelectorAll('.o_za button, .o_za a')].filter((b) => visible(b) && texto(b) === palabra).length;
             if (veces('Clientes') !== 1 || veces('Resultados') !== 1 || document.querySelector('.o_za_nav_inferior')) { throw new Error('Una sola vez en la computadora: Clientes ' + veces('Clientes') + ', Resultados ' + veces('Resultados')); }
@@ -271,15 +271,19 @@ class TestLaComodidadDelChat(Zona20Case):
             if (document.querySelector('.o_za_lado')) { throw new Error('La ficha nace cerrada en esta pantalla'); }
             if (Math.abs(chat() - columna()) > 1) { throw new Error('Sin panel, el chat ocupa todo: ' + chat() + ' de ' + columna()); }
             const todo = chat();
+            // La lista se recoge y se vuelve a abrir en el repintado SIGUIENTE al del panel (``ladoAbierto`` llega a la pantalla
+            // por un efecto): medir justo al abrir o al cerrar daba una medida de en medio. Se espera la medida, no un tiempo.
+            const mide = (fn, esperado, que, margen = 0) => esperar(() => Math.abs(fn() - esperado) <= margen, que + ' (' + esperado + ')');
             // UN solo botón para los datos: el 👤. Ni «Ver más» ni «Datos del cliente» en «⋯».
             if (document.querySelectorAll('.o_za_ficha_datos').length !== 1 || document.querySelector('.o_za_vermas, .o_za_menu_datos, .o_za_vermas_enlace')) { throw new Error('Los datos van solo en el 👤'); }
             document.querySelector('.o_za_ficha_datos').click();
             const ficha = await esperar(() => document.querySelector('.o_za_lado.o_za_lado_ficha'), 'la ficha del cliente');
-            for (const vista of ['datos', 'cotizaciones', 'historial']) {
+            for (const vista of ['contacto', 'atiende', 'etiqueta', 'cotizaciones', 'historial', 'datos']) {
                 if (!ficha.querySelector('[data-vista=' + vista + ']')) { throw new Error('En la ficha falta ' + vista); }
             }
             if (!texto(ficha).includes('Escribes como') || !texto(ficha).includes('Preguntó y no cerró') || !ficha.querySelector('.o_za_cotizacion')) { throw new Error('La ficha: ' + texto(ficha).slice(0, 300)); }
-            if (ancho('.o_za_lado') !== 380) { throw new Error('El panel mide 380 px de entrada: ' + ancho('.o_za_lado')); }
+            await mide(() => ancho('.o_za_lado'), 380, 'el panel de 380 px de entrada');
+            await mide(() => chat() + 380, ancho('.o_za_detalle'), 'el chat junto al panel', 12);
             const sep = document.querySelector('.o_za_separador_lado');
             if (!sep || sep.getAttribute('role') !== 'separator' || sep.tabIndex !== 0) { throw new Error('Falta el borde que se arrastra'); }
             // Arrastrar hacia la izquierda ensancha el panel; queda recordado para la persona.
@@ -287,22 +291,19 @@ class TestLaComodidadDelChat(Zona20Case):
             sep.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: x, clientY: 300, pointerId: 1 }));
             document.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x - 80, clientY: 300, pointerId: 1 }));
             document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: x - 80, clientY: 300, pointerId: 1 }));
-            await pausa(200);
-            if (Math.abs(ancho('.o_za_lado') - 460) > 3) { throw new Error('Arrastrar no movió el borde: ' + ancho('.o_za_lado')); }
+            await mide(() => ancho('.o_za_lado'), 460, 'el borde arrastrado', 3);
             const clave = Object.keys(localStorage).find((k) => k.includes('za_ancho_lado'));
             if (!clave || Math.abs(Number(localStorage.getItem(clave)) - 460) > 3) { throw new Error('No quedó recordado: ' + clave); }
             // Con el teclado y doble clic.
             sep.focus();
             sep.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-            await pausa(150);
-            if (Math.abs(ancho('.o_za_lado') - 440) > 3) { throw new Error('La flecha derecha lo angosta 20 px: ' + ancho('.o_za_lado')); }
+            await mide(() => ancho('.o_za_lado'), 440, 'la flecha derecha lo angosta 20 px', 3);
             sep.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
-            await pausa(150);
-            if (ancho('.o_za_lado') !== 380) { throw new Error('Doble clic: el ancho de siempre: ' + ancho('.o_za_lado')); }
+            await mide(() => ancho('.o_za_lado'), 380, 'doble clic: el ancho de siempre');
             // Cerrar la ficha: el chat vuelve a ocupar todo el ancho, y queda recordado que está cerrada.
             document.querySelector('.o_za_ficha_cerrar').click();
             await esperar(() => !document.querySelector('.o_za_lado'), 'que se cierre la ficha');
-            if (chat() !== todo) { throw new Error('Al cerrar la ficha el chat vuelve a todo el ancho: ' + chat() + ' de ' + todo); }
+            await mide(chat, todo, 'el chat de vuelta a todo el ancho al cerrar la ficha');
             const abierta = Object.keys(localStorage).find((k) => k.includes('za_ficha_abierta'));
             if (localStorage.getItem(abierta) !== '0') { throw new Error('No se recordó que la ficha quedó cerrada'); }
             // «🚚 Envío» usa el MISMO panel (con su borde) y, al cerrarlo, el chat vuelve a todo.
@@ -311,7 +312,7 @@ class TestLaComodidadDelChat(Zona20Case):
             if (document.querySelectorAll('.o_za_detalle > .o_za_lado').length !== 1) { throw new Error('Un solo panel a la vez'); }
             document.querySelector('.o_za_panel_envio .o_za_icono_boton').click();
             await esperar(() => !document.querySelector('.o_za_lado'), 'que se cierre el envío');
-            if (chat() !== todo) { throw new Error('El chat no volvió a todo el ancho'); }
+            await mide(chat, todo, 'el chat de vuelta a todo el ancho al cerrar el envío');
             sinScrollDeLado('la pantalla');
             sinErrores();
         """)
@@ -334,6 +335,31 @@ class TestLaComodidadDelChat(Zona20Case):
         """)
         self.env.invalidate_all()
         self.assertEqual(self.Caso.with_user(self.persona).za_tarjeta(self.rosa.id)['etapa_venta']['clave'], 'pensativo')
+
+    def test_sin_tarifa_no_se_ve_un_enlace_vacio_hasta_confirmarlo(self):
+        caso = self.caso_con_chat('Lola Lejana')
+        self.completar(caso)
+        orden = self.cotizada(caso).sudo()
+        orden.carrier_id = False
+        self.env['dcasa.envio.reglas'].sudo()._queda_aparte(orden, 'Zona Lejana')
+        self.assertTrue(orden._dcasa_aparte_por_confirmar())
+        self.js20("""
+            await abrir('Lola Lejana');
+            await clic('.o_za_caja .o_za_ch_pago');
+            const aviso = await esperar(() => document.querySelector('.o_za_pago_sin_enlace'), 'por qué no hay enlace');
+            if (!/Zona Lejana/.test(texto(aviso))) { throw new Error('El aviso: ' + texto(aviso)); }
+            const sinCaja = () => { if (document.querySelector('.o_za_pago_url, .o_za_pago_copiar')) { throw new Error('Todavía no hay enlace que copiar'); } };
+            sinCaja();
+            await clic('.o_za_pago_enviar');
+            await esperar(() => document.querySelector('.o_za_pago_confirmar'), 'que pida confirmarlo');
+            sinCaja();
+            if (document.querySelectorAll('.o_za_pago_faltan').length !== 1) { throw new Error('El aviso sale una sola vez'); }
+            await clic('.o_za_pago_enviar');
+            await esperar(() => !document.querySelector('.o_za_pago_hoja') && aqui('.o_za_msg_nuestro', 'allow_payment=yes'), 'confirmado, sale');
+            sinErrores();
+        """)
+        orden.invalidate_recordset()
+        self.assertTrue(orden.dcasa_envio_aparte_visto)
 
     def test_enlace_de_pago_es_un_boton_propio_de_la_caja(self):
         sin = self.caso_con_chat('Sara Sin Cotizar')
@@ -442,11 +468,12 @@ class TestElChatOcupaLaPantalla(Zona20Case):
         for i in range(14):
             self.el_cliente_contesta(self.rosa, f'Mensaje número {i} para que el chat tenga de dónde desplazarse', minutos=1)
 
-    def medir(self, tamano, minimo_pct=None, minimo_px=None, tactil=False, extra=''):
+    def medir(self, tamano, minimo_pct=None, minimo_px=None, tactil=False, extra='', escribiendo=False):
         self.browser_size = tamano
         self.touch_enabled = tactil
         self.js(MEDIR + """
             await abrir('Rosa Méndez');
+            if (__ESCRIBE__) { document.querySelector('#o_za_texto').focus(); }
             await pausa(400);
             const util = alto('.o_za');
             const mensajes = alto('.o_za_detalle_cuerpo');
@@ -458,6 +485,7 @@ class TestElChatOcupaLaPantalla(Zona20Case):
             dentroDeLaPantalla('#o_za_texto', 'El chat');
             sinScrollDeLado('el chat a __TAM__');
         """.replace('__PCT__', str(minimo_pct or 0)).replace('__PX__', str(minimo_px or 0)).replace('__TAM__', tamano)
+            .replace('__ESCRIBE__', 'true' if escribiendo else 'false')
             + extra + 'sinErrores();')
 
     def test_escritorio_1440(self):
@@ -492,9 +520,11 @@ class TestElChatOcupaLaPantalla(Zona20Case):
             sinScrollDeLado('la ficha a 911');
         """)
 
+    # Con un pedido, en el celular la línea del pedido (Pago → Bodega → Chofer) ocupa dos renglones arriba del chat: los mínimos
+    # cuentan con ella (2026-12-23).
     def test_celular_390(self):
         self.sembrar_largo()
-        self.medir('390x844', minimo_px=540, tactil=True, extra="""
+        self.medir('390x844', minimo_px=480, tactil=True, extra="""
             if (!document.querySelector('.o_za.o_estrecha')) { throw new Error('A 390 px es el celular'); }
             // Las herramientas viven en la hoja del «+» (no en una fila que se desliza): con su nombre y todas a un toque.
             if (visible(document.querySelector('.o_za_ch_chips'))) { throw new Error('La fila de herramientas no va a la vista en el celular'); }
@@ -513,7 +543,7 @@ class TestElChatOcupaLaPantalla(Zona20Case):
             await esperar(() => document.querySelector('.o_za_ch_lista_rapidas'), 'las rápidas');
             if (visible(document.querySelector('.o_za_ch_chips'))) { throw new Error('Al elegir una herramienta la hoja se cierra'); }
             dentroDeLaPantalla('#o_za_texto', 'Con «Rápidas»');
-            if (alto('.o_za_detalle_cuerpo') < 540) { throw new Error('«Rápidas» no le quita alto al chat: ' + alto('.o_za_detalle_cuerpo')); }
+            if (alto('.o_za_detalle_cuerpo') < 480) { throw new Error('«Rápidas» no le quita alto al chat: ' + alto('.o_za_detalle_cuerpo')); }
             document.querySelector('.o_za_caja_mas_boton').click();
             (await esperar(() => document.querySelector('.o_za_ch_chips.o_cajon_abierto .o_za_funcion_caja_boton[data-funcion=tres_versiones]'), 'Sugerir en la hoja')).click();
             await esperar(() => document.querySelector('.o_za_versiones'), '«Sugerir»');
@@ -549,7 +579,7 @@ class TestElChatOcupaLaPantalla(Zona20Case):
             const nav = await esperar(() => document.querySelector('.o_za_nav_inferior'), 'la barra de abajo');
             const items = [...nav.querySelectorAll('.o_za_nav_item')].map(texto).join('|');
             // («Lote» sale solo con el envío masivo encendido, como en estas pruebas.)
-            if (items.replace('|Entregas', '') !== 'Clientes|Resultados') { throw new Error('La barra de abajo: ' + items); }
+            if (items.replace('|Mis pedidos', '') !== 'Clientes|Resultados') { throw new Error('La barra de abajo: ' + items); }
             // «Clientes · Resultados» UNA sola vez en el celular: solo la barra de abajo (sin pestañas arriba).
             if (document.querySelector('.o_za_barra, .o_za_pestana')) { throw new Error('En el celular no hay pestañas arriba'); }
             const veces = (palabra) => [...document.querySelectorAll('.o_za button, .o_za a')].filter((b) => visible(b) && texto(b) === palabra).length;
@@ -558,8 +588,8 @@ class TestElChatOcupaLaPantalla(Zona20Case):
 
     def test_celular_360(self):
         self.sembrar_largo()
-        self.medir('360x740', minimo_px=440, tactil=True)
+        self.medir('360x740', minimo_px=380, tactil=True)
 
     def test_celular_con_el_teclado_abierto(self):
         self.sembrar_largo()
-        self.medir('390x508', minimo_px=200, tactil=True)
+        self.medir('390x508', minimo_px=200, tactil=True, escribiendo=True)
