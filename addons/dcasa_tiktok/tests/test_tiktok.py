@@ -1,8 +1,12 @@
 """El píxel de TikTok: apagado de fábrica, solo con permiso y nunca con datos de la persona. Nada sale a TikTok."""
 import json
 import os
+from types import SimpleNamespace
 from unittest.mock import patch
 
+from werkzeug.datastructures import MultiDict
+
+from odoo.addons.dcasa_tiktok.models.website import pagina_sin_tiktok
 from odoo.addons.website_dcasa.tests import test_analitica_navegador as navegador
 from odoo.addons.website_dcasa.tests.ajustes_navegador import GuardarAjustesComoElNavegador
 from odoo.exceptions import ValidationError
@@ -61,6 +65,9 @@ class TestTiktokPaginas(_Produccion, HttpCase):
         self.assertIn(f'data-tiktok-pixel="{ID}"', self.url_open('/').text)
         self.assertIn('las de TikTok', self.url_open('/').text)
         self.assertIn('id="privacidad-tiktok"', self.url_open('/privacidad').text)
+        for ruta in ('/shop/checkout', '/shop/payment', '/es_PA/shop/confirmation', '/shop/extra_info'):
+            self.assertTrue(pagina_sin_tiktok(SimpleNamespace(path=ruta, args=MultiDict())), ruta)
+        self.assertFalse(pagina_sin_tiktok(SimpleNamespace(path='/shop/cart', args=MultiDict())))
         for ruta in ('/shop?search=6000-1234', '/mi-cuenta'):
             html = self.url_open(ruta).text
             self.assertNotIn('data-tiktok-pixel', html, ruta)
@@ -144,6 +151,20 @@ class TestTiktokNavegador(_Produccion, HttpCase):
                 self.assertEqual(datos['contents'][0]['content_id'], str(self.producto.product_variant_id.id))
                 self.assertEqual(set(datos['contents'][0]),
                                  {'content_id', 'content_type', 'content_name', 'quantity', 'price'})
+
+    def test_el_inicio_del_pago_se_cuenta_en_el_boton(self):
+        aceptadas = json.dumps({'required': True, 'optional': True}, separators=(',', ':'))
+        with self._chrome(cookie=aceptadas) as browser:
+            self._abrir(browser, '/')
+            r = self._evaluar(browser, '(async () => {' + ESPERAR + """
+                const enlace = document.createElement('a');
+                enlace.href = '/shop/checkout?try_skip_step=true';
+                enlace.addEventListener('click', (ev) => ev.preventDefault());
+                document.body.append(enlace);
+                enlace.click();
+                return llamadas().at(-1).slice(0, 2);
+            })()""")
+        self.assertEqual(r, ['track', 'InitiateCheckout'])
 
     def test_arrepentirse_borra_las_cookies(self):
         aceptadas = json.dumps({'required': True, 'optional': True}, separators=(',', ':'))

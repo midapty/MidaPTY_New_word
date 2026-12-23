@@ -216,6 +216,10 @@ class SaleOrder(models.Model):
             resultado.append({'promo': promo, 'bases': bases, 'unidades': len(unidades), **rebaja})
         return resultado
 
+    def _get_copiable_order_lines(self):
+        # Copiada perdería su marca y quedaría como un descuento a mano: en la copia la vuelve a poner el servidor.
+        return super()._get_copiable_order_lines().filtered(lambda linea: not linea.dcasa_promo_id)
+
     def _get_update_prices_lines(self):
         # «Actualizar precios» no toca la línea de la promo: no tiene precio de lista, la calcula el servidor.
         return super()._get_update_prices_lines().filtered(lambda linea: not linea.dcasa_promo_id)
@@ -223,14 +227,15 @@ class SaleOrder(models.Model):
     def _impulso_promos_al_dia(self):
         """Deja las líneas de promo del carrito iguales a lo que toca ahora (crea, ajusta o quita)."""
         for orden in self.exists():
-            if orden.state not in ('draft', 'sent') or orden.locked or not orden.website_id or aplicando(orden.env):
+            if orden.state not in ('draft', 'sent') or orden.locked or aplicando(orden.env):
                 continue
             existentes = orden.order_line.filtered('dcasa_promo_id')
-            if not existentes and not self.env['dcasa.impulso.promo'].sudo().search_count(
-                    [('activo', '=', True)], limit=1):
+            # Un pedido que dejó de ser de la tienda no conserva el descuento de la tienda.
+            if not existentes and (not orden.website_id or not self.env['dcasa.impulso.promo'].sudo().search_count(
+                    [('activo', '=', True)], limit=1)):
                 continue
             deseadas = {}
-            for dato in orden._impulso_promos_calcular():
+            for dato in orden._impulso_promos_calcular() if orden.website_id else ():
                 for impuestos, base in dato['bases'].items():
                     deseadas[(dato['promo'].id, impuestos)] = (dato, base)
             Linea = con_permiso(self.env['sale.order.line'].sudo()).with_context(**{CLAVE_PRECIO: PRECIO_DEL_SISTEMA})
@@ -295,11 +300,24 @@ class SaleOrder(models.Model):
         if reglas:
             self._dcasa_campana_al_dia(set(reglas.product_tmpl_id.ids))
 
+    def write(self, vals):
+        resultado = super().write(vals)
+        # Al volver a borrador también: cancelado no se recalcula, y pudo cambiar mientras tanto.
+        if 'website_id' in vals or vals.get('state') in ('draft', 'sent'):
+            self._impulso_promos_al_dia()
+        return resultado
+
+    def _impulso_con_pago(self):
+        self.ensure_one()
+        return bool(self.sudo().transaction_ids.filtered(lambda tx: tx.state in ('pending', 'authorized', 'done')))
+
     def action_confirm(self):
-        web = self.filtered(lambda o: o.website_id and o.state in ('draft', 'sent'))
+        # Con un pago ya hecho se respeta lo que el cliente vio al pagar, aunque la promo haya terminado en ese rato.
+        web = self.filtered(lambda o: o.website_id and o.state in ('draft', 'sent') and not o._impulso_con_pago())
         if web:
             web._impulso_diaria_al_dia()
             web._impulso_promos_al_dia()
+        self.filtered(lambda o: not o.website_id)._impulso_promos_al_dia()
         return super().action_confirm()
 
 
@@ -336,6 +354,12 @@ class SaleOrderLine(models.Model):
         if ordenes:
             ordenes._impulso_promos_al_dia()
 
+    def _impulso_corrige_gerencia(self):
+        """Con el pedido ya confirmado el sistema no recalcula: Gerencia puede corregir la línea a mano."""
+        usuario = self.env.user
+        return (not self.order_id.filtered(lambda o: o.state in ('draft', 'sent'))
+                and (usuario.has_group('dcasa_base.group_gerencia') or usuario.has_group('base.group_system')))
+
     # La marca y las cifras de la línea de promoción son solo del servidor.
     def _impulso_solo_el_servidor(self, afecta):
         if afecta and not self.env.su and not aplicando(self.env):
@@ -350,8 +374,20 @@ class SaleOrderLine(models.Model):
 
     def write(self, vals):
         if FIJOS_DE_LA_PROMO & vals.keys():
-            self._impulso_solo_el_servidor(vals.get('dcasa_promo_id') or self.sudo().dcasa_promo_id)
+            de_promo = self.sudo().filtered('dcasa_promo_id').with_env(self.env)
+            self._impulso_solo_el_servidor(vals.get('dcasa_promo_id') or (de_promo and (
+                vals.keys() & {'dcasa_promo_id', 'order_id'} or not de_promo._impulso_corrige_gerencia())))
+        if 'product_uom_qty' in vals and not self.env.su and not aplicando(self.env):
+            nueva = vals['product_uom_qty']
+            menos = self.filtered(lambda linea: linea.state == 'sale' and nueva < linea.product_uom_qty
+                                  and linea.sudo().order_id.order_line.dcasa_promo_id)
+            if menos and not menos._impulso_corrige_gerencia():
+                raise AccessError(self.env._(
+                    'Este pedido confirmado lleva un descuento por cantidad: solo Gerencia puede bajar la cantidad.'))
+        antes = self.order_id if 'order_id' in vals else self.env['sale.order']
         resultado = super().write(vals)
+        if antes and not aplicando(self.env):
+            antes._impulso_promos_al_dia()
         if {'product_id', 'product_uom_qty', 'price_unit', 'discount', 'tax_ids', 'order_id'} & set(vals):
             self._impulso_al_dia()
         return resultado

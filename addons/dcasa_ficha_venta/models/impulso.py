@@ -42,7 +42,8 @@ class DcasaImpulso(models.Model):
         '«Quedan 3» de la talla elegida', tracking=True,
         help='El número real de unidades libres. Solo sale con «Mi inventario está al día» marcado.')
     quedan_hasta = fields.Integer('Mostrar el número desde que queden', default=5, tracking=True,
-                                  help='Con más unidades que esta cantidad no se dice nada.')
+                                  help='Solo cambia el texto de los productos que ya dicen «Quedan pocas»: el '
+                                       'límite de eso se escribe en cada producto (5 de fábrica).')
     usar_resena_foto = fields.Boolean(
         'Opiniones con foto', tracking=True,
         help='El cliente que compró puede subir una foto con su opinión. Nada se publica sin que Gerencia lo apruebe.')

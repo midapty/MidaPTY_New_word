@@ -11,6 +11,8 @@ Sale de comparar la tienda con la auditoría de la competencia que trajo el due�
   talla y opiniones con foto (docs/FICHA_QUE_VENDE.md). El contador falso de «pedido reservado» no se hizo a propósito.
 - Píxel de TikTok (docs/TIKTOK.md). El de Meta ya estaba: a los dos les falta el ID del dueño y el visto bueno del abogado.
 - Va encima de «Cierre de venta». El motor de promos de `dcasa_impulso` ganó dos ganchos (`_del_carrito`, `_rebajar`).
+- Una revisión independiente, con segunda lectura, encontró fallas en paquetes, pedidos cancelados o copiados, fotos y
+  medición; corregidas y con prueba en la misma rama.
 - Falta: los montos y los días (los escribe el dueño); el envío y los textos de los productos van en otros hilos.
 
 ## Cierre de venta (2026-12-23, rama `claude/project-thread-iz295l`, módulo nuevo `dcasa_cierre_venta`; NO desplegado)

@@ -418,6 +418,9 @@ LISTA_BLANCA = {
         'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
         'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_impulso', 'sale.order', 'write'):
+        OVERRIDE + ' Después de super().write (permiso ya revisado), si cambió la tienda o volvió a borrador, '
+        'recalcula la línea del descuento de ESE pedido con cifras del sistema.',
     ('dcasa_abono_precio', 'sale.order', 'write'):
         'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
         'administradores '

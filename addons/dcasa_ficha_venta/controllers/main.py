@@ -18,18 +18,20 @@ class OpinionConFoto(MiCuenta):
                 or not request.website._impulso_on('resena_foto')):
             return super().opiniones(**kwargs)
         ficha = self._mc_con_sesion()[0]
-        if not ficha:
+        Resena = request.env['dcasa.resena']
+        por_opinar = {str(plantilla.id) for plantilla in Resena._dcasa_por_resenar(ficha, request.website)}
+        if str(kwargs.get('producto_id')) not in por_opinar:
+            # No le toca opinar de eso (la tienda le dice por qué): su foto ni se abre.
             return super().opiniones(**kwargs)
         contenido = archivo.read(PESO_MAXIMO + 1)
         try:
-            limpiar_foto(contenido)
+            contenido = limpiar_foto(contenido)
         except ValueError:
             # Antes de guardar nada: la opinión se escribe una sola vez y no se podría completar después.
             request.session[SESSION_AVISO] = {
                 'texto': 'No pudimos usar esa foto y tu opinión no se envió. Prueba con una foto en JPG o PNG de menos '
                          'de 12 MB, o envíala sin foto.', 'tipo': 'warning'}
             return request.redirect(OPINIONES)
-        Resena = request.env['dcasa.resena']
         antes = Resena._dcasa_del_cliente(ficha)
         respuesta = super().opiniones(**kwargs)
         nueva = Resena._dcasa_del_cliente(ficha) - antes

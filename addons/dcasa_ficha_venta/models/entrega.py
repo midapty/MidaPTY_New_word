@@ -88,22 +88,23 @@ class Website(models.Model):
 class ProductTemplate(models.Model):
     _inherit = 'product.template'
 
-    def _entrega_estimada(self, website):
-        """La fecha de este producto: solo si se entrega (no un servicio) y no está agotado."""
+    def _entrega_estimada(self, website, variante=None):
+        """La fecha de este producto (o de una de sus tallas): solo si se entrega y no está agotado."""
         self.ensure_one()
-        if self.type == 'service' or self._dcasa_disponibilidad() == 'agotado':
+        if self.type == 'service' or self._dcasa_disponibilidad(variante) == 'agotado':
             return ''
         return website._entrega_estimada()
 
-    def _paga_al_recibir(self, website, precio):
+    def _paga_al_recibir(self, website, precio, total=None):
         """¿Este producto, comprado solo, se puede pagar completo al recibirlo? Mira lo mismo que la pantalla de pago:
-        que ese pago esté encendido, el monto máximo y la tabla del abono por precio."""
+        que ese pago esté encendido, el monto máximo (contra ``total``, con impuesto) y la tabla del abono por precio
+        (contra ``precio``, sin impuesto)."""
         self.ensure_one()
         if (not website._impulso_on('paga_al_recibir') or self.type == 'service' or not precio
                 or not website._contra_entrega_encendido()):
             return False
         tope = tope_de_contra_entrega(self.env)
-        if tope and precio > tope:
+        if tope and (total or precio) > tope:
             return False
         abono = self.env['dcasa.abono.reglas'].sudo()._vigentes()
         return not (abono['activo'] and calculo.abono_del_precio(
@@ -115,5 +116,8 @@ class ProductTemplate(models.Model):
         if website and self.env.context.get('website_sale_stock_get_quantity'):
             plantilla = (product_or_template.product_tmpl_id if product_or_template.is_product_variant
                          else product_or_template)
-            info['entrega_estimada'] = plantilla._entrega_estimada(website)
+            variante = product_or_template if product_or_template.is_product_variant else None
+            info['entrega_estimada'] = plantilla._entrega_estimada(website, variante)
+            info['paga_al_recibir'] = website._impulso_on('paga_al_recibir') and plantilla._paga_al_recibir(
+                website, *plantilla._ficha_importes(product_or_template))
         return info

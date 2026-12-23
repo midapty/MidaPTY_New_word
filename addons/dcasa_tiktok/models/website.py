@@ -10,7 +10,14 @@ from odoo.exceptions import ValidationError
 from odoo.http import request
 from odoo.tools.json import scriptsafe as json_scriptsafe
 
+# La dirección de entrega está a la vista en estas páginas.
+RUTAS_DE_PAGO = re.compile(
+    r'^(?:/[a-z]{2}(?:_[a-z]{2})?)?/shop/(?:checkout|extra_info|payment|confirmation)(?:/|$)', re.IGNORECASE)
 RE_PIXEL = re.compile(r'^[A-Z0-9]{15,25}$')
+
+
+def pagina_sin_tiktok(httprequest):
+    return bool(RUTAS_DE_PAGO.match(httprequest.path or '')) or pagina_sin_analitica(httprequest)
 
 
 class Website(models.Model):
@@ -50,11 +57,11 @@ class Website(models.Model):
 
     def _tiktok_html(self):
         pixel = self._tiktok_del_sitio()
-        return None if pixel and request and pagina_sin_analitica(request.httprequest) else pixel
+        return None if pixel and request and pagina_sin_tiktok(request.httprequest) else pixel
 
     def _tiktok_referer_corto(self):
         """En una página con datos de la persona, que la siguiente no reciba su dirección como «de dónde vino»."""
-        return bool(request and pagina_sin_analitica(request.httprequest) and self._tiktok_del_sitio())
+        return bool(request and pagina_sin_tiktok(request.httprequest) and self._tiktok_del_sitio())
 
 
 class ProductTemplate(models.Model):

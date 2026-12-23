@@ -5,13 +5,21 @@ mismo motor del carrito, así la ficha y el cobro dicen lo mismo. El monto es el
 """
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.http import request
 
 
-def mejor_reparto(cuantas, ahorro_2, ahorro_3):
-    """``(ahorro, paquetes de 3, paquetes de 2)`` más conveniente para el cliente con ``cuantas`` unidades."""
-    opciones = [(0.0, 0, 0)]
-    for tres in range(cuantas // 3 + 1 if ahorro_3 > 0 else 1):
-        dos = (cuantas - 3 * tres) // 2 if ahorro_2 > 0 else 0
+def mejor_reparto(valores, ahorro_2, ahorro_3):
+    """``(ahorro, paquetes de 3, paquetes de 2)`` más conveniente para el cliente. ``valores``: lo que vale cada unidad,
+    de mayor a menor.
+
+    Una unidad entra a un paquete solo si vale al menos lo que ese paquete rebaja de más por llevarla. Así, llevar más
+    nunca cuesta menos que llevar menos, por barato que sea el producto."""
+    para_2 = sum(1 for valor in valores if valor >= ahorro_2) if ahorro_2 > 0 else 0
+    minimo_3 = max(ahorro_2, ahorro_3 - ahorro_2) if ahorro_2 > 0 else ahorro_3
+    para_3 = sum(1 for valor in valores if valor >= minimo_3) if ahorro_3 > 0 else 0
+    opciones = []
+    for tres in range(para_3 // 3 + 1):
+        dos = max(para_2 - 3 * tres, 0) // 2
         opciones.append((tres * ahorro_3 + dos * ahorro_2, tres, dos))
     return max(opciones, key=lambda opcion: opcion[0])
 
@@ -45,9 +53,9 @@ class DcasaImpulsoPromo(models.Model):
                 raise ValidationError(self.env._('Llevar 3 no puede descontar menos que llevar 2.'))
             if promo.alcance == 'productos':
                 for producto in promo.producto_ids:
-                    if promo.ahorro_2 >= producto.list_price * 2 or promo.ahorro_3 >= producto.list_price * 3:
+                    if max(promo.ahorro_2, promo.ahorro_3 - promo.ahorro_2) > producto.list_price:
                         raise ValidationError(self.env._(
-                            'El descuento del paquete es mayor que lo que cuesta «%s».', producto.name))
+                            'Ese descuento es muy alto para «%s»: llevar uno más costaría menos.', producto.name))
 
     @api.model
     def _paquetes_vigentes(self, website):
@@ -64,18 +72,25 @@ class DcasaImpulsoPromo(models.Model):
         # Los paquetes primero: una unidad que ya entró a uno no vuelve a descontar en otra promo.
         return self._paquetes_vigentes(website) + super()._del_carrito(website)
 
-    def _paquete_ahorro(self, cuantas, valor):
-        """Lo que se rebaja al llevar ``cuantas`` unidades que juntas valen ``valor``; nunca todo lo que valen."""
-        self.ensure_one()
-        ahorro, tres, dos = mejor_reparto(cuantas, self.ahorro_2, self.ahorro_3)
-        return (ahorro, 3 * tres + 2 * dos) if 0 < ahorro < valor else (0.0, 0)
+    def _plantillas_que_alcanza(self, plantillas):
+        """Un producto con paquete no entra en «Lleva N, paga M»: la ficha y el carrito muestran un solo descuento."""
+        alcanzadas = super()._plantillas_que_alcanza(plantillas)
+        if self.tipo == 'lleva':
+            for paquete in self._paquetes_vigentes(self.impulso_id.website_id) if alcanzadas else ():
+                alcanzadas -= paquete._plantillas_que_alcanza(alcanzadas)
+        return alcanzadas
 
-    def _paquete_falta(self, cuantas):
-        """Cuántas unidades más mejoran el descuento (1 o 2), o 0. Solo hasta el primer paquete de 3."""
+    def _paquete_reparto(self, valores):
         self.ensure_one()
-        ahora = mejor_reparto(cuantas, self.ahorro_2, self.ahorro_3)[0]
-        for mas in range(1, 3 - cuantas + 1):
-            if mejor_reparto(cuantas + mas, self.ahorro_2, self.ahorro_3)[0] > ahora:
+        return mejor_reparto(valores, self.ahorro_2, self.ahorro_3)
+
+    def _paquete_falta(self, valores):
+        """Cuántas unidades más, iguales a la más barata que lleva, mejoran el descuento (1 o 2), o 0. Solo hasta el
+        primer paquete de 3."""
+        self.ensure_one()
+        ahora = self._paquete_reparto(valores)[0]
+        for mas in range(1, 3 - len(valores) + 1):
+            if self._paquete_reparto(valores + valores[-1:] * mas)[0] > ahora:
                 return mas
         return 0
 
@@ -88,11 +103,15 @@ class DcasaImpulsoPromo(models.Model):
             por_producto.setdefault(producto_de[linea_id], []).append((valor, linea_id))
         partes, usadas, falta = [], [], {}
         for producto, suyas in por_producto.items():
-            total = sum(valor for valor, _linea in suyas)
-            ahorro, dentro = self._paquete_ahorro(len(suyas), total)
-            partes += [(linea_id, ahorro * valor / total) for valor, linea_id in suyas if ahorro]
-            usadas += [linea_id for _valor, linea_id in suyas[:dentro]]
-            if mas := self._paquete_falta(len(suyas)):
+            if producto._paquete(orden.website_id) != self:
+                continue   # otro paquete va primero: el mismo que promete la ficha
+            valores = [valor for valor, _linea in suyas]
+            ahorro, tres, dos = self._paquete_reparto(valores)
+            dentro = suyas[:3 * tres + 2 * dos]
+            total = sum(valor for valor, _linea in dentro)
+            partes += [(linea_id, ahorro * valor / total) for valor, linea_id in dentro]
+            usadas += [linea_id for _valor, linea_id in dentro]
+            if mas := self._paquete_falta(valores):
                 falta.setdefault(mas, producto)
         mas = min(falta, default=0)
         return {'gratis': 0, 'falta': mas, 'falta_producto': falta.get(mas), 'partes': partes, 'usadas': usadas}
@@ -115,15 +134,30 @@ class ProductTemplate(models.Model):
             return escalones
         suelto = self._impulso_precio_cantidad(variante, 1)
         por_cantidad = {escalon['cantidad']: escalon for escalon in escalones}
-        for cantidad, ahorro in ((2, paquete.ahorro_2), (3, paquete.ahorro_3)):
-            if ahorro <= 0 or not self._paquete_alcanza_el_inventario(variante, cantidad):
+        nuevas = {cantidad for cantidad, escrito in ((2, paquete.ahorro_2), (3, paquete.ahorro_3))
+                  if escrito > 0 and self._paquete_alcanza_el_inventario(variante, cantidad)} - set(por_cantidad)
+        for cantidad in {*por_cantidad, *nuevas}:
+            ahorro, *paquetes = paquete._paquete_reparto([self._ficha_importes(variante, cantidad)[0]] * cantidad)
+            if not ahorro or (cantidad in nuevas and not paquetes[3 - cantidad]):
                 continue
             total = self._impulso_precio_cantidad(variante, cantidad) * cantidad
             rebaja = self._impulso_precio_par(variante, ahorro)
-            if rebaja < total:
-                por_cantidad[cantidad] = {'cantidad': cantidad, 'total': total - rebaja,
-                                          'ahorro': suelto * cantidad - total + rebaja}
+            por_cantidad[cantidad] = {'cantidad': cantidad, 'total': total - rebaja,
+                                      'ahorro': suelto * cantidad - total + rebaja}
         return [por_cantidad[cantidad] for cantidad in sorted(por_cantidad)][:3]
+
+    def _ficha_importes(self, producto, cantidad=1):
+        """``(sin impuesto, con impuesto)`` de una unidad de ``producto`` (variante o plantilla) al llevar ``cantidad``:
+        lo que tendrá la línea del carrito, diga lo que diga la tienda sobre mostrar o no el impuesto."""
+        moneda, producto = request.website.currency_id, producto.sudo()
+        precio, _regla = request.pricelist._get_product_price_rule(
+            product=producto, quantity=cantidad, uom=producto.uom_id, currency=moneda)
+        propios = producto.taxes_id._filter_taxes_by_company(self.env.company)
+        impuestos = request.fiscal_position.map_tax(propios)
+        precio = self.env['product.product']._get_tax_included_unit_price_from_price(
+            precio, propios, product_taxes_after_fp=impuestos)
+        importes = impuestos.compute_all(precio, moneda, 1, producto, self.env.user.partner_id)
+        return importes['total_excluded'], importes['total_included']
 
     def _paquete_alcanza_el_inventario(self, variante, cantidad):
         variante = variante.sudo()

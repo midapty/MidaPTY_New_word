@@ -477,5 +477,5 @@ body.modal-open .o_impulso_anuncios, html:has(.offcanvas.show) .o_impulso_anunci
 // las tarjetas (el blanco translúcido es para la barra, el banner y la franja, que son oscuros).
 .o_impulso_seccion_extra .o_impulso_digito { background: $im-navy; border-color: $im-navy; }
 
-// Con rebaja, Odoo empuja el precio de la ficha a la derecha; aquí va a la izquierda, igual que sin rebaja.
-#product_details .product_price .justify-content-end { justify-content: flex-start !important; }
+// Con «Te ahorras» encendido, Odoo empuja el precio rebajado a la derecha; aquí va a la izquierda, junto al ahorro.
+#product_details:has(.o_impulso_ahorro_ficha) .product_price .justify-content-end { justify-content: flex-start !important; }

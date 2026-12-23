@@ -208,6 +208,92 @@ class TestPromosNxM(_Base, TransactionCase):
         normal.with_user(vendedora).product_uom_qty = 1
         self.assertFalse(orden.order_line.filtered('dcasa_promo_id'))
 
+    def test_confirmado_solo_gerencia_corrige_la_linea(self):
+        self._promo(3, 2)
+        orden = self._carrito((self.p10, 3))
+        linea = orden.order_line.filtered('dcasa_promo_id')
+        gerente = new_test_user(self.env, login='promo_ger',
+                                groups='base.group_user,sales_team.group_sale_manager,dcasa_base.group_gerencia')
+        with self.assertRaises(AccessError):
+            linea.with_user(gerente).price_unit = -1
+        orden.action_confirm()
+        vendedora = new_test_user(
+            self.env, login='promo_vend2', groups='base.group_user,sales_team.group_sale_salesman')
+        orden.user_id = vendedora
+        with self.assertRaises(AccessError):
+            linea.with_user(vendedora).price_unit = -1
+        linea.with_user(gerente).price_unit = -1
+        self.assertEqual(linea.price_unit, -1)
+        with self.assertRaises(AccessError):
+            linea.with_user(gerente).dcasa_promo_id = False
+
+    def test_cancelar_y_volver_a_borrador_no_deja_el_descuento(self):
+        self._promo(3, 2)
+        for con_tienda in (True, False):
+            orden = self._carrito((self.p10, 3))
+            normal = orden.order_line.filtered(lambda ln: not ln.dcasa_promo_id)
+            self.env['payment.transaction'].create({
+                'provider_id': self.env['payment.provider'].search([('code', '!=', 'custom')], limit=1).id,
+                'reference': f'promo-{con_tienda}', 'amount': orden.amount_total,
+                'payment_method_id': self.env['payment.method'].search([], limit=1).id,
+                'currency_id': orden.currency_id.id, 'partner_id': orden.partner_id.id, 'state': 'done',
+                'sale_order_ids': [Command.set(orden.ids)]})
+            orden.action_confirm()
+            orden._action_cancel()
+            if not con_tienda:
+                orden.website_id = False
+            normal.product_uom_qty = 1
+            orden.action_draft()
+            self.assertFalse(orden.order_line.filtered('dcasa_promo_id'))
+            orden.action_confirm()
+            self.assertAlmostEqual(orden.amount_untaxed, 10)
+
+    def test_confirmado_la_vendedora_no_baja_la_cantidad(self):
+        self._promo(3, 2)
+        orden = self._carrito((self.p10, 3))
+        orden.action_confirm()
+        vendedora = new_test_user(
+            self.env, login='promo_vend3', groups='base.group_user,sales_team.group_sale_salesman')
+        orden.user_id = vendedora
+        normal = orden.order_line.filtered(lambda ln: not ln.dcasa_promo_id).with_user(vendedora)
+        with self.assertRaises(AccessError):
+            normal.product_uom_qty = 1
+        normal.product_uom_qty = 4
+
+    def test_la_copia_calcula_su_propia_promo(self):
+        self._promo(3, 2)
+        orden = self._carrito((self.p10, 3))
+        copia = orden.copy()
+        copia.website_id = orden.website_id
+        [promo] = copia.order_line.filtered(lambda ln: ln.price_unit < 0)
+        self.assertTrue(promo.dcasa_promo_id)
+        copia.order_line.filtered(lambda ln: ln.price_unit > 0).product_uom_qty = 1
+        self.assertFalse(copia.order_line.filtered(lambda ln: ln.price_unit < 0))
+
+    def test_sin_tienda_o_sin_sus_productos_no_queda_descuento(self):
+        self._promo(3, 2)
+        orden, otra = self._carrito((self.p10, 3)), self._carrito((self.p6, 1))
+        orden.order_line.filtered(lambda ln: not ln.dcasa_promo_id).order_id = otra
+        self.assertFalse(orden.order_line.filtered('dcasa_promo_id'))
+        self.assertTrue(otra.order_line.filtered('dcasa_promo_id'))
+        otra.website_id = False
+        self.assertFalse(otra.order_line.filtered('dcasa_promo_id'))
+
+    def test_lo_que_ya_pago_no_cambia_si_la_promo_termina(self):
+        promo = self._promo(3, 2)
+        orden, sin_pago = self._carrito((self.p10, 3)), self._carrito((self.p10, 3))
+        total = orden.amount_total
+        self.env['payment.transaction'].create({
+            'provider_id': self.env['payment.provider'].search([('code', '!=', 'custom')], limit=1).id,
+            'reference': 'promo-pagada',
+            'payment_method_id': self.env['payment.method'].search([], limit=1).id, 'amount': total,
+            'currency_id': orden.currency_id.id, 'partner_id': orden.partner_id.id, 'state': 'done',
+            'sale_order_ids': [Command.set(orden.ids)]})
+        promo.activo = False
+        (orden | sin_pago).action_confirm()
+        self.assertEqual(orden.amount_total, total)
+        self.assertGreater(sin_pago.amount_total, total)
+
     def test_una_promo_incoherente_no_se_guarda(self):
         with self.assertRaises(ValidationError):
             self._promo(2, 2)

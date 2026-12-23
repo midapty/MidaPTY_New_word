@@ -1,16 +1,22 @@
 """La ficha que vende: todo apagado de fábrica, y cada dato sale de un ajuste o de una cifra real."""
 import base64
 import io
+import random
+import re
 from datetime import date, datetime
+from unittest.mock import patch
 
-from PIL import Image
+from PIL import Image, MpoImagePlugin  # noqa: F401  # registra cómo se guarda la foto doble de algunos celulares
 
 from odoo import Command, http
+from odoo.addons.dcasa_ficha_venta.controllers import main as controlador
+from odoo.addons.dcasa_ficha_venta.models import resena
 from odoo.addons.dcasa_ficha_venta.models.entrega import rango_de_entrega, texto_del_rango
 from odoo.addons.dcasa_ficha_venta.models.paquete import mejor_reparto
 from odoo.addons.dcasa_ficha_venta.models.resena import limpiar_foto
 from odoo.addons.dcasa_impulso.tests.test_impulso import _Base
 from odoo.addons.dcasa_mi_cuenta.controllers.main import OPINIONES
+from odoo.addons.website_dcasa.tests import test_analitica_navegador as navegador
 from odoo.addons.website_dcasa.tests.test_contra_entrega import ContraEntregaComun
 from odoo.addons.website_dcasa.tests.test_resenas import ResenasComun
 from odoo.exceptions import AccessError, ValidationError
@@ -50,13 +56,24 @@ class _Tallas(_Base):
 class TestCuentas(TransactionCase):
 
     def test_el_reparto_es_el_que_mas_le_conviene_al_cliente(self):
-        self.assertEqual(mejor_reparto(1, 6, 10), (0, 0, 0))
-        self.assertEqual(mejor_reparto(2, 6, 10), (6, 0, 1))
-        self.assertEqual(mejor_reparto(3, 6, 10), (10, 1, 0))
-        self.assertEqual(mejor_reparto(4, 6, 10), (12, 0, 2))
-        self.assertEqual(mejor_reparto(5, 6, 10), (16, 1, 1))
-        self.assertEqual(mejor_reparto(3, 0, 10), (10, 1, 0))
-        self.assertEqual(mejor_reparto(2, 0, 10)[0], 0)
+        self.assertEqual(mejor_reparto([25] * 1, 6, 10), (0, 0, 0))
+        self.assertEqual(mejor_reparto([25] * 2, 6, 10), (6, 0, 1))
+        self.assertEqual(mejor_reparto([25] * 3, 6, 10), (10, 1, 0))
+        self.assertEqual(mejor_reparto([25] * 4, 6, 10), (12, 0, 2))
+        self.assertEqual(mejor_reparto([25] * 5, 6, 10), (16, 1, 1))
+        self.assertEqual(mejor_reparto([25] * 3, 0, 10), (10, 1, 0))
+        self.assertEqual(mejor_reparto([25] * 2, 0, 10)[0], 0)
+
+    def test_llevar_mas_nunca_cuesta_menos(self):
+        azar = random.Random(7)
+        for _vez in range(3000):
+            dos, tres = azar.choice((0, azar.randint(1, 30))), azar.choice((0, azar.randint(1, 60)))
+            valores = [azar.randint(1, 40) for _unidad in range(azar.randint(0, 8))]
+
+            def costo(unidades, dos=dos, tres=tres):
+                return sum(unidades) - mejor_reparto(sorted(unidades, reverse=True), dos, tres)[0]
+            nueva = azar.randint(1, 40)
+            self.assertGreaterEqual(costo([*valores, nueva]), costo(valores), (dos, tres, valores, nueva))
 
     def test_la_fecha_cuenta_dias_habiles(self):
         martes = datetime(2026, 12, 22, 10)
@@ -87,6 +104,16 @@ class TestCuentas(TransactionCase):
         for mala in (b'', b'<svg onload="x"/>', foto('GIF'), foto()[:500]):
             with self.assertRaises(ValueError):
                 limpiar_foto(mala)
+        with patch.object(resena, 'PIXELES_MAXIMOS_SIN_REDUCIR', 1000):
+            limpiar_foto(foto('MPO', save_all=True, append_images=[Image.new('RGB', (100, 100))]))
+            with self.assertRaises(ValueError):
+                limpiar_foto(foto(progressive=True))
+        for formato in ('PNG', 'WEBP'):
+            with self.subTest(formato):
+                with Image.open(io.BytesIO(limpiar_foto(foto(formato)))) as resultado:
+                    self.assertEqual(resultado.size, (1280, 640))
+                with patch.object(resena, 'PIXELES_MAXIMOS_SIN_REDUCIR', 1000), self.assertRaises(ValueError):
+                    limpiar_foto(foto(formato))
 
 
 @tagged('post_install', '-at_install')
@@ -192,6 +219,38 @@ class TestPaqueteEnElCarrito(_Tallas, TransactionCase):
         self._sumar(self._producto(precio=2).product_variant_ids[0], 2)
         self.assertEqual(self.orden.amount_untaxed, 4)
 
+    def test_en_un_producto_barato_3_no_cuestan_menos_que_1(self):
+        self._paquete(6, 14)
+        linea = self._sumar(self._producto(precio=5).product_variant_ids[0], 1)
+        self.assertEqual(self.orden._impulso_promos_resumen(), [], 'No anuncia un descuento que no va a entrar')
+        for cantidad in (2, 3, 4, 6):
+            linea.product_uom_qty = cantidad
+            self.assertEqual(self.orden.amount_untaxed, 5 * cantidad)
+        # Con $6 sí entra el paquete de 2 y no el de 3, que rebajaría $8 más.
+        linea.price_unit = 6
+        self.assertEqual(self.orden.amount_untaxed, 6 * 6 - 6 * 3)
+
+    def test_dos_paquetes_para_lo_mismo_vale_el_primero(self):
+        self._paquete(0, 10)
+        self._paquete(6)
+        linea = self._sumar(self.producto.product_variant_ids[0], 2)
+        self.assertEqual(self.orden.amount_untaxed, 50)
+        linea.product_uom_qty = 3
+        self.assertEqual(self.orden.amount_untaxed, 65)
+
+    def test_con_paquete_no_se_promete_lleva_n_paga_m(self):
+        paquete = self._paquete(6, 10, alcance='productos', producto_ids=[Command.set(self.producto.ids)])
+        self._ajuste(usar_promos=True)
+        promo = self.env['dcasa.impulso.promo'].create({
+            'impulso_id': paquete.impulso_id.id, 'lleva': 3, 'paga': 2, 'alcance': 'todo'})
+        otro = self._producto()
+        self.assertFalse(self.producto._impulso_promo(self._sitio()))
+        self.assertEqual(otro._impulso_promo(self._sitio()), promo)
+        self._sumar(self.producto.product_variant_ids[0], 4)
+        self.assertEqual(self.orden.amount_untaxed, 100 - 12)
+        self._sumar(otro.product_variant_ids[0], 3)
+        self.assertEqual(self.orden.amount_untaxed, 100 - 12 + 50)
+
     def test_una_unidad_no_entra_a_dos_descuentos(self):
         paquete = self._paquete(6)
         self._ajuste(usar_promos=True)
@@ -246,6 +305,7 @@ class TestPagaAlRecibir(ContraEntregaComun, _Tallas, TransactionCase):
         self.env['ir.config_parameter'].set_param('website_dcasa.contra_entrega_tope', '80')
         self.assertFalse(plantilla._paga_al_recibir(sitio, 100))
         self.assertTrue(plantilla._paga_al_recibir(sitio, 80))
+        self.assertFalse(plantilla._paga_al_recibir(sitio, 80, 85.6), 'El máximo se compara con el impuesto puesto')
         self.env['dcasa.abono.reglas']._guardar_desde_pantalla(True, [(50, 200, 20)], 'prueba')
         self.assertFalse(plantilla._paga_al_recibir(sitio, 80))
         self.assertTrue(plantilla._paga_al_recibir(sitio, 40))
@@ -255,6 +315,10 @@ class TestPagaAlRecibir(ContraEntregaComun, _Tallas, TransactionCase):
 
 @tagged('post_install', '-at_install')
 class TestFichaEnLaTienda(_Tallas, HttpCase):
+
+    _chrome = navegador.TestAnaliticaNavegador._chrome
+    _abrir = navegador.TestAnaliticaNavegador._abrir
+    _evaluar = navegador.TestAnaliticaNavegador._evaluar
 
     def setUp(self):
         super().setUp()
@@ -280,6 +344,61 @@ class TestFichaEnLaTienda(_Tallas, HttpCase):
             self.assertIn(texto, html)
         self.assertNotIn('Costo y fecha por WhatsApp', html)
         self.assertEqual(self._info(self.ele)['entrega_estimada'], self._sitio()._entrega_estimada())
+
+    def test_los_botones_de_un_producto_barato(self):
+        self._paquete(6, 14)
+        self.producto.list_price = 5
+        self.assertNotIn('data-cantidad="', self._ficha())
+        self.producto.list_price = 7
+        html = self._ficha()
+        self.assertIn('data-cantidad="2"', html)
+        self.assertNotIn('data-cantidad="3"', html)
+
+    def test_el_boton_suma_el_paquete_a_la_tarifa_por_cantidad(self):
+        self._paquete(6)
+        self._ajuste(usar_volumen=True)
+        tarifa = self.env['product.pricelist'].create({
+            'name': 'Por cantidad', 'selectable': True, 'website_id': self._sitio().id, 'sequence': -1,
+            'item_ids': [Command.create({'min_quantity': 3, 'compute_price': 'fixed', 'fixed_price': 20,
+                                         'product_tmpl_id': self.producto.id, 'applied_on': '1_product'})]})
+        self.url_open(f'/shop/change_pricelist/{tarifa.id}')
+        html = self._ficha()
+        [boton] = re.findall(r'data-cantidad="3">.*?</button>', html, re.DOTALL)[:1]
+        self.assertIn('54.00', boton)
+
+    def test_cada_talla_dice_lo_suyo(self):
+        self._ajuste(activo=True, usar_fecha_entrega=True, entrega_dias_min=1, entrega_dias_max=3,
+                     usar_paga_al_recibir=True)
+        impuesto = self.env['account.tax'].create({'name': 'ITBMS 7 prueba', 'amount': 7, 'type_tax_use': 'sale'})
+        self.producto.write({'allow_out_of_stock_order': False, 'taxes_id': [Command.set(impuesto.ids)]})
+        self.env['stock.quant']._update_available_quantity(
+            self.m, self.env['stock.quant'].search([('product_id', '=', self.m.id)], limit=1).location_id, -3)
+        self.ele.product_template_attribute_value_ids.price_extra = 50
+        self.env['ir.config_parameter'].set_param('website_dcasa.contra_entrega_tope', '26')
+        with patch.object(self.env.registry['website'], '_contra_entrega_encendido', lambda sitio: True):
+            self.assertFalse(self._info(self.m)['paga_al_recibir'], '$25 más 7 % pasa de $26')
+            self.env['ir.config_parameter'].set_param('website_dcasa.contra_entrega_tope', '27')
+            eme, ele = self._info(self.m), self._info(self.ele)
+            html = self._ficha()
+            with self._chrome() as browser:
+                self._abrir(browser, self.producto.website_url)
+                visto = self._evaluar(browser, """(async () => {
+                    const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
+                    const ver = () => ['.o_fv_entrega', '.o_fv_recibir'].map((s) => !document.querySelector(s).hidden);
+                    for (let i = 0; i < 200 && document.body.getAttribute('is-ready') !== 'true'; i++) {
+                        await esperar(50);
+                    }
+                    await esperar(1000);
+                    const antes = ver();
+                    const talla = document.querySelector('.js_variant_change:not(:checked):not(select)');
+                    talla.click();
+                    await esperar(1500);
+                    return [antes, ver()];
+                })()""")
+        self.assertEqual(visto, [[False, True], [True, False]], 'Al cambiar de talla cambia lo que se promete')
+        self.assertEqual((eme['entrega_estimada'], eme['paga_al_recibir']), ('', True))
+        self.assertEqual((ele['entrega_estimada'], ele['paga_al_recibir']), (self._sitio()._entrega_estimada(), False))
+        self.assertIn('o_fv_recibir', html)
 
     def test_apagada_la_ficha_no_cambia(self):
         self._paquete(6)
@@ -340,10 +459,16 @@ class TestOpinionConFoto(ResenasComun, _Base, HttpCase):
         self.assertIn('tu opinión no se envió', self._enviar(b'no es una foto').text)
         self.assertFalse(self._mias())
         self._enviar(foto())
-        resena = self._mias()
-        self.assertEqual((resena.texto, resena.estado), ('Muy bueno', 'pendiente'))
-        with Image.open(io.BytesIO(base64.b64decode(resena.foto))) as guardada:
+        mia = self._mias()
+        self.assertEqual((mia.texto, mia.estado), ('Muy bueno', 'pendiente'))
+        with Image.open(io.BytesIO(base64.b64decode(mia.foto))) as guardada:
             self.assertEqual(guardada.size, (1280, 640))
+
+    def test_la_foto_de_quien_no_compro_ni_se_abre(self):
+        self.opinar()
+        with patch.object(controlador, 'limpiar_foto') as abrir:
+            self._enviar(foto())
+        abrir.assert_not_called()
 
     def test_apagada_no_se_pide_ni_se_guarda(self):
         self._ajuste(usar_resena_foto=False)
@@ -353,19 +478,19 @@ class TestOpinionConFoto(ResenasComun, _Base, HttpCase):
 
     def test_la_foto_sale_solo_con_la_opinion_aprobada(self):
         self.opinar()._poner_foto(foto())
-        resena = self._mias()
-        ruta = f'/opinion/foto/{resena.id}'
+        mia = self._mias()
+        ruta = f'/opinion/foto/{mia.id}'
         self.assertEqual(self.url_open(ruta).status_code, 404)
         self.assertNotIn(ruta, self.url_open(self.jabon.website_url).text)
-        resena.with_user(self.gerente).action_aprobar()
+        mia.with_user(self.gerente).action_aprobar()
         self.assertIn(ruta, self.url_open(self.jabon.website_url).text)
         respuesta = self.url_open(ruta)
         self.assertEqual(respuesta.headers['Content-Type'], 'image/jpeg')
-        self.assertEqual(respuesta.content, base64.b64decode(resena.foto))
-        resena.with_user(self.gerente).action_foto()
+        self.assertEqual(respuesta.content, base64.b64decode(mia.foto))
+        mia.with_user(self.gerente).action_foto()
         self.assertEqual(self.url_open(ruta).status_code, 404)
         with self.assertRaises(AccessError):
-            resena.with_user(self.vendedora).action_foto()
-        resena.with_user(self.gerente).action_foto()
+            mia.with_user(self.vendedora).action_foto()
+        mia.with_user(self.gerente).action_foto()
         self._ajuste(usar_resena_foto=False)
         self.assertEqual(self.url_open(ruta).status_code, 404)

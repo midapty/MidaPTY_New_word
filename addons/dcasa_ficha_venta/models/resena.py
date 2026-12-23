@@ -5,6 +5,7 @@ solo con la opinión aprobada. Gerencia puede publicar la opinión y dejar la fo
 """
 import base64
 import io
+import threading
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -12,9 +13,11 @@ from odoo import fields, models
 from odoo.exceptions import AccessError, UserError
 
 PESO_MAXIMO = 12 * 1024 * 1024
-PIXELES_MAXIMOS = 60_000_000
+PIXELES_MAXIMOS = 60_000_000          # JPEG: se abre ya reducido
+PIXELES_MAXIMOS_SIN_REDUCIR = 24_000_000   # PNG, WEBP y JPEG progresivo: enteros en la memoria
 LADO_MAXIMO = 1280
 FORMATOS = ('JPEG', 'PNG', 'WEBP')
+UNA_A_LA_VEZ = threading.Lock()
 
 
 def limpiar_foto(contenido):
@@ -22,14 +25,18 @@ def limpiar_foto(contenido):
     if not contenido or len(contenido) > PESO_MAXIMO:
         raise ValueError
     try:
-        with Image.open(io.BytesIO(contenido), formats=FORMATOS) as foto:
-            if foto.width * foto.height > PIXELES_MAXIMOS:
+        with UNA_A_LA_VEZ, Image.open(io.BytesIO(contenido), formats=FORMATOS) as foto:
+            # MPO: el JPEG de los celulares que guardan dos fotos en una.
+            reducible = foto.format in ('JPEG', 'MPO') and not foto.info.get('progressive')
+            if foto.width * foto.height > (PIXELES_MAXIMOS if reducible else PIXELES_MAXIMOS_SIN_REDUCIR):
                 raise ValueError
             foto.draft('RGB', (LADO_MAXIMO, LADO_MAXIMO))
-            limpia = ImageOps.exif_transpose(foto).convert('RGBA')
-    except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError) as error:
+            # Primero chica y después derecha y con transparencia: cada paso hace otra copia en la memoria.
+            limpia = foto.convert('RGBA') if foto.mode == 'P' else foto
+            limpia.thumbnail((LADO_MAXIMO, LADO_MAXIMO))
+            limpia = ImageOps.exif_transpose(limpia).convert('RGBA')
+    except (UnidentifiedImageError, OSError, SyntaxError, MemoryError, Image.DecompressionBombError) as error:
         raise ValueError from error
-    limpia.thumbnail((LADO_MAXIMO, LADO_MAXIMO))
     fondo = Image.new('RGB', limpia.size, 'white')
     fondo.paste(limpia, mask=limpia.getchannel('A'))
     salida = io.BytesIO()

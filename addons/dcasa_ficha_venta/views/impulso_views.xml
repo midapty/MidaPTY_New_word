@@ -52,7 +52,8 @@
                 </field>
                 <p class="text-muted" invisible="not usar_paquetes">El descuento es el total del paquete, no por unidad. Vale para el
                     mismo producto, aunque lleve tallas o colores distintos. Con 4 o más se aplica la combinación que más le conviene
-                    al cliente.</p>
+                    al cliente. No sale en un producto tan barato que llevar uno más costaría menos. Un producto con paquete no
+                    entra en «Lleva N, paga M».</p>
             </xpath>
         </field>
     </record>

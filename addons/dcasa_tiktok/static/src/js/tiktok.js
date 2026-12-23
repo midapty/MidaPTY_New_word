@@ -120,6 +120,13 @@ function alEnviar(ev) {
     }
 }
 
+/** El inicio del pago se cuenta en el botón: las páginas del pago muestran la dirección y no llevan el píxel. */
+function alIrAPagar(ev) {
+    if (ev.target?.closest?.('a[href*="/shop/checkout"]')) {
+        rastrear("InitiateCheckout");
+    }
+}
+
 function eventosDeLaPagina() {
     const nodo = document.getElementById("tiktok-producto");
     if (nodo) {
@@ -129,9 +136,6 @@ function eventosDeLaPagina() {
             value: visto.precio,
             currency: visto.moneda,
         });
-    }
-    if (window.location.pathname.endsWith("/shop/checkout")) {
-        rastrear("InitiateCheckout");
     }
 }
 
@@ -157,6 +161,7 @@ function iniciar() {
     document.addEventListener("optionalCookiesAccepted", activar);
     document.addEventListener("optionalCookiesDenied", rechazar);
     eventosDeLaPagina();
+    document.addEventListener("click", alIrAPagar, true);
     // add_to_cart_event no burbujea: se escucha en la fase de captura.
     document.addEventListener("add_to_cart_event", alAgregar, true);
     document.addEventListener("submit", alEnviar);

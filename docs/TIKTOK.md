@@ -15,7 +15,8 @@ Mide, para los anuncios de TikTok, las visitas, los productos vistos, lo que se 
 
 - Nada se le pide a TikTok hasta que la persona acepta las cookies. Con «Solo las necesarias», nunca.
 - Solo en producción, y no se mide al personal con sesión.
-- No se dibuja en las páginas con datos de la persona (su cuenta, la dirección, una búsqueda con un celular).
+- No se dibuja en las páginas con datos de la persona (su cuenta, la dirección, todo el pago, una búsqueda con un celular).
+  El inicio del pago se cuenta en el botón «Ir a pagar».
 - Nunca viajan nombre, correo ni celular.
 - **No se mandan las ventas.** El navegador no sabe si un pedido se pagó. Mandarlas desde el servidor, como ya se hace con
   Meta, sería otro trabajo y pide una clave de TikTok.
