@@ -7,15 +7,21 @@
 * El premio y el pago contra entrega no se juntan: con el premio puesto, el contra entrega no aplica ni en la lista ni
   al crear la transacción; para pagar al recibir hay que escogerlo, y ahí el premio se va.
 * No se junta con el abono: quien reserva con abono paga una parte al recibir.
-* Con un pago en curso no se toca nada: el total que se está pagando no puede cambiar.
+* Con un pago en curso, el porcentaje se queda como estaba aunque se cambie o se apague en los ajustes; si cambian los
+  productos, el descuento sigue la cuenta. Un descuento fijo sobre un carrito más chico regalaría dinero.
+* Si el pedido se confirma sin ningún pago, el descuento se quita: era por pagar antes.
+* La línea y su marca las pone solo el servidor: la marca la saca del tope de descuento de las vendedoras.
 """
 from odoo import api, fields, models
 from odoo.addons.dcasa_base.models.venta_online import CLAVE_PRECIO, PRECIO_DEL_SISTEMA
 from odoo.addons.dcasa_impulso.models.promo import aplicando, con_permiso
 from odoo.addons.payment import utils as payment_utils
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 ADELANTADO, ENTREGA = 'adelantado', 'entrega'
+EN_LA_TIENDA = 'dcasa_cierre_pantalla_de_pago'
+FIJOS = {'product_id', 'product_uom_qty', 'price_unit', 'discount', 'order_id', 'dcasa_pago_adelantado'}
+DEL_SERVIDOR = {'dcasa_forma_pago', 'dcasa_pago_adelantado_pct'}
 
 
 class PaymentProvider(models.Model):
@@ -36,6 +42,10 @@ class PaymentProvider(models.Model):
         if not orden or not orden.dcasa_forma_pago or not orden._cierre_premio_aplica():
             return proveedores
         if orden.dcasa_forma_pago == ENTREGA:
+            # Solo en la pantalla que deja volver a escoger. En «Mi cuenta» o en un enlace de pago siempre se puede
+            # pagar antes el precio completo.
+            if not self.env.context.get(EN_LA_TIENDA):
+                return proveedores
             fuera = proveedores.filtered(lambda p: not p.dcasa_contra_entrega)
             motivo = self.env._('El cliente escogió pagar al recibir.')
         else:
@@ -59,6 +69,16 @@ class PaymentTransaction(models.Model):
                     'recibir» en la pantalla de pago.'))
         return transacciones
 
+    def _post_process(self):
+        # Abrió el pago con el descuento, escogió «Pagar al recibir» en otra pestaña y terminó pagando el primero: pagó
+        # antes, y lo que pagó es el total con su descuento.
+        for tx in self.sudo():
+            orden = tx.sale_order_ids
+            if len(orden) == 1 and tx.state in ('pending', 'authorized', 'done') \
+                    and tx.provider_id._cierre_paga_antes():
+                orden._cierre_reponer(tx.amount)
+        return super()._post_process()
+
 
 class SaleOrderLine(models.Model):
     _inherit = 'sale.order.line'
@@ -66,6 +86,21 @@ class SaleOrderLine(models.Model):
     dcasa_pago_adelantado = fields.Boolean(
         'Premio por pagar por adelantado', readonly=True, copy=False,
         help='La línea negativa que pone el sistema a quien paga antes de recibir. Nadie la cambia a mano.')
+
+    def _cierre_es_el_servidor(self):
+        return self.env.su or aplicando(self.env)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self._cierre_es_el_servidor() and any(vals.get('dcasa_pago_adelantado') for vals in vals_list):
+            raise AccessError(self.env._('El descuento por pagar por adelantado lo pone solo el sistema.'))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self._cierre_es_el_servidor() and FIJOS & vals.keys() and (
+                vals.get('dcasa_pago_adelantado') or any(self.sudo().mapped('dcasa_pago_adelantado'))):
+            raise AccessError(self.env._('El descuento por pagar por adelantado lo pone solo el sistema.'))
+        return super().write(vals)
 
     def _show_in_cart(self):
         # No es un producto: sale en el total, no entre los productos, ni cuenta en el número del carrito.
@@ -80,6 +115,34 @@ class SaleOrder(models.Model):
 
     dcasa_forma_pago = fields.Selection(
         [(ADELANTADO, 'Por adelantado'), (ENTREGA, 'Al recibir')], 'Cómo escogió pagar', readonly=True, copy=False)
+    dcasa_pago_adelantado_pct = fields.Float(
+        'Descuento por pagar antes que se le dio (%)', digits=(5, 1), readonly=True, copy=False)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su and any(vals.get(campo) for vals in vals_list for campo in DEL_SERVIDOR):
+            raise AccessError(self.env._('El descuento por pagar por adelantado lo pone solo el sistema.'))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su and DEL_SERVIDOR & vals.keys():
+            raise AccessError(self.env._('El descuento por pagar por adelantado lo pone solo el sistema.'))
+        return super().write(vals)
+
+    def _get_copiable_order_lines(self):
+        return super()._get_copiable_order_lines().filtered(lambda linea: not linea.dcasa_pago_adelantado)
+
+    def _get_update_prices_lines(self):
+        return super()._get_update_prices_lines().filtered(lambda linea: not linea.dcasa_pago_adelantado)
+
+    def action_confirm(self):
+        for orden in self.sudo().filtered(lambda o: o.state in ('draft', 'sent') and o._cierre_premio_lineas()):
+            if not orden._cierre_pago_hecho():
+                orden.dcasa_forma_pago = False
+                orden._cierre_premio_al_dia()
+                orden.message_post(body=self.env._(
+                    'Se quitó el descuento por pagar por adelantado: el pedido se confirmó sin ningún pago.'))
+        return super().action_confirm()
 
     def _cierre_pago_hecho(self):
         """¿Ya hay un pago pendiente, autorizado o hecho? Uno que el cliente abrió y dejó a medias no cuenta: puede
@@ -112,21 +175,33 @@ class SaleOrder(models.Model):
         return Impuesto._get_tax_totals_summary(
             base_lines=bases, currency=self.currency_id, company=self.company_id)['total_amount_currency']
 
+    def _cierre_pct_congelado(self):
+        """El porcentaje que ya se le dio a quien está pagando, o ``0``. Mientras paga, los ajustes no se lo cambian."""
+        self.ensure_one()
+        return self.dcasa_pago_adelantado_pct \
+            if self.dcasa_forma_pago == ADELANTADO and self._dcasa_pago_en_curso() else 0.0
+
     def _cierre_premio_aplica(self):
         self.ensure_one()
         orden = self.sudo()
         sitio = orden.website_id
-        if (not sitio or orden.state not in ('draft', 'sent') or orden.locked or orden.dcasa_abono_elegido
-                or not sitio._impulso_on('pago_adelantado') or sitio._impulso().pago_adelantado_pct <= 0):
+        if not sitio or orden.state not in ('draft', 'sent') or orden.locked or orden.dcasa_abono_elegido:
             return False
-        proveedores = self.env['payment.provider'].sudo().search([
-            ('state', 'in', ('enabled', 'test')), ('is_published', '=', True),
-            ('company_id', '=', orden.company_id.id), ('website_id', 'in', (False, sitio.id))])
-        if not proveedores.filtered('dcasa_contra_entrega') \
-                or not proveedores.filtered(lambda p: p._cierre_paga_antes()):
-            return False
+        congelado = orden._cierre_pct_congelado()
+        if congelado and orden._cierre_pago_hecho():
+            return True
+        if not congelado:
+            if not sitio._impulso_on('pago_adelantado') or sitio._impulso().pago_adelantado_pct <= 0:
+                return False
+            proveedores = self.env['payment.provider'].sudo().search([
+                ('state', 'in', ('enabled', 'test')), ('is_published', '=', True),
+                ('company_id', '=', orden.company_id.id), ('website_id', 'in', (False, sitio.id))])
+            if not proveedores.filtered('dcasa_contra_entrega') \
+                    or not proveedores.filtered(lambda p: p._cierre_paga_antes()):
+                return False
         # La regla del contra entrega con el total que se cobraría al recibir: sin el premio.
-        return not super()._dcasa_contra_entrega_motivo(orden._cierre_total_sin_premio())
+        return not super()._dcasa_contra_entrega_motivo(orden._cierre_total_sin_premio()) \
+            and orden._cierre_total(orden._cierre_premio_bases()) > 0
 
     def _dcasa_contra_entrega_motivo(self, monto=None):
         if self.sudo()._cierre_premio_lineas():
@@ -139,10 +214,10 @@ class SaleOrder(models.Model):
         return super()._dcasa_abono_motivo_no()
 
     # ------------------------------------------------------------------ la cuenta
-    def _cierre_premio_bases(self):
+    def _cierre_premio_bases(self, pct=None):
         """``{(impuestos): descuento sin impuesto}`` sobre lo que paga por los productos (ya con sus promociones)."""
         self.ensure_one()
-        pct = self.website_id._impulso().pago_adelantado_pct
+        pct = pct or self._cierre_pct_congelado() or self.website_id._impulso().pago_adelantado_pct
         bases = {}
         for linea in self.order_line - self._cierre_premio_lineas():
             if not linea.display_type and not linea.is_delivery:
@@ -156,12 +231,16 @@ class SaleOrder(models.Model):
         for orden in self.sudo().exists():
             lineas = orden._cierre_premio_lineas()
             if orden.state not in ('draft', 'sent') or orden.locked or aplicando(orden.env) \
-                    or not (lineas or orden.dcasa_forma_pago) or orden._cierre_pago_hecho():
+                    or not (lineas or orden.dcasa_forma_pago):
                 continue
             # Lo que escogió no se borra aunque ahora no rija: al volver a poner la entrega, Odoo deja el pedido sin
             # ella un instante, y el cliente que pidió pagar al recibir volvería a «Pagar ahora».
             deseadas = orden._cierre_premio_bases() \
                 if orden.dcasa_forma_pago == ADELANTADO and orden._cierre_premio_aplica() else {}
+            if deseadas:
+                pct = orden._cierre_pct_congelado() or orden.website_id._impulso().pago_adelantado_pct
+                if orden.dcasa_pago_adelantado_pct != pct:
+                    orden.dcasa_pago_adelantado_pct = pct
             Linea = con_permiso(self.env['sale.order.line'].sudo()).with_context(**{CLAVE_PRECIO: PRECIO_DEL_SISTEMA})
             puestas = set()
             for linea in Linea.browse(lineas.ids):
@@ -194,7 +273,7 @@ class SaleOrder(models.Model):
         """Al abrir el pago: si rige y el cliente no ha escogido, empieza en «Pagar ahora» (con el premio)."""
         self.ensure_one()
         orden = self.sudo()
-        if not orden.dcasa_forma_pago and not orden._cierre_pago_hecho() and orden._cierre_premio_aplica():
+        if not orden.dcasa_forma_pago and not orden._dcasa_pago_en_curso() and orden._cierre_premio_aplica():
             orden.dcasa_forma_pago = ADELANTADO
         orden._cierre_premio_al_dia()
 
@@ -207,6 +286,15 @@ class SaleOrder(models.Model):
             raise UserError(self.env._('Ya tienes un pago en curso. Espera a que termine o inténtalo en unos minutos.'))
         orden.dcasa_forma_pago = forma
         orden._cierre_premio_al_dia()
+
+    def _cierre_reponer(self, pagado):
+        self.ensure_one()
+        pct = self.dcasa_pago_adelantado_pct
+        if (self.dcasa_forma_pago == ENTREGA and pct > 0 and self.state in ('draft', 'sent') and not self.locked
+                and not self.dcasa_abono_elegido and not self.currency_id.compare_amounts(
+                    self._cierre_total(self._cierre_premio_bases(pct)), pagado)):
+            self.dcasa_forma_pago = ADELANTADO
+            self._cierre_premio_al_dia()
 
     def _cierre_pago_estado(self):
         """Las cifras del selector de la pantalla de pago, o ``None`` si no sale."""

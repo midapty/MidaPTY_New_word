@@ -3,6 +3,8 @@ from odoo.addons.website_sale.controllers.main import WebsiteSale
 from odoo.exceptions import UserError
 from odoo.http import request
 
+from ..models.pago_adelantado import EN_LA_TIENDA
+
 CLAVE_DE_AVISO = 'dcasa_cierre_aviso'
 
 
@@ -37,7 +39,10 @@ class CierreDeVenta(WebsiteSale):
         orden = request.cart
         if orden and not orden._cierre_pago_hecho():
             for linea in orden._cierre_extra_lineas():
-                orden._cart_update_line_quantity(linea.id, 0)
+                # Si después agregó más del mismo desde la tienda, esos se quedan.
+                queda = linea.product_uom_qty - 1
+                linea.sudo().dcasa_extra_pago = False
+                orden._cart_update_line_quantity(linea.id, queda)
             orden._verify_cart_after_update()
         return request.redirect('/shop/payment')
 
@@ -54,6 +59,7 @@ class CierreDeVenta(WebsiteSale):
     def _get_shop_payment_values(self, order, **kwargs):
         if order:
             order._cierre_preparar_pago()
+            request.update_context(**{EN_LA_TIENDA: True})
         valores = super()._get_shop_payment_values(order, **kwargs)
         valores['cierre_aviso'] = request.session.pop(CLAVE_DE_AVISO, '')
         return valores

@@ -11,6 +11,9 @@ y «Envío gratis desde $X» aplicado de verdad (antes solo se anunciaba). Regla
 
 - La regla del envío gratis cuelga del pedido: `sale.order._dcasa_envio_gratis_activo()`. El envío por provincia (PR #15,
   `dcasa_envio_zonas`) hoy le pregunta solo al sitio: el segundo que entre a `main` tiene que unirlos.
+- Una revisión independiente de los cobros encontró 8 fallas (2 graves); corregidas y con prueba en la misma rama.
+- Hallazgo aparte, ya en producción: `dcasa_promo_id` (dcasa_impulso) no tiene candado del servidor, y una vendedora que
+  mande la petición a mano puede pasarse del tope de descuento. Sin arreglar: espera la decisión del dueño.
 - Falta: el monto y el porcentaje (los escribe el dueño) y el resto de la lista, que espera la auditoría de la
   competencia.
 

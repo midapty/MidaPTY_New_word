@@ -2434,6 +2434,21 @@ LISTA_BLANCA = {
     ('dcasa_impulso', 'sale.order.line', 'unlink'): (
         OVERRIDE + ' Solo recalcula las promos del carrito web tras el cambio; el permiso de quitar líneas es el de '
                    'Odoo y el sudo() solo pone la línea de descuento del propio sistema.'),
+    ('dcasa_cierre_venta', 'sale.order', 'create'): (
+        OVERRIDE + ' Solo BLOQUEA: el descuento por pagar por adelantado y su marca los pone solo el servidor; '
+                   'quien los mande por RPC recibe AccessError. No abre ningún permiso.'),
+    ('dcasa_cierre_venta', 'sale.order', 'write'): (
+        OVERRIDE + ' Solo BLOQUEA: el descuento por pagar por adelantado y su marca los pone solo el servidor; '
+                   'quien los mande por RPC recibe AccessError. No abre ningún permiso.'),
+    ('dcasa_cierre_venta', 'sale.order.line', 'create'): (
+        OVERRIDE + ' Solo BLOQUEA: el descuento por pagar por adelantado y su marca los pone solo el servidor; '
+                   'quien los mande por RPC recibe AccessError. No abre ningún permiso.'),
+    ('dcasa_cierre_venta', 'sale.order.line', 'write'): (
+        OVERRIDE + ' Solo BLOQUEA: el descuento por pagar por adelantado y su marca los pone solo el servidor; '
+                   'quien los mande por RPC recibe AccessError. No abre ningún permiso.'),
+    ('dcasa_cierre_venta', 'sale.order', 'action_confirm'): (
+        OVERRIDE + ' Antes de confirmar solo QUITA el descuento por pagar antes de un pedido sin ningún pago; el '
+                   'permiso de confirmar es el de Odoo.'),
     ('dcasa_cierre_venta', 'payment.transaction', 'create'): (
         OVERRIDE + ' Solo BLOQUEA: niega un pago al recibir en un pedido que lleva el descuento por pagar por '
                    'adelantado. El sudo() solo lee el pedido y sus líneas; no abre ningún permiso.'),

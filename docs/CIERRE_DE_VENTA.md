@@ -16,7 +16,8 @@ estar encendido.
 **Envío gratis desde un monto**
 - Cuenta lo que se paga por los productos, sin impuesto ni envío: la misma cuenta de la barra «Te faltan $X». Hay que
   **pasar** el monto, no solo igualarlo.
-- Si el cliente quita productos y baja del monto, el envío deja de ser gratis.
+- Si el cliente quita productos y baja del monto, el envío deja de ser gratis. Cambiar el monto en los ajustes no afecta a
+  quien ya está pagando.
 - La regla cuelga del pedido: `sale.order._dcasa_envio_gratis_activo()`. Quien ponga el precio de un envío (por
   provincia, por transportista) debe preguntarle a ese método y no solo al del sitio.
 - No rige con «Envío gratis» de todo el sitio (ya es gratis siempre) ni con las dos entregas con flete
@@ -31,7 +32,12 @@ estar encendido.
 - El descuento es sobre los productos (con sus promociones ya restadas), nunca sobre el envío, y lleva sus impuestos.
 - Es una línea negativa que pone y quita el servidor. Con ella puesta no se puede pagar al recibir, ni mandando la
   petición a mano. «Pago en la tienda» tampoco cuenta como pagar antes.
-- No se junta con el abono por precio. Con un pago pendiente o hecho, el total no cambia.
+- No se junta con el abono por precio.
+- Mientras el cliente paga, cambiar o apagar el porcentaje no le cambia el total. Si cambian los productos, el descuento
+  sigue la cuenta.
+- Si el equipo confirma el pedido sin ningún pago, el descuento se quita y queda una nota en el pedido. Para respetarlo,
+  primero se registra el pago.
+- Nadie lo pone a mano ni se copia al duplicar un pedido.
 - El porcentaje va de 0 a 50.
 
 **Carrito al lado**

@@ -7,8 +7,8 @@ from odoo import Command
 from odoo.addons.website_dcasa.models.envio_gratis import NOMBRE_DEL_ENVIO_GRATIS
 from odoo.addons.website_dcasa.tests.test_contra_entrega import ContraEntregaComun
 from odoo.addons.website_dcasa.tests.test_plazo_entrega import PlazoEnLaTienda
-from odoo.exceptions import ValidationError
-from odoo.tests import HttpCase, TransactionCase, tagged
+from odoo.exceptions import AccessError, ValidationError
+from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 
 class CierreComun(ContraEntregaComun):
@@ -86,6 +86,30 @@ class TestEnvioGratisDesde(CierreComun, TransactionCase):
         self.cantidad(orden, 1)
         self.assertFalse(self.entrega(orden).dcasa_envio_gratis)
         self.assertTrue(self.domicilio._dcasa_sale_por_cotizar(orden))
+
+    def test_mientras_paga_cambiar_el_monto_no_le_cobra_el_envio_pero_quitar_productos_si(self):
+        orden = self.pedido(cantidad=1)
+        self.cantidad(orden, 2)
+        self.transaccion(orden, proveedor=self.transferencia)._set_pending()
+        self.ajuste.envio_gratis_desde = 500
+        orden._cierre_envio_al_dia()
+        self.assertTrue(self.entrega(orden).dcasa_envio_gratis)
+        self.cantidad(orden, 1)
+        self.assertFalse(self.entrega(orden).dcasa_envio_gratis)
+
+    def test_un_combo_cuenta_por_lo_que_vale(self):
+        combo = self.env['product.combo'].create(
+            {'name': 'Pieza', 'combo_item_ids': [Command.create({'product_id': self.producto.id})]})
+        plantilla = self.env['product.template'].create(
+            {'name': 'Combo de prueba', 'type': 'combo', 'list_price': 200, 'combo_ids': [Command.set(combo.ids)]})
+        orden = self.env['sale.order'].create({
+            'partner_id': self.cliente.id, 'website_id': self.website.id,
+            'order_line': [Command.create({'product_id': plantilla.product_variant_id.id, 'product_uom_qty': 1})]})
+        self.env['sale.order.line'].create({
+            'order_id': orden.id, 'product_id': self.producto.id, 'combo_item_id': combo.combo_item_ids.id,
+            'linked_line_id': orden.order_line.id, 'product_uom_qty': 1})
+        self.assertEqual(orden.amount_untaxed, 200)
+        self.assertTrue(orden._dcasa_envio_gratis_activo())
 
     def test_un_envio_gratis_por_otra_razon_no_se_toca(self):
         orden = self.pedido(cantidad=1)
@@ -177,7 +201,8 @@ class TestPagoAdelantado(CierreComun, TransactionCase):
         orden._cierre_escoger_pago('entrega')
         self.assertFalse(orden._cierre_premio_lineas())
         self.assertAlmostEqual(orden.amount_total, self.completo)
-        self.assertEqual(self.ofrecidos(orden), self.proveedor)
+        # (La pantalla de pago con solo «Pago contra entrega» se prueba en TestCierreEnLaTienda.)
+        self.assertIn(self.proveedor, self.ofrecidos(orden))
         self.assertAlmostEqual(orden._cierre_pago_estado()['ahorro'], 10.70)
         orden._cierre_preparar_pago()
         self.assertEqual(orden.dcasa_forma_pago, 'entrega', 'lo que escogió se respeta al recargar')
@@ -217,8 +242,84 @@ class TestPagoAdelantado(CierreComun, TransactionCase):
         total = orden.amount_total
         self.transaccion(orden, proveedor=self.transferencia)._set_pending()
         self.ajuste.usar_pago_adelantado = False
+        self.ajuste.pago_adelantado_pct = 50
         orden._impulso_promos_al_dia()
+        orden._recompute_prices()
+        orden._recompute_taxes()
         self.assertEqual(orden.amount_total, total)
+
+    def test_con_un_pago_pendiente_el_descuento_sigue_a_los_productos(self):
+        orden = self.abierto(cantidad=10)
+        tx = self.transaccion(orden, proveedor=self.transferencia)
+        tx._set_pending()
+        tx._post_process()
+        orden.order_line[0].with_user(self.equipo).product_uom_qty = 2
+        self.assertEqual(orden._cierre_premio_lineas().price_unit, -10)
+        orden.with_user(self.equipo).action_confirm()
+        self.assertEqual(orden._cierre_premio_lineas().price_unit, -10)
+
+    def test_un_pago_a_medias_no_congela_a_quien_ya_no_puede_pagar_al_recibir(self):
+        orden = self.abierto()
+        self.transaccion(orden, proveedor=self.transferencia)      # abierto, sin terminar
+        orden._set_delivery_method(self.retiro)
+        orden._check_cart_is_ready_to_be_paid()
+        self.assertFalse(orden._cierre_premio_lineas())
+
+    def test_encenderlo_a_mitad_de_un_pago_no_cambia_el_total(self):
+        self.ajuste.usar_pago_adelantado = False
+        orden = self.abierto()
+        self.transaccion(orden, proveedor=self.transferencia)
+        self.ajuste.usar_pago_adelantado = True
+        orden._cierre_preparar_pago()
+        self.assertEqual(orden.amount_total, self.completo)
+
+    def test_termina_pagando_el_pago_que_abrio_con_descuento(self):
+        orden = self.abierto()
+        total = orden.amount_total
+        tx = self.transaccion(orden, proveedor=self.transferencia)
+        orden._cierre_escoger_pago('entrega')
+        self.assertGreater(orden.amount_total, total)
+        tx._set_pending()
+        tx._post_process()
+        self.assertEqual(orden.amount_total, total)
+        self.assertEqual(orden.dcasa_forma_pago, 'adelantado')
+
+    def test_confirmado_sin_ningun_pago_no_lleva_descuento(self):
+        orden = self.abierto()
+        orden.with_user(self.equipo).action_confirm()
+        self.assertEqual(orden.state, 'sale')
+        self.assertAlmostEqual(orden.amount_total, self.completo)
+        self.assertIn('sin ningún pago', ''.join(orden.message_ids.mapped('body')))
+
+    def test_el_duplicado_no_se_lleva_el_descuento(self):
+        copia = self.abierto().copy()
+        self.assertFalse(copia.order_line.filtered(lambda ln: ln.price_unit < 0))
+        self.assertFalse(copia.dcasa_forma_pago or copia.dcasa_pago_adelantado_pct)
+
+    def test_nadie_pone_la_marca_a_mano(self):
+        vendedora = new_test_user(
+            self.env, login='cierre_vend', groups='base.group_user,sales_team.group_sale_salesman')
+        orden = self.pedido()
+        orden.user_id = vendedora
+        linea = {'product_id': self.producto.id, 'price_unit': -150, 'dcasa_pago_adelantado': True}
+        with self.assertRaises(AccessError):
+            orden.with_user(vendedora).write({'order_line': [Command.create(linea)]})
+        with self.assertRaises(AccessError):
+            orden.order_line[0].with_user(vendedora).write({'dcasa_pago_adelantado': True})
+        for valores in ({'dcasa_forma_pago': 'adelantado'}, {'dcasa_pago_adelantado_pct': 50}):
+            with self.assertRaises(AccessError):
+                orden.with_user(vendedora).write(valores)
+        premio = self.abierto()._cierre_premio_lineas()
+        with self.assertRaises(AccessError):
+            premio.with_user(self.equipo).write({'price_unit': -150})
+
+    def test_fuera_de_la_tienda_quien_escogio_al_recibir_puede_pagar_en_linea(self):
+        orden = self.abierto()
+        orden._cierre_escoger_pago('entrega')
+        fuera = self.env['payment.provider'].sudo()._get_compatible_providers(
+            orden.company_id.id, orden.partner_id.id, orden.amount_total, currency_id=orden.currency_id.id,
+            sale_order_id=orden.id)
+        self.assertIn(self.transferencia, fuera)
 
     def test_se_confirma_con_su_descuento(self):
         orden = self.abierto()
@@ -288,8 +389,12 @@ class TestCierreEnLaTienda(PlazoEnLaTienda, HttpCase):
         self.assertIn('Sumaste', html)
         self.enviar('/impulso/extra/agregar', product_template_id=self.extra.id)
         self.assertEqual(orden._cierre_extra_lineas().product_uom_qty, 1, 'dos toques no suman dos')
+        self.make_jsonrpc_request('/shop/cart/add', {
+            'product_template_id': self.extra.id, 'product_id': self.extra.product_variant_id.id, 'quantity': 3})
         self.enviar('/impulso/extra/quitar')
         self.assertFalse(orden._cierre_extra_lineas())
+        resto = orden.order_line.filtered(lambda ln: ln.product_id.product_tmpl_id == self.extra)
+        self.assertEqual(resto.product_uom_qty, 3, 'los que agregó desde la tienda se quedan')
 
     def test_escoger_cuando_pagar(self):
         self.ajuste.write({'usar_pago_adelantado': True, 'pago_adelantado_pct': 5})
