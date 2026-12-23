@@ -25,6 +25,10 @@ y «Envío gratis desde $X» aplicado de verdad (antes solo se anunciaba). Regla
 - Falta: el monto y el porcentaje (los escribe el dueño) y el resto de la lista, que espera la auditoría de la
   competencia.
 
+## Promociones de impulso: línea solo del sistema (2026-12-23; NO desplegado)
+
+La línea de «Lleva N, paga M» la escribe y la cambia solo el servidor, y «Actualizar precios» ya no la toca.
+
 ## Factura fiscal con emisor aparte (2026-12-22; NO desplegado)
 
 El dueño: el comprobante sale solo con el nombre de la tienda y la factura fiscal la emite otra sociedad. Antes no se
