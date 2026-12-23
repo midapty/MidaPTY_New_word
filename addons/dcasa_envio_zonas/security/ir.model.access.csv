@@ -1,0 +1,22 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_envio_zona_tarifa_equipo,dcasa.envio.zona.tarifa equipo,model_dcasa_envio_zona_tarifa,base.group_user,1,0,0,0
+access_envio_zona_tarifa_gerencia,dcasa.envio.zona.tarifa gerencia,model_dcasa_envio_zona_tarifa,dcasa_base.group_gerencia,1,1,1,1
+access_envio_zona_tarifa_admin,dcasa.envio.zona.tarifa administrador,model_dcasa_envio_zona_tarifa,base.group_system,1,1,1,1
+access_envio_zona_cargar_gerencia,dcasa.envio.zona.cargar gerencia,model_dcasa_envio_zona_cargar,dcasa_base.group_gerencia,1,1,1,1
+access_envio_zona_cargar_admin,dcasa.envio.zona.cargar administrador,model_dcasa_envio_zona_cargar,base.group_system,1,1,1,1
+access_envio_agencia_equipo,dcasa.envio.agencia equipo,model_dcasa_envio_agencia,base.group_user,1,0,0,0
+access_envio_agencia_gerencia,dcasa.envio.agencia gerencia,model_dcasa_envio_agencia,dcasa_base.group_gerencia,1,1,1,1
+access_envio_agencia_admin,dcasa.envio.agencia administrador,model_dcasa_envio_agencia,base.group_system,1,1,1,1
+access_envio_agencia_cargar_gerencia,dcasa.envio.agencia.cargar gerencia,model_dcasa_envio_agencia_cargar,dcasa_base.group_gerencia,1,1,1,1
+access_envio_agencia_cargar_admin,dcasa.envio.agencia.cargar administrador,model_dcasa_envio_agencia_cargar,base.group_system,1,1,1,1
+access_envio_guias_bodega,dcasa.envio.guias bodega,model_dcasa_envio_guias,stock.group_stock_user,1,1,1,1
+access_envio_guias_linea_bodega,dcasa.envio.guias.linea bodega,model_dcasa_envio_guias_linea,stock.group_stock_user,1,1,1,1
+access_envio_guias_revisar_bodega,dcasa.envio.guias.revisar bodega,model_dcasa_envio_guias_revisar,stock.group_stock_user,1,1,1,1
+access_envio_modo_gerencia,dcasa.envio.modo gerencia,model_dcasa_envio_modo,dcasa_base.group_gerencia,1,1,1,1
+access_envio_modo_admin,dcasa.envio.modo administrador,model_dcasa_envio_modo,base.group_system,1,1,1,1
+access_envio_viaje_gerencia,dcasa.envio.viaje gerencia,model_dcasa_envio_viaje,dcasa_base.group_gerencia,1,1,1,1
+access_envio_viaje_admin,dcasa.envio.viaje administrador,model_dcasa_envio_viaje,base.group_system,1,1,1,1
+access_envio_viaje_linea_gerencia,dcasa.envio.viaje.linea gerencia,model_dcasa_envio_viaje_linea,dcasa_base.group_gerencia,1,1,1,1
+access_envio_viaje_linea_admin,dcasa.envio.viaje.linea administrador,model_dcasa_envio_viaje_linea,base.group_system,1,1,1,1
+access_envio_motorizado_contabilidad,dcasa.envio.motorizado contabilidad,model_dcasa_envio_motorizado,account.group_account_user,1,0,0,0
+access_envio_motorizado_admin,dcasa.envio.motorizado administrador,model_dcasa_envio_motorizado,base.group_system,1,0,0,0

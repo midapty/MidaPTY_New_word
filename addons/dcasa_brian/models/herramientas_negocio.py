@@ -358,6 +358,18 @@ class BrianHerramientasNegocio(models.AbstractModel):
         if not tabla['activo']:
             respuesta['abono'] = ('Sin abono: hoy solo se paga completo. La dueña lo enciende y escribe los rangos en '
                                   'Sitio web › Configuración › Abono mínimo por precio.')
+        elif tabla['modo'] == 'total':
+            respuesta['abono'] = ('Encendido. El cliente puede elegir «Reservar con abono»: un porcentaje del total de '
+                                  'su compra (con envío), redondeado al dólar de arriba.')
+            respuesta['tabla_vigente'] = [
+                {'compras_de_hasta': c.moneda(h) if h else 'en adelante', 'porcentaje': p}
+                for h, p in sorted(tabla['tramos'], key=lambda t: (not t[0], t[0]))]
+            respuesta['version'] = tabla['version']
+            if precio is not None:
+                from odoo.addons.dcasa_abono_precio.models import calculo
+                abono = calculo.calcular_por_total(tabla['tramos'], tabla['piso'], precio)
+                respuesta['abono_de_una_compra_de_ese_total'] = (
+                    c.moneda(abono['abono'] / 100) if abono else 'Esa compra se paga completa.')
         else:
             respuesta['abono'] = 'Encendido. El cliente puede elegir «Reservar con abono» y paga hoy solo el abono.'
             respuesta['tabla_vigente'] = [{'precio_desde': c.moneda(d), 'precio_hasta': c.moneda(h),
@@ -374,7 +386,8 @@ class BrianHerramientasNegocio(models.AbstractModel):
         respuesta['plazo_de_entrega'] = plazo or (
             'La dueña todavía no escribió el plazo de entrega: no prometas ningún día (se escribe en Ajustes › '
             'Sitio web).')
-        respuesta['nota'] = ('El abono se cobra por la pasarela (Yappy o tarjeta) y el resto se paga al recibir. Lo '
+        respuesta['nota'] = ('El abono se cobra por la pasarela (Yappy o tarjeta) y el resto se paga al recibir, o '
+                             'antes de que salga si lo lleva la empresa de mensajería. Lo '
                              'ya cobrado y lo congelado en un pedido no cambia si la tabla cambia.')
         return respuesta
 

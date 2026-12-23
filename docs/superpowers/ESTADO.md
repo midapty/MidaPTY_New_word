@@ -337,3 +337,24 @@ dirección anterior).
   confirmación por lista. Orden después de subir: ITBMS apagado, costos y, al final, el stock.
 - **«Envío gratis en todo Panamá»:** `website.dcasa_envio_gratis`, apagado de fábrica (docs/ENVIOS.md). Falta el «sí» del
   dueño para encenderlo; antes, decidir qué responde Juan cuando preguntan por el costo del envío.
+
+## Envío por provincia y Servientrega (2026-12-23, rama `claude/project-thread-aa7oma`; NO desplegado)
+
+- **Módulo nuevo `dcasa_envio_zonas`, apagado y sin tarifas** (docs/ENVIO_POR_PROVINCIA.md): tarifas por provincia y
+  lugar del reparto propio y de una empresa de mensajería (a domicilio y con retiro en agencia), descuento del envío que ya trae el precio y la opción más
+  económica marcada en el paso de entrega.
+- **Comprobado:** los 159 productos con precio del Excel traen el envío por dentro.
+- **Las tarifas de Servientrega ya llegaron** (705 lugares, dos orígenes). Las listas para cargar están en la biblioteca
+  del proyecto (`envios/`), no aquí: el repositorio es público. Cargadas con éxito en la base de prueba. Origen de fábrica: Colón (dicho por el dueño); se cambia en Ajustes.
+- **Puente sin servicio web:** «Quién lo lleva» (un solo responsable), aprobación de Gerencia, archivo CSV de guías, revisión
+  de guías contra pedidos, agencias, cargo por gestión ($0) y recaudo (apagado). Ventas y envíos por separado, por pedido.
+- **Envío incluido o aparte:** saca y devuelve la parte de envío de los precios sin contarla dos veces; el cliente escoge quién lo
+  lleva, con precio y días; la tienda pone una diferencia pequeña si queda margen. Los textos ya no dicen que se cotiza por WhatsApp
+  cuando rige el envío por provincia, y el código postal perdió el asterisco.
+- **Propuesta aprobada por el dueño (2026-12-23), hecha como ajustes y apagada** (docs/ENVIO_POR_PROVINCIA.md › «Quién lleva qué»):
+  el cliente nunca paga diferencia; el motorizado marcado donde llegan los dos; el viaje a la ciudad (8 paquetes o 1 día) con aviso y
+  «Pasar a la mensajería»; abono por el total de la compra; el resto al recibir con el motorizado y antes de salir con la mensajería;
+  cuenta de lo que se le debe a cada motorizado por paquete. `dcasa_envio_zonas` depende ahora de `dcasa_choferes` y `dcasa_abono_precio`.
+- **Falta (dueño):** qué pasa con el abono si el cliente no recibe y las condiciones del abono escritas; un ejemplo del «Informe General» y probar el CSV con una guía real; confirmar con
+  Servientrega las agencias y los lugares que solo dan precio desde Colón, el usuario y la clave del servicio web de Servientrega, y su «sí» para encenderlo.
+- **Falta (código):** la conexión con Servientrega (sin clave no se puede probar) y que Juan lea estas tarifas.

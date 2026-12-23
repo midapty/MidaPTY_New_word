@@ -23,7 +23,7 @@ class EfectivoMovimientoAuto(models.Model):
             raise UserError(self.env._('Solo se anota efectivo de un pedido contra entrega.'))
         orden._dcasa_cobro_tomar()  # el mismo candado de los cobros: el segundo toque ve lo que hizo el primero
         salida.invalidate_recordset()
-        faltante = orden.currency_id.round(orden._dcasa_debia_en_efectivo() - salida.dcasa_efectivo_cobrado)
+        faltante = orden.currency_id.round(orden._dcasa_debia_en_efectivo() - orden._dcasa_efectivo_en_libro())
         if faltante <= 0:
             return 0.0
         self.with_user(SUPERUSER_ID)._registrar(

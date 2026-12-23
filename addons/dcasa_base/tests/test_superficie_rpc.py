@@ -400,6 +400,14 @@ LISTA_BLANCA = {
         'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
         'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'dcasa.abono.ajustes', 'action_poner_propuesta'):
+        'Asistente de Gerencia: solo escribe los tramos en la pantalla; no guarda nada hasta «Guardar».',
+    ('dcasa_abono_precio', 'dcasa.abono.tramo', 'create'):
+        'Solo BLOQUEA: los tramos de una versión nacen con ella y no se editan ni se borran (igual que los rangos).',
+    ('dcasa_abono_precio', 'dcasa.abono.tramo', 'write'):
+        'Solo BLOQUEA: los tramos de una versión nacen con ella y no se editan ni se borran (igual que los rangos).',
+    ('dcasa_abono_precio', 'dcasa.abono.tramo', 'unlink'):
+        'Solo BLOQUEA: los tramos de una versión nacen con ella y no se editan ni se borran (igual que los rangos).',
     ('dcasa_abono_precio', 'dcasa.abono.reglas', 'create'):
         'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
         'administradores '
@@ -427,6 +435,8 @@ LISTA_BLANCA = {
     ('dcasa_impulso', 'sale.order', 'write'):
         OVERRIDE + ' Después de super().write (permiso ya revisado), si cambió la tienda o volvió a borrador, '
         'recalcula la línea del descuento de ESE pedido con cifras del sistema.',
+    ('dcasa_abono_precio', 'sale.order', 'set_delivery_line'):
+        OVERRIDE + ' Al terminar, pone al día si el saldo se cobra al entregar o antes de enviarlo.',
     ('dcasa_abono_precio', 'sale.order', 'write'):
         'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
         'administradores '
@@ -1945,6 +1955,62 @@ LISTA_BLANCA = {
         ASISTENTE + ' Exige el gerente de Inventario; solo devuelve el PDF del reclamo.',
     ('dcasa_existencias', 'dcasa.merma.reclamo', 'action_marcar_reclamadas'):
         ASISTENTE + ' Exige el gerente de Inventario en el servidor ANTES del sudo que marca las mermas.',
+    # --- dcasa_envio_zonas (envío por provincia, 2026-12-23) -------------------------------------------------------
+    ('dcasa_envio_zonas', 'dcasa.envio.zona.cargar', 'action_cargar'):
+        ASISTENTE + ' Exige poder escribir las tarifas (Gerencia o administrador) antes de leer la lista.',
+    ('dcasa_envio_zonas', 'dcasa.envio.motorizado', 'create'):
+        'Bloqueado: el libro de los motorizados solo lo escribe el sistema (objeto centinela en el contexto, que '
+        'por RPC no se puede mandar).',
+    ('dcasa_envio_zonas', 'dcasa.envio.motorizado', 'write'):
+        'Bloqueado igual que create: el libro no se edita.',
+    ('dcasa_envio_zonas', 'dcasa.envio.motorizado', 'unlink'):
+        'Bloqueado siempre: el libro no se borra.',
+    ('dcasa_envio_zonas', 'dcasa.envio.motorizado', 'action_marcar_pagado'):
+        'Botón: exige Gerencia o contabilidad (puede_pagar) antes del sudo; solo anota quién y '
+        'cuándo, no mueve dinero.',
+    ('dcasa_envio_zonas', 'dcasa.envio.viaje', 'default_get'):
+        'Asistente con ACL de Gerencia y administradores: arma la lista de pedidos que esperan viaje.',
+    ('dcasa_envio_zonas', 'dcasa.envio.viaje.linea', 'action_pasar'):
+        'Botón: _dcasa_pasar_a_mensajeria exige Gerencia o administrador y el ACL de escritura '
+        'antes del sudo.',
+    ('dcasa_envio_zonas', 'dcasa.envio.viaje.linea', 'action_enlace'):
+        'Asistente con ACL de Gerencia y administradores: solo devuelve la ventana del enlace de pago.',
+    ('dcasa_envio_zonas', 'delivery.carrier', 'fixed_rate_shipment'):
+        OVERRIDE + ' Solo calcula el precio de la entrega; no escribe nada.',
+    ('dcasa_envio_zonas', 'website', 'create'):
+        OVERRIDE + ' El sudo solo crea las provincias y el método de la mensajería, después del ACL de website.',
+    ('dcasa_envio_zonas', 'website', 'write'):
+        OVERRIDE + ' El sudo solo crea las provincias y el método de la mensajería, después del ACL de website.',
+    ('dcasa_envio_zonas', 'dcasa.envio.agencia.cargar', 'action_cargar'):
+        ASISTENTE + ' Exige poder escribir las agencias (Gerencia o administrador) antes de leer el Excel.',
+    ('dcasa_envio_zonas', 'dcasa.envio.guias', 'action_crear'):
+        ASISTENTE + ' Exige escribir la entrega y que Gerencia la haya aprobado; el servidor revisa cada una otra vez.',
+    ('dcasa_envio_zonas', 'dcasa.envio.guias', 'default_get'):
+        OVERRIDE + ' Propone las entregas escogidas que la persona puede leer; no escribe nada.',
+    ('dcasa_envio_zonas', 'dcasa.envio.guias.revisar', 'action_revisar'):
+        ASISTENTE + ' Exige escribir entregas; solo anota la guía en una entrega ya aprobada y sin guía.',
+    ('dcasa_envio_zonas', 'dcasa.envio.modo', 'action_anotar'):
+        ASISTENTE + ' Exige poder cambiar precios (Gerencia o administrador); no cambia ningún precio.',
+    ('dcasa_envio_zonas', 'dcasa.envio.modo', 'action_aparte'):
+        ASISTENTE + ' Exige poder cambiar precios (Gerencia o administrador), comprobado en el servidor.',
+    ('dcasa_envio_zonas', 'dcasa.envio.modo', 'action_incluido'):
+        ASISTENTE + ' Exige poder cambiar precios (Gerencia o administrador), comprobado en el servidor.',
+    ('dcasa_envio_zonas', 'product.template', 'create'):
+        OVERRIDE + ' Solo agrega frenos: la parte de envío es de Gerencia y lo quitado no se escribe a mano.',
+    ('dcasa_envio_zonas', 'product.template', 'write'):
+        OVERRIDE + ' Solo agrega frenos: la parte de envío es de Gerencia y lo quitado no se escribe a mano.',
+    ('dcasa_envio_zonas', 'sale.order', 'write'):
+        OVERRIDE + ' Solo agrega un freno: el método no cambia con el envío ya aprobado para la mensajería.',
+    ('dcasa_envio_zonas', 'stock.picking', 'action_dcasa_aprobar_guia'):
+        'Botón: solo Gerencia o administrador, comprobado en el servidor antes de escribir.',
+    ('dcasa_envio_zonas', 'stock.picking', 'action_dcasa_quitar_aprobacion'):
+        'Botón: solo Gerencia o administrador, comprobado en el servidor antes de escribir.',
+    ('dcasa_envio_zonas', 'stock.picking', 'create'):
+        OVERRIDE + ' Solo agrega un freno: la aprobación no se escribe a mano.',
+    ('dcasa_envio_zonas', 'stock.picking', 'write'):
+        OVERRIDE + ' Solo agrega frenos: la aprobación no se escribe a mano y sin ella no hay guía ni otro repartidor.',
+    ('dcasa_choferes', 'dcasa.chofer.entrega', 'create'):
+        OVERRIDE + ' Solo agrega un freno: lo que lleva la empresa de mensajería no se le da a un chofer.',
     # --- dcasa_envios (calculadora de envíos, 2026-11-06) ----------------------------------------------------------
     ('dcasa_envios', 'dcasa.envio.lugar', 'buscar_para_cotizar'): ENVIOS_LECTURA,
     ('dcasa_envios', 'dcasa.envio.lugar', 'datos_de_la_calculadora'): ENVIOS_LECTURA,

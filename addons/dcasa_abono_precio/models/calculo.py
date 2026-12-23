@@ -155,3 +155,72 @@ def calcular(rangos, lineas, total):
     if not con_rango or suma <= 0 or suma >= total_c:
         return None
     return {'abono': suma, 'total': total_c, 'saldo': total_c - suma, 'desglose': desglose}
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# La otra forma: un porcentaje según el TOTAL de la compra (propuesta aprobada por el dueño, 2026-12-23)
+# ----------------------------------------------------------------------------------------------------------------------
+
+def _centesimas(porcentaje):
+    """45 → 4500, en enteros (los porcentajes llevan a lo más 2 decimales)."""
+    return a_centavos(porcentaje)
+
+
+def validar_tramos(tramos, piso):
+    """Valida ``[(hasta, porcentaje), ...]`` («hasta» incluido; 0 = en adelante) y el ``piso``: el porcentaje que el
+    abono siempre tiene que pasar. Devuelve la lista de problemas (vacía = sirve)."""
+    if len(tramos) > MAX_RANGOS:
+        return [f'Hay demasiados tramos ({len(tramos)}): el máximo son {MAX_RANGOS}.']
+    if not tiene_a_lo_mas_dos_decimales(piso) or not 0 <= a_centavos(piso) < 10000:
+        return ['El porcentaje que el abono siempre tiene que pasar va de 0 a menos de 100, con a lo más 2 decimales.']
+    problemas, vistos = [], set()
+    for numero, (hasta, porcentaje) in enumerate(tramos, start=1):
+        etiqueta = f'Tramo {numero}'
+        if not (tiene_a_lo_mas_dos_decimales(hasta) and tiene_a_lo_mas_dos_decimales(porcentaje)):
+            problemas.append(f'{etiqueta}: el monto y el porcentaje llevan a lo más 2 decimales.')
+            continue
+        hasta_c = a_centavos(hasta)
+        if not 0 <= hasta_c <= MAX_MONTO * 100:
+            problemas.append(f'{etiqueta}: «compras de hasta» va de 0 (en adelante) a {dinero(int(MAX_MONTO * 100))}.')
+        if not 0 < _centesimas(porcentaje) < 10000:
+            problemas.append(f'{etiqueta}: el porcentaje tiene que ser mayor que 0 y menor que 100.')
+        elif _centesimas(porcentaje) < a_centavos(piso):
+            problemas.append(f'{etiqueta}: el porcentaje no puede ser menor que el mínimo de {float(piso):g} %.')
+        if hasta_c in vistos:
+            problemas.append(f'{etiqueta}: ya hay otro tramo con el mismo «compras de hasta».')
+        vistos.add(hasta_c)
+    return problemas
+
+
+def tramo_del_total(tramos, total_c):
+    """El porcentaje (en centésimas) que le toca a una compra de ``total_c`` centavos, o ``None`` si pasa el último
+    tramo y ninguno es «en adelante»."""
+    for hasta, porcentaje in sorted(tramos, key=lambda t: (not t[0], t[0])):
+        if not hasta or total_c <= a_centavos(hasta):
+            return _centesimas(porcentaje)
+    return None
+
+
+def calcular_por_total(tramos, piso, total):
+    """El abono de una compra de ``total`` (con envío e ITBMS): el porcentaje de su tramo, redondeado al dólar de arriba
+    y siempre MÁS que el ``piso``. Mismo resultado que ``calcular``; ``None`` si no hay tramo o el abono alcanza el
+    total."""
+    total_c = a_centavos(total)
+    centesimas = tramo_del_total(tramos, total_c)
+    if centesimas is None or total_c <= 0:
+        return None
+    dolares = -(-total_c * centesimas // 1_000_000)          # techo, en enteros
+    while dolares * 1_000_000 <= total_c * a_centavos(piso):
+        dolares += 1
+    abono = dolares * 100
+    if abono >= total_c:
+        return None
+    return {'abono': abono, 'total': total_c, 'saldo': total_c - abono,
+            'desglose': [{'porcentaje': centesimas / 100, 'total': total_c / 100, 'abono': abono / 100}]}
+
+
+def calcular_tabla(tabla, lineas, total):
+    """El abono según la tabla que rige (``dcasa.abono.reglas._vigentes()``), por precio o por total."""
+    if tabla['modo'] == 'total':
+        return calcular_por_total(tabla['tramos'], tabla['piso'], total)
+    return calcular(tabla['rangos'], lineas, total)

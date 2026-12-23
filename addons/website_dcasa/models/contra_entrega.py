@@ -261,12 +261,17 @@ class SaleOrder(models.Model):
         """Lo ya cobrado del pedido: lo pagado de sus facturas publicadas o lo confirmado por la pasarela, lo que sea
         mayor (el pago de una pasarela concilia la factura: contar los dos sería contar el mismo dinero dos veces).
         La transacción contra entrega pendiente NO cuenta: no hay dinero todavía."""
+        return max(self._dcasa_cobrado_por_via())
+
+    def _dcasa_cobrado_por_via(self, excepto=None):
+        """``(en facturas publicadas, en la pasarela)``, sin contar la transacción ``excepto``."""
         self.ensure_one()
         orden = self.sudo()
         facturas = orden.invoice_ids.filtered(lambda f: f.move_type == 'out_invoice' and f.state == 'posted')
         en_facturas = sum(f.amount_total - f.amount_residual for f in facturas)
-        en_pasarela = sum(t.amount for t in orden.transaction_ids if t.state in ('authorized', 'done'))
-        return max(en_facturas, en_pasarela)
+        en_pasarela = sum(t.amount for t in orden.transaction_ids
+                          if t.state in ('authorized', 'done') and t != excepto)
+        return en_facturas, en_pasarela
 
     def _dcasa_por_cobrar(self):
         self.ensure_one()
@@ -281,6 +286,13 @@ class SaleOrder(models.Model):
         transacción tiene que ser EXACTAMENTE el que devuelve esta función."""
         self.ensure_one()
         return self.amount_total
+
+    def _dcasa_es_el_saldo(self, monto, excepto=None):
+        """¿``monto`` es justo lo que falta de un pedido que ya pagó su parte en línea? Entonces el dinero que ya tiene
+        no es «el mismo pago por otra vía» y la pasarela lo puede cobrar. De fábrica no hay pedidos así
+        (``dcasa_abono_precio`` lo contesta)."""
+        self.ensure_one()
+        return False
 
     def _dcasa_monto_txt(self, monto=None):
         """Un monto escrito igual que en la tienda: «$ 31,03» (coma en los decimales, español de Panamá), nunca «$
@@ -308,6 +320,11 @@ class SaleOrder(models.Model):
         self.ensure_one()
         return ''
 
+    def _dcasa_carrier_cobra_al_entregar(self):
+        """¿Quien lleva este pedido puede cobrarlo en la puerta? Aquí, solo la «Entrega a domicilio» de la tienda."""
+        self.ensure_one()
+        return self.sudo().carrier_id.dcasa_por_cotizar
+
     def _dcasa_contra_entrega_motivo(self, monto=None):
         """``''`` si el pedido puede pagarse contra entrega; si no, por qué no (en palabras sencillas). ``monto`` es lo
         que se cobraría al entregar (el tope se compara con él): de fábrica el total; con abono, el SALDO."""
@@ -318,7 +335,7 @@ class SaleOrder(models.Model):
         if not orden._has_deliverable_products():
             return self.env._('Pagar contra entrega es para pedidos con productos que se entregan.')
         carrier = orden.carrier_id
-        if not carrier or not carrier.dcasa_por_cotizar or not carrier.allow_cash_on_delivery:
+        if not carrier or not carrier.allow_cash_on_delivery or not orden._dcasa_carrier_cobra_al_entregar():
             return self.env._('El pago contra entrega es solo con entrega a domicilio (no con retiro en tienda).')
         moneda = orden.currency_id
         if moneda.compare_amounts(orden.amount_total, 0) <= 0:

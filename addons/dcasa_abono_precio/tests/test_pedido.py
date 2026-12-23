@@ -1,6 +1,6 @@
 """El abono en el pedido: se congela, no se manipula, y cada regla de "sin abono" (cifras de PRUEBA)."""
 from odoo import Command
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
 from .comun import POLITICA, TABLA, AbonoComun
@@ -130,3 +130,30 @@ class TestPedidoConAbono(AbonoComun, TransactionCase):
         orden._dcasa_abono_elegir('abono', acepta=True)
         orden._action_cancel()
         self.assertFalse(orden.dcasa_abono_elegido)
+
+    # --- Por total de la compra ---------------------------------------------------------------------------------------
+
+    def por_total(self):
+        self.Reglas._guardar_desde_pantalla(True, TABLA, 'por total', modo='total', piso=34,
+                                            tramos=[(40, 45), (80, 40), (0, 35)])
+
+    def test_por_total_cuenta_el_envio_y_el_itbms(self):
+        self.por_total()
+        orden = self.pedido(cantidad=1)
+        self.assertEqual(orden.amount_total, 112)          # 100 + 7 + 5
+        orden._dcasa_abono_elegir('abono', acepta=True)
+        self.assertEqual((orden.dcasa_abono_monto, orden.dcasa_abono_saldo), (40, 72), '39.20 sube a 40')
+        self.assertEqual(orden._dcasa_monto_a_cobrar_ahora(), 40)
+        self.Reglas._guardar_desde_pantalla(True, TABLA, 'vuelve a por precio')
+        self.assertEqual(orden.dcasa_abono_monto, 40, 'lo congelado no cambia')
+        self.assertEqual(self.pedido(cantidad=1)._dcasa_abono_propuesta()['abono'], 20)
+
+    def test_pagar_al_recibir_solo_con_abono(self):
+        orden = self.pedido(cantidad=1)
+        self.assertEqual(orden._dcasa_contra_entrega_motivo(), '')
+        self.env['ir.config_parameter'].sudo().set_param('dcasa_abono_precio.exigido', True)
+        self.assertIn('abono', orden._dcasa_contra_entrega_motivo())
+        self.assertNotIn(self.proveedor, self.ofrecidos(orden))
+        with self.assertRaises(ValidationError):        # la petición a mano tampoco pasa
+            self.elegir(orden)
+        self.assertEqual(orden._dcasa_abono_motivo_no(), '', 'con abono, el saldo sí se paga al recibir')
