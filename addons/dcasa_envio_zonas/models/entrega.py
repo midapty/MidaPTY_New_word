@@ -1,0 +1,175 @@
+"""El precio del envío por provincia en el paso de entrega de la tienda web (docs/ENVIO_POR_PROVINCIA.md).
+
+* **Reparto propio**: la «Entrega a domicilio» de siempre (``dcasa_por_cotizar``). Con tarifa para la provincia del
+  cliente da precio; sin ella sigue «Por cotizar».
+* **Mensajería**: un método aparte (``dcasa_zona_mensajeria``) que solo sale si hay tarifa para la provincia. Se paga
+  antes: no admite pago contra entrega.
+
+Lo que paga el cliente = la tarifa menos lo que ya trae el precio de sus productos (nunca menos de cero).
+"""
+from odoo import api, fields, models
+from odoo.addons.dcasa_envios.motor.texto import dinero
+from odoo.exceptions import ValidationError
+
+from .tarifa import normal
+
+
+class DeliveryCarrier(models.Model):
+    _inherit = 'delivery.carrier'
+
+    dcasa_zona_mensajeria = fields.Boolean(
+        'Mensajería por provincia', readonly=True, copy=False,
+        help='El método de la empresa de mensajería del «Envío por provincia» (Ajustes › Sitio web).')
+
+    @api.model
+    def _dcasa_zonas_crear_mensajeria(self):
+        """El método de la mensajería, creado una sola vez (si ya existe, aunque esté archivado, no se toca)."""
+        Carrier = self.sudo().with_context(active_test=False)
+        metodo = Carrier.search([('dcasa_zona_mensajeria', '=', True)], limit=1)
+        if metodo:
+            return metodo
+        domicilio = Carrier.search([('dcasa_por_cotizar', '=', True), ('product_id', '!=', False)],
+                                   order='sequence, id', limit=1)
+        if not domicilio:
+            return metodo       # lo crea la configuración de la tienda; sin ella no hay a qué sumarle la mensajería
+        valores = {'name': 'Empresa de mensajería', 'delivery_type': 'fixed', 'fixed_price': 0,
+                   'product_id': domicilio.product_id.id, 'dcasa_zona_mensajeria': True, 'is_published': True,
+                   'allow_cash_on_delivery': False, 'sequence': domicilio.sequence + 1}
+        if 'dcasa_es_retiro' in Carrier._fields:
+            valores['dcasa_es_retiro'] = False
+        return Carrier.create(valores)
+
+    def _dcasa_zona_servicio(self):
+        if self.dcasa_zona_mensajeria:
+            return 'mensajeria'
+        return 'propio' if self.dcasa_por_cotizar else ''
+
+    def _is_available_for_order(self, order):
+        disponible = super()._is_available_for_order(order)
+        if disponible and self.dcasa_zona_mensajeria:
+            return bool(order._dcasa_zona_precio(self))
+        return disponible
+
+    def fixed_rate_shipment(self, order):
+        resultado = super().fixed_rate_shipment(order)
+        zona = order._dcasa_zona_precio(self) if resultado.get('success') else None
+        return dict(resultado, price=zona['paga']) if zona else resultado
+
+    def _dcasa_sale_por_cotizar(self, orden):
+        return super()._dcasa_sale_por_cotizar(orden) and not (orden and orden._dcasa_zona_precio(self))
+
+    def _dcasa_nombre_en_la_tienda(self, orden):
+        if orden and self.dcasa_zona_mensajeria:
+            return orden.sudo().website_id._dcasa_zonas_empresa()
+        if orden and orden._dcasa_zona_precio(self):
+            return self.env._('Entrega a domicilio con nuestros motorizados y choferes')
+        return super()._dcasa_nombre_en_la_tienda(orden)
+
+
+class SaleOrderLine(models.Model):
+    _inherit = 'sale.order.line'
+
+    def _dcasa_es_retiro(self):
+        # La mensajería en $0 (el envío ya venía en el precio) no es un «Retiro en tienda».
+        return super()._dcasa_es_retiro() and not self.order_id.carrier_id.dcasa_zona_mensajeria
+
+
+class SaleOrder(models.Model):
+    _inherit = 'sale.order'
+
+    def _dcasa_zona_destino(self):
+        """``(provincia, distrito)`` de la dirección de entrega: la que escogió el cliente o, si no escogió, la del
+        punto que marcó en el mapa."""
+        self.ensure_one()
+        destino = (self.partner_shipping_id or self.partner_id).sudo()
+        provincia = destino.state_id.filtered(lambda e: e.country_id.code == 'PA')
+        if not provincia and destino.dcasa_provincia:
+            provincia = self.env.ref('base.pa').sudo().state_ids.filtered(
+                lambda e: normal(e.name) == normal(destino.dcasa_provincia))[:1]
+        return provincia, destino.dcasa_distrito or destino.city or ''
+
+    def _dcasa_zona_incluido(self):
+        """El envío que ya va dentro del precio de lo que lleva el carrito: por cada unidad que se entrega y se paga. Un
+        combo cuenta una sola vez, y ninguna línea descuenta más de lo que el cliente paga por ella."""
+        self.ensure_one()
+        orden = self.sudo()
+        lineas = orden.order_line.filtered(
+            lambda ln: not ln.display_type and not ln.is_delivery and ln.product_id.type != 'service'
+            and not ln.combo_item_id and ln.product_uom_qty > 0)
+        por_unidad = orden.website_id.dcasa_zonas_incluido
+        return sum(min(por_unidad * ln.product_uom_qty, max(sum((ln | ln.linked_line_ids).mapped('price_subtotal')), 0))
+                   for ln in lineas)
+
+    def _dcasa_zona_precio(self, carrier):
+        """``{'tarifa', 'incluido', 'paga', 'lugar'}`` de ``carrier`` para esta compra web, o ``None`` si no rige o no
+        hay tarifa para su provincia."""
+        self.ensure_one()
+        orden = self.sudo()
+        servicio = carrier._dcasa_zona_servicio()
+        if not servicio or not orden.website_id._dcasa_zonas_rige():
+            return None
+        provincia, distrito = orden._dcasa_zona_destino()
+        tarifa = self.env['dcasa.envio.zona.tarifa']._buscar(servicio, provincia, distrito)
+        if not tarifa:
+            return None
+        incluido = min(max(orden._dcasa_zona_incluido(), 0.0), tarifa.precio)
+        return {'tarifa': tarifa.precio, 'incluido': incluido, 'lugar': provincia.name,
+                'paga': orden.currency_id.round(tarifa.precio - incluido)}
+
+    def _dcasa_zona_textos(self, carrier, metodos):
+        """Lo que lee el cliente bajo cada opción: la cuenta, si es la más económica y si se paga antes."""
+        self.ensure_one()
+        propio = self._dcasa_zona_precio(carrier)
+        if not propio:
+            return {}
+        otros = [z['paga'] for z in (self._dcasa_zona_precio(m) for m in metodos - carrier) if z]
+        if not propio['paga']:
+            cuenta = self.env._('El envío a %s ya va en el precio de tus productos.', propio['lugar'])
+        elif propio['incluido']:
+            cuenta = self.env._('Envío a %(lugar)s: %(tarifa)s. Tus productos ya traen %(incluido)s para el envío.',
+                                lugar=propio['lugar'], tarifa=dinero(propio['tarifa']),
+                                incluido=dinero(propio['incluido']))
+        else:
+            cuenta = self.env._('Envío a %s.', propio['lugar'])
+        return {'cuenta': cuenta, 'recomendado': bool(otros) and propio['paga'] < min(otros),
+                'pago_antes': carrier.dcasa_zona_mensajeria}
+
+    def _dcasa_envio_por_ubicacion(self):
+        # Con tarifa por provincia para el reparto propio, la tabla de lugares no se usa: un solo precio.
+        domicilio = self.carrier_id.filtered('dcasa_por_cotizar') or self.env['delivery.carrier'].sudo().search(
+            [('dcasa_por_cotizar', '=', True)], order='sequence, id', limit=1)
+        if domicilio and self._dcasa_zona_precio(domicilio):
+            return None
+        return super()._dcasa_envio_por_ubicacion()
+
+    def _prepare_delivery_line_vals(self, carrier, price_unit):
+        valores = super()._prepare_delivery_line_vals(carrier, price_unit)
+        zona = self._dcasa_zona_precio(carrier)
+        if zona and not self.currency_id.compare_amounts(price_unit, zona['paga']):
+            nombre = self.sudo().website_id._dcasa_zonas_empresa() if carrier.dcasa_zona_mensajeria \
+                else self.env._('Entrega a domicilio')
+            valores['name'] = f"{nombre}: {zona['lugar']}"
+            if self.currency_id.is_zero(price_unit):
+                valores['dcasa_envio_gratis'] = True        # Mi cuenta dice «Gratis», no «Por cotizar»
+        return valores
+
+    def _dcasa_contra_entrega_motivo(self, monto=None):
+        if self.sudo().carrier_id.dcasa_zona_mensajeria:
+            return self.env._('Con %s el pedido se paga antes de enviarlo.',
+                              self.sudo().website_id._dcasa_zonas_empresa())
+        return super()._dcasa_contra_entrega_motivo(monto)
+
+    def _check_cart_is_ready_to_be_paid(self):
+        """El paso de entrega vuelve a calcular el envío en cada visita, pero quien cambia la dirección y abre el pago a
+        mano se lo salta: aquí no se paga un envío que ya no es el de su provincia."""
+        resultado = super()._check_cart_is_ready_to_be_paid()
+        orden = self.sudo()
+        carrier = orden.carrier_id
+        linea = orden.order_line.filtered(lambda ln: ln.is_delivery and not ln.dcasa_promocion_envio_id)[-1:]
+        zona = orden._dcasa_zona_precio(carrier) if carrier else None
+        if linea and not linea.dcasa_envio_lugar_id and (
+                (zona and orden.currency_id.compare_amounts(linea.price_unit, zona['paga']))
+                or (carrier.dcasa_zona_mensajeria and not zona)):
+            raise ValidationError(self.env._(
+                'El precio del envío cambió. Vuelve al paso de entrega para verlo y seguir con tu compra.'))
+        return resultado

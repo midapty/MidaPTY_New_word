@@ -1849,6 +1849,15 @@ LISTA_BLANCA = {
         ASISTENTE + ' Exige el gerente de Inventario; solo devuelve el PDF del reclamo.',
     ('dcasa_existencias', 'dcasa.merma.reclamo', 'action_marcar_reclamadas'):
         ASISTENTE + ' Exige el gerente de Inventario en el servidor ANTES del sudo que marca las mermas.',
+    # --- dcasa_envio_zonas (envío por provincia, 2026-12-23) -------------------------------------------------------
+    ('dcasa_envio_zonas', 'dcasa.envio.zona.cargar', 'action_cargar'):
+        ASISTENTE + ' Exige poder escribir las tarifas (Gerencia o administrador) antes de leer la lista.',
+    ('dcasa_envio_zonas', 'delivery.carrier', 'fixed_rate_shipment'):
+        OVERRIDE + ' Solo calcula el precio de la entrega; no escribe nada.',
+    ('dcasa_envio_zonas', 'website', 'create'):
+        OVERRIDE + ' El sudo solo crea las provincias y el método de la mensajería, después del ACL de website.',
+    ('dcasa_envio_zonas', 'website', 'write'):
+        OVERRIDE + ' El sudo solo crea las provincias y el método de la mensajería, después del ACL de website.',
     # --- dcasa_envios (calculadora de envíos, 2026-11-06) ----------------------------------------------------------
     ('dcasa_envios', 'dcasa.envio.lugar', 'buscar_para_cotizar'): ENVIOS_LECTURA,
     ('dcasa_envios', 'dcasa.envio.lugar', 'datos_de_la_calculadora'): ENVIOS_LECTURA,

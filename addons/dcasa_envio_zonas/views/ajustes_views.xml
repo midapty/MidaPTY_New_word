@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_zonas" model="ir.ui.view">
+        <field name="name">res.config.settings.form.dcasa.zonas</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="website_dcasa.res_config_settings_view_form_dcasa"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='dcasa_envio_gratis']" position="after">
+                <setting id="dcasa_zonas" string="Envío por provincia"
+                         help="Encendido, el paso de entrega da el precio según la provincia del cliente (Envíos › Tarifas por provincia) y marca la opción más económica. Con «Envío gratis en todo Panamá» o «Las dos entregas de la tienda web» encendidos, no rige.">
+                    <field name="dcasa_zonas_activo"/>
+                    <div invisible="not dcasa_zonas_activo">
+                        <div class="row mt-2"><label class="col-lg-6 o_light_label" for="dcasa_zonas_incluido" string="Envío que ya trae el precio de cada unidad, USD"/><field name="dcasa_zonas_incluido" class="col-lg-6"/></div>
+                        <div class="row"><label class="col-lg-6 o_light_label" for="dcasa_zonas_empresa" string="Empresa de mensajería"/><field name="dcasa_zonas_empresa" class="col-lg-6" placeholder="El nombre que lee el cliente"/></div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

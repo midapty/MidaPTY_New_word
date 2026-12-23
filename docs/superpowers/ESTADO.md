@@ -260,3 +260,13 @@ dirección anterior).
   confirmación por lista. Orden después de subir: ITBMS apagado, costos y, al final, el stock.
 - **«Envío gratis en todo Panamá»:** `website.dcasa_envio_gratis`, apagado de fábrica (docs/ENVIOS.md). Falta el «sí» del
   dueño para encenderlo; antes, decidir qué responde Juan cuando preguntan por el costo del envío.
+
+## Envío por provincia y Servientrega (2026-12-23, rama `claude/project-thread-aa7oma`; NO desplegado)
+
+- **Módulo nuevo `dcasa_envio_zonas`, apagado y sin tarifas** (docs/ENVIO_POR_PROVINCIA.md): tarifas por provincia y
+  distrito del reparto propio y de una empresa de mensajería, descuento del envío que ya trae el precio y la opción más
+  económica marcada en el paso de entrega.
+- **Comprobado:** los 159 productos con precio del Excel traen el envío por dentro.
+- **Falta (dueño):** cómo cobrar la diferencia, qué tarifa lleva Panamá Oeste, las tarifas de su panel de Servientrega,
+  el usuario y la clave del servicio web de Servientrega, y su «sí» para encenderlo.
+- **Falta (código):** la conexión con Servientrega (sin clave no se puede probar) y que Juan lea estas tarifas.

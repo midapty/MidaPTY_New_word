@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_envio_zona_tarifa_equipo,dcasa.envio.zona.tarifa equipo,model_dcasa_envio_zona_tarifa,base.group_user,1,0,0,0
+access_envio_zona_tarifa_gerencia,dcasa.envio.zona.tarifa gerencia,model_dcasa_envio_zona_tarifa,dcasa_base.group_gerencia,1,1,1,1
+access_envio_zona_tarifa_admin,dcasa.envio.zona.tarifa administrador,model_dcasa_envio_zona_tarifa,base.group_system,1,1,1,1
+access_envio_zona_cargar_gerencia,dcasa.envio.zona.cargar gerencia,model_dcasa_envio_zona_cargar,dcasa_base.group_gerencia,1,1,1,1
+access_envio_zona_cargar_admin,dcasa.envio.zona.cargar administrador,model_dcasa_envio_zona_cargar,base.group_system,1,1,1,1

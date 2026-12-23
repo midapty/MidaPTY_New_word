@@ -141,7 +141,8 @@ class VentaNueva(models.TransientModel):
         if tipo == 'domicilio':
             return todos.filtered('dcasa_por_cotizar')[:1] or todos.filtered(
                 lambda c: not c.dcasa_por_cotizar and c.fixed_price)[:1]
-        return todos.filtered(lambda c: not c.dcasa_por_cotizar)[:1]
+        # Un método que lleva el pedido a la casa (la mensajería por provincia) no es un retiro.
+        return todos.filtered(lambda c: not c._dcasa_es_domicilio())[:1]
 
     @api.depends('linea_ids.product_id', 'linea_ids.cantidad', 'partner_id', 'entrega', 'lugar_id', 'costo_envio')
     def _compute_vista(self):
