@@ -467,7 +467,7 @@ class EnvioReglas(models.AbstractModel):
         return {'id': orden.id, 'numero': orden.name, 'estado': orden.state, 'total': round(orden.amount_total, 2),
                 'total_texto': dinero(orden.amount_total), 'opcion': opcion, 'nombre': nombre, 'zona': zona,
                 'precio_texto': precio, 'falta': falta, 'freno': freno,
-                'a_mano': bool(not freno and falta and self._admite_precio_a_mano(orden)),
+                'a_mano': bool(not freno and self._admite_precio_a_mano(orden)),
                 'freno_texto': self._texto_del_freno(orden, freno), 'total_cambio': self._total_que_cambio(orden),
                 'transporte_nombre': self.env._('Sucursal de %s', self._empresa(orden)),
                 'transporte_texto': dinero(self._flete_transporte(orden)), 'transporte_no': self._transporte_no(orden)}
@@ -560,11 +560,18 @@ class EnvioReglas(models.AbstractModel):
         orden = orden.sudo()
         if self._opcion(orden) != 'domicilio':
             return False
+        aprobada = self.env['dcasa.envio.tarifa'].sudo()._estado_publico()['aprobada']
+        destino = orden._dcasa_destino_de_entrega()
+        confirmado = bool(destino and destino._dcasa_ubic_confiable())
+        if aprobada and confirmado and self._cifras_o_aparte(destino.dcasa_ubic_lugar_id):
+            return False       # su casa tiene precio: escribir otro lugar no lo cambia
         if self._sin_tarifa(orden):
             return True
-        if self.env['dcasa.envio.tarifa'].sudo()._estado_publico()['aprobada']:
-            return False
         envios = self._lineas_de_envio(orden)
+        if aprobada:
+            # Corregir el precio que ya puso una persona, si el lugar sigue sin tarifa.
+            return (confirmado or bool(orden.dcasa_envio_aparte)) and any(
+                ln._dcasa_envio_ajeno() and ln.price_unit > 0 for ln in envios)
         return not envios.dcasa_envio_lugar_id and not envios.dcasa_promocion_envio_id
 
     @api.private

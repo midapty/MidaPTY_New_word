@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.addons.dcasa_guia.models import guia as G
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import BaseCase, HttpCase, tagged
 
 from ..models import disponibilidad as D
@@ -334,6 +334,13 @@ class TestDisponibilidadDelChofer(PestanasComun, HttpCase):
         # En el tablero va a «Devuelto: falta recibir en bodega», con su botón.
         fila = self.env['dcasa.chofer.tablero'].sudo().search([('entrega_id', '=', entrega.id)])
         self.assertEqual(fila.etapa, 'devuelta')
+        # Mientras lo trae Luis, nadie se lo manda a otro.
+        with self.assertRaisesRegex(UserError, 'Recibido en bodega'), self.env.cr.savepoint():
+            entrega.with_user(self.ger)._mandar_entrega()
+        with self.assertRaisesRegex(UserError, 'Recibido en bodega'), self.env.cr.savepoint():
+            self.Entrega.with_user(self.ger)._mandar_orden(entrega.order_id)
+        self.env.invalidate_all()
+        self.assertEqual(entrega.estado, 'pendiente')
         # Lo recibe Bodega o Gerencia (una vendedora no): vuelve a la lista. Nada de inventario ni de dinero.
         with self.assertRaises(AccessError):
             entrega.with_user(self.vend)._recibir_en_bodega()

@@ -82,7 +82,7 @@ class TestDatosDeEnvioObligatorios(VendedoraCase):
                 self.poner('domicilio', monto=malo)
         r = self.poner('domicilio', monto=8.0)
         self.assertFalse(r['orden']['falta'])
-        self.assertFalse(r['orden']['a_mano'])
+        self.assertTrue(r['orden']['a_mano'], 'si se equivocó, lo corrige ahí mismo')
         self.assertEqual(self.lineas_de_envio().mapped('price_unit'), [8.0])
         self.assertTrue(any('le puso el precio' in (m.body or '') for m in self.orden.message_ids))
         # Con la dirección escrita basta para una vendedora; sin dirección ni punto, no.
@@ -105,6 +105,40 @@ class TestDatosDeEnvioObligatorios(VendedoraCase):
         self.assertEqual(self.lineas_de_envio().price_unit, antes)
         self.confirmar()
         self.assertEqual(self.orden.state, 'sale')
+
+    def test_escribir_un_lugar_sin_tarifa_no_abre_el_precio_a_mano_si_la_casa_tiene_precio(self):
+        self.cliente.sudo()._dcasa_poner_ubicacion(*CERCA, 'pin', confirmada=True)
+        self.poner('domicilio', lugar_id=self.cliente.dcasa_ubic_lugar_id.id)
+        # Como queda al escribir otro lugar que no tiene tarifa: sin la línea y «se cotiza aparte».
+        self.lineas_de_envio().unlink()
+        self.orden.dcasa_envio_aparte = 'Zz Lugar sin tarifa'
+        with self.assertRaisesRegex(UserError, 'tiene precio en la tabla'):
+            self.poner('domicilio', monto=0.01)
+
+    def test_un_precio_mal_escrito_se_corrige_ahi_mismo(self):
+        self.tarifa_aprobada(True)
+        self.poner('domicilio')
+        self.orden.dcasa_envio_aparte = 'Zz Lugar sin tarifa'
+        self.poner('domicilio', monto=0.01)
+        r = self.poner('domicilio', monto=5.0)
+        self.assertTrue(r['orden']['a_mano'])
+        self.assertEqual(self.lineas_de_envio().mapped('price_unit'), [5.0])
+
+    def test_no_se_salta_por_el_contexto_ni_diciendo_que_es_de_la_web(self):
+        orden = self.orden.with_user(self.vendedora)
+        with self.assertRaisesRegex(UserError, 'di cómo se entrega'):
+            orden.with_context(dcasa_sin_exigir_entrega=True).action_confirm()
+        sitio = self.env['website'].search([], limit=1)
+        for vals in ({'dcasa_origen': 'web'}, {'website_id': sitio.id}):
+            with self.subTest(vals=vals), self.assertRaisesRegex(UserError, 'tienda en línea'), \
+                    self.env.cr.savepoint():
+                orden.write(vals)
+        with self.assertRaisesRegex(UserError, 'tienda en línea'), self.env.cr.savepoint():
+            orden.create({'partner_id': self.cliente.id, 'website_id': sitio.id})
+        nueva = orden.create({'partner_id': self.cliente.id, 'dcasa_origen': 'web'})
+        self.assertEqual(nueva._dcasa_canal_de_entrega(), 'ventas')
+        self.orden.sudo().write({'website_id': sitio.id})       # la tienda en línea sí
+        self.assertEqual(self.orden._dcasa_canal_de_entrega(), 'web')
 
     def test_la_zona_sigue_pidiendo_la_ubicacion_exacta(self):
         self.tarifa_aprobada(False)

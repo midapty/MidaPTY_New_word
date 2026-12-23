@@ -237,6 +237,7 @@ class DcasaChoferEntregaMandar(models.Model):
         if not entrega:
             entrega = Entrega._crear_de(salida)
         elif entrega.estado == 'pendiente':
+            entrega._exigir_recibida_en_bodega()
             entrega._transicion('disponible', 'pendiente', tipo='ofrece', origen=origen, usuario=usuario)
         elif entrega.estado == 'cancelada' and self._se_puede_reabrir(entrega):
             entrega._transicion('disponible', 'cancelada', tipo=reglas.TIPO_REABRE, origen=origen,

@@ -300,6 +300,15 @@ class DcasaChoferEntregaDisponibilidad(models.Model):
             'para que vuelva a la lista', chofer.name)))
         return True
 
+    def _exigir_recibida_en_bodega(self):
+        """Lo que un chofer dejó ya en camino sigue en su carro: no se le manda a otro hasta que Bodega lo reciba."""
+        self.ensure_one()
+        if self._regresa_a_la_tienda():
+            raise UserError(self.env._(
+                'El pedido %(pedido)s todavía lo tiene %(chofer)s: lo está regresando a la tienda. Cuando llegue, toca '
+                '«Recibido en bodega» y vuelve solo a la lista de los choferes.',
+                pedido=self.order_id.name, chofer=self.regresa_chofer_id.name or self.env._('el chofer que lo dejó')))
+
     def _recibir_en_bodega(self, nota='', usuario=None):
         """Además de lo devuelto: lo que un chofer regresó sin entregar. Bodega lo recibe y vuelve a la lista."""
         self.ensure_one()

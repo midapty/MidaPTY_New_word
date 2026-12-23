@@ -42,9 +42,6 @@ FALTA_CELULAR = 'sin_celular'      # se le manda y no hay a quién llamar
 CANALES = ('zona', 'ventas', 'juan')
 # Ya se encendió una vez lo que pide el negocio (``docker/negocio.env``): lo que Gerencia cambie después no se pisa.
 PARAMETRO_ENVIO_OBLIGATORIO = 'dcasa_zona_ataque.envio_obligatorio_puesto'
-# Saltarse la revisión en una confirmación del sistema que ya la hizo (p. ej. Caja al validar un comprobante que la Zona
-# mandó cuando la regla estaba apagada). Solo por código: por RPC no llega un objeto.
-CLAVE_SIN_EXIGIR_ENTREGA = 'dcasa_sin_exigir_entrega'
 
 
 class ZaAjustesEntregaObligatoria(models.Model):
@@ -89,6 +86,38 @@ class ZaAjustesEntregaObligatoria(models.Model):
 
 class SaleOrderEntregaObligatoria(models.Model):
     _inherit = 'sale.order'
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        ordenes = super().create(vals_list)
+        if any(self._dcasa_dice_que_es_web(vals) for vals in vals_list):
+            ordenes._dcasa_exigir_origen_de_verdad()
+        return ordenes
+
+    def write(self, vals):
+        dice_web = self._dcasa_dice_que_es_web(vals)
+        eran_web = self.filtered(lambda o: o._dcasa_canal_de_entrega() == 'web') if dice_web else self.browse()
+        resultado = super().write(vals)
+        if dice_web:
+            (self - eran_web)._dcasa_exigir_origen_de_verdad()
+        return resultado
+
+    @api.model
+    @api.private
+    def _dcasa_dice_que_es_web(self, vals):
+        return bool(vals.get('website_id')) or vals.get('dcasa_origen') == 'web'
+
+    @api.private
+    def _dcasa_exigir_origen_de_verdad(self):
+        """Solo la tienda en línea (que trabaja con ``sudo``) marca una venta como «de la web»: si una vendedora
+        pudiera, se saltaría decir cómo se entrega. Gerencia sí puede corregirlo."""
+        if self.env.su or not self.env.user._is_internal() \
+                or self.env.user.has_group('sales_team.group_sale_manager') \
+                or not self.env['dcasa.za.ajustes'].sudo().obtener().envio_obligatorio('ventas'):
+            return
+        if self.filtered(lambda o: o._dcasa_canal_de_entrega() == 'web'):
+            raise UserError(self.env._('Una venta tuya no puede quedar como hecha en la tienda en línea. Pídele a '
+                                       'Gerencia que lo corrija si de verdad se hizo ahí.'))
 
     @api.private
     def _dcasa_canal_de_entrega(self):
@@ -225,17 +254,16 @@ class SaleOrderEntregaObligatoria(models.Model):
                     lambda t: t.state in ('authorized', 'done')):
                 raise UserError(self.env._('Antes de confirmar, %s',
                                            orden._dcasa_texto_de_lo_que_falta(FALTA_TARIFA)))
-        if not self.env.context.get(CLAVE_SIN_EXIGIR_ENTREGA):
-            for orden in self:
-                canal = orden._dcasa_canal_de_entrega()
-                if canal not in ('ventas', 'juan'):
-                    continue
-                if 'dcasa_cambio_origen_id' in orden._fields and orden.sudo().dcasa_cambio_origen_id:
-                    continue       # el pedido de un cambio de producto (dcasa_sencillez): se hace en el momento
-                # Solo se lee el estado del pago (la vendedora no ve las transacciones).
-                if orden.sudo().transaction_ids.filtered(lambda t: t.state in ('pending', 'authorized', 'done')):
-                    continue
-                falta = orden._dcasa_falta_entrega(canal)
-                if falta:
-                    raise UserError(self.env._('Antes de confirmar, %s', falta))
+        for orden in self:
+            canal = orden._dcasa_canal_de_entrega()
+            if canal not in ('ventas', 'juan'):
+                continue
+            if 'dcasa_cambio_origen_id' in orden._fields and orden.sudo().dcasa_cambio_origen_id:
+                continue       # el pedido de un cambio de producto (dcasa_sencillez): se hace en el momento
+            # Solo se lee el estado del pago (la vendedora no ve las transacciones).
+            if orden.sudo().transaction_ids.filtered(lambda t: t.state in ('pending', 'authorized', 'done')):
+                continue
+            falta = orden._dcasa_falta_entrega(canal)
+            if falta:
+                raise UserError(self.env._('Antes de confirmar, %s', falta))
         return super().action_confirm()

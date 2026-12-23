@@ -24,6 +24,12 @@ tarifa una persona le pone el precio al envío a domicilio (`dcasa.envio.reglas.
 **No se trajo / quedó apagado:** el «pago semanal» de choferes de la referencia (sin unir allá; Mida ya tiene lo suyo); la
 comisión por ventas sin mensaje (`venta_propia_desde` vacía: es dinero, la decide el dueño); WhatsApp interno.
 
+**Revisión adversarial independiente (2026-12-23):** nada grave. Se corrigió: un pedido que «regresa a la tienda» no se manda a
+otro chofer hasta que Bodega lo recibe, y ahí la salida deja de ser del chofer que lo dejó; el precio a mano no se abre si la
+casa del cliente tiene tarifa, y uno mal escrito se corrige ahí mismo; y la regla de entrega no se salta por el contexto ni
+marcando la venta como «de la web». Queda igual que en `main`: quien tenga dos cuentas, una con Caja, podría validar lo que
+mandó con la otra (se compara la cuenta, no la persona).
+
 **Pruebas del navegador que ya fallaban en `main` y siguen igual (no son de esta rama):** la caja de responder de Conversaciones
 en el celular espera estar pegada al borde de abajo y la barra inferior de Mida ocupa esos 60 px (`TestCajaDeDosRenglonesEnElCelular`,
 `TestPanelEnElCelular`); la caja vacía mide 135 px y no 130 (`TestDisposicionDeEscritorio`); «Enviar» a 768 px; y el aviso de
