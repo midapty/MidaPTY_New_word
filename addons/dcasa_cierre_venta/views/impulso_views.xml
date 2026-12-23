@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_dcasa_impulso_form_cierre" model="ir.ui.view">
+        <field name="name">dcasa.impulso.form.cierre</field>
+        <field name="model">dcasa.impulso</field>
+        <field name="inherit_id" ref="dcasa_impulso.view_dcasa_impulso_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='carrito']" position="attributes">
+                <attribute name="string">Carrito, envío y pago</attribute>
+            </xpath>
+            <xpath expr="//page[@name='carrito']//field[@name='usar_upsell_carrito']" position="before">
+                <field name="usar_carrito_lateral" widget="boolean_toggle"/>
+            </xpath>
+            <xpath expr="//page[@name='carrito']/group" position="inside">
+                <group string="Producto extra al pagar">
+                    <field name="usar_extra_pago" widget="boolean_toggle"/>
+                    <field name="extra_pago_producto_ids" widget="many2many_tags" invisible="not usar_extra_pago"/>
+                </group>
+                <group string="Premio por pagar por adelantado">
+                    <field name="usar_pago_adelantado" widget="boolean_toggle"/>
+                    <field name="pago_adelantado_pct" invisible="not usar_pago_adelantado"/>
+                </group>
+            </xpath>
+            <xpath expr="//page[@name='carrito']/p" position="replace">
+                <p class="text-muted">Envío gratis: enciende la barra y escribe el monto. Al pasarlo, la entrega a domicilio
+                    sale en $0 a cualquier parte del país. Sin monto (y sin una promoción de envío vigente con mínimo), no
+                    sale nada. No rige con «Las dos entregas de la tienda web» encendidas.</p>
+                <p class="text-muted">Premio por pagar por adelantado: sale solo si el pedido también se podría pagar contra
+                    entrega. No se junta con el abono.</p>
+            </xpath>
+        </field>
+    </record>
+</odoo>

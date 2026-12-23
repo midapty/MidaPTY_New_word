@@ -7852,6 +7852,30 @@
    ]
   },
   {
+   "id": "tienda_cierre_venta",
+   "categoria": "tienda",
+   "grupo": "Ofertas",
+   "titulo": "Cierre de venta: carrito al lado, extra al pagar y envío gratis desde un monto",
+   "logras": "Enciendes cuatro ayudas para que el cliente termine su compra: el carrito que se abre al lado, un producto más con un toque al pagar, un descuento para quien paga antes de recibir y el envío gratis al pasar un monto.",
+   "destino": {
+    "menu": "dcasa_impulso.menu_dcasa_impulso"
+   },
+   "nota": "Todo viene apagado y sin cifras: el monto del envío gratis y el porcentaje del descuento los escribes tú.",
+   "palabras": [
+    "envio gratis desde",
+    "carrito al lado",
+    "producto extra",
+    "pagar por adelantado",
+    "descuento por pagar antes",
+    "contra entrega",
+    "upsell"
+   ],
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ]
+  },
+  {
    "id": "web-pago-por-validar",
    "categoria": "vender",
    "grupo": "Hoy",

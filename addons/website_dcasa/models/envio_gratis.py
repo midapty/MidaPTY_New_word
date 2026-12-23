@@ -56,8 +56,9 @@ class DeliveryCarrier(models.Model):
     def _dcasa_sale_por_cotizar(self, orden):
         """¿Esta entrega dice «Por cotizar» en la tienda? No, si rige el envío gratis del sitio."""
         self.ensure_one()
-        sitio = orden.sudo().website_id if orden else self.env['website'].get_current_website(fallback=False)
-        return bool(self.dcasa_por_cotizar) and not sitio._dcasa_envio_gratis_activo()
+        # Con un pedido se pregunta por esa compra: puede tener el envío gratis por su monto (dcasa_cierre_venta).
+        quien = orden or self.env['website'].get_current_website(fallback=False)
+        return bool(self.dcasa_por_cotizar) and not quien._dcasa_envio_gratis_activo()
 
     def _dcasa_nombre_en_la_tienda(self, orden):
         """El nombre que lee el cliente: «… te cotizamos por WhatsApp» no es verdad con el envío gratis del sitio."""
