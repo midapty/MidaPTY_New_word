@@ -9,7 +9,7 @@
 """
 import logging
 
-from odoo import models
+from odoo import Command, models
 from odoo.exceptions import ValidationError
 from odoo.tools import float_repr
 
@@ -55,12 +55,16 @@ class PaymentTransaction(models.Model):
         """El saldo de un pedido que ya tiene factura se aplica a ESA factura (Odoo solo concilia las que la transacción
         trae anotadas, y una pagada desde el pedido no trae ninguna)."""
         orden = self.sudo().sale_order_ids
+        borradores = self.env['account.move']
         if not self.invoice_ids and len(orden) == 1 and orden._dcasa_es_el_saldo(self.amount, excepto=self):
-            facturas = orden.invoice_ids.filtered(
-                lambda f: f.move_type == 'out_invoice' and f.state == 'posted' and f.amount_residual > 0)
-            if facturas:
-                self.sudo().invoice_ids = facturas
-        return super()._create_payment(**extra_create_values)
+            facturas = orden.invoice_ids.filtered(lambda f: f.move_type == 'out_invoice')
+            borradores = facturas.filtered(lambda f: f.state == 'draft')
+            if publicadas := facturas.filtered(lambda f: f.state == 'posted' and f.amount_residual > 0):
+                self.sudo().invoice_ids = publicadas
+        pago = super()._create_payment(**extra_create_values)
+        # La que está en borrador lo toma cuando una persona la publique (antes no: Odoo la publicaría sola).
+        borradores.write({'transaction_ids': [Command.link(self.id)]})
+        return pago
 
     def _check_amount_and_confirm_order(self):
         """Después de la revisión de monto de la pasarela y de confirmar el pedido: si lo cobrado fue el abono

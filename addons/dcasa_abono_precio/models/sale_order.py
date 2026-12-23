@@ -32,6 +32,7 @@ from .ajustes import PARAMETRO_EXIGIDO, PARAMETRO_SI_NO_RECIBE, SI_NO_RECIBE
 _logger = logging.getLogger(__name__)
 
 CLAVE_CONTEXTO = 'dcasa_abono_precio_escribir_pedido'
+CLAVE_ENVIO = 'dcasa_abono_poniendo_envio'
 ESCRIBIR = object()          # un objeto, no ``True``: el contexto que llega por RPC es JSON y nunca puede traerlo
 MARCAS = ('dcasa_abono_elegido', 'dcasa_abono_monto', 'dcasa_abono_version', 'dcasa_abono_desglose',
           'dcasa_abono_firma', 'dcasa_abono_politica', 'dcasa_abono_aceptada_el', 'dcasa_abono_recibido_el')
@@ -84,8 +85,15 @@ class SaleOrder(models.Model):
         nuevo = vals.get('carrier_id')
         cambian = self.filtered(lambda o: o.carrier_id.id != nuevo) if 'carrier_id' in vals else self.browse()
         resultado = super().write(vals)
-        for orden in cambian.sudo().filtered(lambda o: o.state == 'sale' and o.dcasa_abono_recibido_el):
-            orden._dcasa_abono_reacomodar_saldo()
+        if self.env.context.get(CLAVE_ENVIO) is not ESCRIBIR:
+            cambian._dcasa_abono_reacomodar_saldo()
+        return resultado
+
+    def set_delivery_line(self, carrier, amount):
+        # Odoo quita el envío viejo, cambia el método y pone la línea nueva: el saldo se mira al final, con el total ya
+        # completo.
+        resultado = super(SaleOrder, self.with_context(**{CLAVE_ENVIO: ESCRIBIR})).set_delivery_line(carrier, amount)
+        self._dcasa_abono_reacomodar_saldo()
         return resultado
 
     def _dcasa_abono_escribir(self, **marcas):
@@ -571,18 +579,20 @@ class SaleOrder(models.Model):
 
     def _dcasa_abono_reacomodar_saldo(self):
         """Cambió quién lo lleva con el abono ya recibido: el saldo pasa a cobrarse al entregar (y una persona lo vuelve
-        a confirmar) o a pagarse antes de que salga. Nunca queda sin que nadie lo cobre."""
-        self.ensure_one()
-        antes = self._dcasa_abono_saldo_antes()
-        if not antes and not self.dcasa_contra_entrega and self._dcasa_por_cobrar() > 0:
-            self._dcasa_contra_entrega_marcar()
-        elif antes and self.dcasa_contra_entrega:
-            self._dcasa_ce_escribir(dcasa_contra_entrega=False, dcasa_contra_entrega_por_confirmar=False)
-        else:
-            return
-        self.message_post(body=self.env._('Cambió quién lo lleva: el saldo de %(saldo)s ahora se paga %(cuando)s.',
-                                          saldo=f'${self._dcasa_por_cobrar():,.2f}', cuando=self._dcasa_abono_cuando()),
-                          subtype_xmlid='mail.mt_note')
+        a confirmar) o a pagarse antes de que salga. Nunca queda sin que nadie lo cobre. Si el chofer ya anotó efectivo,
+        la marca se queda: Caja todavía tiene que recibirlo."""
+        for orden in self.sudo().filtered(lambda o: o.state == 'sale' and o.dcasa_abono_recibido_el):
+            antes = orden._dcasa_abono_saldo_antes()
+            if not antes and not orden.dcasa_contra_entrega and orden._dcasa_por_cobrar() > 0:
+                orden._dcasa_contra_entrega_marcar()
+            elif antes and orden.dcasa_contra_entrega and not orden._dcasa_efectivo_en_libro():
+                orden._dcasa_ce_escribir(dcasa_contra_entrega=False, dcasa_contra_entrega_por_confirmar=False)
+            else:
+                continue
+            orden.message_post(
+                body=orden.env._('Cambió quién lo lleva: el saldo de %(saldo)s ahora se paga %(cuando)s.',
+                                 saldo=f'${orden._dcasa_por_cobrar():,.2f}', cuando=orden._dcasa_abono_cuando()),
+                subtype_xmlid='mail.mt_note')
 
     def _dcasa_abono_enlace_saldo(self):
         """La página del pedido con el saldo listo para pagar."""

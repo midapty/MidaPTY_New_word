@@ -68,8 +68,9 @@ class EnvioMotorizado(models.Model):
         self.invalidate_recordset()
         if ya := self.filtered('pagado_el'):
             raise UserError(self.env._('Ya estaba pagado: %s.', ', '.join(ya.mapped('display_name'))))
+        entregados = self.filtered(lambda r: r.tipo == 'entregado')
         if por_otro_lado := self.env['dcasa.envio.por.pagar'].sudo().search(
-                [('orden_id', 'in', self.order_id.ids), ('estado', '=', 'pagado')]):
+                [('orden_id', 'in', entregados.order_id.ids), ('estado', '=', 'pagado')]):
             raise UserError(self.env._('Ese envío ya se pagó por «Envíos por pagar»: %s.',
                                        ', '.join(por_otro_lado.orden_id.mapped('name'))))
         if any(chofer_total < 0 for _chofer, chofer_total in self.sudo()._read_group(
@@ -85,7 +86,8 @@ class EnvioPorPagar(models.Model):
 
     def _pagar(self, chofer=None):
         if puede_pagar(self.env.user) and (ya := self.env['dcasa.envio.motorizado'].sudo().search(
-                [('order_id', 'in', self.sudo().orden_id.ids), ('pagado_el', '!=', False)])):
+                [('order_id', 'in', self.sudo().orden_id.ids), ('tipo', '=', 'entregado'),
+                 ('pagado_el', '!=', False)])):
             raise UserError(self.env._('Ese envío ya se le pagó al motorizado en «Pago a los motorizados»: %s.',
                                        ', '.join(ya.order_id.mapped('name'))))
         return super()._pagar(chofer=chofer)

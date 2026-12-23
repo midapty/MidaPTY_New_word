@@ -196,7 +196,8 @@ class DcasaChoferTablero(models.Model):
         valores = {}
         for salida in salidas:
             pedido = salida.sale_id
-            if pagos.get(pedido.id) != 'pagada' or Bodega._como(salida, pedido, flete) != 'envio':
+            if not Entrega._pedido_liberado_por_pago(pedido, pagos.get(pedido.id)) \
+                    or Bodega._como(salida, pedido, flete) != 'envio':
                 continue
             if por_mensajeria(salida, pedido):
                 continue                    # Lo lleva la empresa de mensajería: nunca se manda a un chofer

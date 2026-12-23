@@ -6,6 +6,7 @@ from datetime import timedelta
 
 from odoo import Command, fields
 from odoo.addons.dcasa_abono_precio.tests.test_pasarelas import PasarelasComun
+from odoo.addons.dcasa_pago_tilopay.tests.common import SimuladorTilopay
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
@@ -154,6 +155,26 @@ class TestAbonoYSaldo(PropuestaDatos, TransactionCase):
                     with self.assertRaises(ValidationError):
                         pagar(orden, 61)
 
+    def test_la_factura_en_borrador_toma_los_dos_pagos_al_publicarse(self):
+        orden = self.con_abono('Chiriquí', 'David', metodo=self.mensajeria)
+        factura = orden._create_invoices(final=True)
+        self.pagar_con_tilopay(orden, 61)
+        self.assertEqual(factura.state, 'draft')
+        factura.action_post()
+        self.assertEqual(factura.amount_residual, 0)
+
+    def test_si_el_chofer_ya_cobro_y_tilopay_tambien_se_avisa(self):
+        orden = self.con_abono('Colón', metodo=self.domicilio)
+        orden.action_dcasa_confirmar_contra_entrega()
+        self.salida(orden).dcasa_transportista_id = self.env['dcasa.transportista'].create({'name': 'Chofer Zeta'})
+        tx = self.tx_tilopay(orden, 61)
+        with SimuladorTilopay() as t:
+            tx._get_processing_values()
+            self.env['dcasa.efectivo.movimiento'].sudo()._registrar(self.salida(orden), 'cobrado', 61, 'Prueba')
+            t.aprobar(tx.dcasa_tilopay_orden, 61)
+            tx._dcasa_tilopay_confirmar('retorno')
+        self.assertTrue(orden.activity_ids.filtered(lambda a: 'ya tenía un pago' in (a.summary or '')))
+
     def test_lo_que_ya_cobro_caja_no_se_cobra_otra_vez_con_el_enlace_viejo(self):
         for pagar in (self.pagar_con_yappy, self.pagar_con_tilopay):
             orden = self.con_abono('Chiriquí', 'David', metodo=self.mensajeria)
@@ -184,7 +205,7 @@ class TestAbonoYSaldo(PropuestaDatos, TransactionCase):
     def test_si_cambia_quien_lo_lleva_el_saldo_nunca_se_queda_sin_cobrar(self):
         orden = self.con_abono('Panamá', metodo=self.mensajeria)
         self.assertFalse(orden.dcasa_contra_entrega)
-        orden.carrier_id = self.domicilio
+        orden.set_delivery_line(self.domicilio, 0)
         self.assertTrue(orden.dcasa_contra_entrega and orden.dcasa_contra_entrega_por_confirmar)
         self.assertEqual((orden.dcasa_cobrar_al_entregar, orden._dcasa_abono_saldo_por_pagar_en_linea()), (61, 0))
         orden.carrier_id = self.mensajeria

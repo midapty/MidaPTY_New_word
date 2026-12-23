@@ -684,14 +684,16 @@ class PaymentTransaction(models.Model):
                     'uno al cliente desde el panel de Tilopay.', ref=self.reference))
                 return
             facturas = pedido.invoice_ids.filtered(self._dcasa_tilopay_factura_con_pagos)
-            if facturas and not pedido._dcasa_es_el_saldo(self.amount, excepto=self):
+            en_efectivo = pedido._dcasa_efectivo_en_libro()
+            if (facturas or en_efectivo > 0) and not pedido._dcasa_es_el_saldo(self.amount, excepto=self):
+                donde = ', '.join(facturas.mapped('name')) or self.env._('efectivo anotado por el chofer')
                 # La factura ya tenía pagos registrados a mano (no es de esta transacción: el cierre de Odoo todavía
                 # no corrió): dinero doble, y Tilopay ya cobró.
                 self._dcasa_tilopay_alertar(self.env._(
-                    'Tilopay cobró %(monto)s %(moneda)s (%(ref)s) de un pedido cuya factura ya tenía pagos registrados '
+                    'Tilopay cobró %(monto)s %(moneda)s (%(ref)s) de un pedido que ya tenía pagos registrados '
                     '(%(facturas)s). Puede ser dinero doble: revísalo y, si el cliente pagó dos veces, devuélvele uno '
                     'desde el panel de Tilopay.', monto=float_repr(self.amount, 2), moneda=self.currency_id.name,
-                    ref=self.reference, facturas=', '.join(facturas.mapped('name'))),
+                    ref=self.reference, facturas=donde),
                     self.env._('Tilopay: el pedido ya tenía un pago (%s)', self.reference), una_vez=True)
                 return
 

@@ -426,6 +426,8 @@ LISTA_BLANCA = {
         'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
         'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'sale.order', 'set_delivery_line'):
+        OVERRIDE + ' Al terminar, pone al día si el saldo se cobra al entregar o antes de enviarlo.',
     ('dcasa_abono_precio', 'sale.order', 'write'):
         'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
         'administradores '
@@ -1861,8 +1863,8 @@ LISTA_BLANCA = {
     ('dcasa_envio_zonas', 'dcasa.envio.zona.cargar', 'action_cargar'):
         ASISTENTE + ' Exige poder escribir las tarifas (Gerencia o administrador) antes de leer la lista.',
     ('dcasa_envio_zonas', 'dcasa.envio.motorizado', 'create'):
-        'Bloqueado: el libro de los motorizados solo lo escribe el sistema (objeto centinela en el contexto, que por RPC no '
-        'se puede mandar).',
+        'Bloqueado: el libro de los motorizados solo lo escribe el sistema (objeto centinela en el contexto, que '
+        'por RPC no se puede mandar).',
     ('dcasa_envio_zonas', 'dcasa.envio.motorizado', 'write'):
         'Bloqueado igual que create: el libro no se edita.',
     ('dcasa_envio_zonas', 'dcasa.envio.motorizado', 'unlink'):
