@@ -472,3 +472,10 @@ body.modal-open .o_impulso_anuncios, html:has(.offcanvas.show) .o_impulso_anunci
     display: inline-flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; border-radius: .5rem;
     background: $im-gold-lt; color: $im-navy; font-size: 1.5rem;
 }
+
+// El reloj de «Oferta del día» y «Ofertas relámpago» en la portada va sobre fondo claro: casillas de azul marino, como en
+// las tarjetas (el blanco translúcido es para la barra, el banner y la franja, que son oscuros).
+.o_impulso_seccion_extra .o_impulso_digito { background: $im-navy; border-color: $im-navy; }
+
+// Con rebaja, Odoo empuja el precio de la ficha a la derecha; aquí va a la izquierda, igual que sin rebaja.
+#product_details .product_price .justify-content-end { justify-content: flex-start !important; }
