@@ -22,13 +22,14 @@ del
 from odoo import api, fields, models
 from odoo.addons.dcasa_base.models.venta_online import CLAVE_PRECIO, PRECIO_DEL_SISTEMA
 from odoo.addons.website_dcasa.models.campana import limites_utc
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 from .oferta_diaria import hoy_en_panama
 
 # Un objeto, no ``True``: el contexto de una llamada RPC es JSON y nunca puede traerlo. Solo lo pone este módulo.
 PERMISO = object()
 APLICANDO = 'dcasa_impulso_aplicando_promos'
+FIJOS_DE_LA_PROMO = {'dcasa_promo_id', 'product_id', 'product_uom_qty', 'price_unit', 'discount', 'order_id'}
 TOPE_DE_UNIDADES = 400   # un carrito más grande que esto no se calcula por unidad (no existe en la práctica)
 
 
@@ -193,6 +194,10 @@ class SaleOrder(models.Model):
             resultado.append({'promo': promo, 'gratis': gratis, 'bases': bases, 'falta': falta, 'unidades': cuantas})
         return resultado
 
+    def _get_update_prices_lines(self):
+        # «Actualizar precios» no toca la línea de la promo: no tiene precio de lista, la calcula el servidor.
+        return super()._get_update_prices_lines().filtered(lambda linea: not linea.dcasa_promo_id)
+
     def _impulso_promos_al_dia(self):
         """Deja las líneas de promo del carrito iguales a lo que toca ahora (crea, ajusta o quita)."""
         for orden in self.exists():
@@ -309,13 +314,21 @@ class SaleOrderLine(models.Model):
         if ordenes:
             ordenes._impulso_promos_al_dia()
 
+    # La marca y las cifras de la línea de promoción son solo del servidor.
+    def _impulso_solo_el_servidor(self, afecta):
+        if afecta and not self.env.su and not aplicando(self.env):
+            raise AccessError(self.env._('La línea de una promoción la pone y la cambia solo el sistema.'))
+
     @api.model_create_multi
     def create(self, vals_list):
+        self._impulso_solo_el_servidor(any(vals.get('dcasa_promo_id') for vals in vals_list))
         lineas = super().create(vals_list)
         lineas._impulso_al_dia()
         return lineas
 
     def write(self, vals):
+        if FIJOS_DE_LA_PROMO & vals.keys():
+            self._impulso_solo_el_servidor(vals.get('dcasa_promo_id') or self.sudo().dcasa_promo_id)
         resultado = super().write(vals)
         if {'product_id', 'product_uom_qty', 'price_unit', 'discount', 'tax_ids', 'order_id'} & set(vals):
             self._impulso_al_dia()
