@@ -43,7 +43,7 @@ $cv-linea: rgba(15, 30, 61, .12);
 }
 .o_cierre_pie { padding: 1rem 1rem calc(.5rem + env(safe-area-inset-bottom)); border-top: 1px solid $cv-linea; }
 .o_cierre_total { display: flex; justify-content: space-between; margin: 0 0 .75rem; font-size: 1.1rem; }
-.o_cierre_pie_otros { display: flex; align-items: center; justify-content: space-between; .btn { min-height: 44px; padding-inline: 0; } }
+.o_cierre_pie_otros { display: flex; align-items: center; justify-content: space-between; .btn { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 0; } }
 
 @media (prefers-reduced-motion: no-preference) {
     .o_cierre_carrito[open] { animation: o-cierre-entra .22s ease-out; }

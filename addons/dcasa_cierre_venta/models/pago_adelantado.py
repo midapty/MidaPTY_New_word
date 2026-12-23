@@ -92,8 +92,25 @@ class SaleOrder(models.Model):
         return self.order_line.filtered('dcasa_pago_adelantado')
 
     def _cierre_total_sin_premio(self):
+        """Lo que se pagaría al recibir."""
+        return self._cierre_total({})
+
+    def _cierre_total(self, descuentos):
+        """El total del pedido con ``descuentos`` (``{(impuestos): valor}``) en vez de lo que tenga puesto. Se calcula
+        como el total de Odoo: el impuesto se redondea sobre la suma, y sumar o restar líneas sueltas falla por un
+        centavo."""
         self.ensure_one()
-        return self.amount_total - sum(self._cierre_premio_lineas().mapped('price_total'))
+        Impuesto = self.env['account.tax']
+        lineas = self._get_priced_lines() - self._cierre_premio_lineas()
+        bases = [linea._prepare_base_line_for_taxes_computation() for linea in lineas]
+        bases += self._add_base_lines_for_early_payment_discount()
+        bases += [Impuesto._prepare_base_line_for_taxes_computation(
+            None, tax_ids=Impuesto.browse(clave), price_unit=-valor, quantity=1, partner_id=self.partner_id,
+            currency_id=self.currency_id, rate=self.currency_rate) for clave, valor in descuentos.items()]
+        Impuesto._add_tax_details_in_base_lines(bases, self.company_id)
+        Impuesto._round_base_lines_tax_details(bases, self.company_id)
+        return Impuesto._get_tax_totals_summary(
+            base_lines=bases, currency=self.currency_id, company=self.company_id)['total_amount_currency']
 
     def _cierre_premio_aplica(self):
         self.ensure_one()
@@ -133,13 +150,6 @@ class SaleOrder(models.Model):
                 bases[clave] = bases.get(clave, 0.0) + linea.price_subtotal
         descuentos = {clave: self.currency_id.round(base * pct / 100) for clave, base in bases.items() if base > 0}
         return {clave: valor for clave, valor in descuentos.items() if valor > 0}
-
-    def _cierre_premio_total(self):
-        """Lo que baja el total, con sus impuestos."""
-        self.ensure_one()
-        return self.currency_id.round(sum(
-            self.env['account.tax'].browse(clave).compute_all(valor, currency=self.currency_id)['total_included']
-            for clave, valor in self._cierre_premio_bases().items()))
 
     def _cierre_premio_al_dia(self):
         """Deja la línea del premio como toca ahora: la crea, la ajusta o la quita."""
@@ -204,7 +214,6 @@ class SaleOrder(models.Model):
         orden = self.sudo()
         if not orden.dcasa_forma_pago or not orden._cierre_premio_aplica():
             return None
-        ahora = orden.dcasa_forma_pago == ADELANTADO
         completo = orden._cierre_total_sin_premio()
-        ahorro = completo - orden.amount_total if ahora else orden._cierre_premio_total()
-        return {'forma': orden.dcasa_forma_pago, 'completo': completo, 'ahorro': ahorro, 'ahora': completo - ahorro}
+        ahora = orden._cierre_total(orden._cierre_premio_bases())
+        return {'forma': orden.dcasa_forma_pago, 'completo': completo, 'ahorro': completo - ahora, 'ahora': ahora}

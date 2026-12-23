@@ -3,8 +3,16 @@
 Todo cuelga de ``sale.order._dcasa_envio_gratis_activo`` («¿a esta compra le toca el envío gratis?»), la misma pregunta
 del envío gratis de todo el sitio: el precio en $0, el texto «Gratis» y el nombre de la línea salen de ahí.
 """
-from odoo import models
+from odoo import fields, models
 from odoo.addons.dcasa_impulso.models.promo import con_permiso
+
+
+class SaleOrderLine(models.Model):
+    _inherit = 'sale.order.line'
+
+    dcasa_gratis_por_monto = fields.Boolean(
+        'Entrega gratis por el monto', readonly=True, copy=False,
+        help='La compra pasó el monto de «Envío gratis desde».')
 
 
 class SaleOrder(models.Model):
@@ -22,15 +30,20 @@ class SaleOrder(models.Model):
         avance = orden._impulso_envio_gratis({'monto': monto, 'mide': 'sin_itbms'}) if monto else None
         return bool(avance and avance['logrado'])
 
+    def _prepare_delivery_line_vals(self, carrier, price_unit):
+        valores = super()._prepare_delivery_line_vals(carrier, price_unit)
+        if self._cierre_envio_logrado():
+            valores['dcasa_gratis_por_monto'] = True
+        return valores
+
     def _cierre_envio_al_dia(self):
         """Al cruzar el monto (para arriba o para abajo) la línea de la entrega se vuelve a armar: precio, nombre y
-        marca de «gratis». Con un pago en curso no se toca nada."""
+        marca de «gratis». Con un pago en curso no se toca nada, y un envío gratis por otra razón tampoco."""
         for orden in self.sudo():
             linea = orden.order_line.filtered('is_delivery')
-            if (orden.state not in ('draft', 'sent') or orden.locked or not linea or not orden.website_id
-                    or not orden.carrier_id.dcasa_por_cotizar):
+            if orden.state not in ('draft', 'sent') or orden.locked or not linea or not orden.website_id:
                 continue
-            if any(linea.mapped('dcasa_envio_gratis')) != orden._dcasa_envio_gratis_activo() \
+            if any(linea.mapped('dcasa_gratis_por_monto')) != orden._cierre_envio_logrado() \
                     and not orden._cierre_pago_hecho():
                 orden.with_context(keep_pickup_location=True)._set_delivery_method(orden.carrier_id)
 

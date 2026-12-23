@@ -87,6 +87,13 @@ class TestEnvioGratisDesde(CierreComun, TransactionCase):
         self.assertFalse(self.entrega(orden).dcasa_envio_gratis)
         self.assertTrue(self.domicilio._dcasa_sale_por_cotizar(orden))
 
+    def test_un_envio_gratis_por_otra_razon_no_se_toca(self):
+        orden = self.pedido(cantidad=1)
+        linea = self.entrega(orden)
+        linea.dcasa_envio_gratis = True
+        orden._cierre_envio_al_dia()
+        self.assertEqual(self.entrega(orden), linea)
+
     def test_con_el_monto_justo_todavia_no(self):
         self.ajuste.envio_gratis_desde = 200
         orden = self.pedido(cantidad=2)
@@ -141,6 +148,16 @@ class TestPagoAdelantado(CierreComun, TransactionCase):
         self.assertAlmostEqual(estado['completo'], self.completo)
         self.assertAlmostEqual(estado['ahora'], orden.amount_total)
         self.assertAlmostEqual(estado['ahorro'], 10.70)
+
+    def test_las_dos_cifras_son_las_que_se_cobran_al_centavo(self):
+        self.producto.list_price = 14.5                 # 5 × $14.50 + 7 %: el impuesto cae en medio centavo
+        orden = self.abierto(cantidad=5, envio=0, precio=14.5)
+        antes = orden._cierre_pago_estado()
+        self.assertEqual(antes['ahora'], orden.amount_total)
+        orden._cierre_escoger_pago('entrega')
+        despues = orden._cierre_pago_estado()
+        self.assertEqual(antes['completo'], orden.amount_total)
+        self.assertEqual({**antes, 'forma': 0}, {**despues, 'forma': 0}, 'las cifras no bailan al escoger')
 
     def test_no_es_un_producto_del_carrito(self):
         orden = self.abierto()
