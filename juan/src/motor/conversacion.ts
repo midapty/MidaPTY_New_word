@@ -13,6 +13,7 @@
 
 import type { ModelMessage } from "ai";
 import { atiendeEntrante, canalActivo, CONFIG_POR_DEFECTO, dentroDeHorario, diaDelNegocio, mesDelNegocio, porQueNoContesta, qrSinConfigurar, vedadoPorSoloInterno, type Config } from "../config";
+import { esBsuid } from "../canales/bsuid";
 import type { AdaptadorCanal, CanalId, CitaEntrante, ComentarioEntrante, Entrante, MedioSaliente, Saliente } from "../canales/tipos";
 import { VIDA_DE_UN_COMENTARIO_MS } from "../canales/metaComentarios";
 import { EnvioParcialError, EnvioRechazadoError, enlaceDeMedio, partirPorLargo, sinNegritas } from "../canales/tipos";
@@ -573,7 +574,9 @@ export class MotorConversacion {
     const hasta = idMensaje ? recientes.findIndex((m) => m.id_mensaje === idMensaje) : -1;
     const previos = hasta >= 0 ? recientes.slice(0, hasta) : recientes;
     const anterior = [...previos].reverse().find((m) => m.rol !== "cliente")?.texto ?? null;
-    return { anterior, celular: this.idExterno() };
+    const id = this.idExterno();
+    // Un cliente de WhatsApp sin teléfono visible tiene un identificador: sus cifras no son un número (no protegen un PIN).
+    return { anterior, celular: esBsuid(id) ? undefined : id };
   }
 
   private idExterno(): string {

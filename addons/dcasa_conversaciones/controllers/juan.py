@@ -43,6 +43,7 @@ from ..models import adjuntos as A
 from ..models import crm_reglas as R
 from ..models import horario as H
 from ..models.ajustes import CANALES
+from ..models.celulares import es_id_sin_celular
 from ..models.comentario import CLASES as _CLASES_DE_COMENTARIO
 from ..models.comentario import RESPUESTA_PRIVADA, RESPUESTA_PUBLICA
 from ..models.mensaje import MAX_PARTES, MAX_TEXTO_CITA, RANGO_CANAL
@@ -126,6 +127,8 @@ def _texto_opcional(valor, maximo, nombre):
 def _id_externo(valor, canal):
     if isinstance(valor, int) and not isinstance(valor, bool):
         valor = str(valor)
+    if canal == 'whatsapp_cloud' and es_id_sin_celular(valor):
+        return valor   # un cliente de WhatsApp que no muestra su celular (docs/JUAN_CANALES.md)
     if not isinstance(valor, str) or not RE_ID_EXTERNO.match(valor):
         raise _Error(400, '«id_externo» es obligatorio: celular (WhatsApp), chat_id (Telegram) o PSID/IGSID.')
     if canal in ('whatsapp_qr', 'whatsapp_cloud') and not re.fullmatch(r'\d{6,20}', valor):

@@ -750,10 +750,10 @@ class BrianHerramientasJuan(models.AbstractModel):
         if not R.programa_disponible(R.cargar_reglas()):
             # Sin las cifras de puntos.json (PENDIENTE) no hay puntos que consultar: ni se pide el PIN.
             return self._j_no_verificado('programa_no_disponible', R.NO_DISPONIBLE)
-        if conversacion.canal not in CANALES_CON_CELULAR:
+        if conversacion.canal not in CANALES_CON_CELULAR or celulares.es_id_sin_celular(conversacion.id_externo):
             return self._j_no_verificado(
-                'canal_sin_celular', 'Por este canal no puedo comprobar tu número. Escríbenos por WhatsApp '
-                                     'o una vendedora te ayuda con tus puntos.')
+                'canal_sin_celular', 'Aquí no puedo comprobar tu número. Escríbenos por WhatsApp con tu '
+                                     'número visible o una vendedora te ayuda con tus puntos.')
         ficha = conversacion.partner_id.sudo().commercial_partner_id
         pedido = celulares.interpretar(celular)
         del_canal = celulares.interpretar(conversacion.id_externo)
@@ -825,7 +825,8 @@ class BrianHerramientasJuan(models.AbstractModel):
         codigo = re.sub(r'[ \u00a0.\-\u2010-\u2015]', '', str(pin or ''))
         if not codigo.isdigit() or not PIN_MINIMO <= len(codigo) <= PIN_MAXIMO:
             return 0
-        if codigo in R.solo_digitos(conversacion.id_externo or ''):
+        if (not celulares.es_id_sin_celular(conversacion.id_externo)
+                and codigo in R.solo_digitos(conversacion.id_externo or '')):
             return 0
         # El PIN como número entero, con o sin separadores entre sus cifras («482915», «482 915», «482-915»); no
         # dentro de un celular, un monto o un número de pedido.

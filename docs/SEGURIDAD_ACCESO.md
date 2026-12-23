@@ -259,6 +259,12 @@ el precio vigente antes de contratar algo de pago.
 | **Turnstile** | Gratis | §6.2 |
 | **Managed robots.txt** | Todos | **No** activarlo: ya tenemos robots.txt propio; Cloudflare antepondría el suyo |
 
+**Si Meta recibe 403 (2026-12-22).** El depurador de Meta (`facebookexternalhit`) recibió 403 en `/privacidad`. El borde y
+Odoo no lo frenan (`edge/test/bots.test.ts`), así que se mira Cloudflare: Security › Analytics › **Events**, filtrar por
+User agent que contiene `facebookexternalhit` y leer **Service** (dice qué lo frenó). Causa por confirmar. En «AI Crawler
+and Agent access policies», *Training = Block* también frena a los rastreadores de uso mixto; *Disallow* con «Bot Preference
+Sync» frena a los de entrenamiento y deja pasar a los mixtos. Bot Fight Mode no admite excepciones.
+
 ---
 
 ## 8. La puerta del equipo (Cloudflare Access + clave + código de la app)

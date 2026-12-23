@@ -55,7 +55,7 @@ describe("I1 · el eco del ENLACE del PDF (cuando Meta no acepta el archivo) no 
       const f: typeof fetch = async (recurso, init) => {
         const url = String(recurso);
         if (url.startsWith("https://midapty.example/")) return new Response(new Uint8Array([37, 80, 68, 70]), { headers: { "content-type": "application/pdf" } });
-        if (url.includes("/me/messages")) {
+        if (url.includes(conPuertaNueva ? `/${CUENTA}/messages` : "/me/messages")) {
           if (init?.body instanceof FormData) return Response.json({ error: { message: "(#100) Error al subir el producto", code: 100 } }, { status: 400 });
           const cuerpo = JSON.parse(String(init?.body));
           if (cuerpo.sender_action) return Response.json({ recipient_id: "x" });
@@ -178,7 +178,7 @@ describe("I4 · una llave que Meta rechaza (190) es PROBLEMA en /salud de inmedi
     callar();
     let rechazar = true;
     const llavero = llaveroEnMemoria();
-    const f: typeof fetch = async (r) => (String(r).includes("/me/messages") ? (rechazar ? rechazo190() : Response.json({ message_id: "m" })) : meBien());
+    const f: typeof fetch = async (r) => (String(r).includes(`/${CUENTA}/messages`) ? (rechazar ? rechazo190() : Response.json({ message_id: "m" })) : meBien());
     let t = AHORA;
     const a = crearMeta({ fetch: f, dormir: async () => {}, llavero, ahora: () => t });
     await expect(a.enviar("instagram", { para: CLIENTE, burbujas: ["hola"], medios: [] }, envIg)).rejects.toThrow(/190/);
@@ -186,7 +186,7 @@ describe("I4 · una llave que Meta rechaza (190) es PROBLEMA en /salud de inmedi
     rechazar = false;
     t += 2 * 60_000;
     await a.enviar("instagram", { para: CLIENTE, burbujas: ["hola"], medios: [] }, envIg);
-    expect((await a.saludLocal!("instagram", envIg)).problemas?.filter((p) => p.startsWith("Meta rechaza"))).toEqual([]);
+    expect(((await a.saludLocal!("instagram", envIg)).problemas ?? []).filter((p) => p.startsWith("Meta rechaza"))).toEqual([]);
     vi.restoreAllMocks();
   });
 });
@@ -197,9 +197,10 @@ describe("R5 · si leer el Global falla una vez, la pegada se usa solo esa vez (
     const estado: EstadoLlave = { semilla: huella(TOKEN_IG), vistaEn: AHORA - 70 * DIA, llave: "IGAArenovada-9876543210", vence: AHORA + 50 * DIA, renovadaEn: AHORA - 10 * DIA };
     const base = llaveroEnMemoria({ [CLAVE_LLAVE]: JSON.stringify(estado) });
     let fallar = 1;
-    const llavero: Llavero = { leer: async (e, k) => (fallar-- > 0 ? Promise.reject(new Error("DO reiniciándose")) : base.leer(e, k)), cambiarSi: base.cambiarSi };
+    const llavero: Llavero = { leer: async (e, k) => (k === CLAVE_LLAVE && fallar-- > 0 ? Promise.reject(new Error("DO reiniciándose")) : base.leer(e, k)), cambiarSi: base.cambiarSi };
     const usadas: string[] = [];
-    const f: typeof fetch = async (_r, init) => {
+    const f: typeof fetch = async (r, init) => {
+      if (String(r).includes("/me?")) return meBien();
       usadas.push(String((init?.headers as Record<string, string>).authorization));
       return Response.json({ message_id: "m" });
     };

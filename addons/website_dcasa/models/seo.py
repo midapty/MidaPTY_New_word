@@ -22,7 +22,7 @@ import re
 from markupsafe import Markup
 
 from odoo import api, fields, models
-from odoo.addons.dcasa_base.negocio import nombre_del_negocio
+from odoo.addons.dcasa_base.negocio import NOMBRE_DE_FABRICA, nombre_del_negocio
 from odoo.addons.dcasa_base.nombres import nombre_para_cliente
 from odoo.exceptions import ValidationError
 from odoo.tools.json import scriptsafe as json_scriptsafe
@@ -47,15 +47,19 @@ def seo_paginas(nombre):
 
 def seo_paginas_reemplazables(nombre):
     """Valores que se pueden pisar: vacíos y los de ejemplo de Odoo (en inglés y en español). Lo que se escriba desde
-    el editor (Sitio web > SEO) no se toca."""
+    el editor (Sitio web > SEO) no se toca. También lo que el propio módulo escribió con el nombre de fábrica: la
+    instalación corre antes de que el arranque ponga el nombre real del negocio."""
+    de_fabrica = seo_paginas(NOMBRE_DE_FABRICA)['/contactus']
     return {
         '/contactus': {
-            'website_meta_title': {'', 'Contact Us', 'Contáctenos', f'Contact Us | {nombre}'},
+            'website_meta_title': {'', 'Contact Us', 'Contáctenos', f'Contact Us | {nombre}',
+                                   de_fabrica['website_meta_title']},
             'website_meta_description': {
                 '',
                 'This is the contact us page of the website',
                 'Esta es la página "Contáctenos" del sitio web',
                 'Esta es la página «Contáctenos» del sitio web',
+                de_fabrica['website_meta_description'],
             },
         },
     }

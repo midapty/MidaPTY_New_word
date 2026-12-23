@@ -61,6 +61,21 @@ y «Envío gratis desde $X» aplicado de verdad (antes solo se anunciaba). Regla
 - Falta: el monto y el porcentaje (los escribe el dueño) y el resto de la lista, que espera la auditoría de la
   competencia.
 
+## WhatsApp: clientes que no muestran su teléfono (2026-12-22; NO desplegado)
+
+Meta omite el teléfono de quien usa nombre de usuario y manda un identificador. Juan ignoraba ese mensaje y Odoo lo
+habría rechazado. Ahora entra, se guarda y se contesta; el identificador nunca se toma por un celular. Toca a Juan
+(`bsuid.ts`, `whatsappCloud.ts`) y a Odoo (`celulares.py`, API de Juan, puntos, Seguimiento, avisos de entrega): se
+suben los dos, **Odoo primero**. En la misma rama, Instagram por inicio de sesión de Instagram envía a
+`<user_id>/messages` (antes `me/messages`, que Meta puede rechazar). Ver docs/JUAN_CANALES.md §1. Sin probar en vivo (Juan aún no está conectado a WhatsApp).
+
+## El nombre de fábrica se quedaba en textos guardados (2026-12-22; NO desplegado)
+
+La instalación guarda textos con «Mi negocio» y el arranque pone el nombre después: la bienvenida de Juan («Somos Mi
+negocio.»), la marca del catálogo para Meta y el título de Contacto para Google se quedaban con el viejo. Ahora cada
+módulo cambia ese texto exacto al actualizar y al poner el nombre; lo que alguien escribió no se toca. El almacén, sus
+rutas y sus secuencias (solo los ve el equipo) siguen con el nombre de fábrica.
+
 ## Promociones de impulso: línea solo del sistema (2026-12-23; NO desplegado)
 
 La línea de «Lleva N, paga M» la escribe y la cambia solo el servidor, y «Actualizar precios» ya no la toca.

@@ -234,7 +234,8 @@ class SaleOrderAvisos(models.Model):
             ('partner_id', 'in', orden._dcasa_personas_de_la_compra().ids),
             ('canal', 'in', tuple(CANALES_CON_CELULAR))], order='ultimo_mensaje_cliente desc nulls last', limit=5)
         for conversacion in conversaciones:
-            digitos = reglas.solo_digitos(conversacion.id_externo)
+            # Un cliente que no muestra su celular tiene un identificador con letras: sus cifras no son un número.
+            digitos = conversacion.id_externo if conversacion.id_externo.isdecimal() else ''
             if len(digitos) == 11 and digitos.startswith('507') and reglas.celular_valido(digitos[3:]):
                 return digitos
         return ''

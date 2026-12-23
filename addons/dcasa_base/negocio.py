@@ -22,8 +22,18 @@ NOMBRE_DE_FABRICA = 'Mi negocio'
 # El nombre provisional anterior se arma en pedazos: este archivo no lo lleva escrito de corrido
 # (escáner «Cero D'CASA visible»).
 _ANTERIOR = 'To' + 'mmalo'
+# Los nombres con que pudo quedar guardado un texto antes de que el arranque pusiera el real.
+NOMBRES_DE_ANTES = (NOMBRE_DE_FABRICA, _ANTERIOR)
 NOMBRES_PISABLES = frozenset({'', 'My Company', 'YourCompany', 'Odoo', 'My Website', NOMBRE_DE_FABRICA, _ANTERIOR})
 PARAMETRO = 'dcasa_base.negocio_nombre'
+# Quién guarda un texto con el nombre adentro (la instalación corre antes de que el arranque ponga el real). Cada método
+# cambia solo el texto de fábrica exacto, es seguro de repetir y corre también en cada actualización (datos del módulo).
+TEXTOS_CON_EL_NOMBRE = [
+    ('dcasa.juan.ajustes', '_dcasa_saludo_con_el_nombre_real'),
+    ('product.feed', '_dcasa_marca_con_el_nombre_real'),
+    ('website', '_dcasa_seo_portada'),
+    ('website', '_dcasa_seo_paginas'),
+]
 
 
 def poner_nombre_del_negocio(env, nuevo):
@@ -51,4 +61,8 @@ def poner_nombre_del_negocio(env, nuevo):
         icp.set_param('web.web_app_name', nuevo)
         cambiados.append('web.web_app_name')
     icp.set_param(PARAMETRO, nuevo)
+    # Los textos que cada módulo guardó al instalarse, cuando el negocio todavía se llamaba como de fábrica.
+    for modelo, metodo in TEXTOS_CON_EL_NOMBRE:
+        if modelo in env and hasattr(env[modelo], metodo):
+            getattr(env[modelo].sudo(), metodo)()
     return 'nombre puesto en ' + (', '.join(cambiados) if cambiados else 'nada (ya estaba o lo editó una persona)')

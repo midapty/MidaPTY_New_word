@@ -10,7 +10,8 @@
 //   · Solo se atienden los mensajes a la cuenta del negocio (los ids que da `GET /me` y, si está, INSTAGRAM_ACCOUNT_ID). Si todavía no
 //     se sabe cuál es, se atiende lo que Meta firma para la cuenta que manda el aviso (`entry.id` igual al lado de la tienda) y /salud
 //     lo dice: nunca se contesta con error por eso (Meta desuscribe una app que falla mucho).
-//   · El envío es la misma maquinaria que por la página (metaComun.ts) hablando con `graph.instagram.com/<v>/me/messages` y la llave
+//   · El envío es la misma maquinaria que por la página (metaComun.ts) hablando con `graph.instagram.com/<v>/<user_id>/messages` (el
+//     `user_id` que da `GET /me`; así lo documenta Meta, y otra tienda con esta puerta vio rechazado `me/messages`) y la llave
 //     de Instagram (la renovada, si Juan ya la renovó: instagramLlave.ts). Esta puerta además acepta PDF.
 //   · Antes del 200 esta puerta espera como mucho ~1 s (la cuenta y anotar avisos ajenos); con lo de rutas.ts (configuración ≤ 1 s
 //     y guardar ≤ 3 s) queda por debajo de los 5 s.
@@ -63,6 +64,8 @@ export const CAPACIDADES_INSTAGRAM_LOGIN: Capacidades = { imagenes: true, docume
 const PLAZO_CUENTA_MS = 700;
 /** El `GET /me` desde el webhook (dentro del plazo de arriba). */
 const PLAZO_ME_WEBHOOK_MS = 600;
+/** El `GET /me` antes del primer envío, si todavía no se sabe la cuenta. */
+const PLAZO_ME_ENVIO_MS = 5_000;
 /** Lo más que el webhook espera para anotar avisos de otra cuenta (para /salud). */
 const PLAZO_AJENOS_MS = 250;
 /** Cuánto se recuerdan, en memoria, la llave vigente y la cuenta (las dos viven en el Durable Object `Global`). */
@@ -131,7 +134,7 @@ export function crearPuertaInstagram(op: OpcionesMeta = {}): PuertaInstagram {
   const llavero = op.llavero ?? llaveroDelGlobal;
   const ahora = op.ahora ?? (() => Date.now());
   let recordada: { pegada: string; llave: string; rechazada: boolean; hasta: number } | null = null;
-  let cuentaRecordada: { pegada: string; ids: string[]; hasta: number } | null = null;
+  let cuentaRecordada: { pegada: string; ids: string[]; userId: string | undefined; hasta: number } | null = null;
   let falloDeCuenta: { pegada: string; hasta: number } | null = null;
   /** Ya llegó un aviso firmado con INSTAGRAM_APP_SECRET: no hace falta probar también la clave de Facebook. */
   let firmaIgVista = false;
@@ -156,27 +159,33 @@ export function crearPuertaInstagram(op: OpcionesMeta = {}): PuertaInstagram {
 
   const deps: DepsLlave & { llave(env: Env): Promise<string | undefined> } = { fetch: f, llavero, ahora, llave };
 
-  /** Los ids de la cuenta del negocio (los de `/me` y, si está bien escrita, INSTAGRAM_ACCOUNT_ID). Vacío = todavía no se sabe. */
-  async function idsDeLaTienda(env: Env, plazoMe: number): Promise<string[]> {
+  /** La cuenta del negocio: el id con que se envía y los que se atienden (los de `/me` y, si está bien escrita, INSTAGRAM_ACCOUNT_ID). Vacíos = todavía no se sabe. */
+  async function cuentaDeLaTienda(env: Env, plazoMe: number): Promise<{ ids: string[]; userId?: string }> {
     const pegada = env.INSTAGRAM_TOKEN?.trim() ?? "";
     const fija = cuentaFija(env).id;
     const t = ahora();
     let ids: string[] = [];
+    let userId: string | undefined;
     if (cuentaRecordada && cuentaRecordada.pegada === pegada && t < cuentaRecordada.hasta) {
-      ids = cuentaRecordada.ids;
+      ({ ids, userId } = cuentaRecordada);
     } else if (falloDeCuenta && falloDeCuenta.pegada === pegada && t < falloDeCuenta.hasta) {
-      ids = (await cuentaGuardada(env, llavero).catch(() => null))?.ids ?? [];
+      const guardada = await cuentaGuardada(env, llavero).catch(() => null);
+      ids = guardada?.ids ?? [];
+      userId = guardada?.userId;
     } else {
       const { cuenta, fallo } = await descubrirCuenta(env, deps, plazoMe);
       ids = cuenta?.ids ?? [];
+      userId = cuenta?.userId;
       if (fallo) falloDeCuenta = { pegada, hasta: t + ESPERA_TRAS_FALLO_MS };
       else {
         falloDeCuenta = null;
-        if (ids.length) cuentaRecordada = { pegada, ids, hasta: t + MEMORIA_MS };
+        if (ids.length) cuentaRecordada = { pegada, ids, userId, hasta: t + MEMORIA_MS };
       }
     }
-    return [...new Set([...ids, ...(fija ? [fija] : [])])];
+    return { ids: [...new Set([...ids, ...(fija ? [fija] : [])])], userId: userId ?? fija ?? undefined };
   }
+
+  const idsDeLaTienda = async (env: Env, plazoMe: number) => (await cuentaDeLaTienda(env, plazoMe)).ids;
 
   const maquina = maquinaMeta(op, {
     url: urlInstagram,
@@ -184,6 +193,10 @@ export function crearPuertaInstagram(op: OpcionesMeta = {}): PuertaInstagram {
     secreto: "INSTAGRAM_TOKEN",
     messagingType: false,
     pdfEnInstagram: true,
+    // Si Meta no dice cuál es la cuenta, `me`: lo de antes; en el peor caso Meta lo rechaza y Odoo lo deja por enviar.
+    async remitente(env) {
+      return (await cuentaDeLaTienda(env, PLAZO_ME_ENVIO_MS).catch(() => null))?.userId ?? "me";
+    },
     async rechazoDeLlave(env, motivo) {
       recordada = null; // la próxima vez se vuelve a leer (quizá ya hay otra)
       await marcarRechazo(env, deps, "al enviar", motivo);
@@ -311,7 +324,7 @@ export function crearPuertaInstagram(op: OpcionesMeta = {}): PuertaInstagram {
       const { cuenta, fallo } = await descubrirCuenta(env, deps, PLAZO_CRON_MS);
       if (!fallo && cuenta) {
         falloDeCuenta = null;
-        cuentaRecordada = { pegada: env.INSTAGRAM_TOKEN.trim(), ids: cuenta.ids, hasta: ahora() + MEMORIA_MS };
+        cuentaRecordada = { pegada: env.INSTAGRAM_TOKEN.trim(), ids: cuenta.ids, userId: cuenta.userId, hasta: ahora() + MEMORIA_MS };
       }
       await revisarSuscripcion(env, deps);
     },

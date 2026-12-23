@@ -52,6 +52,21 @@ Meta, guiada paso a paso:
   como «escrito por una vendedora» (los «ecos» de la coexistencia). El adaptador ya los trata así, pero la forma exacta del
   aviso no se verificó contra la documentación de Meta.
 
+### Clientes que no muestran su teléfono (2026-12-22)
+
+Quien activa un nombre de usuario en WhatsApp puede esconder su número. Meta lo muestra igual si hubo contacto con ese
+número en los últimos 30 días o está en la libreta de contactos; si no, el aviso llega **sin teléfono** y con un
+identificador (BSUID: «PA.» y hasta 128 letras o cifras). Antes ese mensaje se ignoraba y no quedaba en ninguna parte.
+
+- El identificador es la llave de la conversación (`id_externo`), solo en `whatsapp_cloud`. Juan contesta por el campo
+  `recipient` (nunca `to`): textos, fotos, documentos, ubicación y plantillas (`juan/src/canales/bsuid.ts`).
+- **Sus cifras no son un número**: `celulares.es_id_sin_celular` lo reconoce y `interpretar` devuelve vacío. La ficha nace
+  sin celular, no se une a la de otra persona, no se le escribe por el QR y no puede consultar puntos.
+- Si Meta un día sí manda el teléfono de esa persona (o deja de mandarlo), aparece como **otra conversación**: no se
+  pierde ningún mensaje, pero la historia queda en dos. Unirlas solas no está hecho.
+- Si otra app controla el chat (131070), Juan pide el control también con el identificador; que Meta lo acepte ahí **no
+  está comprobado**. Nada de esto se ha visto en vivo: sale de la documentación de Meta y de las pruebas.
+
 ### Plantillas de la API oficial (piloto, 2026-12-11)
 
 **Estado: construido y probado, APAGADO de fábrica.** Hasta que Meta apruebe las plantillas y la dueña las encienda, el
@@ -439,6 +454,11 @@ Si no aparece igual, busca uno parecido.
 el lugar que dice el paso 5.
 
 ---
+
+**El envío va a `<user_id>/messages`, no a `me/messages`** (2026-12-22). El `user_id` es el que da `GET /me`; Juan lo
+averigua y lo guarda solo. Es la ruta que documenta Meta para esta puerta; con `me`, otra tienda vio «no es el dueño del
+hilo» (subcódigo 2534037) con la llave buena. Si Meta no contesta cuál es la cuenta, se usa `INSTAGRAM_ACCOUNT_ID` y, sin
+ella, `me`. Sin probar en vivo en esta tienda.
 
 #### Antes de empezar
 

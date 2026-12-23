@@ -51,7 +51,7 @@ function deFormData(form: FormData): Record<string, any> {
 }
 
 
-/** Graph de Instagram de mentira: /me dice la cuenta, me/messages acepta, el perfil da un nombre. Anota todo. */
+/** Graph de Instagram de mentira: /me dice la cuenta, <cuenta>/messages acepta (por la página, me/messages), el perfil da un nombre. Anota todo. */
 function igFalso(
   opciones: {
     respuesta?: (c: Llamada, n: number) => Response | undefined;
@@ -79,7 +79,7 @@ function igFalso(
     if (propia) return propia;
     const u = new URL(url);
     if (u.pathname.endsWith("/me") && u.searchParams.get("fields") === "user_id,username") return Response.json({ user_id: CUENTA, username: "midapty_prueba", id: "26000000000000001" });
-    if (u.pathname.endsWith("/me/messages")) return Response.json({ recipient_id: CLIENTE, message_id: `ig.m.${llamadas.length - 1}` });
+    if (u.pathname.endsWith(`/${CUENTA}/messages`) || (u.host === "graph.facebook.com" && u.pathname.endsWith("/me/messages"))) return Response.json({ recipient_id: CLIENTE, message_id: `ig.m.${llamadas.length - 1}` });
     return Response.json({ error: { message: "ruta de prueba desconocida", code: 100 } }, { status: 400 });
   };
   return { llamadas, descargas, llavero, adaptador: crearMeta({ fetch: f, dormir: async () => {}, llavero, ahora: () => AHORA }) };
@@ -262,11 +262,36 @@ describe("el webhook de Instagram por inicio de sesión de Instagram (/webhooks/
 });
 
 describe("envío por graph.instagram.com con la llave de Instagram", () => {
-  it("texto: graph.instagram.com/<v>/me/messages, la llave de Instagram en la cabecera (no en la URL), sin messaging_type", async () => {
+  const ENVIO = new RegExp(`^https://graph\\.instagram\\.com/v\\d+\\.\\d+/${CUENTA}/messages$`);
+  const envioDe = (llamadas: Llamada[]) => llamadas.find((l) => l.url.endsWith("/messages"))!;
+  /** Con la cuenta ya averiguada (lo normal: la guarda el webhook o el cron): los envíos no preguntan `/me`. */
+  const conCuenta = (o: Parameters<typeof igFalso>[0] = {}) =>
+    igFalso({ llavero: llaveroEnMemoria({ [CLAVE_CUENTA]: JSON.stringify({ ids: [CUENTA], userId: CUENTA, semilla: huella(TOKEN_IG) }) }), ...o });
+
+  it("sin la cuenta guardada la pregunta una vez (GET /me) y envía con su user_id, no con el id de la app", async () => {
     const { adaptador, llamadas } = igFalso();
+    await adaptador.enviar("instagram", { para: CLIENTE, burbujas: ["Uno", "Dos"], medios: [] }, envIg);
+    expect(llamadas.map((l) => [l.metodo, new URL(l.url).pathname.replace(/^\/v[\d.]+/, "")])).toEqual([["GET", "/me"], ["POST", `/${CUENTA}/messages`], ["POST", `/${CUENTA}/messages`]]);
+  });
+
+  it("si Meta no dice cuál es la cuenta: INSTAGRAM_ACCOUNT_ID si está; si no, `me` (y el mensaje se intenta igual)", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const sinCuenta = () => igFalso({ respuesta: (c) => (c.metodo === "GET" ? Response.json({ error: { message: "no", code: 1 } }, { status: 500 }) : Response.json({ message_id: "m" })) });
+    const salida = { para: CLIENTE, burbujas: ["Hola"], medios: [] };
+    const fija = sinCuenta();
+    await fija.adaptador.enviar("instagram", salida, { ...envIg, INSTAGRAM_ACCOUNT_ID: CUENTA } as Env);
+    expect(envioDe(fija.llamadas).url).toMatch(ENVIO);
+    const nada = sinCuenta();
+    await nada.adaptador.enviar("instagram", salida, envIg);
+    expect(envioDe(nada.llamadas).url).toMatch(/\/me\/messages$/);
+    vi.restoreAllMocks();
+  });
+
+  it("texto: graph.instagram.com/<v>/<user_id>/messages (nunca `me`), la llave de Instagram en la cabecera (no en la URL), sin messaging_type", async () => {
+    const { adaptador, llamadas } = conCuenta();
     const r = await adaptador.enviar("instagram", { para: CLIENTE, burbujas: ["Hola.", "Escríbeme *persona* y te atiende una vendedora."], medios: [] }, envIg);
     expect(llamadas).toHaveLength(2);
-    expect(llamadas[0].url).toMatch(/^https:\/\/graph\.instagram\.com\/v\d+\.\d+\/me\/messages$/);
+    expect(llamadas[0].url).toMatch(ENVIO);
     expect(llamadas[0].cabeceras.authorization).toBe(`Bearer ${TOKEN_IG}`);
     expect(llamadas[0].cuerpo).toEqual({ recipient: { id: CLIENTE }, message: { text: "Hola." } });
     expect(llamadas[1].cuerpo.message.text).toBe("Escríbeme persona y te atiende una vendedora.");
@@ -275,7 +300,7 @@ describe("envío por graph.instagram.com con la llave de Instagram", () => {
   });
 
   it("Messenger no cambia: sigue por graph.facebook.com con la llave de la página", async () => {
-    const { adaptador, llamadas } = igFalso();
+    const { adaptador, llamadas } = conCuenta();
     await adaptador.enviar("messenger", { para: "PSID1", burbujas: ["Hola"], medios: [] }, envIg);
     expect(llamadas[0].url).toMatch(/^https:\/\/graph\.facebook\.com\//);
     expect(llamadas[0].cabeceras.authorization).toBe(`Bearer ${TOKEN_PAGINA}`);
@@ -287,18 +312,18 @@ describe("envío por graph.instagram.com con la llave de Instagram", () => {
     const llavero = llaveroEnMemoria({ [CLAVE_LLAVE]: JSON.stringify(estado) });
     const g = igFalso({ llavero });
     await g.adaptador.enviar("instagram", { para: CLIENTE, burbujas: ["Hola"], medios: [] }, envIg);
-    expect(g.llamadas[0].cabeceras.authorization).toBe(`Bearer ${TOKEN_IG_RENOVADO}`);
+    expect(envioDe(g.llamadas).cabeceras.authorization).toBe(`Bearer ${TOKEN_IG_RENOVADO}`);
     const otra = igFalso({ llavero });
     await otra.adaptador.enviar("instagram", { para: CLIENTE, burbujas: ["Hola"], medios: [] }, { ...envIg, INSTAGRAM_TOKEN: "IGAAotra-llave-pegada-por-la-duena-000" } as Env);
-    expect(otra.llamadas[0].cabeceras.authorization).toBe("Bearer IGAAotra-llave-pegada-por-la-duena-000");
+    expect(envioDe(otra.llamadas).cabeceras.authorization).toBe("Bearer IGAAotra-llave-pegada-por-la-duena-000");
   });
 
   it("foto: la SUBE en el mismo envío (filedata), como hoy, sin messaging_type; nuestra URL firmada no le llega a Meta", async () => {
-    const { adaptador, llamadas, descargas } = igFalso();
+    const { adaptador, llamadas, descargas } = conCuenta();
     const r = await adaptador.enviar("instagram", { para: CLIENTE, burbujas: ["Mira"], medios: [{ tipo: "imagen", url: "https://sitio/foto.jpg" }] }, envIg);
     expect(descargas).toEqual(["https://sitio/foto.jpg"]);
     const foto = llamadas[1];
-    expect(foto.url).toMatch(/^https:\/\/graph\.instagram\.com\/v\d+\.\d+\/me\/messages$/);
+    expect(foto.url).toMatch(ENVIO);
     expect(foto.cabeceras.authorization).toBe(`Bearer ${TOKEN_IG}`);
     expect(foto.cuerpo.messaging_type).toBeUndefined();
     expect(foto.cuerpo.message).toEqual({ attachment: { type: "image", payload: { is_reusable: false } } });
@@ -309,8 +334,8 @@ describe("envío por graph.instagram.com con la llave de Instagram", () => {
 
   it("foto: los mismos tres caminos que hoy (en el envío, aparte con attachment_id, por URL), todos en graph.instagram.com", async () => {
     const rechazo = (m: string) => Response.json({ error: { message: m, code: 100 } }, { status: 400 });
-    const { adaptador, llamadas } = igFalso({
-      respuesta: (c) => (c.cuerpo?.filedata && c.url.endsWith("/me/messages") ? rechazo("Error al subir") : c.url.endsWith("/me/message_attachments") ? rechazo("Unsupported") : undefined),
+    const { adaptador, llamadas } = conCuenta({
+      respuesta: (c) => (c.cuerpo?.filedata && c.url.endsWith(`/${CUENTA}/messages`) ? rechazo("Error al subir") : c.url.endsWith("/me/message_attachments") ? rechazo("Unsupported") : undefined),
     });
     await adaptador.enviar("instagram", { para: CLIENTE, burbujas: [], medios: [{ tipo: "imagen", url: "https://sitio/foto.jpg" }] }, envIg);
     expect(llamadas.map((l) => [new URL(l.url).host, l.url.endsWith("/me/message_attachments") ? "aparte" : l.cuerpo?.filedata ? "envío" : "url"])).toEqual([
@@ -322,7 +347,7 @@ describe("envío por graph.instagram.com con la llave de Instagram", () => {
   });
 
   it("PDF: esta puerta lo admite (Meta: `file`, solo pdf, hasta 25 MB): se sube en el mismo envío", async () => {
-    const { adaptador, llamadas } = igFalso();
+    const { adaptador, llamadas } = conCuenta();
     expect(adaptador.capacidades("instagram", envIg).documentos).toBe(true);
     const r = await adaptador.enviar("instagram", { para: CLIENTE, burbujas: [], medios: [{ tipo: "documento", url: "https://sitio/cotizacion.pdf", nombre: "Cotización S00042.pdf" }] }, envIg);
     expect(llamadas).toHaveLength(1);
@@ -333,20 +358,20 @@ describe("envío por graph.instagram.com con la llave de Instagram", () => {
 
   it("PDF que Instagram no acepta (ni subido ni por URL): sale lo mismo que hoy, el enlace en el texto", async () => {
     const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const { adaptador, llamadas } = igFalso({ respuesta: (c) => (c.cuerpo?.message?.text ? undefined : Response.json({ error: { message: "Unsupported file", code: 100 } }, { status: 400 })) });
+    const { adaptador, llamadas } = conCuenta({ respuesta: (c) => (c.cuerpo?.message?.text ? undefined : Response.json({ error: { message: "Unsupported file", code: 100 } }, { status: 400 })) });
     const r = await adaptador.enviar("instagram", { para: CLIENTE, burbujas: [], medios: [{ tipo: "documento", url: "https://sitio/cotizacion.pdf?sig=abc", nombre: "Cotización.pdf" }] }, envIg);
     expect(llamadas.map((l) => (l.cuerpo?.filedata ? "subido" : l.cuerpo.message.attachment ? "url" : "enlace"))).toEqual(["subido", "url", "enlace"]);
     expect(llamadas[2].cuerpo).toEqual({ recipient: { id: CLIENTE }, message: { text: "Cotización.pdf: https://sitio/cotizacion.pdf?sig=abc" } });
     expect(r.ids).toEqual(["ig.m.2"]);
     // Un documento que no es PDF (o pasa de 25 MB) va directo como enlace.
-    const otro = igFalso({ sitio: () => new Response(new Uint8Array([1]), { headers: { "content-type": "application/vnd.ms-excel" } }) });
+    const otro = conCuenta({ sitio: () => new Response(new Uint8Array([1]), { headers: { "content-type": "application/vnd.ms-excel" } }) });
     await otro.adaptador.enviar("instagram", { para: CLIENTE, burbujas: [], medios: [{ tipo: "documento", url: "https://sitio/lista.xls", nombre: "lista.xls" }] }, envIg);
     expect(otro.llamadas.map((l) => l.cuerpo.message.text)).toEqual(["lista.xls: https://sitio/lista.xls"]);
     aviso.mockRestore();
   });
 
   it("si se corta a la mitad avisa qué SÍ salió; fuera de la ventana el error trae el motivo y NO la llave", async () => {
-    const { adaptador } = igFalso({ respuesta: (_c, n) => (n === 1 ? Response.json({ error: { message: "This message is sent outside of allowed window.", code: 10 } }, { status: 400 }) : undefined) });
+    const { adaptador } = conCuenta({ respuesta: (_c, n) => (n === 1 ? Response.json({ error: { message: "This message is sent outside of allowed window.", code: 10 } }, { status: 400 }) : undefined) });
     const e = await adaptador.enviar("instagram", { para: CLIENTE, burbujas: ["Uno", "Dos"], medios: [] }, envIg).catch((x) => x);
     expect(e).toBeInstanceOf(EnvioParcialError);
     expect(e.enviado).toEqual({ burbujas: 1, medios: 0, ids: ["ig.m.0"] });
@@ -355,16 +380,16 @@ describe("envío por graph.instagram.com con la llave de Instagram", () => {
   });
 
   it("sin INSTAGRAM_TOKEN (solo la clave secreta): no intenta nada y dice qué falta", async () => {
-    const { adaptador, llamadas } = igFalso();
+    const { adaptador, llamadas } = conCuenta();
     const env = { ...envPagina, INSTAGRAM_APP_SECRET: SECRETO_IG } as Env;
     await expect(adaptador.enviar("instagram", { para: CLIENTE, burbujas: ["Hola"], medios: [] }, env)).rejects.toThrow(/INSTAGRAM_TOKEN/);
     expect(llamadas).toEqual([]);
   });
 
   it("escribiendo: typing_on por graph.instagram.com, y nunca rompe si Meta no lo acepta", async () => {
-    const { adaptador, llamadas } = igFalso({ respuesta: () => Response.json({ error: { message: "no" } }, { status: 400 }) });
+    const { adaptador, llamadas } = conCuenta({ respuesta: () => Response.json({ error: { message: "no" } }, { status: 400 }) });
     await expect(adaptador.escribiendo!("instagram", CLIENTE, envIg)).resolves.toBeUndefined();
-    expect(llamadas[0].url).toMatch(/^https:\/\/graph\.instagram\.com\/.*\/me\/messages$/);
+    expect(llamadas[0].url).toMatch(ENVIO);
     expect(llamadas[0].cuerpo).toEqual({ recipient: { id: CLIENTE }, sender_action: "typing_on" });
   });
 });

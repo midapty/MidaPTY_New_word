@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La bienvenida de Juan dice el nombre real del negocio. Corre en cada actualización, pero solo cambia el texto de
+         fábrica («Somos Mi negocio.»): lo que alguien escribió en Ajustes de Juan se respeta. -->
+    <function model="dcasa.juan.ajustes" name="_dcasa_saludo_con_el_nombre_real"/>
+</odoo>
