@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La guía de tallas va debajo de la talla, antes de los precios por cantidad (por eso la prioridad baja). <details>
+         abre y cierra sin código. -->
+    <template id="ficha_guia_tallas" inherit_id="website_sale.cta_wrapper" name="Ficha que vende: guía de tallas" priority="10">
+        <xpath expr="//div[@id='o_wsale_cta_wrapper']" position="before">
+            <t t-set="guia" t-value="product._guia_de_tallas(website) if website else None"/>
+            <details t-if="guia" class="o_fv_guia">
+                <summary><i class="fa fa-arrows-h" aria-hidden="true"/> Guía de tallas</summary>
+                <t t-set="filas" t-value="guia._filas()"/>
+                <div class="o_fv_guia_tabla" tabindex="0" role="region" t-att-aria-label="guia.name">
+                    <table>
+                        <caption t-out="guia.name"/>
+                        <thead><tr><th t-foreach="filas[0]" t-as="titulo" scope="col" t-out="titulo"/></tr></thead>
+                        <tbody>
+                            <tr t-foreach="filas[1:]" t-as="fila">
+                                <th scope="row" t-out="fila[0]"/><td t-foreach="fila[1:]" t-as="celda" t-out="celda"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p t-if="guia.consejo" t-field="guia.consejo"/>
+            </details>
+        </xpath>
+    </template>
+
+    <!-- Pegado al botón: cuándo llega y cómo se paga. -->
+    <template id="ficha_confianza" inherit_id="website_sale.cta_wrapper" name="Ficha que vende: entrega y pago" priority="95">
+        <xpath expr="//div[@id='o_wsale_cta_wrapper']" position="after">
+            <!-- Lo que depende de la talla va oculto, no ausente: ficha_venta.js lo muestra al elegir otra. -->
+            <t t-set="fv_fecha" t-value="website._entrega_estimada() if website and product.type != 'service' else ''"/>
+            <t t-set="fv_entrega" t-value="fv_fecha and product._entrega_estimada(website, product_variant or None)"/>
+            <t t-set="fv_sello" t-value="website and website._impulso_on('paga_al_recibir') and product.type != 'service'"/>
+            <t t-set="fv_recibir" t-value="fv_sello and product._paga_al_recibir(website, *product._ficha_importes(product_variant or product))"/>
+            <ul t-if="fv_fecha or fv_sello" class="o_fv_confianza" role="list">
+                <li t-if="fv_sello" class="o_fv_recibir" t-att-hidden="None if fv_recibir else 'hidden'"><i class="fa fa-money" aria-hidden="true"/><span><strong>Paga al recibir.</strong> Pides
+                    ahora y pagas cuando te llega.</span></li>
+                <li t-if="fv_fecha" class="o_fv_entrega" t-att-hidden="None if fv_entrega else 'hidden'"><i class="fa fa-calendar" aria-hidden="true"/><span>Entrega estimada:
+                    <strong class="o_fv_entrega_texto" t-out="fv_entrega"/></span></li>
+            </ul>
+        </xpath>
+    </template>
+
+    <template id="ficha_paquete_tallas" inherit_id="dcasa_impulso.impulso_ficha_cta" name="Ficha que vende: tallas distintas">
+        <xpath expr="//div[hasclass('o_impulso_volumen')]" position="inside">
+            <p t-if="len(product.product_variant_ids) &gt; 1 and product._paquete(website)" class="o_fv_mezcla">¿Quieres tallas o colores
+                distintos? Agrégalos uno por uno: el descuento entra igual.</p>
+        </xpath>
+    </template>
+
+    <!-- Con una fecha a la vista, la tarjeta de abajo no puede decir «fecha por WhatsApp». -->
+    <template id="ficha_sellos" inherit_id="website_dcasa.product_cta_dcasa" name="Ficha que vende: sin contradecir la fecha">
+        <xpath expr="//ul[hasclass('o_dcasa_sellos')]/li[1]/span/t[@t-else]" position="replace">
+            <t t-elif="fv_fecha"><strong>Entrega a domicilio.</strong> Costo por WhatsApp.</t>
+            <t t-else=""><strong>Entrega a domicilio.</strong> Costo y fecha por WhatsApp.</t>
+        </xpath>
+    </template>
+</odoo>

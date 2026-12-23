@@ -37,6 +37,18 @@ en el celular espera estar pegada al borde de abajo y la barra inferior de Mida 
 
 **Falta (personas):** la tarifa de envíos (otro hilo), alta de choferes, y cuenta y diario de envíos por pagar.
 
+## Ficha que vende y píxel de TikTok (2026-12-23, módulos nuevos `dcasa_ficha_venta` y `dcasa_tiktok`; NO desplegado)
+
+Sale de comparar la tienda con la auditoría de la competencia que trajo el dueño. Todo apagado y sin cifras:
+
+- En *Tienda de impulso*: paquetes de 2 y 3, fecha estimada de entrega, «Paga al recibir», guía de tallas, «Quedan 3» por
+  talla y opiniones con foto (docs/FICHA_QUE_VENDE.md). El contador falso de «pedido reservado» no se hizo a propósito.
+- Píxel de TikTok (docs/TIKTOK.md). El de Meta ya estaba: a los dos les falta el ID del dueño y el visto bueno del abogado.
+- Va encima de «Cierre de venta». El motor de promos de `dcasa_impulso` ganó dos ganchos (`_del_carrito`, `_rebajar`).
+- Una revisión independiente, con segunda lectura, encontró fallas en paquetes, pedidos cancelados o copiados, fotos y
+  medición; corregidas y con prueba en la misma rama.
+- Falta: los montos y los días (los escribe el dueño); el envío y los textos de los productos van en otros hilos.
+
 ## Cierre de venta (2026-12-23, rama `claude/project-thread-iz295l`, módulo nuevo `dcasa_cierre_venta`; NO desplegado)
 
 El dueño quiere todas las herramientas de venta en el código, apagadas, para encenderlas cuando quiera. Van cuatro, en
@@ -48,6 +60,10 @@ y «Envío gratis desde $X» aplicado de verdad (antes solo se anunciaba). Regla
 - Una revisión independiente de los cobros encontró 8 fallas (2 graves); corregidas y con prueba en la misma rama.
 - Falta: el monto y el porcentaje (los escribe el dueño) y el resto de la lista, que espera la auditoría de la
   competencia.
+
+## Promociones de impulso: línea solo del sistema (2026-12-23; NO desplegado)
+
+La línea de «Lleva N, paga M» la escribe y la cambia solo el servidor, y «Actualizar precios» ya no la toca.
 
 ## Factura fiscal con emisor aparte (2026-12-22; NO desplegado)
 

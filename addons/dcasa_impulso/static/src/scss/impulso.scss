@@ -303,16 +303,22 @@ $im-r: 16px;
 .o_impulso_volumen { margin: .5rem 0 1rem; }
 .o_impulso_volumen_variante[hidden] { display: none; }
 .o_impulso_volumen_titulo { margin: 0 0 .5rem; font-weight: 600; color: $im-navy; i { color: $im-signal; } strong { font-weight: 700; } }
-.o_impulso_volumen_fichas { display: flex; flex-wrap: wrap; gap: .5rem; }
+.o_impulso_volumen_fichas { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: .5rem; max-width: 30rem; }
 .o_impulso_ficha_cant {
-    display: flex; flex-direction: column; align-items: flex-start; gap: .05rem; min-width: 6.5rem; padding: .5rem .8rem; border-radius: 12px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: .05rem; min-width: 0; padding: .5rem .6rem; border-radius: 12px;
     background: #fff; border: 1.5px solid rgba(15, 30, 61, .55); color: $im-navy; font-family: inherit; cursor: pointer; text-align: left;
-    b { font-size: 1.1rem; } span { font-weight: 700; font-size: .9rem; } em { font-style: normal; font-size: .75rem; color: $im-gold-txt; font-weight: 600; }
+    b { font-size: 1.1rem; } span { font-weight: 700; font-size: .9rem; } small { font-size: .75rem; } em { font-style: normal; font-size: .75rem; color: $im-gold-txt; font-weight: 600; }
     &:hover, &:focus-visible { border-color: $im-navy; background: $im-gold-lt; }
-    &.is-activa { background: $im-navy; color: #fff; border-color: $im-navy; em { color: $im-gold-lt; } }
+    &.is-activa {
+        background: $im-navy; color: #fff; border-color: $im-navy;
+        em { color: $im-gold-lt; }
+        // La tienda pinta los precios de azul marino con más peso; aquí el fondo ya es azul marino.
+        .oe_currency_value { color: inherit !important; }
+    }
 }
 .o_impulso_envio_ficha { margin: .25rem 0 .75rem; font-size: .9rem; color: $im-navy; i { color: $im-gold-txt; margin-right: .25rem; } }
 .o_impulso_btn_rapida {
+    display: inline-flex; align-items: center; justify-content: center;
     background: $im-navy; color: #fff; border: 1.5px solid $im-navy; font-weight: 700; border-radius: 999px;
     &:hover, &:focus-visible { background: $im-navy-2; color: $im-gold-lt; }
     i { color: $im-gold-lt; }
@@ -466,3 +472,10 @@ body.modal-open .o_impulso_anuncios, html:has(.offcanvas.show) .o_impulso_anunci
     display: inline-flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; border-radius: .5rem;
     background: $im-gold-lt; color: $im-navy; font-size: 1.5rem;
 }
+
+// El reloj de «Oferta del día» y «Ofertas relámpago» en la portada va sobre fondo claro: casillas de azul marino, como en
+// las tarjetas (el blanco translúcido es para la barra, el banner y la franja, que son oscuros).
+.o_impulso_seccion_extra .o_impulso_digito { background: $im-navy; border-color: $im-navy; }
+
+// Con «Te ahorras» encendido, Odoo empuja el precio rebajado a la derecha; aquí va a la izquierda, junto al ahorro.
+#product_details:has(.o_impulso_ahorro_ficha) .product_price .justify-content-end { justify-content: flex-start !important; }

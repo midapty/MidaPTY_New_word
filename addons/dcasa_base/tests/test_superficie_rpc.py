@@ -424,6 +424,9 @@ LISTA_BLANCA = {
         'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
         'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_impulso', 'sale.order', 'write'):
+        OVERRIDE + ' Después de super().write (permiso ya revisado), si cambió la tienda o volvió a borrador, '
+        'recalcula la línea del descuento de ESE pedido con cifras del sistema.',
     ('dcasa_abono_precio', 'sale.order', 'write'):
         'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
         'administradores '
@@ -2531,6 +2534,18 @@ LISTA_BLANCA = {
     ('dcasa_impulso', 'sale.order.line', 'unlink'): (
         OVERRIDE + ' Solo recalcula las promos del carrito web tras el cambio; el permiso de quitar líneas es el de '
                    'Odoo y el sudo() solo pone la línea de descuento del propio sistema.'),
+    ('dcasa_ficha_venta', 'dcasa.guia.talla', 'create'): (
+        OVERRIDE + ' Solo avisa al borde que la tienda cambió. El ACL del CSV lo limita a Gerencia y administrador; el '
+                   'sudo() solo busca el ajuste de la tienda para dar ese aviso.'),
+    ('dcasa_ficha_venta', 'dcasa.guia.talla', 'write'): (
+        OVERRIDE + ' Solo avisa al borde que la tienda cambió. El ACL del CSV lo limita a Gerencia y administrador; el '
+                   'sudo() solo busca el ajuste de la tienda para dar ese aviso.'),
+    ('dcasa_ficha_venta', 'dcasa.guia.talla', 'unlink'): (
+        OVERRIDE + ' Solo avisa al borde que la tienda cambió. El ACL del CSV lo limita a Gerencia y administrador; el '
+                   'sudo() solo busca el ajuste de la tienda para dar ese aviso.'),
+    ('dcasa_ficha_venta', 'dcasa.resena', 'action_foto'): (
+        'Botón de Gerencia: exige group_gerencia o administrador en el servidor (AccessError) y permiso de lectura; '
+        'solo cambia si la foto del cliente se publica. No recibe ningún dato.'),
     ('dcasa_cierre_venta', 'sale.order', 'create'): (
         OVERRIDE + ' Solo BLOQUEA: el descuento por pagar por adelantado y su marca los pone solo el servidor; '
                    'quien los mande por RPC recibe AccessError. No abre ningún permiso.'),

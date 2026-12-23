@@ -32,7 +32,7 @@ historia de la plantilla**. Lo propio de MidaPTY está en los primeros tres.
 - **Asistentes:** [BRIAN.md](BRIAN.md) · [BRIAN_TIENDA.md](BRIAN_TIENDA.md) · [JUAN.md](JUAN.md) · [JUAN_ODOO.md](JUAN_ODOO.md) · [JUAN_CANALES.md](JUAN_CANALES.md) · [JUAN_PUENTE.md](JUAN_PUENTE.md) · [SOFIA.md](SOFIA.md) · [CAMILA.md](CAMILA.md) · [GUIA.md](GUIA.md)
 - **Pagos y correo:** [TILOPAY.md](TILOPAY.md) · [YAPPY.md](YAPPY.md) · [CORREO.md](CORREO.md) · [META_CATALOGO.md](META_CATALOGO.md) · [META_EVENTOS.md](META_EVENTOS.md)
 - **Contabilidad y personal:** [CONTABILIDAD.md](CONTABILIDAD.md) · [DECISIONES_CONTABLES.md](DECISIONES_CONTABLES.md) · [CONSOLIDACION.md](CONSOLIDACION.md) · [NOMINA.md](NOMINA.md) · [FACTURA_ELECTRONICA.md](FACTURA_ELECTRONICA.md) · [EQUIPO.md](EQUIPO.md) · [MIGRACION.md](MIGRACION.md)
-- **Interfaz:** [VITRINA.md](VITRINA.md) (la portada, la tarjeta y la ficha de la tienda) · [CIERRE_DE_VENTA.md](CIERRE_DE_VENTA.md) (carrito al lado, producto extra, premio por pagar antes y envío gratis desde un monto) · [MARKETING.md](MARKETING.md) · [COLOR_CANTIDAD_CARRITO.md](COLOR_CANTIDAD_CARRITO.md) · [PREVISUALIZAR_CUARTO.md](PREVISUALIZAR_CUARTO.md) · [ANALITICA.md](ANALITICA.md)
+- **Interfaz:** [VITRINA.md](VITRINA.md) (la portada, la tarjeta y la ficha de la tienda) · [CIERRE_DE_VENTA.md](CIERRE_DE_VENTA.md) (carrito al lado, producto extra, premio por pagar antes y envío gratis desde un monto) · [FICHA_QUE_VENDE.md](FICHA_QUE_VENDE.md) (paquetes, fecha de entrega, «Paga al recibir», tallas, «Quedan 3» y opiniones con foto) · [TIKTOK.md](TIKTOK.md) · [MARKETING.md](MARKETING.md) · [COLOR_CANTIDAD_CARRITO.md](COLOR_CANTIDAD_CARRITO.md) · [PREVISUALIZAR_CUARTO.md](PREVISUALIZAR_CUARTO.md) · [ANALITICA.md](ANALITICA.md)
 
 ## Cómo se mantiene
 
