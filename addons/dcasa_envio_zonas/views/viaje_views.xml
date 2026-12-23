@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vista_viaje" model="ir.ui.view">
+        <field name="name">dcasa.envio.viaje.form</field>
+        <field name="model">dcasa.envio.viaje</field>
+        <field name="arch" type="xml">
+            <form string="Viaje a la ciudad" create="0" edit="0">
+                <sheet>
+                    <h2><field name="resumen" nolabel="1"/></h2>
+                    <p class="text-muted">Aquí esperan los pedidos de los lugares marcados «Sale por viaje». Si uno pasa su plazo,
+                        Gerencia decide si va por la mensajería: el cliente no paga más, pero antes tiene que estar pagado completo.</p>
+                    <field name="linea_ids">
+                        <list create="0" edit="0" delete="0" decoration-danger="se_paso" decoration-muted="not listo">
+                            <field name="order_id"/>
+                            <field name="partner_id"/>
+                            <field name="desde"/>
+                            <field name="paquetes"/>
+                            <field name="listo"/>
+                            <field name="se_paso"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="falta"/>
+                            <field name="motivo"/>
+                            <button name="action_enlace" type="object" string="Enlace para cobrarlo" invisible="falta &lt;= 0"/>
+                            <button name="action_pasar" type="object" string="Pasar a la mensajería" invisible="motivo"
+                                    groups="dcasa_base.group_gerencia,base.group_system"
+                                    confirm="¿Pasar este pedido a la empresa de mensajería? El reparto propio deja de llevarlo."/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="accion_viaje" model="ir.actions.act_window">
+        <field name="name">Viaje a la ciudad</field>
+        <field name="res_model">dcasa.envio.viaje</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <menuitem id="menu_viaje" name="Viaje a la ciudad" parent="dcasa_contabilidad.menu_envios_root"
+              action="accion_viaje" sequence="1" groups="dcasa_base.group_gerencia,base.group_system"/>
+
+    <record id="cron_viaje" model="ir.cron">
+        <field name="name">Envíos: avisar del viaje a la ciudad</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="state">code</field>
+        <field name="code">model._dcasa_cron_viaje()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>

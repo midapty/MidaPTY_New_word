@@ -56,6 +56,10 @@ class DeliveryCarrier(models.Model):
         disponible = super()._is_available_for_order(order)
         if disponible and self.dcasa_zona_mensajeria:
             return bool(order._dcasa_zona_precio(self))
+        if disponible and self.dcasa_por_cotizar and order.sudo().website_id._dcasa_zonas_rige():
+            # Un lugar marcado sin cobertura (o por confirmar) no lo lleva el reparto propio. Uno que no está en la
+            # lista sigue «Por cotizar».
+            return order._dcasa_zona_tarifa(self, todas=True).estado in (False, 'si')
         return disponible
 
     def fixed_rate_shipment(self, order):
@@ -141,7 +145,7 @@ class SaleOrder(models.Model):
         provincia, lugares = self._dcasa_zona_destino()
         return self.env['dcasa.envio.agencia']._del_lugar(provincia, lugares)
 
-    def _dcasa_zona_tarifa(self, carrier):
+    def _dcasa_zona_tarifa(self, carrier, todas=False):
         """La tarifa que le toca a esta entrega (o vacía), rija o no el envío por provincia."""
         self.ensure_one()
         provincia, lugares = self._dcasa_zona_destino()
@@ -150,7 +154,8 @@ class SaleOrder(models.Model):
             lugares = [agencia.lugar] if agencia else []
             provincia = agencia.state_id        # sin agencia no hay retiro, aunque la provincia tenga tarifa
         return self.env['dcasa.envio.zona.tarifa']._buscar(
-            carrier._dcasa_zona_servicio(), self.sudo().website_id.dcasa_zonas_origen, provincia, *lugares)
+            carrier._dcasa_zona_servicio(), self.sudo().website_id.dcasa_zonas_origen, provincia, *lugares,
+            todas=todas)
 
     def _dcasa_zona_precio(self, carrier):
         """``{'tarifa', 'incluido', 'paga', 'lugar'}`` de ``carrier`` para esta compra web, o ``None`` si no rige o no
@@ -170,6 +175,9 @@ class SaleOrder(models.Model):
         total = tarifa.precio + (orden.website_id.dcasa_zonas_cargo if carrier.dcasa_zona_mensajeria else 0.0)
         incluido = min(max(orden._dcasa_zona_incluido(), 0.0), total)
         paga = orden.currency_id.round(total - incluido)
+        sitio = orden.website_id
+        if incluido and sitio.dcasa_zonas_modo == 'incluido' and sitio.dcasa_zonas_sin_diferencia:
+            paga = 0.0
         tope = orden.website_id.dcasa_zonas_absorbe if carrier.dcasa_zona_mensajeria \
             else orden.website_id.dcasa_zonas_absorbe_propio
         if paga and incluido and orden._dcasa_zona_la_pone_la_tienda(paga, total, tope):
@@ -195,13 +203,52 @@ class SaleOrder(models.Model):
         else:
             cuenta = self.env._('Envío a %s.', propio['lugar'])
         dias = propio['dias']
-        return {'cuenta': cuenta,
+        # Al mismo precio, el marcado es el de la tienda: donde llegan los dos, los motorizados van primero.
+        preferido = bool(otros) and carrier.dcasa_por_cotizar and propio['paga'] == min(otros)
+        return {'cuenta': cuenta, 'preferido': preferido, 'viaje': self._dcasa_zona_viaje_texto(carrier),
                 'dias': dias and (self.env._('Entrega: 1 día, aproximado.') if dias == 1
                                   else self.env._('Entrega: %s días, aproximado.', dias)),
                 'recomendado': bool(otros) and propio['paga'] < min(otros),
                 'pago_antes': carrier.dcasa_zona_mensajeria and (
                     carrier.dcasa_zona_agencia or not self.sudo().website_id.dcasa_zonas_recaudo),
                 'agencia': carrier.dcasa_zona_agencia and self._dcasa_zona_agencia()._como_llegar()}
+
+    def _dcasa_zona_viaje_texto(self, carrier):
+        """Lo que se le dice al cliente de un lugar donde el reparto propio sale por viaje."""
+        self.ensure_one()
+        sitio = self.sudo().website_id
+        if not carrier.dcasa_por_cotizar or not self._dcasa_zona_tarifa(carrier).viaje:
+            return ''
+        texto = self.env._('Sale cuando se juntan los pedidos de tu zona.')
+        mensajeria = self.env['delivery.carrier'].sudo().search(
+            [('dcasa_zona_mensajeria', '=', True), ('dcasa_zona_agencia', '=', False)], limit=1)
+        horas = sitio.dcasa_zonas_viaje_horas
+        if horas and mensajeria and self._dcasa_zona_precio(mensajeria):
+            plazo = self.env._('1 día') if horas == 24 else self.env._('%s horas', horas)
+            texto += ' ' + self.env._('Si en %(plazo)s no se juntan, puede ir por %(empresa)s, sin costo extra para '
+                                      'ti. Si reservaste con abono, antes pagas lo que falta.', plazo=plazo,
+                                      empresa=sitio._dcasa_zonas_empresa())
+        return texto
+
+    def _dcasa_zona_nadie_llega(self, metodos):
+        """¿El cliente ya dijo dónde vive y ni el reparto propio ni la mensajería llegan? Se resuelve a mano."""
+        self.ensure_one()
+        return bool(self.sudo().website_id._dcasa_zonas_rige() and self._dcasa_zona_destino()[0]
+                    and not (metodos or self.env['delivery.carrier']).filtered(lambda m: m._dcasa_zona_servicio()))
+
+    def _get_preferred_delivery_method(self, available_delivery_methods):
+        """Sin una elección del cliente, queda marcado el reparto propio (si tiene tarifa para su lugar)."""
+        if self.carrier_id not in available_delivery_methods:
+            propio = available_delivery_methods.filtered(
+                lambda m: m.dcasa_por_cotizar and self._dcasa_zona_precio(m))[:1]
+            if propio:
+                return propio
+        return super()._get_preferred_delivery_method(available_delivery_methods)
+
+    def _dcasa_abono_saldo_antes(self):
+        """Lo que va por la mensajería se paga completo antes de que salga (con el recaudo apagado)."""
+        return super()._dcasa_abono_saldo_antes() or (
+            self.sudo().carrier_id.dcasa_zona_mensajeria and not self._dcasa_carrier_cobra_al_entregar())
 
     def _dcasa_envio_por_ubicacion(self):
         # Con tarifa por provincia para el reparto propio, la tabla de lugares no se usa: un solo precio.

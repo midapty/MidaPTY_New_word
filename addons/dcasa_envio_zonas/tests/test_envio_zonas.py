@@ -22,7 +22,9 @@ class ZonasDatos(PlazoDatos):
     def preparar_zonas(cls):
         cls.provincias = {p.name: p for p in cls.env['website']._dcasa_zonas_provincias()}
         cls.Tarifa = cls.env['dcasa.envio.zona.tarifa']
-        cls.website.write({'dcasa_zonas_activo': True, 'dcasa_zonas_empresa': EMPRESA})
+        # Con diferencias a la vista: así se prueba la cuenta. El ajuste de fábrica tiene su propia prueba.
+        cls.website.write({'dcasa_zonas_activo': True, 'dcasa_zonas_empresa': EMPRESA,
+                           'dcasa_zonas_sin_diferencia': False})
         cls.mueble.product_tmpl_id.dcasa_envio_parte = 8
         metodos = cls.env['delivery.carrier'].search([('dcasa_zona_mensajeria', '=', True)])
         cls.agencia = metodos.filtered('dcasa_zona_agencia')
@@ -685,7 +687,7 @@ class TestZonasEnLaTienda(ZonasDatos, PlazoEnLaTienda, HttpCase):
 
     def test_la_tienda_no_dice_que_el_envio_se_cotiza_por_whatsapp(self):
         ficha = self.mueble.product_tmpl_id.website_url
-        self.assertIn('El precio ya trae el envío.', self.url_open(ficha).text)
+        self.assertIn('El precio ya trae el envío. Si a tu provincia', self.url_open(ficha).text)
         self.assertNotIn('Se cotiza por WhatsApp', self.url_open('/').text)
         self.env['dcasa.envio.modo'].create({}).action_aparte()
         self.env.flush_all()

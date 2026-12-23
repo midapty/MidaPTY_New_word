@@ -27,6 +27,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from . import calculo
+from .ajustes import PARAMETRO_EXIGIDO, PARAMETRO_SI_NO_RECIBE, SI_NO_RECIBE
 
 _logger = logging.getLogger(__name__)
 
@@ -144,14 +145,17 @@ class SaleOrder(models.Model):
         tabla = self.env['dcasa.abono.reglas']._vigentes()
         if not tabla['activo']:
             return None
-        resultado = calculo.calcular(tabla['rangos'], orden._dcasa_abono_lineas(), orden.amount_total)
+        resultado = calculo.calcular_tabla(tabla, orden._dcasa_abono_lineas(), orden.amount_total)
         if not resultado:
             return None
+        desglose = resultado['desglose']
+        if tabla['modo'] != 'total':        # por producto: en dólares
+            desglose = [dict(d, unitario=d['unitario'] / 100.0, abono=d['abono'] / 100.0,
+                             abono_unidad=(d['abono_unidad'] / 100.0 if d['abono_unidad'] is not None else None))
+                        for d in desglose]
         return {'abono': resultado['abono'] / 100.0, 'saldo': resultado['saldo'] / 100.0,
                 'total': resultado['total'] / 100.0, 'version': tabla['version'],
-                'desglose': [dict(d, unitario=d['unitario'] / 100.0, abono=d['abono'] / 100.0,
-                                  abono_unidad=(d['abono_unidad'] / 100.0 if d['abono_unidad'] is not None else None))
-                             for d in resultado['desglose']]}
+                'desglose': desglose}
 
     def _dcasa_abono_politica_texto(self):
         """La política del abono que escribió la dueña (una condición por renglón), o ``''`` si no hay: sin política
@@ -170,7 +174,24 @@ class SaleOrder(models.Model):
             return self.env._('El abono es solo para la tienda en línea.')
         if orden.currency_id.name != 'USD':
             return self.env._('El abono es solo en dólares (USD).')
+        if orden._dcasa_abono_saldo_antes():
+            # El saldo no se cobra en la puerta: ni el tope ni la ubicación de contra entrega vienen al caso.
+            return '' if orden._has_deliverable_products() else self.env._('El abono es para lo que se entrega.')
         return orden._dcasa_contra_entrega_motivo(monto=saldo)
+
+    def _dcasa_abono_saldo_antes(self):
+        """¿El saldo se paga ANTES de que el pedido salga, y no al recibir? Aquí no; ``dcasa_envio_zonas`` dice que sí
+        cuando lo lleva la empresa de mensajería."""
+        self.ensure_one()
+        return False
+
+    def _dcasa_contra_entrega_motivo(self, monto=None):
+        """Con «Pagar al recibir solo con abono», nadie pide sin pagar nada: ``monto`` vacío es el pedido entero contra
+        entrega; con abono llega el saldo."""
+        motivo = super()._dcasa_contra_entrega_motivo(monto)
+        if not motivo and monto is None and self.env['ir.config_parameter'].sudo().get_param(PARAMETRO_EXIGIDO):
+            return self.env._('Para pagar al recibir hay que reservar con un abono.')
+        return motivo
 
     def _dcasa_abono_motivo_no(self):
         """``''`` si se puede ofrecer abono en este pedido; si no, por qué no (para pruebas y registros: el cliente solo
@@ -268,8 +289,9 @@ class SaleOrder(models.Model):
             orden._dcasa_abono_congelar()
             if orden.currency_id.compare_amounts(anterior, orden.dcasa_abono_monto) == 0:
                 return ''        # se recalculó y el abono es el mismo (el selector ya muestra el saldo al día)
-            return self.env._('Tu pedido cambió: hoy pagas %(ahora)s (antes %(antes)s) y al recibir %(saldo)s.',
-                              antes=f'${anterior:,.2f}', ahora=f'${orden.dcasa_abono_monto:,.2f}',
+            return self.env._('Tu pedido cambió: hoy pagas %(ahora)s (antes %(antes)s) y %(cuando)s %(saldo)s.',
+                              cuando=orden._dcasa_abono_cuando(), antes=f'${anterior:,.2f}',
+                              ahora=f'${orden.dcasa_abono_monto:,.2f}',
                               saldo=f'${orden.dcasa_abono_saldo:,.2f}')
         orden._dcasa_abono_limpiar()
         return self.env._('Tu pedido cambió y ya no admite abono: puedes pagarlo completo.')
@@ -368,19 +390,25 @@ class SaleOrder(models.Model):
                 or moneda.compare_amounts(tx.amount, orden.dcasa_abono_monto) != 0):
             return False
         orden._dcasa_abono_escribir(dcasa_abono_recibido_el=fields.Datetime.now())
-        orden._dcasa_contra_entrega_marcar()
+        antes = orden._dcasa_abono_saldo_antes()
+        if not antes:
+            orden._dcasa_contra_entrega_marcar()
         saldo = orden._dcasa_por_cobrar()
+        que_falta = self.env._(
+            'se paga ANTES de que el pedido salga: el cliente lo paga con el botón de su pedido en la tienda o con '
+            '«Generar enlace de pago».') if antes else self.env._(
+            'se cobra al entregar. Falta que una persona del equipo confirme el pedido con el cliente («Confirmar '
+            'contra entrega»).')
         orden.message_post(
             body=self.env._(
                 'Abono recibido: %(abono)s por %(pasarela)s (%(ref)s). El saldo de %(saldo)s (envío e ITBMS incluidos) '
-                'se cobra al entregar. Falta que una persona del equipo confirme el pedido con el cliente («Confirmar '
-                'contra entrega»). PARA LA CONTADORA (pendiente de decidir): cómo se causa el ITBMS de este anticipo y '
+                '%(que_falta)s PARA LA CONTADORA (pendiente de decidir): cómo se causa el ITBMS de este anticipo y '
                 'si '
                 'la factura del primer abono debe ser electrónica; mientras tanto se sigue el camino de siempre '
                 '(factura '
                 'completa en el primer abono y pagos parciales).',
                 abono=f'${tx.amount:,.2f}', pasarela=tx.sudo().provider_id.name or tx.sudo().provider_code,
-                ref=tx.reference, saldo=f'${saldo:,.2f}'),
+                ref=tx.reference, saldo=f'${saldo:,.2f}', que_falta=que_falta),
             subtype_xmlid='mail.mt_note')
         try:
             with self.env.cr.savepoint():
@@ -388,9 +416,11 @@ class SaleOrder(models.Model):
                 if usuarios:
                     orden.activity_schedule(
                         'mail.mail_activity_data_todo', date_deadline=fields.Date.context_today(self),
-                        summary=self.env._('Abono recibido: confirma el pedido con el cliente'),
-                        note=self.env._('Pedido con abono recibido. Confírmalo con el cliente y registra el saldo al '
-                                        'entregar.'),
+                        summary=self.env._('Abono recibido: cobra el saldo antes de enviarlo') if antes
+                        else self.env._('Abono recibido: confirma el pedido con el cliente'),
+                        note=self.env._('Pedido con abono recibido. No sale hasta que el cliente pague el saldo.')
+                        if antes else self.env._(
+                            'Pedido con abono recibido. Confírmalo con el cliente y registra el saldo al entregar.'),
                         user_id=usuarios[0].id)
         except Exception:  # noqa: BLE001 - una tarea que no sale no debe tumbar la confirmación del pago
             _logger.exception('Abono: no se pudo crear la tarea de %s.', orden.name)
@@ -426,19 +456,22 @@ class SaleOrder(models.Model):
 
     def _action_cancel(self):
         """Un pedido con abono pagado que se anula NO devuelve el dinero solo: qué pasa con el abono lo decide la
-        política
-        escrita por la dueña. Queda una nota y una tarea para Gerencia. Un abono elegido pero sin pagar solo se
+        política escrita por la dueña. Queda una nota y una tarea para Gerencia. Un abono elegido pero sin pagar solo se
         borra."""
         con_abono = self.filtered(lambda o: o.dcasa_abono_recibido_el)
+        decidido = dict(SI_NO_RECIBE).get(
+            self.env['ir.config_parameter'].sudo().get_param(PARAMETRO_SI_NO_RECIBE))
+        regla = self.env._('Lo decidido para cuando el cliente no recibe: «%s».', decidido) if decidido \
+            else self.env._('Todavía no está decidido qué pasa con el abono si el cliente no recibe.')
         sin_pagar = self.filtered(lambda o: o.dcasa_abono_elegido and not o.dcasa_abono_recibido_el)
         resultado = super()._action_cancel()
         sin_pagar.sudo()._dcasa_abono_limpiar()
         for orden in con_abono.sudo():
             orden.message_post(
                 body=self.env._('Se anuló un pedido con abono recibido (%(monto)s). El sistema NO devuelve el abono '
-                                'solo: '
-                                'se decide con la política del abono y, si toca devolver, se hace desde el panel de la '
-                                'pasarela y con la nota de crédito.', monto=f'${orden.dcasa_abono_monto:,.2f}'),
+                                'solo: se decide con la política del abono y, si toca devolver, se hace desde el panel '
+                                'de la pasarela y con la nota de crédito. %(regla)s',
+                                monto=f'${orden.dcasa_abono_monto:,.2f}', regla=regla),
                 subtype_xmlid='mail.mt_note')
             try:
                 with self.env.cr.savepoint():
@@ -477,8 +510,9 @@ class SaleOrder(models.Model):
         self.ensure_one()
         orden = self.sudo()
         moneda = orden.currency_id
-        vacio = {'ofrece': False, 'elegido': False, 'recibido': False, 'hoy': 0.0, 'saldo': 0.0,
-                 'total': orden.amount_total, 'desglose': [], 'politica': [], 'despacho': orden._dcasa_abono_despacho(),
+        vacio = {'saldo_antes': orden._dcasa_abono_saldo_antes(), 'ofrece': False, 'elegido': False, 'recibido': False,
+                 'hoy': 0.0, 'saldo': 0.0, 'total': orden.amount_total, 'desglose': [], 'politica': [],
+                 'despacho': orden._dcasa_abono_despacho(),
                  'texto': '', 'moneda': moneda}
         recibido = bool(orden.dcasa_abono_recibido_el and orden.dcasa_abono_elegido)
         if orden.dcasa_abono_elegido and (recibido or orden._dcasa_abono_vigente()):
@@ -497,7 +531,30 @@ class SaleOrder(models.Model):
 
     def _dcasa_abono_texto(self, hoy, saldo):
         """«Hoy $25.00, al recibir $59.00» (los montos con 2 decimales, siempre del servidor)."""
-        return self.env._('Hoy %(hoy)s, al recibir %(saldo)s', hoy=f'${hoy:,.2f}', saldo=f'${saldo:,.2f}')
+        return self.env._('Hoy %(hoy)s, %(cuando)s %(saldo)s', hoy=f'${hoy:,.2f}', saldo=f'${saldo:,.2f}',
+                          cuando=self._dcasa_abono_cuando())
+
+    def _dcasa_abono_cuando(self):
+        """Cuándo se paga el saldo, para meterlo en una frase."""
+        self.ensure_one()
+        return self.env._('antes de enviarlo') if self.sudo()._dcasa_abono_saldo_antes() else self.env._('al recibir')
+
+    def _dcasa_abono_saldo_por_pagar_en_linea(self):
+        """El saldo que el cliente tiene que pagar en línea para que su pedido salga (0 si ninguno)."""
+        self.ensure_one()
+        orden = self.sudo()
+        if orden.state != 'sale' or not orden.dcasa_abono_recibido_el or not orden._dcasa_abono_saldo_antes() \
+                or orden._dcasa_por_cobrar() <= 0:
+            return 0.0
+        saldo = orden._dcasa_monto_a_cobrar_ahora()
+        # Si una persona ya registró parte por otro lado, la pasarela cobraría de más: lo termina el equipo.
+        return 0.0 if orden.currency_id.compare_amounts(saldo, orden._dcasa_por_cobrar()) else saldo
+
+    def _dcasa_abono_enlace_saldo(self):
+        """La página del pedido con el saldo listo para pagar."""
+        self.ensure_one()
+        return self.sudo().get_portal_url(
+            query_string=f'&payment_amount={self._dcasa_abono_saldo_por_pagar_en_linea():.2f}')
 
     def _dcasa_bloquear_fila(self):
         """Toma la fila del pedido para esta operación (dos clics a la vez no la hacen dos veces)."""

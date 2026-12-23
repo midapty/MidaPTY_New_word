@@ -10,8 +10,18 @@ nada) dentro de Ajustes › Sitio web.
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from .abono_reglas import MODOS, cargar_fabrica
+
 PARAMETRO_DIAS_DE_DESPACHO = 'dcasa_abono_precio.dias_de_despacho'
 MAXIMO_DIAS_DE_DESPACHO = 60
+PARAMETRO_EXIGIDO = 'dcasa_abono_precio.exigido'
+PARAMETRO_SI_NO_RECIBE = 'dcasa_abono_precio.si_no_recibe'
+SI_NO_RECIBE = [
+    ('devolver', 'Se le devuelve completo'),
+    ('descontar', 'Se le devuelve menos lo que costó el viaje'),
+    ('quedarse', 'La tienda se lo queda'),
+    ('caso', 'Gerencia decide cada caso'),
+]
 
 
 def dias_de_despacho(env):
@@ -54,6 +64,15 @@ class DcasaAbonoAjustesRango(models.TransientModel):
             rango.porcentaje = (rango.abono_min / rango.precio_desde * 100.0) if rango.precio_desde else 0.0
 
 
+class DcasaAbonoAjustesTramo(models.TransientModel):
+    _name = 'dcasa.abono.ajustes.tramo'
+    _description = 'Un tramo por total de la compra en la pantalla de Ajustes del abono mínimo'
+
+    ajustes_id = fields.Many2one('dcasa.abono.ajustes', ondelete='cascade', required=True)
+    hasta = fields.Float('Compras de hasta (incluido)', digits=(16, 2), help='0 = en adelante.')
+    porcentaje = fields.Float('Abono (%)', digits=(5, 2))
+
+
 class DcasaAbonoAjustes(models.TransientModel):
     _name = 'dcasa.abono.ajustes'
     _description = 'Ajustes del abono mínimo por precio (pantalla de Gerencia)'
@@ -67,7 +86,11 @@ class DcasaAbonoAjustes(models.TransientModel):
     activo = fields.Boolean(
         'Ofrecer abono en la tienda', help='Si lo apagas no se ofrece abono (solo pago completo). Los pedidos que ya '
         'eligieron abono conservan su monto.')
+    modo = fields.Selection(MODOS, 'Cómo se calcula', required=True, default='precio')
     rango_ids = fields.One2many('dcasa.abono.ajustes.rango', 'ajustes_id', 'Rangos')
+    tramo_ids = fields.One2many('dcasa.abono.ajustes.tramo', 'ajustes_id', 'Tramos')
+    piso = fields.Float('El abono siempre pasa de (%)', digits=(5, 2),
+                        help='Aunque el porcentaje del tramo dé justo, el abono sube al dólar que pase de aquí.')
     motivo = fields.Char('Por qué lo cambias', help='Opcional. Queda escrito en el historial con tu nombre y la fecha.')
     vigente_desde = fields.Datetime(
         'Rige desde', help='Vacío = desde ahora. Solo hacia adelante: no se acepta una fecha que ya pasó.')
@@ -83,7 +106,7 @@ class DcasaAbonoAjustes(models.TransientModel):
         vigente = Reglas._vigentes()
         rangos = vigente['rangos']
         if vigente['version']:
-            if not vigente['activo'] and not rangos:
+            if not vigente['activo'] and not rangos and not vigente['tramos']:
                 estado = self.env._('Versión %s: sin abono (solo pago completo).', vigente['version'])
             else:
                 estado = self.env._('Versión %(version)s: %(estado)s', version=vigente['version'],
@@ -96,6 +119,8 @@ class DcasaAbonoAjustes(models.TransientModel):
             'politica_escrita': bool(empresa.sudo()._dcasa_abono_condiciones_lista()),
             'despacho_dias': dias_de_despacho(self.env),
             'rango_ids': [(0, 0, {'precio_desde': d, 'precio_hasta': h, 'abono_min': a}) for d, h, a in rangos],
+            'modo': vigente['modo'], 'piso': vigente['piso'],
+            'tramo_ids': [(0, 0, {'hasta': h, 'porcentaje': p}) for h, p in vigente['tramos']],
         }
 
     @api.model
@@ -113,10 +138,23 @@ class DcasaAbonoAjustes(models.TransientModel):
         self.ensure_one()
         version = self.env['dcasa.abono.reglas']._guardar_desde_pantalla(
             self.activo, self._rangos_de_la_pantalla(), motivo=self.motivo, version_vista=self.version_vista,
-            vigente_desde=self.vigente_desde)
+            vigente_desde=self.vigente_desde, modo=self.modo, piso=self.piso,
+            tramos=[(t.hasta, t.porcentaje) for t in self.tramo_ids])
         if not version:
             raise UserError(self.env._('No cambiaste nada: sigue rigiendo la misma tabla.'))
         return self._recargar()
+
+    def action_poner_propuesta(self):
+        """Botón «Poner los tramos aprobados»: escribe en la pantalla los de la fábrica (``data/abono.json``). No guarda
+        ni enciende nada."""
+        self.ensure_one()
+        self.env['dcasa.abono.reglas']._exigir_gerencia()
+        propuesta = cargar_fabrica()['propuestaPorTotal']
+        self.write({'modo': 'total', 'piso': propuesta['siempreMasDe'], 'tramo_ids': [fields.Command.clear()] + [
+            fields.Command.create({'hasta': t['comprasDeHasta'] or 0, 'porcentaje': t['porcentaje']})
+            for t in propuesta['tramos']]})
+        return {'type': 'ir.actions.act_window', 'res_model': self._name, 'res_id': self.id, 'view_mode': 'form',
+                'target': 'current', 'name': self.display_name}
 
     def action_sin_abono(self):
         """Botón «Volver a sin abono»: una versión más (no borra nada del historial)."""
@@ -135,6 +173,14 @@ class DcasaAbonoAjustes(models.TransientModel):
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
+    dcasa_abono_exigido = fields.Boolean(
+        'Pagar al recibir solo con abono', config_parameter=PARAMETRO_EXIGIDO,
+        help='Encendido, el cliente paga completo o reserva con abono: ya no puede pedir sin pagar nada. Si el abono '
+             'no está encendido, solo queda pagar completo.')
+    dcasa_abono_si_no_recibe = fields.Selection(
+        SI_NO_RECIBE, 'Si el cliente no recibe', config_parameter=PARAMETRO_SI_NO_RECIBE,
+        help='Qué hacer con el abono cuando el cliente no recibe el pedido. Solo se le recuerda a Gerencia al anular: '
+             'el sistema no cobra, descuenta ni devuelve nada solo. Lo que lee el cliente es la política del abono.')
     dcasa_abono_dias_de_despacho = fields.Integer(
         'Días hábiles para despachar', config_parameter=PARAMETRO_DIAS_DE_DESPACHO,
         help='Si pones un número, la tienda dice «Tu pedido se despacha en N días hábiles» donde dice el plazo de la '

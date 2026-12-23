@@ -9,11 +9,22 @@
             <t t-set="dcasa_zona" t-value="dcasa_orden_zona and dcasa_orden_zona._dcasa_zona_textos(dm, delivery_methods or dm)"/>
             <div t-if="dcasa_zona" class="o_dcasa_zona">
                 <span t-if="dcasa_zona['recomendado']" class="o_dcasa_zona_recomendado">Recomendado: el más económico</span>
+                <span t-elif="dcasa_zona['preferido']" class="o_dcasa_zona_recomendado">Recomendado</span>
                 <p class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['cuenta']"/>
                 <p t-if="dcasa_zona['agencia']" class="o_dcasa_zona_cuenta mb-0">Lo retiras tú en <t t-esc="dcasa_zona['agencia']"/>.</p>
                 <p t-if="dcasa_zona['dias']" class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['dias']"/>
+                <p t-if="dcasa_zona['viaje']" class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['viaje']"/>
                 <p t-if="dcasa_zona['pago_antes']" class="o_dcasa_zona_cuenta mb-0">Se paga antes de enviarlo.</p>
             </div>
+        </xpath>
+    </template>
+
+    <template id="entrega_nadie_llega" inherit_id="website_sale.delivery_form" name="Envío por provincia: nadie llega">
+        <xpath expr="//h4" position="after">
+            <t t-set="dcasa_orden_zona" t-value="website_sale_order or request.cart"/>
+            <div t-if="dcasa_orden_zona and dcasa_orden_zona._dcasa_zona_nadie_llega(delivery_methods)"
+                 class="alert alert-warning o_dcasa_zona_nadie">Todavía no tenemos envío directo a tu lugar. Revisa que esté bien
+                escrito en tu dirección o escríbenos y lo resolvemos contigo.</div>
         </xpath>
     </template>
 

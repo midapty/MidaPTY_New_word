@@ -169,7 +169,7 @@ class VentaNueva(models.TransientModel):
             base, _itbms = self._precio_y_impuestos(linea.product_id, linea.cantidad)
             lineas.append({'id': linea.id, 'nombre': linea.product_id.display_name, 'cantidad': linea.cantidad,
                            'subtotal': base})
-        resultado = calculo.calcular(tabla['rangos'], lineas, total)
+        resultado = calculo.calcular_tabla(tabla, lineas, total)
         return resultado['abono'] / 100.0 if resultado else 0.0
 
     def _html_vista(self, por_confirmar):

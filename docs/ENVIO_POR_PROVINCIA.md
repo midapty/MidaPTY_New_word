@@ -35,6 +35,46 @@ código no cambia la tienda.
 - **Seguridad:** si alguien cambia la dirección y abre el pago sin pasar por el paso de entrega, el servidor no deja
   pagar con el envío viejo (`_check_cart_is_ready_to_be_paid`).
 
+## Quién lleva qué, y cuándo se paga (propuesta aprobada el 2026-12-23)
+
+Todo son ajustes y **todo sube apagado**. Lo aprobado y dónde se pone:
+
+| Regla | Dónde |
+|---|---|
+| El cliente nunca paga diferencia sobre el precio con envío incluido | *Ajustes › Sitio web*, «El cliente no paga ninguna diferencia» (encendido de fábrica dentro del envío por provincia) |
+| A dónde llega el motorizado | La lista del **Reparto propio**: un lugar «Sin cobertura» o «Por confirmar» no lo ofrece |
+| La ciudad se junta: 8 paquetes o 1 día | «Se juntan paquetes para ir» en la tarifa (`; por viaje` en la lista); el mínimo y las horas, en Ajustes |
+| Donde llegan los dos, el motorizado viene marcado | Solo, cuando los dos le cuestan lo mismo al cliente |
+| Pago al motorizado por paquete | «Pago al motorizado» en la tarifa (`; pago 0.00` en la lista) y «Si fue y no pudo entregar», en Ajustes |
+| Abono por el total de la compra | **Sitio web › Configuración › Abono mínimo por precio**: «Por el total de la compra» y «Poner los tramos aprobados» |
+| Pagar al recibir, solo con abono | La misma pantalla, apagado de fábrica |
+
+- **El resto del abono**: con el motorizado, al recibir. Con la mensajería, **antes de que salga**: Gerencia no puede aprobar
+  la guía ni bodega validar la salida mientras falte cobrar. El cliente lo paga con el botón «Pagar lo que falta» de su pedido.
+- **Envíos › Viaje a la ciudad**: lo que espera viaje, cuántos paquetes hay y desde cuándo. Al juntarse, o al pasar el plazo,
+  le avisa una vez a Gerencia. **Nada cambia de empresa solo**: Gerencia pulsa «Pasar a la mensajería», y no la deja si
+  falta cobrar o si ya lo tiene un chofer. El precio del cliente no cambia.
+- **Envíos › Pago a los motorizados**: un renglón por paquete entregado (no por unidad) y por cada visita sin entregar. Los
+  renglones no se editan ni se borran; si se deshace una entrega sale uno en contra. «Marcar pagado» anota quién y cuándo:
+  **no mueve dinero ni hace asientos**.
+- Un lugar **a donde no llega ninguno** no se ofrece solo: el cliente ve que le escriba a la tienda.
+
+**Sin decidir:** qué pasa con el abono si el cliente no recibe. La pantalla del abono tiene dónde anotarlo y sale en la nota al
+anular; **nada se devuelve ni se retiene solo**.
+
+**Los montos no van aquí** (repositorio público): la lista del reparto propio y las de la mensajería están en la biblioteca del
+proyecto, en `envios/`.
+
+## Para encenderlo
+
+1. *Ajustes › Sitio web*: el nombre de la empresa de mensajería y «Si fue y no pudo entregar».
+2. **Envíos › Tarifas por provincia › Pegar una lista**: reparto propio, mensajería a domicilio y retiro en agencia.
+3. **Envíos › Envío incluido o aparte**: anotar cuánto del precio de cada producto es envío. **Sin esto el cliente paga la
+   tarifa completa encima del precio.**
+4. **Sitio web › Configuración › Abono mínimo por precio**: poner los tramos aprobados y encender. Pide las **condiciones del abono** escritas por el dueño
+   (sin ellas no sale el botón) y los días para despachar.
+5. Encender «Pagar al recibir solo con abono», y al final el envío por provincia. Hacer una compra de prueba en cada zona.
+
 ## Lo que NO cambia todavía
 
 - Juan y el chat de la tienda no leen estas tarifas: siguen con la calculadora.
@@ -45,7 +85,7 @@ código no cambia la tienda.
 
 - En el Excel del dueño, los 159 productos con precio traen la misma suma de envío por dentro. La tienda vende con
   el precio con flete: cobrar el envío completo aparte lo cobraría dos veces.
-- Quién paga la diferencia cuando la red propia cuesta más que lo que trae el precio lo decide el dueño. **PENDIENTE.** También si Panamá Oeste va con la tarifa de la capital o con la del interior.
+- La diferencia la pone siempre la tienda (dueño, 2026-12-23).
 
 ## Envío incluido o aparte (interruptor)
 
@@ -64,7 +104,7 @@ Pedido del dueño (2026-12-23). **Envíos › Envío incluido o aparte** (Gerenc
 - **Cuidado:** mientras rige «aparte», quien escriba o importe un precio lo escribe **sin** el envío.
 - El precio cambia en todo el sistema (web, Juan, catálogo de Meta), no solo en la tienda.
 
-**Diferencia que pone la tienda** (solo con el envío incluido): si la tarifa pasa lo que trae el precio por el tope o menos, y a la
+**Diferencia que pone la tienda**, si se apaga «El cliente no paga ninguna diferencia» (solo con el envío incluido): si la tarifa pasa lo que trae el precio por el tope o menos, y a la
 compra le queda el margen mínimo, el cliente no la paga. Hay un tope para la mensajería y otro para el reparto propio (2 y 2), y
 el margen es 30%: cifras del dueño, que se cambian en Ajustes. Margen = (vendido − costo de los productos − envío completo) ÷ vendido, sin
 ITBMS. **No cuenta** publicidad, empaque ni devoluciones. Un producto sin costo anotado no cuenta: el cliente paga la diferencia.

@@ -8,6 +8,8 @@
                 <p>Un lugar por renglón: <b>Provincia; Lugar; Precio</b>. Sin lugar, la tarifa vale para toda la
                     provincia. Al final se puede agregar <b>; por confirmar</b> o <b>; sin cobertura</b>: esos lugares
                     no se le ofrecen al cliente. Lo que ya existe se actualiza; lo que no viene en la lista se queda como está.</p>
+                <p invisible="servicio != 'propio'">En el reparto propio también puedes poner <b>; por viaje</b> (espera a que se junten
+                    pedidos) y <b>; pago 5.00</b> (lo que se le paga al motorizado por paquete entregado).</p>
                 <group>
                     <field name="servicio"/>
                     <field name="origen" invisible="servicio == 'propio'"/>
@@ -43,6 +45,8 @@
                 <field name="distrito" placeholder="Vacío: toda la provincia"/>
                 <field name="precio"/>
                 <field name="dias" optional="show"/>
+                <field name="viaje" optional="show" readonly="servicio != 'propio'"/>
+                <field name="pago" optional="show" readonly="servicio != 'propio'"/>
                 <field name="estado"/>
             </list>
         </field>

@@ -642,7 +642,7 @@
    "categoria": "vender",
    "grupo": "Hoy",
    "titulo": "Decidir cuánto se pide de entrada según el precio del producto",
-   "logras": "Una tabla de rangos de precio con el abono mínimo de cada uno. Con la tabla encendida, el cliente puede elegir «Reservar con abono» y paga hoy solo el abono; el resto lo paga al recibir.",
+   "logras": "Una tabla de rangos de precio con el abono mínimo de cada uno. También puedes pedir un porcentaje según el total de la compra. Con la tabla encendida, el cliente puede elegir «Reservar con abono» y paga hoy solo el abono; el resto lo paga al recibir, o antes de que salga si lo lleva la empresa de mensajería.",
    "destino": {
     "menu": "dcasa_abono_precio.menu_dcasa_abono_ajustes"
    },
@@ -654,7 +654,7 @@
      }
     },
     {
-     "texto": "Escribe cada rango: precio desde, precio hasta y el abono mínimo. Los rangos no se pueden cruzar y el abono tiene que ser menor que el precio inicial del rango."
+     "texto": "Escribe cada rango: precio desde, precio hasta y el abono mínimo. Los rangos no se pueden cruzar y el abono tiene que ser menor que el precio inicial del rango. O escoge «Por el total de la compra» y toca «Poner los tramos aprobados»."
     },
     {
      "texto": "Escribe las condiciones del abono en Ajustes (hoja de condiciones). Sin condiciones escritas no aparece el botón de abono."
@@ -6102,6 +6102,46 @@
     "quien lleva el pedido",
     "agencias de mensajeria",
     "envio sin guia"
+   ]
+  },
+  {
+   "id": "viaje-a-la-ciudad",
+   "categoria": "tienda",
+   "tambien": [
+    "facturar"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Ver cuántos paquetes esperan el viaje a la ciudad",
+   "logras": "En Envíos › Viaje a la ciudad salen los pedidos que esperan a que se junten varios para que el motorizado haga el viaje, desde cuándo esperan y cuántos hay. Cuando se juntan, o cuando pasa el plazo, te llega un aviso. Si no se juntan, tocas «Pasar a la mensajería» y ese pedido lo lleva la empresa, sin cambiarle el precio al cliente.",
+   "nota": "Solo Gerencia lo pasa a la mensajería, y no se puede si el cliente todavía debe una parte: primero la paga con el enlace que te da la pantalla. Nada cambia de empresa solo. Qué lugares esperan viaje se marca en Envíos › Tarifas por provincia; cuántos paquetes y cuántas horas, en los ajustes del sitio web.",
+   "destino": {
+    "menu": "dcasa_envio_zonas.menu_viaje"
+   },
+   "palabras": [
+    "viaje a la ciudad",
+    "juntar paquetes",
+    "pasar a la mensajeria",
+    "pedidos esperando viaje"
+   ]
+  },
+  {
+   "id": "pago-a-los-motorizados",
+   "categoria": "facturar",
+   "tambien": [
+    "tienda"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Ver cuánto se le debe a cada motorizado por paquete",
+   "logras": "En Envíos › Pago a los motorizados sale un renglón por cada paquete que entregó, y por cada vez que fue y no pudo entregar. Está agrupado por motorizado y por mes, con su total. Escoges lo que ya le pagaste y tocas «Marcar pagado»: queda quién lo anotó y cuándo.",
+   "nota": "Es una cuenta para llevar el control: no mueve dinero ni hace asientos. Cuánto se paga en cada lugar se escribe en Envíos › Tarifas por provincia. Es por paquete, no por unidad. Si se deshace una entrega sale un renglón en contra; los renglones no se cambian ni se borran.",
+   "destino": {
+    "menu": "dcasa_envio_zonas.menu_motorizado"
+   },
+   "palabras": [
+    "pago al motorizado",
+    "cuanto le debo al motorizado",
+    "pago por paquete",
+    "entrega fallida"
    ]
   },
   {

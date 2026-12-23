@@ -8,6 +8,7 @@ hacemos nosotros que lo hagamos nosotros», y que no se traspapele un envío sin
 * Aprobado, el método de entrega no cambia hasta que Gerencia quite la aprobación.
 """
 from odoo import api, fields, models
+from odoo.addons.dcasa_envios.motor.texto import dinero
 from odoo.addons.website_dcasa.models.transportista import _tomar_filas
 from odoo.exceptions import AccessError, UserError
 
@@ -48,12 +49,22 @@ class StockPicking(models.Model):
             return self.env._('Ya está asignada a %s.', self.dcasa_transportista_id.name)
         if self._dcasa_la_tiene_un_chofer():
             return self.env._('Ya la tiene un chofer.')
+        return self._dcasa_falta_cobrar()
+
+    def _dcasa_falta_cobrar(self):
+        """``''`` si por el dinero puede salir con la mensajería: pagado completo o, con el recaudo encendido, contra
+        entrega a domicilio."""
+        self.ensure_one()
+        orden = self.sale_id
+        if orden._dcasa_por_cobrar() <= 0:
+            return ''
         if orden.dcasa_contra_entrega:
-            if orden.carrier_id.dcasa_zona_agencia or not orden.website_id.dcasa_zonas_recaudo:
+            if orden.website_id.dcasa_zonas_recaudo and not orden.carrier_id.dcasa_zona_agencia:
+                return ''
+            if not orden.dcasa_abono_recibido_el:
                 return self.env._('Es contra entrega y el recaudo de la mensajería está apagado.')
-        elif orden._dcasa_por_cobrar() > 0:
-            return self.env._('Todavía falta cobrar el pedido.')
-        return ''
+        return self.env._('Todavía falta cobrar %s: con la mensajería se paga completo antes de que salga.',
+                          dinero(orden._dcasa_por_cobrar()))
 
     def _dcasa_la_tiene_un_chofer(self):
         if 'dcasa.chofer.entrega' not in self.env:
@@ -129,6 +140,8 @@ class StockPicking(models.Model):
 
     def _action_done(self):
         for entrega in self:
+            if entrega._dcasa_es_de_mensajeria() and (motivo := entrega.sudo()._dcasa_falta_cobrar()):
+                raise UserError(f'{entrega.origin or entrega.name}: {motivo}')
             if entrega._dcasa_es_de_mensajeria() and not entrega.dcasa_guia_aprobada_el:
                 raise UserError(self.env._('%s va por la mensajería y Gerencia no la ha aprobado: no puede salir.',
                                            entrega.origin or entrega.name))

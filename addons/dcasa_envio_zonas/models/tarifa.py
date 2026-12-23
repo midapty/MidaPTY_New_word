@@ -35,6 +35,11 @@ class EnvioZonaTarifa(models.Model):
 
     dias = fields.Integer('Días de entrega', help='Lo que tarda, aproximado. El cliente lo ve junto al precio. '
                                                   'En 0, no se le dice nada.')
+    viaje = fields.Boolean('Sale por viaje', help='Solo del reparto propio: el pedido espera a que se junten varios '
+                                                  'para el mismo viaje (Envíos › Viaje a la ciudad).')
+    pago = fields.Float('Pago al motorizado (USD)', digits=(10, 2), groups='base.group_user',
+                        help='Solo del reparto propio: lo que se le paga por cada paquete entregado. En 0, no se lleva '
+                             'la cuenta. El cliente no lo ve.')
     estado = fields.Selection(ESTADOS, 'Estado', required=True, default='si',
                               help='Solo «Se ofrece» le sale al cliente. Un lugar por confirmar o sin cobertura '
                                    'tampoco toma la tarifa de su provincia.')
@@ -47,13 +52,13 @@ class EnvioZonaTarifa(models.Model):
         for tarifa in self:
             tarifa.distrito_llave = normal(tarifa.distrito)
 
-    @api.constrains('precio', 'estado')
+    @api.constrains('precio', 'dias', 'pago', 'estado')
     def _check_precio(self):
         # En 0 se leería como un envío gratis que nadie decidió.
-        if any(min(tarifa.precio, tarifa.dias) < 0 or (not tarifa.precio and tarifa.estado != 'no')
+        if any(min(tarifa.precio, tarifa.dias, tarifa.pago) < 0 or (not tarifa.precio and tarifa.estado != 'no')
                for tarifa in self):
-            raise ValidationError(self.env._('La tarifa tiene que ser mayor que cero, y los días, no '
-                                             'negativos.'))
+            raise ValidationError(self.env._('La tarifa tiene que ser mayor que cero; los días y el '
+                                             'pago, no negativos.'))
 
     @api.depends('servicio', 'state_id', 'distrito')
     def _compute_display_name(self):
@@ -63,17 +68,17 @@ class EnvioZonaTarifa(models.Model):
             tarifa.display_name = f'{servicios.get(tarifa.servicio, "")}: {lugar}'
 
     @api.model
-    def _buscar(self, servicio, origen, provincia, *lugares):
+    def _buscar(self, servicio, origen, provincia, *lugares, todas=False):
         """La tarifa de ``servicio`` desde ``origen`` para el primero de los ``lugares`` (del más preciso al
         más amplio) que esté en la lista o, si ninguno está, la de toda la provincia. Vacía si no hay o si ese lugar no
-        se ofrece."""
+        se ofrece (con ``todas``, la que haya, se ofrezca o no)."""
         if not provincia:
             return self.browse()
         llaves = list(dict.fromkeys([*map(normal, lugares), '']))
         halladas = self.sudo().search([('servicio', '=', servicio), ('state_id', '=', provincia.id),
                                        ('origen', 'in', (origen, 'todos')), ('distrito_llave', 'in', llaves)])
         tarifa = halladas.sorted(lambda t: (llaves.index(t.distrito_llave or ''), t.origen == 'todos'))[:1]
-        return tarifa.filtered(lambda t: t.estado == 'si')
+        return tarifa if todas else tarifa.filtered(lambda t: t.estado == 'si')
 
     @api.model
     def _lugares_de_mensajeria(self, origen):

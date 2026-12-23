@@ -1,4 +1,5 @@
-"""Pegar la lista de tarifas de un servicio: una por renglón, «Provincia; Lugar; Precio; 3 días; Estado»."""
+"""Pegar la lista de tarifas de un servicio: una por renglón, «Provincia; Lugar; Precio; 3 días; Estado». El
+reparto propio puede llevar además «por viaje» y «pago 4.50» (lo del motorizado)."""
 import re
 
 from odoo import api, fields, models
@@ -8,6 +9,7 @@ from .tarifa import ESTADOS, ORIGENES, SERVICIOS, normal
 
 PRECIO = re.compile(r'^(?:B/\.|US\$|\$)?\s*(\d{1,4}(?:[.,]\d{1,2})?)$')
 DIAS = re.compile(r'^(\d{1,2}) d[ií]as?$', re.IGNORECASE)
+PAGO = re.compile(r'^pago (.+)$', re.IGNORECASE)
 PALABRAS = {normal(nombre): estado for estado, nombre in ESTADOS}
 
 
@@ -24,28 +26,37 @@ class EnvioZonaCargar(models.TransientModel):
 
     @api.model
     def _leer(self, texto):
-        """``[(provincia, lugar, precio, estado, dias)]`` de la lista, o un aviso con los renglones que no sirven."""
+        """``[(provincia, lugar, valores)]`` de la lista, o un aviso con los renglones que no sirven."""
         provincias = {normal(p.name): p for p in self.env['website']._dcasa_zonas_provincias()}
         filas, malos = {}, []
         for numero, renglon in enumerate((texto or '').splitlines(), start=1):
             if not renglon.strip():
                 continue
             partes = [p.strip() for p in re.split(r'[;\t]', renglon)]
+            viaje = 'por viaje' in map(normal, partes)
+            pagos = [p for p in partes if PAGO.match(p)]
+            partes = [p for p in partes if normal(p) != 'por viaje' and p not in pagos]
+            pago = PRECIO.match(PAGO.match(pagos[0]).group(1).strip()) if len(pagos) == 1 else None
             provincia = provincias.get(normal(partes[0]))
             estado = PALABRAS.get(normal(partes[-1]))       # «por confirmar», «sin cobertura»; sin nada, se ofrece
             if estado:
-                partes = partes[:-1] + ([''] if estado == 'no' and len(partes) == 3 else [])
-            tarda = DIAS.match(partes[-1])
+                partes = partes[:-1]
+                if estado == 'no' and partes and partes[-1] and not (PRECIO.match(partes[-1]) or DIAS.match(partes[-1])):
+                    partes.append('')       # «Provincia; sin cobertura» o «Provincia; Lugar; sin cobertura»
+            tarda = DIAS.match(partes[-1]) if partes else None
             if tarda:
                 partes = partes[:-1]
             precio = PRECIO.match(partes[-1]) if len(partes) in (2, 3) else None
             monto = float(precio.group(1).replace(',', '.')) if precio else 0.0
             distrito = partes[1] if len(partes) == 3 else ''
             llave = (provincia, normal(distrito))
-            if not provincia or llave in filas or (monto <= 0 and (estado != 'no' or partes[-1])):
+            sin_precio = monto <= 0 and (estado != 'no' or partes[-1])
+            if not provincia or llave in filas or (pagos and not pago) or sin_precio:
                 malos.append(f'{numero}: {renglon.strip()[:80]}')
                 continue
-            filas[llave] = (provincia, distrito, monto, estado or 'si', int(tarda.group(1)) if tarda else 0)
+            filas[llave] = (provincia, distrito, {
+                'precio': monto, 'estado': estado or 'si', 'dias': int(tarda.group(1)) if tarda else 0, 'viaje': viaje,
+                'pago': float(pago.group(1).replace(',', '.')) if pago else 0.0})
         if malos:
             raise UserError(self.env._('No se cargó nada. Revisa estos renglones (provincia que no existe, precio que '
                                        'no sirve o lugar repetido):\n%s', '\n'.join(malos[:20])))
@@ -57,13 +68,13 @@ class EnvioZonaCargar(models.TransientModel):
         Tarifa = self.env['dcasa.envio.zona.tarifa']
         Tarifa.check_access('write')
         origen = 'todos' if self.servicio == 'propio' else self.origen
-        for provincia, distrito, precio, estado, dias in self._leer(self.texto):
+        for provincia, distrito, valores in self._leer(self.texto):
             actual = Tarifa.search([('servicio', '=', self.servicio), ('origen', '=', origen),
                                     ('state_id', '=', provincia.id),
                                     ('distrito_llave', '=', normal(distrito))], limit=1)
             if actual:
-                actual.write({'precio': precio, 'estado': estado, 'dias': dias})
+                actual.write(valores)
             else:
                 Tarifa.create({'servicio': self.servicio, 'origen': origen, 'state_id': provincia.id,
-                               'distrito': distrito, 'precio': precio, 'estado': estado, 'dias': dias})
+                               'distrito': distrito, **valores})
         return self.env['ir.actions.act_window']._for_xml_id('dcasa_envio_zonas.accion_tarifas')

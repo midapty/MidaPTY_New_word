@@ -7,3 +7,5 @@ from . import agencia
 from . import responsable
 from . import guias
 from . import cuentas
+from . import viaje
+from . import motorizado

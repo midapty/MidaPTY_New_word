@@ -274,6 +274,10 @@ dirección anterior).
 - **Envío incluido o aparte:** saca y devuelve la parte de envío de los precios sin contarla dos veces; el cliente escoge quién lo
   lleva, con precio y días; la tienda pone una diferencia pequeña si queda margen. Los textos ya no dicen que se cotiza por WhatsApp
   cuando rige el envío por provincia, y el código postal perdió el asterisco.
-- **Falta (dueño):** un ejemplo del «Informe General» y probar el CSV con una guía real; cómo cobrar la diferencia, qué tarifa lleva Panamá Oeste, confirmar con
+- **Propuesta aprobada por el dueño (2026-12-23), hecha como ajustes y apagada** (docs/ENVIO_POR_PROVINCIA.md › «Quién lleva qué»):
+  el cliente nunca paga diferencia; el motorizado marcado donde llegan los dos; el viaje a la ciudad (8 paquetes o 1 día) con aviso y
+  «Pasar a la mensajería»; abono por el total de la compra; el resto al recibir con el motorizado y antes de salir con la mensajería;
+  cuenta de lo que se le debe a cada motorizado por paquete. `dcasa_envio_zonas` depende ahora de `dcasa_choferes` y `dcasa_abono_precio`.
+- **Falta (dueño):** qué pasa con el abono si el cliente no recibe y las condiciones del abono escritas; un ejemplo del «Informe General» y probar el CSV con una guía real; confirmar con
   Servientrega las agencias y los lugares que solo dan precio desde Colón, el usuario y la clave del servicio web de Servientrega, y su «sí» para encenderlo.
 - **Falta (código):** la conexión con Servientrega (sin clave no se puede probar) y que Juan lea estas tarifas.

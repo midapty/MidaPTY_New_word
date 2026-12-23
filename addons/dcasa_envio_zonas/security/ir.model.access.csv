@@ -14,3 +14,9 @@ access_envio_guias_linea_bodega,dcasa.envio.guias.linea bodega,model_dcasa_envio
 access_envio_guias_revisar_bodega,dcasa.envio.guias.revisar bodega,model_dcasa_envio_guias_revisar,stock.group_stock_user,1,1,1,1
 access_envio_modo_gerencia,dcasa.envio.modo gerencia,model_dcasa_envio_modo,dcasa_base.group_gerencia,1,1,1,1
 access_envio_modo_admin,dcasa.envio.modo administrador,model_dcasa_envio_modo,base.group_system,1,1,1,1
+access_envio_viaje_gerencia,dcasa.envio.viaje gerencia,model_dcasa_envio_viaje,dcasa_base.group_gerencia,1,1,1,1
+access_envio_viaje_admin,dcasa.envio.viaje administrador,model_dcasa_envio_viaje,base.group_system,1,1,1,1
+access_envio_viaje_linea_gerencia,dcasa.envio.viaje.linea gerencia,model_dcasa_envio_viaje_linea,dcasa_base.group_gerencia,1,1,1,1
+access_envio_viaje_linea_admin,dcasa.envio.viaje.linea administrador,model_dcasa_envio_viaje_linea,base.group_system,1,1,1,1
+access_envio_motorizado_contabilidad,dcasa.envio.motorizado contabilidad,model_dcasa_envio_motorizado,account.group_account_user,1,0,0,0
+access_envio_motorizado_admin,dcasa.envio.motorizado administrador,model_dcasa_envio_motorizado,base.group_system,1,0,0,0
