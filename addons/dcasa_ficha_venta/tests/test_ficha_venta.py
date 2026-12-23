@@ -455,7 +455,7 @@ class TestOpinionConFoto(ResenasComun, _Base, HttpCase):
 
     def test_el_cliente_la_sube_con_su_opinion(self):
         self.authenticate('op_lucia', 'op-lucia-123')
-        self.assertIn('type="file"', self.url_open(OPINIONES).text)
+        self.assertIn('id="mc_foto_', self.url_open(OPINIONES).text)
         self.assertIn('tu opinión no se envió', self._enviar(b'no es una foto').text)
         self.assertFalse(self._mias())
         self._enviar(foto())
@@ -474,7 +474,7 @@ class TestOpinionConFoto(ResenasComun, _Base, HttpCase):
         self._ajuste(usar_resena_foto=False)
         self._enviar(foto())
         self.assertFalse(self._mias().foto)
-        self.assertNotIn('type="file"', self.url_open(OPINIONES).text)
+        self.assertNotIn('id="mc_foto_', self.url_open(OPINIONES).text)
 
     def test_la_foto_sale_solo_con_la_opinion_aprobada(self):
         self.opinar()._poner_foto(foto())

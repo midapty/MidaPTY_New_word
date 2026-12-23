@@ -7,6 +7,7 @@ from unittest.mock import patch
 from werkzeug.datastructures import MultiDict
 
 from odoo.addons.dcasa_tiktok.models.website import pagina_sin_tiktok
+from odoo.addons.website_dcasa.models.analitica_eventos import id_de_item
 from odoo.addons.website_dcasa.tests import test_analitica_navegador as navegador
 from odoo.addons.website_dcasa.tests.ajustes_navegador import GuardarAjustesComoElNavegador
 from odoo.exceptions import ValidationError
@@ -148,7 +149,7 @@ class TestTiktokNavegador(_Produccion, HttpCase):
         for _metodo, evento, datos in llamadas[1:]:
             with self.subTest(evento):
                 self.assertEqual((datos['value'], datos['currency']), (25, self.website.currency_id.name))
-                self.assertEqual(datos['contents'][0]['content_id'], str(self.producto.product_variant_id.id))
+                self.assertEqual(datos['contents'][0]['content_id'], id_de_item(self.producto))
                 self.assertEqual(set(datos['contents'][0]),
                                  {'content_id', 'content_type', 'content_name', 'quantity', 'price'})
 

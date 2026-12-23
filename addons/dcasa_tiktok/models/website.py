@@ -6,6 +6,7 @@ import re
 
 from odoo import api, fields, models
 from odoo.addons.website_dcasa.models.analitica import es_produccion, pagina_sin_analitica
+from odoo.addons.website_dcasa.models.analitica_eventos import id_de_item
 from odoo.exceptions import ValidationError
 from odoo.http import request
 from odoo.tools.json import scriptsafe as json_scriptsafe
@@ -68,8 +69,7 @@ class ProductTemplate(models.Model):
     _inherit = 'product.template'
 
     def _tiktok_producto(self, combination_info):
-        """El producto que se está viendo, en JSON, con el mismo id que manda el carrito de Odoo al agregarlo."""
-        variante = self.env['product.product'].sudo().browse(combination_info.get('product_id') or 0).exists()
+        """El producto que se está viendo, en JSON, con el mismo id que manda el carrito al agregarlo."""
         return json_scriptsafe.dumps({
-            'id': str(variante.barcode or variante.id or self.id), 'nombre': self._dcasa_nombre_cliente(),
+            'id': id_de_item(self), 'nombre': self._dcasa_nombre_cliente(),
             'precio': round(combination_info['price'] or 0.0, 2), 'moneda': combination_info['currency'].name})
