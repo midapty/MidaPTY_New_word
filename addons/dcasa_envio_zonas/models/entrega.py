@@ -237,8 +237,8 @@ class SaleOrder(models.Model):
                     and not (metodos or self.env['delivery.carrier']).filtered(lambda m: m._dcasa_zona_servicio()))
 
     def _get_preferred_delivery_method(self, available_delivery_methods):
-        """Sin una elección del cliente, queda marcado el reparto propio; donde no llega, la mensajería a su casa (nunca «Retiro
-        en la tienda» a quien vive lejos)."""
+        """Sin una elección del cliente, queda marcado el reparto propio; donde no llega, la mensajería a su casa
+        (nunca «Retiro en la tienda» a quien vive lejos)."""
         if self.carrier_id not in available_delivery_methods:
             con_tarifa = available_delivery_methods.filtered(self._dcasa_zona_precio)
             metodo = con_tarifa.filtered('dcasa_por_cotizar') or con_tarifa.filtered(
