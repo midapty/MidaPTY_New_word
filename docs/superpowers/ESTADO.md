@@ -3,6 +3,16 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Ficha que vende y píxel de TikTok (2026-12-23, módulos nuevos `dcasa_ficha_venta` y `dcasa_tiktok`; NO desplegado)
+
+Sale de comparar la tienda con la auditoría de la competencia que trajo el dueño. Todo apagado y sin cifras:
+
+- En *Tienda de impulso*: paquetes de 2 y 3, fecha estimada de entrega, «Paga al recibir», guía de tallas, «Quedan 3» por
+  talla y opiniones con foto (docs/FICHA_QUE_VENDE.md). El contador falso de «pedido reservado» no se hizo a propósito.
+- Píxel de TikTok (docs/TIKTOK.md). El de Meta ya estaba: a los dos les falta el ID del dueño y el visto bueno del abogado.
+- Va encima de «Cierre de venta». El motor de promos de `dcasa_impulso` ganó dos ganchos (`_del_carrito`, `_rebajar`).
+- Falta: los montos y los días (los escribe el dueño); el envío y los textos de los productos van en otros hilos.
+
 ## Cierre de venta (2026-12-23, rama `claude/project-thread-iz295l`, módulo nuevo `dcasa_cierre_venta`; NO desplegado)
 
 El dueño quiere todas las herramientas de venta en el código, apagadas, para encenderlas cuando quiera. Van cuatro, en

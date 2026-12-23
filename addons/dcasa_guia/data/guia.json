@@ -7617,6 +7617,72 @@
    ]
   },
   {
+   "id": "tienda_ficha_venta",
+   "categoria": "tienda",
+   "grupo": "Ofertas",
+   "titulo": "Ficha que vende: paquetes, fecha de entrega, «Paga al recibir» y «Quedan 3»",
+   "logras": "Enciendes ayudas en la página del producto: un descuento por llevar 2 o 3, la fecha estimada de entrega, el aviso de que se paga al recibir, cuántas unidades quedan de esa talla y las opiniones con foto.",
+   "destino": {
+    "menu": "dcasa_impulso.menu_dcasa_impulso"
+   },
+   "nota": "Todo viene apagado y sin cifras. Está en las pestañas «Ficha que vende» y «Lleva más, paga menos». «Quedan 3» solo sale si marcas que tu inventario está al día.",
+   "palabras": [
+    "paquete",
+    "descuento por llevar dos",
+    "fecha de entrega",
+    "paga al recibir",
+    "quedan pocas",
+    "foto en opiniones",
+    "reseñas"
+   ],
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ]
+  },
+  {
+   "id": "tienda_guia_tallas",
+   "categoria": "tienda",
+   "grupo": "Ofertas",
+   "titulo": "Guías de tallas",
+   "logras": "Escribes o pegas de Excel la tabla de medidas y eliges en qué productos o categorías sale.",
+   "destino": {
+    "menu": "dcasa_ficha_venta.menu_dcasa_guia_talla"
+   },
+   "nota": "Usa las medidas del fabricante. Para que se vea, enciende «Guía de tallas» en Tienda de impulso.",
+   "palabras": [
+    "tallas",
+    "medidas",
+    "faja",
+    "ropa",
+    "talla"
+   ],
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ]
+  },
+  {
+   "id": "tienda_pixel_tiktok",
+   "categoria": "tienda",
+   "grupo": "Ofertas",
+   "titulo": "Píxel de TikTok",
+   "logras": "Pegas el ID del píxel para que TikTok mida las visitas y los carritos que traen tus anuncios.",
+   "destino": {
+    "menu": "dcasa_tiktok.menu_tiktok_ajustes"
+   },
+   "nota": "Viene apagado. Antes de encenderlo, tu abogado debe revisar el texto de privacidad. Solo mide a quien acepta las cookies.",
+   "palabras": [
+    "tiktok",
+    "pixel",
+    "anuncios",
+    "publicidad"
+   ],
+   "grupos": [
+    "base.group_system"
+   ]
+  },
+  {
    "id": "tienda_cierre_venta",
    "categoria": "tienda",
    "grupo": "Ofertas",

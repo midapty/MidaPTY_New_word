@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="layout_tiktok" inherit_id="website.layout" name="TikTok: atributo de la página">
+        <xpath expr="//div[@id='wrapwrap']" position="attributes">
+            <attribute name="t-att-data-tiktok-pixel">website._tiktok_html() if website else None</attribute>
+        </xpath>
+        <xpath expr="//head/*[1]" position="before">
+            <meta t-if="website and website._tiktok_referer_corto()" name="referrer" content="origin"/>
+        </xpath>
+    </template>
+
+    <template id="ficha_tiktok" inherit_id="website_sale.product" name="TikTok: producto de la ficha">
+        <xpath expr="//section[@id='product_detail']" position="after">
+            <script t-if="website._tiktok_html()" type="application/json" id="tiktok-producto" t-out="product._tiktok_producto(combination_info)"/>
+        </xpath>
+    </template>
+
+    <template id="aviso_cookies_tiktok" inherit_id="website.cookies_bar" name="TikTok: aviso de cookies">
+        <xpath expr="//span[hasclass('pe-1')]" position="after">
+            <span t-if="website._tiktok_del_sitio()">Si aceptas, también usamos las de TikTok para medir y mostrarte anuncios de
+                nuestros productos.</span>
+        </xpath>
+    </template>
+
+    <!-- Texto base, para que lo apruebe el abogado antes de encender el píxel. Sin encender, no sale. -->
+    <template id="privacidad_tiktok" inherit_id="website_dcasa.privacidad_cuerpo" name="TikTok: política de privacidad">
+        <xpath expr="//div[@id='privacidad-meta']" position="after">
+            <div id="privacidad-tiktok" t-if="website and website.tiktok_pixel_activo">
+                <h2>Anuncios y medición con TikTok</h2>
+                <p><strong>Qué usamos.</strong> El píxel de TikTok en nuestra web, para medir y mostrar anuncios de nuestros
+                    productos en TikTok.</p>
+                <p><strong>Qué datos, solo si aceptas.</strong> Un identificador de cookie de TikTok (<code>_ttp</code>), las páginas y
+                    productos que viste, tu carrito, tu dirección IP y tu navegador. No le mandamos tu nombre, tu correo ni tu
+                    celular, ni medimos las páginas de tu cuenta.</p>
+                <p><strong>A quién y dónde.</strong> A TikTok, fuera de Panamá.</p>
+                <p><strong>Base.</strong> Tu consentimiento. Lo retiras cuando quieras en «Preferencias de cookies», en el pie de
+                    página.</p>
+            </div>
+        </xpath>
+    </template>
+</odoo>

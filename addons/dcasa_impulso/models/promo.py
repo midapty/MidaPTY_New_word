@@ -134,6 +134,25 @@ class DcasaImpulsoPromo(models.Model):
             memo[clave] = website._impulso().promo_ids.sudo().filtered(lambda p: p._vigente())
         return memo[clave]
 
+    @api.model
+    def _del_carrito(self, website):
+        """Las promos que rebajan el carrito, en orden. Otro módulo suma aquí las suyas."""
+        return self._vigentes_del_sitio(website)
+
+    def _rebajar(self, unidades, orden):
+        """Lo que descuenta esta promo de ``unidades`` (``[(precio, id de la línea)]``) del pedido ``orden``.
+
+        ``partes``: ``[(id de la línea, monto sin impuesto)]``; ``usadas``: el id de la línea de cada unidad que ya no
+        puede entrar a otra promo; ``gratis`` y ``falta``: lo que se le dice al cliente."""
+        self.ensure_one()
+        cuantas = len(unidades)
+        gratis = cuantas // self.lleva * (self.lleva - self.paga)
+        regaladas = sorted(unidades)[:gratis]
+        return {
+            'gratis': gratis, 'falta': -cuantas % self.lleva,
+            'partes': [(linea_id, valor) for valor, linea_id in regaladas],
+            'usadas': [linea_id for _valor, linea_id in regaladas]}
+
 
 class ProductTemplate(models.Model):
     _inherit = 'product.template'
@@ -160,10 +179,17 @@ class SaleOrder(models.Model):
         self.ensure_one()
         return self.website_order_line.filtered(lambda linea: not linea.dcasa_promo_id)
 
+    @api.depends('order_line.product_uom_qty', 'order_line.product_id')
+    def _compute_cart_info(self):
+        """La línea de una promo es un descuento: no suma un producto al número del carrito."""
+        super()._compute_cart_info()
+        for orden in self:
+            orden.cart_quantity -= len(orden.website_order_line.filtered('dcasa_promo_id'))
+
     def _impulso_promos_calcular(self):
         """``[{'promo', 'gratis', 'bases': {(impuestos): base sin impuesto}, 'falta'}]`` para este carrito."""
         self.ensure_one()
-        promos = self.env['dcasa.impulso.promo']._vigentes_del_sitio(self.website_id)
+        promos = self.env['dcasa.impulso.promo']._del_carrito(self.website_id)
         if not promos:
             return []
         lineas = self.order_line.filtered(lambda linea: linea._impulso_elegible())
@@ -178,19 +204,15 @@ class SaleOrder(models.Model):
                     unidades += [(precio[linea.id], linea.id)] * libres[linea.id]
             if len(unidades) > TOPE_DE_UNIDADES:
                 continue
-            cuantas = len(unidades)
-            grupos = cuantas // promo.lleva
-            gratis = grupos * (promo.lleva - promo.paga)
+            rebaja = promo._rebajar(unidades, self)
             bases = {}
-            if gratis:
-                unidades.sort()
-                por_id = {linea.id: linea for linea in lineas}
-                for valor, linea_id in unidades[:gratis]:
-                    clave = tuple(sorted(por_id[linea_id].tax_ids.ids))
-                    bases[clave] = bases.get(clave, 0.0) + valor
-                    libres[linea_id] -= 1
-            falta = (promo.lleva - cuantas % promo.lleva) if cuantas and cuantas % promo.lleva else 0
-            resultado.append({'promo': promo, 'gratis': gratis, 'bases': bases, 'falta': falta, 'unidades': cuantas})
+            por_id = {linea.id: linea for linea in lineas}
+            for linea_id, valor in rebaja.pop('partes'):
+                clave = tuple(sorted(por_id[linea_id].tax_ids.ids))
+                bases[clave] = bases.get(clave, 0.0) + valor
+            for linea_id in rebaja.pop('usadas'):
+                libres[linea_id] -= 1
+            resultado.append({'promo': promo, 'bases': bases, 'unidades': len(unidades), **rebaja})
         return resultado
 
     def _impulso_promos_al_dia(self):

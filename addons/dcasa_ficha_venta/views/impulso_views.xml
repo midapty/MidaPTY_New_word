@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_dcasa_impulso_form_ficha_venta" model="ir.ui.view">
+        <field name="name">dcasa.impulso.form.ficha.venta</field>
+        <field name="model">dcasa.impulso</field>
+        <field name="inherit_id" ref="dcasa_impulso.view_dcasa_impulso_form"/>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='carrito']" position="before">
+                <page string="Ficha que vende" name="ficha_venta">
+                    <p class="text-muted">Todo esto nace apagado y sin cifras. Si falta un dato, no se muestra nada.</p>
+                    <group>
+                        <group string="Fecha estimada de entrega">
+                            <field name="usar_fecha_entrega" widget="boolean_toggle"/>
+                            <field name="entrega_dias_min" invisible="not usar_fecha_entrega"/>
+                            <field name="entrega_dias_max" invisible="not usar_fecha_entrega"/>
+                            <field name="entrega_hora_corte" invisible="not usar_fecha_entrega"/>
+                            <field name="entrega_sabados" invisible="not usar_fecha_entrega"/>
+                            <field name="entrega_zona" invisible="not usar_fecha_entrega" placeholder="en Ciudad de Panamá"/>
+                            <field name="dia_sin_entrega_ids" invisible="not usar_fecha_entrega">
+                                <list editable="bottom"><field name="fecha"/><field name="motivo"/></list>
+                            </field>
+                        </group>
+                        <group string="Confianza">
+                            <field name="usar_paga_al_recibir" widget="boolean_toggle"/>
+                            <field name="usar_guia_tallas" widget="boolean_toggle"/>
+                            <field name="usar_resena_foto" widget="boolean_toggle"/>
+                            <field name="usar_quedan" widget="boolean_toggle"/>
+                            <field name="quedan_hasta" invisible="not usar_quedan"/>
+                            <field name="inventario_confiable" widget="boolean_toggle" invisible="not usar_quedan"/>
+                        </group>
+                    </group>
+                    <p class="text-muted" invisible="not usar_fecha_entrega">Escribe un plazo que cumplas siempre. Anota los feriados
+                        en «Días en que no se entrega»: el sistema no los conoce.</p>
+                </page>
+            </xpath>
+            <xpath expr="//page[@name='promos']/*[1]" position="before">
+                <group><field name="usar_paquetes" widget="boolean_toggle"/></group>
+                <field name="paquete_ids" invisible="not usar_paquetes">
+                    <list editable="bottom">
+                        <field name="sequence" widget="handle"/>
+                        <field name="tipo" column_invisible="1"/>
+                        <field name="activo" widget="boolean_toggle"/>
+                        <field name="ahorro_2"/>
+                        <field name="ahorro_3"/>
+                        <field name="alcance"/>
+                        <field name="categoria_ids" widget="many2many_tags" invisible="alcance != 'categorias'"/>
+                        <field name="producto_ids" widget="many2many_tags" invisible="alcance != 'productos'"/>
+                        <field name="desde"/>
+                        <field name="hasta"/>
+                    </list>
+                </field>
+                <p class="text-muted" invisible="not usar_paquetes">El descuento es el total del paquete, no por unidad. Vale para el
+                    mismo producto, aunque lleve tallas o colores distintos. Con 4 o más se aplica la combinación que más le conviene
+                    al cliente.</p>
+            </xpath>
+        </field>
+    </record>
+</odoo>
