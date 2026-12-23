@@ -245,6 +245,12 @@ class SaleOrder(models.Model):
                 return propio
         return super()._get_preferred_delivery_method(available_delivery_methods)
 
+    def _dcasa_entrega_opcion(self):
+        # La lleva la empresa de mensajería (a la casa o a su agencia): no es ni nuestro domicilio ni retiro en la tienda.
+        if self.sudo().carrier_id.dcasa_zona_mensajeria:
+            return 'mensajeria'
+        return super()._dcasa_entrega_opcion()
+
     def _dcasa_abono_saldo_antes(self):
         """Lo que va por la mensajería se paga completo antes de que salga (con el recaudo apagado, o si el abono entró
         cuando estaba apagado: nadie quedó encargado de cobrarlo en la puerta)."""

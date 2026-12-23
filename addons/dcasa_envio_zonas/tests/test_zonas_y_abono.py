@@ -99,6 +99,7 @@ class TestQuienLoLleva(PropuestaDatos, TransactionCase):
         # Lo que escogió el cliente se respeta.
         orden._set_delivery_method(self.mensajeria)
         self.assertEqual(orden._get_preferred_delivery_method(metodos), self.mensajeria)
+        self.assertEqual(orden._dcasa_entrega_opcion(), 'mensajeria', 'no es retiro en la tienda')
         self.assertFalse(self.web('Colón')._dcasa_zona_textos(self.domicilio, metodos)['viaje'])
 
 
