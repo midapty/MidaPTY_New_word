@@ -1,12 +1,13 @@
-"""Pegar la lista de tarifas de un servicio: una por renglón, «Provincia; Distrito; Precio»."""
+"""Pegar la lista de tarifas de un servicio: una por renglón, «Provincia; Lugar; Precio; Estado»."""
 import re
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-from .tarifa import SERVICIOS, normal
+from .tarifa import ESTADOS, SERVICIOS, normal
 
 PRECIO = re.compile(r'^(?:B/\.|US\$|\$)?\s*(\d{1,4}(?:[.,]\d{1,2})?)$')
+PALABRAS = {normal(nombre): estado for estado, nombre in ESTADOS}
 
 
 class EnvioZonaCargar(models.TransientModel):
@@ -18,7 +19,7 @@ class EnvioZonaCargar(models.TransientModel):
 
     @api.model
     def _leer(self, texto):
-        """``[(provincia, distrito, precio)]`` de la lista pegada, o un aviso con todos los renglones que no sirven."""
+        """``[(provincia, lugar, precio, estado)]`` de la lista pegada, o un aviso con los renglones que no sirven."""
         provincias = {normal(p.name): p for p in self.env['website']._dcasa_zonas_provincias()}
         filas, malos = {}, []
         for numero, renglon in enumerate((texto or '').splitlines(), start=1):
@@ -26,14 +27,17 @@ class EnvioZonaCargar(models.TransientModel):
                 continue
             partes = [p.strip() for p in re.split(r'[;\t]', renglon)]
             provincia = provincias.get(normal(partes[0]))
+            estado = PALABRAS.get(normal(partes[-1]))       # «por confirmar», «sin cobertura»; sin nada, se ofrece
+            if estado:
+                partes = partes[:-1] + ([''] if estado == 'no' and len(partes) == 3 else [])
             precio = PRECIO.match(partes[-1]) if len(partes) in (2, 3) else None
             monto = float(precio.group(1).replace(',', '.')) if precio else 0.0
             distrito = partes[1] if len(partes) == 3 else ''
             llave = (provincia, normal(distrito))
-            if not provincia or monto <= 0 or llave in filas:
+            if not provincia or llave in filas or (monto <= 0 and (estado != 'no' or partes[-1])):
                 malos.append(f'{numero}: {renglon.strip()[:80]}')
                 continue
-            filas[llave] = (provincia, distrito, monto)
+            filas[llave] = (provincia, distrito, monto, estado or 'si')
         if malos:
             raise UserError(self.env._('No se cargó nada. Revisa estos renglones (provincia que no existe, precio que '
                                        'no sirve o lugar repetido):\n%s', '\n'.join(malos[:20])))
@@ -44,12 +48,12 @@ class EnvioZonaCargar(models.TransientModel):
         self.ensure_one()
         Tarifa = self.env['dcasa.envio.zona.tarifa']
         Tarifa.check_access('write')
-        for provincia, distrito, precio in self._leer(self.texto):
+        for provincia, distrito, precio, estado in self._leer(self.texto):
             actual = Tarifa.search([('servicio', '=', self.servicio), ('state_id', '=', provincia.id),
                                     ('distrito_llave', '=', normal(distrito))], limit=1)
             if actual:
-                actual.precio = precio
+                actual.write({'precio': precio, 'estado': estado})
             else:
                 Tarifa.create({'servicio': self.servicio, 'state_id': provincia.id, 'distrito': distrito,
-                               'precio': precio})
+                               'precio': precio, 'estado': estado})
         return self.env['ir.actions.act_window']._for_xml_id('dcasa_envio_zonas.accion_tarifas')

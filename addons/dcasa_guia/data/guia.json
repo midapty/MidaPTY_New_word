@@ -6049,8 +6049,8 @@
    ],
    "grupo": "Envíos",
    "titulo": "Poner cuánto cuesta el envío a cada provincia",
-   "logras": "En Envíos › Tarifas por provincia escribes cuánto cuesta mandar un pedido a cada provincia (y, si cambia, a cada distrito) con tu propio reparto y con la empresa de mensajería. Con «Pegar una lista» las cargas todas de una vez. Cuando enciendes «Envío por provincia» en los ajustes del sitio web, el cliente ve el precio de cada opción al pagar y la más económica sale marcada.",
-   "nota": "Solo Gerencia. Viene apagado y sin ninguna tarifa. Si el precio de tus productos ya trae el envío, escribe cuánto en los ajustes del sitio web: se descuenta por cada unidad para no cobrarlo dos veces. Lo que va con la empresa de mensajería se paga antes de enviarlo.",
+   "logras": "En Envíos › Tarifas por provincia escribes cuánto cuesta mandar un pedido a cada provincia (y, si cambia, a cada lugar) con tu propio reparto y con la empresa de mensajería, a domicilio o con retiro en agencia. Con «Pegar una lista» las cargas todas de una vez. Cuando enciendes «Envío por provincia» en los ajustes del sitio web, el cliente ve el precio de cada opción al pagar y la más económica sale marcada.",
+   "nota": "Solo Gerencia. Viene apagado y sin ninguna tarifa. Si el precio de tus productos ya trae el envío, escribe cuánto en los ajustes del sitio web: se descuenta por cada unidad para no cobrarlo dos veces. Un lugar «Por confirmar» o «Sin cobertura» no se le ofrece al cliente. Lo que va con la empresa de mensajería se paga antes de enviarlo.",
    "destino": {
     "menu": "dcasa_envio_zonas.menu_tarifas"
    },

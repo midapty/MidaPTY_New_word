@@ -264,9 +264,11 @@ dirección anterior).
 ## Envío por provincia y Servientrega (2026-12-23, rama `claude/project-thread-aa7oma`; NO desplegado)
 
 - **Módulo nuevo `dcasa_envio_zonas`, apagado y sin tarifas** (docs/ENVIO_POR_PROVINCIA.md): tarifas por provincia y
-  distrito del reparto propio y de una empresa de mensajería, descuento del envío que ya trae el precio y la opción más
+  lugar del reparto propio y de una empresa de mensajería (a domicilio y con retiro en agencia), descuento del envío que ya trae el precio y la opción más
   económica marcada en el paso de entrega.
 - **Comprobado:** los 159 productos con precio del Excel traen el envío por dentro.
-- **Falta (dueño):** cómo cobrar la diferencia, qué tarifa lleva Panamá Oeste, las tarifas de su panel de Servientrega,
-  el usuario y la clave del servicio web de Servientrega, y su «sí» para encenderlo.
+- **Las tarifas de Servientrega ya llegaron** (705 lugares, dos orígenes). Las listas para cargar están en la biblioteca
+  del proyecto (`envios/`), no aquí: el repositorio es público. Cargadas con éxito en la base de prueba.
+- **Falta (dueño):** cómo cobrar la diferencia, qué tarifa lleva Panamá Oeste, de dónde salen los paquetes, confirmar con
+  Servientrega las agencias y los lugares que solo dan precio desde Colón, el usuario y la clave del servicio web de Servientrega, y su «sí» para encenderlo.
 - **Falta (código):** la conexión con Servientrega (sin clave no se puede probar) y que Juan lea estas tarifas.

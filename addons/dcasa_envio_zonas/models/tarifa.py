@@ -4,7 +4,9 @@ import unicodedata
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
-SERVICIOS = [('propio', 'Reparto propio'), ('mensajeria', 'Empresa de mensajería')]
+SERVICIOS = [('propio', 'Reparto propio'), ('mensajeria', 'Mensajería a domicilio'),
+             ('agencia', 'Mensajería, retiro en agencia')]
+ESTADOS = [('si', 'Se ofrece'), ('confirmar', 'Por confirmar'), ('no', 'Sin cobertura')]
 
 
 def normal(texto):
@@ -21,11 +23,15 @@ class EnvioZonaTarifa(models.Model):
     servicio = fields.Selection(SERVICIOS, 'Quién lo lleva', required=True, default='propio')
     state_id = fields.Many2one('res.country.state', 'Provincia', required=True, ondelete='restrict',
                                domain="[('country_id.code', '=', 'PA')]")
-    distrito = fields.Char('Distrito', help='Vacío: vale para toda la provincia. Con un distrito, manda sobre la '
-                                            'tarifa de la provincia.')
+    distrito = fields.Char('Distrito o lugar', help='Vacío: vale para toda la provincia. Con un distrito o un '
+                                                    'corregimiento, manda sobre la tarifa de la provincia.')
     distrito_llave = fields.Char(compute='_compute_distrito_llave', store=True)
     precio = fields.Float('Tarifa (USD)', digits=(10, 2), required=True,
                           help='El envío completo, antes de descontar lo que ya trae el precio de los productos.')
+
+    estado = fields.Selection(ESTADOS, 'Estado', required=True, default='si',
+                              help='Solo «Se ofrece» le sale al cliente. Un lugar por confirmar o sin cobertura '
+                                   'tampoco toma la tarifa de su provincia.')
 
     _unica = models.Constraint('UNIQUE(servicio, state_id, distrito_llave)',
                                'Ya hay una tarifa de ese servicio para ese lugar.')
@@ -35,10 +41,10 @@ class EnvioZonaTarifa(models.Model):
         for tarifa in self:
             tarifa.distrito_llave = normal(tarifa.distrito)
 
-    @api.constrains('precio')
+    @api.constrains('precio', 'estado')
     def _check_precio(self):
         # En 0 se leería como un envío gratis que nadie decidió.
-        if any(tarifa.precio <= 0 for tarifa in self):
+        if any(tarifa.precio < 0 or (not tarifa.precio and tarifa.estado != 'no') for tarifa in self):
             raise ValidationError(self.env._('La tarifa tiene que ser mayor que cero.'))
 
     @api.depends('servicio', 'state_id', 'distrito')
@@ -49,11 +55,18 @@ class EnvioZonaTarifa(models.Model):
             tarifa.display_name = f'{servicios.get(tarifa.servicio, "")}: {lugar}'
 
     @api.model
-    def _buscar(self, servicio, provincia, distrito=''):
-        """La tarifa de ``servicio`` para el distrito o, si no tiene una propia, la de toda la provincia (o vacía)."""
+    def _buscar(self, servicio, provincia, *lugares):
+        """La tarifa de ``servicio`` para el primero de los ``lugares`` (del más preciso al más amplio) que esté en la
+        lista o, si ninguno está, la de toda la provincia. Vacía si no hay o si ese lugar no se ofrece."""
         if not provincia:
             return self.browse()
-        llaves = list(dict.fromkeys([normal(distrito), '']))
+        llaves = list(dict.fromkeys([*map(normal, lugares), '']))
         halladas = self.sudo().search([('servicio', '=', servicio), ('state_id', '=', provincia.id),
                                        ('distrito_llave', 'in', llaves)])
-        return halladas.sorted(lambda t: llaves.index(t.distrito_llave or ''))[:1]
+        return halladas.sorted(lambda t: llaves.index(t.distrito_llave or ''))[:1].filtered(lambda t: t.estado == 'si')
+
+    @api.model
+    def _lugares_de_mensajeria(self):
+        """``[(lugar, provincia)]`` donde llega la mensajería, para sugerirlos en la dirección."""
+        tarifas = self.sudo().search([('servicio', '!=', 'propio'), ('estado', '=', 'si'), ('distrito', '!=', False)])
+        return sorted({(t.distrito, t.state_id.name) for t in tarifas})

@@ -46,8 +46,8 @@ class Website(models.Model):
 
     @api.model
     def _dcasa_zonas_ajustar(self):
-        """Encendido en algún sitio: las provincias, obligatorias en la dirección, y el método de la mensajería. Apagado
-        en todos, la provincia deja de ser obligatoria."""
+        """Encendido en algún sitio: las provincias, obligatorias en la dirección, y los métodos de la mensajería.
+        Apagado en todos, la provincia deja de ser obligatoria."""
         encendido = bool(self.sudo().search_count([('dcasa_zonas_activo', '=', True)], limit=1))
         if encendido:
             self._dcasa_zonas_provincias()

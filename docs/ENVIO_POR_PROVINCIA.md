@@ -6,9 +6,15 @@ código no cambia la tienda.
 
 ## Cómo funciona
 
-- **Envíos › Tarifas por provincia** (Gerencia): una tarifa por provincia para cada servicio (**Reparto propio** y
-  **Empresa de mensajería**). Con un distrito escrito, esa manda sobre la de la provincia. **«Pegar una lista»** carga
-  muchas: un lugar por renglón, `Provincia; Distrito; Precio`. Un renglón malo y no se carga nada.
+- **Envíos › Tarifas por provincia** (Gerencia): una tarifa por provincia o por lugar para cada servicio
+  (**Reparto propio**, **Mensajería a domicilio** y **Mensajería, retiro en agencia**). Con un lugar escrito, esa manda
+  sobre la de la provincia. **«Pegar una lista»** carga muchas: un lugar por renglón, `Provincia; Lugar; Precio`. Un
+  renglón malo y no se carga nada.
+- **Estado de cada lugar**: «Se ofrece», «Por confirmar» o «Sin cobertura» (en la lista, al final del renglón: `; por
+  confirmar` o `; sin cobertura`). Solo el primero le sale al cliente; los otros tampoco toman la tarifa de su provincia.
+- **Qué lugar es**: primero el corregimiento del punto del mapa, luego la ciudad que escribió el cliente y por último el
+  distrito del mapa. El campo Ciudad sugiere los lugares donde llega la mensajería. Si ninguno está en la lista y la
+  provincia no tiene tarifa general, la mensajería no sale: no se adivina un precio.
 - **Ajustes › Sitio web › «Envío por provincia»**: el interruptor, el nombre de la empresa de mensajería y **el envío que
   ya trae el precio de cada unidad**.
 - **Lo que paga el cliente** = tarifa − (lo que ya trae cada unidad × unidades del carrito), nunca menos de cero. Un
@@ -28,7 +34,8 @@ código no cambia la tienda.
 
 - Juan y el chat de la tienda no leen estas tarifas: siguen con la calculadora.
 - Los textos «Costo y fecha por WhatsApp» de la portada y la ficha siguen iguales.
-- La tarifa no sube con el peso: es la del paquete de una unidad.
+- La tarifa no sube con el peso ni con el valor del pedido. El cotizador de Servientrega sí sube con los dos (el valor
+  declarado parece sumar 1% más ITBMS): un pedido grande o caro le cuesta a la tienda un poco más que lo que dice la lista.
 
 ## Los precios y el envío (revisado el 2026-12-23)
 
@@ -36,6 +43,17 @@ código no cambia la tienda.
   el precio con flete: cobrar el envío completo aparte lo cobraría dos veces.
 - Quién paga la diferencia (descontarlo, gratis en todo el país o quitarlo del precio) lo decide el dueño.
   **PENDIENTE.** También si Panamá Oeste va con la tarifa de la capital o con la del interior.
+
+## Las tarifas de Servientrega (Excel del dueño, 2026-12-23)
+
+Las cifras **no van en este repositorio**, que es público: están en la biblioteca del proyecto, en `envios/`, como listas
+listas para «Pegar una lista» (una por origen y por servicio). Lo que hay que saber antes de cargarlas:
+
+- Se carga **un solo origen**: Ciudad de Panamá o Colón, de donde salgan los paquetes. **PENDIENTE.**
+- Los lugares que solo dan precio desde Colón y **todos los retiros en agencia** van «Por confirmar»: el cotizador da
+  precio por zona, no dice si hay agencia ahí. Se pasan a «Se ofrece» al confirmarlos con Servientrega.
+- El cotizador no ofrece contra entrega; por eso la mensajería se paga antes.
+- La lista de Servientrega va por corregimiento o lugar, no por distrito.
 
 ## Conectar Servientrega Panamá
 

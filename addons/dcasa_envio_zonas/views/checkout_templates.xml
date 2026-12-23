@@ -10,6 +10,7 @@
             <div t-if="dcasa_zona" class="o_dcasa_zona">
                 <span t-if="dcasa_zona['recomendado']" class="o_dcasa_zona_recomendado">Recomendado: el más económico</span>
                 <p class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['cuenta']"/>
+                <p t-if="dcasa_zona['agencia']" class="o_dcasa_zona_cuenta mb-0">Lo retiras tú en la agencia de tu zona.</p>
                 <p t-if="dcasa_zona['pago_antes']" class="o_dcasa_zona_cuenta mb-0">Se paga antes de enviarlo.</p>
             </div>
         </xpath>
@@ -23,6 +24,17 @@
             <attribute name="t-att-style">(not country_states or (country_states[0].country_id.code == 'PA' and not request.website.sudo().dcasa_zonas_activo)) and 'display: none'</attribute>
             <attribute name="t-attf-class">col-lg-6 mb-2 {{'o_dcasa_sin_provincia' if country_states and country_states[0].country_id.code == 'PA' and not request.website.sudo().dcasa_zonas_activo else ''}}</attribute>
             <attribute name="class"/>
+        </xpath>
+        <!-- La tarifa de la mensajería va por lugar: se sugieren los nombres de su lista para que el cliente escriba uno
+             que tenga precio. Puede escribir otro; entonces la mensajería no sale. -->
+        <xpath expr="//input[@id='o_city']" position="attributes">
+            <attribute name="t-att-list">request.website.sudo().dcasa_zonas_activo and 'dcasa_zona_lugares'</attribute>
+        </xpath>
+        <xpath expr="//input[@id='o_city']" position="after">
+            <datalist t-if="request.website.sudo().dcasa_zonas_activo" id="dcasa_zona_lugares">
+                <option t-foreach="request.env['dcasa.envio.zona.tarifa']._lugares_de_mensajeria()" t-as="lugar"
+                        t-att-value="lugar[0]" t-att-label="lugar[1]"/>
+            </datalist>
         </xpath>
     </template>
 </odoo>

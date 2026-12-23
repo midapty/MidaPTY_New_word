@@ -14,7 +14,9 @@ class ZonasDatos(PlazoDatos):
         cls.provincias = {p.name: p for p in cls.env['website']._dcasa_zonas_provincias()}
         cls.Tarifa = cls.env['dcasa.envio.zona.tarifa']
         cls.website.write({'dcasa_zonas_activo': True, 'dcasa_zonas_incluido': 8.0, 'dcasa_zonas_empresa': EMPRESA})
-        cls.mensajeria = cls.env['delivery.carrier'].search([('dcasa_zona_mensajeria', '=', True)])
+        metodos = cls.env['delivery.carrier'].search([('dcasa_zona_mensajeria', '=', True)])
+        cls.agencia = metodos.filtered('dcasa_zona_agencia')
+        cls.mensajeria = metodos - cls.agencia
         for servicio, provincia, distrito, precio in (
                 ('propio', 'Panamá', '', 8.0), ('propio', 'Chiriquí', '', 12.0), ('propio', 'Darién', '', 12.0),
                 ('mensajeria', 'Chiriquí', '', 9.0), ('mensajeria', 'Chiriquí', 'Barú', 15.0),
@@ -70,11 +72,11 @@ class TestZonas(ZonasDatos, TransactionCase):
         pais = self.env.ref('base.pa')
         self.assertTrue(pais.state_required)
         self.assertEqual(len(pais.state_ids), 14)
-        self.assertEqual(len(self.mensajeria), 1)
+        self.assertEqual((len(self.mensajeria), len(self.agencia)), (1, 1))
         self.website.dcasa_zonas_activo = False
         self.assertFalse(pais.state_required)
         self.website.dcasa_zonas_activo = True
-        self.assertEqual(self.env['delivery.carrier'].search_count([('dcasa_zona_mensajeria', '=', True)]), 1)
+        self.assertEqual(self.env['delivery.carrier'].search_count([('dcasa_zona_mensajeria', '=', True)]), 2)
         self.assertEqual(len(pais.state_ids), 14)
 
     def test_lo_que_ya_trae_el_precio_no_se_cobra_dos_veces(self):
@@ -196,6 +198,46 @@ class TestZonas(ZonasDatos, TransactionCase):
                     {'servicio': 'propio', 'texto': f'Herrera; 9\n{malo}'}).action_cargar()
         self.assertEqual(self.Tarifa.search_count([]), antes)
 
+    def test_un_lugar_por_confirmar_o_sin_cobertura_no_se_ofrece(self):
+        self.env['dcasa.envio.zona.cargar'].create({'servicio': 'mensajeria', 'texto': (
+            'Chiriquí; Volcán; 14; por confirmar\nChiriquí; Brenon; sin cobertura\nChiriquí; Tolé; ; Sin cobertura')
+        }).action_cargar()
+        for lugar in ('Volcan', 'BRENÓN', 'Tolé'):
+            # Tampoco toma la tarifa de la provincia, que sí se ofrece.
+            orden = self.orden_web(cliente=self.cliente_de('Chiriquí', lugar))
+            self.assertNotIn(self.mensajeria, orden._get_delivery_methods(), lugar)
+        self.Tarifa.search([('distrito', '=', 'Volcán')]).estado = 'si'
+        orden = self.orden_web(self.mensajeria, cliente=self.cliente_de('Chiriquí', 'Volcan'))
+        self.assertEqual(self.linea(orden).price_unit, 6)
+        self.assertEqual(self.Tarifa._lugares_de_mensajeria(), [('Barú', 'Chiriquí'), ('Volcán', 'Chiriquí')])
+        with self.assertRaises(UserError):
+            self.env['dcasa.envio.zona.cargar'].create(
+                {'servicio': 'mensajeria', 'texto': 'Colón; Portobelo; ; por confirmar'}).action_cargar()
+
+    def test_el_retiro_en_agencia_lleva_su_propia_tarifa(self):
+        cliente = self.cliente_de('Chiriquí', 'David')
+        self.assertNotIn(self.agencia, self.orden_web(cliente=cliente)._get_delivery_methods())
+        tarifa = self.Tarifa.create({'servicio': 'agencia', 'state_id': self.provincias['Chiriquí'].id,
+                                     'distrito': 'David', 'precio': 8.5})
+        orden = self.orden_web(self.agencia, cliente=cliente)
+        self.assertEqual(self.linea(orden).price_unit, 0.5)
+        self.assertEqual(self.linea(orden).name, f'{EMPRESA}: retiro en agencia: Chiriquí')
+        self.assertIn(EMPRESA, orden._dcasa_contra_entrega_motivo())
+        textos = orden._dcasa_zona_textos(self.agencia, self.domicilio | self.mensajeria | self.agencia)
+        self.assertTrue(textos['agencia'] and textos['recomendado'])
+        tarifa.estado = 'confirmar'
+        with self.assertRaises(ValidationError):
+            orden._check_cart_is_ready_to_be_paid()
+
+    def test_el_lugar_mas_preciso_manda_y_un_punto_de_otra_provincia_no_cuenta(self):
+        self.Tarifa.create([{'servicio': 'mensajeria', 'state_id': self.provincias['Chiriquí'].id, 'distrito': lugar,
+                             'precio': precio} for lugar, precio in (('Boquete', 10), ('Caldera', 13))])
+        cliente = self.cliente_de('Chiriquí', 'Boquete')
+        cliente.write({'dcasa_provincia': 'Chiriquí', 'dcasa_distrito': 'Barú', 'dcasa_corregimiento': 'Caldera'})
+        self.assertEqual(self.linea(self.orden_web(self.mensajeria, cliente=cliente)).price_unit, 5)
+        cliente.dcasa_provincia = 'Panamá'
+        self.assertEqual(self.linea(self.orden_web(self.mensajeria, cliente=cliente)).price_unit, 2)
+
     def test_solo_gerencia_cambia_las_tarifas(self):
         vendedora = new_test_user(self.env, login='vend_zonas', groups='base.group_user,sales_team.group_sale_salesman')
         with self.assertRaises(AccessError):
@@ -227,7 +269,12 @@ class TestZonasEnLaTienda(ZonasDatos, PlazoEnLaTienda, HttpCase):
     def test_la_direccion_pide_la_provincia_solo_encendido(self):
         self.llenar_el_carrito()
         ruta = '/shop/address?address_type=delivery'
-        self.assertNotIn('o_dcasa_sin_provincia', self.url_open(ruta).text)
+        html = self.url_open(ruta).text
+        self.assertNotIn('o_dcasa_sin_provincia', html)
+        self.assertRegex(html, r'<option value="Barú" label="Chiriquí"')
+        self.assertIn('list="dcasa_zona_lugares"', html)
         self.website.dcasa_zonas_activo = False
         self.env.flush_all()
-        self.assertIn('o_dcasa_sin_provincia', self.url_open(ruta).text)
+        html = self.url_open(ruta).text
+        self.assertIn('o_dcasa_sin_provincia', html)
+        self.assertNotIn('dcasa_zona_lugares', html)

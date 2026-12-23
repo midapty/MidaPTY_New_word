@@ -5,11 +5,12 @@
         <field name="model">dcasa.envio.zona.cargar</field>
         <field name="arch" type="xml">
             <form string="Pegar una lista de tarifas">
-                <p>Un lugar por renglón: <b>Provincia; Distrito; Precio</b>. Sin distrito, la tarifa vale para toda la
-                    provincia. Lo que ya existe se actualiza; lo que no viene en la lista se queda como está.</p>
+                <p>Un lugar por renglón: <b>Provincia; Lugar; Precio</b>. Sin lugar, la tarifa vale para toda la
+                    provincia. Al final se puede agregar <b>; por confirmar</b> o <b>; sin cobertura</b>: esos lugares
+                    no se le ofrecen al cliente. Lo que ya existe se actualiza; lo que no viene en la lista se queda como está.</p>
                 <group>
                     <field name="servicio"/>
-                    <field name="texto" placeholder="Provincia; Distrito; Precio"/>
+                    <field name="texto" placeholder="Provincia; Lugar; Precio"/>
                 </group>
                 <footer>
                     <button name="action_cargar" type="object" string="Cargar" class="btn-primary"/>
@@ -30,7 +31,7 @@
         <field name="name">dcasa.envio.zona.tarifa.list</field>
         <field name="model">dcasa.envio.zona.tarifa</field>
         <field name="arch" type="xml">
-            <list editable="bottom">
+            <list editable="bottom" multi_edit="1" decoration-muted="estado != 'si'">
                 <header>
                     <button name="%(dcasa_envio_zonas.accion_cargar)d" type="action" string="Pegar una lista" display="always"
                             groups="dcasa_base.group_gerencia,base.group_system"/>
@@ -39,6 +40,7 @@
                 <field name="state_id" options="{'no_create': True, 'no_open': True}"/>
                 <field name="distrito" placeholder="Vacío: toda la provincia"/>
                 <field name="precio"/>
+                <field name="estado"/>
             </list>
         </field>
     </record>
@@ -51,7 +53,10 @@
                 <field name="state_id"/>
                 <field name="distrito"/>
                 <filter name="propio" string="Reparto propio" domain="[('servicio', '=', 'propio')]"/>
-                <filter name="mensajeria" string="Empresa de mensajería" domain="[('servicio', '=', 'mensajeria')]"/>
+                <filter name="mensajeria" string="Mensajería a domicilio" domain="[('servicio', '=', 'mensajeria')]"/>
+                <filter name="agencia" string="Retiro en agencia" domain="[('servicio', '=', 'agencia')]"/>
+                <separator/>
+                <filter name="confirmar" string="Por confirmar" domain="[('estado', '=', 'confirmar')]"/>
             </search>
         </field>
     </record>
