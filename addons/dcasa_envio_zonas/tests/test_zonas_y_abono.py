@@ -6,7 +6,7 @@ from datetime import timedelta
 
 from odoo import Command, fields
 from odoo.addons.dcasa_abono_precio.tests.test_pasarelas import PasarelasComun
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 EMPRESA = 'Mensajería Zeta'
@@ -131,6 +131,77 @@ class TestAbonoYSaldo(PropuestaDatos, TransactionCase):
         self.despachar(entrega)
         self.assertEqual(entrega.state, 'done')
 
+    def facturar(self, orden, cobra=0.0):
+        factura = orden._create_invoices(final=True)
+        factura.action_post()
+        if cobra:
+            self.env['account.payment.register'].with_context(
+                active_model='account.move', active_ids=factura.ids).create({'amount': cobra})._create_payments()
+        return factura
+
+    def test_el_saldo_se_paga_con_cualquiera_de_las_dos_pasarelas_y_con_la_factura_hecha(self):
+        for pagar in (self.pagar_con_yappy, self.pagar_con_tilopay):
+            for facturada in (False, True):
+                with self.subTest(pasarela=pagar.__name__, facturada=facturada):
+                    orden = self.con_abono('Chiriquí', 'David', metodo=self.mensajeria)
+                    factura = self.facturar(orden) if facturada else self.env['account.move']
+                    if facturada:
+                        self.assertEqual((factura.payment_state, factura.amount_residual), ('partial', 61))
+                    self.assertEqual(orden._dcasa_abono_saldo_por_pagar_en_linea(), 61)
+                    tx = pagar(orden, 61)
+                    self.assertEqual((tx.state, orden._dcasa_por_cobrar()), ('done', 0))
+                    self.assertIn(factura.payment_state, (False, 'paid', 'in_payment'))
+                    with self.assertRaises(ValidationError):
+                        pagar(orden, 61)
+
+    def test_lo_que_ya_cobro_caja_no_se_cobra_otra_vez_con_el_enlace_viejo(self):
+        for pagar in (self.pagar_con_yappy, self.pagar_con_tilopay):
+            orden = self.con_abono('Chiriquí', 'David', metodo=self.mensajeria)
+            self.facturar(orden, cobra=61)
+            self.assertEqual(orden._dcasa_abono_saldo_por_pagar_en_linea(), 0)
+            with self.assertRaisesRegex(ValidationError, 'ya tiene un pago registrado'):
+                pagar(orden, 61)
+
+    def test_el_chofer_cobra_el_saldo_una_sola_vez(self):
+        orden = self.con_abono('Colón', metodo=self.domicilio)
+        orden.action_dcasa_confirmar_contra_entrega()
+        salida = self.salida(orden)
+        viaje = self.env['dcasa.chofer.entrega']._crear_de(salida)
+        viaje._tomar(self.chofer)
+        Libro = self.env['dcasa.efectivo.movimiento']
+        if not hasattr(Libro, '_anotar_del_chofer'):
+            self.skipTest('Lo anota el chofer desde su enlace: módulo dcasa_choferes_auto.')
+        self.assertEqual(orden._dcasa_debia_en_efectivo(), 61)
+        self.assertEqual(Libro._anotar_del_chofer(salida, self.chofer), 61)
+        self.assertEqual((orden._dcasa_debia_en_efectivo(), salida.dcasa_efectivo_diferencia), (61, 0))
+        self.assertEqual(Libro._anotar_del_chofer(salida, self.chofer), 0, 'el segundo toque no anota el abono')
+        with self.assertRaisesRegex(ValidationError, 'ya tiene un pago registrado'):
+            self.pagar_con_yappy(orden, 61)
+        # Caja registra ese efectivo en la factura: sigue siendo el mismo dinero.
+        self.facturar(orden, cobra=61)
+        self.assertEqual((orden._dcasa_debia_en_efectivo(), Libro._anotar_del_chofer(salida, self.chofer)), (61, 0))
+
+    def test_si_cambia_quien_lo_lleva_el_saldo_nunca_se_queda_sin_cobrar(self):
+        orden = self.con_abono('Panamá', metodo=self.mensajeria)
+        self.assertFalse(orden.dcasa_contra_entrega)
+        orden.carrier_id = self.domicilio
+        self.assertTrue(orden.dcasa_contra_entrega and orden.dcasa_contra_entrega_por_confirmar)
+        self.assertEqual((orden.dcasa_cobrar_al_entregar, orden._dcasa_abono_saldo_por_pagar_en_linea()), (61, 0))
+        orden.carrier_id = self.mensajeria
+        self.assertFalse(orden.dcasa_contra_entrega or orden.dcasa_contra_entrega_por_confirmar)
+        self.assertEqual(orden._dcasa_abono_saldo_por_pagar_en_linea(), 61)
+        # Encender el recaudo después no deja el saldo sin botón: nadie quedó encargado de cobrarlo en la puerta.
+        self.website.dcasa_zonas_recaudo = True
+        self.assertEqual(orden._dcasa_abono_saldo_por_pagar_en_linea(), 61)
+
+    def test_con_abono_confirmado_se_puede_mandar_al_chofer(self):
+        orden = self.con_abono('Colón', metodo=self.domicilio)
+        Entrega = self.env['dcasa.chofer.entrega']
+        salida = self.salida(orden)
+        self.assertTrue(Entrega._falta_de_la_salida(salida, 'envio', 'abono', None))
+        orden.action_dcasa_confirmar_contra_entrega()
+        self.assertFalse(Entrega._falta_de_la_salida(salida, 'envio', 'abono', None))
+
     def test_con_mensajeria_el_saldo_no_tiene_el_tope_de_contra_entrega(self):
         self.env['ir.config_parameter'].sudo().set_param('website_dcasa.contra_entrega_tope', '10')
         self.assertEqual(self.web('Chiriquí', 'David', metodo=self.mensajeria)._dcasa_abono_motivo_no(), '')
@@ -197,7 +268,15 @@ class TestViaje(PropuestaDatos, TransactionCase):
         cron()
         cron()
         self.assertEqual(len(self.avisos(una | otra)), 2)
-        self.assertEqual((una | otra).mapped('dcasa_viaje_aviso'), ['junto', 'junto'])
+        self.assertEqual((una | otra).mapped('dcasa_viaje_junto'), [True, True])
+        self.assertEqual(una.dcasa_viaje_aviso, 'vencido')
+        # Baja la cuenta y se vuelve a juntar: se avisa otra vez, y lo vencido no se repite.
+        otra.with_user(self.gerencia)._dcasa_pasar_a_mensajeria()
+        cron()
+        self.assertEqual(len(self.avisos(una | otra)), 2)
+        self.pagado()
+        cron()
+        self.assertEqual(len(self.avisos(self.env['sale.order'].search([('dcasa_viaje', '=', True)]))), 3)
 
     def test_pasar_a_la_mensajeria(self):
         orden = self.pagado()
@@ -266,6 +345,13 @@ class TestMotorizado(PropuestaDatos, TransactionCase):
         self.assertEqual(self.libro(viaje).mapped('monto'), [1, 5.5, -5.5])
         viaje._marcar(self.chofer, 'entregada')
         self.assertEqual(sum(self.libro(viaje).mapped('monto')), 6.5)
+
+    def test_no_estuvo_corregido_a_entregada_no_paga_las_dos(self):
+        viaje = self.viaje()
+        viaje._marcar(self.chofer, 'no_estuvo', nota='No contestaron')
+        self.despachar(viaje.picking_id)
+        viaje._marcar_a_mano('Sí se entregó', usuario=self.gerencia)
+        self.assertEqual(self.libro(viaje).mapped('monto'), [1, -1, 5.5])
 
     def test_marcar_pagado_y_que_nadie_edite_el_libro(self):
         viaje = self.viaje()

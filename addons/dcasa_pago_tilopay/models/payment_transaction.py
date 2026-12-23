@@ -186,7 +186,11 @@ class PaymentTransaction(models.Model):
                     'Tu pedido cambió y el monto a pagar ya no es el mismo. Actualiza la página y vuelve a elegir.'))
             raise ValidationError(self.env._(
                 'Por ahora Tilopay solo paga el pedido completo. Elige otra forma de pago para un abono.'))
-        if pedidos.sudo().invoice_ids.filtered(self._dcasa_tilopay_factura_con_pagos):
+        if ya_pagado and not pedidos.sudo()._dcasa_es_el_saldo(self.amount, excepto=self):
+            # Es de abono, pero lo que falta ya lo cobró alguien por otro lado (Caja en la factura, el chofer).
+            raise ValidationError(self.env._(
+                'Este pedido ya tiene un pago registrado. Si necesitas pagar algo más, escríbenos por WhatsApp.'))
+        if not ya_pagado and pedidos.sudo().invoice_ids.filtered(self._dcasa_tilopay_factura_con_pagos):
             # Tilopay solo miraba otras transacciones: una factura que Caja ya cobró (efectivo, transferencia) no se
             # veía y la tarjeta cobraba el pedido dos veces. Yappy ya lo revisa al llegar el aviso; aquí se cierra al
             # abrir la página de pago.
@@ -680,7 +684,7 @@ class PaymentTransaction(models.Model):
                     'uno al cliente desde el panel de Tilopay.', ref=self.reference))
                 return
             facturas = pedido.invoice_ids.filtered(self._dcasa_tilopay_factura_con_pagos)
-            if facturas:
+            if facturas and not pedido._dcasa_es_el_saldo(self.amount, excepto=self):
                 # La factura ya tenía pagos registrados a mano (no es de esta transacción: el cierre de Odoo todavía
                 # no corrió): dinero doble, y Tilopay ya cobró.
                 self._dcasa_tilopay_alertar(self.env._(

@@ -15,7 +15,7 @@ from odoo.exceptions import AccessError, UserError
 
 _logger = logging.getLogger(__name__)
 
-AVISOS = [('junto', 'Ya se juntó el viaje'), ('vencido', 'Pasó el plazo')]
+AVISOS = [('vencido', 'Pasó el plazo')]
 
 
 class SaleOrder(models.Model):
@@ -26,12 +26,14 @@ class SaleOrder(models.Model):
     dcasa_viaje_desde = fields.Datetime('Espera viaje desde', readonly=True, copy=False)
     dcasa_viaje_aviso = fields.Selection(AVISOS, 'Aviso del viaje', readonly=True, copy=False)
 
+    dcasa_viaje_junto = fields.Boolean('Se avisó que ya hay viaje', readonly=True, copy=False)
+
     def _action_confirm(self):
         resultado = super()._action_confirm()
         for orden in self.sudo().filtered(lambda o: o.website_id._dcasa_zonas_rige()):
             if orden.carrier_id.dcasa_por_cotizar and orden._dcasa_zona_tarifa(orden.carrier_id).viaje:
                 orden.write({'dcasa_viaje': True, 'dcasa_viaje_desde': fields.Datetime.now(),
-                             'dcasa_viaje_aviso': False})
+                             'dcasa_viaje_aviso': False, 'dcasa_viaje_junto': False})
         return resultado
 
     def _dcasa_salidas_pendientes(self):
@@ -115,11 +117,12 @@ class SaleOrder(models.Model):
             listas = self.env['dcasa.chofer.entrega']._salidas_listas() & esperan._dcasa_salidas_pendientes()
             if len(listas) >= sitio.dcasa_zonas_viaje_minimo:
                 pedidos = listas.sale_id
-                if 'junto' not in pedidos.mapped('dcasa_viaje_aviso'):
+                if not any(pedidos.mapped('dcasa_viaje_junto')):
                     pedidos[:1]._dcasa_avisar_viaje(self.env._('Ya hay %s paquetes para el viaje a la ciudad',
                                                                len(listas)))
-                pedidos.dcasa_viaje_aviso = 'junto'
+                pedidos.dcasa_viaje_junto = True
                 continue
+            esperan.dcasa_viaje_junto = False       # salió el viaje (o bajó la cuenta): el próximo se vuelve a avisar
             for orden in esperan.filtered(lambda o: o.dcasa_viaje_aviso != 'vencido' and o._dcasa_viaje_se_paso()):
                 orden._dcasa_avisar_viaje(self.env._('%s no juntó viaje a tiempo: decide si va por %s', orden.name,
                                                      sitio._dcasa_zonas_empresa()))

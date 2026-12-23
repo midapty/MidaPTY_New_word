@@ -346,6 +346,11 @@ class EfectivoRegistrar(models.TransientModel):
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
+    def _dcasa_efectivo_en_libro(self):
+        self.ensure_one()
+        return sum(self.env['dcasa.efectivo.movimiento'].sudo().search(
+            [('order_id', '=', self.id), ('tipo', '=', 'cobrado')]).mapped('monto'))
+
     def _dcasa_debia_en_efectivo(self):
         """Lo que se debía cobrar en efectivo de un pedido contra entrega: el total menos lo ya cobrado FUERA del libro
         (factura pagada o pasarela: la misma cuenta de ``_dcasa_ya_cobrado`` que usa «Cobrar al entregar»). Lo que el
@@ -353,7 +358,7 @@ class SaleOrder(models.Model):
         no se cuenta dos veces."""
         self.ensure_one()
         orden = self.sudo()
-        en_libro = sum(self.env['dcasa.efectivo.movimiento'].sudo().search(
-            [('order_id', '=', orden.id), ('tipo', '=', 'cobrado')]).mapped('monto'))
-        fuera = max(orden._dcasa_ya_cobrado() - en_libro, 0.0)
+        # El efectivo del libro puede estar dentro de lo pagado de la factura, nunca dentro de lo de la pasarela.
+        en_facturas, en_pasarela = orden._dcasa_cobrado_por_via()
+        fuera = max(en_pasarela, en_facturas - orden._dcasa_efectivo_en_libro())
         return max(orden.currency_id.round(orden.amount_total - fuera), 0.0)

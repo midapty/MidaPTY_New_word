@@ -80,6 +80,17 @@ class EnvioMotorizado(models.Model):
         return True
 
 
+class EnvioPorPagar(models.Model):
+    _inherit = 'dcasa.envio.por.pagar'
+
+    def _pagar(self, chofer=None):
+        if puede_pagar(self.env.user) and (ya := self.env['dcasa.envio.motorizado'].sudo().search(
+                [('order_id', 'in', self.sudo().orden_id.ids), ('pagado_el', '!=', False)])):
+            raise UserError(self.env._('Ese envío ya se le pagó al motorizado en «Pago a los motorizados»: %s.',
+                                       ', '.join(ya.order_id.mapped('name'))))
+        return super()._pagar(chofer=chofer)
+
+
 class ChoferEntrega(models.Model):
     _inherit = 'dcasa.chofer.entrega'
 
@@ -87,17 +98,20 @@ class ChoferEntrega(models.Model):
         resultado = super()._transicion(a, de, **kw)
         try:
             with self.env.cr.savepoint():
-                self.sudo()._dcasa_anotar_motorizado(a, kw['tipo'], kw.get('chofer_a') or kw.get('chofer_de'))
+                self.sudo()._dcasa_anotar_motorizado(a, de, kw['tipo'], kw.get('chofer_a') or kw.get('chofer_de'))
         except Exception:  # noqa: BLE001 - la cuenta es interna: nunca frena una entrega
             _logger.exception('Motorizados: no se pudo anotar el pago de %s.', self.name)
         return resultado
 
-    def _dcasa_anotar_motorizado(self, a, tipo, chofer):
+    def _dcasa_anotar_motorizado(self, a, de, tipo, chofer):
         self.ensure_one()
         Libro = self.env['dcasa.envio.motorizado'].with_context(**{PERMISO: ESCRIBIR})
-        if tipo == 'deshace':
-            libro = Libro.search([('entrega_id', '=', self.id)])
-            for renglon in libro.filtered(lambda r: r.tipo == 'entregado') - libro.anula_id:
+        # «No estuvo» corregido a «entregada» sin otro viaje: fue la misma visita, no se pagan las dos.
+        corrige = {'deshace': 'entregado'}.get(tipo) or ('intento' if (de, a) == ('no_estuvo', 'entregada') else '')
+        if corrige:
+            libro = Libro.search([('entrega_id', '=', self.id)], order='id')
+            vivos = libro.filtered(lambda r: r.tipo == corrige) - libro.anula_id
+            for renglon in vivos if tipo == 'deshace' else vivos[-1:]:
                 Libro.create({'entrega_id': self.id, 'chofer_id': renglon.chofer_id.id, 'tipo': 'deshecho',
                               'monto': -renglon.monto, 'anula_id': renglon.id})
         orden = self.order_id

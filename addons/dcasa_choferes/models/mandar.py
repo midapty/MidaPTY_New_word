@@ -131,7 +131,7 @@ class DcasaChoferEntregaMandar(models.Model):
             return RETIRO if como == 'retiro' else SIN_DEFINIR
         if entrega and entrega.estado in ('disponible', 'tomada'):
             return ''
-        if pago != 'pagada':
+        if not self._pedido_liberado_por_pago(salida.sale_id, pago):
             return SOLO_ABONO if pago == 'abono' else SIN_PAGO
         Bodega = self.env['dcasa.bodega'].sudo()
         if salida.state != 'done' and Bodega._estado(Bodega._movimientos(salida)) != 'lista':

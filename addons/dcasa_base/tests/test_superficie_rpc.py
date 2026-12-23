@@ -394,6 +394,14 @@ LISTA_BLANCA = {
         'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
         'administradores '
         'cambian la tabla; el monto del abono lo escribe el sistema, nunca el navegador). Ver docs del módulo.',
+    ('dcasa_abono_precio', 'dcasa.abono.ajustes', 'action_poner_propuesta'):
+        'Asistente de Gerencia: solo escribe los tramos en la pantalla; no guarda nada hasta «Guardar».',
+    ('dcasa_abono_precio', 'dcasa.abono.tramo', 'create'):
+        'Solo BLOQUEA: los tramos de una versión nacen con ella y no se editan ni se borran (igual que los rangos).',
+    ('dcasa_abono_precio', 'dcasa.abono.tramo', 'write'):
+        'Solo BLOQUEA: los tramos de una versión nacen con ella y no se editan ni se borran (igual que los rangos).',
+    ('dcasa_abono_precio', 'dcasa.abono.tramo', 'unlink'):
+        'Solo BLOQUEA: los tramos de una versión nacen con ella y no se editan ni se borran (igual que los rangos).',
     ('dcasa_abono_precio', 'dcasa.abono.reglas', 'create'):
         'Abono mínimo por precio (dcasa_abono_precio): lo valida el propio módulo en el servidor (solo Gerencia y '
         'administradores '
@@ -1852,6 +1860,23 @@ LISTA_BLANCA = {
     # --- dcasa_envio_zonas (envío por provincia, 2026-12-23) -------------------------------------------------------
     ('dcasa_envio_zonas', 'dcasa.envio.zona.cargar', 'action_cargar'):
         ASISTENTE + ' Exige poder escribir las tarifas (Gerencia o administrador) antes de leer la lista.',
+    ('dcasa_envio_zonas', 'dcasa.envio.motorizado', 'create'):
+        'Bloqueado: el libro de los motorizados solo lo escribe el sistema (objeto centinela en el contexto, que por RPC no '
+        'se puede mandar).',
+    ('dcasa_envio_zonas', 'dcasa.envio.motorizado', 'write'):
+        'Bloqueado igual que create: el libro no se edita.',
+    ('dcasa_envio_zonas', 'dcasa.envio.motorizado', 'unlink'):
+        'Bloqueado siempre: el libro no se borra.',
+    ('dcasa_envio_zonas', 'dcasa.envio.motorizado', 'action_marcar_pagado'):
+        'Botón: exige Gerencia o contabilidad (puede_pagar) antes del sudo; solo anota quién y '
+        'cuándo, no mueve dinero.',
+    ('dcasa_envio_zonas', 'dcasa.envio.viaje', 'default_get'):
+        'Asistente con ACL de Gerencia y administradores: arma la lista de pedidos que esperan viaje.',
+    ('dcasa_envio_zonas', 'dcasa.envio.viaje.linea', 'action_pasar'):
+        'Botón: _dcasa_pasar_a_mensajeria exige Gerencia o administrador y el ACL de escritura '
+        'antes del sudo.',
+    ('dcasa_envio_zonas', 'dcasa.envio.viaje.linea', 'action_enlace'):
+        'Asistente con ACL de Gerencia y administradores: solo devuelve la ventana del enlace de pago.',
     ('dcasa_envio_zonas', 'delivery.carrier', 'fixed_rate_shipment'):
         OVERRIDE + ' Solo calcula el precio de la entrega; no escribe nada.',
     ('dcasa_envio_zonas', 'website', 'create'):

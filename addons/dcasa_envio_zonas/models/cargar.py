@@ -41,7 +41,8 @@ class EnvioZonaCargar(models.TransientModel):
             estado = PALABRAS.get(normal(partes[-1]))       # «por confirmar», «sin cobertura»; sin nada, se ofrece
             if estado:
                 partes = partes[:-1]
-                if estado == 'no' and partes and partes[-1] and not (PRECIO.match(partes[-1]) or DIAS.match(partes[-1])):
+                ultima = partes[-1] if partes else ''
+                if estado == 'no' and ultima and not PRECIO.match(ultima) and not DIAS.match(ultima):
                     partes.append('')       # «Provincia; sin cobertura» o «Provincia; Lugar; sin cobertura»
             tarda = DIAS.match(partes[-1]) if partes else None
             if tarda:

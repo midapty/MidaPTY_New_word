@@ -81,7 +81,12 @@ class SaleOrder(models.Model):
     def write(self, vals):
         if any(clave in vals for clave in MARCAS) and self.env.context.get(CLAVE_CONTEXTO) is not ESCRIBIR:
             raise UserError(self.env._('Las marcas del abono las pone el sistema, no se escriben a mano.'))
-        return super().write(vals)
+        nuevo = vals.get('carrier_id')
+        cambian = self.filtered(lambda o: o.carrier_id.id != nuevo) if 'carrier_id' in vals else self.browse()
+        resultado = super().write(vals)
+        for orden in cambian.sudo().filtered(lambda o: o.state == 'sale' and o.dcasa_abono_recibido_el):
+            orden._dcasa_abono_reacomodar_saldo()
+        return resultado
 
     def _dcasa_abono_escribir(self, **marcas):
         """Único camino para escribir las marcas del abono."""
@@ -352,6 +357,20 @@ class SaleOrder(models.Model):
             return total
         return moneda.round(orden.dcasa_abono_monto - pagado)
 
+    def _dcasa_es_el_saldo(self, monto, excepto=None):
+        """Con el abono ya recibido, ``monto`` es exactamente lo que falta y nadie lo ha cobrado por otro lado (Caja en
+        la factura, o el chofer en su libro)."""
+        self.ensure_one()
+        orden = self.sudo()
+        moneda = orden.currency_id
+        if not orden.dcasa_abono_recibido_el or moneda.compare_amounts(monto, 0) <= 0 \
+                or moneda.compare_amounts(monto, orden._dcasa_monto_a_cobrar_ahora(excepto=excepto)):
+            return super()._dcasa_es_el_saldo(monto, excepto=excepto)
+        en_facturas, en_pasarela = orden._dcasa_cobrado_por_via(excepto=excepto)
+        en_libro = orden._dcasa_efectivo_en_libro()
+        falta = orden.amount_total - max(en_pasarela, en_facturas - en_libro) - en_libro
+        return moneda.compare_amounts(falta, monto) >= 0
+
     def _get_prepayment_required_amount(self):
         """Lo mínimo que tiene que estar pagado para que Odoo confirme el pedido: con abono elegido y vigente, el abono
         congelado; con un abono que ya no vale, el total (así un cobro menor NUNCA confirma el pedido)."""
@@ -389,8 +408,8 @@ class SaleOrder(models.Model):
         if (orden.dcasa_abono_recibido_el or not orden.dcasa_abono_elegido or tx.state != 'done'
                 or moneda.compare_amounts(tx.amount, orden.dcasa_abono_monto) != 0):
             return False
-        orden._dcasa_abono_escribir(dcasa_abono_recibido_el=fields.Datetime.now())
         antes = orden._dcasa_abono_saldo_antes()
+        orden._dcasa_abono_escribir(dcasa_abono_recibido_el=fields.Datetime.now())
         if not antes:
             orden._dcasa_contra_entrega_marcar()
         saldo = orden._dcasa_por_cobrar()
@@ -548,7 +567,22 @@ class SaleOrder(models.Model):
             return 0.0
         saldo = orden._dcasa_monto_a_cobrar_ahora()
         # Si una persona ya registró parte por otro lado, la pasarela cobraría de más: lo termina el equipo.
-        return 0.0 if orden.currency_id.compare_amounts(saldo, orden._dcasa_por_cobrar()) else saldo
+        return saldo if orden._dcasa_es_el_saldo(saldo) else 0.0
+
+    def _dcasa_abono_reacomodar_saldo(self):
+        """Cambió quién lo lleva con el abono ya recibido: el saldo pasa a cobrarse al entregar (y una persona lo vuelve
+        a confirmar) o a pagarse antes de que salga. Nunca queda sin que nadie lo cobre."""
+        self.ensure_one()
+        antes = self._dcasa_abono_saldo_antes()
+        if not antes and not self.dcasa_contra_entrega and self._dcasa_por_cobrar() > 0:
+            self._dcasa_contra_entrega_marcar()
+        elif antes and self.dcasa_contra_entrega:
+            self._dcasa_ce_escribir(dcasa_contra_entrega=False, dcasa_contra_entrega_por_confirmar=False)
+        else:
+            return
+        self.message_post(body=self.env._('Cambió quién lo lleva: el saldo de %(saldo)s ahora se paga %(cuando)s.',
+                                          saldo=f'${self._dcasa_por_cobrar():,.2f}', cuando=self._dcasa_abono_cuando()),
+                          subtype_xmlid='mail.mt_note')
 
     def _dcasa_abono_enlace_saldo(self):
         """La página del pedido con el saldo listo para pagar."""

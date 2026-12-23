@@ -246,9 +246,12 @@ class SaleOrder(models.Model):
         return super()._get_preferred_delivery_method(available_delivery_methods)
 
     def _dcasa_abono_saldo_antes(self):
-        """Lo que va por la mensajería se paga completo antes de que salga (con el recaudo apagado)."""
-        return super()._dcasa_abono_saldo_antes() or (
-            self.sudo().carrier_id.dcasa_zona_mensajeria and not self._dcasa_carrier_cobra_al_entregar())
+        """Lo que va por la mensajería se paga completo antes de que salga (con el recaudo apagado, o si el abono entró
+        cuando estaba apagado: nadie quedó encargado de cobrarlo en la puerta)."""
+        orden = self.sudo()
+        return super()._dcasa_abono_saldo_antes() or (orden.carrier_id.dcasa_zona_mensajeria and (
+            not self._dcasa_carrier_cobra_al_entregar()
+            or bool(orden.dcasa_abono_recibido_el and not orden.dcasa_contra_entrega)))
 
     def _dcasa_envio_por_ubicacion(self):
         # Con tarifa por provincia para el reparto propio, la tabla de lugares no se usa: un solo precio.
