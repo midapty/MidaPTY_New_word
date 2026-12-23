@@ -308,6 +308,11 @@ class SaleOrder(models.Model):
         self.ensure_one()
         return ''
 
+    def _dcasa_carrier_cobra_al_entregar(self):
+        """¿Quien lleva este pedido puede cobrarlo en la puerta? Aquí, solo la «Entrega a domicilio» de la tienda."""
+        self.ensure_one()
+        return self.sudo().carrier_id.dcasa_por_cotizar
+
     def _dcasa_contra_entrega_motivo(self, monto=None):
         """``''`` si el pedido puede pagarse contra entrega; si no, por qué no (en palabras sencillas). ``monto`` es lo
         que se cobraría al entregar (el tope se compara con él): de fábrica el total; con abono, el SALDO."""
@@ -318,7 +323,7 @@ class SaleOrder(models.Model):
         if not orden._has_deliverable_products():
             return self.env._('Pagar contra entrega es para pedidos con productos que se entregan.')
         carrier = orden.carrier_id
-        if not carrier or not carrier.dcasa_por_cotizar or not carrier.allow_cash_on_delivery:
+        if not carrier or not carrier.allow_cash_on_delivery or not orden._dcasa_carrier_cobra_al_entregar():
             return self.env._('El pago contra entrega es solo con entrega a domicilio (no con retiro en tienda).')
         moneda = orden.currency_id
         if moneda.compare_amounts(orden.amount_total, 0) <= 0:

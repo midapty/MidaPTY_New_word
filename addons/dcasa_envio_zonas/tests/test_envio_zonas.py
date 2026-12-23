@@ -1,10 +1,19 @@
 """El envío por provincia (docs/ENVIO_POR_PROVINCIA.md). Las tarifas y la empresa de aquí son DE PRUEBA."""
+import base64
+import csv
+import io
+import itertools
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.addons.website_dcasa.tests.test_plazo_entrega import PlazoDatos, PlazoEnLaTienda
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
+from ..models.guias import COLUMNAS, plano
+
 EMPRESA = 'Mensajería Zeta'
+TELEFONOS = itertools.count(1)       # un celular, una persona
 
 
 class ZonasDatos(PlazoDatos):
@@ -28,6 +37,11 @@ class ZonasDatos(PlazoDatos):
         return self.env['res.partner'].create({
             'name': 'Cliente de zona', 'city': ciudad, 'country_id': self.env.ref('base.pa').id,
             'state_id': self.provincias[provincia].id if provincia else False})
+
+    def agencia_de_prueba(self, **valores):
+        return self.env['dcasa.envio.agencia'].create({
+            'name': 'AGENCIA ZETA', 'state_id': self.provincias['Chiriquí'].id, 'lugar': 'DAVID', 'estado': 'si',
+            'direccion': 'Calle de prueba', 'telefono': '000-0000', **valores})
 
     def linea(self, orden):
         return orden.order_line.filtered('is_delivery')
@@ -216,15 +230,23 @@ class TestZonas(ZonasDatos, TransactionCase):
 
     def test_el_retiro_en_agencia_lleva_su_propia_tarifa(self):
         cliente = self.cliente_de('Chiriquí', 'David')
-        self.assertNotIn(self.agencia, self.orden_web(cliente=cliente)._get_delivery_methods())
         tarifa = self.Tarifa.create({'servicio': 'agencia', 'state_id': self.provincias['Chiriquí'].id,
                                      'distrito': 'David', 'precio': 8.5})
+        # Con tarifa pero sin una agencia que se muestre, no hay dónde retirar.
+        agencia = self.agencia_de_prueba(estado='confirmar')
+        self.assertNotIn(self.agencia, self.orden_web(cliente=cliente)._get_delivery_methods())
+        agencia.estado = 'si'
         orden = self.orden_web(self.agencia, cliente=cliente)
         self.assertEqual(self.linea(orden).price_unit, 0.5)
-        self.assertEqual(self.linea(orden).name, f'{EMPRESA}: retiro en agencia: Chiriquí')
+        self.assertEqual(self.linea(orden).name, f'{EMPRESA}: retiro en agencia (AGENCIA ZETA)')
         self.assertIn(EMPRESA, orden._dcasa_contra_entrega_motivo())
         textos = orden._dcasa_zona_textos(self.agencia, self.domicilio | self.mensajeria | self.agencia)
-        self.assertTrue(textos['agencia'] and textos['recomendado'])
+        self.assertTrue(textos['recomendado'])
+        self.assertEqual(textos['agencia'], 'AGENCIA ZETA, Calle de prueba, tel. 000-0000')
+        # Con dos no se ofrece: el cliente todavía no puede escoger.
+        otra = self.agencia_de_prueba(name='AGENCIA ZETA 2')
+        self.assertNotIn(self.agencia, orden._get_delivery_methods())
+        otra.unlink()
         tarifa.estado = 'confirmar'
         with self.assertRaises(ValidationError):
             orden._check_cart_is_ready_to_be_paid()
@@ -260,6 +282,268 @@ class TestZonas(ZonasDatos, TransactionCase):
             self.Tarifa.with_user(vendedora).search([], limit=1).write({'precio': 1})
         with self.assertRaises(AccessError):
             self.env['dcasa.envio.zona.cargar'].with_user(vendedora).create({'servicio': 'propio', 'texto': 'x'})
+
+
+@tagged('post_install', '-at_install')
+class TestMensajeria(ZonasDatos, TransactionCase):
+    """El cargo por gestión, las agencias, el recaudo y el archivo de guías."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.preparar_plazo()
+        cls.preparar_zonas()
+        cls.Tarifa.create({'servicio': 'mensajeria', 'state_id': cls.provincias['Chiriquí'].id, 'distrito': 'David',
+                           'precio': 9})
+
+    def test_el_cargo_por_gestion_va_dentro_del_envio_y_solo_en_la_mensajeria(self):
+        nuevo = self.env['website'].create({'name': 'Sitio de fábrica'})
+        self.assertFalse(nuevo.dcasa_zonas_cargo or nuevo.dcasa_zonas_recaudo)
+        self.website.dcasa_zonas_cargo = 2.5
+        cliente = self.cliente_de('Chiriquí', 'David')
+        orden = self.orden_web(self.mensajeria, cliente=cliente)
+        self.assertEqual(self.linea(orden).price_unit, 3.5)
+        self.assertIn('$11.50', orden._dcasa_zona_textos(self.mensajeria, self.mensajeria)['cuenta'])
+        self.assertEqual(self.linea(self.orden_web(self.domicilio, cliente=cliente)).price_unit, 4)
+        with self.assertRaises(ValidationError):
+            self.website.dcasa_zonas_cargo = -1
+
+    def test_una_agencia_sin_direccion_o_telefono_no_se_muestra(self):
+        for falta in ('direccion', 'telefono'):
+            with self.subTest(falta=falta), self.assertRaises(ValidationError), self.env.cr.savepoint():
+                self.agencia_de_prueba(**{falta: False})
+        with self.assertRaises(ValidationError):
+            self.agencia_de_prueba(tipo='agente', recaudo=True)
+
+    def excel(self, *filas):
+        from openpyxl import Workbook  # noqa: PLC0415
+        libro = Workbook()
+        for fila in filas:
+            libro.active.append(fila)
+        salida = io.BytesIO()
+        libro.save(salida)
+        return base64.b64encode(salida.getvalue())
+
+    def test_cargar_las_agencias_desde_excel(self):
+        titulos = ('Agencia', 'Tipo', 'Provincia', 'Lugar', 'Dirección', 'Teléfono', 'Horario', '¿Acepta recaudo?',
+                   'Estado')
+        Cargar = self.env['dcasa.envio.agencia.cargar']
+        Cargar.create({'archivo': self.excel(
+            titulos, ('A1', 'Agencia propia', 'Chiriqui', 'DAVID', 'Calle 1', '111', '', 'Sí', 'Se muestra'),
+            ('A2', 'Agente autorizado', 'Colón', 'COLON', None, None, None, 'No', 'Por confirmar'))}).action_cargar()
+        agencias = self.env['dcasa.envio.agencia'].search([], order='name')
+        self.assertEqual(agencias.mapped('estado'), ['si', 'confirmar'])
+        self.assertEqual(agencias.mapped('recaudo'), [True, False])
+        Cargar.create({'archivo': self.excel(
+            titulos, ('A1', 'Agencia propia', 'Chiriqui', 'DAVID', 'Calle 2', '111', '', 'Sí', 'Se muestra'))
+        }).action_cargar()
+        self.assertEqual(agencias.mapped('direccion'), ['Calle 2', False])
+        for malo in (self.excel(titulos[:3]), base64.b64encode(b'no es un excel'), self.excel(
+                titulos, ('A3', 'Agencia propia', 'Narnia', 'X', '', '', '', '', 'Se muestra'))):
+            with self.assertRaises(UserError):
+                Cargar.create({'archivo': malo}).action_cargar()
+        self.assertEqual(self.env['dcasa.envio.agencia'].search_count([]), 2)
+
+    def test_el_recaudo_esta_apagado_y_nunca_vale_en_una_agencia(self):
+        self.assertFalse(self.mensajeria.allow_cash_on_delivery)
+        orden = self.orden_web(self.mensajeria, cliente=self.cliente_de('Chiriquí', 'David'))
+        self.assertIn(EMPRESA, orden._dcasa_contra_entrega_motivo())
+        self.website.dcasa_zonas_recaudo = True
+        self.assertTrue(self.mensajeria.allow_cash_on_delivery)
+        self.assertFalse(self.agencia.allow_cash_on_delivery)
+        self.assertTrue(orden._dcasa_carrier_cobra_al_entregar())
+        self.assertNotIn(EMPRESA, orden._dcasa_contra_entrega_motivo())
+        self.assertFalse(orden._dcasa_zona_textos(self.mensajeria, self.mensajeria)['pago_antes'])
+        orden.carrier_id = self.agencia
+        self.assertIn(EMPRESA, orden._dcasa_contra_entrega_motivo())
+        self.website.dcasa_zonas_recaudo = False
+        self.assertFalse(self.mensajeria.allow_cash_on_delivery)
+
+    # --- El archivo de guías ------------------------------------------------------------------------------------------
+
+    def entrega(self, contra_entrega=False, metodo=None, pagado=True, aprobada=False):
+        cliente = self.cliente_de('Chiriquí', 'David')
+        numero = next(TELEFONOS)
+        cliente.write({'name': 'Núñez; José', 'phone': f'+507 000-{numero:04d}', 'street': '=Calle "Uno"\nCasa 2',
+                       'email': f'zeta{numero}@example.com'})
+        orden = self.orden_web(metodo or self.mensajeria, cliente=cliente)
+        orden.action_confirm()
+        if contra_entrega:
+            orden._dcasa_ce_escribir(dcasa_contra_entrega=True)
+        elif pagado:
+            factura = orden._create_invoices()
+            factura.action_post()
+            self.env['account.payment.register'].with_context(
+                active_model='account.move', active_ids=factura.ids).create({})._create_payments()
+        if aprobada:
+            orden.picking_ids.action_dcasa_aprobar_guia()
+        return orden.picking_ids
+
+    def archivo(self, entregas, usuario=None):
+        return self.env['dcasa.envio.guias'].with_user(usuario or self.env.user).with_context(
+            active_model='stock.picking', active_ids=entregas.ids).create({})
+
+    def test_el_archivo_lleva_las_columnas_del_panel(self):
+        self.assertEqual(len(COLUMNAS), 28)
+        bodega = new_test_user(self.env, login='bodega_guias', groups='base.group_user,stock.group_stock_user')
+        entrega = self.entrega(aprobada=True)
+        archivo = self.archivo(entrega, bodega)
+        self.assertTrue(archivo.linea_ids.incluir, archivo.linea_ids.aviso)
+        with self.assertRaisesRegex(UserError, 'peso'):
+            archivo.action_crear()
+        archivo.linea_ids.kilos = 1.5
+        archivo.action_crear()
+        texto = base64.b64decode(archivo.archivo).decode('ascii')
+        titulos, fila = csv.reader(io.StringIO(texto), delimiter=';')
+        self.assertEqual(titulos, COLUMNAS)
+        fila = dict(zip(titulos, fila, strict=True))
+        esperado = {'FACTURA': entrega.sale_id.name, 'NOMBRE': 'Nunez, Jose', 'DIRECCION': 'Calle Uno Casa 2',
+                    'CORREGIMIENTO': 'DAVID', 'PROVINCIA': 'CHIRIQUI', 'KILOS': '1.50', 'PIEZAS': '1', 'ALTO': '',
+                    'TELEFONO': entrega.partner_id.phone.replace('+', ''), 'RECAUDAR': '0.00', 'OP': ''}
+        self.assertEqual({k: fila[k] for k in esperado}, esperado)
+        mercancia = entrega.sale_id.amount_total - self.linea(entrega.sale_id).price_total
+        self.assertEqual(float(fila['VALOR DECLARADO']), mercancia)
+        # Ya salió: no se marca sola otra vez.
+        self.assertTrue(entrega.dcasa_guia_archivo)
+        otra = self.archivo(entrega).linea_ids
+        self.assertFalse(otra.incluir)
+        self.assertIn('Ya salió', otra.aviso)
+
+    def test_dos_personas_no_sacan_la_misma_guia(self):
+        entrega = self.entrega(aprobada=True)
+        uno, dos = self.archivo(entrega), self.archivo(entrega)
+        (uno | dos).linea_ids.kilos = 1
+        uno.action_crear()
+        with self.assertRaisesRegex(UserError, 'Ya salió'):
+            dos.action_crear()
+
+    def test_lo_que_no_puede_ir_en_el_archivo(self):
+        con_guia = self.entrega(aprobada=True)
+        con_guia.dcasa_guia = 'Z-1'
+        sin_lugar = self.entrega(aprobada=True)
+        sin_lugar.partner_id.city = 'Otro sitio'
+        casos = {'reparto propio': (self.entrega(metodo=self.domicilio), 'no va con'),
+                 'sin aprobar': (self.entrega(), 'Gerencia'), 'sin pagar': (self.entrega(pagado=False), 'falta cobrar'),
+                 'contra entrega': (self.entrega(contra_entrega=True), 'recaudo'), 'con guía': (con_guia, 'Z-1')}
+        self.Tarifa.search([('state_id', '=', self.provincias['Chiriquí'].id), ('distrito', '=', False)]).unlink()
+        casos['sin lugar'] = (sin_lugar, 'lugar')
+        for caso, (entrega, motivo) in casos.items():
+            with self.subTest(caso=caso):
+                archivo = self.archivo(entrega)
+                self.assertFalse(archivo.linea_ids.incluir)
+                self.assertIn(motivo, archivo.linea_ids.aviso)
+                archivo.linea_ids.write({'incluir': True, 'kilos': 1})      # aunque alguien la marque a mano
+                with self.assertRaises(UserError):
+                    archivo.action_crear()
+                self.assertFalse(entrega.dcasa_guia_archivo)
+
+    def test_con_el_recaudo_encendido_el_archivo_lleva_lo_que_se_cobra(self):
+        self.website.dcasa_zonas_recaudo = True
+        entrega = self.entrega(contra_entrega=True, aprobada=True)
+        fila = self.archivo(entrega).linea_ids._fila()
+        self.assertEqual(float(fila['RECAUDAR']), entrega.sale_id.amount_total)
+
+    # --- Un solo responsable y nada sin aprobar -----------------------------------------------------------------------
+
+    def test_solo_gerencia_aprueba_y_queda_quien_y_cuando(self):
+        entrega = self.entrega()
+        self.assertEqual((entrega.dcasa_lo_lleva, entrega.sale_id.dcasa_lo_lleva), (EMPRESA, EMPRESA))
+        bodega = new_test_user(self.env, login='bodega_aprueba', groups='base.group_user,stock.group_stock_user')
+        with self.assertRaises(AccessError):
+            entrega.with_user(bodega).action_dcasa_aprobar_guia()
+        for valores in ({'dcasa_guia_aprobada_el': '2026-01-01'}, {'dcasa_guia_archivo': False}):
+            with self.assertRaises(UserError):
+                entrega.write(valores)
+        with self.assertRaisesRegex(UserError, 'no está aprobada'):
+            entrega.dcasa_guia = 'Z-9'
+        with self.assertRaisesRegex(UserError, 'no puede salir'):
+            entrega._action_done()
+        gerencia = new_test_user(self.env, login='ger_aprueba', groups='base.group_user,dcasa_base.group_gerencia')
+        entrega.with_user(gerencia).action_dcasa_aprobar_guia()
+        self.assertEqual(entrega.dcasa_guia_aprobada_por, gerencia)
+        self.assertTrue(entrega.dcasa_guia_aprobada_el)
+        self.assertIn(gerencia.name, entrega.message_ids[0].body)
+
+    def test_aprobado_no_cambia_de_manos_hasta_quitar_la_aprobacion(self):
+        entrega = self.entrega(aprobada=True)
+        orden = entrega.sale_id
+        for registro in (orden, entrega):
+            with self.assertRaisesRegex(UserError, 'quita la aprobación'):
+                registro.carrier_id = self.domicilio
+        repartidor = self.env['dcasa.transportista'].create({'name': 'Repartidor Zeta', 'tipo': 'propio'})
+        with self.assertRaisesRegex(UserError, 'no se le asigna'):
+            entrega.dcasa_transportista_id = repartidor
+        entrega.dcasa_guia = 'Z-2'
+        with self.assertRaisesRegex(UserError, 'anula primero'):
+            entrega.action_dcasa_quitar_aprobacion()
+        entrega.dcasa_guia = False
+        entrega.action_dcasa_quitar_aprobacion()
+        self.assertFalse(entrega.dcasa_guia_aprobada_el or entrega.dcasa_guia_aprobada_por)
+        orden.carrier_id = self.domicilio
+        self.assertEqual(orden.dcasa_lo_lleva, 'Nuestro reparto')
+
+    def test_lo_de_la_mensajeria_no_es_de_un_chofer_ni_al_reves(self):
+        if 'dcasa.chofer.entrega' not in self.env:
+            self.skipTest('dcasa_choferes no está instalado')
+        Entrega = self.env['dcasa.chofer.entrega']
+        de_mensajeria, de_la_tienda = self.entrega(), self.entrega(metodo=self.domicilio)
+        with self.assertRaisesRegex(UserError, 'no se le da a un chofer'):
+            Entrega.create({'picking_id': de_mensajeria.id, 'order_id': de_mensajeria.sale_id.id,
+                            'company_id': de_mensajeria.company_id.id})
+        self.assertNotIn(de_mensajeria, Entrega._salidas_listas())
+        Entrega._crear_de(de_la_tienda)
+        de_la_tienda.sale_id.carrier_id = self.mensajeria
+        de_la_tienda.carrier_id = self.mensajeria
+        with self.assertRaisesRegex(UserError, 'chofer'):
+            de_la_tienda.action_dcasa_aprobar_guia()
+
+    def test_revisar_las_guias_del_panel(self):
+        una, otra, sin_aprobar = self.entrega(aprobada=True), self.entrega(aprobada=True), self.entrega()
+        revisar = self.env['dcasa.envio.guias.revisar'].create({'texto': (
+            f'G1; {una.sale_id.name}\nG2\nG3; {sin_aprobar.sale_id.name}\nG1\n')})
+        revisar.action_revisar()
+        self.assertEqual((una.dcasa_guia, otra.dcasa_guia, sin_aprobar.dcasa_guia), ('G1', False, False))
+        sin_pedido, no_cuadran, sin_guia, anotadas = revisar.resultado.split('\n\n')
+        self.assertIn('- G2', sin_pedido)
+        self.assertIn('G3', no_cuadran)
+        self.assertIn(otra.origin, sin_guia)
+        self.assertNotIn(una.origin, sin_guia)
+        self.assertIn('G1', anotadas)
+
+    # --- La venta y el envío, por separado ----------------------------------------------------------------------------
+
+    def test_la_venta_y_el_envio_por_separado(self):
+        orden = self.entrega().sale_id
+        producto = orden.order_line.filtered(lambda ln: not ln.is_delivery).price_subtotal
+        self.assertEqual(orden.dcasa_envio_incluido, 8)
+        self.assertEqual(orden.dcasa_venta_producto, producto - 8)
+        self.assertEqual(orden.dcasa_envio_cobrado, self.linea(orden).price_subtotal)
+        self.assertFalse(orden.dcasa_envio_costo_anotado or orden.dcasa_envio_resultado)
+        total = orden.amount_total
+        orden.dcasa_envio_costo = 6.5
+        self.assertTrue(orden.dcasa_envio_costo_anotado)
+        self.assertEqual(orden.dcasa_envio_resultado, 8 + orden.dcasa_envio_cobrado - 6.5)
+        self.website.dcasa_zonas_incluido = 3
+        self.assertEqual((orden.dcasa_envio_incluido, orden.amount_total), (8, total), 'lo ya vendido no cambia')
+        with self.assertRaises(ValidationError):
+            orden.dcasa_envio_costo = -1
+        vendedora = new_test_user(self.env, login='vend_partes',
+                                  groups='base.group_user,sales_team.group_sale_salesman')
+        with self.assertRaises(AccessError):
+            orden.with_user(vendedora).read(['dcasa_envio_costo'])
+
+    def test_el_envio_gratis_ganado_lo_cumple_el_reparto_propio(self):
+        cliente = self.cliente_de('Chiriquí', 'David')
+        orden = self.orden_web(cliente=cliente)
+        with patch.object(type(orden), '_dcasa_envio_gratis_activo', lambda self: True):
+            orden._set_delivery_method(self.domicilio)
+            self.assertEqual(self.linea(orden).price_unit, 0)
+            self.assertIn('envío gratis', orden._dcasa_zona_textos(self.domicilio, self.domicilio)['cuenta'])
+            self.assertEqual(orden._dcasa_zona_precio(self.mensajeria)['paga'], 1)
+
+    def test_una_celda_no_rompe_el_archivo_ni_es_una_formula(self):
+        self.assertEqual(plano(' =HOY();\n"x" ñandú'), 'HOY(),x nandu'.replace(',x', ', x'))
+        self.assertEqual(plano(None), '')
 
 
 @tagged('post_install', '-at_install')

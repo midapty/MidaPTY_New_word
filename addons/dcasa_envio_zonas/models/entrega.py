@@ -3,9 +3,12 @@
 * **Reparto propio**: la «Entrega a domicilio» de siempre (``dcasa_por_cotizar``). Con tarifa para la provincia del
   cliente da precio; sin ella sigue «Por cotizar».
 * **Mensajería**: dos métodos aparte (``dcasa_zona_mensajeria``), a domicilio y con retiro en agencia
-  (``dcasa_zona_agencia``). Cada uno solo sale si hay tarifa para el lugar. Se pagan antes: no admiten contra entrega.
+  (``dcasa_zona_agencia``). Cada uno solo sale si hay tarifa para el lugar; el retiro, además, si hay una
+  agencia que se muestre (``dcasa.envio.agencia``). Se pagan antes, salvo a domicilio con el recaudo encendido
+  (apagado de fábrica).
 
-Lo que paga el cliente = la tarifa menos lo que ya trae el precio de sus productos (nunca menos de cero).
+Lo que paga el cliente = la tarifa (más el cargo por gestión, en la mensajería) menos lo que ya trae
+el precio de sus productos (nunca menos de cero).
 """
 from odoo import api, fields, models
 from odoo.addons.dcasa_envios.motor.texto import dinero
@@ -112,6 +115,24 @@ class SaleOrder(models.Model):
         return sum(min(por_unidad * ln.product_uom_qty, max(sum((ln | ln.linked_line_ids).mapped('price_subtotal')), 0))
                    for ln in lineas)
 
+    def _dcasa_zona_agencia(self):
+        """La agencia donde este cliente retiraría: la única que se muestra en su lugar. Con varias no se ofrece
+        todavía: falta que el cliente pueda escoger."""
+        self.ensure_one()
+        provincia, lugares = self._dcasa_zona_destino()
+        return self.env['dcasa.envio.agencia']._del_lugar(provincia, lugares)
+
+    def _dcasa_zona_tarifa(self, carrier):
+        """La tarifa que le toca a esta entrega (o vacía), rija o no el envío por provincia."""
+        self.ensure_one()
+        provincia, lugares = self._dcasa_zona_destino()
+        if carrier.dcasa_zona_agencia:
+            agencia = self._dcasa_zona_agencia()
+            lugares = [agencia.lugar] if agencia else []
+            provincia = agencia.state_id        # sin agencia no hay retiro, aunque la provincia tenga tarifa
+        return self.env['dcasa.envio.zona.tarifa']._buscar(
+            carrier._dcasa_zona_servicio(), self.sudo().website_id.dcasa_zonas_origen, provincia, *lugares)
+
     def _dcasa_zona_precio(self, carrier):
         """``{'tarifa', 'incluido', 'paga', 'lugar'}`` de ``carrier`` para esta compra web, o ``None`` si no rige o no
         hay tarifa para su provincia."""
@@ -120,14 +141,17 @@ class SaleOrder(models.Model):
         servicio = carrier._dcasa_zona_servicio()
         if not servicio or not orden.website_id._dcasa_zonas_rige():
             return None
-        provincia, lugares = orden._dcasa_zona_destino()
-        tarifa = self.env['dcasa.envio.zona.tarifa']._buscar(
-            servicio, orden.website_id.dcasa_zonas_origen, provincia, *lugares)
+        tarifa = orden._dcasa_zona_tarifa(carrier)
         if not tarifa:
             return None
-        incluido = min(max(orden._dcasa_zona_incluido(), 0.0), tarifa.precio)
-        return {'tarifa': tarifa.precio, 'incluido': incluido, 'lugar': provincia.name,
-                'paga': orden.currency_id.round(tarifa.precio - incluido)}
+        if servicio == 'propio' and orden._dcasa_envio_gratis_activo():
+            # El pedido se ganó el envío gratis: lo cumple el reparto de la tienda; la mensajería sigue con su precio.
+            return {'tarifa': tarifa.precio, 'incluido': 0.0, 'lugar': tarifa.state_id.name, 'paga': 0.0,
+                    'gratis': True}
+        total = tarifa.precio + (orden.website_id.dcasa_zonas_cargo if carrier.dcasa_zona_mensajeria else 0.0)
+        incluido = min(max(orden._dcasa_zona_incluido(), 0.0), total)
+        return {'tarifa': total, 'incluido': incluido, 'lugar': tarifa.state_id.name,
+                'paga': orden.currency_id.round(total - incluido), 'gratis': False}
 
     def _dcasa_zona_textos(self, carrier, metodos):
         """Lo que lee el cliente bajo cada opción: la cuenta, si es la más económica y si se paga antes."""
@@ -136,7 +160,9 @@ class SaleOrder(models.Model):
         if not propio:
             return {}
         otros = [z['paga'] for z in (self._dcasa_zona_precio(m) for m in metodos - carrier) if z]
-        if not propio['paga']:
+        if propio['gratis']:
+            cuenta = self.env._('Tu pedido tiene envío gratis a %s.', propio['lugar'])
+        elif not propio['paga']:
             cuenta = self.env._('El envío a %s ya va en el precio de tus productos.', propio['lugar'])
         elif propio['incluido']:
             cuenta = self.env._('Envío a %(lugar)s: %(tarifa)s. Tus productos ya traen %(incluido)s para el envío.',
@@ -145,7 +171,9 @@ class SaleOrder(models.Model):
         else:
             cuenta = self.env._('Envío a %s.', propio['lugar'])
         return {'cuenta': cuenta, 'recomendado': bool(otros) and propio['paga'] < min(otros),
-                'pago_antes': carrier.dcasa_zona_mensajeria, 'agencia': carrier.dcasa_zona_agencia}
+                'pago_antes': carrier.dcasa_zona_mensajeria and (
+                    carrier.dcasa_zona_agencia or not self.sudo().website_id.dcasa_zonas_recaudo),
+                'agencia': carrier.dcasa_zona_agencia and self._dcasa_zona_agencia()._como_llegar()}
 
     def _dcasa_envio_por_ubicacion(self):
         # Con tarifa por provincia para el reparto propio, la tabla de lugares no se usa: un solo precio.
@@ -158,16 +186,24 @@ class SaleOrder(models.Model):
     def _prepare_delivery_line_vals(self, carrier, price_unit):
         valores = super()._prepare_delivery_line_vals(carrier, price_unit)
         zona = self._dcasa_zona_precio(carrier)
-        if zona and not self.currency_id.compare_amounts(price_unit, zona['paga']):
+        if zona and not zona['gratis'] and not self.currency_id.compare_amounts(price_unit, zona['paga']):
             nombre = self._dcasa_zona_nombre(carrier) if carrier.dcasa_zona_mensajeria \
                 else self.env._('Entrega a domicilio')
             valores['name'] = f"{nombre}: {zona['lugar']}"
+            if carrier.dcasa_zona_agencia:
+                valores['name'] = f'{nombre} ({self._dcasa_zona_agencia().name})'
             if self.currency_id.is_zero(price_unit):
                 valores['dcasa_envio_gratis'] = True        # Mi cuenta dice «Gratis», no «Por cotizar»
         return valores
 
+    def _dcasa_carrier_cobra_al_entregar(self):
+        carrier = self.sudo().carrier_id
+        if carrier.dcasa_zona_mensajeria:
+            return not carrier.dcasa_zona_agencia and self.sudo().website_id.dcasa_zonas_recaudo
+        return super()._dcasa_carrier_cobra_al_entregar()
+
     def _dcasa_contra_entrega_motivo(self, monto=None):
-        if self.sudo().carrier_id.dcasa_zona_mensajeria:
+        if self.sudo().carrier_id.dcasa_zona_mensajeria and not self._dcasa_carrier_cobra_al_entregar():
             return self.env._('Con %s el pedido se paga antes de enviarlo.',
                               self.sudo().website_id._dcasa_zonas_empresa())
         return super()._dcasa_contra_entrega_motivo(monto)

@@ -6064,6 +6064,27 @@
    ]
   },
   {
+   "id": "envios-por-mensajeria",
+   "categoria": "tienda",
+   "tambien": [
+    "facturar"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Aprobar lo que se manda con la empresa de mensajería",
+   "logras": "En Envíos › Envíos por mensajería salen los pedidos que lleva la empresa de mensajería; los de tu reparto no salen aquí, y estos no se le asignan a un chofer. Gerencia pulsa «Aprobar» y queda quién lo aprobó y cuándo. Solo lo aprobado entra al archivo de guías que se sube al panel de la empresa, y una sola vez. Con «Revisar las guías» pegas las que salieron y ves las que no son de ningún pedido y los aprobados que siguen sin guía.",
+   "destino": {
+    "menu": "dcasa_envio_zonas.menu_mensajeria"
+   },
+   "palabras": [
+    "guias de servientrega",
+    "archivo de guias",
+    "aprobar envio",
+    "quien lleva el pedido",
+    "agencias de mensajeria",
+    "envio sin guia"
+   ]
+  },
+  {
    "id": "envio-pagar-al-chofer",
    "categoria": "facturar",
    "tambien": [

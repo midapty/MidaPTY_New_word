@@ -25,7 +25,7 @@ from odoo.addons.dcasa_base import DCASA_TZ
 
 from ..motor import reglas
 from ..motor import tablero as motor
-from .entrega import exigir_asignador, exigir_mandador, por_transportista
+from .entrega import exigir_asignador, exigir_mandador, por_mensajeria, por_transportista
 from .reprogramar import exigir_recibidor, hoy_panama
 
 _logger = logging.getLogger(__name__)
@@ -198,6 +198,8 @@ class DcasaChoferTablero(models.Model):
             pedido = salida.sale_id
             if pagos.get(pedido.id) != 'pagada' or Bodega._como(salida, pedido, flete) != 'envio':
                 continue
+            if por_mensajeria(salida, pedido):
+                continue                    # Lo lleva la empresa de mensajería: nunca se manda a un chofer
             if salida.state == 'done' and por_transportista(salida, pedido):
                 continue                    # Empresa de transporte: validar es dárselo al transportista
             lista = salida.state == 'done' or Bodega._estado(Bodega._movimientos(salida)) == 'lista'

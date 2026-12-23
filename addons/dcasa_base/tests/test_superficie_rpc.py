@@ -1858,6 +1858,26 @@ LISTA_BLANCA = {
         OVERRIDE + ' El sudo solo crea las provincias y el método de la mensajería, después del ACL de website.',
     ('dcasa_envio_zonas', 'website', 'write'):
         OVERRIDE + ' El sudo solo crea las provincias y el método de la mensajería, después del ACL de website.',
+    ('dcasa_envio_zonas', 'dcasa.envio.agencia.cargar', 'action_cargar'):
+        ASISTENTE + ' Exige poder escribir las agencias (Gerencia o administrador) antes de leer el Excel.',
+    ('dcasa_envio_zonas', 'dcasa.envio.guias', 'action_crear'):
+        ASISTENTE + ' Exige escribir la entrega y que Gerencia la haya aprobado; el servidor revisa cada una otra vez.',
+    ('dcasa_envio_zonas', 'dcasa.envio.guias', 'default_get'):
+        OVERRIDE + ' Propone las entregas escogidas que la persona puede leer; no escribe nada.',
+    ('dcasa_envio_zonas', 'dcasa.envio.guias.revisar', 'action_revisar'):
+        ASISTENTE + ' Exige escribir entregas; solo anota la guía en una entrega ya aprobada y sin guía.',
+    ('dcasa_envio_zonas', 'sale.order', 'write'):
+        OVERRIDE + ' Solo agrega un freno: el método no cambia con el envío ya aprobado para la mensajería.',
+    ('dcasa_envio_zonas', 'stock.picking', 'action_dcasa_aprobar_guia'):
+        'Botón: solo Gerencia o administrador, comprobado en el servidor antes de escribir.',
+    ('dcasa_envio_zonas', 'stock.picking', 'action_dcasa_quitar_aprobacion'):
+        'Botón: solo Gerencia o administrador, comprobado en el servidor antes de escribir.',
+    ('dcasa_envio_zonas', 'stock.picking', 'create'):
+        OVERRIDE + ' Solo agrega un freno: la aprobación no se escribe a mano.',
+    ('dcasa_envio_zonas', 'stock.picking', 'write'):
+        OVERRIDE + ' Solo agrega frenos: la aprobación no se escribe a mano y sin ella no hay guía ni otro repartidor.',
+    ('dcasa_choferes', 'dcasa.chofer.entrega', 'create'):
+        OVERRIDE + ' Solo agrega un freno: lo que lleva la empresa de mensajería no se le da a un chofer.',
     # --- dcasa_envios (calculadora de envíos, 2026-11-06) ----------------------------------------------------------
     ('dcasa_envios', 'dcasa.envio.lugar', 'buscar_para_cotizar'): ENVIOS_LECTURA,
     ('dcasa_envios', 'dcasa.envio.lugar', 'datos_de_la_calculadora'): ENVIOS_LECTURA,

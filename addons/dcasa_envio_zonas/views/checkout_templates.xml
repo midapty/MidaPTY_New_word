@@ -10,7 +10,7 @@
             <div t-if="dcasa_zona" class="o_dcasa_zona">
                 <span t-if="dcasa_zona['recomendado']" class="o_dcasa_zona_recomendado">Recomendado: el más económico</span>
                 <p class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['cuenta']"/>
-                <p t-if="dcasa_zona['agencia']" class="o_dcasa_zona_cuenta mb-0">Lo retiras tú en la agencia de tu zona.</p>
+                <p t-if="dcasa_zona['agencia']" class="o_dcasa_zona_cuenta mb-0">Lo retiras tú en <t t-esc="dcasa_zona['agencia']"/>.</p>
                 <p t-if="dcasa_zona['pago_antes']" class="o_dcasa_zona_cuenta mb-0">Se paga antes de enviarlo.</p>
             </div>
         </xpath>

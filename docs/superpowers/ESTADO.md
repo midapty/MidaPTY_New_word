@@ -269,6 +269,8 @@ dirección anterior).
 - **Comprobado:** los 159 productos con precio del Excel traen el envío por dentro.
 - **Las tarifas de Servientrega ya llegaron** (705 lugares, dos orígenes). Las listas para cargar están en la biblioteca
   del proyecto (`envios/`), no aquí: el repositorio es público. Cargadas con éxito en la base de prueba. Origen de fábrica: Colón (dicho por el dueño); se cambia en Ajustes.
-- **Falta (dueño):** cómo cobrar la diferencia, qué tarifa lleva Panamá Oeste, confirmar con
+- **Puente sin servicio web:** «Quién lo lleva» (un solo responsable), aprobación de Gerencia, archivo CSV de guías, revisión
+  de guías contra pedidos, agencias, cargo por gestión ($0) y recaudo (apagado). Ventas y envíos por separado, por pedido.
+- **Falta (dueño):** un ejemplo del «Informe General» y probar el CSV con una guía real; cómo cobrar la diferencia, qué tarifa lleva Panamá Oeste, confirmar con
   Servientrega las agencias y los lugares que solo dan precio desde Colón, el usuario y la clave del servicio web de Servientrega, y su «sí» para encenderlo.
 - **Falta (código):** la conexión con Servientrega (sin clave no se puede probar) y que Juan lea estas tarifas.

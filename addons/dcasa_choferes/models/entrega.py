@@ -61,7 +61,15 @@ def por_transportista(salida, pedido):
     """¿Va por la empresa de transporte y el cliente lo retira en su sucursal (``dcasa_transporte``)? Ahí validar la
     salida es dárselo al transportista: no hay chofer que marque «Entregado»."""
     metodo = salida.carrier_id or pedido.carrier_id
-    return bool(metodo and 'dcasa_transporte' in metodo._fields and metodo.dcasa_transporte)
+    return bool(metodo and 'dcasa_transporte' in metodo._fields and metodo.dcasa_transporte) \
+        or por_mensajeria(salida, pedido)
+
+
+def por_mensajeria(salida, pedido):
+    """¿Lo lleva la empresa de mensajería (``dcasa_envio_zonas``)? Entonces nunca es de un chofer: cada pedido tiene un
+    solo responsable. Basta con que lo diga la salida o el pedido."""
+    metodos = salida.carrier_id | pedido.carrier_id
+    return 'dcasa_zona_mensajeria' in metodos._fields and any(metodos.mapped('dcasa_zona_mensajeria'))
 
 
 def puede_asignar(env):
@@ -333,6 +341,19 @@ class DcasaChoferEntrega(models.Model):
     # El único camino de un estado a otro
     # ------------------------------------------------------------------------
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        entregas = super().create(vals_list)
+        entregas._exigir_que_no_sea_de_mensajeria()
+        return entregas
+
+    def _exigir_que_no_sea_de_mensajeria(self):
+        for entrega in self.sudo():
+            if por_mensajeria(entrega.picking_id, entrega.order_id):
+                raise UserError(self.env._(
+                    'El pedido %s lo lleva la empresa de mensajería: no se le da a un chofer. Si lo va a llevar tu '
+                    'reparto, cambia primero el método de entrega del pedido.', entrega.order_id.name))
+
     def _transicion(self, a, de, *, tipo, origen, chofer_de=None, chofer_a=None, usuario=None, nota='', foto=None,
                     aviso=''):
         """Pasa de ``de`` a ``a`` (con ``chofer_de`` como chofer de antes y ``chofer_a`` como el de después) y lo
@@ -342,6 +363,8 @@ class DcasaChoferEntrega(models.Model):
         if not reglas.puede_pasar(de, a, tipo=tipo):
             raise UserError(self.env._('Una entrega no puede pasar de «%(de)s» a «%(a)s».',
                                        de=reglas.NOMBRES.get(de, de), a=reglas.NOMBRES.get(a, a)))
+        if a in ('disponible', 'tomada'):
+            self._exigir_que_no_sea_de_mensajeria()
         self.flush_recordset(['estado', 'chofer_id'])
         self.env.cr.execute(
             """UPDATE dcasa_chofer_entrega
@@ -757,6 +780,8 @@ class DcasaChoferEntrega(models.Model):
 
         def lista(salida):
             pedido = salida.sale_id
+            if por_mensajeria(salida, pedido):
+                return False
             # Una salida que Caja ya le asignó a un repartidor/transportista (contra entrega cobrado por él con
             # Yappy o tarjeta, dcasa_cobro_entrega) NO se ofrece a los choferes: la mercancía ya la lleva otra
             # persona y se ofrecería dos veces. ``dcasa_transportista_id`` lo pone website_dcasa. Lo que una persona

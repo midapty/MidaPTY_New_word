@@ -24,7 +24,12 @@ código no cambia la tienda.
 - **La provincia** pasa a ser obligatoria en la dirección (Odoo no trae las de Panamá: se crean al cargar la primera lista
   o al encender). Apagado, el formulario no la enseña.
 - **Sin tarifa** para la provincia: el reparto propio sigue «Por cotizar» y la mensajería no sale.
-- **La mensajería se paga antes**: no admite pago contra entrega (esa empresa cobra aparte por recaudar).
+- **La mensajería se paga antes**, de fábrica. *Ajustes › Sitio web › «La mensajería cobra al entregar»* (apagado) permite
+  contra entrega a domicilio. **No encenderlo hasta saber cuánto cobra la empresa por recaudar**: ese costo no se suma solo.
+- **Cargo por gestión de la mensajería**: un ajuste, en $0 de fábrica. Se suma a la tarifa de la mensajería y el cliente lo
+  ve dentro del precio del envío antes de pagar. El monto lo decide el dueño: **PENDIENTE.**
+- **Si el pedido se ganó el envío gratis** (`sale.order._dcasa_envio_gratis_activo`), lo cumple el reparto propio; la
+  mensajería sigue con su precio.
 - **No rige** con «Envío gratis en todo Panamá» ni con «Las dos entregas de la tienda web» encendidas, ni en pedidos
   hechos a mano. Donde rige, la tabla de lugares de la calculadora no se usa en la web.
 - **Seguridad:** si alguien cambia la dirección y abre el pago sin pasar por el paso de entrega, el servidor no deja
@@ -51,10 +56,48 @@ listas para «Pegar una lista» (una por origen y por servicio). Lo que hay que 
 
 - **Hoy todo sale de Colón** (dueño, 2026-12-23), que es el origen de fábrica. Se cargan las listas de los dos orígenes y
   *Ajustes › Sitio web › «De dónde salen los paquetes»* escoge cuál rige; la otra se queda guardada.
-- Los lugares que solo dan precio desde Colón y **todos los retiros en agencia** van «Por confirmar»: el cotizador da
-  precio por zona, no dice si hay agencia ahí. Se pasan a «Se ofrece» al confirmarlos con Servientrega.
-- El cotizador no ofrece contra entrega; por eso la mensajería se paga antes.
+- Los lugares que solo dan precio desde Colón, y los retiros donde el panel no enseña una agencia propia, van «Por
+  confirmar». Se pasan a «Se ofrece» al confirmarlos con Servientrega.
+- El cotizador no cotiza el recaudo, aunque el panel sí lo tiene («Valor a Recaudar» en la guía): falta saber cuánto cuesta.
 - La lista de Servientrega va por corregimiento o lugar, no por distrito.
+
+## Un solo responsable por pedido, y nada sin aprobar
+
+Pedido del dueño (2026-12-23): que no se traspapele un envío sin autorizar y que cada uno lo haga uno solo.
+
+- **«Quién lo lleva»** sale en el pedido y en la entrega; lo dice el método de entrega.
+- Lo de la mensajería **no se le ofrece ni se le asigna a un chofer** (`dcasa_choferes.por_mensajeria`), y lo que ya tiene
+  un chofer no se aprueba para la mensajería.
+- **Envíos › Envíos por mensajería**: Gerencia pulsa **Aprobar**; queda quién y cuándo. Sin eso no entra al archivo de
+  guías, no se le escribe una guía y la salida no se valida.
+- Aprobado, el método de entrega no cambia hasta que Gerencia **quite la aprobación** (no se puede si ya tiene guía).
+
+## Las guías, sin servicio web
+
+1. **Archivo de guías**: arma el CSV de «Guias por base de datos» (28 columnas, separado por punto y coma) con lo
+   aprobado. Una entrega sale en un solo archivo. Una persona revisa peso y medidas y lo sube al panel.
+2. No van en el archivo: los retiros en agencia (la plantilla no tiene columna para la agencia) y los pedidos que salen en
+   varias entregas. Esas guías se hacen a mano.
+3. **Revisar las guías**: se pega `Guía; Pedido` del panel. Anota las que cuadran y dice cuáles **no son de ningún pedido** y
+   qué aprobados **siguen sin guía**. El filtro «Aprobados sin guía» enseña lo mismo a diario.
+4. Nadie entra al panel con el usuario del dueño: no hay robot.
+
+**Por probar con una guía real:** que el panel acepte el archivo, si exige DISTRITO y qué espera en RECAUDAR cuando es cero.
+Para leer solo el «Informe General» falta un ejemplo de ese archivo: sus columnas no se inventan.
+
+## Las agencias
+
+**Envíos › Agencias de la mensajería** (Gerencia), cargadas desde un Excel que está en la biblioteca del proyecto, no aquí.
+Solo «Se muestra» le sale al cliente, y pide dirección y teléfono. Un agente autorizado no acepta recaudo. El retiro se ofrece
+donde hay **una sola** agencia que se muestre: con varias falta que el cliente pueda escoger.
+
+## Ventas y envíos por separado (números internos)
+
+**Envíos › Ventas y envíos por separado** (contabilidad y Gerencia), por pedido y sin ITBMS: venta de producto, envío incluido en
+el precio, envío cobrado aparte, costo real (lo escribe contabilidad) y lo que queda del envío. La parte incluida se guarda
+al confirmar el pedido. **No toca la factura ni los libros.** Lo contable sigue en `dcasa_envios` («Ajustes de envíos por pagar»), con la
+cuenta vacía: solo separa la línea de envío que se cobra aparte, no la parte que va dentro del precio. La cuenta y el ITBMS los
+define la contadora.
 
 ## Conectar Servientrega Panamá
 

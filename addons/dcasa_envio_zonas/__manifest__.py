@@ -18,6 +18,8 @@ El envío de la tienda web por provincia (docs/ENVIO_POR_PROVINCIA.md). Apagado 
     'data': [
         'security/ir.model.access.csv',
         'views/tarifa_views.xml',
+        'views/agencia_views.xml',
+        'views/responsable_views.xml',
         'views/ajustes_views.xml',
         'views/checkout_templates.xml',
     ],
