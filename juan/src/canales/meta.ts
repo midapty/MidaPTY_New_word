@@ -14,7 +14,7 @@
 import type { Env } from "../env";
 import { firmaMetaValida } from "../seguridad";
 import { urlGraph } from "./graph";
-import { conPlazo, crearPuertaInstagram, CAPACIDADES_INSTAGRAM_LOGIN, RUTA_INSTAGRAM_LOGIN } from "./instagramLogin";
+import { conPlazo, crearPuertaInstagram, CAPACIDADES_INSTAGRAM_LOGIN, RUTA_INSTAGRAM_LOGIN, soloDeLaCuenta } from "./instagramLogin";
 import { PUERTA_PAGINA, puertaInstagramElegida } from "./instagramLlave";
 import { anotarIgnorados, comentariosDeMeta, traeComentarios } from "./metaComentarios";
 import { eventosDeMeta, maquinaMeta, respuestaDeVerificacion, type MaquinaMeta, type MetaCuerpo, type OpcionesMeta, type PuertaMeta } from "./metaComun";
@@ -182,10 +182,19 @@ export function crearMeta(op: OpcionesMeta = {}): AdaptadorCanal {
       }
       // Los comentarios de las publicaciones (Facebook `feed`, Instagram `comments`): se guardan igual que un mensaje y el motor decide
       // (motor/conversacion.ts → `recibirComentario`). Los de la propia página o cuenta (sus respuestas) se ignoran aquí.
-      const mensajes = eventosDeMeta(cuerpo, Date.now());
+      let mensajes = eventosDeMeta(cuerpo, Date.now());
       let comentarios: Entrante[] = [];
-      if (traeComentarios(cuerpo)) {
-        const yo = await cuentasDeLaPagina(env);
+      const conComentarios = traeComentarios(cuerpo);
+      const yo = mensajes.length || conComentarios ? await cuentasDeLaPagina(env) : null;
+      // Una misma app puede tener varias páginas conectadas: los mensajes de las que no son del negocio no entran (Juan le contestaría a
+      // los clientes de otro). Si no se sabe cuál es la cuenta, entran todos, como siempre: perder uno del negocio es peor.
+      const propiasDeMensajes = cuerpo.object === "instagram" ? (yo?.instagram ? [yo.instagram.id, env.INSTAGRAM_ACCOUNT_ID ?? ""] : []) : yo ? [yo.pagina] : [];
+      if (mensajes.length && propiasDeMensajes.length) {
+        const { cuerpo: delNegocio, ignorados, ajena } = soloDeLaCuenta({ ...cuerpo, entry: (cuerpo.entry ?? []).map((e) => ({ ...e, changes: undefined })) }, new Set(propiasDeMensajes.filter(Boolean)));
+        if (ignorados > 0) console.warn(`[juan] /webhooks/meta: ${ignorados} mensaje(s) de otra página o cuenta se ignoran${ajena ? ` (cuenta …${ajena.slice(-4)})` : ""}`);
+        mensajes = eventosDeMeta(delNegocio, Date.now());
+      }
+      if (conComentarios) {
         if (!yo) {
           // Sin saber cuál es la página no se puede filtrar: los mensajes del aviso se guardan igual y se contesta 500 para que Meta
           // reintente el lote (lo ya guardado no se repite: se reconoce por su id). Ningún comentario legítimo se pierde.
