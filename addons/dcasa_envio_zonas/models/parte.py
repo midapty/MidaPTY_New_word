@@ -137,6 +137,9 @@ class EnvioModo(models.TransientModel):
     resumen = fields.Text(compute='_compute_resumen')
     resultado = fields.Text(readonly=True)
 
+    def _compute_display_name(self):
+        self.display_name = self.env._('Envío incluido o aparte')
+
     def _con_parte(self):
         return self.env['product.template'].search(['|', ('dcasa_envio_parte', '>', 0),
                                                     ('dcasa_envio_quitado', '>', 0)])

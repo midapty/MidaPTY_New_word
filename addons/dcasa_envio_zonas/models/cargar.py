@@ -19,6 +19,9 @@ class EnvioZonaCargar(models.TransientModel):
     origen = fields.Selection(ORIGENES, 'Sale de', required=True, default='colon')
     texto = fields.Text('La lista', required=True)
 
+    def _compute_display_name(self):
+        self.display_name = self.env._('Pegar una lista de tarifas')
+
     @api.model
     def _leer(self, texto):
         """``[(provincia, lugar, precio, estado, dias)]`` de la lista, o un aviso con los renglones que no sirven."""

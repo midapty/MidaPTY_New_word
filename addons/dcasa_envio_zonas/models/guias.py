@@ -85,6 +85,9 @@ class EnvioGuias(models.TransientModel):
     archivo = fields.Binary('Archivo', readonly=True, attachment=False)
     nombre = fields.Char(readonly=True)
 
+    def _compute_display_name(self):
+        self.display_name = self.env._('Archivo de guías')
+
     @api.model
     def default_get(self, fields_list):
         valores = super().default_get(fields_list)
@@ -195,6 +198,9 @@ class EnvioGuiasRevisar(models.TransientModel):
 
     texto = fields.Text('Las guías del panel', required=True)
     resultado = fields.Text('Lo que encontré', readonly=True)
+
+    def _compute_display_name(self):
+        self.display_name = self.env._('Revisar las guías')
 
     def action_revisar(self):
         """Compara las guías del panel («Guía» o «Guía; Pedido» por renglón) con los pedidos. Con el pedido, anota la

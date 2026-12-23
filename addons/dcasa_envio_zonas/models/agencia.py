@@ -82,6 +82,9 @@ class EnvioAgenciaCargar(models.TransientModel):
 
     archivo = fields.Binary('Archivo (xlsx)', required=True, attachment=False)
 
+    def _compute_display_name(self):
+        self.display_name = self.env._('Cargar las agencias')
+
     def _filas(self):
         from openpyxl import load_workbook  # noqa: PLC0415
         try:
