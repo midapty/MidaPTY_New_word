@@ -2,7 +2,7 @@
 // (`entry[].messaging[]`) y el envío es la Send API (`graph.facebook.com/<versión>/me/messages`) con el token de la Página.
 //
 //   · GET  /webhooks/meta  → verificación (hub.verify_token = META_VERIFY_TOKEN; se devuelve hub.challenge)
-//   · POST /webhooks/meta  → firma `X-Hub-Signature-256` (HMAC-SHA256 del cuerpo con META_APP_SECRET), siempre
+//   · POST /webhooks/meta  → firma `X-Hub-Signature-256` (HMAC-SHA256 del cuerpo con META_PAGE_APP_SECRET o, sin ella, META_APP_SECRET), siempre
 //   · Solo se puede escribir dentro de las 24 h del último mensaje del cliente (messaging_type RESPONSE).
 //   · `is_echo` = lo escribió la Página (una persona desde la bandeja de Meta, o este mismo bot): `propio:true`.
 //
@@ -49,6 +49,13 @@ const PUERTA_DE_LA_PAGINA: PuertaMeta = {
   messagingType: true,
   pdfEnInstagram: false,
 };
+
+/**
+ * La clave secreta con la que Meta firma los avisos de /webhooks/meta. Si Messenger e Instagram van en una app distinta de la de
+ * WhatsApp, la suya es META_PAGE_APP_SECRET; sin ella, la app es la misma y vale META_APP_SECRET. Nunca se prueban las dos: con la
+ * propia puesta, un aviso firmado por la app de WhatsApp no entra.
+ */
+export const secretoDeLaPagina = (env: Env): string | undefined => env.META_PAGE_APP_SECRET?.trim() || env.META_APP_SECRET;
 
 /** La página del negocio y su cuenta de Instagram (lo que dice `GET /me` con META_PAGE_TOKEN). */
 interface CuentasDeLaPagina {
@@ -140,7 +147,7 @@ export function crearMeta(op: OpcionesMeta = {}): AdaptadorCanal {
 
     faltantes(env: Env, canal: CanalId): string[] {
       if (porInstagram(canal, env)) return ig.faltantes(env);
-      return faltantesDe({ META_PAGE_TOKEN: !!env.META_PAGE_TOKEN, META_APP_SECRET: !!env.META_APP_SECRET, META_VERIFY_TOKEN: !!env.META_VERIFY_TOKEN });
+      return faltantesDe({ META_PAGE_TOKEN: !!env.META_PAGE_TOKEN, META_APP_SECRET: !!secretoDeLaPagina(env), META_VERIFY_TOKEN: !!env.META_VERIFY_TOKEN });
     },
 
     configurado(env: Env, canal: CanalId): boolean {
@@ -158,7 +165,7 @@ export function crearMeta(op: OpcionesMeta = {}): AdaptadorCanal {
 
       // La firma se calcula sobre el cuerpo CRUDO: se lee como texto antes de interpretarlo.
       const crudo = await req.text();
-      if (!(await firmaMetaValida(crudo, req.headers.get("x-hub-signature-256"), env.META_APP_SECRET))) {
+      if (!(await firmaMetaValida(crudo, req.headers.get("x-hub-signature-256"), secretoDeLaPagina(env)))) {
         return nada(new Response("firma inválida", { status: 401 }));
       }
       let cuerpo: MetaCuerpo;

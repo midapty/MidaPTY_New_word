@@ -79,6 +79,8 @@ export interface Env {
   TELEGRAM_BOT_TOKEN_JUAN?: string;
   TELEGRAM_WEBHOOK_SECRET_JUAN?: string;
   META_APP_SECRET?: string;
+  /** Opcional: la clave secreta de la app de Messenger e Instagram, si NO es la misma app que WhatsApp. Vacía = META_APP_SECRET. */
+  META_PAGE_APP_SECRET?: string;
   META_VERIFY_TOKEN?: string;
   META_PAGE_TOKEN?: string;
   /**

@@ -177,8 +177,8 @@ configurado: `juan/src/canales/whatsappCloud.ts:172-178`.
 
 ### 4.3 Messenger e Instagram (preparados)
 
-`META_APP_SECRET`, `META_VERIFY_TOKEN` (los mismos de §4.2) y `META_PAGE_TOKEN` (la llave de la página). Webhook
-`/webhooks/meta`. Paso a paso: [JUAN_CANALES.md §3](../JUAN_CANALES.md).
+`META_APP_SECRET`, `META_VERIFY_TOKEN` (los mismos de §4.2) y `META_PAGE_TOKEN` (la llave de la página). Si la app no es la
+misma de WhatsApp, su clave secreta va en `META_PAGE_APP_SECRET`. Webhook `/webhooks/meta`. Paso a paso: [JUAN_CANALES.md §3](../JUAN_CANALES.md).
 
 ### 4.4 Telegram (canal de pruebas de Juan)
 
