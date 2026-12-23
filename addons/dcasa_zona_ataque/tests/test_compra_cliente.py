@@ -652,8 +652,11 @@ class TestCompraPorHttp(CompraCase, HttpCase):
     def test_la_pagina_no_lleva_datos_y_va_estricta(self):
         r = self.url_open(self.ruta)
         self.assertEqual(r.status_code, 200)
+        # El código del enlace es al azar y puede traer «6123» por casualidad: se quita antes de buscar datos.
+        self.assertIn(self.ruta, r.text)
+        texto = r.text.replace(self.ruta, '')
         for privado in ('Rosa', '8-234-567', 'Enlace', '6123', 'El Prado', self.orden.name, 'access_token'):
-            self.assertNotIn(privado, r.text)
+            self.assertNotIn(privado, texto)
         self.assertEqual(r.headers['Cache-Control'], 'no-store')
         self.assertIn('noindex', r.headers['X-Robots-Tag'])
         self.assertIn("frame-ancestors 'none'", r.headers['Content-Security-Policy'])
