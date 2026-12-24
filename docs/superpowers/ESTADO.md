@@ -9,11 +9,11 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 Desplegar 51487556332: sana, base al día, 10 minutos vigilada, `midapty.com` responde. Juan: Desplegar Juan 51490852787.
 El inventario quedó igual (9,744 unidades). Juan sigue apagado y sin claves de Meta.
 
-## Juan: Instagram y Messenger por otra app de Meta (2026-12-23; NO desplegado)
+## Juan: Instagram y Messenger por otra app de Meta (en producción el 23-dic, 10:36 p. m., PR #20, `d14fee5226c3`)
 
 `META_PAGE_APP_SECRET` (opcional; vacía = `META_APP_SECRET`) firma los avisos de la página y de Instagram cuando su app
 no es la de WhatsApp. Además, Juan solo atiende mensajes de la página del negocio. Solo toca a Juan; ver
-docs/JUAN_CANALES.md. Falta el «sí» del dueño.
+docs/JUAN_CANALES.md. Sin probar en vivo: faltan las claves de Meta.
 
 ## WhatsApp: clientes que no muestran su teléfono (2026-12-22; en producción desde el 23-dic)
 
