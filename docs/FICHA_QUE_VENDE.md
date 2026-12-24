@@ -3,6 +3,9 @@
 Seis piezas para la página del producto. **Todas nacen apagadas y sin cifras.** Se encienden en *Sitio web ›
 Configuración › Tienda de impulso* (Gerencia y administradores), con el interruptor general de esa pantalla encendido.
 
+Al pasar a la versión 19.0.1.1.0, una tienda que ya tenía el módulo enciende lo que no necesita una cifra (de esta tabla, «Paga
+al recibir» y opiniones con foto). Ver `migrations/19.0.1.1.0`.
+
 | Pieza | Qué ve el cliente | Qué hay que escribir |
 |---|---|---|
 | Paquetes de 2 y 3 | Botones «2» y «3» con el total, cuánto sale cada uno y cuánto ahorra | El descuento por llevar 2, por llevar 3 o por ambos |
