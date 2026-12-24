@@ -139,7 +139,7 @@
     <template id="product_cta_dcasa" inherit_id="website_sale.cta_wrapper" name="dcasa: confianza en la ficha">
         <xpath expr="//div[@id='o_wsale_cta_wrapper']" position="after">
             <ul class="o_dcasa_sellos" role="list">
-                <li><i class="fa fa-truck" aria-hidden="true"/><span><strong>Entrega a domicilio.</strong> Costo y fecha por WhatsApp.</span></li>
+                <li><i class="fa fa-truck" aria-hidden="true"/><span><t t-if="website._dcasa_envio_gratis_activo()"><strong>Envío gratis en todo Panamá.</strong> Coordinamos la fecha por WhatsApp.</t><t t-else=""><strong>Entrega a domicilio.</strong> <t t-out="website._dcasa_costo_envio_texto('ficha', product)"/></t></span></li>
                 <li><i class="fa fa-comments" aria-hidden="true"/><span><strong>Atención personal.</strong> Te ayudamos por WhatsApp a elegir tu producto.</span></li>
             </ul>
         </xpath>

@@ -6,9 +6,19 @@ externo ES el celular (E.164 sin «+», p. ej. ``50760000001``). Reusa las regla
 de Socios se queda con los últimos 8 dígitos de cualquier número, y un número de otro país se
 confundiría con uno de Panamá. Aquí solo se normaliza como de Panamá lo que de verdad lo es.
 """
+import re
+
 from odoo.addons.dcasa_socios.models import reglas as R
 
 PREFIJO_PANAMA = '507'
+# El identificador que Meta manda en vez del celular cuando el cliente de WhatsApp no lo muestra (BSUID): el país, un
+# punto y hasta 128 letras o cifras («PA.13491208655302741918»; con «ENT.» si el negocio tiene un portafolio padre).
+RE_ID_SIN_CELULAR = re.compile(r'[A-Z]{2}\.(?:ENT\.)?[A-Za-z0-9]{1,128}')
+
+
+def es_id_sin_celular(texto):
+    """¿Es el identificador de un cliente que no muestra su celular? Sus cifras NO son un número de nadie."""
+    return isinstance(texto, str) and bool(RE_ID_SIN_CELULAR.fullmatch(texto))
 
 
 def interpretar(texto):
@@ -16,8 +26,10 @@ def interpretar(texto):
 
     * Panamá: 8 dígitos que parecen un celular o teléfono de Panamá, con o sin el prefijo 507.
     * Otro país: 9 a 15 dígitos (E.164) que no son de Panamá; se guardan completos.
-    * Cualquier otra cosa (letras, muy corto, muy largo): ``(None, '')``.
+    * Cualquier otra cosa (muy corto, muy largo, un identificador de WhatsApp sin celular): ``(None, '')``.
     """
+    if es_id_sin_celular(texto):
+        return None, ''
     digitos = R.solo_digitos(texto)
     if len(digitos) == 11 and digitos.startswith(PREFIJO_PANAMA):
         nacional = digitos[3:]

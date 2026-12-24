@@ -58,7 +58,7 @@ class TransportistaAuto(models.Model):
         orden = salida.sudo().sale_id
         if not orden.dcasa_contra_entrega:
             return 0.0
-        pendiente = orden._dcasa_debia_en_efectivo() - salida.sudo().dcasa_efectivo_cobrado
+        pendiente = orden._dcasa_debia_en_efectivo() - orden._dcasa_efectivo_en_libro()     # de todas sus salidas
         return max(orden.currency_id.round(pendiente), 0.0)
 
     def _para_el_repartidor(self):

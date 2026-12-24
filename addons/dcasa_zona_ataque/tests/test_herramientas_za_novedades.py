@@ -226,6 +226,18 @@ class TestQuienLasVe(NovedadesCase):
 @freeze_time(AHORA)
 class TestNovedadesDeLaZona(NovedadesCase):
 
+    def test_las_cifras_del_identificador_de_whatsapp_no_son_un_celular(self):
+        """Un cliente que no muestra su celular escribe con un identificador: buscar un número no lo trae por él."""
+        caso = self.sin_chat('Olga Oculta', '61009655')
+        oficial = caso.sudo().conversacion_oficial_id
+        self.env.cr.execute('UPDATE dcasa_conversacion SET id_externo = %s WHERE id = %s',
+                            ['PA.50761007788', oficial.id])
+        oficial.invalidate_recordset()
+        Herramientas = self.env['brian.herramientas']
+        self.assertNotIn('PA.50761007788', Herramientas._za_numeros_del_caso(caso.sudo()))
+        self.assertFalse(Herramientas._za_casos_que_coinciden(('celular', '61007788')))
+        self.assertIn(caso.id, [c.id for _r, c in Herramientas._za_casos_que_coinciden(('celular', '61009655'))])
+
     def test_trae_lo_minimo_con_el_celular_enmascarado_y_lo_que_dijo_como_dato(self):
         caso = self.con_respuesta(
             'Marta Zona', '61009601',

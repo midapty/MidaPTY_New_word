@@ -99,8 +99,9 @@ class Website(models.Model):
         """Solo lo que es verdad hoy: la entrega a domicilio (la tienda vende en línea), las formas de pago habilitadas
         y WhatsApp si hay número. Sin dato, la pieza no sale."""
         self.ensure_one()
-        beneficios = [{'icono': 'fa-truck', 'titulo': 'Entrega a domicilio',
-                       'texto': self.dcasa_zonas_entrega or 'En Panamá'}]
+        gratis = self._dcasa_envio_gratis_activo()
+        beneficios = [{'icono': 'fa-truck', 'titulo': 'Envío gratis' if gratis else 'Entrega a domicilio',
+                       'texto': 'En todo Panamá' if gratis else self.dcasa_zonas_entrega or 'En Panamá'}]
         pagos = self._dcasa_metodos_pago()
         if pagos:
             contra = next((p for p in pagos if 'contra' in p.lower()), None)

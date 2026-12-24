@@ -75,6 +75,8 @@ export interface EstadoLlave {
 
 /** La cuenta de Instagram del negocio según `GET /me`. */
 export interface CuentaInstagram {
+  /** El `user_id` de `/me`: el id de la cuenta profesional, el que va en la ruta de los envíos (`<user_id>/messages`). */
+  userId?: string;
   /** `user_id` (el id que traen los webhooks, según Meta) y el `id` de la app: se aceptan los dos. */
   ids: string[];
   usuario?: string;
@@ -309,7 +311,9 @@ export async function descubrirCuenta(env: Env, d: DepsLlave & { llave(env: Env)
     const j = (await r.json().catch(() => null)) as Record<string, unknown> | null;
     // La documentación muestra `{data:[{user_id, username}]}`; la API suele contestar el objeto suelto: se aceptan los dos.
     const datos = (Array.isArray(j?.data) ? (j!.data as Record<string, unknown>[])[0] : j) ?? {};
-    const ids = [datos.user_id, datos.id].map((x) => (typeof x === "string" || typeof x === "number" ? String(x) : "")).filter((x) => /^\d{5,30}$/.test(x));
+    const idDe = (x: unknown) => ((typeof x === "string" || typeof x === "number") && /^\d{5,30}$/.test(String(x)) ? String(x) : undefined);
+    const userId = idDe(datos.user_id);
+    const ids = [userId, idDe(datos.id)].filter((x) => x !== undefined);
     if (!r.ok || ids.length === 0) {
       const motivo = motivoDeMeta(r.status, j, llave);
       console.warn(`[juan] instagram: /me no dijo cuál es la cuenta (${motivo})`);
@@ -317,7 +321,7 @@ export async function descubrirCuenta(env: Env, d: DepsLlave & { llave(env: Env)
       return { cuenta: guardada, fallo: true };
     }
     const usuario = typeof datos.username === "string" ? datos.username.replace(/[^\w.]/g, "").slice(0, 40) : undefined;
-    const cuenta: CuentaInstagram = { ids: [...new Set(ids)], ...(usuario ? { usuario } : {}), semilla, ts: d.ahora() };
+    const cuenta: CuentaInstagram = { ids: [...new Set(ids)], ...(userId ? { userId } : {}), ...(usuario ? { usuario } : {}), semilla, ts: d.ahora() };
     await actualizar<CuentaInstagram>(env, d.llavero, CLAVE_CUENTA, () => cuenta);
     await limpiarRechazo(env, d).catch(() => {});
     return { cuenta, fallo: false };

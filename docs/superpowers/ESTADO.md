@@ -8,9 +8,127 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Qué entró:** la regla «Chatman» en `CLAUDE.md` y el flujo `.github/workflows/chatman-ficha.yml`, que manda nombres
   técnicos, versiones y huellas (ni código ni datos de clientes) y el documento de contexto agéntico.
 - **Está apagado** hasta que exista la variable `CHATMAN_URL` del repositorio. No toca Odoo, el borde ni el despliegue.
-- **Sigue:** desplegar Chatman, poner `CHATMAN_URL` (variable) y `CHATMAN_LLAVE` (secreto), y correr «Ficha para Chatman».
+- **Sigue:** unir este cambio (Chatman ya está en vivo desde el 2026-12-22), poner `CHATMAN_URL` (variable) y `CHATMAN_LLAVE` (secreto), y correr «Ficha para Chatman».
 
-## Contabilidad de choferes: «Mi cuenta», entregados aparte y día de pago (2026-12-21; NO desplegado)
+## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; NO desplegado)
+
+El dueño quiere verlos en la tienda real. La migración enciende la Tienda de impulso, una sola vez, con las piezas que no
+necesitan una cifra suya (la lista está en `ENCENDER`). Lo demás queda apagado aunque tuviera un monto o una regla escrita:
+envío gratis, promos, oferta del día, paquetes, premio por pagar antes y fecha de entrega. Si ya estaba encendida a mano,
+no toca nada; una instalación nueva sigue naciendo apagada. Las insignias quedan apagadas: con el catálogo recién subido,
+todos los productos dirían «Nuevo».
+
+- Falta: las cifras del dueño para lo que quedó apagado.
+
+## Al día con la tienda de referencia, segunda vuelta (2026-12-23, rama `claude/project-thread-qtugl6`; NO desplegado)
+
+Se trajo lo que la tienda de referencia hizo desde `2416e5be`: #182, #184, #185 y su última tanda sin unir (`0ee4eb0a` más
+los dos arreglos de facturas `f8672f0b` y `a517707c`), adaptado a Mida:
+
+- **Choferes:** la app en cinco pestañas (Disponibles, Mías, Ruta, Historial, Cuenta) y «Disponible / No estoy». «Mi
+  cuenta» y los entregados por semana de Mida se conservan.
+- **Mis pedidos:** página propia con filtros y la línea Pago → Bodega → Chofer, la misma arriba del chat.
+- **Pagos por validar** en columnas, y mandar el comprobante a Caja desde Conversaciones (interruptor apagado).
+- **Envío en el chat:** «🚚 Envío» y «¿Cómo se entrega?» en Conversaciones y en la Zona, «Mensajería» como forma de entrega.
+- **Enlace de pago:** vence, no cobra lo agotado y el cliente puede completar sus datos (esto último, apagado).
+
+**Propio de Mida (el dueño, 2026-12-23):** los datos de envío son OBLIGATORIOS para las vendedoras. `DCASA_ENVIO_OBLIGATORIO=1`
+(`docker/negocio.env`) lo enciende una sola vez al arrancar, con «Envío en el chat para las vendedoras» y «Pagos por validar» en
+el Inicio de Caja; lo que cambie
+Gerencia se respeta. Vale sin tienda física (en la referencia la regla no corría sin «Retiro en tienda»), y mientras no haya
+tarifa una persona le pone el precio al envío a domicilio (`dcasa.envio.reglas._precio_a_mano`).
+
+**No se trajo / quedó apagado:** el «pago semanal» de choferes de la referencia (sin unir allá; Mida ya tiene lo suyo); la
+comisión por ventas sin mensaje (`venta_propia_desde` vacía: es dinero, la decide el dueño); WhatsApp interno.
+
+**Revisión adversarial independiente (2026-12-23):** nada grave. Se corrigió: un pedido que «regresa a la tienda» no se manda a
+otro chofer hasta que Bodega lo recibe, y ahí la salida deja de ser del chofer que lo dejó; el precio a mano no se abre si la
+casa del cliente tiene tarifa, y uno mal escrito se corrige ahí mismo; y la regla de entrega no se salta por el contexto ni
+marcando la venta como «de la web». Queda igual que en `main`: quien tenga dos cuentas, una con Caja, podría validar lo que
+mandó con la otra (se compara la cuenta, no la persona).
+
+**Pruebas del navegador que ya fallaban en `main` y siguen igual (no son de esta rama):** la caja de responder de Conversaciones
+en el celular espera estar pegada al borde de abajo y la barra inferior de Mida ocupa esos 60 px (`TestCajaDeDosRenglonesEnElCelular`,
+`TestPanelEnElCelular`); la caja vacía mide 135 px y no 130 (`TestDisposicionDeEscritorio`); «Enviar» a 768 px; y el aviso de
+«Sugerir» sin bot. Hay que ajustar esas pruebas (o la caja) en otra propuesta.
+
+**Falta (personas):** la tarifa de envíos (otro hilo), alta de choferes, y cuenta y diario de envíos por pagar.
+
+## Ficha que vende y píxel de TikTok (2026-12-23, módulos nuevos `dcasa_ficha_venta` y `dcasa_tiktok`; NO desplegado)
+
+Sale de comparar la tienda con la auditoría de la competencia que trajo el dueño. Todo apagado y sin cifras:
+
+- En *Tienda de impulso*: paquetes de 2 y 3, fecha estimada de entrega, «Paga al recibir», guía de tallas, «Quedan 3» por
+  talla y opiniones con foto (docs/FICHA_QUE_VENDE.md). El contador falso de «pedido reservado» no se hizo a propósito.
+- Píxel de TikTok (docs/TIKTOK.md). El de Meta ya estaba: a los dos les falta el ID del dueño y el visto bueno del abogado.
+- Va encima de «Cierre de venta». El motor de promos de `dcasa_impulso` ganó dos ganchos (`_del_carrito`, `_rebajar`).
+- Una revisión independiente, con segunda lectura, encontró fallas en paquetes, pedidos cancelados o copiados, fotos y
+  medición; corregidas y con prueba en la misma rama.
+- Falta: los montos y los días (los escribe el dueño); el envío y los textos de los productos van en otros hilos.
+
+## Cierre de venta (2026-12-23, rama `claude/project-thread-iz295l`, módulo nuevo `dcasa_cierre_venta`; NO desplegado)
+
+El dueño quiere todas las herramientas de venta en el código, apagadas, para encenderlas cuando quiera. Van cuatro, en
+*Tienda de impulso*: carrito al lado, producto extra al pagar, premio por pagar por adelantado (en vez de contra entrega)
+y «Envío gratis desde $X» aplicado de verdad (antes solo se anunciaba). Reglas en docs/CIERRE_DE_VENTA.md.
+
+- La regla del envío gratis cuelga del pedido: `sale.order._dcasa_envio_gratis_activo()`. El envío por provincia (PR #15,
+  `dcasa_envio_zonas`) hoy le pregunta solo al sitio: el segundo que entre a `main` tiene que unirlos.
+- Una revisión independiente de los cobros encontró 8 fallas (2 graves); corregidas y con prueba en la misma rama.
+- Falta: el monto y el porcentaje (los escribe el dueño) y el resto de la lista, que espera la auditoría de la
+  competencia.
+
+## En producción el 2026-12-23, 9:08 p. m. (PR #14 con el PR #18 dentro, `a48af2136c10`)
+
+`main` quedó en `b6cd77039c3d` (mismo árbol). Imagen `sha256:172a8fef2e9a497087fc326d72556fe93dbbca13aa053605379120417c1393e6`,
+Desplegar 51487556332: sana, base al día, 10 minutos vigilada, `midapty.com` responde. Juan: Desplegar Juan 51490852787.
+El inventario quedó igual (9,744 unidades). Juan sigue apagado y sin claves de Meta.
+
+## Juan: Instagram y Messenger por otra app de Meta (2026-12-23; NO desplegado)
+
+`META_PAGE_APP_SECRET` (opcional; vacía = `META_APP_SECRET`) firma los avisos de la página y de Instagram cuando su app
+no es la de WhatsApp. Además, Juan solo atiende mensajes de la página del negocio. Solo toca a Juan; ver
+docs/JUAN_CANALES.md. Falta el «sí» del dueño.
+
+## WhatsApp: clientes que no muestran su teléfono (2026-12-22; en producción desde el 23-dic)
+
+Meta omite el teléfono de quien usa nombre de usuario y manda un identificador. Juan ignoraba ese mensaje y Odoo lo
+habría rechazado. Ahora entra, se guarda y se contesta; el identificador nunca se toma por un celular. Toca a Juan
+(`bsuid.ts`, `whatsappCloud.ts`) y a Odoo (`celulares.py`, API de Juan, puntos, Seguimiento, avisos de entrega): se
+suben los dos, **Odoo primero**. En la misma rama, Instagram por inicio de sesión de Instagram envía a
+`<user_id>/messages` (antes `me/messages`, que Meta puede rechazar). Ver docs/JUAN_CANALES.md §1. Sin probar en vivo (Juan aún no está conectado a WhatsApp).
+
+## El nombre de fábrica se quedaba en textos guardados (2026-12-22; en producción desde el 23-dic)
+
+La instalación guarda textos con «Mi negocio» y el arranque pone el nombre después: la bienvenida de Juan («Somos Mi
+negocio.»), la marca del catálogo para Meta y el título de Contacto para Google se quedaban con el viejo. Ahora cada
+módulo cambia ese texto exacto al actualizar y al poner el nombre; lo que alguien escribió no se toca. El almacén, sus
+rutas y sus secuencias (solo los ve el equipo) siguen con el nombre de fábrica.
+
+## Promociones de impulso: línea solo del sistema (2026-12-23; en producción desde el 23-dic)
+
+La línea de «Lleva N, paga M» la escribe y la cambia solo el servidor, y «Actualizar precios» ya no la toca.
+
+## Factura fiscal con emisor aparte (2026-12-22; en producción desde el 23-dic)
+
+El dueño: el comprobante sale solo con el nombre de la tienda y la factura fiscal la emite otra sociedad. Antes no se
+podía: la única ficha (`res.company`) sale en el comprobante, el pie, la página y el XML. Ahora `dcasa_fe_pa` tiene un
+«Emisor fiscal» aparte en *Ajustes › Empresas › Factura electrónica (DGI)* (razón social, RUC, DV, dirección, teléfono
+y correo), que va solo al XML de la DGI y al bloque de la FE impresa (guardado en el documento). Ver
+docs/FACTURA_ELECTRONICA.md. No se cargó ningún dato real: los escribe la persona tras hablar con la contadora.
+
+## En producción el 2026-12-21 (PR #10 + PR #8, `63b4420d5d88`)
+
+- Squash `86b26aa` en `main` (árbol igual al probado); imagen
+  `sha256:fe69d45fbf09b714112c5480bfbe8d40fb910698511b2268ba8f938fb674a5e6` (CI 50892591321 a staging, Desplegar
+  50909951906 a producción con respaldo previo, Juan 50914022514). Salud: `version 63b4420d5d88`, `base_al_dia: true`,
+  `humo: ok`. Caída de Odoo de unos 10 minutos, a las 5:05 PM de Panamá (el dueño pidió no esperar a la noche).
+- Qué entró: las dos secciones de abajo (choferes y al día con la referencia) y el rediseño de la vitrina (PR #8,
+  `dcasa_vitrina`).
+- Falta configurar (personas, no código): cuenta y diario de envíos por pagar (contadora), día de pago y alta de
+  choferes (Gerencia).
+
+## Contabilidad de choferes: «Mi cuenta», entregados aparte y día de pago (2026-12-21; en producción)
 
 Auditoría (Claude Doc «Auditoría: contabilidad de choferes (Mida)»): el sistema ya separa el envío de la venta con la
 cuenta de «envíos por pagar», pero en Mida esa cuenta está VACÍA (el envío hoy infla las ventas) y no hay chofer de
@@ -19,7 +137,7 @@ Decisiones del dueño: el chofer SÍ ve su cuenta; una línea de envío por pedi
 misma rama: `/choferes/mi-cuenta`, `/choferes/entregados` (por semana, de 10 en 10) y «Día de pago de los choferes»
 (aviso en la campana a Gerencia y Caja). Ver docs/CHOFERES.md. Falta: que Gerencia escoja el día y la contadora la cuenta.
 
-## Al día con la tienda de referencia (2026-12-21, rama `claude/project-thread-kr8wbh`; NO desplegado)
+## Al día con la tienda de referencia (2026-12-21, rama `claude/project-thread-kr8wbh`; en producción)
 
 Se trajeron las entregas #175 a #180 de la tienda de referencia (de `d991108c` a `2416e5be`), adaptadas a Mida:
 
@@ -34,7 +152,6 @@ Se trajeron las entregas #175 a #180 de la tienda de referencia (de `d991108c` a
   entrar con Google con menos pasos.
 - **No se trajo:** el modo oscuro gris (Mida sigue con su noche azul marino y dorado) ni las capturas y bitácoras de la
   tienda de referencia. Nombres, teléfonos, RUC y correos ajenos cambiados; el escáner queda en cero.
-- **Falta:** CI, prueba y el «sí» del dueño para producción.
 
 ## En producción el 2026-12-19 (PR #7, `a2700facaa67`)
 
@@ -232,3 +349,41 @@ que el dominio esté activo en Cloudflare. El despliegue comprueba la zona y el 
 Falta (dueño): zona «Active», permiso *Zone › Workers Routes › Edit* en el token, crear la variable; luego los paneles de Yappy, Meta y
 Google. Sin comprobar en real: si un despliegue con la misma imagen reinicia el contenedor (el despliegue avisa si Odoo sigue con la
 dirección anterior).
+
+## Precios con flete, ITBMS apagado y «Envío gratis» (2026-12-22, rama `claude/project-thread-8em59j`; en producción desde el 23-dic)
+
+- **Precios (ya en producción, por el MCP):** 147 productos con el precio con flete del Excel del dueño, tal cual, sin
+  dividirlo entre 1.07. Aparte: 6 con precio dudoso (variantes de costo distinto), 2 sin precio en el Excel y 6 que no
+  existen en Mida. 
+- **ITBMS:** `DCASA_COBRA_ITBMS=0` hasta el cierre del año (lo dirá la contadora). `volver_a_cobrar_itbms` lo deshace:
+  poner `1` y desplegar. **Hasta que esto se suba, el carrito sigue sumando el 7 %.**
+  La factura electrónica (`dcasa_fe_pa`) pide un ITBMS en cada línea: si se enciende con el ITBMS apagado, los productos
+  necesitan antes el «ITBMS 0 % exento».
+- **Costos:** herramienta `poner_costos` de Brian (Gerencia). Falta cargar los del Excel después de subirla.
+- **Permitir en el registro:** lo sensible que pide una persona por el MCP ya se permite o rechaza en *Brian › Registro de
+  acciones* (quien lo pidió o un administrador). Antes solo se podía por Telegram, y en producción no hay chat vinculado.
+- **Stock:** el dueño mandó cargar las unidades del Excel tal cual (2026-12-22). `cargar_existencias` lo hace con una
+  confirmación por lista. Orden después de subir: ITBMS apagado, costos y, al final, el stock.
+- **«Envío gratis en todo Panamá»:** `website.dcasa_envio_gratis`, apagado de fábrica (docs/ENVIOS.md). Falta el «sí» del
+  dueño para encenderlo; antes, decidir qué responde Juan cuando preguntan por el costo del envío.
+
+## Envío por provincia y Servientrega (2026-12-23, rama `claude/project-thread-aa7oma`; NO desplegado)
+
+- **Módulo nuevo `dcasa_envio_zonas`, apagado y sin tarifas** (docs/ENVIO_POR_PROVINCIA.md): tarifas por provincia y
+  lugar del reparto propio y de una empresa de mensajería (a domicilio y con retiro en agencia), descuento del envío que ya trae el precio y la opción más
+  económica marcada en el paso de entrega.
+- **Comprobado:** los 159 productos con precio del Excel traen el envío por dentro.
+- **Las tarifas de Servientrega ya llegaron** (705 lugares, dos orígenes). Las listas para cargar están en la biblioteca
+  del proyecto (`envios/`), no aquí: el repositorio es público. Cargadas con éxito en la base de prueba. Origen de fábrica: Colón (dicho por el dueño); se cambia en Ajustes.
+- **Puente sin servicio web:** «Quién lo lleva» (un solo responsable), aprobación de Gerencia, archivo CSV de guías, revisión
+  de guías contra pedidos, agencias, cargo por gestión ($0) y recaudo (apagado). Ventas y envíos por separado, por pedido.
+- **Envío incluido o aparte:** saca y devuelve la parte de envío de los precios sin contarla dos veces; el cliente escoge quién lo
+  lleva, con precio y días; la tienda pone una diferencia pequeña si queda margen. Los textos ya no dicen que se cotiza por WhatsApp
+  cuando rige el envío por provincia, y el código postal perdió el asterisco.
+- **Propuesta aprobada por el dueño (2026-12-23), hecha como ajustes y apagada** (docs/ENVIO_POR_PROVINCIA.md › «Quién lleva qué»):
+  el cliente nunca paga diferencia; el motorizado marcado donde llegan los dos; el viaje a la ciudad (8 paquetes o 1 día) con aviso y
+  «Pasar a la mensajería»; abono por el total de la compra; el resto al recibir con el motorizado y antes de salir con la mensajería;
+  cuenta de lo que se le debe a cada motorizado por paquete. `dcasa_envio_zonas` depende ahora de `dcasa_choferes` y `dcasa_abono_precio`.
+- **Falta (dueño):** qué pasa con el abono si el cliente no recibe y las condiciones del abono escritas; un ejemplo del «Informe General» y probar el CSV con una guía real; confirmar con
+  Servientrega las agencias y los lugares que solo dan precio desde Colón, el usuario y la clave del servicio web de Servientrega, y su «sí» para encenderlo.
+- **Falta (código):** la conexión con Servientrega (sin clave no se puede probar) y que Juan lea estas tarifas.

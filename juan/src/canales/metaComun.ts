@@ -148,6 +148,8 @@ export interface PuertaMeta {
   messagingType: boolean;
   /** Instagram por inicio de sesión de Instagram admite PDF (`file`); por la página, no (el enlace va en el texto). */
   pdfEnInstagram: boolean;
+  /** Quién envía en la ruta `<remitente>/messages`: sin esto, `me` (la página). Instagram con inicio de sesión pide el id de la cuenta. */
+  remitente?(env: Env): Promise<string>;
   /** Meta rechazó la llave al enviar (código 190): la puerta lo anota para /salud. Nunca lanza. */
   rechazoDeLlave?(env: Env, motivo: string): Promise<void>;
   /** Un envío salió bien con la llave vigente (para borrar un «rechazada» anterior). Nunca lanza. */
@@ -162,7 +164,7 @@ export interface MaquinaMeta {
   nombreDePerfil(canal: "messenger" | "instagram", para: string, env: Env): Promise<string | null>;
   fotoDePerfil(para: string, env: Env): Promise<{ bytes: Uint8Array; mime: string } | null>;
   escribiendo(para: string, env: Env): Promise<void>;
-  /** La respuesta privada a un comentario (`me/messages` con `recipient: {comment_id}`): UNA por comentario, dentro de 7 días. */
+  /** La respuesta privada a un comentario (`<remitente>/messages` con `recipient: {comment_id}`): UNA por comentario, dentro de 7 días. */
   responderEnPrivado(idComentario: string, texto: string, env: Env): Promise<{ id?: string; destinatario?: string }>;
   /** La respuesta pública debajo de un comentario: Facebook `/{comment-id}/comments`, Instagram `/{ig-comment-id}/replies`. */
   responderEnPublico(red: "facebook" | "instagram", idComentario: string, texto: string, env: Env): Promise<{ id?: string }>;
@@ -174,13 +176,14 @@ export function maquinaMeta(op: OpcionesMeta, puerta: PuertaMeta): MaquinaMeta {
   const f: typeof fetch = op.fetch ?? ((...a) => fetch(...a));
   const dormir = op.dormir ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const falta = () => new Error(`Falta ${puerta.secreto}`);
+  const rutaDeEnvio = async (env: Env) => `${(await puerta.remitente?.(env)) ?? "me"}/messages`;
   /** El cuerpo de un mensaje de respuesta, con `messaging_type` si la puerta lo pide. */
   const respuesta = (cuerpo: { recipient: { id: string }; message: unknown }) => (puerta.messagingType ? { recipient: cuerpo.recipient, messaging_type: "RESPONSE", message: cuerpo.message } : cuerpo);
 
   async function publicar(env: Env, init: { headers: Record<string, string>; body: BodyInit }): Promise<string | undefined> {
     const token = await puerta.llave(env);
     if (!token) throw falta();
-    const r = await f(puerta.url(env, "me/messages"), { method: "POST", headers: { ...init.headers, authorization: `Bearer ${token}` }, body: init.body });
+    const r = await f(puerta.url(env, await rutaDeEnvio(env)), { method: "POST", headers: { ...init.headers, authorization: `Bearer ${token}` }, body: init.body });
     const j = (await r.json().catch(() => ({}))) as { message_id?: string; error?: { message?: string; code?: number } };
     // Fuera de la ventana de 24 h, sin permiso o con un destinatario inválido, Meta contesta con un error concreto.
     if (!r.ok || j.error) {
@@ -472,7 +475,7 @@ export function maquinaMeta(op: OpcionesMeta, puerta: PuertaMeta): MaquinaMeta {
 
     async responderEnPrivado(idComentario, texto, env) {
       if (!ID_DE_COMENTARIO.test(idComentario)) throw new Error("id de comentario inválido");
-      const j = await graphPost(env, "me/messages", {
+      const j = await graphPost(env, await rutaDeEnvio(env), {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ recipient: { comment_id: idComentario }, message: { text: sinNegritas(texto) } }),
       });

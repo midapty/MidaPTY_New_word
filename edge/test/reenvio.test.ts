@@ -246,6 +246,7 @@ describe("qué se puede repetir", () => {
     }
     expect(rutaParaRegistro(`/entrega/${secreto}`)).toBe("/entrega/:token");
     expect(rutaParaRegistro(`/es_419/entrega/${secreto}`)).toBe("/entrega/:token");
+    expect(rutaParaRegistro(`/mi-compra/12/${secreto}/pagar`)).toBe("/mi-compra/:token");
   });
 
   it("el secreto de la página del repartidor (/repartidor/<secreto>) nunca va al registro", () => {

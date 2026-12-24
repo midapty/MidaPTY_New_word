@@ -7,7 +7,7 @@
         <t t-set="imp_ahorro" t-value="imp_orden._impulso_ahorro_total() if website._impulso_on('resumen_carrito') else 0"/>
         <t t-set="imp_umbral" t-value="website._impulso_umbral_envio() if website._impulso_on('envio_gratis') else None"/>
         <t t-set="imp_envio" t-value="imp_orden._impulso_envio_gratis(imp_umbral)"/>
-        <t t-set="imp_promos" t-value="imp_orden._impulso_promos_resumen() if website._impulso_on('promos') else []"/>
+        <t t-set="imp_promos" t-value="imp_orden._impulso_promos_resumen()"/>
         <div t-if="imp_ahorro or imp_envio or imp_promos" class="o_impulso_resumen">
             <!-- Promos «Lleva N, paga M»: lo que ya ahorra (cifra del pedido) y lo que le falta para la siguiente. -->
             <div t-foreach="imp_promos" t-as="pr" class="o_impulso_promo_linea">

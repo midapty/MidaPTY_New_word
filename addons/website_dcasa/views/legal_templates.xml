@@ -181,8 +181,9 @@
             <p>Este sitio es de <t t-out="nombre_sitio"/><t t-if="ruc">, RUC <t t-out="ruc"/></t><t t-if="direccion">, <t t-out="direccion"/></t>.</p>
 
             <h2>Precios</h2>
-            <p>Los precios del sitio están en dólares y <strong>no incluyen el ITBMS</strong>: se muestran como
+            <p t-if="not website or website._dcasa_cobra_itbms()">Los precios del sitio están en dólares y <strong>no incluyen el ITBMS</strong>: se muestran como
                 «+ ITBMS» y el impuesto vigente se suma al facturar.</p>
+            <p t-else="">Los precios del sitio están en dólares.</p>
 
             <h2>Pedidos y disponibilidad</h2>
             <p>El catálogo es para que veas lo que tenemos. Antes de cerrar una venta te confirmamos por WhatsApp la

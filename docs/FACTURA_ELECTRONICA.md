@@ -274,6 +274,24 @@ l10n_pa_fe_adaptador = fields.Selection(selection_add=[('hka', 'The Factory HKA'
 - Errores de red o tiempo de espera: cualquier excepción del adaptador se trata como falla de
   comunicación y no tumba la cola.
 
+## Emisor fiscal aparte (nombre comercial ≠ sociedad que factura)
+
+Desde el 2026-12-22. La tienda puede vender y dar su comprobante con su nombre comercial y emitir la factura fiscal a
+nombre de otra sociedad. En *Ajustes › Empresas › Factura electrónica (DGI) › Emisor fiscal* van la razón social, el
+RUC, el DV, la dirección fiscal y, si se quiere, un teléfono y un correo.
+
+- Con **RUC del emisor fiscal** escrito, el XML de la DGI (`gEmis`: `dNombEm`, `gRucEmi`, `dDirecEm`, teléfono y
+  correo) y el CUFE salen de esa ficha y **nunca** de la empresa. La empresa no necesita RUC propio.
+- Esos datos **no** salen en el comprobante, en el encabezado ni en el pie de los documentos, en la página ni en los
+  correos: esos leen la ficha de la empresa (`res.company`), que se queda solo con el nombre comercial.
+- La factura impresa, una vez autorizada (o en contingencia), muestra en su bloque de la DGI «Emisor: razón social ·
+  RUC · DV», tomados del documento (`emisor_nombre`, `emisor_ruc`, `emisor_dv`): editar la ficha después no cambia lo
+  que ya fue a la DGI.
+- Sin RUC aparte, todo sigue como antes: el emisor es la empresa.
+- La ubicación DGI (código, corregimiento, distrito y provincia) sigue en la misma pestaña y es la del emisor.
+- **Por confirmar con la contadora y el PAC:** si el CAFE que imprime el PAC basta como factura fiscal, o si además
+  la impresa de Odoo debe llevar la dirección fiscal.
+
 ## Qué falta para encender (con PAC)
 
 1. **Contratar el PAC** y obtener: ambiente de pruebas, credenciales, documentación de su API,

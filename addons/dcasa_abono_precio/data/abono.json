@@ -2,5 +2,14 @@
   "$pendiente": "PENDIENTE: lo decide la dueña. La tabla «precio → abono mínimo» nace VACÍA: sin rangos (o apagada) solo hay pago completo. Aquí no va ninguna cifra; se escribe en Ajustes › Sitio web › «Abono mínimo por precio».",
   "version": 1,
   "abonoActivo": null,
-  "rangos": null
+  "rangos": null,
+  "propuestaPorTotal": {
+    "$nota": "Aprobada por el dueño el 2026-12-23. No rige sola: el botón «Poner los tramos aprobados» la escribe en la pantalla y Gerencia la guarda.",
+    "siempreMasDe": 34,
+    "tramos": [
+      {"comprasDeHasta": 40, "porcentaje": 45},
+      {"comprasDeHasta": 80, "porcentaje": 40},
+      {"comprasDeHasta": null, "porcentaje": 35}
+    ]
+  }
 }

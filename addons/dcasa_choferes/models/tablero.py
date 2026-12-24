@@ -25,7 +25,7 @@ from odoo.addons.dcasa_base import DCASA_TZ
 
 from ..motor import reglas
 from ..motor import tablero as motor
-from .entrega import exigir_asignador, exigir_mandador, por_transportista
+from .entrega import exigir_asignador, exigir_mandador, por_mensajeria, por_transportista
 from .reprogramar import exigir_recibidor, hoy_panama
 
 _logger = logging.getLogger(__name__)
@@ -128,6 +128,7 @@ class DcasaChoferTablero(models.Model):
         for entrega in entregas:
             columna = motor.etapa(entrega.estado, hoy=hoy, reprogramada_para=entrega.reprogramada_para,
                                   recibida=bool(entrega.recibida_en_bodega_el),
+                                  regresa=entrega._regresa_a_la_tienda(),
                                   cerrada_dia=dia_panama(entrega.cerrada_el))
             if columna is None:
                 valores[entrega.picking_id.id] = None
@@ -137,7 +138,7 @@ class DcasaChoferTablero(models.Model):
                 ultimo.get(entrega.id) or entrega.create_date
             if entrega.estado == 'no_estuvo':
                 falta = FALTAS['llamar']
-            elif entrega.estado == 'devuelta':
+            elif entrega.estado == 'devuelta' or columna == 'devuelta':
                 falta = FALTAS['recibir']
             elif entrega.estado == 'pendiente' and columna == 'por_mandar':
                 falta = FALTAS['hoy_toca'] if entrega.reprogramada_para else (
@@ -196,8 +197,11 @@ class DcasaChoferTablero(models.Model):
         valores = {}
         for salida in salidas:
             pedido = salida.sale_id
-            if pagos.get(pedido.id) != 'pagada' or Bodega._como(salida, pedido, flete) != 'envio':
+            if not Entrega._pedido_liberado_por_pago(pedido, pagos.get(pedido.id)) \
+                    or Bodega._como(salida, pedido, flete) != 'envio':
                 continue
+            if por_mensajeria(salida, pedido):
+                continue                    # Lo lleva la empresa de mensajería: nunca se manda a un chofer
             if salida.state == 'done' and por_transportista(salida, pedido):
                 continue                    # Empresa de transporte: validar es dárselo al transportista
             lista = salida.state == 'done' or Bodega._estado(Bodega._movimientos(salida)) == 'lista'

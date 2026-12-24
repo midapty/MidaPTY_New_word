@@ -15,6 +15,10 @@
                         <td style="vertical-align: top;">
                             <div><strong>Factura electrónica DGI</strong>
                                 · N.º <span t-out="dcasa_fe.punto"/>-<span t-out="dcasa_fe.numero"/></div>
+                            <div t-if="dcasa_fe.emisor_ruc" class="small" name="dcasa_fe_emisor">
+                                Emisor: <span t-out="dcasa_fe.emisor_nombre"/>
+                                · RUC <span t-out="dcasa_fe.emisor_ruc"/><t t-if="dcasa_fe.emisor_dv"> DV <span t-out="dcasa_fe.emisor_dv"/></t>
+                            </div>
                             <div class="small">CUFE: <span class="text-break" t-out="dcasa_fe.cufe"/></div>
                             <div t-if="dcasa_fe.protocolo" class="small">
                                 Protocolo de autorización: <span t-out="dcasa_fe.protocolo"/>

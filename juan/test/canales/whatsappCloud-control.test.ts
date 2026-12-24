@@ -315,11 +315,11 @@ describe("un aviso que no dio nada se anota con su forma (2026-11-10: Meta llama
     entry: [{ id: "WABA", changes: [{ field, value: { messaging_product: "whatsapp", metadata: metadatos, ...value } }] }],
   });
 
-  it("un mensaje sin remitente (solo el id de usuario de Meta) no se pierde en silencio: el registro dice qué traía, sin datos", async () => {
+  it("un mensaje sin remitente reconocible (ni teléfono ni un identificador bien formado) no se pierde en silencio: el registro dice qué traía, sin datos", async () => {
     const avisos = registro();
     const { adaptador } = nubeFalsa(() => OK(0));
     const r = await adaptador.recibir(
-      await firmado(avisoCon({ contacts: [{ profile: { name: "Cliente de Prueba" }, user_id: "PA.987" }], messages: [{ from_user_id: "PA.987", id: "wamid.X", timestamp: "1790000000", type: "text", text: { body: "buenas, prueba" } }] })),
+      await firmado(avisoCon({ contacts: [{ profile: { name: "Cliente de Prueba" }, user_id: "pa-987" }], messages: [{ from_user_id: "pa-987", id: "wamid.X", timestamp: "1790000000", type: "text", text: { body: "buenas, prueba" } }] })),
       env,
     );
     expect(r.entrantes).toEqual([]);
@@ -328,7 +328,7 @@ describe("un aviso que no dio nada se anota con su forma (2026-11-10: Meta llama
     expect(forma).toContain("nuestro número=sí");
     expect(forma).toContain("mensajes=1(text) con remitente=0");
     const todo = avisos.join("\n");
-    for (const dato of ["PA.987", "Cliente de Prueba", "buenas, prueba", CLIENTE, TIENDA]) expect(todo).not.toContain(dato);
+    for (const dato of ["pa-987", "Cliente de Prueba", "buenas, prueba", CLIENTE, TIENDA]) expect(todo).not.toContain(dato);
   });
 
   it("un tipo que Juan no conoce y un aviso de otro número también se anotan", () => {

@@ -81,8 +81,8 @@
         --za-rojo: #B3261E;
         --za-rojo-2: #C9372C;
         --za-velo: rgba(0, 0, 0, 0.6);
-        // Sobre el azul medio de la noche, la hora de lo nuestro va en blanco (el celeste daba 4,1:1).
-        --za-en-relleno-2: #FFFFFF;
+        // De noche el relleno es el dorado: la hora de lo nuestro va en azul marino, como el texto (en blanco daba 2,4:1).
+        --za-en-relleno-2: #0F1E3D;
         // El botón secundario de la noche es el de Odoo: gris un tono más claro que la superficie.
         --za-boton: var(--dc-perla, #32373D);
         --za-boton-2: var(--dc-cabeza, #3A4048);
@@ -244,8 +244,7 @@ body.o_za_moviendo_ventana { cursor: move; }
         &:focus-visible { outline-offset: 2px; }
     }
     .o_za_cliente { font-size: 0.95rem; font-weight: 700; }
-    .o_za_porque { font-size: 0.84rem; color: var(--za-tinta-2); }
-    .o_za_ultimo { font-size: 0.82rem; color: var(--za-tinta); }
+    .o_za_ultimo { font-size: 0.86rem; }
     .o_za_mas { padding-top: 12px; }
     .o_za_esqueleto { padding: 10px; }
     .o_za_esqueleto_tarjeta { border-radius: var(--za-radio-chico); }

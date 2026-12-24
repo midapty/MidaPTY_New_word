@@ -8,6 +8,7 @@ from odoo.addons.dcasa_base import (
     aplicar_sin_itbms,
     itbms_de_venta,
     sin_itbms,
+    volver_a_cobrar_itbms,
 )
 from odoo.tests import TransactionCase, tagged
 
@@ -58,3 +59,36 @@ class TestSinItbms(TransactionCase):
         self.producto.taxes_id = [(6, 0, (self.venta | exento).ids)]
         aplicar_sin_itbms(self.env)
         self.assertEqual(self.producto.taxes_id, exento)
+
+    def test_volver_a_cobrarlo_deja_todo_como_estaba(self):
+        """El dueño (2026-12-22): por ahora no se cobra; si al cierre del año toca cobrarlo, se prende otra vez."""
+        self.assertEqual(volver_a_cobrar_itbms(self.env), 0, 'si ya se cobra no hace nada')
+        exento = self.env['product.template'].create({'name': 'Exento de siempre', 'list_price': 5, 'taxes_id': False})
+        otro = self.venta.copy({'name': 'Otro impuesto de prueba', 'amount': 10.0})
+        distinto = self.env['product.template'].create({
+            'name': 'Con otro impuesto', 'list_price': 5, 'taxes_id': [(6, 0, otro.ids)]})
+        aplicar_sin_itbms(self.env)
+        nuevo = self.env['product.template'].create({'name': 'Creado con el ITBMS apagado', 'list_price': 20.0})
+        aplicar_sin_itbms(self.env)     # otra versión arranca con el ITBMS apagado: no se olvida lo guardado
+        self.assertGreaterEqual(volver_a_cobrar_itbms(self.env), 3)
+        self.assertFalse(sin_itbms(self.env))
+        self.assertEqual(self.company.account_sale_tax_id, self.venta)
+        self.assertEqual(self.producto.taxes_id, self.venta)
+        self.assertEqual(self.producto.list_price, 50.0, 'el precio no cambia')
+        self.assertEqual(distinto.taxes_id, otro, 'cada producto recupera el suyo')
+        self.assertEqual(nuevo.taxes_id, self.venta, 'el creado mientras tanto también lo lleva')
+        self.assertFalse(exento.taxes_id, 'el que nunca lo llevó sigue sin él')
+
+    def test_los_carritos_abiertos_se_recalculan_y_lo_hecho_a_mano_no(self):
+        if 'website_id' not in self.env['sale.order']._fields:
+            self.skipTest('sin tienda en línea')
+        sitio = self.env['website'].search([], limit=1)
+        linea = [(0, 0, {'product_id': self.producto.product_variant_id.id, 'product_uom_qty': 1})]
+        carrito, a_mano = self.env['sale.order'].create([
+            {'partner_id': self.cliente.id, 'website_id': sitio.id, 'order_line': linea},
+            {'partner_id': self.cliente.id, 'order_line': linea}])
+        self.assertEqual((carrito.amount_total, a_mano.amount_total), (53.5, 53.5))
+        aplicar_sin_itbms(self.env)
+        self.assertEqual((carrito.amount_total, a_mano.amount_total), (50.0, 53.5))
+        volver_a_cobrar_itbms(self.env)
+        self.assertEqual(carrito.amount_total, 53.5)

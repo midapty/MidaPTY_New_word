@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_tiktok" model="ir.ui.view">
+        <field name="name">res.config.settings.form.tiktok</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Píxel de TikTok" string="Píxel de TikTok" name="dcasa_tiktok" groups="base.group_system">
+                    <block title="TikTok: medir los anuncios" name="tiktok_settings">
+                        <setting id="tiktok_estado" string="Estado"
+                                 help="Al encenderlo, la política de privacidad y el aviso de cookies lo dicen solos. Pide que tu abogado revise ese texto antes.">
+                            <field name="website_id" invisible="1"/>
+                            <field name="tiktok_estado" readonly="1" class="text-muted w-100"/>
+                        </setting>
+                        <setting id="tiktok_id" string="ID del píxel" help="Cópialo de TikTok Ads Manager › Eventos. No es una clave secreta.">
+                            <field name="tiktok_pixel_id"/>
+                        </setting>
+                        <setting id="tiktok_activo" string="Encendido" help="Mide visitas, productos vistos, carrito e inicio del pago. No manda nombre, correo ni celular.">
+                            <field name="tiktok_pixel_activo"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_tiktok_ajustes" model="ir.actions.act_window">
+        <field name="name">Píxel de TikTok</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'dcasa_tiktok', 'bin_size': False}</field>
+    </record>
+
+    <menuitem id="menu_tiktok_ajustes" name="Píxel de TikTok" parent="website.menu_website_global_configuration"
+              action="action_tiktok_ajustes" sequence="63" groups="base.group_system"/>
+</odoo>

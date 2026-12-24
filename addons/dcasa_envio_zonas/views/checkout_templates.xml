@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Bajo cada opción del paso de entrega: la cuenta del envío a su provincia y la marca de la más económica
+         (sale.order._dcasa_zona_textos). Con el envío por provincia apagado no sale nada. -->
+    <template id="entrega_por_provincia" inherit_id="website_sale.delivery_method" priority="70"
+              name="Envío por provincia: el precio y el más económico">
+        <xpath expr="//div[hasclass('d-flex')]" position="after">
+            <t t-set="dcasa_orden_zona" t-value="website_sale_order or request.cart"/>
+            <t t-set="dcasa_zona" t-value="dcasa_orden_zona and dcasa_orden_zona._dcasa_zona_textos(dm, delivery_methods or dm)"/>
+            <div t-if="dcasa_zona" class="o_dcasa_zona">
+                <span t-if="dcasa_zona['recomendado']" class="o_dcasa_zona_recomendado">Recomendado: el más económico</span>
+                <span t-elif="dcasa_zona['preferido']" class="o_dcasa_zona_recomendado">Recomendado</span>
+                <p class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['cuenta']"/>
+                <p t-if="dcasa_zona['agencia']" class="o_dcasa_zona_cuenta mb-0">Lo retiras tú en <t t-esc="dcasa_zona['agencia']"/>.</p>
+                <p t-if="dcasa_zona['dias']" class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['dias']"/>
+                <p t-if="dcasa_zona['viaje']" class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['viaje']"/>
+                <p t-if="dcasa_zona['pago_antes']" class="o_dcasa_zona_cuenta mb-0">Se paga antes de enviarlo.</p>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="entrega_nadie_llega" inherit_id="website_sale.delivery_form" name="Envío por provincia: nadie llega">
+        <xpath expr="//h4" position="after">
+            <t t-set="dcasa_orden_zona" t-value="website_sale_order or request.cart"/>
+            <div t-if="dcasa_orden_zona and dcasa_orden_zona._dcasa_zona_nadie_llega(delivery_methods)"
+                 class="alert alert-warning o_dcasa_zona_nadie">Todavía no tenemos envío directo a tu lugar. Revisa que esté bien
+                escrito en tu dirección o escríbenos y lo resolvemos contigo.</div>
+        </xpath>
+    </template>
+
+    <!-- Las provincias existen desde que Gerencia carga la primera tarifa, pero la dirección solo las pide con el envío
+         por provincia encendido: antes, el formulario se ve como siempre. -->
+    <template id="direccion_sin_provincia" inherit_id="website_sale.address_form_fields"
+              name="Envío por provincia: la provincia solo se pide encendido">
+        <xpath expr="//div[@id='div_state']" position="attributes">
+            <attribute name="t-att-style">(not country_states or (country_states[0].country_id.code == 'PA' and not request.website.sudo().dcasa_zonas_activo)) and 'display: none'</attribute>
+            <attribute name="t-attf-class">col-lg-6 mb-2 {{'o_dcasa_sin_provincia' if country_states and country_states[0].country_id.code == 'PA' and not request.website.sudo().dcasa_zonas_activo else ''}}</attribute>
+            <attribute name="class"/>
+        </xpath>
+        <!-- El código postal nunca fue obligatorio (website_dcasa), pero Odoo le pone el asterisco: sobra. -->
+        <xpath expr="(//label[@for='o_zip'])[1]" position="attributes">
+            <attribute name="class" add="label-optional" separator=" "/>
+        </xpath>
+        <xpath expr="(//label[@for='o_zip'])[2]" position="attributes">
+            <attribute name="class" add="label-optional" separator=" "/>
+        </xpath>
+        <!-- La tarifa de la mensajería va por lugar: se sugieren los nombres de su lista para que el cliente escriba uno
+             que tenga precio. Puede escribir otro; entonces la mensajería no sale. -->
+        <xpath expr="//input[@id='o_city']" position="attributes">
+            <attribute name="t-att-list">request.website.sudo().dcasa_zonas_activo and 'dcasa_zona_lugares'</attribute>
+        </xpath>
+        <xpath expr="//input[@id='o_city']" position="after">
+            <datalist t-if="request.website.sudo().dcasa_zonas_activo" id="dcasa_zona_lugares">
+                <option t-foreach="request.env['dcasa.envio.zona.tarifa']._lugares_de_mensajeria(request.website.sudo().dcasa_zonas_origen)" t-as="lugar"
+                        t-att-value="lugar[0]" t-att-label="lugar[1]"/>
+            </datalist>
+        </xpath>
+    </template>
+</odoo>

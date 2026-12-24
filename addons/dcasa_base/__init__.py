@@ -1,3 +1,4 @@
+import json
 import logging
 
 from . import excel_seguro, models
@@ -81,36 +82,107 @@ def _configurar_ventas_panama(env):
 
 
 PARAMETRO_SIN_ITBMS = 'dcasa_base.sin_itbms'
+PARAMETRO_ITBMS_GUARDADO = 'dcasa_base.itbms_guardado'
 
 
 def sin_itbms(env):
-    """¿Este negocio NO cobra ITBMS? Lo fija el arranque con ``DCASA_COBRA_ITBMS=0`` (Tommalo, 2026-11-24)."""
+    """¿Este negocio NO cobra ITBMS? Lo fija el arranque con ``DCASA_COBRA_ITBMS=0``."""
     return env['ir.config_parameter'].sudo().get_param(PARAMETRO_SIN_ITBMS) == '1'
 
 
 def aplicar_sin_itbms(env):
     """Para un negocio que no cobra ITBMS: la empresa sin impuesto de venta por defecto y los productos sin ITBMS.
 
-    Decisión del dueño de Tommalo (2026-11-24): «¿Cobran ITBMS? No». Los precios de la lista son los finales: la
-    tienda, el carrito, las cotizaciones, Juan y las facturas dejan de sumar el 7 % y de decir «+ ITBMS» (todos lo
-    muestran solo si el producto lleva el impuesto). Un producto nuevo nace sin impuesto, también los que carga Brian.
+    Los precios de la lista son los finales: la tienda, el carrito, las cotizaciones, Juan y las facturas dejan de sumar
+    el 7 % y de decir «+ ITBMS» (todos lo muestran solo si el producto lleva el impuesto). Un producto nuevo nace sin
+    impuesto, también los que carga Brian. Los carritos abiertos de la tienda se vuelven a calcular.
 
     Solo quita impuestos de VENTA con tasa (el ITBMS); los de compra y uno de venta en 0 % se quedan. Las facturas ya
-    publicadas no cambian. Se puede repetir: lo corre el arranque una vez por versión. Devuelve cuántos productos
-    perdieron el impuesto.
+    publicadas y las cotizaciones hechas a mano no cambian. Guarda qué impuesto llevaba cada producto y cuáles no
+    llevaban ninguno, para que ``volver_a_cobrar_itbms`` lo deje como estaba. Se puede repetir: lo corre el arranque una
+    vez por versión. Devuelve cuántos productos perdieron el impuesto.
     """
-    env['ir.config_parameter'].sudo().set_param(PARAMETRO_SIN_ITBMS, '1')
+    ICP = env['ir.config_parameter'].sudo()
     company = env.ref('base.main_company')
-    company.account_sale_tax_id = False
     Plantilla = env['product.template'].sudo().with_context(active_test=False)
+    primera_vez = not sin_itbms(env)
+    guardado = {'empresa': False, 'productos': {}, 'exentos': []} if primera_vez else _itbms_guardado(env)
+    if company.account_sale_tax_id:
+        guardado['empresa'] = company.account_sale_tax_id.id
+    if primera_vez:
+        guardado['exentos'] = [p.id for p in Plantilla.search([]) if not _con_tasa(p.taxes_id)]
+    ICP.set_param(PARAMETRO_SIN_ITBMS, '1')
+    company.account_sale_tax_id = False
     cambiados = 0
     for plantilla in Plantilla.search([('taxes_id', '!=', False)]):
-        quedan = plantilla.taxes_id.filtered(lambda t: t.type_tax_use != 'sale' or not t.amount)
-        if quedan != plantilla.taxes_id:
-            plantilla.taxes_id = [(6, 0, quedan.ids)]
+        quitar = _con_tasa(plantilla.taxes_id)
+        if quitar:
+            guardado['productos'][str(plantilla.id)] = quitar.ids
+            plantilla.taxes_id = [(3, impuesto.id) for impuesto in quitar]
             cambiados += 1
+    ICP.set_param(PARAMETRO_ITBMS_GUARDADO, json.dumps(guardado))
+    _recalcular_carritos(env)
     _logger.info('Sin ITBMS: la empresa sin impuesto de venta por defecto y %s productos sin ITBMS.', cambiados)
     return cambiados
+
+
+def volver_a_cobrar_itbms(env):
+    """Lo contrario de ``aplicar_sin_itbms``: el arranque lo corre al volver a ``DCASA_COBRA_ITBMS=1``.
+
+    Cada producto recupera el impuesto que llevaba; uno creado mientras estuvo apagado recibe el de la empresa; los que
+    ya no llevaban ITBMS antes de apagarlo siguen sin él. Los precios no cambian: el 7 % se suma encima. Si el negocio
+    ya lo cobra no hace nada. Devuelve cuántos productos lo recuperaron.
+    """
+    if not sin_itbms(env):
+        return 0
+    ICP = env['ir.config_parameter'].sudo()
+    company = env.ref('base.main_company')
+    guardado = _itbms_guardado(env)
+    Tax = env['account.tax'].sudo()
+    de_la_empresa = Tax.browse(guardado['empresa'] or []).exists() or Tax.search([
+        ('company_id', '=', company.id), ('type_tax_use', '=', 'sale'), ('amount_type', '=', 'percent'),
+        ('amount', '=', 7.0), ('price_include', '=', False)], order='id', limit=1)
+    if not de_la_empresa:
+        raise ValueError('No encuentro el ITBMS de venta de la empresa: no se vuelve a cobrar.')
+    company.account_sale_tax_id = de_la_empresa
+    exentos = set(guardado['exentos'])
+    cambiados = 0
+    for plantilla in env['product.template'].sudo().with_context(active_test=False).search([]):
+        if plantilla.id in exentos or _con_tasa(plantilla.taxes_id):
+            continue
+        suyos = Tax.browse(guardado['productos'].get(str(plantilla.id), [])).exists()
+        if not suyos and plantilla.taxes_id:
+            continue            # nació con el apagado y alguien le puso a mano un impuesto en 0 %: se respeta
+        plantilla.taxes_id = [(4, impuesto.id) for impuesto in suyos or de_la_empresa]
+        cambiados += 1
+    ICP.set_param(PARAMETRO_SIN_ITBMS, False)
+    ICP.set_param(PARAMETRO_ITBMS_GUARDADO, False)
+    _recalcular_carritos(env)
+    _logger.info('Con ITBMS otra vez: %s productos vuelven a sumar el 7 %%.', cambiados)
+    return cambiados
+
+
+def _con_tasa(impuestos):
+    """Los impuestos de venta que cobran algo (el ITBMS), no los de compra ni los de 0 %."""
+    return impuestos.filtered(lambda t: t.type_tax_use == 'sale' and t.amount)
+
+
+def _itbms_guardado(env):
+    try:
+        datos = json.loads(env['ir.config_parameter'].sudo().get_param(PARAMETRO_ITBMS_GUARDADO) or '{}')
+    except ValueError:
+        datos = {}
+    return {'empresa': datos.get('empresa') or False, 'productos': datos.get('productos') or {},
+            'exentos': datos.get('exentos') or []}
+
+
+def _recalcular_carritos(env):
+    """Los carritos abiertos de la tienda (borradores con sitio web) toman el impuesto que hoy lleva cada producto."""
+    if 'website_id' not in env['sale.order']._fields:
+        return
+    carritos = env['sale.order'].sudo().search([('state', '=', 'draft'), ('website_id', '!=', False)])
+    if carritos:
+        carritos._recompute_taxes()
 
 
 def crear_diarios_financiamiento(env):

@@ -28,6 +28,7 @@ from odoo.addons.dcasa_conversaciones.models import crm_reglas as CRM
 from odoo.addons.dcasa_conversaciones.models import horario as H
 from odoo.addons.dcasa_conversaciones.models.ajustes import CANALES_CON_CELULAR
 from odoo.addons.dcasa_conversaciones.models.brian_conversaciones import AVISO_DATOS, texto_ajeno
+from odoo.addons.dcasa_conversaciones.models.celulares import es_id_sin_celular
 from odoo.tools import SQL
 
 from . import reglas as R
@@ -281,7 +282,7 @@ class BrianHerramientasZonaNovedades(models.AbstractModel):
             if campo in partner._fields:
                 numeros.append(partner[campo])
         oficial = caso.conversacion_oficial_id
-        if oficial and oficial.canal in CANALES_CON_CELULAR:
+        if oficial and oficial.canal in CANALES_CON_CELULAR and not es_id_sin_celular(oficial.id_externo):
             numeros.append(oficial.id_externo)
         if not any(letra.isalpha() for letra in partner.name or ''):
             numeros.append(partner.name)
@@ -333,7 +334,7 @@ class BrianHerramientasZonaNovedades(models.AbstractModel):
             if tipo == 'celular':
                 # Los mismos números que ``_za_numeros_del_caso``.
                 numeros = [*de_la_ficha, del_qr]
-                if canal_oficial in CANALES_CON_CELULAR:
+                if canal_oficial in CANALES_CON_CELULAR and not es_id_sin_celular(del_oficial):
                     numeros.append(del_oficial)
                 if not any(letra.isalpha() for letra in nombre or ''):
                     numeros.append(nombre)

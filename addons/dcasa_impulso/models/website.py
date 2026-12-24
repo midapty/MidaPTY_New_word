@@ -85,6 +85,10 @@ class Website(models.Model):
             return True
         return bool(ajuste['usar_' + componente])
 
+    def _impulso_ficha_volumen(self):
+        """¿La ficha muestra los botones de cantidad con su precio?"""
+        return self._impulso_on('volumen')
+
     # ------------------------------------------------------------------ campaña y reloj real
     def _impulso_campana(self):
         """``{'nombre', 'frase', 'fin' (UTC naive), 'fin_iso', 'fin_texto', 'ver'}`` si hay una campaña activa AHORA con
@@ -110,10 +114,13 @@ class Website(models.Model):
     def _impulso_anuncios(self):
         """Los anuncios que se ven ahora: ``[{'texto', 'enlace', 'reloj' | None}]`` (máximo 3, solo con dato real)."""
         ajuste = self._impulso()
-        if not (self._impulso_on('anuncios')):
-            return []
-        ahora = fields.Datetime.now()
         salida = []
+        if self._dcasa_envio_gratis_activo():
+            # Ajustes › Sitio web › «Envío gratis en todo Panamá»: se anuncia aunque la tienda de impulso esté apagada.
+            salida.append({'texto': self.env._('Envío gratis en todo Panamá'), 'enlace': '/shop', 'reloj': None})
+        if not (self._impulso_on('anuncios')):
+            return salida
+        ahora = fields.Datetime.now()
         for anuncio in ajuste.anuncio_ids.filtered('activo'):
             if anuncio.tipo == 'texto':
                 if not (anuncio.texto or '').strip():
@@ -145,6 +152,8 @@ class Website(models.Model):
         ajuste = self._impulso()
         if not (self._impulso_on('envio_gratis') or self._impulso_on('anuncios')):
             return None
+        if self._dcasa_envio_gratis_activo():
+            return None     # ya es gratis siempre: «gratis desde $X» lo contradice
         if ajuste.envio_gratis_desde > 0:
             return {'monto': ajuste.envio_gratis_desde, 'mide': 'sin_itbms'}
         if 'dcasa.envio.promocion' in self.env:

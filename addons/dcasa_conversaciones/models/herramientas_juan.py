@@ -31,6 +31,7 @@ from datetime import timedelta
 from markupsafe import Markup
 
 from odoo import api, fields, models
+from odoo.addons.dcasa_base import sin_itbms
 from odoo.addons.dcasa_base.models.codigo_publico import normalizar_codigo_publico
 from odoo.addons.dcasa_brian.models.registro import BrianError, herramienta
 from odoo.addons.dcasa_socios.models import reglas as R
@@ -70,8 +71,9 @@ MAX_CONOCIMIENTO = 2000
 MAX_PREGUNTA = 500
 MAX_GALERIA = 6
 MAX_ETIQUETA = 40
-AVISO_PRECIOS = ('Los precios son sin ITBMS: el 7 % se suma en el carrito. La disponibilidad es una '
-                 'etiqueta del sistema; una vendedora la confirma antes de cualquier compra.')
+AVISO_ITBMS = 'Los precios son sin ITBMS: el 7 % se suma en el carrito. '
+AVISO_DISPONIBILIDAD = ('La disponibilidad es una etiqueta del sistema; una vendedora la confirma antes de cualquier '
+                        'compra.')
 PARAM_CONSULTA = {'type': 'string', 'description': 'Lo que busca el cliente, con sus palabras (el producto y, si lo '
                                                     'dijo, su tamaño o su color), o el código de la ficha, p. ej. '
                                                     '«MP-K7M4PX».'}
@@ -261,6 +263,11 @@ class BrianHerramientasJuan(models.AbstractModel):
         if unidades is not None:
             fila['unidades_reales'] = unidades
         return fila
+
+    @api.model
+    def _j_aviso_precios(self):
+        """La nota de los precios para Juan; sin la frase del ITBMS si el negocio no lo cobra."""
+        return AVISO_DISPONIBILIDAD if sin_itbms(self.env) else AVISO_ITBMS + AVISO_DISPONIBILIDAD
 
     @api.model
     def _j_mas_itbms(self, plantilla):
@@ -537,7 +544,7 @@ class BrianHerramientasJuan(models.AbstractModel):
         return self._j_resultado(
             [t[2] for t in cercanos], limite,
             f'Buscados por precio: los {buscado}, a un dólar o menos (el precio de ahora o el normal). '
-            f'{AVISO_PRECIOS}')
+            f'{self._j_aviso_precios()}')
 
     @herramienta(
         nombre=PREFIJO + 'buscar_productos',
@@ -583,7 +590,7 @@ class BrianHerramientasJuan(models.AbstractModel):
         encontrados = [p for p in todos if p.id in ids_de_la_categoria]
         sin_publicar = self._j_puntuados(consulta, candidatos_sin_publicar)
         if encontrados:
-            resultado = self._j_resultado(encontrados, limite, AVISO_PRECIOS)
+            resultado = self._j_resultado(encontrados, limite, self._j_aviso_precios())
             if sin_publicar and self._j_con_existencias(sin_publicar):
                 resultado.update(self._j_sin_publicar(f'«{consulta}»', sin_publicar),
                                  nota_sin_publicar=NOTA_TAMBIEN_SIN_PUBLICAR)
@@ -678,7 +685,7 @@ class BrianHerramientasJuan(models.AbstractModel):
             }, plantilla, v) for v in plantilla.sudo().product_variant_ids[:MAX_VARIANTES]]
         ficha['galeria'] = [f'{base}/web/image/product.image/{i.id}/image_1024'
                             for i in plantilla.product_template_image_ids[:MAX_GALERIA]]
-        ficha['nota'] = AVISO_PRECIOS
+        ficha['nota'] = self._j_aviso_precios()
         return ficha
 
     @herramienta(
@@ -743,10 +750,10 @@ class BrianHerramientasJuan(models.AbstractModel):
         if not R.programa_disponible(R.cargar_reglas()):
             # Sin las cifras de puntos.json (PENDIENTE) no hay puntos que consultar: ni se pide el PIN.
             return self._j_no_verificado('programa_no_disponible', R.NO_DISPONIBLE)
-        if conversacion.canal not in CANALES_CON_CELULAR:
+        if conversacion.canal not in CANALES_CON_CELULAR or celulares.es_id_sin_celular(conversacion.id_externo):
             return self._j_no_verificado(
-                'canal_sin_celular', 'Por este canal no puedo comprobar tu número. Escríbenos por WhatsApp '
-                                     'o una vendedora te ayuda con tus puntos.')
+                'canal_sin_celular', 'Aquí no puedo comprobar tu número. Escríbenos por WhatsApp con tu '
+                                     'número visible o una vendedora te ayuda con tus puntos.')
         ficha = conversacion.partner_id.sudo().commercial_partner_id
         pedido = celulares.interpretar(celular)
         del_canal = celulares.interpretar(conversacion.id_externo)
@@ -818,7 +825,8 @@ class BrianHerramientasJuan(models.AbstractModel):
         codigo = re.sub(r'[ \u00a0.\-\u2010-\u2015]', '', str(pin or ''))
         if not codigo.isdigit() or not PIN_MINIMO <= len(codigo) <= PIN_MAXIMO:
             return 0
-        if codigo in R.solo_digitos(conversacion.id_externo or ''):
+        if (not celulares.es_id_sin_celular(conversacion.id_externo)
+                and codigo in R.solo_digitos(conversacion.id_externo or '')):
             return 0
         # El PIN como número entero, con o sin separadores entre sus cifras («482915», «482 915», «482-915»); no
         # dentro de un celular, un monto o un número de pedido.

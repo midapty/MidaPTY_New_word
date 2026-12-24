@@ -118,7 +118,7 @@ jobs:
           cache: pip
           cache-dependency-path: vendor/odoo/requirements.txt
       - name: Dependencias del sistema
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libldap2-dev libsasl2-dev libpq-dev postgresql-client
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list && sudo apt-get update && sudo apt-get install -y --no-install-recommends libldap2-dev libsasl2-dev libpq-dev postgresql-client
       - name: Dependencias de Odoo
         run: pip install -r vendor/odoo/requirements.txt -r docker/requirements-dcasa.txt
       # Como en producción, dcasa_sesiones se carga como módulo de todo el servidor
@@ -224,7 +224,7 @@ jobs:
           cache: npm
           cache-dependency-path: juan/package-lock.json
       - name: Dependencias del sistema
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libldap2-dev libsasl2-dev libpq-dev postgresql-client
+        run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list && sudo apt-get update && sudo apt-get install -y --no-install-recommends libldap2-dev libsasl2-dev libpq-dev postgresql-client
       - name: Dependencias de Odoo
         run: pip install -r vendor/odoo/requirements.txt -r docker/requirements-dcasa.txt
       - name: Dependencias del Worker juan
@@ -303,7 +303,7 @@ jobs:
           python-version: "3.12"
       - name: S3 local en lugar de R2
         run: |
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends stunnel4
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list && sudo apt-get update && sudo apt-get install -y --no-install-recommends stunnel4
           pip install "moto[server]>=5,<6" boto3
           .github/scripts/s3_local.sh "$RUNNER_TEMP/s3" 9100 dcasa-ci
       - name: Arrancar la imagen con su base interna vacía
@@ -340,21 +340,23 @@ jobs:
       - name: La identidad del negocio viene en la imagen, sin variables del entorno (docker/negocio.env)
         # Staging, 2026-11-25: Cloudflare encendió la imagen nueva con las variables del arranque anterior, sin estas
         # tres, y el negocio quedó con valores que no eran los suyos. Esta imagen arranca SIN ellas en el entorno
-        # (docker run de arriba): igual tiene que quedar como dice docker/negocio.env (MidaPTY: con ITBMS, sin tienda
+        # (docker run de arriba): igual tiene que quedar como dice docker/negocio.env (MidaPTY: sin ITBMS, sin tienda
         # física y sin conocimiento inicial; PENDIENTE de confirmar con el cliente).
         run: |
           psql_odoo() { docker exec odoo psql -h /var/lib/odoo/pg/run -U dcasa -d dcasa -tAqc "$1"; }
-          docker logs odoo 2>&1 | grep -F "ITBMS=1, tienda física=0, conocimiento=ninguno"
+          docker logs odoo 2>&1 | grep -F "ITBMS=0, tienda física=0, conocimiento=ninguno"
           psql_odoo "SELECT value FROM ir_config_parameter WHERE key = 'website_dcasa.sin_tienda_fisica'" | grep -qx 1 \
             || { echo "::error::website_dcasa.sin_tienda_fisica no quedó en 1"; docker logs odoo 2>&1 | grep -E "▶|⚠|✖" | tail -40; exit 1; }
           sin_itbms="$(psql_odoo "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.sin_itbms'")"
-          [[ -z "$sin_itbms" || "$sin_itbms" == 0 ]] || { echo "::error::dcasa_base.sin_itbms quedó en $sin_itbms (MidaPTY cobra ITBMS)"; exit 1; }
+          [[ "$sin_itbms" == 1 ]] || { echo "::error::dcasa_base.sin_itbms quedó en «$sin_itbms» (MidaPTY no cobra ITBMS por ahora)"; exit 1; }
+          con_itbms="$(psql_odoo "SELECT count(*) FROM product_taxes_rel r JOIN account_tax t ON t.id = r.tax_id WHERE t.type_tax_use = 'sale' AND t.amount > 0")"
+          [[ "$con_itbms" == 0 ]] || { echo "::error::Quedan $con_itbms productos con ITBMS"; exit 1; }
           pago_tienda="$(psql_odoo "SELECT p.state FROM payment_provider p JOIN ir_model_data d ON d.res_id = p.id
             AND d.model = 'payment.provider' AND d.module = 'delivery' AND d.name = 'payment_provider_cod'")"
           [[ "$pago_tienda" == disabled ]] || { echo "::error::«Pago en la tienda» quedó «$pago_tienda»"; exit 1; }
           retiro="$(psql_odoo "SELECT count(*) FROM delivery_carrier WHERE active AND name::text ILIKE '%Retiro en tienda%'")"
           [[ "$retiro" == 0 ]] || { echo "::error::«Retiro en tienda» sigue activo"; exit 1; }
-          echo "Con ITBMS, sin pago ni retiro en la tienda, aunque el entorno no trajo las variables."
+          echo "Sin ITBMS, sin pago ni retiro en la tienda, aunque el entorno no trajo las variables."
       - name: Nunca queda admin/admin (S-04)
         run: |
           entrar() {
@@ -539,7 +541,7 @@ jobs:
             .github
       - name: PostgreSQL 16, pgBackRest y stunnel
         run: |
-          sudo apt-get update
+          sudo rm -f /etc/apt/sources.list.d/microsoft*.list && sudo apt-get update
           sudo apt-get install -y --no-install-recommends postgresql-16 postgresql-client-16 pgbackrest stunnel4
           # El clúster que instala apt no se usa: el simulacro levanta los suyos.
           sudo systemctl stop postgresql || true

@@ -112,6 +112,52 @@ class TestNombreDeUnaSolaFuente(PonerNombre, TransactionCase):
         valor = self.env['dcasa.juan.ajustes'].default_get(['nombre_publico'])['nombre_publico']
         self.assertEqual(valor, NEGOCIO)
 
+    def test_los_textos_guardados_al_instalar_pasan_al_nombre_real(self):
+        """La instalación guarda textos con «Mi negocio» y el arranque pone el nombre después: la bienvenida de Juan, la
+        marca del catálogo para Meta y lo que Google lee de la portada y de Contacto no pueden quedarse con el viejo."""
+        env = self.env
+        if ('dcasa.juan.ajustes' not in env or 'product.feed' not in env
+                or 'dcasa_marca' not in env['product.feed']._fields):
+            self.skipTest('Faltan dcasa_conversaciones o dcasa_meta_catalogo')
+        fabrica = 'Mi negocio'
+        ajustes = env['dcasa.juan.ajustes'].search([], limit=1)
+        feed = env.ref('dcasa_meta_catalogo.feed_meta_principal')
+        paginas = env['website.page'].search([('url', 'in', ['/', '/contactus'])])
+        env.company.name = fabrica
+        env['website'].search([]).write({'name': fabrica})
+        ajustes.write({'nombre_publico': fabrica,
+                       'mensaje_bienvenida': f'Buenas, un gusto atenderle. Somos {fabrica}.'})
+        feed.dcasa_marca = fabrica
+        env['website']._dcasa_seo_portada()
+        env['website']._dcasa_seo_paginas()
+        env['ir.config_parameter'].sudo().set_param('dcasa_base.negocio_nombre', '')
+        poner_nombre_del_negocio(env, NEGOCIO)
+        self.assertEqual(ajustes.mensaje_bienvenida, f'Buenas, un gusto atenderle. Somos {NEGOCIO}.')
+        self.assertEqual(feed.dcasa_marca, NEGOCIO)
+        self.assertEqual(set(paginas.mapped('url')), {'/', '/contactus'})
+        for pagina in paginas:
+            for idioma, _nombre in env['res.lang'].get_installed():
+                vista = pagina.with_context(lang=idioma)
+                for campo in ('website_meta_title', 'website_meta_description'):
+                    self.assertNotIn(fabrica, vista[campo] or '', f'{pagina.url} {idioma} {campo}')
+        self.assertIn(NEGOCIO, paginas.filtered(lambda p: p.url == '/contactus')[0].website_meta_title)
+        # Lo que escribió una persona no se toca.
+        ajustes.mensaje_bienvenida = 'Hola, soy tu tienda.'
+        feed.dcasa_marca = 'Mi marca'
+        poner_nombre_del_negocio(env, NEGOCIO)
+        self.assertEqual(ajustes.mensaje_bienvenida, 'Hola, soy tu tienda.')
+        self.assertEqual(feed.dcasa_marca, 'Mi marca')
+
+    def test_la_bienvenida_se_corrige_al_actualizar_una_base_ya_instalada(self):
+        """En una base donde el nombre ya se puso, el arranque no repite ese paso: lo corrige la actualización."""
+        if 'dcasa.juan.ajustes' not in self.env:
+            self.skipTest('dcasa_conversaciones no está instalado')
+        ajustes = self.env['dcasa.juan.ajustes'].search([], limit=1)
+        ajustes.write({'nombre_publico': NEGOCIO,
+                       'mensaje_bienvenida': 'Buenas, un gusto atenderle. Somos Mi negocio.'})
+        self.env['dcasa.juan.ajustes']._dcasa_saludo_con_el_nombre_real()
+        self.assertEqual(ajustes.mensaje_bienvenida, f'Buenas, un gusto atenderle. Somos {NEGOCIO}.')
+
 
 @tagged('post_install', '-at_install')
 class TestCeroDcasaDocumentos(PonerNombre, DocumentosDePrueba):

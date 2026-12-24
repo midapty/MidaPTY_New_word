@@ -664,13 +664,14 @@ describe("identidad del negocio dentro de la imagen (docker/negocio.env)", () =>
   const lineas = negocioEnv.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
   const valores = Object.fromEntries(lineas.map((l) => l.split("=")));
 
-  it("Tommalo: con ITBMS (por defecto, pendiente de confirmar), sin tienda física y sin conocimiento inicial", () => {
+  it("sin ITBMS (hasta que la contadora confirme al cierre del año), sin tienda física y sin conocimiento inicial", () => {
     expect(valores).toEqual({
       NEGOCIO_NOMBRE: "MidaPTY",
-      DCASA_COBRA_ITBMS: "1",
+      DCASA_COBRA_ITBMS: "0",
       DCASA_TIENDA_FISICA: "0",
       DCASA_CONOCIMIENTO_INICIAL: "",
       DCASA_PAGOS_MANUALES: "0",
+      DCASA_ENVIO_OBLIGATORIO: "1",
     });
     for (const linea of negocioEnv.split("\n").filter((l) => l.trim() && !l.startsWith("#"))) {
       expect(linea).toMatch(/^[A-Z_]+=[A-Za-z0-9_]*$/); // el formato que entiende el arranque

@@ -87,6 +87,7 @@ OPCIONES = {
     'domicilio': 'A domicilio',
     'transporte': 'Retiro en sucursal de {empresa}',
     'retiro': 'Retiro en tienda',
+    'mensajeria': 'Mensajería',      # models/mensajeria.py (2026-12-22)
 }
 
 # El bloque de la entrega en el correo de confirmación del pedido (como el del plazo de website_dcasa, con su propia
@@ -235,6 +236,10 @@ class Website(models.Model):
         self.ensure_one()
         return max(self.dcasa_flete_transporte or 0.0, 0.0)
 
+    def _dcasa_envio_gratis_activo(self):
+        # Con «Las dos entregas de la tienda web» el envío se cobra: el envío gratis no rige (ni se anuncia).
+        return super()._dcasa_envio_gratis_activo() and not self.sudo().dcasa_flete_activo
+
     def _dcasa_flete_empresa(self):
         """El nombre de la empresa de transporte como lo lee el cliente (nunca vacío)."""
         self.ensure_one()
@@ -317,6 +322,15 @@ class DeliveryCarrier(models.Model):
              'la casa. Solo sale con «Las dos entregas de la tienda web» encendido.')
 
     @api.model
+    @api.private
+    def _dcasa_producto_entrega(self):
+        """El producto de la entrega de la tienda (``MID-ENTREGA``), uno solo para todos los métodos."""
+        Producto = self.env['product.product'].sudo().with_context(active_test=False)
+        return Producto.search([('default_code', '=', 'MID-ENTREGA')], limit=1) or Producto.create({
+            'name': 'Entrega', 'default_code': 'MID-ENTREGA', 'type': 'service', 'list_price': 0,
+            'sale_ok': False, 'purchase_ok': False, 'taxes_id': [(5, 0, 0)]})
+
+    @api.model
     def _dcasa_transporte_crear(self):
         """El método de la empresa de transporte (opción B), creado una sola vez: publicado, de precio fijo (el precio
         lo pone el ajuste del sitio), con el producto de la entrega de la tienda (``MID-ENTREGA``) y después de la
@@ -325,10 +339,7 @@ class DeliveryCarrier(models.Model):
         metodo = Carrier.search([('dcasa_transporte', '=', True)], limit=1)
         if metodo:
             return metodo
-        Producto = self.env['product.product'].sudo().with_context(active_test=False)
-        producto = Producto.search([('default_code', '=', 'MID-ENTREGA')], limit=1) or Producto.create({
-            'name': 'Entrega', 'default_code': 'MID-ENTREGA', 'type': 'service', 'list_price': 0,
-            'sale_ok': False, 'purchase_ok': False, 'taxes_id': [(5, 0, 0)]})
+        producto = self._dcasa_producto_entrega()
         domicilio = Carrier.search([('dcasa_por_cotizar', '=', True)], order='sequence desc, id desc', limit=1)
         nombre = OPCION_B_NOMBRE.replace(MARCA_EMPRESA, EMPRESA_DE_FABRICA)
         valores = {'name': nombre, 'delivery_type': 'fixed', 'fixed_price': 0, 'product_id': producto.id,
@@ -469,12 +480,14 @@ class SaleOrder(models.Model):
 
     # ------------------------------------------------------------------ qué escogió
     def _dcasa_entrega_opcion(self):
-        """``'domicilio'``, ``'transporte'``, ``'retiro'`` o ``''`` (sin método ni envío)."""
+        """``'domicilio'``, ``'transporte'``, ``'mensajeria'``, ``'retiro'`` o ``''`` (sin método ni envío)."""
         self.ensure_one()
         orden = self.sudo()
         carrier = orden.carrier_id
         if carrier.dcasa_transporte:
             return 'transporte'
+        if carrier.dcasa_mensajeria:
+            return 'mensajeria'
         if carrier.dcasa_por_cotizar:
             return 'domicilio'
         if carrier:

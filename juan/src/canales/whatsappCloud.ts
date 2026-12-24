@@ -31,11 +31,14 @@
 //     con 131070. Entonces Juan pide el control de ESE chat una vez (`thread_control`, action «take»; ver `tomarControl`) y, si
 //     Meta se lo da, manda otra vez lo que se rechazó. Meta solo deja «take» a la app que el negocio nombró «socio de
 //     escalamiento» (si no, 2494191): el arreglo de fondo es que el negocio ponga a Juan de principal (docs/JUAN_CANALES.md).
+//   · Clientes que no muestran su teléfono (2026-12-22, `bsuid.ts`): el aviso llega sin `from`, con `from_user_id`. Ese identificador
+//     es entonces la llave de la conversación (`id_externo`, sin `celular`) y se le contesta por `recipient` en vez de `to`.
 //   · `standby` (copias de los chats que lleva otra app) y `messaging_handovers` (cambió quién controla un chat) solo se anotan
 //     en el registro, sin datos de nadie: Meta pide no contestar al cliente por un `standby` (otra app lo está atendiendo).
 
 import type { Env } from "../env";
 import { firmaMetaValida, tokensIguales } from "../seguridad";
+import { clienteDelAviso, destinatario, esBsuid } from "./bsuid";
 import { urlGraph } from "./graph";
 import { cuerpoDePlantilla, rechazoPermanente, validarPlantilla } from "./plantillas";
 import {
@@ -65,6 +68,10 @@ import { crearUbicacion, TEXTO_UBICACION_COMPARTIDA, TEXTO_UBICACION_ILEGIBLE, T
 interface WaMensaje {
   from?: string;
   to?: string;
+  /** El identificador del cliente (BSUID): siempre viene; es lo único que hay si no muestra su teléfono (`from` falta). */
+  from_user_id?: string;
+  /** Lo mismo en un eco (lo que la tienda escribió desde el teléfono). */
+  to_user_id?: string;
   id?: string;
   timestamp?: string;
   type?: string;
@@ -79,7 +86,7 @@ interface WaMensaje {
   /** Una ubicación compartida con el clip: la actual (solo coordenadas) o un lugar elegido (con su nombre y dirección). */
   location?: { latitude?: unknown; longitude?: unknown; name?: unknown; address?: unknown };
   /** El mensaje citado (`id`) y si es reenviado. */
-  context?: { from?: string; id?: string; forwarded?: boolean; frequently_forwarded?: boolean };
+  context?: { from?: string; from_user_id?: string; id?: string; forwarded?: boolean; frequently_forwarded?: boolean };
   reaction?: { message_id?: string; emoji?: string };
   /** El anuncio de «clic a WhatsApp» por el que llegó (solo en su primer mensaje): título, texto, tipo e id del anuncio. */
   referral?: { source_id?: unknown; source_type?: unknown; source_url?: unknown; headline?: unknown; body?: unknown };
@@ -91,13 +98,14 @@ interface WaRecibo {
   status?: string;
   timestamp?: string;
   recipient_id?: string;
+  recipient_user_id?: string;
   errors?: { code?: number; title?: string; message?: string; error_data?: { details?: string } }[];
 }
 
 interface WaCambio {
   field?: string;
   value?: {
-    contacts?: { profile?: { name?: string }; wa_id?: string }[];
+    contacts?: { profile?: { name?: string }; wa_id?: string; user_id?: string }[];
     messages?: WaMensaje[];
     message_echoes?: WaMensaje[];
     statuses?: WaRecibo[];
@@ -213,7 +221,7 @@ export function formaDelAviso(cuerpo: unknown, numeroPropio: string | undefined)
       const nuestro = typeof meta.phone_number_id === "string" ? (meta.phone_number_id === numeroPropio ? "sí" : "no") : "?";
       const mensajes = Array.isArray(v.messages) ? (v.messages as Record<string, unknown>[]) : [];
       const tipos = mensajes.map((m) => (typeof m?.type === "string" ? m.type.slice(0, 20) : "?")).join("/");
-      const conFrom = mensajes.filter((m) => typeof m?.from === "string" && m.from).length;
+      const conFrom = mensajes.filter((m) => clienteDelAviso(m?.from, m?.from_user_id)).length;
       const cuenta = (x: unknown) => (Array.isArray(x) ? x.length : 0);
       partes.push(
         [
@@ -274,7 +282,7 @@ export function crearWhatsappCloud(op: OpcionesWhatsappCloud = {}): AdaptadorCan
   }
 
   function aEntrante(env: Env, m: WaMensaje, nombre: string | undefined, propio: boolean, ahora: number): Entrante | null {
-    const cliente = propio ? m.to : m.from;
+    const cliente = propio ? clienteDelAviso(m.to, m.to_user_id) : clienteDelAviso(m.from, m.from_user_id);
     if (!cliente || !m.id) return null;
     const adjuntos: AdjuntoEntrante[] = [];
     let texto: string | undefined;
@@ -328,6 +336,8 @@ export function crearWhatsappCloud(op: OpcionesWhatsappCloud = {}): AdaptadorCan
     const anuncio = propio ? null : anuncioDe(m.referral);
     const citado = typeof ctx?.id === "string" && ctx.id ? ctx.id.slice(0, 255) : undefined;
     const reenviado = ctx?.frequently_forwarded ? "muchas" : ctx?.forwarded ? "una" : undefined;
+    // Quién mandó el citado: si no es el cliente (por su teléfono o por su identificador), lo mandó la tienda.
+    const autorCitado = ctx?.from || ctx?.from_user_id;
     return {
       canal: "whatsapp_cloud",
       id_externo: cliente,
@@ -338,8 +348,7 @@ export function crearWhatsappCloud(op: OpcionesWhatsappCloud = {}): AdaptadorCan
       adjuntos,
       ts: aMilisegundos(m.timestamp, ahora),
       propio,
-      // `context.from` es el número que mandó el citado: si no es el del cliente, lo mandó la tienda.
-      ...(citado && !propio ? { cita: { id: citado, ...(ctx?.from ? { deLaTienda: ctx.from !== cliente } : {}) } } : {}),
+      ...(citado && !propio ? { cita: { id: citado, ...(autorCitado ? { deLaTienda: autorCitado !== m.from && autorCitado !== m.from_user_id } : {}) } } : {}),
       ...(reenviado && !propio ? { reenviado } : {}),
       ...(ubicacion ? { ubicacion } : {}),
       ...(anuncio ? { anuncio } : {}),
@@ -365,17 +374,19 @@ export function crearWhatsappCloud(op: OpcionesWhatsappCloud = {}): AdaptadorCan
   function aReaccion(m: WaMensaje, ahora: number): EventoCanal | null {
     const objetivo = m.reaction?.message_id;
     // Meta manda texto; un aviso mal formado (número, objeto) no rompe el lote entero.
-    if (typeof m.from !== "string" || !m.from || typeof objetivo !== "string" || !objetivo) return null;
+    const cliente = clienteDelAviso(m.from, m.from_user_id);
+    if (!cliente || typeof objetivo !== "string" || !objetivo) return null;
     const emoji = typeof m.reaction?.emoji === "string" ? m.reaction.emoji.trim().slice(0, 32) : "";
-    return { tipo: "reaccion", canal: "whatsapp_cloud", id_externo: m.from, id_mensaje: objetivo.slice(0, 255), emoji, ts: aMilisegundos(m.timestamp, ahora) };
+    return { tipo: "reaccion", canal: "whatsapp_cloud", id_externo: cliente, id_mensaje: objetivo.slice(0, 255), emoji, ts: aMilisegundos(m.timestamp, ahora) };
   }
 
   /** Un recibo (enviado, entregado, leído, no llegó) de un mensaje nuestro. «deleted», «warning» y otros se ignoran. */
   function aEstado(r: WaRecibo, ahora: number): EventoCanal | null {
     const estado = r.status ? ESTADOS_DE_META[r.status] : undefined;
-    if (!estado || typeof r.id !== "string" || !r.id || typeof r.recipient_id !== "string" || !r.recipient_id) return null;
+    const cliente = clienteDelAviso(r.recipient_id, r.recipient_user_id);
+    if (!estado || typeof r.id !== "string" || !r.id || !cliente) return null;
     const error = estado === "fallido" ? motivoDeMeta(r) : undefined;
-    return { tipo: "estado", canal: "whatsapp_cloud", id_externo: r.recipient_id, id_mensaje: r.id.slice(0, 255), estado, ts: aMilisegundos(r.timestamp, ahora), ...(error ? { error } : {}) };
+    return { tipo: "estado", canal: "whatsapp_cloud", id_externo: cliente, id_mensaje: r.id.slice(0, 255), estado, ts: aMilisegundos(r.timestamp, ahora), ...(error ? { error } : {}) };
   }
 
   async function enviarUno(env: Env, cuerpo: Record<string, unknown>): Promise<string | undefined> {
@@ -416,7 +427,7 @@ export function crearWhatsappCloud(op: OpcionesWhatsappCloud = {}): AdaptadorCan
       const r = await f(`${URL_CONTROL_DEL_CHAT}/${encodeURIComponent(numero)}/thread_control`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${token}`, "x-api-version": "1.0.0" },
-        body: JSON.stringify({ messaging_product: "whatsapp", action: "take", to: para, metadata: "Juan: el envío dio 131070" }),
+        body: JSON.stringify({ messaging_product: "whatsapp", action: "take", ...destinatario(para), metadata: "Juan: el envío dio 131070" }),
         signal: AbortSignal.timeout(PLAZO_CONTROL_MS),
       });
       const j = (await r.json().catch(() => ({}))) as { error?: unknown };
@@ -424,7 +435,8 @@ export function crearWhatsappCloud(op: OpcionesWhatsappCloud = {}): AdaptadorCan
         console.warn("[juan] whatsapp cloud: 131070; Juan pidió el control del chat y Meta se lo dio:", resumenDeMeta(r.status, j));
         return true;
       }
-      pedidosPausadosHasta = t + ESPERA_CONTROL_TRAS_RECHAZO_MS;
+      // Que `thread_control` acepte un identificador no está comprobado: un «no» a uno no frena a los clientes con teléfono.
+      if (!esBsuid(para)) pedidosPausadosHasta = t + ESPERA_CONTROL_TRAS_RECHAZO_MS;
       console.warn("[juan] whatsapp cloud: 131070; Juan pidió el control del chat y Meta dijo que no:", resumenDeMeta(r.status, j));
       return false;
     } catch (e) {
@@ -442,8 +454,9 @@ export function crearWhatsappCloud(op: OpcionesWhatsappCloud = {}): AdaptadorCan
     try {
       return await enviarUno(env, cuerpo);
     } catch (e) {
-      if (!(e instanceof ErrorDeEnvio) || e.codigo !== CODIGO_OTRA_APP_CONTROLA || typeof cuerpo.to !== "string" || !cuerpo.to) throw e;
-      if (!(await tomarControl(env, cuerpo.to))) throw e;
+      const para = cuerpo.to ?? cuerpo.recipient;
+      if (!(e instanceof ErrorDeEnvio) || e.codigo !== CODIGO_OTRA_APP_CONTROLA || typeof para !== "string" || !para) throw e;
+      if (!(await tomarControl(env, para))) throw e;
       return enviarUno(env, cuerpo);
     }
   }
@@ -525,14 +538,17 @@ export function crearWhatsappCloud(op: OpcionesWhatsappCloud = {}): AdaptadorCan
           const v = cambio.value;
           if (!v) continue;
           const nombres = new Map<string, string>();
-          for (const c of v.contacts ?? []) if (c.wa_id && c.profile?.name) nombres.set(c.wa_id, c.profile.name);
+          for (const c of v.contacts ?? []) {
+            const nombre = c.profile?.name;
+            if (nombre) for (const id of [c.wa_id, c.user_id]) if (id) nombres.set(id, nombre);
+          }
           for (const m of v.messages ?? []) {
             if (m.type === "reaction") {
               const r = aReaccion(m, ahora);
               if (r) eventos.push(r);
               continue;
             }
-            const e = aEntrante(env, m, m.from ? nombres.get(m.from) : undefined, false, ahora);
+            const e = aEntrante(env, m, nombres.get(m.from ?? "") ?? nombres.get(m.from_user_id ?? ""), false, ahora);
             if (e) entrantes.push(e);
           }
           for (const m of v.message_echoes ?? []) {
@@ -591,14 +607,14 @@ export function crearWhatsappCloud(op: OpcionesWhatsappCloud = {}): AdaptadorCan
       try {
         for (let i = 0; i < salida.burbujas.length; i++) {
           if (i > 0) await dormir(salida.esperaMs ?? 1000);
-          await enviar({ to: salida.para, type: "text", text: { preview_url: false, body: salida.burbujas[i] } });
+          await enviar({ ...destinatario(salida.para), type: "text", text: { preview_url: false, body: salida.burbujas[i] } });
           burbujas++;
         }
         for (const m of salida.medios) {
           await enviar(
             m.tipo === "imagen"
-              ? { to: salida.para, type: "image", image: { link: m.url, ...(m.pie ? { caption: cortarSinPartirEmoji(m.pie, 1000) } : {}) } }
-              : { to: salida.para, type: "document", document: { link: m.url, ...(m.nombre ? { filename: m.nombre } : {}), ...(m.pie ? { caption: cortarSinPartirEmoji(m.pie, 1000) } : {}) } },
+              ? { ...destinatario(salida.para), type: "image", image: { link: m.url, ...(m.pie ? { caption: cortarSinPartirEmoji(m.pie, 1000) } : {}) } }
+              : { ...destinatario(salida.para), type: "document", document: { link: m.url, ...(m.nombre ? { filename: m.nombre } : {}), ...(m.pie ? { caption: cortarSinPartirEmoji(m.pie, 1000) } : {}) } },
           );
           medios++;
         }
@@ -614,7 +630,7 @@ export function crearWhatsappCloud(op: OpcionesWhatsappCloud = {}): AdaptadorCan
       if (pedido) {
         try {
           const id = await enviarUno(env, {
-            to: salida.para,
+            ...destinatario(salida.para),
             type: "interactive",
             interactive: { type: "location_request_message", body: { text: pedido.slice(0, MAX_TEXTO_PEDIR_UBICACION) }, action: { name: "send_location" } },
           });

@@ -70,7 +70,7 @@ beforeEach(() => {
         return Response.json({ access_token: nueva, token_type: "bearer", expires_in: 5_184_000 });
       }
       if (url.pathname.endsWith("/me") && llave) return Response.json({ user_id: CUENTA, username: "midapty_prueba", id: "26000000000000001" });
-      if (url.pathname.endsWith("/me/messages")) return Response.json({ recipient_id: CLIENTE, message_id: `aWdf_OUT_${salidas.length}` });
+      if (url.pathname.endsWith(`/${CUENTA}/messages`)) return Response.json({ recipient_id: CLIENTE, message_id: `aWdf_OUT_${salidas.length}` });
       if (url.pathname.endsWith(`/${CLIENTE}`) && url.searchParams.get("fields") === "name,username") return Response.json({ name: "Ana Pérez", username: "ana.pty" });
       return Response.json({ error: { message: "no", code: 100 } }, { status: 400 });
     }
@@ -149,7 +149,7 @@ describe("Instagram por inicio de sesión de Instagram, de punta a punta", () =>
     expect(registro).toMatchObject({ canal: "instagram", id_externo: CLIENTE, id_mensaje: "aWdf_IN_1", autor: "cliente", texto: "Hola, ¿tienen espejos?", nombre: "Ana Pérez" });
     await e.pasar(16_000); // la ráfaga
     const [respuesta] = e.respuestasDeLaIA();
-    expect(respuesta.url.toString()).toMatch(/^https:\/\/graph\.instagram\.com\/v\d+\.\d+\/me\/messages$/);
+    expect(respuesta.url.toString()).toMatch(new RegExp(`^https://graph\\.instagram\\.com/v\\d+\\.\\d+/${CUENTA}/messages$`));
     expect(respuesta.llave).toBe(e.tokenIg);
     expect(respuesta.cuerpo).toEqual({ recipient: { id: CLIENTE }, message: { text: RESPUESTA_IA } });
     const delBot = e.odoo.mensajes().filter((m) => m.autor === "bot");

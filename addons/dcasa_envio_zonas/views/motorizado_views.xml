@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vista_motorizado_lista" model="ir.ui.view">
+        <field name="name">dcasa.envio.motorizado.list</field>
+        <field name="model">dcasa.envio.motorizado</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-muted="pagado_el">
+                <header>
+                    <button name="action_marcar_pagado" type="object" string="Marcar pagado"
+                            confirm="Esto solo anota que ya se le pagó: no mueve dinero. ¿Seguir?"/>
+                </header>
+                <field name="create_date" string="Cuándo"/>
+                <field name="chofer_id"/>
+                <field name="order_id"/>
+                <field name="tipo"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="monto" sum="Total"/>
+                <field name="pagado_el"/>
+                <field name="pagado_por"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vista_motorizado_buscar" model="ir.ui.view">
+        <field name="name">dcasa.envio.motorizado.search</field>
+        <field name="model">dcasa.envio.motorizado</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="chofer_id"/>
+                <field name="order_id"/>
+                <filter name="por_pagar" string="Por pagar" domain="[('pagado_el', '=', False)]"/>
+                <group>
+                    <filter name="por_chofer" string="Motorizado" context="{'group_by': 'chofer_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="accion_motorizado" model="ir.actions.act_window">
+        <field name="name">Pago a los motorizados</field>
+        <field name="res_model">dcasa.envio.motorizado</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_por_pagar': 1, 'search_default_por_chofer': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay nada por pagar</p>
+            <p>Aquí sale lo que se le debe a cada motorizado por paquete. Los montos se escriben en Tarifas por provincia
+                (reparto propio) y en Ajustes › Sitio web.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_motorizado" name="Pago a los motorizados" parent="dcasa_contabilidad.menu_envios_root"
+              action="accion_motorizado" sequence="7" groups="account.group_account_user,base.group_system"/>
+</odoo>

@@ -642,7 +642,7 @@
    "categoria": "vender",
    "grupo": "Hoy",
    "titulo": "Decidir cuánto se pide de entrada según el precio del producto",
-   "logras": "Una tabla de rangos de precio con el abono mínimo de cada uno. Con la tabla encendida, el cliente puede elegir «Reservar con abono» y paga hoy solo el abono; el resto lo paga al recibir.",
+   "logras": "Una tabla de rangos de precio con el abono mínimo de cada uno. También puedes pedir un porcentaje según el total de la compra. Con la tabla encendida, el cliente puede elegir «Reservar con abono» y paga hoy solo el abono; el resto lo paga al recibir, o antes de que salga si lo lleva la empresa de mensajería.",
    "destino": {
     "menu": "dcasa_abono_precio.menu_dcasa_abono_ajustes"
    },
@@ -654,7 +654,7 @@
      }
     },
     {
-     "texto": "Escribe cada rango: precio desde, precio hasta y el abono mínimo. Los rangos no se pueden cruzar y el abono tiene que ser menor que el precio inicial del rango."
+     "texto": "Escribe cada rango: precio desde, precio hasta y el abono mínimo. Los rangos no se pueden cruzar y el abono tiene que ser menor que el precio inicial del rango. O escoge «Por el total de la compra» y toca «Poner los tramos aprobados»."
     },
     {
      "texto": "Escribe las condiciones del abono en Ajustes (hoja de condiciones). Sin condiciones escritas no aparece el botón de abono."
@@ -1310,6 +1310,37 @@
     "factura electronica"
    ],
    "nota": "Todavía está en desarrollo: exige contratar un proveedor autorizado (PAC). Hasta entonces las facturas se emiten como siempre.",
+   "tambien": [
+    "impuestos"
+   ]
+  },
+  {
+   "id": "factura-fiscal-emisor",
+   "categoria": "facturar",
+   "grupo": "DGI",
+   "titulo": "Que la factura fiscal la emita otra sociedad",
+   "logras": "Tu comprobante, tu página y tus correos siguen con el nombre de tu tienda, y la factura fiscal sale a nombre de la sociedad que factura, con su RUC.",
+   "destino": {
+    "menu": "base.menu_action_res_company_form"
+   },
+   "pasos": [
+    {
+     "texto": "Abre tu empresa y entra en la pestaña «Factura electrónica (DGI)»."
+    },
+    {
+     "texto": "En «Emisor fiscal» escribe la razón social, el RUC, el DV y la dirección fiscal de la sociedad que factura."
+    },
+    {
+     "texto": "No pongas ese RUC en la ficha de arriba de la empresa: lo que va ahí sale en el comprobante y en la página."
+    }
+   ],
+   "palabras": [
+    "emisor fiscal",
+    "ruc fiscal",
+    "otra sociedad",
+    "factura fiscal"
+   ],
+   "nota": "Esos datos solo van a la DGI y al bloque de la factura electrónica impresa. Confirma con tu contadora los datos exactos antes de escribirlos.",
    "tambien": [
     "impuestos"
    ]
@@ -3736,7 +3767,7 @@
    "grupo": "Hoy",
    "titulo": "Mandarle al cliente de Conversaciones el enlace para pagar su cotización",
    "logras": "En Conversaciones abres el chat del cliente y, en la fila de botones de la caja de escribir, tocas «🔗 Enlace de pago» (al lado de «Cotización»). Si el cliente tiene más de una cotización, escoges cuál. Si falta decir cómo se entrega, tocas «Retira en la tienda» o «Se le lleva a domicilio». Si a la ficha del cliente le falta algo, la ventana te lo dice en palabras sencillas (por ejemplo «Falta la cédula del cliente») y con «Completar los datos» lo arreglas ahí mismo. Con todo completo sale el enlace: lo copias o tocas «Enviar al cliente» y sale por su mismo chat. El cliente paga el total con tarjeta (o Yappy, si está encendido) sin crear cuenta.",
-   "nota": "Viene apagado. Lo enciende Gerencia o un administrador en CRM › Configuración › Seguimiento de ventas › Ajustes, en «Enlace de pago para las vendedoras»; mientras esté apagado nadie ve el botón ni lo puede usar. Hacen falta los cinco datos del cliente: nombre y apellidos, cédula, correo, celular y, si se le lleva, la dirección exacta. Cobra siempre el total, nunca un abono. Cada vendedora lo saca solo para sus chats y sus cotizaciones, y la venta sigue siendo suya.",
+   "nota": "Viene apagado. Lo enciende Gerencia o un administrador en CRM › Configuración › Seguimiento de ventas › Ajustes, en «Enlace de pago para las vendedoras»; mientras esté apagado nadie ve el botón ni lo puede usar. Encendido, el botón es un iconito de cadena 🔗 junto a «Cotización» y solo sale si el cliente de ese chat tiene una cotización sin pagar que tú puedas ver (recarga la página con Ctrl+F5 después de encenderlo). El enlace vence a las horas que diga Ajustes (8 de fábrica): el cliente ve cuánto le queda y, si vence, te pide uno nuevo. Hacen falta los cinco datos del cliente: nombre y apellidos, cédula, correo, celular y, si se le lleva, la dirección exacta. Cobra siempre el total, nunca un abono. Cada vendedora lo saca solo para sus chats y sus cotizaciones, y la venta sigue siendo suya.",
    "destino": {
     "menu": "dcasa_conversaciones.menu_dcasa_panel_conversaciones"
    },
@@ -3957,7 +3988,7 @@
    "destino": {
     "menu": "dcasa_conversaciones.menu_dcasa_juan_ajustes"
    },
-   "nota": "Las dos listas vienen vacías: pon solo lo que tú conozcas. Un nombre o una página por línea; las páginas sin «https://» (por ejemplo tienda.ejemplo.com). Solo Gerencia las cambia. La guardia también quita sola los números de teléfono o de cuenta que no sean los de la tienda y cualquier enlace raro, aunque no los hayas puesto aquí.",
+   "nota": "Las dos listas vienen vacías: pon solo lo que tú conozcas. Un nombre o una página por línea; las páginas sin «https://» (por ejemplo tienda.ejemplo.com). Solo Gerencia las cambia. La guardia también quita sola los números de teléfono o de cuenta que no sean los de la tienda y cualquier enlace raro, aunque no los hayas puesto aquí. Los enlaces de Google Maps y de Waze que escribe a mano una persona de la Zona sí pasan.",
    "palabras": [
     "competencia",
     "otras tiendas",
@@ -5246,7 +5277,7 @@
    "categoria": "vender",
    "grupo": "Hoy",
    "titulo": "Atender a un cliente en la Zona: tomarlo, cerrar la venta y ver su resumen",
-   "logras": "Al abrir un cliente en el Seguimiento de ventas, el chat ocupa casi toda la pantalla, como en Conversaciones. Arriba hay una sola línea: su nombre y, en chico, por dónde sale lo que escribes («Sale por el QR» o «Sale por el oficial», con la hora en que cierra su ventana) y quién lo tiene. Al lado está su etiqueta de venta: la tocas, eliges otra y queda. Siguen «Tomar» (el cliente queda contigo y el asistente se calla), «Cerrar venta», «✨» (unas líneas de lo que pasó en la conversación; «Actualizar» pide un resumen nuevo), el 👤 y «⋯», que tiene «Devolver al asistente» y «Descartar» (y «Mandar al chofer», si está). El 👤 abre la ficha del cliente a la derecha: su celular, por qué cayó ahí, cuánto tiene cotizado, sus cotizaciones (puedes mandar una, cambiarla o «Armar una cotización nueva») y su historial. La línea entre el chat y ese panel se arrastra para hacerlo más ancho o más angosto y la pantalla recuerda cómo lo dejaste; al cerrarlo con la ×, el chat vuelve a ocupar todo el ancho. Las fotos que manda el cliente se abren grandes ahí mismo al tocarlas (con las flechas pasas de una a otra) y un PDF se abre a la vista. Si ahora no se le puede escribir, la caja te dice qué hacer. Los mensajes que mandaste llevan palomitas (enviado, entregado, leído) y, si uno no salió, «Reintentar». En una pantalla angosta o con mucho zoom, la lista de clientes se reduce a una tira con las iniciales para dejarle el sitio al chat; la flecha «»» la vuelve a abrir. En el celular el 👤 abre la ficha a pantalla completa y la flecha te regresa al chat.",
+   "logras": "Al abrir un cliente en el Seguimiento de ventas, el chat ocupa casi toda la pantalla, como en Conversaciones. Arriba hay una sola línea: su nombre y, en chico, por dónde sale lo que escribes («Sale por el QR» o «Sale por el oficial», con la hora en que cierra su ventana) y quién lo tiene. Al lado está su etiqueta de venta: la tocas, eliges otra y queda. Siguen «Tomar» (el cliente queda contigo y el asistente se calla), «Cerrar venta», «✨» (unas líneas de lo que pasó en la conversación; «Actualizar» pide un resumen nuevo), el 👤 y «⋯», que tiene «Devolver al asistente» y «Descartar» (y «Mandar al chofer», si está). El 👤 abre la ficha del cliente a la derecha, en tarjetas: su celular y «Abrir el contacto»; «Atiende», donde eliges si lo atiendes tú o el asistente; su etiqueta de venta con «Cambiar»; sus cotizaciones (puedes mandar una, cambiarla o «Armar una cotización nueva»); y «Historial», cerrado, donde está todo lo demás: por qué llegó, la temperatura, el turno, la puntuación, el descuento que puedes ofrecer, su última entrega y lo que ha pasado. Lo que escribes tú sale completo, también el primer mensaje: si algo conviene revisarlo, la pantalla te avisa, y puedes mandar enlaces de Google Maps y de Waze. La línea entre el chat y ese panel se arrastra para hacerlo más ancho o más angosto y la pantalla recuerda cómo lo dejaste; al cerrarlo con la ×, el chat vuelve a ocupar todo el ancho. Las fotos que manda el cliente se abren grandes ahí mismo al tocarlas (con las flechas pasas de una a otra) y un PDF se abre a la vista. Si ahora no se le puede escribir, la caja te dice qué hacer. Los mensajes que mandaste llevan palomitas (enviado, entregado, leído) y, si uno no salió, «Reintentar». En una pantalla angosta o con mucho zoom, la lista de clientes se reduce a una tira con las iniciales para dejarle el sitio al chat; la flecha «»» la vuelve a abrir. En el celular el 👤 abre la ficha a pantalla completa y la flecha te regresa al chat.",
    "destino": {
     "menu": "dcasa_zona_ataque.menu_za"
    },
@@ -5262,7 +5293,11 @@
     "reintentar mensaje",
     "palomitas leido",
     "enviar por el oficial",
-    "enviar por el qr"
+    "enviar por el qr",
+    "quien atiende al cliente",
+    "historial del cliente",
+    "mandar enlace de google maps",
+    "mandar enlace de waze"
    ]
   },
   {
@@ -5284,6 +5319,44 @@
     "cobrar la cotizacion",
     "pago en linea zona",
     "tilopay zona"
+   ]
+  },
+  {
+   "id": "zona-ataque-cliente-completa-datos",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Dejar que el cliente complete sus datos y haga su pago con un solo enlace",
+   "logras": "En el Seguimiento de ventas o en Conversaciones tocas «🔗 Enlace de pago» aunque al cliente le falten datos. La ventana te dice qué falta: puedes llenarlo tú con «Completar los datos» o tocar «Enviar enlace» y que lo haga el cliente. Él lo abre sin crear cuenta, escribe su nombre, su cédula, pasaporte o RUC y su correo, dice si retira en la tienda o marca su casa en el mapa, ve el total con su envío y paga. Si se va a la mitad, lo que escribió queda guardado y la ventana te dice en qué va.",
+   "destino": {
+    "menu": "dcasa_zona_ataque.menu_za"
+   },
+   "nota": "Viene apagado. Gerencia lo enciende en CRM › Configuración › Seguimiento de ventas › Ajustes, en «El cliente completa sus datos y paga». Las vendedoras lo usan solo si tienen encendido su enlace de pago. El cliente no puede cambiar un nombre ni una cédula que ya estén guardados: los ve tapados y, si están mal, toca «Está mal» y te queda una tarea. Si da otro correo u otra dirección, es solo para ese pedido. Si su cédula ya está en la ficha de otro cliente, la compra sigue y te queda una tarea para revisarlo. Si su zona no tiene tarifa, no puede pagar hasta que le pongas el envío o confirmes que se cobra sin él.",
+   "palabras": [
+    "que el cliente llene sus datos",
+    "link para completar datos",
+    "el cliente escribe su cedula",
+    "faltan datos del cliente",
+    "formulario del cliente",
+    "pasaporte del cliente",
+    "cedula de extranjero"
+   ]
+  },
+  {
+   "id": "copiar-datos-del-cliente",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Copiar los datos del cliente para que los confirme antes de pagar",
+   "logras": "En la ficha del cliente (👤) o en la ventana «🔗 Enlace de pago» tocas «Copiar datos» y pegas el texto donde quieras: nombre, cédula, celular, correo, entrega, lo que lleva, el envío y el total. Lo que no está sale como «falta». Con «Mandar al cliente» el texto queda escrito en la caja del chat: lo revisas y lo envías tú.",
+   "destino": {
+    "menu": "dcasa_conversaciones.menu_dcasa_panel_conversaciones"
+   },
+   "nota": "Nada se manda solo. En la Zona está siempre; en Conversaciones, si Gerencia encendió el enlace de pago de las vendedoras. Si el navegador no deja copiar, el texto sale a la vista para seleccionarlo.",
+   "palabras": [
+    "copiar datos",
+    "confirmar datos del cliente",
+    "mandar los datos para confirmar",
+    "copiar nombre y cedula",
+    "datos para whatsapp"
    ]
   },
   {
@@ -5534,7 +5607,7 @@
    "categoria": "vender",
    "grupo": "Hoy",
    "titulo": "Cerrar las ventas que se quedaron sin seguimiento (Seguimiento de ventas)",
-   "logras": "En CRM › Seguimiento de ventas (o con el acceso «Seguimiento de ventas», el del escudo, en el Inicio) ves los clientes que Sofía te pasó solos: los que preguntaron y no cerraron, tienen una cotización sin pagar o un apartado sin completar, y ya pasaron 24 horas sin contestar por el WhatsApp oficial. Arriba van los que acaban de contestarte y, debajo, los demás por prioridad (lo cotizado y el interés). Sobre la lista están las pestañas «Clientes» y «Resultados» (y «Entregas», si está); en el celular van en la barra de abajo. Al entrar ves tus clientes («Míos» prendido); toca «Míos» otra vez y ves a todos. Si algún cliente que no es tuyo espera respuesta, la lista te lo dice con «Ver todos». Los filtros son cinco botones con su número grande (Míos, Esperan, Calientes, Ventana y Cotiz.) y los demás están en «Más filtros ▾»: cada uno se prende con un toque y se apaga con otro, puedes prender varios a la vez (por ejemplo Míos y Esperan) y el número de cada uno dice cuántos quedarían si lo prendes. «Quitar filtros» te devuelve a todos. Cada tarjeta dice en cuatro líneas quién es y hace cuánto contestó, por qué cayó ahí y cuánto vale, lo último que te escribió y cómo está su ventana del WhatsApp oficial (en rojo si cierra en menos de 2 horas); si no se le puede escribir por el WhatsApp de seguimiento (el número del QR) también lo dice, y con el cursor encima ves por qué no y cuándo sí. Tocas un cliente y ves su chat, siempre abierto y a todo el alto (lo del WhatsApp oficial sale en gris, solo para que tengas contexto), y la caja de escribir: «Enviar» sale ya y «Programar» (en el «+») lo deja para el día y la hora que elijas (de entrada, la apertura del horario). «Tomar» hace que el cliente sea tuyo y el asistente se calla; «Devolver al asistente» (puedes dejarle una nota) hace que Juan siga con él; «Descartar» (también es la × pequeña que sale en cada tarjeta de la lista al pasar el cursor) te deja elegir el motivo y listo, y además anula las cotizaciones abiertas sin pagar de ese cliente. Cuando un cliente contesta sube al principio de la lista, suena un aviso corto (lo apagas con la campana) y el número sale en la pestaña del navegador. Con «Cerrar venta» buscas el producto con su precio más ITBMS y las existencias de verdad, armas la cotización, calculas el envío y le mandas al cliente por el QR la cotización, las fotos, cómo pagar y la factura; cuando el cliente manda su comprobante lo pasas a Caja desde el chat y ves en qué quedó. «Sugerir» te da tres versiones del mensaje (suave, medio y directo) para que elijas y edites; si el envío masivo está encendido, sobre la lista sale «Lote de hoy», la lista que armó Sofía: la revisas, quitas a quien no quieras y la apruebas tú, y en «Resultados» ves tus cifras de hoy (con las ventanas que cierran hoy y lo cotizado hoy) y tu comisión (Gerencia y los administradores, que no trabajan la cola, ven ahí las de toda la Zona). El «Lote de hoy» está apagado por decisión del dueño. En el celular funciona igual, una pantalla a la vez.",
+   "logras": "En CRM › Seguimiento de ventas (o con el acceso «Seguimiento de ventas», el del escudo, en el Inicio) ves los clientes que Sofía te pasó solos: los que preguntaron y no cerraron, tienen una cotización sin pagar o un apartado sin completar, y ya pasaron 24 horas sin contestar por el WhatsApp oficial. Arriba van los que acaban de contestarte y, debajo, los demás por prioridad (lo cotizado y el interés). Sobre la lista están las pestañas «Clientes» y «Resultados» (y «Entregas», si está); en el celular van en la barra de abajo. Al entrar ves a todos, sin ningún filtro puesto; toca «Míos» y ves solo los tuyos. Con «Míos» prendido, si algún cliente que no es tuyo espera respuesta, la lista te lo dice con «Ver todos». Los filtros son cinco botones con su número grande (Míos, Esperan, Calientes, Ventana y Cotiz.) y los demás están en «Más filtros ▾»: cada uno se prende con un toque y se apaga con otro, puedes prender varios a la vez (por ejemplo Míos y Esperan) y el número de cada uno dice cuántos quedarían si lo prendes. «Quitar filtros» te devuelve a todos. Cada tarjeta dice quién es, el último mensaje y su hora («Tú: …» si lo escribiste tú, «Asistente: …» si fue Juan, o lo que dijo el cliente), quién lo atiende, cuánto interés tiene, cuánto vale y cómo está su ventana del WhatsApp oficial (en rojo si cierra en menos de 2 horas); si no se le puede escribir por el WhatsApp de seguimiento (el número del QR) también lo dice, y con el cursor encima ves por qué no y cuándo sí. Si el cliente te escribió y no lo has leído, su mensaje sale en negrita con el número de mensajes sin leer; al abrirlo se quita. Tocas un cliente y ves su chat, siempre abierto y a todo el alto (lo del WhatsApp oficial sale en gris, solo para que tengas contexto), y la caja de escribir: «Enviar» sale ya y «Programar» (en el «+») lo deja para el día y la hora que elijas (de entrada, la apertura del horario). «Tomar» hace que el cliente sea tuyo y el asistente se calla; «Devolver al asistente» (puedes dejarle una nota) hace que Juan siga con él; «Descartar» (también es la × pequeña que sale en cada tarjeta de la lista al pasar el cursor) te deja elegir el motivo y listo, y además anula las cotizaciones abiertas sin pagar de ese cliente. Cuando un cliente contesta sube al principio de la lista, suena un aviso corto (lo apagas con la campana) y el número sale en la pestaña del navegador. Con «Cerrar venta» buscas el producto con su precio más ITBMS y las existencias de verdad, armas la cotización, calculas el envío y le mandas al cliente por el QR la cotización, las fotos, cómo pagar y la factura; cuando el cliente manda su comprobante lo pasas a Caja desde el chat y ves en qué quedó. «Sugerir» te da tres versiones del mensaje (suave, medio y directo) para que elijas y edites; si el envío masivo está encendido, sobre la lista sale «Lote de hoy», la lista que armó Sofía: la revisas, quitas a quien no quieras y la apruebas tú, y en «Resultados» ves tus cifras de hoy (con las ventanas que cierran hoy y lo cotizado hoy) y tu comisión (Gerencia y los administradores, que no trabajan la cola, ven ahí las de toda la Zona). El «Lote de hoy» está apagado por decisión del dueño. En el celular funciona igual, una pantalla a la vez.",
    "nota": "Solo la persona del Seguimiento de ventas y Gerencia. Nunca se escribe por el WhatsApp oficial ni a un cliente que Sofía no pasó. El pago lo confirma Caja, no la Zona: tú mandas el comprobante y ella lo valida. El descuento solo se ofrece si Gerencia lo autorizó. «Pausar la Zona» ya no está en esta pantalla: lo hace Gerencia en CRM › Configuración › Seguimiento de ventas › Ajustes. Mientras está pausada, arriba sale el aviso, la caja de escribir no deja enviar ni programar y solo Gerencia la reanuda. «Nuevo cliente» y «Ráfaga» tampoco están ya en la pantalla. Si algo no sale, la pantalla te dice por qué y lo que escribiste no se borra. En «Resultados» ves tus mensajes de hoy, las horas que llevas conectada y «Primeros mensajes hoy»: cuántas personas nuevas ya recibieron su primer mensaje por el QR hoy (si Gerencia puso un tope por día, dice «N de M»; no cuenta lo que falló ni lo que sigue programado). Si WhatsApp bloquea o limita el número, la Zona se pausa sola: arriba dice «WhatsApp bloqueó o limitó el número» y no sale nada hasta que una persona lo revise y Gerencia la reanude. La vendedora que tenía al cliente ve su chat tal como estaba y no se entera de lo que pasa en la Zona.",
    "destino": {
     "menu": "dcasa_zona_ataque.menu_za"
@@ -5651,7 +5724,7 @@
    "categoria": "facturar",
    "grupo": "Cobrar",
    "titulo": "Validar los comprobantes de pago del Seguimiento de ventas",
-   "logras": "En Facturación › Clientes › Comprobantes del seguimiento ves los comprobantes que la persona de la Zona te manda cuando un cliente paga: la imagen queda al lado del pedido y del monto esperado. Si cuadra, tocas «Validar» y el pago queda registrado igual que con «Pagar»; si no, tocas «Rechazar» y escribes el motivo para que la persona le avise al cliente.",
+   "logras": "En Facturación › Clientes › Comprobantes del seguimiento ves los comprobantes que te mandan desde la Zona o desde Conversaciones cuando un cliente paga (cada uno dice desde dónde vino): la imagen queda al lado del pedido y del monto esperado. Si cuadra, tocas «Validar» y el pago queda registrado igual que con «Pagar»; si no, tocas «Rechazar» y escribes el motivo para que la persona le avise al cliente.",
    "nota": "Solo Caja (y Gerencia o contabilidad) confirma un pago: la persona de la Zona y los agentes de IA solo mandan el comprobante o dejan su opinión de «cuadra» o «no cuadra», que no valida nada. El primer abono es de al menos la mitad del total; si es menos, lo registra Gerencia. El comprobante es un dato sensible: no se le muestra a ningún agente. Cuando el pago queda registrado, la venta vuelve sola al panel de ventas y le toca a una vendedora para la entrega.",
    "destino": {
     "menu": "dcasa_zona_ataque.menu_za_comprobantes"
@@ -5672,6 +5745,51 @@
     "account.group_account_user",
     "account.group_account_manager",
     "base.group_system"
+   ]
+  },
+  {
+   "id": "pagos-por-validar",
+   "categoria": "facturar",
+   "grupo": "Cobrar",
+   "titulo": "Validar los pagos desde el Inicio o por WhatsApp",
+   "logras": "Los comprobantes que esperan salen en tu Inicio, en «Pagos por validar», con la foto y el monto. «Sí entró» registra el pago completo y, si hace falta, confirma la venta y la factura. «No entró» lo rechaza con su motivo y le avisa a quien lo mandó. «Entró otro monto» no registra nada: lo deja para que pongas en Odoo lo que entró. En la computadora puedes verlos en «Columnas» y arrastrar un pago a «Validados» (es lo mismo que «Sí entró») o a «Rechazados» (lo mismo que «No entró»): te pide confirmar igual. Si te toca validar por WhatsApp, te llega la foto y contestas 1 si entró, 2 si no entró o 3 si entró otro monto.",
+   "destino": {
+    "menu": "dcasa_zona_ataque.menu_za_comprobantes"
+   },
+   "nota": "Viene apagado: Gerencia lo enciende en los Ajustes del Seguimiento de ventas, en «Pagos por validar». Quien mandó el comprobante no lo puede validar, ni nadie el de su propia compra. Si ese dinero puede estar ya registrado (hubo otro pago, llegó la misma foto o el cliente también pagó en línea), sale «Se resuelve en Odoo» con el motivo: ábrelo y toca «Validar» si es otro dinero, o «Ya está registrado» si era el mismo. Lo ya validado o rechazado no se arrastra de vuelta: deshacer un pago se hace en Odoo.",
+   "palabras": [
+    "comprobante",
+    "yappy",
+    "validar pago",
+    "pagos por validar",
+    "arrastrar pago",
+    "columnas",
+    "si entro",
+    "no entro",
+    "entro otro monto",
+    "pago dos veces",
+    "whatsapp",
+    "caja"
+   ]
+  },
+  {
+   "id": "whatsapp-interno",
+   "categoria": "administrar",
+   "grupo": "Accesos",
+   "titulo": "Decir quién del equipo recibe avisos por WhatsApp",
+   "logras": "En Conversaciones › Configuración › WhatsApp interno anotas a cada persona con su WhatsApp y marcas si «Valida pagos». La primera de la lista recibe los pagos; la siguiente es su suplente, por si no contesta.",
+   "destino": {
+    "menu": "dcasa_conversaciones.menu_wa_interno"
+   },
+   "nota": "Con ese número la persona registra pagos: revísalo dos veces y apágalo si cambia de teléfono o deja de trabajar aquí. No sale nada hasta que enciendas «WhatsApp interno» en Ajustes de Juan. Ahí también está «Solo interno»: encendido, por el número del QR ya no se le escribe a ningún cliente.",
+   "palabras": [
+    "whatsapp interno",
+    "qr",
+    "numero del trabajador",
+    "suplente",
+    "solo interno",
+    "avisos al equipo",
+    "valida pagos"
    ]
   },
   {
@@ -5734,15 +5852,76 @@
    ]
   },
   {
+   "id": "conversaciones-mandar-a-caja",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Mandar a Caja un comprobante desde Conversaciones",
+   "logras": "El cliente te mandó la foto de su pago por Conversaciones. Debajo de la foto tocas «Mandar a Caja», escoges cómo pagó y listo: Caja lo recibe y tú ves ahí mismo si lo validó o lo rechazó. Sirve aunque el cliente no esté en el Seguimiento de ventas. Si la foto es una cédula u otra cosa, tocas «No es un comprobante».",
+   "nota": "Viene apagado. Gerencia o un administrador lo enciende en CRM › Configuración › Seguimiento de ventas › Ajustes, en «Mandar a Caja y Mandar al chofer en Conversaciones». Lo usan la persona de la Zona, Gerencia y los administradores; las vendedoras no lo ven. Antes hay que decir cómo se entrega. Quien lo manda no lo valida: eso lo hace Caja. En el Seguimiento de ventas el botón está siempre, sin este interruptor.",
+   "destino": {
+    "menu": "dcasa_conversaciones.menu_dcasa_panel_conversaciones"
+   },
+   "palabras": [
+    "mandar a caja",
+    "comprobante en conversaciones",
+    "el cliente mando su comprobante",
+    "foto del pago",
+    "no es un comprobante",
+    "mandar al chofer desde el chat"
+   ]
+  },
+  {
+   "id": "envio-en-el-chat-del-cliente",
+   "categoria": "vender",
+   "grupo": "Hoy",
+   "titulo": "Decir cómo se entrega y sumar el envío sin salir del chat",
+   "logras": "Con un cliente abierto en Conversaciones o en el Seguimiento de ventas, si tiene una cotización, arriba del chat ves una línea con el número, el total y los pasos Pago → Bodega → Chofer. A la derecha dice cómo se entrega: la tocas y escoges A domicilio, Sucursal de transporte, Mensajería o Retira en la tienda y el total se pone al día. Con «🚚 Envío» escribes el lugar, le pides su ubicación o pegas el enlace de Google Maps o Waze que te mandó. Si el cliente comparte su ubicación, debajo de su mensaje sale su zona con el precio y el botón «Sumar a la cotización». Si se la pediste para una cotización, al marcar su casa el envío se suma solo.",
+   "destino": {
+    "menu": "dcasa_conversaciones.menu_dcasa_panel_conversaciones"
+   },
+   "nota": "Si su zona no tiene tarifa dice «Este envío se cotiza aparte» y no suma nada: ahí mismo le pones tú el precio; el enlace de pago te lo avisa antes de salir. Mensajería todavía no tiene tarifa: tú le pones el precio a esa cotización y, sin eso, el enlace de pago no sale. Una venta confirmada, pagada o con un pago en curso no se cambia. Si el total cambió después de mandar la cotización, te ofrece mandarla otra vez. El enlace del mapa vence en 24 horas. La persona de la Zona, Gerencia y los administradores lo tienen siempre; para las vendedoras viene encendido y Gerencia lo cambia en CRM › Configuración › Seguimiento de ventas › Ajustes, en «Envío en el chat para las vendedoras».",
+   "palabras": [
+    "como se entrega",
+    "sumar el envio en el chat",
+    "pedir ubicacion al cliente",
+    "el cliente mando su ubicacion",
+    "mensajeria",
+    "ponerle precio al envio",
+    "cuanto cuesta el envio",
+    "a la misma casa",
+    "envio para las vendedoras"
+   ]
+  },
+  {
+   "id": "enlace-de-pago-vence",
+   "categoria": "vender",
+   "grupo": "Ajustes",
+   "titulo": "Cambiar cuántas horas dura un enlace de pago",
+   "logras": "Cada enlace de pago (el de la Zona, el de Conversaciones y el de Ventas › ⚙ › «Generar un enlace de pago») vale unas horas desde que se saca. El cliente ve en la página cuánto le queda para pagar; pasada la hora, la página le dice que venció y que le pida uno nuevo a su vendedora, y ya no deja pagar. Para darle otras horas completas, se saca el enlace otra vez. En CRM › Configuración › Seguimiento de ventas › Ajustes, en «Cuánto dura el enlace de pago», Gerencia cambia las horas y enciende o apaga «No cobrar en línea lo que se agotó».",
+   "destino": {
+    "menu": "dcasa_zona_ataque.menu_za_ajustes"
+   },
+   "nota": "De fábrica dura 8 horas (se puede poner de 1 a 72). Con «No cobrar en línea lo que se agotó» encendido (de fábrica), si un producto de la cotización ya no está en bodega cuando el cliente va a pagar, no se le cobra, la página le dice qué producto se agotó y a la vendedora le llega el aviso al instante por Telegram y como actividad en la venta. Una venta ya confirmada no se revisa porque lo suyo ya está apartado.",
+   "palabras": [
+    "enlace de pago vence",
+    "link de pago vencido",
+    "cuanto dura el link",
+    "caducidad del enlace",
+    "horas del enlace de pago",
+    "pago de producto agotado",
+    "no cobrar agotado"
+   ]
+  },
+  {
    "id": "zona-ataque-envio-obligatorio",
    "categoria": "vender",
    "grupo": "Ajustes",
    "titulo": "Exigir que cada venta diga cómo se entrega (envío o retiro obligatorio)",
-   "logras": "Antes de mandar el comprobante a Caja, la venta de la Zona tiene que decir cómo se entrega: «Retira en la tienda», «Sucursal de la empresa de transporte» o a domicilio con su zona, el precio del envío y la ubicación exacta del cliente (la zona sola no basta). El enlace de pago no depende del envío: solo pregunta si es envío o retiro. Si falta algo, «Cerrar venta» lo dice en palabras sencillas y, si falta la ubicación, trae el botón «📍 Ubicación y envío». En CRM › Configuración › Seguimiento de ventas › Ajustes, en «Envío o retiro obligatorio», Gerencia lo enciende o lo apaga para la Zona, para las vendedoras de tienda y para las cotizaciones de Juan.",
+   "logras": "Una venta de una vendedora no se confirma sin decir cómo le llega al cliente: a domicilio, mensajería, sucursal de la empresa de transporte o retiro (si hay tienda), con el precio del envío, a dónde va y el celular de quien recibe. Y antes de mandar el comprobante a Caja, la venta de la Zona tiene que decir cómo se entrega: «Retira en la tienda», «Sucursal de la empresa de transporte» o a domicilio con su zona, el precio del envío y la ubicación exacta del cliente (la zona sola no basta). El enlace de pago no depende del envío: solo pregunta si es envío o retiro. Si falta algo, «Cerrar venta» lo dice en palabras sencillas y, si falta la ubicación, trae el botón «📍 Ubicación y envío». En CRM › Configuración › Seguimiento de ventas › Ajustes, en «Envío o retiro obligatorio», Gerencia lo enciende o lo apaga para la Zona, para las vendedoras de tienda y para las cotizaciones de Juan.",
    "destino": {
     "menu": "dcasa_zona_ataque.menu_za_ajustes"
    },
-   "nota": "De fábrica viene encendido solo para la Zona; Ventas y Juan vienen apagados. Encendido para Ventas o Juan, sus ventas no se confirman sin decir cómo se entregan. Un pago en línea nunca se frena por esto, y las compras de la tienda web siguen con sus propias reglas.",
+   "nota": "Viene encendido para la Zona, para las vendedoras y para las cotizaciones de Juan; lo que Gerencia cambie se respeta. A las vendedoras les vale la dirección escrita; a la Zona, solo la ubicación exacta. Un pago en línea nunca se frena por esto, y las compras de la tienda web siguen con sus propias reglas.",
    "palabras": [
     "envio o retiro obligatorio",
     "como se entrega",
@@ -5754,20 +5933,27 @@
    ]
   },
   {
-   "id": "zona-ataque-entregas",
+   "id": "mis-pedidos",
    "categoria": "vender",
    "grupo": "Hoy",
-   "titulo": "Ver en qué paso va la entrega de tus ventas (Seguimiento de ventas)",
-   "logras": "En CRM › Seguimiento de ventas, en la pestaña «Entregas», ves tus ventas de la Zona de los últimos días y en qué paso va cada una: si Caja tiene que validar el pago, si falta el pago completo, si falta decir si va a domicilio o retira, si Bodega lo está alistando, si ya está esperando que un chofer lo tome, si va en camino (y con quién) o si ya se entregó. Arriba sale lo que todavía pide algo. Si una venta no dice cómo se entrega, ahí mismo tocas «Retira en la tienda».",
-   "nota": "Solo la persona de la Zona (ve las ventas de sus clientes) y Gerencia (ve todas). No muestra dinero ni la dirección del cliente. Antes de mandar un comprobante a Caja hay que decir cómo se entrega: en «Cerrar venta», cotiza el envío o toca «Retira en la tienda».",
+   "titulo": "Ver tus pedidos y qué te toca hacer (Mis pedidos)",
+   "logras": "En «Mis pedidos» (menú lateral) ves en cuadros todo lo que vendiste, en el Seguimiento de ventas y en Conversaciones. En «Activos», arriba, «Te toca a ti»: cada cuadro trae un solo botón («Mandar a Caja», «Elegir entrega», «Mandar al chofer», «Pedir otra foto») y se hace ahí mismo. Si una foto no es un comprobante (una cédula, por ejemplo), lo marcas y no se vuelve a ofrecer. Si un pedido tiene un problema sale primero, en rojo, con el motivo y el botón que lo resuelve. Debajo, «En manos de otros»: solo dice dónde está el pedido (Caja revisa el pago, Bodega lo está alistando, En camino). «Entregados hoy» empieza de cero cada día. Arriba de los cuadros hay unas fichas con su número («Todos», «Mandar a Caja», «Elegir entrega», «Mandar al chofer»…): toca una y quedan solo esos pedidos; tócala otra vez, o toca «Todos», y vuelven todos. Toca un cuadro y se abre el chat de ese cliente; si ya compró y su caso de la Zona se cerró, se abre en Conversaciones, que es donde le puedes escribir.",
+   "nota": "Lo viejo no se borra: «Ver días anteriores» lo trae agrupado por día y el buscador encuentra cualquier pedido por cliente o por número. La usa la persona de la Zona (ve lo suyo) y Gerencia (ve lo de todas y escoge a la persona). Las vendedoras de la tienda, solo si Gerencia lo enciende en Envíos › Ajustes de los choferes. Quien confirma los pagos sigue siendo Caja.",
    "destino": {
-    "menu": "dcasa_zona_ataque.menu_za"
+    "menu": "dcasa_choferes.menu_mis_pedidos_root"
    },
    "palabras": [
+    "mis pedidos",
+    "mis ventas",
+    "que me toca",
+    "filtrar pedidos",
+    "este caso ya esta cerrado",
     "entregas de la zona",
     "estado de la entrega",
+    "donde va el pedido",
     "esperando chofer",
     "en camino",
+    "entregados hoy",
     "retira en la tienda",
     "envio o retiro",
     "trazabilidad"
@@ -5863,9 +6049,9 @@
    "id": "zona-ataque-resultados",
    "categoria": "reportes",
    "grupo": "Seguimiento de ventas",
-   "titulo": "Ver cuánto vendel Seguimiento de ventas y si se nota (Resultados)",
+   "titulo": "Ver cuánto vende el Seguimiento de ventas y si se nota (Resultados)",
    "logras": "En CRM › Seguimiento de ventas › Resultados eliges el periodo (hoy, ayer, siete días, treinta días, este mes o los días que quieras) y ves los tres números que importan: los dólares que vendió la Zona, qué tanto cierra (de los clientes que le pasaron y de los que contactó) y lo que recuperó de cotizaciones que ya estaban muertas. Abajo está la tienda antes de la Zona contra con la Zona (por semanas completas, para que los fines de semana pesen igual), las cotizaciones de la Zona (cuántas armó y mandó y por cuánto, cuántas se pagaron y qué porcentaje, cuántas siguen abiertas, cuántas vencieron o se cancelaron, y lo mismo por cada persona), el camino de los clientes (le pasaron, le escribió, respondió, compró) con el número aparte de los que compraron sin que la Zona les escribiera, las ventas con la ruta de cada cliente y un filtro para verlas por Juan, por las vendedoras o por la Zona, el esfuerzo de cada persona (mensajes por día y horas conectada al panel) y la comisión.",
-   "nota": "Solo Gerencia y administración. Una venta es de la Zona solo si la Zona le escribió al cliente antes de que pagara y el pago llegó hasta treinta días después de ese último mensaje: que el cliente caiga a la zona roja y compre solo no cuenta. Esas compras salen aparte, como «Compraron sin que la Zona les escribiera», solo para que las veas: no suman a los dólares vendidos, ni a «Compró», ni a la comisión. Un abono cuenta cuando se completa el pago y las devoluciones se restan. La comparación de antes y con la Zona usa semanas completas del mismo largo; si todavía no hay una semana completa con la Zona, te lo dice. No hay grupo de control: se compara la tienda contra ella misma. En el sitio web la comisión web de siempre no cambia: la Zona queda solo como un dato. Cada noche y por cada venta de la Zona te llega un aviso por Telegram. Una cotización de la Zona cuenta para la persona que la armó; si la armó un agente, para la persona del caso. La persona de la Zona ve solo las suyas en su pestaña «Resultados», como «Mis cotizaciones».",
+   "nota": "Solo Gerencia y administración. Una venta es de la Zona si la Zona le escribió al cliente antes de que pagara y el pago llegó hasta treinta días después de ese último mensaje, o si la persona de la Zona armó la cotización o es la vendedora de la venta, aunque no haya mensaje. Cada venta te dice «Cuenta porque…» y paga una sola vez. Que el cliente caiga a la zona roja y compre solo no cuenta. Esas compras salen aparte, como «Compraron sin que la Zona les escribiera», solo para que las veas: no suman a los dólares vendidos, ni a «Compró», ni a la comisión. Un abono cuenta cuando se completa el pago y las devoluciones se restan. La comparación de antes y con la Zona usa semanas completas del mismo largo; si todavía no hay una semana completa con la Zona, te lo dice. No hay grupo de control: se compara la tienda contra ella misma. En el sitio web la comisión web de siempre no cambia: la Zona queda solo como un dato. Cada noche y por cada venta de la Zona te llega un aviso por Telegram. Una cotización de la Zona cuenta para la persona que la armó; si la armó un agente, para la persona del caso. La persona de la Zona ve solo las suyas en su pestaña «Resultados», como «Mis cotizaciones».",
    "destino": {
     "menu": "dcasa_zona_ataque.menu_za_resultados"
    },
@@ -5910,8 +6096,8 @@
    "categoria": "reportes",
    "grupo": "Seguimiento de ventas",
    "titulo": "Poner la comisión del Seguimiento de ventas y anotar lo que se le paga",
-   "logras": "En CRM › Configuración › Seguimiento de ventas › Cifras de la comisión pones lo que gana la Zona: la comisión de una venta que cierra directo (la misma de una vendedora), qué parte es de la Zona cuando la venta se divide con una vendedora y el bono por meta (sin techo ni umbral, porque no tiene salario). Todo viene vacío: mientras no pongas una cifra, no se calcula nada. Cada cambio guardado es una versión nueva que rige desde ese momento hacia adelante; lo ya acreditado no se recalcula. En Resultados, en la sección Comisión, ves lo ganado, lo pagado y lo que se le debe a cada persona, y con Anotar pago dejas escrito lo que ya le pagaste.",
-   "nota": "Solo Gerencia. El libro de la comisión no se edita ni se borra: un error se corrige con otro asiento, y una devolución resta con un asiento contrario. La parte de la vendedora en una venta dividida solo queda calculada y escrita; no se le mueve nada en su cuenta. La comisión del sitio web no se toca.",
+   "logras": "En CRM › Configuración › Seguimiento de ventas › Cifras de la comisión pones lo que gana la Zona: el porcentaje de la venta que cierra por el chat, el porcentaje de la venta en tienda de un cliente al que la Zona le escribió antes de que pagara (o que la persona de la Zona cotizó o vendió), y el bono por meta (sin techo ni umbral, porque no tiene salario). La comisión de la Zona se suma: no se le quita nada a la vendedora que atendió en la tienda. Todo viene vacío: mientras no pongas una cifra, no se calcula nada. Cada cambio guardado es una versión nueva que rige desde ese momento hacia adelante; lo ya acreditado no se recalcula. En Resultados, en la sección Comisión, ves lo ganado, lo pagado y lo que se le debe a cada persona, y con Anotar pago dejas escrito lo que ya le pagaste.",
+   "nota": "Solo Gerencia. El libro de la comisión no se edita ni se borra: un error se corrige con otro asiento, y una devolución resta con un asiento contrario. Cobra la persona de la Zona cuyo mensaje cuenta (si lo escribió un agente de IA o Juan, la persona del caso). La comisión y el bono de la vendedora y sus puntos no cambian. Las ventas del sitio web no pagan comisión a la Zona, aunque haya enlace o mensaje: la comisión web no se toca.",
    "destino": {
     "menu": "dcasa_zona_ataque.menu_za_comision_reglas"
    },
@@ -6008,6 +6194,109 @@
     "abono del flete",
     "flete gratis",
     "delivery gratis"
+   ]
+  },
+  {
+   "id": "envio-por-provincia",
+   "categoria": "tienda",
+   "tambien": [
+    "facturar"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Poner cuánto cuesta el envío a cada provincia",
+   "logras": "En Envíos › Tarifas por provincia escribes cuánto cuesta mandar un pedido a cada provincia (y, si cambia, a cada lugar) con tu propio reparto y con la empresa de mensajería, a domicilio o con retiro en agencia. Con «Pegar una lista» las cargas todas de una vez. Cuando enciendes «Envío por provincia» en los ajustes del sitio web, el cliente ve el precio de cada opción al pagar y la más económica sale marcada.",
+   "nota": "Solo Gerencia. Viene apagado y sin ninguna tarifa. Si el precio de tus productos ya trae el envío, anótalo en Envíos › Envío incluido o aparte: se descuenta por cada unidad para no cobrarlo dos veces. Un lugar «Por confirmar» o «Sin cobertura» no se le ofrece al cliente. Lo que va con la empresa de mensajería se paga antes de enviarlo.",
+   "destino": {
+    "menu": "dcasa_envio_zonas.menu_tarifas"
+   },
+   "palabras": [
+    "envio por provincia",
+    "tarifas de envio",
+    "servientrega",
+    "mensajeria",
+    "envio mas economico",
+    "cuanto cuesta el envio al interior"
+   ]
+  },
+  {
+   "id": "envio-incluido-o-aparte",
+   "categoria": "tienda",
+   "tambien": [
+    "facturar"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Poner los precios con el envío incluido o aparte",
+   "logras": "En Envíos › Envío incluido o aparte anotas cuánto del precio de tus productos es envío y escoges: con el envío incluido, los precios quedan como están; con el envío aparte, bajan esa parte y el cliente paga la tarifa de quien escoja para llevarlo. Puedes ir y volver cuando quieras: no se resta ni se suma dos veces, y los pedidos ya hechos no cambian. Los productos con otro precio puesto a mano, como una campaña o un combo, se quedan igual y la pantalla te dice cuáles son.",
+   "destino": {
+    "menu": "dcasa_envio_zonas.menu_modo"
+   },
+   "palabras": [
+    "envio incluido",
+    "envio aparte",
+    "quitar el envio del precio",
+    "precio sin envio",
+    "cobrar el envio aparte"
+   ]
+  },
+  {
+   "id": "envios-por-mensajeria",
+   "categoria": "tienda",
+   "tambien": [
+    "facturar"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Aprobar lo que se manda con la empresa de mensajería",
+   "logras": "En Envíos › Envíos por mensajería salen los pedidos que lleva la empresa de mensajería; los de tu reparto no salen aquí, y estos no se le asignan a un chofer. Gerencia pulsa «Aprobar» y queda quién lo aprobó y cuándo. Solo lo aprobado entra al archivo de guías que se sube al panel de la empresa, y una sola vez. Con «Revisar las guías» pegas las que salieron y ves las que no son de ningún pedido y los aprobados que siguen sin guía.",
+   "destino": {
+    "menu": "dcasa_envio_zonas.menu_mensajeria"
+   },
+   "palabras": [
+    "guias de servientrega",
+    "archivo de guias",
+    "aprobar envio",
+    "quien lleva el pedido",
+    "agencias de mensajeria",
+    "envio sin guia"
+   ]
+  },
+  {
+   "id": "viaje-a-la-ciudad",
+   "categoria": "tienda",
+   "tambien": [
+    "facturar"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Ver cuántos paquetes esperan el viaje a la ciudad",
+   "logras": "En Envíos › Viaje a la ciudad salen los pedidos que esperan a que se junten varios para que el motorizado haga el viaje, desde cuándo esperan y cuántos hay. Cuando se juntan, o cuando pasa el plazo, te llega un aviso. Si no se juntan, tocas «Pasar a la mensajería» y ese pedido lo lleva la empresa, sin cambiarle el precio al cliente.",
+   "nota": "Solo Gerencia lo pasa a la mensajería, y no se puede si el cliente todavía debe una parte: primero la paga con el enlace que te da la pantalla. Nada cambia de empresa solo. Qué lugares esperan viaje se marca en Envíos › Tarifas por provincia; cuántos paquetes y cuántas horas, en los ajustes del sitio web.",
+   "destino": {
+    "menu": "dcasa_envio_zonas.menu_viaje"
+   },
+   "palabras": [
+    "viaje a la ciudad",
+    "juntar paquetes",
+    "pasar a la mensajeria",
+    "pedidos esperando viaje"
+   ]
+  },
+  {
+   "id": "pago-a-los-motorizados",
+   "categoria": "facturar",
+   "tambien": [
+    "tienda"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Ver cuánto se le debe a cada motorizado por paquete",
+   "logras": "En Envíos › Pago a los motorizados sale un renglón por cada paquete que entregó, y por cada vez que fue y no pudo entregar. Está agrupado por motorizado y por mes, con su total. Escoges lo que ya le pagaste y tocas «Marcar pagado»: queda quién lo anotó y cuándo.",
+   "nota": "Es una cuenta para llevar el control: no mueve dinero ni hace asientos. Cuánto se paga en cada lugar se escribe en Envíos › Tarifas por provincia. Es por paquete, no por unidad. Si se deshace una entrega sale un renglón en contra; los renglones no se cambian ni se borran.",
+   "destino": {
+    "menu": "dcasa_envio_zonas.menu_motorizado"
+   },
+   "palabras": [
+    "pago al motorizado",
+    "cuanto le debo al motorizado",
+    "pago por paquete",
+    "entrega fallida"
    ]
   },
   {
@@ -6553,8 +6842,8 @@
    "categoria": "vender",
    "grupo": "Envíos",
    "titulo": "Que los choferes reciban avisos de pedidos nuevos en su celular",
-   "logras": "Cada vez que un pedido queda listo para salir, a los choferes que activaron los avisos les llega un aviso al celular: «Hay un pedido nuevo en tal zona», sin nombre, dirección, teléfono ni dinero. Al tocarlo se abre «Mis entregas». Cada chofer lo activa una sola vez en su celular, en /choferes, con el enlace «Avisos de pedidos nuevos» del pie de la pantalla; ahí mismo se explica cómo instalar la app en Android y en iPhone, sin tienda de aplicaciones. En Envíos › Choferes, en la ficha de cada chofer, ves en cuántos celulares tiene los avisos.",
-   "nota": "Solo Gerencia. Los avisos se encienden cuando quien administra el sistema pone las claves de avisos en el entorno (docs/CHOFERES.md); mientras no estén puestas, la pantalla del chofer dice que no están encendidos y su lista se actualiza sola cada minuto. En iPhone hace falta instalar la app y tener iOS 16.4 o más nuevo. Un celular que deja de recibir avisos se olvida solo y el chofer lo vuelve a activar desde la misma pantalla. A un chofer suspendido no le llega nada. Bodega puede seguir despachando sin chofer: el aviso solo avisa.",
+   "logras": "Cada vez que un pedido queda listo para salir, a los choferes que activaron los avisos les llega un aviso al celular: «Hay un pedido nuevo en tal zona», sin nombre, dirección, teléfono ni dinero. Al tocarlo se abre «Mis entregas» en la pestaña «Disponibles». Cada chofer lo activa una sola vez en su celular, en /choferes, en la pestaña «Cuenta», con «Avisos de pedidos nuevos»; ahí mismo se explica cómo instalar la app en Android y en iPhone, sin tienda de aplicaciones. En Envíos › Choferes, en la ficha de cada chofer, ves en cuántos celulares tiene los avisos.",
+   "nota": "Solo Gerencia. Los avisos se encienden cuando quien administra el sistema pone las claves de avisos en el entorno (docs/CHOFERES.md); mientras no estén puestas, la pantalla del chofer dice que no están encendidos y «Disponibles» se actualiza sola cada minuto. En iPhone hace falta instalar la app y tener iOS 16.4 o más nuevo. Un celular que deja de recibir avisos se olvida solo y el chofer lo vuelve a activar desde la misma pantalla. A un chofer suspendido no le llega nada. Bodega puede seguir despachando sin chofer: el aviso solo avisa.",
    "destino": {
     "menu": "dcasa_choferes.menu_envios_choferes"
    },
@@ -6569,6 +6858,86 @@
     "instalar la app de choferes",
     "app para choferes",
     "pedido nuevo",
+    "choferes"
+   ]
+  },
+  {
+   "id": "choferes-app-por-pestanas",
+   "categoria": "vender",
+   "grupo": "Envíos",
+   "titulo": "Cómo ve el chofer su aplicación: pestañas, zonas e historial",
+   "logras": "En su celular, en /choferes, el chofer tiene una barra abajo con cinco pestañas: «Disponibles» (lo que puede tomar: en lista o agrupado por zona, y en el orden que él escoja: el sugerido por la tienda, más cerca, más lejos o más antiguo), «Mías» (lo que lleva, con Waze, Llamar y «Ya voy» a un toque), «Ruta», «Historial» (lo que cerró, por día y con su hora) y «Cuenta» (avisos, PIN y salir). Antes de tomar un pedido ve la zona, los kilómetros, qué lleva, si pasa por peaje y la ruta de la tienda al centro del barrio. En Envíos › Ajustes de los choferes escoges cuántos días de historial ve («Días de historial que ve el chofer») y el orden sugerido («Orden de la lista del chofer»).",
+   "nota": "Los ajustes son solo de Gerencia. Antes de tomar el pedido el chofer no ve el nombre, la dirección ni el teléfono del cliente; la ruta que ve llega al centro del barrio, no a la casa. Nunca ve dinero, facturas, ventas ni saldos. Cambiar los días de historial solo cambia lo que él ve en su celular: en el sistema no se borra nada.",
+   "destino": {
+    "menu": "dcasa_choferes.menu_envios_choferes_ajustes"
+   },
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ],
+   "palabras": [
+    "aplicación de choferes",
+    "app de choferes",
+    "pestañas del chofer",
+    "historial del chofer",
+    "días de historial",
+    "vista por zona",
+    "orden que escoge el chofer",
+    "pasa por peaje",
+    "ruta hasta la zona",
+    "choferes"
+   ]
+  },
+  {
+   "id": "choferes-disponibilidad",
+   "categoria": "vender",
+   "grupo": "Envíos",
+   "titulo": "Saber qué chofer está disponible y cuál no usa la aplicación",
+   "logras": "En Envíos › Tablero de entregas, arriba, la línea «Choferes hoy» trae una ficha por chofer: «disponible» y cuántos pedidos lleva, «no está» o «sin app». Cada chofer mueve en su celular un interruptor («Disponible» / «No estoy»); en Envíos › Choferes ves lo mismo en su ficha, con la última vez que abrió la aplicación, y lo puedes cambiar por él. A quien dijo «No estoy» no le llegan avisos de pedidos nuevos. Si nadie está disponible y hay pedidos esperando, la línea empieza con «Nadie disponible» y el enlace «Asignar a mano».",
+   "nota": "«No estoy» no le cierra nada al chofer: puede entrar y tomar un pedido, y al tomarlo vuelve solo a «Disponible». «Sin app» es un chofer sin PIN: le asignas los pedidos y los marcas por él. La tienda ve cuándo abrió la aplicación, nunca dónde está. Con un solo chofer con PIN que dijo «No estoy», «Mandar al chofer» ya no se lo asigna directo: el pedido queda en la lista y Gerencia recibe el aviso.",
+   "destino": {
+    "menu": "dcasa_choferes.menu_envios_choferes"
+   },
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ],
+   "palabras": [
+    "chofer disponible",
+    "no estoy",
+    "choferes hoy",
+    "sin app",
+    "sin aplicación",
+    "última vez que abrió la app",
+    "nadie disponible",
+    "asignar a mano",
+    "choferes"
+   ]
+  },
+  {
+   "id": "choferes-avisos-trabados",
+   "categoria": "vender",
+   "grupo": "Envíos",
+   "titulo": "Que Gerencia se entere cuando un pedido de chofer se traba",
+   "logras": "En Envíos › Ajustes de los choferes pones, en horas, cuándo avisar a Gerencia: si nadie toma el pedido, si lo tomaron y no sale, y si va en camino y no se cierra. Cada aviso sale una sola vez por pedido, a la bandeja de Odoo y al Telegram de Gerencia; si la venta es del Seguimiento de ventas, también al Telegram de la Zona. Además, si entra un pedido y ningún chofer está disponible, el aviso sale al momento. Si un chofer deja un pedido con el que ya había salido, lo regresa a la tienda: aparece en el tablero en «Devuelto: falta recibir en bodega» y vuelve a la lista de los choferes cuando tocas «Recibido en bodega».",
+   "nota": "Los ajustes son solo de Gerencia; pon 0 para apagar un aviso. Los avisos dicen el número del pedido, la zona y qué pasa: nunca el nombre, la dirección ni el teléfono del cliente. Sin Telegram vinculado queda el mensaje en la bandeja de Odoo. «Recibido en bodega» no mueve inventario ni dinero.",
+   "destino": {
+    "menu": "dcasa_choferes.menu_envios_choferes_ajustes"
+   },
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ],
+   "palabras": [
+    "aviso a gerencia",
+    "pedido trabado",
+    "nadie toma el pedido",
+    "no sale",
+    "no cierra",
+    "telegram de gerencia",
+    "regresa a la tienda",
+    "recibido en bodega",
+    "dejar el pedido",
     "choferes"
    ]
   },
@@ -7586,6 +7955,96 @@
    ]
   },
   {
+   "id": "tienda_ficha_venta",
+   "categoria": "tienda",
+   "grupo": "Ofertas",
+   "titulo": "Ficha que vende: paquetes, fecha de entrega, «Paga al recibir» y «Quedan 3»",
+   "logras": "Enciendes ayudas en la página del producto: un descuento por llevar 2 o 3, la fecha estimada de entrega, el aviso de que se paga al recibir, cuántas unidades quedan de esa talla y las opiniones con foto.",
+   "destino": {
+    "menu": "dcasa_impulso.menu_dcasa_impulso"
+   },
+   "nota": "Todo viene apagado y sin cifras. Está en las pestañas «Ficha que vende» y «Lleva más, paga menos». «Quedan 3» solo sale si marcas que tu inventario está al día.",
+   "palabras": [
+    "paquete",
+    "descuento por llevar dos",
+    "fecha de entrega",
+    "paga al recibir",
+    "quedan pocas",
+    "foto en opiniones",
+    "reseñas"
+   ],
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ]
+  },
+  {
+   "id": "tienda_guia_tallas",
+   "categoria": "tienda",
+   "grupo": "Ofertas",
+   "titulo": "Guías de tallas",
+   "logras": "Escribes o pegas de Excel la tabla de medidas y eliges en qué productos o categorías sale.",
+   "destino": {
+    "menu": "dcasa_ficha_venta.menu_dcasa_guia_talla"
+   },
+   "nota": "Usa las medidas del fabricante. Para que se vea, enciende «Guía de tallas» en Tienda de impulso.",
+   "palabras": [
+    "tallas",
+    "medidas",
+    "faja",
+    "ropa",
+    "talla"
+   ],
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ]
+  },
+  {
+   "id": "tienda_pixel_tiktok",
+   "categoria": "tienda",
+   "grupo": "Ofertas",
+   "titulo": "Píxel de TikTok",
+   "logras": "Pegas el ID del píxel para que TikTok mida las visitas y los carritos que traen tus anuncios.",
+   "destino": {
+    "menu": "dcasa_tiktok.menu_tiktok_ajustes"
+   },
+   "nota": "Viene apagado. Antes de encenderlo, tu abogado debe revisar el texto de privacidad. Solo mide a quien acepta las cookies.",
+   "palabras": [
+    "tiktok",
+    "pixel",
+    "anuncios",
+    "publicidad"
+   ],
+   "grupos": [
+    "base.group_system"
+   ]
+  },
+  {
+   "id": "tienda_cierre_venta",
+   "categoria": "tienda",
+   "grupo": "Ofertas",
+   "titulo": "Cierre de venta: carrito al lado, extra al pagar y envío gratis desde un monto",
+   "logras": "Enciendes cuatro ayudas para que el cliente termine su compra: el carrito que se abre al lado, un producto más con un toque al pagar, un descuento para quien paga antes de recibir y el envío gratis al pasar un monto.",
+   "destino": {
+    "menu": "dcasa_impulso.menu_dcasa_impulso"
+   },
+   "nota": "Todo viene apagado y sin cifras: el monto del envío gratis y el porcentaje del descuento los escribes tú.",
+   "palabras": [
+    "envio gratis desde",
+    "carrito al lado",
+    "producto extra",
+    "pagar por adelantado",
+    "descuento por pagar antes",
+    "contra entrega",
+    "upsell"
+   ],
+   "grupos": [
+    "dcasa_base.group_gerencia",
+    "base.group_system"
+   ]
+  },
+  {
    "id": "web-pago-por-validar",
    "categoria": "vender",
    "grupo": "Hoy",
@@ -7702,6 +8161,25 @@
     "compra web",
     "mensaje de entrega",
     "coordinar la entrega"
+   ]
+  },
+  {
+   "id": "envio-gratis-web",
+   "categoria": "tienda",
+   "grupo": "Tienda en línea",
+   "titulo": "Anunciar «Envío gratis en todo Panamá» en la tienda",
+   "logras": "En Ajustes del sitio web, en «Envío gratis en todo Panamá», enciendes el anuncio de arriba de la tienda y, a la vez, la entrega a domicilio sale «Gratis» en el carrito. Van juntos para que nunca digan cosas distintas.",
+   "destino": {
+    "menu": "website.menu_website_website_settings"
+   },
+   "nota": "Viene apagado. Enciéndelo solo si el precio de tus productos ya incluye el envío: es gratis a cualquier parte del país, también Bocas del Toro y Darién. Si lo apagas, la entrega vuelve a salir «Por cotizar» y los pedidos de antes siguen gratis. No rige si tienes encendidas «Las dos entregas de la tienda web». Esta pantalla es del administrador.",
+   "palabras": [
+    "envio gratis",
+    "anuncio de envio gratis",
+    "entrega gratis",
+    "flete gratis",
+    "por cotizar",
+    "costo del envio en la tienda"
    ]
   },
   {

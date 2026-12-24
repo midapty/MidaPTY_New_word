@@ -42,6 +42,11 @@
                             confirm="¿Permites que el agente haga esto? Se hace ahora, con sus permisos."/>
                     <button name="action_rechazar_de_agente" type="object" string="Rechazar"
                             invisible="estado != 'por_confirmar' or not agente"/>
+                    <button name="action_permitir_de_mcp" type="object" string="Permitir" class="btn-primary"
+                            invisible="estado != 'por_confirmar' or agente or canal != 'mcp'"
+                            confirm="¿Permites esta acción? Se hace ahora."/>
+                    <button name="action_rechazar_de_mcp" type="object" string="Rechazar"
+                            invisible="estado != 'por_confirmar' or agente or canal != 'mcp'"/>
                     <field name="estado" widget="statusbar"/>
                 </header>
                 <sheet>

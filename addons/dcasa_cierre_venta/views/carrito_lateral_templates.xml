@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- El panel, vacío: la página se guarda en el borde y es igual para todos. Va dentro de wrapwrap: fuera de ahí Odoo no arranca su código. Lo de cada quien llega de /impulso/carrito
+         cuando se abre. En el carrito y en el pago no hace falta. -->
+    <template id="carrito_lateral" inherit_id="website.layout" name="Cierre: carrito al lado" priority="35">
+        <xpath expr="//div[@id='wrapwrap']" position="inside">
+            <dialog t-if="website and website._impulso_on('carrito_lateral') and not request.httprequest.path.startswith(('/shop/cart', '/shop/checkout', '/shop/address', '/shop/payment', '/shop/confirmation'))"
+                    class="o_cierre_carrito" aria-label="Tu carrito">
+                <div class="o_cierre_carrito_cuerpo" aria-live="polite"/>
+            </dialog>
+        </xpath>
+    </template>
+
+    <template id="carrito_lateral_contenido" name="Cierre: contenido del carrito al lado">
+        <t t-set="lineas" t-value="website_sale_order._impulso_lineas_carrito() if website_sale_order else []"/>
+        <div class="o_cierre_cabeza">
+            <h2>Tu carrito<t t-if="lineas"> (<t t-out="int(sum(lineas.mapped('product_uom_qty')))"/>)</t></h2>
+            <button type="button" class="o_cierre_cerrar" aria-label="Cerrar el carrito"><i class="fa fa-times" aria-hidden="true"/></button>
+        </div>
+        <p class="o_cierre_aviso alert alert-warning" role="alert" hidden=""/>
+        <div t-if="not lineas" class="o_cierre_vacio">
+            <p>Tu carrito está vacío.</p>
+            <a href="/shop" class="btn btn-primary">Ver productos</a>
+        </div>
+        <t t-else="">
+            <div class="o_cierre_lista">
+                <t t-call="dcasa_impulso.impulso_resumen"/>
+                <div t-foreach="lineas" t-as="linea" class="o_cierre_linea" t-att-data-linea="linea.id" t-att-data-cantidad="int(linea.product_uom_qty)">
+                    <img t-att-src="website.image_url(linea.product_id, 'image_128')" alt="" width="64" height="64"/>
+                    <div class="o_cierre_linea_datos">
+                        <a t-att-href="linea.product_id.website_url" t-out="linea._get_line_header()"/>
+                        <span t-if="linea._get_combination_name()" class="text-muted" t-out="linea._get_combination_name()"/>
+                        <div class="o_cierre_linea_pie">
+                            <div t-if="linea._is_sellable()" class="o_cierre_cantidad">
+                                <button type="button" data-paso="-1" t-attf-aria-label="Quitar uno: {{ linea._get_line_header() }}"><i class="fa fa-minus" aria-hidden="true"/></button>
+                                <span t-out="int(linea.product_uom_qty)"/>
+                                <button type="button" data-paso="1" t-attf-aria-label="Agregar uno: {{ linea._get_line_header() }}"><i class="fa fa-plus" aria-hidden="true"/></button>
+                            </div>
+                            <strong t-out="linea._get_cart_display_price()" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
+                        </div>
+                    </div>
+                </div>
+                <t t-if="website._impulso_on('upsell_carrito')">
+                    <t t-set="items" t-value="website._impulso_items(website_sale_order._impulso_complementos_carrito(website, 2)[0])"/>
+                    <section t-if="items" aria-labelledby="o_cierre_completa">
+                        <h3 id="o_cierre_completa">Completa tu pedido</h3>
+                        <div t-foreach="items" t-as="item" class="o_cierre_linea">
+                            <img t-att-src="website.image_url(item['producto'], 'image_128')" alt="" width="64" height="64"/>
+                            <div class="o_cierre_linea_datos">
+                                <a t-att-href="item['producto'].website_url" t-out="item['producto']._dcasa_nombre_cliente()"/>
+                                <div class="o_cierre_linea_pie">
+                                    <strong t-out="item['precio']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/>
+                                    <button t-if="item['directo']" type="button" class="btn btn-sm btn-secondary o_cierre_sumar"
+                                            t-att-data-plantilla="item['producto'].id" t-att-data-variante="item['variante'].id"
+                                            t-attf-aria-label="Agregar al carrito: {{ item['producto']._dcasa_nombre_cliente() }}">Agregar</button>
+                                    <a t-else="" t-att-href="item['producto'].website_url" class="btn btn-sm btn-secondary">Ver</a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </t>
+            </div>
+            <div class="o_cierre_pie">
+                <p class="o_cierre_total"><span>Total</span>
+                    <strong t-out="website_sale_order.amount_total" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></p>
+                <a href="/shop/checkout?try_skip_step=true" class="btn btn-primary w-100">Ir a pagar</a>
+                <div class="o_cierre_pie_otros">
+                    <button type="button" class="btn btn-link o_cierre_cerrar">Seguir comprando</button>
+                    <a href="/shop/cart" class="btn btn-link">Ver el carrito</a>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
