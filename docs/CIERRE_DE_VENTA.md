@@ -1,6 +1,6 @@
 # Cierre de venta (`dcasa_cierre_venta`)
 
-Cuatro piezas para que el cliente termine su compra. **Todas nacen apagadas y sin cifras.** Se encienden en *Sitio web ›
+Piezas para que el cliente termine su compra. **Todas nacen apagadas y sin cifras.** Se encienden en *Sitio web ›
 Configuración › Tienda de impulso* (Gerencia y administradores); el interruptor general de esa pantalla también tiene que
 estar encendido.
 
@@ -10,6 +10,10 @@ estar encendido.
 | Carrito al lado | Al agregar un producto o tocar el carrito, se abre un panel sobre la página | Nada |
 | Producto extra al pagar | En la pantalla de pago, un producto que se suma o se quita con un toque | Opcional: la lista |
 | Premio por pagar por adelantado | «Pagar ahora» (con descuento) o «Pagar al recibir» (precio completo) | El porcentaje |
+| Pago en una sola página | Sus datos, la entrega y el pago juntos, con el total siempre a la vista | Nada |
+| Envío a la vista desde el carrito | El carrito y el panel ya dicen la entrega y su precio | Nada |
+| Opiniones al pagar | Junto al total, dos opiniones publicadas de lo que lleva | Nada (salen las que ya hay) |
+| Garantía en una frase | Junto al total, tu frase | La frase: solo lo que de verdad se cumple |
 
 ## Reglas
 
@@ -44,6 +48,26 @@ estar encendido.
 - La página se guarda igual para todos; el contenido llega aparte (`/impulso/carrito`, nunca guardado).
 - No sale en el carrito ni en las pantallas de pago. Si algo falla, el cliente va al carrito de siempre.
 
+**Pago en una sola página** (`controllers/pagina.py`, `static/src/js/pago_pagina.js`)
+- La página es `/shop/payment`. `/shop/checkout` y la primera dirección llevan ahí. Por dentro son las mismas plantillas de
+  Odoo sin su marco (`cierre_sin_marco`): el mapa, las entregas y lo que otros módulos les agregan sale igual.
+- Mientras falta la dirección, la página va SIN permiso de cobro y el servidor rechaza un cobro de un carrito sin dirección,
+  aunque se mande la petición a mano.
+- «Pagar» guarda la dirección y cobra solo si el total, la entrega y las formas de pago son los que el cliente estaba
+  viendo. Si algo cambió, se lo dice y espera otro toque. Si todavía no vio el envío, el botón dice «Guardar y seguir».
+- El total siempre lo calcula el servidor: el JavaScript pide la página otra vez y cambia los pedazos.
+- Agregar una segunda dirección, y la de facturación aparte, siguen en su propia pantalla.
+- Funciona con el envío por provincia y con el abono, encendidos o apagados.
+
+**Envío a la vista desde el carrito**
+- Pone en el carrito la misma entrega que el pago pondría sola. La que el cliente ya escogió no se toca.
+- Si el precio depende de la dirección, dice «Lo ves al poner tu dirección»; si se cotiza, «Por cotizar». Nunca un número
+  inventado. Quien ponga precios por lugar contesta en `sale.order._cierre_envio_espera_direccion()`.
+
+**Opiniones y garantía al pagar**
+- Salen las publicadas más recientes, también las de pocas estrellas: no se escogen. Sin opiniones o sin frase, nada.
+
 ## Pruebas
 
-`addons/dcasa_cierre_venta/tests/test_cierre.py`.
+`addons/dcasa_cierre_venta/tests/test_cierre.py` y `test_pagina.py`; con el envío por provincia, `TestZonasPagoEnUnaPagina`
+en `addons/dcasa_envio_zonas/tests/test_envio_zonas.py`.

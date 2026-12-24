@@ -3,6 +3,16 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Pago en una sola página y envío desde el carrito (2026-12-24, `dcasa_cierre_venta` 19.0.1.1.0; NO desplegado)
+
+Pedido del dueño, con la tienda de la competencia como referencia. Cuatro piezas nuevas en la Tienda de impulso, todas
+APAGADAS: pago en una sola página, envío a la vista desde el carrito, opiniones al pagar y la frase de garantía (vacía).
+Reglas y detalles en [CIERRE_DE_VENTA](../CIERRE_DE_VENTA.md). Probado con el envío por provincia y el abono apagados y
+encendidos. `dcasa_envio_zonas` ahora depende de `dcasa_cierre_venta` (para decir que el envío espera la dirección).
+
+- Falta: el «sí» del dueño, su frase de garantía, y probar un cobro de verdad con tarjeta y con Yappy desde esta página
+  (en la copia local esas pasarelas no cobran).
+
 ## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; NO desplegado)
 
 El dueño quiere verlos en la tienda real. La migración enciende la Tienda de impulso, una sola vez, con las piezas que no

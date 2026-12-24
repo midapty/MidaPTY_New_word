@@ -61,6 +61,10 @@
                 </t>
             </div>
             <div class="o_cierre_pie">
+                <t t-set="cierre_entrega" t-value="website_sale_order._cierre_entrega_linea()"/>
+                <p t-if="cierre_entrega" class="o_cierre_total o_cierre_entrega"><span t-out="cierre_entrega['nombre']"/>
+                    <span t-if="cierre_entrega['texto']" t-out="cierre_entrega['texto']"/>
+                    <span t-else="" t-out="cierre_entrega['monto']" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></p>
                 <p class="o_cierre_total"><span>Total</span>
                     <strong t-out="website_sale_order.amount_total" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></p>
                 <a href="/shop/checkout?try_skip_step=true" class="btn btn-primary w-100">Ir a pagar</a>

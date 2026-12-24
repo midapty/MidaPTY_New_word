@@ -236,6 +236,11 @@ class SaleOrder(models.Model):
         return bool(self.sudo().website_id._dcasa_zonas_rige() and self._dcasa_zona_destino()[0]
                     and not (metodos or self.env['delivery.carrier']).filtered(lambda m: m._dcasa_zona_servicio()))
 
+    def _cierre_envio_espera_direccion(self):
+        """Con el envío por provincia, el precio sale al saber el lugar (dcasa_cierre_venta lo pregunta)."""
+        return super()._cierre_envio_espera_direccion() or bool(
+            self.sudo().website_id._dcasa_zonas_rige() and not self._dcasa_zona_destino()[0])
+
     def _get_preferred_delivery_method(self, available_delivery_methods):
         """Sin una elección del cliente, queda marcado el reparto propio; donde no llega, la mensajería a su casa
         (nunca «Retiro en la tienda» a quien vive lejos)."""

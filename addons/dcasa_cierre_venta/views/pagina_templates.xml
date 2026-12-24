@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Datos, entrega y pago en una sola página (controllers/pagina.py). Las plantillas de la dirección y de la entrega son
+         las de siempre: con «cierre_sin_marco» salen sin cabecera, resumen ni botones, para dibujarlas dentro de la del
+         pago. Con el interruptor apagado, nada de esto se dibuja. -->
+    <template id="pagina_sin_marco" inherit_id="website_sale.checkout_layout" name="Cierre: el contenido sin su marco" priority="90">
+        <xpath expr="//t[@t-call='website.layout']" position="before">
+            <t t-if="cierre_sin_marco" t-out="0"/>
+        </xpath>
+        <xpath expr="//t[@t-call='website.layout']" position="attributes">
+            <attribute name="t-if">not cierre_sin_marco</attribute>
+        </xpath>
+    </template>
+
+    <!-- La entrega: primero a dónde (las direcciones de quien ya las tiene), después cómo. Con el formulario abierto, las
+         direcciones guardadas sobran. -->
+    <template id="pagina_entrega" inherit_id="website_sale.checkout" name="Cierre: la entrega en la página de pago" priority="90">
+        <xpath expr="//t[@t-call='website_sale.delivery_form']/.." position="attributes">
+            <attribute name="t-if">not cierre_pagina</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='website_sale.delivery_address_list']/.." position="attributes">
+            <attribute name="t-if">not (cierre_pagina and cierre_pagina['formulario'])</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='website_sale.billing_address_list']" position="attributes">
+            <attribute name="t-if">not (cierre_pagina and cierre_pagina['formulario'])</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='website_sale.billing_address_list']" position="after">
+            <div t-if="cierre_pagina and order._has_deliverable_products()" class="o_una_metodos">
+                <h2 class="o_una_titulo">Entrega</h2>
+                <p t-if="cierre_pagina['espera']" class="o_una_espera"><i class="fa fa-truck" aria-hidden="true"/>Escribe tu dirección y aquí ves cómo te llega y cuánto cuesta.</p>
+                <t t-else="" t-call="website_sale.delivery_form">
+                    <t t-set="selected_dm_id" t-value="order.carrier_id.id"/>
+                </t>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="pagina_pago" inherit_id="website_sale.payment" name="Cierre: todo en una sola página" priority="90">
+        <xpath expr="//t[@t-call='website_sale.checkout_layout']" position="inside">
+            <t t-if="cierre_pagina" t-set="show_wizard_checkout" t-value="False"/>
+        </xpath>
+        <xpath expr="//div[@t-if='errors']" position="before">
+            <t t-if="cierre_pagina">
+                <t t-set="cierre_hoy" t-value="amount or website_sale_order.amount_total"/>
+                <div id="o_una_estado" class="d-none" t-att-data-total="'%.2f' % cierre_hoy"
+                     t-att-data-formulario="'1' if cierre_pagina['formulario'] else None"
+                     t-att-data-sin-envio="'1' if cierre_pagina['espera'] else None"
+                     ><span t-out="cierre_hoy" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></div>
+                <section t-if="cierre_pagina['formulario']" id="o_una_direccion" aria-labelledby="o_una_t_datos"
+                         t-att-class="'o_una_sin_pais' if cierre_pagina['pais_de_la_tienda'] else None">
+                    <h2 id="o_una_t_datos" class="o_una_titulo">Tus datos y tu dirección</h2>
+                    <t t-out="cierre_pagina['direccion']"/>
+                    <button t-if="not only_services" type="button" name="website_sale_main_button" class="btn btn-outline-primary o_una_guardar"
+                            data-una-guardar="1">Guardar y ver mi envío</button>
+                </section>
+                <section id="o_una_entrega" aria-label="A dónde y cómo te llega" t-out="cierre_pagina['entrega']"/>
+                <div id="o_una_mensaje" class="o_una_mensaje" role="status" tabindex="-1"/>
+            </t>
+        </xpath>
+        <!-- Hay formas de pago que dependen de a dónde va: sin ninguna que enseñar todavía, no es que no se pueda pagar. -->
+        <xpath expr="//div[@id='payment_method']" position="attributes">
+            <attribute name="t-if">not cierre_pagina or not cierre_pagina['formulario'] or payment_methods_sudo or tokens_sudo</attribute>
+        </xpath>
+        <xpath expr="//div[@id='payment_method']" position="after">
+            <div t-if="cierre_pagina and cierre_pagina['formulario'] and not (payment_methods_sudo or tokens_sudo)">
+                <h2 class="o_una_titulo">¿Cómo quieres pagar?</h2>
+                <p class="o_una_espera"><i class="fa fa-lock" aria-hidden="true"/>Con tu dirección guardada, aquí escoges cómo pagar.</p>
+            </div>
+        </xpath>
+        <!-- La dirección y su «Editar» ya están arriba. -->
+        <xpath expr="//div[@id='address_on_payment']" position="attributes">
+            <attribute name="t-if">not cierre_pagina</attribute>
+        </xpath>
+    </template>
+
+    <!-- Mientras falta la dirección, «Pagar» primero la guarda (es el botón de la dirección de Odoo, con el mapa y sus
+         avisos) y después cobra solo si el total no cambió (static/src/js/pago_pagina.js). -->
+    <template id="pagina_botones" inherit_id="website_sale.navigation_buttons" name="Cierre: pagar desde la dirección" priority="90">
+        <xpath expr="//t[@t-if=&quot;current_website_checkout_step_href == '/shop/payment'&quot;]" position="before">
+            <t t-if="cierre_pagina and cierre_pagina['formulario']">
+                <button type="button" name="website_sale_main_button" class="btn btn-primary w-100 o_una_pagar">
+                    <!-- Lo que todavía no vio (el envío o las formas de pago) no se promete como «Pagar». -->
+                    <t t-if="cierre_pagina['espera'] or (website_sale_order.amount_total and not (payment_methods_sudo or tokens_sudo))">Guardar y seguir</t>
+                    <t t-elif="website_sale_order.amount_total">Pagar <span t-out="amount or website_sale_order.amount_total"
+                        t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></t>
+                    <t t-else="">Confirmar pedido</t>
+                </button>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-if=&quot;current_website_checkout_step_href == '/shop/payment'&quot;]" position="attributes">
+            <attribute name="t-if"/>
+            <attribute name="t-elif">current_website_checkout_step_href == '/shop/payment'</attribute>
+        </xpath>
+        <!-- «Volver al carrito» ya está en la cabecera. -->
+        <xpath expr="//t[@t-if='previous_website_checkout_step']" position="before">
+            <t t-if="cierre_pagina"/>
+        </xpath>
+        <xpath expr="//t[@t-if='previous_website_checkout_step']" position="attributes">
+            <attribute name="t-if"/>
+            <attribute name="t-elif">previous_website_checkout_step</attribute>
+        </xpath>
+        <!-- Junto al botón: la garantía que escribió Gerencia y las opiniones publicadas de lo que lleva. -->
+        <xpath expr="." position="inside">
+            <t t-if="current_website_checkout_step_href == '/shop/payment'">
+                <t t-set="cierre_garantia" t-value="website._impulso_on() and website._impulso().garantia_texto"/>
+                <p t-if="cierre_garantia" class="o_una_garantia"><i class="fa fa-shield" aria-hidden="true"/><span t-out="cierre_garantia"/></p>
+                <t t-set="cierre_opiniones" t-value="website_sale_order._cierre_opiniones() if website_sale_order else []"/>
+                <div t-if="cierre_opiniones" class="o_una_opiniones">
+                    <figure t-foreach="cierre_opiniones" t-as="opinion">
+                        <span class="o_una_estrellas" role="img" t-attf-aria-label="{{ opinion.estrellas }} de 5 estrellas"><i t-foreach="range(5)" t-as="n" t-attf-class="fa {{ 'fa-star' if n &lt; opinion.estrellas else 'fa-star-o' }}" aria-hidden="true"/></span>
+                        <blockquote t-out="opinion.texto"/>
+                        <figcaption t-out="opinion.nombre_publico"/>
+                    </figure>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- El envío a la vista: cómo llega y, si no hay un precio que decir todavía, cuándo se sabe. En los pasos de antes el
+         JavaScript de Odoo cambia solo el monto: ahí no va el nombre, que se quedaría viejo. -->
+    <template id="total_envio_a_la_vista" inherit_id="website_sale.total" name="Cierre: el envío a la vista" priority="90">
+        <xpath expr="//tr[@name='o_order_delivery']" position="before">
+            <t t-set="cierre_entrega" t-value="website_sale_order._cierre_entrega_linea()"/>
+        </xpath>
+        <xpath expr="//tr[@name='o_order_delivery']/td[1]" position="inside">
+            <small t-if="cierre_entrega and website_sale_order.carrier_id and not request.httprequest.path.startswith(('/shop/checkout', '/shop/address'))"
+                   class="d-block o_cierre_entrega_nombre" t-out="cierre_entrega['nombre']"/>
+        </xpath>
+        <xpath expr="//span[@name='o_message_no_dm_set']" position="replace">
+            <span name="o_message_no_dm_set" t-att-class="'d-none' if website_sale_order.carrier_id else ''"
+                  t-out="cierre_entrega['texto'] if cierre_entrega and cierre_entrega['texto'] else '-'"/>
+        </xpath>
+    </template>
+</odoo>
