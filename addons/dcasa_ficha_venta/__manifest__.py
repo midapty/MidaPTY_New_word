@@ -12,7 +12,7 @@ y se encienden en Sitio web › Configuración › Tienda de impulso.
 * «Quedan 3» de la talla elegida, con el inventario real.
 * Foto del cliente en su opinión, que se publica solo si Gerencia la aprueba.
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Website/Website',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
