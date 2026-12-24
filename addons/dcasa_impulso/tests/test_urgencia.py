@@ -2,9 +2,9 @@
 import json
 from datetime import timedelta
 
-from odoo import fields
-from odoo.exceptions import ValidationError
-from odoo.tests import HttpCase, TransactionCase, tagged
+from odoo import Command, fields
+from odoo.exceptions import AccessError, ValidationError
+from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 from .test_impulso import _Base
 
@@ -184,6 +184,29 @@ class TestPromosNxM(_Base, TransactionCase):
         self.assertEqual(self._descuento(orden), 0)
         orden2 = self._carrito((self.p6, 2))
         self.assertAlmostEqual(self._descuento(orden2), 6.0)
+
+    def test_la_linea_de_la_promo_es_solo_del_sistema(self):
+        promo = self._promo(3, 2)
+        orden = self._carrito((self.p10, 3))
+        linea = orden.order_line.filtered('dcasa_promo_id')
+        self.assertTrue(linea)
+        vendedora = new_test_user(
+            self.env, login='promo_vend', groups='base.group_user,sales_team.group_sale_salesman')
+        orden.user_id = vendedora
+        antes = orden.amount_total
+        with self.assertRaises(AccessError):
+            linea.with_user(vendedora).write({'price_unit': linea.price_unit * 2})
+        with self.assertRaises(AccessError):
+            orden.with_user(vendedora).write({'order_line': [Command.create({
+                'product_id': linea.product_id.id, 'price_unit': -1, 'dcasa_promo_id': promo.id})]})
+        normal = orden.order_line.filtered(lambda ln: not ln.dcasa_promo_id)[0]
+        with self.assertRaises(AccessError):
+            normal.with_user(vendedora).write({'dcasa_promo_id': promo.id})
+        # Lo de siempre sigue: cambiar la cantidad recalcula la promo, y «Actualizar precios» no la daña.
+        orden.with_user(vendedora).action_update_prices()
+        self.assertAlmostEqual(orden.amount_total, antes)
+        normal.with_user(vendedora).product_uom_qty = 1
+        self.assertFalse(orden.order_line.filtered('dcasa_promo_id'))
 
     def test_una_promo_incoherente_no_se_guarda(self):
         with self.assertRaises(ValidationError):

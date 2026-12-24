@@ -175,7 +175,7 @@ function graphFalso(respuesta: (c: Llamada) => Response | undefined = () => unde
     if (u.pathname.endsWith("/me") && u.searchParams.get("fields") === "user_id,username") return Response.json({ user_id: CUENTA_IG, username: "midapty_prueba", id: "26000000000000001" });
     // La página (META_PAGE_TOKEN): su id y su Instagram (para atender solo los comentarios del negocio en /webhooks/meta).
     if (u.pathname.endsWith("/me") && u.searchParams.get("fields") === "id,instagram_business_account{id,username}") return Response.json({ id: PAGINA, instagram_business_account: { id: CUENTA_IG, username: "midapty_prueba" } });
-    if (u.pathname.endsWith("/me/messages")) return Response.json({ recipient_id: IGSID, message_id: "m.privada.1" });
+    if (u.pathname.endsWith(u.host === "graph.instagram.com" ? `/${CUENTA_IG}/messages` : "/me/messages")) return Response.json({ recipient_id: IGSID, message_id: "m.privada.1" });
     if (u.pathname.endsWith("/comments") || u.pathname.endsWith("/replies")) return Response.json({ id: "respuesta.publica.1" });
     if (u.searchParams.get("fields")?.startsWith("caption")) return Response.json({ caption: "Espejo Roma en marco gris", permalink: "https://www.instagram.com/p/C0d1g0/", id: "18000000000000001" });
     if (u.searchParams.get("fields")?.startsWith("message")) return Response.json({ message: "Nuevo organizador de 6 niveles", permalink_url: "https://www.facebook.com/midapty_prueba/posts/pfbid0abc" });
@@ -251,8 +251,8 @@ describe("la respuesta privada (UNA por comentario)", () => {
   it("por inicio de sesión de Instagram: graph.instagram.com con la llave de Instagram", async () => {
     const { adaptador, llamadas } = graphFalso();
     await adaptador.comentarios!.privada("instagram", { ...comentarioIg, puerta: "instagram_login" }, "Hola", envIg);
-    const envio = llamadas.find((l) => l.url.endsWith("/me/messages"))!;
-    expect(envio.url).toBe("https://graph.instagram.com/v26.0/me/messages");
+    const envio = llamadas.find((l) => l.url.endsWith("/messages"))!;
+    expect(envio.url).toBe(`https://graph.instagram.com/v26.0/${CUENTA_IG}/messages`);
     expect(envio.cabeceras.authorization).toBe(`Bearer ${TOKEN_IG}`);
     expect(JSON.parse(envio.cuerpo!)).toEqual({ recipient: { comment_id: "18100000000000002" }, message: { text: "Hola" } });
   });

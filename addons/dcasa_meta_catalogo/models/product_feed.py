@@ -31,6 +31,7 @@ from dateutil.relativedelta import relativedelta
 from werkzeug.exceptions import NotFound
 
 from odoo import api, fields, models
+from odoo.addons.dcasa_base.negocio import NOMBRES_DE_ANTES
 from odoo.addons.website_sale import const, utils
 from odoo.addons.website_sale.models.website import (
     FISCAL_POSITION_SESSION_CACHE_KEY,
@@ -95,6 +96,15 @@ class ProductFeed(models.Model):
     dcasa_meta_fuera_sin_precio = fields.Integer('Fuera: sin precio', compute='_compute_dcasa_meta_conteos')
     dcasa_meta_fuera_marcados = fields.Integer(
         'Fuera: marcados para no anunciar', compute='_compute_dcasa_meta_conteos')
+
+    @api.model
+    def _dcasa_marca_con_el_nombre_real(self):
+        """La marca se guardó al instalar, cuando la empresa todavía se llamaba como de fábrica, y Meta la mostraría en
+        cada producto. Cambia solo ese nombre exacto; la marca que alguien escribió no se toca. Seguro de repetir."""
+        for feed in self.sudo().search([('target', '=', 'meta'), ('dcasa_marca', 'in', list(NOMBRES_DE_ANTES))]):
+            real = (feed.website_id.company_id or self.env.company).sudo().name
+            if real and real != feed.dcasa_marca:
+                feed.dcasa_marca = real
 
     # ------------------------------------------------------------------
     # Dirección, dominio y conteos

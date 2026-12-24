@@ -556,6 +556,15 @@ class TestSocios(ConReglasDePrueba, HerramientasCase):
         self.assertEqual(datos['motivo'], 'canal_sin_celular')
         self.assertNotIn('puntos', datos)
 
+    def test_por_whatsapp_sin_celular_visible_no_se_consulta_el_saldo(self):
+        """Las cifras del identificador no prueban que el número sea suyo, aunque coincidan con el de una socia."""
+        oculto = self.conversacion(canal='whatsapp_cloud', id_externo='PA.50761234567')
+        self.assertNotEqual(oculto.partner_id, self.ficha)
+        datos = self.saldo(conv=oculto)
+        self.assertEqual(datos['motivo'], 'canal_sin_celular')
+        self.assertNotIn('puntos', datos)
+        self.assertEqual(self.ficha.dcasa_intentos_fallidos, 0)
+
     def test_quien_no_se_ha_registrado(self):
         nuevo = self.conversacion(id_externo='50765550202')
         datos = self.saldo(celular='6555-0202', conv=nuevo)

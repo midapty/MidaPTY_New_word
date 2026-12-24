@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La marca del catálogo para Meta dice el nombre real del negocio. Corre en cada actualización, pero solo cambia el
+         nombre de fábrica: la marca que alguien escribió se respeta. -->
+    <function model="product.feed" name="_dcasa_marca_con_el_nombre_real"/>
+</odoo>
