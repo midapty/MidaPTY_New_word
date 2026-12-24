@@ -1,9 +1,22 @@
 """La vitrina: la portada por categorías, la ficha con su descripción y los nombres sin referencia del proveedor."""
+import base64
+import io
 import re
+
+from PIL import Image, ImageDraw
 
 from odoo.tests import HttpCase, tagged
 
 PIXEL = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+
+
+def _foto_de_estudio():
+    """Una foto con fondo blanco y el producto al centro, en base64."""
+    imagen = Image.new('RGB', (200, 200), (255, 255, 255))
+    ImageDraw.Draw(imagen).ellipse((60, 60, 140, 140), fill=(201, 162, 39))
+    salida = io.BytesIO()
+    imagen.save(salida, 'PNG')
+    return base64.b64encode(salida.getvalue())
 
 
 @tagged('post_install', '-at_install')
@@ -31,6 +44,35 @@ class TestVitrina(HttpCase):
         self.assertIn('Crema Hidratante de Prueba', html)
         self.assertNotIn('ZZ-9001', html, 'La referencia del proveedor no se ve en la portada.')
         self.assertIn('id="visitanos"', html, 'El ancla de la cobertura sigue (la usa el asistente de la tienda).')
+
+    def test_hero_con_una_sola_idea(self):
+        """Arriba, un solo mensaje y un solo botón, con las categorías reales; sin el mosaico de productos sueltos."""
+        estudio = self.producto.copy({
+            'name': 'SERUM DE ESTUDIO', 'is_published': True, 'image_1920': _foto_de_estudio(),
+            'website_sequence': 999999,   # queda detrás de las otras de su categoría
+        })
+        self.assertTrue(estudio.dcasa_foto_fondo_limpio)
+        self.assertFalse(self.producto.dcasa_foto_fondo_limpio)
+        html = self.url_open('/').text
+        hero = re.search(r'<section[^>]*o_vitrina_hero.*?</section>', html, re.S).group(0)
+        self.assertEqual(len(re.findall(r'<h1\b', html)), 1, 'Una sola idea: un solo título principal.')
+        self.assertEqual(hero.count('class="btn'), 1, 'Un solo botón en el hero.')
+        self.assertIn('Ver el catálogo', hero)
+        self.assertIn('o_vitrina_hero_cat', hero)
+        self.assertIn(self.belleza.name, hero)
+        self.assertNotIn('o_vitrina_mosaico', html)
+        self.assertNotIn('o_vitrina_burbujas', html, 'Las categorías ya van en el hero: no se repiten debajo.')
+        # La foto de la categoría es la de fondo blanco, aunque haya otras antes.
+        self.assertIn(f'/web/image/product.template/{estudio.id}/image_512', hero)
+        self.assertIn('Date ese gusto', hero, 'El titular que eligió el dueño.')
+        self.assertNotIn('WhatsApp', hero, 'WhatsApp vive en el pie y en el asistente, no en el hero.')
+
+    def test_hero_lista_de_categorias(self):
+        lista = self.env['website']._vitrina_hero_lista
+        tres = [{'nombre': 'Belleza'}, {'nombre': 'Hogar'}, {'nombre': 'Salud'}]
+        self.assertEqual(lista(tres), 'Belleza, hogar y salud')
+        self.assertEqual(lista([{'nombre': 'Belleza'}]), 'Belleza')
+        self.assertEqual(lista([]), '')
 
     def test_ficha_con_descripcion_ordenada(self):
         html = self.url_open(self.producto.website_url).text

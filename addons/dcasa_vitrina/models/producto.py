@@ -3,11 +3,15 @@
 Por dentro nada cambia: el nombre guardado conserva su referencia (la usan el equipo, Juan, las facturas y Dropi) y la
 descripción guardada es la del catálogo. Aquí solo se ordena lo que se PINTA en una página del sitio.
 """
-from odoo import models
+import base64
+import binascii
+
+from odoo import api, fields, models
 from odoo.addons.dcasa_base.nombres import nombre_para_cliente
 from odoo.addons.website_dcasa.models.nombres_cliente import CAMPOS_NOMBRE, pagina_del_cliente
 from odoo.http import request
 
+from ..fotos import fondo_limpio
 from ..limpieza import nombre_sin_codigo, ordenar_descripcion
 
 PRODUCTOS = frozenset({'product.template', 'product.product'})
@@ -23,6 +27,20 @@ def vitrina_en_pagina():
 
 class ProductTemplate(models.Model):
     _inherit = 'product.template'
+
+    dcasa_foto_fondo_limpio = fields.Boolean(
+        'Foto con fondo blanco', compute='_compute_dcasa_foto_fondo_limpio', store=True,
+        help='La foto principal tiene el fondo blanco y liso. La portada la prefiere para que las fotos se vean '
+             'parejas.')
+
+    @api.depends('image_128')
+    def _compute_dcasa_foto_fondo_limpio(self):
+        for plantilla in self:
+            try:
+                datos = base64.b64decode(plantilla.image_128) if plantilla.image_128 else b''
+            except (binascii.Error, ValueError):
+                datos = b''
+            plantilla.dcasa_foto_fondo_limpio = fondo_limpio(datos)
 
     def _dcasa_nombre_cliente(self):
         nombre = super()._dcasa_nombre_cliente()

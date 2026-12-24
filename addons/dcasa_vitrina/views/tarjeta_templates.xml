@@ -10,7 +10,7 @@
         <t t-set="nombre" t-value="producto._dcasa_nombre_cliente()"/>
         <t t-set="estado" t-value="producto._dcasa_disponibilidad_ficha()['estado']"/>
         <article t-attf-class="o_vitrina_card #{'is-agotado' if estado == 'agotado' else ''}">
-            <a t-att-href="producto.website_url" class="o_vitrina_card_foto" tabindex="-1" aria-hidden="true">
+            <a t-att-href="producto.website_url" class="o_vitrina_foto o_vitrina_card_foto" tabindex="-1" aria-hidden="true">
                 <picture>
                     <t t-set="dcasa_webp" t-value="website._dcasa_img_srcset(producto, (256, 384, 512))"/>
                     <source t-if="dcasa_webp" type="image/webp" t-att-srcset="dcasa_webp"

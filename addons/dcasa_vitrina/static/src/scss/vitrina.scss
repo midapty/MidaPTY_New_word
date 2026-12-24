@@ -175,14 +175,15 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
     &.is-agotado .o_vitrina_card_foto img { opacity: .55; }
 }
 
-.o_vitrina_card_foto {
+// Fotos parejas (la auditoría: «fotos con el mismo fondo»): todas en el mismo marco cuadrado, con el mismo fondo gris
+// muy claro y el mismo margen. El blanco de las fotos de estudio se funde con ese fondo (multiply) y las que traen su
+// propio fondo quedan como una foto enmarcada del mismo tamaño. La foto no se recorta ni se cambia.
+.o_vitrina_foto {
     position: relative;
     display: block;
-    flex: 0 0 auto;
     aspect-ratio: 1;
     overflow: hidden;
-    background: #FFFFFF;
-    border-bottom: 1px solid $bc-line;
+    background: $v-hundido;
 
     picture { display: contents; }
 
@@ -192,9 +193,12 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
         width: 100%;
         height: 100%;
         object-fit: contain;
-        padding: $v-2;
+        padding: 8%;
+        mix-blend-mode: multiply;
     }
 }
+
+.o_vitrina_card_foto { flex: 0 0 auto; }
 
 .o_vitrina_insignias {
     position: absolute;
@@ -328,7 +332,7 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Hero: banda azul marino a todo lo ancho con el mosaico de fotos reales.
+// Hero: banda azul marino a todo lo ancho, con una sola idea: el mensaje y las categorías.
 // ---------------------------------------------------------------------------------------------------------------------
 .o_vitrina_hero {
     position: relative;
@@ -337,7 +341,7 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
     color: #FFFFFF;
     // La cabecera flotante de website_dcasa va encima: el hero empieza debajo de ella.
     padding-top: calc(var(--dcasa-cabecera, 6.5rem) + #{$v-5});
-    padding-bottom: calc(#{$v-8} + #{$v-5});
+    padding-bottom: $v-8;
 
     // Un brillo dorado suave en la esquina: el único adorno.
     &::before {
@@ -372,19 +376,6 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
 
     .o_vitrina_hero_botones { justify-content: center; }
     .o_vitrina_hero_sub { margin-inline: auto; }
-}
-
-.o_vitrina_hero_pildora {
-    display: inline-block;
-    margin: 0 0 $v-4;
-    padding: $v-1 $v-3;
-    border-radius: 999px;
-    background: $bc-sage;
-    color: $bc-fg;
-    font-size: .75rem;
-    font-weight: 700;
-    letter-spacing: .1em;
-    text-transform: uppercase;
 }
 
 #wrapwrap .o_vitrina_hero_titulo {
@@ -424,192 +415,70 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
     background: rgba(255, 255, 255, .94);
 }
 
-.o_vitrina_btn_claro {
-    border: 1px solid rgba(255, 255, 255, .55);
-    color: #FFFFFF;
-    background: transparent;
+// Datos reales bajo el botón (entrega y formas de pago): una línea cada uno, sin cajas.
+.o_vitrina_hero_datos {
+    list-style: none;
+    margin: $v-6 0 0;
+    padding: 0;
+    display: grid;
+    gap: $v-2;
+    font-size: .9375rem;
+    color: rgba(255, 255, 255, .86);
 
-    &:hover, &:focus-visible { background: rgba(255, 255, 255, .1); color: #FFFFFF; border-color: #FFFFFF; }
+    li { display: flex; align-items: baseline; gap: $v-3; }
+    i { width: 1.25rem; text-align: center; color: $bc-sage; }
+    strong { color: #FFFFFF; font-weight: 700; }
 }
 
-// El mosaico: 4 fotos en 2 × 2, la primera y la última un poco más altas para que no se vea como una cuadrícula de
-// formulario. En el celular, una fila de 4 miniaturas.
-.o_vitrina_mosaico {
+// Las categorías del hero: tres tarjetas iguales, cada una con su foto en el mismo marco.
+.o_vitrina_hero_cats {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: $v-4;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $v-hueco;
 
-    @media (max-width: 991.98px) {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: $v-2;
-    }
+    @media (max-width: 991.98px) { gap: $v-2; }
 }
 
-.o_vitrina_mosaico_item:nth-child(even) { transform: translateY($v-5); }
-
-@media (max-width: 991.98px) {
-    .o_vitrina_mosaico_item:nth-child(even) { transform: none; }
-}
-
-.o_vitrina_mosaico_enlace {
-    position: relative;
-    display: block;
-    aspect-ratio: 1;
-    border-radius: $v-radio;
-    background: #FFFFFF;
-    overflow: hidden;
-    box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .55);
-    transition: transform .3s;
-
-    &:hover { transform: scale(1.02); }
-
-    picture { display: contents; }
-
-    img { width: 100%; height: 100%; object-fit: contain; padding: $v-3; }
-
-    @media (max-width: 991.98px) {
-        border-radius: $v-radio-chico;
-        img { padding: $v-1; }
-    }
-}
-
-.o_vitrina_mosaico_precio {
-    position: absolute;
-    left: $v-3;
-    bottom: $v-3;
-    padding: $v-1 $v-3;
-    border-radius: 999px;
-    background: $bc-fg;
-    color: #FFFFFF;
-    font-size: .875rem;
-    font-weight: 700;
-
-    @media (max-width: 991.98px) { display: none; }
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-// Categorías en burbujas: suben sobre el final del hero.
-// ---------------------------------------------------------------------------------------------------------------------
-.o_vitrina_categorias {
-    position: relative;
-    margin-top: -2.5rem;
-    z-index: 1;
-}
-
-.o_vitrina_burbujas {
-    list-style: none;
-    margin: 0;
-    padding: $v-5;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: $v-4;
-    background: $bc-surface;
-    border: 1px solid $bc-line;
-    border-radius: 20px;
-    box-shadow: 0 20px 50px -30px rgba(15, 30, 61, .35);
-
-    @media (max-width: 767.98px) {
-        display: flex;
-        overflow-x: auto;
-        padding: $v-4;
-        gap: $v-3;
-        scrollbar-width: none;
-
-        &::-webkit-scrollbar { display: none; }
-
-        > li { flex: 0 0 5.5rem; }
-    }
-}
-
-.o_vitrina_burbuja {
+.o_vitrina_hero_cat {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: $v-1;
-    text-align: center;
-    text-decoration: none;
-    color: $bc-fg;
-
-    &:hover .o_vitrina_burbuja_foto, &:focus-visible .o_vitrina_burbuja_foto { border-color: $bc-accent-edge; }
-}
-
-.o_vitrina_burbuja_foto {
-    display: grid;
-    place-items: center;
-    width: clamp(4.5rem, 8vw, 6.5rem);
-    aspect-ratio: 1;
-    margin-bottom: $v-1;
-    border-radius: 50%;
-    border: 2px solid $bc-line;
-    background: $v-suave;
-    overflow: hidden;
-    transition: border-color .2s;
-
-    img { width: 100%; height: 100%; object-fit: cover; }
-}
-
-.o_vitrina_burbuja_todo .o_vitrina_burbuja_foto { background: $bc-fg; color: $bc-sage; border-color: $bc-fg; }
-
-.o_vitrina_burbuja_nombre { font-size: .9375rem; font-weight: 700; line-height: 1.2; }
-.o_vitrina_burbuja_n { font-size: .75rem; color: $v-apoyo; }
-
-// ---------------------------------------------------------------------------------------------------------------------
-// Beneficios reales
-// ---------------------------------------------------------------------------------------------------------------------
-.o_vitrina_beneficios { padding-top: $v-6; }
-
-.o_vitrina_beneficios_lista {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(var(--columnas, 3), minmax(0, 1fr));
-    gap: $v-4;
-
-    @media (max-width: 767.98px) {
-        display: flex;
-        overflow-x: auto;
-        gap: $v-2;
-        margin-inline: calc(-1 * #{$v-aire});
-        padding-inline: $v-aire;
-        scrollbar-width: none;
-
-        &::-webkit-scrollbar { display: none; }
-
-        > li { flex: 0 0 auto; max-width: 16rem; padding: $v-3; }
-    }
-}
-
-.o_vitrina_beneficio {
-    display: flex;
-    align-items: center;
-    gap: $v-3;
-    padding: $v-4;
+    height: 100%;
     border-radius: $v-radio;
-    background: $v-hundido;
-    min-width: 0;
+    background: #FFFFFF;
+    color: $bc-fg;
+    text-decoration: none;
+    overflow: hidden;
+    box-shadow: 0 24px 50px -28px rgba(0, 0, 0, .6);
+    transition: transform .25s;
 
-    strong { display: block; font-size: .875rem; color: $bc-fg; }
+    &:hover, &:focus-visible { transform: translateY(-3px); color: $bc-fg; }
+    &:focus-visible { outline: 3px solid $bc-sage; outline-offset: 3px; }
 
-    span, a { font-size: .8125rem; color: $v-apoyo; }
+    > .fa { display: none; }
 
-    a { color: $bc-accent-strong; font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) { transition: none; &:hover { transform: none; } }
 
-    > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 991.98px) { border-radius: $v-radio-chico; }
 }
 
-.o_vitrina_beneficio_icono {
-    display: grid;
-    place-items: center;
-    flex: 0 0 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    background: $bc-sage;
-    color: $bc-fg !important;
-    font-size: 1rem !important;
+.o_vitrina_hero_cat_texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: $v-3 $v-4 $v-4;
+
+    @media (max-width: 575.98px) { padding: $v-2 $v-2 $v-3; }
+}
+
+.o_vitrina_hero_cat_nombre { font-size: 1rem; font-weight: 700; line-height: 1.2; }
+.o_vitrina_hero_cat_n { font-size: .8125rem; color: $v-apoyo; }
+
+@media (max-width: 575.98px) {
+    .o_vitrina_hero_cat_nombre { font-size: .875rem; }
+    .o_vitrina_hero_cat_n { font-size: .75rem; }
 }
 
 // La portada de la vitrina no deja aire de más entre las piezas de la tienda de impulso.
@@ -782,14 +651,13 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
     }
 
     .oe_product_image {
-        background: #FFFFFF;
-        border-bottom: 1px solid $bc-line;
+        background: $v-hundido;
 
-        img { object-fit: contain !important; padding: $v-2; }
+        img { object-fit: contain !important; padding: 8%; mix-blend-mode: multiply; }
     }
 
     // La segunda foto solo aparece al pasar el puntero (antes se veía encima de la primera, lavada).
-    .oe_product_image_img_wrapper_secondary { opacity: 0; transition: opacity .25s; background: #FFFFFF; }
+    .oe_product_image_img_wrapper_secondary { opacity: 0; transition: opacity .25s; background: $v-hundido; }
     .oe_product_cart:hover .oe_product_image_img_wrapper_secondary { opacity: 1; }
 
     .o_wsale_product_information { padding: $v-3 !important; }
