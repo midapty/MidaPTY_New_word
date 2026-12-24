@@ -11,6 +11,18 @@ con TikTok de verdad.
 
 ## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; NO desplegado)
 
+## En producción el 2026-12-24, de madrugada: dos subidas
+
+1. **12:20 a. m., `98afd02f34b1`** (PR #17, con #15, #16 y #19 dentro; `main` `a6fdb3cb2551`). Imagen
+   `sha256:58cc2929b0390f547a8b9d3d6f290c56a5ac9d97a013168d3ff6d14d449a3506`, Desplegar 51516769407. Juan: 51519336161.
+2. **12:46 a. m., `517fe3ac7d74`** (PR #23; `main` `0aa1788b`). Imagen
+   `sha256:3fb17897590ec1933b2594d06a4c5b0a563188a00044f92a96386443601a78a1`, Desplegar 51520501545. **Es la que está en vivo.**
+
+Las dos: sanas, base al día, `midapty.com` responde, inventario igual (9,744 unidades). Tienda de impulso encendida; oferta
+del día, promociones y barra de anuncios, apagadas. Envíos por provincia y abono, apagados. Si la 2 fallara, se vuelve a la imagen de la 1.
+
+## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; en producción desde el 24-dic)
+
 El dueño quiere verlos en la tienda real. La migración enciende la Tienda de impulso, una sola vez, con las piezas que no
 necesitan una cifra suya (la lista está en `ENCENDER`). Lo demás queda apagado aunque tuviera un monto o una regla escrita:
 envío gratis, promos, oferta del día, paquetes, premio por pagar antes y fecha de entrega. Si ya estaba encendida a mano,
@@ -19,7 +31,7 @@ todos los productos dirían «Nuevo».
 
 - Falta: las cifras del dueño para lo que quedó apagado.
 
-## Al día con la tienda de referencia, segunda vuelta (2026-12-23, rama `claude/project-thread-qtugl6`; NO desplegado)
+## Al día con la tienda de referencia, segunda vuelta (2026-12-23, rama `claude/project-thread-qtugl6`; en producción desde el 24-dic)
 
 Se trajo lo que la tienda de referencia hizo desde `2416e5be`: #182, #184, #185 y su última tanda sin unir (`0ee4eb0a` más
 los dos arreglos de facturas `f8672f0b` y `a517707c`), adaptado a Mida:
@@ -53,7 +65,7 @@ en el celular espera estar pegada al borde de abajo y la barra inferior de Mida 
 
 **Falta (personas):** la tarifa de envíos (otro hilo), alta de choferes, y cuenta y diario de envíos por pagar.
 
-## Ficha que vende y píxel de TikTok (2026-12-23, módulos nuevos `dcasa_ficha_venta` y `dcasa_tiktok`; NO desplegado)
+## Ficha que vende y píxel de TikTok (2026-12-23, módulos nuevos `dcasa_ficha_venta` y `dcasa_tiktok`; en producción desde el 24-dic)
 
 Sale de comparar la tienda con la auditoría de la competencia que trajo el dueño. Todo apagado y sin cifras:
 
@@ -65,7 +77,7 @@ Sale de comparar la tienda con la auditoría de la competencia que trajo el due�
   medición; corregidas y con prueba en la misma rama.
 - Falta: los montos y los días (los escribe el dueño); el envío y los textos de los productos van en otros hilos.
 
-## Cierre de venta (2026-12-23, rama `claude/project-thread-iz295l`, módulo nuevo `dcasa_cierre_venta`; NO desplegado)
+## Cierre de venta (2026-12-23, rama `claude/project-thread-iz295l`, módulo nuevo `dcasa_cierre_venta`; en producción desde el 24-dic)
 
 El dueño quiere todas las herramientas de venta en el código, apagadas, para encenderlas cuando quiera. Van cuatro, en
 *Tienda de impulso*: carrito al lado, producto extra al pagar, premio por pagar por adelantado (en vez de contra entrega)
@@ -83,7 +95,7 @@ y «Envío gratis desde $X» aplicado de verdad (antes solo se anunciaba). Regla
 Desplegar 51487556332: sana, base al día, 10 minutos vigilada, `midapty.com` responde. Juan: Desplegar Juan 51490852787.
 El inventario quedó igual (9,744 unidades). Juan sigue apagado y sin claves de Meta.
 
-## Juan: Instagram y Messenger por otra app de Meta (2026-12-23; NO desplegado)
+## Juan: Instagram y Messenger por otra app de Meta (2026-12-23; en producción desde el 24-dic)
 
 `META_PAGE_APP_SECRET` (opcional; vacía = `META_APP_SECRET`) firma los avisos de la página y de Instagram cuando su app
 no es la de WhatsApp. Además, Juan solo atiende mensajes de la página del negocio. Solo toca a Juan; ver
@@ -366,7 +378,7 @@ dirección anterior).
 - **«Envío gratis en todo Panamá»:** `website.dcasa_envio_gratis`, apagado de fábrica (docs/ENVIOS.md). Falta el «sí» del
   dueño para encenderlo; antes, decidir qué responde Juan cuando preguntan por el costo del envío.
 
-## Envío por provincia y Servientrega (2026-12-23, rama `claude/project-thread-aa7oma`; NO desplegado)
+## Envío por provincia y Servientrega (2026-12-23, rama `claude/project-thread-aa7oma`; en producción y apagado desde el 24-dic)
 
 - **Módulo nuevo `dcasa_envio_zonas`, apagado y sin tarifas** (docs/ENVIO_POR_PROVINCIA.md): tarifas por provincia y
   lugar del reparto propio y de una empresa de mensajería (a domicilio y con retiro en agencia), descuento del envío que ya trae el precio y la opción más
