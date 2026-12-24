@@ -3,6 +3,13 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## 2026-12-22: conexión con Chatman, preparada y APAGADA (rama `claude/dreamy-thompson-qfibzd`; NO desplegado)
+- **Qué es:** Chatman es el lugar común donde los sistemas hermanos se comparan y sus agentes se dejan lo aprendido.
+- **Qué entró:** la regla «Chatman» en `CLAUDE.md` y el flujo `.github/workflows/chatman-ficha.yml`, que manda nombres
+  técnicos, versiones y huellas (ni código ni datos de clientes) y el documento de contexto agéntico.
+- **Está apagado** hasta que exista la variable `CHATMAN_URL` del repositorio. No toca Odoo, el borde ni el despliegue.
+- **Sigue:** unir este cambio (Chatman ya está en vivo desde el 2026-12-22), poner `CHATMAN_URL` (variable) y `CHATMAN_LLAVE` (secreto), y correr «Ficha para Chatman».
+
 ## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; NO desplegado)
 
 El dueño quiere verlos en la tienda real. La migración enciende la Tienda de impulso, una sola vez, con las piezas que no
