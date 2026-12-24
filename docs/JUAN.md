@@ -952,6 +952,7 @@ llegan a Odoo con un texto genérico (sin detalles internos).
 | `TELEGRAM_BOT_TOKEN_JUAN` | `dcasa-juan` | Enviar mensajes por Telegram. | Para probar con Telegram. |
 | `TELEGRAM_WEBHOOK_SECRET_JUAN` | `dcasa-juan` | Comprobar que lo que llega a `/webhooks/telegram` viene de Telegram. | Para probar con Telegram. |
 | `META_APP_SECRET` | `dcasa-juan` | Comprobar la firma de WhatsApp oficial, Messenger e Instagram (uno solo para los tres: la misma app de Meta). | Puesto desde el 2026-11-02 (WhatsApp oficial). |
+| `META_PAGE_APP_SECRET` | `dcasa-juan` | La clave secreta de la app de Messenger e Instagram, si no es la misma de WhatsApp. | Opcional: solo con dos apps de Meta. |
 | `META_VERIFY_TOKEN` | `dcasa-juan` | Que Meta pueda verificar el webhook (el mismo para los tres canales). | Ídem. |
 | `META_PAGE_TOKEN` | `dcasa-juan` | Enviar por Messenger e Instagram. | Cuando se conecten Messenger o Instagram. |
 | `INSTAGRAM_TOKEN` | `dcasa-juan` | La llave de Instagram de la «segunda puerta» (inicio de sesión de Instagram): 60 días; Juan la renueva sola y guarda la vigente en su Durable Object `Global`. Con ella (o con `INSTAGRAM_APP_SECRET`) Instagram deja de ir por la página. | Cuando el jefe conecte @<cuenta-de-instagram-de-Tommalo> por esa puerta ([JUAN_CANALES.md](JUAN_CANALES.md) §3b). |

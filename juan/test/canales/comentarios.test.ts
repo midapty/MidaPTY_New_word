@@ -198,6 +198,32 @@ describe("los webhooks de las tres vías", () => {
     expect(r.entrantes.map((e) => [e.canal, e.id_externo, e.comentario?.red, e.comentario?.puerta])).toEqual([["messenger", PSID, "facebook", "pagina"]]);
   });
 
+  describe("varias páginas en la misma app: solo entran los mensajes de la del negocio", () => {
+    const mensajeEn = (cuenta: string, object = "page"): MetaCuerpo => ({
+      object,
+      entry: [{ id: cuenta, messaging: [{ sender: { id: PSID }, recipient: { id: cuenta }, timestamp: Date.now(), message: { mid: `m.${cuenta}`, text: "hola" } }] }],
+    });
+    const recibir = async (cuerpo: MetaCuerpo, adaptador = graphFalso().adaptador) => adaptador.recibir(await firmado(cuerpo, SECRETO_FB, "/webhooks/meta"), envPagina);
+
+    it("Messenger: el de otra página contesta 200 y no entra; en el mismo aviso, el de la nuestra sí", async () => {
+      const ajeno = await recibir(mensajeEn("999888777666555"));
+      expect(ajeno.respuesta.status).toBe(200);
+      expect(ajeno.entrantes).toEqual([]);
+      const mixto = { object: "page", entry: [...mensajeEn("999888777666555").entry!, ...mensajeEn(PAGINA).entry!] };
+      expect((await recibir(mixto)).entrantes.map((e) => e.id_mensaje)).toEqual([`m.${PAGINA}`]);
+    });
+
+    it("Instagram: el de la cuenta enlazada entra; el de otra cuenta, no", async () => {
+      expect((await recibir(mensajeEn(CUENTA_IG, "instagram"))).entrantes).toHaveLength(1);
+      expect((await recibir(mensajeEn("17841499999999999", "instagram"))).entrantes).toEqual([]);
+    });
+
+    it("si Meta no dice cuál es la página, el mensaje entra: no se pierde ninguno del negocio", async () => {
+      const { adaptador } = graphFalso((c) => (c.url.includes("/me?") ? Response.json({ error: { message: "caído" } }, { status: 500 }) : undefined));
+      expect((await recibir(mensajeEn(PAGINA), adaptador)).entrantes).toHaveLength(1);
+    });
+  });
+
   it("la firma es la de siempre: mal firmado no entra nada", async () => {
     const { adaptador } = graphFalso();
     const r = await adaptador.recibir(await firmado(deFacebook(), "otro-secreto", "/webhooks/meta"), envPagina);

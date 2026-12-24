@@ -2,7 +2,7 @@
 // (`entry[].messaging[]`) y el envío es la Send API (`graph.facebook.com/<versión>/me/messages`) con el token de la Página.
 //
 //   · GET  /webhooks/meta  → verificación (hub.verify_token = META_VERIFY_TOKEN; se devuelve hub.challenge)
-//   · POST /webhooks/meta  → firma `X-Hub-Signature-256` (HMAC-SHA256 del cuerpo con META_APP_SECRET), siempre
+//   · POST /webhooks/meta  → firma `X-Hub-Signature-256` (HMAC-SHA256 del cuerpo con META_PAGE_APP_SECRET o, sin ella, META_APP_SECRET), siempre
 //   · Solo se puede escribir dentro de las 24 h del último mensaje del cliente (messaging_type RESPONSE).
 //   · `is_echo` = lo escribió la Página (una persona desde la bandeja de Meta, o este mismo bot): `propio:true`.
 //
@@ -14,7 +14,7 @@
 import type { Env } from "../env";
 import { firmaMetaValida } from "../seguridad";
 import { urlGraph } from "./graph";
-import { conPlazo, crearPuertaInstagram, CAPACIDADES_INSTAGRAM_LOGIN, RUTA_INSTAGRAM_LOGIN } from "./instagramLogin";
+import { conPlazo, crearPuertaInstagram, CAPACIDADES_INSTAGRAM_LOGIN, RUTA_INSTAGRAM_LOGIN, soloDeLaCuenta } from "./instagramLogin";
 import { PUERTA_PAGINA, puertaInstagramElegida } from "./instagramLlave";
 import { anotarIgnorados, comentariosDeMeta, traeComentarios } from "./metaComentarios";
 import { eventosDeMeta, maquinaMeta, respuestaDeVerificacion, type MaquinaMeta, type MetaCuerpo, type OpcionesMeta, type PuertaMeta } from "./metaComun";
@@ -49,6 +49,13 @@ const PUERTA_DE_LA_PAGINA: PuertaMeta = {
   messagingType: true,
   pdfEnInstagram: false,
 };
+
+/**
+ * La clave secreta con la que Meta firma los avisos de /webhooks/meta. Si Messenger e Instagram van en una app distinta de la de
+ * WhatsApp, la suya es META_PAGE_APP_SECRET; sin ella, la app es la misma y vale META_APP_SECRET. Nunca se prueban las dos: con la
+ * propia puesta, un aviso firmado por la app de WhatsApp no entra.
+ */
+export const secretoDeLaPagina = (env: Env): string | undefined => env.META_PAGE_APP_SECRET?.trim() || env.META_APP_SECRET;
 
 /** La página del negocio y su cuenta de Instagram (lo que dice `GET /me` con META_PAGE_TOKEN). */
 interface CuentasDeLaPagina {
@@ -140,7 +147,7 @@ export function crearMeta(op: OpcionesMeta = {}): AdaptadorCanal {
 
     faltantes(env: Env, canal: CanalId): string[] {
       if (porInstagram(canal, env)) return ig.faltantes(env);
-      return faltantesDe({ META_PAGE_TOKEN: !!env.META_PAGE_TOKEN, META_APP_SECRET: !!env.META_APP_SECRET, META_VERIFY_TOKEN: !!env.META_VERIFY_TOKEN });
+      return faltantesDe({ META_PAGE_TOKEN: !!env.META_PAGE_TOKEN, META_APP_SECRET: !!secretoDeLaPagina(env), META_VERIFY_TOKEN: !!env.META_VERIFY_TOKEN });
     },
 
     configurado(env: Env, canal: CanalId): boolean {
@@ -158,7 +165,7 @@ export function crearMeta(op: OpcionesMeta = {}): AdaptadorCanal {
 
       // La firma se calcula sobre el cuerpo CRUDO: se lee como texto antes de interpretarlo.
       const crudo = await req.text();
-      if (!(await firmaMetaValida(crudo, req.headers.get("x-hub-signature-256"), env.META_APP_SECRET))) {
+      if (!(await firmaMetaValida(crudo, req.headers.get("x-hub-signature-256"), secretoDeLaPagina(env)))) {
         return nada(new Response("firma inválida", { status: 401 }));
       }
       let cuerpo: MetaCuerpo;
@@ -175,10 +182,19 @@ export function crearMeta(op: OpcionesMeta = {}): AdaptadorCanal {
       }
       // Los comentarios de las publicaciones (Facebook `feed`, Instagram `comments`): se guardan igual que un mensaje y el motor decide
       // (motor/conversacion.ts → `recibirComentario`). Los de la propia página o cuenta (sus respuestas) se ignoran aquí.
-      const mensajes = eventosDeMeta(cuerpo, Date.now());
+      let mensajes = eventosDeMeta(cuerpo, Date.now());
       let comentarios: Entrante[] = [];
-      if (traeComentarios(cuerpo)) {
-        const yo = await cuentasDeLaPagina(env);
+      const conComentarios = traeComentarios(cuerpo);
+      const yo = mensajes.length || conComentarios ? await cuentasDeLaPagina(env) : null;
+      // Una misma app puede tener varias páginas conectadas: los mensajes de las que no son del negocio no entran (Juan le contestaría a
+      // los clientes de otro). Si no se sabe cuál es la cuenta, entran todos, como siempre: perder uno del negocio es peor.
+      const propiasDeMensajes = cuerpo.object === "instagram" ? (yo?.instagram ? [yo.instagram.id, env.INSTAGRAM_ACCOUNT_ID ?? ""] : []) : yo ? [yo.pagina] : [];
+      if (mensajes.length && propiasDeMensajes.length) {
+        const { cuerpo: delNegocio, ignorados, ajena } = soloDeLaCuenta({ ...cuerpo, entry: (cuerpo.entry ?? []).map((e) => ({ ...e, changes: undefined })) }, new Set(propiasDeMensajes.filter(Boolean)));
+        if (ignorados > 0) console.warn(`[juan] /webhooks/meta: ${ignorados} mensaje(s) de otra página o cuenta se ignoran${ajena ? ` (cuenta …${ajena.slice(-4)})` : ""}`);
+        mensajes = eventosDeMeta(delNegocio, Date.now());
+      }
+      if (conComentarios) {
         if (!yo) {
           // Sin saber cuál es la página no se puede filtrar: los mensajes del aviso se guardan igual y se contesta 500 para que Meta
           // reintente el lote (lo ya guardado no se repite: se reconoce por su id). Ningún comentario legítimo se pierde.

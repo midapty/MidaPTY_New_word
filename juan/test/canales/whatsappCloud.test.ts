@@ -292,6 +292,8 @@ describe("capacidades, faltantes y registro", () => {
   });
 
   it("faltantes: solo nombres, y el número es una VARIABLE (no secreto) que también cuenta", () => {
+    // La clave de la app de Messenger e Instagram no sirve para WhatsApp.
+    expect(adaptador.faltantes({ ...env, META_APP_SECRET: undefined, META_PAGE_APP_SECRET: "otra-app" } as Env, "whatsapp_cloud")).toEqual(["META_APP_SECRET"]);
     expect(adaptador.faltantes({} as Env, "whatsapp_cloud")).toEqual(["WHATSAPP_CLOUD_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "META_APP_SECRET", "META_VERIFY_TOKEN"]);
     expect(adaptador.faltantes(env, "whatsapp_cloud")).toEqual([]);
   });

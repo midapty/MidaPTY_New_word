@@ -126,6 +126,32 @@ describe("la firma del POST", () => {
     expect((await adaptador.recibir(req, {} as Env)).respuesta.status).toBe(401);
   });
 
+  describe("dos apps de Meta: la de la página y la de WhatsApp", () => {
+    const dosApps = { ...env, META_APP_SECRET: "secreto-de-la-app-de-whatsapp", META_PAGE_APP_SECRET: SECRETO } as Env;
+
+    it("con META_PAGE_APP_SECRET, vale la firma de la app de la página", async () => {
+      const r = await adaptador.recibir(await firmado(evento()), dosApps);
+      expect(r.respuesta.status).toBe(200);
+      expect(r.entrantes).toHaveLength(1);
+    });
+
+    it("con META_PAGE_APP_SECRET, la firma de la app de WhatsApp no entra", async () => {
+      const r = await adaptador.recibir(await firmado(evento()), { ...env, META_PAGE_APP_SECRET: "secreto-de-la-app-de-la-pagina" } as Env);
+      expect(r.respuesta.status).toBe(401);
+      expect(r.entrantes).toEqual([]);
+    });
+
+    it("vacía cuenta como no puesta: sigue valiendo META_APP_SECRET", async () => {
+      expect((await adaptador.recibir(await firmado(evento()), { ...env, META_PAGE_APP_SECRET: " " } as Env)).respuesta.status).toBe(200);
+    });
+
+    it("con la suya basta: Messenger e Instagram no esperan la clave de WhatsApp", () => {
+      const soloPagina = { ...env, META_APP_SECRET: undefined, META_PAGE_APP_SECRET: SECRETO } as Env;
+      expect(adaptador.faltantes(soloPagina, "messenger")).toEqual([]);
+      expect(adaptador.faltantes(soloPagina, "instagram")).toEqual([]);
+    });
+  });
+
   it("un cuerpo que no es JSON (pero bien firmado) se acepta sin romper", async () => {
     const crudo = "esto no es json";
     const req = new Request("https://x/webhooks/meta", { method: "POST", headers: { "x-hub-signature-256": `sha256=${await hmacHex(SECRETO, crudo)}` }, body: crudo });
