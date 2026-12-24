@@ -18,8 +18,8 @@ $v-8: 4rem;     // 64
 
 $v-contenedor: 72rem;                    // 1152 px: el mismo ancho de la cabecera flotante
 $v-aire: clamp(1rem, 4vw, 1.5rem);       // margen a los lados: 16 px en el celular, 24 px en la computadora
-$v-seccion: clamp(2.5rem, 5vw, 4rem);    // aire arriba y abajo de cada sección: 40 → 64 px
-$v-hueco: clamp(.75rem, 1.6vw, 1.25rem); // espacio entre tarjetas: 12 → 20 px
+$v-seccion: clamp(3rem, 7vw, 6rem);      // aire arriba y abajo de cada sección: 48 → 96 px (la auditoría: mucho aire)
+$v-hueco: clamp(.75rem, 2vw, 1.5rem);    // espacio entre tarjetas: 12 → 24 px
 $v-radio: 16px;
 $v-radio-chico: 10px;
 $v-suave: #FCF8E9;      // fondo de lo elegido (dorado claro al 25 %), ya en la marca
@@ -42,8 +42,10 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
     align-items: flex-end;
     justify-content: space-between;
     gap: $v-4;
-    margin-bottom: $v-5;
+    margin-bottom: clamp(#{$v-5}, 3vw, #{$v-7});
 }
+
+.o_vitrina_cabeza_centro { justify-content: center; text-align: center; }
 
 .o_vitrina_antetitulo {
     margin: 0 0 $v-1;
@@ -56,7 +58,7 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
 
 .o_vitrina_titulo {
     margin: 0;
-    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-size: clamp(1.625rem, 3vw, 2.25rem);
     font-weight: 700;
     line-height: 1.15;
     letter-spacing: -.02em;
@@ -105,20 +107,21 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Fila de tarjetas: 5 columnas en la computadora, 4 en la tableta; en el celular se desliza con la siguiente asomando.
+// Fila de tarjetas: 4 columnas en la computadora (fotos grandes), 3 en la tableta; en el celular se desliza con la
+// siguiente asomando.
 // ---------------------------------------------------------------------------------------------------------------------
 .o_vitrina_fila {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: $v-hueco;
 
     @media (max-width: 1199.98px) {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
 
-        > .o_vitrina_fila_item:nth-child(n + 9) { display: none; }
+        > .o_vitrina_fila_item:nth-child(n + 7) { display: none; }
     }
 
     @media (max-width: 767.98px) {
@@ -134,10 +137,10 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
         &::-webkit-scrollbar { display: none; }
 
         > .o_vitrina_fila_item {
-            flex: 0 0 44%;
+            flex: 0 0 62%;
             scroll-snap-align: start;
 
-            &:nth-child(n + 9) { display: block; }
+            &:nth-child(n + 7) { display: block; }
         }
     }
 }
@@ -246,12 +249,12 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
     flex-direction: column;
     flex-grow: 1;
     gap: $v-2;
-    padding: $v-3;
+    padding: $v-4;
 }
 
 .o_vitrina_card_nombre {
     margin: 0;
-    font-size: .875rem;
+    font-size: .9375rem;
     font-weight: 400;
     line-height: 1.35;
     min-height: calc(2 * 1.35em);
@@ -485,6 +488,151 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
 .o_vitrina_home .o_impulso_portada { padding-top: 0; }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Nuestros favoritos: los productos estrella, en tarjetas grandes (foto grande, una frase, sus viñetas y un botón).
+// ---------------------------------------------------------------------------------------------------------------------
+.o_vitrina_favoritos { background: $v-suave; }
+
+.o_vitrina_favoritos_lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(#{$v-4}, 2.4vw, #{$v-6});
+
+    > li { display: flex; min-width: 0; }
+
+    &.o_vitrina_favoritos_1 { grid-template-columns: minmax(0, 26rem); justify-content: center; }
+    &.o_vitrina_favoritos_2 { grid-template-columns: repeat(2, minmax(0, 26rem)); justify-content: center; }
+
+    @media (max-width: 991.98px) {
+        &, &.o_vitrina_favoritos_2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 767.98px) {
+        &, &.o_vitrina_favoritos_1, &.o_vitrina_favoritos_2 {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            margin-inline: calc(-1 * #{$v-aire});
+            padding-inline: $v-aire;
+            padding-bottom: $v-2;
+            scrollbar-width: none;
+
+            &::-webkit-scrollbar { display: none; }
+
+            > li { flex: 0 0 84%; scroll-snap-align: center; }
+        }
+    }
+}
+
+.o_vitrina_estrella {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: $bc-surface;
+    border-radius: $v-radio;
+    overflow: hidden;
+    box-shadow: 0 24px 48px -32px rgba(15, 30, 61, .45);
+    transition: transform .25s, box-shadow .25s;
+
+    &:hover { transform: translateY(-3px); box-shadow: 0 28px 56px -30px rgba(15, 30, 61, .5); }
+
+    @media (prefers-reduced-motion: reduce) { transition: none; &:hover { transform: none; } }
+
+    &.is-agotado .o_vitrina_estrella_foto img { opacity: .55; }
+
+    .o_vitrina_estrella_foto img { padding: 10%; }
+}
+
+.o_vitrina_estrella_cuerpo {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    gap: $v-3;
+    padding: $v-5 $v-5 $v-6;
+
+    .o_vitrina_antetitulo { margin: 0; }
+}
+
+.o_vitrina_estrella_nombre {
+    margin: 0;
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -.01em;
+
+    a {
+        color: $bc-fg;
+        text-decoration: none;
+
+        &::after { content: ''; position: absolute; inset: 0; z-index: 0; }
+    }
+}
+
+.o_vitrina_estrella_frase {
+    margin: 0;
+    font-size: .9375rem;
+    line-height: 1.55;
+    color: $v-apoyo;
+}
+
+.o_vitrina_estrella_puntos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: $v-2;
+
+    li {
+        display: flex;
+        gap: $v-2;
+        align-items: flex-start;
+        font-size: .875rem;
+        line-height: 1.4;
+        color: $bc-fg;
+    }
+
+    svg { flex-shrink: 0; margin-top: .1em; color: $bc-accent-strong; }
+}
+
+.o_vitrina_estrella_pie {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: $v-4;
+    margin-top: auto;
+    padding-top: $v-3;
+
+    .o_vitrina_card_precio strong { font-size: 1.5rem; }
+}
+
+.o_vitrina_estrella_btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $v-2;
+    width: 100%;
+    min-height: 52px;
+    font-weight: 700;
+}
+
+.o_vitrina_insignia_favorito { background: $bc-fg; color: $bc-sage; gap: $v-1; }
+
+// La ficha de un producto estrella: fotos más anchas y título más grande.
+@media (min-width: 992px) {
+    .o_vitrina .o_wsale_product_page:has(> .o_vitrina_ficha_estrella) {
+        #product_detail_main {
+            --o-wsale-product-col-images-width: 62%;
+            --o-wsale-product-col-details-width: 38%;
+        }
+
+        #product_details h1 { font-size: clamp(2rem, 3vw, 2.75rem) !important; line-height: 1.1 !important; }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Ficha de producto
 // ---------------------------------------------------------------------------------------------------------------------
 .o_vitrina .o_wsale_product_page {
@@ -523,10 +671,12 @@ $v-oferta: #C62828;     // rojo de señal de la tienda de impulso (5.6 sobre bla
     .o_impulso_urgencia_ficha .o_impulso_insignia_nuevo,
     .o_impulso_urgencia_ficha .o_impulso_insignia_vendido { display: none; }
 
-    // La foto, más protagonista: 7 de 12 columnas en la computadora.
+    // La foto, más protagonista: 58 % del ancho en la computadora (las variables de Odoo para el ancho de las columnas).
     @media (min-width: 992px) {
-        #product_detail_main > .o_wsale_product_images { flex: 0 0 58%; max-width: 58%; }
-        #product_detail_main > #product_details { flex: 1 1 0; }
+        #product_detail_main {
+            --o-wsale-product-col-images-width: 58%;
+            --o-wsale-product-col-details-width: 42%;
+        }
     }
 
     .o_dcasa_sellos {

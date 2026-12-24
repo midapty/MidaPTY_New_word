@@ -47,3 +47,14 @@ Todas las fotos de producto de la vitrina y de /shop van en el mismo marco cuadr
 quedan como una foto enmarcada del mismo tamaño. Ninguna foto se recorta ni se cambia. Para la portada (la foto de cada
 categoría) se prefiere un producto con la foto de fondo blanco: el campo calculado `dcasa_foto_fondo_limpio` (`fotos.py`
 mira si las cuatro esquinas son blancas y lisas).
+
+## Productos estrella y más aire (2026-12-24)
+
+- **Producto estrella** (`product.template.dcasa_estrella`, casilla en la pestaña de la tienda del producto, junto a
+  «Publicado»). Los marcados salen en **«Nuestros favoritos»**, justo debajo del hero (hasta 3, en tarjetas grandes con
+  la primera frase de su descripción y hasta 3 viñetas, tal como están escritas: `limpieza.frase_corta`). Sin ninguno
+  marcado, la sección no sale. Su ficha lleva la insignia «Favorito», las fotos más anchas (62 %) y el título más grande.
+- **Más aire y fotos más grandes:** 48 → 96 px arriba y abajo de cada sección, 4 tarjetas por fila en la computadora
+  (antes 5) y 3 en la tableta.
+- La marca de la ficha estrella es un `<span>` escondido antes de `#product_detail` (el estilo usa `:has()`): poner
+  `t-attf-class` en `#wrap` borraba las clases fijas que Odoo le pone.

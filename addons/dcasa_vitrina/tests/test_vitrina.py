@@ -67,6 +67,29 @@ class TestVitrina(HttpCase):
         self.assertIn('Date ese gusto', hero, 'El titular que eligió el dueño.')
         self.assertNotIn('WhatsApp', hero, 'WhatsApp vive en el pie y en el asistente, no en el hero.')
 
+    def test_favoritos_solo_con_productos_estrella(self):
+        """«Nuestros favoritos» sale solo con productos marcados como estrella, con su frase y viñetas reales."""
+        # Cada visita con su propia dirección: la portada del visitante se guarda un rato en caché.
+        self.assertNotIn('vitrina-favoritos', self.url_open('/?antes=1').text, 'Sin estrellas, la sección no sale.')
+        self.producto.dcasa_estrella = True
+        html = self.url_open('/?despues=1').text
+        seccion = re.search(r'<section[^>]*vitrina-favoritos.*?</section>', html, re.S).group(0)
+        self.assertIn('Nuestros favoritos', seccion)
+        self.assertIn('Crema Hidratante de Prueba', seccion)
+        self.assertIn('Hidrata la piel.', seccion, 'La primera frase de su descripción, tal cual.')
+        self.assertIn('Con aloe de prueba', seccion, 'Sus viñetas, tal cual.')
+        self.assertNotIn('Crema de Noche de Prueba', seccion, 'Solo los marcados.')
+
+    def test_ficha_de_un_producto_estrella(self):
+        normal = self.url_open(self.producto.website_url).text
+        self.assertNotIn('o_vitrina_ficha_estrella', normal)
+        self.producto.dcasa_estrella = True
+        ficha = self.url_open(self.producto.website_url).text
+        self.assertIn('o_vitrina_ficha_estrella', ficha)
+        self.assertIn('o_vitrina_insignia_favorito', ficha)
+        self.sitio.dcasa_vitrina_activa = False
+        self.assertNotIn('o_vitrina_ficha_estrella', self.url_open(self.producto.website_url).text)
+
     def test_hero_lista_de_categorias(self):
         lista = self.env['website']._vitrina_hero_lista
         tres = [{'nombre': 'Belleza'}, {'nombre': 'Hogar'}, {'nombre': 'Salud'}]

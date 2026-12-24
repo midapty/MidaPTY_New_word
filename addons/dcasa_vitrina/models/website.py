@@ -52,6 +52,13 @@ class Website(models.Model):
     def _vitrina_novedades(self, limit=10):
         return self._vitrina_items(self._vitrina_buscar([], limit, order='create_date desc, id desc'))
 
+    def _vitrina_estrellas(self, limit=3):
+        """«Nuestros favoritos»: los productos marcados como estrella (hasta 3), primero los que tienen existencias,
+        cada uno con su frase y sus viñetas reales. Sin ninguno marcado, la sección no sale."""
+        self.ensure_one()
+        plantillas = self._vitrina_buscar([('dcasa_estrella', '=', True)], limit)
+        return [dict(item, estrella=item['producto']._vitrina_estrella()) for item in self._vitrina_items(plantillas)]
+
     def _vitrina_secciones(self, limit=10):
         """Una sección por categoría de la portada con productos: nombre, enlace, cuántos hay y sus productos."""
         self.ensure_one()

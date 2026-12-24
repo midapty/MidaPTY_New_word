@@ -12,7 +12,7 @@ from odoo.addons.website_dcasa.models.nombres_cliente import CAMPOS_NOMBRE, pagi
 from odoo.http import request
 
 from ..fotos import fondo_limpio
-from ..limpieza import nombre_sin_codigo, ordenar_descripcion
+from ..limpieza import frase_corta, nombre_sin_codigo, ordenar_descripcion
 
 PRODUCTOS = frozenset({'product.template', 'product.product'})
 
@@ -32,6 +32,11 @@ class ProductTemplate(models.Model):
         'Foto con fondo blanco', compute='_compute_dcasa_foto_fondo_limpio', store=True,
         help='La foto principal tiene el fondo blanco y liso. La portada la prefiere para que las fotos se vean '
              'parejas.')
+
+    dcasa_estrella = fields.Boolean(
+        'Producto estrella',
+        help='Sale en «Nuestros favoritos» de la portada (hasta 3) y su ficha se ve más grande, con lo más importante '
+             'arriba. Márcalo en tus productos con mejores fotos y descripción.')
 
     @api.depends('image_128')
     def _compute_dcasa_foto_fondo_limpio(self):
@@ -62,6 +67,13 @@ class ProductTemplate(models.Model):
         if self.weight:
             filas.append((self.env._('Peso'), f'{self.weight:g} {self.weight_uom_name or ""}'.strip()))
         return filas
+
+    def _vitrina_estrella(self):
+        """Lo que dice la tarjeta de un producto estrella: la primera frase de su descripción y hasta 3 de sus viñetas,
+        tal como están escritas. Sin descripción, sale solo con el nombre y el precio."""
+        self.ensure_one()
+        descripcion, puntos = self._vitrina_descripcion()
+        return {'frase': frase_corta(descripcion, self.name), 'puntos': puntos[:3]}
 
     def _vitrina_categoria(self):
         """La categoría principal del producto en la tienda (la de arriba del árbol), o vacía."""

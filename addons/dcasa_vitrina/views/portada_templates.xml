@@ -56,7 +56,7 @@
     </template>
 
     <!-- La portada de la vitrina. Reemplaza la de la plantilla de origen (hero de una foto, un solo carril y bloques de
-         texto) por: hero de una sola idea (mensaje + categorías) → campaña y ofertas reales (si están encendidas) →
+         texto) por: hero de una sola idea (mensaje + categorías) → nuestros favoritos (productos estrella) → campaña y ofertas reales (si están encendidas) →
          novedades → una sección por categoría (Belleza, Hogar, Salud, Otros) → opiniones, Socios y cobertura.
          Se conservan las piezas que viven de datos (campaña, ofertas de la tienda de impulso, opiniones, Socios) y el
          ancla #visitanos de la cobertura (la usa el asistente de la tienda). -->
@@ -67,6 +67,23 @@
             <div t-else="" id="wrap" class="o_dcasa_home o_vitrina_home">
                 <t t-set="vitrina_secciones" t-value="website._vitrina_secciones()"/>
                 <t t-call="dcasa_vitrina.hero"><t t-set="secciones" t-value="vitrina_secciones"/></t>
+
+                <!-- Nuestros favoritos: los productos estrella (Ventas › Producto › «Producto estrella»), grandes. -->
+                <t t-set="vitrina_estrellas" t-value="website._vitrina_estrellas()"/>
+                <section t-if="vitrina_estrellas" class="o_vitrina_seccion o_vitrina_favoritos" id="vitrina-favoritos"
+                         aria-labelledby="vitrina-favoritos-titulo">
+                    <div class="o_vitrina_contenedor">
+                        <div class="o_vitrina_cabeza o_vitrina_cabeza_centro">
+                            <div>
+                                <p class="o_vitrina_antetitulo">Lo que más nos gusta</p>
+                                <h2 id="vitrina-favoritos-titulo" class="o_vitrina_titulo">Nuestros favoritos</h2>
+                            </div>
+                        </div>
+                        <ul t-attf-class="o_vitrina_favoritos_lista o_vitrina_favoritos_#{len(vitrina_estrellas)}" role="list">
+                            <li t-foreach="vitrina_estrellas" t-as="item"><t t-call="dcasa_vitrina.tarjeta_estrella"/></li>
+                        </ul>
+                    </div>
+                </section>
 
                 <t t-call="website_dcasa.seccion_black_weekend"/>
                 <t t-if="website._impulso_on('portada')" t-call="dcasa_impulso.impulso_portada"/>
