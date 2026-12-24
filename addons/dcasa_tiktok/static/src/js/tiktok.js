@@ -5,7 +5,7 @@
  * (`website._tiktok_html`). Sin ese atributo este archivo no hace nada. Con él, los eventos esperan en memoria hasta que
  * la persona acepta las cookies; si no acepta, se descartan y nunca se le pide nada a TikTok.
  *
- * No se manda ninguna compra: el navegador no sabe si el pedido se pagó.
+ * Las compras las avisa el servidor cuando se pagan (models/venta.py): el navegador no sabe si el pedido se pagó.
  */
 import { leerConsentimiento } from "@website_dcasa/js/analitica";
 
@@ -63,11 +63,21 @@ function instalarCargador(id) {
     document.head.appendChild(script);
 }
 
+/** El clic del anuncio llega en la dirección. Se guarda, ya con permiso, para unirlo con la compra. */
+function guardarClic() {
+    const clic = new URLSearchParams(window.location.search).get("ttclid");
+    if (clic && /^[\w.-]{1,600}$/.test(clic)) {
+        const segura = window.location.protocol === "https:" ? "; Secure" : "";
+        document.cookie = `ttclid=${clic}; Max-Age=${30 * 86400}; path=/; SameSite=Lax${segura}`;
+    }
+}
+
 export function activar() {
     if (estado.listo || !estado.id || estado.rechazado) {
         return;
     }
     estado.listo = true;
+    guardarClic();
     instalarCargador(estado.id);
     window.ttq.page();
     for (const [evento, datos] of estado.cola.splice(0)) {
@@ -78,7 +88,7 @@ export function activar() {
 function borrarCookies() {
     const partes = window.location.hostname.split(".");
     const dominios = ["", ...partes.slice(0, -1).map((_parte, i) => `; domain=.${partes.slice(i).join(".")}`)];
-    for (const nombre of ["_ttp", "_tt_enable_cookie"]) {
+    for (const nombre of ["_ttp", "_tt_enable_cookie", "ttclid"]) {
         for (const dominio of dominios) {
             document.cookie = `${nombre}=; Max-Age=0; path=/${dominio}`;
         }

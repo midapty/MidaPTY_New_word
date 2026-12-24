@@ -94,6 +94,8 @@ export interface Env {
   RESEND_CAMPANAS_API_KEY?: string;
   /** Secreto opcional: token de la Conversions API de Meta (addons/dcasa_meta_eventos). Sin él no sale nada a Meta. */
   META_CAPI_TOKEN?: string;
+  /** Secreto opcional: clave de la Events API de TikTok (addons/dcasa_tiktok). Sin ella no sale ninguna venta a TikTok. */
+  TIKTOK_EVENTS_TOKEN?: string;
   // Tilopay, la pasarela de pago (addons/dcasa_pago_tilopay, docs/TILOPAY.md). Opcionales: se pegan en el panel de Cloudflare de
   // cada Worker (producción con la cuenta real; staging con la cuenta de pruebas), nunca en el repositorio ni en GitHub. Sin
   // las tres claves Tilopay no aparece en la tienda y nada más cambia; Odoo arranca igual.

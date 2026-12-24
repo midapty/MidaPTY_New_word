@@ -3,6 +3,12 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## TikTok avisa las ventas pagadas (2026-12-24, `dcasa_tiktok` 19.0.1.1.0; NO desplegado)
+
+El servidor avisa a TikTok cada compra web pagada de quien aceptó las cookies, sin nombre, correo ni celular
+(docs/TIKTOK.md). Interruptor propio, apagado. Falta: la clave `TIKTOK_EVENTS_TOKEN`, el visto bueno del abogado y probar
+con TikTok de verdad.
+
 ## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; NO desplegado)
 
 El dueño quiere verlos en la tienda real. La migración enciende la Tienda de impulso, una sola vez, con las piezas que no

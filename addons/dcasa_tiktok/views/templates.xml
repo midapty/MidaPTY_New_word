@@ -30,7 +30,8 @@
                 <p><strong>Qué usamos.</strong> El píxel de TikTok en nuestra web, para medir y mostrar anuncios de nuestros
                     productos en TikTok.</p>
                 <p><strong>Qué datos, solo si aceptas.</strong> Un identificador de cookie de TikTok (<code>_ttp</code>), las páginas y
-                    productos que viste, tu carrito, tu dirección IP y tu navegador. No le mandamos tu nombre, tu correo ni tu
+                    productos que viste, tu carrito, <t t-if="website.tiktok_ventas">lo que
+                    compraste y pagaste, </t>tu dirección IP y tu navegador. No le mandamos tu nombre, tu correo ni tu
                     celular, ni medimos las páginas de tu cuenta ni las del
                     pago.</p>
                 <p><strong>A quién y dónde.</strong> A TikTok, fuera de Panamá.</p>

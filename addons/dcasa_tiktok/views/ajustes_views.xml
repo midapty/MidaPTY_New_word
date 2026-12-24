@@ -19,6 +19,10 @@
                         <setting id="tiktok_activo" string="Encendido" help="Mide visitas, productos vistos, carrito e inicio del pago. No manda nombre, correo ni celular.">
                             <field name="tiktok_pixel_activo"/>
                         </setting>
+                        <setting id="tiktok_ventas" string="Ventas pagadas" invisible="not tiktok_pixel_activo"
+                                 help="Avisa las compras web pagadas de quien aceptó las cookies. Sin nombre, correo ni celular. Necesita la clave de TikTok en el servidor.">
+                            <field name="tiktok_ventas"/>
+                        </setting>
                     </block>
                 </app>
             </xpath>

@@ -88,6 +88,7 @@ propio valor por defecto (`dcasa`).
 | `BRIAN_*`, `TELEGRAM_BOT_TOKEN` | var/secreto | — | opcionales |
 | `RESEND_API_KEY` | secreto | — | opcional. Clave de Resend para el correo a clientes (`addons/dcasa_correo`, docs/CORREO.md). Sin ella Odoo no manda ningún correo (todo queda como antes). Viene del secreto de GitHub con cada despliegue; Odoo la lee solo del entorno y nunca la guarda |
 | `META_CAPI_TOKEN` | secreto | opcional | Odoo lo lee al enviar a Meta (Conversions API, `addons/dcasa_meta_eventos`, docs/META_EVENTOS.md); jamás en la base ni en logs. Sin él no sale ninguna venta hacia Meta. Viene del secreto de GitHub con cada despliegue (vacío: no se sube) |
+| `TIKTOK_EVENTS_TOKEN` | secreto | opcional | Odoo lo lee al avisar una venta a TikTok (`addons/dcasa_tiktok`, docs/TIKTOK.md); jamás en la base ni en logs. Viene del secreto de GitHub con cada despliegue (vacío: no se sube) |
 | `TILOPAY_API_KEY` | secreto | — | opcional. La «Llave API» del panel de Tilopay (Integración con plataformas). Se pega en el panel de Cloudflare del Worker (no pasa por GitHub). Odoo la lee del entorno al usarla (`addons/dcasa_pago_tilopay`, docs/TILOPAY.md); jamás en la base, en un log ni en la pantalla. Sin las tres claves Tilopay no aparece en la tienda y nada más cambia |
 | `TILOPAY_API_USER` | secreto | — | opcional. El «Usuario API» del panel de Tilopay. Mismas reglas que la llave |
 | `TILOPAY_API_PASSWORD` | secreto | — | opcional. La «Contraseña API» del panel de Tilopay. Mismas reglas que la llave |

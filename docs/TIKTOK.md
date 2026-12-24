@@ -1,6 +1,7 @@
 # Píxel de TikTok (`dcasa_tiktok`)
 
-Mide, para los anuncios de TikTok, las visitas, los productos vistos, lo que se agrega al carrito y el inicio del pago.
+Mide, para los anuncios de TikTok, las visitas, los productos vistos, lo que se agrega al carrito, el inicio del pago y, con
+otro interruptor, las ventas pagadas.
 **Nace apagado y vacío.**
 
 ## Encenderlo
@@ -18,9 +19,29 @@ Mide, para los anuncios de TikTok, las visitas, los productos vistos, lo que se 
 - No se dibuja en las páginas con datos de la persona (su cuenta, la dirección, todo el pago, una búsqueda con un celular).
   El inicio del pago se cuenta en el botón «Ir a pagar».
 - Nunca viajan nombre, correo ni celular.
-- **No se mandan las ventas.** El navegador no sabe si un pedido se pagó. Mandarlas desde el servidor, como ya se hace con
-  Meta, sería otro trabajo y pide una clave de TikTok.
+
+## Avisar las ventas pagadas
+
+Le dice a TikTok qué anuncio vendió. Tiene su propio interruptor («Ventas pagadas», en la misma pantalla) y nace apagado.
+
+1. Con el píxel ya encendido, en TikTok Ads Manager › Eventos › el píxel › Configuración, generar la clave de la Events API.
+2. Pegarla como secreto `TIKTOK_EVENTS_TOKEN` en GitHub (docs/DESPLIEGUE.md). Llega al servidor con el siguiente despliegue.
+   Nunca se pega en el chat ni en Odoo.
+3. Encender «Ventas pagadas». La política de privacidad agrega sola que se avisa lo que la persona compró.
+4. *Sitio web › eCommerce › Ventas avisadas a TikTok* muestra cada una: pendiente, enviada o no enviada, con su error.
+
+Reglas:
+
+- Solo compras web **pagadas**, sin ITBMS, de quien aceptó las cookies al pagar. Quien no aceptó no deja ni una fila.
+- Viajan el valor, los productos, la cookie `_ttp`, el clic del anuncio (`ttclid`), la IP y el navegador. Nunca nombre,
+  correo ni celular.
+- La manda un cron, después del cobro: TikTok nunca frena una venta. Si falla, reintenta hasta 6 días.
+- Una factura anulada antes de salir no se avisa. Lo ya enviado no se retira.
+- Los datos del navegador se borran al anotar la venta o, si el pedido no se paga, a los 30 días.
+
+**Sin comprobar con TikTok de verdad:** hace falta la clave. El formato sale de guías de terceros sobre la Events API 1.3
+(`event/track`, evento `Purchase`); la primera venta real se revisa en esa lista y en el Administrador de eventos.
 
 ## Pruebas
 
-`addons/dcasa_tiktok/tests/test_tiktok.py`, también en un navegador de verdad. Ninguna llama a TikTok.
+`addons/dcasa_tiktok/tests/`, también en un navegador de verdad. Ninguna llama a TikTok.

@@ -26,8 +26,9 @@ class Website(models.Model):
 
     tiktok_pixel_id = fields.Char('ID del píxel de TikTok')
     tiktok_pixel_activo = fields.Boolean('Píxel de TikTok encendido')
+    tiktok_ventas = fields.Boolean('Avisar a TikTok las ventas pagadas')
 
-    @api.constrains('tiktok_pixel_id', 'tiktok_pixel_activo')
+    @api.constrains('tiktok_pixel_id', 'tiktok_pixel_activo', 'tiktok_ventas')
     def _check_tiktok(self):
         for sitio in self:
             if sitio.tiktok_pixel_id and not RE_PIXEL.match(sitio.tiktok_pixel_id):
@@ -36,11 +37,14 @@ class Website(models.Model):
                     'desde TikTok Ads Manager › Eventos.'))
             if sitio.tiktok_pixel_activo and not sitio.tiktok_pixel_id:
                 raise ValidationError(self.env._('Para encender TikTok, primero pega el ID del píxel.'))
+            if sitio.tiktok_ventas and not sitio.tiktok_pixel_activo:
+                raise ValidationError(self.env._('Para avisar las ventas, enciende también el píxel de TikTok.'))
 
-    def _tiktok_guardar(self, pixel_id, activo):
+    def _tiktok_guardar(self, pixel_id, activo, ventas=False):
         """Lo que guarda la pantalla de Ajustes. Al encenderlo se enciende el aviso de cookies: sin él nadie acepta."""
         self.ensure_one()
-        valores = {'tiktok_pixel_id': (pixel_id or '').strip().upper() or False, 'tiktok_pixel_activo': activo}
+        valores = {'tiktok_pixel_id': (pixel_id or '').strip().upper() or False, 'tiktok_pixel_activo': activo,
+                   'tiktok_ventas': bool(activo and ventas)}
         if all((self[campo] or False) == valor for campo, valor in valores.items()):
             return
         if activo and not self.cookies_bar:

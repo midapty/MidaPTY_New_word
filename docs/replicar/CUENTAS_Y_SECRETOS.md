@@ -62,6 +62,7 @@ primeros. Las líneas son de `desplegar.yml`.
 | Secreto | `BRIAN_TELEGRAM_SECRETO` | No | Ruta y cabecera del webhook de Brian (solo `A-Z a-z 0-9 _ -`) | `openssl rand -hex 32` | 238 |
 | Secreto | `RESEND_API_KEY` | No | Correo a clientes; sin ella no sale ninguno | Resend, permiso «solo envío», una por entorno | 240 |
 | Secreto | `META_CAPI_TOKEN` | No | Ventas hacia la Conversions API de Meta | Administrador de eventos de Meta ([META_EVENTOS.md](../META_EVENTOS.md)) | 242 |
+| Secreto | `TIKTOK_EVENTS_TOKEN` | No | Ventas hacia la Events API de TikTok | Administrador de eventos de TikTok ([TIKTOK.md](../TIKTOK.md)) | 259 |
 | Secreto | `TIENDA_FEED_TOKEN` | No (sí para la caché de páginas) | Odoo y el Worker se reconocen para la caché | `openssl rand -hex 32`, distinto por entorno | 244 |
 | Secreto | `TURNSTILE_SECRET` | No | Turnstile (con la variable `TURNSTILE_SITE_KEY`, §3) | Panel de Turnstile | 246 |
 | Secreto | `DCASA_PUERTA_RUTA` | No (las cuatro juntas) | Ruta de la puerta del equipo (p. ej. `/master`) | La misma ruta de la aplicación de Access | 248 |
