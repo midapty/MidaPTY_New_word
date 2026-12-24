@@ -957,7 +957,7 @@ describe("webhooks de Meta (WhatsApp Cloud, Messenger, Instagram): el 200 sale D
   });
 
   it("Messenger e Instagram comparten el camino: también se guardan antes del 200 y un fallo da 500", async () => {
-    const evento = (mid: string, object = "page") => ({ object, entry: [{ id: "PAGINA", messaging: [{ sender: { id: "PSID1" }, recipient: { id: "PAGINA" }, timestamp: 1_790_000_000_000, message: { mid, text: "Hola" } }] }] });
+    const evento = (mid: string, object = "page") => ({ object, entry: [{ id: "100200300400500", messaging: [{ sender: { id: "PSID1" }, recipient: { id: "100200300400500" }, timestamp: 1_790_000_000_000, message: { mid, text: "Hola" } }] }] });
     const m = montarMeta();
     expect((await m.pedir(await firmado("/webhooks/meta", evento("m_1")), envMeta)).status).toBe(200);
     expect((await m.pedir(await firmado("/webhooks/meta", evento("ig_1", "instagram")), envMeta)).status).toBe(200);

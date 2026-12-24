@@ -61,7 +61,19 @@ y «Envío gratis desde $X» aplicado de verdad (antes solo se anunciaba). Regla
 - Falta: el monto y el porcentaje (los escribe el dueño) y el resto de la lista, que espera la auditoría de la
   competencia.
 
-## WhatsApp: clientes que no muestran su teléfono (2026-12-22; NO desplegado)
+## En producción el 2026-12-23, 9:08 p. m. (PR #14 con el PR #18 dentro, `a48af2136c10`)
+
+`main` quedó en `b6cd77039c3d` (mismo árbol). Imagen `sha256:172a8fef2e9a497087fc326d72556fe93dbbca13aa053605379120417c1393e6`,
+Desplegar 51487556332: sana, base al día, 10 minutos vigilada, `midapty.com` responde. Juan: Desplegar Juan 51490852787.
+El inventario quedó igual (9,744 unidades). Juan sigue apagado y sin claves de Meta.
+
+## Juan: Instagram y Messenger por otra app de Meta (2026-12-23; NO desplegado)
+
+`META_PAGE_APP_SECRET` (opcional; vacía = `META_APP_SECRET`) firma los avisos de la página y de Instagram cuando su app
+no es la de WhatsApp. Además, Juan solo atiende mensajes de la página del negocio. Solo toca a Juan; ver
+docs/JUAN_CANALES.md. Falta el «sí» del dueño.
+
+## WhatsApp: clientes que no muestran su teléfono (2026-12-22; en producción desde el 23-dic)
 
 Meta omite el teléfono de quien usa nombre de usuario y manda un identificador. Juan ignoraba ese mensaje y Odoo lo
 habría rechazado. Ahora entra, se guarda y se contesta; el identificador nunca se toma por un celular. Toca a Juan
@@ -69,18 +81,18 @@ habría rechazado. Ahora entra, se guarda y se contesta; el identificador nunca 
 suben los dos, **Odoo primero**. En la misma rama, Instagram por inicio de sesión de Instagram envía a
 `<user_id>/messages` (antes `me/messages`, que Meta puede rechazar). Ver docs/JUAN_CANALES.md §1. Sin probar en vivo (Juan aún no está conectado a WhatsApp).
 
-## El nombre de fábrica se quedaba en textos guardados (2026-12-22; NO desplegado)
+## El nombre de fábrica se quedaba en textos guardados (2026-12-22; en producción desde el 23-dic)
 
 La instalación guarda textos con «Mi negocio» y el arranque pone el nombre después: la bienvenida de Juan («Somos Mi
 negocio.»), la marca del catálogo para Meta y el título de Contacto para Google se quedaban con el viejo. Ahora cada
 módulo cambia ese texto exacto al actualizar y al poner el nombre; lo que alguien escribió no se toca. El almacén, sus
 rutas y sus secuencias (solo los ve el equipo) siguen con el nombre de fábrica.
 
-## Promociones de impulso: línea solo del sistema (2026-12-23; NO desplegado)
+## Promociones de impulso: línea solo del sistema (2026-12-23; en producción desde el 23-dic)
 
 La línea de «Lleva N, paga M» la escribe y la cambia solo el servidor, y «Actualizar precios» ya no la toca.
 
-## Factura fiscal con emisor aparte (2026-12-22; NO desplegado)
+## Factura fiscal con emisor aparte (2026-12-22; en producción desde el 23-dic)
 
 El dueño: el comprobante sale solo con el nombre de la tienda y la factura fiscal la emite otra sociedad. Antes no se
 podía: la única ficha (`res.company`) sale en el comprobante, el pie, la página y el XML. Ahora `dcasa_fe_pa` tiene un
@@ -321,7 +333,7 @@ Falta (dueño): zona «Active», permiso *Zone › Workers Routes › Edit* en e
 Google. Sin comprobar en real: si un despliegue con la misma imagen reinicia el contenedor (el despliegue avisa si Odoo sigue con la
 dirección anterior).
 
-## Precios con flete, ITBMS apagado y «Envío gratis» (2026-12-22, rama `claude/project-thread-8em59j`; NO desplegado)
+## Precios con flete, ITBMS apagado y «Envío gratis» (2026-12-22, rama `claude/project-thread-8em59j`; en producción desde el 23-dic)
 
 - **Precios (ya en producción, por el MCP):** 147 productos con el precio con flete del Excel del dueño, tal cual, sin
   dividirlo entre 1.07. Aparte: 6 con precio dudoso (variantes de costo distinto), 2 sin precio en el Excel y 6 que no

@@ -380,6 +380,13 @@ WhatsApp.
 > **«D'CASA Juan»**. Por eso Messenger e Instagram se agregan **a esa misma app** ⚠ y el webhook usa el **mismo** token de
 > verificación. Si se creara otra app, su clave secreta no coincidiría y Juan rechazaría los mensajes. Lo único nuevo en
 > Cloudflare es `META_PAGE_TOKEN`.
+>
+> **Si Messenger e Instagram van en otra app** (2026-12-23), su clave secreta se pone aparte, en `META_PAGE_APP_SECRET`:
+> firma solo `/webhooks/meta`. `META_APP_SECRET` queda para WhatsApp. Con una sola app, no se pone.
+>
+> **Si la app tiene varias páginas conectadas,** Juan solo atiende los mensajes de la página de `META_PAGE_TOKEN` y de su
+> Instagram; los de otras se ignoran (el registro lo dice). Si Meta no contesta cuál es la página, entran todos. Aun así,
+> suscribe solo la del negocio.
 
 ### Antes de empezar
 

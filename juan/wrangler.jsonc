@@ -49,6 +49,7 @@
   // SECRETOS: ninguno en este archivo ni en GitHub. La dueña los pega en Cloudflare → Worker → Settings → Variables and Secrets:
   //   JUAN_ODOO_TOKEN, JUAN_WORKER_TOKEN, WA_TOKEN, ANTHROPIC_API_KEY, TELEGRAM_BOT_TOKEN_JUAN, TELEGRAM_WEBHOOK_SECRET_JUAN,
   //   META_APP_SECRET, META_VERIFY_TOKEN, META_PAGE_TOKEN (y WHATSAPP_CLOUD_TOKEN si algún día se enciende la Cloud API).
+  //   META_PAGE_APP_SECRET (opcional): solo si Messenger e Instagram van en una app de Meta distinta de la de WhatsApp.
   //   Instagram por «inicio de sesión de Instagram» (opcional; con ellos Instagram va por /webhooks/instagram): INSTAGRAM_TOKEN
   //   (la llave larga; Juan la renueva sola y guarda la vigente en el Durable Object Global) e INSTAGRAM_APP_SECRET (la clave
   //   secreta de la app de Instagram). INSTAGRAM_ACCOUNT_ID es opcional (sin él, Juan pregunta la cuenta con /me).
