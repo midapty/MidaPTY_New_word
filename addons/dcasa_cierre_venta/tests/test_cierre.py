@@ -363,6 +363,7 @@ class TestCierreEnLaTienda(PlazoEnLaTienda, HttpCase):
         return orden
 
     def test_el_carrito_al_lado_es_de_cada_visitante_y_no_se_guarda(self):
+        self.ajuste.usar_carrito_lateral = False   # la base puede traerlo encendido (dcasa_ficha_venta 19.0.1.1.0)
         self.assertEqual(self.url_open('/impulso/carrito').status_code, 404)
         self.assertNotIn('o_cierre_carrito', self.url_open('/').text)
         self.ajuste.usar_carrito_lateral = True
