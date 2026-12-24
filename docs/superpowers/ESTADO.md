@@ -21,6 +21,15 @@ del día, promociones y barra de anuncios, apagadas. Envíos por provincia y abo
 
 ## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; en producción desde el 24-dic)
 
+## 2026-12-22: conexión con Chatman, preparada y APAGADA (rama `claude/dreamy-thompson-qfibzd`; NO desplegado)
+- **Qué es:** Chatman es el lugar común donde los sistemas hermanos se comparan y sus agentes se dejan lo aprendido.
+- **Qué entró:** la regla «Chatman» en `CLAUDE.md` y el flujo `.github/workflows/chatman-ficha.yml`, que manda nombres
+  técnicos, versiones y huellas (ni código ni datos de clientes) y el documento de contexto agéntico.
+- **Está apagado** hasta que exista la variable `CHATMAN_URL` del repositorio. No toca Odoo, el borde ni el despliegue.
+- **Sigue:** unir este cambio (Chatman ya está en vivo desde el 2026-12-22), poner `CHATMAN_URL` (variable) y `CHATMAN_LLAVE` (secreto), y correr «Ficha para Chatman».
+
+## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; NO desplegado)
+
 El dueño quiere verlos en la tienda real. La migración enciende la Tienda de impulso, una sola vez, con las piezas que no
 necesitan una cifra suya (la lista está en `ENCENDER`). Lo demás queda apagado aunque tuviera un monto o una regla escrita:
 envío gratis, promos, oferta del día, paquetes, premio por pagar antes y fecha de entrega. Si ya estaba encendida a mano,
