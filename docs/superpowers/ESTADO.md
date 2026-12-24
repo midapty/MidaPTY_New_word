@@ -9,8 +9,6 @@ El servidor avisa a TikTok cada compra web pagada de quien aceptó las cookies, 
 (docs/TIKTOK.md). Interruptor propio, apagado. Falta: la clave `TIKTOK_EVENTS_TOKEN`, el visto bueno del abogado y probar
 con TikTok de verdad.
 
-## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; NO desplegado)
-
 ## En producción el 2026-12-24, de madrugada: dos subidas
 
 1. **12:20 a. m., `98afd02f34b1`** (PR #17, con #15, #16 y #19 dentro; `main` `a6fdb3cb2551`). Imagen
