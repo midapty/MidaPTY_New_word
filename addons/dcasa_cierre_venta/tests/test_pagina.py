@@ -148,6 +148,20 @@ class TestPagoEnUnaPagina(PaginaComun):
         html = self.abrir(PAGINA, headers={'X-Tienda-Direccion': '1'}).text
         self.assertIn('id="o_una_direccion"', html, 'al refrescar el total el formulario abierto no se pierde')
 
+    def test_volver_a_mandar_el_formulario_corrige_la_misma_direccion(self):
+        """Se fue la señal después de guardar: el segundo toque no puede dejar el envío en la dirección vieja."""
+        orden = self.carrito_sin_cuenta()
+        self.guardar_direccion(orden, street='Calle Equivocada 1', tienda_una_pagina='1')
+        destino = orden.partner_shipping_id
+        self.guardar_direccion(orden, street='Calle Corregida 2', tienda_una_pagina='1')
+        self.assertEqual((orden.partner_shipping_id, orden.partner_invoice_id), (destino, destino))
+        self.assertEqual(destino.street, 'Calle Corregida 2')
+
+    def test_la_pagina_dice_que_entrega_esta_viendo(self):
+        orden = self.carrito_sin_cuenta()
+        arbol = html_fromstring(self.abrir(PAGINA).text)
+        self.assertEqual(arbol.xpath('//*[@id="o_una_estado"]')[0].get('data-entrega'), str(orden.carrier_id.id))
+
     def test_una_direccion_ajena_no_se_ensena(self):
         ajena = self.env['res.partner'].create({
             'name': 'Vecina Ajena', 'street': 'Calle Secreta 99', 'city': 'David', 'country_id': self.panama.id})
@@ -207,6 +221,7 @@ class TestEnvioDesdeElCarrito(PaginaComun):
         self.assertTrue(orden.carrier_id)
         linea = orden._cierre_entrega_linea()
         self.assertEqual(linea['monto'], orden.amount_delivery)
+        self.assertNotIn('>Dirección</', self.abrir('/shop/cart').text, 'el carrito no anuncia un paso que no existe')
         self.assertIn(linea['nombre'], self.abrir('/shop/cart').text)
         self.ajuste.usar_carrito_lateral = True
         self.assertIn(linea['nombre'], self.abrir('/impulso/carrito').text)

@@ -14,6 +14,7 @@ from odoo.addons.website_sale.controllers.cart import Cart
 from odoo.http import request
 
 PAGINA = '/shop/payment'
+DE_LA_PAGINA = 'tienda_una_pagina'    # el formulario se mandó desde esta página
 EDITANDO = 'X-Tienda-Direccion'      # la página ya tiene el formulario abierto y solo refresca lo demás
 
 
@@ -53,6 +54,21 @@ class PagoEnUnaPagina(UbicacionCheckout):
                 return request.redirect(f'{PAGINA}?direccion=1{del_chat}')
         return super().shop_address(partner_id=partner_id, address_type=address_type,
                                     use_delivery_as_billing=use_delivery_as_billing, **query_params)
+
+    @http.route()
+    def shop_address_submit(self, partner_id=None, address_type='billing', use_delivery_as_billing=None,
+                            callback=None, **form_data):
+        orden = request.cart
+        if form_data.pop(DE_LA_PAGINA, None) and not partner_id and orden and request.env.user._is_public() \
+                and not orden._is_anonymous_cart():
+            # Se fue la señal después de guardar y el cliente volvió a tocar: es la misma dirección, corregida. Sin esto
+            # se creaba otra, solo de facturación, y el pedido salía a la primera.
+            partner_id = orden.partner_shipping_id.id
+            address_type = 'billing' if orden.only_services else 'delivery'
+            use_delivery_as_billing = 'true' if orden.partner_shipping_id == orden.partner_invoice_id else None
+        return super().shop_address_submit(partner_id=partner_id, address_type=address_type,
+                                           use_delivery_as_billing=use_delivery_as_billing, callback=callback,
+                                           **form_data)
 
     def _cierre_falta_direccion(self, orden):
         if orden._is_anonymous_cart():

@@ -25,6 +25,8 @@ $up-error: #B42318;
         .form-control, .form-select { min-height: 48px; font-size: 1rem; }
         .col-form-label { padding-bottom: .25rem; font-size: .875rem; font-weight: 600; }
     }
+    // Entre los datos y el recuadro de la dirección.
+    #o_una_direccion #div_dcasa_ubicacion { margin-top: 1rem; }
     .o_una_guardar { width: 100%; min-height: 48px; margin-top: .5rem; border-radius: 999px; }
 
     #o_una_entrega {
@@ -64,3 +66,5 @@ $up-error: #B42318;
 .o_cierre_entrega_nombre { font-size: .8125rem; }
 .o_cierre_carrito .o_cierre_entrega { font-weight: 400; margin-bottom: .25rem; }
 @media (prefers-reduced-motion: no-preference) { .o_dcasa_pago #wrapwrap .o_una_ocupada #payment_method { transition: opacity .15s; } }
+
+.o_cierre_por_cotizar { .monetary_field { display: none; } small.text-muted { font-size: inherit; } }

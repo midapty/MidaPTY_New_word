@@ -10,6 +10,9 @@ APAGADAS: pago en una sola página, envío a la vista desde el carrito, opinione
 Reglas y detalles en [CIERRE_DE_VENTA](../CIERRE_DE_VENTA.md). Probado con el envío por provincia y el abono apagados y
 encendidos. `dcasa_envio_zonas` ahora depende de `dcasa_cierre_venta` (para decir que el envío espera la dirección).
 
+- Revisión adversarial independiente: encontró que, al irse la señal a mitad de guardar, el segundo toque dejaba el envío en
+  la dirección vieja; que la entrega podía cambiar sin aviso antes de cobrar; y que un refresco fallido borraba lo escrito.
+  Las tres, corregidas y probadas en el navegador.
 - Falta: el «sí» del dueño, su frase de garantía, y probar un cobro de verdad con tarjeta y con Yappy desde esta página
   (en la copia local esas pasarelas no cobran).
 

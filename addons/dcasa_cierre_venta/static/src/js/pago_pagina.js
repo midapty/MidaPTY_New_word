@@ -41,6 +41,7 @@ export class PagoEnUnaPagina extends Interaction {
         }
         this.pedido = 0;
         this.ocupada = 0;
+        this.desfasada = false; // un refresco falló: lo que se ve puede no ser lo del servidor
     }
 
     start() {
@@ -60,6 +61,7 @@ export class PagoEnUnaPagina extends Interaction {
         const nodo = this.el.querySelector("#o_una_estado");
         return {
             total: nodo?.dataset.total,
+            entrega: nodo?.dataset.entrega,
             texto: nodo?.textContent.trim(),
             formulario: Boolean(nodo?.dataset.formulario),
             sinEnvio: Boolean(nodo?.dataset.sinEnvio),
@@ -117,6 +119,7 @@ export class PagoEnUnaPagina extends Interaction {
 
     async aplicar(doc, conservar = []) {
         const interacciones = this.services["public.interactions"];
+        this.desfasada = false;
         const pago = this.estado().pago;
         const campos = this.leerCamposDePago();
         const abierto = this.el.querySelector("#o_dcasa_pago_resumen")?.classList.contains("show");
@@ -213,7 +216,13 @@ export class PagoEnUnaPagina extends Interaction {
                 await this.aplicar(doc, conservar);
             }
         } catch {
-            window.location.reload();
+            if (!conFormulario) {
+                window.location.reload();
+                return;
+            }
+            // Recargar borraría lo que escribió. «Pagar» vuelve a pedir el total antes de cobrar.
+            this.desfasada = true;
+            this.mensaje(SIN_SENAL, { error: true });
         } finally {
             this.ocupar(false);
         }
@@ -251,7 +260,7 @@ export class PagoEnUnaPagina extends Interaction {
 
     /** Guarda la dirección y sigue: enseña el envío o cobra. `guardar` es el guardado de siempre de Odoo. */
     async guardarYSeguir(direccion, guardar, soloGuardar) {
-        const antes = this.estado();
+        const antes = { ...this.estado(), desfasada: this.desfasada };
         this.mensaje("");
         this.ocupar(true);
         let seguir = false;
@@ -294,6 +303,14 @@ export class PagoEnUnaPagina extends Interaction {
         }
         if (ahora.total !== antes.total) {
             this.mensaje(`Con tu dirección, el total es ${ahora.texto}. Revísalo y toca el botón otra vez.`);
+            return;
+        }
+        if (!antes.sinEnvio && ahora.entrega !== antes.entrega) {
+            this.mensaje("Con tu dirección cambió la forma de entrega. Mira cómo te llega y toca el botón otra vez.");
+            return;
+        }
+        if (antes.desfasada) {
+            this.mensaje("Tu dirección quedó guardada. Revisa tu pedido y toca el botón otra vez.");
             return;
         }
         if (this.el.querySelector("#o_payment_form")
@@ -340,6 +357,7 @@ patch(CustomerAddress.prototype, {
         this.http = {
             // Guardada: no se cambia de página; se anota a dónde mandaba Odoo.
             post: async (...args) => {
+                args[1]?.append?.("tienda_una_pagina", "1");
                 const respuesta = await http.post(...args);
                 if (!respuesta.redirectUrl) {
                     return respuesta;
@@ -388,13 +406,20 @@ patch(Checkout.prototype, {
             return cambiar();
         }
         const pagina = una.pagina;
+        let fallo = false;
         pagina.ocupar(true);
         try {
             await cambiar();
+        } catch {
+            fallo = true;
         } finally {
             pagina.ocupar(false);
         }
-        await pagina.refrescar(conservar);
+        // Si no se guardó, la lista se vuelve a dibujar con lo que tiene el servidor: lo marcado es lo que se cobra.
+        await pagina.refrescar(fallo ? [DIRECCION] : conservar);
+        if (fallo) {
+            pagina.mensaje("No pudimos guardar ese cambio. Revisa tu señal y vuelve a escoger.", { error: true });
+        }
     },
 
     async selectDeliveryMethod(ev) {

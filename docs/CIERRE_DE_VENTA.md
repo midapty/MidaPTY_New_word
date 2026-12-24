@@ -55,6 +55,10 @@ estar encendido.
   aunque se mande la petición a mano.
 - «Pagar» guarda la dirección y cobra solo si el total, la entrega y las formas de pago son los que el cliente estaba
   viendo. Si algo cambió, se lo dice y espera otro toque. Si todavía no vio el envío, el botón dice «Guardar y seguir».
+- Si se va la señal a mitad de camino no se pierde lo escrito, y el segundo toque corrige la misma dirección.
+- Con el formulario abierto, `/shop/payment` sigue midiendo la visita (Meta y Google) como hoy: es donde se cuenta «empezó a
+  pagar». `/shop/address` no mide. Meta y Google no reciben lo que se escribe; si algún día se enciende la recolección
+  automática de datos de Google, hay que excluir esta página.
 - El total siempre lo calcula el servidor: el JavaScript pide la página otra vez y cambia los pedazos.
 - Agregar una segunda dirección, y la de facturación aparte, siguen en su propia pantalla.
 - Funciona con el envío por provincia y con el abono, encendidos o apagados.

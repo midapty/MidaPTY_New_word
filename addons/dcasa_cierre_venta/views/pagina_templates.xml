@@ -43,6 +43,7 @@
             <t t-if="cierre_pagina">
                 <t t-set="cierre_hoy" t-value="amount or website_sale_order.amount_total"/>
                 <div id="o_una_estado" class="d-none" t-att-data-total="'%.2f' % cierre_hoy"
+                     t-att-data-entrega="website_sale_order.carrier_id.id or ''"
                      t-att-data-formulario="'1' if cierre_pagina['formulario'] else None"
                      t-att-data-sin-envio="'1' if cierre_pagina['espera'] else None"
                      ><span t-out="cierre_hoy" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></div>
@@ -116,6 +117,14 @@
         </xpath>
     </template>
 
+    <!-- Los pasos que se le anuncian en el carrito son los que va a ver: sin uno aparte para la dirección. -->
+    <template id="pagina_pasos" inherit_id="website_sale.wizard_checkout" name="Cierre: los pasos con una sola página" priority="90">
+        <xpath expr="//t[@t-set='wizard_step']" position="after">
+            <t t-if="website._impulso_on('pago_una_pagina')" t-set="wizard_step"
+               t-value="wizard_step.filtered(lambda paso: paso.step_href != '/shop/checkout')"/>
+        </xpath>
+    </template>
+
     <!-- El envío a la vista: cómo llega y, si no hay un precio que decir todavía, cuándo se sabe. En los pasos de antes el
          JavaScript de Odoo cambia solo el monto: ahí no va el nombre, que se quedaría viejo. -->
     <template id="total_envio_a_la_vista" inherit_id="website_sale.total" name="Cierre: el envío a la vista" priority="90">
@@ -126,9 +135,16 @@
             <small t-if="cierre_entrega and website_sale_order.carrier_id and not request.httprequest.path.startswith(('/shop/checkout', '/shop/address'))"
                    class="d-block o_cierre_entrega_nombre" t-out="cierre_entrega['nombre']"/>
         </xpath>
-        <xpath expr="//span[@name='o_message_no_dm_set']" position="replace">
-            <span name="o_message_no_dm_set" t-att-class="'d-none' if website_sale_order.carrier_id else ''"
-                  t-out="cierre_entrega['texto'] if cierre_entrega and cierre_entrega['texto'] else '-'"/>
+        <!-- «$ 0.00 por cotizar» se lee como gratis: si se cotiza, solo se dice eso. -->
+        <xpath expr="//tr[@name='o_order_delivery']" position="attributes">
+            <attribute name="t-att-class">'o_cierre_por_cotizar' if cierre_entrega and website_sale_order.carrier_id and website_sale_order.carrier_id._dcasa_sale_por_cotizar(website_sale_order) else None</attribute>
+        </xpath>
+        <xpath expr="//span[@name='o_message_no_dm_set']" position="before">
+            <span t-if="cierre_entrega and cierre_entrega['texto']" name="o_message_no_dm_set"
+                  t-att-class="'d-none' if website_sale_order.carrier_id else ''" t-out="cierre_entrega['texto']"/>
+        </xpath>
+        <xpath expr="//span[@name='o_message_no_dm_set'][not(@t-out)]" position="attributes">
+            <attribute name="t-if">not (cierre_entrega and cierre_entrega['texto'])</attribute>
         </xpath>
     </template>
 </odoo>
