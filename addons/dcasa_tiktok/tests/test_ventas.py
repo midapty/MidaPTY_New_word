@@ -3,12 +3,14 @@ está sustituido: nada sale a TikTok."""
 import json
 import os
 from datetime import timedelta
+from functools import wraps
 from unittest.mock import MagicMock, patch
 
 import requests
 
 from odoo import Command, fields
 from odoo.addons.dcasa_tiktok.models import venta as modulo
+from odoo.addons.website_sale.controllers.payment import PaymentPortal
 from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, TransactionCase, tagged
 from odoo.tools import mute_logger
@@ -51,7 +53,9 @@ class _Ventas:
 
     def _pagar(self, pedido):
         pedido.action_confirm()
-        factura = pedido._create_invoices()
+        return self._cobrar(pedido._create_invoices())
+
+    def _cobrar(self, factura):
         factura.action_post()
         self.env['account.payment.register'].with_context(
             active_model='account.move', active_ids=factura.ids).create({})._create_payments()
@@ -123,12 +127,52 @@ class TestVentas(_Ventas, TransactionCase):
         self.Venta._cron_enviar()
         self.assertEqual((venta.estado, venta.datos), ('descartada', False))
 
-    def test_una_factura_anulada_no_se_avisa(self):
+    @mute_logger('odoo.addons.dcasa_tiktok.models.venta')
+    def test_una_clave_mal_pegada_no_queda_escrita(self):
+        venta = self._venta(self._pagar(self._pedido()))
+        self.post.side_effect = requests.exceptions.InvalidHeader("Invalid header: 'SECRETO\\\\nROTO'")
+        self.Venta._cron_enviar()
+        self.assertEqual(venta.ultimo_error, 'InvalidHeader')
+
+    def test_una_factura_corregida_sale_con_el_monto_nuevo(self):
         factura = self._pagar(self._pedido())
+        venta = self._venta(factura)
         factura.button_draft()
         self.Venta._cron_enviar()
         self.assertFalse(self.post.called)
+        self.assertEqual(venta.estado, 'pendiente')
+        factura.invoice_line_ids.quantity = 1
+        self._cobrar(factura)
+        venta.proximo_intento = False
+        self.Venta._cron_enviar()
+        [evento] = self.post.call_args.kwargs['json']['data']
+        self.assertEqual((venta.estado, evento['properties']['value']), ('enviada', 30))
+
+    def test_una_factura_anulada_no_se_avisa(self):
+        factura = self._pagar(self._pedido())
+        factura.button_draft()
+        factura.button_cancel()
+        self.Venta._cron_enviar()
+        self.assertFalse(self.post.called)
         self.assertEqual(self._venta(factura).estado, 'descartada')
+
+    def test_dos_facturas_del_mismo_pedido_salen_las_dos(self):
+        pedido = self._pedido()
+        pedido.action_confirm()
+        for _vez in range(2):
+            factura = pedido._create_invoices()
+            factura.invoice_line_ids.quantity = 1
+            self._cobrar(factura)
+        self.assertEqual(self.Venta.search_count([('move_id', 'in', pedido.invoice_ids.ids)]), 2)
+        self.assertFalse(pedido.tiktok_tomado, 'Ya no hacen falta')
+
+    def test_retirar_el_permiso_borra_lo_que_no_ha_salido(self):
+        pedido = self._pedido()
+        factura = self._pagar(pedido)
+        pedido._tiktok_retirar()
+        self.Venta._cron_enviar()
+        self.assertFalse(self.post.called)
+        self.assertEqual((self._venta(factura).estado, self._venta(factura).datos), ('descartada', False))
 
     def test_un_error_no_frena_el_cobro(self):
         with patch.object(type(self.Venta), '_encolar', side_effect=ValueError), \
@@ -167,3 +211,10 @@ class TestVentasAlPagar(_Ventas, HttpCase):
         self.assertTrue(pedido.tiktok_tomado and pedido.tiktok_ip and pedido.tiktok_navegador)
         self._checkout({'website_cookies_bar': acepta.replace('"optional":true', '"optional":false')})
         self.assertFalse(pedido.tiktok_tomado or pedido.tiktok_ttp)
+
+    def test_al_pulsar_pagar_se_vuelve_a_leer_el_permiso(self):
+        pedido = self._pedido()
+        original = PaymentPortal.shop_payment_transaction
+        with patch.object(PaymentPortal, 'shop_payment_transaction', wraps(original)(lambda *a, **k: {})):
+            self.make_jsonrpc_request(f'/shop/payment/transaction/{pedido.id}', {'access_token': 'x'})
+        self.assertFalse(pedido.tiktok_tomado or pedido.tiktok_ip)

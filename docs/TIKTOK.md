@@ -36,7 +36,10 @@ Reglas:
 - Viajan el valor, los productos, la cookie `_ttp`, el clic del anuncio (`ttclid`), la IP y el navegador. Nunca nombre,
   correo ni celular.
 - La manda un cron, después del cobro: TikTok nunca frena una venta. Si falla, reintenta hasta 6 días.
-- Una factura anulada antes de salir no se avisa. Lo ya enviado no se retira.
+- El monto se lee de la factura al enviar. Una factura en corrección espera; una anulada no se avisa. Lo ya enviado no se
+  retira.
+- El permiso se vuelve a leer al pulsar «Pagar» y en la confirmación. Quien lo retira más tarde, sin volver a esas páginas,
+  no detiene un aviso que ya estaba anotado.
 - Los datos del navegador se borran al anotar la venta o, si el pedido no se paga, a los 30 días.
 
 **Sin comprobar con TikTok de verdad:** hace falta la clave. El formato sale de guías de terceros sobre la Events API 1.3

@@ -26,6 +26,7 @@ ESPERAS_MIN = (5, 15, 60, 360)
 DIAS_PARA_ENVIAR = 6
 DIAS_NAVEGADOR = 30     # un pedido que no se pagó en este tiempo pierde los datos del navegador
 DIAS_FILAS = 180
+PAGADA = ('paid', 'in_payment')
 LOTE = 200
 RE_COOKIE = re.compile(r'^[\w.\-]{1,600}$')
 CAMPOS = ('tiktok_ttp', 'tiktok_ttclid', 'tiktok_ip', 'tiktok_navegador', 'tiktok_tomado')
@@ -67,21 +68,31 @@ class TiktokVenta(models.Model):
         if not compra['contents'] or compra['value'] <= 0:
             return
         ahora = fields.Datetime.now()
-        producto = self.env['product.product'].browse
         usuario = {'ttp': pedido.tiktok_ttp, 'ttclid': pedido.tiktok_ttclid, 'ip': pedido.tiktok_ip,
                    'user_agent': pedido.tiktok_navegador}
-        self.create({'move_id': move.id, 'website_id': sitio.id, 'momento': ahora, 'datos': json.dumps({
-            'event': 'Purchase', 'event_time': calendar.timegm(ahora.utctimetuple()), 'event_id': f'factura-{move.id}',
-            'user': {campo: valor for campo, valor in usuario.items() if valor},
-            'page': {'url': f'{sitio.get_base_url()}/shop/confirmation'},
+        self.create({'move_id': move.id, 'website_id': sitio.id, 'momento': ahora, 'datos': json.dumps(
+            {campo: valor for campo, valor in usuario.items() if valor})})
+        # Con más facturas por cobrar, la próxima también los necesita.
+        if pedido.invoice_status == 'invoiced' and all(
+                f.payment_state in PAGADA for f in pedido.invoice_ids if f.state != 'cancel'):
+            pedido._tiktok_olvidar()
+        self.env.ref('dcasa_tiktok.cron_ventas')._trigger()
+
+    def _evento(self):
+        """Se arma al enviar, con la factura como está en ese momento: pudo corregirse después de anotarla."""
+        self.ensure_one()
+        compra = self.move_id._dcasa_meta_custom_data()
+        producto = self.env['product.product'].browse
+        return {
+            'event': 'Purchase', 'event_time': calendar.timegm(self.momento.utctimetuple()),
+            'event_id': f'factura-{self.move_id.id}', 'user': json.loads(self.datos),
+            'page': {'url': f'{self.website_id.get_base_url()}/shop/confirmation'},
             'properties': {
                 'currency': compra['currency'], 'value': compra['value'], 'content_type': 'product',
                 'contents': [{
                     'content_id': id_de_item(producto(int(linea['id']))), 'quantity': linea['quantity'],
                     'price': linea['item_price']} for linea in compra['contents']]},
-        })})
-        pedido._tiktok_olvidar()
-        self.env.ref('dcasa_tiktok.cron_ventas')._trigger()
+        }
 
     @api.model
     def _cron_enviar(self):
@@ -107,20 +118,27 @@ class TiktokVenta(models.Model):
 
     def _enviar(self):
         self.ensure_one()
-        if self.move_id.state != 'posted' or self.move_id.payment_state not in ('paid', 'in_payment'):
-            self._descartar(self.env._('La factura se anuló o dejó de estar pagada.'))
+        factura = self.move_id
+        if factura.state == 'cancel' or factura.payment_state == 'reversed':
+            self._descartar(self.env._('La factura se anuló.'))
+            return
+        if factura.state != 'posted' or factura.payment_state not in PAGADA:
+            # La están corrigiendo: sale cuando vuelva a quedar pagada, o se descarta al vencer el plazo.
+            self.write({'proximo_intento': fields.Datetime.now() + timedelta(hours=1),
+                        'ultimo_error': self.env._('La factura no está pagada en este momento.')})
             return
         token = clave()
         try:
             respuesta = requests.post(URL, headers={'Access-Token': token}, timeout=(5, 20), json={
                 'event_source': 'web', 'event_source_id': self.website_id.tiktok_pixel_id,
-                'data': [json.loads(self.datos)]})
+                'data': [self._evento()]})
             cuerpo = respuesta.json()
             # TikTok contesta 200 también cuando rechaza: lo que vale es ``code``.
             error = '' if respuesta.ok and cuerpo.get('code') == 0 else \
                 f"HTTP {respuesta.status_code} · {cuerpo.get('code')} · {cuerpo.get('message')}"
         except (requests.RequestException, ValueError, AttributeError) as fallo:
-            error = f'{type(fallo).__name__}: {fallo}'
+            # Solo el tipo: el mensaje de ``requests`` puede traer la cabecera con la clave.
+            error = type(fallo).__name__
         if not error:
             self.write({'estado': 'enviada', 'datos': False, 'proximo_intento': False, 'ultimo_error': False,
                         'intentos': self.intentos + 1})
@@ -144,6 +162,13 @@ class SaleOrder(models.Model):
     def _tiktok_olvidar(self):
         self.write(dict.fromkeys(CAMPOS, False))
 
+    def _tiktok_retirar(self):
+        """Sin permiso: se borra lo tomado y no sale lo que esté pendiente."""
+        self.filtered('tiktok_tomado')._tiktok_olvidar()
+        self.env['dcasa.tiktok.venta'].search([
+            ('estado', '=', 'pendiente'), ('move_id', 'in', self.invoice_ids.ids),
+        ])._descartar(self.env._('La persona retiró el permiso.'))
+
     def _tiktok_tomar(self, cookies, ip, navegador):
         def limpia(nombre):
             valor = (cookies.get(nombre) or '').strip()
@@ -158,7 +183,7 @@ class AccountMove(models.Model):
 
     def _invoice_paid_hook(self):
         resultado = super()._invoice_paid_hook()
-        for move in self.filtered(lambda m: m.move_type == 'out_invoice' and m.payment_state in ('paid', 'in_payment')):
+        for move in self.filtered(lambda m: m.move_type == 'out_invoice' and m.payment_state in PAGADA):
             try:
                 with self.env.cr.savepoint():
                     self.env['dcasa.tiktok.venta'].sudo()._encolar(move.sudo())
