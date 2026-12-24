@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dcasa_guia_talla_gerencia,dcasa guia talla gerencia,model_dcasa_guia_talla,dcasa_base.group_gerencia,1,1,1,1
+access_dcasa_guia_talla_admin,dcasa guia talla admin,model_dcasa_guia_talla,base.group_system,1,1,1,1
+access_dcasa_dia_sin_entrega_gerencia,dcasa dia sin entrega gerencia,model_dcasa_dia_sin_entrega,dcasa_base.group_gerencia,1,1,1,1
+access_dcasa_dia_sin_entrega_admin,dcasa dia sin entrega admin,model_dcasa_dia_sin_entrega,base.group_system,1,1,1,1

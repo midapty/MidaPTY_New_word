@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="ficha_opinion_foto" inherit_id="website_dcasa.ficha_opiniones" name="Ficha que vende: foto en la opinión">
+        <xpath expr="//li[hasclass('o_dcasa_ficha_opinion')]" position="inside">
+            <a t-if="opinion.get('foto')" t-att-href="opinion['foto']" target="_blank" class="o_fv_opinion_foto">
+                <img t-att-src="opinion['foto']" t-attf-alt="Foto que subió {{ opinion['autor'] }}" loading="lazy"/>
+            </a>
+        </xpath>
+    </template>
+
+    <template id="mi_cuenta_opinion_foto" inherit_id="dcasa_mi_cuenta.opiniones" name="Ficha que vende: subir foto con la opinión">
+        <xpath expr="//form[hasclass('o_dcasa_mc_opinar')]" position="attributes">
+            <attribute name="enctype">multipart/form-data</attribute>
+        </xpath>
+        <xpath expr="//textarea[@name='texto']" position="after">
+            <t t-if="website._impulso_on('resena_foto')">
+                <label t-attf-for="mc_foto_#{item['id']}" class="o_dcasa_mc_elegir_titulo">Una foto <span class="o_dcasa_mc_nota">(si quieres)</span></label>
+                <input type="file" t-attf-id="mc_foto_#{item['id']}" name="foto" accept="image/jpeg,image/png,image/webp"
+                       class="form-control" t-attf-aria-describedby="mc_foto_nota_#{item['id']}"/>
+                <p t-attf-id="mc_foto_nota_#{item['id']}" class="o_dcasa_mc_nota">Si subes una foto, aceptas que la publiquemos con tu
+                    opinión. Evita que salgan otras personas, tu dirección o tus documentos.</p>
+            </t>
+        </xpath>
+    </template>
+</odoo>

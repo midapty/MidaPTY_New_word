@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vista_modo" model="ir.ui.view">
+        <field name="name">dcasa.envio.modo.form</field>
+        <field name="model">dcasa.envio.modo</field>
+        <field name="arch" type="xml">
+            <form string="Envío incluido o aparte">
+                <sheet>
+                    <group>
+                        <field name="modo"/>
+                        <field name="resumen" widget="text" nolabel="1" colspan="2"/>
+                    </group>
+                    <div class="alert alert-info" role="status" invisible="not resultado"><field name="resultado" widget="text" nolabel="1"/></div>
+                    <group string="1. Anotar cuánto del precio es envío (no cambia ningún precio)">
+                        <label for="parte"/>
+                        <div class="o_row">
+                            <field name="parte" class="oe_inline"/>
+                            <button name="action_anotar" type="object" string="Anotar en los que faltan" class="btn-secondary ms-2"/>
+                        </div>
+                    </group>
+                    <group string="2. Cambiar los precios de la tienda">
+                        <p colspan="2">«Envío aparte» le resta esa parte al precio de hoy y el cliente paga la tarifa de quien escoja.
+                            «Envío incluido» se la devuelve. Los pedidos ya hechos no cambian; los carritos abiertos se actualizan.</p>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_aparte" type="object" string="Pasar a envío aparte" class="btn-primary"
+                            invisible="modo == 'aparte'" confirm="Bajan los precios de la tienda y el envío se cobra aparte. ¿Seguimos?"/>
+                    <button name="action_incluido" type="object" string="Volver a envío incluido" class="btn-primary"
+                            invisible="modo == 'incluido'" confirm="Los precios de la tienda vuelven a traer el envío. ¿Seguimos?"/>
+                    <button name="action_aparte" type="object" string="Repetir en los que faltan" class="btn-secondary"
+                            invisible="modo != 'aparte'"/>
+                    <button string="Cerrar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="accion_modo" model="ir.actions.act_window">
+        <field name="name">Envío incluido o aparte</field>
+        <field name="res_model">dcasa.envio.modo</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_modo" name="Envío incluido o aparte" parent="dcasa_contabilidad.menu_envios_root"
+              action="accion_modo" sequence="5" groups="dcasa_base.group_gerencia,base.group_system"/>
+
+    <record id="vista_producto_parte" model="ir.ui.view">
+        <field name="name">product.template.form.dcasa.envio.parte</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='standard_price']/.." position="after">
+                <field name="dcasa_envio_parte" groups="dcasa_base.group_gerencia,base.group_system"/>
+                <field name="dcasa_envio_quitado" invisible="not dcasa_envio_quitado" groups="dcasa_base.group_gerencia,base.group_system"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

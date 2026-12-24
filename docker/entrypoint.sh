@@ -105,7 +105,7 @@ ODOO_PID=""
 # sobre el entorno: Cloudflare puede encender una imagen nueva con las variables del arranque anterior, y así fue como
 # staging (20a754a, 2026-11-25) arrancó sin ellas y siguió con ITBMS y con pago y retiro en la tienda. Sin el archivo
 # (p. ej. corriendo el guion fuera de la imagen) quedan las del entorno, como antes.
-NEGOCIO_NOMBRES=" NEGOCIO_NOMBRE DCASA_COBRA_ITBMS DCASA_TIENDA_FISICA DCASA_CONOCIMIENTO_INICIAL DCASA_PAGOS_MANUALES "
+NEGOCIO_NOMBRES=" NEGOCIO_NOMBRE DCASA_COBRA_ITBMS DCASA_TIENDA_FISICA DCASA_CONOCIMIENTO_INICIAL DCASA_PAGOS_MANUALES DCASA_ENVIO_OBLIGATORIO "
 negocio_archivo=""
 for f in "${DCASA_NEGOCIO_ENV:-}" /usr/local/lib/dcasa/negocio.env "$(dirname "$(readlink -f "$0")")/negocio.env"; do
   if [[ -n "$f" && -r "$f" ]]; then negocio_archivo="$f"; break; fi
@@ -209,7 +209,7 @@ fi
 DB_PORT="${DB_PORT:-5432}"
 DB_SSLMODE="${DB_SSLMODE:-prefer}"
 DB_REINTENTOS="${DB_REINTENTOS:-20}"
-ODOO_MODULES="${ODOO_MODULES:-dcasa_base,dcasa_invoice,dcasa_abonos,dcasa_socios,website_dcasa,dcasa_mi_cuenta,dcasa_catalogo,dcasa_interfaz,dcasa_contabilidad,dcasa_brian,dcasa_sesiones,dcasa_adjuntos_r2,dcasa_tienda_borde,dcasa_seguridad,dcasa_conversaciones,dcasa_nomina,dcasa_contactos,dcasa_consolidacion,dcasa_equipo,dcasa_barras,dcasa_existencias,dcasa_migracion,dcasa_guia,dcasa_correo,dcasa_meta_catalogo,dcasa_meta_eventos,dcasa_marketing,dcasa_sofia,dcasa_envios,dcasa_camila,dcasa_buscar_foto,dcasa_brian_tienda,dcasa_pago_tilopay,dcasa_pago_yappy,dcasa_comision_web,dcasa_ubicacion,dcasa_zona_ataque,dcasa_cuarto,dcasa_choferes,dcasa_choferes_cuentas,dcasa_pedidos,dcasa_venta_guiada,dcasa_cuadre,dcasa_choferes_auto,dcasa_impulso,dcasa_google,dcasa_sencillez,dcasa_vitrina}"
+ODOO_MODULES="${ODOO_MODULES:-dcasa_base,dcasa_invoice,dcasa_abonos,dcasa_socios,website_dcasa,dcasa_mi_cuenta,dcasa_catalogo,dcasa_interfaz,dcasa_contabilidad,dcasa_brian,dcasa_sesiones,dcasa_adjuntos_r2,dcasa_tienda_borde,dcasa_seguridad,dcasa_conversaciones,dcasa_nomina,dcasa_contactos,dcasa_consolidacion,dcasa_equipo,dcasa_barras,dcasa_existencias,dcasa_migracion,dcasa_guia,dcasa_correo,dcasa_meta_catalogo,dcasa_meta_eventos,dcasa_marketing,dcasa_sofia,dcasa_envios,dcasa_camila,dcasa_buscar_foto,dcasa_brian_tienda,dcasa_pago_tilopay,dcasa_pago_yappy,dcasa_comision_web,dcasa_ubicacion,dcasa_zona_ataque,dcasa_cuarto,dcasa_choferes,dcasa_choferes_cuentas,dcasa_pedidos,dcasa_venta_guiada,dcasa_cuadre,dcasa_choferes_auto,dcasa_impulso,dcasa_google,dcasa_sencillez,dcasa_vitrina,dcasa_cierre_venta,dcasa_ficha_venta,dcasa_tiktok,dcasa_envio_zonas}"
 ODOO_LANG="${ODOO_LANG:-es_419}"
 # Versión: manda la de la IMAGEN (/opt/dcasa/COMMIT, del Dockerfile), no la variable. Cloudflare puede
 # arrancar la imagen nueva con las variables del arranque anterior; con APP_VERSION atrasada la base no
@@ -597,6 +597,25 @@ PY
     :
   else
     echo "⚠ No se pudo apagar la transferencia y el Yappy: Odoo arranca igual y se reintenta en el próximo arranque." >&2
+  fi
+fi
+
+# --- 2c4. Datos de envío obligatorios para las vendedoras (el dueño, 2026-12-23) --------------
+# DCASA_ENVIO_OBLIGATORIO=1 (docker/negocio.env): una venta no se confirma sin decir cómo le llega al cliente
+# (addons/dcasa_zona_ataque/models/entrega_obligatoria.py: _dcasa_aplicar_envio_obligatorio). UNA sola vez: lo que Gerencia
+# cambie después en Ajustes no se vuelve a pisar. Sin la variable (o "0") no se toca nada.
+if [[ "${DCASA_ENVIO_OBLIGATORIO:-0}" == "1" ]] && [[ "${NO_BAJAR:-0}" != "1" ]] \
+  && [[ "$(sql "SELECT state FROM ir_module_module WHERE name = 'dcasa_zona_ataque'")" == "installed" ]] \
+  && [[ -z "$(sql "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_zona_ataque.envio_obligatorio_puesto'")" ]]; then
+  echo "▶ Datos de envío obligatorios para las vendedoras: encendido"
+  if odoo_shell DCASA_ENVIO_OBLIGATORIO_OK <<'PY'; then
+print(f"· {'Encendido' if env['dcasa.za.ajustes']._dcasa_aplicar_envio_obligatorio() else 'Ya estaba'}")
+env.cr.commit()
+print('DCASA_ENVIO_OBLIGATORIO_OK')
+PY
+    :
+  else
+    echo "⚠ No se pudieron encender los datos de envío obligatorios: Odoo arranca igual y se reintenta en el próximo arranque." >&2
   fi
 fi
 

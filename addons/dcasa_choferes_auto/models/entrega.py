@@ -78,6 +78,17 @@ class DcasaChoferEntregaAuto(models.Model):
             if transportista and picking.dcasa_transportista_id == transportista and not self._dinero_en_mano():
                 picking.write({'dcasa_transportista_id': False})
 
+    def _recibir_en_bodega(self, nota='', usuario=None):
+        """El chofer que lo regresó deja de ser el transportista de la salida (si no tiene dinero anotado): ya no puede
+        anotar ni cobrar nada de ese pedido."""
+        self.ensure_one()
+        entrega = self.sudo()
+        chofer = entrega.regresa_chofer_id if entrega._regresa_a_la_tienda() else entrega.regresa_chofer_id.browse()
+        resultado = super()._recibir_en_bodega(nota=nota, usuario=usuario)
+        if chofer and entrega.estado == 'disponible':
+            entrega._seguir_con_el_transportista('disponible', 'tomada', chofer, None)
+        return resultado
+
     @api.model
     def _sincronizar_en_serio(self):
         resultado = super()._sincronizar_en_serio()

@@ -30,7 +30,7 @@
             <!-- Agotado: nada que empuje a comprar («Más vendido», «Nuevo», «Se vende rápido», promo, precios por cantidad)
                  junto al AGOTADO. Si cambian de medida, el CSS (impulso.scss) lo esconde con el estado que repinta disponibilidad.js. -->
             <t t-set="imp_agotada" t-value="product._dcasa_disponibilidad_ficha(product_variant or None)['estado'] == 'agotado'"/>
-            <t t-if="website and website._impulso_on('volumen') and not imp_agotada" t-set="impulso_vol" t-value="product._impulso_volumen_variantes(website)"/>
+            <t t-if="website and website._impulso_ficha_volumen() and not imp_agotada" t-set="impulso_vol" t-value="product._impulso_volumen_variantes(website)"/>
             <div t-if="impulso_vol" class="o_impulso_volumen" t-att-data-primera="product_variant.id if product_variant else 0">
                 <t t-foreach="impulso_vol.items()" t-as="par">
                     <div class="o_impulso_volumen_variante" t-att-data-variante="par[0]" hidden="">
@@ -43,6 +43,7 @@
                             <button t-foreach="par[1]" t-as="esc" type="button" class="o_impulso_ficha_cant" t-att-data-cantidad="esc['cantidad']">
                                 <b t-out="esc['cantidad']"/>
                                 <span t-out="esc['total']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+                                <small><t t-out="esc['total'] / esc['cantidad']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/> c/u</small>
                                 <em>Ahorras <t t-out="esc['ahorro']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/></em></button>
                         </div>
                     </div>

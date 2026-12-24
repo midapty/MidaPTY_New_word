@@ -7,3 +7,7 @@ access_abono_ajustes_gerencia,abono ajustes gerencia,model_dcasa_abono_ajustes,d
 access_abono_ajustes_admin,abono ajustes admin,model_dcasa_abono_ajustes,base.group_system,1,1,1,1
 access_abono_ajustes_rango_gerencia,abono ajustes rango gerencia,model_dcasa_abono_ajustes_rango,dcasa_base.group_gerencia,1,1,1,1
 access_abono_ajustes_rango_admin,abono ajustes rango admin,model_dcasa_abono_ajustes_rango,base.group_system,1,1,1,1
+access_abono_tramo_gerencia,abono tramo gerencia,model_dcasa_abono_tramo,dcasa_base.group_gerencia,1,0,0,0
+access_abono_tramo_admin,abono tramo admin,model_dcasa_abono_tramo,base.group_system,1,0,0,0
+access_abono_ajustes_tramo_gerencia,abono ajustes tramo gerencia,model_dcasa_abono_ajustes_tramo,dcasa_base.group_gerencia,1,1,1,1
+access_abono_ajustes_tramo_admin,abono ajustes tramo admin,model_dcasa_abono_ajustes_tramo,base.group_system,1,1,1,1

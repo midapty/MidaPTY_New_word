@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_dcasa_resena_form_foto" model="ir.ui.view">
+        <field name="name">dcasa.resena.form.foto</field>
+        <field name="model">dcasa.resena</field>
+        <field name="inherit_id" ref="website_dcasa.view_dcasa_resena_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='texto']" position="after">
+                <field name="foto_oculta" invisible="1"/>
+                <group string="Foto del cliente" invisible="not foto">
+                    <field name="foto" widget="image" options="{'size': [320, 320]}" nolabel="1" colspan="2"/>
+                    <button name="action_foto" type="object" string="No publicar la foto" invisible="foto_oculta"/>
+                    <button name="action_foto" type="object" string="Publicar la foto" invisible="not foto_oculta"/>
+                </group>
+                <p class="text-muted" invisible="not foto">Al publicar la opinión también sale la foto. Revisa que no muestre a otras
+                    personas ni datos privados.</p>
+            </xpath>
+        </field>
+    </record>
+</odoo>

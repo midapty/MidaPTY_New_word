@@ -1,0 +1,27 @@
+// El producto extra y «¿Cuándo quieres pagar?» en la pantalla de pago.
+$cv-navy: #0F1E3D;
+$cv-dorado: #C9A227;
+$cv-dorado-claro: #F3E3A6;
+$cv-linea: rgba(15, 30, 61, .2);
+
+.o_cierre_extra {
+    display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; padding: .75rem;
+    border: 1px dashed $cv-dorado; border-radius: 12px; background: #fff; color: $cv-navy;
+    img { width: 72px; height: 72px; object-fit: contain; }
+}
+.o_cierre_extra_texto { flex: 1 1 10rem; margin: 0; span { display: block; font-size: .85rem; } }
+.o_cierre_extra_sumado { border-style: solid; }
+.o_cierre_quitar { min-height: 44px; }
+
+.o_cierre_formas { display: grid; gap: .5rem; margin-bottom: 1.25rem; }
+.o_cierre_formas_titulo { margin: 0 0 .25rem; font-size: 1.1rem; }
+.o_cierre_forma {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 56px;
+    padding: .75rem 1rem; border: 1px solid $cv-linea; border-radius: 12px; background: #fff; color: $cv-navy; text-align: start;
+    &[aria-pressed='true'] { border-color: $cv-navy; box-shadow: inset 0 0 0 1px $cv-navy; }
+}
+.o_cierre_forma_nombre { font-weight: 600; }
+.o_cierre_forma_ahorro {
+    display: inline-block; margin-inline-start: .35rem; padding: .1rem .5rem; border-radius: 999px;
+    background: $cv-dorado-claro; font-size: .8rem;
+}

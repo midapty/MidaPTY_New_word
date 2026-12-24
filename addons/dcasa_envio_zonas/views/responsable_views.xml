@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vista_guias_revisar" model="ir.ui.view">
+        <field name="name">dcasa.envio.guias.revisar.form</field>
+        <field name="model">dcasa.envio.guias.revisar</field>
+        <field name="arch" type="xml">
+            <form string="Revisar las guías">
+                <p>Pega las guías que salen en el panel de la empresa, una por renglón: <b>Guía; Pedido</b> (o solo la guía).
+                    Te digo cuáles no son de ningún pedido y qué pedidos aprobados siguen sin guía.</p>
+                <group>
+                    <field name="texto" placeholder="Guía; Pedido"/>
+                    <field name="resultado" invisible="not resultado"/>
+                </group>
+                <footer>
+                    <button name="action_revisar" type="object" string="Revisar" class="btn-primary"/>
+                    <button special="cancel" string="Cerrar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="accion_guias_revisar" model="ir.actions.act_window">
+        <field name="name">Revisar las guías</field>
+        <field name="res_model">dcasa.envio.guias.revisar</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="vista_mensajeria_lista" model="ir.ui.view">
+        <field name="name">stock.picking.list.dcasa.mensajeria</field>
+        <field name="model">stock.picking</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-danger="not dcasa_guia_aprobada_el and state != 'done'"
+                  decoration-warning="dcasa_guia_aprobada_el and not dcasa_guia">
+                <header>
+                    <button name="action_dcasa_aprobar_guia" type="object" string="Aprobar"
+                            groups="dcasa_base.group_gerencia,base.group_system"/>
+                    <button name="%(dcasa_envio_zonas.accion_guias)d" type="action" string="Archivo de guías"/>
+                    <button name="action_dcasa_quitar_aprobacion" type="object" string="Quitar aprobación"
+                            groups="dcasa_base.group_gerencia,base.group_system"/>
+                    <button name="%(dcasa_envio_zonas.accion_guias_revisar)d" type="action" string="Revisar las guías"
+                            display="always"/>
+                </header>
+                <field name="origin" string="Pedido"/>
+                <field name="partner_id"/>
+                <field name="dcasa_lo_lleva"/>
+                <field name="dcasa_guia_aprobada_por"/>
+                <field name="dcasa_guia_aprobada_el"/>
+                <field name="dcasa_guia_archivo"/>
+                <field name="dcasa_guia"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vista_mensajeria_buscar" model="ir.ui.view">
+        <field name="name">stock.picking.search.dcasa.mensajeria</field>
+        <field name="model">stock.picking</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="origin" string="Pedido"/>
+                <field name="partner_id"/>
+                <field name="dcasa_guia"/>
+                <filter name="por_aprobar" string="Por aprobar" domain="[('dcasa_guia_aprobada_el', '=', False), ('state', 'not in', ('done', 'cancel'))]"/>
+                <filter name="sin_guia" string="Aprobados sin guía" domain="[('dcasa_guia_aprobada_el', '!=', False), ('dcasa_guia', '=', False), ('state', '!=', 'cancel')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="accion_mensajeria" model="ir.actions.act_window">
+        <field name="name">Envíos por mensajería</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="vista_mensajeria_lista"/>
+        <field name="search_view_id" ref="vista_mensajeria_buscar"/>
+        <field name="domain">[('picking_type_code', '=', 'outgoing'), ('sale_id.carrier_id.dcasa_zona_mensajeria', '=', True)]</field>
+        <field name="context">{'search_default_por_aprobar': 1, 'search_default_sin_guia': 1}</field>
+    </record>
+
+    <menuitem id="menu_mensajeria" name="Envíos por mensajería" parent="dcasa_contabilidad.menu_envios_root"
+              action="accion_mensajeria" sequence="2" groups="stock.group_stock_user,base.group_system"/>
+
+    <record id="vista_entrega_responsable" model="ir.ui.view">
+        <field name="name">stock.picking.form.dcasa.responsable</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="website_dcasa.view_picking_form_dcasa_transportista"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='dcasa_transportista_id']" position="before">
+                <field name="dcasa_lo_lleva" invisible="not dcasa_lo_lleva"/>
+            </xpath>
+            <xpath expr="//field[@name='dcasa_guia']" position="after">
+                <field name="dcasa_guia_aprobada_por" invisible="not dcasa_guia_aprobada_el"/>
+                <field name="dcasa_guia_aprobada_el" invisible="not dcasa_guia_aprobada_el"/>
+                <field name="dcasa_guia_archivo" invisible="not dcasa_guia_archivo"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="vista_pedido_envio" model="ir.ui.view">
+        <field name="name">sale.order.form.dcasa.envio</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="dcasa_lo_lleva" invisible="not dcasa_lo_lleva"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Venta y envío" name="dcasa_partes" groups="account.group_account_user,base.group_system">
+                    <group>
+                        <field name="dcasa_venta_producto"/>
+                        <field name="dcasa_envio_incluido"/>
+                        <field name="dcasa_envio_cobrado"/>
+                        <field name="dcasa_envio_costo_anotado" invisible="1"/>
+                        <field name="dcasa_envio_costo"/>
+                        <field name="dcasa_envio_resultado" invisible="not dcasa_envio_costo_anotado"/>
+                    </group>
+                    <p class="text-muted">Números internos, sin ITBMS. No cambian la factura ni la contabilidad.</p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="vista_partes_lista" model="ir.ui.view">
+        <field name="name">sale.order.list.dcasa.partes</field>
+        <field name="model">sale.order</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="1" editable="bottom" decoration-warning="not dcasa_envio_costo_anotado">
+                <field name="name" readonly="1"/>
+                <field name="date_order" readonly="1"/>
+                <field name="dcasa_lo_lleva"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="dcasa_venta_producto" sum="Venta de producto"/>
+                <field name="dcasa_envio_incluido" sum="Envío incluido"/>
+                <field name="dcasa_envio_cobrado" sum="Envío cobrado"/>
+                <field name="dcasa_envio_costo_anotado" column_invisible="1"/>
+                <field name="dcasa_envio_costo" sum="Costo del envío"/>
+                <field name="dcasa_envio_resultado" invisible="not dcasa_envio_costo_anotado" sum="Queda del envío"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="accion_partes" model="ir.actions.act_window">
+        <field name="name">Ventas y envíos por separado</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="vista_partes_lista"/>
+        <field name="domain">[('state', '=', 'sale')]</field>
+    </record>
+
+    <menuitem id="menu_partes" name="Ventas y envíos por separado" parent="dcasa_contabilidad.menu_envios_root"
+              action="accion_partes" sequence="6" groups="account.group_account_user,base.group_system"/>
+</odoo>

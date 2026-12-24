@@ -141,7 +141,8 @@ class VentaNueva(models.TransientModel):
         if tipo == 'domicilio':
             return todos.filtered('dcasa_por_cotizar')[:1] or todos.filtered(
                 lambda c: not c.dcasa_por_cotizar and c.fixed_price)[:1]
-        return todos.filtered(lambda c: not c.dcasa_por_cotizar)[:1]
+        # Un método que lleva el pedido a la casa (la mensajería por provincia) no es un retiro.
+        return todos.filtered(lambda c: not c._dcasa_es_domicilio())[:1]
 
     @api.depends('linea_ids.product_id', 'linea_ids.cantidad', 'partner_id', 'entrega', 'lugar_id', 'costo_envio')
     def _compute_vista(self):
@@ -168,7 +169,7 @@ class VentaNueva(models.TransientModel):
             base, _itbms = self._precio_y_impuestos(linea.product_id, linea.cantidad)
             lineas.append({'id': linea.id, 'nombre': linea.product_id.display_name, 'cantidad': linea.cantidad,
                            'subtotal': base})
-        resultado = calculo.calcular(tabla['rangos'], lineas, total)
+        resultado = calculo.calcular_tabla(tabla, lineas, total)
         return resultado['abono'] / 100.0 if resultado else 0.0
 
     def _html_vista(self, por_confirmar):

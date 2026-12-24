@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vista_cargar" model="ir.ui.view">
+        <field name="name">dcasa.envio.zona.cargar.form</field>
+        <field name="model">dcasa.envio.zona.cargar</field>
+        <field name="arch" type="xml">
+            <form string="Pegar una lista de tarifas">
+                <p>Un lugar por renglón: <b>Provincia; Lugar; Precio</b>. Sin lugar, la tarifa vale para toda la
+                    provincia. Al final se puede agregar <b>; por confirmar</b> o <b>; sin cobertura</b>: esos lugares
+                    no se le ofrecen al cliente. Lo que ya existe se actualiza; lo que no viene en la lista se queda como está.</p>
+                <p invisible="servicio != 'propio'">En el reparto propio también puedes poner <b>; por viaje</b> (espera a que se junten
+                    pedidos) y <b>; pago 5.00</b> (lo que se le paga al motorizado por paquete entregado).</p>
+                <group>
+                    <field name="servicio"/>
+                    <field name="origen" invisible="servicio == 'propio'"/>
+                    <field name="texto" placeholder="Provincia; Lugar; Precio"/>
+                </group>
+                <footer>
+                    <button name="action_cargar" type="object" string="Cargar" class="btn-primary"/>
+                    <button special="cancel" string="Cancelar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="accion_cargar" model="ir.actions.act_window">
+        <field name="name">Pegar una lista de tarifas</field>
+        <field name="res_model">dcasa.envio.zona.cargar</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="vista_tarifas_lista" model="ir.ui.view">
+        <field name="name">dcasa.envio.zona.tarifa.list</field>
+        <field name="model">dcasa.envio.zona.tarifa</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" multi_edit="1" decoration-muted="estado != 'si'">
+                <header>
+                    <button name="%(dcasa_envio_zonas.accion_cargar)d" type="action" string="Pegar una lista" display="always"
+                            groups="dcasa_base.group_gerencia,base.group_system"/>
+                </header>
+                <field name="servicio"/>
+                <field name="origen"/>
+                <field name="state_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="distrito" placeholder="Vacío: toda la provincia"/>
+                <field name="precio"/>
+                <field name="dias" optional="show"/>
+                <field name="viaje" optional="show" readonly="servicio != 'propio'"/>
+                <field name="pago" optional="show" readonly="servicio != 'propio'"/>
+                <field name="estado"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vista_tarifas_buscar" model="ir.ui.view">
+        <field name="name">dcasa.envio.zona.tarifa.search</field>
+        <field name="model">dcasa.envio.zona.tarifa</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="state_id"/>
+                <field name="distrito"/>
+                <filter name="propio" string="Reparto propio" domain="[('servicio', '=', 'propio')]"/>
+                <filter name="mensajeria" string="Mensajería a domicilio" domain="[('servicio', '=', 'mensajeria')]"/>
+                <filter name="agencia" string="Retiro en agencia" domain="[('servicio', '=', 'agencia')]"/>
+                <separator/>
+                <filter name="colon" string="Sale de Colón" domain="[('origen', '=', 'colon')]"/>
+                <filter name="panama" string="Sale de Ciudad de Panamá" domain="[('origen', '=', 'panama')]"/>
+                <separator/>
+                <filter name="confirmar" string="Por confirmar" domain="[('estado', '=', 'confirmar')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="accion_tarifas" model="ir.actions.act_window">
+        <field name="name">Tarifas por provincia</field>
+        <field name="res_model">dcasa.envio.zona.tarifa</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_tarifas" name="Tarifas por provincia" parent="dcasa_contabilidad.menu_envios_root"
+              action="accion_tarifas" sequence="3" groups="dcasa_base.group_gerencia,base.group_system"/>
+</odoo>
