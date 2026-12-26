@@ -202,30 +202,41 @@ class DcasaBrianTiendaAPI(http.Controller):
             if producto.id in por_producto:
                 fila = por_producto[producto.id]
                 fila['cantidad'] += int(linea.product_uom_qty)
-                fila['_subtotal'] += linea.price_subtotal
-                fila['_itbms'] = fila['_itbms'] or bool(linea.tax_ids)
+                fila['_subtotal'] += self._monto_de_linea(linea)
+                fila['_itbms'] = fila['_itbms'] or self._se_suma_itbms(linea)
                 continue
             por_producto[producto.id] = {
                 'producto_id': producto.id,
                 'nombre': producto._dcasa_nombre_cliente(),
                 'cantidad': int(linea.product_uom_qty),
-                '_subtotal': linea.price_subtotal,
-                '_itbms': bool(linea.tax_ids),
+                '_subtotal': self._monto_de_linea(linea),
+                '_itbms': self._se_suma_itbms(linea),
                 'imagen': f'/web/image/product.product/{producto.id}/image_128',
                 'url': producto.product_tmpl_id.website_url or '',
             }
         for fila in por_producto.values():
             subtotal, itbms = fila.pop('_subtotal'), fila.pop('_itbms')
             lineas.append({**fila, 'subtotal_texto': P.precio_texto(subtotal, itbms)})
-        mas_itbms = orden.amount_tax > 0
+        # Con el ITBMS incluido, el total es lo que paga: la base sin el 7 % no es un precio que haya visto.
+        mas_itbms = orden.amount_tax > 0 and any(self._se_suma_itbms(linea) for linea in orden.order_line)
         return {
             'lineas': lineas,
             'cantidad_total': int(orden.cart_quantity),
             **self._envio_del_carrito(orden, premios),
-            'total_texto': P.precio_texto(orden.amount_untaxed, mas_itbms),
+            'total_texto': P.precio_texto(
+                orden.amount_untaxed if mas_itbms else orden.amount_total, mas_itbms),
             'itbms_texto': P.precio_texto(orden.amount_tax, False),
             'total_con_itbms_texto': P.precio_texto(orden.amount_total, False),
         }
+
+    @staticmethod
+    def _se_suma_itbms(linea):
+        """¿A esta línea se le suma el ITBMS encima? No, si no lo lleva o si ya va en su precio."""
+        return bool(linea.tax_ids.filtered(lambda impuesto: not impuesto.price_include))
+
+    def _monto_de_linea(self, linea):
+        """El monto de una línea como lo ve el cliente: sin el ITBMS si se suma aparte, con él si ya va en el precio."""
+        return linea.price_subtotal if self._se_suma_itbms(linea) else linea.price_total
 
     @staticmethod
     def _monto_texto(monto, mas_itbms):
@@ -244,7 +255,7 @@ class DcasaBrianTiendaAPI(http.Controller):
             extras.append({
                 'tipo': 'premio',
                 'nombre': (linea.name or '').split('\n')[0][:120],
-                'subtotal_texto': self._monto_texto(linea.price_subtotal, bool(linea.tax_ids)),
+                'subtotal_texto': self._monto_texto(self._monto_de_linea(linea), self._se_suma_itbms(linea)),
             })
         for linea in orden.order_line - orden.website_order_line:
             if linea.display_type or not (linea.is_delivery or linea.dcasa_envio_lugar_id
@@ -253,7 +264,7 @@ class DcasaBrianTiendaAPI(http.Controller):
             extras.append({
                 'tipo': 'promocion' if linea.dcasa_promocion_envio_id else 'envio',
                 'nombre': (linea.name or '').split('\n')[0][:120],
-                'subtotal_texto': self._monto_texto(linea.price_subtotal, bool(linea.tax_ids)),
+                'subtotal_texto': self._monto_texto(self._monto_de_linea(linea), self._se_suma_itbms(linea)),
             })
         lugar = orden.order_line.filtered(lambda sol: sol.dcasa_envio_lugar_id and not sol.display_type)[:1] \
             .dcasa_envio_lugar_id

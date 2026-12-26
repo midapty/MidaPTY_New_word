@@ -183,6 +183,7 @@
             <h2>Precios</h2>
             <p t-if="not website or website._dcasa_cobra_itbms()">Los precios del sitio están en dólares y <strong>no incluyen el ITBMS</strong>: se muestran como
                 «+ ITBMS» y el impuesto vigente se suma al facturar.</p>
+            <p t-elif="website._dcasa_itbms_incluido()">Los precios del sitio están en dólares y <strong>ya incluyen el ITBMS</strong>.</p>
             <p t-else="">Los precios del sitio están en dólares.</p>
 
             <h2>Pedidos y disponibilidad</h2>

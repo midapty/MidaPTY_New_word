@@ -14,7 +14,7 @@ import os
 import re
 
 from odoo import api, fields, models
-from odoo.addons.dcasa_base import sin_itbms
+from odoo.addons.dcasa_base import suma_itbms
 from odoo.addons.dcasa_base.negocio import NOMBRES_DE_ANTES, nombre_del_negocio
 from odoo.exceptions import AccessError, UserError, ValidationError
 
@@ -949,9 +949,9 @@ class JuanAjustes(models.Model):
         self.ensure_one()
         return {
             'nombre_publico': self.nombre_publico,
-            # Tommalo no cobra ITBMS (DCASA_COBRA_ITBMS=0, dcasa_base.aplicar_sin_itbms): el Worker no le pone
+            # Si el 7 % no se cobra o ya va en el precio (dcasa_base.modo_itbms), el Worker no le pone
             # «+ ITBMS» a ningún precio.
-            'cobra_itbms': not sin_itbms(self.env),
+            'cobra_itbms': suma_itbms(self.env),
             'bot_activo_global': bool(self.bot_activo_global),
             'canales_activos': self.canales_activos(),
             'horario': self.horario().como_json(),

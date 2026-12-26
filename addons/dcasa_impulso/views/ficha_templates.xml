@@ -43,6 +43,7 @@
                             <button t-foreach="par[1]" t-as="esc" type="button" class="o_impulso_ficha_cant" t-att-data-cantidad="esc['cantidad']">
                                 <b t-out="esc['cantidad']"/>
                                 <span t-out="esc['total']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+                                <t t-call="website_dcasa.mas_itbms"><t t-set="producto_itbms" t-value="product"/></t>
                                 <small><t t-out="esc['total'] / esc['cantidad']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/> c/u</small>
                                 <em>Ahorras <t t-out="esc['ahorro']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/></em></button>
                         </div>

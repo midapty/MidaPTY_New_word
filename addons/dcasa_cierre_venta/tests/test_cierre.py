@@ -4,6 +4,7 @@ import re
 from lxml.html import fromstring as html_fromstring
 
 from odoo import Command
+from odoo.addons.dcasa_base import itbms_de_venta
 from odoo.addons.website_dcasa.models.envio_gratis import NOMBRE_DEL_ENVIO_GRATIS
 from odoo.addons.website_dcasa.tests.test_contra_entrega import ContraEntregaComun
 from odoo.addons.website_dcasa.tests.test_plazo_entrega import PlazoEnLaTienda
@@ -455,6 +456,24 @@ class TestCierreEnLaTienda(PlazoEnLaTienda, HttpCase):
         self.assertIn(f'data-linea="{orden.website_order_line[0].id}"', html)
         self.assertIn('Ir a pagar', html)
         self.assertNotIn('<html', html)
+
+    def test_el_7_por_ciento_se_ve_en_su_linea_y_la_cuenta_cuadra(self):
+        impuesto = itbms_de_venta(self.env, self.env.company)
+        self.mueble.product_tmpl_id.taxes_id = impuesto
+        self.extra.taxes_id = impuesto
+        self.ajuste.write({'usar_carrito_lateral': True, 'usar_extra_pago': True, 'usar_pago_adelantado': True,
+                           'pago_adelantado_pct': 5, 'extra_pago_producto_ids': [Command.set(self.extra.ids)]})
+        orden = self.en_el_pago()
+        self.assertGreater(orden.amount_tax, 0)
+        lateral = html_fromstring(self.url_open('/impulso/carrito').text)
+        (itbms,) = lateral.xpath('//p[contains(@class, "o_cierre_itbms")]')
+        self.assertIn('ITBMS', itbms.text_content())
+        self.assertIn(f'{orden.amount_tax:,.2f}', itbms.text_content())
+        pago = html_fromstring(self.url_open('/shop/payment').text)
+        (boton,) = pago.xpath('//form[@action="/impulso/extra/agregar"]//button')
+        self.assertIn('+ ITBMS', boton.text_content())
+        self.assertIn(f'{orden.amount_tax:,.2f}', pago.xpath('//tr[@name="o_order_total_taxes"]')[0].text_content())
+        self.assertAlmostEqual(orden.amount_untaxed + orden.amount_tax, orden.amount_total, 2)
 
     def test_el_extra_se_suma_y_se_quita_al_pagar(self):
         self.ajuste.write({'usar_extra_pago': True, 'extra_pago_producto_ids': [Command.set(self.extra.ids)]})

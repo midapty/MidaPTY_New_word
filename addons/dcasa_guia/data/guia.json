@@ -8168,6 +8168,19 @@
    ]
   },
   {
+   "id": "itbms-encender-quitar",
+   "categoria": "impuestos",
+   "tambien": ["tienda", "vender"],
+   "grupo": "Ajustes",
+   "titulo": "Poner o quitar el ITBMS (el 7 %)",
+   "logras": "En Ajustes del sitio web, en «ITBMS (7 %)», escoges una de tres: no se cobra, se suma al pagar, o ya va en el precio. Al guardar cambia en toda la tienda: productos, carrito, cotizaciones y facturas nuevas. Para quitárselo a una sola venta, abre la cotización y toca «Quitar ITBMS», debajo de los productos.",
+   "destino": {
+    "menu": "website.menu_website_website_settings"
+   },
+   "nota": "Los precios de tus productos no se tocan. Lo ya facturado queda igual. Si «ya va en el precio», el cliente paga lo mismo que ve y ese 7 % sale de tu precio. Quitárselo a una venta es solo de Gerencia y antes de confirmarla. Cuándo te toca cobrarlo y declararlo lo dice tu contador. La pantalla de Ajustes es del administrador.",
+   "palabras": ["quitar itbms", "poner itbms", "7%", "impuesto", "sin itbms", "itbms incluido", "exento"]
+  },
+  {
    "id": "envio-gratis-web",
    "categoria": "tienda",
    "grupo": "Tienda en línea",
