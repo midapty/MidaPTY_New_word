@@ -125,6 +125,10 @@ class MotorizadoPagar(models.TransientModel):
     efectivo = fields.Monetary('Efectivo por entregar', readonly=True)
     nota = fields.Char('Nota', help='Por ejemplo, el número de la transferencia.')
 
+    def _compute_display_name(self):
+        for ventana in self:
+            ventana.display_name = self.env._('Marcar pagado')
+
     def _vistos(self):
         self.ensure_one()
         ventana = self.sudo()

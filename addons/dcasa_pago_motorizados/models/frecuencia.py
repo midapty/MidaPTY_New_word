@@ -63,6 +63,10 @@ class MotorizadoFrecuencia(models.TransientModel):
     cada = fields.Selection(cortes.FRECUENCIAS, 'Se le paga', required=True)
     cierra = fields.Selection(DIAS_DE_PAGO, 'La semana cierra el', required=True)
 
+    def _compute_display_name(self):
+        for ventana in self:
+            ventana.display_name = self.env._('Cada cuánto se les paga')
+
     @api.model
     def default_get(self, fields_list):
         valores = super().default_get(fields_list)
