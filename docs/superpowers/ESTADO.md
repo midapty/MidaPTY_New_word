@@ -1,7 +1,18 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
+Todo vive en `main`. Última actualización: **2026-12-26**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
+
+## Cierre del repositorio (2026-12-26)
+
+- **En producción:** `3a58406f5f3d` (Desplegar 51993759289, 19:05 UTC), imagen
+  `sha256:f980fccb5e2a859068f52a8c6fc44fbe19445a42e6aaff1d7df97cdce521164a`. Mismo código que `main` en `dea30960` (PR #27, con
+  #21, #28, #29, #30 y #31 dentro). Sana durante los 600 s de vigilancia, con la base al día.
+- **En `main` y todavía no en producción:** #32 (el despliegue mira las páginas guardadas del dominio) y #22 (TikTok, APAGADO).
+  Entran con la próxima subida.
+- **Ramas:** se revisaron todas; ninguna tiene código fuera de `main`. Dos se conservan a propósito: `catalogo/tommalo-datos` (la usa
+  de fábrica *Cargar catálogo*) y `claude/enciende-impulso` (su punta, `517fe3ac7d74`, es el `app_version` de `estable-1`).
+- **Falta (personas):** las claves de Tilopay o Yappy y encender los envíos ([DIA_DE_LA_CONEXION](../DIA_DE_LA_CONEXION.md)).
 
 ## TikTok avisa las ventas pagadas (2026-12-24, `dcasa_tiktok` 19.0.1.1.0; en `main` y APAGADO, NO desplegado)
 
@@ -41,10 +52,10 @@ le paga a cada motorizado no van en el código: entran por Brian con cuatro herr
 - El retiro en agencia no se carga todavía: con varias agencias por lugar, falta que el cliente pueda escoger.
 
 
-## ITBMS del 7 % ENCENDIDO por defecto, sumado al pagar (2026-12-26, rama `claude/project-thread-8em59j`; NO desplegado)
+## ITBMS del 7 % ENCENDIDO por defecto, sumado al pagar (2026-12-26, rama `claude/project-thread-8em59j`; en producción desde el 26-dic, Desplegar 51993759289)
 
 Decisión del dueño, ya sabiendo lo de la Ley 473 de 2025 (precio total a la vista): el precio se ve sin ITBMS, dice
-«+ ITBMS», y el 7 % se suma al final. **No se le vuelve a preguntar.** No espera a la contadora. Va en la segunda subida.
+«+ ITBMS», y el 7 % se suma al final. **No se le vuelve a preguntar.** No espera a la contadora.
 
 - **Qué es:** `dcasa_base.poner_itbms(env, modo)` con `no`, `sumado` o `incluido`. `list_price` no se toca: $42.50 se paga a
   $42.50, $45.48 o $42.50 (39.72 + 2.78). Se elige en Ajustes › Sitio web; lo elegido a mano (`dcasa_base.itbms_a_mano`)
@@ -64,12 +75,12 @@ Decisión del dueño, ya sabiendo lo de la Ley 473 de 2025 (precio total a la vi
 1. **12:20 a. m., `98afd02f34b1`** (PR #17, con #15, #16 y #19 dentro; `main` `a6fdb3cb2551`). Imagen
    `sha256:58cc2929b0390f547a8b9d3d6f290c56a5ac9d97a013168d3ff6d14d449a3506`, Desplegar 51516769407. Juan: 51519336161.
 2. **12:46 a. m., `517fe3ac7d74`** (PR #23; `main` `0aa1788b`). Imagen
-   `sha256:3fb17897590ec1933b2594d06a4c5b0a563188a00044f92a96386443601a78a1`, Desplegar 51520501545. **Es la que está en vivo.**
+   `sha256:3fb17897590ec1933b2594d06a4c5b0a563188a00044f92a96386443601a78a1`, Desplegar 51520501545. Estuvo en vivo hasta el 26-dic.
 
 Las dos: sanas, base al día, `midapty.com` responde, inventario igual (9,744 unidades). Tienda de impulso encendida; oferta
 del día, promociones y barra de anuncios, apagadas. Envíos por provincia y abono, apagados. Si la 2 fallara, se vuelve a la imagen de la 1.
 
-## Pago flexible a los motorizados (2026-12-26, `dcasa_pago_motorizados`; NO desplegado)
+## Pago flexible a los motorizados (2026-12-26, `dcasa_pago_motorizados`; en producción desde el 26-dic, Desplegar 51993759289)
 
 Contabilidad escoge si se les paga el mismo día, por semana, por quincena o por mes, para todos o distinto para uno, y marca
 pagado con comprobante. Reglas en [PAGO_MOTORIZADOS](../PAGO_MOTORIZADOS.md). Lee el libro de `dcasa_envio_zonas`; sin el envío
@@ -104,7 +115,7 @@ encendidos. `dcasa_envio_zonas` ahora depende de `dcasa_cierre_venta` (para deci
 - Falta: la frase de garantía del dueño, y probar un cobro de verdad con tarjeta y con Yappy desde esta página
   (en la copia local esas pasarelas no cobran).
 
-## 2026-12-22: conexión con Chatman, preparada y APAGADA (rama `claude/dreamy-thompson-qfibzd`; NO desplegado)
+## 2026-12-22: conexión con Chatman, preparada y APAGADA (rama `claude/dreamy-thompson-qfibzd`; en `main` desde el 24-dic)
 - **Qué es:** Chatman es el lugar común donde los sistemas hermanos se comparan y sus agentes se dejan lo aprendido.
 - **Qué entró:** la regla «Chatman» en `CLAUDE.md` y el flujo `.github/workflows/chatman-ficha.yml`, que manda nombres
   técnicos, versiones y huellas (ni código ni datos de clientes) y el documento de contexto agéntico.

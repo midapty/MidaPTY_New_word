@@ -73,8 +73,7 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
 - **Qué se necesita:** la decisión de la pregunta 7 y luego dar el «sí» para subirlo.
 - **Estado:** 183 productos, 598 variantes, 13 428 unidades y 992 imágenes ya preparados en la computadora del cliente
   (módulo `dcasa_catalogo_tommalo`). 40 productos están incompletos y 70 descripciones traen correos. No se sube todavía.
-- **Estado (2026-11-29):** el catálogo real ya está en la rama `catalogo/tommalo-datos` (repositorio privado); falta integrarlo con tu «sí»
-  y arreglar el cargador para ese archivo ([CATALOGO.md](CATALOGO.md)).
+- **Estado (2026-12-26):** hecho. El catálogo real está en `main` (`fuentes/catalogo_tommalo/`) y cargado en la tienda ([CATALOGO.md](CATALOGO.md)).
 - **Cargador (probado solo con datos de ejemplo):** `addons/dcasa_catalogo/origen.py` lee el JSON de origen, quita los correos de las
   descripciones, ordena en Belleza/Hogar/Salud/Otro y deja todo **sin publicar, sin existencias y con el costo vacío**, y llena el precio para revendedores y el de venta. Probado solo
   con datos de ejemplo inventados. Falta el archivo real y que la persona confirme que el **precio público es el
