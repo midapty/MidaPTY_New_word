@@ -25,6 +25,22 @@ class DcasaImpulso(models.Model):
         'Descuento por pagar por adelantado (%)', digits=(5, 1), tracking=True,
         help='Sobre los productos, sin contar el envío. En 0 no hay premio, aunque esté encendido.')
 
+    usar_pago_una_pagina = fields.Boolean(
+        'Pago en una sola página', tracking=True,
+        help='Los datos, la entrega y el pago en la misma pantalla, con el total siempre a la vista. Apagado, el pago '
+             'va por pasos: dirección, entrega y pago.')
+    usar_envio_carrito = fields.Boolean(
+        'Envío a la vista desde el carrito', tracking=True,
+        help='El carrito ya dice la entrega y su precio. Si el precio depende de la dirección, dice que sale al '
+             'escribirla: nunca un número inventado.')
+    usar_opiniones_pago = fields.Boolean(
+        'Opiniones al pagar', tracking=True,
+        help='Junto al total, las dos opiniones publicadas más recientes de lo que lleva en el carrito. Sin opiniones '
+             'publicadas no sale nada.')
+    garantia_texto = fields.Char(
+        'Tu garantía, en una frase', size=160, tracking=True,
+        help='Sale junto al total al pagar. Vacía, no sale nada. Escribe solo lo que de verdad cumples.')
+
     def _avisar_borde(self):
         # Odoo guarda la portada hasta una hora: al encender o apagar algo se vuelve a armar enseguida.
         self.env.registry.clear_cache('templates')

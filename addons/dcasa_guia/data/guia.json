@@ -8025,12 +8025,12 @@
    "id": "tienda_cierre_venta",
    "categoria": "tienda",
    "grupo": "Ofertas",
-   "titulo": "Cierre de venta: carrito al lado, extra al pagar y envío gratis desde un monto",
-   "logras": "Enciendes cuatro ayudas para que el cliente termine su compra: el carrito que se abre al lado, un producto más con un toque al pagar, un descuento para quien paga antes de recibir y el envío gratis al pasar un monto.",
+   "titulo": "Cierre de venta: pago en una sola página, envío a la vista y carrito al lado",
+   "logras": "Enciendes las ayudas para que el cliente termine su compra: sus datos, la entrega y el pago en una sola página, el envío a la vista desde el carrito, el carrito que se abre al lado, un producto más con un toque al pagar, un descuento para quien paga antes de recibir, el envío gratis al pasar un monto, y tu garantía y las opiniones junto al total.",
    "destino": {
     "menu": "dcasa_impulso.menu_dcasa_impulso"
    },
-   "nota": "Todo viene apagado y sin cifras: el monto del envío gratis y el porcentaje del descuento los escribes tú.",
+   "nota": "Todo viene apagado y sin cifras: el monto del envío gratis, el porcentaje del descuento y la frase de tu garantía los escribes tú.",
    "palabras": [
     "envio gratis desde",
     "carrito al lado",
@@ -8038,7 +8038,11 @@
     "pagar por adelantado",
     "descuento por pagar antes",
     "contra entrega",
-    "upsell"
+    "upsell",
+    "pago en una sola pagina",
+    "envio en el carrito",
+    "garantia al pagar",
+    "opiniones al pagar"
    ],
    "grupos": [
     "dcasa_base.group_gerencia",
