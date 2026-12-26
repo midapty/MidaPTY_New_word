@@ -63,19 +63,28 @@ class EnvioZonaCargar(models.TransientModel):
                                        'no sirve o lugar repetido):\n%s', '\n'.join(malos[:20])))
         return list(filas.values())
 
-    def action_cargar(self):
-        """Actualiza las tarifas que ya existen y agrega las nuevas; las que no vienen en la lista se quedan."""
-        self.ensure_one()
+    @api.model
+    def _guardar(self, servicio, origen, texto):
+        """Actualiza las tarifas que ya existen y agrega las nuevas; las que no vienen en la lista se quedan. Devuelve
+        ``(nuevas, actualizadas)``."""
         Tarifa = self.env['dcasa.envio.zona.tarifa']
         Tarifa.check_access('write')
-        origen = 'todos' if self.servicio == 'propio' else self.origen
-        for provincia, distrito, valores in self._leer(self.texto):
-            actual = Tarifa.search([('servicio', '=', self.servicio), ('origen', '=', origen),
-                                    ('state_id', '=', provincia.id),
-                                    ('distrito_llave', '=', normal(distrito))], limit=1)
+        origen = 'todos' if servicio == 'propio' else origen
+        filas = self._leer(texto)
+        actuales = {(t.state_id, t.distrito_llave or ''): t for t in Tarifa.search(
+            [('servicio', '=', servicio), ('origen', '=', origen)])}
+        nuevas = []
+        for provincia, distrito, valores in filas:
+            actual = actuales.get((provincia, normal(distrito)))
             if actual:
                 actual.write(valores)
             else:
-                Tarifa.create({'servicio': self.servicio, 'origen': origen, 'state_id': provincia.id,
+                nuevas.append({'servicio': servicio, 'origen': origen, 'state_id': provincia.id,
                                'distrito': distrito, **valores})
+        Tarifa.create(nuevas)
+        return len(nuevas), len(filas) - len(nuevas)
+
+    def action_cargar(self):
+        self.ensure_one()
+        self._guardar(self.servicio, self.origen, self.texto)
         return self.env['ir.actions.act_window']._for_xml_id('dcasa_envio_zonas.accion_tarifas')

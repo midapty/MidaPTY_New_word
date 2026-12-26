@@ -3,6 +3,15 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Encender el envío por provincia desde Brian (2026-12-26, `dcasa_envio_zonas` 19.0.1.1.0)
+
+El dueño aprobó su propuesta de envíos y pidió tenerla en producción. Como el repositorio es público, las tarifas y lo que se
+le paga a cada motorizado no van en el código: entran por Brian con tres herramientas nuevas ([ENVIO_POR_PROVINCIA](../ENVIO_POR_PROVINCIA.md),
+«Para encenderlo»). Subir este cambio no enciende nada.
+
+- Falta del dueño: las condiciones del abono (sin ellas la tienda solo cobra completo) y los motorizados con su celular.
+- El retiro en agencia no se carga todavía: con varias agencias por lugar, falta que el cliente pueda escoger.
+
 ## Pago en una sola página y envío desde el carrito (2026-12-24, `dcasa_cierre_venta` 19.0.1.1.0; NO desplegado)
 
 Pedido del dueño, con la tienda de la competencia como referencia. Cuatro piezas nuevas en la Tienda de impulso, todas

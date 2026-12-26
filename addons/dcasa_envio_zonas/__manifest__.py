@@ -13,13 +13,14 @@ El envío de la tienda web por provincia (docs/ENVIO_POR_PROVINCIA.md). Apagado 
 * Con abono, el saldo se paga al recibir con el reparto propio y antes de que salga con la mensajería.
 * Lo que se le debe a cada motorizado por paquete, con sus montos como ajustes.
 * En el paso de entrega sale el precio de cada opción y se marca la más económica.
+* Brian: ver cómo está, cargar una lista de tarifas y encenderlo con sus ajustes en un solo paso.
 * Sin ninguna cifra de fábrica: las tarifas y lo que se descuenta los escribe Gerencia.
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Inventory/Delivery',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
-    'depends': ['dcasa_ubicacion', 'dcasa_envios', 'dcasa_choferes', 'dcasa_abono_precio',
+    'depends': ['dcasa_brian', 'dcasa_ubicacion', 'dcasa_envios', 'dcasa_choferes', 'dcasa_abono_precio',
                 'dcasa_cierre_venta', 'website_dcasa', 'website_sale'],
     'data': [
         'security/ir.model.access.csv',
