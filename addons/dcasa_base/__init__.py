@@ -285,8 +285,13 @@ def _recalcular_carritos(env):
     if '_dcasa_pago_en_curso' in dir(carritos):
         # Con un pago a medias el total ya se le mandó a la pasarela: cambiarlo dejaría un cobro que no cuadra.
         carritos = carritos.filtered(lambda orden: not orden._dcasa_pago_en_curso())
-    if carritos:
-        carritos._recompute_taxes()
+    for carrito in carritos:
+        # Uno que falle no deja a toda la tienda sin el cambio: se recalcula al abrir el pago.
+        try:
+            with env.cr.savepoint():
+                carrito._recompute_taxes()
+        except Exception:  # noqa: BLE001
+            _logger.exception('ITBMS: no se pudo recalcular el carrito %s.', carrito.name)
 
 
 def crear_diarios_financiamiento(env):

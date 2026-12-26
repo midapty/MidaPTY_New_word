@@ -86,6 +86,22 @@ class TestQuienLoLleva(PropuestaDatos, TransactionCase):
         self.producto.dcasa_envio_parte = 0
         self.assertEqual(self.web('Chiriquí', 'David')._dcasa_zona_precio(self.mensajeria)['paga'], 9.44)
 
+    def test_con_itbms_el_total_es_el_producto_mas_el_7_y_el_envio_no_suma(self):
+        """$42.50 se paga a $45.48 en todas partes, aunque el envío también lleve el impuesto."""
+        itbms = self.env['account.tax'].create({
+            'name': 'ITBMS de prueba', 'amount': 7, 'amount_type': 'percent', 'type_tax_use': 'sale'})
+        self.producto.write({'list_price': 42.5, 'taxes_id': itbms})
+        (self.domicilio | self.mensajeria).product_id.taxes_id = itbms
+        self.env['dcasa.envio.zona.cargar'].create({'servicio': 'mensajeria', 'texto': (
+            'Bocas del Toro; Changuinola; 9.44; 2 días')}).action_cargar()
+        for lugar, metodo in ((('Colón',), self.domicilio), (('Panamá',), self.domicilio),
+                              (('Panamá',), self.mensajeria), (('Chiriquí', 'David'), self.mensajeria),
+                              (('Bocas del Toro', 'Changuinola'), self.mensajeria)):
+            with self.subTest(lugar=lugar, metodo=metodo.name):
+                orden = self.web(*lugar, metodo=metodo)
+                self.assertEqual(orden.order_line.filtered('is_delivery').price_total, 0)
+                self.assertAlmostEqual(orden.amount_total, 45.48)
+
     def test_donde_llegan_los_dos_queda_marcado_el_motorizado(self):
         orden = self.web('Panamá')
         metodos = orden._get_delivery_methods()
