@@ -10,10 +10,16 @@ Pedido del dueño: ofertas encendidas ya, en los productos que dejan más. Detal
 - Al actualizar se encienden solos paquetes, oferta del día, 5 % por pagar por adelantado, producto extra y la frase de garantía.
 - El 5 % ya se entiende con «Pagar al recibir solo con abono»: un solo selector. Hasta que haya una forma de pagar en línea
   encendida, el 5 % no sale.
-- Garantía de 30 días y cambios en 7 (`dcasa_invoice`): se escriben una vez en Ajustes › Empresas › Documentos de la tienda y
+- Garantía de 3 meses (la legal para bienes nuevos: artículo 21 del Decreto Ejecutivo 46 de 2009) y cambios en 7 días
+  (`dcasa_invoice`): se escriben una vez en Ajustes › Empresas › Documentos de la tienda y
   salen en la factura, la cotización y Términos.
 - Correo de la empresa: `clientes@` más el dominio de la tienda, si estaba vacío. WhatsApp: **falta el número**; el logo del pie
   lleva al formulario y cambia solo al escribirlo en Sitio web › Ajustes.
+- Segunda revisión independiente del dinero (26-dic), con Tilopay y Yappy simuladas. Corregido: a quien pagaba el total con su
+  descuento, habiendo escogido abono o pagar al recibir en otra pestaña, Tilopay le cobraba y el pago quedaba en revisión;
+  y un pago nuevo por el monto viejo no pasa (`dcasa_con_premio`). Queda, de antes: con un pedido ya confirmado para pagar al
+  recibir, si el cliente termina además un pago viejo con tarjeta, Gerencia recibe el aviso pero el pedido sigue diciendo que
+  se cobre en la puerta.
 - **Por decidir:** las existencias. El 26-dic, 95 productos publicados en la tienda no salían en el catálogo del proveedor.
 
 ## Encender el envío por provincia desde Brian (2026-12-26, `dcasa_envio_zonas` 19.0.1.1.0)

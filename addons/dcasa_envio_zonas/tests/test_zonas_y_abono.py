@@ -135,6 +135,27 @@ class TestAbonoYSaldo(PropuestaDatos, TransactionCase):
         self.despachar(entrega)
         self.assertEqual(entrega.state, 'done')
 
+    def test_con_mensajeria_el_descuento_es_de_quien_paga_todo_y_el_saldo_va_sin_el(self):
+        self.env['ir.config_parameter'].set_param('dcasa_abono_precio.exigido', 'True')
+        ajuste = self.env['dcasa.impulso'].search([('website_id', '=', self.website.id)]) \
+            or self.env['dcasa.impulso'].create({'website_id': self.website.id})
+        ajuste.write({'activo': True, 'usar_pago_adelantado': True, 'pago_adelantado_pct': 5})
+        for pagar in (self.pagar_con_yappy, self.pagar_con_tilopay):
+            with self.subTest(pasarela=pagar.__name__):
+                completa = self.web('Chiriquí', 'David', metodo=self.mensajeria)
+                completa._cierre_preparar_pago()
+                self.assertEqual(completa.amount_total, 90.25)
+                self.assertEqual(completa._dcasa_abono_estado()['texto'], 'Hoy $34.00, antes de enviarlo $61.00')
+                pagar(completa, 90.25)
+                self.assertEqual((completa.state, completa._dcasa_por_cobrar()), ('sale', 0))
+                orden = self.web('Chiriquí', 'David', metodo=self.mensajeria)
+                orden._cierre_preparar_pago()
+                orden._dcasa_abono_elegir('abono', acepta=True)
+                pagar(orden, 34)
+                self.assertEqual((orden.amount_total, orden._dcasa_abono_saldo_por_pagar_en_linea()), (95, 61))
+                pagar(orden, 61)
+                self.assertEqual((orden.amount_total, orden._dcasa_por_cobrar()), (95, 0))
+
     def facturar(self, orden, cobra=0.0):
         factura = orden._create_invoices(final=True)
         factura.action_post()

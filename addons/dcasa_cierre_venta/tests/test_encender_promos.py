@@ -44,7 +44,7 @@ class TestEncenderPromos(_Base, TransactionCase):
         self.assertEqual((ajuste.paquete_ids.ahorro_2, ajuste.paquete_ids.ahorro_3), (3, 6))
         self.assertEqual(ajuste.extra_pago_producto_ids, self.crema)
         self.assertEqual(ajuste.oferta_diaria_producto_ids, self.masajeador, 'Lo que no está publicado no entra')
-        self.assertIn('30 días', ajuste.garantia_texto)
+        self.assertIn('3 meses', ajuste.garantia_texto)
         # De verdad se cobra: la oferta es una regla de tarifa y el paquete baja el carrito.
         regla = self.env['product.pricelist.item'].search([
             ('dcasa_impulso_id', '=', ajuste.id), ('product_tmpl_id', '=', self.masajeador.id)], limit=1)
