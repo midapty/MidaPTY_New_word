@@ -10,9 +10,18 @@ le paga a cada motorizado no van en el código: entran por Brian con tres herram
 «Para encenderlo»). Subir este cambio no enciende nada.
 
 - Hora de corte del motorizado: 3 p. m. (dueño, 2026-12-26). Portobelo y Costa Abajo van por la mensajería.
-- Falta del dueño: su visto bueno a las condiciones del abono (sin ellas la tienda solo cobra completo) y una forma de pagar por
-  adelantado de verdad (tarjeta o Yappy). Los motorizados los registran ellos.
+- **Se enciende el día que se conecte Tilopay o Yappy directo** (dueño, 2026-12-26): los pasos están en
+  [DIA_DE_LA_CONEXION](../DIA_DE_LA_CONEXION.md). Falta su visto bueno a las condiciones del abono (sin ellas solo se cobra completo).
+  Los motorizados los registran ellos.
 - El retiro en agencia no se carga todavía: con varias agencias por lugar, falta que el cliente pueda escoger.
+
+## Primera versión estable propia: `estable-1` (2026-12-26; propuesta, sin ensayar)
+
+Es la que estuvo en producción del 24 al 26-dic (Desplegar 51520501545, `517fe3ac7d74`), sana. Desde el 26-dic, 12:21 a. m., corre
+la del pago en una sola página (Desplegar 51902338890, `a1533a2f9324`): si esa falla, `estable-1` es a donde volver. Ver
+docs/VERSIONES_ESTABLES.md.
+**Juan se puso al día el 25-dic, 10:19 p. m.:** Desplegar Juan 51889284738, `7a0407ec3f7d`, con el «sí» del dueño; `/salud` ya lo dice.
+Hasta entonces seguía el de 51501582598 (`d14fee5226c3`), porque la corrida 51519336161 (24-dic) solo validó, no publicó.
 
 ## Pago en una sola página y envío desde el carrito (2026-12-24, `dcasa_cierre_venta` 19.0.1.1.0; NO desplegado)
 
