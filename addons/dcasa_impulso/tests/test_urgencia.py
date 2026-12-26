@@ -1,6 +1,7 @@
 """Urgencia real: oferta del día, insignias, «Se vende rápido», promos N×M, estado por visitante y post-compra."""
 import json
 from datetime import timedelta
+from unittest.mock import patch
 
 from odoo import Command, fields
 from odoo.exceptions import AccessError, ValidationError
@@ -49,6 +50,25 @@ class TestOfertaDiaria(_Base, TransactionCase):
             self.assertLess(regla.date_start, regla.date_end)
         ajuste.usar_oferta_diaria = False
         self.assertFalse(self.env['product.pricelist.item'].search([('dcasa_impulso_diaria', '=', True)]))
+
+    def test_al_vencer_corre_la_tarea_y_avisa_al_borde(self):
+        """Las páginas guardadas no pueden seguir mostrando el precio de ayer."""
+        tarea = self.env.ref('dcasa_impulso.cron_oferta_diaria')
+        Disparo = self.env['ir.cron.trigger'].sudo()
+        Disparo.search([('cron_id', '=', tarea.id)]).unlink()
+        ajuste = self._ajuste(activo=True, usar_oferta_diaria=True, oferta_diaria_pct=10,
+                              oferta_diaria_producto_ids=[(6, 0, self.p.ids)])
+        regla = self.env['product.pricelist.item'].search([('dcasa_impulso_diaria', '=', True)], limit=1)
+        self.assertIn(regla.date_end + timedelta(seconds=1),
+                      Disparo.search([('cron_id', '=', tarea.id)]).mapped('call_at'))
+        manana = regla.date_end + timedelta(seconds=2)
+        with patch.object(type(ajuste), '_oferta_diaria_de_hoy', lambda s, ahora=None: s.env['product.template']), \
+                patch.object(type(ajuste), '_avisar_borde') as aviso:
+            ajuste._oferta_diaria_sincronizar(manana)
+            self.assertTrue(aviso.called, 'venció y no entró otra: igual se avisa')
+            aviso.reset_mock()
+            ajuste._oferta_diaria_sincronizar(manana + timedelta(hours=3))
+            self.assertFalse(aviso.called, 'no se avisa cada hora por una regla vieja')
 
     def test_porcentaje_fuera_de_rango_no_se_guarda(self):
         with self.assertRaises(ValidationError):

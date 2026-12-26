@@ -134,7 +134,8 @@ class Website(models.Model):
 
     def write(self, vals):
         resultado = super().write(vals)
-        if CAMPOS_SITIO.intersection(vals):
+        # Los ajustes propios (``dcasa_…``: envío por provincia, sus textos…) salen en la ficha, el pie o la portada.
+        if CAMPOS_SITIO.intersection(vals) or any(campo.startswith('dcasa_') for campo in vals):
             _marcar(self.env, [0], 'ajustes del sitio')
         return resultado
 

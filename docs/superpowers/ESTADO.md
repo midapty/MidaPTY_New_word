@@ -3,6 +3,18 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Más procesador y páginas guardadas en producción (2026-12-26, rama `claude/project-thread-2cliaw`; NO desplegado)
+
+El dueño siente lentos la tienda y el panel. Producción corría con ½ vCPU y la caché de páginas apagada, casi sin movimiento: lo
+lento es dibujar cada pantalla, no la cantidad de gente (deducción: el uso real de CPU no se pudo medir desde la sesión).
+
+- Contenedor a la medida: 1 vCPU, 4 GiB, 8 GB (antes `standard-1`). `TIENDA_ESTATICA=on` en producción.
+- Para que ninguna página guardada quede con un dato viejo: cualquier ajuste `dcasa_*` del sitio la renueva
+  (`dcasa_tienda_borde` 19.0.2.0.2) y la oferta del día cambia justo a la medianoche, no hasta una hora después
+  (`dcasa_impulso` 19.0.1.0.1).
+- `esperar_salud.sh` escribe al final cómo quedaron las páginas guardadas («completa» es lo bueno).
+- Volver atrás: `"standard-1"` y `"off"` en `edge/wrangler.jsonc`, y desplegar.
+
 ## Pago en una sola página y envío desde el carrito (2026-12-24, `dcasa_cierre_venta` 19.0.1.1.0; NO desplegado)
 
 Pedido del dueño, con la tienda de la competencia como referencia. Cuatro piezas nuevas en la Tienda de impulso, todas

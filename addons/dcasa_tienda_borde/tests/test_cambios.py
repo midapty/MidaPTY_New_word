@@ -72,6 +72,13 @@ class TestMarcasDeCambio(TransactionCase):
             'pricelist_id': tarifa.id, 'compute_price': 'percentage', 'percent_price': 10})
         self.assertIn(0, self._marcados())
 
+    def test_un_ajuste_propio_del_sitio_regenera_todo(self):
+        """El envío por provincia, por ejemplo, cambia lo que la ficha dice del costo del envío."""
+        sitio = self.env['website'].search([], limit=1)
+        campo = next(c for c in ('dcasa_zonas_activo', 'dcasa_envio_gratis') if c in sitio._fields)
+        sitio[campo] = not sitio[campo]
+        self.assertIn(0, self._marcados())
+
     def test_carrusel_de_la_portada_regenera_todo(self):
         """Elegir, reordenar o quitar un producto del carrusel cambia la portada guardada en el borde."""
         sitio = self.env['website'].search([], limit=1)
