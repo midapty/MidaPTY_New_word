@@ -4,7 +4,9 @@ vive en el código.
 * ``ver_envio_por_provincia`` (lectura): qué hay cargado, qué falta y, de un lugar, quién llega y con qué tarifa.
 * ``cargar_tarifas_de_envio`` (construcción): la misma lista de «Pegar una lista de tarifas». Se niega con el
   envío encendido, porque ahí ya le cambia el precio al cliente: eso lo hace una persona en la pantalla.
-* ``encender_envio_por_provincia`` (sensible): los ajustes y el interruptor en un solo paso, o apagarlo.
+* ``ajustar_envio_por_provincia`` (sensible): la hora de corte, el pago del motorizado que no pudo entregar y las
+  condiciones del abono. No enciende nada.
+* ``encender_envio_por_provincia`` (sensible): el interruptor, con lo que hace falta para encenderlo, o apagarlo.
 
 Solo Gerencia, y nunca un agente de IA.
 """
@@ -17,7 +19,8 @@ from odoo.addons.dcasa_brian.models.registro import BrianError, herramienta
 from .tarifa import ESTADOS, SERVICIOS, normal
 
 GERENCIA = (('dcasa_base.group_gerencia', 'base.group_system'),)
-BLOQUEADAS_A_AGENTES = frozenset({'cargar_tarifas_de_envio', 'encender_envio_por_provincia'})
+BLOQUEADAS_A_AGENTES = frozenset({'cargar_tarifas_de_envio', 'ajustar_envio_por_provincia',
+                                   'encender_envio_por_provincia'})
 MENSAJE_AGENTES = 'Las tarifas del envío y su interruptor los cambia Gerencia, nunca un agente de IA.'
 AL_APAGAR = ('Las tarifas, los tramos del abono y «Pagar al recibir solo con abono» se quedan como están: se '
              'cambian en Ajustes › Sitio web.')
@@ -129,35 +132,56 @@ class BrianHerramientasZonas(models.AbstractModel):
                 'actualizadas': cambiadas}
 
     @herramienta(
+        nombre='ajustar_envio_por_provincia',
+        descripcion='Guarda la hora de corte, el pago del motorizado que no pudo entregar y las condiciones del abono. '
+                    'No enciende el envío por provincia. Lo que no se manda no se toca.',
+        parametros={
+            'hora_de_corte': {'type': 'integer', 'description': '15 = 3 p. m.: pagando antes, el motorizado puede '
+                                                                'llegar el mismo día.'},
+            'pago_si_no_entrego': {'type': 'number', 'description': 'Lo del motorizado si fue y no pudo entregar.'},
+            'condiciones_del_abono': {'type': 'string', 'description': 'Las que lee el cliente, una por renglón. '
+                                                                       'Cambian las que haya.'},
+        },
+        nivel='sensible', categoria='ventas', grupos=GERENCIA,
+    )
+    def _h_ajustar_envio_por_provincia(self, hora_de_corte=None, pago_si_no_entrego=None, condiciones_del_abono=None):
+        sitio = self._b_zonas_sitio()
+        self._b_zonas_montos(pago_si_no_entrego)
+        condiciones = (condiciones_del_abono or '').strip()
+        valores = {}
+        if hora_de_corte is not None:
+            valores['dcasa_zonas_corte'] = hora_de_corte
+        if pago_si_no_entrego is not None:
+            valores['dcasa_zonas_pago_intento'] = pago_si_no_entrego
+        if not valores and not condiciones:
+            raise BrianError('Dime qué guardo: la hora de corte, el pago si no entregó o las condiciones del abono.')
+        sitio.write(valores)
+        if condiciones:
+            self.env.company.sudo().dcasa_abono_condiciones = condiciones
+        return {'mensaje': 'Ajustes del envío por provincia guardados.'}
+
+    @herramienta(
         nombre='encender_envio_por_provincia',
-        descripcion='Enciende (o apaga) el envío por provincia en la tienda, con sus ajustes, en un solo paso. No '
-                    'cambia el precio de ningún producto.',
+        descripcion='Enciende (o apaga) el envío por provincia en la tienda, en un solo paso. No cambia el precio de '
+                    'ningún producto.',
         parametros={
             'encendido': {'type': 'boolean', 'description': 'false lo apaga y no toca lo demás. De fábrica, true.'},
             'empresa': {'type': 'string', 'description': 'La empresa de mensajería, como la lee el cliente.'},
             'envio_en_el_precio': {'type': 'number', 'description': 'Cuánto del precio de cada producto ya es envío. '
                                                                     'Solo se anota en los que no lo dicen.'},
-            'pago_si_no_entrego': {'type': 'number', 'description': 'Lo del motorizado si fue y no pudo entregar.'},
-            'hora_de_corte': {'type': 'integer', 'description': '15 = 3 p. m.: pagando antes, el motorizado puede '
-                                                                'llegar el mismo día.'},
-            'condiciones_del_abono': {'type': 'string', 'description': 'Las que lee el cliente, una por renglón. '
-                                                                       'Cambian las que haya.'},
             'con_abono': {'type': 'boolean', 'description': 'Pone los tramos del abono aprobados y «Pagar al recibir '
                                                             'solo con abono».'},
         },
         nivel='sensible', categoria='ventas', grupos=GERENCIA,
     )
     def _h_encender_envio_por_provincia(self, encendido=True, empresa=None, envio_en_el_precio=None,
-                                        pago_si_no_entrego=None, hora_de_corte=None, condiciones_del_abono=None,
                                         con_abono=False):
         sitio = self._b_zonas_sitio()
         if not encendido:
             sitio.dcasa_zonas_activo = False
             return {'mensaje': f'Envío por provincia apagado. {AL_APAGAR}'}
-        self._b_zonas_exigir(sitio, empresa, envio_en_el_precio, pago_si_no_entrego)
+        self._b_zonas_exigir(sitio, empresa, envio_en_el_precio)
         salida = {}
-        if (condiciones_del_abono or '').strip():
-            self.env.company.sudo().dcasa_abono_condiciones = condiciones_del_abono.strip()
         if envio_en_el_precio:
             asistente = self.env['dcasa.envio.modo'].create({'parte': envio_en_el_precio})
             asistente.action_anotar()
@@ -175,10 +199,6 @@ class BrianHerramientasZonas(models.AbstractModel):
         valores = {'dcasa_zonas_activo': True}
         if (empresa or '').strip():
             valores['dcasa_zonas_empresa'] = empresa.strip()
-        if pago_si_no_entrego is not None:
-            valores['dcasa_zonas_pago_intento'] = pago_si_no_entrego
-        if hora_de_corte is not None:
-            valores['dcasa_zonas_corte'] = hora_de_corte
         sitio.write(valores)
         metodos = self.env['delivery.carrier'].sudo().search([('is_published', '=', True)])
         if {'propio', 'mensajeria'} - {metodo._dcasa_zona_servicio() for metodo in metodos}:
@@ -187,10 +207,13 @@ class BrianHerramientasZonas(models.AbstractModel):
         return {'mensaje': 'Envío por provincia encendido.', **salida}
 
     @api.model
-    def _b_zonas_exigir(self, sitio, empresa, parte, pago):
-        for valor in (parte, pago):
-            if valor is not None and (isinstance(valor, bool) or not isinstance(valor, (int, float)) or valor < 0):
-                raise BrianError('Los montos son números y no pueden ser negativos.')
+    def _b_zonas_montos(self, valor):
+        if valor is not None and (isinstance(valor, bool) or not isinstance(valor, (int, float)) or valor < 0):
+            raise BrianError('Los montos son números y no pueden ser negativos.')
+
+    @api.model
+    def _b_zonas_exigir(self, sitio, empresa, parte):
+        self._b_zonas_montos(parte)
         faltan = self._b_zonas_faltan(sitio)
         if not (empresa or '').strip() and not sitio.dcasa_zonas_empresa:
             faltan.append('el nombre de la empresa de mensajería')
@@ -207,7 +230,24 @@ class BrianPoliticaZonas(models.AbstractModel):
         if argumentos.get('encendido', True):
             Herramientas = self.env['brian.herramientas']
             Herramientas._b_zonas_exigir(Herramientas._b_zonas_sitio(), argumentos.get('empresa'),
-                                         argumentos.get('envio_en_el_precio'), argumentos.get('pago_si_no_entrego'))
+                                         argumentos.get('envio_en_el_precio'))
+
+    def _verificar_ajustar_envio_por_provincia(self, argumentos):
+        self.env['brian.herramientas']._b_zonas_montos(argumentos.get('pago_si_no_entrego'))
+        hora = argumentos.get('hora_de_corte')
+        if hora is not None and not 0 <= hora <= 23:
+            raise BrianError('La hora de corte va de 0 a 23: 15 es 3 p. m.')
+
+    def _resumir_ajustar_envio_por_provincia(self, argumentos):
+        lineas = ['Guardar los ajustes del envío por provincia. No lo enciende.']
+        if argumentos.get('hora_de_corte') is not None:
+            lineas.append(f'• Hora de corte del motorizado: {argumentos["hora_de_corte"]}:00.')
+        if argumentos.get('pago_si_no_entrego') is not None:
+            lineas.append(f'• Al motorizado que fue y no pudo entregar: {moneda(argumentos["pago_si_no_entrego"])}.')
+        condiciones = lista_de_condiciones(argumentos.get('condiciones_del_abono'))
+        if condiciones:
+            lineas += ['• Condiciones del abono que leerá el cliente:', *(f'   {c}' for c in condiciones)]
+        return '\n'.join(lineas)
 
     def _resumir_encender_envio_por_provincia(self, argumentos):
         if not argumentos.get('encendido', True):
@@ -224,16 +264,9 @@ class BrianPoliticaZonas(models.AbstractModel):
             if baratos:
                 lineas.append(f'• {len(baratos)} cuestan eso o menos y quedan sin anotar: comprados solos, el cliente '
                               f'paga el envío aparte. {", ".join(baratos[:10].mapped("name"))}.')
-        if argumentos.get('pago_si_no_entrego') is not None:
-            lineas.append(f'• Al motorizado que fue y no pudo entregar: {moneda(argumentos["pago_si_no_entrego"])}.')
-        if argumentos.get('hora_de_corte'):
-            lineas.append(f'• Hora de corte del motorizado: {argumentos["hora_de_corte"]}:00.')
-        condiciones = lista_de_condiciones(argumentos.get('condiciones_del_abono'))
-        if condiciones:
-            lineas += ['• Condiciones del abono que leerá el cliente:', *(f'   {c}' for c in condiciones)]
         if argumentos.get('con_abono'):
             lineas.append('• Tramos del abono aprobados, y pagar al recibir solo con abono.')
-            if not condiciones and not self.env.company.sudo()._dcasa_abono_condiciones_lista():
+            if not self.env.company.sudo()._dcasa_abono_condiciones_lista():
                 lineas.append('• Faltan las condiciones del abono: hasta escribirlas, solo se paga completo.')
         return '\n'.join(lineas)
 

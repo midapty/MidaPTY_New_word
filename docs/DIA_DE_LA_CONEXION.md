@@ -23,7 +23,9 @@ encender. Detalle de cada una: [TILOPAY](TILOPAY.md) §6 y §7, [YAPPY](YAPPY.md
    rechazado y uno donde se cierra la página después de pagar. Anular esos pedidos al terminar.
 5. **Pasar a real**: `TILOPAY_ENTORNO` (o `YAPPY_ENTORNO`) = `produccion`, otra subida con imagen nueva, «Modo Prueba» apagado en el
    panel de Tilopay, y en Odoo el proveedor **Habilitado** y publicado.
-6. **Encender los envíos**: Claude lo pide con `encender_envio_por_provincia` y el dueño toca «Permitir». Se niega solo si falta algo.
+6. **Encender los envíos**: si no se hizo antes, `ajustar_envio_por_provincia` (hora de corte, pago si no se pudo entregar y las
+   condiciones del abono que aprobó el dueño). Después `encender_envio_por_provincia`. Claude pide cada una y el dueño toca
+   «Permitir». Se niega solo si falta algo.
 7. **Una compra real y pequeña** en Colón y otra al interior: una con abono y su saldo, otra completa. Se revisa el dinero y se
    anulan.
 

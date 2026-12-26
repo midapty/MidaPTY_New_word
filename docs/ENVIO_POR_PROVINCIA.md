@@ -77,8 +77,9 @@ proyecto, en `envios/`.
 
 **Por Brian o el MCP** (Gerencia, nunca un agente de IA), sin pasar las cifras por el repositorio:
 `ver_envio_por_provincia` (cómo está y quién llega a un lugar), `cargar_tarifas_de_envio` (los pasos de «Pegar una lista», en
-partes de hasta 10,000 letras; se niega si ya está encendido) y `encender_envio_por_provincia` (los pasos 1, 3, 4 sin las
-condiciones, y 5, en uno; queda por confirmar por una persona). Con `encendido=false` lo apaga.
+partes de hasta 10,000 letras; se niega si ya está encendido), `ajustar_envio_por_provincia` (la hora de corte, el pago si no se pudo entregar y las
+condiciones del abono; no enciende nada) y `encender_envio_por_provincia` (el resto de los pasos 1, 3, 4 y 5, en uno). Las dos
+últimas quedan por confirmar por una persona. Con `encendido=false` lo apaga.
 
 **Hora de corte** (`dcasa_zonas_corte`, dueño, 2026-12-26: 3 p. m.): donde el motorizado sale sin esperar viaje, el cliente lee que
 pagando antes puede llegarle el mismo día y después, al siguiente, y que los feriados pueden atrasarlo. En 0 no dice nada.

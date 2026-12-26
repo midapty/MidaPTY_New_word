@@ -37,8 +37,7 @@ class TestHerramientasZonas(PlazoDatos, TransactionCase):
         return respuesta
 
     def encender(self, **argumentos):
-        datos = {'empresa': 'Mensajería Zeta', 'envio_en_el_precio': 8, 'pago_si_no_entrego': 2, 'hora_de_corte': 15,
-                 'con_abono': True, **argumentos}
+        datos = {'empresa': 'Mensajería Zeta', 'envio_en_el_precio': 8, 'con_abono': True, **argumentos}
         return self.Herramientas.ejecutar('encender_envio_por_provincia', datos)
 
     def test_cargar_dos_veces_no_repite_y_se_ve_quien_llega(self):
@@ -78,14 +77,33 @@ class TestHerramientasZonas(PlazoDatos, TransactionCase):
 
     def test_las_condiciones_se_leen_en_el_permiso_y_quedan_escritas(self):
         self.cargar()
-        self.encender(condiciones_del_abono='Pagas lo que falta al recibir.\nLo ves antes de pagar.')
-        accion = self.env['brian.accion'].search([('herramienta', '=', 'encender_envio_por_provincia')])
+        self.Herramientas.ejecutar('ajustar_envio_por_provincia', {
+            'condiciones_del_abono': 'Pagas lo que falta al recibir.\nLo ves antes de pagar.', 'hora_de_corte': 15,
+            'pago_si_no_entrego': 2})
+        accion = self.env['brian.accion'].search([('herramienta', '=', 'ajustar_envio_por_provincia')])
+        self.assertEqual(accion.estado, 'por_confirmar')
         resumen = accion.with_user(self.gerencia).resumen
         self.assertIn('Pagas lo que falta al recibir.', resumen)
-        self.assertNotIn('Faltan las condiciones', resumen)
+        self.assertIn('15:00', resumen)
         self.assertFalse(self.env.company._dcasa_abono_condiciones_lista())
-        self.Herramientas.confirmar(accion.id)
+        respuesta = self.Herramientas.confirmar(accion.id)
+        self.assertTrue(respuesta['ok'], respuesta)
         self.assertEqual(len(self.env.company._dcasa_abono_condiciones_lista()), 2)
+        self.assertEqual((self.website.dcasa_zonas_corte, self.website.dcasa_zonas_pago_intento), (15, 2))
+        self.assertFalse(self.website.dcasa_zonas_activo)
+        # Con las condiciones ya escritas, el permiso para encender no dice que faltan.
+        self.encender()
+        accion = self.env['brian.accion'].search([('herramienta', '=', 'encender_envio_por_provincia')])
+        self.assertNotIn('Faltan las condiciones', accion.with_user(self.gerencia).resumen)
+
+    def test_un_ajuste_malo_o_vacio_no_guarda_nada(self):
+        for datos in ({}, {'hora_de_corte': 24}, {'pago_si_no_entrego': -1}):
+            respuesta = self.Herramientas.ejecutar('ajustar_envio_por_provincia', datos)
+            if respuesta['ok']:
+                accion = self.env['brian.accion'].search([('herramienta', '=', 'ajustar_envio_por_provincia')])
+                respuesta = self.Herramientas.confirmar(accion.id)
+            self.assertFalse(respuesta['ok'], datos)
+        self.assertFalse(self.website.dcasa_zonas_corte)
 
     def test_un_kit_tambien_dice_que_trae_el_envio(self):
         combo = self.env['product.combo'].create({
@@ -108,11 +126,9 @@ class TestHerramientasZonas(PlazoDatos, TransactionCase):
         respuesta = self.Herramientas.confirmar(accion.id)
         self.assertTrue(respuesta['ok'], respuesta)
         self.assertTrue(self.website._dcasa_zonas_rige())
-        self.assertEqual((self.website.dcasa_zonas_empresa, self.website.dcasa_zonas_pago_intento),
-                         ('Mensajería Zeta', 2))
+        self.assertEqual(self.website.dcasa_zonas_empresa, 'Mensajería Zeta')
         self.assertEqual((self.producto.dcasa_envio_parte, self.producto.list_price), (8, 60))
         self.assertFalse(self.barato.dcasa_envio_parte)
-        self.assertEqual(self.website.dcasa_zonas_corte, 15)
         reglas = self.env['dcasa.abono.reglas']._vigentes()
         self.assertEqual((reglas['activo'], reglas['modo'], len(reglas['tramos'])), (True, 'total', 3))
         self.assertTrue(self.env['ir.config_parameter'].get_param(PARAMETRO_EXIGIDO))

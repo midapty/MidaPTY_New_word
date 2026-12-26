@@ -25,7 +25,7 @@ Pedido del dueño: ofertas encendidas ya, en los productos que dejan más. Detal
 ## Encender el envío por provincia desde Brian (2026-12-26, `dcasa_envio_zonas` 19.0.1.1.0)
 
 El dueño aprobó su propuesta de envíos y pidió tenerla en producción. Como el repositorio es público, las tarifas y lo que se
-le paga a cada motorizado no van en el código: entran por Brian con tres herramientas nuevas ([ENVIO_POR_PROVINCIA](../ENVIO_POR_PROVINCIA.md),
+le paga a cada motorizado no van en el código: entran por Brian con cuatro herramientas nuevas ([ENVIO_POR_PROVINCIA](../ENVIO_POR_PROVINCIA.md),
 «Para encenderlo»). Subir este cambio no enciende nada.
 
 - Hora de corte del motorizado: 3 p. m. (dueño, 2026-12-26). Portobelo y Costa Abajo van por la mensajería.
