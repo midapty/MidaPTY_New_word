@@ -29,6 +29,8 @@ CAMPOS_PLANTILLA = frozenset({
     'dcasa_precio_par',
     # El combo de la campaña de la cama (dcasa_catalogo): su bloque en la ficha y en /promociones.
     'dcasa_campana_combo_precio', 'dcasa_campana_combo_colchon_ids',
+    # La vitrina (portada y estilo de la foto) y el envío que ya trae el precio (dcasa_envio_zonas), en la ficha.
+    'dcasa_estrella', 'dcasa_foto_fondo_limpio', 'dcasa_envio_parte', 'dcasa_envio_quitado',
 })
 CAMPOS_VARIANTE = frozenset({
     'active', 'default_code', 'image_variant_1920', 'product_template_attribute_value_ids', 'lst_price',

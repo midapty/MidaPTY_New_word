@@ -27,8 +27,6 @@ _logger = logging.getLogger(__name__)
 ZONA = pytz.timezone('America/Panama')
 # Las reglas de días pasados se quedan este tiempo (una cotización de ayer conserva su precio) y luego se borran.
 DIAS_DE_RESPALDO = 3
-# Una regla que venció hace menos de esto: las páginas guardadas en el borde todavía pueden mostrar su precio.
-RECIEN_VENCIDA = timedelta(hours=2)
 
 
 def hoy_en_panama(ahora=None):
@@ -140,19 +138,18 @@ class DcasaImpulsoOfertaDiaria(models.Model):
             for valores in deseadas.values():
                 Regla.create(valores)
                 tocadas.add(valores['product_tmpl_id'])
-            registro._oferta_diaria_paginas_al_dia(existentes.exists(), deseadas.values(), ahora)
+            registro._oferta_diaria_programar({valores['date_end'] for valores in deseadas.values()})
         if tocadas:
             self._oferta_diaria_carritos_al_dia(tocadas)
         return tocadas
 
-    def _oferta_diaria_paginas_al_dia(self, reglas, nuevas, ahora):
-        """Las páginas guardadas en el borde no pueden mostrar el precio de ayer: la tarea corre justo al vencer la
-        oferta (no hasta una hora después) y, si una acaba de vencer, avisa aunque hoy no entre otro producto."""
+    @api.model
+    def _oferta_diaria_programar(self, finales):
+        """La tarea corre justo al vencer la oferta (no hasta una hora después): entra la del día nuevo y la página
+        guardada en el borde no sigue con el precio de ayer."""
         tarea = self.env.ref('dcasa_impulso.cron_oferta_diaria', raise_if_not_found=False)
-        for fin in {valores['date_end'] for valores in nuevas} if tarea else ():
+        for fin in finales if tarea else ():
             tarea.sudo()._trigger(at=fin + timedelta(seconds=1))
-        if any(regla.date_end and ahora - RECIEN_VENCIDA <= regla.date_end < ahora for regla in reglas):
-            self._avisar_borde()
 
     def _oferta_diaria_apagar(self):
         """Fuera todas las reglas de este ajuste (al apagarlo o borrarlo)."""
