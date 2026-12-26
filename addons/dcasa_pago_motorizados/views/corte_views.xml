@@ -16,8 +16,8 @@
                     <button name="%(accion_frecuencia)d" type="action" string="Cada cuánto se les paga" display="always"
                             groups="account.group_account_user"/>
                 </header>
-                <field name="chofer_id"/>
-                <field name="cada"/>
+                <field name="chofer_id" width="180px"/>
+                <field name="cada" width="110px"/>
                 <field name="corte"/>
                 <field name="entregados"/>
                 <field name="intentos"/>
@@ -25,7 +25,7 @@
                 <field name="monto" sum="Total" decoration-bf="1"/>
                 <field name="monto_despues" sum="Total"/>
                 <field name="proximo" optional="hide"/>
-                <field name="efectivo" optional="show"/>
+                <field name="efectivo" optional="hide"/>
                 <field name="por_otro_lado" optional="hide"/>
                 <field name="monto_todo" column_invisible="1"/>
                 <button name="action_pagar" type="object" string="Marcar pagado" class="btn-primary"

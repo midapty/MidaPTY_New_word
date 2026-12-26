@@ -50,7 +50,7 @@
                     <b t-out="f['monto']"/>
                 </li>
             </ul>
-            <p class="vacio"><t t-out="cuenta['cuando_pagan']"/> Cuando te paga, lo pagado sale de «Lo que se te debe» y
+            <p class="vacio"><t t-out="cuenta['cuando_pagan']"/> Cuando la tienda te paga, lo pagado sale de «Lo que se te debe» y
                 pasa a «Pagos recibidos».</p>
         </t>
     </template>
