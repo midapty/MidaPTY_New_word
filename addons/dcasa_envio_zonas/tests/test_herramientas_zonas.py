@@ -70,15 +70,11 @@ class TestHerramientasZonas(PlazoDatos, TransactionCase):
         self.assertIn('pagar por adelantado', str(self.encender()))
         self.assertFalse(self.website.dcasa_zonas_activo)
 
-    def test_no_enciende_con_la_entrega_a_domicilio_apagada_ni_con_el_premio(self):
+    def test_no_enciende_con_la_entrega_a_domicilio_apagada(self):
         self.cargar()
         self.env['delivery.carrier'].search([('dcasa_por_cotizar', '=', True)]).is_published = False
         with self.assertRaisesRegex(BrianError, 'métodos de envío'):
             self.Herramientas._h_encender_envio_por_provincia(empresa='Zeta', envio_en_el_precio=8)
-        ajuste = self.env['dcasa.impulso'].search([('website_id', '=', self.website.id)]) \
-            or self.env['dcasa.impulso'].create({'website_id': self.website.id})
-        ajuste.write({'activo': True, 'pago_adelantado_pct': 5, 'usar_pago_adelantado': True})
-        self.assertIn('premio por pagar por adelantado', str(self.encender()))
 
     def test_las_condiciones_se_leen_en_el_permiso_y_quedan_escritas(self):
         self.cargar()

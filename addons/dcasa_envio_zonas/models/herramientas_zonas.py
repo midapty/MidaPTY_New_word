@@ -154,7 +154,7 @@ class BrianHerramientasZonas(models.AbstractModel):
         if not encendido:
             sitio.dcasa_zonas_activo = False
             return {'mensaje': f'Envío por provincia apagado. {AL_APAGAR}'}
-        self._b_zonas_exigir(sitio, empresa, envio_en_el_precio, pago_si_no_entrego, con_abono)
+        self._b_zonas_exigir(sitio, empresa, envio_en_el_precio, pago_si_no_entrego)
         salida = {}
         if (condiciones_del_abono or '').strip():
             self.env.company.sudo().dcasa_abono_condiciones = condiciones_del_abono.strip()
@@ -187,7 +187,7 @@ class BrianHerramientasZonas(models.AbstractModel):
         return {'mensaje': 'Envío por provincia encendido.', **salida}
 
     @api.model
-    def _b_zonas_exigir(self, sitio, empresa, parte, pago, con_abono):
+    def _b_zonas_exigir(self, sitio, empresa, parte, pago):
         for valor in (parte, pago):
             if valor is not None and (isinstance(valor, bool) or not isinstance(valor, (int, float)) or valor < 0):
                 raise BrianError('Los montos son números y no pueden ser negativos.')
@@ -196,8 +196,6 @@ class BrianHerramientasZonas(models.AbstractModel):
             faltan.append('el nombre de la empresa de mensajería')
         if not parte and self.env['dcasa.envio.modo']._sin_parte():
             faltan.append('cuánto del precio de cada producto es envío: sin eso el cliente lo paga dos veces')
-        if con_abono and sitio._impulso_on('pago_adelantado'):
-            faltan.append('apagar el premio por pagar por adelantado: ofrece pagar al recibir sin abono')
         if faltan:
             raise BrianError('No lo enciendo todavía. Falta: ' + '; '.join(faltan) + '.')
 
@@ -209,8 +207,7 @@ class BrianPoliticaZonas(models.AbstractModel):
         if argumentos.get('encendido', True):
             Herramientas = self.env['brian.herramientas']
             Herramientas._b_zonas_exigir(Herramientas._b_zonas_sitio(), argumentos.get('empresa'),
-                                         argumentos.get('envio_en_el_precio'), argumentos.get('pago_si_no_entrego'),
-                                         argumentos.get('con_abono'))
+                                         argumentos.get('envio_en_el_precio'), argumentos.get('pago_si_no_entrego'))
 
     def _resumir_encender_envio_por_provincia(self, argumentos):
         if not argumentos.get('encendido', True):
