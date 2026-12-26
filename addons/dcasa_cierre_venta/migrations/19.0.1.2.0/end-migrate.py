@@ -21,7 +21,7 @@ PAQUETES = ('DRP-10913-', 'DRP-8716-', 'DRP-6310-', 'DRP-10934-', 'DRP-11014-', 
 # Una por día, siete días: ninguno está en los paquetes, para que no se sumen dos rebajas.
 OFERTA_DIARIA = ('DRP-3360-', 'LABRADA-60', 'CRUZ LISA', 'CC-2', 'DPA-01', 'SH-2024', '19673')
 # Lo mismo que dicen los Términos (dcasa_invoice, migración 19.0.2.9.0), en una frase junto al total.
-GARANTIA = 'Garantía de 30 días contra defectos de fábrica y 7 días para cambios. Mira las condiciones en Términos.'
+GARANTIA = 'Garantía de 3 meses contra defectos de fábrica y 7 días para cambios. Mira las condiciones en Términos.'
 # Los dos sin talla ni color, para sumarlos con un toque.
 EXTRA_PAGO = ('14109', '974903324515')
 

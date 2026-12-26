@@ -62,10 +62,19 @@ class PaymentProvider(models.Model):
 class PaymentTransaction(models.Model):
     _inherit = 'payment.transaction'
 
+    dcasa_con_premio = fields.Boolean(
+        'Se abrió con el descuento por pagar antes', readonly=True, copy=False,
+        help='El pedido tenía puesto el descuento y este pago se abrió por ese total. Lo pone solo el sistema.')
+
     @api.model_create_multi
     def create(self, vals_list):
-        transacciones = super().create(vals_list)
+        transacciones = super().create([{k: v for k, v in vals.items() if k != 'dcasa_con_premio'}
+                                        for vals in vals_list])
         for tx in transacciones.sudo():
+            orden = tx.sale_order_ids
+            if len(orden) == 1 and orden._cierre_premio_lineas() and tx.provider_id._cierre_paga_antes() \
+                    and not orden.currency_id.compare_amounts(tx.amount, orden.amount_total):
+                tx.dcasa_con_premio = True
             if not tx.provider_id._cierre_paga_antes() and tx.sale_order_ids.filtered(
                     lambda o: o.state in ('draft', 'sent')).order_line.filtered('dcasa_pago_adelantado'):
                 raise ValidationError(self.env._(
@@ -79,7 +88,7 @@ class PaymentTransaction(models.Model):
         for tx in self.sudo():
             orden = tx.sale_order_ids
             if len(orden) == 1 and tx.state in ('pending', 'authorized', 'done') \
-                    and tx.provider_id._cierre_paga_antes():
+                    and tx.dcasa_con_premio:
                 orden._cierre_reponer(tx.amount)
         return super()._post_process()
 
@@ -332,14 +341,31 @@ class SaleOrder(models.Model):
         orden.dcasa_forma_pago = forma
         orden._cierre_premio_al_dia()
 
-    def _cierre_reponer(self, pagado):
+    def _cierre_es_pago_con_premio(self, pagado):
+        """¿``pagado`` es justo el total con el descuento que se le dio, aunque en otra pestaña haya escogido después
+        pagar al recibir o reservar con abono?"""
         self.ensure_one()
         pct = self.dcasa_pago_adelantado_pct
         reservaba = self.dcasa_abono_elegido and not self.dcasa_abono_recibido_el
-        if ((reservaba or (self.dcasa_forma_pago == ENTREGA and not self.dcasa_abono_elegido)) and pct > 0
-                and self.state in ('draft', 'sent') and not self.locked and not self.currency_id.compare_amounts(
-                    self._cierre_total(self._cierre_premio_bases(pct)), pagado)):
-            if reservaba:
+        return bool(
+            (reservaba or (self.dcasa_forma_pago == ENTREGA and not self.dcasa_abono_elegido)) and pct > 0
+            and self.state in ('draft', 'sent') and not self.locked and not self.currency_id.compare_amounts(
+                self._cierre_total(self._cierre_premio_bases(pct)), pagado))
+
+    def _dcasa_monto_a_cobrar_ahora(self, excepto=None):
+        # Tilopay pregunta esto cuando el banco ya cobró: sin esta respuesta, a quien pagó el total con su descuento se
+        # le rechazaba el pago por haber cambiado de idea en otra pestaña. El pedido lo arregla ``_cierre_reponer``.
+        orden = self.sudo()
+        # Solo vale para el pago que se abrió con el descuento puesto: uno nuevo por el monto viejo no pasa.
+        if excepto and len(excepto) == 1 and excepto.sudo().dcasa_con_premio \
+                and orden._cierre_es_pago_con_premio(excepto.amount):
+            return excepto.amount
+        return super()._dcasa_monto_a_cobrar_ahora(excepto=excepto)
+
+    def _cierre_reponer(self, pagado):
+        self.ensure_one()
+        if self._cierre_es_pago_con_premio(pagado):
+            if self.dcasa_abono_elegido:
                 self._dcasa_abono_limpiar()
             self.dcasa_forma_pago = ADELANTADO
             self._cierre_premio_al_dia()
