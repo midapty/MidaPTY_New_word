@@ -10,6 +10,7 @@ Solo Gerencia, y nunca un agente de IA.
 """
 from odoo import api, models
 from odoo.addons.dcasa_abono_precio.models.ajustes import PARAMETRO_EXIGIDO, cargar_fabrica
+from odoo.addons.dcasa_abonos.models.condiciones import lista_de_condiciones
 from odoo.addons.dcasa_brian.models.herramientas_comun import moneda
 from odoo.addons.dcasa_brian.models.registro import BrianError, herramienta
 
@@ -79,6 +80,7 @@ class BrianHerramientasZonas(models.AbstractModel):
             'tarifas': {nombre: Tarifa.search_count([('servicio', '=', servicio)]) for servicio, nombre in SERVICIOS},
             'productos_sin_envio_anotado': len(sin_anotar), 'ejemplos_sin_anotar': sin_anotar[:10].mapped('name'),
             'se_paga_antes_con': self._b_zonas_cobro_antes(sitio).mapped('name'),
+            'hora_de_corte': sitio.dcasa_zonas_corte,
             'pago_si_no_entrego': moneda(sitio.dcasa_zonas_pago_intento),
             'abono': {'tramos_encendidos': bool(abono['activo']),
                       'condiciones_escritas': bool(self.env.company.sudo()._dcasa_abono_condiciones_lista()),
@@ -136,19 +138,26 @@ class BrianHerramientasZonas(models.AbstractModel):
             'envio_en_el_precio': {'type': 'number', 'description': 'Cuánto del precio de cada producto ya es envío. '
                                                                     'Solo se anota en los que no lo dicen.'},
             'pago_si_no_entrego': {'type': 'number', 'description': 'Lo del motorizado si fue y no pudo entregar.'},
+            'hora_de_corte': {'type': 'integer', 'description': '15 = 3 p. m.: pagando antes, el motorizado puede '
+                                                                'llegar el mismo día.'},
+            'condiciones_del_abono': {'type': 'string', 'description': 'Las que lee el cliente, una por renglón. '
+                                                                       'Cambian las que haya.'},
             'con_abono': {'type': 'boolean', 'description': 'Pone los tramos del abono aprobados y «Pagar al recibir '
                                                             'solo con abono».'},
         },
         nivel='sensible', categoria='ventas', grupos=GERENCIA,
     )
     def _h_encender_envio_por_provincia(self, encendido=True, empresa=None, envio_en_el_precio=None,
-                                        pago_si_no_entrego=None, con_abono=False):
+                                        pago_si_no_entrego=None, hora_de_corte=None, condiciones_del_abono=None,
+                                        con_abono=False):
         sitio = self._b_zonas_sitio()
         if not encendido:
             sitio.dcasa_zonas_activo = False
             return {'mensaje': f'Envío por provincia apagado. {AL_APAGAR}'}
         self._b_zonas_exigir(sitio, empresa, envio_en_el_precio, pago_si_no_entrego, con_abono)
         salida = {}
+        if (condiciones_del_abono or '').strip():
+            self.env.company.sudo().dcasa_abono_condiciones = condiciones_del_abono.strip()
         if envio_en_el_precio:
             asistente = self.env['dcasa.envio.modo'].create({'parte': envio_en_el_precio})
             asistente.action_anotar()
@@ -168,6 +177,8 @@ class BrianHerramientasZonas(models.AbstractModel):
             valores['dcasa_zonas_empresa'] = empresa.strip()
         if pago_si_no_entrego is not None:
             valores['dcasa_zonas_pago_intento'] = pago_si_no_entrego
+        if hora_de_corte is not None:
+            valores['dcasa_zonas_corte'] = hora_de_corte
         sitio.write(valores)
         metodos = self.env['delivery.carrier'].sudo().search([('is_published', '=', True)])
         if {'propio', 'mensajeria'} - {metodo._dcasa_zona_servicio() for metodo in metodos}:
@@ -218,9 +229,14 @@ class BrianPoliticaZonas(models.AbstractModel):
                               f'paga el envío aparte. {", ".join(baratos[:10].mapped("name"))}.')
         if argumentos.get('pago_si_no_entrego') is not None:
             lineas.append(f'• Al motorizado que fue y no pudo entregar: {moneda(argumentos["pago_si_no_entrego"])}.')
+        if argumentos.get('hora_de_corte'):
+            lineas.append(f'• Hora de corte del motorizado: {argumentos["hora_de_corte"]}:00.')
+        condiciones = lista_de_condiciones(argumentos.get('condiciones_del_abono'))
+        if condiciones:
+            lineas += ['• Condiciones del abono que leerá el cliente:', *(f'   {c}' for c in condiciones)]
         if argumentos.get('con_abono'):
             lineas.append('• Tramos del abono aprobados, y pagar al recibir solo con abono.')
-            if not self.env.company.sudo()._dcasa_abono_condiciones_lista():
+            if not condiciones and not self.env.company.sudo()._dcasa_abono_condiciones_lista():
                 lineas.append('• Faltan las condiciones del abono: hasta escribirlas, solo se paga completo.')
         return '\n'.join(lineas)
 

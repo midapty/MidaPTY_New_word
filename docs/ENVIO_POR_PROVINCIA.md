@@ -80,6 +80,11 @@ proyecto, en `envios/`.
 partes de hasta 10,000 letras; se niega si ya está encendido) y `encender_envio_por_provincia` (los pasos 1, 3, 4 sin las
 condiciones, y 5, en uno; queda por confirmar por una persona). Con `encendido=false` lo apaga.
 
+**Hora de corte** (`dcasa_zonas_corte`, dueño, 2026-12-26: 3 p. m.): donde el motorizado sale sin esperar viaje, el cliente lee que
+pagando antes puede llegarle el mismo día y después, al siguiente, y que los feriados pueden atrasarlo. En 0 no dice nada.
+
+**Sin una forma de pagar por adelantado encendida no se enciende**: lo que va por la mensajería no se cobra al recibir.
+
 ## Lo que NO cambia todavía
 
 - Juan y el chat de la tienda no leen estas tarifas: siguen con la calculadora.

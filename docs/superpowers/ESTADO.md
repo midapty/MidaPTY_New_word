@@ -9,7 +9,9 @@ El dueño aprobó su propuesta de envíos y pidió tenerla en producción. Como 
 le paga a cada motorizado no van en el código: entran por Brian con tres herramientas nuevas ([ENVIO_POR_PROVINCIA](../ENVIO_POR_PROVINCIA.md),
 «Para encenderlo»). Subir este cambio no enciende nada.
 
-- Falta del dueño: las condiciones del abono (sin ellas la tienda solo cobra completo) y los motorizados con su celular.
+- Hora de corte del motorizado: 3 p. m. (dueño, 2026-12-26). Portobelo y Costa Abajo van por la mensajería.
+- Falta del dueño: su visto bueno a las condiciones del abono (sin ellas la tienda solo cobra completo) y una forma de pagar por
+  adelantado de verdad (tarjeta o Yappy). Los motorizados los registran ellos.
 - El retiro en agencia no se carga todavía: con varias agencias por lugar, falta que el cliente pueda escoger.
 
 ## Pago en una sola página y envío desde el carrito (2026-12-24, `dcasa_cierre_venta` 19.0.1.1.0; NO desplegado)

@@ -37,8 +37,8 @@ class TestHerramientasZonas(PlazoDatos, TransactionCase):
         return respuesta
 
     def encender(self, **argumentos):
-        datos = {'empresa': 'Mensajería Zeta', 'envio_en_el_precio': 8, 'pago_si_no_entrego': 2, 'con_abono': True,
-                 **argumentos}
+        datos = {'empresa': 'Mensajería Zeta', 'envio_en_el_precio': 8, 'pago_si_no_entrego': 2, 'hora_de_corte': 15,
+                 'con_abono': True, **argumentos}
         return self.Herramientas.ejecutar('encender_envio_por_provincia', datos)
 
     def test_cargar_dos_veces_no_repite_y_se_ve_quien_llega(self):
@@ -80,6 +80,17 @@ class TestHerramientasZonas(PlazoDatos, TransactionCase):
         ajuste.write({'activo': True, 'pago_adelantado_pct': 5, 'usar_pago_adelantado': True})
         self.assertIn('premio por pagar por adelantado', str(self.encender()))
 
+    def test_las_condiciones_se_leen_en_el_permiso_y_quedan_escritas(self):
+        self.cargar()
+        self.encender(condiciones_del_abono='Pagas lo que falta al recibir.\nLo ves antes de pagar.')
+        accion = self.env['brian.accion'].search([('herramienta', '=', 'encender_envio_por_provincia')])
+        resumen = accion.with_user(self.gerencia).resumen
+        self.assertIn('Pagas lo que falta al recibir.', resumen)
+        self.assertNotIn('Faltan las condiciones', resumen)
+        self.assertFalse(self.env.company._dcasa_abono_condiciones_lista())
+        self.Herramientas.confirmar(accion.id)
+        self.assertEqual(len(self.env.company._dcasa_abono_condiciones_lista()), 2)
+
     def test_un_kit_tambien_dice_que_trae_el_envio(self):
         combo = self.env['product.combo'].create({
             'name': 'Pieza', 'combo_item_ids': [Command.create({'product_id': self.mueble.id})]})
@@ -105,6 +116,7 @@ class TestHerramientasZonas(PlazoDatos, TransactionCase):
                          ('Mensajería Zeta', 2))
         self.assertEqual((self.producto.dcasa_envio_parte, self.producto.list_price), (8, 60))
         self.assertFalse(self.barato.dcasa_envio_parte)
+        self.assertEqual(self.website.dcasa_zonas_corte, 15)
         reglas = self.env['dcasa.abono.reglas']._vigentes()
         self.assertEqual((reglas['activo'], reglas['modo'], len(reglas['tramos'])), (True, 'total', 3))
         self.assertTrue(self.env['ir.config_parameter'].get_param(PARAMETRO_EXIGIDO))
