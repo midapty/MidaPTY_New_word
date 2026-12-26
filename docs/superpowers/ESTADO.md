@@ -3,6 +3,14 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Primera versión estable propia: `estable-1` (2026-12-26; propuesta, sin ensayar)
+
+Es la que estuvo en producción del 24 al 26-dic (Desplegar 51520501545, `517fe3ac7d74`), sana. Desde el 26-dic, 12:21 a. m., corre
+la del pago en una sola página (Desplegar 51902338890, `a1533a2f9324`): si esa falla, `estable-1` es a donde volver. Ver
+docs/VERSIONES_ESTABLES.md.
+**Juan se puso al día el 25-dic, 10:19 p. m.:** Desplegar Juan 51889284738, `7a0407ec3f7d`, con el «sí» del dueño; `/salud` ya lo dice.
+Hasta entonces seguía el de 51501582598 (`d14fee5226c3`), porque la corrida 51519336161 (24-dic) solo validó, no publicó.
+
 ## Pago en una sola página y envío desde el carrito (2026-12-24, `dcasa_cierre_venta` 19.0.1.1.0; NO desplegado)
 
 Pedido del dueño, con la tienda de la competencia como referencia. Cuatro piezas nuevas en la Tienda de impulso, todas
