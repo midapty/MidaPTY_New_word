@@ -19,6 +19,14 @@ Contabilidad escoge si se les paga el mismo día, por semana, por quincena o por
 pagado con comprobante. Reglas en [PAGO_MOTORIZADOS](../PAGO_MOTORIZADOS.md). Lee el libro de `dcasa_envio_zonas`; sin el envío
 por provincia encendido y sus montos escritos, la pantalla sale vacía. El usuario de la contadora lo crea el dueño.
 
+## Primera versión estable propia: `estable-1` (2026-12-26; propuesta, sin ensayar)
+
+Es la que estuvo en producción del 24 al 26-dic (Desplegar 51520501545, `517fe3ac7d74`), sana. Desde el 26-dic, 12:21 a. m., corre
+la del pago en una sola página (Desplegar 51902338890, `a1533a2f9324`): si esa falla, `estable-1` es a donde volver. Ver
+docs/VERSIONES_ESTABLES.md.
+**Juan se puso al día el 25-dic, 10:19 p. m.:** Desplegar Juan 51889284738, `7a0407ec3f7d`, con el «sí» del dueño; `/salud` ya lo dice.
+Hasta entonces seguía el de 51501582598 (`d14fee5226c3`), porque la corrida 51519336161 (24-dic) solo validó, no publicó.
+
 ## Pago en una sola página y envío desde el carrito (2026-12-24, `dcasa_cierre_venta` 19.0.1.1.0; NO desplegado)
 
 Pedido del dueño, con la tienda de la competencia como referencia. Cuatro piezas nuevas en la Tienda de impulso, todas
