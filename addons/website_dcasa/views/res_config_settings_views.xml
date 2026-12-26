@@ -18,6 +18,10 @@
                          help="Enciéndelo solo si el precio de tus productos ya incluye el envío. La tienda lo anuncia arriba en todas las páginas y la entrega a domicilio de las compras web sale «Gratis», a cualquier parte del país. Apagado, el envío sale «Por cotizar».">
                     <field name="dcasa_envio_gratis"/>
                 </setting>
+                <setting id="dcasa_itbms" string="ITBMS (7 %)"
+                         help="Vale para toda la tienda desde que guardas: productos, carrito, cotizaciones y facturas nuevas. Los precios de tus productos no se cambian y los exentos siguen exentos. Lo ya facturado queda igual. Lo que escojas aquí se respeta en las próximas actualizaciones. Para quitárselo a una sola venta, usa el botón «Quitar ITBMS» en la cotización.">
+                    <field name="dcasa_itbms" widget="radio"/>
+                </setting>
                 <setting id="dcasa_zonas" string="Zonas de entrega"
                          help="Dónde entregas, con tus palabras. Sale en la portada y en Contacto. Vacío = no se dice nada de zonas.">
                     <field name="dcasa_zonas_entrega" placeholder="Escribe aquí tus zonas de entrega"/>

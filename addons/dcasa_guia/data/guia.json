@@ -6286,9 +6286,9 @@
     "tienda"
    ],
    "grupo": "Envíos",
-   "titulo": "Ver cuánto se le debe a cada motorizado por paquete",
-   "logras": "En Envíos › Pago a los motorizados sale un renglón por cada paquete que entregó, y por cada vez que fue y no pudo entregar. Está agrupado por motorizado y por mes, con su total. Escoges lo que ya le pagaste y tocas «Marcar pagado»: queda quién lo anotó y cuándo.",
-   "nota": "Es una cuenta para llevar el control: no mueve dinero ni hace asientos. Cuánto se paga en cada lugar se escribe en Envíos › Tarifas por provincia. Es por paquete, no por unidad. Si se deshace una entrega sale un renglón en contra; los renglones no se cambian ni se borran.",
+   "titulo": "Pagarle a los motorizados y escoger cada cuánto",
+   "logras": "En Envíos › Pago a los motorizados sale cada motorizado con lo que se le debe hasta el corte y lo que lleva después. Con «Cada cuánto se les paga» escoges el mismo día, por semana, por quincena o por mes, para todos o distinto para uno. Cuando le pagas, tocas «Marcar pagado» y queda su comprobante en Pagos hechos a los motorizados.",
+   "nota": "Solo contabilidad y Gerencia. Es una cuenta para llevar el control: no mueve dinero ni hace asientos, y un pago marcado no se deshace. Cuánto se paga en cada lugar se escribe en Envíos › Tarifas por provincia. Es por paquete, no por unidad. Cambiar cada cuánto se paga no toca lo que ya se pagó. Si se deshace una entrega, se descuenta sola.",
    "destino": {
     "menu": "dcasa_envio_zonas.menu_motorizado"
    },
@@ -6296,7 +6296,10 @@
     "pago al motorizado",
     "cuanto le debo al motorizado",
     "pago por paquete",
-    "entrega fallida"
+    "entrega fallida",
+    "pagar por quincena",
+    "pagar por semana",
+    "cada cuanto se le paga"
    ]
   },
   {
@@ -8166,6 +8169,19 @@
     "mensaje de entrega",
     "coordinar la entrega"
    ]
+  },
+  {
+   "id": "itbms-encender-quitar",
+   "categoria": "impuestos",
+   "tambien": ["tienda", "vender"],
+   "grupo": "Ajustes",
+   "titulo": "Poner o quitar el ITBMS (el 7 %)",
+   "logras": "En Ajustes del sitio web, en «ITBMS (7 %)», escoges una de tres: no se cobra, se suma al pagar, o ya va en el precio. Al guardar cambia en toda la tienda: productos, carrito, cotizaciones y facturas nuevas. Para quitárselo a una sola venta, abre la cotización y toca «Quitar ITBMS», debajo de los productos.",
+   "destino": {
+    "menu": "website.menu_website_website_settings"
+   },
+   "nota": "Los precios de tus productos no se tocan. Lo ya facturado queda igual. Si «ya va en el precio», el cliente paga lo mismo que ve y ese 7 % sale de tu precio. Quitárselo a una venta es solo de Gerencia y antes de confirmarla. Cuándo te toca cobrarlo y declararlo lo dice tu contador. La pantalla de Ajustes es del administrador.",
+   "palabras": ["quitar itbms", "poner itbms", "7%", "impuesto", "sin itbms", "itbms incluido", "exento"]
   },
   {
    "id": "envio-gratis-web",

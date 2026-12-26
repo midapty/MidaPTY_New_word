@@ -36,7 +36,10 @@ estar encendido.
 - El descuento es sobre los productos (con sus promociones ya restadas), nunca sobre el envío, y lleva sus impuestos.
 - Es una línea negativa que pone y quita el servidor. Con ella puesta no se puede pagar al recibir, ni mandando la
   petición a mano. «Pago en la tienda» tampoco cuenta como pagar antes.
-- No se junta con el abono por precio.
+- No se junta con el abono: reservar con abono quita el descuento, y volver a «Pagar todo hoy» lo devuelve.
+- Con «Pagar al recibir solo con abono» encendido hay un solo selector, el del abono: «Pagar todo hoy» (con el ahorro a la
+  vista) o «Reservar con abono» (a precio completo). Sale solo si ese pedido se puede reservar con abono; si no, el
+  cliente paga completo y no hay nada que premiar.
 - Mientras el cliente paga, cambiar o apagar el porcentaje no le cambia el total. Si cambian los productos, el descuento
   sigue la cuenta.
 - Si el equipo confirma el pedido sin ningún pago, el descuento se quita y queda una nota en el pedido. Para respetarlo,
@@ -71,7 +74,15 @@ estar encendido.
 **Opiniones y garantía al pagar**
 - Salen las publicadas más recientes, también las de pocas estrellas: no se escogen. Sin opiniones o sin frase, nada.
 
+## Lo que se encendió el 2026-12-26
+
+El dueño dejó escoger los productos. Lo pone una sola vez `migrations/19.0.1.2.0/end-migrate.py` y no toca lo que alguien
+ya haya encendido o llenado: paquetes ($3 menos por 2, $6 menos por 3) en diez productos, oferta del día de 10 % que rota
+entre siete, 5 % por pagar por adelantado, dos productos extra al pagar y la frase de garantía. Ningún producto está en dos
+listas, para que no se sumen rebajas. «Quedan 3» sigue apagado: las existencias son una copia del proveedor que nadie
+ha contado y que no se actualiza sola.
+
 ## Pruebas
 
-`addons/dcasa_cierre_venta/tests/test_cierre.py` y `test_pagina.py`; con el envío por provincia, `TestZonasPagoEnUnaPagina`
+`addons/dcasa_cierre_venta/tests/test_cierre.py`, `test_pagina.py` y `test_encender_promos.py`; con el envío por provincia, `TestZonasPagoEnUnaPagina`
 en `addons/dcasa_envio_zonas/tests/test_envio_zonas.py`.

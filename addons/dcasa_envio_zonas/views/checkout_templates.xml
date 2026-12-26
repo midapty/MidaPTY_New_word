@@ -13,6 +13,7 @@
                 <p class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['cuenta']"/>
                 <p t-if="dcasa_zona['agencia']" class="o_dcasa_zona_cuenta mb-0">Lo retiras tú en <t t-esc="dcasa_zona['agencia']"/>.</p>
                 <p t-if="dcasa_zona['dias']" class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['dias']"/>
+                <p t-if="dcasa_zona['corte']" class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['corte']"/>
                 <p t-if="dcasa_zona['viaje']" class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['viaje']"/>
                 <p t-if="dcasa_zona['pago_antes']" class="o_dcasa_zona_cuenta mb-0">Se paga antes de enviarlo.</p>
             </div>

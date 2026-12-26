@@ -10,14 +10,14 @@
         <t t-set="nombre" t-value="producto._dcasa_nombre_cliente()"/>
         <t t-set="estado" t-value="producto._dcasa_disponibilidad_ficha()['estado']"/>
         <article t-attf-class="o_vitrina_card #{'is-agotado' if estado == 'agotado' else ''}">
-            <a t-att-href="producto.website_url" class="o_vitrina_card_foto" tabindex="-1" aria-hidden="true">
+            <a t-att-href="producto.website_url" class="o_vitrina_foto o_vitrina_card_foto" tabindex="-1" aria-hidden="true">
                 <picture>
                     <t t-set="dcasa_webp" t-value="website._dcasa_img_srcset(producto, (256, 384, 512))"/>
                     <source t-if="dcasa_webp" type="image/webp" t-att-srcset="dcasa_webp"
-                            sizes="(min-width: 1200px) 230px, (min-width: 768px) 22vw, 44vw"/>
+                            sizes="(min-width: 1200px) 280px, (min-width: 768px) 30vw, 44vw"/>
                     <img t-att-src="website.image_url(producto, 'image_512')" alt="" width="512" height="512"
                          t-attf-srcset="#{website.image_url(producto, 'image_256')} 256w, #{website.image_url(producto, 'image_512')} 512w"
-                         sizes="(min-width: 1200px) 230px, (min-width: 768px) 22vw, 44vw" decoding="async"
+                         sizes="(min-width: 1200px) 280px, (min-width: 768px) 30vw, 44vw" decoding="async"
                          t-att-loading="'eager' if prioridad else 'lazy'"/>
                 </picture>
                 <span class="o_vitrina_insignias">
@@ -64,16 +64,62 @@
         </article>
     </template>
 
-    <!-- Una fila de tarjetas: en la computadora, 5 columnas (filas completas: 10 → 10, 7 → 5); en el celular, una fila
-         que se desliza con la siguiente asomando (así se entiende que hay más). -->
+    <!-- Una fila de tarjetas: en la computadora, 4 columnas con fotos grandes (filas completas: 10 → 8, 7 → 4); en el
+         celular, una fila que se desliza con la siguiente asomando (así se entiende que hay más). -->
     <template id="fila" name="Vitrina: fila de tarjetas">
-        <t t-set="columnas" t-value="columnas or 5"/>
+        <t t-set="columnas" t-value="columnas or 4"/>
         <t t-set="mostrar" t-value="items[:(len(items) // columnas * columnas) or len(items)]"/>
         <ul class="o_vitrina_fila" role="list">
             <li t-foreach="mostrar" t-as="item" class="o_vitrina_fila_item">
                 <t t-call="dcasa_vitrina.tarjeta"><t t-set="prioridad" t-value="False"/></t>
             </li>
         </ul>
+    </template>
+
+    <!-- La tarjeta grande de un producto estrella («Nuestros favoritos»): foto grande, el nombre, la primera frase de
+         su descripción y hasta 3 viñetas, tal como están escritas (``_vitrina_estrella``), el precio y un botón.
+         ``item`` = un elemento de ``website._vitrina_estrellas()``. -->
+    <template id="tarjeta_estrella" name="Vitrina: tarjeta de un producto estrella">
+        <t t-set="producto" t-value="item['producto']"/>
+        <t t-set="nombre" t-value="producto._dcasa_nombre_cliente()"/>
+        <t t-set="estado" t-value="producto._dcasa_disponibilidad_ficha()['estado']"/>
+        <t t-set="cat" t-value="producto._vitrina_categoria()"/>
+        <article t-attf-class="o_vitrina_estrella #{'is-agotado' if estado == 'agotado' else ''}">
+            <a t-att-href="producto.website_url" class="o_vitrina_foto o_vitrina_estrella_foto" tabindex="-1" aria-hidden="true">
+                <picture>
+                    <t t-set="dcasa_webp" t-value="website._dcasa_img_srcset(producto, (384, 512, 1024))"/>
+                    <source t-if="dcasa_webp" type="image/webp" t-att-srcset="dcasa_webp"
+                            sizes="(min-width: 992px) 370px, (min-width: 768px) 45vw, 86vw"/>
+                    <img t-att-src="website.image_url(producto, 'image_1024')" alt="" width="1024" height="1024"
+                         t-attf-srcset="#{website.image_url(producto, 'image_512')} 512w, #{website.image_url(producto, 'image_1024')} 1024w"
+                         sizes="(min-width: 992px) 370px, (min-width: 768px) 45vw, 86vw" decoding="async" loading="lazy"/>
+                </picture>
+                <span t-if="estado == 'pocas'" class="o_vitrina_estado o_vitrina_estado_pocas">Quedan pocas</span>
+                <span t-elif="estado == 'agotado'" class="o_vitrina_estado o_vitrina_estado_agotado">Agotado</span>
+            </a>
+            <div class="o_vitrina_estrella_cuerpo">
+                <p t-if="cat" class="o_vitrina_antetitulo" t-out="cat.name"/>
+                <h3 class="o_vitrina_estrella_nombre"><a t-att-href="producto.website_url" t-out="nombre"/></h3>
+                <p t-if="item['estrella']['frase']" class="o_vitrina_estrella_frase" t-out="item['estrella']['frase']"/>
+                <ul t-if="item['estrella']['puntos']" class="o_vitrina_estrella_puntos" role="list">
+                    <li t-foreach="item['estrella']['puntos']" t-as="punto">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                        <span t-out="punto"/>
+                    </li>
+                </ul>
+                <div class="o_vitrina_estrella_pie">
+                    <p t-if="item['precio_visible']" class="o_vitrina_card_precio">
+                        <span t-if="producto._dcasa_precio_varia()" class="o_vitrina_desde">Desde</span>
+                        <strong t-out="item['precio']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/>
+                        <del t-if="item['ahorro']"><span class="visually-hidden">Antes: </span><t t-out="item['ahorro']['lista']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/></del>
+                        <t t-call="website_dcasa.mas_itbms"><t t-set="producto_itbms" t-value="producto"/></t>
+                    </p>
+                    <a t-att-href="producto.website_url" class="btn btn-primary btn-lg o_vitrina_estrella_btn">Ver producto<span class="visually-hidden">: <t t-out="nombre"/></span>
+                        <i class="fa fa-arrow-right" aria-hidden="true"/></a>
+                </div>
+            </div>
+        </article>
     </template>
 
     <!-- Cabecera de una sección: antetítulo, titular y «Ver todo». -->

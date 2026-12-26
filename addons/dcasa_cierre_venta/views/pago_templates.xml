@@ -21,11 +21,12 @@
                     <strong t-out="cierre_item['producto']._dcasa_nombre_cliente()"/></p>
                 <button type="submit" class="btn btn-secondary"
                         t-attf-aria-label="Sumar a mi pedido: {{ cierre_item['producto']._dcasa_nombre_cliente() }}">Sumar por
-                    <span t-out="cierre_item['precio']" t-options="{'widget': 'monetary', 'display_currency': cierre_item['moneda']}"/></button>
+                    <span t-out="cierre_item['precio']" t-options="{'widget': 'monetary', 'display_currency': cierre_item['moneda']}"/>
+                    <t t-call="website_dcasa.mas_itbms"><t t-set="producto_itbms" t-value="cierre_item['producto']"/></t></button>
             </form>
 
             <t t-set="cierre_pago" t-value="website_sale_order._cierre_pago_estado()"/>
-            <form t-if="cierre_pago" action="/impulso/pago/forma" method="post" class="o_cierre_formas" aria-labelledby="o_cierre_formas_titulo">
+            <form t-if="cierre_pago and not cierre_pago['con_abono']" action="/impulso/pago/forma" method="post" class="o_cierre_formas" aria-labelledby="o_cierre_formas_titulo">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                 <h2 id="o_cierre_formas_titulo" class="o_cierre_formas_titulo">¿Cuándo quieres pagar?</h2>
                 <button type="submit" name="forma" value="adelantado" class="o_cierre_forma"
@@ -40,6 +41,15 @@
                     <strong t-out="cierre_pago['completo']" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
                 </button>
             </form>
+        </xpath>
+    </template>
+
+    <!-- Con «Pagar al recibir solo con abono», el ahorro sale en «Pagar todo hoy» del selector del abono. -->
+    <template id="abono_ahorro" inherit_id="dcasa_abono_precio.pago_selector" name="Cierre: ahorro de pagar todo hoy">
+        <xpath expr="//input[@value='completo']/following-sibling::span/span[hasclass('o_dcasa_abono_nombre')]" position="inside">
+            <t t-set="cierre_ahorro" t-value="website_sale_order._cierre_pago_estado()"/>
+            <span t-if="cierre_ahorro and cierre_ahorro['con_abono']" class="o_cierre_forma_ahorro">Ahorras
+                <t t-out="cierre_ahorro['ahorro']" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></span>
         </xpath>
     </template>
 

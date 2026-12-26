@@ -4,10 +4,11 @@ import re
 from lxml.html import fromstring as html_fromstring
 
 from odoo import Command
+from odoo.addons.dcasa_base import itbms_de_venta
 from odoo.addons.website_dcasa.models.envio_gratis import NOMBRE_DEL_ENVIO_GRATIS
 from odoo.addons.website_dcasa.tests.test_contra_entrega import ContraEntregaComun
 from odoo.addons.website_dcasa.tests.test_plazo_entrega import PlazoEnLaTienda
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 
@@ -336,6 +337,83 @@ class TestPagoAdelantado(CierreComun, TransactionCase):
         orden._dcasa_abono_escribir(dcasa_abono_elegido=True)
         self.assertFalse(orden._cierre_premio_aplica())
 
+    # --- «Pagar al recibir solo con abono»: pagar todo hoy con el premio, o reservar con abono sin él
+    def exigir_abono(self, con_tabla=True):
+        self.env['ir.config_parameter'].set_param('dcasa_abono_precio.exigido', 'True')
+        self.env.company.dcasa_abono_condiciones = 'Condición de prueba.'
+        self.env['dcasa.abono.reglas']._guardar_desde_pantalla(con_tabla, [(25, 500, 20)], 'prueba')
+
+    def test_con_abono_exigido_se_escoge_entre_pagar_todo_y_reservar(self):
+        self.exigir_abono()
+        sin_premio = self.pedido()._dcasa_abono_propuesta()
+        orden = self.abierto()
+        self.assertEqual(orden.dcasa_forma_pago, 'adelantado')
+        self.assertAlmostEqual(orden.amount_total, self.completo - 10.70)
+        self.assertTrue(orden._cierre_pago_estado()['con_abono'])
+        self.assertIn(self.transferencia, self.ofrecidos(orden), 'nunca se queda sin forma de pagar')
+        estado = orden._dcasa_abono_estado()
+        self.assertTrue(estado['ofrece'])
+        self.assertEqual((estado['hoy'], estado['saldo']), (sin_premio['abono'], sin_premio['saldo']),
+                         'el abono promete las cifras sin el descuento')
+        orden._cierre_escoger_pago('entrega')
+        self.assertEqual(orden.dcasa_forma_pago, 'adelantado', 'pagar al recibir sin pagar nada no se ofrece')
+
+        orden._dcasa_abono_elegir('abono', acepta=True)
+        self.assertFalse(orden._cierre_premio_lineas() or orden.dcasa_forma_pago)
+        self.assertAlmostEqual(orden.amount_total, self.completo)
+        self.assertEqual((orden.dcasa_abono_monto, orden.dcasa_abono_saldo), (estado['hoy'], estado['saldo']))
+        orden._cierre_preparar_pago()
+        self.assertFalse(orden._cierre_premio_lineas())
+        self.assertTrue(orden._dcasa_abono_vigente())
+
+        orden._dcasa_abono_elegir('completo')
+        orden._cierre_preparar_pago()
+        self.assertAlmostEqual(orden.amount_total, self.completo - 10.70)
+
+    def test_con_abono_exigido_volver_a_pagar_todo_devuelve_el_descuento(self):
+        self.exigir_abono()
+        orden = self.abierto()
+        total = orden.amount_total
+        orden._dcasa_abono_elegir('abono', acepta=True)
+        self.transaccion(orden, proveedor=self.transferencia)    # abrió el pago del abono y se regresó
+        orden._dcasa_abono_elegir('completo')
+        self.assertEqual((orden.dcasa_forma_pago, orden.amount_total), ('adelantado', total))
+
+    def test_con_abono_exigido_termina_pagando_todo_en_otra_pestana(self):
+        self.exigir_abono()
+        orden = self.abierto()
+        total = orden.amount_total
+        tx = self.transaccion(orden, proveedor=self.transferencia)
+        orden._dcasa_abono_elegir('abono', acepta=True)
+        tx._set_pending()
+        tx._post_process()
+        self.assertEqual((orden.amount_total, orden.dcasa_forma_pago), (total, 'adelantado'))
+        self.assertFalse(orden.dcasa_abono_elegido)
+        self.assertTrue(orden._cierre_premio_lineas())
+
+    def test_con_abono_exigido_si_no_acepta_las_condiciones_el_premio_sigue(self):
+        self.exigir_abono()
+        orden = self.abierto()
+        with self.assertRaises(UserError):
+            orden._dcasa_abono_elegir('abono')
+        self.assertEqual(orden.dcasa_forma_pago, 'adelantado')
+        self.assertTrue(orden._cierre_premio_lineas())
+
+    def test_con_abono_exigido_pero_sin_abono_posible_no_hay_nada_que_premiar(self):
+        self.exigir_abono(con_tabla=False)
+        orden = self.abierto()
+        self.assertFalse(orden._cierre_premio_lineas())
+        self.assertIn(self.transferencia, self.ofrecidos(orden))
+
+    def test_quien_escogio_al_recibir_antes_de_exigir_el_abono_no_queda_atrapado(self):
+        orden = self.abierto()
+        self.transaccion(orden, proveedor=self.transferencia)    # con un pago abierto y a medias
+        orden._cierre_escoger_pago('entrega')
+        self.exigir_abono()
+        orden._cierre_preparar_pago()
+        self.assertEqual(orden.dcasa_forma_pago, 'adelantado')
+        self.assertIn(self.transferencia, self.ofrecidos(orden))
+
 
 @tagged('post_install', '-at_install')
 class TestCierreEnLaTienda(PlazoEnLaTienda, HttpCase):
@@ -379,6 +457,24 @@ class TestCierreEnLaTienda(PlazoEnLaTienda, HttpCase):
         self.assertIn('Ir a pagar', html)
         self.assertNotIn('<html', html)
 
+    def test_el_7_por_ciento_se_ve_en_su_linea_y_la_cuenta_cuadra(self):
+        impuesto = itbms_de_venta(self.env, self.env.company)
+        self.mueble.product_tmpl_id.taxes_id = impuesto
+        self.extra.taxes_id = impuesto
+        self.ajuste.write({'usar_carrito_lateral': True, 'usar_extra_pago': True, 'usar_pago_adelantado': True,
+                           'pago_adelantado_pct': 5, 'extra_pago_producto_ids': [Command.set(self.extra.ids)]})
+        orden = self.en_el_pago()
+        self.assertGreater(orden.amount_tax, 0)
+        lateral = html_fromstring(self.url_open('/impulso/carrito').text)
+        (itbms,) = lateral.xpath('//p[contains(@class, "o_cierre_itbms")]')
+        self.assertIn('ITBMS', itbms.text_content())
+        self.assertIn(f'{orden.amount_tax:,.2f}', itbms.text_content())
+        pago = html_fromstring(self.url_open('/shop/payment').text)
+        (boton,) = pago.xpath('//form[@action="/impulso/extra/agregar"]//button')
+        self.assertIn('+ ITBMS', boton.text_content())
+        self.assertIn(f'{orden.amount_tax:,.2f}', pago.xpath('//tr[@name="o_order_total_taxes"]')[0].text_content())
+        self.assertAlmostEqual(orden.amount_untaxed + orden.amount_tax, orden.amount_total, 2)
+
     def test_el_extra_se_suma_y_se_quita_al_pagar(self):
         self.ajuste.write({'usar_extra_pago': True, 'extra_pago_producto_ids': [Command.set(self.extra.ids)]})
         orden = self.en_el_pago()
@@ -415,3 +511,19 @@ class TestCierreEnLaTienda(PlazoEnLaTienda, HttpCase):
         self.assertIn('data-payment-method-code="contra_entrega"', html)
         self.assertNotIn('data-payment-method-code="yappy"', html)
         self.assertNotIn('cierre_pago_adelantado', html)
+
+    def test_con_abono_exigido_un_solo_selector_con_el_ahorro(self):
+        self.ajuste.write({'usar_pago_adelantado': True, 'pago_adelantado_pct': 5})
+        self.env['payment.provider'].search([('dcasa_contra_entrega', '=', True)]).write(
+            {'state': 'enabled', 'is_published': True})
+        self.env['ir.config_parameter'].set_param('dcasa_abono_precio.exigido', 'True')
+        self.env.company.dcasa_abono_condiciones = 'Condición de prueba.'
+        self.env['dcasa.abono.reglas']._guardar_desde_pantalla(True, [(25, 500, 20)], 'prueba')
+        self.en_el_pago()
+        html = self.url_open('/shop/payment').text
+        self.assertNotIn('¿Cuándo quieres pagar?', html)
+        self.assertIn('Pagar todo hoy', html)
+        self.assertIn('Ahorras', html)
+        self.assertIn('Reservar con abono', html)
+        self.assertIn('data-payment-method-code="yappy"', html)
+        self.assertNotIn('data-payment-method-code="contra_entrega"', html)

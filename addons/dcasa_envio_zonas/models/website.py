@@ -50,6 +50,10 @@ class Website(models.Model):
     dcasa_zonas_pago_intento = fields.Float(
         'Pago al motorizado si fue y no pudo entregar (USD)', digits=(10, 2), default=0.0, groups='base.group_user',
         help='Lo de cada paquete entregado va en las tarifas del reparto propio. En 0, no se lleva la cuenta.')
+    dcasa_zonas_corte = fields.Integer(
+        'Hora de corte del reparto propio (0 a 23)', default=0,
+        help='De Panamá: 15 = 3:00 p. m. El cliente lee que, si paga antes, su pedido puede llegar el mismo día. No '
+             'sale donde se espera a juntar un viaje ni con la mensajería. En 0, no se dice nada.')
     dcasa_zonas_empresa = fields.Char(
         'Nombre de la empresa de mensajería', help='Como lo lee el cliente. Vacío: «Empresa de mensajería».')
 
@@ -79,6 +83,11 @@ class Website(models.Model):
                                                          sitio.dcasa_zonas_pago_intento) < 0 for sitio in self):
             raise ValidationError(self.env._('Un viaje sale con al menos 1 paquete; las horas y el pago no pueden ser '
                                              'negativos.'))
+
+    @api.constrains('dcasa_zonas_corte')
+    def _check_dcasa_zonas_corte(self):
+        if any(not 0 <= sitio.dcasa_zonas_corte <= 23 for sitio in self):
+            raise ValidationError(self.env._('La hora de corte va de 0 a 23.'))
 
     @api.constrains('dcasa_zonas_cargo')
     def _check_dcasa_zonas_cargo(self):
@@ -162,4 +171,5 @@ class ResConfigSettings(models.TransientModel):
     dcasa_zonas_viaje_minimo = fields.Integer(related='website_id.dcasa_zonas_viaje_minimo', readonly=False)
     dcasa_zonas_viaje_horas = fields.Integer(related='website_id.dcasa_zonas_viaje_horas', readonly=False)
     dcasa_zonas_pago_intento = fields.Float(related='website_id.dcasa_zonas_pago_intento', readonly=False)
+    dcasa_zonas_corte = fields.Integer(related='website_id.dcasa_zonas_corte', readonly=False)
     dcasa_zonas_empresa = fields.Char(related='website_id.dcasa_zonas_empresa', readonly=False)

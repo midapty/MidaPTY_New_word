@@ -35,7 +35,7 @@ PAGINAS_LEGALES = {
     '/terminos': {
         'titulo': 'Términos y condiciones',
         'descripcion': 'Cómo funcionan los precios, los pedidos y la atención de {negocio} en este sitio.',
-        'actualizado': '27 de noviembre de 2026',
+        'actualizado': '26 de diciembre de 2026',
         'cuerpo': 'website_dcasa.terminos_cuerpo',
     },
 }
@@ -53,7 +53,11 @@ def datos_legales_de_la_empresa(env, website):
     if env.user._is_internal():
         faltan = [etiqueta for etiqueta, valor in (('RUC', ruc), ('dirección', direccion), ('correo', correo))
                   if not valor]
-    return {'ruc': ruc, 'direccion': direccion, 'correo': correo, 'faltan': faltan}
+    # Garantía y cambios: los mismos textos de la factura (``dcasa_invoice``), para que se escriban una sola vez.
+    garantia, cambios = ((empresa[campo] or '').strip() if campo in empresa._fields else ''
+                         for campo in ('dcasa_factura_garantia', 'dcasa_factura_cambios'))
+    return {'ruc': ruc, 'direccion': direccion, 'correo': correo, 'faltan': faltan, 'garantia': garantia,
+            'cambios': cambios}
 
 
 def _pagina_legal(ruta):

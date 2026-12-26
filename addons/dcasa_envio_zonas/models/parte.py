@@ -147,7 +147,8 @@ class EnvioModo(models.TransientModel):
     def _sin_parte(self):
         """Lo que se vende en la tienda y todavía no dice cuánto de su precio es envío."""
         return self.env['product.template'].search([
-            ('sale_ok', '=', True), ('is_published', '=', True), ('type', '=', 'consu'), ('list_price', '>', 0),
+            ('sale_ok', '=', True), ('is_published', '=', True), ('type', 'in', ('consu', 'combo')),
+            ('list_price', '>', 0),
             ('dcasa_envio_parte', '=', 0), ('dcasa_envio_quitado', '=', 0)])
 
     @api.depends('modo', 'resultado')

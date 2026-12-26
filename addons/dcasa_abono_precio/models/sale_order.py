@@ -148,6 +148,16 @@ class SaleOrder(models.Model):
         partes = [self.currency_id.name, self.amount_total, self.carrier_id.id, lineas]
         return hashlib.sha256(json.dumps(partes, sort_keys=True, default=str).encode()).hexdigest()
 
+    def _dcasa_abono_total(self):
+        """El total del que sale el abono: lo que se pagaría reservando."""
+        self.ensure_one()
+        return self.amount_total
+
+    @api.model
+    def _dcasa_abono_es_exigido(self):
+        """¿Rige «Pagar al recibir solo con abono»?"""
+        return bool(self.env['ir.config_parameter'].sudo().get_param(PARAMETRO_EXIGIDO))
+
     def _dcasa_abono_propuesta(self):
         """El abono que sale de la tabla que rige AHORA para este carrito, o ``None`` si no hay (tabla vacía o apagada,
         ninguna línea con rango, o el abono alcanza el total). ``{'abono', 'saldo', 'total', 'desglose', 'version'}``
@@ -158,7 +168,7 @@ class SaleOrder(models.Model):
         tabla = self.env['dcasa.abono.reglas']._vigentes()
         if not tabla['activo']:
             return None
-        resultado = calculo.calcular_tabla(tabla, orden._dcasa_abono_lineas(), orden.amount_total)
+        resultado = calculo.calcular_tabla(tabla, orden._dcasa_abono_lineas(), orden._dcasa_abono_total())
         if not resultado:
             return None
         desglose = resultado['desglose']
@@ -202,7 +212,7 @@ class SaleOrder(models.Model):
         """Con «Pagar al recibir solo con abono», nadie pide sin pagar nada: ``monto`` vacío es el pedido entero contra
         entrega; con abono llega el saldo."""
         motivo = super()._dcasa_contra_entrega_motivo(monto)
-        if not motivo and monto is None and self.env['ir.config_parameter'].sudo().get_param(PARAMETRO_EXIGIDO):
+        if not motivo and monto is None and self._dcasa_abono_es_exigido():
             return self.env._('Para pagar al recibir hay que reservar con un abono.')
         return motivo
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vista_frecuencia_form" model="ir.ui.view">
+        <field name="name">dcasa.motorizado.frecuencia.form</field>
+        <field name="model">dcasa.motorizado.frecuencia</field>
+        <field name="arch" type="xml">
+            <form string="Cada cuánto se les paga">
+                <group>
+                    <field name="chofer_id" invisible="not chofer_id" force_save="1" options="{'no_open': True}"/>
+                    <field name="como_a_todos" invisible="not chofer_id"/>
+                    <field name="cada" widget="radio" invisible="como_a_todos"/>
+                    <field name="cierra" invisible="chofer_id or cada != 'semana'"/>
+                </group>
+                <p class="text-muted" invisible="como_a_todos or cada != 'dia'">Lo que entrega hoy se le puede pagar hoy.</p>
+                <p class="text-muted" invisible="como_a_todos or cada != 'semana'">La cuenta cierra una vez por semana. Ese mismo
+                    día ya se puede pagar.</p>
+                <p class="text-muted" invisible="como_a_todos or cada != 'quincena'">La cuenta cierra el 15 y el último día del mes.</p>
+                <p class="text-muted" invisible="como_a_todos or cada != 'mes'">La cuenta cierra el último día del mes.</p>
+                <p class="text-muted">Lo que ya se pagó no cambia.</p>
+                <footer>
+                    <button name="action_guardar" type="object" string="Guardar" class="btn-primary"/>
+                    <button special="cancel" string="Cancelar" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
