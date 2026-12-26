@@ -1,5 +1,7 @@
 """Brian con el envío por provincia: ver, cargar tarifas y encender. Las cifras de aquí son DE PRUEBA."""
+from odoo import Command
 from odoo.addons.dcasa_abono_precio.models.ajustes import PARAMETRO_EXIGIDO
+from odoo.addons.dcasa_brian.models.registro import BrianError
 from odoo.addons.website_dcasa.tests.test_plazo_entrega import PlazoDatos
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
@@ -19,6 +21,8 @@ class TestHerramientasZonas(PlazoDatos, TransactionCase):
         cls.preparar_plazo()
         cls.website = cls.env['website'].search([('company_id', '=', cls.env.company.id)], limit=1)
         cls.website.write({'dcasa_envio_gratis': False, 'dcasa_flete_activo': False})
+        cls.pago = cls.env.ref('payment.payment_provider_transfer').sudo()
+        cls.pago.write({'state': 'enabled', 'is_published': True})
         cls.gerencia = new_test_user(cls.env, login='zonas_gerencia', groups='dcasa_base.group_gerencia')
         cls.equipo = new_test_user(cls.env, login='zonas_equipo', groups='base.group_user')
         cls.producto = cls.mueble.product_tmpl_id
@@ -61,7 +65,30 @@ class TestHerramientasZonas(PlazoDatos, TransactionCase):
         self.assertIn('lo paga dos veces', str(self.encender(envio_en_el_precio=None)))
         self.website.dcasa_envio_gratis = True
         self.assertIn('Envío gratis en todo Panamá', str(self.encender()))
+        self.website.dcasa_envio_gratis = False
+        self.env['payment.provider'].search([]).is_published = False
+        self.assertIn('pagar por adelantado', str(self.encender()))
         self.assertFalse(self.website.dcasa_zonas_activo)
+
+    def test_no_enciende_con_la_entrega_a_domicilio_apagada_ni_con_el_premio(self):
+        self.cargar()
+        self.env['delivery.carrier'].search([('dcasa_por_cotizar', '=', True)]).is_published = False
+        with self.assertRaisesRegex(BrianError, 'métodos de envío'):
+            self.Herramientas._h_encender_envio_por_provincia(empresa='Zeta', envio_en_el_precio=8)
+        ajuste = self.env['dcasa.impulso'].search([('website_id', '=', self.website.id)]) \
+            or self.env['dcasa.impulso'].create({'website_id': self.website.id})
+        ajuste.write({'activo': True, 'pago_adelantado_pct': 5, 'usar_pago_adelantado': True})
+        self.assertIn('premio por pagar por adelantado', str(self.encender()))
+
+    def test_un_kit_tambien_dice_que_trae_el_envio(self):
+        combo = self.env['product.combo'].create({
+            'name': 'Pieza', 'combo_item_ids': [Command.create({'product_id': self.mueble.id})]})
+        kit = self.env['product.template'].create({
+            'name': 'Kit de prueba', 'type': 'combo', 'list_price': 50, 'is_published': True, 'sale_ok': True,
+            'combo_ids': [Command.set(combo.ids)]})
+        self.cargar()
+        self.Herramientas._h_encender_envio_por_provincia(empresa='Zeta', envio_en_el_precio=8)
+        self.assertEqual(kit.dcasa_envio_parte, 8)
 
     def test_encender_espera_a_una_persona_y_deja_todo_puesto(self):
         self.cargar()
