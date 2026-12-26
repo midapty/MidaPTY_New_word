@@ -3,7 +3,7 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
-## TikTok avisa las ventas pagadas (2026-12-24, `dcasa_tiktok` 19.0.1.1.0; NO desplegado)
+## TikTok avisa las ventas pagadas (2026-12-24, `dcasa_tiktok` 19.0.1.1.0; en `main` y APAGADO, NO desplegado)
 
 El servidor avisa a TikTok cada compra web pagada de quien aceptó las cookies, sin nombre, correo ni celular
 (docs/TIKTOK.md). Interruptor propio, apagado. Falta: la clave `TIKTOK_EVENTS_TOKEN`, el visto bueno del abogado y probar
@@ -82,6 +82,14 @@ la del pago en una sola página (Desplegar 51902338890, `a1533a2f9324`): si esa 
 docs/VERSIONES_ESTABLES.md.
 **Juan se puso al día el 25-dic, 10:19 p. m.:** Desplegar Juan 51889284738, `7a0407ec3f7d`, con el «sí» del dueño; `/salud` ya lo dice.
 Hasta entonces seguía el de 51501582598 (`d14fee5226c3`), porque la corrida 51519336161 (24-dic) solo validó, no publicó.
+
+## Más procesador y páginas guardadas (en producción desde 2026-12-26 19:05 UTC, `3a58406f`)
+
+- Producción pasó de ½ a 1 vCPU (4 GiB, 8 GB) y `TIENDA_ESTATICA=on`. Ensayado de punta a punta en local con ese commit.
+- Las páginas guardadas se renuevan con cualquier ajuste `dcasa_*` del sitio y a las 00:00 de Panamá.
+- Staging NO las ensaya: al environment `staging` de GitHub le falta el secreto `TIENDA_FEED_TOKEN` (distinto al de producción).
+- El «falta» que escribió ese despliegue es de `workers.dev`; cada dirección guarda las suyas. Desde ahora se mira la del dominio.
+- Volver atrás: `"standard-1"` y `"off"` en `edge/wrangler.jsonc`, y desplegar.
 
 ## Pago en una sola página y envío desde el carrito (2026-12-24, `dcasa_cierre_venta` 19.0.1.1.0; en producción desde el 2026-12-26, APAGADO)
 

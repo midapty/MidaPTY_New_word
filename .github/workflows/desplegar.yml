@@ -358,6 +358,9 @@ jobs:
             www="$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "https://www.${DOMINIO_APLICADO}/" || true)"
             if [ "$salud" = "200" ] && [ "$www" = "301 https://${DOMINIO_APLICADO}/" ]; then
               echo "https://${DOMINIO_APLICADO} responde y www redirige al dominio."
+              # Cada dirección guarda sus propias páginas: el paso de salud mira workers.dev, donde Odoo no las renueva; las que
+              # ve el cliente son estas («/» y «/shop» deben decir «completa»). Solo informa.
+              echo "Páginas guardadas en ${DOMINIO_APLICADO}: $(curl -sS --max-time 20 "https://${DOMINIO_APLICADO}/__edge/health" | jq -c '.tienda' || echo 'sin dato')"
               exit 0
             fi
             echo "Intento ${intento}: ${DOMINIO_APLICADO} → ${salud:-nada}; www → ${www:-nada}. Espero 30 s ..."
