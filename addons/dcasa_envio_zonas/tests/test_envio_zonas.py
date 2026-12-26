@@ -98,6 +98,19 @@ class TestZonas(ZonasDatos, TransactionCase):
         self.assertEqual(self.env['delivery.carrier'].search_count([('dcasa_zona_mensajeria', '=', True)]), 2)
         self.assertEqual(len(pais.state_ids), 14)
 
+    def test_la_hora_de_corte_solo_con_el_motorizado_y_sin_viaje(self):
+        orden = self.orden_web(self.domicilio, cliente=self.cliente_de('Panamá'))
+        metodos = self.domicilio | self.mensajeria
+        self.assertFalse(orden._dcasa_zona_textos(self.domicilio, metodos)['corte'])
+        for hora, dicho in ((15, 'antes de las 3:00 p. m.'), (12, '12:00 p. m.'), (9, '9:00 a. m.')):
+            self.website.dcasa_zonas_corte = hora
+            self.assertIn(dicho, orden._dcasa_zona_textos(self.domicilio, metodos)['corte'])
+        self.assertFalse(orden._dcasa_zona_textos(self.mensajeria, metodos)['corte'])
+        self.Tarifa.search([('servicio', '=', 'propio')]).viaje = True
+        self.assertFalse(orden._dcasa_zona_textos(self.domicilio, metodos)['corte'])
+        with self.assertRaises(ValidationError):
+            self.website.dcasa_zonas_corte = 24
+
     def test_lo_que_ya_trae_el_precio_no_se_cobra_dos_veces(self):
         ciudad = self.orden_web(self.domicilio, cliente=self.cliente_de('Panamá'))
         self.assertEqual(self.linea(ciudad).price_unit, 0)

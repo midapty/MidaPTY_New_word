@@ -158,6 +158,30 @@ class TestAbonoYSaldo(PropuestaDatos, TransactionCase):
                     with self.assertRaises(ValidationError):
                         pagar(orden, 61)
 
+    def test_el_dia_de_la_conexion_se_cobra_todo_con_cualquiera_de_las_dos_y_con_itbms(self):
+        """Con el 7 %: el pago completo, el abono y el saldo, por quien lo lleve. La venta queda en lo que debe."""
+        itbms = self.env['account.tax'].create({
+            'name': 'ITBMS de prueba', 'amount': 7, 'amount_type': 'percent', 'type_tax_use': 'sale'})
+        self.producto.taxes_id = itbms
+        for pagar in (self.pagar_con_yappy, self.pagar_con_tilopay):
+            for lugar, metodo in ((('Colón',), self.domicilio), (('Chiriquí', 'David'), self.mensajeria)):
+                with self.subTest(pasarela=pagar.__name__, lugar=lugar):
+                    completa = self.web(*lugar, metodo=metodo)
+                    self.assertAlmostEqual(completa.amount_total, 101.65)
+                    self.assertEqual(pagar(completa, completa.amount_total).state, 'done')
+                    self.assertEqual((completa.state, completa._dcasa_por_cobrar()), ('sale', 0))
+                    orden = self.web(*lugar, metodo=metodo)
+                    orden._dcasa_abono_elegir('abono', acepta=True)
+                    self.assertGreater(orden.dcasa_abono_monto, orden.amount_total * 0.34)
+                    pagar(orden, orden.dcasa_abono_monto)
+                    self.assertTrue(orden.dcasa_abono_recibido_el)
+                    saldo = orden.amount_total - orden.dcasa_abono_monto
+                    self.assertAlmostEqual(orden._dcasa_por_cobrar(), saldo)
+                    if metodo == self.mensajeria:
+                        self.assertAlmostEqual(orden._dcasa_abono_saldo_por_pagar_en_linea(), saldo)
+                        pagar(orden, orden._dcasa_abono_saldo_por_pagar_en_linea())
+                        self.assertEqual(orden._dcasa_por_cobrar(), 0)
+
     def test_la_factura_en_borrador_toma_los_dos_pagos_al_publicarse(self):
         orden = self.con_abono('Chiriquí', 'David', metodo=self.mensajeria)
         factura = orden._create_invoices(final=True)

@@ -138,4 +138,6 @@ if ((confirmar_s > 0)); then
     fi
   done
   echo "Confirmado: durante ${confirmar_s} s siguió la versión ${version_esperada} con la base al día."
+  # Al final de la vigilancia las páginas guardadas ya deben estar completas («tienda» → rutas). Solo informa.
+  echo "Páginas guardadas en el borde: $(python3 -c 'import json, sys; print(json.dumps(json.load(open(sys.argv[1])).get("tienda")))' "$cuerpo" 2>/dev/null || echo 'sin dato')"
 fi
