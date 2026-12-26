@@ -12,7 +12,7 @@ Sitio web › Configuración › Tienda de impulso.
 * Pago en una sola página: datos, entrega y pago en la misma pantalla.
 * Envío a la vista desde el carrito, y opiniones y garantía junto al total.
 """,
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Website/Website',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
