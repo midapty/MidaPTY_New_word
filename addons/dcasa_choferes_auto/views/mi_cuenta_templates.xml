@@ -10,7 +10,7 @@
                 <p class="num">Tu saldo</p>
                 <p class="zona" t-out="cuenta['saldo_frase']"/>
                 <dl class="fila-datos">
-                    <dt>Se te debe por tus envíos</dt>
+                    <dt>Se te debe por tus entregas</dt>
                     <dd t-out="cuenta['debe_txt']"/>
                     <dt>Efectivo que tienes que entregar</dt>
                     <dd t-out="cuenta['efectivo_txt']"/>
@@ -50,7 +50,7 @@
                     <b t-out="f['monto']"/>
                 </li>
             </ul>
-            <p class="vacio">La tienda te paga una vez por semana. Cuando te paga, lo pagado sale de «Lo que se te debe» y
+            <p class="vacio"><t t-out="cuenta['cuando_pagan']"/> Cuando la tienda te paga, lo pagado sale de «Lo que se te debe» y
                 pasa a «Pagos recibidos».</p>
         </t>
     </template>

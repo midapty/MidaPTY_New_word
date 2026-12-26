@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vista_pago_lista" model="ir.ui.view">
+        <field name="name">dcasa.motorizado.pago.list</field>
+        <field name="model">dcasa.motorizado.pago</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="pagado_el"/>
+                <field name="chofer_id"/>
+                <field name="corte"/>
+                <field name="entregados" sum="Total"/>
+                <field name="intentos" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="monto" sum="Total"/>
+                <field name="pagado_por"/>
+                <field name="nota"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vista_pago_form" model="ir.ui.view">
+        <field name="name">dcasa.motorizado.pago.form</field>
+        <field name="model">dcasa.motorizado.pago</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="chofer_id" options="{'no_open': True}"/>
+                            <field name="monto"/>
+                            <field name="corte"/>
+                            <field name="nota"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="pagado_el"/>
+                            <field name="pagado_por"/>
+                            <field name="entregados"/>
+                            <field name="intentos"/>
+                        </group>
+                    </group>
+                    <field name="libro_ids">
+                        <list>
+                            <field name="create_date" string="Cuándo"/>
+                            <field name="order_id"/>
+                            <field name="tipo"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="monto" sum="Total"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="vista_pago_buscar" model="ir.ui.view">
+        <field name="name">dcasa.motorizado.pago.search</field>
+        <field name="model">dcasa.motorizado.pago</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="chofer_nombre"/>
+                <field name="nota"/>
+                <filter name="cuando" date="pagado_el"/>
+                <group>
+                    <filter name="por_chofer" string="Motorizado" context="{'group_by': 'chofer_id'}"/>
+                    <filter name="por_mes" string="Mes" context="{'group_by': 'pagado_el:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="accion_pago" model="ir.actions.act_window">
+        <field name="name">Pagos hechos a los motorizados</field>
+        <field name="res_model">dcasa.motorizado.pago</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay pagos</p>
+            <p>Cada vez que marcas pagado a un motorizado queda aquí el comprobante, con los paquetes que cubre.</p>
+        </field>
+    </record>
+</odoo>

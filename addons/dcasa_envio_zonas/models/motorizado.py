@@ -11,7 +11,8 @@ import logging
 
 from odoo import api, fields, models
 from odoo.addons.dcasa_envios.models.por_pagar import puede_pagar
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, ConcurrencyError, UserError
+from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 
 _logger = logging.getLogger(__name__)
 
@@ -43,7 +44,7 @@ class EnvioMotorizado(models.Model):
     @api.depends('tipo', 'entrega_id')
     def _compute_display_name(self):
         for renglon in self:
-            renglon.display_name = f'{renglon.entrega_id.name}: {dict(TIPOS).get(renglon.tipo, "")}'
+            renglon.display_name = f'{renglon.sudo().entrega_id.name}: {dict(TIPOS).get(renglon.tipo, "")}'
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -85,9 +86,11 @@ class EnvioPorPagar(models.Model):
     _inherit = 'dcasa.envio.por.pagar'
 
     def _pagar(self, chofer=None):
-        if puede_pagar(self.env.user) and (ya := self.env['dcasa.envio.motorizado'].sudo().search(
-                [('order_id', 'in', self.sudo().orden_id.ids), ('tipo', '=', 'entregado'),
-                 ('pagado_el', '!=', False)])):
+        Libro = self.env['dcasa.envio.motorizado'].sudo()
+        ya = Libro.search([('order_id', 'in', self.sudo().orden_id.ids), ('tipo', '=', 'entregado'),
+                           ('pagado_el', '!=', False)])
+        ya -= Libro.search([('anula_id', 'in', ya.ids)]).anula_id     # lo deshecho ya se le descuenta allá
+        if puede_pagar(self.env.user) and ya:
             raise UserError(self.env._('Ese envío ya se le pagó al motorizado en «Pago a los motorizados»: %s.',
                                        ', '.join(ya.order_id.mapped('name'))))
         return super()._pagar(chofer=chofer)
@@ -101,6 +104,8 @@ class ChoferEntrega(models.Model):
         try:
             with self.env.cr.savepoint():
                 self.sudo()._dcasa_anotar_motorizado(a, de, kw['tipo'], kw.get('chofer_a') or kw.get('chofer_de'))
+        except (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
+            raise       # se le pagó o se movió a la vez: que Odoo lo repita, o el renglón se pierde
         except Exception:  # noqa: BLE001 - la cuenta es interna: nunca frena una entrega
             _logger.exception('Motorizados: no se pudo anotar el pago de %s.', self.name)
         return resultado

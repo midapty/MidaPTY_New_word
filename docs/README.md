@@ -27,7 +27,7 @@ historia de la plantilla**. Lo propio de MidaPTY está en los primeros tres.
 
 ## Por tema
 
-- **Ventas y bodega:** [CATALOGO.md](CATALOGO.md) · [BARRAS.md](BARRAS.md) · [EXISTENCIAS.md](EXISTENCIAS.md) · [ENVIOS.md](ENVIOS.md) · [ENVIO_POR_PROVINCIA.md](ENVIO_POR_PROVINCIA.md) · [UBICACION.md](UBICACION.md) · [CHOFERES.md](CHOFERES.md) · [ROTACION.md](ROTACION.md) · [MOVIMIENTO.md](MOVIMIENTO.md)
+- **Ventas y bodega:** [CATALOGO.md](CATALOGO.md) · [BARRAS.md](BARRAS.md) · [EXISTENCIAS.md](EXISTENCIAS.md) · [ENVIOS.md](ENVIOS.md) · [ENVIO_POR_PROVINCIA.md](ENVIO_POR_PROVINCIA.md) · [PAGO_MOTORIZADOS.md](PAGO_MOTORIZADOS.md) · [UBICACION.md](UBICACION.md) · [CHOFERES.md](CHOFERES.md) · [ROTACION.md](ROTACION.md) · [MOVIMIENTO.md](MOVIMIENTO.md)
 - **Clientes y programas:** [CONTACTOS.md](CONTACTOS.md) · [SOCIOS.md](SOCIOS.md) · [VENDEDORES.md](VENDEDORES.md) · [COMISION_WEB.md](COMISION_WEB.md) · [ZONA_DE_ATAQUE.md](ZONA_DE_ATAQUE.md)
 - **Asistentes:** [BRIAN.md](BRIAN.md) · [BRIAN_TIENDA.md](BRIAN_TIENDA.md) · [JUAN.md](JUAN.md) · [JUAN_ODOO.md](JUAN_ODOO.md) · [JUAN_CANALES.md](JUAN_CANALES.md) · [JUAN_PUENTE.md](JUAN_PUENTE.md) · [SOFIA.md](SOFIA.md) · [CAMILA.md](CAMILA.md) · [GUIA.md](GUIA.md)
 - **Pagos y correo:** [TILOPAY.md](TILOPAY.md) · [YAPPY.md](YAPPY.md) · [DIA_DE_LA_CONEXION.md](DIA_DE_LA_CONEXION.md) · [CORREO.md](CORREO.md) · [META_CATALOGO.md](META_CATALOGO.md) · [META_EVENTOS.md](META_EVENTOS.md)
