@@ -69,18 +69,6 @@ Contabilidad escoge si se les paga el mismo día, por semana, por quincena o por
 pagado con comprobante. Reglas en [PAGO_MOTORIZADOS](../PAGO_MOTORIZADOS.md). Lee el libro de `dcasa_envio_zonas`; sin el envío
 por provincia encendido y sus montos escritos, la pantalla sale vacía. El usuario de la contadora lo crea el dueño.
 
-## Encender el envío por provincia desde Brian (2026-12-26, `dcasa_envio_zonas` 19.0.1.1.0)
-
-El dueño aprobó su propuesta de envíos y pidió tenerla en producción. Como el repositorio es público, las tarifas y lo que se
-le paga a cada motorizado no van en el código: entran por Brian con tres herramientas nuevas ([ENVIO_POR_PROVINCIA](../ENVIO_POR_PROVINCIA.md),
-«Para encenderlo»). Subir este cambio no enciende nada.
-
-- Hora de corte del motorizado: 3 p. m. (dueño, 2026-12-26). Portobelo y Costa Abajo van por la mensajería.
-- **Se enciende el día que se conecte Tilopay o Yappy directo** (dueño, 2026-12-26): los pasos están en
-  [DIA_DE_LA_CONEXION](../DIA_DE_LA_CONEXION.md). Falta su visto bueno a las condiciones del abono (sin ellas solo se cobra completo).
-  Los motorizados los registran ellos.
-- El retiro en agencia no se carga todavía: con varias agencias por lugar, falta que el cliente pueda escoger.
-
 ## Primera versión estable propia: `estable-1` (2026-12-26; propuesta, sin ensayar)
 
 Es la que estuvo en producción del 24 al 26-dic (Desplegar 51520501545, `517fe3ac7d74`), sana. Desde el 26-dic, 12:21 a. m., corre
