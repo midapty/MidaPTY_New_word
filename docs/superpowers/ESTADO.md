@@ -13,6 +13,12 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 Las dos: sanas, base al día, `midapty.com` responde, inventario igual (9,744 unidades). Tienda de impulso encendida; oferta
 del día, promociones y barra de anuncios, apagadas. Envíos por provincia y abono, apagados. Si la 2 fallara, se vuelve a la imagen de la 1.
 
+## Pago flexible a los motorizados (2026-12-26, `dcasa_pago_motorizados`; NO desplegado)
+
+Contabilidad escoge si se les paga el mismo día, por semana, por quincena o por mes, para todos o distinto para uno, y marca
+pagado con comprobante. Reglas en [PAGO_MOTORIZADOS](../PAGO_MOTORIZADOS.md). Lee el libro de `dcasa_envio_zonas`; sin el envío
+por provincia encendido y sus montos escritos, la pantalla sale vacía. El usuario de la contadora lo crea el dueño.
+
 ## Pago en una sola página y envío desde el carrito (2026-12-24, `dcasa_cierre_venta` 19.0.1.1.0; NO desplegado)
 
 Pedido del dueño, con la tienda de la competencia como referencia. Cuatro piezas nuevas en la Tienda de impulso, todas

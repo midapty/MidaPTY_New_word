@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="accion_frecuencia" model="ir.actions.act_window">
+        <field name="name">Cada cuánto se les paga</field>
+        <field name="res_model">dcasa.motorizado.frecuencia</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="vista_corte_lista" model="ir.ui.view">
+        <field name="name">dcasa.motorizado.corte.list</field>
+        <field name="model">dcasa.motorizado.corte</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <header>
+                    <button name="%(accion_frecuencia)d" type="action" string="Cada cuánto se les paga" display="always"
+                            groups="account.group_account_user"/>
+                </header>
+                <field name="chofer_id"/>
+                <field name="cada"/>
+                <field name="corte"/>
+                <field name="entregados"/>
+                <field name="intentos"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="monto" sum="Total" decoration-bf="1"/>
+                <field name="monto_despues" sum="Total"/>
+                <field name="proximo" optional="hide"/>
+                <field name="efectivo" optional="show"/>
+                <field name="por_otro_lado" optional="hide"/>
+                <field name="monto_todo" column_invisible="1"/>
+                <button name="action_pagar" type="object" string="Marcar pagado" class="btn-primary"
+                        invisible="monto &lt;= 0" groups="account.group_account_user"/>
+                <button name="action_pagar" type="object" string="Pagar sin esperar" class="btn-secondary"
+                        invisible="monto &gt; 0 or monto_todo &lt;= 0" groups="account.group_account_user"/>
+                <button name="action_ver_paquetes" type="object" string="Paquetes" class="btn-link"/>
+                <button name="action_frecuencia" type="object" string="Cambiar" class="btn-link"
+                        title="Cada cuánto se le paga a este motorizado" groups="account.group_account_user"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vista_corte_buscar" model="ir.ui.view">
+        <field name="name">dcasa.motorizado.corte.search</field>
+        <field name="model">dcasa.motorizado.corte</field>
+        <field name="arch" type="xml">
+            <search><field name="chofer_nombre"/></search>
+        </field>
+    </record>
+
+    <record id="accion_corte" model="ir.actions.act_window">
+        <field name="name">Pago a los motorizados</field>
+        <field name="res_model">dcasa.motorizado.corte</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay nada por pagar</p>
+            <p>Aquí sale cada motorizado con lo que se le debe por sus paquetes. Con «Cada cuánto se les paga» escoges el
+                mismo día, por semana, por quincena o por mes.</p>
+        </field>
+    </record>
+
+    <record id="vista_pagar_form" model="ir.ui.view">
+        <field name="name">dcasa.motorizado.pagar.form</field>
+        <field name="model">dcasa.motorizado.pagar</field>
+        <field name="arch" type="xml">
+            <form string="Marcar pagado">
+                <group>
+                    <field name="chofer_id" options="{'no_open': True}"/>
+                    <field name="corte"/>
+                    <field name="hasta" widget="radio"/>
+                </group>
+                <group>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="corte_ids" invisible="1"/>
+                    <field name="todo_ids" invisible="1"/>
+                    <field name="entregados"/>
+                    <field name="intentos"/>
+                    <field name="monto" class="fw-bold fs-3"/>
+                    <field name="nota" placeholder="Por ejemplo, el número de la transferencia"/>
+                </group>
+                <div class="alert alert-warning" role="status" invisible="efectivo &lt;= 0">
+                    Tiene <field name="efectivo" class="fw-bold"/> en efectivo por entregar a la tienda. No se descuenta de este pago.
+                </div>
+                <p class="text-muted">Esto solo anota que ya se le pagó: no mueve dinero. No se puede deshacer.</p>
+                <footer>
+                    <button name="action_pagar" type="object" string="Ya se le pagó" class="btn-primary"/>
+                    <button special="cancel" string="Cancelar" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

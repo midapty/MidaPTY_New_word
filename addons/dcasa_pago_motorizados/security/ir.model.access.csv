@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_motorizado_corte_contabilidad,dcasa.motorizado.corte contabilidad,model_dcasa_motorizado_corte,account.group_account_user,1,0,0,0
+access_motorizado_corte_admin,dcasa.motorizado.corte administrador,model_dcasa_motorizado_corte,base.group_system,1,0,0,0
+access_motorizado_pago_contabilidad,dcasa.motorizado.pago contabilidad,model_dcasa_motorizado_pago,account.group_account_user,1,0,0,0
+access_motorizado_pago_admin,dcasa.motorizado.pago administrador,model_dcasa_motorizado_pago,base.group_system,1,0,0,0
+access_motorizado_pagar_contabilidad,dcasa.motorizado.pagar contabilidad,model_dcasa_motorizado_pagar,account.group_account_user,1,1,1,1
+access_motorizado_frecuencia_contabilidad,dcasa.motorizado.frecuencia contabilidad,model_dcasa_motorizado_frecuencia,account.group_account_user,1,1,1,1
+access_chofer_ajustes_contabilidad,dcasa.chofer.ajustes contabilidad (solo leer),dcasa_choferes.model_dcasa_chofer_ajustes,account.group_account_user,1,0,0,0
