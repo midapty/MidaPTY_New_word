@@ -1,0 +1,70 @@
+// Datos, entrega y pago en una sola página (views/pagina_templates.xml).
+$up-navy: #0F1E3D;
+$up-gris: #576277;
+$up-linea: #E2E4E8;
+$up-campo: #7B8394;
+$up-filo: #A8841C;
+$up-elegida: #FCF8E9;
+$up-dorado: #8A6D12;
+$up-error: #B42318;
+
+.o_dcasa_pago #wrapwrap {
+    .o_una_titulo { margin: 0 0 .75rem; font-size: 1.25rem; font-weight: 700; line-height: 1.2; letter-spacing: -.03em; color: $up-navy; }
+
+    #o_una_direccion, #o_una_entrega { margin-bottom: 1.75rem; }
+
+    #o_una_direccion {
+        .o_customer_address_fill { max-width: none; }
+        // Los títulos y avisos de la página suelta sobran: el de aquí ya dice qué es.
+        h4, .o_customer_address_fill > div > .alert-warning { display: none; }
+        // Se entrega solo en Panamá y sin código postal: van en el formulario, pero no se enseñan.
+        #div_zip { display: none !important; }
+        &.o_una_sin_pais #div_country { display: none !important; }
+        .o_address_signin { padding: 0 !important; margin-bottom: .25rem; font-size: .9375rem; text-align: start !important;
+            .btn { padding: 0 .25rem; min-height: 2.75rem; border: 0; background: transparent; color: $up-dorado; font-weight: 700; text-decoration: underline; display: inline-flex; align-items: center; margin: 0 !important; } }
+        .form-control, .form-select { min-height: 48px; font-size: 1rem; }
+        .col-form-label { padding-bottom: .25rem; font-size: .875rem; font-weight: 600; }
+    }
+    // Entre los datos y el recuadro de la dirección.
+    #o_una_direccion #div_dcasa_ubicacion { margin-top: 1rem; }
+    .o_una_guardar { width: 100%; min-height: 48px; margin-top: .5rem; border-radius: 999px; }
+
+    #o_una_entrega {
+        // El título de cada parte es del mismo tamaño que los demás.
+        #o_delivery_form > h4 { display: none; }
+        [name="delivery_address_title"], #billing_address_list > div:first-child > p { font-size: 1.25rem; font-weight: 700; letter-spacing: -.03em; color: $up-navy; }
+        // El lápiz solo no se entiende.
+        .js_edit_address { display: inline-flex; align-items: center; min-height: 2.75rem; color: $up-dorado; text-decoration: none; }
+        .js_edit_address::after { content: 'Editar'; margin-inline-start: .4rem; font-size: .9375rem; font-weight: 700; text-decoration: underline; }
+        #billing_address_list { padding-top: 0 !important; }
+        #o_delivery_methods {
+            border: 1px solid $up-linea; border-radius: 16px; overflow: hidden; background: #fff;
+            > li { padding: 1rem; border: 0; border-top: 1px solid $up-linea; &:first-child { border-top: 0; } }
+            > li:has(input:checked) { background: $up-elegida; box-shadow: inset 0 0 0 2px $up-filo; }
+            .form-check-input { width: 1.25rem; height: 1.25rem; margin-top: .1rem; border: 1px solid $up-campo; &:checked { background-color: $up-navy; border-color: $up-navy; } }
+            .form-check-label { padding-inline-start: .5rem; font-weight: 600; color: $up-navy; cursor: pointer; }
+            .o_wsale_delivery_price_badge { color: $up-navy !important; white-space: nowrap; }
+        }
+    }
+    .o_una_espera { margin: 0; padding: 1rem; border: 1px dashed $up-campo; border-radius: 16px; color: $up-gris; .fa { margin-inline-end: .5rem; color: $up-dorado; } }
+
+    .o_una_mensaje:empty { display: none; }
+    .o_una_mensaje { margin-bottom: 1.25rem; padding: .875rem 1rem; border: 2px solid $up-filo; border-radius: 14px; background: $up-elegida; color: $up-navy; font-weight: 600;
+        &:focus { outline: 0; } }
+    .o_una_mensaje_error { border-color: $up-error; background: #FDECEA; }
+
+    .o_una_pagar { min-height: 52px; font-size: 1.0625rem; font-weight: 700; border-radius: 999px; }
+    .o_una_garantia { display: flex; gap: .5rem; align-items: flex-start; margin: 1rem 0 0; font-size: .875rem; color: $up-navy; .fa { margin-top: .15rem; color: $up-dorado; } }
+    .o_una_opiniones { margin-top: 1rem; border-top: 1px solid $up-linea; font-size: .875rem; color: $up-navy;
+        figure { margin: .75rem 0 0; } blockquote { margin: .25rem 0; font-size: inherit; white-space: pre-line; } figcaption { color: $up-gris; }
+        .o_una_estrellas { color: $up-filo; letter-spacing: .1em; } }
+    // En el celular la barra de abajo es solo el botón; la garantía y las opiniones salen en el resumen plegable.
+    .o_mobile_summary { .o_una_garantia, .o_una_opiniones { display: none; } }
+
+    .o_una_ocupada { cursor: progress; #o_una_entrega, #payment_method, .o_cierre_extra, .o_cierre_formas, .o_dcasa_abono_selector { opacity: .6; pointer-events: none; } }
+}
+.o_cierre_entrega_nombre { font-size: .8125rem; }
+.o_cierre_carrito .o_cierre_entrega { font-weight: 400; margin-bottom: .25rem; }
+@media (prefers-reduced-motion: no-preference) { .o_dcasa_pago #wrapwrap .o_una_ocupada #payment_method { transition: opacity .15s; } }
+
+.o_cierre_por_cotizar { .monetary_field { display: none; } small.text-muted { font-size: inherit; } }
