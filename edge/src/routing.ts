@@ -365,7 +365,7 @@ const RUTAS_ESTATICAS = [
 ];
 
 /** Parámetros que no cambian la página (campañas): con ellos se sigue sirviendo la estática. */
-const PARAMETROS_IGNORABLES = /^(?:utm_[a-z_]+|gclid|fbclid|msclkid|gbraid|wbraid)$/;
+const PARAMETROS_IGNORABLES = /^(?:utm_[a-z_]+|gclid|fbclid|ttclid|msclkid|gbraid|wbraid)$/;
 
 /**
  * Ruta guardable que corresponde a esta petición, o `null` si va a Odoo: solo GET/HEAD, sin

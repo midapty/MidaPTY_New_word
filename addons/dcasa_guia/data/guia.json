@@ -8008,13 +8008,14 @@
    "categoria": "tienda",
    "grupo": "Ofertas",
    "titulo": "Píxel de TikTok",
-   "logras": "Pegas el ID del píxel para que TikTok mida las visitas y los carritos que traen tus anuncios.",
+   "logras": "Pegas el ID del píxel para que TikTok mida las visitas, los carritos y, si lo enciendes, las ventas pagadas que traen tus anuncios.",
    "destino": {
     "menu": "dcasa_tiktok.menu_tiktok_ajustes"
    },
-   "nota": "Viene apagado. Antes de encenderlo, tu abogado debe revisar el texto de privacidad. Solo mide a quien acepta las cookies.",
+   "nota": "Viene apagado. Antes de encenderlo, tu abogado debe revisar el texto de privacidad. Solo mide a quien acepta las cookies. Para avisar las ventas hace falta una clave de TikTok que se guarda en el servidor: nunca se pega aquí ni se manda por el chat.",
    "palabras": [
     "tiktok",
+    "ventas de tiktok",
     "pixel",
     "anuncios",
     "publicidad"

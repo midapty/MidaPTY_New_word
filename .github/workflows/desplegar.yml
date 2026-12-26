@@ -255,6 +255,8 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           # Opcional: Conversions API de Meta (docs/META_EVENTOS.md). Sin él no sale nada a Meta.
           META_CAPI_TOKEN: ${{ secrets.META_CAPI_TOKEN }}
+          # Opcional: ventas hacia TikTok (docs/TIKTOK.md). Sin él no sale ninguna.
+          TIKTOK_EVENTS_TOKEN: ${{ secrets.TIKTOK_EVENTS_TOKEN }}
           # Opcional: caché de páginas (edge/CONTRATO_CONTENEDOR.md → «Caché de páginas»).
           TIENDA_FEED_TOKEN: ${{ secrets.TIENDA_FEED_TOKEN }}
           # Opcional: Cloudflare Turnstile (docs/SEGURIDAD_ACCESO.md). Sin él, Turnstile apagado.

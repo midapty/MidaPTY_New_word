@@ -100,7 +100,7 @@ Google recibe la dirección COMPLETA de cada página y de la anterior. Por eso (
 `/my` (el portal: sus enlaces llevan `?access_token=`), `/mi-cuenta`, `/socios`, `/web` (inicio de sesión), `/odoo`,
 `/payment`, `/brian`, `/contactus`, `/shop/address`, `/previsualiza-tu-cuarto`, ni cualquier página con un parámetro
 llamado `*token*` o que traiga un correo o un celular (por ejemplo `/shop?search=6000-1234`). Los parámetros de campaña
-(`utm_*`, `gclid`, `fbclid`, `msclkid`, `gbraid`, `wbraid`) sí se miden: de ahí sale saber qué anuncio trajo a cada persona. En
+(`utm_*`, `gclid`, `fbclid`, `ttclid`, `msclkid`, `gbraid`, `wbraid`) sí se miden: de ahí sale saber qué anuncio trajo a cada persona. En
 esas páginas, con la medición encendida, el sitio pone `<meta name="referrer" content="origin">` para que la página
 siguiente solo sepa que vino de tommalo.example. La lista vive en `models/analitica.py` (`RUTAS_SIN_ANALITICA`) y debe
 mantenerse igual a la de `dcasa_meta_eventos/models/website.py` (`RUTAS_SIN_PIXEL`).

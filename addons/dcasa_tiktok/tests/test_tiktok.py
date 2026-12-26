@@ -167,6 +167,20 @@ class TestTiktokNavegador(_Produccion, HttpCase):
             })()""")
         self.assertEqual(r, ['track', 'InitiateCheckout'])
 
+    def test_el_clic_del_anuncio_se_guarda_solo_con_permiso(self):
+        with self._chrome() as browser:
+            self._abrir(browser, '/?ttclid=E.C.P.prueba')
+            r = self._evaluar(browser, '(async () => {' + ESPERAR + """
+                const guardado = () => document.cookie.includes('ttclid=E.C.P.prueba');
+                const antes = guardado();
+                document.querySelector('#cookies-consent-all').click();
+                await esperar(400);
+                const despues = guardado();
+                document.dispatchEvent(new Event('optionalCookiesDenied'));
+                return [antes, despues, guardado()];
+            })()""")
+        self.assertEqual(r, [False, True, False])
+
     def test_arrepentirse_borra_las_cookies(self):
         aceptadas = json.dumps({'required': True, 'optional': True}, separators=(',', ':'))
         with self._chrome(cookie=aceptadas) as browser:

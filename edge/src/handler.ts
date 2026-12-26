@@ -579,6 +579,8 @@ export const VARIABLES_DEL_CONTENEDOR = [
   // nada a Meta. Viaja desde el secreto de GitHub con cada despliegue; Odoo lo lee del entorno al enviar y jamás lo
   // guarda en la base ni lo escribe en un registro.
   "META_CAPI_TOKEN",
+  // Opcional: clave de la Events API de TikTok (addons/dcasa_tiktok, docs/TIKTOK.md). Mismas reglas que la de Meta.
+  "TIKTOK_EVENTS_TOKEN",
   // Tilopay, la pasarela de pago (addons/dcasa_pago_tilopay; docs/TILOPAY.md). Opcionales: la dueña los pega en el panel de
   // Cloudflare de cada Worker (no pasan por GitHub) y no impiden el arranque si faltan (Tilopay simplemente no se ofrece).
   // Las tres claves son secretos; Odoo las lee del entorno en el momento de usarlas y jamás las guarda ni las escribe en un
