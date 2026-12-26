@@ -114,6 +114,8 @@ AUTO_ASIGNA = ('Asignación sugerida: exige Gerencia, administrador o la persona
 AUTO_DINERO = ('Estado de cuenta del chofer: exige contabilidad o Gerencia (puede_pagar) en el servidor ANTES de leer '
                'cifras; «Liquidar» exige además Caja, bloquea al chofer (UPDATE) y es idempotente: dos toques a la vez '
                'liquidan una sola vez.')
+MOTORIZADOS = ('Botón: exige una persona de contabilidad o Gerencia, nunca un agente de IA (exigir_quien_paga), antes '
+               'de cualquier sudo.')
 AUTO_ASISTENTE = ('Asistente (TransientModel): crear y leer sus campos exige el ACL del CSV y, si hay dinero, el '
                   'chequeo '
                   'del servidor; no escribe nada fuera de su propio registro.')
@@ -143,6 +145,10 @@ LISTA_BLANCA = {
     ('dcasa_base', 'res.config.settings', 'set_values'):
         OVERRIDE + ' Mueve el interruptor con res.users._dcasa_poner_restriccion, que exige Gerencia o administrador '
                    'antes del sudo; res.config.settings es solo de administradores.',
+    ('website_dcasa', 'res.config.settings', 'get_values'):
+        OVERRIDE + ' Solo agrega cómo lleva la tienda el ITBMS; res.config.settings es solo de administradores.',
+    ('website_dcasa', 'res.config.settings', 'set_values'):
+        OVERRIDE + ' Exige base.group_system antes del sudo que cambia el ITBMS de la tienda.',
     ('dcasa_base', 'dcasa.permisos.vendedoras', 'action_guardar'):
         ASISTENTE + ' Además, res.users._dcasa_poner_restriccion exige Gerencia o administrador en el servidor antes '
                     'del sudo.',
@@ -266,6 +272,10 @@ LISTA_BLANCA = {
         ASISTENTE + ' _dcasa_usar_clave exige que sea quien pidió, check_access("write") de la cotización, que siga '
                     'vigente y la huella de la clave de Gerencia ANTES de aplicar con sudo; los intentos se cuentan.',
     ('dcasa_base', 'sale.order', 'action_dcasa_pedir_descuento'): ACCION_VENTANA,
+    ('dcasa_base', 'sale.order', 'action_dcasa_quitar_itbms'):
+        'Botón: check_access("write") y exige Gerencia de Ventas o administrador en el servidor; sin sudo().',
+    ('dcasa_base', 'sale.order', 'action_dcasa_devolver_itbms'):
+        'Botón: check_access("write") y exige Gerencia de Ventas o administrador en el servidor; sin sudo().',
     ('website_dcasa', 'sale.order', 'action_dcasa_apartar'): SIN_SUDO,
     ('website_dcasa', 'dcasa.resena', 'create'):
         'Bloquea: sin sudo lanza AccessError (las opiniones las crea solo Mi cuenta, ya comprobada la compra pagada).',
@@ -2359,6 +2369,28 @@ LISTA_BLANCA = {
         'Bloquea: el libro de la entrega del chofer no se borra (ni con sudo); el ACL ni siquiera da borrado.',
     ('dcasa_choferes', 'dcasa.chofer.asignar', 'action_asignar'):
         ASISTENTE + ' ' + CHOFERES_ASIGNA + ' Asigna la entrega al chofer escogido (activo).',
+    # --- dcasa_pago_motorizados (cada cuánto se les paga, 2026-12-26) ----------------------------------------------
+    ('dcasa_pago_motorizados', 'dcasa.envio.motorizado', 'action_marcar_pagado'):
+        MOTORIZADOS + ' Después del método de dcasa_envio_zonas solo escribe el comprobante.',
+    ('dcasa_pago_motorizados', 'dcasa.motorizado.corte', 'action_pagar'): MOTORIZADOS + ' Solo abre la ventana.',
+    ('dcasa_pago_motorizados', 'dcasa.motorizado.corte', 'action_frecuencia'): MOTORIZADOS + ' Solo abre la ventana.',
+    ('dcasa_pago_motorizados', 'dcasa.motorizado.corte', 'action_ver_paquetes'):
+        'Botón: exige poder leer la fila; solo abre la lista del libro, con su propio ACL.',
+    ('dcasa_pago_motorizados', 'dcasa.motorizado.pagar', 'action_pagar'):
+        MOTORIZADOS + ' Marca solo renglones sin pagar de ese motorizado y esa empresa, los que la ventana '
+        'enseñó.',
+    ('dcasa_pago_motorizados', 'dcasa.chofer', 'write'):
+        'ACL de escritura de siempre; cambiar la frecuencia exige además exigir_quien_paga (nunca un agente de IA).',
+    ('dcasa_pago_motorizados', 'dcasa.chofer.ajustes', 'write'):
+        'ACL de escritura de siempre; cambiar la frecuencia exige además exigir_quien_paga (nunca un agente de IA).',
+    ('dcasa_pago_motorizados', 'dcasa.motorizado.frecuencia', 'default_get'): MOTORIZADOS + ' Solo lee la frecuencia.',
+    ('dcasa_pago_motorizados', 'dcasa.motorizado.frecuencia', 'action_guardar'):
+        MOTORIZADOS + ' Con sudo escribe únicamente la frecuencia y el día en que cierra la semana.',
+    ('dcasa_pago_motorizados', 'dcasa.motorizado.pago', 'create'):
+        'Bloqueado: el comprobante lo escribe el sistema (objeto centinela en el contexto, que por RPC no se puede '
+        'mandar).',
+    ('dcasa_pago_motorizados', 'dcasa.motorizado.pago', 'write'): 'Bloqueado igual que create.',
+    ('dcasa_pago_motorizados', 'dcasa.motorizado.pago', 'unlink'): 'Bloqueado siempre: el comprobante no se borra.',
     # --- dcasa_choferes_auto (choferes en automático, 2026-12-12) ----------------------------------------------
     ('dcasa_choferes_auto', 'dcasa.chofer', 'create'):
         OVERRIDE + ' NIEGA escribir a mano el enlace y el contacto del chofer (solo el sistema); prepara ambos con '

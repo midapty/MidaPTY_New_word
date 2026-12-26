@@ -114,7 +114,8 @@ class EnvioReglas(models.AbstractModel):
         empresa = self.env.company
         impuestos = transportista.product_id.taxes_id._filter_taxes_by_company(empresa) if transportista \
             else self.env['account.tax']
-        lleva_itbms = bool(impuestos.flatten_taxes_hierarchy().filtered('amount'))
+        lleva_itbms = bool(impuestos.flatten_taxes_hierarchy().filtered(
+            lambda t: t.amount and not t.price_include))
         con_itbms = total
         if lleva_itbms:
             calculo = impuestos.compute_all(total, currency=empresa.currency_id, quantity=1.0,

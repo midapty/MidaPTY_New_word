@@ -206,12 +206,23 @@ class SaleOrder(models.Model):
         # Al mismo precio, el marcado es el de la tienda: donde llegan los dos, los motorizados van primero.
         preferido = bool(otros) and carrier.dcasa_por_cotizar and propio['paga'] == min(otros)
         return {'cuenta': cuenta, 'preferido': preferido, 'viaje': self._dcasa_zona_viaje_texto(carrier),
+                'corte': self._dcasa_zona_corte_texto(carrier),
                 'dias': dias and (self.env._('Entrega: 1 día, aproximado.') if dias == 1
                                   else self.env._('Entrega: %s días, aproximado.', dias)),
                 'recomendado': bool(otros) and propio['paga'] < min(otros),
                 'pago_antes': carrier.dcasa_zona_mensajeria and (
                     carrier.dcasa_zona_agencia or not self.sudo().website_id.dcasa_zonas_recaudo),
                 'agencia': carrier.dcasa_zona_agencia and self._dcasa_zona_agencia()._como_llegar()}
+
+    def _dcasa_zona_corte_texto(self, carrier):
+        """Hasta qué hora se paga para que pueda llegar el mismo día. Dice las dos cosas, sin mirar el reloj ni el
+        calendario: la página puede quedarse abierta y los feriados no están anotados."""
+        hora = self.sudo().website_id.dcasa_zonas_corte
+        if not hora or not carrier.dcasa_por_cotizar or self._dcasa_zona_tarifa(carrier).viaje:
+            return ''
+        return self.env._('Si pagas antes de las %s, puede llegarte el mismo día. Después, al día siguiente. Los '
+                          'feriados pueden atrasar la entrega.',
+                          f'{(hora - 1) % 12 + 1}:00 {"p. m." if hora >= 12 else "a. m."}')
 
     def _dcasa_zona_viaje_texto(self, carrier):
         """Lo que se le dice al cliente de un lugar donde el reparto propio sale por viaje."""

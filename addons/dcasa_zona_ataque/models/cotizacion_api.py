@@ -39,6 +39,7 @@ import math
 from markupsafe import Markup, escape
 
 from odoo import api, fields, models
+from odoo.addons.dcasa_base import ITBMS_INCLUIDO, ITBMS_SUMADO, modo_itbms, suma_itbms
 from odoo.addons.dcasa_conversaciones.models import publico as P
 from odoo.exceptions import UserError
 from odoo.fields import Domain
@@ -233,8 +234,15 @@ class ZaCasoCotizacion(models.Model):
         website = self.env['website'].sudo().search([], order='sequence, id', limit=1)
         productos = [self._za_producto_como_dict(p, base, website, publicadas) for p in encontradas[:limite]]
         return {'productos': productos, 'encontrados': len(encontradas), 'mostrados': len(productos),
-                'aviso': self.env._('Los precios son sin ITBMS: el 7 %% se suma en el total. Las existencias son las '
-                                    'libres de verdad (en bodega menos lo reservado).')}
+                'aviso': self._za_aviso_del_itbms() + self.env._(
+                    'Las existencias son las libres de verdad (en bodega menos lo reservado).')}
+
+    @api.private
+    @api.model
+    def _za_aviso_del_itbms(self):
+        """Cómo se lee el precio según lleve la tienda el ITBMS; vacío si no se cobra."""
+        return {ITBMS_SUMADO: 'Los precios son sin ITBMS: el 7 % se suma en el total. ',
+                ITBMS_INCLUIDO: 'Los precios ya incluyen el ITBMS. '}.get(modo_itbms(self.env), '')
 
     # ------------------------------------------------------------------
     # La cotización como se la devolvemos a quien la arma
@@ -423,7 +431,9 @@ class ZaCasoCotizacion(models.Model):
             'id': orden.id, 'numero': orden.name, 'estado': orden.state,
             'estado_nombre': NOMBRES_DE_ESTADO.get(orden.state, orden.state),
             'total': round(orden.amount_total, 2), 'total_texto': P.precio_texto(orden.amount_total, False),
-            'subtotal': round(orden.amount_untaxed, 2), 'subtotal_texto': P.precio_texto(orden.amount_untaxed),
+            'subtotal': round(orden.amount_untaxed, 2), 'subtotal_texto': (
+                P.precio_texto(orden.amount_total, False) if modo_itbms(self.env) == ITBMS_INCLUIDO
+                else P.precio_texto(orden.amount_untaxed, suma_itbms(self.env) and not orden.dcasa_sin_itbms)),
             'vence': fields.Date.to_string(orden.validity_date) if orden.validity_date else None,
             'de_la_zona': de_la_zona, 'editable': de_la_zona and not orden.locked,
             'vendedora': orden.user_id.name or '' if not de_la_zona else '',
@@ -435,7 +445,7 @@ class ZaCasoCotizacion(models.Model):
     def _za_texto_de_la_cotizacion(self, orden):
         """El mensaje que acompaña al PDF si quien lo manda no lo cambia (el primer mensaje por el QR lleva además el
         saludo con la firma)."""
-        return self.env._('Aquí tienes tu cotización %s. Los precios son más ITBMS.', orden.name)
+        return self.env['dcasa.conversacion']._texto_de_la_cotizacion(orden)
 
     def _za_poner_envio(self, orden, envio):
         """Cómo se entrega la cotización (``{'lugar': …}``, ``{'retiro': True}``, ``{'transporte': True}``…). Las reglas

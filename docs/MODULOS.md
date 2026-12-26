@@ -38,6 +38,7 @@ pero sin efecto hasta que alguien lo enciende.
 | `dcasa_ficha_venta` | Paquetes de 2 y 3, fecha estimada de entrega, «Paga al recibir», guía de tallas, «Quedan 3» y opiniones con foto | impulso, cierre_venta, abono_precio, catalogo, mi_cuenta | — | **Sí**, las seis piezas (Tienda de impulso) | [FICHA_QUE_VENDE.md](FICHA_QUE_VENDE.md) |
 | `dcasa_tiktok` | Píxel de TikTok y ventas pagadas, solo con las cookies aceptadas | website_dcasa, meta_eventos | El ID del píxel y, para las ventas, `TIKTOK_EVENTS_TOKEN` | **Sí** (Sitio web › Configuración › Píxel de TikTok) | [TIKTOK.md](TIKTOK.md) |
 | `dcasa_envio_zonas` | El envío de la web por provincia, con reparto propio y mensajería, y el más económico marcado al pagar; un solo responsable por pedido, aprobación de Gerencia y archivo de guías para la mensajería; venta y envío por separado; viaje a la ciudad y pago al motorizado | envios, ubicacion, choferes, abono_precio, website_dcasa | — | **Sí** | [ENVIO_POR_PROVINCIA.md](ENVIO_POR_PROVINCIA.md) |
+| `dcasa_pago_motorizados` | Contabilidad escoge cada cuánto se le paga a los motorizados (mismo día, semana, quincena o mes) y marca pagado con comprobante | envio_zonas, choferes_auto | — | **Sí** | [PAGO_MOTORIZADOS.md](PAGO_MOTORIZADOS.md) |
 | `dcasa_catalogo` | Carga el catálogo (Excel + fotos) y el código público del producto | base, website_dcasa | — | No | [CATALOGO.md](CATALOGO.md) |
 | `dcasa_interfaz` | Inicio por rol, Estadísticas, íconos, sin avisos de Enterprise | base, catalogo | — | No | auditoria/ronda6/panel.md · [TEMA_POR_HORARIO.md](TEMA_POR_HORARIO.md) |
 | `dcasa_contabilidad` | Reportes contables, bancos, conciliación, cierre de mes, presupuestos, cheques | base, invoice, interfaz | — | No | [CONTABILIDAD.md](CONTABILIDAD.md) |
@@ -671,8 +672,8 @@ además como módulo de todo el servidor (`server_wide_modules = base,web,dcasa_
 - **Modelos:** `dcasa.tienda.pendiente` (avisos por mandar).
 - **Rutas web:** `/dcasa/borde/csrf`.
 - **Crons:** avisar a la tienda del borde (15 min) y encender/apagar Black Weekend (horario).
-- **Apagado de fábrica:** la caché la decide `TIENDA_ESTATICA` del Worker (en este commit: `off` en producción, `on` en
-  staging).
+- **Apagado de fábrica:** la caché la decide `TIENDA_ESTATICA` del Worker (encendida en producción
+  desde 2026-12-26 y en staging).
 
 ## `dcasa_adjuntos_r2` — Adjuntos en R2
 

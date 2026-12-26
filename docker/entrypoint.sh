@@ -209,7 +209,7 @@ fi
 DB_PORT="${DB_PORT:-5432}"
 DB_SSLMODE="${DB_SSLMODE:-prefer}"
 DB_REINTENTOS="${DB_REINTENTOS:-20}"
-ODOO_MODULES="${ODOO_MODULES:-dcasa_base,dcasa_invoice,dcasa_abonos,dcasa_socios,website_dcasa,dcasa_mi_cuenta,dcasa_catalogo,dcasa_interfaz,dcasa_contabilidad,dcasa_brian,dcasa_sesiones,dcasa_adjuntos_r2,dcasa_tienda_borde,dcasa_seguridad,dcasa_conversaciones,dcasa_nomina,dcasa_contactos,dcasa_consolidacion,dcasa_equipo,dcasa_barras,dcasa_existencias,dcasa_migracion,dcasa_guia,dcasa_correo,dcasa_meta_catalogo,dcasa_meta_eventos,dcasa_marketing,dcasa_sofia,dcasa_envios,dcasa_camila,dcasa_buscar_foto,dcasa_brian_tienda,dcasa_pago_tilopay,dcasa_pago_yappy,dcasa_comision_web,dcasa_ubicacion,dcasa_zona_ataque,dcasa_cuarto,dcasa_choferes,dcasa_choferes_cuentas,dcasa_pedidos,dcasa_venta_guiada,dcasa_cuadre,dcasa_choferes_auto,dcasa_impulso,dcasa_google,dcasa_sencillez,dcasa_vitrina,dcasa_cierre_venta,dcasa_ficha_venta,dcasa_tiktok,dcasa_envio_zonas}"
+ODOO_MODULES="${ODOO_MODULES:-dcasa_base,dcasa_invoice,dcasa_abonos,dcasa_socios,website_dcasa,dcasa_mi_cuenta,dcasa_catalogo,dcasa_interfaz,dcasa_contabilidad,dcasa_brian,dcasa_sesiones,dcasa_adjuntos_r2,dcasa_tienda_borde,dcasa_seguridad,dcasa_conversaciones,dcasa_nomina,dcasa_contactos,dcasa_consolidacion,dcasa_equipo,dcasa_barras,dcasa_existencias,dcasa_migracion,dcasa_guia,dcasa_correo,dcasa_meta_catalogo,dcasa_meta_eventos,dcasa_marketing,dcasa_sofia,dcasa_envios,dcasa_camila,dcasa_buscar_foto,dcasa_brian_tienda,dcasa_pago_tilopay,dcasa_pago_yappy,dcasa_comision_web,dcasa_ubicacion,dcasa_zona_ataque,dcasa_cuarto,dcasa_choferes,dcasa_choferes_cuentas,dcasa_pedidos,dcasa_venta_guiada,dcasa_cuadre,dcasa_choferes_auto,dcasa_impulso,dcasa_google,dcasa_sencillez,dcasa_vitrina,dcasa_cierre_venta,dcasa_ficha_venta,dcasa_tiktok,dcasa_envio_zonas,dcasa_pago_motorizados}"
 ODOO_LANG="${ODOO_LANG:-es_419}"
 # Versión: manda la de la IMAGEN (/opt/dcasa/COMMIT, del Dockerfile), no la variable. Cloudflare puede
 # arrancar la imagen nueva con las variables del arranque anterior; con APP_VERSION atrasada la base no
@@ -525,38 +525,47 @@ PY
   fi
 fi
 
-# --- 2c'. Sin ITBMS (negocios que no lo cobran, p. ej. Tommalo) -------------
-# DCASA_COBRA_ITBMS=0 (Tommalo, docker/negocio.env: ver «1b»): la empresa sin impuesto de venta por
-# defecto y los productos sin ITBMS (addons/dcasa_base: aplicar_sin_itbms). Sin la variable (o "1") no se toca nada:
-# así se comporta D'CASA y así corren las pruebas. Una vez por versión, como las existencias de prueba. Volver a "1"
-# lo deshace (volver_a_cobrar_itbms): cada producto recupera el impuesto que llevaba.
-if [[ "${DCASA_COBRA_ITBMS:-1}" == "0" ]] && [[ "${NO_BAJAR:-0}" != "1" ]] \
-  && [[ "$(sql "SELECT state FROM ir_module_module WHERE name = 'dcasa_base'")" == "installed" ]] \
-  && [[ "$(sql "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.sin_itbms_version'")" != "$APP_VERSION" ]]; then
-  echo "▶ Sin ITBMS: la empresa y los productos dejan de sumar el 7 %"
-  if odoo_shell DCASA_ITBMS_OK <<'PY'; then
-from odoo.addons.dcasa_base import aplicar_sin_itbms
-print(f'· {aplicar_sin_itbms(env)} productos sin ITBMS')
-env.cr.commit()
-print('DCASA_ITBMS_OK')
-PY
-    set_param dcasa_base.sin_itbms_version "$APP_VERSION"
-  else
-    echo "⚠ No se pudo quitar el ITBMS: Odoo arranca igual y se reintenta en el próximo arranque." >&2
+# --- 2c'. El ITBMS: no se cobra, se suma al pagar o va en el precio ---------
+# DCASA_COBRA_ITBMS (docker/negocio.env: ver «1b»): «0» = no se cobra, «1» = el 7 % se suma encima, «incluido» = ya va
+# en el precio (addons/dcasa_base: poner_itbms). Es el valor de FÁBRICA: si una persona lo eligió en Ajustes › Sitio web
+# (dcasa_base.itbms_a_mano = 1), manda ella y aquí no se toca. Con «0» se repite una vez por versión (un producto cargado
+# por un archivo podría traer el impuesto); con los otros, solo si la base está de otra manera.
+itbms_de_fabrica=""
+case "${DCASA_COBRA_ITBMS:-1}" in
+  1) itbms_de_fabrica=sumado ;;
+  incluido) itbms_de_fabrica=incluido ;;
+esac
+if [[ "${DCASA_COBRA_ITBMS:-1}" == "0" ]]; then itbms_de_fabrica=no; fi
+if [[ -z "$itbms_de_fabrica" ]]; then
+  echo "⚠ DCASA_COBRA_ITBMS=«${DCASA_COBRA_ITBMS}» no se conoce (0, 1 o incluido): el ITBMS se queda como está." >&2
+elif [[ "${NO_BAJAR:-0}" != "1" ]] \
+  && [[ "$(sql "SELECT state FROM ir_module_module WHERE name = 'dcasa_base'")" == "installed" ]]; then
+  itbms_de_hoy=sumado
+  if [[ "$(sql "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.sin_itbms'")" == "1" ]]; then
+    itbms_de_hoy=no
+  elif [[ "$(sql "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.itbms_incluido'")" == "1" ]]; then
+    itbms_de_hoy=incluido
   fi
-elif [[ "${DCASA_COBRA_ITBMS:-1}" == "1" ]] && [[ "${NO_BAJAR:-0}" != "1" ]] \
-  && [[ "$(sql "SELECT state FROM ir_module_module WHERE name = 'dcasa_base'")" == "installed" ]] \
-  && [[ "$(sql "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.sin_itbms'")" == "1" ]]; then
-  echo "▶ Con ITBMS otra vez: la empresa y los productos vuelven a sumar el 7 %"
-  if odoo_shell DCASA_ITBMS_OK <<'PY'; then
-from odoo.addons.dcasa_base import volver_a_cobrar_itbms
-print(f'· {volver_a_cobrar_itbms(env)} productos con ITBMS')
+  if [[ "$(sql "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.itbms_a_mano'")" == "1" ]]; then
+    echo "· ITBMS: «$itbms_de_hoy», elegido en Ajustes; se respeta."
+  elif [[ "$itbms_de_hoy" != "$itbms_de_fabrica" ]] || { [[ "$itbms_de_fabrica" == "no" ]] \
+    && [[ "$(sql "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.sin_itbms_version'")" != "$APP_VERSION" ]]; }; then
+    echo "▶ ITBMS: de «$itbms_de_hoy» a «$itbms_de_fabrica»"
+    if ITBMS_DE_FABRICA="$itbms_de_fabrica" odoo_shell DCASA_ITBMS_OK <<'PY'; then
+import os
+from odoo.addons.dcasa_base import poner_itbms_de_fabrica
+print('· ITBMS:', poner_itbms_de_fabrica(env, os.environ['ITBMS_DE_FABRICA']))
 env.cr.commit()
 print('DCASA_ITBMS_OK')
 PY
-    set_param dcasa_base.sin_itbms_version ""
-  else
-    echo "⚠ No se pudo volver a poner el ITBMS: Odoo arranca igual y se reintenta en el próximo arranque." >&2
+      if [[ "$itbms_de_fabrica" == "no" ]]; then
+        set_param dcasa_base.sin_itbms_version "$APP_VERSION"
+      else
+        set_param dcasa_base.sin_itbms_version ""
+      fi
+    else
+      echo "⚠ No se pudo poner el ITBMS: Odoo arranca igual y se reintenta en el próximo arranque." >&2
+    fi
   fi
 fi
 

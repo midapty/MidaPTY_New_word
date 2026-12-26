@@ -42,7 +42,7 @@ no se corta y la letra de la marca (Poppins, TTF de dcasa_base).
 * «Mostrar el código público de los productos…» (apagado de fábrica): la columna «Código» de la factura, la cotización
   y la nota de entrega muestra MP-K7M4PX en lugar de la referencia del proveedor.
 """,
-    'version': '19.0.2.8.0',
+    'version': '19.0.2.9.0',
     'category': 'Accounting/Accounting',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',

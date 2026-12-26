@@ -275,8 +275,8 @@ class SaleOrder(models.Model):
         impuestos = transportista.product_id.taxes_id._filter_taxes_by_company(orden.company_id or self.env.company)
         if orden.fiscal_position_id:
             impuestos = orden.fiscal_position_id.map_tax(impuestos)
-        # Un impuesto de 0 % (exento) no le suma nada al envío.
-        return bool(impuestos.flatten_taxes_hierarchy().filtered('amount'))
+        # Un impuesto de 0 % (exento) o que ya va en el precio no le suma nada al envío.
+        return bool(impuestos.flatten_taxes_hierarchy().filtered(lambda t: t.amount and not t.price_include))
 
     def _dcasa_promocion_vencida(self, terminos):
         """¿Ya pasó el día hasta el que vale lo prometido con esos ``terminos`` (guardados al sumarse; hora de Panamá)?

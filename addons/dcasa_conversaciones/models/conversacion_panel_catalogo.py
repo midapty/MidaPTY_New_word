@@ -228,7 +228,7 @@ class DcasaConversacionCatalogo(models.Model):
             'estado_nombre': ESTADOS_DE_COTIZACION.get(orden.state, orden.state),
             'subtotal': round(orden.amount_untaxed, 2), 'impuestos': round(orden.amount_tax, 2),
             'total': round(orden.amount_total, 2),
-            'moneda': orden.currency_id.symbol or '$',
+            'moneda': orden.currency_id.symbol or '$', 'texto': self._texto_de_la_cotizacion(orden),
             'fecha': H.a_iso(orden.date_order),
             'fecha_texto': H.texto_fecha_hora(orden.date_order, horario) if orden.date_order else '',
             'valida_hasta': fields.Date.to_string(orden.validity_date) if orden.validity_date else None,
@@ -284,6 +284,18 @@ class DcasaConversacionCatalogo(models.Model):
         conv._ligar_cotizacion(orden)   # queda ligada a la oportunidad; pasa a «Propuesta» cuando se envíe
         return {'cotizacion': self._orden_como_dict(orden)}
 
+    @api.private
+    @api.model
+    def _texto_de_la_cotizacion(self, orden):
+        """El mensaje que acompaña el PDF. Habla del ITBMS solo si esta cotización lo cobra, y dice si va aparte."""
+        texto = self.env._('Aquí tienes tu cotización %s.', orden.name)
+        if not orden.amount_tax:
+            return texto
+        impuestos = orden.order_line.tax_ids.filtered('amount')
+        if any(not impuesto.price_include for impuesto in impuestos):
+            return texto + ' ' + self.env._('Los precios son más ITBMS.')
+        return texto + ' ' + self.env._('Los precios ya incluyen el ITBMS.')
+
     @api.model
     def enviar_cotizacion(self, conversacion_id, orden_id=None, texto=None, tomar_de=None):
         """Manda la cotización en PDF por el canal. Sin ``orden_id``, la abierta más reciente del cliente.
@@ -309,7 +321,7 @@ class DcasaConversacionCatalogo(models.Model):
             'name': A.nombre_seguro(f'Cotizacion-{orden.name}.pdf'), 'raw': pdf, 'mimetype': 'application/pdf',
             'res_model': self._name, 'res_id': conv.id, 'public': False})
         if texto is None:
-            texto = self.env._('Aquí tienes tu cotización %s. Los precios son más ITBMS.', orden.name)
+            texto = self._texto_de_la_cotizacion(orden)
         # La cotización que pidió el cliente: cuenta para el ritmo del QR, pero en un chat vivo no espera.
         resultado = self.with_context(**RQ.con_material()).enviar_respuesta(conv.id, texto, [adjunto.id],
                                                                             tomar_de=tomar_de)

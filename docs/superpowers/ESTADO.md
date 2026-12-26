@@ -9,6 +9,56 @@ El servidor avisa a TikTok cada compra web pagada de quien aceptó las cookies, 
 (docs/TIKTOK.md). Interruptor propio, apagado. Falta: la clave `TIKTOK_EVENTS_TOKEN`, el visto bueno del abogado y probar
 con TikTok de verdad.
 
+## Promociones, cambios y contacto (2026-12-26; en producción desde ese día, Desplegar 51993759289)
+
+Pedido del dueño: ofertas encendidas ya, en los productos que dejan más. Detalle en [CIERRE_DE_VENTA](../CIERRE_DE_VENTA.md).
+
+- Al actualizar se encienden solos paquetes, oferta del día, 5 % por pagar por adelantado, producto extra y la frase de garantía.
+- El 5 % ya se entiende con «Pagar al recibir solo con abono»: un solo selector. Hasta que haya una forma de pagar en línea
+  encendida, el 5 % no sale.
+- Garantía de 3 meses (la legal para bienes nuevos: artículo 21 del Decreto Ejecutivo 46 de 2009) y cambios en 7 días
+  (`dcasa_invoice`): se escriben una vez en Ajustes › Empresas › Documentos de la tienda y
+  salen en la factura, la cotización y Términos.
+- Correo de la empresa: `clientes@` más el dominio de la tienda, si estaba vacío. WhatsApp: **falta el número**; el logo del pie
+  lleva al formulario y cambia solo al escribirlo en Sitio web › Ajustes.
+- Segunda revisión independiente del dinero (26-dic), con Tilopay y Yappy simuladas. Corregido: a quien pagaba el total con su
+  descuento, habiendo escogido abono o pagar al recibir en otra pestaña, Tilopay le cobraba y el pago quedaba en revisión;
+  y un pago nuevo por el monto viejo no pasa (`dcasa_con_premio`). Queda, de antes: con un pedido ya confirmado para pagar al
+  recibir, si el cliente termina además un pago viejo con tarjeta, Gerencia recibe el aviso pero el pedido sigue diciendo que
+  se cobre en la puerta.
+- **Por decidir:** las existencias. El 26-dic, 95 productos publicados en la tienda no salían en el catálogo del proveedor.
+
+## Encender el envío por provincia desde Brian (2026-12-26, `dcasa_envio_zonas` 19.0.1.1.0)
+
+El dueño aprobó su propuesta de envíos y pidió tenerla en producción. Como el repositorio es público, las tarifas y lo que se
+le paga a cada motorizado no van en el código: entran por Brian con cuatro herramientas nuevas ([ENVIO_POR_PROVINCIA](../ENVIO_POR_PROVINCIA.md),
+«Para encenderlo»). Subir este cambio no enciende nada.
+
+- Hora de corte del motorizado: 3 p. m. (dueño, 2026-12-26). Portobelo y Costa Abajo van por la mensajería.
+- **Se enciende el día que se conecte Tilopay o Yappy directo** (dueño, 2026-12-26): los pasos están en
+  [DIA_DE_LA_CONEXION](../DIA_DE_LA_CONEXION.md). Falta su visto bueno a las condiciones del abono (sin ellas solo se cobra completo).
+  Los motorizados los registran ellos.
+- El retiro en agencia no se carga todavía: con varias agencias por lugar, falta que el cliente pueda escoger.
+
+
+## ITBMS del 7 % ENCENDIDO por defecto, sumado al pagar (2026-12-26, rama `claude/project-thread-8em59j`; NO desplegado)
+
+Decisión del dueño, ya sabiendo lo de la Ley 473 de 2025 (precio total a la vista): el precio se ve sin ITBMS, dice
+«+ ITBMS», y el 7 % se suma al final. **No se le vuelve a preguntar.** No espera a la contadora. Va en la segunda subida.
+
+- **Qué es:** `dcasa_base.poner_itbms(env, modo)` con `no`, `sumado` o `incluido`. `list_price` no se toca: $42.50 se paga a
+  $42.50, $45.48 o $42.50 (39.72 + 2.78). Se elige en Ajustes › Sitio web; lo elegido a mano (`dcasa_base.itbms_a_mano`)
+  manda sobre `DCASA_COBRA_ITBMS` (`0`, `1` o `incluido`), que ahora es solo el valor de fábrica: `1`.
+- **Una sola venta:** botón «Quitar ITBMS» en la cotización (Gerencia, antes de confirmar; `sale.order.dcasa_sin_itbms`).
+- **Corregido de paso:** el mensaje que acompaña la cotización decía «Los precios son más ITBMS» aunque no se cobrara.
+- **Ojo:** con `incluido`, la ganancia de la ficha descuenta el 7 %. Los montos de reglas que dicen «sin ITBMS» (abono por
+  precio, promociones de envío) se siguen midiendo sin él. El combo de campaña en la web solo sale si el precio es sin ITBMS.
+- **«+ ITBMS» que faltaba:** complementos del carrito, precios por cantidad, producto extra al pagar y la oferta tras la
+  compra. El carrito lateral enseña el 7 % en su propia línea.
+- **Al encender:** los carritos abiertos suman el 7 %, menos el que tenga un pago en curso (ya se le mandó el total a la
+  pasarela). El envío también lleva el 7 % si su producto lo lleva. Los productos creados con el ITBMS apagado lo reciben.
+- **Después de subir, comprobar:** DRP-10913-7612 se ve a $42.50 + ITBMS y en el carrito paga $45.48.
+
 ## En producción el 2026-12-24, de madrugada: dos subidas
 
 1. **12:20 a. m., `98afd02f34b1`** (PR #17, con #15, #16 y #19 dentro; `main` `a6fdb3cb2551`). Imagen
@@ -19,7 +69,19 @@ con TikTok de verdad.
 Las dos: sanas, base al día, `midapty.com` responde, inventario igual (9,744 unidades). Tienda de impulso encendida; oferta
 del día, promociones y barra de anuncios, apagadas. Envíos por provincia y abono, apagados. Si la 2 fallara, se vuelve a la imagen de la 1.
 
-## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; en producción desde el 24-dic)
+## Pago flexible a los motorizados (2026-12-26, `dcasa_pago_motorizados`; NO desplegado)
+
+Contabilidad escoge si se les paga el mismo día, por semana, por quincena o por mes, para todos o distinto para uno, y marca
+pagado con comprobante. Reglas en [PAGO_MOTORIZADOS](../PAGO_MOTORIZADOS.md). Lee el libro de `dcasa_envio_zonas`; sin el envío
+por provincia encendido y sus montos escritos, la pantalla sale vacía. El usuario de la contadora lo crea el dueño.
+
+## Primera versión estable propia: `estable-1` (2026-12-26; propuesta, sin ensayar)
+
+Es la que estuvo en producción del 24 al 26-dic (Desplegar 51520501545, `517fe3ac7d74`), sana. Desde el 26-dic, 12:21 a. m., corre
+la del pago en una sola página (Desplegar 51902338890, `a1533a2f9324`): si esa falla, `estable-1` es a donde volver. Ver
+docs/VERSIONES_ESTABLES.md.
+**Juan se puso al día el 25-dic, 10:19 p. m.:** Desplegar Juan 51889284738, `7a0407ec3f7d`, con el «sí» del dueño; `/salud` ya lo dice.
+Hasta entonces seguía el de 51501582598 (`d14fee5226c3`), porque la corrida 51519336161 (24-dic) solo validó, no publicó.
 
 ## Pago en una sola página y envío desde el carrito (2026-12-24, `dcasa_cierre_venta` 19.0.1.1.0; en producción desde el 2026-12-26, APAGADO)
 
@@ -41,7 +103,7 @@ encendidos. `dcasa_envio_zonas` ahora depende de `dcasa_cierre_venta` (para deci
 - **Está apagado** hasta que exista la variable `CHATMAN_URL` del repositorio. No toca Odoo, el borde ni el despliegue.
 - **Sigue:** unir este cambio (Chatman ya está en vivo desde el 2026-12-22), poner `CHATMAN_URL` (variable) y `CHATMAN_LLAVE` (secreto), y correr «Ficha para Chatman».
 
-## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; NO desplegado)
+## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; en producción desde el 24-dic)
 
 El dueño quiere verlos en la tienda real. La migración enciende la Tienda de impulso, una sola vez, con las piezas que no
 necesitan una cifra suya (la lista está en `ENCENDER`). Lo demás queda apagado aunque tuviera un monto o una regla escrita:
@@ -386,7 +448,7 @@ dirección anterior).
 - **Precios (ya en producción, por el MCP):** 147 productos con el precio con flete del Excel del dueño, tal cual, sin
   dividirlo entre 1.07. Aparte: 6 con precio dudoso (variantes de costo distinto), 2 sin precio en el Excel y 6 que no
   existen en Mida. 
-- **ITBMS:** `DCASA_COBRA_ITBMS=0` hasta el cierre del año (lo dirá la contadora). `volver_a_cobrar_itbms` lo deshace:
+- **ITBMS (reemplazado el 26-dic, ver arriba):** estaba en `DCASA_COBRA_ITBMS=0`. `volver_a_cobrar_itbms` lo deshace:
   poner `1` y desplegar. **Hasta que esto se suba, el carrito sigue sumando el 7 %.**
   La factura electrónica (`dcasa_fe_pa`) pide un ITBMS en cada línea: si se enciende con el ITBMS apagado, los productos
   necesitan antes el «ITBMS 0 % exento».

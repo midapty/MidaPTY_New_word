@@ -157,9 +157,11 @@ class DcasaChoferAlertas(models.Model):
     @api.model
     def _poner_o_quitar_alerta(self, registro, tipo, resumen, lineas, destinatarios=None):
         """Con ``lineas``: crea la actividad de ese tipo para cada persona de Gerencia (o la actualiza si ya está).
-        Sin ``lineas``: la quita. Devuelve cuántas actividades quedaron."""
+        Sin ``lineas``: la quita. ``tipo``: uno de ``TIPOS`` o el id de otro tipo de actividad.
+        Devuelve cuántas actividades quedaron."""
         Actividad = self.env['mail.activity'].sudo()
-        tipo_actividad = self.env.ref(TIPOS[tipo])
+        xmlid = TIPOS.get(tipo, tipo)
+        tipo_actividad = self.env.ref(xmlid)
         existentes = Actividad.search(
             [
                 ('res_model', '=', registro._name),
@@ -181,7 +183,7 @@ class DcasaChoferAlertas(models.Model):
             if actividad:
                 actividad.write({'summary': resumen, 'note': nota})
             else:
-                registro.sudo().activity_schedule(TIPOS[tipo], summary=resumen, note=nota, user_id=usuario.id)
+                registro.sudo().activity_schedule(xmlid, summary=resumen, note=nota, user_id=usuario.id)
         return len(destinatarios)
 
     @api.model

@@ -24,7 +24,7 @@ pedido», barra de envío gratis), carrito (cross-sell, ahorro total), combos de
 
 Ver ``docs/IMPULSO.md``.
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Website/Website',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',

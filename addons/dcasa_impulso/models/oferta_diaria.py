@@ -138,9 +138,18 @@ class DcasaImpulsoOfertaDiaria(models.Model):
             for valores in deseadas.values():
                 Regla.create(valores)
                 tocadas.add(valores['product_tmpl_id'])
+            registro._oferta_diaria_programar({valores['date_end'] for valores in deseadas.values()})
         if tocadas:
             self._oferta_diaria_carritos_al_dia(tocadas)
         return tocadas
+
+    @api.model
+    def _oferta_diaria_programar(self, finales):
+        """La tarea corre justo al vencer la oferta (no hasta una hora después): entra la del día nuevo y la página
+        guardada en el borde no sigue con el precio de ayer."""
+        tarea = self.env.ref('dcasa_impulso.cron_oferta_diaria', raise_if_not_found=False)
+        for fin in finales if tarea else ():
+            tarea.sudo()._trigger(at=fin + timedelta(seconds=1))
 
     def _oferta_diaria_apagar(self):
         """Fuera todas las reglas de este ajuste (al apagarlo o borrarlo)."""

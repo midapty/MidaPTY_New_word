@@ -49,7 +49,8 @@
                             <div class="o_cierre_linea_datos">
                                 <a t-att-href="item['producto'].website_url" t-out="item['producto']._dcasa_nombre_cliente()"/>
                                 <div class="o_cierre_linea_pie">
-                                    <strong t-out="item['precio']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/>
+                                    <span><strong t-out="item['precio']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/>
+                                        <t t-call="website_dcasa.mas_itbms"><t t-set="producto_itbms" t-value="item['producto']"/></t></span>
                                     <button t-if="item['directo']" type="button" class="btn btn-sm btn-secondary o_cierre_sumar"
                                             t-att-data-plantilla="item['producto'].id" t-att-data-variante="item['variante'].id"
                                             t-attf-aria-label="Agregar al carrito: {{ item['producto']._dcasa_nombre_cliente() }}">Agregar</button>
@@ -65,6 +66,8 @@
                 <p t-if="cierre_entrega" class="o_cierre_total o_cierre_entrega"><span t-out="cierre_entrega['nombre']"/>
                     <span t-if="cierre_entrega['texto']" t-out="cierre_entrega['texto']"/>
                     <span t-else="" t-out="cierre_entrega['monto']" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></p>
+                <p t-if="website_sale_order.amount_tax" class="o_cierre_total o_cierre_entrega o_cierre_itbms"><span>ITBMS</span>
+                    <span t-out="website_sale_order.amount_tax" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></p>
                 <p class="o_cierre_total"><span>Total</span>
                     <strong t-out="website_sale_order.amount_total" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></p>
                 <a href="/shop/checkout?try_skip_step=true" class="btn btn-primary w-100">Ir a pagar</a>

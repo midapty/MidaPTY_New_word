@@ -86,6 +86,22 @@ class TestQuienLoLleva(PropuestaDatos, TransactionCase):
         self.producto.dcasa_envio_parte = 0
         self.assertEqual(self.web('Chiriquí', 'David')._dcasa_zona_precio(self.mensajeria)['paga'], 9.44)
 
+    def test_con_itbms_el_total_es_el_producto_mas_el_7_y_el_envio_no_suma(self):
+        """$42.50 se paga a $45.48 en todas partes, aunque el envío también lleve el impuesto."""
+        itbms = self.env['account.tax'].create({
+            'name': 'ITBMS de prueba', 'amount': 7, 'amount_type': 'percent', 'type_tax_use': 'sale'})
+        self.producto.write({'list_price': 42.5, 'taxes_id': itbms})
+        (self.domicilio | self.mensajeria).product_id.taxes_id = itbms
+        self.env['dcasa.envio.zona.cargar'].create({'servicio': 'mensajeria', 'texto': (
+            'Bocas del Toro; Changuinola; 9.44; 2 días')}).action_cargar()
+        for lugar, metodo in ((('Colón',), self.domicilio), (('Panamá',), self.domicilio),
+                              (('Panamá',), self.mensajeria), (('Chiriquí', 'David'), self.mensajeria),
+                              (('Bocas del Toro', 'Changuinola'), self.mensajeria)):
+            with self.subTest(lugar=lugar, metodo=metodo.name):
+                orden = self.web(*lugar, metodo=metodo)
+                self.assertEqual(orden.order_line.filtered('is_delivery').price_total, 0)
+                self.assertAlmostEqual(orden.amount_total, 45.48)
+
     def test_donde_llegan_los_dos_queda_marcado_el_motorizado(self):
         orden = self.web('Panamá')
         metodos = orden._get_delivery_methods()
@@ -135,6 +151,27 @@ class TestAbonoYSaldo(PropuestaDatos, TransactionCase):
         self.despachar(entrega)
         self.assertEqual(entrega.state, 'done')
 
+    def test_con_mensajeria_el_descuento_es_de_quien_paga_todo_y_el_saldo_va_sin_el(self):
+        self.env['ir.config_parameter'].set_param('dcasa_abono_precio.exigido', 'True')
+        ajuste = self.env['dcasa.impulso'].search([('website_id', '=', self.website.id)]) \
+            or self.env['dcasa.impulso'].create({'website_id': self.website.id})
+        ajuste.write({'activo': True, 'usar_pago_adelantado': True, 'pago_adelantado_pct': 5})
+        for pagar in (self.pagar_con_yappy, self.pagar_con_tilopay):
+            with self.subTest(pasarela=pagar.__name__):
+                completa = self.web('Chiriquí', 'David', metodo=self.mensajeria)
+                completa._cierre_preparar_pago()
+                self.assertEqual(completa.amount_total, 90.25)
+                self.assertEqual(completa._dcasa_abono_estado()['texto'], 'Hoy $34.00, antes de enviarlo $61.00')
+                pagar(completa, 90.25)
+                self.assertEqual((completa.state, completa._dcasa_por_cobrar()), ('sale', 0))
+                orden = self.web('Chiriquí', 'David', metodo=self.mensajeria)
+                orden._cierre_preparar_pago()
+                orden._dcasa_abono_elegir('abono', acepta=True)
+                pagar(orden, 34)
+                self.assertEqual((orden.amount_total, orden._dcasa_abono_saldo_por_pagar_en_linea()), (95, 61))
+                pagar(orden, 61)
+                self.assertEqual((orden.amount_total, orden._dcasa_por_cobrar()), (95, 0))
+
     def facturar(self, orden, cobra=0.0):
         factura = orden._create_invoices(final=True)
         factura.action_post()
@@ -157,6 +194,30 @@ class TestAbonoYSaldo(PropuestaDatos, TransactionCase):
                     self.assertIn(factura.payment_state, (False, 'paid', 'in_payment'))
                     with self.assertRaises(ValidationError):
                         pagar(orden, 61)
+
+    def test_el_dia_de_la_conexion_se_cobra_todo_con_cualquiera_de_las_dos_y_con_itbms(self):
+        """Con el 7 %: el pago completo, el abono y el saldo, por quien lo lleve. La venta queda en lo que debe."""
+        itbms = self.env['account.tax'].create({
+            'name': 'ITBMS de prueba', 'amount': 7, 'amount_type': 'percent', 'type_tax_use': 'sale'})
+        self.producto.taxes_id = itbms
+        for pagar in (self.pagar_con_yappy, self.pagar_con_tilopay):
+            for lugar, metodo in ((('Colón',), self.domicilio), (('Chiriquí', 'David'), self.mensajeria)):
+                with self.subTest(pasarela=pagar.__name__, lugar=lugar):
+                    completa = self.web(*lugar, metodo=metodo)
+                    self.assertAlmostEqual(completa.amount_total, 101.65)
+                    self.assertEqual(pagar(completa, completa.amount_total).state, 'done')
+                    self.assertEqual((completa.state, completa._dcasa_por_cobrar()), ('sale', 0))
+                    orden = self.web(*lugar, metodo=metodo)
+                    orden._dcasa_abono_elegir('abono', acepta=True)
+                    self.assertGreater(orden.dcasa_abono_monto, orden.amount_total * 0.34)
+                    pagar(orden, orden.dcasa_abono_monto)
+                    self.assertTrue(orden.dcasa_abono_recibido_el)
+                    saldo = orden.amount_total - orden.dcasa_abono_monto
+                    self.assertAlmostEqual(orden._dcasa_por_cobrar(), saldo)
+                    if metodo == self.mensajeria:
+                        self.assertAlmostEqual(orden._dcasa_abono_saldo_por_pagar_en_linea(), saldo)
+                        pagar(orden, orden._dcasa_abono_saldo_por_pagar_en_linea())
+                        self.assertEqual(orden._dcasa_por_cobrar(), 0)
 
     def test_la_factura_en_borrador_toma_los_dos_pagos_al_publicarse(self):
         orden = self.con_abono('Chiriquí', 'David', metodo=self.mensajeria)

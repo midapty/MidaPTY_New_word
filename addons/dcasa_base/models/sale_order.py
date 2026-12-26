@@ -16,12 +16,41 @@ from datetime import datetime, time, timedelta
 import pytz
 
 from odoo import api, fields, models
+from odoo.exceptions import AccessError, UserError
 
 ZONA_TIENDA = 'America/Panama'
+GRUPOS_QUE_QUITAN_EL_ITBMS = ('sales_team.group_sale_manager', 'base.group_system')
 
 
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
+
+    dcasa_sin_itbms = fields.Boolean(
+        'Venta sin ITBMS', copy=False, readonly=True,
+        help='Gerencia le quitó el ITBMS a esta venta. Lo que se agregue después también entra sin él.')
+
+    # ------------------------------------------------------------------
+    # Quitarle el ITBMS a una sola venta
+    # ------------------------------------------------------------------
+
+    def action_dcasa_quitar_itbms(self):
+        """Botón «Quitar ITBMS» de la cotización: solo Gerencia y los administradores, y antes de confirmar."""
+        self._dcasa_cambiar_itbms(True, self.env._('Se le quitó el ITBMS a esta venta.'))
+
+    def action_dcasa_devolver_itbms(self):
+        """Botón «Volver a poner ITBMS»: cada línea toma otra vez el impuesto de su producto."""
+        self._dcasa_cambiar_itbms(False, self.env._('Se le volvió a poner el ITBMS a esta venta.'))
+
+    def _dcasa_cambiar_itbms(self, sin_itbms, nota):
+        self.check_access('write')
+        if not any(self.env.user.has_group(grupo) for grupo in GRUPOS_QUE_QUITAN_EL_ITBMS):
+            raise AccessError(self.env._('Solo Gerencia le quita o le pone el ITBMS a una venta.'))
+        for orden in self:
+            if orden.state not in ('draft', 'sent'):
+                raise UserError(self.env._('El ITBMS se cambia antes de confirmar la venta.'))
+            orden.dcasa_sin_itbms = sin_itbms
+            orden._recompute_taxes()
+            orden.message_post(body=nota)
 
     @api.model
     def _dcasa_limites_de_hoy(self):

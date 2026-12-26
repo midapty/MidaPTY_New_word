@@ -17,3 +17,4 @@ from . import test_abono_papel
 from . import test_primer_abono
 from . import test_nombres_cliente
 from . import test_variantes_en_papel
+from . import test_garantia_y_cambios

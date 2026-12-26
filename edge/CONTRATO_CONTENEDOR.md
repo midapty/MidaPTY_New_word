@@ -206,7 +206,7 @@ Worker: KV invalidado = ahora (1 escritura) y, ya respondido, pide a Odoo /, /sh
 | Metadato `assets` de la página | `ok` = todos los críticos quedaron en KV al guardarla → una visita HIT no lee nada más. `falta` (Odoo no los dio: 5xx, 302, cookies) → la visita comprueba los críticos en KV (N lecturas, N ≈ 3) y, si faltan, pregunta al Durable Object si Odoo está listo (`listo()`: `container.running && status === healthy`, sin HTTP). |
 | Relleno con la visita | Un asset que el borde no tiene lo trae la petición del navegador (que ya lleva su `session_id`, así que Odoo no pone cookie): se pide completo (sin `If-None-Match`) y el 304 lo arma el borde. Odoo marca `public` solo lo que sirve al usuario público (`Stream.public`); los bundles son `public` para todos (adjuntos públicos). |
 | Nunca | `/web/webclient/translations` (el JS la pide `no-store`), imágenes sin `unique` (`no-cache`), avatares (`private`), peticiones con `Range` o `Authorization`, respuestas con `Set-Cookie`. |
-| Si la caché de páginas está apagada | `TIENDA_ESTATICA=off`: los assets tampoco pasan por KV; queda el camino anterior (Cache API `caches.default`, por centro de datos; en `workers.dev` no guarda). Nada cambia en producción hasta encenderla. |
+| Si la caché de páginas está apagada | `TIENDA_ESTATICA=off`: los assets tampoco pasan por KV; queda el camino anterior (Cache API `caches.default`, por centro de datos; en `workers.dev` no guarda). Producción estuvo así hasta el 2026-12-26. |
 
 | Pieza | Contrato |
 |---|---|
@@ -217,7 +217,7 @@ Worker: KV invalidado = ahora (1 escritura) y, ya respondido, pide a Odoo /, /sh
 | Nunca se guarda | `/web*`, `/my*`, `/shop/cart*`, `/shop/checkout`, pago, `/socios`, `/brian`, `/dcasa/*`, búsqueda/filtros/orden (`?search`, `?order`, `?attribute_values`…), POST y todo lo que no esté en la lista de rutas. |
 | `POST /__edge/tienda/regenerar` | `Authorization: Bearer <TIENDA_FEED_TOKEN>`. 200 `{estado, invalidado, precalentar}`; 503 si KV no escribe (Odoo reintenta cada 15 min); 404 sin token (≥ 32) o sin KV. Funciona con la caché apagada. |
 | Claves de KV | `html:<host><ruta>` (valor = HTML; metadatos `{t, etag, ct, assets}`; `expirationTtl` 7 días), `asset:<ruta?query>` (valor = bytes; metadatos `{t, ct, cc, et, lm, cd?, csp?}`; `expirationTtl` 30 días; sin host: los bytes no dependen de él) e `invalidado` (ms). Una página, o un estático sin versión, vale si `t ≥ invalidado`: invalidar es UNA escritura, sin listar ni borrar. `<host>` en la clave de página: workers.dev y el dominio no se mezclan (canonical, og:url). |
-| `TIENDA_ESTATICA` | `on` = caché de páginas encendida (staging); `off` = todo a Odoo (producción hasta que la dueña lo apruebe). Sin `TIENDA_FEED_TOKEN` válido la caché no existe aunque diga `on`. |
+| `TIENDA_ESTATICA` | `on` = caché de páginas encendida (staging); en producción desde 2026-12-26; `off` = todo a Odoo. Sin `TIENDA_FEED_TOKEN` válido la caché no existe aunque diga `on`. |
 | KV caído | Lectura que falla → la página (o el asset) la sirve Odoo, como si la caché no existiera. Escritura que falla → solo se registra (`pagina_escritura_fallida`, `asset_escritura_fallida`; KV admite 1 escritura/s por clave: dos visitantes que llenan el mismo bundle a la vez producen un 429 registrado, inofensivo). |
 
 **Almacén: Workers KV, no Cache API (decidido; también para los assets).** Cache API (`caches.default`)

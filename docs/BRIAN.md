@@ -579,6 +579,10 @@ además las dos sensibles: un agente nunca paga ni cambia la cuenta.
 | `pagar_envio_al_chofer(entrega, chofer?)` | Factura del proveedor al chofer (el de siempre o el que se diga) contra la cuenta donde quedó el envío y el pago por el diario; una sola vez por venta; no paga si la factura cambió después del despacho; si faltan el diario o el chofer, dice cuál. `entrega`: la entrega, la venta o el número de registro de la venta (`#26`) | sensible | Gerencia y contabilidad |
 | `ver_ajustes_de_envios_por_pagar()` | La cuenta, el chofer de siempre, el diario y si el envío ya va al pasivo | lectura | Gerencia y contabilidad |
 | `cambiar_ajustes_de_envios_por_pagar(cuenta?, chofer?, diario?, vaciar?)` | Cambia o vacía los ajustes | sensible | Gerencia y contabilidad |
+| `ver_envio_por_provincia(provincia?, lugar?)` | Si está encendido, qué falta y, de un lugar, quién llega y con qué tarifa | lectura | Gerencia |
+| `cargar_tarifas_de_envio(servicio, lista, origen?)` | La misma lista de «Pegar una lista de tarifas»; solo con el envío por provincia apagado | construcción | Gerencia |
+| `ajustar_envio_por_provincia(hora_de_corte?, pago_si_no_entrego?, condiciones_del_abono?)` | Guarda esos ajustes; no enciende nada | sensible | Gerencia |
+| `encender_envio_por_provincia(encendido?, empresa?, envio_en_el_precio?, con_abono?)` | El interruptor, con lo que hace falta para encenderlo, o apagarlo | sensible | Gerencia |
 
 Al despachar (o al publicar la factura de una venta ya despachada), con el chofer y el diario puestos, el sistema
 prepara `pagar_envio_al_chofer` **como cada persona que puede pagar** y le manda la tarjeta por Telegram con «Permitir»

@@ -23,7 +23,7 @@ quien tiene sesión propia (usuario, carrito, deseos, socio) pasa directo a Odoo
 
 Contrato con el Worker: edge/CONTRATO_CONTENEDOR.md, sección «Caché de páginas».
 """,
-    'version': '19.0.2.0.1',
+    'version': '19.0.2.0.2',
     'category': 'Website/Website',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
