@@ -99,17 +99,29 @@ class ProductProduct(models.Model):
         help='Informativo: el precio al que se les vende a las tiendas revendedoras (el de Dropi). Solo Gerencia.')
     dcasa_ganancia = fields.Float(
         'Ganancia por unidad', compute='_compute_dcasa_ganancia', digits='Product Price',
-        help='Precio de venta menos costo. Vacía mientras el costo no esté puesto (no se calcula contra cero).')
+        help='Precio de venta (sin el ITBMS si ya lo trae adentro) menos costo. Vacía mientras el costo no esté puesto '
+             '(no se calcula contra cero).')
     dcasa_margen = fields.Float(
         'Margen %', compute='_compute_dcasa_ganancia', digits=(16, 1),
         help='Ganancia entre el precio de venta, en %. Vacío mientras el costo no esté puesto.')
 
-    @api.depends('lst_price', 'standard_price')
+    def _dcasa_precio_sin_itbms(self):
+        """Lo que le queda a la tienda del precio de venta: si trae el ITBMS adentro, se le quita (ese 7 % es de la DGI,
+        no ganancia); si se suma aparte o no se cobra, es el precio tal cual."""
+        self.ensure_one()
+        incluidos = self.sudo().taxes_id._filter_taxes_by_company(self.env.company).filtered('price_include')
+        if not (incluidos and self.lst_price):
+            return self.lst_price
+        return incluidos.compute_all(self.lst_price, currency=self.env.company.currency_id, quantity=1.0,
+                                     product=self)['total_excluded']
+
+    @api.depends('lst_price', 'standard_price', 'taxes_id')
     def _compute_dcasa_ganancia(self):
         for variante in self:
-            if variante.standard_price and variante.lst_price:
-                variante.dcasa_ganancia = variante.lst_price - variante.standard_price
-                variante.dcasa_margen = 100.0 * variante.dcasa_ganancia / variante.lst_price
+            precio = variante._dcasa_precio_sin_itbms()
+            if variante.standard_price and precio:
+                variante.dcasa_ganancia = precio - variante.standard_price
+                variante.dcasa_margen = 100.0 * variante.dcasa_ganancia / precio
             else:
                 variante.dcasa_ganancia = 0.0
                 variante.dcasa_margen = 0.0

@@ -2,6 +2,7 @@
 visitante no vea el carrito ajeno, el PDF sin datos de nadie y las estrellas (número y fecha)."""
 from unittest.mock import patch
 
+from odoo.addons.dcasa_base import poner_itbms
 from odoo.tests import new_test_user, tagged
 from odoo.tools import mute_logger
 
@@ -21,6 +22,13 @@ class TestCarrito(TiendaCase):
         respuesta = self.url_open(f'{RAIZ}/carrito')
         self.assertEqual(respuesta.headers['Cache-Control'], 'no-store')
         return respuesta.json()['carrito']
+
+    def test_con_el_itbms_en_el_precio_el_chat_dice_lo_que_paga(self):
+        poner_itbms(self.env, 'incluido')
+        carrito = self.agregar(self.jabon, 2).json()['carrito']
+        self.assertEqual(carrito['lineas'][0]['subtotal_texto'], '$556.00')
+        self.assertEqual((carrito['total_texto'], carrito['total_con_itbms_texto']), ('$556.00', '$556.00'))
+        self.assertEqual(carrito['itbms_texto'], '$36.37')
 
     def test_agrega_lo_publicado_y_los_numeros_salen_de_odoo(self):
         self.assertEqual(self.carrito()['lineas'], [], 'sin carrito todavía')

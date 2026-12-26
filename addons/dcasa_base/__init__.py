@@ -69,7 +69,7 @@ def _configurar_ventas_panama(env):
 
     venta = itbms_de_venta(env, company)
     if venta:
-        _nombrar(venta, IMPUESTO_VENTA)
+        _nombrar(venta, IMPUESTO_VENTA_INCLUIDO if venta.price_include else IMPUESTO_VENTA)
         venta.invoice_label = 'ITBMS 7%'
         if not sin_itbms(env):
             company.account_sale_tax_id = venta
@@ -83,6 +83,107 @@ def _configurar_ventas_panama(env):
 
 PARAMETRO_SIN_ITBMS = 'dcasa_base.sin_itbms'
 PARAMETRO_ITBMS_GUARDADO = 'dcasa_base.itbms_guardado'
+PARAMETRO_ITBMS_INCLUIDO = 'dcasa_base.itbms_incluido'
+PARAMETRO_ITBMS_A_MANO = 'dcasa_base.itbms_a_mano'
+IMPUESTO_VENTA_INCLUIDO = 'ITBMS 7% incluido'
+
+# Las tres maneras de llevar el ITBMS (Ajustes › Sitio web › «ITBMS», o DCASA_COBRA_ITBMS en docker/negocio.env).
+ITBMS_NO, ITBMS_SUMADO, ITBMS_INCLUIDO = 'no', 'sumado', 'incluido'
+MODOS_ITBMS = (ITBMS_NO, ITBMS_SUMADO, ITBMS_INCLUIDO)
+
+
+def modo_itbms(env):
+    """Cómo lleva el ITBMS este negocio: ``no`` (no se cobra), ``sumado`` (el 7 % se suma al pagar) o ``incluido`` (el
+    precio que se ve ya lo trae adentro)."""
+    if sin_itbms(env):
+        return ITBMS_NO
+    incluido = env['ir.config_parameter'].sudo().get_param(PARAMETRO_ITBMS_INCLUIDO) == '1'
+    return ITBMS_INCLUIDO if incluido else ITBMS_SUMADO
+
+
+def suma_itbms(env):
+    """¿El 7 % se suma encima del precio que se ve? Es cuando los textos dicen «+ ITBMS»."""
+    return modo_itbms(env) == ITBMS_SUMADO
+
+
+def poner_itbms(env, modo, a_mano=False):
+    """Pasa el negocio a uno de los tres ``MODOS_ITBMS``. Los precios de la lista NO se tocan en ninguno: en ``sumado``
+    un producto de $100.00 se paga a $107.00; en ``incluido`` se paga a $100.00 y la factura dice $93.46 + $6.54.
+
+    ``a_mano``: lo eligió una persona en Ajustes; desde ahí el arranque no lo cambia (``poner_itbms_de_fabrica``). Un
+    producto exento sigue exento. Las cotizaciones hechas a mano y las facturas no cambian; los carritos abiertos de la
+    tienda sí se recalculan. Se puede repetir."""
+    if modo not in MODOS_ITBMS:
+        raise ValueError(f'No conozco esa manera de llevar el ITBMS: «{modo}».')
+    ICP = env['ir.config_parameter'].sudo()
+    if modo == ITBMS_NO:
+        aplicar_sin_itbms(env)
+    else:
+        volver_a_cobrar_itbms(env)
+        _pasar_productos_de_itbms(env, incluido=modo == ITBMS_INCLUIDO)
+    ICP.set_param(PARAMETRO_ITBMS_INCLUIDO, '1' if modo == ITBMS_INCLUIDO else False)
+    if a_mano:
+        ICP.set_param(PARAMETRO_ITBMS_A_MANO, '1')
+    mostrar_precios_segun_itbms(env)
+    _recalcular_carritos(env)
+    _logger.info('ITBMS: el negocio queda en «%s»%s.', modo, ' (elegido a mano)' if a_mano else '')
+
+
+def poner_itbms_de_fabrica(env, modo):
+    """Lo que corre el arranque con el valor de la imagen. Si una persona ya lo eligió en Ajustes, manda ella.
+    Devuelve el modo en que queda."""
+    if env['ir.config_parameter'].sudo().get_param(PARAMETRO_ITBMS_A_MANO) != '1':
+        poner_itbms(env, modo)
+    return modo_itbms(env)
+
+
+def mostrar_precios_segun_itbms(env):
+    """La tienda enseña el precio de la lista: con el ITBMS adentro si va incluido y sin él si se suma."""
+    if 'website' in env and 'show_line_subtotals_tax_selection' in env['website']._fields:
+        env['website'].sudo().search([]).show_line_subtotals_tax_selection = (
+            'tax_included' if modo_itbms(env) == ITBMS_INCLUIDO else 'tax_excluded')
+
+
+def _pasar_productos_de_itbms(env, incluido):
+    """La empresa y cada producto con ITBMS pasan al impuesto de la misma tasa que va incluido (o que se suma)."""
+    company = env.ref('base.main_company')
+    gemelos = {}
+
+    def pasar(impuestos):
+        for impuesto in _con_tasa(impuestos).filtered(lambda t: t.price_include != incluido):
+            if impuesto not in gemelos:
+                gemelos[impuesto] = _gemelo_de_itbms(env, impuesto, incluido)
+            impuestos = impuestos - impuesto | gemelos[impuesto]
+        return impuestos
+
+    if company.account_sale_tax_id:
+        company.account_sale_tax_id = pasar(company.account_sale_tax_id)
+    for plantilla in env['product.template'].sudo().with_context(active_test=False).search([('taxes_id', '!=', False)]):
+        nuevos = pasar(plantilla.taxes_id)
+        if nuevos != plantilla.taxes_id:
+            plantilla.taxes_id = [(6, 0, nuevos.ids)]
+
+
+def _gemelo_de_itbms(env, impuesto, incluido):
+    """El impuesto de venta de la misma empresa y tasa que va incluido en el precio (o que se suma). Se crea si falta y
+    se desarchiva si estaba guardado."""
+    gemelo = env['account.tax'].sudo().with_context(active_test=False).search([
+        ('company_id', '=', impuesto.company_id.id), ('type_tax_use', '=', 'sale'),
+        ('amount_type', '=', impuesto.amount_type), ('amount', '=', impuesto.amount),
+        ('price_include', '=', incluido)], order='active desc, id', limit=1)
+    if gemelo:
+        if not gemelo.active:
+            gemelo.active = True
+        return gemelo.with_context(active_test=True)
+    nombre = impuesto.name
+    if impuesto.amount == 7.0:
+        nombre = IMPUESTO_VENTA_INCLUIDO if incluido else IMPUESTO_VENTA
+    elif incluido:
+        nombre = f'{nombre} incluido'
+    nuevo = impuesto.sudo().copy({
+        'name': nombre, 'price_include_override': 'tax_included' if incluido else 'tax_excluded'})
+    _nombrar(nuevo, nombre)
+    return nuevo
 
 
 def sin_itbms(env):
@@ -212,13 +313,14 @@ def crear_diarios_financiamiento(env):
 
 
 def itbms_de_venta(env, company):
-    """El ITBMS de venta que se suma al precio (los precios de la tienda son sin ITBMS).
+    """El ITBMS de venta que lleva un producto nuevo. Si el negocio eligió el ITBMS incluido en el precio
+    (``poner_itbms``), el incluido; si no, el que se suma al precio.
 
     Es el impuesto de venta por defecto de la empresa; si una base anterior aún tiene por
     defecto el «ITBMS 7% incluido», devuelve su gemelo que se suma (el de ``l10n_pa``).
     """
     base = company.account_sale_tax_id
-    if not base or not base.price_include:
+    if not base or not base.price_include or modo_itbms(env) == ITBMS_INCLUIDO:
         return base
     return env['account.tax'].search([
         ('company_id', '=', company.id), ('type_tax_use', '=', 'sale'),

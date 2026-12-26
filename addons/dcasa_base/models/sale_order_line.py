@@ -43,6 +43,12 @@ CAMPOS_TOTAL = CAMPOS_DE_LINEA | {'product_uom_qty', 'order_id'}
 class SaleOrderLine(models.Model):
     _inherit = 'sale.order.line'
 
+    def _compute_tax_ids(self):
+        """En una venta a la que Gerencia le quitó el ITBMS, ninguna línea lo lleva (tampoco las que se agreguen)."""
+        super()._compute_tax_ids()
+        for linea in self.filtered('order_id.dcasa_sin_itbms'):
+            linea.tax_ids -= linea.tax_ids.filtered(lambda impuesto: impuesto.amount)
+
     @api.model
     def _dcasa_descuento_max(self):
         """Tope en % (0-100). Un valor ilegible no abre la puerta: se usa el de por defecto."""

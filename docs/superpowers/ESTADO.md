@@ -3,6 +3,16 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## ITBMS en tres maneras, preparado y APAGADO (2026-12-26, rama `claude/project-thread-8em59j`; NO desplegado)
+
+- **Qué es:** `dcasa_base.poner_itbms(env, modo)` con `no`, `sumado` o `incluido`. `list_price` no se toca: $42.50 se paga a
+  $42.50, $45.48 o $42.50 (39.72 + 2.78). Se elige en Ajustes › Sitio web; lo elegido a mano (`dcasa_base.itbms_a_mano`)
+  manda sobre `DCASA_COBRA_ITBMS` (`0`, `1` o `incluido`), que ahora es solo el valor de fábrica y sigue en `0`.
+- **Una sola venta:** botón «Quitar ITBMS» en la cotización (Gerencia, antes de confirmar; `sale.order.dcasa_sin_itbms`).
+- **Corregido de paso:** el mensaje que acompaña la cotización decía «Los precios son más ITBMS» aunque no se cobrara.
+- **Ojo:** con `incluido`, la ganancia de la ficha descuenta el 7 %. Los montos de reglas que dicen «sin ITBMS» (abono por
+  precio, promociones de envío) se siguen midiendo sin él. El combo de campaña en la web solo sale si el precio es sin ITBMS.
+- **Falta:** que el dueño diga si va sumado o incluido, y su «sí» para subirlo y encenderlo.
 ## Primera versión estable propia: `estable-1` (2026-12-26; propuesta, sin ensayar)
 
 Es la que estuvo en producción del 24 al 26-dic (Desplegar 51520501545, `517fe3ac7d74`), sana. Desde el 26-dic, 12:21 a. m., corre

@@ -143,6 +143,10 @@ LISTA_BLANCA = {
     ('dcasa_base', 'res.config.settings', 'set_values'):
         OVERRIDE + ' Mueve el interruptor con res.users._dcasa_poner_restriccion, que exige Gerencia o administrador '
                    'antes del sudo; res.config.settings es solo de administradores.',
+    ('website_dcasa', 'res.config.settings', 'get_values'):
+        OVERRIDE + ' Solo agrega cómo lleva la tienda el ITBMS; res.config.settings es solo de administradores.',
+    ('website_dcasa', 'res.config.settings', 'set_values'):
+        OVERRIDE + ' Exige base.group_system antes del sudo que cambia el ITBMS de la tienda.',
     ('dcasa_base', 'dcasa.permisos.vendedoras', 'action_guardar'):
         ASISTENTE + ' Además, res.users._dcasa_poner_restriccion exige Gerencia o administrador en el servidor antes '
                     'del sudo.',
@@ -266,6 +270,10 @@ LISTA_BLANCA = {
         ASISTENTE + ' _dcasa_usar_clave exige que sea quien pidió, check_access("write") de la cotización, que siga '
                     'vigente y la huella de la clave de Gerencia ANTES de aplicar con sudo; los intentos se cuentan.',
     ('dcasa_base', 'sale.order', 'action_dcasa_pedir_descuento'): ACCION_VENTANA,
+    ('dcasa_base', 'sale.order', 'action_dcasa_quitar_itbms'):
+        'Botón: check_access("write") y exige Gerencia de Ventas o administrador en el servidor; sin sudo().',
+    ('dcasa_base', 'sale.order', 'action_dcasa_devolver_itbms'):
+        'Botón: check_access("write") y exige Gerencia de Ventas o administrador en el servidor; sin sudo().',
     ('website_dcasa', 'sale.order', 'action_dcasa_apartar'): SIN_SUDO,
     ('website_dcasa', 'dcasa.resena', 'create'):
         'Bloquea: sin sudo lanza AccessError (las opiniones las crea solo Mi cuenta, ya comprobada la compra pagada).',
