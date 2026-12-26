@@ -168,3 +168,34 @@ def ordenar_descripcion(contenido, nombre=None):
         hijos[0].drop_tree()
     salida = ''.join(etree.tostring(h, encoding='unicode', method='html') for h in raiz)
     return Markup(salida.strip()), _puntos_clave(raiz)
+
+
+_FIN_DE_FRASE = re.compile(r'(?<=[.!?])\s+')
+_PALABRA = re.compile(r'[a-z0-9áéíóúñü]+')
+
+
+def _casi_el_nombre(frase, nombre):
+    """La frase dice casi solo el nombre del producto («Faja body de control fuerte»): 4 de cada 5 palabras suyas
+    (de 3 letras o más) están en el nombre."""
+    propias = [p for p in _PALABRA.findall(frase.lower()) if len(p) >= 3]
+    del_nombre = set(_PALABRA.findall(nombre_sin_codigo(nombre).lower()))
+    return bool(propias) and sum(p in del_nombre for p in propias) >= 0.8 * len(propias)
+
+
+def frase_corta(descripcion, nombre=None, maximo=130):
+    """La primera frase del primer párrafo de una descripción YA ordenada (``ordenar_descripcion``), tal como está
+    escrita, para la tarjeta de un producto estrella. Si la frase es más larga que ``maximo``, no se corta a medias, y
+    si solo repite el nombre del producto, no sirve: en los dos casos vuelve vacía (mejor nada que media frase)."""
+    if not descripcion or not str(descripcion).strip():
+        return ''
+    raiz = _armar_raiz(str(descripcion))
+    if raiz is None:
+        return ''
+    for parrafo in raiz.iter('p'):
+        texto = _texto(parrafo)
+        if texto:
+            frase = _FIN_DE_FRASE.split(texto, maxsplit=1)[0].strip()
+            if len(frase) > maximo or (nombre and _casi_el_nombre(frase, nombre)):
+                return ''
+            return frase
+    return ''
