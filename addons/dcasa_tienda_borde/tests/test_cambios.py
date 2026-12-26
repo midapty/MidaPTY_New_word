@@ -72,6 +72,19 @@ class TestMarcasDeCambio(TransactionCase):
             'pricelist_id': tarifa.id, 'compute_price': 'percentage', 'percent_price': 10})
         self.assertIn(0, self._marcados())
 
+    def test_el_envio_que_trae_el_precio_marca_la_ficha(self):
+        if 'dcasa_envio_parte' not in self.producto._fields:
+            self.skipTest('sin dcasa_envio_zonas')
+        self.producto.dcasa_envio_parte = 8
+        self.assertIn(self.producto.id, self._marcados())
+
+    def test_a_la_medianoche_de_panama_se_renueva_todo(self):
+        """Una promo que vence por fecha no la escribe nadie: sin esto, la página guardada la seguiría mostrando."""
+        tarea = self.env.ref('dcasa_tienda_borde.cron_dia_nuevo')
+        self.assertEqual((tarea.nextcall.hour, tarea.interval_number, tarea.interval_type), (5, 1, 'days'))
+        tarea.ir_actions_server_id.run()
+        self.assertIn(0, self._marcados())
+
     def test_un_ajuste_propio_del_sitio_regenera_todo(self):
         """El envío por provincia, por ejemplo, cambia lo que la ficha dice del costo del envío."""
         sitio = self.env['website'].search([], limit=1)

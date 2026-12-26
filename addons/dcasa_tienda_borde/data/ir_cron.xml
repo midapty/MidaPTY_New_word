@@ -25,4 +25,17 @@
         <field name="interval_type">hours</field>
         <field name="active" eval="True"/>
     </record>
+
+    <!-- Las 00:00 de Panamá (05:00 UTC todo el año): ofertas, promos, banners y envío gratis empiezan y vencen con el día,
+         sin que nadie escriba nada. Si el servidor estaba apagado a esa hora, corre al volver. -->
+    <record id="cron_dia_nuevo" model="ir.cron">
+        <field name="name">Tienda del borde: renovar las páginas al empezar el día</field>
+        <field name="model_id" ref="model_dcasa_tienda_pendiente"/>
+        <field name="state">code</field>
+        <field name="code">model._dcasa_dia_nuevo()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="DateTime.now().strftime('%Y-%m-%d 05:00:05')"/>
+        <field name="active" eval="True"/>
+    </record>
 </odoo>
