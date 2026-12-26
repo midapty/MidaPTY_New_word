@@ -91,8 +91,9 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
   de otro negocio. **Recomendamos quitar las financieras** si Tommalo no las usa (se archivan en Odoo).
 
 ## 15. Tamaño de la caja del servidor
-- **Hoy:** `standard-1` (la de la plantilla, unos 28-31 USD al mes si está encendida siempre). Se cambia con una línea.
-- **Recomendamos:** empezar así y revisar la factura el primer mes.
+- **Decidido (el dueño, 2026-12-26):** 1 vCPU con 4 GiB y 8 GB (antes `standard-1`, ½ vCPU) y las páginas de la tienda guardadas
+  en el borde. El costo fijo no cambia (unos 32-37 USD al mes con poco uso, plan de 5 incluido); la CPU se cobra por uso.
+- **Falta:** revisar la factura del primer mes.
 
 ## 16. Pago contra entrega (pago al recibir) — CONSTRUIDO (2026-11-29; probado por clases, corrida completa en curso), falta confirmar las reglas
 - **Decisión de la persona dueña (2026-11-29):** «Si pueden pasar contra entrega estupendo… entre más formas posible mejor».

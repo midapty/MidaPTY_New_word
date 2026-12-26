@@ -671,8 +671,8 @@ además como módulo de todo el servidor (`server_wide_modules = base,web,dcasa_
 - **Modelos:** `dcasa.tienda.pendiente` (avisos por mandar).
 - **Rutas web:** `/dcasa/borde/csrf`.
 - **Crons:** avisar a la tienda del borde (15 min) y encender/apagar Black Weekend (horario).
-- **Apagado de fábrica:** la caché la decide `TIENDA_ESTATICA` del Worker (en este commit: `off` en producción, `on` en
-  staging).
+- **Apagado de fábrica:** la caché la decide `TIENDA_ESTATICA` del Worker (encendida en producción
+  desde 2026-12-26 y en staging).
 
 ## `dcasa_adjuntos_r2` — Adjuntos en R2
 
