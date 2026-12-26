@@ -24,7 +24,7 @@ class TestEncenderPromos(_Base, TransactionCase):
         self.env['product.product'].with_context(active_test=False).search([]).write({'default_code': False})
         self.faja = self._producto('Faja de prueba', 'DRP-10134-7194', 32)
         self.crema = self._producto('Crema de prueba', '974903324515', 29)
-        self.lampara = self._producto('Lámpara de prueba', 'LED', 128)
+        self.masajeador = self._producto('Masajeador de prueba', 'SH-2024', 68)
         self.oculto = self._producto('Producto oculto', 'CC-2', 74, is_published=False)
 
     def _producto(self, nombre, codigo, precio, **extra):
@@ -39,15 +39,15 @@ class TestEncenderPromos(_Base, TransactionCase):
         ajuste = self._ajuste(**{**APAGADAS, 'activo': True})
         self._migrar()
         self.assertTrue(ajuste.usar_paquetes and ajuste.usar_oferta_diaria and ajuste.usar_extra_pago)
-        self.assertFalse(ajuste.usar_pago_adelantado)
+        self.assertEqual((ajuste.usar_pago_adelantado, ajuste.pago_adelantado_pct), (True, 5))
         self.assertEqual(ajuste.paquete_ids.producto_ids, self.faja)
         self.assertEqual((ajuste.paquete_ids.ahorro_2, ajuste.paquete_ids.ahorro_3), (3, 6))
         self.assertEqual(ajuste.extra_pago_producto_ids, self.crema)
-        self.assertEqual(ajuste.oferta_diaria_producto_ids, self.lampara, 'Lo que no está publicado no entra')
+        self.assertEqual(ajuste.oferta_diaria_producto_ids, self.masajeador, 'Lo que no está publicado no entra')
         self.assertIn('30 días', ajuste.garantia_texto)
         # De verdad se cobra: la oferta es una regla de tarifa y el paquete baja el carrito.
         regla = self.env['product.pricelist.item'].search([
-            ('dcasa_impulso_id', '=', ajuste.id), ('product_tmpl_id', '=', self.lampara.id)], limit=1)
+            ('dcasa_impulso_id', '=', ajuste.id), ('product_tmpl_id', '=', self.masajeador.id)], limit=1)
         self.assertEqual(regla.percent_price, 10)
         orden = self.env['sale.order'].create({
             'partner_id': self.env['res.partner'].create({'name': 'Cliente'}).id, 'website_id': self._sitio().id,

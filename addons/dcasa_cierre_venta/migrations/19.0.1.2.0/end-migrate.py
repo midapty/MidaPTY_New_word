@@ -1,7 +1,5 @@
-"""Enciende las promociones que el dueño pidió el 2026-12-26: paquetes, oferta del día y producto
-extra. Escogió dejarnos los productos: los de más ganancia, con existencias confirmadas por el proveedor.
-
-El premio por pagar antes sigue apagado: todavía no se entiende con «pagar al recibir solo con abono».
+"""Enciende las promociones que el dueño pidió el 2026-12-26: paquetes, oferta del día, premio por pagar antes y
+producto extra. Nos dejó escoger los productos: los de más ganancia, con existencias confirmadas por el proveedor.
 
 Corre una sola vez. Una pieza que alguien ya encendió o ya llenó a mano no se toca, y sin la Tienda de impulso encendida
 no hace nada. Cada producto se reconoce por el código de una de sus variantes; el que no exista o no esté publicado se
@@ -12,11 +10,12 @@ from odoo import SUPERUSER_ID, Command, api
 
 AHORRO_2, AHORRO_3 = 3, 6
 PCT_OFERTA_DIARIA = 10
+PCT_PAGO_ADELANTADO = 5
 # Un código que termina en «-» es el principio del código de sus tallas y colores.
 PAQUETES = ('DRP-10913-', 'DRP-8716-', 'DRP-6310-', 'DRP-10934-', 'DRP-11014-', 'DRP-7642-', 'DRP-10944-',
             'DRP-11114-', 'DRP-11113-', 'DRP-10134-')
 # Una por día, siete días: ninguno está en los paquetes, para que no se sumen dos rebajas.
-OFERTA_DIARIA = ('LED', 'DRP-3360-', 'CC-2', 'DPA-01', 'SH-2024', 'LABRADA-60', '19673')
+OFERTA_DIARIA = ('DRP-3360-', 'LABRADA-60', 'CRUZ LISA', 'CC-2', 'DPA-01', 'SH-2024', '19673')
 # Lo mismo que dicen los Términos (dcasa_invoice, migración 19.0.2.9.0), en una frase junto al total.
 GARANTIA = 'Garantía de 30 días contra defectos de fábrica y 7 días para cambios. Mira las condiciones en Términos.'
 # Los dos sin talla ni color, para sumarlos con un toque.
@@ -39,6 +38,8 @@ def migrate(cr, version):
     if not ajuste.activo:
         return
     valores = {}
+    if not ajuste.usar_pago_adelantado:
+        valores.update(usar_pago_adelantado=True, pago_adelantado_pct=PCT_PAGO_ADELANTADO)
     if not ajuste.garantia_texto:
         valores['garantia_texto'] = GARANTIA
     extra = _productos(env, EXTRA_PAGO)

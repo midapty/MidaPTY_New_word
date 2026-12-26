@@ -7,12 +7,16 @@
 * El premio y el pago contra entrega no se juntan: con el premio puesto, el contra entrega no aplica ni en la lista ni
   al crear la transacción; para pagar al recibir hay que escogerlo, y ahí el premio se va.
 * No se junta con el abono: quien reserva con abono paga una parte al recibir.
+* Con «Pagar al recibir solo con abono», las dos opciones son «Pagar todo hoy» (con el premio) y «Reservar con abono»
+  (sin él): las enseña el selector del abono, y «Pagar al recibir» sin pagar nada no se ofrece. Rige solo si el pedido
+  se podría reservar con abono.
 * Con un pago en curso, el porcentaje se queda como estaba aunque se cambie o se apague en los ajustes; si cambian los
   productos, el descuento sigue la cuenta. Un descuento fijo sobre un carrito más chico regalaría dinero.
 * Si el pedido se confirma sin ningún pago, el descuento se quita: era por pagar antes.
 * La línea y su marca las pone solo el servidor: la marca la saca del tope de descuento de las vendedoras.
 """
 from odoo import api, fields, models
+from odoo.addons.dcasa_abono_precio.models.sale_order import FORMA_ABONO
 from odoo.addons.dcasa_base.models.venta_online import CLAVE_PRECIO, PRECIO_DEL_SISTEMA
 from odoo.addons.dcasa_impulso.models.promo import aplicando, con_permiso
 from odoo.addons.payment import utils as payment_utils
@@ -196,22 +200,47 @@ class SaleOrder(models.Model):
             proveedores = self.env['payment.provider'].sudo().search([
                 ('state', 'in', ('enabled', 'test')), ('is_published', '=', True),
                 ('company_id', '=', orden.company_id.id), ('website_id', 'in', (False, sitio.id))])
-            if not proveedores.filtered('dcasa_contra_entrega') \
-                    or not proveedores.filtered(lambda p: p._cierre_paga_antes()):
+            if not proveedores.filtered(lambda p: p._cierre_paga_antes()):
                 return False
+            if not orden._dcasa_abono_es_exigido() and not proveedores.filtered('dcasa_contra_entrega'):
+                return False
+        if orden._dcasa_abono_es_exigido():
+            return not super(SaleOrder, orden)._dcasa_abono_motivo_no() \
+                and orden._cierre_total(orden._cierre_premio_bases()) > 0
         # La regla del contra entrega con el total que se cobraría al recibir: sin el premio.
         return not super()._dcasa_contra_entrega_motivo(orden._cierre_total_sin_premio()) \
             and orden._cierre_total(orden._cierre_premio_bases()) > 0
 
     def _dcasa_contra_entrega_motivo(self, monto=None):
-        if self.sudo()._cierre_premio_lineas():
+        # Con ``monto`` pregunta el abono por su saldo: con el abono exigido se ofrece al lado del premio.
+        if self.sudo()._cierre_premio_lineas() and (monto is None or not self._dcasa_abono_es_exigido()):
             return self.env._('El pedido lleva el descuento por pagar por adelantado.')
         return super()._dcasa_contra_entrega_motivo(monto)
 
     def _dcasa_abono_motivo_no(self):
-        if self.sudo()._cierre_premio_lineas():
+        if self.sudo()._cierre_premio_lineas() and not self._dcasa_abono_es_exigido():
             return self.env._('El pedido lleva el descuento por pagar por adelantado.')
         return super()._dcasa_abono_motivo_no()
+
+    # El abono se calcula como si el premio no estuviera: al reservar se va.
+    def _dcasa_abono_total(self):
+        self.ensure_one()
+        return self._cierre_total_sin_premio() if self._cierre_premio_lineas() else super()._dcasa_abono_total()
+
+    def _dcasa_abono_lineas(self):
+        premio = self._cierre_premio_lineas().ids
+        return [linea for linea in super()._dcasa_abono_lineas() if linea['id'] not in premio]
+
+    def _dcasa_abono_elegir(self, forma, acepta=False):
+        orden = self.sudo()
+        if forma != FORMA_ABONO or not orden._cierre_premio_lineas() or not self._dcasa_abono_es_exigido():
+            return super()._dcasa_abono_elegir(forma, acepta=acepta)
+        if orden._cierre_pago_hecho():
+            raise UserError(self.env._('Ya tienes un pago en curso. Espera a que termine o inténtalo en unos minutos.'))
+        with self.env.cr.savepoint():   # si no se puede reservar, el premio se queda como estaba
+            orden.dcasa_forma_pago = False
+            orden._cierre_premio_al_dia()
+            return super()._dcasa_abono_elegir(forma, acepta=acepta)
 
     # ------------------------------------------------------------------ la cuenta
     def _cierre_premio_bases(self, pct=None):
@@ -273,6 +302,8 @@ class SaleOrder(models.Model):
         """Al abrir el pago: si rige y el cliente no ha escogido, empieza en «Pagar ahora» (con el premio)."""
         self.ensure_one()
         orden = self.sudo()
+        if orden.dcasa_forma_pago == ENTREGA and orden._dcasa_abono_es_exigido() and not orden._dcasa_pago_en_curso():
+            orden.dcasa_forma_pago = False   # lo escogió antes de que se exigiera el abono
         if not orden.dcasa_forma_pago and not orden._dcasa_pago_en_curso() and orden._cierre_premio_aplica():
             orden.dcasa_forma_pago = ADELANTADO
         orden._cierre_premio_al_dia()
@@ -280,7 +311,8 @@ class SaleOrder(models.Model):
     def _cierre_escoger_pago(self, forma):
         self.ensure_one()
         orden = self.sudo()
-        if forma not in (ADELANTADO, ENTREGA) or not orden._cierre_premio_aplica():
+        if forma not in (ADELANTADO, ENTREGA) or not orden._cierre_premio_aplica() \
+                or (forma == ENTREGA and orden._dcasa_abono_es_exigido()):
             return
         if orden._cierre_pago_hecho():
             raise UserError(self.env._('Ya tienes un pago en curso. Espera a que termine o inténtalo en unos minutos.'))
@@ -297,11 +329,13 @@ class SaleOrder(models.Model):
             self._cierre_premio_al_dia()
 
     def _cierre_pago_estado(self):
-        """Las cifras del selector de la pantalla de pago, o ``None`` si no sale."""
+        """Las cifras del selector de la pantalla de pago, o ``None`` si no sale. ``con_abono``: las dos opciones las
+        enseña el selector del abono, y aquí solo cuenta el ahorro."""
         self.ensure_one()
         orden = self.sudo()
         if not orden.dcasa_forma_pago or not orden._cierre_premio_aplica():
             return None
         completo = orden._cierre_total_sin_premio()
         ahora = orden._cierre_total(orden._cierre_premio_bases())
-        return {'forma': orden.dcasa_forma_pago, 'completo': completo, 'ahorro': completo - ahora, 'ahora': ahora}
+        return {'forma': orden.dcasa_forma_pago, 'completo': completo, 'ahorro': completo - ahora, 'ahora': ahora,
+                'con_abono': orden._dcasa_abono_es_exigido()}
