@@ -10,7 +10,7 @@ Cada vez que una versión queda en producción y el cliente confirma que se ve b
 
 | Versión | Desde | Qué trae | Código | `app_version` | `imagen_digest` |
 |---|---|---|---|---|---|
-| **estable-1** (sin ensayar) | 2026-12-24, 12:46 a. m. | Primera versión estable propia: la tienda de impulso encendida con lo que no pide una cifra, envíos por provincia, cierre de venta y ficha que vende. Quedan apagadas la oferta del día, las promociones y la barra de anuncios. Juan: Desplegar Juan 51501582598 (`d14fee5226c3`) | `0aa1788b4805` (`main`, PR #23) | `517fe3ac7d74a016cfce619a9e071c5dc655447e` | `sha256:3fb17897590ec1933b2594d06a4c5b0a563188a00044f92a96386443601a78a1` |
+| **estable-1** (sin ensayar) | 2026-12-24, 12:46 a. m. | Primera versión estable propia: la tienda de impulso encendida con lo que no pide una cifra, envíos por provincia, cierre de venta y ficha que vende. Quedan apagadas la oferta del día, las promociones y la barra de anuncios. Juan: Desplegar Juan 51889284738 (`7a0407ec3f7d`, publicado el 25-dic) | `0aa1788b4805` (`main`, PR #23) | `517fe3ac7d74a016cfce619a9e071c5dc655447e` | `sha256:3fb17897590ec1933b2594d06a4c5b0a563188a00044f92a96386443601a78a1` |
 
 Qué se guarda de cada una:
 

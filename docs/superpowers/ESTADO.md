@@ -6,8 +6,8 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 ## Primera versión estable propia: `estable-1` (2026-12-26; propuesta, sin ensayar)
 
 Es la que está en producción desde el 24-dic (Desplegar 51520501545, `517fe3ac7d74`). Ver docs/VERSIONES_ESTABLES.md.
-**Juan quedó una versión atrás:** Desplegar Juan 51519336161 (24-dic) solo validó, no publicó. En producción sigue el de
-51501582598 (`d14fee5226c3`); le falta lo que `a6fdb3c` cambió en `juan/`. Publicarlo pide el «sí» del dueño.
+**Juan se puso al día el 25-dic, 10:19 p. m.:** Desplegar Juan 51889284738, `7a0407ec3f7d`, con el «sí» del dueño; `/salud` ya lo dice.
+Hasta entonces seguía el de 51501582598 (`d14fee5226c3`), porque la corrida 51519336161 (24-dic) solo validó, no publicó.
 
 ## 2026-12-22: conexión con Chatman, preparada y APAGADA (rama `claude/dreamy-thompson-qfibzd`; NO desplegado)
 - **Qué es:** Chatman es el lugar común donde los sistemas hermanos se comparan y sus agentes se dejan lo aprendido.
