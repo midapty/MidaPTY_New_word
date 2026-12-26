@@ -20,6 +20,12 @@
                     <field name="usar_pago_adelantado" widget="boolean_toggle"/>
                     <field name="pago_adelantado_pct" invisible="not usar_pago_adelantado"/>
                 </group>
+                <group string="La página de pago">
+                    <field name="usar_pago_una_pagina" widget="boolean_toggle"/>
+                    <field name="usar_envio_carrito" widget="boolean_toggle"/>
+                    <field name="usar_opiniones_pago" widget="boolean_toggle"/>
+                    <field name="garantia_texto" placeholder="Vacía, no sale nada"/>
+                </group>
             </xpath>
             <xpath expr="//page[@name='carrito']/p" position="replace">
                 <p class="text-muted">Envío gratis: enciende la barra y escribe el monto. Al pasarlo, la entrega a domicilio
