@@ -709,3 +709,37 @@ class TestZonasEnLaTienda(ZonasDatos, PlazoEnLaTienda, HttpCase):
         html = self.url_open(ruta).text
         self.assertIn('o_dcasa_sin_provincia', html)
         self.assertNotIn('dcasa_zona_lugares', html)
+
+
+@tagged('post_install', '-at_install')
+class TestZonasPagoEnUnaPagina(ZonasDatos, PlazoEnLaTienda, HttpCase):
+
+    def setUp(self):
+        super().setUp()
+        self.preparar_pago()
+        self.preparar_tienda()
+        self.preparar_zonas()
+        ajuste = self.env['dcasa.impulso'].search([('website_id', '=', self.website.id)]) \
+            or self.env['dcasa.impulso'].create({'website_id': self.website.id})
+        ajuste.write({'activo': True, 'usar_pago_una_pagina': True, 'usar_envio_carrito': True})
+
+    def test_sin_provincia_no_se_dice_un_precio_y_con_ella_si(self):
+        self.cliente.state_id = False
+        orden = self.llenar_el_carrito()
+        self.assertTrue(orden._cierre_envio_espera_direccion())
+        self.env.flush_all()
+        html = self.url_open('/shop/cart').text
+        self.env.invalidate_all()
+        self.assertIn('Lo ves al poner tu dirección', html)
+        self.assertFalse(orden.carrier_id)
+        self.cliente.write({'state_id': self.provincias['Chiriquí'].id, 'city': 'David'})
+        self.cliente._dcasa_poner_escrita(referencia='Casa verde')
+        self.assertFalse(orden._cierre_envio_espera_direccion())
+        self.env.flush_all()
+        respuesta = self.url_open('/shop/checkout')
+        self.env.invalidate_all()
+        self.assertTrue(respuesta.url.endswith('/shop/payment'), respuesta.url)
+        self.assertIn(EMPRESA, respuesta.text)
+        self.assertIn('Envío a Chiriquí', respuesta.text)
+        self.assertTrue(orden.carrier_id)
+        self.assertIn(f'data-total="{orden.amount_total:.2f}"', respuesta.text)

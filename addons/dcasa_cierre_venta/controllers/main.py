@@ -16,6 +16,8 @@ class CierreDeVenta(WebsiteSale):
         navegador."""
         if not request.website._impulso_on('carrito_lateral'):
             return request.not_found()
+        if request.cart and request.website._impulso_on('envio_carrito'):
+            request.cart._cierre_poner_entrega()
         respuesta = request.render('dcasa_cierre_venta.carrito_lateral_contenido', {'website_sale_order': request.cart})
         respuesta.headers['Cache-Control'] = 'no-store, max-age=0'
         return respuesta

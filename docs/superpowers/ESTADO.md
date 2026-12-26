@@ -3,6 +3,26 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Pago en una sola página y envío desde el carrito (2026-12-24, `dcasa_cierre_venta` 19.0.1.1.0; NO desplegado)
+
+Pedido del dueño, con la tienda de la competencia como referencia. Cuatro piezas nuevas en la Tienda de impulso, todas
+APAGADAS: pago en una sola página, envío a la vista desde el carrito, opiniones al pagar y la frase de garantía (vacía).
+Reglas y detalles en [CIERRE_DE_VENTA](../CIERRE_DE_VENTA.md). Probado con el envío por provincia y el abono apagados y
+encendidos. `dcasa_envio_zonas` ahora depende de `dcasa_cierre_venta` (para decir que el envío espera la dirección).
+
+- Revisión adversarial independiente: encontró que, al irse la señal a mitad de guardar, el segundo toque dejaba el envío en
+  la dirección vieja; que la entrega podía cambiar sin aviso antes de cobrar; y que un refresco fallido borraba lo escrito.
+  Las tres, corregidas y probadas en el navegador.
+- Falta: el «sí» del dueño, su frase de garantía, y probar un cobro de verdad con tarjeta y con Yappy desde esta página
+  (en la copia local esas pasarelas no cobran).
+
+## 2026-12-22: conexión con Chatman, preparada y APAGADA (rama `claude/dreamy-thompson-qfibzd`; NO desplegado)
+- **Qué es:** Chatman es el lugar común donde los sistemas hermanos se comparan y sus agentes se dejan lo aprendido.
+- **Qué entró:** la regla «Chatman» en `CLAUDE.md` y el flujo `.github/workflows/chatman-ficha.yml`, que manda nombres
+  técnicos, versiones y huellas (ni código ni datos de clientes) y el documento de contexto agéntico.
+- **Está apagado** hasta que exista la variable `CHATMAN_URL` del repositorio. No toca Odoo, el borde ni el despliegue.
+- **Sigue:** unir este cambio (Chatman ya está en vivo desde el 2026-12-22), poner `CHATMAN_URL` (variable) y `CHATMAN_LLAVE` (secreto), y correr «Ficha para Chatman».
+
 ## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; NO desplegado)
 
 El dueño quiere verlos en la tienda real. La migración enciende la Tienda de impulso, una sola vez, con las piezas que no

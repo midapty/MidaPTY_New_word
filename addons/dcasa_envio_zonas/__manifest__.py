@@ -19,8 +19,8 @@ El envío de la tienda web por provincia (docs/ENVIO_POR_PROVINCIA.md). Apagado 
     'category': 'Inventory/Delivery',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
-    'depends': ['dcasa_ubicacion', 'dcasa_envios', 'dcasa_choferes', 'dcasa_abono_precio', 'website_dcasa',
-                'website_sale'],
+    'depends': ['dcasa_ubicacion', 'dcasa_envios', 'dcasa_choferes', 'dcasa_abono_precio',
+                'dcasa_cierre_venta', 'website_dcasa', 'website_sale'],
     'data': [
         'security/ir.model.access.csv',
         'security/motorizado_security.xml',
