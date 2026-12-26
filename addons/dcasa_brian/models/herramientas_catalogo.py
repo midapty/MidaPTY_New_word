@@ -13,7 +13,7 @@ GERENTE_INVENTARIO = ('stock.group_stock_manager',)
 PARAM_PRODUCTO = {'type': 'string', 'description': 'Nombre o código del producto, p. ej. «LAM-001» o «jabón grande».'}
 PARAM_CATEGORIA = {'type': 'string', 'description': 'Categoría, p. ej. «Jabones» o «Salas».'}
 CAMPOS_EDITABLES = {'precio': 'list_price', 'nombre': 'name', 'descripcion': 'description_sale',
-                    'medidas': 'dcasa_medidas', 'codigo': 'default_code'}
+                    'medidas': 'dcasa_medidas', 'codigo': 'default_code', 'favorito': 'dcasa_estrella'}
 MAX_COSTOS = 50
 
 
@@ -317,7 +317,8 @@ class BrianHerramientasCatalogo(models.AbstractModel):
 
     @herramienta(
         nombre='actualizar_producto',
-        descripcion='Cambia el precio (sin ITBMS), el nombre, la descripción, las medidas o el código de un producto.',
+        descripcion='Cambia el precio (sin ITBMS), el nombre, la descripción, las medidas o el código de un producto, '
+                    'o lo marca como favorito de la portada (campo=favorito, valor=sí o no).',
         parametros={
             'producto': PARAM_PRODUCTO,
             'campo': {'type': 'string', 'enum': list(CAMPOS_EDITABLES), 'description': 'Qué cambiar.'},
@@ -325,7 +326,8 @@ class BrianHerramientasCatalogo(models.AbstractModel):
         },
         requeridos=['producto', 'campo', 'valor'],
         nivel='construccion', categoria='catalogo', grupos=GERENTE_VENTAS,
-        ejemplos=['sube el LAM-001 a $529.99 → campo=precio, valor=529.99'],
+        ejemplos=['sube el LAM-001 a $529.99 → campo=precio, valor=529.99',
+                  'pon el LAM-001 en los favoritos de la portada → campo=favorito, valor=sí'],
     )
     def _h_actualizar_producto(self, producto, campo, valor):
         if campo not in CAMPOS_EDITABLES:
@@ -343,6 +345,15 @@ class BrianHerramientasCatalogo(models.AbstractModel):
             plantilla.list_price = nuevo
             return {'mensaje': f'Precio de «{plantilla.display_name}»: {anterior} → {c.moneda(nuevo)}.',
                     **self._b_precios(plantilla)}
+        if campo == 'favorito':
+            if 'dcasa_estrella' not in plantilla._fields:
+                raise BrianError('Los favoritos de la portada no están instalados en esta tienda.')
+            marcar = valor.lower() in ('sí', 'si', 'true', '1', 'yes')
+            if not marcar and valor.lower() not in ('no', 'false', '0'):
+                raise BrianError('Para favorito escribe «sí» o «no».')
+            plantilla.dcasa_estrella = marcar
+            estado = 'ya es favorito de la portada' if marcar else 'ya no es favorito de la portada'
+            return {'mensaje': f'«{plantilla.display_name}» {estado}.', **self._b_ficha_producto(plantilla)}
         if campo in ('nombre', 'codigo') and not valor:
             raise BrianError(f'El {campo} no puede quedar vacío.')
         if campo == 'codigo' and plantilla.product_variant_count > 1:

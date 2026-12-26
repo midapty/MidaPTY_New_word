@@ -572,9 +572,9 @@ describe("wrangler.jsonc (producción y staging)", () => {
   const config = leerWrangler();
   const contenedor = (c: Record<string, any>) => c.containers[0];
 
-  it("producción: caja «standard-1» (la de la plantilla), singleton, cerca de Panamá, política default", () => {
+  it("producción: caja a la medida (1 vCPU, 4 GiB, 8 GB), singleton, cerca de Panamá, política default", () => {
     const c = contenedor(config);
-    expect(c.instance_type).toBe("standard-1");
+    expect(c.instance_type).toEqual({ vcpu: 1, memory_mib: 4096, disk_mb: 8000 });
     expect(c.max_instances).toBe(1);
     expect(c.constraints.regions).toEqual(["ENAM"]);
     expect(c.scheduling_policy).toBe("default");
@@ -638,10 +638,10 @@ describe("wrangler.jsonc (producción y staging)", () => {
     for (const ajeno of ["babycaleb"]) expect(JSON.stringify(config)).not.toContain(ajeno);
   });
 
-  it("caché de páginas: KV por entorno; apagada en producción y encendida en staging", () => {
+  it("caché de páginas: KV por entorno; encendida en producción y en staging", () => {
     expect(config.kv_namespaces).toEqual([{ binding: "TIENDA" }]);
     expect(config.env.staging.kv_namespaces).toEqual([{ binding: "TIENDA" }]);
-    expect(config.vars.TIENDA_ESTATICA).toBe("off");
+    expect(config.vars.TIENDA_ESTATICA).toBe("on");
     expect(config.env.staging.vars.TIENDA_ESTATICA).toBe("on");
   });
 

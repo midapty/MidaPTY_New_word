@@ -50,6 +50,17 @@ class TestOfertaDiaria(_Base, TransactionCase):
         ajuste.usar_oferta_diaria = False
         self.assertFalse(self.env['product.pricelist.item'].search([('dcasa_impulso_diaria', '=', True)]))
 
+    def test_al_vencer_corre_la_tarea(self):
+        """La página guardada no puede seguir con el precio de ayer: el cambio es a la medianoche."""
+        tarea = self.env.ref('dcasa_impulso.cron_oferta_diaria')
+        Disparo = self.env['ir.cron.trigger'].sudo()
+        Disparo.search([('cron_id', '=', tarea.id)]).unlink()
+        self._ajuste(activo=True, usar_oferta_diaria=True, oferta_diaria_pct=10,
+                     oferta_diaria_producto_ids=[(6, 0, self.p.ids)])
+        regla = self.env['product.pricelist.item'].search([('dcasa_impulso_diaria', '=', True)], limit=1)
+        self.assertIn(regla.date_end + timedelta(seconds=1),
+                      Disparo.search([('cron_id', '=', tarea.id)]).mapped('call_at'))
+
     def test_porcentaje_fuera_de_rango_no_se_guarda(self):
         with self.assertRaises(ValidationError):
             self._ajuste(usar_oferta_diaria=True, oferta_diaria_pct=0)
