@@ -21,7 +21,7 @@ del día, promociones y barra de anuncios, apagadas. Envíos por provincia y abo
 
 ## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; en producción desde el 24-dic)
 
-## Pago en una sola página y envío desde el carrito (2026-12-24, `dcasa_cierre_venta` 19.0.1.1.0; NO desplegado)
+## Pago en una sola página y envío desde el carrito (2026-12-24, `dcasa_cierre_venta` 19.0.1.1.0; en producción desde el 2026-12-26, APAGADO)
 
 Pedido del dueño, con la tienda de la competencia como referencia. Cuatro piezas nuevas en la Tienda de impulso, todas
 APAGADAS: pago en una sola página, envío a la vista desde el carrito, opiniones al pagar y la frase de garantía (vacía).
@@ -31,7 +31,7 @@ encendidos. `dcasa_envio_zonas` ahora depende de `dcasa_cierre_venta` (para deci
 - Revisión adversarial independiente: encontró que, al irse la señal a mitad de guardar, el segundo toque dejaba el envío en
   la dirección vieja; que la entrega podía cambiar sin aviso antes de cobrar; y que un refresco fallido borraba lo escrito.
   Las tres, corregidas y probadas en el navegador.
-- Falta: el «sí» del dueño, su frase de garantía, y probar un cobro de verdad con tarjeta y con Yappy desde esta página
+- Falta: la frase de garantía del dueño, y probar un cobro de verdad con tarjeta y con Yappy desde esta página
   (en la copia local esas pasarelas no cobran).
 
 ## 2026-12-22: conexión con Chatman, preparada y APAGADA (rama `claude/dreamy-thompson-qfibzd`; NO desplegado)
