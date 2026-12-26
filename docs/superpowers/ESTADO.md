@@ -3,6 +3,19 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Promociones, cambios y contacto (2026-12-26; NO desplegado, va en la segunda subida del día)
+
+Pedido del dueño: ofertas encendidas ya, en los productos que dejan más. Detalle en [CIERRE_DE_VENTA](../CIERRE_DE_VENTA.md).
+
+- Al actualizar se encienden solos paquetes, oferta del día, 5 % por pagar por adelantado, producto extra y la frase de garantía.
+- El 5 % ya se entiende con «Pagar al recibir solo con abono»: un solo selector. Hasta que haya una forma de pagar en línea
+  encendida, el 5 % no sale.
+- Garantía de 30 días y cambios en 7 (`dcasa_invoice`): se escriben una vez en Ajustes › Empresas › Documentos de la tienda y
+  salen en la factura, la cotización y Términos.
+- Correo de la empresa: `clientes@` más el dominio de la tienda, si estaba vacío. WhatsApp: **falta el número**; el logo del pie
+  lleva al formulario y cambia solo al escribirlo en Sitio web › Ajustes.
+- **Por decidir:** las existencias. El 26-dic, 95 productos publicados en la tienda no salían en el catálogo del proveedor.
+
 ## Encender el envío por provincia desde Brian (2026-12-26, `dcasa_envio_zonas` 19.0.1.1.0)
 
 El dueño aprobó su propuesta de envíos y pidió tenerla en producción. Como el repositorio es público, las tarifas y lo que se

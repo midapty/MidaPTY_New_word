@@ -33,7 +33,7 @@ class TestEncenderPromos(_Base, TransactionCase):
             'sale_ok': True, 'taxes_id': [Command.clear()], **extra})
 
     def _migrar(self):
-        self.migracion.migrate(self.env.cr, '19.0.1.1.0')
+        self.migracion.encender(self.env)
 
     def test_enciende_con_los_productos_escogidos(self):
         ajuste = self._ajuste(**{**APAGADAS, 'activo': True})

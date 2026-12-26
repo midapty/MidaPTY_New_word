@@ -74,8 +74,8 @@ class PaymentTransaction(models.Model):
         return transacciones
 
     def _post_process(self):
-        # Abrió el pago con el descuento, escogió «Pagar al recibir» en otra pestaña y terminó pagando el primero: pagó
-        # antes, y lo que pagó es el total con su descuento.
+        # Abrió el pago con el descuento, escogió «Pagar al recibir» o reservar con abono en otra pestaña y terminó
+        # pagando el primero: pagó antes, y lo que pagó es el total con su descuento.
         for tx in self.sudo():
             orden = tx.sale_order_ids
             if len(orden) == 1 and tx.state in ('pending', 'authorized', 'done') \
@@ -233,7 +233,14 @@ class SaleOrder(models.Model):
 
     def _dcasa_abono_elegir(self, forma, acepta=False):
         orden = self.sudo()
-        if forma != FORMA_ABONO or not orden._cierre_premio_lineas() or not self._dcasa_abono_es_exigido():
+        if not self._dcasa_abono_es_exigido():
+            return super()._dcasa_abono_elegir(forma, acepta=acepta)
+        if forma != FORMA_ABONO:
+            resultado = super()._dcasa_abono_elegir(forma, acepta=acepta)
+            # Volvió a «Pagar todo hoy»: su descuento vuelve aunque haya dejado a medias el pago del abono.
+            orden._cierre_escoger_adelantado()
+            return resultado
+        if not orden._cierre_premio_lineas():
             return super()._dcasa_abono_elegir(forma, acepta=acepta)
         if orden._cierre_pago_hecho():
             raise UserError(self.env._('Ya tienes un pago en curso. Espera a que termine o inténtalo en unos minutos.'))
@@ -302,11 +309,17 @@ class SaleOrder(models.Model):
         """Al abrir el pago: si rige y el cliente no ha escogido, empieza en «Pagar ahora» (con el premio)."""
         self.ensure_one()
         orden = self.sudo()
-        if orden.dcasa_forma_pago == ENTREGA and orden._dcasa_abono_es_exigido() and not orden._dcasa_pago_en_curso():
+        if orden.dcasa_forma_pago == ENTREGA and orden._dcasa_abono_es_exigido() and not orden._cierre_pago_hecho():
             orden.dcasa_forma_pago = False   # lo escogió antes de que se exigiera el abono
+            orden._cierre_escoger_adelantado()
         if not orden.dcasa_forma_pago and not orden._dcasa_pago_en_curso() and orden._cierre_premio_aplica():
             orden.dcasa_forma_pago = ADELANTADO
         orden._cierre_premio_al_dia()
+
+    def _cierre_escoger_adelantado(self):
+        if not self._cierre_pago_hecho() and self._cierre_premio_aplica():
+            self.dcasa_forma_pago = ADELANTADO
+            self._cierre_premio_al_dia()
 
     def _cierre_escoger_pago(self, forma):
         self.ensure_one()
@@ -322,9 +335,12 @@ class SaleOrder(models.Model):
     def _cierre_reponer(self, pagado):
         self.ensure_one()
         pct = self.dcasa_pago_adelantado_pct
-        if (self.dcasa_forma_pago == ENTREGA and pct > 0 and self.state in ('draft', 'sent') and not self.locked
-                and not self.dcasa_abono_elegido and not self.currency_id.compare_amounts(
+        reservaba = self.dcasa_abono_elegido and not self.dcasa_abono_recibido_el
+        if ((reservaba or (self.dcasa_forma_pago == ENTREGA and not self.dcasa_abono_elegido)) and pct > 0
+                and self.state in ('draft', 'sent') and not self.locked and not self.currency_id.compare_amounts(
                     self._cierre_total(self._cierre_premio_bases(pct)), pagado)):
+            if reservaba:
+                self._dcasa_abono_limpiar()
             self.dcasa_forma_pago = ADELANTADO
             self._cierre_premio_al_dia()
 

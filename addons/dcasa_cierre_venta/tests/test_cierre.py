@@ -369,6 +369,27 @@ class TestPagoAdelantado(CierreComun, TransactionCase):
         orden._cierre_preparar_pago()
         self.assertAlmostEqual(orden.amount_total, self.completo - 10.70)
 
+    def test_con_abono_exigido_volver_a_pagar_todo_devuelve_el_descuento(self):
+        self.exigir_abono()
+        orden = self.abierto()
+        total = orden.amount_total
+        orden._dcasa_abono_elegir('abono', acepta=True)
+        self.transaccion(orden, proveedor=self.transferencia)    # abrió el pago del abono y se regresó
+        orden._dcasa_abono_elegir('completo')
+        self.assertEqual((orden.dcasa_forma_pago, orden.amount_total), ('adelantado', total))
+
+    def test_con_abono_exigido_termina_pagando_todo_en_otra_pestana(self):
+        self.exigir_abono()
+        orden = self.abierto()
+        total = orden.amount_total
+        tx = self.transaccion(orden, proveedor=self.transferencia)
+        orden._dcasa_abono_elegir('abono', acepta=True)
+        tx._set_pending()
+        tx._post_process()
+        self.assertEqual((orden.amount_total, orden.dcasa_forma_pago), (total, 'adelantado'))
+        self.assertFalse(orden.dcasa_abono_elegido)
+        self.assertTrue(orden._cierre_premio_lineas())
+
     def test_con_abono_exigido_si_no_acepta_las_condiciones_el_premio_sigue(self):
         self.exigir_abono()
         orden = self.abierto()
@@ -385,6 +406,7 @@ class TestPagoAdelantado(CierreComun, TransactionCase):
 
     def test_quien_escogio_al_recibir_antes_de_exigir_el_abono_no_queda_atrapado(self):
         orden = self.abierto()
+        self.transaccion(orden, proveedor=self.transferencia)    # con un pago abierto y a medias
         orden._cierre_escoger_pago('entrega')
         self.exigir_abono()
         orden._cierre_preparar_pago()

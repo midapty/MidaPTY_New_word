@@ -6,7 +6,11 @@ no hace nada. Cada producto se reconoce por el código de una de sus variantes; 
 salta. Es un «end»: corre con todos los módulos cargados, porque los paquetes los trae ``dcasa_ficha_venta``, del que
 este módulo no depende. Todo se cambia después en Sitio web › Configuración › Tienda de impulso.
 """
+import logging
+
 from odoo import SUPERUSER_ID, Command, api
+
+_logger = logging.getLogger(__name__)
 
 AHORRO_2, AHORRO_3 = 3, 6
 PCT_OFERTA_DIARIA = 10
@@ -19,7 +23,7 @@ OFERTA_DIARIA = ('DRP-3360-', 'LABRADA-60', 'CRUZ LISA', 'CC-2', 'DPA-01', 'SH-2
 # Lo mismo que dicen los Términos (dcasa_invoice, migración 19.0.2.9.0), en una frase junto al total.
 GARANTIA = 'Garantía de 30 días contra defectos de fábrica y 7 días para cambios. Mira las condiciones en Términos.'
 # Los dos sin talla ni color, para sumarlos con un toque.
-EXTRA_PAGO = ('51326', '974903324515')
+EXTRA_PAGO = ('14109', '974903324515')
 
 
 def _productos(env, codigos):
@@ -32,7 +36,15 @@ def _productos(env, codigos):
 
 
 def migrate(cr, version):
-    env = api.Environment(cr, SUPERUSER_ID, {})
+    # Una promoción que no se pudo encender no puede dejar la tienda sin arrancar.
+    try:
+        with cr.savepoint():
+            encender(api.Environment(cr, SUPERUSER_ID, {}))
+    except Exception:  # noqa: BLE001
+        _logger.exception('No se pudieron encender las promociones: se encienden en Tienda de impulso.')
+
+
+def encender(env):
     sitio = env['website'].search([], limit=1)
     ajuste = env['dcasa.impulso'].search([('website_id', '=', sitio.id)], limit=1)
     if not ajuste.activo:
