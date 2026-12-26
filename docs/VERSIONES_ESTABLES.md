@@ -3,22 +3,20 @@
 Cada vez que una versión queda en producción y el cliente confirma que se ve bien, se agrega aquí y en
 `.github/versiones_estables.json` (y su nombre en las opciones de `.github/workflows/volver-a-estable.yml`).
 
-> **Tommalo todavía no tiene versiones estables propias** (no hay despliegues). La entrada `pendiente` del JSON es un
-> marcador: el botón «Volver a una versión estable» se niega a usarlo (pide un SHA y un digest de verdad). Las versiones
-> estables de los negocios anteriores apuntan a imágenes de **sus** cuentas de Cloudflare, que no existen en la de
-> Tommalo: por eso se quitaron. No uses el botón antes de tener la primera versión propia.
+> Las versiones estables de los negocios anteriores apuntan a imágenes de **sus** cuentas de Cloudflare, que no existen
+> en la de este negocio: por eso se quitaron. `estable-1` es la primera propia y **todavía no se ensayó en staging**.
 
 ## Las versiones guardadas
 
 | Versión | Desde | Qué trae | Código | `app_version` | `imagen_digest` |
 |---|---|---|---|---|---|
-| (ninguna todavía) | | | | | |
+| **estable-1** (sin ensayar) | 2026-12-24, 12:46 a. m. | Primera versión estable propia: la tienda de impulso encendida con lo que no pide una cifra, envíos por provincia, cierre de venta y ficha que vende. Quedan apagadas la oferta del día, las promociones y la barra de anuncios. Juan: Desplegar Juan 51501582598 (`d14fee5226c3`) | `0aa1788b4805` (`main`, PR #23) | `517fe3ac7d74a016cfce619a9e071c5dc655447e` | `sha256:3fb17897590ec1933b2594d06a4c5b0a563188a00044f92a96386443601a78a1` |
 
 Qué se guarda de cada una:
 
 - **El código:** una rama con su nombre (`estable-AAAA-MM-DD`) que no se toca, hecha desde `main` con el PR ya unido
-  (mismo código; desde las sesiones de Claude no se pueden crear etiquetas de git). La Estable 3 y la 4 no tienen rama
-  propia: su código es un commit de `main` (`700c34a` y `c378382`), que ya no cambia (`main` solo avanza). El commit exacto con que se
+  (mismo código; desde las sesiones de Claude no se pueden crear etiquetas de git). `estable-1` no tiene rama propia: su
+  código es un commit de `main` (`0aa1788`), que ya no cambia (`main` solo avanza). El commit exacto con que se
   construyó la imagen es el `app_version` y queda guardado en su PR.
 - **La imagen ya construida y probada:** en el registro de Cloudflare, con la etiqueta `dcasa-odoo:<app_version>`.
   No se reconstruye nada para volver. Ningún flujo de este repositorio la borra; cuánto la guarda Cloudflare por su
@@ -31,7 +29,7 @@ Qué se guarda de cada una:
 **Con el botón** (sin copiar nada): Actions → **Volver a una versión estable** → *Run workflow*, en `main`:
 
 - `entorno`: `production` (o `staging` para ensayar primero);
-- `version`: la de la tabla (la más nueva arriba: `estable-4`);
+- `version`: la de la tabla (hoy, `estable-1`);
 - `respaldo_previo`: marcado (desmarcarlo solo si el sitio está caído y el respaldo no puede hacerse).
 
 Llama al mismo flujo *Desplegar*: el último paso espera a que responda esa versión con la base al día y la vigila 600 s
@@ -49,22 +47,22 @@ digest de su resumen, como siempre.
 
 1. **Volver solo el programa (lo normal):** las ventas, facturas, clientes y todo lo que se hizo después **se quedan**.
    Lo que solo existía en las versiones nuevas (campos o pantallas que la estable no tiene) deja de verse y sus datos
-   se pierden. Si la versión estable es **anterior** al candado «nunca hacia atrás» (la Estable 1 lo es), la base se
-   ajusta sola al arrancar. La Estable 2 ya trae el candado: volver a ella desde una versión más nueva pide
-   `DCASA_PERMITIR_BAJAR`. Si es **posterior**, el arranque se niega a bajar la base y hay que pegar en el panel de
-   Cloudflare del Worker `DCASA_PERMITIR_BAJAR=<su app_version>` antes de desplegar (y quitarla después).
+   se pierden. `estable-1` ya trae el candado «nunca hacia atrás»: al volver a ella desde una versión más nueva, el
+   arranque se niega a bajar la base. Hay que pegar en el panel de Cloudflare del Worker
+   `DCASA_PERMITIR_BAJAR=<su app_version>` antes de desplegar (y quitarla después).
 2. **Volver todo a un momento (programa y datos):** solo si un cambio **dañó datos**. Se pierde todo lo hecho después
    de ese momento: decisión de la dueña. Es una sola operación: `DCASA_RESTAURAR_HASTA` con la hora y, en el mismo
    arranque, el despliegue de la versión estable (`docs/OPERACION.md`, «Volver atrás un despliegue»).
 
 **Antes de necesitarlo:** ensayarlo en staging (desplegar ahí la versión estable y abrir Inicio, Conversaciones y una
 cotización). Mientras no se haya ensayado, volver puede dar sorpresas (p. ej. un módulo que la versión nueva instaló y
-la vieja no conoce). La Estable 3 y la 4 ya se ensayaron (ver la tabla); la 1 y la 2, nunca.
+la vieja no conoce). `estable-1` **no se ha ensayado**.
 
 **Juan va aparte.** El botón vuelve Odoo y el borde (`dcasa`); el Worker de Juan (`dcasa-juan`) se despliega con
 *Desplegar Juan* desde la rama o el commit que se quiera. La versión de Juan de cada estable está en su fila («Juan
-hasta Desplegar Juan N»); para volver Juan, lanzar *Desplegar Juan* (`production`, `dry_run` sin marcar) sobre ese
-commit de `main`.
+Desplegar Juan N»); para volver Juan, lanzar *Desplegar Juan* (`production`, `dry_run` sin marcar) sobre ese
+commit de `main`. Ojo: una corrida de *Desplegar Juan* en verde puede haber sido solo una validación. Publicó si su
+trabajo «Desplegar a production» corrió; si dice *skipped*, no.
 
 ## Cómo se agrega una versión estable
 

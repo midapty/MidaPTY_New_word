@@ -3,6 +3,12 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Primera versión estable propia: `estable-1` (2026-12-26; propuesta, sin ensayar)
+
+Es la que está en producción desde el 24-dic (Desplegar 51520501545, `517fe3ac7d74`). Ver docs/VERSIONES_ESTABLES.md.
+**Juan quedó una versión atrás:** Desplegar Juan 51519336161 (24-dic) solo validó, no publicó. En producción sigue el de
+51501582598 (`d14fee5226c3`); le falta lo que `a6fdb3c` cambió en `juan/`. Publicarlo pide el «sí» del dueño.
+
 ## 2026-12-22: conexión con Chatman, preparada y APAGADA (rama `claude/dreamy-thompson-qfibzd`; NO desplegado)
 - **Qué es:** Chatman es el lugar común donde los sistemas hermanos se comparan y sus agentes se dejan lo aprendido.
 - **Qué entró:** la regla «Chatman» en `CLAUDE.md` y el flujo `.github/workflows/chatman-ficha.yml`, que manda nombres
