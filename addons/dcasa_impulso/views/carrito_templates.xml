@@ -95,6 +95,7 @@
                                     <a class="o_impulso_upsell_nombre" t-att-href="item['producto'].website_url" t-out="item['producto']._dcasa_nombre_cliente()"/>
                                     <p class="o_impulso_card_precio">
                                         <span class="o_impulso_precio_ahora" t-out="item['precio']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/>
+                                        <t t-call="website_dcasa.mas_itbms"><t t-set="producto_itbms" t-value="item['producto']"/></t>
                                         <del t-if="item['ahorro']" class="o_impulso_precio_lista"><t t-out="item['ahorro']['lista']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/></del>
                                     </p>
                                     <p t-if="item['ahorro']" class="o_impulso_ahorra">Ahorras <strong t-out="item['ahorro']['ahorro']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/></p>
@@ -155,7 +156,8 @@
                     <img t-att-src="website.image_url(item['producto'], 'image_256')" alt="" width="256" height="256" loading="lazy"/></a>
                 <div class="o_impulso_upsell_info">
                     <a class="o_impulso_upsell_nombre" t-att-href="item['producto'].website_url" t-out="item['producto']._dcasa_nombre_cliente()"/>
-                    <p class="o_impulso_card_precio"><span class="o_impulso_precio_ahora" t-out="item['precio']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/></p>
+                    <p class="o_impulso_card_precio"><span class="o_impulso_precio_ahora" t-out="item['precio']" t-options="{'widget': 'monetary', 'display_currency': item['moneda']}"/>
+                        <t t-call="website_dcasa.mas_itbms"><t t-set="producto_itbms" t-value="item['producto']"/></t></p>
                 </div>
                 <!-- Con variantes (talla, color...) no se puede sumar a ciegas: se manda a la ficha a elegir. -->
                 <form t-if="item['directo']" action="/impulso/postcompra/agregar" method="post" class="m-0">

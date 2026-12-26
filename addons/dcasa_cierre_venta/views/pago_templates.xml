@@ -21,7 +21,8 @@
                     <strong t-out="cierre_item['producto']._dcasa_nombre_cliente()"/></p>
                 <button type="submit" class="btn btn-secondary"
                         t-attf-aria-label="Sumar a mi pedido: {{ cierre_item['producto']._dcasa_nombre_cliente() }}">Sumar por
-                    <span t-out="cierre_item['precio']" t-options="{'widget': 'monetary', 'display_currency': cierre_item['moneda']}"/></button>
+                    <span t-out="cierre_item['precio']" t-options="{'widget': 'monetary', 'display_currency': cierre_item['moneda']}"/>
+                    <t t-call="website_dcasa.mas_itbms"><t t-set="producto_itbms" t-value="cierre_item['producto']"/></t></button>
             </form>
 
             <t t-set="cierre_pago" t-value="website_sale_order._cierre_pago_estado()"/>

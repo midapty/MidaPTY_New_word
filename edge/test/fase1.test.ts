@@ -664,10 +664,10 @@ describe("identidad del negocio dentro de la imagen (docker/negocio.env)", () =>
   const lineas = negocioEnv.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
   const valores = Object.fromEntries(lineas.map((l) => l.split("=")));
 
-  it("sin ITBMS (hasta que la contadora confirme al cierre del año), sin tienda física y sin conocimiento inicial", () => {
+  it("con el ITBMS que se suma al pagar (decisión del dueño, 2026-12-26), sin tienda física y sin conocimiento inicial", () => {
     expect(valores).toEqual({
       NEGOCIO_NOMBRE: "MidaPTY",
-      DCASA_COBRA_ITBMS: "0",
+      DCASA_COBRA_ITBMS: "1",
       DCASA_TIENDA_FISICA: "0",
       DCASA_CONOCIMIENTO_INICIAL: "",
       DCASA_PAGOS_MANUALES: "0",

@@ -3,16 +3,23 @@
 Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
-## ITBMS en tres maneras, preparado y APAGADO (2026-12-26, rama `claude/project-thread-8em59j`; NO desplegado)
+## ITBMS del 7 % ENCENDIDO por defecto, sumado al pagar (2026-12-26, rama `claude/project-thread-8em59j`; NO desplegado)
+
+Decisión del dueño, ya sabiendo lo de la Ley 473 de 2025 (precio total a la vista): el precio se ve sin ITBMS, dice
+«+ ITBMS», y el 7 % se suma al final. **No se le vuelve a preguntar.** No espera a la contadora. Va en la segunda subida.
 
 - **Qué es:** `dcasa_base.poner_itbms(env, modo)` con `no`, `sumado` o `incluido`. `list_price` no se toca: $42.50 se paga a
   $42.50, $45.48 o $42.50 (39.72 + 2.78). Se elige en Ajustes › Sitio web; lo elegido a mano (`dcasa_base.itbms_a_mano`)
-  manda sobre `DCASA_COBRA_ITBMS` (`0`, `1` o `incluido`), que ahora es solo el valor de fábrica y sigue en `0`.
+  manda sobre `DCASA_COBRA_ITBMS` (`0`, `1` o `incluido`), que ahora es solo el valor de fábrica: `1`.
 - **Una sola venta:** botón «Quitar ITBMS» en la cotización (Gerencia, antes de confirmar; `sale.order.dcasa_sin_itbms`).
 - **Corregido de paso:** el mensaje que acompaña la cotización decía «Los precios son más ITBMS» aunque no se cobrara.
 - **Ojo:** con `incluido`, la ganancia de la ficha descuenta el 7 %. Los montos de reglas que dicen «sin ITBMS» (abono por
   precio, promociones de envío) se siguen midiendo sin él. El combo de campaña en la web solo sale si el precio es sin ITBMS.
-- **Falta:** que el dueño diga si va sumado o incluido, y su «sí» para subirlo y encenderlo.
+- **«+ ITBMS» que faltaba:** complementos del carrito, precios por cantidad, producto extra al pagar y la oferta tras la
+  compra. El carrito lateral enseña el 7 % en su propia línea.
+- **Al encender:** los carritos abiertos suman el 7 %, menos el que tenga un pago en curso (ya se le mandó el total a la
+  pasarela). El envío también lleva el 7 % si su producto lo lleva. Los productos creados con el ITBMS apagado lo reciben.
+- **Después de subir, comprobar:** DRP-10913-7612 se ve a $42.50 + ITBMS y en el carrito paga $45.48.
 ## Primera versión estable propia: `estable-1` (2026-12-26; propuesta, sin ensayar)
 
 Es la que estuvo en producción del 24 al 26-dic (Desplegar 51520501545, `517fe3ac7d74`), sana. Desde el 26-dic, 12:21 a. m., corre
@@ -386,7 +393,7 @@ dirección anterior).
 - **Precios (ya en producción, por el MCP):** 147 productos con el precio con flete del Excel del dueño, tal cual, sin
   dividirlo entre 1.07. Aparte: 6 con precio dudoso (variantes de costo distinto), 2 sin precio en el Excel y 6 que no
   existen en Mida. 
-- **ITBMS:** `DCASA_COBRA_ITBMS=0` hasta el cierre del año (lo dirá la contadora). `volver_a_cobrar_itbms` lo deshace:
+- **ITBMS (reemplazado el 26-dic, ver arriba):** estaba en `DCASA_COBRA_ITBMS=0`. `volver_a_cobrar_itbms` lo deshace:
   poner `1` y desplegar. **Hasta que esto se suba, el carrito sigue sumando el 7 %.**
   La factura electrónica (`dcasa_fe_pa`) pide un ITBMS en cada línea: si se enciende con el ITBMS apagado, los productos
   necesitan antes el «ITBMS 0 % exento».

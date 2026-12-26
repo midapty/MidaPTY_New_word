@@ -282,6 +282,9 @@ def _recalcular_carritos(env):
     if 'website_id' not in env['sale.order']._fields:
         return
     carritos = env['sale.order'].sudo().search([('state', '=', 'draft'), ('website_id', '!=', False)])
+    if '_dcasa_pago_en_curso' in dir(carritos):
+        # Con un pago a medias el total ya se le mandó a la pasarela: cambiarlo dejaría un cobro que no cuadra.
+        carritos = carritos.filtered(lambda orden: not orden._dcasa_pago_en_curso())
     if carritos:
         carritos._recompute_taxes()
 
