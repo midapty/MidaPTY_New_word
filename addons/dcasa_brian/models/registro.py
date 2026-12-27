@@ -53,8 +53,9 @@ from contextlib import contextmanager
 from datetime import timedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, ConcurrencyError, UserError, ValidationError
 from odoo.modules import module as modulo_odoo
+from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 
 _logger = logging.getLogger(__name__)
 
@@ -62,6 +63,14 @@ NIVELES = ('lectura', 'construccion', 'sensible')
 
 # El «turno» de un cliente MCP (ver ``estado_de_turno_mcp``).
 MINUTOS_TURNO_MCP = 10
+# Dos peticiones que tocaron lo mismo a la vez. Con ``CLAVE_REPETIR`` en el contexto (lo ponen el MCP y la API de Juan,
+# que atienden una herramienta por petición) el choque sube y Odoo repite la petición entera.
+CHOQUES = (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY)
+CLAVE_REPETIR = 'brian_repetir_si_choca'
+MENSAJE_CHOQUE = ('Justo en ese momento otra persona estaba cambiando lo mismo: no se hizo nada. Mira cómo quedó y, si '
+                  'todavía hace falta, vuelve a intentarlo.')
+MENSAJE_CHOQUE_CONFIRMA = ('Justo en ese momento otra persona estaba cambiando lo mismo y no terminé. Revisa si el '
+                           'mensaje le llegó al cliente antes de repetirlo.')
 MENSAJE_AGENTE_NO_CONFIRMA = ('Un agente no confirma sus propias acciones sensibles: las confirma una persona de la '
                               'Seguimiento de ventas, de Gerencia o un administrador, en el panel de Odoo.')
 
@@ -517,6 +526,17 @@ class BrianHerramientas(models.AbstractModel):
             accion.marcar('error', error=str(error), duracion_ms=ms())
             return {'ok': False, 'error': f'Parámetros inválidos para «{spec["nombre"]}». '
                                           f'Sus parámetros son: {describir_parametros(spec)}.'}
+        except CHOQUES as error:
+            # Otra petición tocó lo mismo a la vez (por ejemplo, corregir una cotización justo cuando entra su pago). No
+            # es una falla: si quien llama atiende UNA herramienta por petición, el choque sube y Odoo la repite entera
+            # con los datos nuevos. En el chat y Telegram no (se repetiría el turno), ni con una herramienta que
+            # confirma: su mensaje ya pudo salir.
+            confirma = bool(spec.get('confirma'))
+            if self.env.context.get(CLAVE_REPETIR) and not confirma:
+                raise
+            _logger.info('Brian: la herramienta %s chocó con otra petición: %r', spec['nombre'], error)
+            accion.marcar('error', error=repr(error), duracion_ms=ms())
+            return {'ok': False, 'error': MENSAJE_CHOQUE_CONFIRMA if confirma else MENSAJE_CHOQUE}
         except Exception as error:  # noqa: BLE001 — nunca se cae la conversación
             _logger.exception('Brian: fallo en la herramienta %s', spec['nombre'])
             accion.marcar('error', error=repr(error), duracion_ms=ms())

@@ -362,6 +362,17 @@ class TestAgregarEnvio(EnviosJuanCase):
             'envío'), datos['frase_para_el_cliente'])
         self.assertEqual(sorted(orden.order_line.filtered('is_delivery').mapped('price_unit')), [-45.0, 45.0])
 
+    def test_con_el_cobro_en_camino_no_suma_el_envio(self):
+        """Un pago en curso o un comprobante en Caja: el total no cambia y el cliente pasa a una vendedora."""
+        self.cotizar({'codigo': 'ZZ-ESPEJO'})
+        (orden,) = self.ordenes()
+        total = orden.amount_total
+        with patch.object(type(orden), '_dcasa_freno_de_correccion', return_value='La venta tiene un pago en curso.'):
+            datos = self.sumar(self.costa)
+        self.assertEqual((datos['sumado'], datos['motivo']), (False, 'en_cobro'))
+        self.assertIn('pasar_a_vendedora', datos['instruccion'])
+        self.assertEqual(orden.amount_total, total)
+
     def test_otro_lugar_reemplaza_el_envio(self):
         self.cotizar({'codigo': 'ZZ-ESPEJO'})
         (orden,) = self.ordenes()

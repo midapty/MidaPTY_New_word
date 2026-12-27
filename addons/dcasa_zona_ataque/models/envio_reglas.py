@@ -340,10 +340,11 @@ class EnvioReglas(models.AbstractModel):
     @api.private
     @api.model
     def _tocable(self, orden):
-        """``orden`` con el candado de la base (dos toques a la vez van uno detrás del otro) y con ``sudo``, o
-        ``UserError`` si ya no se cambia."""
+        """``orden`` con el candado del cobro (``dcasa_base/models/candado_cobro.py``: si a la vez entra su pago o su
+        comprobante, uno de los dos se repite con lo que hizo el otro) y con ``sudo``, o ``UserError`` si ya no se
+        cambia."""
         orden = orden.sudo()
-        self.env.cr.execute('SELECT id FROM sale_order WHERE id = %s FOR UPDATE', [orden.id])
+        orden._dcasa_apartar_para_cobro()
         freno = self._freno(orden)
         if freno:
             raise UserError(self._texto_del_freno(orden, freno))

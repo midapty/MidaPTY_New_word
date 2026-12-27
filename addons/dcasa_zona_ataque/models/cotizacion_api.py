@@ -329,6 +329,22 @@ class ZaCasoCotizacion(models.Model):
 
     @api.private
     @api.model
+    def _za_cotizacion_a_corregir(self, caso, orden_id):
+        """La cotización que ``cotizar`` pone al día (la ``orden_id`` o la última abierta del caso), con el candado del
+        cobro; vacía si no hay. ``UserError`` si ya se está pagando: para otra compra se arma una ``nueva``."""
+        env = caso.env
+        if orden_id is not None:
+            orden = self._za_orden_del_caso(caso, orden_id, estados=ESTADOS_EDITABLES, de_la_zona=True)
+        else:
+            orden = env['sale.order'].search([
+                ('dcasa_za_caso_id', '=', caso.id), ('state', 'in', ESTADOS_EDITABLES), ('locked', '=', False)],
+                order='id desc', limit=1)
+        if orden:
+            orden._dcasa_exigir_corregible()
+        return orden
+
+    @api.private
+    @api.model
     def _za_cotizar(self, caso_id, lineas, envio, nota, orden_id, usuario, brian_accion=None, nueva=False):
         """La cotización de verdad (la llaman ``za_cotizar`` y las herramientas del MCP con su acción de Brian). Quien
         llama ya comprobó el rol. Corre con ``sudo``: todos los permisos se miran aquí. ``nueva``: crea otra aunque ya
@@ -349,13 +365,7 @@ class ZaCasoCotizacion(models.Model):
         caso._za_exigir_turno(usuario)
         env = caso.env
         Orden = env['sale.order']
-        if nueva:
-            orden = Orden
-        elif orden_id is not None:
-            orden = self._za_orden_del_caso(caso, orden_id, estados=ESTADOS_EDITABLES, de_la_zona=True)
-        else:
-            orden = Orden.search([('dcasa_za_caso_id', '=', caso.id), ('state', 'in', ESTADOS_EDITABLES),
-                                  ('locked', '=', False)], order='id desc', limit=1)
+        orden = Orden if nueva else self._za_cotizacion_a_corregir(caso, orden_id)
         creada = not orden
         if creada:
             persona = caso.persona_id if caso.persona_id.active else env['res.users']
@@ -480,6 +490,7 @@ class ZaCasoCotizacion(models.Model):
         orden = self._za_orden_del_caso(caso, orden.id, estados=ESTADOS_EDITABLES, de_la_zona=True)
         if linea.combo_item_id:
             raise UserError(env._('Esa línea es una pieza de un combo: quita el combo entero.'))
+        orden._dcasa_exigir_corregible()
         if linea._dcasa_es_envio():
             linea = orden.order_line.filtered(lambda lin: lin._dcasa_es_envio())
         nombre = linea[:1].product_id.display_name or linea[:1].name
