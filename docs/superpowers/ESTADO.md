@@ -38,9 +38,10 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
     vuelven las tres rayas de arriba (`dcasa_interfaz` 19.0.1.8.1).
   Las demás medían «pegada abajo» contra el borde de la pantalla sin contar esa barra, o buscaban la franja «Falta conectar el
   bot», que desde el 12-dic solo ve Gerencia.
-- **Falta:** las 9 de referencias visuales (portada sin el hero del molde, cabecera de la portada, capturas del panel con otro
-  tamaño, color del aviso de cookies, burbuja que se esconde en el carrito). Todas vienen de cambios hechos a propósito, pero
-  ponerlas al día es aceptar lo de hoy como la referencia: lo decide el dueño. Y repartir mejor las partes del CI.
+- Las 9 de referencias visuales se pusieron al día con el diseño de hoy (decisión del coordinador, se deshace fácil): la portada
+  es la de la vitrina (hero azul marino, cabecera casi opaca encima), el panel lleva menú lateral y barra de abajo, el aviso de
+  cookies usa el dorado de bordes y la burbuja se esconde en el carrito del celular. Se borraron las capturas del hero del molde.
+- **Falta:** repartir mejor las partes del CI (la parte 1 se corta por tiempo) y ver la corrida completa en verde.
 
 ## Entrar con Google: política de privacidad (2026-12-26, `dcasa_google` 19.0.1.1.0)
 
