@@ -124,6 +124,34 @@ Gerencia (negocio de origen): «el dolor número uno son los pedidos devueltos»
   «Fuera de nuestra lista» y el envío «se lo confirmamos»**: se carga en Envíos › Tarifa › «Cargar lugares y tarifa
   desde el archivo» (`docs/ENVIOS.md`).
 
+## La franja de confirmar, pegada al mapa (2026-12-27)
+
+El dueño vio que, con el mapa, el botón de confirmar la dirección no se veía sin bajar la pantalla, en el celular y en la
+computadora. Se comprobó en un navegador (390 × 664 y 1366 × 768): «Sí, aceptar» vivía debajo del mapa **y** del buscador, a
+unos 240 px del borde del mapa; en el celular, para que el botón cupiera sobre la barra fija, el mapa subía bajo la cabecera
+(o se veía el pin o el botón) y, si el cliente movía el mapa a mano, nada traía el botón a la vista. El pin **no** se perdía
+(«Confirmar» sin un punto bueno se queda y dice qué falta); el riesgo era aceptar una zona y un precio de envío sin verlos.
+Las tiendas hermanas acordaron en Chatman una sola solución (mensaje 467) y esta es la primera versión:
+
+1. **El orden es buscador → mapa → franja.** El buscador y su lista van encima del mapa.
+2. **La franja va pegada al borde de abajo del mapa** (debajo, no encima: no tapa los controles de Google) y **existe desde el
+   principio**, apagada: no aparece de golpe.
+3. **Siempre dice qué falta**: «📍 Toca «Mi ubicación» o busca tu barriada», «👆 Ahora mueve el mapa hasta tu puerta»,
+   «Viendo tu zona…». Con la **zona** y el **precio del envío** se enciende «Sí, aceptar».
+4. El aviso de cruce con sus dos botones y el «📶 Sin señal» viven en la misma franja; el renglón vacío del cruce ya no ocupa sitio.
+5. **La página no se mueve mientras se arrastra el mapa.** Si al llegar la zona el botón quedó tapado, baja lo justo (nunca sube).
+6. **«Confirmar» con un punto puesto a mano y sin el «sí» pregunta UNA vez**, en la franja: «👆 ¿Es aquí? Mira la zona y el
+   envío, y toca «Sí, aceptar»». El segundo «Confirmar» cuenta como el «sí». Con la ubicación exacta del teléfono (o el punto
+   que ya traía la ficha) sigue de largo, como siempre.
+7. **El mapa y la franja caben juntos** entre la cabecera y la barra fija. Al elegir un lugar de la lista, la lista se vacía
+   antes de alinear la página (si no, el mapa subía bajo la cabecera).
+
+**Cómo se garantiza:** `tests/test_franja.py` mide en Chrome, a 320 × 640, 360 × 640, 390 × 664 y 1366 × 650 y por los tres caminos
+(«Mi ubicación», buscar y mover, mover a mano), que el pin y el botón entero se ven a la vez entre la cabecera y la barra fija.
+**No se tocó:** la página del enlace del chat (`/u`), que tiene su propio mapa y su propia hoja. **Pendiente:** contar (sin
+coordenadas) cuántos llegan al mapa, cuántos confirman con el botón y cuántos pasan con «Confirmar»; y verlo con el mapa de
+Google de verdad en la tienda (aquí se probó con un mapa simulado).
+
 ## Auditoría de claridad del formulario de dirección (2026-11-28)
 
 La persona responsable pidió revisar qué tan intuitivo es llenar la dirección con el mapa y el pin, en especial para quien no

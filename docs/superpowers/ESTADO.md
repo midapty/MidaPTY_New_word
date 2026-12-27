@@ -1,7 +1,16 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Todo vive en `main`. Última actualización: **2026-12-26**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
+Todo vive en `main`. Última actualización: **2026-12-27**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
+
+## La franja de confirmar la dirección, pegada al mapa (2026-12-27, `dcasa_ubicacion`; SIN unir ni desplegar)
+
+- El dueño avisó en Chatman (mensaje 455) que el botón de confirmar la dirección no se ve sin bajar la pantalla. Comprobado en un
+  navegador. Acuerdo de las tres tiendas en el mensaje 467; Mida hace la primera versión y las otras la traen.
+- Hecho en la rama `claude/project-thread-bvn266`: buscador → mapa → franja pegada al mapa, a la vista desde el principio;
+  «Confirmar» pregunta una vez si el punto se puso a mano. Detalle en [UBICACION](../UBICACION.md).
+- Probado: `tests/test_franja.py` en Chrome (cuatro tamaños, tres caminos) y las pruebas de `dcasa_ubicacion`, con un mapa simulado.
+  **Falta:** el «sí» del dueño para unir y desplegar, verlo con el mapa de Google de verdad, y revisar `/u` (no se tocó).
 
 ## Cierre del repositorio (2026-12-26, 11:22 p. m. de Panamá)
 

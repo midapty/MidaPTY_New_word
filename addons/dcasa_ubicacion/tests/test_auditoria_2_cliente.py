@@ -635,7 +635,8 @@ CALLE_VACIA = """
     navigator.geolocation.getCurrentPosition = (ok) =>
         ok({ coords: { latitude: 8.95, longitude: -79.70, accuracy: 10 } });
     $('.o_dcasa_ubic_gps').click();
-    await hasta(() => !!$('.o_dcasa_ubic_zona').textContent.trim() && $('.o_dcasa_ubic_zona').textContent !== '…');
+    const zona = () => $('.o_dcasa_ubic_zona').textContent.trim();
+    await hasta(() => !!zona() && !/^Viendo/.test(zona()));
     // Lo que deja el mapa cuando no sabe la barriada ni el distrito (sin tabla, como en staging): los dos vacíos.
     poner('street', ''); poner('city', '');
     poner('dcasa_referencia', 'Casa 3');
