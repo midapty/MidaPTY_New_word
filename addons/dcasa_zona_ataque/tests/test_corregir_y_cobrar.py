@@ -95,6 +95,40 @@ class TestCorregirYCobrar(ComprobanteCase):
                 hacer()
                 self.assertIn(orden.id, tomadas, que)
 
+    def test_el_candado_escribe_en_la_fila(self):
+        """Tiene que ser un UPDATE: con ``SELECT … FOR UPDATE`` quien espera sigue con su foto vieja y no se entera."""
+        _caso, orden = self.cotizacion()
+        self.env.flush_all()
+        consultas, original = [], type(self.env.cr).execute
+
+        def anotar(cr, consulta, *args, **kwargs):
+            consultas.append(str(consulta))
+            return original(cr, consulta, *args, **kwargs)
+
+        with patch.object(type(self.env.cr), 'execute', anotar):
+            orden._dcasa_apartar_para_cobro()
+        self.assertTrue(any(consulta.startswith('UPDATE sale_order SET') for consulta in consultas), consultas)
+
+    def test_con_el_comprobante_en_caja_no_entra_el_descuento_ni_el_combo_ni_otro_envio(self):
+        caso, orden = self.cotizacion()
+        self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)
+        total = orden.amount_total
+        solicitud = self.env['dcasa.descuento.autorizacion'].sudo().create({
+            'order_id': orden.id, 'solicitante_id': self.gerencia.id, 'tipo': 'porcentaje', 'porcentaje': 15,
+            'motivo': 'Prueba del cruce', 'total_antes': total})
+        venta = orden.sudo()
+        for que, hacer in (
+                ('descuento', lambda: solicitud._dcasa_aplicar(self.gerencia, 'persona')),
+                ('agregar combo', lambda: venta.dcasa_combo_agregar(self.cama.id, self.colchon.id)),
+                ('cambiar combo', lambda: venta.dcasa_combo_cambiar(venta.order_line[:1].id)),
+                ('quitar combo', lambda: venta.dcasa_combo_quitar(venta.order_line[:1].id))):
+            with self.subTest(que), self.assertRaisesRegex(UserError, EN_CAJA):
+                hacer()
+        self.assertEqual(venta._dcasa_ubic_no_recalcular(), 'caja', 'marcar la casa no cambia el envío')
+        venta._dcasa_ubic_nota_sin_recalcular({}, 'caja')
+        self.assertIn(EN_CAJA, venta.message_ids[0].body)
+        self.assertEqual(venta.amount_total, total)
+
 
 @unittest.skipUnless(os.environ.get('DCASA_PRUEBA_CONCURRENCIA'),
                      'Opt-in: escribe datos de verdad. Se corre con DCASA_PRUEBA_CONCURRENCIA=1')

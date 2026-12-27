@@ -67,8 +67,9 @@ MINUTOS_TURNO_MCP = 10
 # que atienden una herramienta por petición) el choque sube y Odoo repite la petición entera.
 CHOQUES = (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY)
 CLAVE_REPETIR = 'brian_repetir_si_choca'
-MENSAJE_CHOQUE = ('Justo en ese momento otra persona estaba cambiando lo mismo: no se hizo nada. Mira cómo quedó y, si '
-                  'todavía hace falta, vuelve a intentarlo.')
+MENSAJE_CHOQUE = ('Justo en ese momento otra persona estaba cambiando lo mismo: no se hizo nada. No lo repitas '
+                  'ni lo consultes en esta misma respuesta (todavía verías los datos de antes): di que te lo vuelvan '
+                  'a pedir en otro mensaje.')
 MENSAJE_CHOQUE_CONFIRMA = ('Justo en ese momento otra persona estaba cambiando lo mismo y no terminé. Revisa si el '
                            'mensaje le llegó al cliente antes de repetirlo.')
 MENSAJE_AGENTE_NO_CONFIRMA = ('Un agente no confirma sus propias acciones sensibles: las confirma una persona de la '

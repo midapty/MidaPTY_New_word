@@ -258,6 +258,7 @@ class DcasaDescuentoAutorizacion(models.Model):
         if orden.state not in ('draft', 'sent'):
             raise UserError(self.env._('La cotización %s ya no está en borrador: el descuento no se aplica.',
                                        orden.name))
+        orden._dcasa_exigir_corregible()    # con su pago o su comprobante en camino, el total ya no se mueve
         if moneda.compare_amounts(orden.amount_total, self.total_antes) != 0:
             raise UserError(self.env._(
                 'La cotización cambió desde que se pidió el descuento (era %(antes)s, ahora %(ahora)s): esta clave ya '

@@ -8,12 +8,12 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **El fallo era real.** Con dos conexiones, en una copia: 5 de 6 cruces terminaban sin error y con montos distintos (comprobante o
   pago por $10.70 y la venta en $21.40 o $53.50). Solo se veía el que corrige primero y manda el comprobante después.
 - **El arreglo:** un solo candado (`dcasa_base/models/candado_cobro.py`) que toman los dos lados: quien corrige (Zona, Brian, el
-  envío de Juan, «¿Cómo se entrega?», el enlace del cliente) y quien cobra (el comprobante a Caja y la transacción al nacer). El
+  panel de combos, el descuento con clave de Gerencia, el envío de Juan, «¿Cómo se entrega?», el enlace del cliente, marcar la casa) y quien cobra (el comprobante a Caja y la transacción al nacer). El
   segundo choca, Odoo repite su petición y ya ve lo que hizo el primero.
 - **`_correr` se tragaba el choque** («error inesperado»). Ahora sube si llama el MCP o la API de Juan; en el chat y Telegram se
-  avisa que se intente otra vez. El MCP leía el cuerpo sin guardarlo: repetida, la petición llegaba vacía.
+  avisa que se pida de nuevo en otro mensaje. El MCP leía el cuerpo sin guardarlo: repetida, la petición llegaba vacía.
 - **Cambia algo que se nota:** con un pago en curso (también uno abierto hace menos de 2 horas y sin terminar) o un comprobante en
-  Caja, la Zona y Brian ya no cambian los productos de esa cotización. Para otra compra se arma una nueva.
+  Caja, la Zona, Brian y el panel de combos ya no cambian los productos de esa cotización, y el descuento con clave no entra. Para otra compra se arma una nueva.
 - **No cubre:** corregir a mano en la pantalla de Ventas (el choque se detecta y se repite, pero esa pantalla no avisa del pago) ni a
   quien lleva más de 2 horas en la página de Tilopay sin pagar: si el monto no cuadra, lo mira Caja.
 - Prueba con dos conexiones: `DCASA_PRUEBA_CONCURRENCIA=1 TEST_TAGS=/dcasa_zona_ataque:TestCandadoReal scripts/test.sh`.
