@@ -3,8 +3,13 @@
 Todo vive en `main`. Última actualización: **2026-12-27**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
-## Corregir una cotización mientras entra su pago (2026-12-27, rama `claude/project-thread-a8ok52`; SIN unir ni desplegar)
+## Corregir una cotización mientras entra su pago (2026-12-27; en producción desde ese día, 1:51 p. m. de Panamá)
 
+- **En vivo:** `806f76625123` (Desplegar 52155149487), imagen
+  `sha256:682454c3bc441f1f172a175bc4237fc96d4261026807d38d6a8e68a30869c791`, con el «sí» del dueño y respaldo previo. Sana a los 4
+  minutos y los 600 s de vigilancia, con la base al día. En `main` es el PR #36 (`d0294dd0`).
+- **En `main` y NO en vivo:** el PR #38 (límites de las herramientas de Brian). La próxima imagen se construye desde `main`: la de la
+  rama del #38 no trae este arreglo y lo quitaría.
 - **El fallo era real.** Con dos conexiones, en una copia: 5 de 6 cruces terminaban sin error y con montos distintos (comprobante o
   pago por $10.70 y la venta en $21.40 o $53.50). Solo se veía el que corrige primero y manda el comprobante después.
 - **El arreglo:** un solo candado (`dcasa_base/models/candado_cobro.py`) que toman los dos lados: quien corrige (Zona, Brian, el
@@ -14,13 +19,15 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   avisa que se pida de nuevo en otro mensaje. El MCP leía el cuerpo sin guardarlo: repetida, la petición llegaba vacía.
 - **Cambia algo que se nota:** con un pago en curso (también uno abierto hace menos de 2 horas y sin terminar) o un comprobante en
   Caja, la Zona, Brian y el panel de combos ya no cambian los productos de esa cotización, y el descuento con clave no entra. Para otra compra se arma una nueva.
+- **Por comprobar:** «Cobrar premio» (`dcasa_socios`, `_aplicar_en_venta`) baja el total sin mirar si hay un pago o un comprobante en
+  camino. Leído en el código, sin reproducir.
 - **No cubre:** corregir a mano en la pantalla de Ventas (el choque se detecta y se repite, pero esa pantalla no avisa del pago) ni a
   quien lleva más de 2 horas en la página de Tilopay sin pagar: si el monto no cuadra, lo mira Caja.
 - Prueba con dos conexiones: `DCASA_PRUEBA_CONCURRENCIA=1 TEST_TAGS=/dcasa_zona_ataque:TestCandadoReal scripts/test.sh`.
 
 ## Cierre del repositorio (2026-12-26, 11:22 p. m. de Panamá)
 
-- **En producción:** `d01144659168` (Desplegar 52054705032, aplicado a las 11:08 p. m.), imagen
+- **En producción hasta el 27-dic:** `d01144659168` (Desplegar 52054705032, aplicado a las 11:08 p. m.), imagen
   `sha256:0e28bd415ab536165729a65a77659871e0cfc6c673dd0209a6bd4a0fc3beb44e`. Mismo código que `main` en `a455c211` (PR #34; con
   él entraron #22, #32 y #33). Sana los 600 s de vigilancia, con la base al día. No queda código en `main` sin desplegar.
 - **La anterior:** `3a58406f5f3d` (Desplegar 51993759289, 2:05 p. m.), imagen
