@@ -182,14 +182,11 @@ navegador** de cuando la ligó, cambió o quitó. **No** se guardan la foto ni l
 básico» (`openid email profile`), ni la contraseña de Google; los tokens de Google no se guardan (la sesión usa una llave al azar
 propia). El cliente puede **quitar** su Google en Mis datos.
 
-**Texto propuesto para la política de privacidad** (lo redacta y aprueba el abogado):
-
-> **Si entras con tu cuenta de Google.** Cuando eliges «Entrar con Google», Google nos confirma tu correo y tu nombre. Guardamos tu
-> correo, tu nombre y un identificador de tu cuenta de Google para reconocerte cuando vuelvas y mostrarte tus compras, tus facturas,
-> tus direcciones y tus puntos. También guardamos la fecha, la conexión (dirección IP) y el navegador desde los que ligaste, cambiaste
-> o quitaste tu cuenta de Google, para proteger tu cuenta, y te avisamos por correo cuando eso pasa. No recibimos tu contraseña de Google
-> ni publicamos nada en tu nombre. Puedes quitar tu cuenta de Google en cualquier momento desde «Mis datos». Google trata tus datos según
-> su propia política.
+**Política de privacidad:** la sección «Si entras con tu cuenta de Google» (`#privacidad-google`) la pone este módulo
+(`views/google_templates.xml`, `privacidad_entrar_con_google`) y sale aunque el botón esté apagado: Google pide que esté
+publicada antes. El dueño aprobó publicarla sin esperar al abogado (26 dic 2026); si el abogado pide cambios, se corrige ahí.
+La foto del perfil puede venir en la respuesta de Google, pero no se lee ni se guarda. El correo de una cuenta creada con
+Google solo llega a Meta, cifrado, si la persona marcó la casilla de Meta y las ventas están encendidas.
 
 ## Cómo crear las credenciales en Google (una sola vez, el dueño)
 
@@ -220,6 +217,14 @@ propia). El cliente puede **quitar** su Google en Mis datos.
    - **Client ID:** pega el ID. **Secreto:** pega el secreto (después no se vuelve a mostrar; si lo cambias en Google, pegas el nuevo).
    - **Guardar.** El botón «Entrar con Google» aparece en `/mi-cuenta` **solo cuando están los tres** (encendido, ID y secreto).
 7. Prueba en una ventana privada: `midapty.example/mi-cuenta` › «Entrar con Google».
+
+8. **Verificar la marca** (después de que `/privacidad` ya muestre la sección de Google; no hace falta para encender el botón).
+   Mientras no esté verificada, Google enseña el dominio en vez del nombre de la tienda.
+   - Con la misma cuenta de Google, comprueba en <https://search.google.com/search-console> que el dominio es tuyo (registro
+     `TXT` en Cloudflare › DNS).
+   - Revisa que la portada enlace a la política y que la dirección sea la misma que se puso en «Branding».
+   - «Google Auth Platform» › **«Branding» › «Verify branding»**. Cuando diga «Ready to publish», toca **«Publish branding»**
+     antes de 7 días.
 
 **Para apagarlo de golpe:** quita la marca de «Allow users to sign in with Google» (el botón desaparece; los que ya ligaron siguen
 entrando con celular y PIN o con su correo). Si se filtró el secreto: en Google, «Reset secret» / borra el cliente, y pega el nuevo en Odoo.
@@ -270,7 +275,7 @@ entrando con celular y PIN o con su correo). Si se filtró el secreto: en Google
 9. **Tiempos**: la respuesta es igual de texto, pero con un celular real se encola un correo (milisegundos de diferencia). El freno por
    conexión y por cuenta de Google limita cuánto se puede medir.
 10. **En staging no salen correos a clientes**: ahí solo se puede probar con el código en persona (pestaña Google de la ficha).
-11. **Política de privacidad**: falta que el abogado apruebe el texto de arriba y que se publique antes de encender el botón en producción.
+11. **Política de privacidad**: publicada con el módulo por decisión del dueño (26 dic 2026); falta que la lea el abogado.
 12. Las personas con una cuenta de la tienda por correo y contraseña que además entren con Google: el flujo las reconoce por su ficha (celular + código), **nunca por
     coincidir el correo**, para que nadie reclame con un correo que escribió antes sin verificar. (Desde el 19 dic una ficha **sin ningún
     usuario** sí se liga por el correo que Google verificó: ver «Menos freno».)

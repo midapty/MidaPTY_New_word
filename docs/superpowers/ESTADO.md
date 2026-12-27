@@ -14,6 +14,13 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   de fábrica *Cargar catálogo*) y `claude/enciende-impulso` (su punta, `517fe3ac7d74`, es el `app_version` de `estable-1`).
 - **Falta (personas):** las claves de Tilopay o Yappy y encender los envíos ([DIA_DE_LA_CONEXION](../DIA_DE_LA_CONEXION.md)).
 
+## Entrar con Google: política de privacidad (2026-12-26, `dcasa_google` 19.0.1.1.0)
+
+- `/privacidad` trae «Si entras con tu cuenta de Google» aunque el botón siga apagado. El dueño aprobó publicarla sin esperar
+  al abogado.
+- Google Cloud: proyecto, permisos y app en producción, hechos por el dueño. **Falta (dueño):** crear el cliente, pegar el ID y
+  el secreto en Ajustes y, después, verificar la marca ([MI_CUENTA_GOOGLE](../MI_CUENTA_GOOGLE.md), pasos 5 a 8).
+
 ## TikTok avisa las ventas pagadas (2026-12-24, `dcasa_tiktok` 19.0.1.1.0; en `main` y APAGADO, NO desplegado)
 
 El servidor avisa a TikTok cada compra web pagada de quien aceptó las cookies, sin nombre, correo ni celular

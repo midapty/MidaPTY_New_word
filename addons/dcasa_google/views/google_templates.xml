@@ -323,4 +323,28 @@
                 escríbenos por WhatsApp y lo revisamos enseguida.</p>
         </t>
     </template>
+
+    <!-- Política de privacidad (Ley 81 de 2019 y la política de datos de Google): qué llega de Google y qué se guarda. Sale
+         siempre que el módulo esté instalado, aunque el botón siga apagado: Google pide que esté publicada ANTES de
+         encenderlo y de verificar la marca (docs/MI_CUENTA_GOOGLE.md). -->
+    <template id="privacidad_entrar_con_google" inherit_id="website_dcasa.privacidad_cuerpo" name="dcasa: privacidad de Entrar con Google">
+        <xpath expr="//div[@id='privacidad-meta']" position="before">
+            <div id="privacidad-google">
+                <h2>Si entras con tu cuenta de Google</h2>
+                <p>Cuando eliges entrar con Google, Google nos confirma tu nombre y tu correo, y nos da un identificador
+                    de tu cuenta. Los guardamos para crear tu cuenta o reconocerte cuando vuelvas, mostrarte tus compras,
+                    facturas, direcciones y puntos, y escribirte sobre tus pedidos y tu cuenta. El perfil básico de
+                    Google puede incluir tu foto: no la usamos ni la guardamos.</p>
+                <p>Para proteger tu cuenta, también guardamos la fecha, la conexión (dirección IP) y el navegador desde
+                    los que ligaste, cambiaste o quitaste tu cuenta de Google. No recibimos tu contraseña de Google ni
+                    publicamos nada en tu nombre.</p>
+                <p>Entrar con Google no nos autoriza a usar tu correo para medir anuncios. Solo si marcas aparte la
+                    casilla de Meta, compartimos con Meta tus compras con tu correo y tu celular cifrados, como se explica
+                    en «Anuncios y medición con Meta».
+                    Puedes retirar ese permiso cuando quieras.</p>
+                <p>Puedes quitar tu cuenta de Google en cualquier momento desde «Mis datos», y pedirnos que borremos tus
+                    datos como se explica en «Tus derechos». Google trata tus datos según su propia política.</p>
+            </div>
+        </xpath>
+    </template>
 </odoo>
