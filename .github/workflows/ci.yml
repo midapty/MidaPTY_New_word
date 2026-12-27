@@ -120,7 +120,9 @@ jobs:
       - name: Dependencias del sistema
         run: sudo rm -f /etc/apt/sources.list.d/microsoft*.list && sudo apt-get update && sudo apt-get install -y --no-install-recommends libldap2-dev libsasl2-dev libpq-dev postgresql-client
       - name: Dependencias de Odoo
-        run: pip install -r vendor/odoo/requirements.txt -r docker/requirements-dcasa.txt
+        # websocket-client: sin él, Odoo SALTA en silencio toda prueba que abre Chrome («websocket-client module is not
+        # installed»): unas 600 pruebas de pantalla salían en verde sin haber corrido (visto el 2026-12-27, PR 37).
+        run: pip install -r vendor/odoo/requirements.txt -r docker/requirements-dcasa.txt websocket-client==1.8.0
       # Como en producción, dcasa_sesiones se carga como módulo de todo el servidor
       # (equivale a --load=base,web,dcasa_sesiones): sesiones HTTP en la base desde la
       # primera petición. scripts/test.sh no recibe --load; Odoo lee la opción del archivo
