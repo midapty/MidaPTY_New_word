@@ -353,7 +353,8 @@ class BrianHerramientasConocimiento(models.AbstractModel):
                     'Conocimiento del bot (activa o apagada), la actualiza y la enciende; si no, la crea. Juan la usa '
                     'al instante.',
         parametros={
-            'tema': {'type': 'string', 'description': 'El tema, que es el título de la entrada: «Horario de envíos».'},
+            'tema': {'type': 'string', 'description': 'El tema, que es el título de la entrada: «Horario de envíos» '
+                                                      f'(hasta {MAX_TITULO} letras).'},
             'como_preguntan': {'type': 'string', 'description': 'Cómo lo preguntan los clientes, separado por comas '
                                                                 '(se suma a lo que ya tenía): «envío hoy, delivery».'},
             'respuesta': {'type': 'string', 'description': f'Lo que Juan debe contestar, tal cual lo dio Gerencia '
@@ -476,14 +477,15 @@ class BrianHerramientasConocimiento(models.AbstractModel):
                     'contenido.',
         parametros={
             'entrada': {'type': 'string', 'description': 'El id de la entrada (p. ej. 12) o su título exacto.'},
-            'titulo': {'type': 'string', 'description': 'El título nuevo.'},
+            'titulo': {'type': 'string', 'description': f'El título nuevo (hasta {MAX_TITULO} letras).'},
             'contenido': {'type': 'string', 'description': f'El contenido nuevo completo (reemplaza al de ahora; '
                                                            f'de fábrica hasta {MAX_RESPUESTA} letras: el máximo '
                                                            'de verdad está en Ajustes de Juan y, si te pasas, el '
                                                            'error dice cuánto es; sin cifras de puntos ni de '
                                                            'Socios).'},
             'etiquetas': {'type': 'string', 'description': 'Las etiquetas nuevas, separadas por comas (reemplazan a '
-                                                           'las de ahora; vacío las quita).'},
+                                                           f'las de ahora; vacío las quita; hasta {MAX_ETIQUETAS} '
+                                                           'letras).'},
             'activo': {'type': 'boolean', 'description': 'false la apaga (el asistente deja de usarla); true la '
                                                          'enciende.'},
         },
