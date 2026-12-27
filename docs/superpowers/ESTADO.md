@@ -3,25 +3,31 @@
 Todo vive en `main`. Última actualización: **2026-12-26**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
-## Cierre del repositorio (2026-12-26)
+## Cierre del repositorio (2026-12-26, 11:22 p. m. de Panamá)
 
-- **En producción:** `3a58406f5f3d` (Desplegar 51993759289, 19:05 UTC), imagen
-  `sha256:f980fccb5e2a859068f52a8c6fc44fbe19445a42e6aaff1d7df97cdce521164a`. Mismo código que `main` en `dea30960` (PR #27, con
-  #21, #28, #29, #30 y #31 dentro). Sana durante los 600 s de vigilancia, con la base al día.
-- **En `main` y todavía no en producción:** #32 (el despliegue mira las páginas guardadas del dominio) y #22 (TikTok, APAGADO).
-  Entran con la próxima subida.
-- **Ramas:** se revisaron todas; ninguna tiene código fuera de `main`. Dos se conservan a propósito: `catalogo/tommalo-datos` (la usa
-  de fábrica *Cargar catálogo*) y `claude/enciende-impulso` (su punta, `517fe3ac7d74`, es el `app_version` de `estable-1`).
-- **Falta (personas):** las claves de Tilopay o Yappy y encender los envíos ([DIA_DE_LA_CONEXION](../DIA_DE_LA_CONEXION.md)).
+- **En producción:** `d01144659168` (Desplegar 52054705032, aplicado a las 11:08 p. m.), imagen
+  `sha256:0e28bd415ab536165729a65a77659871e0cfc6c673dd0209a6bd4a0fc3beb44e`. Mismo código que `main` en `a455c211` (PR #34; con
+  él entraron #22, #32 y #33). Sana los 600 s de vigilancia, con la base al día. No queda código en `main` sin desplegar.
+- **La anterior:** `3a58406f5f3d` (Desplegar 51993759289, 2:05 p. m.), imagen
+  `sha256:f980fccb5e2a859068f52a8c6fc44fbe19445a42e6aaff1d7df97cdce521164a`, `main` `dea30960` (PR #27, con #21, #28, #29, #30 y #31).
+- **Páginas guardadas en midapty.com:** la portada y `/shop`, completas; `/black-weekend` sale «falta».
+- **Ramas:** se borraron las 66 ya unidas, tras comparar su contenido con `main`. Se conservan a propósito `catalogo/tommalo-datos`
+  (la usa de fábrica *Cargar catálogo*) y `claude/enciende-impulso` (su punta, `517fe3ac7d74`, es el `app_version` de `estable-1`).
+  Desde las sesiones de Claude no se pueden borrar ramas (403 del proxy): lo hace el dueño en GitHub.
+- **Google Maps:** el dueño guardó las dos claves en Cloudflare y la tienda arrancó después de eso. Falta que pruebe el mapa al pagar.
+- **Por comprobar:** qué pasa si alguien cambia una cotización justo cuando entra su comprobante (leído en el código, sin reproducir;
+  Chatman, sala de MidaPTY, mensaje 388), y ensayar la vuelta a `estable-1`.
+- **Falta (personas):** las claves de Tilopay o Yappy, el visto bueno al texto del abono y encender los envíos
+  ([DIA_DE_LA_CONEXION](../DIA_DE_LA_CONEXION.md)).
 
 ## Entrar con Google: política de privacidad (2026-12-26, `dcasa_google` 19.0.1.1.0)
 
-- `/privacidad` trae «Si entras con tu cuenta de Google» aunque el botón siga apagado. El dueño aprobó publicarla sin esperar
+- En producción desde el 26-dic, 11:08 p. m. `/privacidad` trae «Si entras con tu cuenta de Google» aunque el botón esté apagado. El dueño aprobó publicarla sin esperar
   al abogado.
-- Google Cloud: proyecto, permisos y app en producción, hechos por el dueño. **Falta (dueño):** crear el cliente, pegar el ID y
-  el secreto en Ajustes y, después, verificar la marca ([MI_CUENTA_GOOGLE](../MI_CUENTA_GOOGLE.md), pasos 5 a 8).
+- El dueño creó el cliente de Google, pegó el ID y el secreto en Ajustes y probó crear una cuenta nueva y entrar: funciona.
+  **Falta:** verificar la marca ([MI_CUENTA_GOOGLE](../MI_CUENTA_GOOGLE.md), paso 8) y que el abogado lea el párrafo.
 
-## TikTok avisa las ventas pagadas (2026-12-24, `dcasa_tiktok` 19.0.1.1.0; en `main` y APAGADO, NO desplegado)
+## TikTok avisa las ventas pagadas (2026-12-24, `dcasa_tiktok` 19.0.1.1.0; en producción y APAGADO desde el 26-dic)
 
 El servidor avisa a TikTok cada compra web pagada de quien aceptó las cookies, sin nombre, correo ni celular
 (docs/TIKTOK.md). Interruptor propio, apagado. Falta: la clave `TIKTOK_EVENTS_TOKEN`, el visto bueno del abogado y probar
@@ -207,7 +213,7 @@ El inventario quedó igual (9,744 unidades). Juan sigue apagado y sin claves de 
 
 `META_PAGE_APP_SECRET` (opcional; vacía = `META_APP_SECRET`) firma los avisos de la página y de Instagram cuando su app
 no es la de WhatsApp. Además, Juan solo atiende mensajes de la página del negocio. Solo toca a Juan; ver
-docs/JUAN_CANALES.md. Falta el «sí» del dueño.
+docs/JUAN_CANALES.md. Sin probar en vivo: faltan las claves de Meta.
 
 ## WhatsApp: clientes que no muestran su teléfono (2026-12-22; en producción desde el 23-dic)
 
