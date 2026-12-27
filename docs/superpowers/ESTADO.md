@@ -31,8 +31,16 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
     apretada hasta 430 px (`dcasa_catalogo` 19.0.2.6.1). Solo «Quedan pocas» a 360 px sigue bajando, pegada al precio.
 - Las otras 5 eran pruebas viejas (producto sin foto en la portada, columna «Combo» que ahora viene escondida, y una medida que
   buscaba el marco de Mi cuenta en páginas que no lo llevan).
-- **Falta:** las otras 19 rojas (9 de referencias visuales viejas y 10 de la caja de respuesta del panel de conversaciones) y
-  repartir mejor las partes del CI (la parte 1 se corta por tiempo).
+- De las 10 de la caja de respuesta del panel de conversaciones, 2 destaparon defectos de verdad del panel, arreglados:
+  - **En tableta (768 a 991 px) el botón flotante del asistente tapaba «Enviar» y «Nota interna»**: el hueco empezaba en 992 px
+    y el botón se ve desde 768 (`dcasa_brian` 19.0.1.1.1).
+  - **Con el celular acostado (400 px de alto o menos) la barra de pestañas de abajo se comía la pantalla**: ahí se esconde y
+    vuelven las tres rayas de arriba (`dcasa_interfaz` 19.0.1.8.1).
+  Las demás medían «pegada abajo» contra el borde de la pantalla sin contar esa barra, o buscaban la franja «Falta conectar el
+  bot», que desde el 12-dic solo ve Gerencia.
+- **Falta:** las 9 de referencias visuales (portada sin el hero del molde, cabecera de la portada, capturas del panel con otro
+  tamaño, color del aviso de cookies, burbuja que se esconde en el carrito). Todas vienen de cambios hechos a propósito, pero
+  ponerlas al día es aceptar lo de hoy como la referencia: lo decide el dueño. Y repartir mejor las partes del CI.
 
 ## Entrar con Google: política de privacidad (2026-12-26, `dcasa_google` 19.0.1.1.0)
 
