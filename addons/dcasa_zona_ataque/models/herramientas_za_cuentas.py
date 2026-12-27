@@ -49,7 +49,7 @@ class BrianHerramientasZaCuentas(models.AbstractModel):
         parametros={
             'principal': {'type': 'string', 'description': 'La persona de verdad: login, correo, «#id» o nombre.'},
             'cuentas': {'type': 'string', 'description': 'Las otras cuentas, separadas por coma (login, correo, «#id» '
-                                                         'o nombre).'},
+                                                         f'o nombre). Máximo {MAX_CUENTAS} por vez.'},
             'confirmar': {'type': 'boolean', 'description': 'false (por defecto) = solo simula; true = lo aplica.'},
             'quitar': {'type': 'boolean', 'description': 'true = desune esas cuentas de la persona.'},
         },
@@ -66,7 +66,7 @@ class BrianHerramientasZaCuentas(models.AbstractModel):
         if not terminos:
             raise BrianError('Dime qué cuentas (login, correo, «#id» o nombre), separadas por coma.')
         if len(terminos) > MAX_CUENTAS:
-            raise BrianError(f'Como mucho {MAX_CUENTAS} cuentas por vez.')
+            raise BrianError(f'Son {len(terminos)} cuentas: el máximo por vez es {MAX_CUENTAS}. Pártelo.')
         persona, elegidas, ambiguas = self._za_resolver_cuentas(principal, terminos)
         cambios, no_se_puede = self._za_clasificar_cuentas(persona, elegidas, quitar)
         aplicar = bool(confirmar and persona and not ambiguas and not no_se_puede and cambios)

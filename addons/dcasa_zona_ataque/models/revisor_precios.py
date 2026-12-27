@@ -111,7 +111,8 @@ class BrianHerramientasZonaRevisor(models.AbstractModel):
                     'lo dicen (la guardia de salida los quitaría). No envía nada, no corrige el texto y no inventa '
                     'precios: si uno no coincide, búscalo con buscar_productos_za o cotiza.',
         parametros={'caso_id': PARAM_CASO,
-                    'texto': {'type': 'string', 'description': 'El borrador del mensaje, tal como lo vas a mandar.'}},
+                    'texto': {'type': 'string', 'description': 'El borrador del mensaje, tal como lo vas a mandar '
+                                                                f'(hasta {MAX_RESPUESTA} letras).'}},
         requeridos=['caso_id', 'texto'],
         nivel='lectura', categoria='ventas', grupos=GRUPOS_ZONA, agentes=True,
         ejemplos=['¿está bien el precio de mi borrador? → caso_id=12, texto="La cama queda en $300.00 + ITBMS"'],

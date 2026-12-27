@@ -27,9 +27,12 @@ PARAM_PERIODO = {
 PARAM_DESDE = {'type': 'string', 'description': 'Fecha inicial dd/mm/aaaa, p. ej. «01/09/2026».'}
 PARAM_HASTA = {'type': 'string', 'description': 'Fecha final dd/mm/aaaa, p. ej. «30/09/2026».'}
 PARAM_LIMITE = {'type': 'integer', 'description': f'Cuántas filas como máximo (1 a {MAX_FILAS}). Por defecto 10.'}
+MAX_LINEAS = 30
+MAX_LARGO_LINEA = 300     # «LAM-001 x 2 @ 150» cabe de sobra; más largo es basura (y la expresión se vuelve lenta)
+MAX_LARGO_LINEAS = MAX_LINEAS * MAX_LARGO_LINEA
 PARAM_LINEAS = {'type': 'string',
                 'description': 'Varios productos, separados por «;»: código o nombre, «x» cantidad y opcional '
-                               '«@» precio, p. ej. «LAM-001 x 2; MES-003 x 1 @ 99».'}
+                               f'«@» precio, p. ej. «LAM-001 x 2; MES-003 x 1 @ 99». Máximo {MAX_LINEAS} por vez.'}
 
 
 def moneda(monto):
@@ -100,8 +103,6 @@ def leer_fecha(texto, nombre='fecha', hoy=None):
     raise BrianError(f'No entendí la {nombre} «{texto}». Escríbela como dd/mm/aaaa, p. ej. 30/09/2026.')
 
 
-MAX_LINEAS = 30
-MAX_LARGO_LINEA = 300     # «LAM-001 x 2 @ 150» cabe de sobra; más largo es basura (y la expresión se vuelve lenta)
 _LINEA = re.compile(
     r'^(?P<ref>.+?)'
     r'(?:(?:\s+(?:x|cant(?:idad)?\.?:?)|\s*[×*])\s*(?P<cant>\d+(?:[.,]\d+)?))?'
@@ -116,8 +117,9 @@ def leer_lineas(texto):
     opcional con «@», «$» o «precio». Lo que no se entiende da ``BrianError`` con la línea.
     """
     texto = str(texto or '')
-    if len(texto) > MAX_LINEAS * MAX_LARGO_LINEA:
-        raise BrianError('El texto de los productos es demasiado largo. Pártelo en varias partes.')
+    if len(texto) > MAX_LARGO_LINEAS:
+        raise BrianError(f'El texto de los productos es demasiado largo: trae {len(texto)} letras y el máximo por vez '
+                         f'es {MAX_LARGO_LINEAS}. Pártelo en varias partes.')
     partes = [p.strip(' -•\t') for p in re.split(r'[;\n]+', texto) if p.strip(' -•\t')]
     if not partes:
         raise BrianError('No entendí los productos. Escríbelos así: «LAM-001 x 2; MES-003 x 1».')
@@ -126,7 +128,8 @@ def leer_lineas(texto):
     lineas = []
     for parte in partes:
         if len(parte) > MAX_LARGO_LINEA:
-            raise BrianError(f'La línea «{parte[:40]}…» es demasiado larga. Escríbela como «código x cantidad».')
+            raise BrianError(f'La línea «{parte[:40]}…» es demasiado larga (máximo {MAX_LARGO_LINEA} letras). '
+                             'Escríbela como «código x cantidad».')
         encontrado = _LINEA.match(parte)
         if not encontrado or not encontrado.group('ref').strip():
             raise BrianError(f'No entendí la línea «{parte}». Escríbela como «código x cantidad», '
