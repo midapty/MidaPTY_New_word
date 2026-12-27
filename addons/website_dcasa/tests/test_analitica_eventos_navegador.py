@@ -21,6 +21,7 @@ from odoo.tests import HttpCase, tagged
 from odoo.tests.common import HOST, ChromeBrowser
 
 from .test_analitica_navegador import ACEPTADAS, ESPERAR_LISTA, ID, SOLO_NECESARIAS, VIGILAR_ERRORES
+from .test_imagen import foto
 
 CLAVE = 'clave-cliente-ga4-nav-123'
 CUENTA_INICIOS = 'return { n: eventos().filter((e) => e[0] === "begin_checkout").length };'
@@ -41,7 +42,9 @@ class TestEventosGA4Navegador(HttpCase):
         cls.mesa = cls.env['product.product'].create({
             'name': 'MESA GA4 NAVEGADOR', 'type': 'consu', 'list_price': 120.0, 'is_published': True,
             'sale_ok': True, 'taxes_id': [Command.clear()], 'default_code': 'REF-PROVEEDOR-NAV',
-            'website_sequence': -1000, 'public_categ_ids': [Command.set(categoria.ids)]})
+            'website_sequence': -1000, 'public_categ_ids': [Command.set(categoria.ids)],
+            # Con foto: la portada de la vitrina solo muestra productos que la tienen (dcasa_vitrina, _vitrina_buscar).
+            'image_1920': foto(600, 600)})
         cls.codigo = cls.mesa.dcasa_codigo_publico
         panama = cls.env.ref('base.pa')
         cls.cliente_partner = cls.env['res.partner'].create({

@@ -20,6 +20,20 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Falta (personas):** las claves de Tilopay o Yappy, el visto bueno al texto del abono y encender los envíos
   ([DIA_DE_LA_CONEXION](../DIA_DE_LA_CONEXION.md)).
 
+## Pruebas de navegador encendidas en el CI (2026-12-27, rama aparte, SIN unir)
+
+- El CI se saltaba todas las pruebas de Chrome (unas 600) porque faltaba `websocket-client`; `scripts/test.sh` no lo nota porque
+  Odoo las marca «skipped». La rama `claude/pruebas-navegador-…` lo instala. Al encenderlas salieron 26 pruebas rojas.
+- De las 7 que tocan al cliente, 2 eran defectos de verdad y van arreglados en la misma rama:
+  - **Confirmar una venta nunca preguntaba por las novedades**: el «Confirmar» que se ve es el de `dcasa_venta_guiada` (esconde los
+    dos de Odoo) y no llevaba la marca `dcasa_camila_preguntar`. Ahora la lleva (`dcasa_venta_guiada` 19.0.1.0.1).
+  - **La pastilla de disponibilidad bajaba de renglón en celulares de 360 a 390 px** (la letra de la marca es más ancha): va más
+    apretada hasta 430 px (`dcasa_catalogo` 19.0.2.6.1). Solo «Quedan pocas» a 360 px sigue bajando, pegada al precio.
+- Las otras 5 eran pruebas viejas (producto sin foto en la portada, columna «Combo» que ahora viene escondida, y una medida que
+  buscaba el marco de Mi cuenta en páginas que no lo llevan).
+- **Falta:** las otras 19 rojas (9 de referencias visuales viejas y 10 de la caja de respuesta del panel de conversaciones) y
+  repartir mejor las partes del CI (la parte 1 se corta por tiempo).
+
 ## Entrar con Google: política de privacidad (2026-12-26, `dcasa_google` 19.0.1.1.0)
 
 - En producción desde el 26-dic, 11:08 p. m. `/privacidad` trae «Si entras con tu cuenta de Google» aunque el botón esté apagado. El dueño aprobó publicarla sin esperar

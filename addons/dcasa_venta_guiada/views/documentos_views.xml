@@ -17,9 +17,12 @@
                 <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//header/*[1]" position="before">
+                <!-- Este es el «Confirmar» que se ve (los dos de Odoo quedan escondidos arriba). Lleva la marca
+                     «dcasa_camila_preguntar» que traían aquellos: sin ella, al confirmar nunca salía la pregunta de
+                     las novedades al cliente. Sin el módulo de las novedades la marca no hace nada. -->
                 <button string="Confirmar" name="action_confirm" type="object" id="dcasa_confirmar_primero"
                         class="btn-primary" invisible="state not in ('draft', 'sent')"
-                        context="{'validate_analytic': True}"/>
+                        context="{'validate_analytic': True, 'dcasa_camila_preguntar': True}"/>
                 <button string="Cobrar" name="action_dcasa_cobrar" type="object" id="dcasa_cobrar" class="btn-primary"
                         invisible="state != 'sale' or dcasa_por_cobrar &lt;= 0"
                         groups="dcasa_base.group_caja,account.group_account_user,base.group_system"/>
