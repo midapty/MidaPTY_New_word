@@ -11,6 +11,7 @@ from freezegun import freeze_time
 
 from odoo import SUPERUSER_ID, Command, api, fields
 from odoo.addons.dcasa_brian.models.registro import CLAVE_REPETIR
+from odoo.addons.dcasa_socios.tests.common import parche_de_reglas_de_prueba, premio_de_prueba
 from odoo.exceptions import UserError
 from odoo.modules.registry import Registry
 from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
@@ -77,6 +78,7 @@ class TestCorregirYCobrar(ComprobanteCase):
 
     def test_los_dos_lados_toman_el_candado(self):
         caso, orden = self.cotizacion()
+        canje = self.premio_pedido(orden)
         tomadas, original = [], type(orden)._dcasa_apartar_para_cobro
 
         def anotar(ventas):
@@ -86,6 +88,7 @@ class TestCorregirYCobrar(ComprobanteCase):
         with patch.object(type(orden), '_dcasa_apartar_para_cobro', anotar):
             for que, hacer in (
                     ('corregir', lambda: self.za.za_cotizar(caso.id, self.lineas(self.cama), orden_id=orden.id)),
+                    ('cobrar premio', lambda: self.cobrar_premio(orden, canje)),
                     ('la entrega', lambda: self.env['dcasa.envio.reglas']._tocable(orden)),
                     ('el comprobante', lambda: self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)),
                     ('el pago en línea', lambda: abrir_pago(self.env, orden))):
@@ -128,6 +131,38 @@ class TestCorregirYCobrar(ComprobanteCase):
         venta._dcasa_ubic_nota_sin_recalcular({}, 'caja')
         self.assertIn(EN_CAJA, venta.message_ids[0].body)
         self.assertEqual(venta.amount_total, total)
+
+    def premio_pedido(self, orden):
+        """El cliente de esta cotización pidió un premio de $10 y trae el código a la tienda."""
+        parche = parche_de_reglas_de_prueba()   # de fábrica el programa de puntos no tiene cifras
+        parche.start()
+        self.addCleanup(parche.stop)
+        socio = orden.partner_id.commercial_partner_id
+        self.env['dcasa.movimiento'].sudo()._asentar(socio, 'ajuste', 1500, 'test', motivo='Saldo de prueba')
+        return self.env['dcasa.canje'].sudo()._pedir(socio, premio_de_prueba(self.env, 10))
+
+    def cobrar_premio(self, orden, canje):
+        self.env['dcasa.cobrar.premio.wizard'].with_user(self.gerencia).create({
+            'order_id': orden.id, 'codigo': canje.codigo}).action_confirmar()
+
+    def test_cobrar_premio_espera_a_caja_y_el_codigo_sigue_sirviendo(self):
+        caso, orden = self.cotizacion()
+        canje, total = self.premio_pedido(orden), orden.amount_total
+        comprobante = self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)
+        with self.assertRaisesRegex(UserError, EN_CAJA):
+            self.cobrar_premio(orden, canje)
+        self.assertEqual((orden.amount_total, canje.estado), (total, 'solicitado'))
+        comprobante.sudo().estado = 'rechazado'
+        self.cobrar_premio(orden, canje)
+        self.assertLess(orden.amount_total, total)
+
+    def test_cobrar_premio_no_entra_con_un_pago_en_curso(self):
+        _caso, orden = self.cotizacion()
+        canje, total = self.premio_pedido(orden), orden.amount_total
+        abrir_pago(self.env, orden)
+        with self.assertRaisesRegex(UserError, EN_PAGO):
+            self.cobrar_premio(orden, canje)
+        self.assertEqual((orden.amount_total, canje.estado), (total, 'solicitado'))
 
 
 @unittest.skipUnless(os.environ.get('DCASA_PRUEBA_CONCURRENCIA'),
