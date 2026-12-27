@@ -78,6 +78,7 @@ class TestCorregirYCobrar(ComprobanteCase):
 
     def test_los_dos_lados_toman_el_candado(self):
         caso, orden = self.cotizacion()
+        canje = self.premio_pedido(orden)
         tomadas, original = [], type(orden)._dcasa_apartar_para_cobro
 
         def anotar(ventas):
@@ -87,6 +88,7 @@ class TestCorregirYCobrar(ComprobanteCase):
         with patch.object(type(orden), '_dcasa_apartar_para_cobro', anotar):
             for que, hacer in (
                     ('corregir', lambda: self.za.za_cotizar(caso.id, self.lineas(self.cama), orden_id=orden.id)),
+                    ('cobrar premio', lambda: self.cobrar_premio(orden, canje)),
                     ('la entrega', lambda: self.env['dcasa.envio.reglas']._tocable(orden)),
                     ('el comprobante', lambda: self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)),
                     ('el pago en línea', lambda: abrir_pago(self.env, orden))):
