@@ -278,10 +278,10 @@ class CompraEnlace(models.Model):
 
     @api.private
     def _bajo_candado(self):
-        """Todo lo que escribe pasa por aquí: el pedido bloqueado y releído. Dos pestañas (o el cliente y el equipo) van
-        una detrás de la otra."""
+        """Todo lo que escribe pasa por aquí: el pedido con el candado del cobro y releído. Dos pestañas (o el cliente y
+        el equipo) a la vez: la segunda se repite sola con lo que hizo la primera."""
         self.ensure_one()
-        self.env.cr.execute('SELECT id FROM sale_order WHERE id = %s FOR UPDATE', [self.sudo().orden_id.id])
+        self.sudo().orden_id._dcasa_apartar_para_cobro()
         self.env.invalidate_all()
         return self.sudo()
 

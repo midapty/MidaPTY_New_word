@@ -60,6 +60,12 @@ class SaleOrder(models.Model):
         return self.env['dcasa.za.comprobante'].sudo().search([
             ('orden_id', 'in', self.ids), ('estado', '=', 'pendiente')])
 
+    def _dcasa_freno_de_correccion(self):
+        """Las mismas reglas que «¿Cómo se entrega?» (``dcasa.envio.reglas._freno``): con un pago en curso o un
+        comprobante en Caja, el cliente ya está pagando ese total."""
+        Reglas = self.env['dcasa.envio.reglas'].sudo()
+        return super()._dcasa_freno_de_correccion() or Reglas._texto_del_freno(self, Reglas._freno(self))
+
     def _action_cancel(self):
         """Cancelar un pedido deja el comprobante pegado a un pedido cancelado: Caja ya no puede validarlo («todavía no
         tiene factura») y el pago del cliente queda sin dueño. Por eso no se cancela hasta que Caja lo valida o lo

@@ -1,0 +1,243 @@
+"""Corregir una cotización y cobrarla a la vez: los dos lados toman el mismo candado (``dcasa_base/models/
+candado_cobro.py``) y, con un pago o un comprobante en camino, los productos ya no se cambian.
+
+``TestCandadoReal`` usa DOS conexiones de verdad y es **opt-in** (escribe datos y los borra al terminar):
+``DCASA_PRUEBA_CONCURRENCIA=1`` y ``--test-tags /dcasa_zona_ataque:TestCandadoReal``, en una base de pruebas."""
+import os
+import unittest
+from unittest.mock import patch
+
+from freezegun import freeze_time
+
+from odoo import SUPERUSER_ID, Command, api, fields
+from odoo.addons.dcasa_brian.models.registro import CLAVE_REPETIR
+from odoo.exceptions import UserError
+from odoo.modules.registry import Registry
+from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
+from odoo.tests import tagged
+from odoo.tests.common import BaseCase, get_db_name
+from odoo.tools import mute_logger
+
+from .common import AHORA
+from .test_comprobante import SALUDO, ComprobanteCase
+
+EN_CAJA, EN_PAGO = 'Caja está revisando', 'pago en curso'
+
+
+def abrir_pago(env, orden):
+    proveedor = env.ref('dcasa_pago_yappy.payment_provider_yappy')
+    return env['payment.transaction'].sudo().create({
+        'provider_id': proveedor.id, 'payment_method_id': env.ref('dcasa_pago_yappy.payment_method_yappy').id,
+        'amount': orden.amount_total, 'currency_id': orden.currency_id.id, 'partner_id': orden.partner_id.id,
+        'operation': 'online_direct', 'reference': f'CRUCE-{orden.id}', 'sale_order_ids': [Command.set(orden.ids)]})
+
+
+@tagged('post_install', '-at_install')
+@freeze_time(AHORA)
+class TestCorregirYCobrar(ComprobanteCase):
+
+    def cotizacion(self):
+        _partner, _conv, _lead, caso = self.caso_de_persona()
+        orden = self.cotizada(caso)
+        self.za.za_enviar(caso.id, SALUDO)
+        return caso, orden
+
+    def no_se_corrige(self, caso, orden, porque):
+        """Ni la Zona ni Brian le cambian los productos, y el total queda igual."""
+        total, linea = orden.amount_total, orden.order_line[:1]
+        for corregir in (lambda: self.za.za_cotizar(caso.id, self.lineas(self.colchon)),
+                         lambda: self.za.za_cotizar(caso.id, self.lineas(self.colchon), orden_id=orden.id),
+                         lambda: self.za.za_quitar_linea(caso.id, linea.id)):
+            with self.assertRaisesRegex(UserError, porque):
+                corregir()
+        Brian = self.env['brian.herramientas'].with_user(self.gerencia)
+        for nombre, argumentos in (
+                ('agregar_linea_cotizacion', {'venta': orden.name, 'producto': self.colchon.default_code}),
+                ('quitar_linea_cotizacion', {'venta': orden.name, 'producto': self.cama.default_code}),
+                ('poner_precios_de_hoy', {'venta': orden.name})):
+            respuesta = Brian.ejecutar(nombre, argumentos)
+            self.assertFalse(respuesta['ok'], nombre)
+            self.assertRegex(respuesta['error'], porque)
+        self.assertEqual((orden.amount_total, orden.order_line[:1]), (total, linea))
+
+    def test_con_el_comprobante_en_caja_no_se_corrige_y_al_rechazarlo_si(self):
+        caso, orden = self.cotizacion()
+        comprobante = self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)
+        self.no_se_corrige(caso, orden, EN_CAJA)
+        otra = self.za.za_cotizar(caso.id, self.lineas(self.colchon), nueva=True)
+        self.assertNotEqual(otra['id'], orden.id, 'para otra compra se arma otra cotización')
+        comprobante.sudo().estado = 'rechazado'
+        datos = self.za.za_cotizar(caso.id, self.lineas(self.colchon), orden_id=orden.id)
+        self.assertEqual([ln['producto_id'] for ln in datos['lineas']], self.colchon.ids)
+
+    def test_con_un_pago_en_curso_no_se_corrige(self):
+        caso, orden = self.cotizacion()
+        abrir_pago(self.env, orden)
+        self.no_se_corrige(caso, orden, EN_PAGO)
+
+    def test_los_dos_lados_toman_el_candado(self):
+        caso, orden = self.cotizacion()
+        tomadas, original = [], type(orden)._dcasa_apartar_para_cobro
+
+        def anotar(ventas):
+            tomadas.extend(ventas.ids)
+            return original(ventas)
+
+        with patch.object(type(orden), '_dcasa_apartar_para_cobro', anotar):
+            for que, hacer in (
+                    ('corregir', lambda: self.za.za_cotizar(caso.id, self.lineas(self.cama), orden_id=orden.id)),
+                    ('la entrega', lambda: self.env['dcasa.envio.reglas']._tocable(orden)),
+                    ('el comprobante', lambda: self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)),
+                    ('el pago en línea', lambda: abrir_pago(self.env, orden))):
+                tomadas.clear()
+                if que == 'el comprobante' and self.env['dcasa.za.caso']._za_metodo_retiro():
+                    orden.sudo().carrier_id = self.env['dcasa.za.caso']._za_metodo_retiro()
+                hacer()
+                self.assertIn(orden.id, tomadas, que)
+
+    def test_el_candado_escribe_en_la_fila(self):
+        """Tiene que ser un UPDATE: con ``SELECT … FOR UPDATE`` quien espera sigue con su foto vieja y no se entera."""
+        _caso, orden = self.cotizacion()
+        self.env.flush_all()
+        consultas, original = [], type(self.env.cr).execute
+
+        def anotar(cr, consulta, *args, **kwargs):
+            consultas.append(str(consulta))
+            return original(cr, consulta, *args, **kwargs)
+
+        with patch.object(type(self.env.cr), 'execute', anotar):
+            orden._dcasa_apartar_para_cobro()
+        self.assertTrue(any(consulta.startswith('UPDATE sale_order SET') for consulta in consultas), consultas)
+
+    def test_con_el_comprobante_en_caja_no_entra_el_descuento_ni_el_combo_ni_otro_envio(self):
+        caso, orden = self.cotizacion()
+        self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)
+        total = orden.amount_total
+        solicitud = self.env['dcasa.descuento.autorizacion'].sudo().create({
+            'order_id': orden.id, 'solicitante_id': self.gerencia.id, 'tipo': 'porcentaje', 'porcentaje': 15,
+            'motivo': 'Prueba del cruce', 'total_antes': total})
+        venta = orden.sudo()
+        for que, hacer in (
+                ('descuento', lambda: solicitud._dcasa_aplicar(self.gerencia, 'persona')),
+                ('agregar combo', lambda: venta.dcasa_combo_agregar(self.cama.id, self.colchon.id)),
+                ('cambiar combo', lambda: venta.dcasa_combo_cambiar(venta.order_line[:1].id)),
+                ('quitar combo', lambda: venta.dcasa_combo_quitar(venta.order_line[:1].id))):
+            with self.subTest(que), self.assertRaisesRegex(UserError, EN_CAJA):
+                hacer()
+        self.assertEqual(venta._dcasa_ubic_no_recalcular(), 'caja', 'marcar la casa no cambia el envío')
+        venta._dcasa_ubic_nota_sin_recalcular({}, 'caja')
+        self.assertIn(EN_CAJA, venta.message_ids[0].body)
+        self.assertEqual(venta.amount_total, total)
+
+
+@unittest.skipUnless(os.environ.get('DCASA_PRUEBA_CONCURRENCIA'),
+                     'Opt-in: escribe datos de verdad. Se corre con DCASA_PRUEBA_CONCURRENCIA=1')
+@tagged('post_install', '-at_install')
+class TestCandadoReal(BaseCase):
+    """La segunda petición empieza su foto ANTES de que termine la primera: tiene que chocar (Odoo la repite) y, al
+    repetirse, ver lo que hizo la otra."""
+
+    def setUp(self):
+        super().setUp()
+        self.registry = Registry(get_db_name())
+        self.addCleanup(self._limpiar)
+        with self.registry.cursor() as cr:
+            env = api.Environment(cr, SUPERUSER_ID, {})
+            self.cliente_id = env['res.partner'].create({'name': 'Cliente Cruce Real'}).id
+            producto = env['product.product'].create({
+                'name': 'Servicio cruce real', 'default_code': 'CRUCE-REAL', 'type': 'service', 'list_price': 10.0})
+            self.producto_id = producto.id
+            orden = env['sale.order'].create({
+                'partner_id': self.cliente_id,
+                'order_line': [Command.create({'product_id': producto.id, 'product_uom_qty': 1})]})
+            self.orden_id, self.numero = orden.id, orden.name
+            chat = env['dcasa.conversacion'].create({
+                'canal': 'whatsapp_qr', 'id_externo': '50760009999', 'partner_id': self.cliente_id})
+            foto = env['ir.attachment'].create({
+                'name': 'pago.jpg', 'raw': b'\xff\xd8\xffcruce', 'mimetype': 'image/jpeg',
+                'dcasa_clase': 'comprobante'})
+            mensaje = env['dcasa.mensaje'].create({
+                'conversacion_id': chat.id, 'id_mensaje': 'wamid.cruce.real', 'direccion': 'entrante',
+                'autor': 'cliente', 'tipo': 'mensaje', 'texto': 'pago', 'estado_envio': 'recibido',
+                'ts': fields.Datetime.now(), 'adjunto_ids': [Command.set(foto.ids)]})
+            self.chat_id, self.mensaje_id = chat.id, mensaje.id
+
+    def _limpiar(self):
+        with self.registry.cursor() as cr:
+            cr.execute('DELETE FROM dcasa_za_comprobante WHERE orden_id = %s', [self.orden_id])
+            cr.execute('DELETE FROM payment_transaction WHERE reference = %s', [f'CRUCE-{self.orden_id}'])
+            env = api.Environment(cr, SUPERUSER_ID, {})
+            env['sale.order'].browse(self.orden_id).unlink()
+            for modelo, id_ in (('dcasa.mensaje', self.mensaje_id), ('dcasa.conversacion', self.chat_id),
+                                ('product.product', self.producto_id), ('res.partner', self.cliente_id)):
+                try:
+                    with mute_logger('odoo.sql_db'), cr.savepoint():
+                        env[modelo].browse(id_).exists().unlink()
+                except Exception:  # noqa: BLE001 - limpiar es de mejor esfuerzo
+                    pass
+
+    def _corregir(self, env):
+        return env['brian.herramientas'].with_context(**{CLAVE_REPETIR: True}).ejecutar(
+            'agregar_linea_cotizacion', {'venta': self.numero, 'producto': 'CRUCE-REAL'}, canal='mcp')
+
+    def _entrega(self, env):
+        env['dcasa.envio.reglas']._tocable(env['sale.order'].browse(self.orden_id))
+
+    def _comprobante(self, env):
+        env['dcasa.comprobante.reglas']._mandar(
+            env['sale.order'].browse(self.orden_id), env['dcasa.mensaje'].browse(self.mensaje_id),
+            env['dcasa.conversacion'].browse(self.chat_id), 'yappy', env.user, 'conversaciones')
+
+    def _pago(self, env):
+        abrir_pago(env, env['sale.order'].browse(self.orden_id))
+
+    def _a_la_vez(self, primero, segundo):
+        """Corre los dos cruzados, comprueba el choque y devuelve lo que da el segundo al repetirse."""
+        with self.registry.cursor() as cr_a, self.registry.cursor() as cr_b:
+            cr_b.execute('SELECT 1 FROM sale_order WHERE id = %s', [self.orden_id])   # aquí empieza la foto de B
+            env_a = api.Environment(cr_a, SUPERUSER_ID, {})
+            primero(env_a)
+            env_a.flush_all()
+            cr_a.commit()
+            with mute_logger('odoo.sql_db'), self.assertRaises(PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
+                segundo(api.Environment(cr_b, SUPERUSER_ID, {}))
+            cr_b.rollback()
+            env_b = api.Environment(cr_b, SUPERUSER_ID, {})
+            resultado = segundo(env_b)
+            env_b.flush_all()
+            cr_b.commit()
+            return resultado
+
+    def _montos(self):
+        with self.registry.cursor() as cr:
+            env = api.Environment(cr, SUPERUSER_ID, {})
+            orden = env['sale.order'].browse(self.orden_id)
+            comprobantes = env['dcasa.za.comprobante'].search([('orden_id', '=', orden.id)])
+            return orden.amount_total, comprobantes.mapped('monto_esperado') + orden.transaction_ids.mapped('amount')
+
+    def test_entra_el_comprobante_y_alguien_corrige(self):
+        self.assertRegex(self._a_la_vez(self._comprobante, self._corregir)['error'], EN_CAJA)
+        total, cobrado = self._montos()
+        self.assertEqual(cobrado, [total])
+
+    def test_se_abre_el_pago_y_alguien_corrige(self):
+        self.assertRegex(self._a_la_vez(self._pago, self._corregir)['error'], EN_PAGO)
+        total, cobrado = self._montos()
+        self.assertEqual(cobrado, [total])
+
+    def test_entra_el_comprobante_y_alguien_cambia_la_entrega(self):
+        with self.assertRaisesRegex(UserError, EN_CAJA):
+            self._a_la_vez(self._comprobante, self._entrega)
+
+    def _se_cobra_lo_corregido(self, cobrar):
+        antes, _nada = self._montos()
+        self._a_la_vez(self._corregir, cobrar)
+        total, cobrado = self._montos()
+        self.assertGreater(total, antes)
+        self.assertEqual(cobrado, [total], 'se cobra el total ya corregido')
+
+    def test_alguien_corrige_y_entra_el_comprobante(self):
+        self._se_cobra_lo_corregido(self._comprobante)
+
+    def test_alguien_corrige_y_se_abre_el_pago(self):
+        self._se_cobra_lo_corregido(self._pago)

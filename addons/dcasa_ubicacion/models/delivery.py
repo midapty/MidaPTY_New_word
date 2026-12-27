@@ -142,15 +142,20 @@ class SaleOrder(models.Model):
 
     def _dcasa_ubic_no_recalcular(self):
         """Por qué NO se recalcula solo el envío de este pedido al marcar el punto (``''`` si se puede): con un pago en
-        curso o hecho (cambiar el total hace que el pago ya no confirme la venta) o con un envío que puso una persona
-        (dcasa_envios: esos no se reemplazan solos)."""
+        curso o hecho (cambiar el total hace que el pago ya no confirme la venta), con su comprobante en Caja o con un
+        envío que puso una persona (dcasa_envios: esos no se reemplazan solos)."""
         self.ensure_one()
         orden = self.sudo()
+        cotizacion = orden.state in ('draft', 'sent')
+        if cotizacion:
+            orden._dcasa_apartar_para_cobro()   # el mismo candado del comprobante y del pago (dcasa_base)
         # También un pago recién abierto que la pasarela todavía tiene en borrador (Tilopay no pasa a «pendiente»
         # mientras el cliente está en su página): si el total cambia, paga el viejo y la venta no se confirma
         # (auditoría 2). La misma regla que el cron de la campaña (website_dcasa, ``_dcasa_pago_en_curso``).
         if orden._dcasa_pago_en_curso():
             return 'pago'
+        if cotizacion and orden._dcasa_freno_de_correccion():
+            return 'caja'       # su comprobante ya está en Caja: el cliente pagó el total de antes
         # El «por cotizar» en $0 que pone la web sin punto no es de una persona: ese sí se reemplaza.
         if any(linea._dcasa_envio_ajeno() and linea.price_unit > 0 for linea in orden.order_line):
             return 'ajeno'
@@ -161,8 +166,10 @@ class SaleOrder(models.Model):
         self.ensure_one()
         precio = self.env['dcasa.ubicacion']._precio(zona.get('lugar'))
         donde = (zona.get('texto') or '').replace(' · ', ', ') or self.env._('sin zona de la tabla')
-        porque = (self.env._('ya tiene un pago en curso') if motivo == 'pago'
-                  else self.env._('el envío lo puso una persona'))
+        porque = {
+            'pago': self.env._('ya tiene un pago en curso'),
+            'caja': self.env._('Caja está revisando su comprobante'),
+        }.get(motivo, self.env._('el envío lo puso una persona'))
         tabla = (self.env._('con la tabla sería %s', precio['total_txt']) if precio['con_precio']
                  else self.env._('la tabla no da precio para esa zona'))
         self.sudo().message_post(body=Markup('<p>%s</p>') % escape(self.env._(
@@ -239,6 +246,7 @@ class SaleOrder(models.Model):
         self.ensure_one()
         porque = {
             'pago': self.env._('tiene un pago en curso'),
+            'caja': self.env._('Caja está revisando su comprobante'),
             'confirmada': self.env._('la venta ya está confirmada'),
             'ajeno': self.env._('el envío o un flete lo puso una persona'),
             'sin_precio': self.env._('la tabla no da precio para su punto'),
@@ -259,7 +267,7 @@ class SaleOrder(models.Model):
         orden = self.sudo()
         if orden.state not in ('draft', 'sent') or orden.locked or not orden._has_deliverable_products():
             return False
-        if orden.carrier_id.dcasa_por_cotizar or orden._dcasa_ubic_no_recalcular() == 'pago':
+        if orden.carrier_id.dcasa_por_cotizar or orden._dcasa_ubic_no_recalcular() in ('pago', 'caja'):
             return False
         if orden.carrier_id.dcasa_transporte:
             return False        # la empresa de transporte la escogió el cliente: no se cambia sola (models/flete.py)

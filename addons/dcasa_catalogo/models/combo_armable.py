@@ -1213,6 +1213,7 @@ class SaleOrder(models.Model):
         """Agrega el combo: la cama y, debajo, el colchón a precio en combo. Con ``cama_linea_id``, solo el colchón
         para una cama que ya está en la cotización (tantos como lleva esa cama)."""
         self._dcasa_combo_exigir_editable()
+        self._dcasa_exigir_corregible()
         colchon = self._dcasa_combo_variante(colchon_id, 'colchon')
         Linea = self.env['sale.order.line']
         if cama_linea_id:
@@ -1247,6 +1248,7 @@ class SaleOrder(models.Model):
         """Cambia la cama y/o el colchón de un combo de la cotización. El precio de cada pieza se vuelve a calcular
         (el colchón vuelve a su precio en combo o normal según su nueva cama)."""
         self._dcasa_combo_exigir_editable()
+        self._dcasa_exigir_corregible()
         cama_linea = self._dcasa_combo_linea(cama_linea_id, 'cama')
         colchon_linea = self._dcasa_combo_linea(colchon_linea_id, 'colchon') if colchon_linea_id \
             else cama_linea.dcasa_combo_colchon_ids.sorted('sequence')[:1]
@@ -1266,6 +1268,7 @@ class SaleOrder(models.Model):
     def dcasa_combo_quitar(self, cama_linea_id, colchon_linea_id=False):
         """Quita el combo: la cama y su colchón (o solo ese colchón, si se dice cuál)."""
         self._dcasa_combo_exigir_editable()
+        self._dcasa_exigir_corregible()
         if colchon_linea_id and not cama_linea_id:
             self._dcasa_combo_linea(colchon_linea_id, 'colchon').unlink()
             return self.dcasa_combo_panel()

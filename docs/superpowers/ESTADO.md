@@ -1,7 +1,22 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Todo vive en `main`. Última actualización: **2026-12-26**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
+Todo vive en `main`. Última actualización: **2026-12-27**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
+
+## Corregir una cotización mientras entra su pago (2026-12-27, rama `claude/project-thread-a8ok52`; SIN unir ni desplegar)
+
+- **El fallo era real.** Con dos conexiones, en una copia: 5 de 6 cruces terminaban sin error y con montos distintos (comprobante o
+  pago por $10.70 y la venta en $21.40 o $53.50). Solo se veía el que corrige primero y manda el comprobante después.
+- **El arreglo:** un solo candado (`dcasa_base/models/candado_cobro.py`) que toman los dos lados: quien corrige (Zona, Brian, el
+  panel de combos, el descuento con clave de Gerencia, el envío de Juan, «¿Cómo se entrega?», el enlace del cliente, marcar la casa) y quien cobra (el comprobante a Caja y la transacción al nacer). El
+  segundo choca, Odoo repite su petición y ya ve lo que hizo el primero.
+- **`_correr` se tragaba el choque** («error inesperado»). Ahora sube si llama el MCP o la API de Juan; en el chat y Telegram se
+  avisa que se pida de nuevo en otro mensaje. El MCP leía el cuerpo sin guardarlo: repetida, la petición llegaba vacía.
+- **Cambia algo que se nota:** con un pago en curso (también uno abierto hace menos de 2 horas y sin terminar) o un comprobante en
+  Caja, la Zona, Brian y el panel de combos ya no cambian los productos de esa cotización, y el descuento con clave no entra. Para otra compra se arma una nueva.
+- **No cubre:** corregir a mano en la pantalla de Ventas (el choque se detecta y se repite, pero esa pantalla no avisa del pago) ni a
+  quien lleva más de 2 horas en la página de Tilopay sin pagar: si el monto no cuadra, lo mira Caja.
+- Prueba con dos conexiones: `DCASA_PRUEBA_CONCURRENCIA=1 TEST_TAGS=/dcasa_zona_ataque:TestCandadoReal scripts/test.sh`.
 
 ## Cierre del repositorio (2026-12-26, 11:22 p. m. de Panamá)
 
@@ -15,8 +30,7 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   (la usa de fábrica *Cargar catálogo*) y `claude/enciende-impulso` (su punta, `517fe3ac7d74`, es el `app_version` de `estable-1`).
   Desde las sesiones de Claude no se pueden borrar ramas (403 del proxy): lo hace el dueño en GitHub.
 - **Google Maps:** el dueño guardó las dos claves en Cloudflare y la tienda arrancó después de eso. Falta que pruebe el mapa al pagar.
-- **Por comprobar:** qué pasa si alguien cambia una cotización justo cuando entra su comprobante (leído en el código, sin reproducir;
-  Chatman, sala de MidaPTY, mensaje 388), y ensayar la vuelta a `estable-1`.
+- **Por comprobar:** ensayar la vuelta a `estable-1`. (El cruce entre corregir una cotización y cobrarla ya se reprodujo: ver abajo.)
 - **Falta (personas):** las claves de Tilopay o Yappy, el visto bueno al texto del abono y encender los envíos
   ([DIA_DE_LA_CONEXION](../DIA_DE_LA_CONEXION.md)).
 

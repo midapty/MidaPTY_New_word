@@ -527,7 +527,12 @@ class PaymentTransaction(models.Model):
         administrador; con la caché «tibia» de un proveedor ya leído el mismo ``create`` pasaba)."""
         if vals_list:
             self._dcasa_exigir_que_la_mueva_el_sistema_o_caja(self.env._('crear una transacción'))
-        return super().create(vals_list)
+        transacciones = super().create(vals_list)
+        # Abrir un pago de una cotización toma su candado: si alguien la estaba corrigiendo, uno de los dos se repite
+        # (``candado_cobro.py``). Crear la transacción sola no choca con quien le cambia las líneas.
+        transacciones.sudo().sale_order_ids.filtered(
+            lambda orden: orden.state in ('draft', 'sent'))._dcasa_apartar_para_cobro()
+        return transacciones
 
     def write(self, vals):
         """R7-1 y R8-2: quien no cobra (la Vendedora, que por Facturación puede escribir en la transacción) no
