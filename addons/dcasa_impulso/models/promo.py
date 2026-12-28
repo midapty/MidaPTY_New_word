@@ -309,10 +309,12 @@ class SaleOrder(models.Model):
 
     def _impulso_con_pago(self):
         self.ensure_one()
-        return bool(self.sudo().transaction_ids.filtered(lambda tx: tx.state in ('pending', 'authorized', 'done')))
+        return self._dcasa_comprobante_en_revision() or bool(
+            self.sudo().transaction_ids.filtered(lambda tx: tx.state in ('pending', 'authorized', 'done')))
 
     def action_confirm(self):
-        # Con un pago ya hecho se respeta lo que el cliente vio al pagar, aunque la promo haya terminado en ese rato.
+        # Con un pago ya hecho (o su comprobante en Caja) se respeta lo que el cliente vio al pagar, aunque la promo
+        # haya terminado en ese rato.
         web = self.filtered(lambda o: o.website_id and o.state in ('draft', 'sent') and not o._impulso_con_pago())
         if web:
             web._impulso_diaria_al_dia()
