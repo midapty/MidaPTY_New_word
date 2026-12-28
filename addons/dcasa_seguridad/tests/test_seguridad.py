@@ -15,6 +15,30 @@ from odoo.exceptions import AccessDenied, AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
 
+def permitido_en_robots(texto, agente, ruta='/'):
+    """Lo que entiende un rastreador que sigue la RFC 9309: varios ``User-agent`` seguidos son un grupo, y solo una
+    regla (``Allow``/``Disallow``) hace que el siguiente ``User-agent`` abra otro. Ni un blanco, ni ``Sitemap``, ni una
+    línea desconocida cierran el grupo. Gana la regla más larga; empatadas, ``Allow``."""
+    grupos, agentes, con_reglas = {}, [], False
+    for linea in texto.splitlines():
+        campo, separador, valor = linea.split('#')[0].partition(':')
+        campo, valor = campo.strip().lower(), valor.strip()
+        if not separador:
+            continue
+        if campo == 'user-agent':
+            if con_reglas:
+                agentes, con_reglas = [], False
+            agentes.append(valor.lower())
+            grupos.setdefault(valor.lower(), [])
+        elif campo in ('allow', 'disallow') and agentes:
+            con_reglas = True
+            for nombre in agentes:
+                if valor:
+                    grupos[nombre].append((len(valor), campo == 'allow', valor))
+    reglas = grupos.get(agente.lower(), grupos.get('*', []))
+    return max((r for r in reglas if ruta.startswith(r[2])), default=(0, True, ''))[1]
+
+
 def _secreto():
     return base64.b32encode(os.urandom(20)).decode()
 
@@ -245,7 +269,14 @@ class TestSeguridad(TransactionCase):
         self.assertIn('User-agent: OAI-SearchBot\nDisallow: /', cerrada)
         abierta = texto_robots_ia('abierta')
         self.assertNotIn('Disallow', abierta)
-        # Buscadores y previsualizadores de enlaces (WhatsApp, Facebook) nunca se bloquean.
-        for texto in (equilibrada, cerrada, abierta):
-            for agente in ('Googlebot', 'Bingbot', 'facebookexternalhit', 'meta-externalfetcher', 'WhatsApp'):
-                self.assertNotIn(agente, texto)
+        # Buscadores y previsualizadores de enlaces (WhatsApp, Facebook) nunca se bloquean, aunque Odoo deje su «*»
+        # sin reglas justo antes (así lo sirve: «User-agent: *», blancos y «Sitemap»).
+        de_odoo = 'User-agent: *\n\nSitemap: https://tienda.example/sitemap.xml\n\n'
+        for politica in ('equilibrada', 'cerrada', 'abierta'):
+            texto = de_odoo + texto_robots_ia(politica)
+            for agente in ('Googlebot', 'Bingbot', 'facebookexternalhit', 'meta-externalfetcher', 'WhatsApp', 'otro'):
+                self.assertTrue(permitido_en_robots(texto, agente, '/privacidad'), f'{politica}: {agente}')
+            for agente in IA_ENTRENAMIENTO:
+                self.assertEqual(permitido_en_robots(texto, agente), politica == 'abierta', f'{politica}: {agente}')
+            for agente in IA_BUSQUEDA:
+                self.assertEqual(permitido_en_robots(texto, agente), politica != 'cerrada', f'{politica}: {agente}')

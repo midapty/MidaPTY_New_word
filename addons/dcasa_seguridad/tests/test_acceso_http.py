@@ -9,6 +9,7 @@ from odoo.addons.dcasa_seguridad.controllers.enrolar import CLAVE_SESION
 from odoo.addons.dcasa_seguridad.models.ir_http import INICIO
 from odoo.addons.dcasa_seguridad.models.parametros import aplicar_sesiones_admin
 from odoo.addons.dcasa_seguridad.models.res_users import RUTA_ENROLAR, ResUsers
+from odoo.addons.dcasa_seguridad.tests.test_seguridad import permitido_en_robots
 from odoo.tests import HttpCase, new_test_user, tagged
 from odoo.tests.common import HOST, Opener, get_db_name
 from odoo.tools import mute_logger
@@ -147,6 +148,9 @@ class TestAccesoHttp(HttpCase):
         self.assertIn('Content-Signal: search=yes, ai-input=yes, ai-train=no', texto)
         self.assertNotIn('OAI-SearchBot', texto)
         self.assertIn('Sitemap:', texto)  # lo de Odoo sigue
+        for agente in ('Googlebot', 'facebookexternalhit', 'WhatsApp'):
+            self.assertTrue(permitido_en_robots(texto, agente, '/privacidad'), agente)
+        self.assertFalse(permitido_en_robots(texto, 'GPTBot', '/privacidad'))
 
     def test_gestor_de_bases_cerrado(self):
         """El gestor de bases está apagado en producción (list_db = False en odoo.conf) y bloqueado

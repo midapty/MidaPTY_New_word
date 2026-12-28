@@ -110,6 +110,8 @@ IA_BUSQUEDA = (
     'DuckAssistBot',
     'MistralAI-User',
 )
+# Los lectores de enlaces de Meta se nombran: su depurador pide verlos permitidos por su nombre (403 del 2026-12-28).
+PREVISUALIZADORES_META = ('facebookexternalhit', 'meta-externalfetcher')
 POLITICAS_ROBOTS = ('abierta', 'equilibrada', 'cerrada')
 SENALES = {
     'abierta': 'search=yes, ai-input=yes, ai-train=yes',
@@ -124,14 +126,20 @@ def politica_robots(env):
 
 
 def texto_robots_ia(politica):
-    """Bloque que se agrega al final de /robots.txt según la política."""
+    """Bloque que se agrega al final de /robots.txt según la política.
+
+    Empieza cerrando el grupo ``User-agent: *`` de Odoo con una regla propia. Odoo lo deja sin ninguna, y en robots.txt
+    (RFC 9309, 2.1 y 2.2.4) ni una línea en blanco ni ``Sitemap`` cierran un grupo: sin esto, ``*`` se junta con el
+    primer rastreador vetado y su ``Disallow: /`` vale para TODOS (Google, Bing, los enlaces de Facebook).
+    """
     bloqueados = ()
     if politica in ('equilibrada', 'cerrada'):
         bloqueados += IA_ENTRENAMIENTO
     if politica == 'cerrada':
         bloqueados += IA_BUSQUEDA
-    lineas = ['', f'# Politica para rastreadores de IA ({politica})', '']
+    lineas = ['', 'User-agent: *', f'Content-Signal: {SENALES[politica]}', 'Allow: /', '']
+    lineas += [f'User-agent: {agente}' for agente in PREVISUALIZADORES_META] + ['Allow: /', '']
+    lineas += [f'# Politica para rastreadores de IA ({politica})', '']
     for agente in bloqueados:
         lineas += [f'User-agent: {agente}', 'Disallow: /', '']
-    lineas += ['User-agent: *', f'Content-Signal: {SENALES[politica]}', '']
     return '\n'.join(lineas)
