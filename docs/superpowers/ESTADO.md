@@ -10,6 +10,14 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Arreglo:** cada pedido lleva su número y uno viejo no pisa a uno más nuevo (`pedir`, en `dcasa_sofia/static/src/js/sofia.js`).
 - **Prueba:** `test_una_respuesta_vieja_no_borra_lo_que_se_esta_escribiendo` falla con el código de antes y pasa con el nuevo.
 
+## Al aceptar el punto del mapa, el número de casa queda a la vista (2026-12-28; en borrador, sin publicar)
+
+- **Qué pasaba:** al tocar «Sí, aceptar» se quita del historial el paso de la capa, y el navegador devolvía la página a donde estaba al
+  abrirla: el número de casa tenía el foco pero podía quedar fuera de la pantalla. Lo avisó Baby Caleb; se reprodujo con una página
+  suelta en Chromium, no en la tienda.
+- **Arreglo:** mientras la capa está abierta, `history.scrollRestoration` va en «manual» y vuelve a «auto» al quitarse el paso.
+- **Prueba:** `test_2` de `test_capa_mapa.py` ahora mira que el número de casa se vea, no solo que tenga el foco.
+
 ## Pruebas de navegador en el CI, sus arreglos, y premios quietos con el pago en camino (2026-12-28; en producción desde las 2:22 a. m. de Panamá)
 
 - **En vivo desde las 4:13 a. m.:** `0b62676ca3eb` (Desplegar 52262933071, CI/CD 52249799483), imagen

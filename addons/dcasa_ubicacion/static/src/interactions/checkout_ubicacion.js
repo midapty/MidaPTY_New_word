@@ -177,6 +177,7 @@ export class CheckoutUbicacion extends Interaction {
         // «cancel», el navegador de dentro de Instagram o Facebook): con la capa abierta la cierra, como «Volver». Sin
         // esto se salía de la dirección al carrito y se perdía lo escrito.
         this.addListener(window, "popstate", () => {
+            this.soltarElDesplazamiento();
             if (!this.abierta) return;
             this.conHistoria = false;
             this.cerrarCapa(false);
@@ -341,6 +342,10 @@ export class CheckoutUbicacion extends Interaction {
         this.quitarFalta(this.faltaPunto);
         document.documentElement.classList.add(CON_CAPA);
         try {
+            // Al quitar ese paso, el navegador devolvería la página a donde estaba al abrir la capa, y el número de casa
+            // (que acaba de recibir el foco) quedaría fuera de la pantalla: mientras tanto no la mueve él.
+            clearTimeout(this.relojDesplazar);
+            history.scrollRestoration = "manual";
             history.pushState({ ...(history.state || {}), dcasaCapaDelMapa: true }, "");
             this.conHistoria = true;
         } catch {
@@ -360,6 +365,15 @@ export class CheckoutUbicacion extends Interaction {
         // Escribió la calle o la ciudad con la capa cerrada: el aviso de otro distrito se mira otra vez.
         if (this.ultimo?.bueno && this.zonaValida && this.textoEscrito() !== this.textoPrevia) this.previa();
         this.actualizar();
+    }
+
+    /** Ya se quitó el paso de la capa: el navegador vuelve a recordar dónde estaba la página (al recargar o al volver
+     *  a ella). Con una espera corta: algunos la mueven un momento después de avisar con «popstate». */
+    soltarElDesplazamiento() {
+        clearTimeout(this.relojDesplazar);
+        this.relojDesplazar = setTimeout(() => {
+            if (!this.abierta) history.scrollRestoration = "auto";
+        }, 200);
     }
 
     cerrarElDialogo() {
