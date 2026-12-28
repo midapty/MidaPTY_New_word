@@ -20,15 +20,8 @@
  * de Odoo (la barriada o calle, la ciudad: el mapa no las llena con un punto «Fuera de nuestra lista»), la página lo
  * trae al centro de la pantalla y el navegador dice ahí qué falta (no detrás de la barra fija de «Confirmar»).
  *
- * La franja de confirmar (2026-12-27, acuerdo de las tiendas hermanas): el orden es buscador → mapa → franja. La franja
- * (``.o_dcasa_ubic_tarjeta``) va pegada al borde de abajo del mapa y existe desde el principio, apagada, diciendo qué
- * falta; con la zona y el precio del envío se enciende «Sí, aceptar». «Confirmar» con un punto puesto A MANO (buscó y
- * movió, o arrastró el mapa) y sin el «sí» pregunta UNA vez «¿Es aquí?» con la franja a la vista; el segundo cuenta
- * como el «sí». Con la ubicación exacta del teléfono (o el punto que ya traía) sigue de largo.
- *
- * Tras el GPS o una búsqueda, la página se desplaza para que el mapa y la franja queden entre la cabecera y la barra
- * fija de «Confirmar». Mientras el cliente arrastra el mapa la página NO se mueve; si al llegar la zona el botón quedó
- * tapado, baja lo justo.
+ * Tras el GPS o una búsqueda, la página se desplaza para que el pin y la tarjeta queden encima de la barra fija de
+ * «Confirmar» (188 px en el celular: tapaba la mitad del mapa).
  *
  * Lo escrito manda: la calle y la ciudad solo se llenan si están vacías (o si las llenó el mapa antes, o si llegó con
  * «Sí» desde la tarjeta del chat: ``data-del-chat``), y lo que llenó el mapa no cuenta como «lo que escribió» para el
@@ -46,10 +39,6 @@ const BOTON_DE_ODOO = '[name="website_sale_main_button"]';
 const MOVIDO_M = 30; // más que esto desde el último «sí» (o GPS bueno) ya es otra casa
 const SIN_SENAL = "📶 Sin señal. Toca para reintentar";
 const ESPERA = "⏳ Un momento: estamos viendo tu zona";
-const SIN_PUNTO = "📍 Toca «Mi ubicación» o busca tu barriada";
-const VIENDO = "Viendo tu zona…";
-const SIN_ZONA = "o_dcasa_ubic_sin_punto"; // la franja, apagada: dice qué falta, sin zona ni precio
-const ES_AQUI = "👆 ¿Es aquí? Mira la zona y el envío, y toca «Sí, aceptar»";
 const FALTA_MOTIVO = {
     lejos: "🔍 Acércate más en el mapa y pon el pin en tu puerta",
     buscado: "👆 Ahora mueve el mapa hasta tu puerta",
@@ -111,8 +100,6 @@ export class CheckoutUbicacion extends Interaction {
         this.alinearAlLlegar = false; // tocó «Mi ubicación» o eligió un lugar: al llegar el punto, a la vista
         this.reconfirmar = false;
         this.faltaEspera = false;
-        this.preguntado = false; // «Confirmar» ya preguntó una vez «¿Es aquí?» por este punto puesto a mano
-        this.bajarSiTapa = false; // movió el mapa a mano: al llegar la zona, bajar lo justo si el botón quedó tapado
     }
 
     start() {
@@ -205,7 +192,6 @@ export class CheckoutUbicacion extends Interaction {
             this.cargando = false;
             this.ancla = { lat: this.ultimo?.lat ?? lat, lon: this.ultimo?.lon ?? lon };
         }
-        this.actualizar();
     }
 
     /** Los errores que el servidor devuelve al enviar la dirección (``#errors``, arriba de la página): se leen como un aviso
@@ -331,21 +317,18 @@ export class CheckoutUbicacion extends Interaction {
         this.zonaRed = false;
         this.hayCruce = false;
         this.reconfirmar = false;
-        this.preguntado = false;
         this.pedido++; // lo que estaba en camino ya no vale
         clearTimeout(this.reloj);
         // Lo trajo el GPS o la búsqueda (no un arrastre): que el pin y la tarjeta queden a la vista.
         const delCodigo = this.alinearAlLlegar && (p.origen === "gps" || p.origen === "busqueda");
         if (delCodigo) this.alinearAlLlegar = false;
-        // Mientras arrastra el mapa la página no se mueve; si al llegar la zona «Sí, aceptar» quedó tapado, baja lo justo.
-        this.bajarSiTapa = !delCodigo && !this.cargando && p.bueno && p.origen === "pin";
         if (p.bueno) {
             this.quitarFalta(this.faltaPunto);
             this.reloj = setTimeout(() => this.previa(), 500);
             if (delCodigo && !this.cargando) this.alinearTrasPrevia = true;
         } else {
             // Sin un punto bueno no hay zona ni precio que mostrar (auditoría 1): el aviso del mapa dice qué hacer.
-            this.tarjeta.classList.add(SIN_ZONA);
+            this.tarjeta.classList.add("d-none");
             // GPS impreciso o una barriada buscada, con el mapa: que se vea el pin para moverlo.
             if (delCodigo && !this.cargando && p.lat !== null) this.alinear();
         }
@@ -390,10 +373,6 @@ export class CheckoutUbicacion extends Interaction {
         const puede = !!(this.ultimo && this.ultimo.bueno && this.zonaValida);
         this.botonSi.disabled = !puede;
         this.cruceSi.disabled = !puede;
-        // La franja nunca está muda: sin punto todavía, dice por dónde empezar (lo demás lo escribe el mapa).
-        if (!(this.ultimo && this.ultimo.lat !== null) && !this.aviso.textContent.trim()) {
-            this.aviso.textContent = SIN_PUNTO;
-        }
     }
 
     /** Lo que escribió el cliente (no lo que llenó el mapa: eso daba un aviso de cruce falso, auditoría 1). */
@@ -426,11 +405,11 @@ export class CheckoutUbicacion extends Interaction {
         this.zonaValida = false;
         this.zonaError = false;
         this.zonaRed = false;
-        this.tarjeta.classList.remove(SIN_ZONA);
+        this.tarjeta.classList.remove("d-none");
         this.zonaLinea.classList.remove("d-none");
         this.precioLinea.classList.remove("d-none");
         this.reintentar.classList.add("d-none");
-        this.zona.textContent = VIENDO;
+        this.zona.textContent = "…";
         this.precio.textContent = "";
         this.actualizar();
         let r;
@@ -467,10 +446,7 @@ export class CheckoutUbicacion extends Interaction {
                 // Que vea «📶 Sin señal. Toca para reintentar» (o por qué no sirve), no la barra de abajo.
                 this.alinearTrasPrevia = false;
                 this.alinear();
-            } else if (this.bajarSiTapa) {
-                this.alinear(null, true);
             }
-            this.bajarSiTapa = false;
             return;
         }
         this.zonaValida = true;
@@ -500,10 +476,7 @@ export class CheckoutUbicacion extends Interaction {
         if (this.alinearTrasPrevia) {
             this.alinearTrasPrevia = false;
             this.alinear();
-        } else if (this.bajarSiTapa && !esperaba) {
-            this.alinear(null, true);
         }
-        this.bajarSiTapa = false;
         if (esperaba) this.seguirTrasLaEspera();
     }
 
@@ -604,13 +577,6 @@ export class CheckoutUbicacion extends Interaction {
             return { donde: this.faltaTarjeta, texto: "👆 Moviste el pin. ¿Es aquí?", foco: this.botonSi,
                      destino: this.tarjeta };
         }
-        if (p.origen !== "gps" && !this.ancla && !this.preguntado) {
-            // Puso el punto a mano (buscó y movió, o arrastró el mapa) y nunca dijo «sí»: se pregunta UNA vez, con la
-            // franja a la vista (la zona y el precio del envío que si no aceptaría sin ver). El segundo «Confirmar»
-            // cuenta como el «sí». Con la ubicación exacta del teléfono sigue de largo, como siempre.
-            this.preguntado = true;
-            return { donde: this.faltaTarjeta, texto: ES_AQUI, foco: this.botonSi, destino: this.tarjeta };
-        }
         return null;
     }
 
@@ -675,9 +641,6 @@ export class CheckoutUbicacion extends Interaction {
             this.alinear(foco);
         } else if (foco === this.buscar) {
             this.buscar.scrollIntoView({ block: "center", behavior: "smooth" });
-        } else if (donde === this.faltaPunto && this.ultimo?.lat != null && this.mapaALaVista()) {
-            // Ya hay un punto y falta afinarlo: al mapa y a la franja, que dice lo mismo junto al pin.
-            this.alinear();
         } else if (donde) {
             const casa = donde === this.faltaCasa;
             (casa ? this.referencia : this.el).scrollIntoView({ block: casa ? "center" : "start", behavior: "smooth" });
@@ -711,29 +674,20 @@ export class CheckoutUbicacion extends Interaction {
         return r && r.bottom > 0 && r.top < window.innerHeight / 3 ? r.bottom : 0;
     }
 
-    /** ¿Se usa el mapa de verdad (modo mapa, con el marco a la vista)? Devuelve el marco o ``null``. */
-    mapaALaVista() {
+    /** Que el pin (el centro del mapa) y la tarjeta del punto queden a la vista, encima de la barra fija. Con
+     *  ``boton`` («📍 Es aquí», «Sí, aquí es»), del pin (o la tarjeta) a ese botón. Si no cabe todo (320 × 640:
+     *  la barra se lleva 188 px), manda el botón, o el pin. */
+    alinear(boton = null) {
         const marco = this.el.querySelector(".o_dcasa_ubic_mapa_marco");
-        return this.enMapa() && marco && !marco.classList.contains("o_dcasa_sin_mapa") && marco.offsetHeight ? marco : null;
-    }
-
-    /** Que el mapa y la franja de confirmar queden a la vista, entre la cabecera y la barra fija. Con ``boton``
-     *  («📍 Es aquí», «Sí, aceptar»), hasta ese botón. Si no cabe todo el mapa, del pin (el centro del mapa) para
-     *  abajo; si ni eso (320 × 640), manda el botón, o el pin. Con ``soloBajar`` (movió el mapa a mano) solo baja lo
-     *  justo cuando lo de abajo quedó tapado: nunca sube la página ni la mueve si ya se ve. */
-    alinear(boton = null, soloBajar = false) {
-        const marco = this.mapaALaVista();
-        const rm = marco ? marco.getBoundingClientRect() : null;
-        const rt = this.tarjeta.offsetHeight ? this.tarjeta.getBoundingClientRect() : null;
+        const conMapa = this.enMapa() && marco && !marco.classList.contains("o_dcasa_sin_mapa") && marco.offsetHeight;
+        const rm = conMapa ? marco.getBoundingClientRect() : null;
+        const rt = this.tarjeta.classList.contains("d-none") ? null : this.tarjeta.getBoundingClientRect();
         if (!rm && !rt) return;
-        const techo = this.techoDeLaBarra() - 8, piso = this.pisoDeLaCabecera() + 8;
-        const abajo = boton ? boton.getBoundingClientRect().bottom : rt ? rt.bottom : rm.top + rm.height / 2 + 32;
         // El pin mide 54 px y su punta está en el centro del mapa.
-        const pin = rm ? rm.top + rm.height / 2 - 64 : rt.top;
-        const arriba = rm && abajo - rm.top <= techo - piso ? rm.top : pin;
-        const minimo = abajo - techo; // lo menos que hay que bajar: lo de abajo, sobre la barra
-        const maximo = arriba - piso; // lo más: lo de arriba, bajo la cabecera
-        if (soloBajar && (minimo <= 0 || (rm && (rm.bottom < piso || rm.top > techo)))) return;
+        const arriba = rm ? rm.top + rm.height / 2 - 64 : rt.top;
+        const abajo = boton ? boton.getBoundingClientRect().bottom : rt ? rt.bottom : rm.top + rm.height / 2 + 32;
+        const minimo = abajo - (this.techoDeLaBarra() - 8); // lo menos que hay que bajar: lo de abajo, sobre la barra
+        const maximo = arriba - (this.pisoDeLaCabecera() + 8); // lo más: lo de arriba, bajo la cabecera
         const delta = minimo <= maximo ? Math.min(Math.max(0, minimo), maximo) : boton ? minimo : maximo;
         if (Math.abs(delta) < 4) return;
         window.scrollBy({ top: delta, behavior: "smooth" });
@@ -772,12 +726,10 @@ export class CheckoutUbicacion extends Interaction {
                 s.textContent = lugar.zona;
                 b.appendChild(s);
                 this.addListener(b, "click", () => {
-                    // La lista va encima del mapa: se vacía ANTES de centrar, o la página se alinea con ella puesta y
-                    // al quitarla el mapa sube bajo la cabecera.
-                    this.lista.textContent = "";
-                    this.buscar.value = lugar.nombre;
                     this.alinearAlLlegar = true;
                     this.mapa.centrar(lugar.lat, lugar.lon, 17, "busqueda");
+                    this.lista.textContent = "";
+                    this.buscar.value = lugar.nombre;
                 });
                 li.appendChild(b);
                 this.lista.appendChild(li);

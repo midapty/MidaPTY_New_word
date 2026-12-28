@@ -239,54 +239,12 @@ $dcasa-ubic-control: #7B8394;               // borde de un campo: 3:1 sobre blan
         }
     }
 
-    // La franja de confirmar (acuerdo de las tiendas hermanas, 2026-12-27): pegada al borde de abajo del mapa, como
-    // una sola pieza con él, y a la vista desde el principio. Apagada (``o_dcasa_ubic_sin_punto``) solo dice qué falta;
-    // con la zona y el precio del envío se enciende «Sí, aceptar». Compacta: el mapa y la franja tienen que caber
-    // juntos entre la cabecera y la barra fija de «Confirmar».
     .o_dcasa_ubic_tarjeta {
         margin-top: 12px;
-        padding: 10px 14px 12px;
+        padding: 14px 16px;
         border: 2px solid $dcasa-ubic-azul;
         border-radius: 18px;
         background: #fff;
-
-        .o_dcasa_ubic_aviso {
-            min-height: 0;
-            margin: 0 0 4px;
-
-            &:empty {
-                display: none;
-            }
-        }
-
-        // Sin nada que decir (lo normal) no ocupa sitio: era un renglón en blanco encima del botón.
-        .o_dcasa_ubic_cruce:empty {
-            display: none;
-        }
-
-        &.o_dcasa_ubic_sin_punto {
-            border-color: $dcasa-ubic-linea;
-
-            .o_dcasa_ubic_pregunta,
-            .o_dcasa_ubic_dato_zona,
-            .o_dcasa_ubic_dato_precio,
-            .o_dcasa_ubic_cruce,
-            .o_dcasa_ubic_cruce_botones,
-            .o_dcasa_ubic_reintentar {
-                display: none !important;
-            }
-        }
-    }
-
-    // Pegada al mapa: un solo marco (el mapa arriba, la franja abajo).
-    .o_dcasa_ubic_mapa_marco:not(.o_dcasa_sin_mapa) {
-        border-bottom: 0;
-        border-radius: 18px 18px 0 0;
-
-        + .o_dcasa_ubic_tarjeta {
-            margin-top: 0;
-            border-radius: 0 0 18px 18px;
-        }
     }
 
     .o_dcasa_ubic_dato {
@@ -299,13 +257,8 @@ $dcasa-ubic-control: #7B8394;               // borde de un campo: 3:1 sobre blan
     }
 
     .o_dcasa_ubic_dato_precio {
-        font-size: 1.2rem;
+        font-size: 1.3rem;
         font-weight: 700;
-    }
-
-    .o_dcasa_ubic_tarjeta .o_dcasa_ubic_dato {
-        margin: 2px 0;
-        line-height: 1.25;
     }
 
     // Con el aviso de cruce: «📍 Es aquí» / «🏠 Es otra casa». Sin señal: «📶 Sin señal. Toca para reintentar».

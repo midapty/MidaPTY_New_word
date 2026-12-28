@@ -59,15 +59,6 @@
                             <t t-call="dcasa_ubicacion.icono"><t t-set="icono" t-value="'gps'"/></t>Mi ubicación</button>
                         <!-- Como en /u (auditoría 2): un regalo no es «Mi ubicación». -->
                         <p class="o_dcasa_ubic_mini">¿Es para otra casa? Búscala 👇</p>
-                        <!-- El orden (acuerdo de las tiendas hermanas, 2026-12-27): buscador → mapa → franja de confirmar. Antes el
-                             buscador iba entre el mapa y el botón: o se veía el pin o se veía «Sí, aceptar», casi nunca los dos. -->
-                        <div class="o_dcasa_ubic_con_icono">
-                            <t t-call="dcasa_ubicacion.icono"><t t-set="icono" t-value="'buscar'"/></t>
-                            <input type="search" class="form-control o_dcasa_ubic_buscar" autocomplete="off" maxlength="60"
-                                   placeholder="Buscar barriada o lugar" aria-label="Buscar barriada, PH o un lugar conocido"/>
-                        </div>
-                        <ul class="o_dcasa_ubic_lista list-unstyled"/>
-                        <p class="o_dcasa_ubic_permiso"/>
                         <div class="o_dcasa_ubic_mapa_marco">
                             <div class="o_dcasa_ubic_mapa" role="application" aria-label="Mapa: muévelo hasta tu puerta"/>
                             <span class="o_dcasa_ubic_pista"><t t-call="dcasa_ubicacion.icono"><t t-set="icono" t-value="'mover'"/></t>Mueve el mapa</span>
@@ -76,11 +67,15 @@
                                 <circle cx="18" cy="17" r="6" fill="#0f1e3d"/>
                             </svg>
                         </div>
-                        <!-- La franja de confirmar: pegada al borde de abajo del mapa (debajo, no encima: no tapa los controles de
-                             Google) y a la vista desde el principio, apagada, diciendo qué falta. Con la zona y el precio del
-                             envío se enciende «Sí, aceptar». Aquí viven también el aviso de cruce y el «sin señal». -->
-                        <div class="o_dcasa_ubic_tarjeta o_dcasa_ubic_sin_punto" aria-live="polite">
-                            <p class="o_dcasa_ubic_aviso"/>
+                        <p class="o_dcasa_ubic_aviso" aria-live="polite"/>
+                        <p class="o_dcasa_ubic_permiso"/>
+                        <div class="o_dcasa_ubic_con_icono">
+                            <t t-call="dcasa_ubicacion.icono"><t t-set="icono" t-value="'buscar'"/></t>
+                            <input type="search" class="form-control o_dcasa_ubic_buscar" autocomplete="off" maxlength="60"
+                                   placeholder="Buscar barriada o lugar" aria-label="Buscar barriada, PH o un lugar conocido"/>
+                        </div>
+                        <ul class="o_dcasa_ubic_lista list-unstyled"/>
+                        <div class="o_dcasa_ubic_tarjeta d-none" aria-live="polite">
                             <p class="o_dcasa_ubic_pregunta">¿Esta es tu dirección?</p>
                             <p class="o_dcasa_ubic_dato o_dcasa_ubic_dato_zona"><t t-call="dcasa_ubicacion.icono"><t t-set="icono" t-value="'pin'"/></t><span class="o_dcasa_ubic_zona"/></p>
                             <p class="o_dcasa_ubic_dato o_dcasa_ubic_dato_precio"><t t-call="dcasa_ubicacion.icono"><t t-set="icono" t-value="'camion'"/></t><span class="o_dcasa_ubic_precio"/></p>

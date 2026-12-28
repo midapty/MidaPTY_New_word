@@ -28,7 +28,7 @@ Pedido del dueño de la tienda (2026-11-25), con la idea de Nébula y sus fallas
 * Claves (opcionales, en Cloudflare): ``GOOGLE_MAPS_CLAVE_NAVEGADOR`` (el mapa) y ``GOOGLE_MAPS_CLAVE_SERVIDOR`` (la
   calle). Sin ellas: GPS, búsqueda en la tabla y dirección escrita siguen funcionando.
 """,
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.2.0',
     'category': 'Sales/Sales',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
