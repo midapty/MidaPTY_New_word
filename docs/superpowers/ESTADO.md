@@ -79,8 +79,9 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   Caja, la Zona, Brian y el panel de combos ya no cambian los productos de esa cotización, y el descuento con clave no entra. Para otra compra se arma una nueva.
 - **«Cobrar premio» en el mostrador (PR #40; en vivo desde la subida del mapa):** bajaba el total con un pago o un comprobante en
   camino; comprobado en una copia. Ahora avisa y el código sigue sirviendo. El carrito de la tienda web no cambia.
-- **Antes de encender el programa de puntos** (hoy sin cifras en `puntos.json`: nadie puede pedir premios): un código que vence o se
-  cancela con el comprobante en Caja deja la venta con otro total, y el carrito web no mira un comprobante en Caja al usar puntos.
+- **Premios con el comprobante en Caja:** resuelto con el PR #42, en vivo desde el 28-dic (dentro del #37, arriba).
+- **Sigue abierto (con el comprobante en Caja):** el cliente todavía puede cambiar cantidades en su carrito web, y un
+  comprobante que nadie resuelve deja su premio sin vencer.
 - **No cubre:** corregir a mano en la pantalla de Ventas (el choque se detecta y se repite, pero esa pantalla no avisa del pago) ni a
   quien lleva más de 2 horas en la página de Tilopay sin pagar: si el monto no cuadra, lo mira Caja.
 - Prueba con dos conexiones: `DCASA_PRUEBA_CONCURRENCIA=1 TEST_TAGS=/dcasa_zona_ataque:TestCandadoReal scripts/test.sh`.
