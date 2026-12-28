@@ -3,6 +3,18 @@
 Todo vive en `main`. Última actualización: **2026-12-27**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## El mapa de la dirección a pantalla completa (2026-12-28, rama `claude/project-thread-bvn266`, PR 37, SIN unir)
+
+- El dueño eligió la «opción B» de la tienda hermana: en la dirección ya no hay mapa dentro del formulario; «Marcar en
+  el mapa» abre un paso a pantalla completa con el buscador arriba y, abajo, la zona, el envío y «Sí, aceptar» siempre a
+  la vista. La franja (opción A) se retiró entera. Detalle en `docs/UBICACION.md`.
+- Copia mezclada a tres bandas desde el código público de la hermana (solo lectura), con la marca de esta tienda, más
+  tres cosas propias: el «atrás» del teléfono cierra la capa, el título en Poppins y la barra «Confirmar» a 320 px.
+- Probado en local con Chrome: `/dcasa_ubicacion` 254 de 254; `ruff` y `make revisar` limpios. **El CI de esta rama no
+  corre las pruebas de navegador** hasta que se una el PR 39 (el que las enciende).
+- Falta: el «sí» del dueño para unir; probar en un teléfono de verdad (teclado, mapa sin señal, permiso negado); la
+  página del enlace `/u` sigue con el mapa de antes (decisión aparte).
+
 ## Corregir una cotización mientras entra su pago (2026-12-27; en producción desde ese día, 1:51 p. m. de Panamá)
 
 - **En vivo:** `806f76625123` (Desplegar 52155149487), imagen
