@@ -19,7 +19,7 @@ from . import herramientas_za_catalogo, resumenes_za
 # cotización, el pago y la factura por el QR, y devolver la venta al panel de ventas (el gancho
 # ``_al_cerrarse_la_venta``). Va ANTES de la medición.
 from . import comprobante, comprobante_asistentes, cotizacion_stock, cotizacion_api, cotizacion_tope
-from . import linea_a_mano
+from . import linea_a_mano, carrito_en_revision
 from . import cierre_orden, cierre_dinero, cierre_caso, cierre_api, cierre_pago, cierre_juan_stock
 # Las herramientas MCP del cierre (cotizar, mandar por el QR, proponer comprobantes): van DESPUÉS de la API que llaman.
 from . import herramientas_za_cierre

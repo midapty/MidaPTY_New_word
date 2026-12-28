@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="carrito_en_revision" inherit_id="website_sale.cart" name="Carrito: tu comprobante está en revisión">
+        <xpath expr="//div[@id='shop_cart']" position="inside">
+            <t t-set="en_revision" t-value="website._dcasa_compra_en_revision()"/>
+            <div t-if="en_revision" class="alert alert-info mt-3 o_dcasa_en_revision" role="status">
+                Estamos revisando tu comprobante de pago del pedido <strong t-out="en_revision.name"/>. Mientras tanto ese
+                pedido no se cambia. Si quieres algo más, agrégalo y va en una compra nueva.
+            </div>
+        </xpath>
+    </template>
+</odoo>

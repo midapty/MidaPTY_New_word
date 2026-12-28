@@ -12,10 +12,11 @@ from freezegun import freeze_time
 from odoo import SUPERUSER_ID, Command, api, fields
 from odoo.addons.dcasa_brian.models.registro import CLAVE_REPETIR
 from odoo.addons.dcasa_socios.tests.common import parche_de_reglas_de_prueba, premio_de_prueba
+from odoo.addons.website_sale.tests.common import MockRequest
 from odoo.exceptions import UserError
 from odoo.modules.registry import Registry
 from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
-from odoo.tests import tagged
+from odoo.tests import HttpCase, tagged
 from odoo.tests.common import BaseCase, get_db_name
 from odoo.tools import mute_logger
 
@@ -31,6 +32,31 @@ def abrir_pago(env, orden):
         'provider_id': proveedor.id, 'payment_method_id': env.ref('dcasa_pago_yappy.payment_method_yappy').id,
         'amount': orden.amount_total, 'currency_id': orden.currency_id.id, 'partner_id': orden.partner_id.id,
         'operation': 'online_direct', 'reference': f'CRUCE-{orden.id}', 'sale_order_ids': [Command.set(orden.ids)]})
+
+
+@tagged('post_install', '-at_install')
+@freeze_time(AHORA)
+class TestCarritoEnCajaPorLaWeb(HttpCase, ComprobanteCase):
+
+    def test_la_pagina_avisa_y_no_deja_cambiar(self):
+        _partner, _conv, _lead, caso = self.caso_de_persona()
+        orden = self.cotizada(caso)
+        self.za.za_enviar(caso.id, SALUDO)
+        web = self.env.ref('website.default_website')
+        orden.sudo().write({'website_id': web.id, 'state': 'draft'})
+        self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)
+        linea, cantidad = orden.order_line[:1], orden.order_line[:1].product_uom_qty
+        # Llega con su carrito en la sesión, como quien lo recupera con su enlace.
+        orden._portal_ensure_token()
+        self.env.flush_all()
+        pagina = self.url_open(f'/shop/cart?id={orden.id}&access_token={orden.access_token}&revive_method=squash')
+        self.assertEqual(pagina.status_code, 200)
+        self.assertIn('o_dcasa_en_revision', pagina.text)
+        self.assertIn(orden.name, pagina.text)
+        self.make_jsonrpc_request('/shop/cart/update', {'line_id': linea.id, 'quantity': 7})
+        self.url_open('/shop/cart/clear', json={'params': {}})
+        self.env.invalidate_all()
+        self.assertEqual(linea.exists().product_uom_qty, cantidad)
 
 
 @tagged('post_install', '-at_install')
@@ -243,6 +269,48 @@ class TestCorregirYCobrar(ComprobanteCase):
         self.assertFalse(orden.sudo()._dcasa_limpiar_premios_web())
         orden.with_user(self.gerencia).action_confirm()
         self.assertEqual((orden.state, orden.amount_total, canje.estado), ('sale', total, 'entregado'))
+
+    def carrito_en_caja(self):
+        caso, orden = self.cotizacion()
+        web = self.env.ref('website.default_website')
+        orden.sudo().write({'website_id': web.id, 'state': 'draft'})
+        return web, orden, self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)
+
+    def test_el_cliente_no_cambia_su_carrito_con_el_comprobante_en_caja_y_vuelve_si_lo_rechazan(self):
+        web, orden, comprobante = self.carrito_en_caja()
+        total = orden.amount_total
+        with MockRequest(web.env, website=web) as peticion:
+            peticion.session['sale_order_id'] = orden.id
+            for _vez in range(2):
+                self.assertFalse(web._get_and_cache_current_cart())
+            self.assertEqual(web._dcasa_compra_en_revision(), orden)
+            self.assertFalse(orden._can_be_edited_on_portal())
+            nuevo = web._create_cart()
+            self.assertNotEqual(nuevo, orden, 'lo que agregue va en una compra nueva')
+            self.assertEqual(web._get_and_cache_current_cart(), nuevo)
+            self.assertEqual(web._dcasa_compra_en_revision(), orden, 'el aviso sigue')
+            peticion.session['sale_order_id'] = False
+            comprobante.sudo().estado = 'rechazado'
+            self.assertEqual(web._get_and_cache_current_cart(), orden)
+            self.assertFalse(web._dcasa_compra_en_revision())
+        self.assertTrue(orden._can_be_edited_on_portal())
+        self.assertEqual(orden.amount_total, total)
+
+    def test_al_entrar_con_su_cuenta_tampoco_se_recalcula_ese_carrito(self):
+        web, orden, _comprobante = self.carrito_en_caja()
+        usuario = self.env['res.users'].sudo().with_context(no_reset_password=True).create({
+            'name': 'Con cuenta', 'login': 'con.cuenta', 'partner_id': orden.partner_id.id,
+            'group_ids': [Command.set(self.env.ref('base.group_portal').ids)]})
+        web = web.with_user(usuario)
+        linea = orden.order_line[:1].sudo()
+        linea.price_unit += 5       # un precio puesto a mano: si Odoo recalcula, se pierde
+        total = orden.amount_total
+        with MockRequest(web.env, website=web), \
+                patch.object(type(orden), '_verify_cart', side_effect=AssertionError('no se toca')):
+            self.assertFalse(web._get_and_cache_current_cart())
+            self.assertFalse(web._get_and_cache_current_cart())
+            self.assertEqual(web._dcasa_compra_en_revision(), orden)
+        self.assertEqual(orden.amount_total, total)
 
     def test_a_mano_un_pago_andando_frena_y_uno_a_medias_solo_avisa(self):
         _caso, orden = self.cotizacion()
