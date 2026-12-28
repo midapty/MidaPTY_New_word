@@ -517,6 +517,17 @@ class DcasaCanje(models.Model):
         if cerrados and not tiene_permiso(self.env, PREMIO_A_CARGO_DE_QUIEN_LLAMA):
             cerrados._sacar_del_carrito()
 
+    def _en_cobro(self):
+        """De estos premios, los que van en una venta sin confirmar que el cliente ya está pagando (un pago en línea o
+        un comprobante en Caja). Quitárselos ahora le cambiaba el total o dejaba la venta sin poder confirmarse. Toma el
+        candado del cobro: si el comprobante entra en ese momento, uno de los dos se repite."""
+        lineas = self.env['sale.order.line'].sudo().search([
+            ('dcasa_canje_id', 'in', self.ids), ('order_id.state', 'in', ('draft', 'sent'))])
+        ordenes = lineas.order_id
+        ordenes._dcasa_apartar_para_cobro()
+        cobrandose = ordenes.filtered(lambda orden: orden._dcasa_freno_de_correccion())
+        return self & lineas.filtered(lambda linea: linea.order_id in cobrandose).dcasa_canje_id.with_env(self.env)
+
     def _sacar_del_carrito(self):
         """Un premio que ya no vale (venció, se canceló, ya no lo respaldan los puntos) sale de los carritos de la
         tienda que todavía lo llevan. Si se quedaba, el cliente pagaba con el descuento puesto y la venta no se
@@ -539,6 +550,11 @@ class DcasaCanje(models.Model):
 
     def action_cancelar(self):
         self._exigir_gerencia()
+        en_cobro = self._en_cobro()
+        if en_cobro:
+            raise UserError(self.env._(
+                'El premio %s va en una venta que el cliente ya está pagando: espera a que el pago se resuelva y, si '
+                'no pasó, cancélalo.', ', '.join(en_cobro.sudo().mapped('codigo'))))
         self._cerrar('cancelado', self.env._('Lo canceló la tienda. Te devolvimos los puntos.'), self.env.user.login)
         return True
 
@@ -577,6 +593,8 @@ class DcasaCanje(models.Model):
     def _vencer_codigos(self):
         vencidos = self.sudo().search([('estado', '=', 'solicitado'), ('expira_en', '<=', fields.Datetime.now())],
                                       limit=500)
+        # El que va en una venta que se está pagando espera: vence en la próxima vuelta si el pago no pasó.
+        vencidos -= vencidos._en_cobro()
         vencidos._cerrar('vencido', 'Venció el código sin usarse. Te devolvimos los puntos.', 'sistema')
         return vencidos
 

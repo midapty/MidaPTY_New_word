@@ -67,6 +67,7 @@ salida);
         'views/pagos_views.xml',
         # El cliente completa sus datos y paga con un solo enlace (2026-12-22): apagado de fábrica.
         'views/compra_views.xml',
+        'views/aviso_cobro_views.xml',
         'views/compra_pagina.xml',
         # El enlace de pago vence (horas en Ajustes, 8 de fábrica) y no cobra lo agotado (2026-12-22).
         'views/enlace_vigencia_views.xml',

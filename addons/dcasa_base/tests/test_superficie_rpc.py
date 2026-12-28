@@ -1734,6 +1734,15 @@ LISTA_BLANCA = {
     ('dcasa_zona_ataque', 'sale.order', 'write'):
         OVERRIDE + ' Niega escribir a mano el código del enlace de la Zona, el canal de compra y el dato de la venta '
                    'atribuida (solo el sistema, con una llave interna); lo demás sigue igual; sin sudo().',
+    ('dcasa_zona_ataque', 'sale.order.line', 'create'):
+        OVERRIDE + ' Niega agregarle productos a mano a una cotización con el comprobante en Caja o un pago andando; '
+                   'con sudo() solo LEE esos dos datos.',
+    ('dcasa_zona_ataque', 'sale.order.line', 'write'):
+        OVERRIDE + ' Niega cambiar a mano lo que suma una cotización con el comprobante en Caja o un pago andando; '
+                   'con sudo() solo LEE esos dos datos.',
+    ('dcasa_zona_ataque', 'sale.order.line', 'unlink'):
+        OVERRIDE + ' Niega quitarle productos a mano a una cotización con el comprobante en Caja o un pago andando; '
+                   'con sudo() solo LEE esos dos datos.',
     ('dcasa_zona_ataque', 'sale.order', 'default_get'):
         OVERRIDE + ' Quita los valores por omisión de los datos de la medición (un default_* del contexto no los '
                    'fabrica); solo lee.',

@@ -21,10 +21,11 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   Caja, la Zona, Brian y el panel de combos ya no cambian los productos de esa cotización, y el descuento con clave no entra. Para otra compra se arma una nueva.
 - **«Cobrar premio» en el mostrador (PR #40, en `main`; NO en vivo):** bajaba el total con un pago o un comprobante en
   camino; comprobado en una copia. Ahora avisa y el código sigue sirviendo. El carrito de la tienda web no cambia.
-- **Antes de encender el programa de puntos** (hoy sin cifras en `puntos.json`: nadie puede pedir premios): un código que vence o se
-  cancela con el comprobante en Caja deja la venta con otro total, y el carrito web no mira un comprobante en Caja al usar puntos.
-- **No cubre:** corregir a mano en la pantalla de Ventas (el choque se detecta y se repite, pero esa pantalla no avisa del pago) ni a
-  quien lleva más de 2 horas en la página de Tilopay sin pagar: si el monto no cuadra, lo mira Caja.
+- **Premios y cambios a mano (rama `claude/project-thread-a8ok52`, SIN unir):** un premio ya no vence ni se cancela con el pago en
+  camino, el carrito no cambia puntos con el comprobante en Caja, y en Ventas no se cambian a mano los productos con el comprobante en
+  Caja o un pago andando (con uno abierto a medias, avisa). Código: `dcasa_zona_ataque/models/linea_a_mano.py`.
+- **Sigue abierto:** en la tienda web, el cliente puede cambiar las cantidades de su carrito con el comprobante en Caja (Caja ve que no cuadra).
+- **No cubre:** a quien lleva más de 2 horas en la página de Tilopay sin pagar: si el monto no cuadra, lo mira Caja.
 - Prueba con dos conexiones: `DCASA_PRUEBA_CONCURRENCIA=1 TEST_TAGS=/dcasa_zona_ataque:TestCandadoReal scripts/test.sh`.
 
 ## Cierre del repositorio (2026-12-26, 11:22 p. m. de Panamá)

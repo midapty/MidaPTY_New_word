@@ -29,6 +29,10 @@ class SaleOrder(models.Model):
         self.ensure_one()
         return ''
 
+    def _dcasa_comprobante_en_revision(self):
+        """¿Caja tiene un comprobante de alguna de estas ventas por validar? Lo llena ``dcasa_zona_ataque``."""
+        return False
+
     def _dcasa_exigir_corregible(self):
         """El candado y, ya con él, el freno: ``UserError`` si se está cobrando. Quien llama ya revisó el permiso."""
         self.ensure_one()
