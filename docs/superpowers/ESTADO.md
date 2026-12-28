@@ -42,6 +42,9 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   es la de la vitrina (hero azul marino, cabecera casi opaca encima), el panel lleva menú lateral y barra de abajo, el aviso de
   cookies usa el dorado de bordes y la burbuja se esconde en el carrito del celular. Se borraron las capturas del hero del molde.
 - **Falta:** repartir mejor las partes del CI (la parte 1 se corta por tiempo) y ver la corrida completa en verde.
+- **Reparto en cinco partes (28-dic):** con el navegador encendido la parte 1 de 3 pasó de las 2 h y GitHub la cortó
+  (corrida 52190508422; las partes 2 y 3 en verde). Ahora son 5 (la 5 es solo `dcasa_cuadre`) y en el reparto una prueba de
+  navegador pesa 6 (`PESO_NAVEGADOR` en `scripts/test.sh`).
 
 ## Entrar con Google: política de privacidad (2026-12-26, `dcasa_google` 19.0.1.1.0)
 
