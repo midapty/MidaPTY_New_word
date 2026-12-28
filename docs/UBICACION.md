@@ -389,6 +389,73 @@ instruccion}`; el Worker las trata como escritura (dos llamadas iguales en un tu
 | El QR abre una página **permanente** que deja marcar «entregado» sin iniciar sesión | La página se cierra tras la entrega y no cambia nada |
 | El precio de la zona no entra en la cotización | El precio del envío del checkout sale del punto |
 
+## El mapa de la dirección: una capa a pantalla completa (2026-12-27)
+
+El mapa ya no va dentro del formulario: se abre a pantalla completa con «Marcar en el mapa» (la «opción B»). La
+dueña la escogió frente a la franja pegada al mapa (la «opción A», PR 37 de este repositorio, que no se unió), porque
+el botón de aceptar ya no puede quedar fuera de la vista. Viene de una tienda hermana, donde ya está en producción. La
+lógica de zonas, precios y guardado (`controllers/checkout.py`) no cambió.
+
+### Cómo funciona
+
+El patrón es el de las aplicaciones de pedidos a domicilio; los colores y las letras son los de MidaPTY.
+
+1. **En el formulario ya no hay mapa.** La manera «Mapa» muestra una instrucción y un botón grande **«Marcar en el
+   mapa»**. Con un punto (el aceptado, o el que la ficha ya traía) muestra un resumen: la zona, el precio del envío y
+   «Cambiar punto».
+2. **La capa** es un `<dialog>` abierto con `showModal()` (`.o_dcasa_ubic_capa`): queda por encima de la cabecera de
+   la tienda y de la barra fija de «Confirmar», lo de atrás no se puede tocar ni se desplaza, el foco no sale de ella,
+   y Escape la cierra. El «atrás» del teléfono también: abrir la capa deja un paso en el historial (`popstate`), así que cierra
+   el mapa como «Volver» en vez de sacar de la dirección y borrar lo escrito (viene del PR #37). Respeta `env(safe-area-inset-*)` y mide `100dvh`.
+3. **Adentro, de arriba abajo:** volver (redondo) + «Marca tu casa»; el buscador de barriadas (su lista se despliega
+   sobre el mapa); el mapa en todo lo que queda, con el pin fijo al centro y **encima del pin una etiqueta oscura** con
+   lo que el sistema lee («Mueve el mapa», «Viendo tu zona…», o la barriada); «Mi ubicación», redondo, abajo a la
+   derecha; y **la hoja** blanca de esquinas redondeadas.
+4. **La hoja dice siempre qué falta** y, con la zona, muestra la zona, el precio del
+   envío y «Sí, aceptar» (apagado mientras no haya zona). Ahí viven también el aviso de otro distrito («📍 Es aquí» /
+   «🏠 Es otra casa») y «📶 Sin señal. Toca para reintentar».
+5. **El punto de la capa es un borrador.** Los campos ocultos, la calle y la ciudad solo se escriben al aceptar.
+   «Volver» cierra sin aceptar, no pierde lo escrito y, si el formulario ya tenía un punto, el mapa vuelve a ese.
+6. **Al aceptar** la capa se cierra y el foco va al número de casa (si falta).
+7. **«Confirmar» ya no acepta un punto nuevo.** Solo da por bueno el punto que el formulario ya muestra con su zona y
+   su precio (el de la ficha o el del chat). Sin punto dice «📍 Falta tu punto: toca «Marcar en el mapa»» y lleva el
+   foco a ese botón.
+8. **En la capa el mapa se mueve con un dedo** (`gestureHandling: "greedy"`): no hay página que bajar. En `/u` sigue pidiendo dos dedos en el teléfono. Lo decide la opción `capa` de
+   `mapa_entrega.js`.
+9. **Sin mapa de Google** (sin clave, o no cargó) la capa sirve igual: buscador arriba y «Mi ubicación» como botón
+   grande con su texto en el sitio del mapa.
+10. **En la computadora** (desde 992 px) es un diálogo centrado de dos columnas: el mapa a la izquierda y, a la
+    derecha, un panel con volver, título, buscador y la hoja.
+
+**Tres ajustes pedidos por las tiendas hermanas (2026-12-27, con prueba en `tests/test_capa_mapa.py`):**
+
+- **«📍 Es aquí» y «🏠 Es otra casa» van siempre en una fila**, también a 320 px. Antes cada uno pedía 140 px de base
+  y en la hoja de 288 px bajaban a dos renglones: el mapa quedaba en una tira de 188 px; ahora mide 246. El texto del
+  aviso («Tu punto en el mapa está en… ¿Cuál es el correcto?…») sale de `motor/geo.py`, lo comparten `/u` y el
+  asistente, y **no se tocó**: a 320 px ocupa cinco renglones y es lo que más alto le quita al mapa.
+- **Cada botón dice qué cambia.** De vuelta en el formulario, el de la tarjeta dice **«Cambiar punto»** (abre el mapa)
+  y el del renglón de la dirección **«Corregir calle»** (vuelve a mostrar la calle y la ciudad que llenó el mapa).
+  Hacían cosas distintas con nombres que parecían lo mismo; no se quitó ninguno. En el teléfono, «Cambiar punto» baja
+  a su propio renglón dentro de la tarjeta y la zona ya no se parte en tres líneas.
+- **«Marcar en el mapa» se lee como paso, no como opción.** Con «Mapa» hay dos pastillas: **«Paso 1 de 2»** antes del
+  botón y **«Paso 2 de 2»** antes del número de casa (los dos los exige «Confirmar»). Al «Escribir» no hay pasos.
+
+**Pruebas** (`tests/test_capa_mapa.py`, en Chrome, a 320×640, 390×664, 390×844 y 1366×650): el botón de aceptar
+siempre entero dentro de la pantalla y sin nada encima; la capa tapa la cabecera y «Confirmar»; lo de atrás no se
+desplaza con la rueda ni con el dedo (y el mismo gesto sí lo mueve con la capa cerrada); mover a mano no deja aceptar
+sin zona ni escribe los campos ocultos; «Volver» no pierde lo escrito ni cambia el punto aceptado; Escape y el foco;
+sin mapa; otro distrito; sin señal; y el punto que ya traía una clienta con cuenta.
+
+**Sin comprobar:** el teclado en pantalla sobre el buscador, el mapa en gris y el permiso
+de ubicación negado, en un teléfono de verdad (aquí las pruebas usan un mapa de mentira).
+
+**Lo que cuesta:** un toque más, y el mapa no se ve hasta que se abre. Depende de `<dialog>` (Safari 15.4 o más; en uno
+más viejo cae a una capa fija sin foco atrapado).
+
+**La página del enlace (`/u`)** no se tocó. Este patrón le serviría incluso más que al checkout: esa página **es**
+solo el mapa (no hay formulario al que volver), así que podría ser directamente el mapa a pantalla completa con la
+hoja abajo, sin capa. Queda pendiente y es decisión aparte.
+
 ## Dónde está cada cosa
 
 | Pieza | Archivo |
@@ -403,7 +470,7 @@ instruccion}`; el Worker las trata como escritura (dos llamadas iguales en un tu
 | El mapa (navegador) | `static/src/lib/mapa_entrega.js` |
 | Juan y Brian | `models/herramientas.py`, `models/herramientas_casa.py`, `controllers/juan.py`; la auditoría tapada en `dcasa_brian/models/{registro,accion}.py` |
 | Quién recibe, teléfono, foto y «Avisar que llegué» | `motor/casa.py`, `models/res_partner.py`, `views/casa_views.xml`, `views/casa_iconos_templates.xml` |
-| Pruebas | `tests/` (`test_motor`, `test_modelos`, `test_rutas`, `test_brecha_envio`, `test_avisos`, `test_casa_chofer`, `test_auditoria_datos`, `test_auditoria_cliente` con el checkout por HTTP y el navegador) |
+| Pruebas | `tests/` (`test_motor`, `test_modelos`, `test_rutas`, `test_brecha_envio`, `test_avisos`, `test_casa_chofer`, `test_auditoria_datos`, `test_auditoria_cliente` con el checkout por HTTP y el navegador, `test_capa_mapa` con la capa del mapa medida en Chrome) |
 | Los avisos de la entrega (pedir el punto al comprar, «🚚 Sale hoy») | `models/avisos.py`, `models/herramientas_avisos.py`, `views/avisos_views.xml`, `data/avisos_data.xml`; la respuesta en `juan/src/dcasa/prompt.ts` |
 | Borde | `edge/src/routing.ts` (sin caché, secreto fuera del registro), `edge/src/handler.ts` (las dos claves) |
 | Diseño y plan de esta adaptación | [superpowers/specs/2026-11-26-ubicacion-dcasa-diseno.md](superpowers/specs/2026-11-26-ubicacion-dcasa-diseno.md), [superpowers/plans/2026-11-26-ubicacion-dcasa-plan.md](superpowers/plans/2026-11-26-ubicacion-dcasa-plan.md) |
