@@ -36,7 +36,8 @@ MEDIR = """
             anchos,
             marca: { principal: estilo(document.querySelector('.o_dcasa_mc .btn-primary')),
                      abierta: estilo(document.querySelector('.o_dcasa_mc_nav_item[aria-current="page"]')),
-                     fondo: getComputedStyle(document.querySelector('.o_dcasa_mc')).backgroundColor },
+                     // Los premios y el ticket (que miden con esto mismo) no llevan el marco de Mi cuenta.
+                     fondo: estilo(document.querySelector('.o_dcasa_mc'))?.[0] ?? null },
             nav: nav ? { posicion: getComputedStyle(nav).position,
                          abajo: Math.round(innerHeight - nav.getBoundingClientRect().bottom) } : null,
             botones,

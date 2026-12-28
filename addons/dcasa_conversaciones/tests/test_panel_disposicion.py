@@ -103,7 +103,10 @@ class TestDisposicionDeEscritorio(DisposicionCase):
                                             f'{donde}: los mensajes miden {mensajes:.0f} px de {util:.0f} útiles '
                                             f'(se pide al menos {MINIMO_DEL_HILO:.0%})')
                     # La caja con todos sus botones y la franja: baja. La barra del hilo: una sola fila.
-                    self.assertLessEqual(m['caja']['h'], 130, f'{donde}: la caja vacía mide {m["caja"]["h"]:.0f} px')
+                    # Con el menú lateral del panel y la ficha abierta, el hilo queda angosto (menos de 620 px) y las
+                    # herramientas pasan a su propio renglón (panel.scss, @container caja): un renglón más, 140 px.
+                    tope = 140 if m['hilo']['w'] < 620 else 130
+                    self.assertLessEqual(m['caja']['h'], tope, f'{donde}: la caja vacía mide {m["caja"]["h"]:.0f} px')
                     self.assertLessEqual(m['cabecera']['h'], 60, f'{donde}: la barra del hilo se partió en filas')
                     self.assertFalse(m['paginaDesplaza'], f'{donde}: se desplaza la página, no el hilo')
                     self.assertFalse(m['desborde'], f'{donde}: desborde horizontal')
@@ -151,7 +154,9 @@ class TestDisposicionDeEscritorio(DisposicionCase):
             m = self.medir(browser)
             self.assertTrue(m['ficha'] and 300 <= m['ficha']['w'] <= 340, f'la ficha abierta mide {m["ficha"]}')
             self.assertLess(m['hilo']['w'], ancho_sin_ficha)
-            self.assertEqual(m['mensajes']['h'], alto_de_los_mensajes, 'abrir la ficha no le quita altura al hilo')
+            # Solo puede quitarle el renglón de las herramientas, que con el hilo angosto baja a su propia línea.
+            self.assertLessEqual(alto_de_los_mensajes - m['mensajes']['h'], 44 if m['hilo']['w'] < 620 else 0,
+                                 'abrir la ficha no le quita altura al hilo (como mucho, el renglón de herramientas)')
             guardado = self.js(browser, '__disp.guardado()')
             self.assertEqual([valor for _, valor in guardado], ['abierta'], f'se recuerda por persona: {guardado}')
             self.abrir(browser)                      # como volver otro día

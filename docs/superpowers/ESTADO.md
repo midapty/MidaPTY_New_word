@@ -3,6 +3,18 @@
 Todo vive en `main`. Última actualización: **2026-12-27**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## El mapa de la dirección a pantalla completa (2026-12-28, rama `claude/project-thread-bvn266`, PR 37, SIN unir)
+
+- El dueño eligió la «opción B» de la tienda hermana: en la dirección ya no hay mapa dentro del formulario; «Marcar en
+  el mapa» abre un paso a pantalla completa con el buscador arriba y, abajo, la zona, el envío y «Sí, aceptar» siempre a
+  la vista. La franja (opción A) se retiró entera. Detalle en `docs/UBICACION.md`.
+- Copia mezclada a tres bandas desde el código público de la hermana (solo lectura), con la marca de esta tienda, más
+  tres cosas propias: el «atrás» del teléfono cierra la capa, el título en Poppins y la barra «Confirmar» a 320 px.
+- Probado en local con Chrome: `/dcasa_ubicacion` 254 de 254; `ruff` y `make revisar` limpios. **El CI de esta rama no
+  corre las pruebas de navegador** hasta que se una el PR 39 (el que las enciende).
+- Falta: el «sí» del dueño para unir; probar en un teléfono de verdad (teclado, mapa sin señal, permiso negado); la
+  página del enlace `/u` sigue con el mapa de antes (decisión aparte).
+
 ## Corregir una cotización mientras entra su pago (2026-12-27; en producción desde ese día, 1:51 p. m. de Panamá)
 
 - **En vivo:** `806f76625123` (Desplegar 52155149487), imagen
@@ -43,6 +55,32 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Por comprobar:** ensayar la vuelta a `estable-1`. (El cruce entre corregir una cotización y cobrarla ya se reprodujo: ver abajo.)
 - **Falta (personas):** las claves de Tilopay o Yappy, el visto bueno al texto del abono y encender los envíos
   ([DIA_DE_LA_CONEXION](../DIA_DE_LA_CONEXION.md)).
+
+## Pruebas de navegador encendidas en el CI (2026-12-27, rama aparte, SIN unir)
+
+- El CI se saltaba todas las pruebas de Chrome (unas 600) porque faltaba `websocket-client`; `scripts/test.sh` no lo nota porque
+  Odoo las marca «skipped». La rama `claude/pruebas-navegador-…` lo instala. Al encenderlas salieron 26 pruebas rojas.
+- De las 7 que tocan al cliente, 2 eran defectos de verdad y van arreglados en la misma rama:
+  - **Confirmar una venta nunca preguntaba por las novedades**: el «Confirmar» que se ve es el de `dcasa_venta_guiada` (esconde los
+    dos de Odoo) y no llevaba la marca `dcasa_camila_preguntar`. Ahora la lleva (`dcasa_venta_guiada` 19.0.1.0.1).
+  - **La pastilla de disponibilidad bajaba de renglón en celulares de 360 a 390 px** (la letra de la marca es más ancha): va más
+    apretada hasta 430 px (`dcasa_catalogo` 19.0.2.6.1). Solo «Quedan pocas» a 360 px sigue bajando, pegada al precio.
+- Las otras 5 eran pruebas viejas (producto sin foto en la portada, columna «Combo» que ahora viene escondida, y una medida que
+  buscaba el marco de Mi cuenta en páginas que no lo llevan).
+- De las 10 de la caja de respuesta del panel de conversaciones, 2 destaparon defectos de verdad del panel, arreglados:
+  - **En tableta (768 a 991 px) el botón flotante del asistente tapaba «Enviar» y «Nota interna»**: el hueco empezaba en 992 px
+    y el botón se ve desde 768 (`dcasa_brian` 19.0.1.1.1).
+  - **Con el celular acostado (400 px de alto o menos) la barra de pestañas de abajo se comía la pantalla**: ahí se esconde y
+    vuelven las tres rayas de arriba (`dcasa_interfaz` 19.0.1.8.1).
+  Las demás medían «pegada abajo» contra el borde de la pantalla sin contar esa barra, o buscaban la franja «Falta conectar el
+  bot», que desde el 12-dic solo ve Gerencia.
+- Las 9 de referencias visuales se pusieron al día con el diseño de hoy (decisión del coordinador, se deshace fácil): la portada
+  es la de la vitrina (hero azul marino, cabecera casi opaca encima), el panel lleva menú lateral y barra de abajo, el aviso de
+  cookies usa el dorado de bordes y la burbuja se esconde en el carrito del celular. Se borraron las capturas del hero del molde.
+- **Falta:** repartir mejor las partes del CI (la parte 1 se corta por tiempo) y ver la corrida completa en verde.
+- **Reparto en cinco partes (28-dic):** con el navegador encendido la parte 1 de 3 pasó de las 2 h y GitHub la cortó
+  (corrida 52190508422; las partes 2 y 3 en verde). Ahora son 5 (la 5 es solo `dcasa_cuadre`) y en el reparto una prueba de
+  navegador pesa 6 (`PESO_NAVEGADOR` en `scripts/test.sh`).
 
 ## Entrar con Google: política de privacidad (2026-12-26, `dcasa_google` 19.0.1.1.0)
 

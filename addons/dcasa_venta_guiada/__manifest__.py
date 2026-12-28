@@ -18,7 +18,7 @@ Cotización → pedido → factura → pago, sin dar vueltas
 Reutiliza ``dcasa_pedidos`` (candados y notas), ``dcasa_abono_precio`` (tabla de abonos, solo se muestra) y
 ``dcasa_interfaz`` (el estilo del panel). No cambia la contabilidad: el dinero lo registra el asistente de Odoo.
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Sales/Sales',
     'author': "Equipo de la tienda",
     'license': 'LGPL-3',

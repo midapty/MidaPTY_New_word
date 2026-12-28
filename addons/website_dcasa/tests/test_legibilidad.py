@@ -287,7 +287,9 @@ class TestLegibilidadBurbuja(ChromeMovilCase):
             for (let i = 0; i < 200 && document.body.getAttribute('is-ready') !== 'true'; i++) {
                 await new Promise((ok) => setTimeout(ok, 50));
             }
-            const b = document.querySelector('.o_dcasa_hero_vitrina .o_dcasa_btn_hero').getBoundingClientRect();
+            // El botón del hero de la portada: el de la vitrina (dcasa_vitrina) si está instalada, o el de este módulo.
+            const b = document.querySelector(
+                '.o_vitrina_hero .o_vitrina_btn_hero, .o_dcasa_hero_vitrina .o_dcasa_btn_hero').getBoundingClientRect();
             // La burbuja de Andrés si está (68 px, a 16 px del borde derecho y de abajo); si no, donde iría.
             const burbuja = document.querySelector('.o_dcbt_burbuja');
             const r = burbuja && burbuja.getClientRects().length ? burbuja.getBoundingClientRect()

@@ -440,6 +440,12 @@ class TestBurbujaEnLaPagina(NavegadorCase):
                     self.assertEqual(m['marca']['imagenes'], 0, 'sin el robot de D’CASA')
                     self.assertEqual(m['marca']['redondo'], '50%')
                     self.assertEqual(m['etiqueta'], 'Abrir el chat de la tienda')
+                    if movil and ruta == '/shop/cart':
+                        # En el celular, al comprar (carrito y pago) la burbuja se esconde para no tapar el Total,
+                        # «Aplicar» ni el botón fijo (brian_tienda.scss, auditoría móvil): no ocupa lugar.
+                        self.assertEqual((b['ancho'], b['altoB']), (0, 0), 'en el carrito del celular no se ve')
+                        self.assertTrue(m['sinScrollDeLado'])
+                        continue
                     self.assertEqual((b['ancho'], b['altoB']), (56, 56), 'la medida de Tommalo, y más de 44 para el dedo')
                     if not m['aparteAlCargar']:   # apartada (un botón de la página quedaría debajo) no cuenta
                         self.assertGreaterEqual(b['x'], 0)

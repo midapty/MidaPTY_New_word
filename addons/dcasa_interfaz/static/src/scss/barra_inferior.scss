@@ -60,3 +60,13 @@
         }
     }
 }
+
+// Con el celular acostado (400 px de alto o menos) la barra se esconde: con sus 60 px, en Conversaciones quedaba un solo
+// renglón de mensajes y la caja de responder se metía debajo de ella. El menú sigue a un toque: vuelven las tres rayas
+// de arriba (barra_superior.scss). Prueba: dcasa_conversaciones/tests/test_panel_caja_celular.py (640×360).
+@include media-breakpoint-down(md) {
+    @media (max-height: 400px) {
+        .o_dcasa_inferior { display: none; }
+        body.o_dcasa_con_barra.o_web_client { padding-bottom: 0; }
+    }
+}
