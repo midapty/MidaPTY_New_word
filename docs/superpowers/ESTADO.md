@@ -56,7 +56,8 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Dos pruebas que fallan a veces en el CI sin que falle la tienda** (las dos pasaron al repetir la parte):
   `test_cabecera_con_la_pagina_abierta_desplazada` usaba la aplicación pública antes de que existiera (ya arreglada, espera al
   servicio); y en `dcasa_pago_yappy` Chrome se cierra con la página de estado a media carga y deja un «TypeError: Failed to fetch» que
-  `scripts/test.sh` cuenta como error aunque las 4165 pruebas pasen. **Esta segunda sigue pendiente.**
+  `scripts/test.sh` cuenta como error aunque las 4165 pruebas pasen. Arreglada el 2026-12-28 en el PR #48
+  (en borrador): la prueba esperaba solo a que cambiara la dirección; ahora espera a que la página termine de arrancar.
 - **Falta verlo** en un teléfono de verdad: el mapa con Google Maps real, el teclado sobre el buscador y el permiso de ubicación negado.
 
 ## El mapa de la dirección a pantalla completa (2026-12-27; en producción desde ese día, 11:22 p. m. de Panamá)
