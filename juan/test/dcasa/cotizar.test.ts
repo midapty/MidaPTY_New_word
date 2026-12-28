@@ -90,7 +90,7 @@ describe("cotizar: el PDF sale como documento junto con la respuesta", () => {
   });
 });
 
-describe("cotizar: corregir la misma, armar otra aparte o preguntar (decisión del dueño, 2026-12-28)", () => {
+describe("cotizar: corregir la misma, armar otra aparte o preguntar (decisión de la persona dueña, 2026-12-28)", () => {
   const CAMBIA = "mejor que sea la lámpara, no el espejo";
   const lampara = { codigo: "LAMP-001" };
 

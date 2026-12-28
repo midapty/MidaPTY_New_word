@@ -966,8 +966,7 @@ blanca de campos; el cliente sale **siempre** de la conversación (`juan_convers
 **`cotizar`** (`models/herramientas_juan_cotizacion.py`): `lineas: [{codigo, cantidad?, opcion?}]` (1 a 10; `opcion` solo para elegir
 tamaño o color), más `corrige?` (el número de la cotización que el cliente está cambiando) y `aparte?` (sí: la quiere además). Con *Juan envía las cotizaciones solo* apagado contesta `{creada:false, motivo:'apagada'}` sin tocar nada. Si no:
 resuelve cada código entre los productos **publicados** (comparación exacta, sin comodines; un producto con varias opciones devuelve
-`motivo:'elegir_opcion'` con las opciones; uno que no existe, `producto_no_encontrado`), crea (o reutiliza la idéntica, o corrige
-la misma: ver abajo) un `sale.order` **sin vendedor fijo**, sin descuentos y a precio de lista, lo deja «Enviada» (nunca confirmada), arma el
+`motivo:'elegir_opcion'` con las opciones; uno que no existe, `producto_no_encontrado`), crea (o reutiliza la idéntica, o corrige la misma: ver abajo) un `sale.order` **sin vendedor fijo**, sin descuentos y a precio de lista, lo deja «Enviada» (nunca confirmada), arma el
 PDF con el informe de cotización de Ventas y lo guarda como adjunto de un **aviso** del hilo (`res_model = dcasa.mensaje`). Devuelve
 `{creada:true, cotizacion:{numero, lineas, subtotal, itbms, total y sus *_texto}, documento:{tipo, url, nombre, mime}}`: la `url` es la
 firmada de 15 minutos de siempre (`firma.py`) y la herramienta **no habla con el canal**: el Worker manda el documento junto con la
@@ -975,26 +974,35 @@ respuesta. Si el PDF no sale: `motivo:'sin_pdf'` y un aviso para las vendedoras.
 (`motivo:'tope_diario'`). Un rechazo de negocio con un texto pensado para el modelo viaja como `422 {ok:false, error}`; el Worker lo
 lee (`rechazo`) en vez del genérico «no pude consultar».
 
-**Corregir la misma cotización** (`models/herramientas_juan_cotizacion_corregir.py`, decisión del dueño del 2026-12-28 en Chatman,
-propuesta 22). Antes, si el cliente cambiaba algo, `cotizar` armaba otra y la vieja seguía abierta. Ahora mira primero las
+**Corregir la misma cotización** (`models/herramientas_juan_cotizacion_corregir.py`, decisión de la persona dueña del 2026-12-28 en Chatman,
+propuesta 22; viene de la tienda hermana, adaptado a la promoción por pares). Antes, si el cliente cambiaba algo, `cotizar` armaba otra y la vieja seguía abierta. Ahora mira primero las
 cotizaciones abiertas y vigentes que Juan le armó a ese cliente:
 
 | Lo que llega | Lo que hace |
 |---|---|
 | Las mismas líneas que una abierta | Nunca duplica. La reciente (menos de 12 h) se manda tal cual; la más vieja se rearma con los precios de hoy en la misma orden **solo si no sale más cara** (subirle el precio a un cliente lo decide una persona). Si la tocó una persona o se está cobrando, se manda como está |
-| Otras líneas y `corrige: "S01234"` | Corrige esa orden: mismo número y enlace, líneas quitadas y puestas en un solo guardado, el envío se queda y su promoción se revisa (se quita si ya no llega al mínimo y vuelve si ahora alcanza), la vigencia se renueva sin acortar una fecha que alguien alargó, nota con lo que llevaba antes. Devuelve `corregida: true` |
-| Otras líneas y `aparte: true` | Arma otra; la anterior no se toca (dos compras a la vez son normales aquí) |
+| Otras líneas y `corrige: "S01234"` | Corrige esa orden: mismo número y enlace, líneas quitadas y puestas en un solo guardado (la promoción por pares se acomoda sola ahí: 3 cajas = el par + una suelta), el envío se queda y su promoción se revisa (se quita si ya no llega al mínimo y vuelve si ahora alcanza), la vigencia se renueva sin acortar una fecha que alguien alargó, nota con lo que llevaba antes. Devuelve `corregida: true` |
+| Otras líneas y `aparte: true` | Arma otra; la anterior no se toca (el cliente quiere las dos compras) |
 | Otras líneas y nada más, habiendo una corregible | `{creada:false, motivo:'hay_abierta', abiertas:[{numero, total_texto, productos}]}`: el modelo decide con lo que dijo el cliente o le pregunta **una vez** |
 
 Nunca se corrige sola: la que tiene un pago en curso o empezando, **un enlace de pago vigente** (el cliente puede tener abierta la
-página con el monto de antes), factura, apartado o comprobante por validar (`se_esta_pagando`); y la que tocó una persona
+página con el monto de antes), factura, apartado o comprobante por validar, o lo que diga el freno común `_dcasa_freno_de_correccion` (`se_esta_pagando`); y la que tocó una persona
 (`la_ajusto_una_vendedora`): la marca «Lo cambió el equipo» (`dcasa_tocada_por_id`), una clave de descuento pendiente, o líneas que
-ya no son las que dejó Juan (`sale.order.dcasa_juan_huella`, que se sella cada vez que Juan crea o corrige). Antes de escribir se toma
-el candado del cobro (`dcasa_base/models/candado_cobro.py`): si a la vez entra su pago o su comprobante, la petición choca y Odoo la
-repite con lo que hizo el otro. La promoción por pares se reparte otra vez y no cuenta como un ajuste del equipo. En el
+ya no son las que dejó Juan (`sale.order.dcasa_juan_huella`, que se sella cada vez que Juan crea o corrige). Antes de escribir se
+toma el candado común entre corregir y cobrar (`_dcasa_apartar_para_cobro`, el `UPDATE` sin cambios de `dcasa_base`) y se vuelve a
+mirar el cobro: si un pago o un comprobante entró a la vez, la base avisa del choque y Odoo repite la petición entera. En el
 Worker, la pregunta fija al cliente vive en los ejemplos de tono del prompt: en las reglas la tomaría por una fuga la salvaguarda.
-**No hecho:** el PDF no dice «Corregida» (cambiar el PDF es diseño: espera capturas y el sí del dueño), ni la «huella del resumen»
-que frena el pago de una cotización que el cliente no ha vuelto a ver (idea de Baby Caleb).
+**Revisión independiente del 2026-12-28** (cada punto con su prueba en `test_cotizacion_corregir.py`): corregir no le sube el
+precio a un producto que el cliente no cambió (`cambio_el_precio`: se deshace entero y pasa a una persona); un envío o flete que
+puso una persona cuenta como «la ajustó una vendedora»; cada cotización se corrige como mucho 8 veces (`tope_de_correcciones`);
+corregir una hacia lo que ya es otra abierta no deja dos iguales (`ya_hay_otra_igual`); al mandar la corregida se borra «Total que
+tiene el cliente»; y si no sale el PDF, el aviso dice que el cliente todavía tiene el anterior.
+**Límites conocidos, sin arreglar:** un pago en borrador de más de dos horas no frena (la misma ventana que usa el resto del
+sistema); solo se miran las 5 abiertas más nuevas; un cambio hecho directo en la descripción de una línea (sin pasar por la ficha)
+se pierde al corregir; y una cotización de antes de este cambio con descuento de tarifa nunca se corrige sola. El candado se prueba
+también con dos conexiones reales (`TestCandadoReal`, `dcasa_zona_ataque/tests/test_corregir_y_cobrar.py`).
+**No hecho:** el PDF no dice «Corregida» (cambiar el PDF es diseño: espera capturas y el sí de la persona dueña), ni la «huella del resumen»
+que frena el pago de una cotización que el cliente no ha vuelto a ver (idea de otra tienda hermana).
 
 Códigos: `400` datos inválidos · `401` token · `404` no existe · `413` demasiado grande · `422` herramienta · `429` demasiados
 intentos fallidos · `503` sin token configurado o Odoo arrancando · `500` error interno (sin detalles).

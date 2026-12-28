@@ -12,7 +12,7 @@ sigue las mismas reglas, más estrictas porque aquí no hay una persona revisand
 * Con tope: pocas cotizaciones nuevas por conversación y por día (un bucle o un mal uso no llena Ventas de borradores),
   y la misma cotización pedida otra vez se reutiliza en vez de duplicarse.
 * Si el cliente CAMBIA su pedido, se corrige la misma cotización en vez de armar otra; si no está claro, Juan pregunta
-  (``herramientas_juan_cotizacion_corregir.py``, decisión del dueño, 2026-12-28).
+  (``herramientas_juan_cotizacion_corregir.py``, decisión de la persona dueña, 2026-12-28).
 
 El PDF viaja como adjunto de un AVISO del hilo («Juan preparó la cotización…»): así las vendedoras lo ven en la
 conversación y el Worker lo baja con la URL firmada de vida corta de siempre (``firma.py``). El Worker se la manda al
@@ -284,8 +284,8 @@ class BrianHerramientasJuanCotizacion(models.AbstractModel):
             'corrige': {
                 'type': 'string',
                 'description': 'Solo si el cliente está CAMBIANDO una cotización que ya le mandaste (otro producto, '
-                               'otra variante, otra cantidad): el número de esa cotización, p. ej. «S01234». Se '
-                               'corrige la misma, con su número. En «lineas» va el pedido completo como queda.'},
+                               'otra opción, otra cantidad): el número de esa cotización, p. ej. «S01234». Se corrige '
+                               'la misma, con su número. En «lineas» va el pedido completo como queda.'},
             'aparte': {
                 'type': 'boolean',
                 'description': 'true solo si el cliente pidió esto ADEMÁS de lo que ya tiene cotizado y quiere las '
@@ -293,8 +293,8 @@ class BrianHerramientasJuanCotizacion(models.AbstractModel):
         },
         requeridos=['lineas'], nivel='construccion', categoria='ventas', grupos=GRUPOS,
         ejemplos=['«mándame la cotización de estos dos» → cotizar(lineas=[{codigo: …}, {codigo: …}])',
-                  '«mejor 3 cajas» (ya tiene la S01234) → cotizar(lineas=[…], corrige="S01234")',
-                  '«cotízame también una lámpara» → cotizar(lineas=[{codigo: …}], aparte=true)'],
+                  '«mejor que sean 5 cajas» (ya tiene la S01234) → cotizar(lineas=[…], corrige="S01234")',
+                  '«cotízame también el otro, aparte» → cotizar(lineas=[{codigo: …}], aparte=true)'],
     )
     def _juan_cotizar(self, lineas, corrige=None, aparte=None):
         conv = self._j_conversacion()
@@ -312,9 +312,15 @@ class BrianHerramientasJuanCotizacion(models.AbstractModel):
         datos = self._j_cotizacion_como_dict(orden)
         pdf = self._j_pdf_de_cotizacion(orden)
         if not pdf:
-            conv._aviso(self.env._(
-                'Juan armó la cotización %s pero no pudo generar el PDF. Ábrela en Ventas y mándala a mano.',
-                orden.name))
+            if corregida:
+                conv._aviso(self.env._(
+                    'Juan CORRIGIÓ la cotización %(n)s porque el cliente cambió su pedido (ahora el total es '
+                    '%(total)s), pero no pudo generar el PDF: el cliente todavía tiene el anterior. Ábrela en Ventas '
+                    'y mándala a mano.', n=orden.name, total=datos['total_texto']))
+            else:
+                conv._aviso(self.env._(
+                    'Juan armó la cotización %s pero no pudo generar el PDF. Ábrela en Ventas y mándala a mano.',
+                    orden.name))
             return {**_no_creada('sin_pdf', 'Armé la cotización pero no pude generar el PDF. Dile al cliente el '
                                             'total tal cual aparece abajo y que una vendedora le manda el '
                                             'documento. ' + A_VENDEDORA), 'cotizacion': datos}
@@ -325,6 +331,8 @@ class BrianHerramientasJuanCotizacion(models.AbstractModel):
         documento = self._j_dejar_pdf_en_el_hilo(conv, orden, pdf, datos['total_texto'], aviso=aviso)
         if orden.state == 'draft':
             orden.sudo().action_quotation_sent()   # recién ahora es cierto que se envió
+        elif corregida:
+            orden._dcasa_juan_mando_la_corregida()   # ya enviada: el cliente tiene el total de ahora
         if lead:
             lead._dcasa_al_cotizar(orden)   # «Propuesta» y temperatura: solo con una cotización que sí salió
         nota = NOTA_DE_COTIZACION % (

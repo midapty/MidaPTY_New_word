@@ -146,6 +146,7 @@ class TestCotizarAutomatica(CotizarCase):
         self.env.cr.execute("UPDATE sale_order SET create_date = create_date - interval '3 hours' WHERE id = %s",
                             [vieja.id])
         self.env.invalidate_all()
+        # Antes se duplicaba pasadas dos horas.
         self.assertTrue(self.cotizar({'codigo': 'ZZ-ESPEJO'})['reutilizada'])
         self.assertEqual(self.ordenes(), vieja)
         vieja.action_confirm()

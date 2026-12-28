@@ -3,6 +3,28 @@
 Todo vive en `main`. Última actualización: **2026-12-28**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Juan corrige la misma cotización (2026-12-28; programado, **todavía no en producción**)
+
+- **Qué cambia:** si el cliente cambia su pedido en el chat, Juan corrige la MISMA cotización (mismo número, PDF nuevo que
+  reemplaza al anterior) en vez de armar otra. Si pide algo además, arma otra aparte. Si no está claro, le pregunta una vez:
+  «¿Te cambio la cotización que te mandé o te hago otra aparte?». La idéntica ya no se duplica pasadas dos horas.
+- **Permiso:** propuesta 22 de Chatman, con el «sí» de la persona dueña hasta producción. Viene de la tienda hermana y se adaptó
+  aquí: la promoción por pares se acomoda sola al corregir (3 cajas $55.00 → 2 $35.00 → 5 $90.00 en la misma cotización) y usa
+  el candado común entre corregir y cobrar (`_dcasa_apartar_para_cobro`), no un `SELECT … FOR UPDATE`.
+- **No se corrige sola:** la que se está pagando o tiene el comprobante en Caja, la que tiene un enlace de pago vigente, y la
+  que ajustó una persona del equipo. Ahí Juan arma otra aparte o pasa a una vendedora.
+- **Dónde:** `addons/dcasa_conversaciones/models/herramientas_juan_cotizacion_corregir.py`, el prompt de Juan
+  (`juan/src/dcasa/prompt.ts`) y `docs/JUAN_ODOO.md`. Cambia `juan/`: al publicar hay que desplegar también Juan.
+- **Revisión independiente (2026-12-28):** encontró tres fallas medias y se arreglaron con su prueba: corregir le subía el precio
+  a lo que el cliente no cambió, no respetaba un envío puesto a mano por una persona y dejaba viejo el «total que tiene el
+  cliente». Los límites que quedan están en `docs/JUAN_ODOO.md`.
+- **Un solo cambio:** se programó dos veces el mismo día (PR #48 y PR #49). Quedó el #48, que lleva dentro el #49 entero (con lo que
+  encontró su revisión) y además: el candado probado con dos conexiones de verdad, y que una cotización vieja sin huella con el
+  precio puesto a mano cuenta como «la ajustó una persona».
+- **Falta:** el CI con staging, unir y publicar (Odoo primero y después Juan; de noche y avisando la hora, `docs/DESPLIEGUE.md`).
+- **Probado en local** con todos los módulos instalados: 202 pruebas de cotización, envíos, pares, CRM y candado, 0 fallas; y
+  las 3037 del Worker de Juan. **Sin probar:** una conversación real por WhatsApp.
+
 ## Sofía ya no pierde lo escrito si se toca «Revisar ahora» muy pronto (2026-12-28; en borrador, sin publicar)
 
 - **Qué pasaba:** la pantalla pide lo pendiente al abrir. Si alguien tocaba «Revisar ahora» antes de que llegara, esa respuesta vieja

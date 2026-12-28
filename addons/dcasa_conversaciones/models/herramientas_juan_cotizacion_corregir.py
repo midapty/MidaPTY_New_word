@@ -1,6 +1,6 @@
-"""Corregir la MISMA cotización cuando el cliente cambia su pedido (decisión del dueño, 2026-12-28).
+"""Corregir la MISMA cotización cuando el cliente cambia su pedido (decisión de la persona dueña, 2026-12-28).
 
-Antes, si el cliente cambiaba algo («mejor la de 2 plazas»), ``cotizar`` armaba OTRA cotización y la vieja seguía
+Antes, si el cliente cambiaba algo («mejor que sean 5 cajas»), ``cotizar`` armaba OTRA cotización y la vieja seguía
 abierta: el cliente quedaba con dos PDF y el equipo con dos borradores. Ahora ``cotizar`` mira primero las cotizaciones
 abiertas que Juan le armó a ese cliente:
 
@@ -8,23 +8,25 @@ abiertas que Juan le armó a ese cliente:
   de doce horas se rearma con los precios de hoy en la misma orden, pero solo si no sale más cara: subirle el precio
   a un cliente lo decide una persona. La que tocó una persona o ya se está cobrando se manda como está.
 * **Distinta y el modelo dijo «corrige»:** se corrige la misma orden. Conserva su número y su enlace; se quitan y se
-  ponen las líneas en UN solo guardado (nadie ve la cotización vacía a medias); el envío se queda y su promoción se
+  ponen las líneas en UN solo guardado (nadie ve la cotización vacía a medias); la promoción por pares se acomoda
+  sola en ese guardado (``dcasa_catalogo``: 3 cajas = el par + una suelta); el envío se queda y su promoción se
   revisa; queda una nota con los productos que llevaba antes.
-* **Distinta y el modelo dijo «aparte»:** se arma otra y la anterior queda como está (aquí se
-  venden rubros distintos: dos compras a la vez son normales).
+* **Distinta y el modelo dijo «aparte»:** se arma otra y la anterior queda como está (el cliente quiere las dos
+  compras).
 * **Distinta y el modelo no dijo nada:** no se arma nada. Se le devuelven las abiertas y la regla: decidir con lo que
   dijo el cliente o, si no está claro, preguntarle UNA vez. El asistente no adivina.
 
 Lo que nunca se corrige sola (se trata como si no existiera, o se explica por qué si el modelo la nombró):
 
 * la que tiene un pago en curso o empezando, un enlace de pago vigente, una factura, un apartado o un comprobante
-  por validar (``_j_cobro_en_marcha``);
+  por validar (``_j_cobro_en_marcha``, que además pregunta al freno común ``_dcasa_freno_de_correccion``);
 * la que tocó una persona: la marca «Lo cambió el equipo», una clave de descuento pendiente, o líneas que ya no son
   las que Juan dejó (``dcasa_juan_huella``);
 * la bloqueada, la vencida y la que no armó Juan.
 
-Antes de escribir se toma el candado del cobro (``dcasa_base/models/candado_cobro.py``) y se vuelve a mirar: si a la vez
-entró su pago o su comprobante, la petición choca y Odoo la repite entera, ya viendo lo que hizo el otro.
+Antes de escribir se toma el candado común entre corregir y cobrar (``_dcasa_apartar_para_cobro``, ``dcasa_base``:
+un ``UPDATE`` que no cambia nada) y se vuelve a mirar el cobro. Si un pago o un comprobante entró a la vez, la base
+avisa del choque, ``_correr`` lo deja subir y Odoo repite la petición entera con los datos nuevos.
 """
 import hashlib
 import json
@@ -48,6 +50,7 @@ A_VENDEDORA = 'Una vendedora se la prepara: llama a pasar_a_vendedora y dile al 
 PAGO_EMPEZANDO = timedelta(hours=2)        # una transacción en borrador de hace poco: el cliente está en la pasarela
 PRECIO_RECIENTE = timedelta(hours=12)      # más vieja que esto: se rearma con los precios de hoy
 MAX_PRODUCTOS_EN_LA_NOTA = 12
+MAX_CORRECCIONES = 8                       # por cotización: un bucle no llena el hilo de PDF ni la orden de notas
 
 QUE_HACER_CON_LA_ABIERTA = (
     'Este cliente ya tiene una cotización tuya abierta (abajo). Decide con lo que ÉL dijo: si está CAMBIANDO ese '
@@ -62,7 +65,11 @@ def _dinero(valor):
 
 
 class _SaleMasCara(Exception):
-    """Para deshacer el rearmado de una cotización idéntica que, a precios de hoy, saldría más cara."""
+    """Para deshacer el rearmado de una cotización idéntica que, a precios de hoy, saldría más cara (o igual)."""
+
+
+class _SubeLoQueNoCambio(Exception):
+    """Para deshacer una corrección que le subiría el precio a un producto que el cliente no cambió."""
 
 
 class SaleOrderCorregidaPorJuan(models.Model):
@@ -75,6 +82,15 @@ class SaleOrderCorregidaPorJuan(models.Model):
     dcasa_juan_corregida_en = fields.Datetime(
         'Corregida por Juan', copy=False, readonly=True,
         help='La última vez que Juan corrigió esta misma cotización porque el cliente cambió su pedido.')
+    dcasa_juan_correcciones = fields.Integer(
+        'Veces que la corrigió Juan', copy=False, readonly=True,
+        help='Cuántas veces Juan corrigió esta cotización. Pasado el tope, la cambia una persona.')
+
+    def _dcasa_juan_mando_la_corregida(self):
+        """El cliente ya tiene el PDF con el total de ahora: lo que decía «el cliente tiene el total de antes»
+        (``dcasa_zona_ataque``) deja de ser cierto."""
+        if 'dcasa_envio_total_enviado' in self._fields:
+            self.sudo().filtered('dcasa_envio_total_enviado').write({'dcasa_envio_total_enviado': 0.0})
 
 
 class BrianHerramientasJuanCorregir(models.AbstractModel):
@@ -113,11 +129,8 @@ class BrianHerramientasJuanCorregir(models.AbstractModel):
 
     @api.model
     def _j_cobro_en_marcha(self, orden):
-        """Por qué esta cotización ya se está cobrando (una palabra) o vacío. Empieza por el freno común de las
-        correcciones (``_dcasa_freno_de_correccion``: pago en curso, pagada o con un comprobante en Caja) y suma lo que
-        el asistente tampoco toca: un pago que está empezando, un enlace vigente, una factura o un apartado."""
-        if orden._dcasa_freno_de_correccion():
-            return 'pago'
+        """Por qué esta cotización ya se está cobrando (una palabra) o vacío. Es la misma lista que usa la Zona al
+        rehacer una cotización (``_za_cobro_encima``), leída sin depender de ese módulo."""
         ahora = fields.Datetime.now()
         if orden.transaction_ids.filtered(lambda t: t.state in PAGOS_EN_CURSO or (
                 t.state == 'draft' and t.create_date and t.create_date >= ahora - PAGO_EMPEZANDO)):
@@ -130,9 +143,11 @@ class BrianHerramientasJuanCorregir(models.AbstractModel):
             return 'factura'
         if 'dcasa_apartado_vence' in orden._fields and orden.dcasa_apartado_vence:
             return 'apartado'
-        if orden._dcasa_comprobante_en_revision():
+        if hasattr(orden, '_dcasa_comprobantes_por_validar') and orden._dcasa_comprobantes_por_validar():
             return 'comprobante'
-        return ''
+        # El freno común de la tienda (dcasa_base; lo llena quien conoce los cobros): lo mismo que frena a la Zona, a
+        # Brian y a «¿Cómo se entrega?».
+        return 'freno' if orden._dcasa_freno_de_correccion() else ''
 
     @api.model
     def _j_tocada_por_una_persona(self, orden):
@@ -140,7 +155,10 @@ class BrianHerramientasJuanCorregir(models.AbstractModel):
         clave de descuento pedida a Gerencia que sigue pendiente, o que las líneas ya no son las que dejó Juan (la
         huella). Las cotizaciones de antes de este cambio no tienen huella: ahí cuenta una línea que no creó Juan, que
         lleva descuento o que tiene el precio puesto a mano."""
-        if orden.dcasa_tocada_por_id:
+        if 'dcasa_tocada_por_id' in orden._fields and orden.dcasa_tocada_por_id:
+            return True
+        # Un envío o un flete que puso una persona (su precio lo decidió ella para ESA compra): la huella no lo mira.
+        if any(linea._dcasa_envio_ajeno() for linea in orden.order_line):
             return True
         if self.env['dcasa.descuento.autorizacion'].sudo().search_count(
                 [('order_id', '=', orden.id), ('estado', '=', 'pendiente')], limit=1):
@@ -162,8 +180,8 @@ class BrianHerramientasJuanCorregir(models.AbstractModel):
 
     @api.model
     def _j_pares_de(self, orden):
-        # Sumadas por producto: el sistema puede partir «3 cajas» en dos líneas (la
-        # promoción por pares: 2 + 1) y sigue siendo el mismo pedido.
+        # Sumadas por producto: el sistema puede partir «2 camas» en dos líneas (combos, pares):
+        # sigue siendo el mismo pedido.
         cantidades = {}
         for linea in self._j_lineas_de_producto(orden):
             cantidades[linea.product_id.id] = cantidades.get(linea.product_id.id, 0.0) + float(linea.product_uom_qty)
@@ -171,7 +189,7 @@ class BrianHerramientasJuanCorregir(models.AbstractModel):
 
     @api.model
     def _j_resumen_de_productos(self, orden):
-        """«2 × Crema de noche; 1 × Lámpara» con los nombres que ve el cliente."""
+        """«2 × Sofá Roma; 1 × Cama Lía» con los nombres que ve el cliente."""
         partes = []
         for linea in self._j_lineas_de_producto(orden)[:MAX_PRODUCTOS_EN_LA_NOTA]:
             nombre = nombre_para_cliente(
@@ -190,9 +208,9 @@ class BrianHerramientasJuanCorregir(models.AbstractModel):
 
     @api.model
     def _j_bloquear(self, orden):
-        """Toma el candado del cobro y devuelve por qué ya no se corrige. Si otro proceso cobró o cambió esta orden
-        desde que empezó la petición, el candado choca («no pude serializar»): sube hasta Odoo, que repite la
-        petición con lo que hizo el otro (``CLAVE_REPETIR``, ``dcasa_brian/models/registro.py``)."""
+        """Toma el candado común entre corregir y cobrar y devuelve por qué ya no se corrige (o ``''``). El candado es
+        el ``UPDATE`` sin cambios de ``dcasa_base`` (no un ``SELECT … FOR UPDATE``, que deja la foto vieja): si un pago
+        o un comprobante entró mientras tanto, la base avisa del choque y Odoo repite la petición con datos nuevos."""
         orden.flush_recordset()
         orden._dcasa_apartar_para_cobro()
         orden.invalidate_recordset()
@@ -200,7 +218,7 @@ class BrianHerramientasJuanCorregir(models.AbstractModel):
         return self._j_por_que_no_se_corrige(orden)
 
     @api.model
-    def _j_rearmar(self, orden, pares):
+    def _j_rearmar(self, orden, pares, conservar_fecha=True):
         """Quita las líneas de producto y pone las nuevas en UN solo guardado. El envío se queda. Su promoción queda
         como la de una cotización de hoy: se quita si la compra ya no llega y vuelve si ahora alcanza. La vigencia se
         renueva sin acortar nunca una fecha que alguien del equipo haya alargado."""
@@ -208,9 +226,16 @@ class BrianHerramientasJuanCorregir(models.AbstractModel):
         # Todas con la secuencia de las de antes: van juntas y antes del envío (que queda una más abajo).
         base = min(viejas.mapped('sequence') or [10])
         valida = orden.validity_date
+        # Lo que ya estaba conserva la fecha de su precio (website_dcasa): una campaña que terminó no se le quita a
+        # un producto que el cliente no cambió. Al poner «a precios de hoy», no.
+        fechas = {}
+        if conservar_fecha and 'dcasa_fecha_precio' in viejas._fields:
+            for linea in viejas.filtered('dcasa_fecha_precio'):
+                fechas.setdefault(linea.product_id.id, linea.dcasa_fecha_precio)
         orden.sudo().with_context(mail_create_nosubscribe=True).write({'order_line': (
             [(2, linea.id) for linea in viejas]
-            + [(0, 0, {'product_id': variante.id, 'product_uom_qty': cantidad, 'sequence': base})
+            + [(0, 0, dict({'product_id': variante.id, 'product_uom_qty': cantidad, 'sequence': base},
+                           **({'dcasa_fecha_precio': fechas[variante.id]} if variante.id in fechas else {})))
                for variante, cantidad in pares])})
         orden._dcasa_promocion_sincronizar()
         orden._dcasa_promocion_volver_a_ofrecer()
@@ -219,6 +244,15 @@ class BrianHerramientasJuanCorregir(models.AbstractModel):
             orden.sudo().write({'validity_date': valida})
         orden.flush_recordset()
         orden.invalidate_recordset()
+
+    @api.model
+    def _j_importes_por_producto(self, orden):
+        """``{producto: (cantidad, importe sin ITBMS)}`` de las líneas de producto."""
+        importes = {}
+        for linea in self._j_lineas_de_producto(orden):
+            cantidad, importe = importes.get(linea.product_id.id, (0.0, 0.0))
+            importes[linea.product_id.id] = (cantidad + float(linea.product_uom_qty), importe + linea.price_subtotal)
+        return importes
 
     @api.model
     def _j_corregir_cotizacion(self, conv, orden, pares, por_precio=False):
@@ -230,14 +264,25 @@ class BrianHerramientasJuanCorregir(models.AbstractModel):
             # precios de hoy sale más cara, se deja como estaba (su PDF sigue diciendo hasta cuándo vale).
             try:
                 with self.env.cr.savepoint():
-                    self._j_rearmar(orden, pares)
-                    if orden.currency_id.compare_amounts(orden.amount_total, total_antes) > 0:
+                    self._j_rearmar(orden, pares, conservar_fecha=False)
+                    # Más cara no; e igual tampoco se guarda: no hay nada que cambiar (ni líneas nuevas cada vez).
+                    if orden.currency_id.compare_amounts(orden.amount_total, total_antes) >= 0:
                         raise _SaleMasCara
             except _SaleMasCara:
                 self.env.invalidate_all()
                 return False
         else:
-            self._j_rearmar(orden, pares)
+            # Lo que el cliente NO cambió (mismo producto, misma cantidad) no puede salirle más caro por corregir lo
+            # demás: si el precio de lista subió desde que se cotizó, la corrección se deshace entera y pasa a una
+            # persona. ``_SubeLoQueNoCambio`` lo recibe ``_j_orden_para_cotizar``.
+            importes_antes = self._j_importes_por_producto(orden)
+            with self.env.cr.savepoint():
+                self._j_rearmar(orden, pares)
+                for producto, (cantidad, importe) in self._j_importes_por_producto(orden).items():
+                    antes_de = importes_antes.get(producto)
+                    if antes_de and antes_de[0] == cantidad \
+                            and orden.currency_id.compare_amounts(importe, antes_de[1]) > 0:
+                        raise _SubeLoQueNoCambio
         cambio = not por_precio or orden.currency_id.compare_amounts(total_antes, orden.amount_total) != 0
         if cambio:
             if por_precio:
@@ -254,7 +299,8 @@ class BrianHerramientasJuanCorregir(models.AbstractModel):
                     escape(self.env._('Ahora lleva:')), escape(self._j_resumen_de_productos(orden)),
                     escape(self.env._('total')), escape(_dinero(orden.amount_total))),
                 subtype_xmlid='mail.mt_note')
-            orden.sudo().write({'dcasa_juan_corregida_en': fields.Datetime.now()})
+            orden.sudo().write({'dcasa_juan_corregida_en': fields.Datetime.now(),
+                                'dcasa_juan_correcciones': orden.dcasa_juan_correcciones + 1})
         return cambio
 
     # ------------------------------------------------------------------
@@ -275,6 +321,12 @@ class BrianHerramientasJuanCorregir(models.AbstractModel):
         # son los que dejó el equipo); si es solo de Juan y no es reciente, se pone a los precios de hoy.
         igual = abiertas.filtered(lambda o: self._j_pares_de(o) == quiero)[:1]
         if igual:
+            if corrige and (igual.name or '').upper() != ' '.join(str(corrige).split()).upper()[:40]:
+                # Pidió corregir una y lo que quiere ya es exactamente OTRA abierta: no se dejan dos iguales.
+                return Orden, None, self._j_no(
+                    'ya_hay_otra_igual',
+                    f'Lo que pides ya está, tal cual, en la cotización {igual.name}: no cambié nada. Vuelve a llamar '
+                    'a cotizar con las mismas líneas y sin «corrige» para mandarle esa.')
             ultima = max(filter(None, [igual.create_date, igual.dcasa_juan_corregida_en]))
             reciente = ultima >= fields.Datetime.now() - PRECIO_RECIENTE
             return igual, 'reutilizar' if motivos[igual.id] or reciente else 'precio', None
@@ -294,6 +346,10 @@ class BrianHerramientasJuanCorregir(models.AbstractModel):
                     'la_ajusto_una_vendedora',
                     f'A la cotización {nombrada.name} la ajustó una persona del equipo (un precio, un descuento o un '
                     'producto): no la cambies tú. Llama a pasar_a_vendedora con lo que el cliente quiere cambiar.')
+            if nombrada.dcasa_juan_correcciones >= MAX_CORRECCIONES:
+                return Orden, None, self._j_no(
+                    'tope_de_correcciones',
+                    f'Ya corregí la cotización {nombrada.name} varias veces. ' + A_VENDEDORA)
             return nombrada, 'corregir', None
         if aparte or not corregibles:
             return Orden, 'crear', None
@@ -324,7 +380,14 @@ class BrianHerramientasJuanCorregir(models.AbstractModel):
                                            'equipo): no la toco. ' + A_VENDEDORA)
                 accion = 'reutilizar'
             else:
-                corregida = self._j_corregir_cotizacion(conv, orden, pares, por_precio=accion == 'precio')
+                try:
+                    corregida = self._j_corregir_cotizacion(conv, orden, pares, por_precio=accion == 'precio')
+                except _SubeLoQueNoCambio:
+                    self.env.invalidate_all()
+                    return None, False, False, self._j_no(
+                        'cambio_el_precio',
+                        f'No corregí la cotización {orden.name}: un producto que el cliente no cambió hoy tiene otro '
+                        'precio, y subírselo lo decide una persona. ' + A_VENDEDORA)
         elif accion == 'crear':
             if self._j_cotizaciones_nuevas_hoy(conv) >= TOPE_NUEVAS_POR_DIA:
                 return None, False, False, self._j_no(
