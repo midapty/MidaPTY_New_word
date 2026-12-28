@@ -3,6 +3,17 @@
 Todo vive en `main`. Última actualización: **2026-12-27**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## El mapa de la dirección a pantalla completa (2026-12-27, rama `claude/project-thread-ic1eqa`; SIN subir todavía)
+
+- **Qué cambia:** en «¿Dónde te entregamos?», «Marcar en el mapa» abre el mapa a pantalla completa, con el buscador arriba y una hoja
+  abajo con la zona, el envío y «Sí, aceptar». Detalle: `docs/UBICACION.md`. El dueño lo pidió con su «sí» hasta producción
+  tras verlo en la tienda hermana. Reemplaza la franja del PR #37, que no se une.
+- **De paso:** a 320 px de ancho «Confirmar ›» se salía 3 px y ensanchaba la página de la dirección. Arreglado (`dcasa.scss`).
+- **Probado en local con Chrome** (el CI se salta las pruebas de navegador hasta que entre el PR #39): todo `dcasa_ubicacion`,
+  `website_dcasa` y `dcasa_cierre_venta`.
+- **Visto y NO tocado:** con «Pago en una sola página» encendido (hoy apagado), al guardar la dirección en la prueba sale «No pudimos
+  seguir. Revisa tu señal…» aunque la dirección sí queda guardada. Pasa igual sin este cambio. Mirarlo antes de encenderlo.
+
 ## Corregir una cotización mientras entra su pago (2026-12-27; en producción desde ese día, 1:51 p. m. de Panamá)
 
 - **En vivo:** `806f76625123` (Desplegar 52155149487), imagen
