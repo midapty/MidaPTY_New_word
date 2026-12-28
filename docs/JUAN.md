@@ -145,6 +145,8 @@ Meta). El par es único.
 2. `POST /odoo/estado` — **tomar o devolver** la conversación:
    `{canal,id_externo,estado:"humano|bot",pausada_hasta?}`. El Worker cancela cualquier respuesta
    del bot en curso al pasar a `humano`.
+   Al volver a `bot` (la devolvieron o venció la pausa), si el cliente preguntó algo después del pase y nadie le contestó, el
+   asistente lo retoma solo (hasta 12 horas; no si ya le escribió una persona, ni un «ok» suelto).
 3. `POST /odoo/seguimiento` — Odoo pide enviar el seguimiento n.º 1 o 2 a una conversación:
    `{conversacion_id,canal,id_externo,numero,contexto:{interes,ultimo_mensaje_ts}}`. El Worker
    redacta (con el motor, en la voz de la marca, corto, sin presión) y envía; luego llama a

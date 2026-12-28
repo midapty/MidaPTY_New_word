@@ -266,3 +266,48 @@ describe("cuando es el propio bot quien pasa la conversación", () => {
     expect(m.canal.textos.length).toBe(n);
   });
 });
+
+describe("el chat vuelve al asistente con una pregunta que nadie contestó (2026-12-28)", () => {
+  const devolver = async (m: ReturnType<typeof crearMundo>) => {
+    m.odoo.estadoActual = { ...m.odoo.estadoActual, estado: "bot", bot_activo: true };
+    await m.motor.fijarEstado({ estado: "bot" });
+    await m.pasar(20_000);
+  };
+
+  it("la contesta sin que el cliente tenga que repetirla, y una sola vez", async () => {
+    const m = crearMundo();
+    const g = m.guion([{ texto: "Te explico cómo se paga." }, { texto: "no debería salir" }]);
+    await m.conversar("quiero hablar con una persona");
+    await m.conversar("¿Cómo puedo pagar?");
+    expect(g.doGenerateCalls).toHaveLength(0);
+    await devolver(m);
+    expect(m.canal.textos.at(-1)).toBe("Te explico cómo se paga.");
+    await devolver(m);
+    expect(g.doGenerateCalls).toHaveLength(1);
+  });
+
+  it("si en ese rato la tomó otra persona, Odoo lo dice y no sale nada", async () => {
+    const m = crearMundo();
+    m.guion([{ texto: "no debería salir" }]);
+    await m.conversar("quiero hablar con una persona");
+    await m.conversar("¿Cómo puedo pagar?");
+    const salidas = m.canal.textos.length;
+    m.odoo.estadoActual = { ...m.odoo.estadoActual, estado: "humano", bot_activo: false };
+    await m.motor.fijarEstado({ estado: "bot" });
+    await m.pasar(20_000);
+    expect(m.canal.textos).toHaveLength(salidas);
+  });
+
+  it.each([
+    ["un «ok»", async (m: ReturnType<typeof crearMundo>) => void (await m.conversar("ok"))],
+    ["algo de hace más de 12 horas", async (m: ReturnType<typeof crearMundo>) => { await m.conversar("¿Cómo puedo pagar?"); await m.pasar(13 * 3600_000); }],
+    ["si ya le escribió una persona", async (m: ReturnType<typeof crearMundo>) => { await m.motor.enviarVendedora({ texto: "Hola, soy Marisol." }); await m.conversar("¿Cómo puedo pagar?"); }],
+  ])("no retoma %s", async (_caso, antes) => {
+    const m = crearMundo();
+    const g = m.guion([{ texto: "no debería salir" }]);
+    await m.conversar("quiero hablar con una persona");
+    await antes(m);
+    await devolver(m);
+    expect(g.doGenerateCalls).toHaveLength(0);
+  });
+});
