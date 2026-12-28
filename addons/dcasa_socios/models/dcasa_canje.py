@@ -331,7 +331,9 @@ class DcasaCanje(models.Model):
         reservado = sum(pendientes.mapped('puntos'))
         usable = self._usable_con(ficha, ficha.dcasa_saldo + reservado)
         cerrados = self.browse()
-        for canje in pendientes:
+        # El que va en una venta que se está pagando no se cancela solo (le cambiaría el total): lo decide Gerencia.
+        en_cobro = pendientes._en_cobro() if reservado > usable else self.browse()
+        for canje in pendientes - en_cobro:
             if reservado <= usable:
                 break
             cerrados |= canje
@@ -347,7 +349,8 @@ class DcasaCanje(models.Model):
         de_misiones = ficha._dcasa_puntos_de_misiones()
         if not debe and de_misiones > 0 and not self._candado_de_misiones_abierto(ficha):
             gastados = max(0, de_misiones - libre)
-        if not (cerrados or debe or gastados):
+        sin_respaldo = en_cobro if reservado > usable else self.browse()
+        if not (cerrados or debe or gastados or sin_respaldo):
             return
         partes = [self.env._('Socios: a %(socio)s (%(codigo)s) %(causa)s.', socio=ficha.display_name,
                              codigo=ficha.dcasa_socio_codigo or '', causa=causa)]
@@ -355,6 +358,10 @@ class DcasaCanje(models.Model):
             partes.append(self.env._(
                 'Tenía premios pedidos que ya no le alcanzaban (%s): se cancelaron y sus puntos volvieron a su saldo.',
                 ', '.join(cerrados.mapped('codigo'))))
+        if sin_respaldo:
+            partes.append(self.env._(
+                'Ya no le alcanzan los puntos para %s, pero va en una venta que está pagando: no se canceló. Revísenla '
+                'cuando se resuelva el pago.', ', '.join(sin_respaldo.mapped('codigo'))))
         if gastados:
             partes.append(self.env._(
                 'Ya había usado %s puntos de misiones y se quedó sin una compra que los respalde: eso no se deshace '
@@ -517,15 +524,17 @@ class DcasaCanje(models.Model):
         if cerrados and not tiene_permiso(self.env, PREMIO_A_CARGO_DE_QUIEN_LLAMA):
             cerrados._sacar_del_carrito()
 
-    def _en_cobro(self):
+    def _en_cobro(self, a_mano=False):
         """De estos premios, los que van en una venta sin confirmar que el cliente ya está pagando (un pago en línea o
         un comprobante en Caja). Quitárselos ahora le cambiaba el total o dejaba la venta sin poder confirmarse. Toma el
-        candado del cobro: si el comprobante entra en ese momento, uno de los dos se repite."""
+        candado del cobro: si el comprobante entra en ese momento, uno de los dos se repite. ``a_mano``: lo pide
+        Gerencia, que con un pago a medias o ya hecho sí puede (``_dcasa_freno_a_mano``)."""
         lineas = self.env['sale.order.line'].sudo().search([
             ('dcasa_canje_id', 'in', self.ids), ('order_id.state', 'in', ('draft', 'sent'))])
         ordenes = lineas.order_id
         ordenes._dcasa_apartar_para_cobro()
-        cobrandose = ordenes.filtered(lambda orden: orden._dcasa_freno_de_correccion())
+        cobrandose = ordenes.filtered(
+            lambda orden: orden._dcasa_freno_a_mano() if a_mano else orden._dcasa_freno_de_correccion())
         return self & lineas.filtered(lambda linea: linea.order_id in cobrandose).dcasa_canje_id.with_env(self.env)
 
     def _sacar_del_carrito(self):
@@ -550,7 +559,7 @@ class DcasaCanje(models.Model):
 
     def action_cancelar(self):
         self._exigir_gerencia()
-        en_cobro = self._en_cobro()
+        en_cobro = self._en_cobro(a_mano=True)
         if en_cobro:
             raise UserError(self.env._(
                 'El premio %s va en una venta que el cliente ya está pagando: espera a que el pago se resuelva y, si '

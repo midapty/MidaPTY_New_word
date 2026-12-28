@@ -1,8 +1,9 @@
 """Cambiar a mano (pantalla de Ventas) los productos de una cotización que el cliente ya está pagando.
 
 La Zona, Brian, los combos y «Cobrar premio» ya preguntan antes (``_dcasa_exigir_corregible``). La pantalla de Ventas
-no: una persona cambiaba una línea y el cliente pagaba el total de antes. Aquí se cubre todo lo que esa persona hace con las
-líneas (la tabla, el descuento, «Actualizar precios», la entrega), porque todo termina en estos tres métodos.
+no: una persona cambiaba una línea y el cliente pagaba el total de antes. Aquí se cubre lo que esa persona hace con las
+líneas (la tabla, el descuento, «Actualizar precios»), porque todo termina en crear, cambiar o quitar una línea; y el
+envío, que Odoo pone con ``sudo``, en ``set_delivery_line``.
 
 Es más suave que el freno de los agentes, a propósito: solo frena con el comprobante en Caja o con un pago que la
 pasarela ya tiene andando. Con un pago abierto y sin terminar solo avisa (si no, un cliente que se arrepintió dejaba la
@@ -25,7 +26,8 @@ class SaleOrder(models.Model):
         for orden in self:
             guardada = orden._origin     # mientras se edita la pantalla, la venta de verdad es esta
             abierta = guardada and guardada.state in ('draft', 'sent')
-            orden.dcasa_aviso_cobro = abierta and (guardada._dcasa_freno_a_mano() or guardada._dcasa_aviso_de_pago())
+            orden.dcasa_aviso_cobro = (
+                guardada._dcasa_freno_a_mano() or guardada._dcasa_aviso_de_pago()) if abierta else False
 
     def _dcasa_comprobante_en_revision(self):
         return bool(self._dcasa_comprobantes_por_validar()) or super()._dcasa_comprobante_en_revision()
@@ -38,7 +40,6 @@ class SaleOrder(models.Model):
                           'el total de antes.')
 
     def _dcasa_freno_a_mano(self):
-        """Por qué una persona no puede cambiar ahora lo que suma esta cotización, o ``''``."""
         self.ensure_one()
         orden = self.sudo()
         if orden.state not in ('draft', 'sent'):
@@ -48,7 +49,11 @@ class SaleOrder(models.Model):
                               'Caja lo valide o lo rechace.', orden.name)
         if orden.transaction_ids.filtered(lambda tx: tx.state in ('pending', 'authorized')):
             return self.env._('%s tiene un pago en curso: los productos no se cambian hasta saber si pasó.', orden.name)
-        return ''
+        return super()._dcasa_freno_a_mano()
+
+    def set_delivery_line(self, carrier, amount):
+        self.env['sale.order.line']._dcasa_exigir_ventas_libres(self)
+        return super().set_delivery_line(carrier, amount)
 
 
 class SaleOrderLine(models.Model):

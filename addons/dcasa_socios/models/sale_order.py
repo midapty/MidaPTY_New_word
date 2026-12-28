@@ -226,6 +226,9 @@ class SaleOrder(models.Model):
                 'quantity': linea.product_uom_qty,
                 'warning': self.env._('El premio se usa una sola vez. Si no lo quieres, quítalo.'),
             }
+        if linea and self._dcasa_comprobante_en_revision():
+            return {'added_qty': 0, 'line_id': linea.id, 'quantity': linea.product_uom_qty,
+                    'warning': self._dcasa_texto_comprobante_en_revision()}
         return super()._cart_update_line_quantity(line_id, quantity, **kwargs)
 
     def _set_delivery_method(self, delivery_method, rate=None):
@@ -329,6 +332,8 @@ class SaleOrder(models.Model):
         self.ensure_one()
         if self.state != 'draft' or not self.website_id:
             return None
+        if self._dcasa_comprobante_en_revision():
+            return None     # ya pagó este total: el premio se queda hasta que Caja lo valide o lo rechace
         aviso = None
         lineas = self._dcasa_lineas_premio().sudo()
         caducas = lineas.filtered(lambda line: line.dcasa_canje_id.estado != 'solicitado')
@@ -430,9 +435,11 @@ class SaleOrder(models.Model):
         self.ensure_one()
         self._dcasa_apartar_para_cobro()
         if self._dcasa_comprobante_en_revision():
-            raise UserError(self.env._(
-                'Estamos revisando tu comprobante de pago de esta compra: mientras tanto no se cambian los puntos. '
-                'Si necesitas algo, escríbenos.'))
+            raise UserError(self._dcasa_texto_comprobante_en_revision())
+
+    def _dcasa_texto_comprobante_en_revision(self):
+        return self.env._('Estamos revisando tu comprobante de pago de esta compra: mientras tanto no se cambian los '
+                          'puntos. Si necesitas algo, escríbenos.')
 
     def _dcasa_usar_puntos_web(self, premio=None, puntos=None):
         """El socio usa sus puntos en su carrito: se pide el canje (reserva los puntos, código de
@@ -570,6 +577,8 @@ class SaleOrderLine(models.Model):
         if not tiene_permiso(self.env, PREMIO_A_CARGO_DE_QUIEN_LLAMA):
             web = self.filtered(lambda line: line.dcasa_canje_id and line.order_id.website_id
                                 and line.order_id.state == 'draft')
+            for orden in web.order_id:
+                orden._dcasa_exigir_puntos_sin_comprobante()
             # La línea se quita justo después, aquí: cerrar el canje no la busca para quitarla (ya se va).
             con_permiso(web.sudo().dcasa_canje_id, PREMIO_A_CARGO_DE_QUIEN_LLAMA)._cancelar_por_socio(
                 self.env._('Quitaste el premio del carrito.'))

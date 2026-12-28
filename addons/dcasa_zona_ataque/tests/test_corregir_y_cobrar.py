@@ -214,6 +214,36 @@ class TestCorregirYCobrar(ComprobanteCase):
         self.a_mano(orden)[0]()
         self.assertGreater(orden.amount_total, total)
 
+    def test_el_envio_a_mano_tampoco_y_el_aviso_no_sale_en_una_nueva(self):
+        caso, orden = self.cotizacion()
+        self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)
+        envio = self.env['delivery.carrier'].sudo().search([], limit=1)
+        with self.assertRaisesRegex(UserError, EN_CAJA):
+            orden.with_user(self.gerencia).set_delivery_line(envio, 5.0)
+        nueva = self.env['sale.order'].with_user(self.gerencia).new({'partner_id': orden.partner_id.id})
+        self.assertFalse(nueva.dcasa_aviso_cobro)
+
+    def test_un_carrito_web_con_el_comprobante_en_caja_se_confirma_con_su_premio_y_su_precio(self):
+        """Caja solo valida una venta confirmada y con factura: confirmar no puede chocar con el freno ni recalcular."""
+        caso, orden = self.cotizacion()
+        canje = self.premio_pedido(orden)
+        self.cobrar_premio(orden, canje)
+        self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)
+        orden.sudo().write({'website_id': self.env.ref('website.default_website').id, 'state': 'draft'})
+        productos = orden.order_line.product_id.product_tmpl_id
+        self.env['product.pricelist.item'].sudo().create({
+            'pricelist_id': (orden.pricelist_id or self.env['product.pricelist'].sudo().search([], limit=1)).id,
+            'applied_on': '1_product', 'product_tmpl_id': productos[:1].id, 'compute_price': 'fixed',
+            'fixed_price': 1.0, 'dcasa_impulso_diaria': True})
+        total, premio = orden.amount_total, orden._dcasa_lineas_premio()
+        aviso = orden.sudo()._cart_update_line_quantity(premio.id, 0)
+        self.assertIn('revisando tu comprobante', aviso['warning'])
+        with self.assertRaisesRegex(UserError, 'revisando tu comprobante'):
+            premio.sudo().unlink()
+        self.assertFalse(orden.sudo()._dcasa_limpiar_premios_web())
+        orden.with_user(self.gerencia).action_confirm()
+        self.assertEqual((orden.state, orden.amount_total, canje.estado), ('sale', total, 'entregado'))
+
     def test_a_mano_un_pago_andando_frena_y_uno_a_medias_solo_avisa(self):
         _caso, orden = self.cotizacion()
         self.assertFalse(orden.dcasa_aviso_cobro)

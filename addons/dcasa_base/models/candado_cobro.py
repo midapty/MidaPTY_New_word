@@ -33,6 +33,12 @@ class SaleOrder(models.Model):
         """¿Caja tiene un comprobante de alguna de estas ventas por validar? Lo llena ``dcasa_zona_ataque``."""
         return False
 
+    def _dcasa_freno_a_mano(self):
+        """Por qué una PERSONA no puede cambiar ahora lo que suma esta cotización, o ``''``. Más suave que el de los
+        agentes: un pago abierto sin terminar, o ya hecho, no la frena. Lo llena ``dcasa_zona_ataque``."""
+        self.ensure_one()
+        return ''
+
     def _dcasa_exigir_corregible(self):
         """El candado y, ya con él, el freno: ``UserError`` si se está cobrando. Quien llama ya revisó el permiso."""
         self.ensure_one()
