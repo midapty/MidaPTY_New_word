@@ -3,11 +3,16 @@
 Todo vive en `main`. Última actualización: **2026-12-27**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
-## El mapa de la dirección a pantalla completa (2026-12-27, rama `claude/project-thread-ic1eqa`; SIN subir todavía)
+## El mapa de la dirección a pantalla completa (2026-12-27; en producción desde ese día, 11:22 p. m. de Panamá)
 
+- **En vivo:** `fb7c733db1be` (Desplegar 52223010819), imagen
+  `sha256:a11ff4afee435a3eb89000f8492bf4495ba5854c058c00269aed1890d5d0299f`, con el «sí» del dueño y respaldo previo. Sana a los 4
+  minutos y los 600 s de vigilancia, con la base al día. En `main` es el PR #41 (`d89065e5`). Con ella salieron el #38 y el #40.
+- **Falta verlo** con Google Maps de verdad y en un teléfono.
 - **Qué cambia:** en «¿Dónde te entregamos?», «Marcar en el mapa» abre el mapa a pantalla completa, con el buscador arriba y una hoja
   abajo con la zona, el envío y «Sí, aceptar». Detalle: `docs/UBICACION.md`. El dueño lo pidió con su «sí» hasta producción
   tras verlo en la tienda hermana. Reemplaza la franja del PR #37, que no se une.
+- **El «atrás» del teléfono** cierra el mapa sin borrar lo escrito (viene del PR #37, que ya se puede cerrar).
 - **De paso:** a 320 px de ancho «Confirmar ›» se salía 3 px y ensanchaba la página de la dirección. Arreglado (`dcasa.scss`).
 - **Probado en local con Chrome** (el CI se salta las pruebas de navegador hasta que entre el PR #39): todo `dcasa_ubicacion`,
   `website_dcasa` y `dcasa_cierre_venta`.
@@ -16,11 +21,10 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 
 ## Corregir una cotización mientras entra su pago (2026-12-27; en producción desde ese día, 1:51 p. m. de Panamá)
 
-- **En vivo:** `806f76625123` (Desplegar 52155149487), imagen
+- **En vivo hasta el 27-dic en la noche:** `806f76625123` (Desplegar 52155149487), imagen
   `sha256:682454c3bc441f1f172a175bc4237fc96d4261026807d38d6a8e68a30869c791`, con el «sí» del dueño y respaldo previo. Sana a los 4
   minutos y los 600 s de vigilancia, con la base al día. En `main` es el PR #36 (`d0294dd0`).
-- **En `main` y NO en vivo:** el PR #38 (límites de las herramientas de Brian) y el #40 («Cobrar premio»). La próxima imagen se construye desde `main`: la de la
-  rama del #38 no trae este arreglo y lo quitaría.
+- **El PR #38 (límites de las herramientas de Brian) y el #40 («Cobrar premio»)** salieron con la subida del mapa.
 - **El fallo era real.** Con dos conexiones, en una copia: 5 de 6 cruces terminaban sin error y con montos distintos (comprobante o
   pago por $10.70 y la venta en $21.40 o $53.50). Solo se veía el que corrige primero y manda el comprobante después.
 - **El arreglo:** un solo candado (`dcasa_base/models/candado_cobro.py`) que toman los dos lados: quien corrige (Zona, Brian, el
@@ -30,7 +34,7 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   avisa que se pida de nuevo en otro mensaje. El MCP leía el cuerpo sin guardarlo: repetida, la petición llegaba vacía.
 - **Cambia algo que se nota:** con un pago en curso (también uno abierto hace menos de 2 horas y sin terminar) o un comprobante en
   Caja, la Zona, Brian y el panel de combos ya no cambian los productos de esa cotización, y el descuento con clave no entra. Para otra compra se arma una nueva.
-- **«Cobrar premio» en el mostrador (PR #40, en `main`; NO en vivo):** bajaba el total con un pago o un comprobante en
+- **«Cobrar premio» en el mostrador (PR #40; en vivo desde la subida del mapa):** bajaba el total con un pago o un comprobante en
   camino; comprobado en una copia. Ahora avisa y el código sigue sirviendo. El carrito de la tienda web no cambia.
 - **Antes de encender el programa de puntos** (hoy sin cifras en `puntos.json`: nadie puede pedir premios): un código que vence o se
   cancela con el comprobante en Caja deja la venta con otro total, y el carrito web no mira un comprobante en Caja al usar puntos.
