@@ -992,6 +992,15 @@ ya no son las que dejó Juan (`sale.order.dcasa_juan_huella`, que se sella cada 
 toma el candado común entre corregir y cobrar (`_dcasa_apartar_para_cobro`, el `UPDATE` sin cambios de `dcasa_base`) y se vuelve a
 mirar el cobro: si un pago o un comprobante entró a la vez, la base avisa del choque y Odoo repite la petición entera. En el
 Worker, la pregunta fija al cliente vive en los ejemplos de tono del prompt: en las reglas la tomaría por una fuga la salvaguarda.
+**Revisión independiente del 2026-12-28** (cada punto con su prueba en `test_cotizacion_corregir.py`): corregir no le sube el
+precio a un producto que el cliente no cambió (`cambio_el_precio`: se deshace entero y pasa a una persona); un envío o flete que
+puso una persona cuenta como «la ajustó una vendedora»; cada cotización se corrige como mucho 8 veces (`tope_de_correcciones`);
+corregir una hacia lo que ya es otra abierta no deja dos iguales (`ya_hay_otra_igual`); al mandar la corregida se borra «Total que
+tiene el cliente»; y si no sale el PDF, el aviso dice que el cliente todavía tiene el anterior.
+**Límites conocidos, sin arreglar:** un pago en borrador de más de dos horas no frena (la misma ventana que usa el resto del
+sistema); solo se miran las 5 abiertas más nuevas; un cambio hecho directo en la descripción de una línea (sin pasar por la ficha)
+se pierde al corregir; y una cotización de antes de este cambio con descuento de tarifa nunca se corrige sola. El candado se prueba
+con dobles, no con dos conexiones reales.
 **No hecho:** el PDF no dice «Corregida» (cambiar el PDF es diseño: espera capturas y el sí de la persona dueña), ni la «huella del resumen»
 que frena el pago de una cotización que el cliente no ha vuelto a ver (idea de otra tienda hermana).
 

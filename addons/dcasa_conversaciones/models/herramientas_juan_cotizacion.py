@@ -312,9 +312,15 @@ class BrianHerramientasJuanCotizacion(models.AbstractModel):
         datos = self._j_cotizacion_como_dict(orden)
         pdf = self._j_pdf_de_cotizacion(orden)
         if not pdf:
-            conv._aviso(self.env._(
-                'Juan armó la cotización %s pero no pudo generar el PDF. Ábrela en Ventas y mándala a mano.',
-                orden.name))
+            if corregida:
+                conv._aviso(self.env._(
+                    'Juan CORRIGIÓ la cotización %(n)s porque el cliente cambió su pedido (ahora el total es '
+                    '%(total)s), pero no pudo generar el PDF: el cliente todavía tiene el anterior. Ábrela en Ventas '
+                    'y mándala a mano.', n=orden.name, total=datos['total_texto']))
+            else:
+                conv._aviso(self.env._(
+                    'Juan armó la cotización %s pero no pudo generar el PDF. Ábrela en Ventas y mándala a mano.',
+                    orden.name))
             return {**_no_creada('sin_pdf', 'Armé la cotización pero no pude generar el PDF. Dile al cliente el '
                                             'total tal cual aparece abajo y que una vendedora le manda el '
                                             'documento. ' + A_VENDEDORA), 'cotizacion': datos}
@@ -325,6 +331,8 @@ class BrianHerramientasJuanCotizacion(models.AbstractModel):
         documento = self._j_dejar_pdf_en_el_hilo(conv, orden, pdf, datos['total_texto'], aviso=aviso)
         if orden.state == 'draft':
             orden.sudo().action_quotation_sent()   # recién ahora es cierto que se envió
+        elif corregida:
+            orden._dcasa_juan_mando_la_corregida()   # ya enviada: el cliente tiene el total de ahora
         if lead:
             lead._dcasa_al_cotizar(orden)   # «Propuesta» y temperatura: solo con una cotización que sí salió
         nota = NOTA_DE_COTIZACION % (

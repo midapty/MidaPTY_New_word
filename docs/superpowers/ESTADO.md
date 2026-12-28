@@ -15,7 +15,11 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   que ajustó una persona del equipo. Ahí Juan arma otra aparte o pasa a una vendedora.
 - **Dónde:** `addons/dcasa_conversaciones/models/herramientas_juan_cotizacion_corregir.py`, el prompt de Juan
   (`juan/src/dcasa/prompt.ts`) y `docs/JUAN_ODOO.md`. Cambia `juan/`: al publicar hay que desplegar también Juan.
-- **Probado en local** con todos los módulos instalados: 194 pruebas de cotización, envíos, pares, CRM y candado, 0 fallas; y
+- **Revisión independiente (2026-12-28):** encontró tres fallas medias y se arreglaron con su prueba: corregir le subía el precio
+  a lo que el cliente no cambió, no respetaba un envío puesto a mano por una persona y dejaba viejo el «total que tiene el
+  cliente». Los límites que quedan están en `docs/JUAN_ODOO.md`.
+- **Falta:** el CI con staging (el modo automático de la sesión no dejó lanzarlo), unir y publicar.
+- **Probado en local** con todos los módulos instalados: 202 pruebas de cotización, envíos, pares, CRM y candado, 0 fallas; y
   las 3037 del Worker de Juan. **Sin probar:** una conversación real por WhatsApp.
 
 ## Pruebas de navegador en el CI, sus arreglos, y premios quietos con el pago en camino (2026-12-28; en producción desde las 2:22 a. m. de Panamá)

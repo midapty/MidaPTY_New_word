@@ -7,6 +7,7 @@ from unittest.mock import patch
 from odoo import Command
 from odoo.tests import tagged
 
+from ..models.herramientas_juan_cotizacion_corregir import MAX_CORRECCIONES
 from .test_cotizacion_automatica import CotizarCase
 from .test_envios_juan import EnviosJuanCase
 
@@ -209,6 +210,88 @@ class TestLoQueNoSeCorrigeSola(CorregirCase):
         nueva = self.cotizar({'codigo': 'ZZ-LAMPARA'})
         self.assertTrue(nueva['creada'], 'con la anterior vencida no hay nada que corregir: se arma otra')
         self.assertEqual(len(self.ordenes()), 2)
+
+
+@tagged('post_install', '-at_install')
+class TestLoQueEncontroLaRevision(CorregirCase):
+    """Los hallazgos de la revisión independiente del 2026-12-28, cada uno con su prueba."""
+
+    def test_corregir_no_le_sube_el_precio_a_lo_que_el_cliente_no_cambio(self):
+        numero = self.cotizar({'codigo': 'ZZ-ESPEJO'})['cotizacion']['numero']
+        (orden,) = self.ordenes()
+        lineas = orden.order_line.ids
+        self.espejo.list_price = 900.0
+        datos = self.cotizar({'codigo': 'ZZ-ESPEJO'}, {'codigo': 'ZZ-LAMPARA'}, corrige=numero)
+        self.assertEqual((datos['creada'], datos['motivo']), (False, 'cambio_el_precio'))
+        self.assertIn('pasar_a_vendedora', datos['mensaje'])
+        self.assertEqual(orden.order_line.ids, lineas, 'el intento se deshizo entero')
+        self.assertAlmostEqual(orden.amount_untaxed, 800.0)
+        self.assertFalse(orden.dcasa_juan_corregida_en)
+        # Si bajó, sí: nadie pierde.
+        self.espejo.list_price = 700.0
+        self.assertTrue(self.cotizar({'codigo': 'ZZ-ESPEJO'}, {'codigo': 'ZZ-LAMPARA'}, corrige=numero)['corregida'])
+        self.assertAlmostEqual(orden.amount_untaxed, 700.0 + 349.99)
+
+    def test_si_cambia_la_cantidad_de_ese_producto_va_al_precio_de_hoy(self):
+        numero = self.cotizar({'codigo': 'ZZ-ESPEJO'})['cotizacion']['numero']
+        (orden,) = self.ordenes()
+        self.espejo.list_price = 900.0
+        self.assertTrue(self.cotizar({'codigo': 'ZZ-ESPEJO', 'cantidad': 2}, corrige=numero)['corregida'])
+        self.assertAlmostEqual(orden.amount_untaxed, 1800.0)
+
+    def test_con_un_envio_que_puso_una_persona_no_la_cambia_juan(self):
+        numero = self.cotizar({'codigo': 'ZZ-MESA'})['cotizacion']['numero']
+        (orden,) = self.ordenes()
+        Linea = type(orden.order_line)
+        with patch.object(Linea, '_dcasa_envio_ajeno', lambda linea: True):
+            datos = self.cotizar({'codigo': 'ZZ-ESPEJO', 'cantidad': 3}, corrige=numero)
+        self.assertEqual((datos['creada'], datos['motivo']), (False, 'la_ajusto_una_vendedora'))
+        self.assertEqual(self.productos(orden), [('ZZ-MESA', 1.0)])
+
+    def test_las_correcciones_de_una_cotizacion_tienen_tope(self):
+        numero = self.cotizar({'codigo': 'ZZ-ESPEJO'})['cotizacion']['numero']
+        for vez in range(MAX_CORRECCIONES):
+            self.assertTrue(self.cotizar({'codigo': 'ZZ-ESPEJO', 'cantidad': 2 + vez % 2}, corrige=numero)['corregida'])
+        pasada = self.cotizar({'codigo': 'ZZ-LAMPARA'}, corrige=numero)
+        self.assertEqual((pasada['creada'], pasada['motivo']), (False, 'tope_de_correcciones'))
+        self.assertIn('pasar_a_vendedora', pasada['mensaje'])
+        (orden,) = self.ordenes()
+        self.assertEqual(orden.dcasa_juan_correcciones, MAX_CORRECCIONES)
+
+    def test_corregir_una_hacia_lo_que_ya_es_otra_abierta_no_deja_dos_iguales(self):
+        primera = self.cotizar({'codigo': 'ZZ-ESPEJO'})['cotizacion']['numero']
+        segunda = self.cotizar({'codigo': 'ZZ-MESA'}, aparte=True)['cotizacion']['numero']
+        datos = self.cotizar({'codigo': 'ZZ-MESA'}, corrige=primera)
+        self.assertEqual((datos['creada'], datos['motivo']), (False, 'ya_hay_otra_igual'))
+        self.assertIn(segunda, datos['mensaje'])
+        vieja, nueva = self.ordenes()
+        self.assertEqual((self.productos(vieja), self.productos(nueva)), ([('ZZ-ESPEJO', 1.0)], [('ZZ-MESA', 1.0)]))
+
+    def test_la_identica_de_otro_dia_sin_cambio_de_precio_no_rehace_sus_lineas(self):
+        self.cotizar({'codigo': 'ZZ-ESPEJO'})
+        (orden,) = self.ordenes()
+        self.envejecer(orden, '2 days')
+        lineas = orden.order_line.ids
+        self.assertTrue(self.cotizar({'codigo': 'ZZ-ESPEJO'})['reutilizada'])
+        self.assertTrue(self.cotizar({'codigo': 'ZZ-ESPEJO'})['reutilizada'])
+        self.assertEqual(orden.order_line.ids, lineas)
+
+    def test_al_mandar_la_corregida_se_borra_el_total_que_tenia_el_cliente(self):
+        numero = self.cotizar({'codigo': 'ZZ-ESPEJO'})['cotizacion']['numero']
+        (orden,) = self.ordenes()
+        if 'dcasa_envio_total_enviado' not in orden._fields:
+            self.skipTest('«Total que tiene el cliente» es de dcasa_zona_ataque.')
+        orden.sudo().dcasa_envio_total_enviado = 123.45
+        self.assertTrue(self.cotizar({'codigo': 'ZZ-LAMPARA'}, corrige=numero)['corregida'])
+        self.assertFalse(orden.dcasa_envio_total_enviado)
+
+    def test_si_al_corregir_no_sale_el_pdf_el_aviso_dice_que_el_cliente_tiene_el_anterior(self):
+        numero = self.cotizar({'codigo': 'ZZ-ESPEJO'})['cotizacion']['numero']
+        self.pdf.return_value = (b'<html>no es pdf</html>', 'html')
+        datos = self.cotizar({'codigo': 'ZZ-LAMPARA'}, corrige=numero)
+        self.assertEqual(datos['motivo'], 'sin_pdf')
+        self.assertTrue(self.conv.mensaje_ids.filtered(
+            lambda m: m.tipo == 'aviso' and 'todavía tiene el anterior' in m.texto))
 
 
 @tagged('post_install', '-at_install')
