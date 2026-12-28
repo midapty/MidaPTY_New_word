@@ -48,6 +48,8 @@ import { MARCA_BOTON_UBICACION, TEXTO_BOTON_UBICACION, type UbicacionEntrante } 
 const MENSAJE_VENCIDO_MS = 2 * 3600_000;
 /** Lo más que un punto de entrega espera en la memoria del objeto a que Odoo lo pueda guardar (Odoo caído, conversación sin registrar). */
 const ESPERA_UBICACION_MS = 10 * 60_000;
+/** Lo que nadie contestó se retoma si es de las últimas 12 horas; más viejo, es cosa del seguimiento. */
+const RETOMAR_HASTA_MS = 12 * 3600_000;
 const REINTENTOS_DE_IA = [60_000, 300_000];
 /** La línea con que un archivo saliente queda en el historial («[Foto enviada: …]», «[Documento enviado: …]»). */
 const etiquetaDeMedio = (m: MedioSaliente) => `[${m.tipo === "documento" ? "Documento enviado" : "Foto enviada"}${m.nombre ? `: ${m.nombre}` : ""}]`;
@@ -2900,9 +2902,28 @@ export class MotorConversacion {
       this.kv.poner("odoo_pausa_hasta", null);
       this.kv.poner("odoo_bot_activo", true);
       this.kv.poner("descanso_hasta", null);
+      this.retomarLoSinContestar(ahora);
     }
     await this.programar();
     return { ok: true };
+  }
+
+  /**
+   * El chat vuelve al asistente (lo devolvieron o venció la pausa) y lo que el cliente escribió después del pase nadie lo contestó
+   * (2026-12-28: «ya avisé a una vendedora», el cliente preguntó cómo pagar y se quedó sin respuesta). Vuelve a la ráfaga, y justo antes
+   * de enviar se le pregunta a Odoo como siempre. Si lo último nuestro lo escribió una persona no se toca: ella sabe en qué quedó. Tampoco
+   * un «ok» suelto, un archivo sin texto (lo revisa el equipo), un comentario, algo viejo, ni el Seguimiento de ventas.
+   */
+  private retomarLoSinContestar(ahora: number): void {
+    if (this.zonaDeLaConversacion()) return;
+    const filas = this.mensajes.ultimos(HISTORIAL_PARA_EL_MODELO);
+    let ultimaNuestra = filas.length - 1;
+    while (ultimaNuestra >= 0 && filas[ultimaNuestra].rol === "cliente") ultimaNuestra--;
+    if (ultimaNuestra < 0 || filas[ultimaNuestra].rol !== "bot") return;
+    const sinContestar = filas.slice(ultimaNuestra + 1).filter((f) => ahora - f.ts < RETOMAR_HASTA_MS && !f.id_mensaje?.startsWith("comentario:"));
+    if (!sinContestar.some((f) => f.texto !== "(archivo)" && !esAcuseSuelto(f.texto))) return;
+    this.mensajes.marcarPendientes(sinContestar.map((f) => f.id), true);
+    this.kv.poner("t_rafaga", this.siguienteSalidaDeRafaga(ahora));
   }
 
   /**

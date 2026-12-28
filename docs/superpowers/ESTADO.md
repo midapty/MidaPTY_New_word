@@ -40,6 +40,19 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Arreglo:** mientras la capa está abierta, `history.scrollRestoration` va en «manual» y vuelve a «auto» al quitarse el paso.
 - **Prueba:** `test_2` de `test_capa_mapa.py` ahora mira que el número de casa se vea, no solo que tenga el foco.
 
+## Google y Facebook vuelven a leer la tienda, claves de Yappy y Juan contesta lo pendiente (2026-12-28; en producción desde las 4:48 p. m. de Panamá)
+
+- **En vivo:** `d1d3366c1135` (Desplegar 52391732742, CI/CD 52376755553 con staging), imagen
+  `sha256:9d46dac559a0a678d31ad7721f2521874a49eb4da2a9caca91ffb0a6165e20c5`, con el «sí» del dueño y respaldo previo. Odoo abajo unos 3
+  minutos; sana y los 600 s de vigilancia con la base al día. En `main` es el PR #50 (`6517054f`), mismo árbol.
+- **robots.txt:** `User-agent: *` sin reglas se juntaba con el primer `Disallow: /` y vetaba a todos los buscadores. Ahora lleva `Allow: /`
+  y se comprobó en vivo después de subir. Detalle en `docs/SEGURIDAD_ACCESO.md`.
+- **Yappy:** con esa subida el contenedor arranca de nuevo y toma las claves que el dueño puso en Cloudflare. Falta la compra de prueba.
+- **Juan (PR #51, solo el Worker):** al volver un chat al asistente, contesta lo que el cliente preguntó mientras nadie lo atendía.
+- **WhatsApp oficial:** conectado y contestando en la prueba del dueño. **Falta:** probar que una persona conteste desde Conversaciones, y que
+  el aviso de «un cliente pide una persona» le llegue a alguien: no hay ningún Telegram vinculado. Después, el número en la tienda.
+- **Falta también:** otra lectura en el Depurador de Meta, la «Eliminación de datos» de la app, y conectar Instagram y Messenger.
+
 ## Pruebas de navegador en el CI, sus arreglos, y premios quietos con el pago en camino (2026-12-28; en producción desde las 2:22 a. m. de Panamá)
 
 - **En vivo desde las 4:13 a. m.:** `0b62676ca3eb` (Desplegar 52262933071, CI/CD 52249799483), imagen

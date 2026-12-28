@@ -228,6 +228,11 @@ hasta 20 widgets por cuenta):
 | **`equilibrada`** (por defecto, propuesta) | **bloqueado** | **permitido** |
 | `cerrada` | bloqueado | bloqueado |
 
+**Corregido el 2026-12-28: el archivo vetaba a todos.** Odoo sirve `User-agent: *` sin ninguna regla, y en robots.txt (RFC
+9309) ni un renglón en blanco ni `Sitemap` cierran el grupo: `*` quedaba junto a `GPTBot` y su `Disallow: /` valía también
+para Google, Bing y los enlaces de Facebook. Ahora el bloque empieza con su propio `User-agent: *` y `Allow: /`, y nombra a
+`facebookexternalhit` y `meta-externalfetcher`. La prueba lee el archivo como un rastreador (`permitido_en_robots`).
+
 **Propuesta: `equilibrada`.** Los rastreadores de entrenamiento se llevan las fotos y textos del
 catálogo sin mandar clientes; los de búsqueda y respuesta («¿dónde compro un sofá en La
 <ciudad>?») sí pueden citar la tienda y traer visitas. Google y Bing normales nunca se bloquean
