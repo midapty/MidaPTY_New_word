@@ -1,7 +1,23 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Todo vive en `main`. Última actualización: **2026-12-27**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
+Todo vive en `main`. Última actualización: **2026-12-28**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
+
+## Pruebas de navegador en el CI, sus arreglos, y premios quietos con el pago en camino (2026-12-28; en producción desde las 2:22 a. m. de Panamá)
+
+- **En vivo:** `220343434206` (Desplegar 52246590175), imagen
+  `sha256:ca7a77196cc84da12484314aac433cd5620aa15f53b0ae220b1a5808efedb467`, con el «sí» del dueño y respaldo previo. Odoo estuvo
+  abajo unos 2 minutos y medio; sana, y los 600 s de vigilancia con la base al día. En `main` es el PR #37 (`470b4f63`), mismo árbol
+  que el commit probado `22034343` (CI/CD 52229768494, con staging). Con él entraron el #39 y el #42, que se cierran como incluidos.
+- **La anterior:** `fb7c733db1be` (Desplegar 52223010819), imagen `sha256:a11ff4afee435a3eb89000f8492bf4495ba5854c058c00269aed1890d5d0299f`.
+- **Qué salió:** las pruebas de navegador corren en el CI (cinco partes); «Confirmar» una venta vuelve a preguntar por las novedades;
+  la pastilla de disponibilidad, el botón del asistente en tabletas y la barra de abajo con el teléfono acostado; y lo de premios y
+  cambios a mano con el pago en camino (detalle abajo, en «Corregir una cotización»).
+- **Dos pruebas que fallan a veces en el CI sin que falle la tienda** (las dos pasaron al repetir la parte):
+  `test_cabecera_con_la_pagina_abierta_desplazada` usaba la aplicación pública antes de que existiera (ya arreglada, espera al
+  servicio); y en `dcasa_pago_yappy` Chrome se cierra con la página de estado a media carga y deja un «TypeError: Failed to fetch» que
+  `scripts/test.sh` cuenta como error aunque las 4165 pruebas pasen. **Esta segunda sigue pendiente.**
+- **Falta verlo** en un teléfono de verdad: el mapa con Google Maps real, el teclado sobre el buscador y el permiso de ubicación negado.
 
 ## El mapa de la dirección a pantalla completa (2026-12-27; en producción desde ese día, 11:22 p. m. de Panamá)
 
@@ -19,7 +35,7 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Visto y NO tocado:** con «Pago en una sola página» encendido (hoy apagado), al guardar la dirección en la prueba sale «No pudimos
   seguir. Revisa tu señal…» aunque la dirección sí queda guardada. Pasa igual sin este cambio. Mirarlo antes de encenderlo.
 
-## Pruebas de navegador encendidas en el CI (2026-12-27, rama aparte, SIN unir)
+## Pruebas de navegador encendidas en el CI (2026-12-27; unidas el 28-dic con el PR #37)
 
 - El CI se saltaba todas las pruebas de Chrome (unas 600) porque faltaba `websocket-client`; `scripts/test.sh` no lo nota porque
   Odoo las marca «skipped». La rama `claude/pruebas-navegador-…` lo instala. Al encenderlas salieron 26 pruebas rojas.
