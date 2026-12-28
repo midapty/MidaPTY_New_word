@@ -5,11 +5,14 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 
 ## Pruebas de navegador en el CI, sus arreglos, y premios quietos con el pago en camino (2026-12-28; en producción desde las 2:22 a. m. de Panamá)
 
-- **En vivo:** `220343434206` (Desplegar 52246590175), imagen
+- **En vivo desde las 4:13 a. m.:** `0b62676ca3eb` (Desplegar 52262933071, CI/CD 52249799483), imagen
+  `sha256:92dfa82f940679ac0d93f233aa7f4ca37bb14d879c05285bf09c85ed9373c8ab`: el PR #46 (el carrito web con el comprobante en
+  Caja, abajo). Respaldo previo, sana y los 600 s de vigilancia con la base al día.
+- **Antes, desde las 2:22 a. m.:** `220343434206` (Desplegar 52246590175), imagen
   `sha256:ca7a77196cc84da12484314aac433cd5620aa15f53b0ae220b1a5808efedb467`, con el «sí» del dueño y respaldo previo. Odoo estuvo
   abajo unos 2 minutos y medio; sana, y los 600 s de vigilancia con la base al día. En `main` es el PR #37 (`470b4f63`), mismo árbol
   que el commit probado `22034343` (CI/CD 52229768494, con staging). Con él entraron el #39 y el #42, que se cierran como incluidos.
-- **La anterior:** `fb7c733db1be` (Desplegar 52223010819), imagen `sha256:a11ff4afee435a3eb89000f8492bf4495ba5854c058c00269aed1890d5d0299f`.
+- **Y antes de esa:** `fb7c733db1be` (Desplegar 52223010819), imagen `sha256:a11ff4afee435a3eb89000f8492bf4495ba5854c058c00269aed1890d5d0299f`.
 - **Qué salió:** las pruebas de navegador corren en el CI (cinco partes); «Confirmar» una venta vuelve a preguntar por las novedades;
   la pastilla de disponibilidad, el botón del asistente en tabletas y la barra de abajo con el teléfono acostado; y lo de premios y
   cambios a mano con el pago en camino (detalle abajo, en «Corregir una cotización»).
@@ -80,7 +83,7 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **«Cobrar premio» en el mostrador (PR #40; en vivo desde la subida del mapa):** bajaba el total con un pago o un comprobante en
   camino; comprobado en una copia. Ahora avisa y el código sigue sirviendo. El carrito de la tienda web no cambia.
 - **Premios con el comprobante en Caja:** resuelto con el PR #42, en vivo desde el 28-dic (dentro del #37, arriba).
-- **El carrito web con el comprobante en Caja (rama `claude/project-thread-a8ok52`, SIN subir):** el cliente ya no puede
+- **El carrito web con el comprobante en Caja (PR #46, en vivo desde el 28-dic):** el cliente ya no puede
   cambiar esa compra; queda quieta con un aviso y lo nuevo va en otro carrito. Si Caja lo rechaza, el carrito vuelve.
 - **Sigue abierto:** un comprobante que nadie resuelve deja su premio sin vencer.
 - **No cubre** (corregir a mano en Ventas ya avisa y frena desde el PR #42) a quien lleva más de 2 horas en la página de Tilopay sin pagar: si el monto no cuadra, lo mira Caja.
