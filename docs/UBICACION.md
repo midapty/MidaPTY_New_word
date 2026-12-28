@@ -389,53 +389,29 @@ instruccion}`; el Worker las trata como escritura (dos llamadas iguales en un tu
 | El QR abre una página **permanente** que deja marcar «entregado» sin iniciar sesión | La página se cierra tras la entrega y no cambia nada |
 | El precio de la zona no entra en la cotización | El precio del envío del checkout sale del punto |
 
-## El mapa de la dirección: la capa a pantalla completa (2026-12-28, `dcasa_ubicacion` 19.0.1.3.0)
+## El mapa de la dirección: una capa a pantalla completa (2026-12-27)
 
-Hubo dos maneras programadas de marcar la casa en la página de la dirección: la franja de confirmar pegada debajo del
-mapa (opción A) y el mapa como un paso a pantalla completa (opción B). El dueño eligió **B**, que una tienda hermana ya
-tiene en producción y probó en un teléfono de verdad. En esta rama está B; la franja se retiró entera (sus archivos
-volvieron a como están en `main`) y `tests/test_franja.py` ya no existe. **Sin unir ni desplegar hasta el «sí» del dueño.**
+El mapa ya no va dentro del formulario: se abre a pantalla completa con «Marcar en el mapa» (la «opción B»). La
+dueña la escogió frente a la franja pegada al mapa (la «opción A», PR 37 de este repositorio, que no se unió), porque
+el botón de aceptar ya no puede quedar fuera de la vista. Viene de una tienda hermana, donde ya está en producción. La
+lógica de zonas, precios y guardado (`controllers/checkout.py`) no cambió.
 
-| | Opción A: la franja (retirada) | Opción B: la capa (la de este código) |
-|---|---|---|
-| El mapa | dentro del formulario, con la franja de confirmar pegada debajo | un paso a pantalla completa que se abre con «Marcar en el mapa» |
-| El punto entra al formulario | al tocar «Sí, aceptar» o, con GPS, al tocar «Confirmar» | **solo** con «Sí, aceptar» dentro de la capa |
-| Toques con GPS bueno | «Mi ubicación» → «Confirmar» | «Marcar en el mapa» → «Mi ubicación» → «Sí, aceptar» → «Confirmar» |
-| Pruebas | `tests/test_franja.py` | `tests/test_capa_mapa.py` |
+### Cómo funciona
 
-Las dos usan la misma lógica de zonas, precios y guardado (`controllers/checkout.py` no cambió) y los mismos campos
-ocultos. Abajo se describe B; la descripción de A se conserva al final como referencia.
-
-**Lo que esta tienda le sumó a la copia** (y se dejó dicho a las hermanas):
-
-- **El «atrás» del teléfono cierra la capa.** Al abrirla se deja un paso en el historial (`history.pushState`) y
-  `popstate` la cierra como «Volver»; al cerrar con un botón el paso se quita solo (`history.back()`). Sin esto, el gesto
-  de «atrás» de Safari o del navegador de dentro de Instagram y Facebook sacaba de la dirección y se perdía lo escrito.
-  Prueba: `test_3b_el_atras_del_telefono_cierra_la_capa_y_no_saca_de_la_direccion`.
-- **La letra y los colores son los de la marca**: el título de la capa va en Poppins Bold y el pin en dorado claro con
-  azul marino. Con Poppins (más ancha) la hoja crece; a 320 px el buscador pierde 4 px de relleno para que el mapa no
-  baje de 240 px.
-- **A 320 px la barra fija «Orden / Confirmar» ya no ensancha la página** (`website_dcasa/static/src/scss/dcasa.scss`,
-  bajo 360 px): era un defecto de antes que la capa dejó a la vista (la página medía 323 px y la capa 320).
-
-**Lo que nadie ha probado en un teléfono de verdad:** el teclado encima del buscador de la capa, el mapa gris sin
-señal a mitad de camino y el permiso de ubicación negado. En las pruebas el mapa es de mentira (sin claves).
-
-### Opción B: la capa del mapa
-
-El patrón es el de las aplicaciones de pedidos a domicilio; los colores y las letras son los de la marca de la tienda.
+El patrón es el de las aplicaciones de pedidos a domicilio; los colores y las letras son los de MidaPTY.
 
 1. **En el formulario ya no hay mapa.** La manera «Mapa» muestra una instrucción y un botón grande **«Marcar en el
    mapa»**. Con un punto (el aceptado, o el que la ficha ya traía) muestra un resumen: la zona, el precio del envío y
    «Cambiar punto».
 2. **La capa** es un `<dialog>` abierto con `showModal()` (`.o_dcasa_ubic_capa`): queda por encima de la cabecera de
    la tienda y de la barra fija de «Confirmar», lo de atrás no se puede tocar ni se desplaza, el foco no sale de ella,
-   y Escape (o el «atrás» de Android) la cierra. Respeta `env(safe-area-inset-*)` y mide `100dvh`.
+   y Escape la cierra. El «atrás» del teléfono también: abrir la capa deja un paso en el historial (`popstate`), así que cierra
+   el mapa como «Volver» en vez de sacar de la dirección y borrar lo escrito (viene del PR #37). Respeta `env(safe-area-inset-*)` y mide `100dvh`.
 3. **Adentro, de arriba abajo:** volver (redondo) + «Marca tu casa»; el buscador de barriadas (su lista se despliega
    sobre el mapa); el mapa en todo lo que queda, con el pin fijo al centro y **encima del pin una etiqueta oscura** con
    lo que el sistema lee («Mueve el mapa», «Viendo tu zona…», o la barriada); «Mi ubicación», redondo, abajo a la
    derecha; y **la hoja** blanca de esquinas redondeadas.
-4. **La hoja dice siempre qué falta** (los mismos estados de la franja) y, con la zona, muestra la zona, el precio del
+4. **La hoja dice siempre qué falta** y, con la zona, muestra la zona, el precio del
    envío y «Sí, aceptar» (apagado mientras no haya zona). Ahí viven también el aviso de otro distrito («📍 Es aquí» /
    «🏠 Es otra casa») y «📶 Sin señal. Toca para reintentar».
 5. **El punto de la capa es un borrador.** Los campos ocultos, la calle y la ciudad solo se escriben al aceptar.
@@ -443,10 +419,8 @@ El patrón es el de las aplicaciones de pedidos a domicilio; los colores y las l
 6. **Al aceptar** la capa se cierra y el foco va al número de casa (si falta).
 7. **«Confirmar» ya no acepta un punto nuevo.** Solo da por bueno el punto que el formulario ya muestra con su zona y
    su precio (el de la ficha o el del chat). Sin punto dice «📍 Falta tu punto: toca «Marcar en el mapa»» y lleva el
-   foco a ese botón. La «pregunta única» de la opción A desapareció: ya no hay un punto movido a mano que «Confirmar»
-   pueda tragarse.
-8. **En la capa el mapa se mueve con un dedo** (`gestureHandling: "greedy"`): no hay página que bajar. Dentro del
-   formulario (opción A) y en `/u` sigue pidiendo dos dedos en el teléfono. Lo decide la opción `capa` de
+   foco a ese botón.
+8. **En la capa el mapa se mueve con un dedo** (`gestureHandling: "greedy"`): no hay página que bajar. En `/u` sigue pidiendo dos dedos en el teléfono. Lo decide la opción `capa` de
    `mapa_entrega.js`.
 9. **Sin mapa de Google** (sin clave, o no cargó) la capa sirve igual: buscador arriba y «Mi ubicación» como botón
    grande con su texto en el sitio del mapa.
@@ -466,73 +440,21 @@ El patrón es el de las aplicaciones de pedidos a domicilio; los colores y las l
 - **«Marcar en el mapa» se lee como paso, no como opción.** Con «Mapa» hay dos pastillas: **«Paso 1 de 2»** antes del
   botón y **«Paso 2 de 2»** antes del número de casa (los dos los exige «Confirmar»). Al «Escribir» no hay pasos.
 
-**Pruebas de B** (`tests/test_capa_mapa.py`, en Chrome, a 320×640, 390×664, 390×844 y 1366×650): el botón de aceptar
+**Pruebas** (`tests/test_capa_mapa.py`, en Chrome, a 320×640, 390×664, 390×844 y 1366×650): el botón de aceptar
 siempre entero dentro de la pantalla y sin nada encima; la capa tapa la cabecera y «Confirmar»; lo de atrás no se
 desplaza con la rueda ni con el dedo (y el mismo gesto sí lo mueve con la capa cerrada); mover a mano no deja aceptar
 sin zona ni escribe los campos ocultos; «Volver» no pierde lo escrito ni cambia el punto aceptado; Escape y el foco;
 sin mapa; otro distrito; sin señal; y el punto que ya traía una clienta con cuenta.
 
-**Lo que B no tiene comprobado:** el mapa de Google de verdad (se crea con la capa cerrada y se re-mide al abrir con
-`alMostrar()`; con el mapa de mentira funciona, con Google hay que verlo en staging), Safari de iPhone, un teléfono
-físico y el teclado en pantalla sobre el buscador.
+**Sin comprobar:** el teclado en pantalla sobre el buscador, el mapa en gris y el permiso
+de ubicación negado, en un teléfono de verdad (aquí las pruebas usan un mapa de mentira).
 
-**Desventajas de B frente a A:** dos toques más en el camino feliz; el mapa no se ve hasta que se abre (quien no toca
-el botón no sabe que hay mapa); depende de `<dialog>` (Safari 15.4 o más; en uno más viejo cae a una capa fija sin
-foco atrapado); y es código nuevo sin rodar, mientras A viene probada de la tienda hermana.
+**Lo que cuesta:** un toque más, y el mapa no se ve hasta que se abre. Depende de `<dialog>` (Safari 15.4 o más; en uno
+más viejo cae a una capa fija sin foco atrapado).
 
 **La página del enlace (`/u`)** no se tocó. Este patrón le serviría incluso más que al checkout: esa página **es**
 solo el mapa (no hay formulario al que volver), así que podría ser directamente el mapa a pantalla completa con la
 hoja abajo, sin capa. Queda pendiente y es decisión aparte.
-
-### Opción A: la franja de confirmar (acuerdo de las tiendas hermanas; commit `ab7eb66`)
-
-**Lo que pasaba:** en la página de la dirección, «Sí, aceptar» vivía en una tarjeta debajo del mapa **y** del buscador,
-escondida hasta que llegaba la zona. Quien movía el mapa a mano no la veía aparecer (quedaba bajo la barra fija), y
-«Confirmar» daba por bueno un punto, una zona y un precio de envío que nadie miró. La tienda hermana MidaPTY lo programó
-primero; aquí se trajo y se comprobó contra este código.
-
-**Cómo queda** (`views/checkout_templates.xml`, `static/src/interactions/checkout_ubicacion.js`, `scss/ubicacion.scss`):
-
-1. **Orden:** buscador → mapa → franja de confirmar. El buscador subió encima del mapa.
-2. **La franja** (`.o_dcasa_ubic_tarjeta`) va pegada al borde de abajo del mapa, en el mismo marco, **debajo y no
-   encima** (no tapa el logo ni los controles de Google). Existe desde que abre la página, apagada
-   (`o_dcasa_ubic_sin_punto`).
-3. **Dice siempre qué falta:** «📍 Toca «Mi ubicación» o busca tu barriada», «🔍 Acércate más…», «👆 Ahora mueve el mapa
-   hasta tu puerta», «Viendo tu zona…». Con la zona lista muestra **la zona y el precio del envío** y se enciende «Sí,
-   aceptar».
-4. En la franja viven también el aviso de **otro distrito** («📍 Es aquí» / «🏠 Es otra casa») y «📶 Sin señal. Toca para
-   reintentar».
-5. El renglón vacío del aviso de cruce ya no ocupa sitio.
-6. **La página no se mueve mientras se arrastra el mapa.** Al llegar la zona baja lo justo, y solo si el botón quedó
-   tapado (`alinear(null, true)`); nunca sube. El aviso de «qué falta» que «Confirmar» pone encima del mapa se quita
-   sin que el mapa salte bajo el dedo (`sinSalto`).
-7. **«Confirmar» con un punto puesto a mano** (buscó y movió, o arrastró el mapa) y sin el «sí» pregunta **una vez**, en
-   la misma franja: «👆 ¿Es aquí? Mira la zona y el envío, y toca «Sí, aceptar»». El segundo «Confirmar» cuenta como el
-   «sí». Con la ubicación exacta del teléfono, o con el punto que ya traía, sigue de largo como antes.
-8. El mapa y la franja caben juntos entre la cabecera y la barra fija de «Confirmar». Para eso, en un teléfono bajo
-   (hasta 760 px de alto) el mapa mide el 31 % del alto de la pantalla (unos 200 px a 640) en vez del 40 %; en los más
-   altos y en la computadora mide lo de siempre. Con el aviso de otro distrito (texto largo y dos botones) puede no
-   caber todo: ahí manda el botón.
-
-**Las flechas.** El aviso del mapa ahora sale en la franja y el buscador quedó arriba: «busca tu barriada 👇» apuntaba al
-revés. `mapa_entrega.js` recibe `buscadorArriba` (el checkout lo manda en `true`) y escribe 👆 / «aquí arriba 👆»; la
-página del enlace (`/u`) no lo manda y conserva 👇, porque ahí el aviso sigue encima del buscador. Lo que «Confirmar»
-escribe **encima** del mapa («Ahora mueve el mapa hasta tu puerta») lleva 👇. Regla: una flecha se revisa cada vez que
-se mueve de sitio el texto o lo que señala.
-
-**No cambió** la lógica de zonas ni de precios: solo dónde y cómo se muestra y se confirma.
-
-**La página del enlace (`/u`) queda como estaba.** Tiene su propio mapa y un solo botón «Sí, aquí es» al final de la
-página, apagado hasta que todo esté (con su renglón de «qué falta»). La tarjeta de zona y precio aparece debajo del
-buscador, así que al mover el mapa a mano también puede quedar fuera de la vista; pero para llegar al botón hay que
-bajar pasando por ella, y no hay un segundo botón que confirme sin verla. Traerle la franja es rehacer su orden, sus
-estilos (van dentro de la plantilla) y sus pruebas: **pendiente**, no se hizo aquí.
-
-**Pruebas de A:** `tests/test_franja.py` (existe en `ab7eb66`; en la opción B lo reemplaza `test_capa_mapa.py`) mide en Chrome, a 320×640, 360×640, 390×664 y 1366×650, por los tres caminos («Mi
-ubicación», buscar y mover, mover a mano): el pin y el botón se ven a la vez, el mapa y la franja caben enteros, la
-página no se mueve al arrastrar, la pregunta sale una sola vez, lo más alto (aviso de «aproximado» + zona + precio + botón, sin mapa) cabe a 320×640, y las
-flechas. **Estas pruebas solo corren con `websocket-client` y un Chrome**; desde hoy el CI lo instala (ver
-`docs/CONTEXTO_AGENTICO.md`).
 
 ## Dónde está cada cosa
 

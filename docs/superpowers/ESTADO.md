@@ -3,57 +3,21 @@
 Todo vive en `main`. Última actualización: **2026-12-27**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
-## El mapa de la dirección a pantalla completa (2026-12-28, rama `claude/project-thread-bvn266`, PR 37, SIN unir)
+## El mapa de la dirección a pantalla completa (2026-12-27; en producción desde ese día, 11:22 p. m. de Panamá)
 
-- El dueño eligió la «opción B» de la tienda hermana: en la dirección ya no hay mapa dentro del formulario; «Marcar en
-  el mapa» abre un paso a pantalla completa con el buscador arriba y, abajo, la zona, el envío y «Sí, aceptar» siempre a
-  la vista. La franja (opción A) se retiró entera. Detalle en `docs/UBICACION.md`.
-- Copia mezclada a tres bandas desde el código público de la hermana (solo lectura), con la marca de esta tienda, más
-  tres cosas propias: el «atrás» del teléfono cierra la capa, el título en Poppins y la barra «Confirmar» a 320 px.
-- Probado en local con Chrome: `/dcasa_ubicacion` 254 de 254; `ruff` y `make revisar` limpios. **El CI de esta rama no
-  corre las pruebas de navegador** hasta que se una el PR 39 (el que las enciende).
-- Falta: el «sí» del dueño para unir; probar en un teléfono de verdad (teclado, mapa sin señal, permiso negado); la
-  página del enlace `/u` sigue con el mapa de antes (decisión aparte).
-
-## Corregir una cotización mientras entra su pago (2026-12-27; en producción desde ese día, 1:51 p. m. de Panamá)
-
-- **En vivo:** `806f76625123` (Desplegar 52155149487), imagen
-  `sha256:682454c3bc441f1f172a175bc4237fc96d4261026807d38d6a8e68a30869c791`, con el «sí» del dueño y respaldo previo. Sana a los 4
-  minutos y los 600 s de vigilancia, con la base al día. En `main` es el PR #36 (`d0294dd0`).
-- **En `main` y NO en vivo:** el PR #38 (límites de las herramientas de Brian) y el #40 («Cobrar premio»). La próxima imagen se construye desde `main`: la de la
-  rama del #38 no trae este arreglo y lo quitaría.
-- **El fallo era real.** Con dos conexiones, en una copia: 5 de 6 cruces terminaban sin error y con montos distintos (comprobante o
-  pago por $10.70 y la venta en $21.40 o $53.50). Solo se veía el que corrige primero y manda el comprobante después.
-- **El arreglo:** un solo candado (`dcasa_base/models/candado_cobro.py`) que toman los dos lados: quien corrige (Zona, Brian, el
-  panel de combos, el descuento con clave de Gerencia, el envío de Juan, «¿Cómo se entrega?», el enlace del cliente, marcar la casa) y quien cobra (el comprobante a Caja y la transacción al nacer). El
-  segundo choca, Odoo repite su petición y ya ve lo que hizo el primero.
-- **`_correr` se tragaba el choque** («error inesperado»). Ahora sube si llama el MCP o la API de Juan; en el chat y Telegram se
-  avisa que se pida de nuevo en otro mensaje. El MCP leía el cuerpo sin guardarlo: repetida, la petición llegaba vacía.
-- **Cambia algo que se nota:** con un pago en curso (también uno abierto hace menos de 2 horas y sin terminar) o un comprobante en
-  Caja, la Zona, Brian y el panel de combos ya no cambian los productos de esa cotización, y el descuento con clave no entra. Para otra compra se arma una nueva.
-- **«Cobrar premio» en el mostrador (PR #40, en `main`; NO en vivo):** bajaba el total con un pago o un comprobante en
-  camino; comprobado en una copia. Ahora avisa y el código sigue sirviendo. El carrito de la tienda web no cambia.
-- **Antes de encender el programa de puntos** (hoy sin cifras en `puntos.json`: nadie puede pedir premios): un código que vence o se
-  cancela con el comprobante en Caja deja la venta con otro total, y el carrito web no mira un comprobante en Caja al usar puntos.
-- **No cubre:** corregir a mano en la pantalla de Ventas (el choque se detecta y se repite, pero esa pantalla no avisa del pago) ni a
-  quien lleva más de 2 horas en la página de Tilopay sin pagar: si el monto no cuadra, lo mira Caja.
-- Prueba con dos conexiones: `DCASA_PRUEBA_CONCURRENCIA=1 TEST_TAGS=/dcasa_zona_ataque:TestCandadoReal scripts/test.sh`.
-
-## Cierre del repositorio (2026-12-26, 11:22 p. m. de Panamá)
-
-- **En producción hasta el 27-dic:** `d01144659168` (Desplegar 52054705032, aplicado a las 11:08 p. m.), imagen
-  `sha256:0e28bd415ab536165729a65a77659871e0cfc6c673dd0209a6bd4a0fc3beb44e`. Mismo código que `main` en `a455c211` (PR #34; con
-  él entraron #22, #32 y #33). Sana los 600 s de vigilancia, con la base al día. No queda código en `main` sin desplegar.
-- **La anterior:** `3a58406f5f3d` (Desplegar 51993759289, 2:05 p. m.), imagen
-  `sha256:f980fccb5e2a859068f52a8c6fc44fbe19445a42e6aaff1d7df97cdce521164a`, `main` `dea30960` (PR #27, con #21, #28, #29, #30 y #31).
-- **Páginas guardadas en midapty.com:** la portada y `/shop`, completas; `/black-weekend` sale «falta».
-- **Ramas:** se borraron las 66 ya unidas, tras comparar su contenido con `main`. Se conservan a propósito `catalogo/tommalo-datos`
-  (la usa de fábrica *Cargar catálogo*) y `claude/enciende-impulso` (su punta, `517fe3ac7d74`, es el `app_version` de `estable-1`).
-  Desde las sesiones de Claude no se pueden borrar ramas (403 del proxy): lo hace el dueño en GitHub.
-- **Google Maps:** el dueño guardó las dos claves en Cloudflare y la tienda arrancó después de eso. Falta que pruebe el mapa al pagar.
-- **Por comprobar:** ensayar la vuelta a `estable-1`. (El cruce entre corregir una cotización y cobrarla ya se reprodujo: ver abajo.)
-- **Falta (personas):** las claves de Tilopay o Yappy, el visto bueno al texto del abono y encender los envíos
-  ([DIA_DE_LA_CONEXION](../DIA_DE_LA_CONEXION.md)).
+- **En vivo:** `fb7c733db1be` (Desplegar 52223010819), imagen
+  `sha256:a11ff4afee435a3eb89000f8492bf4495ba5854c058c00269aed1890d5d0299f`, con el «sí» del dueño y respaldo previo. Sana a los 4
+  minutos y los 600 s de vigilancia, con la base al día. En `main` es el PR #41 (`d89065e5`). Con ella salieron el #38 y el #40.
+- **Falta verlo** con Google Maps de verdad y en un teléfono.
+- **Qué cambia:** en «¿Dónde te entregamos?», «Marcar en el mapa» abre el mapa a pantalla completa, con el buscador arriba y una hoja
+  abajo con la zona, el envío y «Sí, aceptar». Detalle: `docs/UBICACION.md`. El dueño lo pidió con su «sí» hasta producción
+  tras verlo en la tienda hermana. Reemplaza la franja del PR #37, que no se une.
+- **El «atrás» del teléfono** cierra el mapa sin borrar lo escrito (viene del PR #37, que ya se puede cerrar).
+- **De paso:** a 320 px de ancho «Confirmar ›» se salía 3 px y ensanchaba la página de la dirección. Arreglado (`dcasa.scss`).
+- **Probado en local con Chrome** (el CI se salta las pruebas de navegador hasta que entre el PR #39): todo `dcasa_ubicacion`,
+  `website_dcasa` y `dcasa_cierre_venta`.
+- **Visto y NO tocado:** con «Pago en una sola página» encendido (hoy apagado), al guardar la dirección en la prueba sale «No pudimos
+  seguir. Revisa tu señal…» aunque la dirección sí queda guardada. Pasa igual sin este cambio. Mirarlo antes de encenderlo.
 
 ## Pruebas de navegador encendidas en el CI (2026-12-27, rama aparte, SIN unir)
 
@@ -80,6 +44,46 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Reparto en cinco partes (28-dic):** con el navegador encendido la parte 1 de 3 pasó de las 2 h y GitHub la cortó
   (corrida 52190508422; las partes 2 y 3 en verde). Ahora son 5 (la 5 es solo `dcasa_cuadre`) y en el reparto una prueba de
   navegador pesa 6 (`PESO_NAVEGADOR` en `scripts/test.sh`).
+
+
+## Corregir una cotización mientras entra su pago (2026-12-27; en producción desde ese día, 1:51 p. m. de Panamá)
+
+- **En vivo hasta el 27-dic en la noche:** `806f76625123` (Desplegar 52155149487), imagen
+  `sha256:682454c3bc441f1f172a175bc4237fc96d4261026807d38d6a8e68a30869c791`, con el «sí» del dueño y respaldo previo. Sana a los 4
+  minutos y los 600 s de vigilancia, con la base al día. En `main` es el PR #36 (`d0294dd0`).
+- **El PR #38 (límites de las herramientas de Brian) y el #40 («Cobrar premio»)** salieron con la subida del mapa.
+- **El fallo era real.** Con dos conexiones, en una copia: 5 de 6 cruces terminaban sin error y con montos distintos (comprobante o
+  pago por $10.70 y la venta en $21.40 o $53.50). Solo se veía el que corrige primero y manda el comprobante después.
+- **El arreglo:** un solo candado (`dcasa_base/models/candado_cobro.py`) que toman los dos lados: quien corrige (Zona, Brian, el
+  panel de combos, el descuento con clave de Gerencia, el envío de Juan, «¿Cómo se entrega?», el enlace del cliente, marcar la casa) y quien cobra (el comprobante a Caja y la transacción al nacer). El
+  segundo choca, Odoo repite su petición y ya ve lo que hizo el primero.
+- **`_correr` se tragaba el choque** («error inesperado»). Ahora sube si llama el MCP o la API de Juan; en el chat y Telegram se
+  avisa que se pida de nuevo en otro mensaje. El MCP leía el cuerpo sin guardarlo: repetida, la petición llegaba vacía.
+- **Cambia algo que se nota:** con un pago en curso (también uno abierto hace menos de 2 horas y sin terminar) o un comprobante en
+  Caja, la Zona, Brian y el panel de combos ya no cambian los productos de esa cotización, y el descuento con clave no entra. Para otra compra se arma una nueva.
+- **«Cobrar premio» en el mostrador (PR #40; en vivo desde la subida del mapa):** bajaba el total con un pago o un comprobante en
+  camino; comprobado en una copia. Ahora avisa y el código sigue sirviendo. El carrito de la tienda web no cambia.
+- **Antes de encender el programa de puntos** (hoy sin cifras en `puntos.json`: nadie puede pedir premios): un código que vence o se
+  cancela con el comprobante en Caja deja la venta con otro total, y el carrito web no mira un comprobante en Caja al usar puntos.
+- **No cubre:** corregir a mano en la pantalla de Ventas (el choque se detecta y se repite, pero esa pantalla no avisa del pago) ni a
+  quien lleva más de 2 horas en la página de Tilopay sin pagar: si el monto no cuadra, lo mira Caja.
+- Prueba con dos conexiones: `DCASA_PRUEBA_CONCURRENCIA=1 TEST_TAGS=/dcasa_zona_ataque:TestCandadoReal scripts/test.sh`.
+
+## Cierre del repositorio (2026-12-26, 11:22 p. m. de Panamá)
+
+- **En producción hasta el 27-dic:** `d01144659168` (Desplegar 52054705032, aplicado a las 11:08 p. m.), imagen
+  `sha256:0e28bd415ab536165729a65a77659871e0cfc6c673dd0209a6bd4a0fc3beb44e`. Mismo código que `main` en `a455c211` (PR #34; con
+  él entraron #22, #32 y #33). Sana los 600 s de vigilancia, con la base al día. No queda código en `main` sin desplegar.
+- **La anterior:** `3a58406f5f3d` (Desplegar 51993759289, 2:05 p. m.), imagen
+  `sha256:f980fccb5e2a859068f52a8c6fc44fbe19445a42e6aaff1d7df97cdce521164a`, `main` `dea30960` (PR #27, con #21, #28, #29, #30 y #31).
+- **Páginas guardadas en midapty.com:** la portada y `/shop`, completas; `/black-weekend` sale «falta».
+- **Ramas:** se borraron las 66 ya unidas, tras comparar su contenido con `main`. Se conservan a propósito `catalogo/tommalo-datos`
+  (la usa de fábrica *Cargar catálogo*) y `claude/enciende-impulso` (su punta, `517fe3ac7d74`, es el `app_version` de `estable-1`).
+  Desde las sesiones de Claude no se pueden borrar ramas (403 del proxy): lo hace el dueño en GitHub.
+- **Google Maps:** el dueño guardó las dos claves en Cloudflare y la tienda arrancó después de eso. Falta que pruebe el mapa al pagar.
+- **Por comprobar:** ensayar la vuelta a `estable-1`. (El cruce entre corregir una cotización y cobrarla ya se reprodujo: ver abajo.)
+- **Falta (personas):** las claves de Tilopay o Yappy, el visto bueno al texto del abono y encender los envíos
+  ([DIA_DE_LA_CONEXION](../DIA_DE_LA_CONEXION.md)).
 
 ## Entrar con Google: política de privacidad (2026-12-26, `dcasa_google` 19.0.1.1.0)
 

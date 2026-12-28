@@ -318,8 +318,11 @@ class TestDisenoUniforme(HttpCase):
             const fallar = (m) => console.error('Cabecera: ' + m);
             // El JavaScript del sitio llega en el paquete diferido de Odoo, después del «load».
             const modulo = '@website_dcasa/js/animaciones';
+            // Y la aplicación pública (de donde sale el servicio) se monta un instante después de «is-ready»: en una máquina
+            // rápida del CI todavía no estaba y la prueba reventaba aquí sin haber probado nada (corrida 52212290908).
             for (let i = 0; i < 400 && !(odoo.loader?.modules?.has(modulo)
-                    && document.body.getAttribute('is-ready') === 'true'); i++) {
+                    && document.body.getAttribute('is-ready') === 'true'
+                    && odoo.__WOWL_DEBUG__?.root?.env?.services?.['public.interactions']); i++) {
                 await new Promise((ok) => setTimeout(ok, 50));
             }
             if (!odoo.loader.modules.has(modulo)) {

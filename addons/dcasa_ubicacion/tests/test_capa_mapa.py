@@ -118,7 +118,12 @@ ABRIR = """
                tactiles: ['.o_dcasa_capa_volver', '.o_dcasa_ubic_gps', '.o_dcasa_ubic_si', '.o_dcasa_ubic_buscar']
                    .map((q) => Math.round(Math.min(caja(q).width, caja(q).height))),
                gps_nombre: $('.o_dcasa_ubic_gps').getAttribute('aria-label'),
-               volver_nombre: $('.o_dcasa_capa_volver').getAttribute('aria-label') };
+               volver_nombre: $('.o_dcasa_capa_volver').getAttribute('aria-label'),
+               // La letra de la marca (Poppins, sin caja alta) y sin recuadro de foco en el título.
+               titulo: ((c) => [/^"?Poppins/.test(c.fontFamily), c.textTransform, c.outlineStyle])(
+                   getComputedStyle($('.o_dcasa_capa_titulo'))),
+               // La página no es más ancha que la pantalla (a 320 px «Confirmar ›» se salía 3 px).
+               sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     s.ve = ver();
     // Al abrir, la página de atrás no salta; y queda sin desplazamiento (después se prueba con la rueda y con el dedo).
     window.y0 = y0;
@@ -194,8 +199,7 @@ VOLVER = """
 })()
 """
 
-# Sin mapa (sin la clave de Google): el buscador y «Mi ubicación», y la hoja más alta (aviso de «aproximado» + zona +
-# precio + botón) entera en la pantalla.
+# El «atrás» del teléfono con la capa abierta.
 ATRAS = """
 (async () => {
     await llenar();
@@ -222,6 +226,8 @@ ATRAS = """
 })()
 """
 
+# Sin mapa (sin la clave de Google): el buscador y «Mi ubicación», y la hoja más alta (aviso de «aproximado» + zona +
+# precio + botón) entera en la pantalla.
 SIN_MAPA = """
 (async () => {
     await llenar();
@@ -489,6 +495,9 @@ class TestCapaDelMapa(_SinClaves, ChromeMovilCase):
                     self.assertTrue(x >= 0 and y >= 0 and x + w <= ancho and y + h <= alto, f'{donde}: {capa["caja"]}')
                     self.assertLessEqual(abs((ancho - w) / 2 - x), 1, f'{donde}: en la computadora, centrada')
                     self.assertGreaterEqual(w, 900, f'{donde}: y grande')
+                self.assertEqual(capa['titulo'], [True, 'none', 'none'],
+                                 f'{donde}: el título, con la letra de la marca')
+                self.assertEqual(capa['sobra'], 0, f'{donde}: la página no se sale de lado')
                 self.assertTrue(capa['tapa'], f'{donde}: la cabecera de la tienda y «Confirmar» quedan debajo')
                 self.assertTrue(capa['foco_dentro'], f'{donde}: el foco entra a la capa ({capa["foco"]})')
                 self.assertIn('o_dcasa_capa_titulo', capa['foco'], 'al título, no al buscador (abriría el teclado)')

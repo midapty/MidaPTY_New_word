@@ -488,15 +488,18 @@ html.o_dcasa_con_capa {
 
     .o_dcasa_capa_titulo {
         margin: 0;
-        // La letra de los títulos de la marca (Poppins Bold), como «¿Dónde te entregamos?»: sin caja alta.
         font-family: 'Poppins', sans-serif;
         font-weight: 700;
-        font-size: 1.2rem;
-        line-height: 1.15;
+        font-size: 1.25rem;
+        line-height: 1.2;
+        text-transform: none;
+        letter-spacing: 0;
         color: $dcasa-ubic-navy;
 
-        &:focus {
-            outline: none;
+        // Recibe el foco al abrir (para el lector de pantalla), pero no se toca: sin el recuadro de foco del sitio.
+        &:focus,
+        &:focus-visible {
+            outline: none !important;
         }
     }
 
@@ -505,12 +508,6 @@ html.o_dcasa_con_capa {
         position: relative;
         z-index: 4;
         padding: 0 12px 8px;
-
-        // En pantallas de 320 px cada punto cuenta: con el aviso de otro distrito en la hoja, al mapa le faltaban 2 px
-        // para llegar a los 240 de alto (la letra de la marca hace la hoja un poco más alta).
-        @media (max-width: 359.98px) {
-            padding-bottom: 4px;
-        }
 
         .o_dcasa_ubic_con_icono {
             margin-top: 0;
@@ -657,9 +654,14 @@ html.o_dcasa_con_capa {
             line-height: 1.25;
         }
 
-        // Sin nada que decir (lo normal) no ocupa sitio.
-        .o_dcasa_ubic_cruce:empty {
-            display: none;
+        // Son cinco renglones a 320 px: juntos, para que no le quiten alto al mapa. Sin nada que decir (lo normal) no
+        // ocupa sitio.
+        .o_dcasa_ubic_cruce {
+            line-height: 1.4;
+
+            &:empty {
+                display: none;
+            }
         }
 
         .o_dcasa_ubic_si {

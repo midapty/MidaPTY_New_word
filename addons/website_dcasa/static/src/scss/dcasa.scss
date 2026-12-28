@@ -4124,15 +4124,12 @@ html.o_dcasa_navegando::before {
         > div > a.btn { min-height: 2.75rem; display: flex; align-items: center; justify-content: center; }
     }
 }
-
-// En pantallas de 320 px «Confirmar» no cabía en su botón (la letra de la marca es ancha): la palabra se salía y
-// ensanchaba la página entera 3 px. Ahí «Confirmar» toma el ancho de su palabra, sin la flecha, y «Orden $…» el resto.
+// En el teléfono más angosto (320 px) «Confirmar ›» no cabía junto a «Orden $…»: se salía 3 px y ensanchaba la página.
 @media (max-width: 359.98px) {
     html:not(.o_dcasa_pago) body:not(.o_dcasa_pago) #wrapwrap .o_mobile_summary {
-        gap: .375rem; padding-inline: .5rem;
-        > button { flex: 1 1 auto; min-width: 0; padding-inline: .25rem; }
-        > div { flex: 0 0 auto; }
-        > div > a.btn { padding-inline: .75rem; white-space: nowrap; i { display: none; } }
+        > button, > div > a.btn { padding-inline: .5rem; white-space: nowrap; }
+        > button { gap: .25rem !important; }
+        .fa-angle-right { display: none; }
     }
 }
 
