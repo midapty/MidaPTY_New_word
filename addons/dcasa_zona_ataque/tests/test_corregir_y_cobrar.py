@@ -432,12 +432,15 @@ class TestCandadoReal(BaseCase):
         with self.assertRaisesRegex(UserError, EN_CAJA):
             self._a_la_vez(self._comprobante, self._entrega)
 
-    def test_se_cobra_y_juan_corrige(self):
-        for cobrar in (self._comprobante, self._pago):
-            with self.subTest(cobrar=cobrar.__name__):
-                self.assertEqual(self._a_la_vez(cobrar, self._juan)['motivo'], 'se_esta_pagando')
-                total, cobrado = self._montos()
-                self.assertEqual(set(cobrado), {total})
+    def test_entra_el_comprobante_y_juan_corrige(self):
+        self.assertEqual(self._a_la_vez(self._comprobante, self._juan)['motivo'], 'se_esta_pagando')
+        total, cobrado = self._montos()
+        self.assertEqual(cobrado, [total])
+
+    def test_se_abre_el_pago_y_juan_corrige(self):
+        self.assertEqual(self._a_la_vez(self._pago, self._juan)['motivo'], 'se_esta_pagando')
+        total, cobrado = self._montos()
+        self.assertEqual(cobrado, [total])
 
     def test_juan_corrige_y_entra_el_comprobante(self):
         self._se_cobra_lo_corregido(self._comprobante, self._juan)

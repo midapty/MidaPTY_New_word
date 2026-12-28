@@ -130,12 +130,13 @@ class TestLoQueNoSeCorrigeSola(CorregirCase):
     def test_con_un_pago_en_curso_no_se_toca_y_lo_nuevo_va_aparte(self):
         numero = self.cotizar({'codigo': 'ZZ-ESPEJO'})['cotizacion']['numero']
         (orden,) = self.ordenes()
-        proveedor = self.env['payment.provider'].search(
-            [('payment_method_ids', '!=', False), ('code', '!=', 'custom')], limit=1)
-        if not proveedor:
-            self.skipTest('No hay un proveedor de pago para crear la transacción.')
+        # Con los apagados también: las formas de pago vienen apagadas de fábrica.
+        proveedor = self.env['payment.provider'].with_context(active_test=False).search(
+            [('payment_method_ids', '!=', False), ('code', 'not in', ('custom', 'none'))], limit=1)
+        metodo = proveedor.payment_method_ids[:1]
+        self.assertTrue(metodo, 'hace falta una forma de pago para crear la transacción')
         tx = self.env['payment.transaction'].create({
-            'provider_id': proveedor.id, 'payment_method_id': proveedor.payment_method_ids[:1].id,
+            'provider_id': proveedor.id, 'payment_method_id': metodo.id,
             'amount': orden.amount_total, 'currency_id': orden.currency_id.id, 'partner_id': orden.partner_id.id,
             'reference': 'TEST-CORREGIR-1', 'sale_order_ids': [Command.set(orden.ids)]})
         tx._set_pending()
