@@ -66,3 +66,19 @@ class TestPromoParDeJuan(CotizarCase):
         self.assertTrue(otra['reutilizada'])
         self.assertEqual(otra['cotizacion']['numero'], primera['cotizacion']['numero'])
         self.assertEqual(len(self.ordenes()), 1)
+
+    def test_corregir_la_misma_reparte_los_pares_otra_vez_y_no_deja_cajas_de_antes(self):
+        """De 3 cajas a 2 y a 5 en la MISMA cotización: el total sale al centavo y la promoción no cuenta como un
+        ajuste de una persona."""
+        codigo = self.crema.dcasa_codigo_publico
+        numero = self.cotizar({'codigo': codigo, 'cantidad': 3})['cotizacion']['numero']
+        for cajas, total in ((2, 35.0), (5, 90.0), (3, 55.0), (1, 20.0)):
+            with self.subTest(cajas=cajas):
+                datos = self.cotizar({'codigo': codigo, 'cantidad': cajas}, corrige=numero)
+                self.assertTrue(datos['corregida'], datos)
+                self.assertEqual(datos['cotizacion']['numero'], numero)
+                self.assertAlmostEqual(datos['cotizacion']['total'], total)
+                self.assertEqual(sum(self.ordenes().order_line.mapped('product_uom_qty')), cajas)
+        # La idéntica, aunque la promoción la parta en dos líneas, se reconoce.
+        self.assertTrue(self.cotizar({'codigo': codigo, 'cantidad': 1})['reutilizada'])
+        self.assertEqual(len(self.ordenes()), 1)

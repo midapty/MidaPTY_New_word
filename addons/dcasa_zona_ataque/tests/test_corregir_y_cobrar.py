@@ -376,6 +376,13 @@ class TestCandadoReal(BaseCase):
         return env['brian.herramientas'].with_context(**{CLAVE_REPETIR: True}).ejecutar(
             'agregar_linea_cotizacion', {'venta': self.numero, 'producto': 'CRUCE-REAL'}, canal='mcp')
 
+    def _juan(self, env):
+        """El asistente corrige la misma cotización porque el cliente cambió su pedido."""
+        orden, _igual, corregida, rechazo = env['brian.herramientas']._j_orden_para_cotizar(
+            env['dcasa.conversacion'].browse(self.chat_id), [(env['product.product'].browse(self.producto_id), 3)],
+            self.numero, None)
+        return rechazo or {'corregida': corregida, 'orden': orden.id}
+
     def _entrega(self, env):
         env['dcasa.envio.reglas']._tocable(env['sale.order'].browse(self.orden_id))
 
@@ -425,9 +432,22 @@ class TestCandadoReal(BaseCase):
         with self.assertRaisesRegex(UserError, EN_CAJA):
             self._a_la_vez(self._comprobante, self._entrega)
 
-    def _se_cobra_lo_corregido(self, cobrar):
+    def test_se_cobra_y_juan_corrige(self):
+        for cobrar in (self._comprobante, self._pago):
+            with self.subTest(cobrar=cobrar.__name__):
+                self.assertEqual(self._a_la_vez(cobrar, self._juan)['motivo'], 'se_esta_pagando')
+                total, cobrado = self._montos()
+                self.assertEqual(set(cobrado), {total})
+
+    def test_juan_corrige_y_entra_el_comprobante(self):
+        self._se_cobra_lo_corregido(self._comprobante, self._juan)
+
+    def test_juan_corrige_y_se_abre_el_pago(self):
+        self._se_cobra_lo_corregido(self._pago, self._juan)
+
+    def _se_cobra_lo_corregido(self, cobrar, corregir=None):
         antes, _nada = self._montos()
-        self._a_la_vez(self._corregir, cobrar)
+        self._a_la_vez(corregir or self._corregir, cobrar)
         total, cobrado = self._montos()
         self.assertGreater(total, antes)
         self.assertEqual(cobrado, [total], 'se cobra el total ya corregido')
