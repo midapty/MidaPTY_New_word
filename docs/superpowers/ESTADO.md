@@ -3,6 +3,13 @@
 Todo vive en `main`. Última actualización: **2026-12-28**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Sofía ya no pierde lo escrito si se toca «Revisar ahora» muy pronto (2026-12-28; en borrador, sin publicar)
+
+- **Qué pasaba:** la pantalla pide lo pendiente al abrir. Si alguien tocaba «Revisar ahora» antes de que llegara, esa respuesta vieja
+  llegaba después, quitaba la tarjeta nueva y se perdía lo escrito. Lo avisó Baby Caleb; el código de aquí era el mismo.
+- **Arreglo:** cada pedido lleva su número y uno viejo no pisa a uno más nuevo (`pedir`, en `dcasa_sofia/static/src/js/sofia.js`).
+- **Prueba:** `test_una_respuesta_vieja_no_borra_lo_que_se_esta_escribiendo` falla con el código de antes y pasa con el nuevo.
+
 ## Pruebas de navegador en el CI, sus arreglos, y premios quietos con el pago en camino (2026-12-28; en producción desde las 2:22 a. m. de Panamá)
 
 - **En vivo desde las 4:13 a. m.:** `0b62676ca3eb` (Desplegar 52262933071, CI/CD 52249799483), imagen

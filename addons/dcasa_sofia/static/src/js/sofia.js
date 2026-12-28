@@ -165,6 +165,9 @@ export class SofiaPanel extends Component {
         /** Lo que ya se resolvió en esta pantalla: una revisión que empezó antes no lo vuelve a poner. */
         this.resueltas = new Set();
         this.relojes = new Set();
+        /** Cada pedido lleva su número: una respuesta vieja que llega tarde no pisa a una más nueva (ver ``pedir``). */
+        this.pedidos = 0;
+        this.ultimoPuesto = 0;
         this.state = useState({
             datos: null,
             cargando: true,
@@ -195,12 +198,27 @@ export class SofiaPanel extends Component {
         }
     }
 
+    /** Pide las propuestas y las pone, salvo que ya se haya puesto la respuesta de un pedido posterior. Pasaba al tocar
+     * «Revisar ahora» antes de que llegara lo pendiente: lo viejo llegaba después, quitaba la tarjeta y lo escrito en
+     * ella se perdía. */
+    async pedir(metodo) {
+        const pedido = ++this.pedidos;
+        const datos = await this.orm.call(MODELO, metodo, []);
+        if (pedido > this.ultimoPuesto) {
+            this.ultimoPuesto = pedido;
+            this.poner(datos);
+        }
+    }
+
     async cargar() {
         this.state.cargando = true;
         try {
-            this.poner(await this.orm.call(MODELO, "panel", []));
+            await this.pedir("panel");
         } catch (error) {
-            this.state.error = mensajeDeError(error);
+            // Si ya hay algo más nuevo en pantalla, que falle un pedido viejo no lo tapa.
+            if (!this.ultimoPuesto) {
+                this.state.error = mensajeDeError(error);
+            }
         } finally {
             this.state.cargando = false;
         }
@@ -212,7 +230,7 @@ export class SofiaPanel extends Component {
         }
         this.state.revisando = true;
         try {
-            this.poner(await this.orm.call(MODELO, "analizar", []));
+            await this.pedir("analizar");
         } catch (error) {
             this.notification.add(mensajeDeError(error), { type: "warning" });
             if (!this.state.datos) {

@@ -13,7 +13,7 @@ botón «Organizar con Sofía» y cada mañana, y deja propuestas que una person
 Gerencia ve y aprueba todo; cada vendedora lo suyo, con un resumen por Telegram cada mañana. No toca el proceso de Juan.
 Ver docs/SOFIA.md.
 """,
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.2.1',
     'category': 'Sales/CRM',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
