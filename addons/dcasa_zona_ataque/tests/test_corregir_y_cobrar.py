@@ -164,6 +164,99 @@ class TestCorregirYCobrar(ComprobanteCase):
             self.cobrar_premio(orden, canje)
         self.assertEqual((orden.amount_total, canje.estado), (total, 'solicitado'))
 
+    def test_el_premio_no_vence_ni_se_cancela_con_el_comprobante_en_caja(self):
+        caso, orden = self.cotizacion()
+        canje = self.premio_pedido(orden)
+        self.cobrar_premio(orden, canje)
+        total = orden.amount_total
+        comprobante = self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)
+        canje.expira_en = fields.Datetime.now()
+        canje._vencer_codigos()
+        with self.assertRaisesRegex(UserError, 'ya está pagando'):
+            canje.with_user(self.gerencia).action_cancelar()
+        self.assertEqual((canje.estado, orden.amount_total), ('solicitado', total))
+        comprobante.sudo().estado = 'rechazado'
+        canje._vencer_codigos()
+        self.assertEqual(canje.estado, 'vencido', 'si el pago no pasó, vence como siempre')
+
+    def test_el_carrito_no_cambia_los_puntos_con_el_comprobante_en_caja(self):
+        caso, orden = self.cotizacion()
+        canje = self.premio_pedido(orden)
+        self.cobrar_premio(orden, canje)
+        self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)
+        for cambiar in (orden.sudo()._dcasa_quitar_puntos_web, orden.sudo()._dcasa_exigir_puntos_sin_comprobante):
+            with self.assertRaisesRegex(UserError, 'revisando tu comprobante'):
+                cambiar()
+        self.assertEqual(canje.estado, 'solicitado')
+
+    def a_mano(self, orden):
+        """Lo que una persona hace con las líneas en la pantalla de Ventas."""
+        orden = orden.with_user(self.gerencia)
+        linea = orden.order_line[:1]
+        return (lambda: linea.write({'product_uom_qty': linea.product_uom_qty + 1}),
+                lambda: linea.write({'price_unit': 1.0}),
+                lambda: orden.write({'order_line': [Command.create({'product_id': self.colchon.id})]}),
+                lambda: orden.write({'order_line': [Command.delete(linea.id)]}))
+
+    def test_a_mano_en_ventas_tampoco_con_el_comprobante_en_caja(self):
+        caso, orden = self.cotizacion()
+        comprobante = self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)
+        total = orden.amount_total
+        for cambiar in self.a_mano(orden):
+            with self.assertRaisesRegex(UserError, EN_CAJA):
+                cambiar()
+        orden.with_user(self.gerencia).order_line[:1].write({'name': 'Con otra descripción'})
+        orden.with_user(self.gerencia).write({'order_line': [Command.create(
+            {'display_type': 'line_note', 'name': 'Una nota'})]})
+        self.assertEqual(orden.amount_total, total)
+        self.assertRegex(orden.dcasa_aviso_cobro, EN_CAJA)
+        comprobante.sudo().estado = 'rechazado'
+        self.a_mano(orden)[0]()
+        self.assertGreater(orden.amount_total, total)
+
+    def test_el_envio_a_mano_tampoco_y_el_aviso_no_sale_en_una_nueva(self):
+        caso, orden = self.cotizacion()
+        self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)
+        envio = self.env['delivery.carrier'].sudo().search([], limit=1)
+        with self.assertRaisesRegex(UserError, EN_CAJA):
+            orden.with_user(self.gerencia).set_delivery_line(envio, 5.0)
+        nueva = self.env['sale.order'].with_user(self.gerencia).new({'partner_id': orden.partner_id.id})
+        self.assertFalse(nueva.dcasa_aviso_cobro)
+
+    def test_un_carrito_web_con_el_comprobante_en_caja_se_confirma_con_su_premio_y_su_precio(self):
+        """Caja solo valida una venta confirmada y con factura: confirmar no puede chocar con el freno ni recalcular."""
+        caso, orden = self.cotizacion()
+        canje = self.premio_pedido(orden)
+        self.cobrar_premio(orden, canje)
+        self.a_caja(caso, self.del_cliente_con_comprobante(caso), orden)
+        orden.sudo().write({'website_id': self.env.ref('website.default_website').id, 'state': 'draft'})
+        productos = orden.order_line.product_id.product_tmpl_id
+        self.env['product.pricelist.item'].sudo().create({
+            'pricelist_id': (orden.pricelist_id or self.env['product.pricelist'].sudo().search([], limit=1)).id,
+            'applied_on': '1_product', 'product_tmpl_id': productos[:1].id, 'compute_price': 'fixed',
+            'fixed_price': 1.0, 'dcasa_impulso_diaria': True})
+        total, premio = orden.amount_total, orden._dcasa_lineas_premio()
+        aviso = orden.sudo()._cart_update_line_quantity(premio.id, 0)
+        self.assertIn('revisando tu comprobante', aviso['warning'])
+        with self.assertRaisesRegex(UserError, 'revisando tu comprobante'):
+            premio.sudo().unlink()
+        self.assertFalse(orden.sudo()._dcasa_limpiar_premios_web())
+        orden.with_user(self.gerencia).action_confirm()
+        self.assertEqual((orden.state, orden.amount_total, canje.estado), ('sale', total, 'entregado'))
+
+    def test_a_mano_un_pago_andando_frena_y_uno_a_medias_solo_avisa(self):
+        _caso, orden = self.cotizacion()
+        self.assertFalse(orden.dcasa_aviso_cobro)
+        pago = abrir_pago(self.env, orden)
+        orden.invalidate_recordset(['dcasa_aviso_cobro'])
+        self.assertIn('abrió un pago', orden.dcasa_aviso_cobro)
+        self.a_mano(orden)[0]()
+        pago.state = 'pending'
+        with self.assertRaisesRegex(UserError, EN_PAGO):
+            self.a_mano(orden)[0]()
+        pago.provider_id = self.env.ref('payment.payment_provider_transfer')
+        self.a_mano(orden)[0]()     # una transferencia por llegar no frena: todavía no ha pagado
+
 
 @unittest.skipUnless(os.environ.get('DCASA_PRUEBA_CONCURRENCIA'),
                      'Opt-in: escribe datos de verdad. Se corre con DCASA_PRUEBA_CONCURRENCIA=1')

@@ -593,9 +593,10 @@ class TestPanelEnElNavegador(PanelUiCase):
         with patch.dict(os.environ, {'JUAN_URL': '', 'JUAN_WORKER_TOKEN': ''}):
             self.navegador("""
 (async () => {
-    await esperar(() => document.querySelector(".o_dcj_aviso"), "el aviso de arriba");
-    if (!document.querySelector(".o_dcj_aviso").textContent.includes("Falta conectar el bot")) { throw new Error("aviso: Falta conectar el bot"); }
+    // La franja de arriba es solo para Gerencia (conectar el bot es cosa suya, 2026-12-12): la vendedora no la ve, y
+    // se entera donde le sirve, en la caja, al pedir una sugerencia.
     await abrirConversacion("Karen");
+    if (document.querySelector(".o_dcj_aviso")) { throw new Error("la franja de arriba no es para la vendedora"); }
     aqui(".o_dcj_herramienta", "Sugerir").click();
     const aviso = await esperar(() => aqui(".o_dcj_sugerencia_error", "Falta conectar el bot"), "el aviso en la caja al pedir una sugerencia");
     if (aviso.querySelector(".o_dcj_reintentar")) { throw new Error("sin el bot conectado, reintentar no sirve: no se ofrece"); }
@@ -1219,8 +1220,12 @@ class TestPanelEnElCelular(PanelUiCase):
     window.scrollTo(0, 400);
     const despues = caja.getBoundingClientRect();
     if (Math.abs(antes.top - despues.top) > 1 || Math.abs(antes.bottom - despues.bottom) > 1) { throw new Error("la caja de respuesta se movió al desplazar"); }
-    if (window.innerHeight - despues.bottom > 4 || despues.bottom > window.innerHeight + 1) {
-        throw new Error("la caja de respuesta debe quedar pegada abajo: bottom=" + despues.bottom + " de " + window.innerHeight);
+    // «Abajo» es el borde de la barra de pestañas del celular (Inicio · Pedidos · Productos…) cuando está, o el de la pantalla.
+    const barraDeAbajo = document.querySelector(".o_dcasa_inferior");
+    const piso = barraDeAbajo && getComputedStyle(barraDeAbajo).display !== "none"
+        ? barraDeAbajo.getBoundingClientRect().top : window.innerHeight;
+    if (piso - despues.bottom > 4 || despues.bottom > piso + 1) {
+        throw new Error("la caja de respuesta debe quedar pegada abajo: bottom=" + despues.bottom + " de " + piso);
     }
     if (document.documentElement.scrollHeight > window.innerHeight + 1) { throw new Error("la página entera se desplaza: la caja no sería fija"); }
     if (despues.height > window.innerHeight * 0.5) { throw new Error("la caja ocupa más de la mitad de la pantalla"); }

@@ -993,7 +993,8 @@ class SaleOrder(models.Model):
     def _dcasa_combo_web_al_dia(self):
         """El combo de la campaña de los carritos abiertos de la tienda, al día (y el premio de puntos, si el carrito
         bajó por debajo de él)."""
-        for orden in self.exists().filtered(lambda o: o._dcasa_carrito_con_combo_de_campana()):
+        for orden in self.exists().filtered(
+                lambda o: o._dcasa_carrito_con_combo_de_campana() and not o._dcasa_comprobante_en_revision()):
             total = orden.amount_total
             orden._dcasa_recalcular_combos()
             if hasattr(orden, '_dcasa_limpiar_premios_web') \
