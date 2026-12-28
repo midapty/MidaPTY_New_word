@@ -49,7 +49,8 @@ class TestPromoParDeJuan(CotizarCase):
         }
         for cajas, (lineas, total) in esperado.items():
             with self.subTest(cajas=cajas):
-                datos = self.cotizar({'codigo': codigo, 'cantidad': cajas})
+                # Cada cantidad en su propia cotización (el cliente la quiere además): aquí se mide el cobro.
+                datos = self.cotizar({'codigo': codigo, 'cantidad': cajas}, aparte=True)
                 cotizacion = datos['cotizacion']
                 self.assertEqual(
                     [(x['cantidad'], x['precio_unitario_texto'], x['subtotal_texto'], x.get('promocion'))

@@ -3,6 +3,21 @@
 Todo vive en `main`. Última actualización: **2026-12-28**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Juan corrige la misma cotización (2026-12-28; programado, **todavía no en producción**)
+
+- **Qué cambia:** si el cliente cambia su pedido en el chat, Juan corrige la MISMA cotización (mismo número, PDF nuevo que
+  reemplaza al anterior) en vez de armar otra. Si pide algo además, arma otra aparte. Si no está claro, le pregunta una vez:
+  «¿Te cambio la cotización que te mandé o te hago otra aparte?». La idéntica ya no se duplica pasadas dos horas.
+- **Permiso:** propuesta 22 de Chatman, con el «sí» de la persona dueña hasta producción. Viene de la tienda hermana y se adaptó
+  aquí: la promoción por pares se acomoda sola al corregir (3 cajas $55.00 → 2 $35.00 → 5 $90.00 en la misma cotización) y usa
+  el candado común entre corregir y cobrar (`_dcasa_apartar_para_cobro`), no un `SELECT … FOR UPDATE`.
+- **No se corrige sola:** la que se está pagando o tiene el comprobante en Caja, la que tiene un enlace de pago vigente, y la
+  que ajustó una persona del equipo. Ahí Juan arma otra aparte o pasa a una vendedora.
+- **Dónde:** `addons/dcasa_conversaciones/models/herramientas_juan_cotizacion_corregir.py`, el prompt de Juan
+  (`juan/src/dcasa/prompt.ts`) y `docs/JUAN_ODOO.md`. Cambia `juan/`: al publicar hay que desplegar también Juan.
+- **Probado en local** con todos los módulos instalados: 194 pruebas de cotización, envíos, pares, CRM y candado, 0 fallas; y
+  las 3037 del Worker de Juan. **Sin probar:** una conversación real por WhatsApp.
+
 ## Pruebas de navegador en el CI, sus arreglos, y premios quietos con el pago en camino (2026-12-28; en producción desde las 2:22 a. m. de Panamá)
 
 - **En vivo desde las 4:13 a. m.:** `0b62676ca3eb` (Desplegar 52262933071, CI/CD 52249799483), imagen
