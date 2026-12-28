@@ -254,6 +254,8 @@ class TestCorregirYCobrar(ComprobanteCase):
         pago.state = 'pending'
         with self.assertRaisesRegex(UserError, EN_PAGO):
             self.a_mano(orden)[0]()
+        pago.provider_id = self.env.ref('payment.payment_provider_transfer')
+        self.a_mano(orden)[0]()     # una transferencia por llegar no frena: todavía no ha pagado
 
 
 @unittest.skipUnless(os.environ.get('DCASA_PRUEBA_CONCURRENCIA'),

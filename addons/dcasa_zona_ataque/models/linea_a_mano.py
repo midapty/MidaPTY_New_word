@@ -15,6 +15,10 @@ from odoo.exceptions import UserError
 # Lo que cambia el total. El resto (la descripción, el orden, una nota) se puede tocar siempre.
 CAMPOS_DEL_TOTAL = {'product_id', 'product_uom_qty', 'product_uom_id', 'price_unit', 'discount', 'tax_ids', 'order_id'}
 
+# La transferencia y el pago al recibir se quedan «pendientes» hasta que alguien del equipo los cobra: el cliente
+# todavía no ha pagado nada, y corregirle el pedido en ese rato es normal.
+SIN_PASARELA = ('custom', 'none')
+
 
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
@@ -36,8 +40,8 @@ class SaleOrder(models.Model):
         self.ensure_one()
         if not self._dcasa_pago_en_curso():
             return False
-        return self.env._('El cliente abrió un pago en línea de esta cotización. Si cambias los productos, puede pagar '
-                          'el total de antes.')
+        return self.env._('El cliente ya abrió un pago de esta cotización. Si cambias los productos, avísale: puede '
+                          'pagar el total de antes.')
 
     def _dcasa_freno_a_mano(self):
         self.ensure_one()
@@ -47,7 +51,8 @@ class SaleOrder(models.Model):
         if orden._dcasa_comprobante_en_revision():
             return self.env._('%s tiene un comprobante que Caja está revisando: los productos no se cambian hasta que '
                               'Caja lo valide o lo rechace.', orden.name)
-        if orden.transaction_ids.filtered(lambda tx: tx.state in ('pending', 'authorized')):
+        if orden.transaction_ids.filtered(
+                lambda tx: tx.state in ('pending', 'authorized') and tx.provider_id.code not in SIN_PASARELA):
             return self.env._('%s tiene un pago en curso: los productos no se cambian hasta saber si pasó.', orden.name)
         return super()._dcasa_freno_a_mano()
 
