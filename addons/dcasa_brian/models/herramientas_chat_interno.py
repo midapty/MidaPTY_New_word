@@ -119,7 +119,7 @@ class BrianHerramientasChatInterno(models.AbstractModel):
                     'viene en «firma»). Úsala para avisar de un problema, una limitación o una idea, o para '
                     'contestar una nota. Nunca pongas llaves, PIN ni datos de clientes.',
         parametros={'texto': {'type': 'string',
-                              'description': 'El mensaje (hasta 2000 letras), en palabras sencillas.'},
+                              'description': f'El mensaje (hasta {MAX_TEXTO_NOTA} letras), en palabras sencillas.'},
                     'firma': {'type': 'string', 'enum': list(FIRMAS_DE_FABRICA),
                               'description': 'Quién lo deja: Claude, Grok, Claude Duet o Stacy.'}},
         requeridos=['texto', 'firma'],

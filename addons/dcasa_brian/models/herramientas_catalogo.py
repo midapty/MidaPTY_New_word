@@ -371,7 +371,7 @@ class BrianHerramientasCatalogo(models.AbstractModel):
                     'cambia el precio de venta. Solo Gerencia ve y pone costos.',
         parametros={'costos': {'type': 'string',
                                'description': 'Producto = costo, separados por «;», p. ej. «LAM-001 = 12.50; jabón '
-                                              'grande = 3». Máximo 50.'}},
+                                              f'grande = 3». Máximo {MAX_COSTOS}.'}},
         requeridos=['costos'],
         nivel='construccion', categoria='catalogo', grupos=GERENTE_VENTAS,
         ejemplos=['el LAM-001 me cuesta $12.50 → costos=«LAM-001 = 12.50»'],

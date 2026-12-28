@@ -218,7 +218,8 @@ LISTA_BLANCA = {
                    'administrador (RV8b R9-3); no escribe nada propio.',
     ('dcasa_base', 'payment.transaction', 'create'):
         OVERRIDE + ' Solo NIEGA (AccessError) crear una transacción de pago a quien no es Caja, Gerencia, contabilidad '
-                   'o administrador (RV8 R8-6); lo del sistema (sudo) pasa; no escribe nada propio.',
+                   'o administrador (RV8 R8-6); lo del sistema (sudo) pasa. Después de crearla toma el candado de su '
+                   'cotización (candado_cobro.py): no cambia ningún dato.',
     ('dcasa_base', 'account.payment', 'create'):
         OVERRIDE + ' Un cobro de cliente exige Caja, Gerencia o contabilidad (A5); devolverle dinero, Gerencia (A7).',
     ('dcasa_base', 'account.payment', 'write'):

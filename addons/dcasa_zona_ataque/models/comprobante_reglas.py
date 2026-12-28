@@ -75,8 +75,8 @@ class ComprobanteReglas(models.AbstractModel):
         if forma is not None and forma not in dict(FORMAS):
             raise UserError(env._('«forma» es una de estas: %s.', ', '.join(dict(FORMAS))))
         self._exigir_comprobante(mensaje, chats)
-        # Dos toques a la vez sobre la misma venta van uno detrás del otro.
-        env.cr.execute('SELECT id FROM sale_order WHERE id = %s FOR UPDATE', [orden.id])
+        # Dos toques a la vez, o alguien que corrige la venta en ese momento: el segundo se repite con lo del primero.
+        orden._dcasa_apartar_para_cobro()
         if orden.state not in ESTADOS_PARA_COBRAR:
             raise UserError(env._('La venta %s está cancelada o cerrada.', orden.name))
         if orden.currency_id.compare_amounts(orden.amount_total, 0) <= 0:

@@ -91,5 +91,10 @@ class DcasaCobrarPremioWizard(models.TransientModel):
         if canje.partner_id != order.partner_id.commercial_partner_id:
             raise UserError(self.env._('El premio %s es de otro cliente. Solo lo puede usar quien lo ganó.',
                                        canje.codigo))
+        # Con su pago o su comprobante en camino el total ya no baja: el código sigue sirviendo para otra venta. Va aquí
+        # y no en ``_aplicar_en_venta``, que también usa el carrito web (allí la pasarela compara el monto al cobrar en
+        # línea; un comprobante a mano de un carrito web todavía no se mira).
+        order.check_access('write')
+        order._dcasa_exigir_corregible()
         canje._aplicar_en_venta(order)
         return {'type': 'ir.actions.act_window_close'}
