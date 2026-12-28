@@ -85,6 +85,7 @@ export class CheckoutUbicacion extends Interaction {
         this.etiquetaCalle = null;
         this.elMio = null; // el punto que TIENE el formulario: el que ya traía o el último aceptado
         this.abierta = false; // la capa del mapa
+        this.conHistoria = false; // la capa dejó un paso en el historial: «atrás» la cierra en vez de salir de la página
         this.reconfirmar = false;
         this.faltaEspera = false;
     }
@@ -171,6 +172,14 @@ export class CheckoutUbicacion extends Interaction {
             } else if (ev.key === "Tab") {
                 this.atraparElFoco(ev);
             }
+        });
+        // El «atrás» del teléfono (el gesto de Safari, el botón de Android en los navegadores que no avisan con
+        // «cancel», el navegador de dentro de Instagram o Facebook): con la capa abierta la cierra, como «Volver». Sin
+        // esto se salía de la dirección al carrito y se perdía lo escrito.
+        this.addListener(window, "popstate", () => {
+            if (!this.abierta) return;
+            this.conHistoria = false;
+            this.cerrarCapa(false);
         });
         this.addListener(this.botonSi, "click", () => this.confirmar(true));
         this.addListener(q(".o_dcasa_ubic_corregir"), "click", () => {
@@ -331,6 +340,12 @@ export class CheckoutUbicacion extends Interaction {
         this.abierta = true;
         this.quitarFalta(this.faltaPunto);
         document.documentElement.classList.add(CON_CAPA);
+        try {
+            history.pushState({ ...(history.state || {}), dcasaCapaDelMapa: true }, "");
+            this.conHistoria = true;
+        } catch {
+            this.conHistoria = false; // sin historial (una página incrustada): «Volver» y Escape siguen sirviendo
+        }
         if (this.capa.showModal) {
             this.capa.showModal();
         } else {
@@ -359,6 +374,11 @@ export class CheckoutUbicacion extends Interaction {
     cerrarCapa(aceptado) {
         if (!this.abierta) return;
         this.abierta = false;
+        if (this.conHistoria) {
+            // Se cerró con un botón (no con «atrás»): se quita el paso que dejó la capa en el historial.
+            this.conHistoria = false;
+            history.back();
+        }
         clearTimeout(this.relojBuscar);
         this.lista.textContent = "";
         this.cerrarElDialogo();

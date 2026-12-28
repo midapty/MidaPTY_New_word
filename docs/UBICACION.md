@@ -405,7 +405,8 @@ El patrón es el de las aplicaciones de pedidos a domicilio; los colores y las l
    «Cambiar punto».
 2. **La capa** es un `<dialog>` abierto con `showModal()` (`.o_dcasa_ubic_capa`): queda por encima de la cabecera de
    la tienda y de la barra fija de «Confirmar», lo de atrás no se puede tocar ni se desplaza, el foco no sale de ella,
-   y Escape (o el «atrás» de Android) la cierra. Respeta `env(safe-area-inset-*)` y mide `100dvh`.
+   y Escape la cierra. El «atrás» del teléfono también: abrir la capa deja un paso en el historial (`popstate`), así que cierra
+   el mapa como «Volver» en vez de sacar de la dirección y borrar lo escrito (viene del PR #37). Respeta `env(safe-area-inset-*)` y mide `100dvh`.
 3. **Adentro, de arriba abajo:** volver (redondo) + «Marca tu casa»; el buscador de barriadas (su lista se despliega
    sobre el mapa); el mapa en todo lo que queda, con el pin fijo al centro y **encima del pin una etiqueta oscura** con
    lo que el sistema lee («Mueve el mapa», «Viendo tu zona…», o la barriada); «Mi ubicación», redondo, abajo a la
@@ -445,7 +446,7 @@ desplaza con la rueda ni con el dedo (y el mismo gesto sí lo mueve con la capa 
 sin zona ni escribe los campos ocultos; «Volver» no pierde lo escrito ni cambia el punto aceptado; Escape y el foco;
 sin mapa; otro distrito; sin señal; y el punto que ya traía una clienta con cuenta.
 
-**Sin comprobar:** el teclado en pantalla sobre el buscador, el botón «atrás» del teléfono, el mapa en gris y el permiso
+**Sin comprobar:** el teclado en pantalla sobre el buscador, el mapa en gris y el permiso
 de ubicación negado, en un teléfono de verdad (aquí las pruebas usan un mapa de mentira).
 
 **Lo que cuesta:** un toque más, y el mapa no se ve hasta que se abre. Depende de `<dialog>` (Safari 15.4 o más; en uno

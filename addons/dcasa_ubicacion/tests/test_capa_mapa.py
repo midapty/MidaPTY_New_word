@@ -199,6 +199,33 @@ VOLVER = """
 })()
 """
 
+# El «atrás» del teléfono con la capa abierta.
+ATRAS = """
+(async () => {
+    await llenar();
+    poner('dcasa_referencia', 'Casa 24, portón negro');
+    const largo = history.length;
+    $('.o_dcasa_ubic_abrir').click();
+    await esperar(300);
+    moverAMano();
+    await conZona();
+    const s = { abierta: $('.o_dcasa_ubic_capa').open, paso: history.length - largo };
+    history.back();                       // el «atrás» del teléfono
+    await esperar(400);
+    s.atras = { capa: $('.o_dcasa_ubic_capa').open, ruta: location.pathname, ocultos: ocultos(),
+                casa: $('form.address_autoformat [name=dcasa_referencia]').value };
+    // Abrir y aceptar: el paso del historial se quita solo y un «atrás» de más no vuelve a abrir la capa.
+    $('.o_dcasa_ubic_abrir').click();
+    await esperar(300);
+    await conZona();
+    $('.o_dcasa_ubic_si').click();
+    await esperar(400);
+    s.aceptado = { capa: $('.o_dcasa_ubic_capa').open, ruta: location.pathname, confirmada: ocultos()[3],
+                   estado: !!(history.state && history.state.dcasaCapaDelMapa) };
+    return s;
+})()
+"""
+
 # Sin mapa (sin la clave de Google): el buscador y «Mi ubicación», y la hoja más alta (aviso de «aproximado» + zona +
 # precio + botón) entera en la pantalla.
 SIN_MAPA = """
@@ -555,6 +582,24 @@ class TestCapaDelMapa(_SinClaves, ChromeMovilCase):
         self.assertIn('Villa Prueba II', resumen['zona'], 'el resumen sigue siendo el del punto aceptado')
         self.assertAlmostEqual(lat, 8.9012, places=6, msg='y el mapa volvió a ese punto')
         self.assertEqual(escrito, r['antes'])
+
+    def test_3b_el_atras_del_telefono_cierra_la_capa_y_no_saca_de_la_direccion(self):
+        """Con el gesto de «atrás» (Safari, el navegador de dentro de Instagram) la capa se cierra como con «Volver»:
+        la persona sigue en la dirección, con lo que escribió, y el punto movido no queda aceptado."""
+        for tamano in (TAMANOS[0], TAMANOS[3]):
+            with self.subTest(tamano=tamano):
+                r = self._recorrer(ATRAS, tamano)
+                self.assertEqual((r['abierta'], r['paso']), (True, 1), 'abrir la capa deja un paso en el historial')
+                atras = r['atras']
+                self.assertFalse(atras['capa'], '«atrás» cierra la capa')
+                self.assertEqual(atras['ruta'], '/shop/address', '«atrás» no saca de la dirección')
+                self.assertEqual(atras['casa'], 'Casa 24, portón negro', 'lo escrito sigue ahí')
+                self.assertEqual(atras['ocultos'][3], '', 'el punto movido no queda aceptado')
+                aceptado = r['aceptado']
+                self.assertFalse(aceptado['capa'])
+                self.assertEqual(aceptado['ruta'], '/shop/address')
+                self.assertTrue(aceptado['confirmada'], 'con «Sí, aceptar» el punto entra al formulario')
+                self.assertFalse(aceptado['estado'], 'al aceptar no queda el paso de la capa en el historial')
 
     def test_4_escape_cierra_y_el_foco_no_se_sale(self):
         def teclas(browser):
