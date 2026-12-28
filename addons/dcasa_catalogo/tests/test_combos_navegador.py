@@ -116,9 +116,15 @@ ARMAR_Y_DEJAR = """
         .find((t) => t.textContent.includes("COLCHON ZZNAV CON PRECIO")), "el colchón")).click();
     await esperar(() => document.querySelector(".o_dcasa_combo_card"), "el combo");
     document.querySelector(".o_dcasa_combo_listo").click();
-    // La cotización se vuelve a leer al cerrar: las dos líneas, con la marca «Combo».
-    await esperar(() => [...document.querySelectorAll(".o_dcasa_combo_texto")]
-        .some((el) => el.textContent.includes("ahorras $40.00")), "la marca «Combo · ahorras» en la línea");
+    // La cotización se vuelve a leer al cerrar: salen las dos líneas. La columna «Combo» es opcional y viene
+    // escondida (la vendedora la enciende si la quiere), así que aquí no se busca su texto: el precio en combo y
+    // el enlace con la cama los comprueba la prueba en la base, que es donde valen.
+    await esperar(() => {
+        const filas = [...document.querySelectorAll("div[name='order_line'] .o_data_row, "
+            + "div[name='order_line'] .o_kanban_record")].map((f) => f.textContent);
+        return filas.some((t) => t.includes("CAMA ZZNAV KING"))
+            && filas.some((t) => t.includes("COLCHON ZZNAV CON PRECIO"));
+    }, "las dos líneas del combo en la cotización");
     console.log("test successful");
 })().catch((e) => console.error(e.message || e));
 """

@@ -111,7 +111,9 @@ $brian-hueco-ancho: 84px;   // 20 de margen + 52 del botón + 12 de aire
 $brian-hueco-alto: 88px;    // 20 de margen + 52 del botón + 16 de aire
 $brian-pantallas-con-scroll: o_sofia, o_camila, o_dcasa_envios, o_dcasa_guia, o_dcasa_inicio, o_dcasa_mk,
                              o_dcasa_reponer, o_dc_conta, o_dcj_p;
-@include media-breakpoint-up(lg) {
+// Desde «md» (768 px), que es desde donde el botón se ve (más abajo, en el celular, se esconde). Antes el hueco
+// empezaba en «lg» (992 px) y en una tableta de pie o una ventana angosta el botón volvía a tapar «Enviar».
+@include media-breakpoint-up(md) {
     body:has(.o_brian_lanzador:not(.o_brian_oculto)) {
         .o_dcj:not(.o_dcj_ficha_abierta) .o_dcj_caja { padding-right: $brian-hueco-ancho; }
         .o_dcj.o_dcj_ficha_abierta .o_dcj_ficha { padding-bottom: $brian-hueco-alto; }

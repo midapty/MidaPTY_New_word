@@ -4,7 +4,8 @@
 # Variables: DB_HOST DB_PORT DB_USER DB_PASSWORD DB_NAME HTTP_PORT PYTHON LIMIT_MEMORY_HARD
 #            ODOO_DIR (Odoo a usar; por defecto vendor/odoo)  TEST_TAGS (p. ej. /website_dcasa:TestContratoVisual)
 #            PARTE=«i/n» (solo corre las pruebas de la parte i de n: se instala TODO igual, pero cada parte prueba
-#            sus módulos; el reparto es por cantidad de pruebas y sale de los archivos, sin lista a mano)
+#            sus módulos; el reparto es por cantidad de pruebas, las de navegador pesan PESO_NAVEGADOR veces (6), y sale de
+#            los archivos, sin lista a mano)
 #            SIN_AVANCE_MINUTOS (por defecto 45: si el registro no crece en ese tiempo se vuelcan las pilas de los hilos
 #            y se corta; 0 lo apaga)  PROGRESO_MINUTOS (por defecto 10: cada cuánto se escribe «progreso», 0 lo apaga)
 set -euo pipefail
@@ -53,15 +54,26 @@ if total > 1 and aislados:
         raise SystemExit(0)
     modulos = [m for m in modulos if m not in aislados]
     total -= 1
-peso = {m: sum(len(re.findall(r'^\s*(?:async )?def test_', f.read_text(encoding='utf-8', errors='replace'), re.M))
-               for f in (raiz / m / 'tests').rglob('*.py')) for m in modulos}
+# Una prueba que abre el navegador (Chrome) tarda varias veces lo que una normal: con el mismo peso para todas, la parte 1
+# juntó casi todas las de navegador y pasó de las 2 h mientras la 2 tardaba 1 h 10 min (corrida 52190508422, 2026-12-27).
+CON_NAVEGADOR = re.compile(r'browser_js\(|start_tour\(|ChromeMovilCase|ChromeCase')
+PESO_NAVEGADOR = int(os.environ.get('PESO_NAVEGADOR', '6'))
+
+
+def peso_del_archivo(f):
+    texto = f.read_text(encoding='utf-8', errors='replace')
+    pruebas = len(re.findall(r'^\s*(?:async )?def test_', texto, re.M))
+    return pruebas * (PESO_NAVEGADOR if CON_NAVEGADOR.search(texto) else 1)
+
+
+peso = {m: sum(peso_del_archivo(f) for f in (raiz / m / 'tests').rglob('*.py')) for m in modulos}
 carga, reparto = [0] * total, {n: [] for n in range(total)}
 for m in sorted(modulos, key=lambda m: (-peso[m], m)):
     menor = min(range(total), key=lambda n: (carga[n], n))
     carga[menor] += peso[m]
     reparto[menor].append(m)
 print(','.join(sorted(reparto[indice - 1])))
-print('Parte %s: %d pruebas en %d módulos (las otras partes: %s)' % (
+print('Parte %s: peso %d en %d módulos (las otras partes: %s)' % (
     parte, carga[indice - 1], len(reparto[indice - 1]), ', '.join(str(c) for n, c in enumerate(carga) if n != indice - 1)),
     file=sys.stderr)
 PY

@@ -51,7 +51,10 @@ const sinChicos = (donde) => {
 const cajaBaja = (donde, tope) => {
     const r = rect(caja());
     if (r.height > tope) { throw new Error(donde + ": la caja mide " + Math.round(r.height) + " px (tope " + tope + ")"); }
-    if (Math.abs(r.bottom - window.innerHeight) > 4) { throw new Error(donde + ": la caja no queda pegada abajo: " + r.bottom + " de " + window.innerHeight); }
+    // «Abajo» es el borde de la barra de pestañas del celular (Inicio · Pedidos · Productos…) cuando está, o el de la pantalla.
+    const barra = document.querySelector(".o_dcasa_inferior");
+    const piso = barra && getComputedStyle(barra).display !== "none" ? rect(barra).top : window.innerHeight;
+    if (Math.abs(r.bottom - piso) > 4) { throw new Error(donde + ": la caja no queda pegada abajo: " + r.bottom + " de " + piso); }
 };
 // Un toque de verdad: primero «pointerdown» (lo que cierra el cajón al tocar fuera) y luego el clic.
 const tocar = (el) => {
@@ -334,6 +337,9 @@ class TestCajaDeDosRenglonesEnElCelular(CajaCelularCase):
     const mensajes = document.querySelector(".o_dcj_hilo_cuerpo"), cabecera = document.querySelector(".o_dcj_hilo_cabecera");
     cajaBaja("caja vacía con poco alto", __TOPE__);
     if (!seVe(texto) || !seVe(enviar)) { throw new Error("el texto y Enviar se ven"); }
+    // (Con el celular acostado la barra de pestañas de abajo se esconde: si no, de los mensajes quedaba un renglón.)
+    const barraDeAbajo = document.querySelector(".o_dcasa_inferior");
+    const conBarra = barraDeAbajo && getComputedStyle(barraDeAbajo).display !== "none";
     if (rect(mensajes).height < 60) { throw new Error("con la caja vacía quedan mensajes a la vista: " + rect(mensajes).height); }
     await abrirCajon();
     for (const nombre of ["Adjuntar", "Foto del catálogo", "Cotización", "Rápidas", "Programar"]) {
@@ -342,9 +348,15 @@ class TestCajaDeDosRenglonesEnElCelular(CajaCelularCase):
     }
     if (!seVe(herramienta("Adjuntar"))) { throw new Error("la primera herramienta se ve"); }
     if (!seVe(mas()) || !seVe(texto) || !seVe(enviar)) { throw new Error("con el cajón abierto, la línea de escribir sigue en la pantalla"); }
+    if (window.innerHeight <= 400) {
+        if (conBarra) { throw new Error("con el celular acostado la barra de pestañas de abajo se esconde"); }
+        const rayas = document.querySelector(".o_main_navbar > .o_menu_toggle");
+        if (!rayas || rect(rayas).width < 1) { throw new Error("sin la barra de abajo, las tres rayas del menú vuelven arriba"); }
+    }
     const c = rect(caja());
-    if (Math.abs(c.bottom - window.innerHeight) > 4 || c.top < rect(cabecera).bottom - 1) {
-        throw new Error("con el cajón abierto la caja no cabe: " + Math.round(c.top) + " a " + Math.round(c.bottom) + " de " + window.innerHeight);
+    const piso = conBarra ? rect(barraDeAbajo).top : window.innerHeight;
+    if (Math.abs(c.bottom - piso) > 4 || c.top < rect(cabecera).bottom - 1) {
+        throw new Error("con el cajón abierto la caja no cabe: " + Math.round(c.top) + " a " + Math.round(c.bottom) + " de " + piso);
     }
     // Lo que no cabe a lo ancho se desliza dentro del cajón: la pantalla no se sale de costado.
     sinDesborde("con el cajón abierto y poco alto");
@@ -456,7 +468,24 @@ class TestCajaEnTabletaYComputadoraSigueIgual(PanelUiCase):
         if (rect(linea[i - 1]).right > rect(linea[i]).left + 1) { throw new Error("la línea de escribir no va en orden (" + i + ")"); }
         if (Math.abs(rect(linea[i]).bottom - rect(texto).bottom) > 4) { throw new Error("herramientas, texto y Enviar van en una sola línea (" + i + ")"); }
     }
-    if (!visible(document.querySelector(".o_dcj_enviar_texto")) || rect(enviar).width < 80) { throw new Error("«Enviar» lleva su palabra"); }
+    // «Enviar» lleva su palabra cuando la caja tiene ancho para ella; en una caja angosta (tableta de pie, con el menú
+    // del panel al lado) queda como ícono (44 de ancho, el alto de la línea): lo decide el ancho de la caja, no el de la pantalla.
+    const conPalabra = rect(document.querySelector(".o_dcj_enviar_texto")).width > 20;
+    if (window.innerWidth >= 1200 && !conPalabra) { throw new Error("en la computadora «Enviar» lleva su palabra"); }
+    if (conPalabra ? rect(enviar).width < 80 : (rect(enviar).width < 43.5 || rect(enviar).height < 39.5)) {
+        throw new Error("«Enviar» mide " + Math.round(rect(enviar).width) + "x" + Math.round(rect(enviar).height));
+    }
+    // El botón flotante del asistente del panel no tapa ni «Enviar» ni «Respuesta / Nota interna».
+    const flotante = document.querySelector(".o_brian_lanzador");
+    if (flotante && visible(flotante)) {
+        const f = rect(flotante);
+        for (const [nombre, el] of [["Enviar", enviar], ["Respuesta / Nota interna", document.querySelector(".o_dcj_modo")]]) {
+            const r = rect(el);
+            if (r.left < f.right && r.right > f.left && r.top < f.bottom && r.bottom > f.top) {
+                throw new Error("el botón flotante tapa «" + nombre + "»");
+            }
+        }
+    }
     if (texto.placeholder !== "Escribe tu respuesta… (/ para rápidas)") { throw new Error("la pista de siempre: " + texto.placeholder); }
     // La franja de siempre: la frase entera, «Atender» como botón y «Nota interna» con sus dos palabras.
     const barra = document.querySelector(".o_dcj_barra");

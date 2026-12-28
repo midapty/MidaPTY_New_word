@@ -67,6 +67,11 @@ VENTANAS = ((1440, 900), (390, 844))
 # El contrato: la pastilla de vidrio.
 VIDRIO = {'fondo': 'rgba(255, 255, 255, 0.5)', 'borde': 'rgba(15, 30, 61, 0.04)', 'texto': 'rgb(15, 30, 61)',
           'sombra': 'rgba(15, 30, 61, 0.1) 0px 8px 32px 0px'}
+# Sobre el hero azul marino de la vitrina (dcasa_vitrina, la portada de esta tienda) la pastilla va casi opaca: con el
+# vidrio al 50 % se teñía de azul (vitrina.scss). Al deslizar vuelve al vidrio de todas las páginas.
+VIDRIO_SOBRE_AZUL = 'rgba(255, 255, 255, 0.94)'
+AZUL_MARINO = 'rgb(15, 30, 61)'
+PORTADAS = ('portada', 'portada-carrusel')
 RADIO_PILDORA = '16px'                             # rounded-2xl
 FILTRO_MATE = 'blur(16px) saturate(2.1) brightness(1.06)'
 FONDO, TEXTO, MUTED = 'rgb(255, 255, 255)', 'rgb(15, 30, 61)', 'rgba(15, 30, 61, 0.7)'
@@ -241,6 +246,9 @@ MEDIR = """
             };
             delete res.hero.texto;
         }
+        // La portada de la vitrina (dcasa_vitrina) abre con su propio hero, azul marino.
+        const heroVitrina = document.querySelector('.o_vitrina_hero');
+        res.heroDeLaVitrina = heroVitrina ? { fondo: cs(heroVitrina).backgroundColor, alto: rect(heroVitrina).height } : null;
         if (copia) { copia.remove(); }
         return res;
     })()
@@ -384,10 +392,12 @@ class TestContratoVisual(HttpCase):
             for nombre in self.paginas:
                 m = medido[nombre, ancho]['medidas']
                 p = m['pildora']
+                sobre_azul = nombre in PORTADAS and bool(m.get('heroDeLaVitrina'))
                 with self.subTest(pagina=nombre, ancho=ancho):
-                    self._revisar_pildora(m, ancho)
-                # Firma común a todo el sitio: geometría, filtro y tinte (la misma pastilla en todas las páginas).
-                firmas[nombre] = {k: v for k, v in p.items()}
+                    self._revisar_pildora(m, ancho, fondo=VIDRIO_SOBRE_AZUL if sobre_azul else VIDRIO['fondo'])
+                # Firma común a todo el sitio: geometría, filtro y tinte (la misma pastilla en todas las páginas). Sobre
+                # el hero azul de la vitrina solo cambia el fondo, que ya se revisó arriba.
+                firmas[nombre] = {k: (VIDRIO['fondo'] if sobre_azul and k == 'fondo' else v) for k, v in p.items()}
                 tintes[nombre] = {'texto': m['menu']['color'], 'hamburguesa': m['hamburguesa']['icono'],
                                   'refraccion': m['html']['refraccion'], 'marca': m['marca']}
             with self.subTest(ancho=ancho, regla='la misma pastilla en todas las páginas'):
@@ -396,7 +406,7 @@ class TestContratoVisual(HttpCase):
                     self.assertEqual(firma, base, f'la pastilla de {nombre} difiere de la tienda a {ancho}px')
                     self.assertEqual(tintes[nombre], tinte, f'el vidrio de {nombre} difiere a {ancho}px')
 
-    def _revisar_pildora(self, m, ancho):
+    def _revisar_pildora(self, m, ancho, fondo=VIDRIO['fondo']):
         """El contrato de la pastilla en una página, a un ancho."""
         p = m['pildora']
         self.assertEqual(m['ancho'], ancho, 'viewport fijo')
@@ -411,7 +421,7 @@ class TestContratoVisual(HttpCase):
             self.assertIn('blur(3px)', filtro)
         else:
             self.assertEqual(filtro, FILTRO_MATE)
-        self.assertEqual(p['fondo'], VIDRIO['fondo'], 'el vidrio: surface al 50 %')
+        self.assertEqual(p['fondo'], fondo, 'el vidrio: surface al 50 % (casi opaco sobre el hero azul de la vitrina)')
         self.assertEqual(p['fondoImagen'], 'none', 'sin degradados')
         self.assertEqual(p['borde'], VIDRIO['borde'])
         self.assertEqual(p['bordeAncho'], '1px')
@@ -464,11 +474,28 @@ class TestContratoVisual(HttpCase):
         for filtro in h['manchas']:
             self.assertIn('blur(', filtro)
 
+    def _con_vitrina(self):
+        """¿Está instalada la vitrina (dcasa_vitrina)? Con ella la portada es la suya (docs/VITRINA.md): hero azul marino
+        con fotos reales; sus detalles los prueba dcasa_vitrina. Sin ella vale el hero de solo texto de este módulo."""
+        return self.env['ir.module.module'].sudo().search_count(
+            [('name', '=', 'dcasa_vitrina'), ('state', '=', 'installed')]) > 0
+
+    def _revisar_hero_de_la_vitrina(self, m):
+        v = m.get('heroDeLaVitrina')
+        self.assertTrue(v, 'con la vitrina, la portada abre con su hero (.o_vitrina_hero)')
+        self.assertEqual(v['fondo'], AZUL_MARINO, 'el hero de la vitrina, en el azul marino de la marca')
+        self.assertGreater(v['alto'], 200, 'el hero se ve')
+        self.assertFalse(m.get('hero') or m.get('vitrina'), 'una sola portada: sin el hero del molde debajo')
+
     def test_02_hero_de_la_portada_de_solo_texto(self):
         medido = self._medir_todo()
         for ancho, _alto in VENTANAS:
-            h = medido['portada', ancho]['medidas'].get('hero')
+            m = medido['portada', ancho]['medidas']
+            h = m.get('hero')
             with self.subTest(ancho=ancho):
+                if self._con_vitrina():
+                    self._revisar_hero_de_la_vitrina(m)
+                    continue
                 self.assertTrue(h, 'la portada abre con el hero (.o_dcasa_hero)')
                 self._revisar_texto_del_hero(h, ancho)
                 self.assertEqual(h['fondoImagen'], 'none', 'sin foto de fondo ni degradado detrás del texto')
@@ -481,8 +508,13 @@ class TestContratoVisual(HttpCase):
         carrusel de fotos en el marco redondeado, sin velo sobre las fotos y con sus mandos a la vista."""
         medido = self._medir_todo()
         for ancho, _alto in VENTANAS:
-            v = medido['portada-carrusel', ancho]['medidas'].get('vitrina')
+            m = medido['portada-carrusel', ancho]['medidas']
+            v = m.get('vitrina')
             with self.subTest(ancho=ancho):
+                if self._con_vitrina():
+                    # Con el carrusel encendido la portada sigue siendo la de la vitrina: no vuelve el hero del molde.
+                    self._revisar_hero_de_la_vitrina(m)
+                    continue
                 self.assertTrue(v, 'con productos elegidos, la portada abre con sus fotos (.o_dcasa_hero_vitrina)')
                 self._revisar_texto_del_hero(v, ancho)
                 self.assertEqual(v['opacidadFoto'], 1.0, 'la foto sin velo')
