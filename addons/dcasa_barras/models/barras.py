@@ -16,6 +16,7 @@ import math
 import re
 
 from odoo import api, models, tools
+from odoo.addons.dcasa_base import suma_itbms
 from odoo.addons.dcasa_base.disponibilidad import etiqueta_existencias  # la misma regla de Juan y de la tienda
 from odoo.addons.dcasa_base.models.codigo_publico import normalizar_codigo_publico
 from odoo.addons.dcasa_base.models.product import _puede_cambiar_precios
@@ -46,9 +47,10 @@ def clave_tolerante(texto):
     return _NO_ALFANUMERICO.sub('', texto or '').upper()
 
 
-def precio_texto(precio):
-    """349.99 → «$349.99 + ITBMS» (el precio de MidaPTY es sin ITBMS: el 7 % se suma al vender)."""
-    return f'${float(precio or 0):,.2f} + ITBMS'
+def precio_texto(precio, mas_itbms=True):
+    """349.99 → «$349.99 + ITBMS» si el 7 % se suma al vender; «$349.99» si no se cobra o ya va en el precio."""
+    base = f'${float(precio or 0):,.2f}'
+    return f'{base} + ITBMS' if mas_itbms else base
 
 
 class DcasaBarras(models.AbstractModel):
@@ -231,7 +233,7 @@ class DcasaBarras(models.AbstractModel):
             'codigo_de_barras': producto.barcode or '',
             'imagen': f'/web/image/product.product/{producto.id}/image_256',
             'precio': producto.lst_price,
-            'precio_texto': precio_texto(producto.lst_price) if producto.lst_price else '',
+            'precio_texto': precio_texto(producto.lst_price, suma_itbms(self.env)) if producto.lst_price else '',
             'controla_inventario': controla,
             'con_lotes': producto.tracking != 'none',
             'unidad': producto.uom_id.name,
@@ -323,16 +325,17 @@ class DcasaBarras(models.AbstractModel):
         precio = self._precio_valido(precio)
         esperado = self._precio_valido(esperado)
         antes = producto.lst_price
+        suma = suma_itbms(self.env)
         if tools.float_compare(antes, esperado, precision_digits=2) != 0:
             raise UserError(self.env._(
                 "Mientras lo revisabas, el precio cambió de %(visto)s a %(ahora)s. Escanea el producto otra vez.",
-                visto=precio_texto(esperado), ahora=precio_texto(antes)))
+                visto=precio_texto(esperado, suma), ahora=precio_texto(antes, suma)))
         if tools.float_compare(precio, antes, precision_digits=2) == 0:
             return {'cambio': False, 'antes': antes, 'despues': antes, 'ficha': self._ficha_de(producto)}
         plantilla.list_price = precio
         plantilla.message_post(body=self.env._(
             "Precio cambiado desde el Escáner por %(quien)s: %(antes)s → %(despues)s.",
-            quien=self.env.user.name, antes=precio_texto(antes), despues=precio_texto(precio)))
+            quien=self.env.user.name, antes=precio_texto(antes, suma), despues=precio_texto(precio, suma)))
         return {'cambio': True, 'antes': antes, 'despues': producto.lst_price, 'ficha': self._ficha_de(producto)}
 
     def _precio_valido(self, valor):

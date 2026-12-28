@@ -380,7 +380,9 @@ class TestContratoVisualJuan(PanelUiCase):
                 with self.subTest(pantalla=nombre, ancho=ancho), self._chrome(ancho, alto, usuario) as browser:
                     self._abrir(browser, ruta, pasos, listo)
                     self._evaluar(browser, 'document.body.focus(); document.activeElement.blur(); true')
-                    enfocados = [f for f in self._tab(browser, 45) if f and f['dentro']]
+                    # El menú lateral del panel va primero en el orden del teclado y a Gerencia le salen más de 40 entradas: con 45
+                    # pulsaciones de Tab no se llegaba a la pantalla. Con 90 se pasa el menú y se recorre la pantalla.
+                    enfocados = [f for f in self._tab(browser, 90) if f and f['dentro']]
                     self.assertGreaterEqual(len({(f['nombre'], f['texto']) for f in enfocados}), 5,
                                             f'Tab debería recorrer varios controles de {nombre}: {enfocados}')
                     for f in enfocados:

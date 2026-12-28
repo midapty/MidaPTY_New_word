@@ -138,4 +138,7 @@ if ((confirmar_s > 0)); then
     fi
   done
   echo "Confirmado: durante ${confirmar_s} s siguió la versión ${version_esperada} con la base al día."
+  # Las páginas guardadas en URL_SITIO. Solo informa: con dominio propio aquí dicen «falta» y no es un error, porque Odoo renueva
+  # las del dominio (las muestra el paso «El dominio propio responde» de desplegar.yml).
+  echo "Páginas guardadas en ${URL_SITIO#*://}: $(python3 -c 'import json, sys; print(json.dumps(json.load(open(sys.argv[1])).get("tienda")))' "$cuerpo" 2>/dev/null || echo 'sin dato')"
 fi

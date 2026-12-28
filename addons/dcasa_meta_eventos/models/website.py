@@ -34,7 +34,7 @@ RUTAS_SIN_PIXEL = re.compile(
     r'^(?:/[a-z]{2}(?:_[a-z]{2})?)?/(?:my|mi-cuenta|socios|web|odoo|payment|brian|contactus|shop/address|previsualiza-tu-cuarto)(?:/|$)',
     re.IGNORECASE)
 # Los parámetros de campaña (los mismos que el borde ignora) sí sirven para medir: con ellos hay píxel.
-PARAMETROS_DE_CAMPANA = re.compile(r'^(?:utm_[a-z_]+|gclid|fbclid|msclkid|gbraid|wbraid)$')
+PARAMETROS_DE_CAMPANA = re.compile(r'^(?:utm_[a-z_]+|gclid|fbclid|ttclid|msclkid|gbraid|wbraid)$')
 RE_DATO_DE_PERSONA = re.compile(r'@|\d{7,}')  # un correo o un celular (7 dígitos o más, sin separadores)
 RE_SEPARADORES = re.compile(r'[\s().+\-/]')
 

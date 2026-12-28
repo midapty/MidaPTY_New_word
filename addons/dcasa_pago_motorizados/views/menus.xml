@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La misma entrada de siempre abre ahora la cuenta por motorizado; el detalle sale con «Paquetes». -->
+    <record id="dcasa_envio_zonas.menu_motorizado" model="ir.ui.menu">
+        <field name="action" ref="accion_corte"/>
+    </record>
+    <record id="vista_libro_buscar" model="ir.ui.view">
+        <field name="name">dcasa.envio.motorizado.search.nombre</field>
+        <field name="model">dcasa.envio.motorizado</field>
+        <field name="inherit_id" ref="dcasa_envio_zonas.vista_motorizado_buscar"/>
+        <field name="arch" type="xml">
+            <field name="chofer_id" position="replace"><field name="chofer_nombre"/></field>
+        </field>
+    </record>
+    <menuitem id="menu_pagos" name="Pagos hechos a los motorizados" parent="dcasa_contabilidad.menu_envios_root"
+              action="accion_pago" sequence="7" groups="account.group_account_user,base.group_system"/>
+</odoo>

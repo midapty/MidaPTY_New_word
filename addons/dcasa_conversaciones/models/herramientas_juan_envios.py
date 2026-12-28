@@ -43,6 +43,7 @@ from odoo.addons.dcasa_envios.motor import tarjeta as motor_tarjeta
 from odoo.addons.dcasa_envios.motor.promocion import con_el_precio_normal, recordar, respaldo, tiene_beneficio
 from odoo.addons.dcasa_envios.motor.tarifa import Tarifa
 from odoo.addons.dcasa_envios.motor.texto import dinero
+from odoo.exceptions import UserError
 
 from . import crm_reglas as R
 from .herramientas_juan import GRUPOS, PREFIJO
@@ -582,6 +583,10 @@ class BrianHerramientasJuanEnvios(models.AbstractModel):
                                                    'Llama primero a cotizar_envio con el lugar que dijo el cliente, '
                                                    'dile la frase y, si quiere, suma el envío con el lugar_id que '
                                                    'devuelva.')
+        try:
+            orden._dcasa_exigir_corregible()
+        except UserError as freno:
+            return _no_sumado('en_cobro', f'{freno} No le sumé el envío. {A_VENDEDORA}')
         puesto = orden._dcasa_envio_poner(lugar, tarjeta['total'])
         if not puesto['puesto']:
             if puesto['motivo'] == 'ajeno':

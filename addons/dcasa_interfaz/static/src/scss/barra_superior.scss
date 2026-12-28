@@ -250,6 +250,11 @@
 @include media-breakpoint-down(md) {
     // Las tres rayas ya no van a la vista: «Más» de la barra de abajo abre el mismo menú (y no cabrían todos los íconos).
     body.o_dcasa_con_barra .o_main_navbar > .o_menu_toggle { display: none !important; }
+    // Con el celular acostado (400 px de alto o menos) la barra de abajo se esconde (barra_inferior.scss) porque se
+    // comía la pantalla: ahí vuelven las tres rayas, que abren el mismo menú, y a lo ancho sí caben.
+    @media (max-height: 400px) {
+        body.o_dcasa_con_barra .o_main_navbar > .o_menu_toggle { display: flex !important; }
+    }
     .o_dcasa_topbar { padding-left: 4px; gap: 0; }
     .o_dcasa_topbar .o_dcasa_barra_marca { padding: 0 4px; }
     .o_dcasa_topbar .o_dcasa_barra_logo:not(:only-child) { display: none; }

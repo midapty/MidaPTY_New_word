@@ -247,6 +247,7 @@ class DcasaResena(models.Model):
             'promedio_texto': f'{promedio:.1f}',
             'redondeo': int(promedio + 0.5),
             'opiniones': [{
+                'resena': resena,
                 'autor': resena.nombre_publico,
                 'estrellas': resena.estrellas,
                 'texto': resena.texto or '',

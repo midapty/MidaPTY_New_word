@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- La línea negativa del premio por pagar por adelantado (la pone y la quita solo el sistema). -->
+    <record id="product_pago_adelantado" model="product.product">
+        <field name="name">Descuento por pagar por adelantado</field>
+        <field name="type">service</field>
+        <field name="invoice_policy">order</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="is_published" eval="False"/>
+        <field name="list_price">0</field>
+        <field name="default_code">PAGO-ADELANTADO</field>
+    </record>
+</odoo>

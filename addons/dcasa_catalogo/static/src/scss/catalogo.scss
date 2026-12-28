@@ -121,6 +121,21 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
     }
 }
 
+// En el celular la pastilla va más apretada: con la letra de la marca (más ancha que la del molde) y el «+ ITBMS» no
+// cabía junto al precio en pantallas de 360 a 390 px y bajaba a otro renglón. Medido en Chrome a 360, 390 y 430 px.
+// Si aun así no cabe (precio largo en una pantalla angosta) baja justo debajo del precio: el flex-wrap de arriba.
+@media (max-width: 430px) {
+    .o_wsale_product_details_content_section_price:has(.o_dcasa_disponibilidad) {
+        column-gap: .5rem;
+    }
+
+    .o_dcasa_disponibilidad {
+        gap: .35rem;
+        padding: .3rem .6rem;
+        letter-spacing: .04em;
+    }
+}
+
 // La cama sola o con colchón en la ficha (views/product_templates.xml, combo_web.js): un selector de dos opciones, una
 // línea «Llevas:» y un solo botón de comprar (el de Odoo, que dice qué agrega). Plano, con los colores de la marca.
 // El amarillo solo va dentro del panel navy («Te ahorras»): el amarillo nunca toca el blanco. Lo que se muestra depende

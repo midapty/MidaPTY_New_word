@@ -81,6 +81,10 @@ Armado el 2026-10-16 a partir de `docs/`, los commits y los registros de GitHub 
   staging. El `imagen_digest` para Desplegar a producción sale del log del paso «Subir la imagen probada al registro»
   del job de staging (`REF_DIGEST: registry.cloudflare.com/…/tommalo-odoo@sha256:…`), **no** del `IMAGEN_ID` ni del
   digest del artefacto. El PR con `[skip ci]` no abrió CI extra esta vez (puede variar: mirar y cancelar si aparece).
+- **`app_version` de «Desplegar» es el SHA con que se CONSTRUYÓ la imagen, no el de `main`** (2026-12-26): la etiqueta de la
+  imagen en el registro es ese SHA (el de la rama que pasó por staging). Con el SHA del *squash* en `main`, el paso `wrangler
+  deploy` falla con `IMAGE_REGISTRY_DOESNT_CONTAIN_IMAGE`. Se repite con el mismo `imagen_digest` y el SHA de la rama. Antes de
+  unir, comprobar que `main` ya estaba dentro de la rama: así el código es idéntico.
 - **Meta nunca ha hablado con el Meta real.** Todo está probado con respuestas falsas. El primer «Enviar evento de
   prueba» es la prueba de verdad; la lista «Sin verificar con Meta» de `META_EVENTOS.md` es lo que se comprueba ahí.
 

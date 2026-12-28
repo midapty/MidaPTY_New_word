@@ -208,6 +208,21 @@ class TestHerramientas(TransactionCase):
             'producto': 'BRN-SIL', 'cantidad': 4, 'almacen': almacenes[:1].name, 'motivo': 'conteo de prueba'})))
         self.assertEqual(silla.qty_available, 4)
 
+    def test_marcar_favorito_de_la_portada(self):
+        if 'dcasa_estrella' not in self.espejo._fields:
+            self.skipTest('Sin la vitrina instalada no hay favoritos.')
+        self.ok(self.ejecutar(self.gerente, 'actualizar_producto', {
+            'producto': 'BRN-SOF', 'campo': 'favorito', 'valor': 'Sí'}))
+        self.assertTrue(self.espejo.dcasa_estrella)
+        self.ok(self.ejecutar(self.gerente, 'actualizar_producto', {
+            'producto': 'BRN-SOF', 'campo': 'favorito', 'valor': 'no'}))
+        self.assertFalse(self.espejo.dcasa_estrella)
+        respuesta = self.ejecutar(self.gerente, 'actualizar_producto', {
+            'producto': 'BRN-SOF', 'campo': 'favorito', 'valor': 'quizás'})
+        self.assertIn('sí', respuesta['error'])
+        self.assertFalse(self.ejecutar(self.vendedor, 'actualizar_producto', {
+            'producto': 'BRN-SOF', 'campo': 'favorito', 'valor': 'sí'})['ok'])
+
     def test_poner_costos_solo_gerencia_y_sin_existencias(self):
         uno, dos = self.env['product.template'].create([
             {'name': 'Brianzeta Costo Uno', 'default_code': 'BRC-1', 'list_price': 30, 'is_storable': True},

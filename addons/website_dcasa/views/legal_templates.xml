@@ -183,6 +183,7 @@
             <h2>Precios</h2>
             <p t-if="not website or website._dcasa_cobra_itbms()">Los precios del sitio están en dólares y <strong>no incluyen el ITBMS</strong>: se muestran como
                 «+ ITBMS» y el impuesto vigente se suma al facturar.</p>
+            <p t-elif="website._dcasa_itbms_incluido()">Los precios del sitio están en dólares y <strong>ya incluyen el ITBMS</strong>.</p>
             <p t-else="">Los precios del sitio están en dólares.</p>
 
             <h2>Pedidos y disponibilidad</h2>
@@ -192,7 +193,13 @@
                 para tu espacio, pregúntanos.</p>
 
             <h2 id="pagos-y-entregas">Pagos, entregas, garantías y devoluciones</h2>
-            <p>Se acuerdan contigo al confirmar la compra y se rigen por la Ley 45 de 2007 de protección al
+            <t t-if="garantia or cambios">
+                <p t-if="cambios"><strong>Cambios y devoluciones.</strong> <t t-out="cambios"/></p>
+                <p t-if="garantia"><strong>Garantía.</strong> <t t-out="garantia"/></p>
+                <p>La entrega se acuerda contigo al confirmar la compra. Todo se rige por la Ley 45 de 2007 de protección
+                    al consumidor de Panamá: estas condiciones no te quitan ningún derecho que ella te da.</p>
+            </t>
+            <p t-else="">Se acuerdan contigo al confirmar la compra y se rigen por la Ley 45 de 2007 de protección al
                 consumidor de Panamá.</p>
             <p><strong>Pago contra entrega.</strong> Si tu pedido va a domicilio y nos diste tu ubicación de entrega,
                 puedes elegir pagar al recibirlo. Tu pedido queda apartado y una persona de <t t-out="nombre_sitio"/> lo confirma contigo

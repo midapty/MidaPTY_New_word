@@ -4124,6 +4124,14 @@ html.o_dcasa_navegando::before {
         > div > a.btn { min-height: 2.75rem; display: flex; align-items: center; justify-content: center; }
     }
 }
+// En el teléfono más angosto (320 px) «Confirmar ›» no cabía junto a «Orden $…»: se salía 3 px y ensanchaba la página.
+@media (max-width: 359.98px) {
+    html:not(.o_dcasa_pago) body:not(.o_dcasa_pago) #wrapwrap .o_mobile_summary {
+        > button, > div > a.btn { padding-inline: .5rem; white-space: nowrap; }
+        > button { gap: .25rem !important; }
+        .fa-angle-right { display: none; }
+    }
+}
 
 // Filtros de la tienda (talla, color…): la casilla mide 24 px y el texto arrancaba pegado a ella (la casilla marcada
 // quedaba montada sobre la letra). Se deja un respiro de 12 px entre la casilla y el texto.

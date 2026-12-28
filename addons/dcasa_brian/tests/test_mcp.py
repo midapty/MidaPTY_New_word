@@ -2,9 +2,12 @@ import json
 from datetime import timedelta
 from unittest.mock import patch
 
+from psycopg2.errors import SerializationFailure
+
 from odoo import fields
-from odoo.addons.dcasa_brian.models.registro import BrianError, herramienta
+from odoo.addons.dcasa_brian.models.registro import MENSAJE_CHOQUE, BrianError, herramienta
 from odoo.tests import HttpCase, new_test_user, tagged
+from odoo.tools import mute_logger
 
 
 @herramienta(nombre='prueba_canal_leer', descripcion='Repite un texto (prueba de canales).',
@@ -161,3 +164,31 @@ class TestBrianMCP(HttpCase):
         version = self.rpc('ping', headers={'MCP-Protocol-Version': '1999-01-01'})
         self.assertEqual(version.status_code, 400)
         self.assertEqual(self.rpc('ping', headers={'MCP-Protocol-Version': '2025-06-18'}).status_code, 200)
+
+    def test_un_choque_se_repite_con_el_mismo_cuerpo(self):
+        """Otra petición tocó lo mismo a la vez: Odoo repite TODA la petición (hay que poder volver a leer el cuerpo) y
+        el cliente recibe la respuesta buena, no «error inesperado». En el chat no se repite: se avisa."""
+        class Choque(SerializationFailure):
+            pgcode = '40001'   # como lo entrega Postgres de verdad (a mano, psycopg2 lo deja en None)
+
+        intentos = []
+
+        def con_un_choque(herramientas, texto):
+            intentos.append(texto)
+            if len(intentos) == 1:
+                raise Choque('could not serialize access due to concurrent update')
+            return {'eco': texto}
+
+        Herramientas = type(self.env['brian.herramientas'])
+        with patch.object(Herramientas, '_h_prueba_canal_leer', con_un_choque), \
+                patch('odoo.service.model.random.uniform', return_value=0), mute_logger('odoo.service.model'):
+            con_un_choque._brian = _h_prueba_canal_leer._brian
+            resultado = self.llamar('prueba_canal_leer', {'texto': 'hola'})['result']
+            self.assertFalse(resultado['isError'], resultado)
+            self.assertEqual(resultado['structuredContent'], {'eco': 'hola'})
+            self.assertEqual(intentos, ['hola', 'hola'])
+            intentos.clear()
+            en_el_chat = self.env['brian.herramientas'].with_user(self.usuario).ejecutar(
+                'prueba_canal_leer', {'texto': 'hola'})
+        self.assertEqual((en_el_chat['ok'], en_el_chat['error']), (False, MENSAJE_CHOQUE))
+        self.assertEqual(intentos, ['hola'], 'en el chat no se repite el turno')

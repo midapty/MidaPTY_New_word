@@ -90,6 +90,12 @@ Lo vive `website_dcasa`; aquí solo cómo se lleva con la tienda de impulso.
   aparecen cuando el programa está disponible.
 - Con «reducir movimiento» no hay animaciones; el aviso es un diálogo con Esc y foco.
 
+## Cierre de venta
+
+El módulo `dcasa_cierre_venta` suma cuatro piezas a esta misma pantalla y hace que «Envío gratis desde $X» se cumpla de
+verdad al pagar. Con ese módulo, la barra, el sello y el anuncio del monto salen solo si el pago lo va a respetar. Ver
+[CIERRE_DE_VENTA.md](CIERRE_DE_VENTA.md).
+
 ## Datos de prueba
 
 `scripts/cargar_demo_impulso.py` (vía `odoo-bin shell`) crea 18 productos «(de prueba)», una campaña, ventas,

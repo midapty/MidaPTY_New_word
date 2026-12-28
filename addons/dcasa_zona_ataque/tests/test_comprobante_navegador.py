@@ -40,7 +40,7 @@ def recibo_de_prueba(monto, referencia, cuando, remitente, forma='Transferencia'
     dibujo.text((ancho // 2, 405), 'Pago exitoso', font=letra(40, True), fill=(30, 40, 60), anchor='mm')
     dibujo.text((ancho // 2, 495), f'$ {monto:,.2f}', font=letra(70, True), fill=(20, 30, 50), anchor='mm')
     y = 610
-    for etiqueta, valor in (('Para', "D'CASA PANAMÁ"), ('De', remitente), ('Medio', forma), ('Fecha', cuando),
+    for etiqueta, valor in (('Para', 'TIENDA DE PRUEBA'), ('De', remitente), ('Medio', forma), ('Fecha', cuando),
                             ('Referencia', referencia)):
         dibujo.text((60, y), etiqueta, font=letra(28), fill=(110, 120, 140))
         dibujo.text((ancho - 60, y), valor, font=letra(30, True), fill=(30, 40, 60), anchor='ra')

@@ -156,7 +156,8 @@ class SaleOrderLogistica(models.Model):
         hecha = all(salida.state == 'done' for salida in salidas)
         if hecha and not entrega and not encendido:
             return None                                         # como era: validar la salida era entregar
-        pagado = Bodega._pagos_de_pedidos(orden)[orden.id] == 'pagada'
+        pagado = self.env['dcasa.chofer.entrega']._pedido_liberado_por_pago(
+            orden, Bodega._pagos_de_pedidos(orden)[orden.id])
         clave = traza.paso(pagado=pagado, salida='hecha' if hecha else 'pendiente',
                            entrega=entrega._como_traza() if entrega else None)
         if clave is None:

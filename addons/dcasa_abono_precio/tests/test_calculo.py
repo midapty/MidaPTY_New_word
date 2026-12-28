@@ -136,3 +136,44 @@ class TestCalcular(BaseCase):
         for malo in (None, True, 'x', float('nan')):
             with self.assertRaises(ValueError):
                 calculo.a_centavos(malo)
+
+
+@tagged('post_install', '-at_install')
+class TestAbonoPorTotal(BaseCase):
+    """Un porcentaje según el total de la compra: los tramos que aprobó el dueño (data/abono.json)."""
+
+    TRAMOS = [(40, 45), (80, 40), (0, 35)]
+
+    def abono(self, total, tramos=None, piso=34):
+        resultado = calculo.calcular_por_total(tramos or self.TRAMOS, piso, total)
+        return resultado and resultado['abono'] / 100
+
+    def test_los_ejemplos_aprobados(self):
+        for total, abono in ((23, 11), (32, 15), (41, 17), (44, 18), (47, 19), (58, 24), (74, 30), (89, 32), (95, 34),
+                             (125, 44), (40, 18), (40.01, 17), (80, 32), (80.01, 29)):
+            with self.subTest(total=total):
+                self.assertEqual(self.abono(total), abono)
+
+    def test_siempre_pasa_del_piso_nunca_llega_al_total_y_cuadra(self):
+        for centavos in range(150, 30000, 7):
+            resultado = calculo.calcular_por_total(self.TRAMOS, 34, centavos / 100)
+            if resultado is None:
+                self.assertLess(centavos, 300)
+                continue
+            self.assertGreater(resultado['abono'] * 100, centavos * 34)
+            self.assertLess(resultado['abono'], centavos)
+            self.assertEqual(resultado['abono'] + resultado['saldo'], centavos)
+            self.assertFalse(resultado['abono'] % 100, 'dólares enteros')
+        self.assertEqual(self.abono(100, [(0, 34)]), 35, 'justo el 34 % no pasa del 34 %')
+
+    def test_mas_grande_que_el_ultimo_tramo_paga_completo(self):
+        self.assertIsNone(self.abono(80.01, [(40, 45), (80, 40)]))
+        self.assertIsNone(self.abono(1))
+        self.assertIsNone(self.abono(0))
+
+    def test_tramos_malos(self):
+        self.assertEqual(calculo.validar_tramos(self.TRAMOS, 34), [])
+        for tramos, piso in (([(40, 45), (40, 40)], 34), ([(40, 30)], 34), ([(40, 100)], 34), ([(40, 0)], 0),
+                             ([(-1, 45)], 34), ([(40, 45.123)], 34), (self.TRAMOS, 100), (self.TRAMOS, -1)):
+            with self.subTest(tramos=tramos, piso=piso):
+                self.assertTrue(calculo.validar_tramos(tramos, piso))

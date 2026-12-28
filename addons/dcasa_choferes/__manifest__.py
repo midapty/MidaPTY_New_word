@@ -31,7 +31,12 @@ Plataforma de choferes, fase 1 (pedido de la dueña, 2026-12-10). Ver docs/CHOFE
     # «Historial» y la foto que se limpia sola al cambiar el día.
     # 19.0.1.5.0 (2026-12-20): Gerencia deshace un «Entregado» marcado por error (tipo «deshace» en el libro; «Deshacer
     # entregado» en la ficha, el «Historial» y desde «Entregado hoy» en el tablero).
-    'version': '19.0.1.5.0',
+    # 19.0.1.7.0 (2026-12-22): la línea del pedido arriba del chat (Pago → Bodega → Chofer) y los botones sin caso.
+    # 19.0.1.6.0 (2026-12-22): «Mis pedidos», la página propia de la persona de la Zona (reemplaza a la
+    # pestaña «Entregas»).
+    # 19.0.1.8.0 (2026-12-23): la aplicación del chofer por pestañas (Disponibles · Mías · Ruta · Historial · Cuenta),
+    # vista por zona y orden por chofer, el detalle con la ruta hasta la zona y el peaje, y los días de historial.
+    'version': '19.0.1.8.0',
     'category': 'Inventory/Delivery',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
@@ -71,6 +76,8 @@ Plataforma de choferes, fase 1 (pedido de la dueña, 2026-12-10). Ver docs/CHOFE
         # partida de «Entregas pendientes» y la dirección completa en la nota de entrega.
         'views/logistica_views.xml',
         'views/nota_entrega_templates.xml',
+        # «Mis pedidos»: la página, su menú y el interruptor de las vendedoras.
+        'views/mis_pedidos_views.xml',
     ],
     'assets': {
         # La función «Mandar al chofer» del detalle del cliente en el Seguimiento de ventas (se enchufa en
@@ -86,6 +93,10 @@ Plataforma de choferes, fase 1 (pedido de la dueña, 2026-12-10). Ver docs/CHOFE
             'dcasa_choferes/static/src/logistica/*.js',
             'dcasa_choferes/static/src/logistica/*.xml',
             'dcasa_choferes/static/src/logistica/*.scss',
+            # «Mis pedidos» (de noche, los colores de la Zona ya traen los grises de Odoo).
+            'dcasa_choferes/static/src/mis_pedidos/*.js',
+            'dcasa_choferes/static/src/mis_pedidos/*.xml',
+            'dcasa_choferes/static/src/mis_pedidos/*.scss',
             ('remove', 'dcasa_choferes/static/src/tablero/*.dark.scss'),
         ],
         # De noche el relleno de la marca es dorado: el número de «Por mandar» y el chip «Web» cambian de tinta.

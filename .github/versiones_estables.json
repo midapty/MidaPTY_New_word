@@ -1,9 +1,9 @@
 {
-  "pendiente": {
-    "desde": "PENDIENTE: todavía no hay despliegues de Tommalo",
-    "que_trae": "PENDIENTE: la primera versión estable propia se anota aquí cuando exista (staging y producción sanos y confirmados por el cliente). Hasta entonces este botón no sirve: no uses «Volver a una versión estable» antes.",
-    "codigo": "PENDIENTE",
-    "app_version": "PENDIENTE",
-    "imagen_digest": "PENDIENTE"
+  "estable-1": {
+    "desde": "2026-12-24",
+    "que_trae": "Primera versión estable propia: la tienda de impulso encendida con lo que no pide una cifra, envíos por provincia, cierre de venta y ficha que vende. Quedan apagadas la oferta del día, las promociones y la barra de anuncios.",
+    "codigo": "0aa1788b48051211d615d35b6dcf465737a87383",
+    "app_version": "517fe3ac7d74a016cfce619a9e071c5dc655447e",
+    "imagen_digest": "sha256:3fb17897590ec1933b2594d06a4c5b0a563188a00044f92a96386443601a78a1"
   }
 }

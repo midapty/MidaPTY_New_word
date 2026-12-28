@@ -20,9 +20,10 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
 
 ## 3. ¿Tommalo cobra ITBMS (el impuesto del 7 %)?
 - **Por qué importa:** cambia todos los precios que ve el cliente y las facturas.
-- **Hoy (2026-12-22):** apagado (`DCASA_COBRA_ITBMS=0` en `docker/negocio.env`): el cliente paga el precio que ve. El
-  dueño espera el cierre del año. Si toca cobrarlo: se pone `1` y se despliega; el 7 % se suma encima en el carrito.
-- **Recomendamos:** confirmarlo con quien lleve la contabilidad antes de abrir al público.
+- **Decidido (2026-12-26):** sí. El precio se ve sin ITBMS («+ ITBMS») y el 7 % se suma al final, al pagar. No se vuelve a
+  preguntar. Se quita para toda la tienda en *Ajustes › Sitio web › «ITBMS (7 %)»*, y para una sola venta con «Quitar
+  ITBMS» en la cotización (Gerencia, antes de confirmar).
+- **Queda para la contadora:** desde cuándo está inscrito para cobrarlo, y declararlo y entregarlo.
 
 ## 4. ¿Tommalo tiene tienda física?
 - **Por qué importa:** si tiene, el cliente puede «retirar en tienda» y «pagar en la tienda» (y hace falta la dirección y el
@@ -72,8 +73,7 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
 - **Qué se necesita:** la decisión de la pregunta 7 y luego dar el «sí» para subirlo.
 - **Estado:** 183 productos, 598 variantes, 13 428 unidades y 992 imágenes ya preparados en la computadora del cliente
   (módulo `dcasa_catalogo_tommalo`). 40 productos están incompletos y 70 descripciones traen correos. No se sube todavía.
-- **Estado (2026-11-29):** el catálogo real ya está en la rama `catalogo/tommalo-datos` (repositorio privado); falta integrarlo con tu «sí»
-  y arreglar el cargador para ese archivo ([CATALOGO.md](CATALOGO.md)).
+- **Estado (2026-12-26):** hecho. El catálogo real está en `main` (`fuentes/catalogo_tommalo/`) y cargado en la tienda ([CATALOGO.md](CATALOGO.md)).
 - **Cargador (probado solo con datos de ejemplo):** `addons/dcasa_catalogo/origen.py` lee el JSON de origen, quita los correos de las
   descripciones, ordena en Belleza/Hogar/Salud/Otro y deja todo **sin publicar, sin existencias y con el costo vacío**, y llena el precio para revendedores y el de venta. Probado solo
   con datos de ejemplo inventados. Falta el archivo real y que la persona confirme que el **precio público es el
@@ -91,8 +91,9 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
   de otro negocio. **Recomendamos quitar las financieras** si Tommalo no las usa (se archivan en Odoo).
 
 ## 15. Tamaño de la caja del servidor
-- **Hoy:** `standard-1` (la de la plantilla, unos 28-31 USD al mes si está encendida siempre). Se cambia con una línea.
-- **Recomendamos:** empezar así y revisar la factura el primer mes.
+- **Decidido (el dueño, 2026-12-26):** 1 vCPU con 4 GiB y 8 GB (antes `standard-1`, ½ vCPU) y las páginas de la tienda guardadas
+  en el borde. El costo fijo no cambia (unos 32-37 USD al mes con poco uso, plan de 5 incluido); la CPU se cobra por uso.
+- **Falta:** revisar la factura del primer mes.
 
 ## 16. Pago contra entrega (pago al recibir) — CONSTRUIDO (2026-11-29; probado por clases, corrida completa en curso), falta confirmar las reglas
 - **Decisión de la persona dueña (2026-11-29):** «Si pueden pasar contra entrega estupendo… entre más formas posible mejor».

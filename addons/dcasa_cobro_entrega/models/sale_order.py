@@ -89,9 +89,7 @@ class SaleOrder(models.Model):
         if moneda.compare_amounts(orden._dcasa_por_cobrar(), orden.amount_total) < 0 \
                 and moneda.compare_amounts(orden._dcasa_por_cobrar(), 0) > 0 \
                 and moneda.compare_amounts(orden._dcasa_cobro_efectivo_anotado(), 0) == 0 \
-                and not orden._dcasa_cobro_con_dinero() \
-                and not orden.transaction_ids.filtered(lambda t: t.state in ('authorized', 'done') and not
-                                                       t._dcasa_es_contra_entrega()):
+                and not orden._dcasa_cobro_con_dinero():
             return env._('Este pedido ya tiene un abono. El botón solo cobra el pedido completo: cobra lo que falta '
                          'en efectivo con «Anoté el efectivo», o avisa a Caja.')
         if moneda.compare_amounts(orden._dcasa_por_cobrar(), orden.amount_total) != 0 \

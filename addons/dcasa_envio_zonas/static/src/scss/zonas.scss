@@ -1,0 +1,17 @@
+// El envío por provincia en el paso de entrega: la cuenta en texto chico y la marca de la opción más económica, con los
+// tonos de la marca (azul marino sobre dorado claro: contraste AA). Plano, sin sombras ni degradados.
+.o_dcasa_zona {
+    margin: .25rem 0 0 1.5rem;
+    color: #1B2233;
+    font-size: .875rem;
+}
+
+.o_dcasa_zona_recomendado {
+    display: inline-block;
+    margin-bottom: .25rem;
+    padding: .125rem .5rem;
+    border-radius: .25rem;
+    background-color: #F3E3A6;
+    color: #0F1E3D;
+    font-weight: 600;
+}

@@ -2,9 +2,11 @@
 
 Texto provisional (lo revisa la asesoría legal del negocio): conserva la estructura. Lo que la dueña no escribió (RUC,
 dirección, correo) NO se imprime: sin «PENDIENTE» frente al cliente y sin datos inventados."""
+import importlib.util
 import re
 
 from odoo.tests import HttpCase, tagged
+from odoo.tools.misc import file_path
 
 EMPRESA = 'Mi negocio.'
 # Lo de la tienda de origen que no puede quedar en ninguna de las dos páginas.
@@ -107,3 +109,32 @@ class TestPaginasLegales(HttpCase):
         self.assertIn('Aviso solo para el equipo', html)
         self.assertIn('RUC, dirección, correo', html)
         self.assertNotIn('PENDIENTE', html)
+
+    def test_garantia_y_cambios_son_los_de_la_factura(self):
+        empresa = self.env['website'].search([], limit=1).company_id
+        if 'dcasa_factura_garantia' not in empresa._fields:
+            self.skipTest('Sin dcasa_invoice no hay textos que enseñar')
+        empresa.write({'dcasa_factura_garantia': False, 'dcasa_factura_cambios': False})
+        self.assertIn('Se acuerdan contigo al confirmar la compra', self.url_open('/terminos').text)
+        empresa.write({'dcasa_factura_garantia': 'Garantía de prueba.', 'dcasa_factura_cambios': 'Cambios de prueba.'})
+        html = self.url_open('/terminos').text
+        self.assertIn('Garantía de prueba.', html)
+        self.assertIn('Cambios de prueba.', html)
+        self.assertNotIn('Se acuerdan contigo al confirmar la compra', html)
+
+    def test_el_correo_sale_del_dominio_propio(self):
+        spec = importlib.util.spec_from_file_location(
+            'mig_correo', file_path('website_dcasa/migrations/19.0.1.28.0/post-migrate.py'))
+        migracion = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migracion)
+        empresa = self.env['website'].search([], limit=1).company_id
+        parametros = self.env['ir.config_parameter'].sudo()
+        for url, antes, esperado in (
+                ('https://ensayo.tienda.example', False, False), ('http://localhost:8069', False, False),
+                ('https://www.tienda.example', False, 'clientes@tienda.example'),
+                ('https://tienda.example', 'ya@tienda.example', 'ya@tienda.example')):
+            with self.subTest(url=url):
+                empresa.email = antes
+                parametros.set_param('web.base.url', url)
+                migracion.migrate(self.env.cr, '19.0.1.27.0')
+                self.assertEqual(empresa.email, esperado)

@@ -245,6 +245,10 @@ class PaymentTransaction(models.Model):
                 'Por ahora Yappy solo paga el pedido completo. Elige otra forma de pago para un abono.'))
         if self.currency_id.compare_amounts(self.amount, 0) <= 0:
             raise ValidationError(self.env._('No hay nada que pagar en este pedido.'))
+        if ya_pagado and not pedidos.sudo()._dcasa_es_el_saldo(self.amount, excepto=self):
+            # Es de abono, pero lo que falta ya lo cobró alguien por otro lado (Caja en la factura, el chofer).
+            raise ValidationError(self.env._(
+                'Este pedido ya tiene un pago registrado. Si necesitas pagar algo más, escríbenos por WhatsApp.'))
 
     def _dcasa_yappy_exigir_topes(self):
         """Los topes de cobros abiertos: por pedido, por conexión y en total por hora. Se miran ANTES de llamar a
@@ -700,7 +704,10 @@ class PaymentTransaction(models.Model):
             partes.append(self.env._(
                 'un cobro suelto registrado a mano en el diario Yappy (%s)', ', '.join(sueltos.mapped('name'))))
         solo_sueltos = bool(partes)
-        for pedido in self.sudo().sale_order_ids:
+        pedidos = self.sudo().sale_order_ids
+        if len(pedidos) == 1 and pedidos._dcasa_es_el_saldo(self.amount, excepto=self):
+            pedidos = pedidos.browse()      # lo que ya tiene es su abono: este pago es justo lo que faltaba
+        for pedido in pedidos:
             otras = pedido.transaction_ids.filtered(lambda t: t != self and t.state in ('authorized', 'done'))
             if otras:
                 partes.append(self.env._('otro cobro en línea (%s)', ', '.join(otras.mapped('reference'))))

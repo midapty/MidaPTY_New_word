@@ -172,7 +172,7 @@ Worker a Worker **siempre por service binding**: Cloudflare rechaza la URL públ
 | `TIENDA` (producción) | `dcasa-tienda` | **wrangler, en el primer despliegue** (el binding no lleva `id`: aprovisionamiento automático; el token necesita «Workers KV Storage: Edit») | `html:<host><ruta>` (página de Odoo para anónimos), `asset:<ruta?query>` (estilos, JS, fuentes, fotos) e `invalidado` (hora de la última invalidación). Páginas: caducan a los 7 días sin uso; assets: 30. |
 | `TIENDA` (staging) | `dcasa-staging-tienda` | ídem | ídem |
 
-La caché se sirve solo con `TIENDA_ESTATICA = on` (en este commit: `off` en producción, `on` en staging). Rutas que se
+La caché se sirve solo con `TIENDA_ESTATICA = on` (encendida en producción desde 2026-12-26 y en staging). Rutas que se
 pueden guardar: portada, `/shop` y sus páginas, categorías y fichas con `-<id>`, `/visitanos`, `/privacidad`,
 `/terminos`, `/black-weekend` (`RUTAS_ESTATICAS` en `edge/src/routing.ts`). Todo lo demás va siempre a Odoo.
 
@@ -343,7 +343,7 @@ Secretos **del repositorio** (no de un environment), opcionales: `PREVIEW_ADMIN_
 | `DCASA_BLACK_WEEKEND`, `_INICIO`, `_FIN` | `0` + fechas | `1` + fechas | Campaña Black Weekend |
 | `R2_BUCKET` | `dcasa-respaldos` | `dcasa-respaldos-staging` | Bucket del entorno (obligatoria para arrancar) |
 | `ODOO_DORMIR_TRAS` | vacío (24/7) | vacío (24/7) | Duración sin visitas para dormir |
-| `TIENDA_ESTATICA` | `off` | `on` | Caché de páginas anónimas |
+| `TIENDA_ESTATICA` | `on` | `on` | Caché de páginas anónimas |
 | `TIENDA_AVISO_URL` | — | dirección `workers.dev` de staging | A dónde avisa Odoo los cambios |
 | `DCASA_2FA_OBLIGATORIO` / `DCASA_2FA_ALCANCE` | `1` / `admins` | `1` / `admins` | Doble factor obligatorio |
 | `DCASA_PUERTA_OBLIGATORIA` | `0` | `1` | Puerta del equipo: `0`, `avisar` o `1` |

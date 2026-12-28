@@ -1,7 +1,292 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Rama: `claude/hopeful-cerf-y23p5l` (el repositorio estaba vacío). Última actualización: **2026-11-29** (ver «Qué pasó el 29-nov» y «Lo que me detuvo»).
+Todo vive en `main`. Última actualización: **2026-12-28**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
+
+## Pruebas de navegador en el CI, sus arreglos, y premios quietos con el pago en camino (2026-12-28; en producción desde las 2:22 a. m. de Panamá)
+
+- **En vivo desde las 4:13 a. m.:** `0b62676ca3eb` (Desplegar 52262933071, CI/CD 52249799483), imagen
+  `sha256:92dfa82f940679ac0d93f233aa7f4ca37bb14d879c05285bf09c85ed9373c8ab`: el PR #46 (el carrito web con el comprobante en
+  Caja, abajo). Respaldo previo, sana y los 600 s de vigilancia con la base al día.
+- **Antes, desde las 2:22 a. m.:** `220343434206` (Desplegar 52246590175), imagen
+  `sha256:ca7a77196cc84da12484314aac433cd5620aa15f53b0ae220b1a5808efedb467`, con el «sí» del dueño y respaldo previo. Odoo estuvo
+  abajo unos 2 minutos y medio; sana, y los 600 s de vigilancia con la base al día. En `main` es el PR #37 (`470b4f63`), mismo árbol
+  que el commit probado `22034343` (CI/CD 52229768494, con staging). Con él entraron el #39 y el #42, que se cierran como incluidos.
+- **Y antes de esa:** `fb7c733db1be` (Desplegar 52223010819), imagen `sha256:a11ff4afee435a3eb89000f8492bf4495ba5854c058c00269aed1890d5d0299f`.
+- **Qué salió:** las pruebas de navegador corren en el CI (cinco partes); «Confirmar» una venta vuelve a preguntar por las novedades;
+  la pastilla de disponibilidad, el botón del asistente en tabletas y la barra de abajo con el teléfono acostado; y lo de premios y
+  cambios a mano con el pago en camino (detalle abajo, en «Corregir una cotización»).
+- **Dos pruebas que fallan a veces en el CI sin que falle la tienda** (las dos pasaron al repetir la parte):
+  `test_cabecera_con_la_pagina_abierta_desplazada` usaba la aplicación pública antes de que existiera (ya arreglada, espera al
+  servicio); y en `dcasa_pago_yappy` Chrome se cierra con la página de estado a media carga y deja un «TypeError: Failed to fetch» que
+  `scripts/test.sh` cuenta como error aunque las 4165 pruebas pasen. **Esta segunda sigue pendiente.**
+- **Falta verlo** en un teléfono de verdad: el mapa con Google Maps real, el teclado sobre el buscador y el permiso de ubicación negado.
+
+## El mapa de la dirección a pantalla completa (2026-12-27; en producción desde ese día, 11:22 p. m. de Panamá)
+
+- **En vivo:** `fb7c733db1be` (Desplegar 52223010819), imagen
+  `sha256:a11ff4afee435a3eb89000f8492bf4495ba5854c058c00269aed1890d5d0299f`, con el «sí» del dueño y respaldo previo. Sana a los 4
+  minutos y los 600 s de vigilancia, con la base al día. En `main` es el PR #41 (`d89065e5`). Con ella salieron el #38 y el #40.
+- **Falta verlo** con Google Maps de verdad y en un teléfono.
+- **Qué cambia:** en «¿Dónde te entregamos?», «Marcar en el mapa» abre el mapa a pantalla completa, con el buscador arriba y una hoja
+  abajo con la zona, el envío y «Sí, aceptar». Detalle: `docs/UBICACION.md`. El dueño lo pidió con su «sí» hasta producción
+  tras verlo en la tienda hermana. Reemplaza la franja del PR #37, que no se une.
+- **El «atrás» del teléfono** cierra el mapa sin borrar lo escrito (viene del PR #37, que ya se puede cerrar).
+- **De paso:** a 320 px de ancho «Confirmar ›» se salía 3 px y ensanchaba la página de la dirección. Arreglado (`dcasa.scss`).
+- **Probado en local con Chrome** (el CI se salta las pruebas de navegador hasta que entre el PR #39): todo `dcasa_ubicacion`,
+  `website_dcasa` y `dcasa_cierre_venta`.
+- **Visto y NO tocado:** con «Pago en una sola página» encendido (hoy apagado), al guardar la dirección en la prueba sale «No pudimos
+  seguir. Revisa tu señal…» aunque la dirección sí queda guardada. Pasa igual sin este cambio. Mirarlo antes de encenderlo.
+
+## Pruebas de navegador encendidas en el CI (2026-12-27; unidas el 28-dic con el PR #37)
+
+- El CI se saltaba todas las pruebas de Chrome (unas 600) porque faltaba `websocket-client`; `scripts/test.sh` no lo nota porque
+  Odoo las marca «skipped». La rama `claude/pruebas-navegador-…` lo instala. Al encenderlas salieron 26 pruebas rojas.
+- De las 7 que tocan al cliente, 2 eran defectos de verdad y van arreglados en la misma rama:
+  - **Confirmar una venta nunca preguntaba por las novedades**: el «Confirmar» que se ve es el de `dcasa_venta_guiada` (esconde los
+    dos de Odoo) y no llevaba la marca `dcasa_camila_preguntar`. Ahora la lleva (`dcasa_venta_guiada` 19.0.1.0.1).
+  - **La pastilla de disponibilidad bajaba de renglón en celulares de 360 a 390 px** (la letra de la marca es más ancha): va más
+    apretada hasta 430 px (`dcasa_catalogo` 19.0.2.6.1). Solo «Quedan pocas» a 360 px sigue bajando, pegada al precio.
+- Las otras 5 eran pruebas viejas (producto sin foto en la portada, columna «Combo» que ahora viene escondida, y una medida que
+  buscaba el marco de Mi cuenta en páginas que no lo llevan).
+- De las 10 de la caja de respuesta del panel de conversaciones, 2 destaparon defectos de verdad del panel, arreglados:
+  - **En tableta (768 a 991 px) el botón flotante del asistente tapaba «Enviar» y «Nota interna»**: el hueco empezaba en 992 px
+    y el botón se ve desde 768 (`dcasa_brian` 19.0.1.1.1).
+  - **Con el celular acostado (400 px de alto o menos) la barra de pestañas de abajo se comía la pantalla**: ahí se esconde y
+    vuelven las tres rayas de arriba (`dcasa_interfaz` 19.0.1.8.1).
+  Las demás medían «pegada abajo» contra el borde de la pantalla sin contar esa barra, o buscaban la franja «Falta conectar el
+  bot», que desde el 12-dic solo ve Gerencia.
+- Las 9 de referencias visuales se pusieron al día con el diseño de hoy (decisión del coordinador, se deshace fácil): la portada
+  es la de la vitrina (hero azul marino, cabecera casi opaca encima), el panel lleva menú lateral y barra de abajo, el aviso de
+  cookies usa el dorado de bordes y la burbuja se esconde en el carrito del celular. Se borraron las capturas del hero del molde.
+- **Falta:** repartir mejor las partes del CI (la parte 1 se corta por tiempo) y ver la corrida completa en verde.
+- **Reparto en cinco partes (28-dic):** con el navegador encendido la parte 1 de 3 pasó de las 2 h y GitHub la cortó
+  (corrida 52190508422; las partes 2 y 3 en verde). Ahora son 5 (la 5 es solo `dcasa_cuadre`) y en el reparto una prueba de
+  navegador pesa 6 (`PESO_NAVEGADOR` en `scripts/test.sh`).
+
+
+## Corregir una cotización mientras entra su pago (2026-12-27; en producción desde ese día, 1:51 p. m. de Panamá)
+
+- **En vivo hasta el 27-dic en la noche:** `806f76625123` (Desplegar 52155149487), imagen
+  `sha256:682454c3bc441f1f172a175bc4237fc96d4261026807d38d6a8e68a30869c791`, con el «sí» del dueño y respaldo previo. Sana a los 4
+  minutos y los 600 s de vigilancia, con la base al día. En `main` es el PR #36 (`d0294dd0`).
+- **El PR #38 (límites de las herramientas de Brian) y el #40 («Cobrar premio»)** salieron con la subida del mapa.
+- **El fallo era real.** Con dos conexiones, en una copia: 5 de 6 cruces terminaban sin error y con montos distintos (comprobante o
+  pago por $10.70 y la venta en $21.40 o $53.50). Solo se veía el que corrige primero y manda el comprobante después.
+- **El arreglo:** un solo candado (`dcasa_base/models/candado_cobro.py`) que toman los dos lados: quien corrige (Zona, Brian, el
+  panel de combos, el descuento con clave de Gerencia, el envío de Juan, «¿Cómo se entrega?», el enlace del cliente, marcar la casa) y quien cobra (el comprobante a Caja y la transacción al nacer). El
+  segundo choca, Odoo repite su petición y ya ve lo que hizo el primero.
+- **`_correr` se tragaba el choque** («error inesperado»). Ahora sube si llama el MCP o la API de Juan; en el chat y Telegram se
+  avisa que se pida de nuevo en otro mensaje. El MCP leía el cuerpo sin guardarlo: repetida, la petición llegaba vacía.
+- **Cambia algo que se nota:** con un pago en curso (también uno abierto hace menos de 2 horas y sin terminar) o un comprobante en
+  Caja, la Zona, Brian y el panel de combos ya no cambian los productos de esa cotización, y el descuento con clave no entra. Para otra compra se arma una nueva.
+- **«Cobrar premio» en el mostrador (PR #40; en vivo desde la subida del mapa):** bajaba el total con un pago o un comprobante en
+  camino; comprobado en una copia. Ahora avisa y el código sigue sirviendo. El carrito de la tienda web no cambia.
+- **Premios con el comprobante en Caja:** resuelto con el PR #42, en vivo desde el 28-dic (dentro del #37, arriba).
+- **El carrito web con el comprobante en Caja (PR #46, en vivo desde el 28-dic):** el cliente ya no puede
+  cambiar esa compra; queda quieta con un aviso y lo nuevo va en otro carrito. Si Caja lo rechaza, el carrito vuelve.
+- **Sigue abierto:** un comprobante que nadie resuelve deja su premio sin vencer.
+- **No cubre** (corregir a mano en Ventas ya avisa y frena desde el PR #42) a quien lleva más de 2 horas en la página de Tilopay sin pagar: si el monto no cuadra, lo mira Caja.
+- Prueba con dos conexiones: `DCASA_PRUEBA_CONCURRENCIA=1 TEST_TAGS=/dcasa_zona_ataque:TestCandadoReal scripts/test.sh`.
+
+## Cierre del repositorio (2026-12-26, 11:22 p. m. de Panamá)
+
+- **En producción hasta el 27-dic:** `d01144659168` (Desplegar 52054705032, aplicado a las 11:08 p. m.), imagen
+  `sha256:0e28bd415ab536165729a65a77659871e0cfc6c673dd0209a6bd4a0fc3beb44e`. Mismo código que `main` en `a455c211` (PR #34; con
+  él entraron #22, #32 y #33). Sana los 600 s de vigilancia, con la base al día. No queda código en `main` sin desplegar.
+- **La anterior:** `3a58406f5f3d` (Desplegar 51993759289, 2:05 p. m.), imagen
+  `sha256:f980fccb5e2a859068f52a8c6fc44fbe19445a42e6aaff1d7df97cdce521164a`, `main` `dea30960` (PR #27, con #21, #28, #29, #30 y #31).
+- **Páginas guardadas en midapty.com:** la portada y `/shop`, completas; `/black-weekend` sale «falta».
+- **Ramas:** se borraron las 66 ya unidas, tras comparar su contenido con `main`. Se conservan a propósito `catalogo/tommalo-datos`
+  (la usa de fábrica *Cargar catálogo*) y `claude/enciende-impulso` (su punta, `517fe3ac7d74`, es el `app_version` de `estable-1`).
+  Desde las sesiones de Claude no se pueden borrar ramas (403 del proxy): lo hace el dueño en GitHub.
+- **Google Maps:** el dueño guardó las dos claves en Cloudflare y la tienda arrancó después de eso. Falta que pruebe el mapa al pagar.
+- **Por comprobar:** ensayar la vuelta a `estable-1`. (El cruce entre corregir una cotización y cobrarla ya se reprodujo: ver abajo.)
+- **Falta (personas):** las claves de Tilopay o Yappy, el visto bueno al texto del abono y encender los envíos
+  ([DIA_DE_LA_CONEXION](../DIA_DE_LA_CONEXION.md)).
+
+## Entrar con Google: política de privacidad (2026-12-26, `dcasa_google` 19.0.1.1.0)
+
+- En producción desde el 26-dic, 11:08 p. m. `/privacidad` trae «Si entras con tu cuenta de Google» aunque el botón esté apagado. El dueño aprobó publicarla sin esperar
+  al abogado.
+- El dueño creó el cliente de Google, pegó el ID y el secreto en Ajustes y probó crear una cuenta nueva y entrar: funciona.
+  **Falta:** verificar la marca ([MI_CUENTA_GOOGLE](../MI_CUENTA_GOOGLE.md), paso 8) y que el abogado lea el párrafo.
+
+## TikTok avisa las ventas pagadas (2026-12-24, `dcasa_tiktok` 19.0.1.1.0; en producción y APAGADO desde el 26-dic)
+
+El servidor avisa a TikTok cada compra web pagada de quien aceptó las cookies, sin nombre, correo ni celular
+(docs/TIKTOK.md). Interruptor propio, apagado. Falta: la clave `TIKTOK_EVENTS_TOKEN`, el visto bueno del abogado y probar
+con TikTok de verdad.
+
+## Promociones, cambios y contacto (2026-12-26; en producción desde ese día, Desplegar 51993759289)
+
+Pedido del dueño: ofertas encendidas ya, en los productos que dejan más. Detalle en [CIERRE_DE_VENTA](../CIERRE_DE_VENTA.md).
+
+- Al actualizar se encienden solos paquetes, oferta del día, 5 % por pagar por adelantado, producto extra y la frase de garantía.
+- El 5 % ya se entiende con «Pagar al recibir solo con abono»: un solo selector. Hasta que haya una forma de pagar en línea
+  encendida, el 5 % no sale.
+- Garantía de 3 meses (la legal para bienes nuevos: artículo 21 del Decreto Ejecutivo 46 de 2009) y cambios en 7 días
+  (`dcasa_invoice`): se escriben una vez en Ajustes › Empresas › Documentos de la tienda y
+  salen en la factura, la cotización y Términos.
+- Correo de la empresa: `clientes@` más el dominio de la tienda, si estaba vacío. WhatsApp: **falta el número**; el logo del pie
+  lleva al formulario y cambia solo al escribirlo en Sitio web › Ajustes.
+- Segunda revisión independiente del dinero (26-dic), con Tilopay y Yappy simuladas. Corregido: a quien pagaba el total con su
+  descuento, habiendo escogido abono o pagar al recibir en otra pestaña, Tilopay le cobraba y el pago quedaba en revisión;
+  y un pago nuevo por el monto viejo no pasa (`dcasa_con_premio`). Queda, de antes: con un pedido ya confirmado para pagar al
+  recibir, si el cliente termina además un pago viejo con tarjeta, Gerencia recibe el aviso pero el pedido sigue diciendo que
+  se cobre en la puerta.
+- **Por decidir:** las existencias. El 26-dic, 95 productos publicados en la tienda no salían en el catálogo del proveedor.
+
+## Encender el envío por provincia desde Brian (2026-12-26, `dcasa_envio_zonas` 19.0.1.1.0)
+
+El dueño aprobó su propuesta de envíos y pidió tenerla en producción. Como el repositorio es público, las tarifas y lo que se
+le paga a cada motorizado no van en el código: entran por Brian con cuatro herramientas nuevas ([ENVIO_POR_PROVINCIA](../ENVIO_POR_PROVINCIA.md),
+«Para encenderlo»). Subir este cambio no enciende nada.
+
+- Hora de corte del motorizado: 3 p. m. (dueño, 2026-12-26). Portobelo y Costa Abajo van por la mensajería.
+- **Se enciende el día que se conecte Tilopay o Yappy directo** (dueño, 2026-12-26): los pasos están en
+  [DIA_DE_LA_CONEXION](../DIA_DE_LA_CONEXION.md). Falta su visto bueno a las condiciones del abono (sin ellas solo se cobra completo).
+  Los motorizados los registran ellos.
+- El retiro en agencia no se carga todavía: con varias agencias por lugar, falta que el cliente pueda escoger.
+
+
+## ITBMS del 7 % ENCENDIDO por defecto, sumado al pagar (2026-12-26, rama `claude/project-thread-8em59j`; en producción desde el 26-dic, Desplegar 51993759289)
+
+Decisión del dueño, ya sabiendo lo de la Ley 473 de 2025 (precio total a la vista): el precio se ve sin ITBMS, dice
+«+ ITBMS», y el 7 % se suma al final. **No se le vuelve a preguntar.** No espera a la contadora.
+
+- **Qué es:** `dcasa_base.poner_itbms(env, modo)` con `no`, `sumado` o `incluido`. `list_price` no se toca: $42.50 se paga a
+  $42.50, $45.48 o $42.50 (39.72 + 2.78). Se elige en Ajustes › Sitio web; lo elegido a mano (`dcasa_base.itbms_a_mano`)
+  manda sobre `DCASA_COBRA_ITBMS` (`0`, `1` o `incluido`), que ahora es solo el valor de fábrica: `1`.
+- **Una sola venta:** botón «Quitar ITBMS» en la cotización (Gerencia, antes de confirmar; `sale.order.dcasa_sin_itbms`).
+- **Corregido de paso:** el mensaje que acompaña la cotización decía «Los precios son más ITBMS» aunque no se cobrara.
+- **Ojo:** con `incluido`, la ganancia de la ficha descuenta el 7 %. Los montos de reglas que dicen «sin ITBMS» (abono por
+  precio, promociones de envío) se siguen midiendo sin él. El combo de campaña en la web solo sale si el precio es sin ITBMS.
+- **«+ ITBMS» que faltaba:** complementos del carrito, precios por cantidad, producto extra al pagar y la oferta tras la
+  compra. El carrito lateral enseña el 7 % en su propia línea.
+- **Al encender:** los carritos abiertos suman el 7 %, menos el que tenga un pago en curso (ya se le mandó el total a la
+  pasarela). El envío también lleva el 7 % si su producto lo lleva. Los productos creados con el ITBMS apagado lo reciben.
+- **Después de subir, comprobar:** DRP-10913-7612 se ve a $42.50 + ITBMS y en el carrito paga $45.48.
+
+## En producción el 2026-12-24, de madrugada: dos subidas
+
+1. **12:20 a. m., `98afd02f34b1`** (PR #17, con #15, #16 y #19 dentro; `main` `a6fdb3cb2551`). Imagen
+   `sha256:58cc2929b0390f547a8b9d3d6f290c56a5ac9d97a013168d3ff6d14d449a3506`, Desplegar 51516769407. Juan: 51519336161.
+2. **12:46 a. m., `517fe3ac7d74`** (PR #23; `main` `0aa1788b`). Imagen
+   `sha256:3fb17897590ec1933b2594d06a4c5b0a563188a00044f92a96386443601a78a1`, Desplegar 51520501545. Estuvo en vivo hasta el 26-dic.
+
+Las dos: sanas, base al día, `midapty.com` responde, inventario igual (9,744 unidades). Tienda de impulso encendida; oferta
+del día, promociones y barra de anuncios, apagadas. Envíos por provincia y abono, apagados. Si la 2 fallara, se vuelve a la imagen de la 1.
+
+## Pago flexible a los motorizados (2026-12-26, `dcasa_pago_motorizados`; en producción desde el 26-dic, Desplegar 51993759289)
+
+Contabilidad escoge si se les paga el mismo día, por semana, por quincena o por mes, para todos o distinto para uno, y marca
+pagado con comprobante. Reglas en [PAGO_MOTORIZADOS](../PAGO_MOTORIZADOS.md). Lee el libro de `dcasa_envio_zonas`; sin el envío
+por provincia encendido y sus montos escritos, la pantalla sale vacía. El usuario de la contadora lo crea el dueño.
+
+## Primera versión estable propia: `estable-1` (2026-12-26; propuesta, sin ensayar)
+
+Es la que estuvo en producción del 24 al 26-dic (Desplegar 51520501545, `517fe3ac7d74`), sana. Desde el 26-dic, 12:21 a. m., corre
+la del pago en una sola página (Desplegar 51902338890, `a1533a2f9324`): si esa falla, `estable-1` es a donde volver. Ver
+docs/VERSIONES_ESTABLES.md.
+**Juan se puso al día el 25-dic, 10:19 p. m.:** Desplegar Juan 51889284738, `7a0407ec3f7d`, con el «sí» del dueño; `/salud` ya lo dice.
+Hasta entonces seguía el de 51501582598 (`d14fee5226c3`), porque la corrida 51519336161 (24-dic) solo validó, no publicó.
+
+## Más procesador y páginas guardadas (en producción desde 2026-12-26 19:05 UTC, `3a58406f`)
+
+- Producción pasó de ½ a 1 vCPU (4 GiB, 8 GB) y `TIENDA_ESTATICA=on`. Ensayado de punta a punta en local con ese commit.
+- Las páginas guardadas se renuevan con cualquier ajuste `dcasa_*` del sitio y a las 00:00 de Panamá.
+- Staging NO las ensaya: al environment `staging` de GitHub le falta el secreto `TIENDA_FEED_TOKEN` (distinto al de producción).
+- El «falta» que escribió ese despliegue es de `workers.dev`; cada dirección guarda las suyas. Desde ahora se mira la del dominio.
+- Volver atrás: `"standard-1"` y `"off"` en `edge/wrangler.jsonc`, y desplegar.
+
+## Pago en una sola página y envío desde el carrito (2026-12-24, `dcasa_cierre_venta` 19.0.1.1.0; en producción desde el 2026-12-26, APAGADO)
+
+Pedido del dueño, con la tienda de la competencia como referencia. Cuatro piezas nuevas en la Tienda de impulso, todas
+APAGADAS: pago en una sola página, envío a la vista desde el carrito, opiniones al pagar y la frase de garantía (vacía).
+Reglas y detalles en [CIERRE_DE_VENTA](../CIERRE_DE_VENTA.md). Probado con el envío por provincia y el abono apagados y
+encendidos. `dcasa_envio_zonas` ahora depende de `dcasa_cierre_venta` (para decir que el envío espera la dirección).
+
+- Revisión adversarial independiente: encontró que, al irse la señal a mitad de guardar, el segundo toque dejaba el envío en
+  la dirección vieja; que la entrega podía cambiar sin aviso antes de cobrar; y que un refresco fallido borraba lo escrito.
+  Las tres, corregidas y probadas en el navegador.
+- Falta: la frase de garantía del dueño, y probar un cobro de verdad con tarjeta y con Yappy desde esta página
+  (en la copia local esas pasarelas no cobran).
+
+## 2026-12-22: conexión con Chatman, preparada y APAGADA (rama `claude/dreamy-thompson-qfibzd`; en `main` desde el 24-dic)
+- **Qué es:** Chatman es el lugar común donde los sistemas hermanos se comparan y sus agentes se dejan lo aprendido.
+- **Qué entró:** la regla «Chatman» en `CLAUDE.md` y el flujo `.github/workflows/chatman-ficha.yml`, que manda nombres
+  técnicos, versiones y huellas (ni código ni datos de clientes) y el documento de contexto agéntico.
+- **Está apagado** hasta que exista la variable `CHATMAN_URL` del repositorio. No toca Odoo, el borde ni el despliegue.
+- **Sigue:** unir este cambio (Chatman ya está en vivo desde el 2026-12-22), poner `CHATMAN_URL` (variable) y `CHATMAN_LLAVE` (secreto), y correr «Ficha para Chatman».
+
+## Encender los diseños nuevos (2026-12-23, `dcasa_ficha_venta` 19.0.1.1.0; en producción desde el 24-dic)
+
+El dueño quiere verlos en la tienda real. La migración enciende la Tienda de impulso, una sola vez, con las piezas que no
+necesitan una cifra suya (la lista está en `ENCENDER`). Lo demás queda apagado aunque tuviera un monto o una regla escrita:
+envío gratis, promos, oferta del día, paquetes, premio por pagar antes y fecha de entrega. Si ya estaba encendida a mano,
+no toca nada; una instalación nueva sigue naciendo apagada. Las insignias quedan apagadas: con el catálogo recién subido,
+todos los productos dirían «Nuevo».
+
+- Falta: las cifras del dueño para lo que quedó apagado.
+
+## Al día con la tienda de referencia, segunda vuelta (2026-12-23, rama `claude/project-thread-qtugl6`; en producción desde el 24-dic)
+
+Se trajo lo que la tienda de referencia hizo desde `2416e5be`: #182, #184, #185 y su última tanda sin unir (`0ee4eb0a` más
+los dos arreglos de facturas `f8672f0b` y `a517707c`), adaptado a Mida:
+
+- **Choferes:** la app en cinco pestañas (Disponibles, Mías, Ruta, Historial, Cuenta) y «Disponible / No estoy». «Mi
+  cuenta» y los entregados por semana de Mida se conservan.
+- **Mis pedidos:** página propia con filtros y la línea Pago → Bodega → Chofer, la misma arriba del chat.
+- **Pagos por validar** en columnas, y mandar el comprobante a Caja desde Conversaciones (interruptor apagado).
+- **Envío en el chat:** «🚚 Envío» y «¿Cómo se entrega?» en Conversaciones y en la Zona, «Mensajería» como forma de entrega.
+- **Enlace de pago:** vence, no cobra lo agotado y el cliente puede completar sus datos (esto último, apagado).
+
+**Propio de Mida (el dueño, 2026-12-23):** los datos de envío son OBLIGATORIOS para las vendedoras. `DCASA_ENVIO_OBLIGATORIO=1`
+(`docker/negocio.env`) lo enciende una sola vez al arrancar, con «Envío en el chat para las vendedoras» y «Pagos por validar» en
+el Inicio de Caja; lo que cambie
+Gerencia se respeta. Vale sin tienda física (en la referencia la regla no corría sin «Retiro en tienda»), y mientras no haya
+tarifa una persona le pone el precio al envío a domicilio (`dcasa.envio.reglas._precio_a_mano`).
+
+**No se trajo / quedó apagado:** el «pago semanal» de choferes de la referencia (sin unir allá; Mida ya tiene lo suyo); la
+comisión por ventas sin mensaje (`venta_propia_desde` vacía: es dinero, la decide el dueño); WhatsApp interno.
+
+**Revisión adversarial independiente (2026-12-23):** nada grave. Se corrigió: un pedido que «regresa a la tienda» no se manda a
+otro chofer hasta que Bodega lo recibe, y ahí la salida deja de ser del chofer que lo dejó; el precio a mano no se abre si la
+casa del cliente tiene tarifa, y uno mal escrito se corrige ahí mismo; y la regla de entrega no se salta por el contexto ni
+marcando la venta como «de la web». Queda igual que en `main`: quien tenga dos cuentas, una con Caja, podría validar lo que
+mandó con la otra (se compara la cuenta, no la persona).
+
+**Pruebas del navegador que ya fallaban en `main` y siguen igual (no son de esta rama):** la caja de responder de Conversaciones
+en el celular espera estar pegada al borde de abajo y la barra inferior de Mida ocupa esos 60 px (`TestCajaDeDosRenglonesEnElCelular`,
+`TestPanelEnElCelular`); la caja vacía mide 135 px y no 130 (`TestDisposicionDeEscritorio`); «Enviar» a 768 px; y el aviso de
+«Sugerir» sin bot. Hay que ajustar esas pruebas (o la caja) en otra propuesta.
+
+**Falta (personas):** la tarifa de envíos (otro hilo), alta de choferes, y cuenta y diario de envíos por pagar.
+
+## Ficha que vende y píxel de TikTok (2026-12-23, módulos nuevos `dcasa_ficha_venta` y `dcasa_tiktok`; en producción desde el 24-dic)
+
+Sale de comparar la tienda con la auditoría de la competencia que trajo el dueño. Todo apagado y sin cifras:
+
+- En *Tienda de impulso*: paquetes de 2 y 3, fecha estimada de entrega, «Paga al recibir», guía de tallas, «Quedan 3» por
+  talla y opiniones con foto (docs/FICHA_QUE_VENDE.md). El contador falso de «pedido reservado» no se hizo a propósito.
+- Píxel de TikTok (docs/TIKTOK.md). El de Meta ya estaba: a los dos les falta el ID del dueño y el visto bueno del abogado.
+- Va encima de «Cierre de venta». El motor de promos de `dcasa_impulso` ganó dos ganchos (`_del_carrito`, `_rebajar`).
+- Una revisión independiente, con segunda lectura, encontró fallas en paquetes, pedidos cancelados o copiados, fotos y
+  medición; corregidas y con prueba en la misma rama.
+- Falta: los montos y los días (los escribe el dueño); el envío y los textos de los productos van en otros hilos.
+
+## Cierre de venta (2026-12-23, rama `claude/project-thread-iz295l`, módulo nuevo `dcasa_cierre_venta`; en producción desde el 24-dic)
+
+El dueño quiere todas las herramientas de venta en el código, apagadas, para encenderlas cuando quiera. Van cuatro, en
+*Tienda de impulso*: carrito al lado, producto extra al pagar, premio por pagar por adelantado (en vez de contra entrega)
+y «Envío gratis desde $X» aplicado de verdad (antes solo se anunciaba). Reglas en docs/CIERRE_DE_VENTA.md.
+
+- La regla del envío gratis cuelga del pedido: `sale.order._dcasa_envio_gratis_activo()`. El envío por provincia (PR #15,
+  `dcasa_envio_zonas`) hoy le pregunta solo al sitio: el segundo que entre a `main` tiene que unirlos.
+- Una revisión independiente de los cobros encontró 8 fallas (2 graves); corregidas y con prueba en la misma rama.
+- Falta: el monto y el porcentaje (los escribe el dueño) y el resto de la lista, que espera la auditoría de la
+  competencia.
 
 ## En producción el 2026-12-23, 9:08 p. m. (PR #14 con el PR #18 dentro, `a48af2136c10`)
 
@@ -9,7 +294,7 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 Desplegar 51487556332: sana, base al día, 10 minutos vigilada, `midapty.com` responde. Juan: Desplegar Juan 51490852787.
 El inventario quedó igual (9,744 unidades). Juan sigue apagado y sin claves de Meta.
 
-## Juan: Instagram y Messenger por otra app de Meta (en producción el 23-dic, 10:36 p. m., PR #20, `d14fee5226c3`)
+## Juan: Instagram y Messenger por otra app de Meta (2026-12-23; en producción desde el 24-dic)
 
 `META_PAGE_APP_SECRET` (opcional; vacía = `META_APP_SECRET`) firma los avisos de la página y de Instagram cuando su app
 no es la de WhatsApp. Además, Juan solo atiende mensajes de la página del negocio. Solo toca a Juan; ver
@@ -280,7 +565,7 @@ dirección anterior).
 - **Precios (ya en producción, por el MCP):** 147 productos con el precio con flete del Excel del dueño, tal cual, sin
   dividirlo entre 1.07. Aparte: 6 con precio dudoso (variantes de costo distinto), 2 sin precio en el Excel y 6 que no
   existen en Mida. 
-- **ITBMS:** `DCASA_COBRA_ITBMS=0` hasta el cierre del año (lo dirá la contadora). `volver_a_cobrar_itbms` lo deshace:
+- **ITBMS (reemplazado el 26-dic, ver arriba):** estaba en `DCASA_COBRA_ITBMS=0`. `volver_a_cobrar_itbms` lo deshace:
   poner `1` y desplegar. **Hasta que esto se suba, el carrito sigue sumando el 7 %.**
   La factura electrónica (`dcasa_fe_pa`) pide un ITBMS en cada línea: si se enciende con el ITBMS apagado, los productos
   necesitan antes el «ITBMS 0 % exento».
@@ -291,3 +576,24 @@ dirección anterior).
   confirmación por lista. Orden después de subir: ITBMS apagado, costos y, al final, el stock.
 - **«Envío gratis en todo Panamá»:** `website.dcasa_envio_gratis`, apagado de fábrica (docs/ENVIOS.md). Falta el «sí» del
   dueño para encenderlo; antes, decidir qué responde Juan cuando preguntan por el costo del envío.
+
+## Envío por provincia y Servientrega (2026-12-23, rama `claude/project-thread-aa7oma`; en producción y apagado desde el 24-dic)
+
+- **Módulo nuevo `dcasa_envio_zonas`, apagado y sin tarifas** (docs/ENVIO_POR_PROVINCIA.md): tarifas por provincia y
+  lugar del reparto propio y de una empresa de mensajería (a domicilio y con retiro en agencia), descuento del envío que ya trae el precio y la opción más
+  económica marcada en el paso de entrega.
+- **Comprobado:** los 159 productos con precio del Excel traen el envío por dentro.
+- **Las tarifas de Servientrega ya llegaron** (705 lugares, dos orígenes). Las listas para cargar están en la biblioteca
+  del proyecto (`envios/`), no aquí: el repositorio es público. Cargadas con éxito en la base de prueba. Origen de fábrica: Colón (dicho por el dueño); se cambia en Ajustes.
+- **Puente sin servicio web:** «Quién lo lleva» (un solo responsable), aprobación de Gerencia, archivo CSV de guías, revisión
+  de guías contra pedidos, agencias, cargo por gestión ($0) y recaudo (apagado). Ventas y envíos por separado, por pedido.
+- **Envío incluido o aparte:** saca y devuelve la parte de envío de los precios sin contarla dos veces; el cliente escoge quién lo
+  lleva, con precio y días; la tienda pone una diferencia pequeña si queda margen. Los textos ya no dicen que se cotiza por WhatsApp
+  cuando rige el envío por provincia, y el código postal perdió el asterisco.
+- **Propuesta aprobada por el dueño (2026-12-23), hecha como ajustes y apagada** (docs/ENVIO_POR_PROVINCIA.md › «Quién lleva qué»):
+  el cliente nunca paga diferencia; el motorizado marcado donde llegan los dos; el viaje a la ciudad (8 paquetes o 1 día) con aviso y
+  «Pasar a la mensajería»; abono por el total de la compra; el resto al recibir con el motorizado y antes de salir con la mensajería;
+  cuenta de lo que se le debe a cada motorizado por paquete. `dcasa_envio_zonas` depende ahora de `dcasa_choferes` y `dcasa_abono_precio`.
+- **Falta (dueño):** qué pasa con el abono si el cliente no recibe y las condiciones del abono escritas; un ejemplo del «Informe General» y probar el CSV con una guía real; confirmar con
+  Servientrega las agencias y los lugares que solo dan precio desde Colón, el usuario y la clave del servicio web de Servientrega, y su «sí» para encenderlo.
+- **Falta (código):** la conexión con Servientrega (sin clave no se puede probar) y que Juan lea estas tarifas.

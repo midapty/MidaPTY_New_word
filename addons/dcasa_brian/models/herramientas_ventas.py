@@ -78,6 +78,14 @@ class BrianHerramientasVentas(models.AbstractModel):
         return orden
 
     @api.model
+    def _b_cotizacion_para_corregir(self, texto):
+        """La cotización a la que se le van a cambiar los productos o los precios: abierta, con el candado del cobro
+        tomado y sin un pago ni un comprobante en camino (``dcasa_base/models/candado_cobro.py``)."""
+        orden = self._b_cotizacion_editable(texto)
+        orden._dcasa_exigir_corregible()
+        return orden
+
+    @api.model
     def _b_linea_venta(self, orden, producto, cantidad, precio):
         if cantidad is not None and cantidad <= 0:
             raise BrianError('La cantidad tiene que ser mayor que cero.')
@@ -539,7 +547,7 @@ class BrianHerramientasVentas(models.AbstractModel):
         ejemplos=['agrega una mesa de noche a S00012', 'agrega a S00012 → lineas=«SIL-010 x 4; MES-003 x 1»'],
     )
     def _h_agregar_linea_cotizacion(self, venta, producto=None, cantidad=1, precio=None, lineas=None):
-        orden = self._b_cotizacion_editable(venta)
+        orden = self._b_cotizacion_para_corregir(venta)
         for variante, cant, prec in self._b_productos_de(producto, cantidad, precio, lineas):
             self._b_linea_venta(orden, variante, cant, prec)
         return {'mensaje': f'Agregado a {orden.name}.', **self._b_resumen_orden(orden)}
@@ -553,7 +561,7 @@ class BrianHerramientasVentas(models.AbstractModel):
         ejemplos=['quita el espejo de la cotización S00012'],
     )
     def _h_quitar_linea_cotizacion(self, venta, producto):
-        orden = self._b_cotizacion_editable(venta)
+        orden = self._b_cotizacion_para_corregir(venta)
         lineas = orden.order_line.filtered(lambda ln: not ln.display_type)
         texto = c.normalizar_texto(producto)
         coinciden = lineas.filtered(lambda ln: texto in c.normalizar_texto(ln.product_id.display_name)

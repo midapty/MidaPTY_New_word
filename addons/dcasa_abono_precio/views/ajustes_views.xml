@@ -8,6 +8,7 @@
             <form string="Abono mínimo por precio" class="o_dcasa_abono_ajustes" create="false" delete="false">
                 <header>
                     <button name="action_guardar" type="object" string="Guardar" class="btn-primary" data-hotkey="s"/>
+                    <button name="action_poner_propuesta" type="object" string="Poner los tramos aprobados" icon="fa-magic"/>
                     <button name="action_sin_abono" type="object" string="Volver a sin abono" icon="fa-undo"
                             confirm="Esto crea una versión nueva SIN abono: la tienda vuelve a cobrar solo el pago completo. El historial queda y los pedidos que ya eligieron abono conservan su monto. ¿Seguir?"/>
                     <button name="action_historial" type="object" string="Ver los cambios anteriores" icon="fa-history"/>
@@ -26,11 +27,19 @@
                     <group>
                         <group>
                             <field name="activo"/>
+                            <field name="modo"/>
+                            <field name="piso" invisible="modo != 'total'"/>
                             <field name="motivo" placeholder="Ej.: la dueña decidió los rangos"/>
                             <field name="vigente_desde"/>
                         </group>
                         <group>
-                            <div class="text-muted">
+                            <div class="text-muted" invisible="modo != 'total'">
+                                <p><strong>Cómo se lee.</strong> Se mira el total de la compra, con envío e ITBMS. «Compras de hasta»
+                                está incluido; 0 quiere decir «de ahí en adelante». El abono se redondea al dólar de arriba y siempre
+                                pasa del porcentaje mínimo. Una compra más grande que el último tramo se paga completa.</p>
+                                <p>Un cambio solo rige hacia adelante: lo ya cobrado y los pedidos que ya eligieron abono no cambian.</p>
+                            </div>
+                            <div class="text-muted" invisible="modo == 'total'">
                                 <p><strong>Cómo se lee la tabla.</strong> El precio que se mira es el de cada artículo que paga el
                                 cliente, sin ITBMS y con la oferta ya aplicada. «Desde» está incluido y «hasta» no (el último rango
                                 incluye también su «hasta»). Un artículo que no cae en ningún rango se paga completo. El envío y el
@@ -40,7 +49,13 @@
                             </div>
                         </group>
                     </group>
-                    <field name="rango_ids" nolabel="1">
+                    <field name="tramo_ids" nolabel="1" invisible="modo != 'total'">
+                        <list editable="bottom" string="Tramos">
+                            <field name="hasta" string="Compras de hasta (0 = en adelante)"/>
+                            <field name="porcentaje"/>
+                        </list>
+                    </field>
+                    <field name="rango_ids" nolabel="1" invisible="modo == 'total'">
                         <list editable="bottom" string="Rangos">
                             <field name="precio_desde"/>
                             <field name="precio_hasta"/>
@@ -93,10 +108,18 @@
                         <field name="vigente_desde"/>
                         <field name="tipo"/>
                         <field name="activo"/>
+                        <field name="modo"/>
+                        <field name="piso" invisible="modo != 'total'"/>
                         <field name="autor"/>
                         <field name="motivo"/>
                     </group>
-                    <field name="rango_ids">
+                    <field name="tramo_ids" invisible="modo != 'total'">
+                        <list>
+                            <field name="hasta" string="Compras de hasta (0 = en adelante)"/>
+                            <field name="porcentaje"/>
+                        </list>
+                    </field>
+                    <field name="rango_ids" invisible="modo == 'total'">
                         <list>
                             <field name="precio_desde"/>
                             <field name="precio_hasta"/>
@@ -134,6 +157,14 @@
                 <setting id="dcasa_abono_despacho" string="Días hábiles para despachar"
                          help="Si pones un número, la tienda dice «Tu pedido se despacha en N días hábiles» donde dice el plazo de la entrega a domicilio (entrega, pago, confirmación, correo y Mi cuenta) y en el resumen del abono (nunca el mismo día). Si además escribes el «Plazo de entrega a domicilio», ese texto gana: es una sola frase. Vacío o 0 = no se muestra ni se promete nada.">
                     <field name="dcasa_abono_dias_de_despacho"/>
+                </setting>
+                <setting id="dcasa_abono_exigido" string="Pagar al recibir solo con abono"
+                         help="Encendido, el cliente paga completo o reserva con abono: ya no puede pedir sin pagar nada. Si el abono está apagado, solo queda pagar completo.">
+                    <field name="dcasa_abono_exigido"/>
+                </setting>
+                <setting id="dcasa_abono_si_no_recibe" string="El abono, si el cliente no recibe"
+                         help="Vacío = por decidir. Solo se le recuerda a Gerencia al anular el pedido: el sistema no descuenta ni devuelve nada solo. Lo que lee y acepta el cliente es la política del abono (Ajustes › Empresas).">
+                    <field name="dcasa_abono_si_no_recibe" placeholder="Por decidir"/>
                 </setting>
                 <setting id="dcasa_abono_tabla" string="Abono mínimo por precio"
                          help="La tabla «precio → abono mínimo». Nace vacía: sin rangos solo hay pago completo. Cada cambio es una versión nueva que rige hacia adelante."

@@ -1,7 +1,7 @@
 """El nombre y la descripción ordenados (limpieza.py): solo se quita u ordena, nunca se agrega."""
 from odoo.tests import BaseCase, tagged
 
-from ..limpieza import nombre_sin_codigo, ordenar_descripcion
+from ..limpieza import frase_corta, nombre_sin_codigo, ordenar_descripcion
 
 
 @tagged('post_install', '-at_install')
@@ -44,3 +44,14 @@ class TestLimpieza(BaseCase):
     def test_descripcion_vacia(self):
         self.assertEqual(ordenar_descripcion(False), ('', []))
         self.assertEqual(ordenar_descripcion('<p>&nbsp;</p>')[1], [])
+
+    def test_frase_corta_para_la_tarjeta_estrella(self):
+        texto = '<p>Seca y alisa en un solo paso. Tiene tres temperaturas.</p><ul><li>2000 W</li></ul>'
+        self.assertEqual(frase_corta(texto, 'Cepillo secador'), 'Seca y alisa en un solo paso.')
+        # Si solo repite el nombre, no sirve.
+        nombre = 'FAJA BODY ALTO CONTROL FUERTE BS064'
+        self.assertEqual(frase_corta('<p>Faja body de control fuerte BS064</p>', nombre), '')
+        # No se corta a medias: una frase muy larga no sale.
+        self.assertEqual(frase_corta('<p>' + 'palabra ' * 40 + '</p>', 'Algo'), '')
+        self.assertEqual(frase_corta('', 'Algo'), '')
+        self.assertEqual(frase_corta('<ul><li>Solo viñetas</li></ul>', 'Algo'), '')

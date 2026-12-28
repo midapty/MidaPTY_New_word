@@ -675,6 +675,8 @@ class SaleOrder(models.Model):
         for orden in self.filtered(lambda o: o.state == 'draft' and o.website_id):
             if 'dcasa_apartado_vence' in orden._fields and orden.dcasa_apartado_vence:
                 continue
+            if orden._dcasa_comprobante_en_revision():
+                continue        # el cliente ya pagó y Caja lo está revisando: se respeta el precio que vio
             lineas = orden._get_update_prices_lines().filtered(
                 lambda linea: linea.product_id.product_tmpl_id.id in plantillas)
             if not lineas:

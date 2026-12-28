@@ -637,7 +637,7 @@ class TestInicioEnElNavegador(VentasMixin, HttpCase):
         self.probar('gerencia_rol', """
             await esperar(() => document.querySelector('.o_dcasa_inicio .o_dcasa_cifra'), 'las cifras');
             const orden = ['Productos', 'Facturas', 'Conversaciones', 'Bodega', 'Escáner', 'Marketing', 'Rotación',
-                           'Zona de Ataque', 'Valor del inventario', 'Resumen contable'];
+                           'Seguimiento de ventas', 'Valor del inventario', 'Resumen contable'];
             const atajos = textos('.o_dcasa_atajo strong');
             if (atajos.includes('Oportunidades')) { throw new Error('Oportunidades ya no tiene acceso en el Inicio'); }
             igual(atajos, orden.filter((t) => atajos.includes(t)), 'orden de los atajos');

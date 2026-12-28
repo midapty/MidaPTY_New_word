@@ -1,85 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- El hero de la vitrina: banda azul marino a todo lo ancho. A la izquierda el titular y los dos botones; a la
-         derecha un mosaico de 4 fotos reales (las del carrusel de la portada: las que elige Gerencia o, sin lista, las
-         novedades), cada una con su precio real y un enlace a su producto. Sin fotos: solo el texto, centrado. -->
+    <!-- El hero, con UNA sola idea (la auditoría de la tienda, 2026-12-23): qué vende la tienda y por qué comprarle.
+         A la izquierda el mensaje y un solo botón; a la derecha, las categorías, cada una con una foto de fondo blanco
+         (website._vitrina_foto_pareja) en el mismo marco. Antes eran 4 productos sueltos que no tenían que ver entre sí.
+         El titular es el que eligió el dueño (2026-12-16). Debajo del botón, solo datos que son verdad hoy (entrega,
+         pago contra entrega y formas de pago habilitadas, de los Ajustes): nada inventado. -->
     <template id="hero" name="Vitrina: hero">
-        <t t-set="collage" t-value="website._vitrina_collage()"/>
-        <section t-attf-class="o_vitrina_hero #{'' if collage else 'o_vitrina_hero_solo'}" aria-labelledby="vitrina-hero-titulo">
+        <t t-set="hero_cats" t-value="website._vitrina_hero_categorias(secciones or [])"/>
+        <t t-set="hero_datos" t-value="[b for b in website._vitrina_beneficios() if b['icono'] != 'fa-whatsapp']"/>
+        <section t-attf-class="o_vitrina_hero #{'' if hero_cats else 'o_vitrina_hero_solo'}" aria-labelledby="vitrina-hero-titulo">
             <div class="o_vitrina_contenedor o_vitrina_hero_rejilla">
                 <div class="o_vitrina_hero_texto">
-                    <p class="o_vitrina_hero_pildora">Belleza · Hogar · Salud</p>
                     <h1 id="vitrina-hero-titulo" class="o_vitrina_hero_titulo">Date ese gusto <span>hoy</span></h1>
-                    <p class="o_vitrina_hero_sub">Elige lo que te gusta, agrégalo al carrito y te lo llevamos a domicilio en Panamá.</p>
+                    <p class="o_vitrina_hero_sub">
+                        <t t-if="hero_cats"><t t-out="website._vitrina_hero_lista(hero_cats)"/>, </t>
+                        <t t-else="">Todo lo que necesitas, </t>con entrega a domicilio en Panamá.
+                    </p>
                     <div class="o_vitrina_hero_botones">
                         <a href="/shop" class="btn btn-primary btn-lg o_vitrina_btn_hero">Ver el catálogo</a>
-                        <a href="#vitrina-novedades" class="btn btn-lg o_vitrina_btn_claro">Ver novedades</a>
                     </div>
+                    <ul t-if="hero_datos" class="o_vitrina_hero_datos" role="list">
+                        <li t-foreach="hero_datos" t-as="dato">
+                            <i t-attf-class="fa #{dato['icono']}" aria-hidden="true"/>
+                            <span><strong t-out="dato['titulo']"/> · <t t-out="dato['texto']"/></span>
+                        </li>
+                    </ul>
                 </div>
-                <ul t-if="collage" class="o_vitrina_mosaico" role="list" aria-label="Productos destacados">
-                    <li t-foreach="collage" t-as="diapo" t-attf-class="o_vitrina_mosaico_item o_vitrina_mosaico_#{diapo_index}">
-                        <a t-att-href="diapo['url']" class="o_vitrina_mosaico_enlace">
-                            <picture>
-                                <source t-if="diapo['srcset']" type="image/webp" t-att-srcset="diapo['srcset']"
-                                        sizes="(min-width: 992px) 260px, 40vw"/>
-                                <img t-att-src="diapo['src']" t-att-alt="diapo['nombre']" width="512" height="512"
-                                     t-att-srcset="diapo['srcset_respaldo']" sizes="(min-width: 992px) 260px, 40vw"
-                                     t-att-loading="'eager' if diapo_index &lt; 2 else 'lazy'"
-                                     t-att-fetchpriority="'high' if diapo_first else None"/>
-                            </picture>
-                            <span t-if="diapo['precio']" class="o_vitrina_mosaico_precio">
-                                <t t-if="diapo['desde']">Desde </t><t t-out="diapo['precio']" t-options="{'widget': 'monetary', 'display_currency': diapo['moneda']}"/>
+                <ul t-if="hero_cats" class="o_vitrina_hero_cats" role="list" aria-label="Categorías">
+                    <li t-foreach="hero_cats" t-as="cat">
+                        <a t-att-href="cat['url']" class="o_vitrina_hero_cat">
+                            <span class="o_vitrina_foto o_vitrina_hero_cat_foto">
+                                <img t-att-src="website.image_url(cat['portada'], 'image_512')" alt="" width="512" height="512"
+                                     t-att-loading="'eager' if cat_first else 'lazy'" t-att-fetchpriority="'high' if cat_first else None"/>
                             </span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </section>
-    </template>
-
-    <!-- Categorías en burbujas con la foto de un producto real de cada una y cuántos productos hay (dato real). -->
-    <template id="categorias" name="Vitrina: categorías">
-        <t t-set="secciones_cat" t-value="secciones"/>
-        <nav t-if="secciones_cat" class="o_vitrina_categorias" aria-label="Categorías">
-            <div class="o_vitrina_contenedor">
-                <ul class="o_vitrina_burbujas" role="list">
-                    <li t-foreach="secciones_cat" t-as="seccion">
-                        <a t-att-href="seccion['url']" class="o_vitrina_burbuja">
-                            <span class="o_vitrina_burbuja_foto">
-                                <img t-att-src="website.image_url(seccion['portada'], 'image_256')" alt="" width="256" height="256" loading="lazy"/>
+                            <span class="o_vitrina_hero_cat_texto">
+                                <span class="o_vitrina_hero_cat_nombre" t-out="cat['nombre']"/>
+                                <span class="o_vitrina_hero_cat_n"><t t-out="cat['cantidad']"/> productos</span>
                             </span>
-                            <span class="o_vitrina_burbuja_nombre" t-out="seccion['nombre']"/>
-                            <span class="o_vitrina_burbuja_n"><t t-out="seccion['cantidad']"/> productos</span>
+                            <i class="fa fa-arrow-right" aria-hidden="true"/>
                         </a>
-                    </li>
-                    <li>
-                        <a href="/shop" class="o_vitrina_burbuja o_vitrina_burbuja_todo">
-                            <span class="o_vitrina_burbuja_foto" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8"
-                                     stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                            </span>
-                            <span class="o_vitrina_burbuja_nombre">Todo</span>
-                            <span class="o_vitrina_burbuja_n">el catálogo</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </nav>
-    </template>
-
-    <!-- Beneficios reales (website._vitrina_beneficios): sin dato, la pieza no sale. -->
-    <template id="beneficios" name="Vitrina: beneficios">
-        <t t-set="beneficios" t-value="website._vitrina_beneficios()"/>
-        <section t-if="beneficios" class="o_vitrina_beneficios" aria-label="Por qué comprar aquí">
-            <div class="o_vitrina_contenedor">
-                <ul class="o_vitrina_beneficios_lista" role="list" t-attf-style="--columnas: {{ len(beneficios) }};">
-                    <li t-foreach="beneficios" t-as="b" class="o_vitrina_beneficio">
-                        <span class="o_vitrina_beneficio_icono" aria-hidden="true"><i t-attf-class="fa #{b['icono']}"/></span>
-                        <span>
-                            <strong t-out="b['titulo']"/>
-                            <a t-if="b.get('url')" t-att-href="b['url']" target="_blank" rel="noopener"><t t-out="b['texto']"/><span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
-                            <span t-else="" t-out="b['texto']"/>
-                        </span>
                     </li>
                 </ul>
             </div>
@@ -97,7 +56,7 @@
     </template>
 
     <!-- La portada de la vitrina. Reemplaza la de la plantilla de origen (hero de una foto, un solo carril y bloques de
-         texto) por: hero con mosaico → categorías → beneficios → campaña y ofertas reales (si están encendidas) →
+         texto) por: hero de una sola idea (mensaje + categorías) → nuestros favoritos (productos estrella) → campaña y ofertas reales (si están encendidas) →
          novedades → una sección por categoría (Belleza, Hogar, Salud, Otros) → opiniones, Socios y cobertura.
          Se conservan las piezas que viven de datos (campaña, ofertas de la tienda de impulso, opiniones, Socios) y el
          ancla #visitanos de la cobertura (la usa el asistente de la tienda). -->
@@ -107,9 +66,24 @@
             <t t-if="not website.dcasa_vitrina_activa">$0</t>
             <div t-else="" id="wrap" class="o_dcasa_home o_vitrina_home">
                 <t t-set="vitrina_secciones" t-value="website._vitrina_secciones()"/>
-                <t t-call="dcasa_vitrina.hero"/>
-                <t t-call="dcasa_vitrina.categorias"><t t-set="secciones" t-value="vitrina_secciones"/></t>
-                <t t-call="dcasa_vitrina.beneficios"/>
+                <t t-call="dcasa_vitrina.hero"><t t-set="secciones" t-value="vitrina_secciones"/></t>
+
+                <!-- Nuestros favoritos: los productos estrella (Ventas › Producto › «Producto estrella»), grandes. -->
+                <t t-set="vitrina_estrellas" t-value="website._vitrina_estrellas()"/>
+                <section t-if="vitrina_estrellas" class="o_vitrina_seccion o_vitrina_favoritos" id="vitrina-favoritos"
+                         aria-labelledby="vitrina-favoritos-titulo">
+                    <div class="o_vitrina_contenedor">
+                        <div class="o_vitrina_cabeza o_vitrina_cabeza_centro">
+                            <div>
+                                <p class="o_vitrina_antetitulo">Lo que más nos gusta</p>
+                                <h2 id="vitrina-favoritos-titulo" class="o_vitrina_titulo">Nuestros favoritos</h2>
+                            </div>
+                        </div>
+                        <ul t-attf-class="o_vitrina_favoritos_lista o_vitrina_favoritos_#{len(vitrina_estrellas)}" role="list">
+                            <li t-foreach="vitrina_estrellas" t-as="item"><t t-call="dcasa_vitrina.tarjeta_estrella"/></li>
+                        </ul>
+                    </div>
+                </section>
 
                 <t t-call="website_dcasa.seccion_black_weekend"/>
                 <t t-if="website._impulso_on('portada')" t-call="dcasa_impulso.impulso_portada"/>

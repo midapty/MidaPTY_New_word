@@ -26,6 +26,18 @@ class TestSeguirAlTransportista(AutoComun):
         self.assertFalse(entrega.picking_id.dcasa_transportista_id)
         self.assertEqual(entrega.estado, 'disponible')
 
+    def test_al_recibirla_en_bodega_se_libera_del_chofer_que_la_regreso(self):
+        entrega = self.disponible()
+        entrega._tomar(self.luis)
+        entrega._salir(self.luis)
+        entrega._dejar(self.luis, 'No cabe en el carro')
+        self.assertEqual(entrega.picking_id.dcasa_transportista_id, self.luis.transportista_id, 'aún la trae él')
+        entrega.with_user(self.ger)._recibir_en_bodega()
+        self.assertEqual(entrega.estado, 'disponible')
+        self.assertFalse(entrega.picking_id.dcasa_transportista_id)
+        entrega._tomar(self.mario)
+        self.assertEqual(entrega.picking_id.dcasa_transportista_id, self.mario.transportista_id)
+
     def test_pasarla_a_otro_chofer_cambia_el_enlace(self):
         entrega = self.disponible()
         entrega._tomar(self.luis)

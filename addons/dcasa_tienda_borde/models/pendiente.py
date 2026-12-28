@@ -126,6 +126,11 @@ class DcasaTiendaPendiente(models.Model):
         return True
 
     @api.model
+    def _dcasa_dia_nuevo(self):
+        """Cron de la medianoche de Panamá: lo que empieza o vence con la fecha no pasa por ningún ``write``."""
+        self._dcasa_marcar([TODO], 'día nuevo')
+
+    @api.model
     def _dcasa_rutas_de(self, plantilla_ids):
         """URL públicas (``website_url``) de los productos publicados, para precalentar en el borde."""
         productos = self.env['product.template'].sudo().browse(plantilla_ids).exists()

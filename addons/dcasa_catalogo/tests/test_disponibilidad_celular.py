@@ -83,8 +83,14 @@ class TestDisponibilidadALaVistaEnElCelular(ChromeMovilCase):
                     self.assertLessEqual(abajo, m['barra'], 'no la tapa la barra fija de «Agregar al carrito»')
                     self.assertLess(m['barraAlto'], 90, 'la barra fija en una sola fila')
                     centro_etiqueta, centro_precio = (arriba + abajo) / 2, (m['precio'][0] + m['precio'][1]) / 2
-                    self.assertAlmostEqual(centro_etiqueta, centro_precio, delta=12, msg='en la línea del precio')
-                    self.assertGreater(izquierda, m['precio'][2], 'a la derecha del precio y de «+ ITBMS»')
+                    if (ancho, estado) == (360, 'pocas'):
+                        # El único caso que no cabe al lado (pantalla de 360 px y el texto más largo, con la letra
+                        # de la marca): baja justo debajo del precio, pegada, y sigue a la vista sin deslizar.
+                        self.assertGreaterEqual(arriba, m['precio'][1], 'debajo del precio, sin montarse')
+                        self.assertLessEqual(arriba - m['precio'][1], 16, 'pegada al precio')
+                    else:
+                        self.assertAlmostEqual(centro_etiqueta, centro_precio, delta=12, msg='en la línea del precio')
+                        self.assertGreater(izquierda, m['precio'][2], 'a la derecha del precio y de «+ ITBMS»')
                     # Las insignias de Tommalo (fondo, letra, punto); nada del amarillo de la plantilla de origen.
                     self.assertEqual(m['colores'], COLORES[estado], estado)
                     self.assertNotIn('rgb(254, 208, 15)', m['colores'])

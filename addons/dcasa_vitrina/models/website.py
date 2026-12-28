@@ -52,6 +52,13 @@ class Website(models.Model):
     def _vitrina_novedades(self, limit=10):
         return self._vitrina_items(self._vitrina_buscar([], limit, order='create_date desc, id desc'))
 
+    def _vitrina_estrellas(self, limit=3):
+        """«Nuestros favoritos»: los productos marcados como estrella (hasta 3), primero los que tienen existencias,
+        cada uno con su frase y sus viñetas reales. Sin ninguno marcado, la sección no sale."""
+        self.ensure_one()
+        plantillas = self._vitrina_buscar([('dcasa_estrella', '=', True)], limit)
+        return [dict(item, estrella=item['producto']._vitrina_estrella()) for item in self._vitrina_items(plantillas)]
+
     def _vitrina_secciones(self, limit=10):
         """Una sección por categoría de la portada con productos: nombre, enlace, cuántos hay y sus productos."""
         self.ensure_one()
@@ -66,7 +73,7 @@ class Website(models.Model):
             secciones.append({
                 'clave': clave, 'nombre': categoria.sudo().name, 'url': self._dcasa_categoria_url(clave),
                 'cantidad': self._dcasa_categoria_cantidad(clave), 'items': self._vitrina_items(plantillas),
-                'portada': plantillas[0],
+                'portada': self._vitrina_foto_pareja(plantillas),
             })
         return secciones
 
@@ -89,10 +96,25 @@ class Website(models.Model):
         candidatos = candidatos.sorted(lambda p: (-len(propias & _palabras(p.name)), orden[p.id]))
         return self._vitrina_items((alternativas | candidatos)[:limit])
 
+    @staticmethod
+    def _vitrina_foto_pareja(plantillas):
+        """La primera con la foto de fondo blanco (para que la portada se vea pareja); si ninguna, la primera."""
+        return next((p for p in plantillas if p.dcasa_foto_fondo_limpio), plantillas[:1])
+
     # ------------------------------------------------------------------ hero
-    def _vitrina_collage(self):
-        """Hasta 4 fotos reales para el hero: las del carrusel de la portada (las que elige Gerencia o novedades)."""
-        return (self._dcasa_hero_carrusel() or [])[:4]
+    def _vitrina_hero_categorias(self, secciones, limit=3):
+        """Las categorías que van en el hero, cada una con UNA foto de fondo blanco: dice de un vistazo qué vende la
+        tienda (la auditoría: «una sola idea arriba», en vez de 4 productos sin relación entre sí)."""
+        return [s for s in secciones if s['portada']][:limit]
+
+    @staticmethod
+    def _vitrina_hero_lista(categorias):
+        """«Belleza, hogar y salud»: los nombres reales de las categorías del hero, como una frase."""
+        nombres = [c['nombre'] for c in categorias]
+        if not nombres:
+            return ''
+        frase = nombres[0] if len(nombres) == 1 else ', '.join(nombres[:-1]) + ' y ' + nombres[-1]
+        return frase[:1].upper() + frase[1:].lower()
 
     # ------------------------------------------------------------------ beneficios
     def _vitrina_beneficios(self):

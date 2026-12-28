@@ -31,7 +31,7 @@ from datetime import timedelta
 from markupsafe import Markup
 
 from odoo import api, fields, models
-from odoo.addons.dcasa_base import sin_itbms
+from odoo.addons.dcasa_base import ITBMS_INCLUIDO, ITBMS_SUMADO, modo_itbms
 from odoo.addons.dcasa_base.models.codigo_publico import normalizar_codigo_publico
 from odoo.addons.dcasa_brian.models.registro import BrianError, herramienta
 from odoo.addons.dcasa_socios.models import reglas as R
@@ -72,6 +72,7 @@ MAX_PREGUNTA = 500
 MAX_GALERIA = 6
 MAX_ETIQUETA = 40
 AVISO_ITBMS = 'Los precios son sin ITBMS: el 7 % se suma en el carrito. '
+AVISO_ITBMS_INCLUIDO = 'Los precios ya incluyen el ITBMS. '
 AVISO_DISPONIBILIDAD = ('La disponibilidad es una etiqueta del sistema; una vendedora la confirma antes de cualquier '
                         'compra.')
 PARAM_CONSULTA = {'type': 'string', 'description': 'Lo que busca el cliente, con sus palabras (el producto y, si lo '
@@ -267,14 +268,15 @@ class BrianHerramientasJuan(models.AbstractModel):
     @api.model
     def _j_aviso_precios(self):
         """La nota de los precios para Juan; sin la frase del ITBMS si el negocio no lo cobra."""
-        return AVISO_DISPONIBILIDAD if sin_itbms(self.env) else AVISO_ITBMS + AVISO_DISPONIBILIDAD
+        itbms = {ITBMS_SUMADO: AVISO_ITBMS, ITBMS_INCLUIDO: AVISO_ITBMS_INCLUIDO}.get(modo_itbms(self.env), '')
+        return itbms + AVISO_DISPONIBILIDAD
 
     @api.model
     def _j_mas_itbms(self, plantilla):
         website = self._j_website()
         if website:
             return bool(website._dcasa_mas_itbms(plantilla))
-        return bool(plantilla.sudo().taxes_id)
+        return bool(plantilla.sudo().taxes_id.filtered(lambda impuesto: not impuesto.price_include))
 
     @api.model
     def _j_combo(self, plantilla):

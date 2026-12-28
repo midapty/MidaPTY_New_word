@@ -154,6 +154,11 @@ class TestElBotonDeYappyEnElNavegador(PagoVisualDatos, ChromeMovilCase):
 
     def setUp(self):
         super().setUp()
+        # El freno de ritmo (8 inicios por minuto y por conexión) cuenta todas las pruebas juntas: salen de la misma
+        # dirección. En una máquina rápida la novena prueba del minuto se topaba con él y el cobro no arrancaba.
+        from ..controllers import main as controlador
+        controlador.RITMO_DE_INICIAR.olvidar()
+        self.addCleanup(controlador.RITMO_DE_INICIAR.olvidar)
         self.addCleanup(entorno().start().stop)
 
     def _hasta_el_pago(self, browser, falla_el_script='false'):

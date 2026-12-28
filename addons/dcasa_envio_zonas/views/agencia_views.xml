@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vista_agencia_cargar" model="ir.ui.view">
+        <field name="name">dcasa.envio.agencia.cargar.form</field>
+        <field name="model">dcasa.envio.agencia.cargar</field>
+        <field name="arch" type="xml">
+            <form string="Cargar agencias">
+                <p>Un Excel con estas columnas: <b>Agencia, Tipo, Provincia, Lugar, Dirección, Teléfono, Horario, ¿Acepta
+                    recaudo?, Estado</b>. Las que ya existen se actualizan por su nombre.</p>
+                <group><field name="archivo"/></group>
+                <footer>
+                    <button name="action_cargar" type="object" string="Cargar" class="btn-primary"/>
+                    <button special="cancel" string="Cancelar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="accion_agencia_cargar" model="ir.actions.act_window">
+        <field name="name">Cargar agencias</field>
+        <field name="res_model">dcasa.envio.agencia.cargar</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="vista_agencias_lista" model="ir.ui.view">
+        <field name="name">dcasa.envio.agencia.list</field>
+        <field name="model">dcasa.envio.agencia</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" multi_edit="1" decoration-muted="estado != 'si'">
+                <header>
+                    <button name="%(dcasa_envio_zonas.accion_agencia_cargar)d" type="action" string="Cargar desde Excel" display="always"
+                            groups="dcasa_base.group_gerencia,base.group_system"/>
+                </header>
+                <field name="name"/>
+                <field name="tipo"/>
+                <field name="state_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="lugar"/>
+                <field name="direccion"/>
+                <field name="telefono"/>
+                <field name="horario"/>
+                <field name="recaudo" optional="hide"/>
+                <field name="estado"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vista_agencias_buscar" model="ir.ui.view">
+        <field name="name">dcasa.envio.agencia.search</field>
+        <field name="model">dcasa.envio.agencia</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="lugar"/>
+                <field name="state_id"/>
+                <filter name="se_muestra" string="Se muestra" domain="[('estado', '=', 'si')]"/>
+                <filter name="confirmar" string="Por confirmar" domain="[('estado', '=', 'confirmar')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="accion_agencias" model="ir.actions.act_window">
+        <field name="name">Agencias de la mensajería</field>
+        <field name="res_model">dcasa.envio.agencia</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_agencias" name="Agencias de la mensajería" parent="dcasa_contabilidad.menu_envios_root"
+              action="accion_agencias" sequence="4" groups="dcasa_base.group_gerencia,base.group_system"/>
+
+    <record id="vista_guias" model="ir.ui.view">
+        <field name="name">dcasa.envio.guias.form</field>
+        <field name="model">dcasa.envio.guias</field>
+        <field name="arch" type="xml">
+            <form string="Archivo de guías">
+                <div invisible="archivo">
+                    <p>Revisa el peso y las medidas del paquete ya empacado. Luego descarga el archivo y súbelo al panel de la
+                        empresa, en «Guias por base de datos».</p>
+                    <group><field name="transportista_id" options="{'no_create': True}"/></group>
+                    <field name="linea_ids" nolabel="1">
+                        <list editable="bottom" create="0" delete="0" decoration-warning="aviso">
+                            <field name="picking_id" column_invisible="1" force_save="1"/>
+                            <field name="incluir"/>
+                            <field name="pedido"/>
+                            <field name="kilos"/>
+                            <field name="piezas"/>
+                            <field name="alto"/>
+                            <field name="ancho"/>
+                            <field name="fondo"/>
+                            <field name="contenido"/>
+                            <field name="aviso"/>
+                        </list>
+                    </field>
+                </div>
+                <div invisible="not archivo">
+                    <p>Listo. Descárgalo y súbelo al panel. Cuando el panel te dé los números de guía, escríbelos en cada
+                        entrega.</p>
+                    <field name="nombre" invisible="1"/>
+                    <field name="archivo" filename="nombre"/>
+                </div>
+                <footer>
+                    <button name="action_crear" type="object" string="Crear el archivo" class="btn-primary" invisible="archivo"/>
+                    <button special="cancel" string="Cerrar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="accion_guias" model="ir.actions.act_window">
+        <field name="name">Archivo de guías de la mensajería</field>
+        <field name="res_model">dcasa.envio.guias</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+    </record>
+</odoo>

@@ -10,8 +10,9 @@
         <xpath expr="//h1[@t-field='product.name']" position="before">
             <t t-if="website and website.dcasa_vitrina_activa">
             <t t-set="vitrina_item" t-value="(website._impulso_items(product) or [{}])[0] if website else {}"/>
-            <p t-if="vitrina_item.get('ahorro') or vitrina_item.get('mas_vendido') or vitrina_item.get('nuevo')"
+            <p t-if="product.dcasa_estrella or vitrina_item.get('ahorro') or vitrina_item.get('mas_vendido') or vitrina_item.get('nuevo')"
                class="o_vitrina_ficha_arriba">
+                <span t-if="product.dcasa_estrella" class="o_vitrina_insignia o_vitrina_insignia_favorito"><i class="fa fa-star" aria-hidden="true"/> Favorito</span>
                 <span t-if="vitrina_item.get('ahorro')" class="o_vitrina_insignia o_vitrina_insignia_oferta">-<t t-out="vitrina_item['ahorro']['pct']"/>%</span>
                 <span t-if="vitrina_item.get('mas_vendido')" class="o_vitrina_insignia">Más vendido</span>
                 <span t-elif="vitrina_item.get('nuevo')" class="o_vitrina_insignia o_vitrina_insignia_nuevo">Nuevo</span>
@@ -66,6 +67,15 @@
     <template id="ficha_sin_plegada" inherit_id="dcasa_catalogo.producto_descripcion_abajo" name="Vitrina: sin la descripción plegada">
         <xpath expr="//details[hasclass('o_dcasa_ficha_descripcion')]" position="attributes">
             <attribute name="t-if">product.description_ecommerce and not (website and website.dcasa_vitrina_activa)</attribute>
+        </xpath>
+    </template>
+
+    <!-- La ficha de un producto estrella se ve más grande (fotos más anchas, título mayor): una marca escondida en la
+         página que el estilo reconoce (.o_wsale_product_page:has(.o_vitrina_ficha_estrella)). Se usa una marca y no una
+         clase en #wrap para no tocar las clases que Odoo ya le pone. -->
+    <template id="ficha_estrella" inherit_id="website_sale.product" priority="90" name="Vitrina: ficha de un producto estrella">
+        <xpath expr="//section[@id='product_detail']" position="before">
+            <span t-if="website and website.dcasa_vitrina_activa and product.dcasa_estrella" class="o_vitrina_ficha_estrella d-none" aria-hidden="true"/>
         </xpath>
     </template>
 

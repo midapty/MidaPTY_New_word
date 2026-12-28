@@ -19,9 +19,10 @@
       // que admite snapshots, pero rechaza instance_type, max_instances y constraints, y
       // no sirve con la clase Container. Ver CONTRATO_CONTENEDOR.md → «Política».
       "scheduling_policy": "default",
-      // Caja de producción: «standard-1» (½ vCPU, 4 GiB), la de la plantilla. Es una decisión de costo de Tommalo
-      // (docs/PENDIENTES_DEL_CLIENTE.md): se cambia con una línea y un despliegue. `basic` (la de staging) es más lenta.
-      "instance_type": "standard-1",
+      // Caja de producción a la medida: 1 vCPU con la memoria y el disco de `standard-1` (que trae ½ vCPU). La memoria y el
+      // disco se cobran reservados y la CPU por uso, así que el costo fijo no cambia. Decisión del dueño, 2026-12-26
+      // (docs/PENDIENTES_DEL_CLIENTE.md §15). Para volver atrás: "standard-1". `basic` (la de staging) es más lenta.
+      "instance_type": { "vcpu": 1, "memory_mib": 4096, "disk_mb": 8000 },
       // Singleton: nunca dos PostgreSQL escribiendo al mismo repositorio de R2.
       "max_instances": 1,
       // Este de Norteamérica: lo más cercano a Panamá (y al bucket de R2, que debe crearse
@@ -75,9 +76,9 @@
     "R2_BUCKET": "midapty-production",
     // Vacío = 24/7 (el contenedor no se duerme nunca).
     "ODOO_DORMIR_TRAS": "",
-    // Caché de páginas: "off" en producción hasta que la dueña la apruebe en staging (todo lo
-    // sirve Odoo).
-    "TIENDA_ESTATICA": "off",
+    // Caché de páginas: encendida (el dueño, 2026-12-26). El borde entrega a los anónimos la página ya dibujada por Odoo.
+    // "off" y desplegar la apaga: todo vuelve a salir de Odoo.
+    "TIENDA_ESTATICA": "on",
     // Doble factor obligatorio (addons/dcasa_seguridad): "1" desde el 2026-10-13, igual que en staging. Todo
     // administrador que aún no tenga la app la enrola al entrar (docs/SEGURIDAD_ACCESO.md, paso 2).
     // Rescate si alguien queda fuera: "0" y desplegar.

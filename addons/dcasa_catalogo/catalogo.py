@@ -36,7 +36,13 @@ import re
 
 from markupsafe import escape
 
-from odoo.addons.dcasa_base import archivar_itbms_incluido, itbms_de_venta
+from odoo.addons.dcasa_base import (
+    ITBMS_INCLUIDO,
+    archivar_itbms_incluido,
+    itbms_de_venta,
+    modo_itbms,
+    mostrar_precios_segun_itbms,
+)
 from odoo.exceptions import ValidationError
 from odoo.tools import float_compare
 from odoo.tools.misc import file_open
@@ -91,11 +97,13 @@ def pasar_a_itbms_que_se_suma(env):
     venta = itbms_de_venta(env, company)
     ids = env['ir.model.data'].search([('module', '=', MODULO), ('model', '=', 'product.template')]).mapped('res_id')
     productos = env['product.template'].with_context(active_test=False).browse(ids).exists()
+    if modo_itbms(env) == ITBMS_INCLUIDO:
+        return 0            # el negocio eligió el ITBMS incluido en Ajustes: así se queda
     corregidos = productos.filtered(lambda p: p.taxes_id and all(
         t.price_include and t.type_tax_use == 'sale' and t.amount == venta.amount for t in p.taxes_id))
     if venta and corregidos:
         corregidos.taxes_id = [(6, 0, venta.ids)]
-    env['website'].search([]).show_line_subtotals_tax_selection = 'tax_excluded'
+    mostrar_precios_segun_itbms(env)
     archivar_itbms_incluido(env, company)
     _logger.info('Catálogo: %s productos pasan al ITBMS que se suma al precio.', len(corregidos))
     return len(corregidos)
@@ -350,8 +358,8 @@ def cargar_catalogo(env, catalogo=None):
         })
         creados += 1
 
-    # La tienda muestra el precio de lista (sin ITBMS) con «+ ITBMS»; el carrito suma el impuesto.
-    env['website'].search([]).show_line_subtotals_tax_selection = 'tax_excluded'
+    # La tienda muestra el precio de lista: con «+ ITBMS» si el 7 % se suma, o tal cual si ya lo trae adentro.
+    mostrar_precios_segun_itbms(env)
     _logger.info('Catálogo: %s productos nuevos.', creados)
     return creados
 

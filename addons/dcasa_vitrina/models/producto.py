@@ -3,12 +3,16 @@
 Por dentro nada cambia: el nombre guardado conserva su referencia (la usan el equipo, Juan, las facturas y Dropi) y la
 descripción guardada es la del catálogo. Aquí solo se ordena lo que se PINTA en una página del sitio.
 """
-from odoo import models
+import base64
+import binascii
+
+from odoo import api, fields, models
 from odoo.addons.dcasa_base.nombres import nombre_para_cliente
 from odoo.addons.website_dcasa.models.nombres_cliente import CAMPOS_NOMBRE, pagina_del_cliente
 from odoo.http import request
 
-from ..limpieza import nombre_sin_codigo, ordenar_descripcion
+from ..fotos import fondo_limpio
+from ..limpieza import frase_corta, nombre_sin_codigo, ordenar_descripcion
 
 PRODUCTOS = frozenset({'product.template', 'product.product'})
 
@@ -23,6 +27,25 @@ def vitrina_en_pagina():
 
 class ProductTemplate(models.Model):
     _inherit = 'product.template'
+
+    dcasa_foto_fondo_limpio = fields.Boolean(
+        'Foto con fondo blanco', compute='_compute_dcasa_foto_fondo_limpio', store=True,
+        help='La foto principal tiene el fondo blanco y liso. La portada la prefiere para que las fotos se vean '
+             'parejas.')
+
+    dcasa_estrella = fields.Boolean(
+        'Producto estrella',
+        help='Sale en «Nuestros favoritos» de la portada (hasta 3) y su ficha se ve más grande, con lo más importante '
+             'arriba. Márcalo en tus productos con mejores fotos y descripción.')
+
+    @api.depends('image_128')
+    def _compute_dcasa_foto_fondo_limpio(self):
+        for plantilla in self:
+            try:
+                datos = base64.b64decode(plantilla.image_128) if plantilla.image_128 else b''
+            except (binascii.Error, ValueError):
+                datos = b''
+            plantilla.dcasa_foto_fondo_limpio = fondo_limpio(datos)
 
     def _dcasa_nombre_cliente(self):
         nombre = super()._dcasa_nombre_cliente()
@@ -44,6 +67,13 @@ class ProductTemplate(models.Model):
         if self.weight:
             filas.append((self.env._('Peso'), f'{self.weight:g} {self.weight_uom_name or ""}'.strip()))
         return filas
+
+    def _vitrina_estrella(self):
+        """Lo que dice la tarjeta de un producto estrella: la primera frase de su descripción y hasta 3 de sus viñetas,
+        tal como están escritas. Sin descripción, sale solo con el nombre y el precio."""
+        self.ensure_one()
+        descripcion, puntos = self._vitrina_descripcion()
+        return {'frase': frase_corta(descripcion, self.name), 'puntos': puntos[:3]}
 
     def _vitrina_categoria(self):
         """La categoría principal del producto en la tienda (la de arriba del árbol), o vacía."""

@@ -255,6 +255,8 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           # Opcional: Conversions API de Meta (docs/META_EVENTOS.md). Sin él no sale nada a Meta.
           META_CAPI_TOKEN: ${{ secrets.META_CAPI_TOKEN }}
+          # Opcional: ventas hacia TikTok (docs/TIKTOK.md). Sin él no sale ninguna.
+          TIKTOK_EVENTS_TOKEN: ${{ secrets.TIKTOK_EVENTS_TOKEN }}
           # Opcional: caché de páginas (edge/CONTRATO_CONTENEDOR.md → «Caché de páginas»).
           TIENDA_FEED_TOKEN: ${{ secrets.TIENDA_FEED_TOKEN }}
           # Opcional: Cloudflare Turnstile (docs/SEGURIDAD_ACCESO.md). Sin él, Turnstile apagado.
@@ -356,6 +358,9 @@ jobs:
             www="$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 "https://www.${DOMINIO_APLICADO}/" || true)"
             if [ "$salud" = "200" ] && [ "$www" = "301 https://${DOMINIO_APLICADO}/" ]; then
               echo "https://${DOMINIO_APLICADO} responde y www redirige al dominio."
+              # Cada dirección guarda sus propias páginas: el paso de salud mira workers.dev, donde Odoo no las renueva; las que
+              # ve el cliente son estas («/» y «/shop» deben decir «completa»). Solo informa.
+              echo "Páginas guardadas en ${DOMINIO_APLICADO}: $(curl -sS --max-time 20 "https://${DOMINIO_APLICADO}/__edge/health" | jq -c '.tienda' || echo 'sin dato')"
               exit 0
             fi
             echo "Intento ${intento}: ${DOMINIO_APLICADO} → ${salud:-nada}; www → ${www:-nada}. Espero 30 s ..."

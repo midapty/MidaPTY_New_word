@@ -107,6 +107,26 @@ class TestPromoParEnElPanel(PromoParCommon):
         orden.order_line.with_user(self.vendedora).unlink()
         self.assertFalse(orden.order_line)
 
+    def test_rehacer_la_misma_cotizacion_de_3_a_2_y_a_5_cajas(self):
+        """Corregir una cotización es quitar sus líneas y volver a ponerlas en la MISMA orden: el número no cambia, no
+        quedan cajas de la vez anterior y la promoción se reparte de nuevo, al centavo."""
+        orden = self.orden(3)
+        numero = orden.name
+        self.assertCajas(orden, 3)
+        for cajas in (2, 5):
+            with self.subTest(cajas=cajas, forma='quitar y después poner'):
+                orden.order_line.with_user(self.vendedora).unlink()
+                self.env['sale.order.line'].with_user(self.vendedora).create(
+                    {'order_id': orden.id, 'product_id': self.con_par.id, 'product_uom_qty': cajas})
+                self.assertCajas(orden, cajas)
+        for cajas in (3, 2, 5):
+            with self.subTest(cajas=cajas, forma='todo en un solo guardado'):
+                orden.with_user(self.vendedora).write({'order_line': [
+                    *(Command.delete(linea.id) for linea in orden.order_line),
+                    Command.create({'product_id': self.con_par.id, 'product_uom_qty': cajas})]})
+                self.assertCajas(orden, cajas)
+        self.assertEqual(orden.name, numero, 'sigue siendo la misma cotización')
+
     def test_dos_lineas_nuevas_del_mismo_producto_en_un_guardado(self):
         orden = self.orden()
         orden.with_user(self.vendedora).write({'order_line': [

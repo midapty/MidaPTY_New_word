@@ -30,7 +30,10 @@ CLAVE_DE_ESCRITURA = 'dcasa_abono_precio_escribir_version'
 ESCRIBIR = object()          # un objeto, no ``True``: el contexto que llega por RPC es JSON y nunca puede traerlo
 RUTA_FABRICA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'abono.json')
 
-SIN_ABONO = {'version': 0, 'activo': False, 'rangos': [], 'vigente_desde': False}
+MODOS = [('precio', 'Un monto fijo según el precio de cada artículo'),
+         ('total', 'Un porcentaje según el total de la compra')]
+SIN_ABONO = {'version': 0, 'activo': False, 'modo': 'precio', 'rangos': [], 'tramos': [], 'piso': 0.0,
+             'vigente_desde': False}
 
 
 def cargar_fabrica():
@@ -70,6 +73,29 @@ class DcasaAbonoRango(models.Model):
         return super().create(vals_list)
 
 
+class DcasaAbonoTramo(models.Model):
+    _name = 'dcasa.abono.tramo'
+    _description = 'Tramo por total de la compra de una versión de la tabla de abono mínimo'
+    _order = 'reglas_id, id'
+
+    reglas_id = fields.Many2one('dcasa.abono.reglas', required=True, readonly=True, ondelete='restrict', index=True)
+    hasta = fields.Float('Compras de hasta (incluido)', digits=(16, 2), required=True, readonly=True,
+                         help='0 = en adelante.')
+    porcentaje = fields.Float('Abono (%)', digits=(5, 2), required=True, readonly=True)
+
+    def write(self, vals):
+        raise UserError(self.env._('Los tramos de una versión no se editan: guarda una versión nueva en Ajustes.'))
+
+    def unlink(self):
+        raise UserError(self.env._('Los tramos de una versión no se borran: guarda una versión nueva en Ajustes.'))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if self.env.context.get(CLAVE_DE_ESCRITURA) is not ESCRIBIR:
+            raise UserError(self.env._('Los tramos los escribe el sistema al guardar una versión en Ajustes.'))
+        return super().create(vals_list)
+
+
 class DcasaAbonoReglas(models.Model):
     _name = 'dcasa.abono.reglas'
     _description = 'Versión de la tabla de abono mínimo por precio (ajustes de Gerencia)'
@@ -88,7 +114,10 @@ class DcasaAbonoReglas(models.Model):
                             help='Si está apagado no se ofrece abono aunque haya rangos.')
     autor = fields.Char('Quién lo cambió', required=True, readonly=True)
     motivo = fields.Char(readonly=True, help='Por qué se cambió (opcional).')
+    modo = fields.Selection(MODOS, 'Cómo se calcula', required=True, readonly=True, default='precio')
+    piso = fields.Float('El abono siempre pasa de (%)', digits=(5, 2), readonly=True)
     rango_ids = fields.One2many('dcasa.abono.rango', 'reglas_id', 'Rangos', readonly=True)
+    tramo_ids = fields.One2many('dcasa.abono.tramo', 'reglas_id', 'Tramos', readonly=True)
     resumen = fields.Char('Qué dice', compute='_compute_resumen')
 
     _numero_unico = models.Constraint('UNIQUE(numero)', 'Ya existe una versión con ese número.')
@@ -104,14 +133,22 @@ class DcasaAbonoReglas(models.Model):
         for version in self:
             version.rige_ahora = bool(vigente) and version.numero == vigente.numero
 
-    @api.depends('rango_ids', 'activo', 'tipo')
+    @api.depends('rango_ids', 'tramo_ids', 'modo', 'piso', 'activo', 'tipo')
     def _compute_resumen(self):
         for version in self:
-            if version.tipo == 'sin_abono' or not version.rango_ids:
+            por_total = version.modo == 'total'
+            if version.tipo == 'sin_abono' or not (version.tramo_ids if por_total else version.rango_ids):
                 version.resumen = self.env._('Sin abono: solo pago completo')
                 continue
-            partes = [f'${r.precio_desde:,.2f} a ${r.precio_hasta:,.2f} → ${r.abono_min:,.2f}'
-                      for r in version.rango_ids.sorted('precio_desde')]
+            if por_total:
+                partes = [(self.env._('compras de hasta $%(hasta)s: %(p)s %%', hasta=f'{t.hasta:,.2f}',
+                                      p=f'{t.porcentaje:g}') if t.hasta
+                           else self.env._('de ahí en adelante: %s %%', f'{t.porcentaje:g}'))
+                          for t in version.tramo_ids.sorted(lambda t: (not t.hasta, t.hasta))]
+                partes.append(self.env._('siempre más del %s %%', f'{version.piso:g}'))
+            else:
+                partes = [f'${r.precio_desde:,.2f} a ${r.precio_hasta:,.2f} → ${r.abono_min:,.2f}'
+                          for r in version.rango_ids.sorted('precio_desde')]
             version.resumen = ('' if version.activo else self.env._('(apagado) ')) + '; '.join(partes)
 
     # ------------------------------------------------------------------------
@@ -169,25 +206,27 @@ class DcasaAbonoReglas(models.Model):
 
     @api.model
     def _vigentes(self, ahora=None):
-        """La tabla que rige ahora (o en ``ahora``): ``{'version', 'activo', 'rangos', 'vigente_desde'}`` con ``rangos``
-        =
-        ``[(desde, hasta, abono_min)]`` en dólares (se guardan aunque ``activo`` sea falso: quien ofrece abono mira
-        ``activo``). Sin versión es ``SIN_ABONO``.
-        NUNCA falla: una versión dañada (que no pasa ``validar_rangos``) se salta y rige la anterior."""
+        """La tabla que rige ahora (o en ``ahora``), con las llaves de ``SIN_ABONO``: ``modo`` dice cuál de las dos se
+        usa, ``rangos`` = ``[(desde, hasta, abono_min)]`` en dólares o ``tramos`` = ``[(hasta, porcentaje)]`` con
+        su ``piso`` (se guardan aunque ``activo`` sea falso: quien ofrece abono mira ``activo``). Sin versión es
+        ``SIN_ABONO``.
+        NUNCA falla: una versión dañada se salta y rige la anterior."""
         try:
             ahora = ahora or fields.Datetime.now()
             filas = self.sudo().search(
                 [('vigente_desde', '<=', ahora)], order='vigente_desde desc, numero desc', limit=VERSIONES_A_MIRAR)
             for version in filas:
                 rangos = [(r.precio_desde, r.precio_hasta, r.abono_min) for r in version.rango_ids]
-                problemas = calculo.validar_rangos(rangos)
+                tramos = [(t.hasta, t.porcentaje) for t in version.tramo_ids]
+                problemas = calculo.validar_rangos(rangos) + calculo.validar_tramos(tramos, version.piso)
                 if problemas:
                     _logger.error('Abono mínimo por precio (versión %s) dañado: se usa la versión anterior. %s',
                                   version.numero, '; '.join(problemas))
                     continue
-                activo = bool(version.activo) and version.tipo == 'ajuste' and bool(rangos)
-                return {'version': version.numero, 'activo': activo, 'rangos': sorted(rangos),
-                        'vigente_desde': version.vigente_desde}
+                usada = tramos if version.modo == 'total' else rangos
+                activo = bool(version.activo) and version.tipo == 'ajuste' and bool(usada)
+                return {'version': version.numero, 'activo': activo, 'modo': version.modo, 'rangos': sorted(rangos),
+                        'tramos': sorted(tramos), 'piso': version.piso, 'vigente_desde': version.vigente_desde}
         except Exception:  # noqa: BLE001  — una venta no se frena por no poder leer la tabla
             _logger.exception('No se pudo leer la tabla del abono mínimo por precio: no hay abono.')
         return dict(SIN_ABONO)
@@ -201,14 +240,17 @@ class DcasaAbonoReglas(models.Model):
     # ------------------------------------------------------------------------
 
     @api.model
-    def _registrar(self, tipo, activo, rangos, motivo, vigente_desde=None):
+    def _registrar(self, tipo, activo, rangos, motivo, vigente_desde=None, modo='precio', tramos=(), piso=0.0):
         version = self.sudo().with_context(**{CLAVE_DE_ESCRITURA: ESCRIBIR}).create({
-            'tipo': tipo, 'activo': bool(activo), 'autor': self.env.user.name,
+            'tipo': tipo, 'activo': bool(activo), 'modo': modo, 'piso': piso, 'autor': self.env.user.name,
             'motivo': (motivo or '').strip()[:200] or False, 'vigente_desde': vigente_desde or False})
         if rangos:
             self.env['dcasa.abono.rango'].sudo().with_context(**{CLAVE_DE_ESCRITURA: ESCRIBIR}).create([
                 {'reglas_id': version.id, 'precio_desde': d, 'precio_hasta': h, 'abono_min': a}
                 for d, h, a in rangos])
+        if tramos:
+            self.env['dcasa.abono.tramo'].sudo().with_context(**{CLAVE_DE_ESCRITURA: ESCRIBIR}).create([
+                {'reglas_id': version.id, 'hasta': hasta, 'porcentaje': porcentaje} for hasta, porcentaje in tramos])
         return version
 
     def _exigir_version_vista(self, version_vista, numero_actual):
@@ -218,27 +260,33 @@ class DcasaAbonoReglas(models.Model):
                 'pantalla, ábrela de nuevo para ver lo que rige ahora y vuelve a hacer tu cambio.'))
 
     @api.model
-    def _guardar_desde_pantalla(self, activo, rangos, motivo=None, version_vista=None, vigente_desde=None):
-        """Guarda lo que quedó en la pantalla como una versión nueva. ``rangos`` = ``[(desde, hasta, abono)]``. Devuelve
+    def _guardar_desde_pantalla(self, activo, rangos, motivo=None, version_vista=None, vigente_desde=None,
+                                modo='precio', tramos=(), piso=0.0):
+        """Guarda lo que quedó en la pantalla como una versión nueva. ``rangos`` = ``[(desde, hasta, abono)]``;
+        ``tramos`` = ``[(hasta, porcentaje)]``. Se guardan los dos y ``modo`` dice cuál se usa. Devuelve
         la versión, o vacío si no cambió nada. El servidor decide todo: vuelve a comprobar el permiso y valida; si algo
         no cumple, NO se guarda nada y el mensaje dice qué corregir."""
         self._exigir_gerencia()
         actual = self._vigentes()
         self._exigir_version_vista(version_vista, actual['version'])
-        problemas = calculo.validar_rangos(rangos)
+        problemas = calculo.validar_rangos(rangos) + calculo.validar_tramos(tramos, piso)
         if problemas:
             raise UserError(self.env._('No se guardó nada. Corrige esto y vuelve a guardar:') + '\n'
                             + '\n'.join(f'• {problema}' for problema in problemas))
         rangos = sorted((calculo.a_centavos(d) / 100.0, calculo.a_centavos(h) / 100.0, calculo.a_centavos(a) / 100.0)
                         for d, h, a in rangos)
-        if activo and not rangos:
+        tramos = sorted((calculo.a_centavos(hasta) / 100.0, calculo.a_centavos(p) / 100.0) for hasta, p in tramos)
+        if activo and modo == 'total' and not tramos:
+            raise UserError(self.env._('No se guardó nada. Para encender el abono escribe al menos un tramo.'))
+        if activo and modo != 'total' and not rangos:
             raise UserError(self.env._('No se guardó nada. Para encender el abono escribe al menos un rango.'))
-        igual = (bool(activo) == actual['activo'] and sorted(actual['rangos']) == rangos)
+        igual = (bool(activo) == actual['activo'] and sorted(actual['rangos']) == rangos and modo == actual['modo']
+                 and actual['tramos'] == tramos and calculo.a_centavos(piso) == calculo.a_centavos(actual['piso']))
         if igual:
             return self.browse()
-        _logger.info('Abono mínimo por precio: %s guardó la versión %s (activo=%s, %s rangos).',
-                     self.env.user.login, actual['version'] + 1, activo, len(rangos))
-        return self._registrar('ajuste', activo, rangos, motivo, vigente_desde)
+        _logger.info('Abono mínimo por precio: %s guardó la versión %s (activo=%s, modo %s).',
+                     self.env.user.login, actual['version'] + 1, activo, modo)
+        return self._registrar('ajuste', activo, rangos, motivo, vigente_desde, modo=modo, tramos=tramos, piso=piso)
 
     @api.model
     def _volver_a_sin_abono(self, motivo=None, version_vista=None):
@@ -246,7 +294,7 @@ class DcasaAbonoReglas(models.Model):
         self._exigir_gerencia()
         actual = self._vigentes()
         self._exigir_version_vista(version_vista, actual['version'])
-        if not actual['activo'] and not actual['rangos']:
+        if not actual['activo'] and not actual['rangos'] and not actual['tramos']:
             raise UserError(self.env._('Ya no hay abono: solo se paga completo. No hay nada que devolver.'))
         _logger.info('Abono mínimo por precio: %s volvió a sin abono.', self.env.user.login)
         return self._registrar('sin_abono', False, [], motivo)

@@ -534,7 +534,8 @@ class BrianHerramientasOperacion(models.AbstractModel):
                     'publicar se saltan los que no tienen foto o precio.',
         parametros={
             'productos': {'type': 'string', 'description': 'Códigos o nombres separados por «;», p. ej. '
-                                                           '«LAM-001; SOF-002». Opcional si das categoría.'},
+                                                           '«LAM-001; SOF-002». Opcional si das categoría. '
+                                                           f'Máximo {MAX_BLOQUE} productos por vez.'},
             'categoria': {'type': 'string', 'description': 'Toda una categoría, p. ej. «Salas». Opcional.'},
             'publicar': {'type': 'boolean', 'description': 'true publica; false retira de la web.'},
         },
@@ -616,7 +617,8 @@ class BrianHerramientasOperacion(models.AbstractModel):
             'cantidad': {'type': 'number', 'description': 'Cantidad que debe quedar en cada uno, p. ej. 0.'},
             'productos': {'type': 'string', 'description': 'Códigos o nombres separados por «;», p. ej. '
                                                            '«LAM-001; SOF-002», o «todos» (todos los que hoy tienen '
-                                                           'existencias; solo con cantidad 0).'},
+                                                           'existencias; solo con cantidad 0). Máximo '
+                                                           f'{MAX_BLOQUE_EXISTENCIAS} productos por vez.'},
             'categoria': {'type': 'string', 'description': 'Toda una categoría, p. ej. «Salas». Opcional.'},
             'almacen': {'type': 'string', 'description': 'Nombre del almacén. Opcional si solo hay uno.'},
             'motivo': {'type': 'string', 'description': 'Por qué se ajusta (queda en la bitácora de bodega), p. ej. '
@@ -690,7 +692,7 @@ class BrianHerramientasOperacion(models.AbstractModel):
                     'falla, no cambia ninguna.',
         parametros={
             'lista': {'type': 'string', 'description': 'Producto = cantidad que debe quedar, separados por «;», p. ej. '
-                                                       '«LAM-001 = 4; SOF-002 = 12». Máximo 200.'},
+                                                       f'«LAM-001 = 4; SOF-002 = 12». Máximo {MAX_BLOQUE}.'},
             'motivo': {'type': 'string', 'description': 'Por qué se ajusta (queda en la bitácora de bodega), p. ej. '
                                                         '«carga inicial». Pregúntalo.'},
             'almacen': {'type': 'string', 'description': 'Nombre del almacén. Opcional si solo hay uno.'},
@@ -773,7 +775,7 @@ class BrianHerramientasOperacion(models.AbstractModel):
         parametros={
             'campo': {'type': 'string', 'enum': list(CAMPOS_EN_BLOQUE), 'description': 'Qué cambiar.'},
             'productos': {'type': 'string', 'description': 'Códigos o nombres separados por «;». Opcional si das '
-                                                           'categoría.'},
+                                                           f'categoría. Máximo {MAX_BLOQUE} productos por vez.'},
             'categoria': {'type': 'string', 'description': 'Toda una categoría, p. ej. «Salas». Opcional.'},
             'valor': {'type': 'string', 'description': 'El valor nuevo: precio fijo (399.99), la categoría nueva o '
                                                        'sí/no para vendible.'},

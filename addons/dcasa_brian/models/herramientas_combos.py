@@ -112,7 +112,7 @@ class BrianHerramientasCombos(models.AbstractModel):
         variante_cama = self._b_cama_o_colchon(cama, 'cama')
         variante_colchon = self._b_cama_o_colchon(colchon, 'colchon')
         if venta:
-            orden = self._b_cotizacion_editable(venta)
+            orden = self._b_cotizacion_para_corregir(venta)
         elif cliente:
             orden = self.env['sale.order'].create({'partner_id': self._b_contacto(cliente).id})
         else:
@@ -136,7 +136,7 @@ class BrianHerramientasCombos(models.AbstractModel):
     def _h_cambiar_combo(self, venta, cama_nueva=None, colchon_nuevo=None, cama_actual=None):
         if not cama_nueva and not colchon_nuevo:
             raise BrianError('Dime qué cambiar: «cama_nueva», «colchon_nuevo» o los dos.')
-        orden = self._b_cotizacion_editable(venta)
+        orden = self._b_cotizacion_para_corregir(venta)
         combos = orden.dcasa_combo_panel()['combos']
         if cama_actual:
             texto = c.normalizar_texto(cama_actual)
@@ -259,7 +259,7 @@ class BrianHerramientasCombos(models.AbstractModel):
         ejemplos=['ponle a S02740 los precios de Reyes → venta=S02740'],
     )
     def _h_poner_precios_de_hoy(self, venta):
-        orden = self._b_cotizacion_editable(venta)
+        orden = self._b_cotizacion_para_corregir(venta)
         if orden.website_id:
             raise BrianError(f'{orden.name} es un carrito de la tienda en línea: ahí el precio ya es el de hoy.')
         total = orden.amount_total

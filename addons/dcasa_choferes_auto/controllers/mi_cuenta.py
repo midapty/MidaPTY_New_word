@@ -6,7 +6,7 @@ hay otra manera de llegar. Solo muestra lo de ESE chofer y solo lo que deja ``dc
 """
 
 from odoo import http
-from odoo.addons.dcasa_choferes.controllers.main import RAIZ, MisEntregas, _limite, _pagina, _tope
+from odoo.addons.dcasa_choferes.controllers.main import RAIZ, MisEntregas, _cuentas, _limite, _pagina, _tope
 
 
 class MisEntregasConCuenta(MisEntregas):
@@ -17,4 +17,5 @@ class MisEntregasConCuenta(MisEntregas):
             return salida
         if _limite():
             return _tope(chofer)
-        return _pagina('dcasa_choferes_auto.chofer_mi_cuenta', {'chofer': chofer, 'cuenta': chofer._mi_cuenta()})
+        return _pagina('dcasa_choferes_auto.chofer_mi_cuenta', {
+            'chofer': chofer, 'cuenta': chofer._mi_cuenta(), 'pestana': 'cuenta', 'cuentas': _cuentas(chofer)})

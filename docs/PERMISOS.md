@@ -534,7 +534,7 @@ Lo que se enciende o se apaga sin tocar código (o con un cambio de una línea).
 | `DCASA_2FA_OBLIGATORIO` / `DCASA_2FA_ALCANCE` | `edge/wrangler.jsonc` | `1` / `admins` en los dos entornos | Doble factor obligatorio (rescate: `DCASA_2FA_RESCATE`). **Decisión pendiente de la dueña (auditoría A2):** hoy Gerencia y Caja entran solo con clave. El cambio está listo y probado: `"DCASA_2FA_ALCANCE": "dinero"` pide la app a administradores, Gerencia y Caja (las vendedoras siguen igual); `internos` la pide a todo el personal. No se cambió el valor de fábrica. Ver [SEGURIDAD_ACCESO.md](SEGURIDAD_ACCESO.md) |
 | `DCASA_PUERTA_OBLIGATORIA` | `edge/wrangler.jsonc` | producción `0`, staging `1` | Puerta del equipo `0` → `avisar` → `1`; sin los cuatro secretos queda apagada aunque diga `1` |
 | `DCASA_PUERTA_EXIGIR_CORREO` | `edge/wrangler.jsonc` | `0` | El correo de Access debe ser el del usuario de Odoo |
-| `TIENDA_ESTATICA` | `edge/wrangler.jsonc` | producción `off`, staging `on` | Caché de páginas anónimas en el borde |
+| `TIENDA_ESTATICA` | `edge/wrangler.jsonc` | producción `on`, staging `on` | Caché de páginas anónimas en el borde |
 | Turnstile | `TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET` (`DCASA_TURNSTILE=off` lo apaga) | apagado | Captcha invisible en login, formularios y `/socios` |
 | `DCASA_ROBOTS_IA` | variable | `equilibrada` | robots.txt para rastreadores de IA |
 | Programa de vendedores | `vendedores.programaActivo` en `addons/dcasa_socios/data/puntos.json` | encendido | Comisiones del programa |

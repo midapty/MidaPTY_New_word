@@ -109,3 +109,13 @@ class TestPie(HttpCase):
         self.env['payment.provider'].sudo().search([]).write({'state': 'disabled'})
         self.assertEqual(self.website._dcasa_metodos_pago(), [])
         self.assertNotIn('o_dcasa_pie_pagos"', self.url_open('/').text)
+
+    def test_sin_numero_el_logo_de_whatsapp_lleva_al_formulario(self):
+        self._sin_contacto()
+        self.empresa.email = 'hola@midapty.example'
+        _texto, arbol = self._pie()
+        logo, = arbol.xpath('//a[contains(@class, "o_dcasa_pie_wa")]')
+        self.assertEqual(logo.get('href'), '/contactus')
+        self.assertNotIn('WhatsApp', logo.text_content())
+        for flotante in arbol.xpath('//a[contains(@class, "o_dcasa_wa_float")]'):   # lo quita el chat de la tienda
+            self.assertEqual((flotante.get('href'), flotante.get('title')), ('/contactus', 'Escríbenos'))

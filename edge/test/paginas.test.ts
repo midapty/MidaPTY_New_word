@@ -234,6 +234,7 @@ describe("rutas que pueden salir de la caché (mismas URL que Odoo)", () => {
       expect(ruta(u), u).toBe(u);
     }
     expect(ruta("/?utm_source=ig&fbclid=x")).toBe("/");
+    expect(ruta("/?ttclid=E.C.P.x")).toBe("/");
     expect(ruta("/", "HEAD")).toBe("/");
   });
 

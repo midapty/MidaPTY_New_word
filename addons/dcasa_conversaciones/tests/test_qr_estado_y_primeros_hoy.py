@@ -8,6 +8,8 @@
 """
 from datetime import datetime, timedelta
 
+from freezegun import freeze_time
+
 from odoo import fields
 from odoo.tests import tagged
 
@@ -111,8 +113,11 @@ class TestPrimerosEnviadosHoy(SeguirQrCase):
 
     def test_lo_programado_para_otro_dia_no_cuenta_hoy(self):
         self.ajustes.qr_primeros_por_dia = 1
-        self.escribir_a(1)
-        programado = self.escribir_a(2)
+        # A mediodía de Panamá: en el último minuto del día «mañana» ya es ahora, y el segundo sale sin programarse.
+        dia_panama = (self.env.cr.now() - timedelta(hours=5)).replace(hour=0, minute=0, second=0, microsecond=0)
+        with freeze_time(dia_panama + timedelta(hours=17)):
+            self.escribir_a(1)
+            programado = self.escribir_a(2)
         self.assertTrue(programado['programado'])
         self.assertEqual(self.hoy(), 1)
 

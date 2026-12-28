@@ -27,6 +27,7 @@ Nada inventa: ni precios, ni descuentos, ni cifras, ni promesas.
     'depends': ['website_dcasa', 'dcasa_impulso', 'dcasa_catalogo', 'dcasa_meta_eventos'],
     'data': [
         'views/res_config_settings_views.xml',
+        'views/producto_views.xml',
         'views/tarjeta_templates.xml',
         'views/portada_templates.xml',
         'views/ficha_templates.xml',

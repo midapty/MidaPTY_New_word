@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="regla_motorizado_corte_empresa" model="ir.rule">
+        <field name="name">Lo que se le debe a un motorizado: solo de sus empresas</field>
+        <field name="model_id" ref="model_dcasa_motorizado_corte"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="regla_motorizado_pago_empresa" model="ir.rule">
+        <field name="name">Pagos hechos a los motorizados: solo de sus empresas</field>
+        <field name="model_id" ref="model_dcasa_motorizado_pago"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

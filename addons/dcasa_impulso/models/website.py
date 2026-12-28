@@ -85,6 +85,10 @@ class Website(models.Model):
             return True
         return bool(ajuste['usar_' + componente])
 
+    def _impulso_ficha_volumen(self):
+        """¿La ficha muestra los botones de cantidad con su precio?"""
+        return self._impulso_on('volumen')
+
     # ------------------------------------------------------------------ campaña y reloj real
     def _impulso_campana(self):
         """``{'nombre', 'frase', 'fin' (UTC naive), 'fin_iso', 'fin_texto', 'ver'}`` si hay una campaña activa AHORA con

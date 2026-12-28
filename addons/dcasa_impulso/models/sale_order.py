@@ -30,6 +30,8 @@ class SaleOrder(models.Model):
         if not umbral:
             return None
         lineas = self.website_order_line.filtered(lambda lin: not lin.is_delivery)
+        # Un combo se ve en una línea de $0; lo que vale está en sus piezas.
+        lineas |= self.order_line.filtered(lambda lin: lin.combo_item_id and lin.linked_line_id in lineas)
         compra = sum(lineas.mapped('price_subtotal' if umbral['mide'] == 'sin_itbms' else 'price_total'))
         monto = umbral['monto']
         logrado = self.currency_id.compare_amounts(compra, monto) > 0

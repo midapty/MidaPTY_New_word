@@ -3,3 +3,4 @@ from . import herramientas_casa
 from . import avisos, herramientas_avisos
 from . import repartidor
 from . import flete
+from . import mensajeria

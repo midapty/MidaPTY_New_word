@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="resumen_carrito" inherit_id="dcasa_impulso.impulso_resumen" name="Ficha que vende: paquetes y fecha en el carrito">
+        <xpath expr="//div[hasclass('o_impulso_promo_linea')]/p[1]" position="before">
+            <t t-if="pr['paquete']">
+                <p t-if="pr['ahorro']" class="o_impulso_promo_ok"><i class="fa fa-gift" aria-hidden="true"/> Por tu paquete ahorras
+                    <strong t-out="pr['ahorro']" t-options="{'widget': 'monetary', 'display_currency': imp_orden.currency_id}"/></p>
+                <p t-if="pr['falta']" class="o_impulso_promo_falta"><i class="fa fa-plus-circle" aria-hidden="true"/> Agrega
+                    <strong t-out="pr['falta']"/> más de «<t t-out="pr['falta_producto']._dcasa_nombre_cliente()"/>» y
+                    <t t-if="pr['ahorro']">ahorras más</t><t t-else="">entra el descuento por paquete</t>.</p>
+            </t>
+        </xpath>
+        <xpath expr="//div[hasclass('o_impulso_promo_linea')]/p[last()]" position="attributes">
+            <attribute name="t-if">pr['falta'] and not pr['paquete']</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o_impulso_resumen')]" position="after">
+            <t t-set="fv_entrega" t-value="website._entrega_estimada() if website and imp_orden and imp_orden._has_deliverable_products() else ''"/>
+            <p t-if="fv_entrega" class="o_fv_entrega_carrito"><i class="fa fa-calendar" aria-hidden="true"/> Entrega estimada: <strong t-out="fv_entrega"/></p>
+        </xpath>
+    </template>
+</odoo>

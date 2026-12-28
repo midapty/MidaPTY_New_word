@@ -47,7 +47,8 @@ export class DialogoCotizacion extends Component {
     }
 
     textoPorDefecto(cotizacion) {
-        return `Aquí tienes tu cotización ${cotizacion.nombre}. Los precios son más ITBMS.`;
+        // Lo escribe el servidor: solo él sabe si esta cotización lleva ITBMS y si va aparte o en el precio.
+        return cotizacion.texto || `Aquí tienes tu cotización ${cotizacion.nombre}.`;
     }
 
     async cargar() {

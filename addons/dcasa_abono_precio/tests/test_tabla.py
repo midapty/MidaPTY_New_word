@@ -123,3 +123,30 @@ class TestTabla(TransactionCase):
         self.assertIn('1 día hábil', frase_de_despacho(self.env))
         param.set_param(CONFIG_DIAS, '-2')
         self.assertFalse(frase_de_despacho(self.env))
+
+    def test_los_tramos_aprobados_se_ponen_con_un_boton_y_no_rigen_solos(self):
+        pantalla = self.env['dcasa.abono.ajustes'].with_user(self.gerencia).create({})
+        self.assertEqual((pantalla.modo, pantalla.activo, len(pantalla.tramo_ids)), ('precio', False, 0))
+        pantalla.action_poner_propuesta()
+        self.assertEqual((pantalla.modo, pantalla.piso, pantalla.activo), ('total', 34, False))
+        self.assertEqual(sorted(pantalla.tramo_ids.mapped(lambda t: (t.hasta, t.porcentaje))),
+                         [(0, 35), (40, 45), (80, 40)])
+        self.assertFalse(self.Reglas._vigentes()['version'])
+        pantalla.activo = True
+        pantalla.action_guardar()
+        vigente = self.Reglas._vigentes()
+        self.assertEqual((vigente['activo'], vigente['modo'], vigente['piso']), (True, 'total', 34))
+        version = self.Reglas.search([], limit=1)
+        self.assertIn('siempre más del 34 %', version.resumen)
+        for registro in (version, version.tramo_ids[:1]):
+            with self.assertRaises(UserError):
+                registro.write({'piso' if registro == version else 'porcentaje': 1})
+        with self.assertRaises(UserError):
+            version.tramo_ids.unlink()
+        with self.assertRaises(UserError):
+            self.env['dcasa.abono.tramo'].create({'reglas_id': version.id, 'hasta': 1, 'porcentaje': 1})
+        with self.assertRaises(UserError):
+            self.Reglas._guardar_desde_pantalla(True, TABLA, 'sin tramos', modo='total')
+        # Volver a sin abono también limpia los tramos.
+        self.Reglas._volver_a_sin_abono('apagar')
+        self.assertEqual(self.Reglas._vigentes()['tramos'], [])

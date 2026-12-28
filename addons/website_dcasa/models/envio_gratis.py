@@ -28,6 +28,13 @@ class Website(models.Model):
         """¿Rige «Envío gratis en todo Panamá» en este sitio? La única pregunta que hacen las pantallas y el pedido."""
         return bool(self) and bool(self.sudo().dcasa_envio_gratis)
 
+    def _dcasa_costo_envio_texto(self, donde, producto=None):
+        """Cómo se sabe el costo del envío, en la «portada», en la «ficha» de un ``producto`` (o «ficha_con_fecha», si
+        ya dice la fecha) o en cómo «pedir»."""
+        return {'portada': 'Se cotiza por WhatsApp', 'ficha': 'Costo y fecha por WhatsApp.',
+                'ficha_con_fecha': 'Costo por WhatsApp.',
+                'pedir': 'el pago y el costo de la entrega, que depende de tu zona'}[donde]
+
 
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
@@ -56,8 +63,9 @@ class DeliveryCarrier(models.Model):
     def _dcasa_sale_por_cotizar(self, orden):
         """¿Esta entrega dice «Por cotizar» en la tienda? No, si rige el envío gratis del sitio."""
         self.ensure_one()
-        sitio = orden.sudo().website_id if orden else self.env['website'].get_current_website(fallback=False)
-        return bool(self.dcasa_por_cotizar) and not sitio._dcasa_envio_gratis_activo()
+        # Con un pedido se pregunta por esa compra: puede tener el envío gratis por su monto (dcasa_cierre_venta).
+        quien = orden or self.env['website'].get_current_website(fallback=False)
+        return bool(self.dcasa_por_cotizar) and not quien._dcasa_envio_gratis_activo()
 
     def _dcasa_nombre_en_la_tienda(self, orden):
         """El nombre que lee el cliente: «… te cotizamos por WhatsApp» no es verdad con el envío gratis del sitio."""

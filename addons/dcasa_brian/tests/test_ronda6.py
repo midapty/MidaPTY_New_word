@@ -15,6 +15,8 @@ from odoo import Command
 from odoo.addons.dcasa_brian.models import conversacion as modulo_conversacion
 from odoo.addons.dcasa_brian.models import herramientas_comun as c
 from odoo.addons.dcasa_brian.models import proveedores
+from odoo.addons.dcasa_brian.models.herramientas_catalogo import MAX_COSTOS
+from odoo.addons.dcasa_brian.models.herramientas_operacion import MAX_BLOQUE, MAX_BLOQUE_EXISTENCIAS
 from odoo.addons.dcasa_brian.models.registro import BrianError, coercer
 from odoo.addons.dcasa_brian.models.uso import costo_estimado
 from odoo.tests import tagged
@@ -281,6 +283,29 @@ class TestHerramientasRonda6(TransactionCase):
             c.leer_lineas(' ; ')
         with self.assertRaises(BrianError):
             c.leer_lineas('; '.join(['A x 1'] * (c.MAX_LINEAS + 1)))
+
+    def test_los_limites_se_dicen_con_su_numero(self):
+        """Mejora 1 de Chatman: la descripción y el rechazo dicen el tope de verdad, y justo en el tope se acepta."""
+        en_el_tope = '; '.join(['A' * (c.MAX_LARGO_LINEA - 6) + ' x 1'] * c.MAX_LINEAS)
+        en_el_tope += ' ' * (c.MAX_LARGO_LINEAS - len(en_el_tope))
+        self.assertEqual(len(en_el_tope), c.MAX_LARGO_LINEAS)
+        self.assertEqual(len(c.leer_lineas(en_el_tope)), c.MAX_LINEAS)
+        with self.assertRaisesRegex(BrianError, f'trae {c.MAX_LARGO_LINEAS + 1} letras .* es {c.MAX_LARGO_LINEAS}'):
+            c.leer_lineas(en_el_tope + ' ')
+        self.assertEqual(len(c.leer_lineas('A' * c.MAX_LARGO_LINEA)), 1)
+        with self.assertRaisesRegex(BrianError, f'máximo {c.MAX_LARGO_LINEA} letras'):
+            c.leer_lineas('A' * (c.MAX_LARGO_LINEA + 1))
+        especificaciones = self.env['brian.herramientas']._todas()
+        for nombre, dato, tope in (
+                ('crear_cotizacion', 'lineas', c.MAX_LINEAS),
+                ('agregar_linea_cotizacion', 'lineas', c.MAX_LINEAS),
+                ('crear_pedido_compra', 'lineas', c.MAX_LINEAS),
+                ('publicar_productos_en_bloque', 'productos', MAX_BLOQUE),
+                ('actualizar_productos_en_bloque', 'productos', MAX_BLOQUE),
+                ('ajustar_existencias_en_bloque', 'productos', MAX_BLOQUE_EXISTENCIAS),
+                ('cargar_existencias', 'lista', MAX_BLOQUE),
+                ('poner_costos', 'costos', MAX_COSTOS)):
+            self.assertIn(f'Máximo {tope}', especificaciones[nombre]['parametros'][dato]['description'], nombre)
 
     # -- Ventas ------------------------------------------------------------------
 

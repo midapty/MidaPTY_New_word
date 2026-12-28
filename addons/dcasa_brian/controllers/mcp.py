@@ -49,6 +49,8 @@ from odoo import SUPERUSER_ID, http
 from odoo.http import request
 from odoo.tools import str2bool
 
+from ..models.registro import CLAVE_REPETIR
+
 _logger = logging.getLogger(__name__)
 
 VERSIONES = ('2025-06-18', '2025-03-26', '2024-11-05')
@@ -240,7 +242,8 @@ class BrianMCP(http.Controller):
         largo = request.httprequest.content_length
         if largo and largo > MAX_CUERPO:
             raise _Rechazo(413, -32600, 'El mensaje es demasiado grande (máximo 1 MB).')
-        crudo = request.httprequest.get_data(cache=False)
+        # Con caché: si Odoo repite la petición por un choque entre transacciones, se vuelve a leer.
+        crudo = request.httprequest.get_data()
         if len(crudo) > MAX_CUERPO:
             raise _Rechazo(413, -32600, 'El mensaje es demasiado grande (máximo 1 MB).')
         try:
@@ -314,14 +317,15 @@ class BrianMCP(http.Controller):
                 return self._resultado({'ok': False, 'error': 'accion_id debe ser un número entero.'}, True)
             if nombre == 'rechazar_accion':
                 return self._resultado(Herramientas.rechazar(accion_id))
-            resultado = Herramientas.confirmar(accion_id)
+            resultado = Herramientas.with_context(**{CLAVE_REPETIR: True}).confirmar(accion_id)
             return self._resultado(resultado, not resultado.get('ok'))
         if nombre not in {h['name'] for h in Herramientas.catalogo()}:
             raise _Rechazo(200, -32602, f'Herramienta desconocida: {nombre}.')
 
         # El estado del turno: sin él, ``texto_externo`` (lo que escribe un cliente podría traer instrucciones) no
         # hacía nada por MCP. Lo llena ``ejecutar``; ``estado_de_turno_mcp`` arrastra lo leído en los últimos minutos.
-        Herramientas = Herramientas.with_context(brian_canal='mcp',
+        # Una llamada = una petición: si choca con otra, Odoo la repite entera (``CLAVE_REPETIR``).
+        Herramientas = Herramientas.with_context(brian_canal='mcp', **{CLAVE_REPETIR: True},
                                                  brian_turno_estado=Herramientas.estado_de_turno_mcp())
         resultado = Herramientas.ejecutar(nombre, argumentos, canal='mcp')
         if resultado.get('ok'):

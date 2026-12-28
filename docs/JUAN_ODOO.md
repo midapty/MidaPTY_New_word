@@ -196,6 +196,13 @@ Zona solo lo leen. Apagado, el botón no se pinta y el servidor rechaza la llama
   `enlace_de_pago(conversacion_id, orden_id, entrega=None, enviar=False, tomar_de=None)` devuelve lo mismo que
   `za_enlace_de_pago` de la Zona.
 
+**Envío en el chat** (2026-12-23). «🚚 Envío» en la caja, «¿Cómo se entrega?» arriba del chat y la tarjeta de la ubicación
+debajo del mensaje del cliente, con las reglas de la Zona (`dcasa.envio.reglas`; detalle en
+[ZONA_DE_ATAQUE.md](ZONA_DE_ATAQUE.md), última sección). Sirve sin caso de la Zona. El arranque lo **enciende para las
+vendedoras** (`DCASA_ENVIO_OBLIGATORIO=1`); cada una solo en los chats que atiende. API (`dcasa.conversacion`):
+`envio_ubicacion`, `envio_buscar`, `envio_precio`, `envio_poner_entrega`, `envio_sumar_ubicacion`, `envio_pedir_ubicacion` y
+`envio_poner_ubicacion`; `ficha(id)` trae el estado de la entrega y `hilo` las tarjetas.
+
 ### La ficha del cliente
 
 * **Socios D'CASA**: si es Socio y cuántos puntos tiene. **Solo lectura**: los puntos se mueven desde el programa de Socios, no desde

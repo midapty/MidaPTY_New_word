@@ -254,6 +254,7 @@ class DcasaChoferEntregaReprogramar(models.Model):
         if entrega.estado != 'pendiente':
             raise UserError(self.env._('Esta entrega ya está con los choferes o ya cerró (%s).',
                                        reglas.NOMBRES.get(entrega.estado, entrega.estado)))
+        entrega._exigir_recibida_en_bodega()
         Entrega = self.env['dcasa.chofer.entrega']
         if entrega.picking_id.state != 'done':
             revision = Entrega._revisar_orden(entrega.order_id)
@@ -263,8 +264,9 @@ class DcasaChoferEntregaReprogramar(models.Model):
         choferes = Entrega._choferes_que_cuentan()
         if not choferes:
             raise UserError(_texto_de_faltas([SIN_CHOFER]))
-        unico = choferes if len(choferes) == 1 and self.env['dcasa.chofer.ajustes']._asigna_si_hay_uno_vigente() \
-            else choferes.browse()
+        # Como «Mandar al chofer»: si el único chofer dijo «No estoy», queda ofrecida y no se le asigna.
+        unico = choferes if len(choferes) == 1 and choferes.disponible \
+            and self.env['dcasa.chofer.ajustes']._asigna_si_hay_uno_vigente() else choferes.browse()
         origen = origen_del_panel(self.env)
         with self.env.cr.savepoint():
             entrega._transicion('disponible', 'pendiente', tipo='ofrece', origen=origen, usuario=usuario,

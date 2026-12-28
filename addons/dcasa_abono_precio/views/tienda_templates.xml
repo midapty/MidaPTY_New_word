@@ -35,7 +35,7 @@
                                     <span t-if="abono.get('elegido')" class="o_dcasa_abono_insignia">Elegido</span></span>
                                 <span class="o_dcasa_abono_hoy">Hoy <span t-out="abono['hoy']"
                                       t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></span>
-                                <span class="o_dcasa_abono_detalle">Al recibir <strong t-out="abono['saldo']"
+                                <span class="o_dcasa_abono_detalle"><t t-if="abono['saldo_antes']">Antes de enviarlo </t><t t-else="">Al recibir </t><strong t-out="abono['saldo']"
                                       t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></span>
                             </span>
                         </label>
@@ -47,7 +47,7 @@
                         <li>Hoy pagas
                             <strong t-out="abono['hoy']" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
                             con tarjeta o Yappy.</li>
-                        <li>Cuando recibas tu pedido pagas los
+                        <li><t t-if="abono['saldo_antes']">Antes de que tu pedido salga</t><t t-else="">Cuando recibas tu pedido</t> pagas los
                             <strong t-out="abono['saldo']" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
                             que faltan (el envío y el ITBMS van en ese saldo).</li>
                         <li t-if="abono.get('despacho') and not website_sale_order.sudo()._dcasa_plazo_entrega_texto()" t-out="abono['despacho']"/>
@@ -114,9 +114,23 @@
             <div t-if="dcasa_abono_pago" class="o_dcasa_abono_confirmacion">
                 <p class="mb-1"><strong>Pagaste
                     <span t-out="dcasa_abono_pago['hoy']" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/>.</strong>
-                    Al recibir tu pedido pagas
+                    <t t-if="dcasa_abono_pago['saldo_antes']">Antes de que tu pedido salga pagas</t><t t-else="">Al recibir tu pedido pagas</t>
                     <strong t-out="dcasa_abono_pago['saldo']" t-options="{'widget': 'monetary', 'display_currency': order.currency_id}"/>.</p>
+                <p t-if="order.sudo()._dcasa_abono_saldo_por_pagar_en_linea()" class="mb-1">
+                    <a class="btn btn-primary" t-att-href="order.sudo()._dcasa_abono_enlace_saldo()">Pagar lo que falta</a></p>
                 <p t-if="dcasa_abono_pago.get('despacho') and not order.sudo()._dcasa_plazo_entrega_texto()" class="mb-1" t-out="dcasa_abono_pago['despacho']"/>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- 4. La página del pedido: el saldo que se paga antes de que salga. -->
+    <template id="pedido_saldo" inherit_id="sale.sale_order_portal_template" name="Abono: pagar el saldo desde el pedido">
+        <xpath expr="//div[@id='quote_content']" position="before">
+            <t t-set="dcasa_saldo" t-value="sale_order.sudo()._dcasa_abono_saldo_por_pagar_en_linea()"/>
+            <div t-if="dcasa_saldo" class="alert alert-info o_dcasa_abono_saldo" role="status">
+                <p class="mb-2">Recibimos tu abono. Tu pedido sale cuando pagues lo que falta:
+                    <strong t-out="dcasa_saldo" t-options="{'widget': 'monetary', 'display_currency': sale_order.currency_id}"/>.</p>
+                <a t-if="not payment_amount" class="btn btn-primary" t-att-href="sale_order.sudo()._dcasa_abono_enlace_saldo()">Pagar lo que falta</a>
             </div>
         </xpath>
     </template>

@@ -43,8 +43,8 @@ ESTADOS_PARA_MIRAR = ('draft', 'sent', 'sale')
 # Las claves de un producto que se le devuelven a un agente: nada de existencias en número, ni la referencia del
 # proveedor, ni las miniaturas.
 CLAVES_QUE_NO_SE_DAN_DEL_PRODUCTO = frozenset({'existencias', 'unidades_reales', 'referencia', 'miniatura'})
-AVISO_DE_PRECIOS = ('Los precios son sin ITBMS: el 7 % se suma en el total. De las existencias solo se dice la '
-                    'etiqueta (disponible, pocas o agotado): el número no se da.')
+AVISO_DE_EXISTENCIAS = ('De las existencias solo se dice la etiqueta (disponible, pocas o agotado): el número no se '
+                        'da.')
 
 PARAM_ORDEN = {'type': 'integer', 'description': 'El «id» de la cotización o de la venta (el que traen ver_caso y '
                                                  'cotizar).'}
@@ -200,7 +200,8 @@ class BrianHerramientasZonaCierre(models.AbstractModel):
         return {
             'encontrados': busqueda['encontrados'], 'mostrados': busqueda['mostrados'],
             'productos': [self._za_producto_para(fila) for fila in busqueda['productos']],
-            'aviso': AVISO_DE_PRECIOS if agente else busqueda['aviso'],
+            'aviso': (self.env['dcasa.za.caso']._za_aviso_del_itbms() + AVISO_DE_EXISTENCIAS if agente
+                      else busqueda['aviso']),
             'siguiente': 'Para cotizar: cotizar con el «producto_id» de cada uno (o el de su variante). Para mandar '
                          'sus fotos: enviar_foto_por_qr con ese mismo «producto_id».',
         }

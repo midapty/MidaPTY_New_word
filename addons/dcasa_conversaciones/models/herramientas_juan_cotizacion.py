@@ -21,7 +21,7 @@ import logging
 from datetime import timedelta
 
 from odoo import api, fields, models
-from odoo.addons.dcasa_base import sin_itbms
+from odoo.addons.dcasa_base import ITBMS_INCLUIDO, ITBMS_SUMADO, modo_itbms
 from odoo.addons.dcasa_base.models.codigo_publico import normalizar_codigo_publico
 from odoo.addons.dcasa_base.nombres import nombre_para_cliente
 from odoo.addons.dcasa_brian.models.registro import BrianError, herramienta
@@ -213,6 +213,7 @@ class BrianHerramientasJuanCotizacion(models.AbstractModel):
     @api.model
     def _j_cotizacion_como_dict(self, orden):
         lineas = []
+        incluido = modo_itbms(self.env) == ITBMS_INCLUIDO
         # El envío va aparte (``envio``): sus cifras no son precios de producto y no llevan «+ ITBMS» por sí solas.
         for linea in orden.order_line.filtered(lambda linea: not linea.display_type and not linea._dcasa_es_envio()):
             plantilla = linea.product_id.product_tmpl_id
@@ -224,7 +225,8 @@ class BrianHerramientasJuanCotizacion(models.AbstractModel):
                 'cantidad': int(linea.product_uom_qty) if float(linea.product_uom_qty).is_integer()
                 else linea.product_uom_qty,
                 'precio_unitario_texto': P.precio_texto(linea.price_unit, mas_itbms),
-                'subtotal_texto': _dinero(linea.price_subtotal),
+                # Con el ITBMS incluido, lo mismo que el precio de al lado: lo que paga, no la base sin el 7 %.
+                'subtotal_texto': _dinero(linea.price_total if incluido else linea.price_subtotal),
                 'disponibilidad': self._j_existencias(plantilla, linea.product_id),
             }
             self._j_con_unidades_reales(fila, plantilla, linea.product_id)
@@ -333,4 +335,5 @@ class BrianHerramientasJuanCotizacion(models.AbstractModel):
             lead._dcasa_al_cotizar(orden)   # «Propuesta» y temperatura: solo con una cotización que sí salió
         return {'creada': True, 'reutilizada': reutilizada, 'cotizacion': datos, 'documento': documento,
                 'nota': NOTA_DE_COTIZACION % (
-                    '' if sin_itbms(self.env) else 'Los precios son sin ITBMS y el 7 % se suma en el total. ')}
+                    {ITBMS_SUMADO: 'Los precios son sin ITBMS y el 7 % se suma en el total. ',
+                     ITBMS_INCLUIDO: 'Los precios ya incluyen el ITBMS. '}.get(modo_itbms(self.env), ''))}

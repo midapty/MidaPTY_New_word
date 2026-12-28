@@ -1,4 +1,6 @@
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.addons.dcasa_base import ITBMS_INCLUIDO, ITBMS_NO, ITBMS_SUMADO, modo_itbms, poner_itbms
+from odoo.exceptions import AccessError
 
 
 class ResConfigSettings(models.TransientModel):
@@ -8,6 +10,11 @@ class ResConfigSettings(models.TransientModel):
     dcasa_plazo_entrega = fields.Text(related='website_id.dcasa_plazo_entrega', readonly=False)
     dcasa_envio_gratis = fields.Boolean(related='website_id.dcasa_envio_gratis', readonly=False)
     dcasa_zonas_entrega = fields.Text(related='website_id.dcasa_zonas_entrega', readonly=False)
+    dcasa_itbms = fields.Selection(
+        [(ITBMS_NO, 'No se cobra: el cliente paga el precio que ve y no hay impuesto'),
+         (ITBMS_SUMADO, 'Se suma al pagar: el 7 % va encima del precio que ve'),
+         (ITBMS_INCLUIDO, 'Ya va en el precio: paga lo que ve y la factura separa el 7 %')],
+        'ITBMS (7 %)', required=True, default=lambda self: modo_itbms(self.env))
     dcasa_apartado_dias = fields.Integer(
         'Días que se guarda un pedido de la tienda sin cobrar', config_parameter='website_dcasa.apartado_dias',
         default=7, help='Pasado ese plazo sin que el cliente lo reclame, el pedido se anula solo y el inventario '
@@ -45,6 +52,19 @@ class ResConfigSettings(models.TransientModel):
              'tiempo sin pago y libera el inventario. Nunca cancela una con factura, con comprobante por validar, con '
              'un pago en curso o validado, con un posible pago o con la entrega hecha. Al guardar un número, las '
              'compras que ya pasaron esas horas se cancelan en la próxima corrida.')
+
+    @api.model
+    def get_values(self):
+        return dict(super().get_values(), dcasa_itbms=modo_itbms(self.env))
+
+    def set_values(self):
+        # Solo si cambió: guardar otra cosa en Ajustes no marca el ITBMS como «elegido a mano».
+        super().set_values()
+        if self.dcasa_itbms and self.dcasa_itbms != modo_itbms(self.env):
+            if not self.env.user.has_group('base.group_system'):
+                raise AccessError(self.env._('Solo un administrador cambia cómo lleva la tienda el ITBMS.'))
+            # sudo: toca el impuesto de la empresa y de todos los productos; el grupo ya se exigió arriba.
+            poner_itbms(self.sudo().env, self.dcasa_itbms, a_mano=True)
 
     def _add_missing_default_values(self, values):
         # «Google Merchant Center» (group_gmc_feed, de website_sale) es campo de grupo, así que default_get le da
