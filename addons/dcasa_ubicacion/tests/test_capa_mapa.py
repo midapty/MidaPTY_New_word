@@ -546,7 +546,8 @@ class TestCapaDelMapa(_SinClaves, ChromeMovilCase):
                 self.assertEqual(hecho['ocultos'], ['8.9012', '-79.8013', 'pin', '1', ''])
                 self.assertEqual(hecho['foco'], 'dcasa_referencia', 'el foco, a lo que falta: el número de casa')
                 self.assertTrue(hecho['casa_a_la_vista'], f'{donde}: el número de casa se ve, no solo tiene el foco')
-                self.assertEqual(hecho['desplazamiento'], 'auto', 'el navegador vuelve a recordar dónde estaba la página')
+                self.assertEqual(hecho['desplazamiento'], 'auto',
+                                 'el navegador vuelve a recordar dónde estaba la página')
                 self.assertIn('Villa Prueba II', hecho['calle'])
                 self.assertEqual(hecho['ciudad'], 'La Chorrera')
                 resumen = hecho['resumen']

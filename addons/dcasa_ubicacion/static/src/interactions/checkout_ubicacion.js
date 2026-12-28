@@ -80,6 +80,7 @@ export class CheckoutUbicacion extends Interaction {
         this.pedido = 0;
         this.reloj = null;
         this.relojBuscar = null;
+        this.relojDesplazar = null;
         this.relojTexto = null;
         this.llenadoPorElMapa = new Set();
         this.etiquetaCalle = null;
