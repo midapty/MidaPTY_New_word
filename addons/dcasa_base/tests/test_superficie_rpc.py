@@ -2022,6 +2022,11 @@ LISTA_BLANCA = {
         OVERRIDE + ' Solo agrega frenos: la parte de envío es de Gerencia y lo quitado no se escribe a mano.',
     ('dcasa_envio_zonas', 'product.template', 'write'):
         OVERRIDE + ' Solo agrega frenos: la parte de envío es de Gerencia y lo quitado no se escribe a mano.',
+    ('dcasa_envio_zonas', 'sale.order.line', 'create'):
+        OVERRIDE + ' Solo anota que el envío lo puso una persona del equipo; esa marca no se acepta desde afuera.',
+    ('dcasa_envio_zonas', 'sale.order.line', 'write'):
+        OVERRIDE + ' Solo anota que el envío lo puso una persona del equipo; ni la tienda, ni un cliente ni un agente '
+                   'pueden marcarlo.',
     ('dcasa_envio_zonas', 'sale.order', 'write'):
         OVERRIDE + ' Solo agrega un freno: el método no cambia con el envío ya aprobado para la mensajería.',
     ('dcasa_envio_zonas', 'stock.picking', 'action_dcasa_aprobar_guia'):

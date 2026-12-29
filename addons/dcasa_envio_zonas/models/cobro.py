@@ -60,7 +60,8 @@ class SaleOrderLine(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        lineas = super().create(vals_list)
+        # La marca no se manda desde afuera: sale de quién escribe el precio.
+        lineas = super().create([{c: v for c, v in vals.items() if c != 'dcasa_envio_a_mano'} for vals in vals_list])
         # ``exists``: una promoción de envío repetida se borra sola al crearse o al cambiar otra línea.
         envios = lineas.exists().filtered('is_delivery')
         if envios and self._dcasa_lo_pone_una_persona():
@@ -68,6 +69,8 @@ class SaleOrderLine(models.Model):
         return lineas
 
     def write(self, vals):
+        if vals.get('dcasa_envio_a_mano') and not self._dcasa_lo_pone_una_persona():
+            vals = {campo: valor for campo, valor in vals.items() if campo != 'dcasa_envio_a_mano'}
         resultado = super().write(vals)
         if CAMPOS_DEL_PRECIO & set(vals) and 'dcasa_envio_a_mano' not in vals:
             persona = None
