@@ -267,7 +267,9 @@ class SaleOrder(models.Model):
         """``(en facturas publicadas, en la pasarela)``, sin contar la transacción ``excepto``."""
         self.ensure_one()
         orden = self.sudo()
-        facturas = orden.invoice_ids.filtered(lambda f: f.move_type == 'out_invoice' and f.state == 'posted')
+        # Una factura anulada con nota de crédito queda en cero sin que haya entrado dinero: no cuenta como cobrada.
+        facturas = orden.invoice_ids.filtered(
+            lambda f: f.move_type == 'out_invoice' and f.state == 'posted' and f.payment_state != 'reversed')
         en_facturas = sum(f.amount_total - f.amount_residual for f in facturas)
         en_pasarela = sum(t.amount for t in orden.transaction_ids
                           if t.state in ('authorized', 'done') and t != excepto)

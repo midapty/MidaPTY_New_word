@@ -23,3 +23,9 @@ class EfectivoMovimiento(models.Model):
                         'sería cobrar dos veces. Mira el cobro en el pedido (pestaña «Cobros del chofer»).',
                         orden.name))
         return super()._registrar(entrega, tipo, monto, motivo)
+
+    def action_corregir(self, motivo=None):
+        """Corregir un cobrado toma el pedido: si a la vez el chofer marca «Entregado», uno ve lo que hizo el otro."""
+        self._exigir_caja()
+        self.sudo().order_id._dcasa_cobro_tomar()
+        return super().action_corregir(motivo)

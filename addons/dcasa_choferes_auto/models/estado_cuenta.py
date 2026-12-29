@@ -10,6 +10,7 @@ tomada, así que nunca liquida con una foto vieja.
 """
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 from .chofer import exigir_el_dinero, frase_saldo, moneda_txt
 from .liquidacion import exigir_para_liquidar
@@ -26,6 +27,10 @@ class DcasaChoferEstado(models.TransientModel):
     chofer_id = fields.Many2one('dcasa.chofer', 'Chofer', required=True, readonly=True, ondelete='cascade')
     currency_id = fields.Many2one('res.currency', default=lambda s: s.env.company.currency_id, readonly=True)
     efectivo_total = fields.Monetary('Efectivo que tiene que entregar', readonly=True)
+    efectivo_recibido = fields.Monetary(
+        'Efectivo que te entregó',
+        help='Cuéntalo antes de liquidar, sin descontarle lo suyo. Si trae menos, lo que falte sigue a su nombre.',
+    )
     debe_total = fields.Monetary('Se le debe', readonly=True)
     neto = fields.Monetary('Saldo neto', readonly=True)
     neto_frase = fields.Char('Saldo neto en palabras', readonly=True)
@@ -98,7 +103,22 @@ class DcasaChoferEstado(models.TransientModel):
         """«Liquidar»: anota el efectivo que entrega, le paga lo que se le debe y deja el comprobante."""
         self.ensure_one()
         exigir_para_liquidar(self.env)
-        liquidacion = self.chofer_id._liquidar()
+        # Dos toques (o volver atrás y tocar otra vez): el segundo espera, y lo contado ya se usó.
+        self.env.cr.execute('UPDATE dcasa_chofer_estado SET write_date = write_date WHERE id = %s', [self.id])
+        self.invalidate_recordset()
+        moneda = self.env.company.currency_id
+        if moneda.compare_amounts(self.efectivo_total, 0) > 0 and moneda.is_zero(self.efectivo_recibido):
+            raise UserError(
+                self.env._(
+                    'Cuenta el efectivo y escribe cuánto te entregó %(chofer)s (tiene que entregar %(total)s).',
+                    chofer=self.chofer_id.name,
+                    total=moneda_txt(self.env, self.efectivo_total),
+                )
+            )
+        # Lo que se cobró después de abrir la pantalla no se da por recibido: se liquida lo contado.
+        liquidacion = self.chofer_id._liquidar(recibido=self.efectivo_recibido)
+        self.efectivo_recibido = 0
+        self._cargar()
         return {
             'type': 'ir.actions.act_window',
             'name': self.env._('Liquidación %s', liquidacion.name),

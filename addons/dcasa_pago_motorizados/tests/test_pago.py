@@ -207,7 +207,7 @@ class TestPagoMotorizados(PropuestaDatos, TransactionCase):
         deshecho._deshacer_entregado('en_camino', 'Se marcó por error')
         cuenta = self.chofer._mi_cuenta()
         self.assertEqual([f['numero'] for f in cuenta['debe']], [viaje.name])
-        self.assertIn('5.50', cuenta['debe_txt'])
+        self.assertRegex(cuenta['debe_txt'], r'5[.,]50')
         self.assertTrue(cuenta['saldo_frase'].startswith('La tienda te debe'))
         self.assertIn('domingo', cuenta['cuando_pagan'])
         self.frecuencia('quincena')
@@ -289,7 +289,7 @@ class TestPagoMotorizados(PropuestaDatos, TransactionCase):
         with patch.object(type(self.chofer), '_cuenta_pendiente', lambda s: pendiente):
             frase = self.chofer._mi_cuenta()['saldo_frase']
         self.assertIn('95', frase)
-        self.assertIn('5.50 por tus paquetes', frase)
+        self.assertRegex(frase, r'5[.,]50 por tus paquetes')
         self.ventana().action_pagar()
         viaje._deshacer_entregado('en_camino', 'Se marcó por error')
         cuenta = self.chofer._mi_cuenta()

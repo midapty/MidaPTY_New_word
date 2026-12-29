@@ -5,13 +5,21 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.addons.dcasa_cobro_entrega.tests.common import HttpCobro, Pasarelas
-from odoo.tests import tagged
+from odoo.tests import HttpCase, tagged
 
 
 @tagged('post_install', '-at_install')
-class TestCobroDelChofer(HttpCobro):
+class TestCobroDelChofer(HttpCobro, HttpCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.preparar_cobro()
+
     def setUp(self):
         super().setUp()
+        self.encender()
+        self.orden = self.asignar()
+        self.como(self.uno)
         # El enlace «uno» es el de un chofer de /choferes (un solo motorizado, no dos mundos).
         self.chofer = (
             self.env['dcasa.chofer']
@@ -41,7 +49,7 @@ class TestCobroDelChofer(HttpCobro):
         self.assertEqual(self.salida_.state, 'assigned', 'Bodega sigue validando la salida: no se toca el inventario')
         # Sale en su cuenta como «esperando a Bodega», con el pedido y sin decirle lo que se le debe.
         esperando = self.chofer._cuenta_pendiente()['esperando']
-        self.assertIn(self.orden.name, esperando)
+        self.assertEqual(esperando.order_id, self.orden)
 
     def test_pagar_dos_veces_el_aviso_no_repite_nada(self):
         cobro = self.pagar_con_yappy()
@@ -69,7 +77,10 @@ class TestCobroDelChofer(HttpCobro):
         self.assertFalse(enlace._abierta(), 'pasado el rato, el papel ya no muestra la casa del cliente')
 
     def test_el_qr_no_se_cierra_si_falta_cobrar(self):
-        self.fila._marcar(self.chofer, 'entregada', 'ok')
+        self.fila._transicion(
+            'entregada', 'tomada', tipo='entrega', origen='chofer', chofer_de=self.chofer, chofer_a=self.chofer,
+            nota='ok'
+        )
         self.fila.sudo().cerrada_el = fields.Datetime.now() - timedelta(hours=3)
         self.assertTrue(self.entrega_de(self.orden)._abierta(), 'entregó pero falta cobrar: sigue abierta')
 

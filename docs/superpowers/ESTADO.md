@@ -1,7 +1,17 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Todo vive en `main`. Última actualización: **2026-12-28**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
+Todo vive en `main`. Última actualización: **2026-12-29**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
+
+## Los choferes cobran en su panel y no se entrega sin cobrar (2026-12-29; en una rama, **sin unir ni publicar**)
+
+- **Qué cambia:** el panel `/choferes` dice cuánto cobrar y deja anotar el efectivo (o cobrar con Yappy/tarjeta); no deja marcar
+  «Entregado» si falta cobrar; se puede cobrar el saldo de un abono; «Liquidar» pregunta cuánto efectivo trajo. Detalle en
+  `docs/CHOFERES.md`, «Cobrar desde el panel».
+- **Dónde:** `dcasa_choferes_auto`, `dcasa_cobro_entrega`, `website_dcasa` (libro del efectivo).
+- **Pruebas que no corrían:** `TestCobroDelChofer` usaba un mixin HTTP sin `HttpCase` y nunca se ejecutaba. Ya corre.
+- **Recorrido completo** con un chofer ficticio en una base de prueba local. **Sin probar:** una pasarela real.
+- **En vivo falta configurar:** choferes, cuenta y diario de envíos por pagar, envío por provincia.
 
 ## Juan corrige la misma cotización (2026-12-28; programado, **todavía no en producción**)
 

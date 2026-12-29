@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- El cobro en el panel del chofer. Sin <script>: la confirmación del efectivo es abrir y tocar «Sí, recibí…». -->
+    <template id="chofer_pedido_cobrar" name="Mis entregas: cobrar el pedido" inherit_id="dcasa_choferes.chofer_pedido">
+        <xpath expr="//h2[@id='como-salio']" position="before">
+            <t t-set="cobro" t-value="pedido.get('cobro')"/>
+            <t t-if="cobro">
+                <h2 id="cobrar">Cobrar</h2>
+                <t t-if="cobro['falta'] &gt; 0">
+                    <article class="tarjeta">
+                        <p class="meta arriba"><span>Cobra al entregar</span></p>
+                        <p class="zona" t-out="cobro['falta_txt']"/>
+                        <p class="nota">Es todo lo que falta por pagar, con el envío y el impuesto. No entregues sin cobrar.</p>
+                    </article>
+                    <p class="ojo" t-if="cobro['en_curso']">Hay un cobro con Yappy o tarjeta que todavía no dice PAGADO.</p>
+                    <a class="boton" t-if="cobro['pagina']" t-att-href="cobro['pagina']"><t t-if="cobro['en_curso']">Ver el cobro</t><t t-else="">Cobrar con Yappy o tarjeta</t></a>
+                    <details t-if="cobro['efectivo']">
+                        <summary>Me pagó en efectivo</summary>
+                        <form method="post" t-att-action="'/choferes/entrega/' + pedido['codigo'] + '/efectivo'">
+                            <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                            <input type="hidden" name="visto" t-att-value="'%.2f' % cobro['falta']"/>
+                            <p class="ayuda">Cuenta el dinero antes. Queda a tu nombre hasta que lo entregues en la tienda.</p>
+                            <button class="boton" type="submit">Sí, recibí <t t-out="cobro['falta_txt']"/></button>
+                        </form>
+                    </details>
+                    <p class="nota" t-if="not cobro['efectivo'] and not cobro['pagina'] and not cobro['en_curso']">Llama a la tienda para cobrar este pedido.</p>
+                </t>
+                <p class="aviso ok" t-else="">Ya está cobrado: puedes entregarlo.</p>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="chofer_mia_cobrar" name="Mis entregas: cuánto cobrar en la tarjeta" inherit_id="dcasa_choferes.chofer_mia">
+        <xpath expr="//p[hasclass('zona')]" position="after">
+            <p class="lleva" t-if="p.get('cobro')">
+                <span class="pill ambar" t-if="p['cobro']['falta'] &gt; 0">Cobrar <t t-out="p['cobro']['falta_txt']"/></span>
+                <span class="pill verde" t-else="">Cobrado</span>
+            </p>
+        </xpath>
+    </template>
+</odoo>
