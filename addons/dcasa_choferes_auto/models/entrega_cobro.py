@@ -167,6 +167,14 @@ class DcasaChoferEntregaCobro(models.Model):
 class SaleOrderCobroDelViaje(models.Model):
     _inherit = 'sale.order'
 
+    def _dcasa_falta_del_cliente(self):
+        """Lo que el cliente de un pedido contra entrega todavía no ha pagado, ni a la tienda ni al chofer."""
+        self.ensure_one()
+        if not self.dcasa_contra_entrega:
+            return 0.0
+        falta = self._dcasa_debia_en_efectivo() - self._dcasa_efectivo_en_libro()
+        return falta if self.currency_id.compare_amounts(falta, 0) > 0 else 0.0
+
     def _dcasa_cobro_salida_de(self, transportista):
         """Un chofer con ficha solo cobra el viaje que lleva o que ya entregó: lo que marcó «no estaba», devolvió o dejó
         ya no es suyo, aunque la salida conserve su nombre."""
@@ -190,8 +198,8 @@ class EnvioPorPagarCobrado(models.Model):
             self.env.su or self.env.user._dcasa_es_gerencia()
         ):
             orden._dcasa_cobro_tomar()
-            falta = max(orden._dcasa_debia_en_efectivo() - orden._dcasa_efectivo_en_libro(), 0.0)
-            if orden.currency_id.compare_amounts(falta, 0) > 0:
+            falta = orden._dcasa_falta_del_cliente()
+            if falta:
                 raise AccessError(
                     self.env._(
                         'Todavía falta cobrarle %(falta)s al cliente de %(pedido)s. Registra ese pago primero; si hay '

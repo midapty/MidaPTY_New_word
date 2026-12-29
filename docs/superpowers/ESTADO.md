@@ -11,7 +11,10 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Dónde:** `dcasa_choferes_auto`, `dcasa_cobro_entrega`, `website_dcasa` (libro del efectivo).
 - **Pruebas que no corrían:** `TestCobroDelChofer` usaba un mixin HTTP sin `HttpCase` y nunca se ejecutaba. Ya corre.
 - **Recorrido completo** con un chofer ficticio en una base de prueba local. **Sin probar:** una pasarela real.
-- **En vivo falta configurar:** choferes, cuenta y diario de envíos por pagar, envío por provincia.
+- **Decidido (dueño, 2026-12-29):** al motorizado se le paga la tarifa fija del plan aprobado, no el envío completo; el envío va
+  dentro del precio. Un paquete que el cliente no ha pagado queda «En espera» (`dcasa_pago_motorizados`).
+- **En vivo falta configurar:** choferes, el pago si fue y no pudo entregar, las condiciones del abono y encender el envío por
+  provincia anotando cuánto del precio es envío. La cuenta de «Envíos por pagar» se deja vacía.
 
 ## Juan corrige la misma cotización (2026-12-28; programado, **todavía no en producción**)
 

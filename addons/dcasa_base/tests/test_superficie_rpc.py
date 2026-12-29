@@ -2568,6 +2568,9 @@ LISTA_BLANCA = {
         'Solo BLOQUEA: el libro de reembolsos no se edita (UserError) salvo desde los asistentes con la llave interna.'),  # noqa: E501
     ('dcasa_pedidos', 'dcasa.reembolso', 'unlink'): 'Solo BLOQUEA: el libro de reembolsos no se borra, con nadie.',
     # --- Cobro del chofer con Yappy o tarjeta (dcasa_cobro_entrega) --------------------------------------------------
+    ('dcasa_cobro_entrega', 'dcasa.efectivo.movimiento', 'action_corregir'): (
+        OVERRIDE + ' Exige Caja, Gerencia o administrador (_exigir_caja, AccessError) ANTES del candado del pedido; '
+                   'después sigue el de website_dcasa, que pide el motivo.'),
     ('dcasa_cobro_entrega', 'dcasa.cobro.entrega', 'create'): (
         'Solo BLOQUEA: el libro de cobros del chofer lo abre el sistema con una llave interna del contexto que el RPC '
         '(JSON) no puede traer; sin ella, AccessError con cualquier usuario, administrador incluido. Monto, método y '

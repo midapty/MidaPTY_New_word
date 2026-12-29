@@ -987,7 +987,8 @@ referencia y se avisa si difieren).
 - **No se le paga el envío al chofer sin cobrarle al cliente:** contabilidad queda bloqueada; Gerencia puede.
 - **Al liquidar se cuenta el dinero:** «¿Cuánto efectivo te entregó?». Si trae menos, lo que falta sigue a su nombre.
   Después de liquidar el campo queda en 0 para que un segundo toque no repita.
-- **Límite:** el pago por paquete (`dcasa_pago_motorizados`, `action_marcar_pagado`) no mira si falta cobrarle al cliente.
+- **Con tarifa por paquete** (el plan aprobado): el paquete que el cliente no ha pagado queda «En espera» en *Envíos › Pago a los
+  motorizados* y entra solo cuando se registre su pago.
 
 ## Lo que falta (anotado, no hecho)
 

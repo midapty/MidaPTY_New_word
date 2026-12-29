@@ -13,7 +13,7 @@ Cada cuánto se le paga a los motorizados (docs/PAGO_MOTORIZADOS.md).
 * El motorizado ve en su celular lo que se le debe, cuándo es el corte y los pagos que recibió.
 * No mueve dinero ni hace asientos, y no trae ninguna cifra.
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Inventory/Delivery',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',

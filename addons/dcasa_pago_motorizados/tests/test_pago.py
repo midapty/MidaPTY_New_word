@@ -281,6 +281,23 @@ class TestPagoMotorizados(PropuestaDatos, TransactionCase):
                 with self.assertRaises(AccessError):
                     ficha.with_user(self.gerencia).write({'motorizado_pago_cada': 'dia'})
 
+    def test_no_se_paga_un_paquete_que_el_cliente_no_ha_pagado(self):
+        debe, pagado = self.paquete(datetime(2026, 12, 18, 15)), self.paquete(datetime(2026, 12, 18, 15))
+        visita = self.paquete(datetime(2026, 12, 18, 15), 'no_estuvo')
+        faltan = {debe.order_id: 20.0, visita.order_id: 20.0}
+        with patch.object(type(debe.order_id), '_dcasa_falta_del_cliente', lambda s: faltan.get(s, 0.0)):
+            fila = self.fila()
+            self.assertEqual((fila.monto, fila.entregados, fila.intentos, fila.en_espera, fila.por_otro_lado),
+                             (6.5, 1, 1, 1, 0), 'la visita sin entregar sí se paga')
+            self.ventana().action_pagar()
+            self.assertTrue(self.libro(pagado).pagado_el and self.libro(visita).pagado_el)
+            self.assertFalse(self.libro(debe).pagado_el)
+            with self.assertRaisesRegex(UserError, 'todavía no ha pagado'):
+                self.libro(debe).with_user(self.conta).action_marcar_pagado()
+        self.assertEqual((self.fila().monto, self.fila().en_espera), (5.5, 0), 'al pagar el cliente, entra')
+        self.ventana().action_pagar()
+        self.assertTrue(self.libro(debe).pagado_el)
+
     def test_el_efectivo_no_se_cruza_con_los_paquetes(self):
         viaje = self.paquete(datetime(2026, 12, 19, 2))
         self.assertEqual(self.chofer._mi_cuenta()['debe'][0]['fecha'], '18/12/2026', 'el día es el de Panamá')
