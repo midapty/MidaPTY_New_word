@@ -53,6 +53,17 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   el aviso de «un cliente pide una persona» le llegue a alguien: no hay ningún Telegram vinculado. Después, el número en la tienda.
 - **Falta también:** otra lectura en el Depurador de Meta, la «Eliminación de datos» de la app, y conectar Instagram y Messenger.
 
+## Yappy directo, encendido y con un cobro real (2026-12-29)
+
+- **En vivo:** Botón de Pago creado en Yappy Comercial para `https://midapty.com`; las cuatro variables `YAPPY_*` están en el panel del
+  Worker `midapty` (`--keep-vars` las conserva) y «Yappy directo» quedó Activado por decisión del dueño.
+- **Comprobado en real:** una compra pequeña de la web quedó confirmada, con su factura pagada. No se miró en la transacción si la
+  cerró el aviso firmado o el botón de Caja.
+- **Sin comprobar:** un pago rechazado, uno cancelado y uno con la página cerrada a mitad.
+- **Propuesta, sin construir:** «Integraciones Yappy» (<https://www.yappy.com.pa/comercial/integraciones-yappy/>) ofrece historial y detalle
+  de pagos. Serviría para el aviso perdido y para cotejar los comprobantes del chat; Caja sigue aprobando. Falta saber si la cuenta
+  la tiene, su costo y su manual oficial. `docs/YAPPY.md` §2 y §8 dicen que no hay consulta de estado: es cierto solo del botón.
+
 ## Pruebas de navegador en el CI, sus arreglos, y premios quietos con el pago en camino (2026-12-28; en producción desde las 2:22 a. m. de Panamá)
 
 - **En vivo desde las 4:13 a. m.:** `0b62676ca3eb` (Desplegar 52262933071, CI/CD 52249799483), imagen
