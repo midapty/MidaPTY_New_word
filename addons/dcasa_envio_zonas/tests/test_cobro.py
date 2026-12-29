@@ -1,4 +1,7 @@
 """Nadie paga una compra web sin un envío puesto y cobrado, por ninguna puerta (models/cobro.py)."""
+from types import SimpleNamespace
+from unittest.mock import patch
+
 from odoo import Command
 from odoo.addons.website_dcasa.tests.test_plazo_entrega import PlazoEnLaTienda
 from odoo.exceptions import ValidationError
@@ -86,14 +89,14 @@ class TestCobroConEnvio(ZonasDatos, TransactionCase):
     def test_no_toca_lo_de_una_persona_lo_confirmado_ni_lo_que_no_se_envia(self):
         cliente = self.cliente_de('Colón')
         a_mano = self.orden_web(cliente=cliente)
-        a_mano.set_delivery_line(self.domicilio, 20)
-        vendedora = new_test_user(self.env, login='cobro_zonas',
-                                  groups='base.group_user,sales_team.group_sale_manager')
-        self.linea(a_mano).with_user(vendedora).write({'price_unit': 25})
-        self.env.flush_all()
-        self.assertTrue(a_mano._dcasa_flete_atendida_por_persona())
+        vendedora = self.vendedora()
+        a_mano.with_user(vendedora).set_delivery_line(self.domicilio, 0)        # de cortesía
+        a_mano.with_user(self.env.ref('base.public_user')).sudo().user_id = vendedora
+        self.assertTrue(self.linea(a_mano).dcasa_envio_a_mano, 'aunque después la toque el sistema')
         self.assertIn(self.domicilio, a_mano._get_delivery_methods(), 'el paso de entrega no se lo quita')
         self.se_paga(a_mano)
+        a_mano._set_delivery_method(self.domicilio)     # la tienda lo vuelve a poner: ya no es de ella
+        self.assertFalse(self.linea(a_mano).dcasa_envio_a_mano)
         self.assertEqual(self.orden_web(cliente=cliente, web=False)._dcasa_flete_bloqueo(), '')
         confirmada = self.orden_web(self.domicilio, cliente=self.cliente_de('Panamá'))
         confirmada.action_confirm()
@@ -105,6 +108,39 @@ class TestCobroConEnvio(ZonasDatos, TransactionCase):
             'partner_id': cliente.id, 'website_id': self.website.id,
             'order_line': [Command.create({'product_id': servicio.id})]})
         self.assertEqual(solo_servicio._dcasa_flete_bloqueo(), '')
+
+    def vendedora(self):
+        return new_test_user(self.env, login='cobro_zonas', groups='base.group_user,sales_team.group_sale_manager')
+
+    def test_que_una_vendedora_toque_el_pedido_no_abre_el_pago(self):
+        orden = self.orden_web(cliente=self.cliente_de('Colón'))
+        orden.set_delivery_line(self.domicilio, 0)
+        self.env.flush_all()
+        suya = orden.with_user(self.vendedora())
+        suya.action_quotation_sent()
+        suya.user_id = suya.env.user
+        self.linea(suya).write({'name': 'Entrega'})
+        suya.env.flush_all()
+        self.no_se_paga(orden, 'sin_cobertura')
+        self.assertFalse(orden._has_to_be_paid())
+
+    def test_comprar_en_la_tienda_con_un_usuario_del_equipo_no_abre_el_pago(self):
+        with patch('odoo.addons.dcasa_envio_zonas.models.cobro.request', SimpleNamespace(is_frontend=True)):
+            orden = self.orden_web(cliente=self.cliente_de('Colón'))
+            orden.with_user(self.vendedora()).sudo().set_delivery_line(self.domicilio, 0)
+            self.assertFalse(self.linea(orden).dcasa_envio_a_mano)
+        self.no_se_paga(orden, 'sin_cobertura')
+
+    def test_gratis_desde_un_monto_si_se_paga(self):
+        self.domicilio.write({'free_over': True, 'amount': 50})
+        orden = self.orden_web(self.domicilio, cliente=self.cliente_de('Chiriquí'))
+        self.assertEqual(self.linea(orden).price_unit, 0)
+        self.se_paga(orden)
+
+    def test_con_las_dos_entregas_tambien_hay_que_escoger_una(self):
+        self.website.dcasa_flete_activo = True
+        orden = self.orden_web(cliente=self.cliente_de('Panamá'))
+        self.no_se_paga(orden, 'sin_envio')
 
     def test_el_retiro_en_agencia_pide_escoger_y_aceptar(self):
         self.Tarifa.create({'servicio': 'agencia', 'state_id': self.provincias['Chiriquí'].id, 'distrito': 'David',

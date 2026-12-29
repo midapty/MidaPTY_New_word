@@ -9,7 +9,10 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   Yappy incluido. Encendido, quedaba el mismo hueco en un lugar sin tarifa.
 - **Arreglo:** `addons/dcasa_envio_zonas/models/cobro.py` y [ENVIO_POR_PROVINCIA.md](../ENVIO_POR_PROVINCIA.md) › «Nadie paga sin su envío».
 - **Ojo al publicar:** la regla empieza a regir al encender el envío por provincia, no antes.
-- **Falta:** decidir si el envío va aparte, encenderlo, y las tarifas y agencias confirmadas del retiro.
+- **Decidido por el dueño (2026-12-29):** el envío sigue **dentro del precio**, como el plan del 23. No se bajan precios.
+- **Revisión independiente:** encontró que un clic de una vendedora abría el pago (se miraba quién tocó la línea por última
+  vez) y que un pago abierto antes de cambiar la dirección entraba sin aviso. Arreglado con su prueba.
+- **Falta:** el «sí» para unir y publicar, encenderlo, y las tarifas y agencias confirmadas del retiro.
 
 ## Juan corrige la misma cotización (2026-12-28; programado, **todavía no en producción**)
 

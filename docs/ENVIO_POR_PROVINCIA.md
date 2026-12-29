@@ -73,7 +73,7 @@ proyecto, en `envios/`.
 * **Un lugar sin tarifa** ya no queda «Por cotizar» en $0: no se ofrece, y se le dice que revise la dirección o escriba.
 * **«No cobrar sin envío»** (Ajustes › Sitio web) se enciende solo con el envío por provincia y se queda encendido si este
   se apaga: con el envío por provincia apagado, nadie puede pagar una entrega a domicilio sin precio.
-* **No toca**: lo ya confirmado (el saldo de un abono), el envío que puso una persona, el que calculó el chat y los pedidos
+* **No toca**: lo ya confirmado (el saldo de un abono), el envío que puso una persona (`dcasa_envio_a_mano`, también en $0), el que calculó el chat y los pedidos
   que solo llevan servicios. Un producto de tipo «Servicio» no pide envío.
 * **Lo que no ve**: el precio sale de la provincia y el lugar que el cliente escribe, no del punto del mapa. Donde hay una
   tarifa para toda la provincia, un lugar que no está en la lista paga esa.

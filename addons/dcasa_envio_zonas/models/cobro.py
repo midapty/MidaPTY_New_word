@@ -6,8 +6,15 @@ transferencia, contra entrega, un abono, un enlace de pago o Mi cuenta).
 
 Rige con el envío por provincia encendido y, con «No cobrar sin envío», también si después se apaga. No toca lo ya
 confirmado (el saldo de un abono), el envío que puso una persona ni el que ya calculó el chat."""
-from odoo import fields, models
+import logging
 
+from odoo import api, fields, models
+from odoo.http import request
+
+_logger = logging.getLogger(__name__)
+
+# Lo que escribe quien pone el envío a mano; que solo cambie el vendedor o el estado del pedido no cuenta.
+CAMPOS_DEL_PRECIO = {'price_unit', 'product_id', 'product_uom_qty', 'discount'}
 MOTIVOS = ('sin_envio', 'sin_cobertura', 'envio_cambio', 'sin_agencia', 'agencia_sin_aceptar')
 
 
@@ -35,6 +42,41 @@ class Website(models.Model):
         return textos
 
 
+class SaleOrderLine(models.Model):
+    _inherit = 'sale.order.line'
+
+    dcasa_envio_a_mano = fields.Boolean(
+        'Envío puesto por una persona', readonly=True, copy=False,
+        help='Alguien del equipo le puso el precio a este envío desde el panel o el chat (vale también en $0, de '
+             'cortesía): la tienda lo respeta. Lo marca el sistema.')
+
+    @api.model
+    def _dcasa_lo_pone_una_persona(self):
+        """¿Escribe alguien del equipo, y no la tienda web? Comprar en la tienda con un usuario del equipo no cuenta, ni
+        un agente."""
+        usuario = self.env.user
+        return not (request and getattr(request, 'is_frontend', False)) and not usuario.share \
+            and not usuario._is_superuser() and not usuario._brian_es_agente()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lineas = super().create(vals_list)
+        envios = lineas.filtered('is_delivery')
+        if envios and self._dcasa_lo_pone_una_persona():
+            envios.dcasa_envio_a_mano = True
+        return lineas
+
+    def write(self, vals):
+        resultado = super().write(vals)
+        if CAMPOS_DEL_PRECIO & set(vals) and 'dcasa_envio_a_mano' not in vals:
+            persona = None
+            for linea in self.filtered('is_delivery'):
+                persona = self._dcasa_lo_pone_una_persona() if persona is None else persona
+                if linea.dcasa_envio_a_mano != persona:
+                    linea.dcasa_envio_a_mano = persona
+        return resultado
+
+
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
@@ -43,10 +85,14 @@ class SaleOrder(models.Model):
             lambda ln: ln.is_delivery and not ln.display_type and not ln.dcasa_promocion_envio_id)
 
     def _dcasa_envio_ya_resuelto(self):
-        """¿El envío lo puso una persona, o ya lo calculó el chat con la tabla de lugares?"""
+        """¿El envío lo puso una persona (o decidió cobrar sin él), o ya lo calculó el chat con la tabla de lugares? No
+        se mira quién escribió la línea por última vez: Odoo la toca también al asignar un vendedor."""
         self.ensure_one()
-        return self._dcasa_flete_atendida_por_persona() or any(
-            ln.dcasa_envio_lugar_id and ln.price_unit > 0 for ln in self._dcasa_envio_lineas())
+        orden = self.sudo()
+        if 'dcasa_envio_aparte_visto' in orden._fields and orden.dcasa_envio_aparte_visto:
+            return True
+        return any(ln.dcasa_envio_a_mano or (ln.dcasa_envio_lugar_id and ln.price_unit > 0)
+                   for ln in orden._dcasa_envio_lineas())
 
     def _dcasa_envio_que_falta(self):
         """El motivo por el que a esta compra le falta su envío, o ``''``."""
@@ -61,11 +107,16 @@ class SaleOrder(models.Model):
         cobrado = sum(lineas.mapped('price_unit'))
         zona = orden._dcasa_zona_precio(carrier)
         if zona:
-            if not lineas or orden.currency_id.compare_amounts(cobrado, zona['paga']):
+            # Lo que la tienda pondría ahora, con las reglas del método (por ejemplo, gratis desde cierto monto).
+            hoy = carrier.rate_shipment(orden)
+            if not lineas or not hoy.get('success') or orden.currency_id.compare_amounts(cobrado, hoy['price']):
                 return 'envio_cambio'
             if carrier.dcasa_zona_agencia:
-                if not orden._dcasa_zona_agencia():
+                agencia = orden._dcasa_zona_agencia()
+                if not agencia:
                     return 'sin_agencia'
+                if agencia.name not in (lineas[-1:].name or ''):
+                    return 'envio_cambio'       # la línea nombra la de otro lugar
                 return '' if orden.dcasa_flete_aceptado else 'agencia_sin_aceptar'
             return ''
         if carrier.dcasa_zona_mensajeria:
@@ -78,9 +129,11 @@ class SaleOrder(models.Model):
         motivo = super()._dcasa_flete_bloqueo()
         orden = self.sudo()
         sitio = orden.website_id
-        rige = (sitio.dcasa_envio_exigido or sitio._dcasa_zonas_rige()) and not orden._dcasa_flete_activo()
+        rige = sitio.dcasa_envio_exigido or sitio._dcasa_zonas_rige()
         if motivo or not rige or orden.state not in ('draft', 'sent') or not orden._has_deliverable_products():
             return motivo
+        if orden._dcasa_flete_activo():
+            return '' if orden.carrier_id else 'sin_envio'      # lo demás lo revisan las dos entregas
         return orden._dcasa_envio_que_falta()
 
     def _dcasa_flete_mensaje(self, motivo, fuera_del_checkout=False):
@@ -115,9 +168,44 @@ class SaleOrder(models.Model):
             orden._dcasa_flete_exigir()
         return super()._check_cart_is_ready_to_be_paid()
 
+    def _has_to_be_paid(self):
+        # Mi cuenta y el enlace de pago no ofrecen un «Pagar» que se va a rechazar.
+        return super()._has_to_be_paid() and self._dcasa_flete_bloqueo() not in MOTIVOS
+
     def _has_to_be_signed(self):
         # Firmar confirmaría la venta sin pasar por el pago.
         return super()._has_to_be_signed() and self._dcasa_flete_bloqueo() not in MOTIVOS
 
     def _dcasa_pide_casilla(self):
         return super()._dcasa_pide_casilla() or self.sudo().website_id._dcasa_zonas_rige()
+
+    def _action_confirm(self):
+        # Lo comprado se queda con su agencia, aunque mañana abran otra en ese lugar.
+        for orden in self.sudo().filtered(lambda o: o.carrier_id.dcasa_zona_agencia and not o.dcasa_zona_agencia_id):
+            orden.dcasa_zona_agencia_id = orden._dcasa_zona_agencia()
+        return super()._action_confirm()
+
+    def _dcasa_avisar_envio_sin_cobrar(self):
+        """Se abrió el pago y después cambió la dirección: el dinero ya entró, así que no se rechaza; alguien decide."""
+        self.ensure_one()
+        texto = self.env._('%s se pagó, pero el envío no corresponde a su dirección: revísalo antes de despachar',
+                           self.name)
+        self.message_post(body=texto, subtype_xmlid='mail.mt_note')
+        self._dcasa_avisar_viaje(texto, nota='')
+
+
+class PaymentTransaction(models.Model):
+    _inherit = 'payment.transaction'
+
+    def _post_process(self):
+        # Se mira antes: al confirmarse la venta ya no se le exige nada.
+        pagadas = self.sudo().filtered(lambda t: t.state == 'done' and t.operation != 'refund').sale_order_ids
+        revisar = pagadas.filtered(lambda o: o._dcasa_flete_bloqueo() in MOTIVOS)
+        resultado = super()._post_process()
+        for orden in revisar:
+            try:
+                with self.env.cr.savepoint():
+                    orden._dcasa_avisar_envio_sin_cobrar()
+            except Exception:  # noqa: BLE001 - un aviso nunca hace fallar un pago
+                _logger.warning('Envío: no se pudo avisar del pedido %s.', orden.id, exc_info=True)
+        return resultado

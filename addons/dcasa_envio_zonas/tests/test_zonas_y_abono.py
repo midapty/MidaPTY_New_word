@@ -219,6 +219,18 @@ class TestAbonoYSaldo(PropuestaDatos, TransactionCase):
                         pagar(orden, orden._dcasa_abono_saldo_por_pagar_en_linea())
                         self.assertEqual(orden._dcasa_por_cobrar(), 0)
 
+    def test_si_cambio_la_direccion_con_el_pago_abierto_se_avisa_y_la_venta_entra(self):
+        for cambia in (True, False):
+            orden = self.web('Chiriquí', 'David', metodo=self.mensajeria)
+            tx = self.tx_tilopay(orden, orden.amount_total)
+            if cambia:
+                orden.partner_shipping_id.city = 'Tolé'
+            tx._set_done()
+            tx._post_process()
+            self.assertEqual(orden.state, 'sale')
+            avisos = orden.activity_ids.filtered(lambda a: 'no corresponde a su dirección' in (a.summary or ''))
+            self.assertEqual(len(avisos), int(cambia))
+
     def test_la_factura_en_borrador_toma_los_dos_pagos_al_publicarse(self):
         orden = self.con_abono('Chiriquí', 'David', metodo=self.mensajeria)
         factura = orden._create_invoices(final=True)
