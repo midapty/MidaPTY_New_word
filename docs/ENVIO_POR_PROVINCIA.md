@@ -65,6 +65,19 @@ anular; **nada se devuelve ni se retiene solo**.
 **Los montos no van aquí** (repositorio público): la lista del reparto propio y las de la mensajería están en la biblioteca del
 proyecto, en `envios/`.
 
+## Nadie paga sin su envío (2026-12-29)
+
+* **La regla** (`models/cobro.py`): una compra web que se entrega no se paga, con ninguna forma de pago, sin un envío con
+  precio (o gratis). Se cierra en la página de pago, al tocar «Pagar» y al crear cualquier pago (Yappy, Tilopay,
+  transferencia, contra entrega, abono, enlace de pago, Mi cuenta). Tampoco se puede firmar.
+* **Un lugar sin tarifa** ya no queda «Por cotizar» en $0: no se ofrece, y se le dice que revise la dirección o escriba.
+* **«No cobrar sin envío»** (Ajustes › Sitio web) se enciende solo con el envío por provincia y se queda encendido si este
+  se apaga: con el envío por provincia apagado, nadie puede pagar una entrega a domicilio sin precio.
+* **No toca**: lo ya confirmado (el saldo de un abono), el envío que puso una persona (`dcasa_envio_a_mano`, también en $0), el que calculó el chat y los pedidos
+  que solo llevan servicios. Un producto de tipo «Servicio» no pide envío.
+* **Lo que no ve**: el precio sale de la provincia y el lugar que el cliente escribe, no del punto del mapa. Donde hay una
+  tarifa para toda la provincia, un lugar que no está en la lista paga esa.
+
 ## Para encenderlo
 
 1. *Ajustes › Sitio web*: el nombre de la empresa de mensajería y «Si fue y no pudo entregar».
@@ -160,7 +173,8 @@ Para leer solo el «Informe General» falta un ejemplo de ese archivo: sus colum
 
 **Envíos › Agencias de la mensajería** (Gerencia), cargadas desde un Excel que está en la biblioteca del proyecto, no aquí.
 Solo «Se muestra» le sale al cliente, y pide dirección y teléfono. Un agente autorizado no acepta recaudo. El retiro se ofrece
-donde hay **una sola** agencia que se muestre: con varias falta que el cliente pueda escoger.
+donde hay alguna agencia que se muestre; con varias, el cliente escoge cuál. Siempre marca la casilla «Entiendo que … NO lo
+lleva a mi casa: lo retiro yo en su agencia»: sin la agencia y la casilla no se paga.
 
 ## Ventas y envíos por separado (números internos)
 

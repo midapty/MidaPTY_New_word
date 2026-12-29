@@ -24,7 +24,7 @@ Une lo que ya existía (``dcasa_choferes``: la pantalla /choferes; ``dcasa_envio
 El envío NO es venta: este módulo no escribe ni ingresos ni gastos; solo usa la cuenta de «envíos por pagar» de
 ``dcasa_envios``.
 """,
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Inventory/Delivery',
     'author': 'MidaPTY',
     'website': 'https://midapty.com',
@@ -44,6 +44,7 @@ El envío NO es venta: este módulo no escribe ni ingresos ni gastos; solo usa l
         'views/ajustes_views.xml',
         'views/repartidor_templates.xml',
         'views/mi_cuenta_templates.xml',
+        'views/cobrar_templates.xml',
         'views/menus.xml',
     ],
     'assets': {

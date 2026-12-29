@@ -36,6 +36,9 @@ class MotorizadoCorte(models.Model):
     monto_todo = fields.Monetary('Todo', compute='_compute_cuenta')
     efectivo = fields.Monetary('Efectivo por entregar', compute='_compute_cuenta',
                                help='Lo que cobró en la puerta y todavía no entregó. No se descuenta aquí.')
+    en_espera = fields.Integer('En espera: el cliente no ha pagado', compute='_compute_cuenta',
+                               help='Paquetes entregados que el cliente todavía debe. Entran aquí cuando se registre '
+                                    'su pago.')
     por_otro_lado = fields.Integer('Van por «Envíos por pagar»', compute='_compute_cuenta')
 
     def init(self):
@@ -59,7 +62,9 @@ class MotorizadoCorte(models.Model):
             chofer = fila.chofer_id.sudo()
             cada, cierra = chofer._motorizado_frecuencia()
             corte = cortes.ultimo_corte(hoy, cada, cierra)
-            renglones = Libro._por_pagar(chofer, fila.company_id)
+            todos = Libro._sin_pagar(chofer, fila.company_id)
+            espera = todos._en_espera()
+            renglones = todos - espera
             al_corte = renglones._hasta(corte)
             pendiente = chofer.with_company(fila.company_id)._cuenta_pendiente()
             fila.update({
@@ -68,9 +73,10 @@ class MotorizadoCorte(models.Model):
                 'monto': sum(al_corte.mapped('monto')), 'monto_todo': sum(renglones.mapped('monto')),
                 'monto_despues': sum((renglones - al_corte).mapped('monto')),
                 'efectivo': sum(i['monto'] for i in pendiente['efectivo']),
+                'en_espera': espera._contar('entregado'),
                 'por_otro_lado': Libro.search_count([
                     ('chofer_id', '=', chofer.id), ('company_id', '=', fila.company_id.id),
-                    ('pagado_el', '=', False)]) - len(renglones)})
+                    ('pagado_el', '=', False)]) - len(todos)})
 
     def action_pagar(self):
         """Abre la ventana con lo que la persona va a confirmar. La ventana es la que marca pagado."""

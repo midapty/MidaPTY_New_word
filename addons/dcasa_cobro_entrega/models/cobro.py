@@ -263,6 +263,8 @@ class CobroEntrega(models.Model):
         if orden.currency_id.compare_amounts(efectivo, 0) > 0:
             razones.append(self.env._(
                 'el libro del efectivo ya tenía %(monto)s anotados de este pedido', monto=float_repr(efectivo, 2)))
+        if orden._dcasa_es_el_saldo(tx.amount, excepto=tx):
+            return razones      # pagó el saldo exacto de un pedido con abono: el abono no es «otro cobro»
         otras = orden.transaction_ids.filtered(lambda t: t != tx and t.state in ('authorized', 'done'))
         if otras:
             razones.append(self.env._('ya había otro cobro en línea (%s)', ', '.join(otras.mapped('reference'))))

@@ -182,6 +182,10 @@ class EfectivoMovimiento(models.Model):
     monto = fields.Float('Monto', required=True, readonly=True, digits=(16, 2),
                          help='Positivo; una corrección lleva el mismo monto en negativo.')
     motivo = fields.Char('Motivo o nota', readonly=True)
+    ya_cobrado_fuera = fields.Float(
+        'Ya cobrado por otra vía', readonly=True, digits=(16, 2), copy=False,
+        help='Técnico: lo que ya estaba cobrado fuera de este libro (un pago parcial en la factura, el abono en '
+             'línea) cuando se anotó el efectivo. Ese dinero no es el efectivo de la entrega.')
     reversa_id = fields.Many2one('dcasa.efectivo.movimiento', 'Corrige a', readonly=True, ondelete='restrict')
     _reversa_unica = models.Constraint(
         'UNIQUE(reversa_id)', 'Ese movimiento ya tiene su asiento contrario: no se corrige dos veces.')
@@ -241,7 +245,9 @@ class EfectivoMovimiento(models.Model):
                 raise UserError(self.env._(
                     'Con esto el cobrado pasaría de lo que se debía cobrar (%(debia).2f): escribe en la nota por qué.',
                     debia=debia))
+        orden = entrega.sale_id
         movimiento = self.sudo().with_context(**{PERMITE_ESCRIBIR: ESCRIBIR}).create({
+            'ya_cobrado_fuera': orden._dcasa_cobrado_fuera_del_libro() if tipo == 'cobrado' else 0.0,
             'picking_id': entrega.id, 'transportista_id': entrega.dcasa_transportista_id.id, 'tipo': tipo,
             'monto': monto, 'motivo': (motivo or '').strip()[:200] or False, 'registro_id': self.env.user.id})
         return movimiento.with_context(**{PERMITE_ESCRIBIR: False})   # quien lo recibe no hereda el permiso
@@ -308,12 +314,19 @@ class StockPicking(models.Model):
 
     def write(self, vals):
         if 'dcasa_transportista_id' in vals:
-            for entrega in self.filtered(lambda p: p.sudo().dcasa_efectivo_ids
+            for entrega in self.filtered(lambda p: p._dcasa_efectivo_vivo()
                                          and p.dcasa_transportista_id.id != vals['dcasa_transportista_id']):
                 raise UserError(self.env._(
                     'La entrega %s ya tiene efectivo anotado con su transportista: corrige primero el libro.',
                     entrega.name))
         return super().write(vals)
+
+    def _dcasa_efectivo_vivo(self):
+        """¿Hay efectivo de esta entrega que alguien cobró o entregó? Lo anotado por error y ya corregido no cuenta."""
+        self.ensure_one()
+        libro = self.sudo().dcasa_efectivo_ids
+        return any(abs(sum(libro.filtered(lambda m, t=tipo: m.tipo == t).mapped('monto'))) > 0.004
+                   for tipo in ('cobrado', 'entregado'))
 
     def action_dcasa_registrar_efectivo(self):
         self.ensure_one()
@@ -358,7 +371,18 @@ class SaleOrder(models.Model):
         no se cuenta dos veces."""
         self.ensure_one()
         orden = self.sudo()
-        # El efectivo del libro puede estar dentro de lo pagado de la factura, nunca dentro de lo de la pasarela.
+        return max(orden.currency_id.round(orden.amount_total - orden._dcasa_cobrado_fuera_del_libro()), 0.0)
+
+    def _dcasa_cobrado_fuera_del_libro(self):
+        """Lo cobrado que NO es el efectivo del libro. El efectivo puede estar en lo pagado de la factura (Caja lo
+        registra al recibirlo), nunca dentro de lo de la pasarela. Lo que la factura ya tenía pagado ANTES de anotar el
+        efectivo tampoco puede ser ese efectivo: por eso cada movimiento lo guarda (``ya_cobrado_fuera``). Sin eso, un
+        abono de 30 en la factura y 70 en efectivo volvían a pedir 30."""
+        self.ensure_one()
+        orden = self.sudo()
         en_facturas, en_pasarela = orden._dcasa_cobrado_por_via()
-        fuera = max(en_pasarela, en_facturas - orden._dcasa_efectivo_en_libro())
-        return max(orden.currency_id.round(orden.amount_total - fuera), 0.0)
+        cobrados = self.env['dcasa.efectivo.movimiento'].sudo().search(
+            [('order_id', '=', orden.id), ('tipo', '=', 'cobrado')])
+        vivos = cobrados.filtered(lambda m: m.monto > 0 and not m.corregido)
+        antes = max(vivos.mapped('ya_cobrado_fuera'), default=0.0)
+        return max(en_pasarela, en_facturas - sum(cobrados.mapped('monto')), min(antes, en_facturas))

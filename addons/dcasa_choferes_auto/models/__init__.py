@@ -12,3 +12,4 @@ from . import (  # noqa: F401
     cobro,
     mi_cuenta,
 )
+from . import entrega_cobro  # noqa: F401

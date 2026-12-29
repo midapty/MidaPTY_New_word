@@ -23,7 +23,7 @@ BLOQUEADAS_A_AGENTES = frozenset({'cargar_tarifas_de_envio', 'ajustar_envio_por_
                                    'encender_envio_por_provincia'})
 MENSAJE_AGENTES = 'Las tarifas del envío y su interruptor los cambia Gerencia, nunca un agente de IA.'
 AL_APAGAR = ('Las tarifas, los tramos del abono y «Pagar al recibir solo con abono» se quedan como están: se '
-             'cambian en Ajustes › Sitio web.')
+             'cambian en Ajustes › Sitio web. La tienda sigue sin cobrar una compra que no tenga su envío puesto.')
 MOTIVO = 'Encendido junto con el envío por provincia'
 
 

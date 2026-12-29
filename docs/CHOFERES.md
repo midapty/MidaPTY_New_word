@@ -786,6 +786,9 @@ foto del chofer, ni las notas del libro, ni el número o el código de la entreg
 
 ## Lo que el chofer nunca ve
 
+> Excepción desde el 29-dic-2026: en un pedido **contra entrega** que él lleva, ve un solo número, «Cobrar $X» (lo que falta por
+> pagar). No ve precios por producto ni el número de la venta. Ver «Cobrar desde el panel».
+
 Precios, totales, facturas, **el número de la venta**, la vendedora, conversaciones, correo, cédula y otras direcciones;
 tampoco los pedidos ni la cuenta de otro chofer. Su propia cuenta SÍ la ve, solo en «Mi cuenta» (ver abajo). Se garantiza en
 capas:
@@ -954,9 +957,8 @@ también su enlace (antes seguía abierto). El enlace, el contacto y el vínculo
   «Entregada» (libro de la entrega) y el envío sale en su cuenta. No valida la salida de bodega: eso sigue haciéndolo Bodega,
   y hasta entonces la entrega sale en «Esperando» al liquidar. El QR del cliente se cierra 1 hora después de entregar y
   cobrar todo (antes seguía abierto hasta 3 días con teléfono y dirección).
-- **Con un abono**: el botón de Yappy o tarjeta solo cobra el pedido completo (no hay cobro de saldos). El mensaje ahora dice
-  «Este pedido ya tiene un abono…» y el chofer cobra lo que falta con «Anoté el efectivo». Cobrar el saldo por pasarela
-  queda **pendiente** (hay que cambiar el monto del cobro y la conciliación de la pasarela, y no se pudo probar con una real).
+- **Con un abono**: se cobra solo lo que falta, en efectivo, con Yappy o con tarjeta. La pasarela pide el saldo exacto; un pago
+  aparte en el camino lo manda a revisión. Sin probar con una pasarela real.
 - **Liquidación**: Envíos › Liquidar choferes. Estado de cuenta por chofer: efectivo que entrega, lo que se le debe por sus
   entregas y el saldo neto. «Liquidar» (contabilidad y Gerencia) hace todo en una operación: anota la entrega del efectivo en el libro
   del efectivo, cobra la factura del cliente con el diario de efectivo (se puede apagar con el ajuste
@@ -972,9 +974,21 @@ Pruebas: `--test-tags /dcasa_choferes_auto`. La de carreras con dos conexiones r
 `DCASA_PRUEBA_CONCURRENCIA=1`.
 
 **Pendiente de decisión de la dueña**: (1) los tiempos de las alertas, (2) si al liquidar se cobra sola la factura del
-cliente (dispara puntos y comisiones), (3) si «pagó en la puerta» debe validar también la salida de bodega, (4) cobrar saldos
-con Yappy o tarjeta, (5) si la tarifa por entrega del chofer debe mandar sobre lo que pagó el cliente por el envío (hoy es solo
+cliente (dispara puntos y comisiones), (3) si «pagó en la puerta» debe validar también la salida de bodega, (4) si la tarifa por entrega del chofer debe mandar sobre lo que pagó el cliente por el envío (hoy es solo
 referencia y se avisa si difieren).
+
+### Cobrar desde el panel (29 dic 2026)
+
+- **Dónde:** `/choferes` › Mías › Ver el pedido › «Cobrar». La tarjeta dice «Cobrar $X» o «Cobrado». «Me pagó en efectivo» lo anota (el
+  monto lo calcula el servidor); Yappy y tarjeta salen solo si el ajuste está encendido (`docs/COBRO_ENTREGA.md`).
+- **No se entrega sin cobrar:** «Entregado» se niega mientras falte dinero (`models/entrega_cobro.py`, `_exigir_cobrado`), desde
+  el celular y desde el panel. Tampoco se marca «no estaba», «se devolvió» ni se deja el pedido con el dinero ya cobrado.
+- **No se cobra dos veces:** efectivo, Yappy, tarjeta y pagos en Caja se descuentan entre sí. Una factura anulada no cuenta como pagada.
+- **No se le paga el envío al chofer sin cobrarle al cliente:** contabilidad queda bloqueada; Gerencia puede.
+- **Al liquidar se cuenta el dinero:** «¿Cuánto efectivo te entregó?». Si trae menos, lo que falta sigue a su nombre.
+  Después de liquidar el campo queda en 0 para que un segundo toque no repita.
+- **Con tarifa por paquete** (el plan aprobado): el paquete que el cliente no ha pagado queda «En espera» en *Envíos › Pago a los
+  motorizados* y entra solo cuando se registre su pago.
 
 ## Lo que falta (anotado, no hecho)
 

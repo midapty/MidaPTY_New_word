@@ -39,7 +39,7 @@ class TestAlertas(AutoComun):
         self.ajustes.minutos_sin_cobrar = 10
         pedido, salida = self.contra_entrega(self.luis)
         entrega = self.entrega_del(salida)
-        entrega._marcar(self.luis, 'entregada', 'ok')
+        self.entregado_sin_cobrar(salida, self.luis)
         self.assertEqual(self.env['dcasa.chofer']._cron_alertas()['sin_cobrar'], 0, 'todavía no pasan los minutos')
         self.atrasar(entrega, cerrada_el=fields.Datetime.now() - timedelta(minutes=30))
         self.env['dcasa.chofer']._cron_alertas()
@@ -63,7 +63,7 @@ class TestAlertas(AutoComun):
         self.assertFalse(self.alertas(self.luis, 'sin_cobrar'), 'un pedido ya pagado no se cobra')
         pedido, salida = self.contra_entrega(self.mario)
         otra = self.entrega_del(salida)
-        otra._marcar(self.mario, 'entregada', 'ok')
+        self.entregado_sin_cobrar(salida, self.mario)
         self.atrasar(otra, cerrada_el=fields.Datetime.now() - timedelta(hours=2))
         self.ajustes.minutos_sin_cobrar = 0
         self.env['dcasa.chofer']._cron_alertas()

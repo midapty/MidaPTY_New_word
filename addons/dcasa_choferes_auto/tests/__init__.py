@@ -12,3 +12,4 @@ from . import (  # noqa: F401
 )
 from . import test_asignar_sin_aviso
 from . import test_mi_cuenta  # noqa: F401
+from . import test_entregar_y_cobrar  # noqa: F401

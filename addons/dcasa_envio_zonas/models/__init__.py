@@ -2,6 +2,7 @@ from . import tarifa
 from . import parte
 from . import website
 from . import entrega
+from . import cobro
 from . import cargar
 from . import agencia
 from . import responsable

@@ -1,7 +1,31 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Todo vive en `main`. Última actualización: **2026-12-28**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
+Todo vive en `main`. Última actualización: **2026-12-29**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
+
+## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **aprobado; sale esta noche**)
+
+- **Qué pasaba:** con el envío por provincia apagado, «Entrega a domicilio» va por cotizar en $0 y se podía pagar con todo,
+  Yappy incluido. Encendido, quedaba el mismo hueco en un lugar sin tarifa.
+- **Arreglo:** `addons/dcasa_envio_zonas/models/cobro.py` y [ENVIO_POR_PROVINCIA.md](../ENVIO_POR_PROVINCIA.md) › «Nadie paga sin su envío».
+- **Ojo al publicar:** la regla empieza a regir al encender el envío por provincia, no antes.
+- **Decidido por el dueño (2026-12-29):** el envío sigue **dentro del precio**, como el plan del 23. No se bajan precios.
+- **Revisión independiente:** encontró que un clic de una vendedora abría el pago (se miraba quién tocó la línea por última
+  vez) y que un pago abierto antes de cambiar la dirección entraba sin aviso. Arreglado con su prueba.
+- **Falta:** encenderlo, y las tarifas y agencias confirmadas del retiro.
+
+## Los choferes cobran en su panel y no se entrega sin cobrar (2026-12-29; unido con lo del envío, **aprobado; sale esta noche**)
+
+- **Qué cambia:** el panel `/choferes` dice cuánto cobrar y deja anotar el efectivo (o cobrar con Yappy/tarjeta); no deja marcar
+  «Entregado» si falta cobrar; se puede cobrar el saldo de un abono; «Liquidar» pregunta cuánto efectivo trajo. Detalle en
+  `docs/CHOFERES.md`, «Cobrar desde el panel».
+- **Dónde:** `dcasa_choferes_auto`, `dcasa_cobro_entrega`, `website_dcasa` (libro del efectivo).
+- **Pruebas que no corrían:** `TestCobroDelChofer` usaba un mixin HTTP sin `HttpCase` y nunca se ejecutaba. Ya corre.
+- **Recorrido completo** con un chofer ficticio en una base de prueba local. **Sin probar:** una pasarela real.
+- **Decidido (dueño, 2026-12-29):** al motorizado se le paga la tarifa fija del plan aprobado, no el envío completo; el envío va
+  dentro del precio. Un paquete que el cliente no ha pagado queda «En espera» (`dcasa_pago_motorizados`).
+- **En vivo falta configurar:** choferes, el pago si fue y no pudo entregar, las condiciones del abono y encender el envío por
+  provincia anotando cuánto del precio es envío. La cuenta de «Envíos por pagar» se deja vacía.
 
 ## Juan corrige la misma cotización (2026-12-28; programado, **todavía no en producción**)
 
