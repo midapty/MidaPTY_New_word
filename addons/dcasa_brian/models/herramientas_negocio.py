@@ -224,10 +224,9 @@ class BrianHerramientasNegocio(models.AbstractModel):
     @api.model
     @herramienta(
         nombre='liquidar_chofer',
-        descripcion='Liquida a un chofer (botón «Liquidar»): da por recibido TODO el efectivo que tiene que '
-                    'entregar (si trae menos, se hace desde la pantalla, que lo pregunta), le paga lo que se le debe '
-                    'por sus envíos y deja un comprobante que no se edita ni se borra. Mueve dinero: la persona lo '
-                    'confirma con un botón. Mira primero la cuenta con cuenta_de_chofer.',
+        descripcion='Liquida a un chofer: da por recibido TODO su efectivo (si trae menos, se hace en la pantalla), le '
+                    'paga lo que se le debe y deja un comprobante fijo. Mueve dinero: la persona lo confirma con un '
+                    'botón. Mira primero cuenta_de_chofer.',
         parametros={'chofer': {'type': 'string', 'description': 'El nombre del chofer.'}},
         requeridos=['chofer'],
         nivel='sensible', categoria='contabilidad', grupos=GERENCIA_O_CAJA,
