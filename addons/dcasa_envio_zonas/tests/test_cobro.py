@@ -1,0 +1,183 @@
+"""Nadie paga una compra web sin un envío puesto y cobrado, por ninguna puerta (models/cobro.py)."""
+from odoo import Command
+from odoo.addons.website_dcasa.tests.test_plazo_entrega import PlazoEnLaTienda
+from odoo.exceptions import ValidationError
+from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
+
+from .test_envio_zonas import EMPRESA, ZonasDatos
+
+
+@tagged('post_install', '-at_install')
+class TestCobroConEnvio(ZonasDatos, TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.preparar_plazo()
+        cls.preparar_zonas()
+        cls.proveedores = cls.env['payment.provider'].search([])
+        cls.metodo = cls.env['payment.method'].search([], limit=1)
+
+    def pagar(self, orden, proveedor=None, monto=None):
+        proveedor = proveedor or self.env.ref('payment.payment_provider_transfer')
+        return self.env['payment.transaction'].create({
+            'provider_id': proveedor.id, 'payment_method_id': (proveedor.payment_method_ids[:1] or self.metodo).id,
+            'amount': monto or orden.amount_total, 'currency_id': orden.currency_id.id,
+            'partner_id': orden.partner_id.id, 'operation': 'online_redirect',
+            'sale_order_ids': [Command.set(orden.ids)]})
+
+    def no_se_paga(self, orden, motivo):
+        self.assertEqual(orden._dcasa_flete_bloqueo(), motivo)
+        with self.assertRaises(ValidationError):
+            orden._check_cart_is_ready_to_be_paid()
+        with self.assertRaisesRegex(ValidationError, 'todavía no se puede pagar'):
+            self.pagar(orden)
+        self.assertFalse(orden._has_to_be_signed())
+
+    def se_paga(self, orden):
+        self.assertEqual(orden._dcasa_flete_bloqueo(), '')
+        orden._check_cart_is_ready_to_be_paid()
+        self.pagar(orden)
+
+    def test_con_su_envio_puesto_se_paga(self):
+        self.se_paga(self.orden_web(self.domicilio, cliente=self.cliente_de('Chiriquí')))
+        self.se_paga(self.orden_web(self.mensajeria, cliente=self.cliente_de('Chiriquí', 'Barú')))
+        self.se_paga(self.orden_web(self.domicilio, cliente=self.cliente_de('Panamá')))      # ya va en el precio
+
+    def test_un_lugar_sin_tarifa_no_se_paga_con_ninguna_forma_de_pago_ni_un_abono(self):
+        orden = self.orden_web(cliente=self.cliente_de('Colón', 'Fuera de la lista'))
+        self.assertFalse(orden._get_delivery_methods().filtered(lambda m: m._dcasa_zona_servicio()))
+        self.no_se_paga(orden, 'sin_envio')
+        self.assertIn('Todavía no tenemos envío a tu lugar', orden._dcasa_flete_mensaje('sin_envio'))
+        orden.set_delivery_line(self.domicilio, 0)      # el método puesto a la fuerza, por cotizar en $0
+        self.no_se_paga(orden, 'sin_cobertura')
+        self.assertGreater(len(self.proveedores), 1)
+        for proveedor in self.proveedores:
+            with self.subTest(proveedor=proveedor.name), self.assertRaises(ValidationError):
+                self.pagar(orden, proveedor)
+        with self.assertRaises(ValidationError):
+            self.pagar(orden, monto=5)
+        orden.set_delivery_line(self.mensajeria, 0)
+        self.no_se_paga(orden, 'sin_cobertura')
+
+    def test_sin_escoger_la_entrega_o_con_el_envio_viejo_no_se_paga(self):
+        cliente = self.cliente_de('Panamá')
+        orden = self.orden_web(cliente=cliente)
+        self.no_se_paga(orden, 'sin_envio')
+        self.assertIn('Escoge cómo', orden._dcasa_flete_mensaje('sin_envio'))
+        orden._set_delivery_method(self.domicilio)
+        cliente.state_id = self.provincias['Chiriquí']
+        self.no_se_paga(orden, 'envio_cambio')
+        orden._set_delivery_method(self.domicilio)
+        self.linea(orden).unlink()
+        orden.carrier_id = self.domicilio
+        self.no_se_paga(orden, 'envio_cambio')
+
+    def test_apagar_el_envio_por_provincia_no_reabre_el_pago(self):
+        self.assertTrue(self.website.dcasa_envio_exigido, 'se enciende solo')
+        self.website.dcasa_zonas_activo = False
+        orden = self.orden_web(self.domicilio, cliente=self.cliente_de('Chiriquí'))
+        self.no_se_paga(orden, 'sin_cobertura')
+        self.website.dcasa_envio_gratis = True
+        self.se_paga(self.orden_web(self.domicilio, cliente=self.cliente_de('Chiriquí')))
+        self.website.write({'dcasa_envio_gratis': False, 'dcasa_envio_exigido': False})
+        self.se_paga(orden)
+
+    def test_no_toca_lo_de_una_persona_lo_confirmado_ni_lo_que_no_se_envia(self):
+        cliente = self.cliente_de('Colón')
+        a_mano = self.orden_web(cliente=cliente)
+        a_mano.set_delivery_line(self.domicilio, 20)
+        vendedora = new_test_user(self.env, login='cobro_zonas',
+                                  groups='base.group_user,sales_team.group_sale_manager')
+        self.linea(a_mano).with_user(vendedora).write({'price_unit': 25})
+        self.env.flush_all()
+        self.assertTrue(a_mano._dcasa_flete_atendida_por_persona())
+        self.assertIn(self.domicilio, a_mano._get_delivery_methods(), 'el paso de entrega no se lo quita')
+        self.se_paga(a_mano)
+        self.assertEqual(self.orden_web(cliente=cliente, web=False)._dcasa_flete_bloqueo(), '')
+        confirmada = self.orden_web(self.domicilio, cliente=self.cliente_de('Panamá'))
+        confirmada.action_confirm()
+        confirmada.partner_shipping_id = cliente
+        self.pagar(confirmada, monto=5)     # el saldo de un abono
+        servicio = self.env['product.product'].create(
+            {'name': 'SERVICIO DE COBRO', 'type': 'service', 'list_price': 5})
+        solo_servicio = self.env['sale.order'].create({
+            'partner_id': cliente.id, 'website_id': self.website.id,
+            'order_line': [Command.create({'product_id': servicio.id})]})
+        self.assertEqual(solo_servicio._dcasa_flete_bloqueo(), '')
+
+    def test_el_retiro_en_agencia_pide_escoger_y_aceptar(self):
+        self.Tarifa.create({'servicio': 'agencia', 'state_id': self.provincias['Chiriquí'].id, 'distrito': 'David',
+                            'precio': 8.5})
+        una, dos = self.agencia_de_prueba(), self.agencia_de_prueba(name='AGENCIA ZETA 2')
+        lejos = self.agencia_de_prueba(name='AGENCIA LEJOS', lugar='Boquete')
+        orden = self.orden_web(self.agencia, cliente=self.cliente_de('Chiriquí', 'David'))
+        self.assertEqual(self.linea(orden).price_unit, 0.5, 'el precio sale antes de escoger')
+        textos = orden._dcasa_zona_textos(self.agencia, self.agencia)['agencia']
+        self.assertEqual([o['id'] for o in textos['opciones']], (una | dos).ids)
+        self.assertFalse(textos['donde'] or any(o['elegida'] for o in textos['opciones']))
+        self.assertEqual(textos['casilla'],
+                         f'Entiendo que {EMPRESA} NO lo lleva a mi casa: lo retiro yo en su agencia.')
+        self.no_se_paga(orden, 'sin_agencia')
+        self.assertFalse(orden._dcasa_zona_escoger_agencia(lejos.id))
+        self.assertTrue(orden._dcasa_zona_escoger_agencia(dos.id))
+        self.assertEqual(self.linea(orden).name, f'{EMPRESA}: retiro en agencia (AGENCIA ZETA 2)')
+        self.no_se_paga(orden, 'agencia_sin_aceptar')
+        self.assertIn('NO lo lleva a mi casa', orden._dcasa_flete_mensaje('agencia_sin_aceptar'))
+        orden._dcasa_flete_aceptar(True)
+        self.se_paga(orden)
+        orden.partner_shipping_id.city = 'Barú'     # otro lugar: esa agencia ya no vale
+        self.no_se_paga(orden, 'sin_cobertura')
+        orden.partner_shipping_id.city = 'David'
+        orden.action_confirm()
+        dos.estado = 'confirmar'
+        self.assertEqual(orden._dcasa_zona_agencia(), dos, 'lo comprado se queda con su agencia')
+
+
+@tagged('post_install', '-at_install')
+class TestCobroEnLaTienda(ZonasDatos, PlazoEnLaTienda, HttpCase):
+
+    def setUp(self):
+        super().setUp()
+        self.preparar_pago()
+        self.preparar_tienda()
+        self.preparar_zonas()
+
+    def test_fuera_de_cobertura_no_salen_las_formas_de_pago(self):
+        self.retiro.is_published = False        # la tienda no tiene local: nadie retira ahí
+        self.cliente.write({'state_id': self.provincias['Colón'].id, 'city': 'Fuera de la lista'})
+        self.llenar_el_carrito()
+        self.env.flush_all()
+        self.assertIn('Todavía no tenemos envío directo a tu lugar', self.url_open('/shop/checkout').text)
+        html = self.url_open('/shop/payment').text
+        self.assertIn('Todavía no tenemos envío a tu lugar', html)
+        self.assertNotIn('name="o_payment_submit_button"', html)
+        self.assertNotIn('o_payment_radio', html)
+
+    def test_escoger_la_agencia_y_marcar_la_casilla(self):
+        self.Tarifa.create({'servicio': 'agencia', 'state_id': self.provincias['Chiriquí'].id, 'distrito': 'David',
+                            'precio': 8.5})
+        una, _dos = self.agencia_de_prueba(), self.agencia_de_prueba(name='AGENCIA ZETA 2')
+        self.cliente.write({'state_id': self.provincias['Chiriquí'].id, 'city': 'David'})
+        orden = self.llenar_el_carrito()
+        self.elegir_entrega(self.agencia)
+        html = self.url_open('/shop/checkout').text
+        self.assertEqual(html.count('name="o_dcasa_zona_agencia"'), 2)
+        self.assertEqual(html.count('name="o_dcasa_flete_casilla"'), 1)
+        self.assertNotIn('o_payment_radio', self.url_open('/shop/payment').text)
+        self.assertEqual(self.make_jsonrpc_request('/dcasa/zona/agencia', {'agencia_id': 'x'}), {'ok': False})
+        self.assertEqual(self.make_jsonrpc_request('/dcasa/zona/agencia', {'agencia_id': una.id}), {'ok': True})
+        self.assertEqual(self.make_jsonrpc_request('/dcasa/flete/aceptar', {'aceptado': True}),
+                         {'ok': True, 'aceptado': True})
+        self.env.invalidate_all()
+        self.assertEqual(orden.dcasa_zona_agencia_id, una)
+        self.assertIn('o_payment_radio', self.url_open('/shop/payment').text)
+
+    def test_el_mapa_no_dice_que_te_lo_confirmamos(self):
+        punto = {'lat': 8.9824, 'lon': -79.5199}
+        datos = self.make_jsonrpc_request('/tienda/ubicacion/zona', punto)
+        self.assertEqual(datos['sin_precio'], 'El costo del envío lo ves al escoger la entrega')
+        self.assertEqual(datos['sin_zona'], 'Ubicación marcada')
+        self.website.dcasa_zonas_activo = False
+        self.env.flush_all()
+        self.assertIn('Todavía no tenemos', self.make_jsonrpc_request('/tienda/ubicacion/zona', punto)['sin_precio'])

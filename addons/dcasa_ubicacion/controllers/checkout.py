@@ -206,8 +206,8 @@ class UbicacionCheckout(DcasaCheckout):
         errores = super()._get_shop_payment_errors(order)
         motivo = order._dcasa_flete_bloqueo() if order else ''
         if motivo:
-            errores.append((request.env._('Todavía no se puede pagar esta entrega'),
-                            order._dcasa_flete_mensaje(motivo)))
+            # En lugar del aviso genérico de Odoo («no hay métodos de envío»): este dice qué falta.
+            errores = [(request.env._('Todavía no se puede pagar esta entrega'), order._dcasa_flete_mensaje(motivo))]
         return errores
 
     @route('/dcasa/flete/aceptar', type='jsonrpc', auth='public', website=True, methods=['POST'])
@@ -216,8 +216,8 @@ class UbicacionCheckout(DcasaCheckout):
         casa…»): se guarda en el carrito de esta sesión con fecha y hora (models/flete.py). Sin ella, /shop/payment y
         el pago no se abren."""
         orden = request.cart
-        if not orden or not orden._dcasa_flete_activo():
-            return {'ok': False}        # sin carrito, o con las dos entregas apagadas: no hay casilla que guardar
+        if not orden or not orden._dcasa_pide_casilla():
+            return {'ok': False}        # sin carrito, o sin una entrega que la pida: no hay casilla que guardar
         orden._dcasa_flete_aceptar(aceptado is True)
         return {'ok': True, 'aceptado': bool(orden.sudo().dcasa_flete_aceptado)}
 

@@ -13,10 +13,12 @@ El envío de la tienda web por provincia (docs/ENVIO_POR_PROVINCIA.md). Apagado 
 * Con abono, el saldo se paga al recibir con el reparto propio y antes de que salga con la mensajería.
 * Lo que se le debe a cada motorizado por paquete, con sus montos como ajustes.
 * En el paso de entrega sale el precio de cada opción y se marca la más económica.
+* Nadie paga sin un envío con precio (o gratis), con ninguna forma de pago («No cobrar sin envío»).
+* Retiro en agencia: el cliente escoge cuál y marca que lo retira él.
 * Brian: ver cómo está, cargar una lista de tarifas y encenderlo con sus ajustes en un solo paso.
 * Sin ninguna cifra de fábrica: las tarifas y lo que se descuenta los escribe Gerencia.
 """,
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.2.0',
     'category': 'Inventory/Delivery',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
@@ -33,10 +35,14 @@ El envío de la tienda web por provincia (docs/ENVIO_POR_PROVINCIA.md). Apagado 
         'views/motorizado_views.xml',
         'views/ajustes_views.xml',
         'views/checkout_templates.xml',
+        'views/pedido_views.xml',
     ],
     'assets': {
         'website_dcasa.assets_internas': [
             'dcasa_envio_zonas/static/src/scss/zonas.scss',
+        ],
+        'web.assets_frontend': [
+            'dcasa_envio_zonas/static/src/interactions/zona_agencia.js',
         ],
     },
     'installable': True,

@@ -62,12 +62,12 @@ class EnvioAgencia(models.Model):
 
     @api.model
     def _del_lugar(self, provincia, lugares):
-        """La única agencia que se muestra en el primero de los ``lugares`` que tenga alguna; con varias, ninguna."""
+        """Las agencias que se muestran en el primero de los ``lugares`` que tenga alguna."""
         for llave in map(llave_de_lugar, lugares):
             halladas = self.sudo().search([('state_id', '=', provincia.id), ('lugar_llave', '=', llave),
                                            ('estado', '=', 'si')])
             if halladas:
-                return halladas if len(halladas) == 1 else self.browse()
+                return halladas
         return self.browse()
 
     def _como_llegar(self):

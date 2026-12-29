@@ -232,6 +232,12 @@ class Website(models.Model):
         help='Si el carrito lleva un producto de estas categorías de la tienda (o de sus subcategorías), la opción de '
              'la empresa de transporte no sale. Vacío: lleva todo.')
 
+    def _dcasa_textos_del_punto(self, con_lugares):
+        """Lo que dice el mapa de un punto sin zona o sin precio. ``con_lugares``: ¿hay tabla de lugares cargada? Sin
+        ella nunca hay zona, y «Fuera de nuestra lista» se leería como que ahí no llegamos."""
+        return {'sin_zona': self.env._('Fuera de nuestra lista') if con_lugares else self.env._('Ubicación marcada'),
+                'sin_precio': self.env._('Envío: te lo confirmamos')}
+
     def _dcasa_flete_monto(self):
         self.ensure_one()
         return max(self.dcasa_flete_transporte or 0.0, 0.0)
@@ -920,6 +926,10 @@ class SaleOrder(models.Model):
             return ''
 
     # ------------------------------------------------------------------ la casilla, el comprobante y WhatsApp
+    def _dcasa_pide_casilla(self):
+        """¿Alguna entrega de esta compra web lleva una casilla obligatoria? (La completa dcasa_envio_zonas.)"""
+        return self._dcasa_flete_activo()
+
     def _dcasa_flete_aceptar(self, aceptado):
         """El cliente marca (o desmarca) la casilla de la empresa de transporte en el paso de entrega: se guarda con
         fecha y hora. Solo en el carrito."""

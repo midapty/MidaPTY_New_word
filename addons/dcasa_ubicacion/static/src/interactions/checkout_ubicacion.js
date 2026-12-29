@@ -616,12 +616,12 @@ export class CheckoutUbicacion extends Interaction {
         this.zonaPunto = punto;
         this.datosZona = r;
         // De un vistazo: la barriada (o el corregimiento) y el distrito; el precio, grande, con el camión al lado.
-        this.zonaCorta = r.barriada || r.corregimiento || r.distrito || "Fuera de nuestra lista";
+        this.zonaCorta = r.barriada || r.corregimiento || r.distrito || r.sin_zona;
         this.zona.textContent = [r.barriada || r.corregimiento, r.distrito].filter(Boolean).join(", ")
-            || "Fuera de nuestra lista";
+            || r.sin_zona;
         // Con las dos entregas encendidas (models/flete.py), sin precio de la tabla no se paga a domicilio: se dice.
         const sinPrecio = this.el.dataset.fleteActivo
-            ? "A domicilio: no llegamos aquí (mira las opciones al seguir)" : "Envío: te lo confirmamos";
+            ? "A domicilio: no llegamos aquí (mira las opciones al seguir)" : r.sin_precio;
         this.precio.textContent = r.precio ? `Envío ${r.precio}` : sinPrecio;
         this.hayCruce = !!r.aviso;
         this.cruce.textContent = r.aviso || "";

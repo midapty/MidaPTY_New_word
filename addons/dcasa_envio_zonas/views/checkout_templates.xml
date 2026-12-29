@@ -11,7 +11,22 @@
                 <span t-if="dcasa_zona['recomendado']" class="o_dcasa_zona_recomendado">Recomendado: el más económico</span>
                 <span t-elif="dcasa_zona['preferido']" class="o_dcasa_zona_recomendado">Recomendado</span>
                 <p class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['cuenta']"/>
-                <p t-if="dcasa_zona['agencia']" class="o_dcasa_zona_cuenta mb-0">Lo retiras tú en <t t-esc="dcasa_zona['agencia']"/>.</p>
+                <t t-set="dcasa_agencia" t-value="dcasa_zona['agencia']"/>
+                <p t-if="dcasa_agencia and dcasa_agencia['donde']" class="o_dcasa_zona_cuenta mb-0">Lo retiras tú en <t t-esc="dcasa_agencia['donde']"/>.</p>
+                <fieldset t-if="dcasa_agencia and dcasa_agencia['opciones']" class="o_dcasa_zona_agencias">
+                    <legend class="o_dcasa_zona_cuenta mb-1">¿En qué agencia lo retiras?</legend>
+                    <div t-foreach="dcasa_agencia['opciones']" t-as="dcasa_opcion" class="form-check">
+                        <input type="radio" class="form-check-input" name="o_dcasa_zona_agencia" t-att-value="dcasa_opcion['id']"
+                               t-attf-id="o_dcasa_zona_agencia_{{dcasa_opcion['id']}}" t-att-checked="'checked' if dcasa_opcion['elegida'] else None"/>
+                        <label class="form-check-label" t-attf-for="o_dcasa_zona_agencia_{{dcasa_opcion['id']}}" t-esc="dcasa_opcion['texto']"/>
+                    </div>
+                </fieldset>
+                <!-- La misma casilla de la empresa de transporte (dcasa_ubicacion, flete_casilla.js): sin ella no se paga. -->
+                <div t-if="dcasa_agencia" class="form-check o_dcasa_flete_casilla">
+                    <input type="checkbox" class="form-check-input" name="o_dcasa_flete_casilla" required="required"
+                           t-attf-id="o_dcasa_flete_casilla_{{dm.id}}" t-att-checked="'checked' if dcasa_agencia['aceptada'] else None"/>
+                    <label class="form-check-label" t-attf-for="o_dcasa_flete_casilla_{{dm.id}}" t-esc="dcasa_agencia['casilla']"/>
+                </div>
                 <p t-if="dcasa_zona['dias']" class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['dias']"/>
                 <p t-if="dcasa_zona['corte']" class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['corte']"/>
                 <p t-if="dcasa_zona['viaje']" class="o_dcasa_zona_cuenta mb-0" t-esc="dcasa_zona['viaje']"/>

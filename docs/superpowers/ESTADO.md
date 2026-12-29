@@ -3,6 +3,14 @@
 Todo vive en `main`. Última actualización: **2026-12-28**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; en la rama, **sin unir ni publicar**)
+
+- **Qué pasaba:** con el envío por provincia apagado, «Entrega a domicilio» va por cotizar en $0 y se podía pagar con todo,
+  Yappy incluido. Encendido, quedaba el mismo hueco en un lugar sin tarifa.
+- **Arreglo:** `addons/dcasa_envio_zonas/models/cobro.py` y [ENVIO_POR_PROVINCIA.md](../ENVIO_POR_PROVINCIA.md) › «Nadie paga sin su envío».
+- **Ojo al publicar:** la regla empieza a regir al encender el envío por provincia, no antes.
+- **Falta:** decidir si el envío va aparte, encenderlo, y las tarifas y agencias confirmadas del retiro.
+
 ## Juan corrige la misma cotización (2026-12-28; programado, **todavía no en producción**)
 
 - **Qué cambia:** si el cliente cambia su pedido en el chat, Juan corrige la MISMA cotización (mismo número, PDF nuevo que

@@ -168,11 +168,12 @@ class TestZonas(ZonasDatos, TransactionCase):
         self.assertNotIn(self.mensajeria, self.orden_web(cliente=self.cliente_de('Darién'))._get_delivery_methods())
         self.assertNotIn(self.mensajeria, self.orden_web(cliente=self.cliente_de(None))._get_delivery_methods())
 
-    def test_sin_provincia_o_sin_tarifa_sigue_por_cotizar(self):
-        for cliente in (self.cliente_de(None), self.cliente_de('Colón')):
-            orden = self.orden_web(self.domicilio, cliente=cliente)
-            self.assertTrue(self.domicilio._dcasa_sale_por_cotizar(orden))
-            self.assertFalse(self.linea(orden).dcasa_envio_gratis)
+    def test_sin_provincia_se_ve_por_cotizar_y_sin_tarifa_no_se_ofrece(self):
+        orden = self.orden_web(self.domicilio, cliente=self.cliente_de(None))
+        self.assertTrue(self.domicilio._dcasa_sale_por_cotizar(orden))
+        self.assertFalse(self.linea(orden).dcasa_envio_gratis)
+        self.assertIn(self.domicilio, orden._get_delivery_methods())
+        self.assertNotIn(self.domicilio, self.orden_web(cliente=self.cliente_de('Colón'))._get_delivery_methods())
 
     def test_se_marca_solo_la_mas_economica(self):
         metodos = self.domicilio | self.mensajeria
@@ -261,11 +262,8 @@ class TestZonas(ZonasDatos, TransactionCase):
         self.assertIn(EMPRESA, orden._dcasa_contra_entrega_motivo())
         textos = orden._dcasa_zona_textos(self.agencia, self.domicilio | self.mensajeria | self.agencia)
         self.assertTrue(textos['recomendado'])
-        self.assertEqual(textos['agencia'], 'AGENCIA ZETA, Calle de prueba, tel. 000-0000')
-        # Con dos no se ofrece: el cliente todavía no puede escoger.
-        otra = self.agencia_de_prueba(name='AGENCIA ZETA 2')
-        self.assertNotIn(self.agencia, orden._get_delivery_methods())
-        otra.unlink()
+        self.assertEqual(textos['agencia']['donde'], 'AGENCIA ZETA, Calle de prueba, tel. 000-0000')
+        self.assertFalse(textos['agencia']['opciones'])
         tarifa.estado = 'confirmar'
         with self.assertRaises(ValidationError):
             orden._check_cart_is_ready_to_be_paid()
