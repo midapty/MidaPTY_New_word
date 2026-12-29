@@ -2635,3 +2635,18 @@ dos más sobre los arreglos. Lo que conviene llevarse:
 - **Para ejecutar algo dentro del contenedor de la nube solo hay un camino**: una ruta `/__edge/…` con token que llama a
   `ctx.container.exec()` con un ejecutable de la imagen (así van el respaldo y la carga del catálogo). El borde cierra
   `/xmlrpc` y `/jsonrpc`, y `.dockerignore` deja fuera `scripts/*` salvo lo que se nombra a mano.
+
+## Lo que enseñó traer «Juan corrige la misma cotización» de la tienda hermana (2026-12-28)
+
+- **Un parche de la hermana no entra entero:** de 11 archivos, 6 trajeron trozos rechazados (los productos de prueba y los
+  textos son otros). Se aplicó con `git apply --reject` y cada `.rej` se pasó a mano; los `.rej` no se suben.
+- **El candado no se copia: se usa el de aquí.** La hermana bloqueaba con `SELECT … FOR UPDATE` y volvía a mirar con un cursor
+  nuevo. Aquí ya existe `_dcasa_apartar_para_cobro` (el `UPDATE` sin cambios) y `_dcasa_freno_de_correccion`: se llaman esos.
+- **Al cambiar una herramienta de Juan para que diga «no» donde antes creaba,** las pruebas que cotizan dos veces seguidas con
+  líneas distintas dejan de crear la segunda (`hay_abierta`). Hay que buscarlas en todos los módulos, no solo en el tocado
+  (`test_promo_par_juan.py`, `test_envios_juan.py`): llevan `aparte=True` si medían otra cosa.
+- **Una prueba que busca «cualquier proveedor de pago» falla aquí:** el primero puede ser contra entrega, que pide más datos al
+  nacer. Se usa el de Yappy por su referencia, como `test_corregir_y_cobrar.py`.
+- **Correr Odoo en una sesión nueva en la nube:** el submódulo llega vacío (`git submodule update --init --depth 1`), el Python
+  de fábrica es 3.13 y `rl-renderPM` no compila ahí: el entorno se arma con `python3.12 -m venv`. PostgreSQL ya viene; falta
+  encenderlo y crear el usuario `odoo`.

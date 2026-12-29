@@ -3,6 +3,43 @@
 Todo vive en `main`. Última actualización: **2026-12-28**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Juan corrige la misma cotización (2026-12-28; programado, **todavía no en producción**)
+
+- **Qué cambia:** si el cliente cambia su pedido en el chat, Juan corrige la MISMA cotización (mismo número, PDF nuevo que
+  reemplaza al anterior) en vez de armar otra. Si pide algo además, arma otra aparte. Si no está claro, le pregunta una vez:
+  «¿Te cambio la cotización que te mandé o te hago otra aparte?». La idéntica ya no se duplica pasadas dos horas.
+- **Permiso:** propuesta 22 de Chatman, con el «sí» de la persona dueña hasta producción. Viene de la tienda hermana y se adaptó
+  aquí: la promoción por pares se acomoda sola al corregir (3 cajas $55.00 → 2 $35.00 → 5 $90.00 en la misma cotización) y usa
+  el candado común entre corregir y cobrar (`_dcasa_apartar_para_cobro`), no un `SELECT … FOR UPDATE`.
+- **No se corrige sola:** la que se está pagando o tiene el comprobante en Caja, la que tiene un enlace de pago vigente, y la
+  que ajustó una persona del equipo. Ahí Juan arma otra aparte o pasa a una vendedora.
+- **Dónde:** `addons/dcasa_conversaciones/models/herramientas_juan_cotizacion_corregir.py`, el prompt de Juan
+  (`juan/src/dcasa/prompt.ts`) y `docs/JUAN_ODOO.md`. Cambia `juan/`: al publicar hay que desplegar también Juan.
+- **Revisión independiente (2026-12-28):** encontró tres fallas medias y se arreglaron con su prueba: corregir le subía el precio
+  a lo que el cliente no cambió, no respetaba un envío puesto a mano por una persona y dejaba viejo el «total que tiene el
+  cliente». Los límites que quedan están en `docs/JUAN_ODOO.md`.
+- **Un solo cambio:** se programó dos veces el mismo día (PR #48 y PR #49). Quedó el #48, que lleva dentro el #49 entero (con lo que
+  encontró su revisión) y además: el candado probado con dos conexiones de verdad, y que una cotización vieja sin huella con el
+  precio puesto a mano cuenta como «la ajustó una persona».
+- **Falta:** el CI con staging, unir y publicar (Odoo primero y después Juan; de noche y avisando la hora, `docs/DESPLIEGUE.md`).
+- **Probado en local** con todos los módulos instalados: 202 pruebas de cotización, envíos, pares, CRM y candado, 0 fallas; y
+  las 3037 del Worker de Juan. **Sin probar:** una conversación real por WhatsApp.
+
+## Sofía ya no pierde lo escrito si se toca «Revisar ahora» muy pronto (2026-12-28; en borrador, sin publicar)
+
+- **Qué pasaba:** la pantalla pide lo pendiente al abrir. Si alguien tocaba «Revisar ahora» antes de que llegara, esa respuesta vieja
+  llegaba después, quitaba la tarjeta nueva y se perdía lo escrito. Lo avisó Baby Caleb; el código de aquí era el mismo.
+- **Arreglo:** cada pedido lleva su número y uno viejo no pisa a uno más nuevo (`pedir`, en `dcasa_sofia/static/src/js/sofia.js`).
+- **Prueba:** `test_una_respuesta_vieja_no_borra_lo_que_se_esta_escribiendo` falla con el código de antes y pasa con el nuevo.
+
+## Al aceptar el punto del mapa, el número de casa queda a la vista (2026-12-28; en borrador, sin publicar)
+
+- **Qué pasaba:** al tocar «Sí, aceptar» se quita del historial el paso de la capa, y el navegador devolvía la página a donde estaba al
+  abrirla: el número de casa tenía el foco pero podía quedar fuera de la pantalla. Lo avisó Baby Caleb; se reprodujo con una página
+  suelta en Chromium, no en la tienda.
+- **Arreglo:** mientras la capa está abierta, `history.scrollRestoration` va en «manual» y vuelve a «auto» al quitarse el paso.
+- **Prueba:** `test_2` de `test_capa_mapa.py` ahora mira que el número de casa se vea, no solo que tenga el foco.
+
 ## Google y Facebook vuelven a leer la tienda, claves de Yappy y Juan contesta lo pendiente (2026-12-28; en producción desde las 4:48 p. m. de Panamá)
 
 - **En vivo:** `d1d3366c1135` (Desplegar 52391732742, CI/CD 52376755553 con staging), imagen
@@ -32,7 +69,8 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Dos pruebas que fallan a veces en el CI sin que falle la tienda** (las dos pasaron al repetir la parte):
   `test_cabecera_con_la_pagina_abierta_desplazada` usaba la aplicación pública antes de que existiera (ya arreglada, espera al
   servicio); y en `dcasa_pago_yappy` Chrome se cierra con la página de estado a media carga y deja un «TypeError: Failed to fetch» que
-  `scripts/test.sh` cuenta como error aunque las 4165 pruebas pasen. **Esta segunda sigue pendiente.**
+  `scripts/test.sh` cuenta como error aunque las 4165 pruebas pasen. Arreglada el 2026-12-28 en el PR #48
+  (en borrador): la prueba esperaba solo a que cambiara la dirección; ahora espera a que la página termine de arrancar.
 - **Falta verlo** en un teléfono de verdad: el mapa con Google Maps real, el teclado sobre el buscador y el permiso de ubicación negado.
 
 ## El mapa de la dirección a pantalla completa (2026-12-27; en producción desde ese día, 11:22 p. m. de Panamá)

@@ -454,7 +454,7 @@ class TestAgregarEnvio(EnviosJuanCase):
         """Revisión (I6): espejo $800 y, aparte, una mesa $90. Ni la promoción se mide con la más reciente ni
         el envío se suma a una sin que el cliente diga cuál."""
         self.cotizar({'codigo': 'ZZ-ESPEJO'})
-        self.cotizar({'codigo': 'ZZ-MESA'})
+        self.cotizar({'codigo': 'ZZ-MESA'}, aparte=True)
         espejo, mesa = self.ordenes()
         datos = self.envio(lugar='Costa Inventada')
         self.assertIsNone(datos['cotizacion'])

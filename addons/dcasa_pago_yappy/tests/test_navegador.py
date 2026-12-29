@@ -790,6 +790,10 @@ class TestElBotonDeYappyEnElNavegador(PagoVisualDatos, ChromeMovilCase):
                 if historial['entries'][historial['currentIndex']]['url'].endswith('/payment/status'):
                     break
                 time.sleep(0.1)
+            # La dirección cambia antes de que la página termine de arrancar. Cerrar el navegador a media carga corta lo
+            # que Odoo está pidiendo (las traducciones) y deja un «TypeError: Failed to fetch» que cuenta como error.
+            self._correr(browser, ESPERAR + """
+                return hasta(() => document.body?.getAttribute('is-ready') === 'true', 200);""")
         direcciones = [entrada['url'].split('?')[0] for entrada in historial['entries']]
         self.assertTrue(direcciones[historial['currentIndex']].endswith('/payment/status'), direcciones)
         self.assertFalse([d for d in direcciones if d.endswith('/shop/payment')],

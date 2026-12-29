@@ -30,7 +30,7 @@ Messenger e Instagram con el nombre público del negocio. El motor de IA vive en
 
 Contrato completo: docs/JUAN.md. Guía para la dueña: docs/JUAN_ODOO.md.
 """,
-    'version': '19.0.1.11.0',
+    'version': '19.0.1.12.0',
     'category': 'Sales/CRM',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',

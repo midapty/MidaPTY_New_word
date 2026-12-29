@@ -148,8 +148,10 @@ A_MANO = """
     await conZona();
     s.con_zona = [ver(), ocultos(), $('[name=street]').value, $('[name=city]').value];
     $('.o_dcasa_ubic_si').click();
-    await esperar(200);
+    await esperar(500);                      // lo que tarda en irse el paso de la capa en el historial
     s.aceptado = { capa: $('.o_dcasa_ubic_capa').open, ocultos: ocultos(), foco: document.activeElement.name,
+                   casa_a_la_vista: entero('form.address_autoformat [name=dcasa_referencia]'),
+                   desplazamiento: history.scrollRestoration,
                    calle: $('[name=street]').value, ciudad: $('[name=city]').value, resumen: resumen(),
                    fondo_libre: !document.documentElement.classList.contains('o_dcasa_con_capa') };
     return s;
@@ -543,6 +545,9 @@ class TestCapaDelMapa(_SinClaves, ChromeMovilCase):
                 self.assertFalse(hecho['capa'], 'al aceptar, la capa se cierra')
                 self.assertEqual(hecho['ocultos'], ['8.9012', '-79.8013', 'pin', '1', ''])
                 self.assertEqual(hecho['foco'], 'dcasa_referencia', 'el foco, a lo que falta: el número de casa')
+                self.assertTrue(hecho['casa_a_la_vista'], f'{donde}: el número de casa se ve, no solo tiene el foco')
+                self.assertEqual(hecho['desplazamiento'], 'auto',
+                                 'el navegador vuelve a recordar dónde estaba la página')
                 self.assertIn('Villa Prueba II', hecho['calle'])
                 self.assertEqual(hecho['ciudad'], 'La Chorrera')
                 resumen = hecho['resumen']

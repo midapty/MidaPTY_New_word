@@ -24,8 +24,8 @@ class CotizarCase(HerramientasCase):
         self.pdf = self.parche_pdf.start()
         self.addCleanup(self.parche_pdf.stop)
 
-    def cotizar(self, *lineas, conv=None):
-        return self.salida('cotizar', {'lineas': list(lineas)}, conv=conv)
+    def cotizar(self, *lineas, conv=None, **extra):
+        return self.salida('cotizar', {'lineas': list(lineas), **extra}, conv=conv)
 
     def ordenes(self, conv=None):
         return self.env['sale.order'].search([('partner_id', '=', (conv or self.conv).partner_id.id)], order='id')
@@ -77,7 +77,7 @@ class TestCotizarAutomatica(CotizarCase):
         pregunta = self.cotizar({'codigo': jabon})
         self.assertEqual(pregunta['motivo'], 'elegir_opcion', 'tiene medidas: se pregunta cuál')
         self.assertNotIn('ZZ-', json.dumps(pregunta))
-        datos = self.cotizar({'codigo': jabon, 'opcion': 'Zzgrande'})
+        datos = self.cotizar({'codigo': jabon, 'opcion': 'Zzgrande'}, aparte=True)
         (linea,) = datos['cotizacion']['lineas']
         self.assertEqual(linea['codigo'], jabon)
         self.assertIn('Zzgrande', linea['producto'])
@@ -135,22 +135,23 @@ class TestCotizarAutomatica(CotizarCase):
         self.assertTrue(segunda['reutilizada'])
         self.assertEqual(segunda['cotizacion']['numero'], primera['cotizacion']['numero'])
         self.assertTrue(segunda['documento']['url'])
-        # Otras cantidades: es otra cotización.
-        tercera = self.cotizar({'codigo': 'ZZ-ESPEJO', 'cantidad': 3})
+        # Otras cantidades y el cliente la quiere además: es otra cotización.
+        tercera = self.cotizar({'codigo': 'ZZ-ESPEJO', 'cantidad': 3}, aparte=True)
         self.assertFalse(tercera['reutilizada'])
         self.assertEqual(len(self.ordenes()), 2)
 
-    def test_una_cotizacion_vieja_o_confirmada_no_se_reutiliza(self):
+    def test_la_identica_no_se_duplica_aunque_pasen_las_horas_y_la_confirmada_no_cuenta(self):
         self.cotizar({'codigo': 'ZZ-ESPEJO'})
         (vieja,) = self.ordenes()
         self.env.cr.execute("UPDATE sale_order SET create_date = create_date - interval '3 hours' WHERE id = %s",
                             [vieja.id])
         self.env.invalidate_all()
+        # Antes se duplicaba pasadas dos horas.
+        self.assertTrue(self.cotizar({'codigo': 'ZZ-ESPEJO'})['reutilizada'])
+        self.assertEqual(self.ordenes(), vieja)
+        vieja.action_confirm()
         self.assertFalse(self.cotizar({'codigo': 'ZZ-ESPEJO'})['reutilizada'])
-        nueva = self.ordenes()[-1]
-        nueva.action_confirm()
-        self.assertFalse(self.cotizar({'codigo': 'ZZ-ESPEJO'})['reutilizada'])
-        self.assertEqual(len(self.ordenes()), 3)
+        self.assertEqual(len(self.ordenes()), 2)
 
     def test_las_de_otro_cliente_nunca_se_mezclan(self):
         self.cotizar({'codigo': 'ZZ-ESPEJO'})
@@ -161,8 +162,8 @@ class TestCotizarAutomatica(CotizarCase):
 
     def test_tope_de_cotizaciones_nuevas_por_cliente_y_por_dia(self):
         for cantidad in range(1, TOPE_NUEVAS_POR_DIA + 1):
-            self.assertTrue(self.cotizar({'codigo': 'ZZ-ESPEJO', 'cantidad': cantidad})['creada'])
-        pasada = self.cotizar({'codigo': 'ZZ-ESPEJO', 'cantidad': TOPE_NUEVAS_POR_DIA + 1})
+            self.assertTrue(self.cotizar({'codigo': 'ZZ-ESPEJO', 'cantidad': cantidad}, aparte=True)['creada'])
+        pasada = self.cotizar({'codigo': 'ZZ-ESPEJO', 'cantidad': TOPE_NUEVAS_POR_DIA + 1}, aparte=True)
         self.assertEqual((pasada['creada'], pasada['motivo']), (False, 'tope_diario'))
         self.assertIn('pasar_a_vendedora', pasada['mensaje'])
         self.assertEqual(len(self.ordenes()), TOPE_NUEVAS_POR_DIA)

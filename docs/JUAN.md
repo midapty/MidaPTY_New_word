@@ -372,7 +372,10 @@ Heredado del CRM de Tommalo y **ampliado con medios**. Service binding `PUENTE` 
     **borrador en Ventas** (enviado, **nunca confirmado**, sin reservar existencias) y un aviso en el
     hilo con el PDF para las vendedoras, entrega/flete/financiamiento/apartado/descuento siguen siendo
     de una vendedora, hasta 10 líneas, una cotización por respuesta, la misma cotización pedida otra
-    vez se reutiliza (2 h) y como máximo 5 nuevas por cliente por día.
+    vez no se duplica y como máximo 5 nuevas por cliente por día. **Si el cliente cambia su pedido, Juan
+    corrige la misma** (mismo número; decisión del dueño, 2026-12-28); si pide algo además, le arma otra, y si
+    no está claro le pregunta una vez. No toca la que se está pagando ni la que ajustó el equipo
+    ([detalle](JUAN_ODOO.md)).
 
 ## Secretos (solo nombres; los valores los pega la dueña en Cloudflare, nunca en el chat)
 

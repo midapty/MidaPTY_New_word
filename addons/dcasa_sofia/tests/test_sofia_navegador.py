@@ -95,6 +95,66 @@ class TestSofiaEnElNavegador(HttpCase):
                                                            ('tipo', '=', 'mensaje')]),
                          'abrir el chat no envía nada')
 
+    def test_una_respuesta_vieja_no_borra_lo_que_se_esta_escribiendo(self):
+        """La pantalla pide lo pendiente al abrir. Si alguien toca «Revisar ahora» antes de que eso llegue, la respuesta
+        vieja llega después: no quita la tarjeta nueva ni lo escrito en ella, y si falla tampoco pone un error encima.
+        El orden de llegada lo decide la prueba (el servidor no se usa)."""
+        codigo = '(async () => {' + COMUN + """
+            await esperar(() => document.querySelector('.o_sofia_boton_revisar'), 'la pantalla de Sofía');
+            const { SofiaPanel } = odoo.loader.modules.get('@dcasa_sofia/js/sofia');
+            const pantalla = () => {
+                const pendientes = {};
+                const p = Object.create(SofiaPanel.prototype);
+                Object.assign(p, {
+                    camposBase: {}, resueltas: new Set(), pedidos: 0, ultimoPuesto: 0,
+                    notification: { add() {} },
+                    state: { datos: null, error: null, textos: {}, campos: {}, editando: {}, hechas: {} },
+                    orm: { call: (modelo, metodo) => new Promise((llega, falla) => {
+                        pendientes[metodo] = { llega, falla };
+                    }) },
+                });
+                return { p, pendientes };
+            };
+            const nueva = () => ({ propuestas: [{ id: 7, tipo: 'escribir', mensaje: 'Hola' }] });
+            const vieja = () => ({ propuestas: [] });
+            const exigir = (bien, que) => { if (!bien) { throw new Error(que); } };
+
+            // Llega primero la revisión, alguien corrige el mensaje y después llega lo que se pidió al abrir.
+            let { p, pendientes } = pantalla();
+            let abrir = p.cargar(), revisar = p.analizar();
+            pendientes.analizar.llega(nueva());
+            await revisar;
+            p.state.textos[7] = 'Hola, Ana';
+            p.state.editando[7] = true;
+            pendientes.panel.llega(vieja());
+            await abrir;
+            exigir(p.state.datos.propuestas.length === 1, 'la respuesta vieja quitó la tarjeta');
+            exigir(p.state.textos[7] === 'Hola, Ana' && p.state.editando[7], 'se perdió lo escrito');
+
+            // Lo mismo, pero lo que se pidió al abrir falla.
+            ({ p, pendientes } = pantalla());
+            abrir = p.cargar();
+            revisar = p.analizar();
+            pendientes.analizar.llega(nueva());
+            await revisar;
+            pendientes.panel.falla(new Error('sin señal'));
+            await abrir;
+            exigir(!p.state.error, 'el fallo de un pedido viejo tapó lo nuevo');
+
+            // En orden, la revisión sí reemplaza lo de antes.
+            ({ p, pendientes } = pantalla());
+            abrir = p.cargar();
+            revisar = p.analizar();
+            pendientes.panel.llega(vieja());
+            await abrir;
+            pendientes.analizar.llega(nueva());
+            await revisar;
+            exigir(p.state.datos.propuestas.length === 1, 'la revisión no puso lo nuevo');
+            sinErrores();
+            console.log('test successful');
+        })();"""
+        self.browser_js('/odoo/sofia', codigo, login='vend_sofia', timeout=120)
+
     def test_guarda_sus_datos_en_un_clic(self):
         """El cliente contestó su nombre, su correo y su cumpleaños: la vendedora los revisa, corrige uno y guarda."""
         conv = self._cliente('🌻', '50760004004', self.vendedora)
