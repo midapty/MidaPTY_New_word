@@ -25,14 +25,30 @@ class EnvioMotorizado(models.Model):
 
     @api.model
     def _por_pagar(self, chofer, empresa):
+        """Lo que ya se le puede pagar: sin lo que sigue en espera porque el cliente no ha pagado."""
+        renglones = self._sin_pagar(chofer, empresa)
+        return renglones - renglones._en_espera()
+
+    @api.model
+    def _sin_pagar(self, chofer, empresa):
         """Lo que se le debe por aquí. Un paquete cuyo envío está en «Envíos por pagar» se paga por allá."""
         renglones = self.sudo().search([('chofer_id', '=', chofer.id), ('company_id', '=', empresa.id),
                                         ('pagado_el', '=', False)], order='id')
         return renglones - renglones._por_otro_lado()
 
-    def _por_otro_lado(self):
-        candidatos = self.filtered(lambda r: r.tipo == 'entregado' or (
+    def _de_entregas_sin_pagar(self):
+        """Los «Entregado» y lo que los deshace, si no se han pagado. La visita sin entregar no entra."""
+        return self.filtered(lambda r: r.tipo == 'entregado' or (
             r.tipo == 'deshecho' and r.anula_id.tipo == 'entregado' and not r.anula_id.pagado_el))
+
+    def _en_espera(self):
+        """Paquetes contra entrega cuyo cliente todavía no ha pagado: se le pagan al motorizado cuando pague."""
+        candidatos = self._de_entregas_sin_pagar()
+        deben = candidatos.order_id.filtered(lambda orden: orden._dcasa_falta_del_cliente())
+        return candidatos.filtered(lambda r: r.order_id in deben)
+
+    def _por_otro_lado(self):
+        candidatos = self._de_entregas_sin_pagar()
         ventas = self.env['dcasa.envio.por.pagar'].sudo().search(
             [('orden_id', 'in', candidatos.order_id.ids)]).orden_id
         return candidatos.filtered(lambda r: r.order_id in ventas)
@@ -63,8 +79,13 @@ class EnvioMotorizado(models.Model):
         if ajenos := self.filtered(lambda r: not r.pagado_el)._por_otro_lado():
             raise UserError(self.env._('Eso se paga por «Envíos por pagar», no por aquí: %s.',
                                        ', '.join(ajenos.mapped('display_name'))))
+        en_espera = self.filtered(lambda r: not r.pagado_el)._en_espera()
+        if en_espera and not self.env.user._dcasa_es_gerencia():
+            raise UserError(self.env._(
+                'El cliente todavía no ha pagado: %s. Registra ese pago primero; si hay que pagarle al motorizado de '
+                'todos modos, lo hace Gerencia.', ', '.join(en_espera.mapped('display_name'))))
         for chofer, empresa in {(r.chofer_id, r.company_id) for r in self}:
-            fuera = (self._por_pagar(chofer, empresa) - self).filtered(
+            fuera = (self._sin_pagar(chofer, empresa) - self).filtered(
                 lambda r: r.monto < 0 and (r.anula_id.pagado_el or r.anula_id in self))
             if fuera:
                 raise UserError(self.env._('Falta descontarle: %s. Márcalo también.',

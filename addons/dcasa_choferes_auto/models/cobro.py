@@ -5,6 +5,7 @@ from datetime import timedelta
 
 from odoo import fields, models
 from odoo.addons.dcasa_cobro_entrega.models.cobro import METODOS
+from odoo.addons.dcasa_ubicacion.models.entrega import DIAS_MAXIMOS
 
 _logger = logging.getLogger(__name__)
 
@@ -31,10 +32,14 @@ class CobroEntregaChofer(models.Model):
             try:
                 with self.env.cr.savepoint():
                     chofer = Chofer.search([('transportista_id', '=', cobro.transportista_id.id)], limit=1)
-                    salida = cobro.order_id._dcasa_cobro_salida_de(cobro.transportista_id)
+                    salida = cobro.picking_id
                     if not (chofer and salida and chofer.estado == 'activo'):
                         continue
                     salida._seguir_al_transportista()
+                    if Entrega.search_count(
+                        [('order_id', '=', cobro.order_id.id), ('chofer_id', '=', chofer.id), ('estado', '=', 'tomada')]
+                    ) > 1:
+                        continue  # lleva el pedido en dos viajes: él dice cuál entregó
                     entrega = Entrega.search([('picking_id', '=', salida.id)], limit=1)
                     if entrega and entrega.estado == 'tomada' and entrega.chofer_id == chofer:
                         entrega._marcar(
@@ -53,9 +58,19 @@ class UbicacionEntregaChofer(models.Model):
 
     def _abierta(self):
         abierta = super()._abierta()
-        if not abierta:
-            return False
         orden = self.sudo().order_id
+        if not abierta:
+            # Bodega la validó hace días, pero el chofer todavía la lleva y falta cobrarla: la necesita para cobrar.
+            return bool(
+                orden.dcasa_contra_entrega
+                and orden.state == 'sale'
+                and orden.date_order
+                and orden.date_order > fields.Datetime.now() - timedelta(days=DIAS_MAXIMOS)
+                and orden._dcasa_por_cobrar() > 0
+                and self.env['dcasa.chofer.entrega']
+                .sudo()
+                .search_count([('order_id', '=', orden.id), ('estado', '=', 'tomada')], limit=1)
+            )
         entrega = (
             self.env['dcasa.chofer.entrega']
             .sudo()

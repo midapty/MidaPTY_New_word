@@ -24,6 +24,7 @@
                 <field name="currency_id" column_invisible="1"/>
                 <field name="monto" sum="Total" decoration-bf="1"/>
                 <field name="monto_despues" sum="Total"/>
+                <field name="en_espera" string="En espera" optional="show" decoration-warning="en_espera &gt; 0"/>
                 <field name="proximo" optional="hide"/>
                 <field name="efectivo" optional="hide"/>
                 <field name="por_otro_lado" optional="hide"/>

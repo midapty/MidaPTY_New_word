@@ -21,6 +21,11 @@ class EfectivoMovimientoAuto(models.Model):
         orden = salida.sale_id
         if not orden or not orden.dcasa_contra_entrega or orden.state != 'sale':
             raise UserError(self.env._('Solo se anota efectivo de un pedido contra entrega.'))
+        viaje = self.env['dcasa.chofer.entrega'].sudo().search([('picking_id', '=', salida.id)], limit=1)
+        if salida.dcasa_transportista_id != chofer.sudo().transportista_id or (
+            viaje and (viaje.chofer_id != chofer or viaje.estado not in ('tomada', 'entregada'))
+        ):
+            raise UserError(self.env._('Este pedido ya no lo llevas tú: no se anotó nada. Llama a la tienda.'))
         orden._dcasa_cobro_tomar()  # el mismo candado de los cobros: el segundo toque ve lo que hizo el primero
         salida.invalidate_recordset()
         faltante = orden.currency_id.round(orden._dcasa_debia_en_efectivo() - orden._dcasa_efectivo_en_libro())

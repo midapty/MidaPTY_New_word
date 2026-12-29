@@ -422,7 +422,7 @@
    "categoria": "vender",
    "grupo": "Hoy",
    "titulo": "Revisar los cobros del chofer con Yappy o tarjeta",
-   "logras": "Cada intento de cobro que hizo un chofer al entregar: quién, cuándo, cuánto, con Yappy o tarjeta y cómo terminó. Los que dicen «Para revisar» tienen dinero que no cuadra: mira Yappy Comercial o Tilopay, devuelve lo que sobre y pulsa «Ya lo revisé».",
+   "logras": "Cada intento de cobro que hizo un chofer al entregar: quién, cuándo, cuánto, con Yappy o tarjeta y cómo terminó. Los que dicen «Para revisar» tienen dinero que no cuadra: mira Yappy Comercial o Tilopay, devuelve lo que sobre y pulsa «Ya lo revisé». El chofer cobra desde su panel, en el pedido, y no puede marcar «Entregado» si falta cobrar.",
    "destino": {
     "menu": "dcasa_cobro_entrega.menu_cobros_chofer"
    },
@@ -6597,7 +6597,7 @@
    ],
    "grupo": "Envíos",
    "titulo": "Ver la cuenta de un chofer y liquidarlo con un botón",
-   "logras": "En Envíos › Liquidar choferes escoges al chofer y ves su estado de cuenta: el efectivo que cobró y debe entregar, lo que la tienda le debe por sus entregas y el saldo neto, con cada pedido en la lista. Al tocar «Liquidar» el sistema registra solo la entrega del efectivo, el pago de sus envíos y deja un comprobante con número que no se puede editar.",
+   "logras": "En Envíos › Liquidar choferes escoges al chofer y ves su estado de cuenta: el efectivo que cobró y debe entregar, lo que la tienda le debe por sus entregas y el saldo neto, con cada pedido en la lista. Cuenta el dinero y escribe cuánto te entregó; si trae menos, lo que falta sigue a su nombre. Al tocar «Liquidar» el sistema registra solo la entrega del efectivo, el pago de sus envíos y deja un comprobante con número que no se puede editar.",
    "nota": "Solo contabilidad y Gerencia. Se registran las dos cantidades completas (lo que él entrega y lo que se le paga) y se muestra la diferencia; no se crean ingresos ni gastos nuevos, y el envío nunca cuenta como venta. Si algo no se puede liquidar todavía (por ejemplo, Bodega no ha validado la salida), aparece aparte con su motivo. Si dos personas tocan «Liquidar» a la vez, solo se liquida una vez.",
    "destino": {
     "menu": "dcasa_choferes_auto.menu_envios_liquidaciones"

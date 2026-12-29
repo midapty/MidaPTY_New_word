@@ -42,7 +42,7 @@ class DcasaChoferEntregaAuto(models.Model):
         self.ensure_one()
         picking = self.picking_id.sudo()
         orden = self.order_id.sudo()
-        return bool(picking.dcasa_efectivo_ids) or orden._dcasa_cobro_en_curso() or orden._dcasa_cobro_con_dinero()
+        return picking._dcasa_efectivo_vivo() or orden._dcasa_cobro_en_curso() or orden._dcasa_cobro_con_dinero()
 
     def _exigir_sin_dinero_en_mano(self, chofer_de):
         self.ensure_one()
@@ -67,7 +67,7 @@ class DcasaChoferEntregaAuto(models.Model):
         if a == 'tomada' and chofer_a:
             transportista = chofer_a.sudo().transportista_id
             if transportista and picking.dcasa_transportista_id != transportista:
-                if picking.dcasa_efectivo_ids:
+                if picking._dcasa_efectivo_vivo():
                     _logger.warning(
                         'Choferes: %s ya tiene efectivo con otro transportista; no se cambia.', picking.name
                     )
