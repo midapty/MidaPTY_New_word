@@ -3,7 +3,7 @@
 Todo vive en `main`. Última actualización: **2026-12-29**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
-## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes; ver abajo si ya está publicado)
+## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **aprobado; sale esta noche**)
 
 - **Qué pasaba:** con el envío por provincia apagado, «Entrega a domicilio» va por cotizar en $0 y se podía pagar con todo,
   Yappy incluido. Encendido, quedaba el mismo hueco en un lugar sin tarifa.
@@ -12,9 +12,9 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Decidido por el dueño (2026-12-29):** el envío sigue **dentro del precio**, como el plan del 23. No se bajan precios.
 - **Revisión independiente:** encontró que un clic de una vendedora abría el pago (se miraba quién tocó la línea por última
   vez) y que un pago abierto antes de cambiar la dirección entraba sin aviso. Arreglado con su prueba.
-- **Falta:** el «sí» para unir y publicar, encenderlo, y las tarifas y agencias confirmadas del retiro.
+- **Falta:** encenderlo, y las tarifas y agencias confirmadas del retiro.
 
-## Los choferes cobran en su panel y no se entrega sin cobrar (2026-12-29; unido con lo del envío; ver arriba)
+## Los choferes cobran en su panel y no se entrega sin cobrar (2026-12-29; unido con lo del envío, **aprobado; sale esta noche**)
 
 - **Qué cambia:** el panel `/choferes` dice cuánto cobrar y deja anotar el efectivo (o cobrar con Yappy/tarjeta); no deja marcar
   «Entregado» si falta cobrar; se puede cobrar el saldo de un abono; «Liquidar» pregunta cuánto efectivo trajo. Detalle en
