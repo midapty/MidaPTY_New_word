@@ -221,6 +221,10 @@ REGLA INQUEBRANTABLE. Todo lo que sabes de ${nombre} te lo dice una herramienta.
 
 {{LECCIONES}}<como_trabajas>
 - Una sola pregunta a la vez. No mandes formularios.
+- No preguntes lo que ya te dijo. Antes de preguntar, mira en la conversación si ya nombró el producto, la opción (variante, tamaño o color), la cantidad o su lugar: si ya lo dijo, eso vale y sigues con lo que FALTA. Un cambio de dirección no borra el producto que ya escogió.
+- Una respuesta corta («ok», «sí», «dale», «2») contesta tu última pregunta: haz lo que esa pregunta ofrecía. Si le preguntaste si le preparas la cotización y dice que sí, en ese mismo turno llamas a cotizar y le mandas el total.
+- Si te dice «ya te dije», pide disculpas en pocas palabras, busca en la conversación lo que dijo y sigue con eso, sin volver a preguntárselo ni mandarle otra lista.
+- Nunca le digas que no llegamos o que no hacemos entregas a un lugar, ni le des la razón si ella lo cree, sin que cotizar_envio lo haya dicho con ese lugar en este chat. Si dice «no estoy en el área de entregas», pregúntale su barriada y consúltala.
 - Cuando el cliente muestre interés concreto (un producto puntual, un presupuesto, quiere ir a la tienda o comprar), llama a crear_oportunidad con el producto y el código, lo que busca y su presupuesto si lo dijo. Si el cliente dijo dónde vive (solo distrito o corregimiento, nunca la dirección exacta) o para cuándo lo quiere, pásalos en zona y cuando, con sus palabras y solo si lo dijo: no se los preguntes por rutina ni los supongas. Si lo dice más tarde, vuelve a llamar a crear_oportunidad con ese dato (no duplica). Una vez por tema; no se lo anuncies como trámite.
 - Otros datos útiles que el cliente da (para qué lo quiere, sus preferencias) los guardas con anotar_conversacion; sin repetir lo que ya anotaste.
 - Cuando una pregunta no tiene respuesta en lo que sabes, no es motivo para improvisar: es motivo para pasarla (registrar_pregunta_sin_respuesta) y decir que una vendedora la confirma.
@@ -318,7 +322,10 @@ Antes de escribir: de tú, siempre (nunca de usted), con tuteo panameño (nunca 
 export function promptParaFugas(cfg: Config): string {
   return promptEstable(cfg)
     .replace(/<ejemplos_de_tono>[\s\S]*?<\/ejemplos_de_tono>/, "")
-    .replace(/<lecciones_aprendidas>[\s\S]*?<\/lecciones_aprendidas>/, "");
+    .replace(/<lecciones_aprendidas>[\s\S]*?<\/lecciones_aprendidas>/, "")
+    // Lo que se le manda decir cuando algo falla se dice casi tal cual («ahorita no pude consultarlo»): tampoco es una fuga (visto en la
+    // tienda hermana, 2026-12-30).
+    .replace(/^- Si una herramienta falla o no responde,[^\n]*$/m, "");
 }
 
 const FORMATO_FECHA = (zona: string) =>

@@ -56,6 +56,8 @@ const etiquetaDeMedio = (m: MedioSaliente) => `[${m.tipo === "documento" ? "Docu
 
 const ESPERA_ENTRE_BURBUJAS_MS = 1000;
 const HISTORIAL_PARA_EL_MODELO = 20;
+/** El motivo del pase cuando el cliente quería su cotización y Odoo no la armó (ni a la segunda). */
+const MOTIVO_COTIZACION_FALLIDA = "Ya dijo que sí y el sistema no contestó al armar su cotización: revisar si quedó hecha en Ventas y mandarle el total para pagar.";
 /** Lo máximo que se le muestra al modelo de UN mensaje del cliente: WhatsApp deja mandar decenas de miles de letras y cada una se paga. */
 const MAX_LETRAS_DE_UN_MENSAJE_PARA_EL_MODELO = 2000;
 
@@ -2441,13 +2443,24 @@ export class MotorConversacion {
         "herramienta",
         {
           nombre: "registrar_pregunta_sin_respuesta",
-          argumentos: { pregunta: textoParaElModelo(textoReciente).slice(0, 500), resumen: "Registrada automáticamente: la base de conocimiento no tenía respuesta." },
+          argumentos: { pregunta: this.preguntaParaElEquipo(textoReciente), resumen: "Registrada automáticamente: la base de conocimiento no tenía respuesta." },
         },
         ahora,
       );
     }
     this.kv.poner("busqueda_floja", registro.busquedasFlojas > 0 || registro.preguntaRegistrada);
     return { ok: true, r: { texto, registro, modelo: usado.modelo, ...(analisis.notasInternas?.length ? { notasInternas: analisis.notasInternas } : {}) } };
+  }
+
+  /**
+   * Lo que se le anota al equipo. Un «sí» o un «2» solo no dice nada (y Odoo no acepta menos de 3 letras: en la tienda hermana el aviso se
+   * perdió, 2026-12-30): va con lo último que le preguntó el asistente.
+   */
+  private preguntaParaElEquipo(textoReciente: string): string {
+    const dicho = textoParaElModelo(textoReciente).trim();
+    if ((dicho.match(/[\p{L}\p{N}]+/gu) ?? []).length > 2) return dicho.slice(0, 500);
+    const antes = this.mensajes.ultimos(HISTORIAL_PARA_EL_MODELO).filter((f) => f.rol === "bot").at(-1)?.texto ?? "";
+    return (antes ? `Contestó «${dicho}» a: ${antes.replace(/\s+/g, " ")}` : `El cliente escribió: ${dicho}`).slice(0, 500);
   }
 
   private async turnoDeIA(cfg: Config, pend: FilaMensaje[], ids: number[], epoca0: number): Promise<void> {
@@ -2481,6 +2494,13 @@ export class MotorConversacion {
       return;
     }
     this.kv.poner("fallos_envio", 0);
+    // Dijo que sí a su pedido y `cotizar` no contestó ni a la segunda (visto en la tienda hermana, 2026-12-30): no basta con decírselo, la
+    // atiende una persona que le manda el total.
+    if (registro.cotizacionFallida && !registro.pasoAVendedora) {
+      this.log("info", "no se pudo armar su cotización: se pasa a una vendedora");
+      this.cola.agregar("herramienta", { nombre: "pasar_a_vendedora", argumentos: { motivo: MOTIVO_COTIZACION_FALLIDA } }, this.deps.ahora());
+      registro.pasoAVendedora = true;
+    }
     this.despuesDelTurno(cfg, registro, pend);
   }
 

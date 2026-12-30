@@ -323,6 +323,23 @@ class TestElCandadoComunDeLaTienda(CorregirCase):
             self.assertTrue(self.cotizar({'codigo': 'ZZ-LAMPARA'}, corrige=numero)['corregida'])
         self.assertEqual(tomadas, [(orden.ids, [('ZZ-ESPEJO', 1.0)])])
 
+    def test_pedida_otra_vez_porque_odoo_tardo_es_la_misma_y_espera_a_la_primera(self):
+        """El Worker repite ``cotizar`` una vez si Odoo tardó: la segunda reutiliza la primera (no hay dos) y antes de
+        decidir toma el candado de la conversación, así una segunda que llega mientras corre la primera la espera."""
+        primera = self.cotizar({'codigo': 'ZZ-ESPEJO'})
+        consultas, original = [], type(self.env.cr).execute
+
+        def anotar(cr, consulta, *args, **kwargs):
+            consultas.append(str(consulta))
+            return original(cr, consulta, *args, **kwargs)
+
+        with patch.object(type(self.env.cr), 'execute', anotar):
+            segunda = self.cotizar({'codigo': 'ZZ-ESPEJO'})
+        self.assertTrue(segunda['reutilizada'])
+        self.assertEqual(segunda['cotizacion']['numero'], primera['cotizacion']['numero'])
+        self.assertEqual(len(self.ordenes()), 1)
+        self.assertTrue(any(c.startswith('UPDATE dcasa_conversacion SET write_date = write_date') for c in consultas))
+
     def test_con_el_freno_comun_puesto_no_se_toca(self):
         """Lo que frena a los demás (un comprobante en Caja, un pago en camino) frena también a Juan."""
         numero = self.cotizar({'codigo': 'ZZ-ESPEJO'})['cotizacion']['numero']
