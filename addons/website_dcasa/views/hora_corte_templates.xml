@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- EL AVISO DE LA HORA DE CORTE (pedido de la dueña, 2026-12-30): «si pagas después de las…, tu pedido sale al día
+         siguiente». Una sola fuente, ``sale.order._dcasa_aviso_hora_corte_texto`` (models/hora_corte.py): vacío = no se
+         pinta nada (sin hora de corte, antes de la hora o con «Retiro en tienda»). Reusa el recuadro del plazo
+         (scss/plazo_entrega.scss: o_dcasa_hora_corte copia a o_dcasa_plazo) con su propia clase: no quita nada de Odoo. -->
+    <template id="hora_corte_aviso" name="dcasa: aviso de la hora de corte">
+        <!-- Parámetro: dcasa_aviso_corte (el texto ya armado). -->
+        <div t-if="dcasa_aviso_corte" class="o_dcasa_hora_corte mb-3" role="note"
+             aria-label="Aviso de la hora de corte del envío">
+            <i class="fa fa-clock-o" aria-hidden="true"/>
+            <div>
+                <p class="o_dcasa_plazo_titulo">Horario de envío</p>
+                <p class="o_dcasa_plazo_texto" t-out="dcasa_aviso_corte"/>
+            </div>
+        </div>
+    </template>
+
+    <!-- 1. El paso de pago de la tienda (/shop/payment): justo antes de escoger cómo pagar. -->
+    <template id="hora_corte_en_el_pago" inherit_id="website_sale.payment" name="dcasa: aviso de la hora de corte en el pago">
+        <xpath expr="//div[@name='website_sale_non_free_cart']" position="before">
+            <t t-call="website_dcasa.hora_corte_aviso">
+                <t t-set="dcasa_aviso_corte" t-value="website_sale_order and website_sale_order._dcasa_aviso_hora_corte_texto()"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- 2. La ventana «Pagar» del pedido (/my/orders/<id>), a la que lleva el enlace de pago de la Zona y de las
+         vendedoras: arriba, debajo del total (pago_templates.xml) y antes de escoger cómo pagar. -->
+    <template id="hora_corte_en_la_ventana" inherit_id="sale.sale_order_portal_pay_modal" name="dcasa: aviso de la hora de corte en la ventana de pago">
+        <xpath expr="//main[@id='sign-dialog']/t[1]" position="before">
+            <t t-if="sale_order._has_to_be_paid()" t-call="website_dcasa.hora_corte_aviso">
+                <t t-set="dcasa_aviso_corte" t-value="sale_order._dcasa_aviso_hora_corte_texto()"/>
+            </t>
+        </xpath>
+    </template>
+</odoo>

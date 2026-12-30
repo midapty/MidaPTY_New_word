@@ -164,6 +164,8 @@
     b.appendChild(linea("Total" + (p.itbms ? " con ITBMS" : ""), p.total, "total"));
     if (estado.aparte) b.appendChild(nodo("p", "ayuda", "Este total todavía no lleva el envío."));
     if (estado.puede_pagar) b.appendChild(nodo("p", "ayuda", "Puedes pagar con este enlace hasta " + estado.vence + "."));
+    // El aviso de la hora de corte (website_dcasa/models/hora_corte.py): llega armado, o vacío si no toca.
+    if (estado.puede_pagar && estado.aviso_hora_corte) b.appendChild(nodo("p", "ayuda aviso_corte", estado.aviso_hora_corte));
     var no = el("o_no_paga"), pagar = el("o_pagar");
     no.textContent = estado.aparte ? "El envío a tu zona te lo confirmamos nosotros. Ya le avisamos a quien te atiende: cuando te escriba, vuelve a este enlace para pagar."
       : estado.situacion === "caja" ? "Ya recibimos tu comprobante y lo estamos revisando. No tienes que pagar otra vez."
