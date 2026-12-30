@@ -298,6 +298,11 @@ class BrianHerramientasJuanCotizacion(models.AbstractModel):
     )
     def _juan_cotizar(self, lineas, corrige=None, aparte=None):
         conv = self._j_conversacion()
+        # El Worker la pide una vez más si Odoo tardó (la primera pudo quedar hecha o seguir corriendo). Este candado de
+        # la conversación hace que la segunda espere a la primera; al soltarse, la base avisa del choque y Odoo repite
+        # la petición con una foto nueva, que ya ve la cotización: la idéntica se reutiliza (``_j_decidir_cotizacion``)
+        # y no se duplica. Es el mismo ``UPDATE`` sin cambios que ``_dcasa_apartar_para_cobro``.
+        self.env.cr.execute('UPDATE dcasa_conversacion SET write_date = write_date WHERE id = %s', [conv.id])
         if not self.env['dcasa.juan.ajustes'].obtener().cotizacion_automatica:
             return _no_creada('apagada', 'Las cotizaciones las prepara una vendedora. ' + A_VENDEDORA)
         if not conv.partner_id:
