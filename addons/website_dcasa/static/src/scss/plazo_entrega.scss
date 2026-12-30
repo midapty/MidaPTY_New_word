@@ -39,3 +39,7 @@
     }
     .o_dcasa_plazo_texto { margin-top: .125rem; font-size: .9375rem; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
 }
+
+// El aviso de la hora de corte (models/hora_corte.py, 2026-12-30): el mismo recuadro, con su propia clase (las pruebas
+// del plazo cuentan los recuadros del plazo).
+.o_dcasa_hora_corte { @extend .o_dcasa_plazo; }

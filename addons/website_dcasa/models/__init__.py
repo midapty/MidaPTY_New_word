@@ -28,3 +28,4 @@ from . import seo_ajustes
 from . import analitica_eventos
 from . import coordinar_entrega
 from . import compra_sin_cuenta
+from . import hora_corte
