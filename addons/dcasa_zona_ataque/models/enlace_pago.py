@@ -290,10 +290,27 @@ class EnlaceDePagoReglas(models.AbstractModel):
 
     @api.private
     @api.model
+    def _exigir_que_se_envie(self, orden):
+        """A un lugar al que no se envía no sale el enlace (pedido de la dueña, 2026-12-30): va a domicilio o por
+        mensajería y la tabla de envío por provincia lo tiene «Sin cobertura» (``dcasa_envio_zonas``, motivo
+        ``sin_cobertura`` de ``_dcasa_flete_bloqueo``). Es un freno firme: ni ``confirmado`` ni una persona lo saltan;
+        el pago tampoco se abre (``payment.transaction.create``). El retiro en la tienda y en una agencia siguen."""
+        if orden.sudo()._dcasa_flete_bloqueo() != 'sin_cobertura':
+            return
+        donde = orden._dcasa_zona_sin_cobertura() if hasattr(orden, '_dcasa_zona_sin_cobertura') else ''
+        raise UserError(self.env._(
+            'A %(donde)s no hacemos envíos (en la tabla de envío por provincia está «Sin cobertura»): no sale el '
+            'enlace de pago y no se mandó nada. Ofrécele al cliente retirarlo en la tienda o en una agencia de la '
+            'empresa de mensajería, y cámbialo en la entrega de la cotización.',
+            donde=donde or self.env._('ese lugar')))
+
+    @api.private
+    @api.model
     def _url_de_pago(self, orden, vence=None):
         """Deja ESA venta lista para pagarse completa sin firma ni sesión y devuelve su enlace con el ``access_token``.
         Quien llama ya revisó los datos y que se pueda cobrar."""
         orden = orden.sudo()
+        self._exigir_que_se_envie(orden)
         if orden._dcasa_aparte_por_confirmar():
             raise UserError(self.env._('%s Una persona tiene que confirmarlo al mandar el enlace: no se mandó nada.',
                                        self._aviso_sin_tarifa(orden)))
