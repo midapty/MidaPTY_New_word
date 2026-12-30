@@ -109,6 +109,39 @@ class TestCobroConEnvio(ZonasDatos, TransactionCase):
             'order_line': [Command.create({'product_id': servicio.id})]})
         self.assertEqual(solo_servicio._dcasa_flete_bloqueo(), '')
 
+    def test_fuera_de_la_web_un_lugar_sin_cobertura_no_se_paga(self):
+        """La Zona, las vendedoras y Brian cobran ventas sin sitio (el enlace de pago): a un lugar «Sin cobertura» de
+        la tabla por provincia no se paga, ni a domicilio ni por mensajería (pedido de la dueña, 2026-12-30)."""
+        chiriqui = self.provincias['Chiriquí'].id
+        for servicio in ('propio', 'mensajeria'):
+            self.Tarifa.create({'servicio': servicio, 'state_id': chiriqui, 'distrito': 'Boquete', 'precio': 0,
+                                'estado': 'no'})
+        cliente = self.cliente_de('Chiriquí', 'Boquete')
+
+        def venta(carrier):
+            orden = self.orden_web(cliente=cliente, web=False)
+            orden.carrier_id = carrier
+            return orden
+
+        for carrier in (self.domicilio, self.mensajeria):
+            with self.subTest(carrier=carrier.name):
+                orden = venta(carrier)
+                self.assertEqual(orden._dcasa_zona_sin_cobertura(), 'Boquete, Chiriquí')
+                self.assertEqual(orden._dcasa_flete_bloqueo(), 'sin_cobertura')
+                with self.assertRaisesRegex(ValidationError, 'todavía no tenemos envío a tu lugar'):
+                    self.pagar(orden)
+                orden.write({'require_payment': True, 'require_signature': False, 'prepayment_percent': 1.0})
+                self.assertFalse(orden._has_to_be_paid(), 'el enlace no ofrece «Pagar»')
+        # El retiro en la tienda y la agencia siguen; otro lugar de la provincia, también.
+        for libre in (venta(self.retiro), venta(self.agencia),
+                      self.orden_web(self.domicilio, cliente=self.cliente_de('Chiriquí', 'David'), web=False)):
+            self.assertEqual(libre._dcasa_flete_bloqueo(), '', libre.carrier_id.name)
+        # Con el envío por provincia apagado no cambia nada.
+        orden = venta(self.domicilio)
+        self.website.dcasa_zonas_activo = False
+        self.assertEqual(orden._dcasa_zona_sin_cobertura(), '')
+        self.assertEqual(orden._dcasa_flete_bloqueo(), '')
+
     def vendedora(self):
         return new_test_user(self.env, login='cobro_zonas', groups='base.group_user,sales_team.group_sale_manager')
 
