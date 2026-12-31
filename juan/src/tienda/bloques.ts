@@ -6,7 +6,7 @@
 //     pidió o lo confirmó en ese mensaje.
 //   · El mensaje de WhatsApp lleva lo del carrito (o lo último que se le mostró), sin datos personales.
 //   · `sumar_envio` (A2) solo con un lugar que dio `cotizar_envio` con precio en la sesión, y solo si el visitante lo pidió o dijo
-//     que sí; la página le pide a Odoo que ponga la línea del envío (la de `dcasa_envios`, con su promoción). Andrés no suma nada.
+//     que sí; la página le pide a Odoo que ponga la línea del envío (la de `dcasa_envios`, con su promoción). Daniel no suma nada.
 //   · `proponer_cambio_carrito` (A4) solo con un producto que YA está en el carrito (lo dice la página), cantidad de 0 a 20 (0 =
 //     quitar), y solo si el visitante pidió el cambio en ese mensaje o dijo que sí a la pregunta. La página lo aplica en Odoo.
 //   · `indicaciones` (2026-11-25) solo en el turno en que llegó la ubicación y `cotizar_envio` dio precio con ella: al final, con el
@@ -45,7 +45,7 @@ export type Bloque =
   | { tipo: "ubicacion"; texto: string }
   /**
    * El número de casa o las indicaciones para el chofer (plantilla de origen, 2026-11-25): sale al final cuando el visitante acaba de dar su
-   * ubicación y el envío salió con precio. La página lo pinta con un campo y un botón y se lo manda a Odoo; Andrés no lo pregunta.
+   * ubicación y el envío salió con precio. La página lo pinta con un campo y un botón y se lo manda a Odoo; Daniel no lo pregunta.
    */
   | { tipo: "indicaciones"; texto: string }
   /** `lugar_id`: el lugar de la tabla de envíos que dio `cotizar_envio` (para sumarlo, A2); null si no vino. */
@@ -303,7 +303,7 @@ const AFIRMA_CARRITO = [
  *
  * Antes se miraba solo lo que iba ANTES del primer «¿», y una oración sin «¿» que terminaba en «?» se daba por pregunta y no se
  * revisaba (revisión adversarial, 2026-11-16). Así se colaba «ya te lo quité del carrito y lo dejé en 2, ok?», que es escribir
- * como se escribe en español informal, y Andrés afirmaba un cambio que Odoo podía no haber hecho. Las frases que OFRECEN van en
+ * como se escribe en español informal, y Daniel afirmaba un cambio que Odoo podía no haber hecho. Las frases que OFRECEN van en
  * presente («te lo quito», «te lo dejo en 2») y no están en la lista, así que preguntar sin «¿» sigue saliendo entero.
  */
 export function afirmaCarrito(oracion: string): boolean {
@@ -313,10 +313,10 @@ export function afirmaCarrito(oracion: string): boolean {
   return AFIRMA_CARRITO.some((r) => r.test(t));
 }
 
-/** «Hola, soy Andrés…» al empezar: la página ya lo presentó (contrato, «Voz»). Se quita esa primera frase. También
+/** «Hola, soy Daniel…» al empezar: la página ya lo presentó (contrato, «Voz»). Se quita esa primera frase. También
  * «soy Brian», el nombre que tuvo hasta el 2026-11-15 (Brian es ahora solo el asistente del panel). */
 export function sinPresentacion(textoDelModelo: string): string {
-  return textoDelModelo.replace(/^\s*(?:¡\s*)?(?:hola|buenas|buenos dias|buenas tardes|buenas noches)[\s,!.¡]*(?:,\s*)?soy (?:andr[eé]s|brian)\b[^.!?\n]*[.!?]?\s*/i, "").trim();
+  return textoDelModelo.replace(/^\s*(?:¡\s*)?(?:hola|buenas|buenos dias|buenas tardes|buenas noches)[\s,!.¡]*(?:,\s*)?soy (?:daniel|andr[eé]s|brian)\b[^.!?\n]*[.!?]?\s*/i, "").trim();
 }
 
 /** Una opción o un chip: corto, de una línea, sin enlaces. */

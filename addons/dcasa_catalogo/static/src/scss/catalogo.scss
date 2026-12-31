@@ -610,7 +610,7 @@ $cat-fuente: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif
 
 // --- Teléfono: el selector queda fijo ARRIBA de la barra de comprar (la de website_dcasa/dcasa.scss, 3 rem de botón y
 // .75 rem de aire abajo) y se ve sin bajar. La barra se agranda por arriba (padding-top) para dejarle su lugar: así es una
-// sola barra y lo que mide Andrés para no taparla incluye el selector. ---
+// sola barra y lo que mide Daniel para no taparla incluye el selector. ---
 @media (max-width: 767.98px) {
     body:has(#product_detail .o_dcasa_combo_web_elegir:not(.d-none)) {
         #wrapwrap {

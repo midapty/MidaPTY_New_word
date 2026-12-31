@@ -41,6 +41,11 @@ class TestPolitica(BaseCase):
             (('factura', True, '', cliente), (False, P.MOTIVO_NO_PRODUCCION)),
             (('factura', True, 'desarrollo', cliente), (False, P.MOTIVO_NO_PRODUCCION)),
             (('prueba', False, '', ['duena@midapty.example']), (True, '')),
+            # El aviso del formulario de contacto: solo al equipo o al buzón de la tienda, aunque esté apagado.
+            (('contacto', False, 'produccion', ['duena@midapty.example']), (True, '')),
+            (('contacto', True, 'produccion', cliente), (False, P.MOTIVO_CONTACTO)),
+            (('contacto', True, 'produccion', ['duena@midapty.example', 'ana@example.com']),
+             (False, P.MOTIVO_CONTACTO)),
             (('odoo', True, 'produccion', cliente), (False, P.MOTIVO_ODOO)),
             (('odoo', False, 'produccion', cliente), (False, P.MOTIVO_APAGADO)),
             (('factura', True, 'produccion', []), (False, P.MOTIVO_SIN_DESTINO)),

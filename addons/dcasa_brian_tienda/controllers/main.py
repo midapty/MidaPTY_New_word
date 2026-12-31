@@ -4,9 +4,9 @@
 * ``GET  /carrito``                 — el carrito de ESTA sesión (para abrir el chat sabiendo qué hay): las líneas, el
   envío y su promoción si están (``envio``, ``extras``) y los totales, todo de Odoo.
 * ``POST /carrito/agregar``         — ``{producto_id, cantidad}``: lo que Brian propuso o tocó el visitante (§3).
-* ``POST /carrito/cantidad``        — ``{producto_id, cantidad}`` (0 = quitar). También lo que Andrés propone cambiar
-  (A4): la página lo aplica con la sesión del visitante y le cuenta a Andrés lo que quedó.
-* ``POST /carrito/envio``           — ``{lugar_id}``: suma el envío que Andrés calculó (A2) con la misma línea que pone
+* ``POST /carrito/cantidad``        — ``{producto_id, cantidad}`` (0 = quitar). También lo que Daniel propone cambiar
+  (A4): la página lo aplica con la sesión del visitante y le cuenta a Daniel lo que quedó.
+* ``POST /carrito/envio``           — ``{lugar_id}``: suma el envío que Daniel calculó (A2) con la misma línea que pone
   ``dcasa_envios`` (``sale.order._dcasa_envio_poner``: el precio de la calculadora para ese lugar de la tabla y la
   promoción vigente con la compra del carrito). El navegador solo manda el lugar: el precio nunca. Topes: 6 por hora por
   sesión y 30 por hora por conexión (cada suma escribe en la venta y deja una nota).
@@ -87,7 +87,7 @@ NOMBRE_SUGERENCIA = {}
 CAMPOS_TARJETA = ('producto_id', 'plantilla_id', 'nombre', 'precio_texto', 'precio_normal_texto', 'campana',
                   'disponibilidad', 'imagen', 'ruta', 'agregable')
 # La política de privacidad cambia con este módulo (views/templates.xml, «Brian, el chat de la tienda»): su fecha.
-FECHA_PRIVACIDAD = '16 de noviembre de 2026'   # el chat se llama Andrés y entiende notas de voz (el audio no se guarda)
+FECHA_PRIVACIDAD = '16 de noviembre de 2026'   # el chat se llama Daniel y entiende notas de voz (el audio no se guarda)
 MESES = ('enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre',
          'noviembre', 'diciembre')
 
@@ -187,7 +187,7 @@ class DcasaBrianTiendaAPI(http.Controller):
         lineas = []
         # El premio del programa Socios es una línea negativa que la tienda SÍ muestra (website_order_line solo
         # esconde el envío). No puede ir entre los productos (revisión adversarial, 2026-11-16): viajaba al Worker y
-        # al modelo —o sea, le contaba a Andrés que este visitante es socio y tiene un premio puesto—, Andrés podía
+        # al modelo —o sea, le contaba a Daniel que este visitante es socio y tiene un premio puesto—, Daniel podía
         # proponer «quitarlo» (eso cancela el canje), y al quitarlo el servidor solo, el chat reaccionaba ofreciendo
         # «algo más económico» por el premio del propio cliente. Va con el envío, en ``extras``, con su menos delante.
         premios = orden.order_line.filtered('dcasa_canje_id') if 'dcasa_canje_id' in orden.order_line._fields \
@@ -399,7 +399,7 @@ class DcasaBrianTiendaAPI(http.Controller):
             orden._cart_update_line_quantity(line_id=lineas[0].id, quantity=nueva)
         elif sumar:
             orden._cart_add(product_id=producto_id, quantity=cantidad)
-        # El carrito queda marcado «pasó por Andrés» (cómo llegó la venta). Es venta online salvo que una vendedora la
+        # El carrito queda marcado «pasó por Daniel» (cómo llegó la venta). Es venta online salvo que una vendedora la
         # atienda (dcasa_base.models.venta_online): eso lo decide la comprobación del chat de Juan al confirmar.
         orden.sudo()._dcasa_escribir_marca(dcasa_via_andres=True)
         return _json({'ok': True, 'carrito': self._carrito()})

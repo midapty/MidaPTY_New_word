@@ -136,6 +136,7 @@
         <meta name="robots" content="noindex, nofollow"/>
         <meta name="referrer" content="strict-origin"/>
         <meta name="theme-color" content="#FFFFFF"/>
+        <t t-call="dcasa_base.icono_inicio"/>
         <t t-call="dcasa_ubicacion.paginas_estilos"/>
     </template>
 

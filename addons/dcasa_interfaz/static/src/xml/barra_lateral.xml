@@ -93,11 +93,13 @@
             <li t-if="!(seccion.childrenTree and seccion.childrenTree.length)">
                 <a class="o_dcasa_barra_seccion" t-att-href="enlace(seccion)"
                    t-att-class="{'o_activa': esActiva(seccion)}"
+                   t-att-data-menu-xmlid="seccion.xmlid"
                    t-att-aria-current="esActiva(seccion) ? 'page' : undefined"
                    t-on-click="(ev) => this.abrir(seccion, ev)" t-out="seccion.name"/>
             </li>
             <li t-else="" class="o_dcasa_barra_grupo">
                 <button type="button" class="o_dcasa_barra_seccion o_dcasa_barra_grupo_btn"
+                        t-att-data-menu-xmlid="seccion.xmlid"
                         t-att-aria-expanded="abierto(seccion) ? 'true' : 'false'"
                         t-on-click="() => this.alternar(seccion, nodos)">
                     <span t-out="seccion.name"/>

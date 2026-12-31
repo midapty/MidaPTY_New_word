@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- El ícono al guardar en la pantalla de inicio del celular una página suelta (sin el sitio ni el panel de Odoo: la app
+         de los choferes, el enlace del repartidor, el cobro, el mapa). El iPhone toma apple-touch-icon; Android, el más
+         grande. Sin estas líneas el celular inventa uno: una letra o una foto de la página.
+         Una sola fuente: los íconos de la marca (scripts/iconos_de_la_marca.py). Ningún módulo lleva copia propia. -->
+    <template id="icono_inicio" name="Ícono de la pantalla de inicio">
+        <link rel="apple-touch-icon" sizes="180x180" href="/dcasa_base/static/img/icono/apple-touch-icon.png"/>
+        <link rel="icon" type="image/png" sizes="192x192" href="/dcasa_base/static/img/icono/logo-192.png"/>
+        <link rel="icon" type="image/png" sizes="512x512" href="/dcasa_base/static/img/icono/logo-512.png"/>
+    </template>
+</odoo>

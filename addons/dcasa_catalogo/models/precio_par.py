@@ -32,7 +32,7 @@ más una normal; 4 = dos pares; 5 = dos pares más una normal…
 * **Lo que se lee**: la ficha de la tienda dice «Promoción: 2 cajas por $35.00» y que una caja suelta va a su precio
   normal (``product.template._dcasa_promos_par``); el carrito, la cotización en PDF, la página del cliente y la factura
   rotulan la línea del par («Promoción: 2 cajas por $35.00») y la caja suelta («Caja suelta: precio normal»); Juan y
-  Andrés reciben el precio del par ya escrito en la ficha del producto (no calculan nada).
+  Daniel reciben el precio del par ya escrito en la ficha del producto (no calculan nada).
 * Las banderas internas de contexto valen solo con ``INTERNO`` (website_dcasa), que una llamada por RPC no fabrica.
 """
 from odoo import api, fields, models

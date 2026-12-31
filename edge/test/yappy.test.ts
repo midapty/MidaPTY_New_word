@@ -20,11 +20,17 @@ import routingTs from "../src/routing.ts?raw";
 
 const ID = "ID-COMERCIO-DE-PRUEBA-0001-NO-ES-REAL";
 const CLAVE = "Y2xhdmUtaW52ZW50YWRhLnNlZ3VuZG8udGVyY2Vy";
+const API_KEY = "API-KEY-DE-PRUEBA-NO-ES-REAL";
+const API_CLAVE = "API-CLAVE-DE-PRUEBA-NO-ES-REAL";
+const API_SEMILLA = "API-SEMILLA-DE-PRUEBA-NO-ES-REAL";
 const YAPPY = {
   YAPPY_ID_COMERCIO: ID,
   YAPPY_CLAVE_SECRETA: CLAVE,
   YAPPY_DOMINIO: "midapty.example",
   YAPPY_ENTORNO: "prueba",
+  YAPPY_API_KEY: API_KEY,
+  YAPPY_API_CLAVE_SECRETA: API_CLAVE,
+  YAPPY_API_SEMILLA: API_SEMILLA,
   YAPPY_URL_BASE: "https://midapty-staging.midapty.workers.dev",
 };
 const SECRETOS = {
@@ -35,7 +41,16 @@ const SECRETOS = {
   R2_SECRET_ACCESS_KEY: "secreto",
   PGBACKREST_CIPHER_PASS: "cifrado",
 };
-const NOMBRES = ["YAPPY_ID_COMERCIO", "YAPPY_CLAVE_SECRETA", "YAPPY_DOMINIO", "YAPPY_ENTORNO", "YAPPY_URL_BASE"];
+const NOMBRES = [
+  "YAPPY_ID_COMERCIO",
+  "YAPPY_CLAVE_SECRETA",
+  "YAPPY_DOMINIO",
+  "YAPPY_ENTORNO",
+  "YAPPY_API_KEY",
+  "YAPPY_API_CLAVE_SECRETA",
+  "YAPPY_API_SEMILLA",
+  "YAPPY_URL_BASE",
+];
 const AVISO = "orderId=S0012X7KQ2&status=E&domain=midapty.example&hash=b02927cb4f0a9c1d&confirmationNumber=CONF-123";
 
 describe("variables de Yappy directo (docs/YAPPY.md)", () => {
@@ -75,7 +90,7 @@ describe("variables de Yappy directo (docs/YAPPY.md)", () => {
     for (const respuesta of respuestas) {
       const texto = await respuesta.text();
       const cabeceras = JSON.stringify([...respuesta.headers.entries()]);
-      for (const secreto of [ID, CLAVE]) {
+      for (const secreto of [ID, CLAVE, API_KEY, API_CLAVE, API_SEMILLA]) {
         expect(texto).not.toContain(secreto);
         expect(cabeceras).not.toContain(secreto);
       }
@@ -130,11 +145,11 @@ describe("variables de Yappy directo (docs/YAPPY.md)", () => {
     expect(config.vars).not.toHaveProperty("YAPPY_ENTORNO");
     expect(config.env.staging.vars.YAPPY_ENTORNO).toBe("prueba");
     // Ni el id ni la clave ni el dominio viven en el repositorio (es público): solo el panel de Cloudflare.
-    for (const nombre of ["YAPPY_ID_COMERCIO", "YAPPY_CLAVE_SECRETA", "YAPPY_DOMINIO"]) {
+    for (const nombre of ["YAPPY_ID_COMERCIO", "YAPPY_CLAVE_SECRETA", "YAPPY_DOMINIO", "YAPPY_API_KEY", "YAPPY_API_CLAVE_SECRETA", "YAPPY_API_SEMILLA"]) {
       expect(config.vars).not.toHaveProperty(nombre);
       expect(config.env.staging.vars).not.toHaveProperty(nombre);
     }
-    expect(sinComentarios).not.toMatch(/YAPPY_(ID_COMERCIO|CLAVE_SECRETA|DOMINIO)/);
+    expect(sinComentarios).not.toMatch(/YAPPY_(ID_COMERCIO|CLAVE_SECRETA|DOMINIO|API_)/);
   });
 });
 

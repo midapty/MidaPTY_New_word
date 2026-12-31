@@ -8,7 +8,7 @@
         <field name="arch" type="xml">
             <xpath expr="//setting[@id='discount_sale_order_lines']" position="before">
                 <setting id="dcasa_ventas_sin_envio" string="Las ventas no cuentan el envío"
-                         help="Encendido (lo normal): lo que se cobra por el envío no suma en las ventas del Inicio, el Análisis, Brian, Camila, las comisiones, los puntos ni las metas. La factura sigue llevando productos y envío. Apagado: el envío cuenta como venta, como antes.">
+                         help="Encendido (lo normal): lo que se cobra por el envío no suma en las ventas del Inicio, el Análisis, Brian, Mail Marketing, las comisiones, los puntos ni las metas. La factura sigue llevando productos y envío. Apagado: el envío cuenta como venta, como antes.">
                     <field name="dcasa_ventas_sin_envio"/>
                 </setting>
             </xpath>

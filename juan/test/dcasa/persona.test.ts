@@ -157,7 +157,7 @@ describe("se presenta en nombre de la empresa de Ajustes de Juan, sin nombre pro
     await m.conversar("hola");
     const primera = m.canal.textos[0];
     expect(primera).toBe("Buenas, un gusto atenderte. Somos Tommalo.");
-    expect(m.canal.textos.join("\n")).not.toMatch(/\bJuan\b|Andrés/);
+    expect(m.canal.textos.join("\n")).not.toMatch(/\bJuan\b|Daniel/);
     expect(m.canal.textos.join("\n")).not.toMatch(/asistente|autom[aá]tico|\bbot\b|\*persona\*/i);
   });
 

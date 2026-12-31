@@ -1,6 +1,6 @@
-// Notas de voz de Andrés (el chat de la tienda, tienda/voz.ts) y de Brian del panel (odoo-panel-voz.ts): audio → SOLO texto.
+// Notas de voz de Daniel (el chat de la tienda, tienda/voz.ts) y de Brian del panel (odoo-panel-voz.ts): audio → SOLO texto.
 //
-// Lo que protege contra la clonación de voces (docs/JUAN.md › «Notas de voz de Andrés y de Brian del panel»):
+// Lo que protege contra la clonación de voces (docs/JUAN.md › «Notas de voz de Daniel y de Brian del panel»):
 //   · El audio NUNCA se guarda: ni en R2, ni en un Durable Object, ni en la conversación, ni en un registro (log). Se lee, se pasa a
 //     Whisper de Workers AI (dentro de la cuenta de Cloudflare del negocio) y sus bytes se borran de la memoria (`fill(0)`) al terminar.
 //   · No se devuelve, no se reenvía y no se usa para generar voz: de aquí solo sale el texto (ni los segmentos, ni las palabras con sus
@@ -21,7 +21,7 @@ export const MAX_BYTES_VOZ = 1024 * 1024;
 /** Lo más que dura una nota de Brian del panel (el navegador corta solo al llegar). */
 export const MAX_SEGUNDOS_VOZ = 60;
 /**
- * Lo más que dura una nota de Andrés: lo que cabe en un mensaje del chat (500 letras son unos 30 segundos hablados). Así la
+ * Lo más que dura una nota de Daniel: lo que cabe en un mensaje del chat (500 letras son unos 30 segundos hablados). Así la
  * privacidad dice la verdad («unos 30 segundos») y el texto casi nunca se recorta.
  */
 export const MAX_SEGUNDOS_TIENDA = 30;

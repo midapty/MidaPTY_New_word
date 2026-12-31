@@ -1,0 +1,69 @@
+// «Productos en gráficos» (productos_graficos.js): una barra por producto. Solo fichas (--dc-*): la noche y la marca de
+// cada negocio salen solas.
+.o_dcasa_pg {
+    .o_dcasa_pg_controles {
+        display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between;
+        margin-bottom: 16px;
+    }
+    .o_dcasa_pg_numeros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .o_dcasa_pg_nombre {
+        font-size: 1.15rem; line-height: 1.3; overflow: hidden;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
+    .o_dcasa_pg_tarjeta { padding: 20px 22px; margin-top: 16px; }
+    .o_dcasa_pg_tarjeta_cabeza {
+        display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 10px;
+        h2 { font-size: 1.15rem; margin: 0 0 4px; color: var(--dc-tinta); }
+        p { margin: 0; color: var(--dc-tinta-2); max-width: 70ch; }
+        .btn { flex: none; white-space: nowrap; }
+    }
+    .o_dcasa_pg_filas { list-style: none; margin: 0; padding: 0; }
+    .o_dcasa_pg_fila {
+        display: grid; grid-template-columns: 44px minmax(140px, 1.1fr) minmax(120px, 2fr) 190px;
+        gap: 14px; align-items: center; width: 100%; min-height: 60px; padding: 8px 10px;
+        border: 0; border-radius: var(--dc-r-md); background: transparent; color: var(--dc-tinta); text-align: left;
+        &:not(:disabled) { cursor: pointer; }
+        &:not(:disabled):hover, &:focus-visible { background: var(--dc-fondo-suave); }
+        &:focus-visible { outline: 2px solid var(--dc-naranja); outline-offset: -2px; }
+        &:disabled { opacity: 1; }
+    }
+    li + li .o_dcasa_pg_fila { border-top: 1px solid var(--dc-linea); border-top-left-radius: 0; border-top-right-radius: 0; }
+    .o_dcasa_pg_foto {
+        width: 44px; height: 44px; border-radius: var(--dc-r-sm); object-fit: cover; background: var(--dc-fondo-suave);
+    }
+    .o_dcasa_pg_nombre_fila {
+        font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+        small { display: block; font-weight: 400; font-size: .85rem; color: var(--dc-tinta-2); }
+    }
+    .o_dcasa_pg_barra {
+        display: block; height: 18px; border-radius: 9px; background: var(--dc-fondo-suave); overflow: hidden;
+        i { display: block; height: 100%; border-radius: 9px; background: var(--dc-naranja); transition: width .35s ease; }
+    }
+    // La primera, en dorado: la que manda. En rojo, lo que se vendió perdiendo. Lo quieto, en gris: dinero parado.
+    .o_dcasa_pg_fila.o_primera .o_dcasa_pg_barra i { background: var(--dc-oro); }
+    .o_dcasa_pg_fila.o_negativa .o_dcasa_pg_barra i { background: var(--dc-falta); }
+    .o_dcasa_pg_fila.o_negativa .o_dcasa_pg_valor b { color: var(--dc-falta); }
+    .o_dcasa_pg_quieto .o_dcasa_pg_barra i { background: var(--dc-control); }
+    .o_dcasa_pg_valor {
+        text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums;
+        b { display: block; font-size: 1.05rem; }
+        small { display: block; font-size: .85rem; color: var(--dc-tinta-2); }
+    }
+    .o_dcasa_pg_vacio, .o_dcasa_pg_mas { margin: 14px 0 0; color: var(--dc-tinta-2); }
+    @media (prefers-reduced-motion: reduce) { .o_dcasa_pg_barra i { transition: none; } }
+
+    // En el celular: el nombre y la cifra arriba, la barra debajo a todo el ancho.
+    @include media-breakpoint-down(md) {
+        .o_dcasa_pg_vistas {
+            display: flex; flex-wrap: wrap; gap: 6px; width: 100%;
+            .o_dcasa_interruptor_opcion { flex: 1 1 100%; white-space: normal; }
+        }
+        .o_dcasa_pg_numeros { grid-template-columns: 1fr; }
+        .o_dcasa_pg_tarjeta { padding: 14px 12px; }
+        .o_dcasa_pg_tarjeta_cabeza { flex-direction: column; }
+        .o_dcasa_pg_fila {
+            grid-template-columns: 44px minmax(0, 1fr) auto; gap: 6px 10px;
+            .o_dcasa_pg_barra { grid-column: 1 / -1; grid-row: 2; height: 12px; }
+        }
+    }
+}

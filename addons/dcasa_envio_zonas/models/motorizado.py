@@ -91,7 +91,7 @@ class EnvioPorPagar(models.Model):
                            ('pagado_el', '!=', False)])
         ya -= Libro.search([('anula_id', 'in', ya.ids)]).anula_id     # lo deshecho ya se le descuenta allá
         if puede_pagar(self.env.user) and ya:
-            raise UserError(self.env._('Ese envío ya se le pagó al motorizado en «Pago a los motorizados»: %s.',
+            raise UserError(self.env._('Ese envío ya se le pagó al chofer en «Pago a los choferes»: %s.',
                                        ', '.join(ya.order_id.mapped('name'))))
         return super()._pagar(chofer=chofer)
 
@@ -122,7 +122,7 @@ class ChoferEntrega(models.Model):
                 Libro.create({'entrega_id': self.id, 'chofer_id': renglon.chofer_id.id, 'tipo': 'deshecho',
                               'monto': -renglon.monto, 'anula_id': renglon.id})
         orden = self.order_id
-        sitio = orden.website_id
+        sitio = orden._dcasa_zona_sitio()
         if a not in ('entregada', 'no_estuvo', 'devuelta') or not chofer or not sitio._dcasa_zonas_rige():
             return
         monto = orden._dcasa_zona_tarifa(orden.carrier_id).pago if a == 'entregada' else sitio.dcasa_zonas_pago_intento

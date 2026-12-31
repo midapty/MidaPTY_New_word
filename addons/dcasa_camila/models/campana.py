@@ -30,7 +30,7 @@ ESTADOS = [
 ABIERTAS = ('borrador', 'aprobada')
 FUENTES = [('ia', 'Lo escribió la IA'), ('mixta', 'La IA y el texto fijo'), ('fija', 'Texto fijo'),
            ('persona', 'Lo editó una persona'),
-           ('brian', 'Lo preparó Camila con Brian, con el texto que le dio una persona')]
+           ('brian', 'Lo preparó Mail Marketing con Brian, con el texto que le dio una persona')]
 # Qué lleva el correo: productos de la tienda (lo de siempre), o una imagen y un texto libres; «tus puntos» es un
 # correo libre que además le dice a cada quien cuántos puntos tiene.
 TIPOS = [('productos', 'Con productos'), ('libre', 'Correo libre'), ('puntos', 'Tus puntos')]
@@ -39,7 +39,7 @@ LIBRES = ('libre', 'puntos')
 
 class CamilaCampana(models.Model):
     _name = 'dcasa.camila.campana'
-    _description = 'Campaña de correo de Camila'
+    _description = 'Campaña de correo de Mail Marketing'
     _order = 'id desc'
 
     name = fields.Char('Campaña', readonly=True)
@@ -57,7 +57,7 @@ class CamilaCampana(models.Model):
     huella = fields.Char(readonly=True,
                          help='Huella del HTML que vio quien aprueba: si cambia, se le vuelve a mostrar.')
     precios_del = fields.Datetime('Precios del', readonly=True)
-    automatica = fields.Boolean('La armó Camila sola (cron)', readonly=True)
+    automatica = fields.Boolean('Se armó sola (cron)', readonly=True)
     armada_por = fields.Many2one('res.users', 'La armó', readonly=True, ondelete='set null')
     editada_por = fields.Many2one('res.users', 'La editó', readonly=True, ondelete='set null')
     aprobada_por = fields.Many2one('res.users', 'La aprobó', readonly=True, ondelete='set null')
@@ -126,7 +126,7 @@ class CamilaCampana(models.Model):
 
 class CamilaLinea(models.Model):
     _name = 'dcasa.camila.linea'
-    _description = 'Producto de una campaña de Camila'
+    _description = 'Producto de una campaña de Mail Marketing'
     _order = 'secuencia, id'
 
     campana_id = fields.Many2one('dcasa.camila.campana', required=True, ondelete='cascade', index=True,
@@ -144,7 +144,7 @@ class CamilaLinea(models.Model):
 
 class CamilaLlegada(models.Model):
     _name = 'dcasa.camila.llegada'
-    _description = 'Chat que llegó por una campaña de Camila'
+    _description = 'Chat que llegó por una campaña de Mail Marketing'
     _order = 'ts desc, id desc'
 
     campana_id = fields.Many2one('dcasa.camila.campana', required=True, ondelete='cascade', index=True,
@@ -162,7 +162,7 @@ class CamilaDestinatario(models.Model):
     """A qué correo le salió qué campaña y cuándo: el registro del tope de 15 días POR CLIENTE (decisión de la dueña,
     2026-11-06). Lo escribe el envío antes de mandar (y lo borra si Resend no llegó a mandarlo). Vive solo en Odoo."""
     _name = 'dcasa.camila.destinatario'
-    _description = 'A quién le salió una campaña de Camila'
+    _description = 'A quién le salió una campaña de Mail Marketing'
     _order = 'enviada_en desc, id desc'
 
     campana_id = fields.Many2one('dcasa.camila.campana', required=True, ondelete='cascade', index=True,
@@ -178,7 +178,7 @@ class CamilaPrueba(models.Model):
     """Las pruebas que salieron (salen por el mismo cupo que los correos de las facturas): una cada 2 minutos por
     persona y pocas en 24 horas (``envio.py``). Solo las escribe el sistema."""
     _name = 'dcasa.camila.prueba'
-    _description = 'Prueba de una campaña de Camila (para el tope)'
+    _description = 'Prueba de una campaña de Mail Marketing (para el tope)'
     _order = 'enviada_en desc, id desc'
 
     usuario_id = fields.Many2one('res.users', required=True, ondelete='cascade', index=True, readonly=True)
@@ -192,7 +192,7 @@ class CamilaDato(models.Model):
     correo sale con lo que dice el libro de Socios al momento de enviar. Aquí no se guarda ningún dato de la persona
     (solo la huella); lo escribe el envío."""
     _name = 'dcasa.camila.dato'
-    _description = 'Datos de una persona subidos a Resend para una campaña de Camila'
+    _description = 'Datos de una persona subidos a Resend para una campaña de Mail Marketing'
     _order = 'id'
 
     campana_id = fields.Many2one('dcasa.camila.campana', required=True, ondelete='cascade', index=True,

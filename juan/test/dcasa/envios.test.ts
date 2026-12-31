@@ -994,3 +994,16 @@ describe("tercera vuelta: en la conversación (C3-1, C3-2)", () => {
     expect(texto).toContain("A Zona Norte el envío cuesta normalmente $15.");
   });
 });
+
+describe("a dónde no vamos (2026-12-31): el no con educación sale entero", () => {
+  it("la guardia no le quita nada a la frase de la herramienta", () => {
+    for (const donde of ["Darién", "Isla Contadora", "Bocas del Toro"]) {
+      const frase = `Lo sentimos mucho, por ahora no llegamos hasta ${donde}. Si puedes recibirlo en otro lugar, con gusto te lo llevamos ahí.`;
+      expect(analizar(frase, ctx(respaldo([]))).graves, donde).toEqual([]);
+    }
+  });
+
+  it("Juan sabe qué hacer con ese estado", () => {
+    expect(promptEstable(CONFIG_POR_DEFECTO)).toContain("Si devuelve no_vamos, a ese lugar no entregamos");
+  });
+});

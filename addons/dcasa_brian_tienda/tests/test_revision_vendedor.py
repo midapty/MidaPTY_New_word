@@ -1,4 +1,4 @@
-"""Revisión adversarial de Andrés vendedor (A2, 2026-11-16): el envío sumado desde el chat frente a los premios de
+"""Revisión adversarial de Daniel vendedor (A2, 2026-11-16): el envío sumado desde el chat frente a los premios de
 Socios, el pago de la tienda y los ajustes de Gerencia. Las escribió el revisor; quedan como guardianes.
 
 Datos inventados. Cada prueba dice el escenario y lo que tiene que pasar."""
@@ -84,8 +84,8 @@ class TestRevisionVendedor(ConReglasDePrueba, TiendaCase):
 
     def test_rv_el_premio_de_socios_no_viaja_al_chat_como_un_producto(self):
         """El premio es una línea negativa que la tienda muestra en el carrito. No puede salir entre los productos
-        que la página le manda al Worker: le contaría a Andrés que este visitante es socio y tiene un premio puesto, y
-        Andrés podría proponer «quitarlo» (eso cancela el canje). Va en ``extras``, con el envío."""
+        que la página le manda al Worker: le contaría a Daniel que este visitante es socio y tiene un premio puesto, y
+        Daniel podría proponer «quitarlo» (eso cancela el canje). Va en ``extras``, con el envío."""
         self.socia._dcasa_asegurar_ficha()
         self.socia._dcasa_guardar_pin(PIN)
         self.env['dcasa.movimiento']._asentar(self.socia, 'ajuste', 1500, 'test', motivo='Saldo de prueba')
@@ -107,7 +107,7 @@ class TestRevisionVendedor(ConReglasDePrueba, TiendaCase):
     # ------------------------------------------------------------------ 2. Después de elegir la entrega en el pago
     def test_rv_tras_elegir_entrega_a_domicilio_en_el_pago_se_puede_sumar_el_envio(self):
         """El visitante fue al pago, eligió «Entrega a domicilio: te cotizamos por WhatsApp» (la línea de $0 que pone
-        la tienda, no una persona) y volvió al chat: «súmame el envío» queda en ``ajeno`` para siempre (Andrés dice
+        la tienda, no una persona) y volvió al chat: «súmame el envío» queda en ``ajeno`` para siempre (Daniel dice
         «No pude sumar el envío ahorita… inténtalo otra vez»)."""
         self.agregar(self.base_crema)
         orden = self.orden()

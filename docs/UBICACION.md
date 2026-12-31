@@ -55,9 +55,9 @@ entrega. Mapa: **Google Maps**.
 Gerencia (negocio de origen): «el dolor número uno son los pedidos devueltos». Lo que se agregó:
 
 - **El número de casa y las indicaciones van siempre**, como en PedidosYa: en el checkout (con el mapa o escrita), en la
-  página del enlace y en el chat (Juan las pregunta y las guarda con `guardar_indicaciones`; Andrés muestra un campo
+  página del enlace y en el chat (Juan las pregunta y las guarda con `guardar_indicaciones`; Daniel muestra un campo
   «🏠 Número de casa e indicaciones»).
-- **Andrés (chat de la web)**: «Usar mi ubicación actual» ahora es precisa (antes, a propósito, unos 100 m: solo para el
+- **Daniel (chat de la web)**: «Usar mi ubicación actual» ahora es precisa (antes, a propósito, unos 100 m: solo para el
   precio). Si el cliente escribe el número de casa, el punto y las indicaciones se guardan en SU carrito
   (`POST /dcasa/brian/v1/carrito/ubicacion`) y el checkout los trae: solo toca «Sí, aquí es».
 - **El link de pago** (la página del pedido) y **«¡Gracias por su compra!»**: si va a domicilio y falta la casa (sin
@@ -74,7 +74,7 @@ Gerencia (negocio de origen): «el dolor número uno son los pedidos devueltos»
   envío y de dónde salió el punto (sin coordenadas: la ruta está en la ficha y en la venta).
 - **Sin mapa no se acepta un GPS impreciso** (más de 100 m: en una computadora el «GPS» sale de la conexión a internet y
   puede errar por kilómetros): «📍 Su teléfono no da la ubicación exacta. Active la ubicación precisa y toque «Mi
-  ubicación» en su puerta, o busque su barriada 👇», y no se muestra el precio. Andrés tampoco guarda un GPS impreciso.
+  ubicación» en su puerta, o busque su barriada 👇», y no se muestra el precio. Daniel tampoco guarda un GPS impreciso.
 - **En el checkout, «Confirmar» cuenta como el «Sí, aquí es»** si el punto es bueno; si falta algo, la página baja al
   bloque, dice qué falta y lleva el foco. El bloque solo sale (y solo se exige) en la dirección de entrega, no en la de
   facturación. «Escribir» no borra un punto confiable guardado, salvo que lo escrito nombre otro distrito o sea otra
@@ -86,7 +86,7 @@ Gerencia (negocio de origen): «el dolor número uno son los pedidos devueltos»
 | WhatsApp (QR) | Sí | Sí (el primer punto) | No (sin botones) | Sí | Sí |
 | Telegram | Sí | Sí | No | Sí | Sí |
 | Instagram / Messenger | No | No | No | Sí | Sí |
-| Chat de la web (Andrés) | — | — | «Usar mi ubicación actual» | — | — |
+| Chat de la web (Daniel) | — | — | «Usar mi ubicación actual» | — | — |
 
 ## Lo que vive el cliente en el navegador (2026-11-25, auditoría 2)
 
@@ -103,7 +103,7 @@ Gerencia (negocio de origen): «el dolor número uno son los pedidos devueltos»
   su plantilla, «Reintentar» y WhatsApp.
 - **Con cuenta, el punto del chat de la tienda llega**: Odoo no pasa por el formulario si ya tiene dirección, así que
   `/shop/checkout` pregunta arriba «¿Le entregamos ahí?» («Sí» abre su dirección con ese punto; «No» lo olvida).
-  «Agregar dirección» no lo trae. Andrés ya no promete «al pagar ya estará marcada», y con un GPS impreciso guarda al
+  «Agregar dirección» no lo trae. Daniel ya no promete «al pagar ya estará marcada», y con un GPS impreciso guarda al
   menos la casa que escribió.
 - **WhatsApp sin «�»**: todos los enlaces del sistema son `api.whatsapp.com/send` (`dcasa_base/whatsapp.py`: también
   los de abonos, «Enviar por WhatsApp» de la cotización, Mi cuenta y Socios); `wa.me` cambiaba los
@@ -230,16 +230,12 @@ se suma solo a esa. Los avisos del chat pasan por el gancho `dcasa.conversacion.
 (`models/enlace.py`), donde la Zona cuelga la tarjeta. «Mensajería» es un método de `models/mensajeria.py`, sin publicar y sin
 tarifa. Reglas completas en [ZONA_DE_ATAQUE.md](ZONA_DE_ATAQUE.md), última sección.
 
-## La casa en el mapa antes del pago (2026-12-30, de la tienda hermana)
+## La casa en el mapa y el pago (2026-12-31)
 
-En la tienda hermana el asistente da el enlace de pago, y Odoo no se lo deja dar sin la casa marcada en el mapa. **Aquí Juan
-no cobra**: el enlace de pago lo saca una persona (Zona o Conversaciones, `dcasa_zona_ataque/models/enlace_pago.py`) y la
-dueña decidió el 2026-12-20 que el punto del mapa **no frena** ese enlace (sale como aviso: «Todavía no está la ubicación
-exacta del cliente…»). Por eso se trajo solo la parte que aplica, en el prompt de Juan (`juan/src/dcasa/prompt.ts`, el
-punto de la ubicación de entrega): si va a su casa y quiere comprar o pregunta cómo pagar, Juan le pide la ubicación exacta
-**antes** de pasarla a una vendedora para el pago; dos veces como mucho y nunca pierde la venta por eso (si no puede, la pasa
-igual con «falta su casa en el mapa» en el motivo). No se pide si lo retira o va a una sucursal de transportista. No hay
-casilla en Ajustes: no hay nada del lado de Odoo que encender o apagar.
+Desde el 2026-12-31 **Juan manda el enlace de pago** ([JUAN.md](JUAN.md), «El enlace de pago»). El cliente marca su casa en esa
+misma página, antes de ver el total y pagar, así que Juan **no atrasa el pago** pidiéndole la ubicación por el chat: si todavía
+pregunta, se la pide dos veces como mucho; si ya quiere pagar, le manda el enlace. No se pide si lo retira o va a una sucursal de
+transportista. El enlace que saca una persona sigue igual: el punto del mapa no lo frena (decisión del 2026-12-20).
 
 ## Privacidad (cambia una regla de la plantilla de origen)
 

@@ -54,13 +54,13 @@ CHAT = """(async () => {
     const res = { errores: [] };
     const burbuja = document.querySelector('button.o_dcbt_burbuja');
     burbuja.click();
-    await hasta(() => globos().some((g) => g.includes('Hola, soy Andrés. ¿Qué buscas hoy?')), 'el saludo');
+    await hasta(() => globos().some((g) => g.includes('Hola, soy Daniel. ¿Qué buscas hoy?')), 'el saludo');
     // En la computadora el chat abre YA ampliado (la dueña, 2026-11-19); en el celular, no.
     const panel0 = document.querySelector('#o_dcbt_panel');
     res.alAbrir = { ampliado: panel0.classList.contains('o_dcbt_ampliado'), ancho: panel0.getBoundingClientRect().width,
                     pulsado: panel0.querySelector('.o_dcbt_cab_boton[aria-pressed]').getAttribute('aria-pressed'),
                     etiqueta: panel0.querySelector('.o_dcbt_cab_boton[aria-pressed]').getAttribute('aria-label') };
-    res.saludos = globos().filter((g) => g.includes('Hola, soy Andrés')).length;
+    res.saludos = globos().filter((g) => g.includes('Hola, soy Daniel')).length;
     res.expandido = burbuja.getAttribute('aria-expanded');
     // Las sugerencias dependen del catálogo (las dos categorías con más productos): se escribe «Jabones», que es lo
     // mismo que manda el botón.
@@ -165,7 +165,7 @@ BURBUJA = """(async () => {
 QUIETO = """(async () => {
     /*ESPERAR*/
     document.querySelector('button.o_dcbt_burbuja').click();
-    await hasta(() => globos().some((g) => g.includes('Hola, soy Andrés')), 'el saludo');
+    await hasta(() => globos().some((g) => g.includes('Hola, soy Daniel')), 'el saludo');
     await esperar(300);
     const delChat = (a) => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#o_dcasa_brian');
     return { animaciones: document.getAnimations().filter((a) => a.playState === 'running' && delChat(a)).map((a) => a.animationName || 'waapi'),
@@ -264,7 +264,7 @@ NOCHE_CHAT = """(async () => {
     const burbuja = document.querySelector('button.o_dcbt_burbuja');
     const deLaMarca = Boolean(burbuja.querySelector('.o_dcbt_burbuja_ico svg')) && !burbuja.querySelector('img');
     document.querySelector('button.o_dcbt_burbuja').click();
-    await hasta(() => globos().some((g) => g.includes('Hola, soy Andrés')) && globos().length >= 2, 'el saludo');
+    await hasta(() => globos().some((g) => g.includes('Hola, soy Daniel')) && globos().length >= 2, 'el saludo');
     let pase = null;
     try { pase = JSON.parse(sessionStorage.getItem('dcasa.brian.pase')); } catch (e) { pase = null; }
     return { deLaMarca, globos: globos(), noche: pase && pase.noche, avisar: pase && pase.avisar_cerrado,
@@ -614,7 +614,7 @@ class TestBrianDeNoche(NavegadorCase):
         self.assertEqual((r['noche'], r['avisar']), (True, False), 'el pase dice la verdad y que no hay que avisar')
         self.assertTrue(r['deLaMarca'], 'de noche, la misma burbuja de la marca')
         self.assertEqual(r['avatares'], 0, 'en el chat no hay robot (ni dormido)')
-        self.assertEqual(r['globos'][:2], ['Hola, soy Andrés. ¿Qué buscas hoy?', 'Con gusto te ayudo a encontrar lo '
+        self.assertEqual(r['globos'][:2], ['Hola, soy Daniel. ¿Qué buscas hoy?', 'Con gusto te ayudo a encontrar lo '
                          'que buscas, ver precios, calcular el envío o dejarte el carrito listo.'], 'saluda como de día')
         self.assertFalse([g for g in r['globos'] if cerrada in g])
         self.env['ir.config_parameter'].sudo().set_param('dcasa_brian_tienda.avisar_cerrado', 'True')
@@ -733,7 +733,7 @@ CARRITO_EN_LA_BARRA = """(async () => {
     /*ESPERAR*/ /*BARRA*/
     const r = {};
     document.querySelector('button.o_dcbt_burbuja').click();
-    await hasta(() => globos().some((g) => g.includes('Hola, soy Andrés')), 'el saludo');
+    await hasta(() => globos().some((g) => g.includes('Hola, soy Daniel')), 'el saludo');
     await esperar(600);
     r.vacio = barra();
     const primeras = document.querySelector('#o_dcbt_panel .o_dcbt_chips');
@@ -753,7 +753,7 @@ CARRITO_EN_LA_BARRA = """(async () => {
 SIGUE_EN_OTRA_PAGINA_1 = """(async () => {
     /*ESPERAR*/ /*BARRA*/
     document.querySelector('button.o_dcbt_burbuja').click();
-    await hasta(() => globos().some((g) => g.includes('Hola, soy Andrés')), 'el saludo');
+    await hasta(() => globos().some((g) => g.includes('Hola, soy Daniel')), 'el saludo');
     await esperar(600);
     const antes = barra();
     await agregarDesdeLaPagina(1, null);   // sin tocar el menú: como la página que agrega y se va a otra
@@ -766,7 +766,7 @@ SIGUE_EN_OTRA_PAGINA_2 = """(async () => {
     await hasta(() => document.querySelector('#o_dcbt_panel:not([hidden])'), 'el chat abierto otra vez');
     await hasta(() => barra().carrito, 'el carrito en la barra');
     const pie = document.querySelector('#o_dcbt_panel .o_dcbt_vitrina_pie');
-    return { barra: barra(), pie: pie ? pie.textContent : null, historial: globos().filter((g) => g.includes('Hola, soy Andrés')).length };
+    return { barra: barra(), pie: pie ? pie.textContent : null, historial: globos().filter((g) => g.includes('Hola, soy Daniel')).length };
 })()"""
 
 
@@ -819,7 +819,7 @@ class TestCarritoEnLaBarra(NavegadorCase):
         self.assertNotIn('vacío', r['pie'] or '', 'la vitrina tampoco dice «vacío»')
 
 
-# Andrés como buen vendedor (docs/PLAN_ANDRES_VOZ_PORTADA.md, A1 a A5; pedido de la dueña, 2026-11-16): la barra del
+# Daniel como buen vendedor (docs/PLAN_ANDRES_VOZ_PORTADA.md, A1 a A5; pedido de la dueña, 2026-11-16): la barra del
 # carrito siempre a mano, el envío sumado a la cotización con la línea de Odoo, la reacción al quitar (una vez), cambiar
 # el carrito conversando y la vitrina ordenada por pedidos. Con el Worker simulado, que habla el contrato nuevo.
 VENDEDOR = """(async () => {
@@ -839,7 +839,7 @@ VENDEDOR = """(async () => {
     };
     const cuantos = (t) => globos().filter((g) => g.includes(t)).length;
     document.querySelector('button.o_dcbt_burbuja').click();
-    await hasta(() => globos().some((g) => g.includes('Hola, soy Andrés')) && document.querySelector('#o_dcbt_panel .o_dcbt_chip'), 'el saludo');
+    await hasta(() => globos().some((g) => g.includes('Hola, soy Daniel')) && document.querySelector('#o_dcbt_panel .o_dcbt_chip'), 'el saludo');
     r.barraVacia = barra();
     // Cremas: tres de la base (desde su tarjeta).
     escribir('Muéstrame cremas');
@@ -866,7 +866,7 @@ VENDEDOR = """(async () => {
                   grupos: [...vitrina.querySelectorAll('.o_dcbt_grupo')].map((g) => [g.querySelector('.o_dcbt_grupo_titulo').textContent, g.open, g.querySelectorAll('.o_dcbt_tarjeta').length]) };
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await esperar(400);
-    // A2: el envío; Andrés ofrece sumarlo y, con el sí, la página se lo pide a Odoo.
+    // A2: el envío; Daniel ofrece sumarlo y, con el sí, la página se lo pide a Odoo.
     escribir('¿Cuánto cuesta el envío a Costa Inventada?');
     await hasta(() => globos().includes('¿Te lo sumo a la cotización?'), 'la oferta del envío');
     (await hasta(() => chip('Sí, súmalo'), 'el chip de sumar')).click();
@@ -881,7 +881,7 @@ VENDEDOR = """(async () => {
     const hoja = document.querySelector('#o_dcbt_hoja');
     r.hoja = { expandida: barra().expandida, foco: document.activeElement === hoja.querySelector('.o_dcbt_hoja_cerrar'), lineas: hoja.querySelectorAll('.o_dcbt_linea_carrito').length,
                envio: hoja.querySelectorAll('.o_dcbt_linea_envio').length, texto: hoja.textContent, caja: caja(hoja), panel: caja(document.querySelector('#o_dcbt_panel')) };
-    // A3: quitar el jabón desde la hoja → Andrés reacciona UNA vez.
+    // A3: quitar el jabón desde la hoja → Daniel reacciona UNA vez.
     [...hoja.querySelectorAll('.o_dcbt_linea_carrito')].find((l) => /Jab/i.test(l.textContent)).querySelector('[data-quitar]').click();
     await hasta(() => cuantos('Vi que quitaste') === 1, 'la reacción al quitar');
     r.reaccion = globos().find((g) => g.includes('Vi que quitaste'));
@@ -903,7 +903,7 @@ VENDEDOR = """(async () => {
         await esperar(300);
     }
     r.trasEsc = { hoja: !document.querySelector('#o_dcbt_hoja').hidden, chat: !document.querySelector('#o_dcbt_panel').hidden };
-    // A4: cambiar el carrito conversando: Andrés propone, la página lo aplica en Odoo y Andrés confirma.
+    // A4: cambiar el carrito conversando: Daniel propone, la página lo aplica en Odoo y Daniel confirma.
     escribir('Quita la base de crema, por favor');
     await hasta(() => globos().some((g) => g.startsWith('Listo, quité')), 'el «listo, quité»');
     await hasta(() => !barra(), 'la barra se va con el carrito vacío');
@@ -943,7 +943,7 @@ class TestAndresVendedor(NavegadorCase):
             self.assertIn('o_dcbt_seccion_carrito', r['vitrina']['primero'])
             self.assertEqual(r['vitrina']['lineas'], 2)
             self.assertEqual([g[:2] for g in r['vitrina']['grupos']], [['Jabones', True], ['Cremas', False]])
-            # A2: la línea del envío de Odoo en la tarjeta y la barra; Andrés no dijo ninguna cifra al sumarlo.
+            # A2: la línea del envío de Odoo en la tarjeta y la barra; Daniel no dijo ninguna cifra al sumarlo.
             self.assertIn('Envío a domicilio: Costa Inventada', r['envioEnLaTarjeta'])
             self.assertIn('+ envío', r['barraConEnvio']['texto'])
             # La hoja: editable, con el envío y los totales de Odoo, dentro del panel; el foco en «Cerrar».
@@ -957,7 +957,7 @@ class TestAndresVendedor(NavegadorCase):
             self.assertIn('Una más económica', r['chipsReaccion'])
             self.assertEqual((r['reacciones'], r['marca']), (1, '1'))
             self.assertEqual(r['trasEsc'], {'hoja': False, 'chat': True})
-            # A4: lo propuso Andrés, lo aplicó la página en Odoo y lo confirmó con el carrito que quedó.
+            # A4: lo propuso Daniel, lo aplicó la página en Odoo y lo confirmó con el carrito que quedó.
             self.assertTrue(r['quite'].startswith('Listo, quité'), r['quite'])
             self.assertEqual(r['reaccionesAlFinal'], 1, 'quitar a pedido del visitante no es «vi que quitaste»')
             self.assertTrue(r['sinScrollDeLado'])
@@ -1006,7 +1006,7 @@ VOZ = """
     const preguntoPorLaVoz = () => performance.getEntriesByType('resource').some((e) => e.name.includes('/tienda/v1/voz'));
     const abrirChat = async () => {
         document.querySelector('button.o_dcbt_burbuja').click();
-        await hasta(() => globos().some((g) => g.includes('Hola, soy Andrés')) && document.querySelector('#o_dcbt_panel .o_dcbt_chip'), 'el saludo');
+        await hasta(() => globos().some((g) => g.includes('Hola, soy Daniel')) && document.querySelector('#o_dcbt_panel .o_dcbt_chip'), 'el saludo');
         await hasta(preguntoPorLaVoz, 'la pregunta al Worker por el micrófono');
         await esperar(400);
     };
@@ -1049,7 +1049,7 @@ VOZ_GRABAR = """(async () => {
                 panel: caja(panel()), alto: innerHeight, ancho: innerWidth };
     tocar('.o_dcbt_voz_listo');
     await hasta(() => delCliente().includes('Busco un jabón grande'), 'el texto en el globo del visitante');
-    await hasta(() => globos().filter((g) => g.startsWith('Encontré estos')).length > respuestas, 'la respuesta de Andrés al texto');
+    await hasta(() => globos().filter((g) => g.startsWith('Encontré estos')).length > respuestas, 'la respuesta de Daniel al texto');
     r.despues = { voz: voz(), apagados: apagados(), grabacion: window.__dcasaBrian.grabacion,
                   guardado: sessionStorage.getItem('dcasa.brian.chat') || '' };
     r.sinScrollDeLado = document.documentElement.scrollWidth <= innerWidth;
@@ -1295,7 +1295,7 @@ class TestNotaDeVoz(NavegadorCase):
 
 
 # El chat abre YA AMPLIADO en la computadora (pedido de la dueña, 2026-11-19: «por defecto, en la versión de solo
-# escritorio, cuando la persona abre el chatbot de Andrés, quiero el modo ampliado… y que, si la persona quiere, pueda
+# escritorio, cuando la persona abre el chatbot de Daniel, quiero el modo ampliado… y que, si la persona quiere, pueda
 # achicarlo o cerrarlo, pero por defecto que sea el ampliado»). Computadora = al menos 1024 px de ancho y 600 de alto y sin
 # puntero táctil (pointer: coarse); el celular y la tableta no cambian. La elección de la persona se recuerda en ese navegador con una sola marca
 # (localStorage «dcasa.brian.tamano»); cerrar con la X o con Esc no la cambia.
@@ -1376,7 +1376,7 @@ class TestChatAmpliadoPorDefecto(NavegadorCase):
         self.assertTrue(r['alAbrir']['dentro'], 'el panel cabe en la pantalla')
         self.assertEqual(r['foco'], 'o_dcbt_texto', 'el foco entra al campo de escribir')
         self.assertTrue(r['sinBloqueo'], 'en la computadora la página de atrás no se bloquea (como siempre)')
-        self.assertEqual(r['titulo'], 'Lo más buscado', 'mientras Andrés no muestre nada, «Lo más buscado»')
+        self.assertEqual(r['titulo'], 'Lo más buscado', 'mientras Daniel no muestre nada, «Lo más buscado»')
         self.assertGreaterEqual(r['tarjetas'], 1)
         self.assertTrue(r['chatALaIzquierda'], 'el chat a la izquierda y la vitrina a su derecha')
         self.assertGreater(r['vitrinaAncho'], 500)
@@ -1543,13 +1543,13 @@ class TestChatAmpliadoPorDefecto(NavegadorCase):
         with self.chrome(1440, 900, movil=False) as browser:
             r1 = self._pagina(browser, """
                 await abrir();
-                await hasta(() => globos().some((g) => g.includes('Hola, soy Andrés')), 'el saludo');
+                await hasta(() => globos().some((g) => g.includes('Hola, soy Daniel')), 'el saludo');
                 await esperar(1500);
                 return { alAbrir: estado(), marca: marca() };""")
             browser.navigate_to(self.base_url() + '/shop', wait_stop=True)
             r2 = self.evaluar(browser, self._js("""
                 await hasta(() => panel() && !panel().hidden, 'el chat abierto otra vez');
-                const r = { estado: estado(), saludos: globos().filter((g) => g.includes('Hola, soy Andrés')).length, marca: marca() };
+                const r = { estado: estado(), saludos: globos().filter((g) => g.includes('Hola, soy Daniel')).length, marca: marca() };
                 await esperar(2500);   // que la página termine de arrancar: cerrar Chrome a media carga deja un error de red de Odoo
                 return r;"""),
                 timeout=120)

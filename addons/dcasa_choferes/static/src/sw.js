@@ -11,8 +11,8 @@
 
 const RUTA = '/choferes';                    // el alcance: toda ventana de la app
 const DESTINO = '/choferes/disponibles';     // adónde lleva el aviso: los pedidos por tomar
-const ICONO = '/dcasa_choferes/static/src/img/chofer-192.png';
-const INSIGNIA = '/dcasa_choferes/static/src/img/chofer-badge-96.png';
+const ICONO = '/dcasa_base/static/img/icono/logo-192.png';
+const INSIGNIA = '/dcasa_base/static/img/icono/insignia-96.png';
 const TITULO_DE_RESPALDO = 'Pedido nuevo';
 const CUERPO_DE_RESPALDO = 'Hay un pedido nuevo. Ábrelo y tómalo si puedes llevarlo.';
 

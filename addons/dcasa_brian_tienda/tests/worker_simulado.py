@@ -16,7 +16,7 @@ Hace lo que el contrato pide del Worker, en pequeño:
   «agrega» → ``proponer_carrito``; envío → ``ubicacion``; la ubicación → ``cotizar_envio`` con ``lat``/``lon``;
   «persona» o «whatsapp» → ``whatsapp``; «gracias» → ``calificar``. Con ``texto`` igual a un motivo de error
   (``tope_dia``, ``presupuesto``…) responde ese error, para probar los avisos.
-* Andrés vendedor (A1 a A5, docs/PLAN_ANDRES_VOZ_PORTADA.md), como el Worker de verdad: cada bloque de tarjetas con su
+* Daniel vendedor (A1 a A5, docs/PLAN_ANDRES_VOZ_PORTADA.md), como el Worker de verdad: cada bloque de tarjetas con su
   ``titulo`` (lo buscado); el envío con su ``lugar_id`` y, con algo en el carrito, «¿Te lo sumo a la cotización?»;
   «sí» o «súmalo» → ``sumar_envio``; ``confirmar_envio`` → «Listo, te lo sumé…» (sin cifras); «quita …» o «deja N» →
   ``proponer_cambio_carrito`` (solo lo que está en el carrito) y ``confirmar_cambio`` con lo que dice el carrito;

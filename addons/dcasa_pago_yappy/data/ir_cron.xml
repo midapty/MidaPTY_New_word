@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- Yappy no tiene consulta de estado: si el aviso se pierde, nadie lo vuelve a mandar. Cada 10 minutos se buscan los
-         cobros mandados hace más de 15 que siguen sin aviso y se le deja un pendiente a Caja (una sola vez por cobro). NO
-         paga ni cancela nada por su cuenta. Sin claves cargadas no hace nada ni llama a nadie. -->
+    <!-- Si el aviso se pierde, nadie lo vuelve a mandar. Cada 10 minutos, primero se le pregunta a Yappy por los cobros
+         abiertos sin aviso (consulta de pagos, solo si están sus claves) y se pagan los que aparecen sin ninguna duda. A los
+         que siguen sin aviso pasados 15 minutos se les deja un pendiente a Caja (una sola vez por cobro). Nunca cancela
+         nada. Sin claves cargadas no hace nada ni llama a nadie. -->
     <record id="cron_sin_aviso" model="ir.cron">
         <field name="name">Yappy: pendientes de cobros sin aviso</field>
         <field name="model_id" ref="payment.model_payment_transaction"/>

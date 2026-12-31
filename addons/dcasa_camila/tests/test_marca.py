@@ -27,8 +27,11 @@ class TestMarcaCamila(TransactionCase):
         # Y los del panel, de fábrica, son los de MidaPTY (un solo dorado de relleno: el botón y las bandas).
         panel = marca.css_de_los_informes(self, '/dcasa_interfaz/static/src/scss/tokens.scss',
                                           paquete='web.assets_backend').lower().replace(' ', '')
-        for token in (f'--dc-tinta:#{marca.NAVY}', f'--dc-naranja:#{marca.SALVIA}', f'--dc-en-naranja:#{marca.NAVY}',
-                      f'--dc-salvia:#{marca.SALVIA}', f'--dc-en-salvia:#{marca.NAVY}', f'--dc-crema:#{marca.CREMA}',
+        # Desde el 2026-12-31, de día el relleno de acción es el azul marino con letra blanca, las bandas van en gris
+        # claro y el dorado queda de detalle (--dc-oro).
+        for token in (f'--dc-tinta:#{marca.NAVY}', f'--dc-naranja:#{marca.NAVY}', '--dc-en-naranja:#ffffff',
+                      '--dc-salvia:#edeff3', f'--dc-en-salvia:#{marca.NAVY}', f'--dc-crema:#{marca.CREMA}',
+                      f'--dc-oro:#{marca.SALVIA}', f'--dc-en-oro:#{marca.NAVY}',
                       '--dc-superficie:#ffffff', f'--dc-naranja-fuerte:#{marca.NARANJA_TEXTO}'):
             self.assertIn(token, panel)
         # El botón principal: pastilla naranja con la letra navy; lo que se toca, de 44 px.

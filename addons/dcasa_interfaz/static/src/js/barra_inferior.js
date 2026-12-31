@@ -1,5 +1,5 @@
 /**
- * La barra de abajo del celular (menos de 768 px): Inicio · Pedidos · Productos · Buscar · Más.
+ * La barra de abajo del celular (menos de 768 px): Inicio · Ventas · Productos · Buscar · Más.
  *
  * Como en un panel de tienda en el teléfono: las tres pantallas de cada día a un toque del pulgar, la búsqueda y «Más», que
  * abre el menú completo (el cajón de menu_celular.js) con todos los grupos. Las pestañas salen del mismo mapa que la barra

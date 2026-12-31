@@ -1,6 +1,6 @@
-"""El envío que Andrés suma al carrito de la tienda (A2) no se pierde cuando el visitante cambia el carrito.
+"""El envío que Daniel suma al carrito de la tienda (A2) no se pierde cuando el visitante cambia el carrito.
 
-Andrés calcula el envío con la tabla de envíos y, con el «sí» del visitante, la página le pide a Odoo que lo ponga en el
+Daniel calcula el envío con la tabla de envíos y, con el «sí» del visitante, la página le pide a Odoo que lo ponga en el
 carrito (``POST /dcasa/brian/v1/carrito/envio``): la misma línea que pone ``dcasa_envios`` para Juan
 (``sale.order._dcasa_envio_poner``, con el transportista «Entrega a domicilio: te cotizamos por WhatsApp» y el precio de
 la calculadora) y, si aplica, la de la promoción.

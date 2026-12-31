@@ -12,9 +12,7 @@
             </field>
             <xpath expr="//p[hasclass('text-muted')]" position="after">
                 <p class="text-muted">
-                    «Contacto para pagarle» es a quien se le hace la factura y el pago del envío. Con él ligado, «Pagar
-                    al chofer» propone a este chofer cuando entregó el pedido; sin él, no se propone nada (no se adivina
-                    por nombre ni por celular). El chofer nunca ve lo que se le debe.
+                    «Contacto para pagarle» es a nombre de quién sale su pago. Se llena solo al crearlo.
                 </p>
             </xpath>
         </field>

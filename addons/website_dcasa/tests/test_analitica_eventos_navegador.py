@@ -46,6 +46,9 @@ class TestEventosGA4Navegador(HttpCase):
             # Con foto: la portada de la vitrina solo muestra productos que la tienen (dcasa_vitrina, _vitrina_buscar).
             'image_1920': foto(600, 600)})
         cls.codigo = cls.mesa.dcasa_codigo_publico
+        # Leído antes de abrir el navegador: sus pedidos usan el mismo cursor, y leer la base a la vez dio «no results
+        # to fetch» (la misma carrera de test_pago_celular).
+        cls.en_el_carrito = {'product_template_id': cls.mesa.product_tmpl_id.id, 'product_id': cls.mesa.id}
         panama = cls.env.ref('base.pa')
         cls.cliente_partner = cls.env['res.partner'].create({
             'name': 'CLIENTE GA4 NAV', 'email': 'cliente.ga4.nav@example.com', 'phone': '6000-7777',
@@ -112,8 +115,7 @@ class TestEventosGA4Navegador(HttpCase):
     def _carrito(self, browser, cantidad=2):
         """Pone la mesa en el carrito del cliente (con la misma llamada que hace la tienda) y abre la tienda."""
         self._abrir(browser, '/shop')
-        parametros = json.dumps({'product_template_id': self.mesa.product_tmpl_id.id, 'product_id': self.mesa.id,
-                                 'quantity': cantidad})
+        parametros = json.dumps({**self.en_el_carrito, 'quantity': cantidad})
         self._evaluar(browser, '(async () => {' + f"""
             const r = await fetch('/shop/cart/add', {{method: 'POST', headers: {{'Content-Type': 'application/json'}},
                 body: JSON.stringify({{jsonrpc: '2.0', method: 'call', params: {parametros}}})}});

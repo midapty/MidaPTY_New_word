@@ -5,9 +5,9 @@
         <div class="o_action o_camila">
             <header class="o_camila_encabezado">
                 <div class="o_camila_titulo">
-                    <span class="o_camila_avatar" aria-hidden="true">C</span>
+                    <span class="o_camila_avatar" aria-hidden="true">M</span>
                     <div>
-                        <h1>Camila</h1>
+                        <h1>Mail Marketing</h1>
                         <p>Arma campañas de correo con lo que hay en la tienda, correos libres y el recordatorio de puntos. Nada sale sin que tú lo apruebes.</p>
                     </div>
                 </div>
@@ -91,7 +91,7 @@
                     <section t-if="!campana" class="o_camila_vacio">
                         <h2>No hay ninguna campaña abierta</h2>
                         <p>Arma una desde una idea, con lo nuevo, lo más vendido, lo quieto o lo que más hay en tienda.
-                            Camila escoge productos en tienda, con foto y publicados en la web, con el precio de hoy, y
+                            Mail Marketing escoge productos en tienda, con foto y publicados en la web, con el precio de hoy, y
                             escribe el texto con la voz de la marca. Tú la revisas, eliges a quién va y la apruebas. También
                             puedes hacer un correo libre (una imagen y tu texto) o recordarles sus puntos a los socios.</p>
                         <button type="button" class="btn btn-primary o_camila_armar" t-on-click="nuevaCampana"
@@ -110,7 +110,7 @@
                             <span t-else="" class="o_camila_detalle">
                                 · <t t-esc="campana.tema_nombre"/> · Precios del <t t-esc="campana.precios_del"/>
                                 · Texto: <t t-esc="campana.fuente"/>
-                                <t t-if="campana.automatica"> · La armó Camila sola</t>
+                                <t t-if="campana.automatica"> · Se armó sola</t>
                             </span>
                         </div>
                         <div t-if="campana.nota" class="alert alert-info o_camila_nota" role="status" t-esc="campana.nota"/>
@@ -573,7 +573,7 @@
     <!-- «Camila está escribiendo…» o «la IA falló» con «Reintentar» (nunca en silencio). -->
     <t t-name="dcasa_camila.AvisoIA">
         <div t-if="state.ia.escribiendo" class="o_camila_ia_escribiendo" role="status" aria-live="polite">
-            <i class="fa fa-circle-o-notch fa-spin me-2" aria-hidden="true"/>Camila está escribiendo
+            <i class="fa fa-circle-o-notch fa-spin me-2" aria-hidden="true"/>Mail Marketing está escribiendo
             <t t-esc="state.ia.escribiendo"/>…
         </div>
         <div t-if="state.ia.error" class="alert alert-warning o_camila_ia_error" role="alert">
@@ -638,7 +638,7 @@
                         t-att-aria-pressed="state.filtros.publicado ? 'true' : 'false'"
                         t-on-click="() => this.cambiarFiltro('publicado', !state.filtros.publicado)">Publicado</button>
             </div>
-            <p t-if="state.sugeridos" class="o_camila_nota_sugeridos">Camila los escogió para tu idea. Toca uno para agregarlo,
+            <p t-if="state.sugeridos" class="o_camila_nota_sugeridos">Mail Marketing los escogió para tu idea. Toca uno para agregarlo,
                 o busca otro.</p>
             <p t-if="!soloOfrecibles" class="o_camila_nota_sugeridos">Con los filtros quitados ves también lo que no se puede
                 ofrecer (agotado, sin foto o sin publicar): solo se agregan los que están en tienda, con foto y publicados.</p>
@@ -677,7 +677,7 @@
                         t-att-aria-checked="state.tipo === 'productos' ? 'true' : 'false'"
                         t-on-click="() => this.elegirTipo('productos')">
                     <strong>Con productos de la tienda</strong>
-                    <span>Camila escoge productos con su precio de hoy y escribe el texto.</span>
+                    <span>Mail Marketing escoge productos con su precio de hoy y escribe el texto.</span>
                 </button>
                 <button type="button" role="radio" class="o_camila_tipo" data-tipo="libre"
                         t-att-class="{ o_activa: state.tipo === 'libre' }"
@@ -702,7 +702,7 @@
                 usar, sacados del libro de Socios al momento de enviar. Va a los socios que ya pueden usar sus puntos en un
                 premio, que dijeron que sí a las novedades y verificaron su correo.</p>
             <t t-if="state.tipo === 'productos'">
-            <p class="o_camila_nueva_ayuda">Camila arma un borrador nuevo (nunca envía): escoge los productos que hay en tienda,
+            <p class="o_camila_nueva_ayuda">Mail Marketing arma un borrador nuevo (nunca envía): escoge los productos que hay en tienda,
                 con foto y publicados, y escribe el texto. Después lo revisas y eliges a quién va.</p>
             <div class="o_camila_temas" role="radiogroup" aria-label="De dónde">
                 <button t-foreach="props.temas" t-as="tema" t-key="tema.clave" type="button" role="radio"
@@ -716,12 +716,12 @@
                 <textarea id="o_camila_nueva_idea" class="form-control" rows="3" maxlength="400"
                           placeholder="Por ejemplo: todo para dormir mejor, lámparas y jabones para estrenar"
                           t-model="state.idea"/>
-                <p class="text-muted small">Camila sugiere los productos para tu idea y escribe el texto con ella.</p>
+                <p class="text-muted small">Mail Marketing sugiere los productos para tu idea y escribe el texto con ella.</p>
             </div>
             <t t-set-slot="footer">
                 <button type="button" class="btn btn-primary o_camila_nueva_crear"
                         t-att-disabled="state.trabajando or faltaLaIdea" t-on-click="crear">
-                    <t t-if="state.trabajando"><i class="fa fa-circle-o-notch fa-spin me-1" aria-hidden="true"/>Camila está armando…</t>
+                    <t t-if="state.trabajando"><i class="fa fa-circle-o-notch fa-spin me-1" aria-hidden="true"/>Mail Marketing está armando…</t>
                     <t t-elif="state.tipo === 'productos'">Armar la campaña</t>
                     <t t-else="">Crear el borrador</t>
                 </button>

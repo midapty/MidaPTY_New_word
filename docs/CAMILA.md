@@ -24,7 +24,7 @@ Pedido de la dueña (2026-11-06):
 
 | Qué | Decisión |
 |---|---|
-| Nombre | **Camila**. Los otros nombres reservados (Daniela, Alejandra, Andrés) se asignan más adelante a otras herramientas. |
+| Nombre | **Camila**. Los otros nombres reservados (Daniela, Alejandra, Daniel) se asignan más adelante a otras herramientas. |
 | Quién es | Trabaja **por dentro** para el equipo de marketing: **propone y una persona aprueba** (rol «Marketing», Gerencia o administradores). Los clientes reciben los correos de **«D'CASA Panamá»**, nunca de «Camila». |
 | Por dónde empieza | **Mail marketing**. La página web va después (etapa 3). |
 | Cada cuánto | **Una campaña cada 15 días como mucho.** El tope lo pone el servidor. *(Etapa 2: el tope es por cliente, §1b.)* |

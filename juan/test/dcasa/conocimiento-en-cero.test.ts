@@ -4,7 +4,7 @@
  *
  * Lo que el negocio ES (su giro, su ciudad, su dominio, su catálogo) no vive en ningún prompt: lo dicen las herramientas de Odoo
  * (horario_y_tienda con los datos de la empresa, buscar_productos con su catálogo, buscar_conocimiento con lo que escriba su
- * equipo). Aquí se vigila que no vuelva a colarse en ninguno de los textos que lee un modelo: Juan, su seguimiento, Andrés (el chat
+ * equipo). Aquí se vigila que no vuelva a colarse en ninguno de los textos que lee un modelo: Juan, su seguimiento, Daniel (el chat
  * de la tienda), el borrador y el resumen del panel, y el clasificador de comentarios. El nombre de la marca y de los asistentes no
  * se vigila aquí: cambiarlo es otro trabajo.
  */
@@ -59,7 +59,7 @@ describe("ningún prompt trae lo que el negocio es: eso lo dicen las herramienta
     }
   });
 
-  it("Andrés, el chat de la tienda, con y sin el aviso de cerrado", () => {
+  it("Daniel, el chat de la tienda, con y sin el aviso de cerrado", () => {
     const tienda = normalizarConfig({ brian_tienda: { activo: true } });
     sinHechosAjenos("promptTienda", promptTienda(tienda));
     sinHechosAjenos("promptTienda siempre activo", promptTienda({ ...tienda, tienda: { ...tienda.tienda, avisar_cerrado: false } }));

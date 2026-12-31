@@ -1,6 +1,6 @@
-"""Lo que Andrés vende y el cliente paga sin más intervención es venta online (definición única en ``dcasa_base``; desde
+"""Lo que Daniel vende y el cliente paga sin más intervención es venta online (definición única en ``dcasa_base``; desde
 el 2026-11-20 si una vendedora atiende y cierra, es de ella): el carrito que arma el chat de la tienda nace en la web,
-queda marcado «pasó por Andrés» y anota quién lo abrió. Prueba de punta a punta, por las rutas de verdad."""
+queda marcado «pasó por Daniel» y anota quién lo abrió. Prueba de punta a punta, por las rutas de verdad."""
 from odoo.tests import new_test_user, tagged
 
 from .common import RAIZ, TiendaCase

@@ -21,6 +21,18 @@
         </field>
     </record>
 
+    <!-- «Juan manda el enlace de pago» (2026-12-31, models/herramientas_juan_pago.py): en Ajustes de Juan, encendido. -->
+    <record id="vista_juan_ajustes_form_enlace_pago" model="ir.ui.view">
+        <field name="name">dcasa.juan.ajustes.form.enlace.pago</field>
+        <field name="model">dcasa.juan.ajustes</field>
+        <field name="inherit_id" ref="dcasa_conversaciones.view_dcasa_juan_ajustes_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='cotizar_envios']" position="after">
+                <field name="enlace_pago_automatico"/>
+            </xpath>
+        </field>
+    </record>
+
     <!-- La cédula que ya era de otra ficha: a la vista del equipo en la venta hasta que la revisen. -->
     <record id="view_order_form_compra_cedula" model="ir.ui.view">
         <field name="name">sale.order.form.dcasa.compra.cedula</field>

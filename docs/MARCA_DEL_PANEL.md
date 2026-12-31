@@ -120,12 +120,19 @@ Organización de un panel de tienda (referencia: panel_shopify.md del equipo; so
   abajo (Guía, Brian, Ajustes). 240 px abierta, 64 px recogida (franja de íconos que se abre con el mouse). Abierta de fábrica
   desde 1200 px de ancho; la preferencia de cada persona se guarda en el navegador. Lee `session_info['dcasa_panel']`
   (contrato del paquete A); y sin él, la lista de apps de Odoo.
-- **Celular (< 768 px)**: barra de abajo con Inicio · Pedidos · Productos · Buscar · Más (`js/barra_inferior.js`); «Más» abre
+- **Celular (< 768 px)**: barra de abajo con Inicio · Ventas · Productos · Buscar · Más (`js/barra_inferior.js`); «Más» abre
   el cajón con todos los grupos (`js/menu_celular.js`). De 768 px en adelante ya hay barra lateral (recogida hasta 1199 px).
-- **Atajos** (`js/atajos.js`): `G` y una letra (I Inicio, P Pedidos, R Productos, C Clientes, E Envíos) y `?` para ver la lista.
+- **Atajos** (`js/atajos.js`): `G` y una letra (I Inicio, P Ventas, R Productos, C Clientes, E Envíos) y `?` para ver la lista.
 - **Colores** (`scss/tokens.scss`, `oscuro/tokens.dark.scss`): `--dc-barra-*` para la barra superior y `--dc-niebla`
   `#F4F5F8` como fondo de la página (tarjetas blancas encima). El contraste de cada par lo mide
   `tests/test_barra_superior.py` con el medidor de `marca/colores.py`.
+
+## El relleno de acción es el principal (2026-12-31)
+
+De día, `--dc-naranja` (el relleno del botón principal y de lo elegido) es el color **principal** con letra blanca, y el
+acento vive en `--dc-oro` como detalle. Con los colores de otra empresa la hoja pintada gira igual: `--dc-naranja` sale con
+su principal y `--dc-oro` con su acento (lo comprueba `test_marca_panel.py`). De noche no cambió: el relleno sigue siendo
+el acento con la letra del principal.
 
 ## Lo que no cambia
 

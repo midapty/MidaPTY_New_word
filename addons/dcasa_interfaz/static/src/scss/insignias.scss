@@ -15,7 +15,7 @@
     --dc-tono-exito-fondo: #DDF1E3;
     --dc-tono-exito-texto: #14532D;
     --dc-tono-exito-punto: #2E8B57;
-    --dc-tono-aviso-fondo: #FCEBC0;
+    --dc-tono-aviso-fondo: #FFF1D6;
     --dc-tono-aviso-texto: #6B4200;
     --dc-tono-aviso-punto: #C98A00;
     --dc-tono-critico-fondo: #FADBD8;
@@ -27,9 +27,9 @@
     --dc-tono-neutro-fondo: #E8EBF0;
     --dc-tono-neutro-texto: #333F57;
     --dc-tono-neutro-punto: #7B8394;
-    --dc-tono-dorado-fondo: #F3E3A6;
+    --dc-tono-dorado-fondo: #EDEFF3;
     --dc-tono-dorado-texto: #0F1E3D;
-    --dc-tono-dorado-punto: #A8841C;
+    --dc-tono-dorado-punto: #C9A227;
 }
 
 @mixin dc-tono($nombre) {

@@ -40,7 +40,7 @@ envío en la página web.
 
 Ver docs/ENVIOS.md.
 """,
-    'version': '19.0.1.4.1',
+    'version': '19.0.1.4.2',
     'category': 'Inventory/Delivery',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',

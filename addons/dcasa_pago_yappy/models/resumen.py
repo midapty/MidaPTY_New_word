@@ -129,7 +129,7 @@ def envio(pedido):
 
 
 def origen(pedido):
-    """De dónde llegó la compra, en palabras: Chat de la tienda (Andrés), enlace de una vendedora del programa, la
+    """De dónde llegó la compra, en palabras: Chat de la tienda (Daniel), enlace de una vendedora del programa, la
     página web, el chat de Juan o una vendedora. Solo lo que el sistema marcó (nunca se adivina por el nombre)."""
     campos = pedido._fields
     if 'dcasa_origen' in campos and pedido.dcasa_origen == 'chatbot':
@@ -137,7 +137,7 @@ def origen(pedido):
     if 'dcasa_llevada_por_vendedora' in campos and pedido.dcasa_llevada_por_vendedora:
         return 'Atendida por una vendedora'
     if 'dcasa_via_andres' in campos and pedido.dcasa_via_andres:
-        texto = 'Página web · chat de la tienda (Andrés)'
+        texto = 'Página web · chat de la tienda (Daniel)'
     elif pedido.website_id:
         texto = 'Página web'
     else:
@@ -186,5 +186,6 @@ def nota_de_pago(entorno, transaccion, pedido):
     # Caja y superiores (se ve en «Pagos con Yappy»). Aquí sale el celular del cliente, que ya figura en el pedido.
     quien = transaccion.dcasa_yappy_confirmada_por
     titulo = (f'{quien.name} confirmó a mano, mirando Yappy Comercial, que el dinero de este pedido entró.' if quien
-              else 'Yappy confirmó el pago de este pedido.')
+              else 'La consulta de pagos de Yappy encontró el cobro de este pedido (el aviso no había llegado).'
+              if transaccion.dcasa_yappy_movimiento else 'Yappy confirmó el pago de este pedido.')
     return Markup('<p>%s</p><ul>%s</ul>') % (escape(titulo), Markup('').join(elementos))

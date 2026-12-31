@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="vista_no_vamos_lista" model="ir.ui.view">
+        <field name="name">dcasa.envio.no.vamos.list</field>
+        <field name="model">dcasa.envio.no.vamos</field>
+        <field name="arch" type="xml">
+            <list string="A dónde no vamos">
+                <field name="name"/>
+                <field name="nota"/>
+                <field name="create_uid" string="Lo puso" optional="hide"/>
+                <field name="create_date" string="Desde" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vista_no_vamos_ficha" model="ir.ui.view">
+        <field name="name">dcasa.envio.no.vamos.form</field>
+        <field name="model">dcasa.envio.no.vamos</field>
+        <field name="arch" type="xml">
+            <form string="A dónde no vamos">
+                <sheet>
+                    <widget name="web_ribbon" title="Archivado" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <field name="active" invisible="1"/>
+                        <field name="alcance" widget="radio"/>
+                        <field name="state_id" options="{'no_create': True, 'no_open': True}"
+                               invisible="alcance == 'islas'" required="alcance != 'islas'"/>
+                        <field name="lugar" invisible="alcance != 'lugar'" required="alcance == 'lugar'"
+                               placeholder="Ej.: Contadora"/>
+                        <field name="nota" placeholder="Ej.: solo se llega en lancha (el cliente no lo ve)"/>
+                    </group>
+                    <p class="text-muted">La tienda no ofrece ninguna entrega ahí y no deja pagar un envío a ese lugar.
+                        Juan se disculpa con el cliente. Para volver a ir, archívalo: las tarifas siguen como estaban.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="vista_no_vamos_buscar" model="ir.ui.view">
+        <field name="name">dcasa.envio.no.vamos.search</field>
+        <field name="model">dcasa.envio.no.vamos</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="lugar"/>
+                <field name="state_id"/>
+                <filter name="archivados" string="Archivados" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="accion_no_vamos" model="ir.actions.act_window">
+        <field name="name">A dónde no vamos</field>
+        <field name="res_model">dcasa.envio.no.vamos</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay ningún lugar en la lista</p>
+            <p>Toca «Nuevo» y escoge una provincia, un lugar o todas las islas.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_no_vamos" name="A dónde no vamos" parent="dcasa_contabilidad.menu_envios_root"
+              action="accion_no_vamos" sequence="3" groups="dcasa_base.group_gerencia,base.group_system"/>
+</odoo>

@@ -17,12 +17,14 @@ from odoo.exceptions import UserError
 
 from .responsable import APROBAR, PERMISO
 
-# Los títulos de la plantilla del panel, en su orden (vistos el 2026-12-23).
+# El último título trae un punto de ejemplo: va tal cual (visto en el panel el 2026-12-31).
+GEO = 'GEOLOCALICAZION (lat:9.0244204, lng:-79.4857185)'
+# Los títulos de la plantilla del panel, en su orden (vistos el 2026-12-23 y comprobados el 2026-12-31).
 COLUMNAS = [
     'OP', 'OFICINA', 'CUENTA', 'FACTURA', 'NOMBRE', 'DIRECCION', 'EMPRESA', 'CEDULA', 'TELEFONO', 'CORREGIMIENTO',
     'PROVINCIA', 'DISTRITO', 'KILOS', 'PIEZAS', 'VOLUMEN', 'DICE CONTENER', 'CAUX1', 'CAUX2', 'CAUX3',
     'VALOR DECLARADO', 'ALTO', 'ANCHO', 'FONDO', 'SOBREPORTE SI/NO', 'RECAUDAR', 'correo_destinatario',
-    'fecha Programada de Entrega (AAAA-MM-DD)', 'GEOLOCALICAZION (lat:..., lng:...)',
+    'fecha Programada de Entrega (AAAA-MM-DD)', GEO,
 ]
 # Como llama el panel a las comarcas; las demás provincias se llaman igual, en mayúsculas y sin tildes.
 PROVINCIAS_DEL_PANEL = {'NB': 'COMARCA NGOBE BUGLE', 'KY': 'COMARCA KUNA YALA', 'EM': 'COMARCA EMBERA'}
@@ -188,7 +190,7 @@ class EnvioGuiasLinea(models.TransientModel):
             **{columna: f'{valor:g}' for columna, valor in (
                 ('ALTO', self.alto), ('ANCHO', self.ancho), ('FONDO', self.fondo)) if valor > 0}})
         if punto:
-            fila['GEOLOCALICAZION (lat:..., lng:...)'] = f'lat:{punto[0]:.6f}, lng:{punto[1]:.6f}'
+            fila[GEO] = f'lat:{punto[0]:.6f}, lng:{punto[1]:.6f}'
         return fila
 
 

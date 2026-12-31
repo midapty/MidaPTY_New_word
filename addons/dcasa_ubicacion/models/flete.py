@@ -12,7 +12,7 @@ Encendido, el cliente ESCOGE entre dos opciones bien separadas, y el flete nunca
   tienda hasta el punto. Pide el punto confirmado en el mapa (una dirección escrita no basta: ``marcar_casa``), el
   celular y el correo (``sin_contacto``). Sin precio de la tabla para ese punto (lejos, sin revisar…) no se puede pagar
   (``sin_precio``): no sale en la lista y el paso de entrega dice qué hacer (B si se puede, «Retiro en tienda» o
-  WhatsApp). Lo que ya calcularon Juan, Andrés o la Zona, o un envío que puso una persona, se respeta como antes.
+  WhatsApp). Lo que ya calcularon Juan, Daniel o la Zona, o un envío que puso una persona, se respeta como antes.
 * **B. «Lo retiras en una sucursal de <la empresa de transporte>»** (el método ``dcasa_transporte``): el flete
   del ajuste ``website.dcasa_flete_transporte`` para llevarlo de la tienda a la empresa de transporte, que lo
   manda de sucursal a sucursal y NO lo lleva a la casa: el cliente lo retira allá y le paga su parte
@@ -430,7 +430,7 @@ class SaleOrderLine(models.Model):
 
     def _dcasa_envio_ajeno(self):
         # El flete que puso la tienda no es «de una persona», ni el «por cotizar» en $0 que pone la entrega a domicilio
-        # de la tienda web sin precio de la tabla (así Juan y Andrés pueden sumar su envío calculado encima). El envío
+        # de la tienda web sin precio de la tabla (así Juan y Daniel pueden sumar su envío calculado encima). El envío
         # en $0 que puso una persona del equipo (de cortesía) sí es de ella.
         if not super()._dcasa_envio_ajeno() or self.dcasa_flete_web:
             return False
@@ -520,12 +520,12 @@ class SaleOrder(models.Model):
         if nombra_zona(palabras, destino.dcasa_provincia, destino.dcasa_distrito, destino.city,
                        destino.state_id.name, lugar.prov, lugar.dist):
             return True
-        # El lugar del envío que sumó Juan/Andrés/la Zona con la tabla (el que escribió en el chat) también cuenta.
+        # El lugar del envío que sumó Juan/Daniel/la Zona con la tabla (el que escribió en el chat) también cuenta.
         return any(nombra_zona(palabras, sumado.prov, sumado.dist)
                    for sumado in self.sudo().order_line.dcasa_envio_lugar_id)
 
     def _dcasa_flete_envio_calculado(self):
-        """La línea del envío ya calculado con la tabla que sumó Juan, Andrés o la Zona (``_dcasa_envio_poner``: con su
+        """La línea del envío ya calculado con la tabla que sumó Juan, Daniel o la Zona (``_dcasa_envio_poner``: con su
         lugar y su precio) mientras valgan las reglas con que se sumó (``_dcasa_envio_sumado_vale``),
         o vacía. Ese envío YA se calcula: la tienda lo respeta. Nunca lanza un error."""
         self.ensure_one()
@@ -566,7 +566,7 @@ class SaleOrder(models.Model):
         """Qué pasa con la entrega ``carrier`` (por defecto, la del pedido) en esta compra web:
 
         * ``''``: nada que frenar (las dos entregas apagadas, no es de la tienda web, no hay qué entregar, «Retiro en
-          tienda», la tabla da precio para su punto, Juan/Andrés/la Zona ya calcularon el envío o una persona puso
+          tienda», la tabla da precio para su punto, Juan/Daniel/la Zona ya calcularon el envío o una persona puso
           uno con precio);
         * A domicilio: ``'marcar_casa'`` (sin el punto confirmado en el mapa) o ``'sin_precio'`` (punto sin precio de
           la tabla: no se puede pagar a domicilio; nunca se cambia por el flete);
@@ -592,7 +592,7 @@ class SaleOrder(models.Model):
         lineas = orden.order_line - ignorar if ignorar else orden.order_line
         if orden._dcasa_envio_por_ubicacion():
             return ''
-        # El envío que Juan/Andrés/la Zona ya calcularon con la tabla.
+        # El envío que Juan/Daniel/la Zona ya calcularon con la tabla.
         if orden._dcasa_flete_envio_calculado() - (ignorar or orden.env['sale.order.line']):
             return ''
         # Un envío que puso una persona del equipo: con precio o de cortesía ($0), la venta la atiende ella.

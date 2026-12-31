@@ -23,7 +23,7 @@ const FICHA = { producto: { codigo: "CAMA-Q-001", nombre: "Cama Queen Milán", p
 // Se quitó la prueba «la regla del combo de campaña está en el prompt» (cama + colchón) de Juan: esa regla del prompt es de D'Casa y no entró;
 // el prompt de Juan no habla de combos de cama y colchón (esta tienda es de belleza, hogar y salud). Queda lo que sí vale para cualquier
 // producto: la guardia deja pasar las cifras del combo que dio la herramienta y no inventa otras. La regla genérica del combo vive en el
-// prompt de Andrés (test/tienda/combo-campana.test.ts).
+// prompt de Daniel (test/tienda/combo-campana.test.ts).
 
 describe("las cifras del combo pasan la guardia sin un «+ ITBMS» de más", () => {
   it("precio_con_itbms_texto respalda la cifra pero no es un precio «+ ITBMS»", () => {

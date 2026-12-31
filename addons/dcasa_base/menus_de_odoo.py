@@ -20,12 +20,13 @@ MENUS_DE_ODOO = {
 }
 # Nombre de la tienda para un menú: hay DOS «Conversaciones» (la de Odoo y la de la tienda, la de Juan y los clientes);
 # la de Odoo se llama «Chat interno». El resto son los nombres del panel al estilo Shopify, en español sencillo
-# (paquete panel A): «Ventas» pasa a ser «Pedidos», «Contactos» a «Clientes» y «Estadísticas» a «Análisis». Solo cambia
-# el NOMBRE: el xmlid no se toca (la Guía y los permisos enlazan por xmlid). Los grupos del panel («Productos»,
-# «Descuentos», «Finanzas»…) viven en ``dcasa_interfaz/data/mapa_panel.json``.
+# (paquete panel A): «Contactos» pasa a ser «Clientes» y «Estadísticas» a «Análisis». La de ventas se llama «Ventas» y
+# «Pedido» es cada venta que entra (propuesta aprobada por el dueño el 2026-12-31: antes decía «Pedidos» tres veces).
+# Solo cambia el NOMBRE: el xmlid no se toca (la Guía y los permisos enlazan por xmlid). Los grupos del panel
+# («Productos», «Descuentos», «Finanzas»…) viven en ``dcasa_interfaz/data/mapa_panel.json``.
 MENUS_RENOMBRADOS = {
     'mail.menu_root_discuss': 'Chat interno',
-    'sale.sale_menu_root': 'Pedidos',
+    'sale.sale_menu_root': 'Ventas',
     'contacts.menu_contacts': 'Clientes',
     'dcasa_interfaz.menu_estadisticas': 'Análisis',
 }

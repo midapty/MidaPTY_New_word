@@ -3,7 +3,7 @@ número.
 
 * Por HTTP: el servidor exige el «📍 Es aquí» del aviso de cruce (1), la tarjeta «¿Te entregamos ahí?» de
   /shop/checkout con el punto del chat (4), WhatsApp sin ``wa.me`` (5), la invitada que vuelve atrás (8), «Marcar mi
-  casa» antes de firmar o pagar y «Cambiar» de 48 px (9, 11), Andrés con un GPS impreciso guarda la casa (17), el
+  casa» antes de firmar o pagar y «Cambiar» de 48 px (9, 11), Daniel con un GPS impreciso guarda la casa (17), el
   chofer con un punto aproximado llama primero y de tú (18, 19) y el tope de visitas con su plantilla (3, 21).
 * En Chrome (el teléfono emulado, con un Google Maps falso cuando hace falta): «Confirmar» no se salta el cruce (1), un
   arrastre sin querer no cambia la casa (2), sin señal y sin permiso (3, 7), «Escribir» (14) y la página /u (3, 6, 7,
@@ -131,7 +131,7 @@ class TestAuditoria2Http(_SinClaves, HttpCase):
         self.orden.partner_shipping_id = self.partner
         self.poner_pendiente(*NUEVA_FICCION)
         html = self.url_open('/shop/checkout').text
-        self.assertIn('id="o_dcasa_chat_pendiente"', html, 'Andrés decía «Listo» y el punto nunca llegaba')
+        self.assertIn('id="o_dcasa_chat_pendiente"', html, 'Daniel decía «Listo» y el punto nunca llegaba')
         self.assertIn('Barriada Nueva Ficción, Oficina 3', html)
         self.assertIn('No, en Villa Prueba II', html)
         url_si = f'/shop/address?partner_id={self.partner.id}&amp;address_type=delivery&amp;dcasa_chat=1'
@@ -180,7 +180,7 @@ class TestAuditoria2Http(_SinClaves, HttpCase):
         self.assertEqual(casa.enlace_whatsapp('', 'x'), '', 'sin número no hay enlace')
         self.assertTrue(self.website._dcasa_whatsapp_url('Hola').startswith(
             'https://api.whatsapp.com/send?phone=50760000001&text='))
-        self.assertEqual(self.website._dcasa_brian_datos()['whatsapp'], '50760000001', 'Andrés arma su enlace')
+        self.assertEqual(self.website._dcasa_brian_datos()['whatsapp'], '50760000001', 'Daniel arma su enlace')
         _enlace, url = self.env['dcasa.ubicacion.enlace']._crear(self.partner)
         pagina = self.url_open('/u/' + url.rsplit('/u/', 1)[1]).text
         self.assertIn('data-base="https://api.whatsapp.com/send?phone=50760000001&amp;text="', pagina)

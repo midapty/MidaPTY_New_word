@@ -105,7 +105,7 @@ ODOO_PID=""
 # sobre el entorno: Cloudflare puede encender una imagen nueva con las variables del arranque anterior, y así fue como
 # staging (20a754a, 2026-11-25) arrancó sin ellas y siguió con ITBMS y con pago y retiro en la tienda. Sin el archivo
 # (p. ej. corriendo el guion fuera de la imagen) quedan las del entorno, como antes.
-NEGOCIO_NOMBRES=" NEGOCIO_NOMBRE DCASA_COBRA_ITBMS DCASA_TIENDA_FISICA DCASA_CONOCIMIENTO_INICIAL DCASA_PAGOS_MANUALES DCASA_ENVIO_OBLIGATORIO "
+NEGOCIO_NOMBRES=" NEGOCIO_NOMBRE DCASA_COBRA_ITBMS DCASA_TIENDA_FISICA DCASA_CONOCIMIENTO_INICIAL DCASA_PAGOS_MANUALES DCASA_ENVIO_OBLIGATORIO DCASA_ENCENDER_LO_LISTO "
 negocio_archivo=""
 for f in "${DCASA_NEGOCIO_ENV:-}" /usr/local/lib/dcasa/negocio.env "$(dirname "$(readlink -f "$0")")/negocio.env"; do
   if [[ -n "$f" && -r "$f" ]]; then negocio_archivo="$f"; break; fi
@@ -625,6 +625,36 @@ PY
     :
   else
     echo "⚠ No se pudieron encender los datos de envío obligatorios: Odoo arranca igual y se reintenta en el próximo arranque." >&2
+  fi
+fi
+
+# --- 2c5. Lo ya construido sale encendido (el dueño, 2026-12-31) -------------------------------
+# DCASA_ENCENDER_LO_LISTO=1 (docker/negocio.env): las piezas que no necesitan una clave, una cifra ni un texto del dueño se
+# encienden solas (addons/dcasa_base/encendido.py: la lista es PIEZAS; lo que NO entra y por qué, docs/ENCENDIDO.md). Cada
+# pieza UNA sola vez: lo que Gerencia apague después en su pantalla no se vuelve a encender. La sesión de Odoo se abre
+# solo cuando esta versión todavía no lo hizo (una vez por versión: una pieza nueva de la lista entra con su despliegue).
+# Sin la variable (o "0") no se toca nada.
+if [[ "${DCASA_ENCENDER_LO_LISTO:-0}" == "1" ]] && [[ "${NO_BAJAR:-0}" != "1" ]] \
+  && [[ "$(sql "SELECT state FROM ir_module_module WHERE name = 'dcasa_base'")" == "installed" ]] \
+  && [[ "$(sql "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.encendido_version'")" != "$APP_VERSION" ]]; then
+  echo "▶ Lo ya construido sale encendido: las piezas que falten"
+  if VERSION_DE_LA_IMAGEN="$APP_VERSION" odoo_shell DCASA_ENCENDIDO_OK <<'PY'; then
+import os
+from odoo.addons.dcasa_base.encendido import encender_lo_listo
+resultado = encender_lo_listo(env)
+for titulo, clave in (('Encendidas', 'encendidas'), ('Ya estaban', 'ya_estaban'), ('Esperan a su módulo', 'esperan'),
+                      ('No se pudieron (se encienden en su pantalla)', 'fallaron')):
+    if resultado[clave]:
+        print(f"· {titulo}: {', '.join(resultado[clave])}")
+if not resultado['fallaron']:
+    # Con una pieza fallida no se anota la versión: el próximo arranque lo vuelve a intentar.
+    env['ir.config_parameter'].sudo().set_param('dcasa_base.encendido_version', os.environ['VERSION_DE_LA_IMAGEN'])
+env.cr.commit()
+print('DCASA_ENCENDIDO_OK')
+PY
+    :
+  else
+    echo "⚠ No se pudo encender lo ya construido: Odoo arranca igual y se reintenta en el próximo arranque." >&2
   fi
 fi
 

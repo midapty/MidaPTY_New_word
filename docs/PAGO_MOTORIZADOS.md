@@ -3,6 +3,20 @@
 Decisión del dueño (2026-12-26): que se les pueda pagar el mismo día, por semana, por quincena o por mes, y que lo escoja la
 contadora dentro del sistema.
 
+## La pantalla única: «Pago a los choferes» (2026-12-31)
+
+Pedido del dueño: saber cuánto se le debe a cada chofer sin abrir cinco menús. **Envíos › Pago a los choferes** (la misma
+pantalla está en *Facturación › Reportes contables* y como acceso en el Inicio, que dice «Se les debe $X»):
+
+- Arriba: lo que se les debe hoy, el costo de los envíos del periodo (semana, quincena, mes o mes pasado), lo ya pagado y el
+  efectivo que tienen por traer.
+- Abajo, un renglón por chofer: entregó, no pudo entregar, devueltos, se le debe, ganó en el periodo y sus botones
+  («Marcar pagado», «Ver su cuenta», «Paquetes»). También «Chofer nuevo», «Pagos hechos» y «Cada cuánto se les paga».
+- Solo lee (`dcasa.chofer.panel`, `models/panel.py`); pagar sigue pasando por la ventana de siempre. La ven Gerencia,
+  contabilidad y Caja; marcar pagado, contabilidad y Gerencia.
+- Avisa si el envío por provincia está apagado: así no se anota nada al entregar.
+- La tarjeta de cada chofer (Envíos › Choferes) ahora suma también sus paquetes en «Se le debe».
+
 ## Cómo se usa
 
 1. **Envíos › Pago a los motorizados**: una fila por motorizado con lo que se le debe **hasta el corte** y lo que lleva

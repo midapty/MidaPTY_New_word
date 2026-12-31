@@ -78,6 +78,8 @@ class AccountMove(models.Model):
         estado = move._dcasa_estado_abono()
         moneda = move.currency_id
         numero = move.name or ''
+        if anticipo := move._dcasa_correo_anticipo():
+            estado = {**estado, **anticipo}
         con_saldo = moneda.compare_amounts(estado['saldo'], 0) > 0 and moneda.compare_amounts(estado['pagado'], 0) > 0
         pagada = move._dcasa_is_paid() and not con_saldo
         if con_saldo:
@@ -111,6 +113,21 @@ class AccountMove(models.Model):
             # queda algo por opinar (comprado, pagado, a la vista en la tienda y sin opinión). Nunca con saldo.
             'opinar': self._dcasa_correo_opinar(enlaces) if pagada else '',
         }
+
+    def _dcasa_correo_anticipo(self):
+        """Las cifras del PEDIDO si este documento es solo el anticipo de una compra que aún debe algo; si no, ``{}``.
+
+        Con la «Factura automática», el abono de la tienda deja una factura por ese monto, y ESA sí está pagada:
+        sin esto, a quien le falta el resto le llegaba «¡Tu compra está pagada!» (visto el 2026-12-31)."""
+        self.ensure_one()
+        orden = self.invoice_line_ids.sale_line_ids.order_id
+        if self.move_type != 'out_invoice' or len(orden) != 1 or not self._is_downpayment():
+            return {}
+        falta = orden._dcasa_por_cobrar()
+        if orden.state == 'cancel' or falta <= 0:
+            return {}
+        return {'total': orden.amount_total, 'pagado': orden._dcasa_ya_cobrado(), 'saldo': falta, 'vence': False,
+                'vencido': False}
 
     def _dcasa_correo_opinar(self, enlaces):
         """El enlace a «Tus opiniones» de Mi cuenta si esta factura trae algo que el cliente puede opinar; si no, ''."""

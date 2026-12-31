@@ -597,8 +597,16 @@ class TestLasPestanasDelChofer(PestanasComun, HttpCase):
         self.assertRegex(texto, rf'<h1>\s*Pedido {entrega.name}\s*</h1>')
         self.assertRegex(texto, r'<a href="/choferes/mias" class="on" aria-current="page">')
         self.assertRegex(plano(texto), r'Lo tienes tú · tomado (ahora|hace \d+ min)')
-        # Tomado → Salir → Entregar.
-        self.assertRegex(texto, r'<li class="hecho">✓ Tomado</li>\s*<li class="ahora">Salir</li>\s*<li>Entregar</li>')
+        # Tomado → Salir → Entregar: el número de cada paso lo pone la hoja (un contador), no el texto.
+        camino = re.search(r'<ol class="pasos"[^>]*>(.*?)</ol>', texto, re.S).group(1)
+        self.assertEqual(re.findall(r'<li(?: class="(\w+)")?>', camino), ['hecho', 'ahora', ''])
+        self.assertRegex(plano(camino), r'^Tomado \(listo\) Salir \(ahora\) Entregar$')
+        self.assertIn('Ahora: sal con el pedido', plano(texto))
+        # Cada paso lleva su título numerado, y «Entregado» es la opción fuerte (verde) de las tres.
+        self.assertEqual(len(re.findall(r'<h2[^>]*class="paso"', texto)), 2)
+        self.assertEqual(re.findall(r'<details name="como-salio" class="([^"]+)"', texto),
+                         ['op entregada fuerte', 'op no_estuvo', 'op devuelta'])
+        self.assertIn('Sí, ya lo entregué', texto)
         # Los botones de ruta y de aviso van arriba, pegados a la dirección: antes de «Qué lleva» y de «¿Cómo salió?».
         for arriba in ('https://waze.com/ul?ll=', 'https://www.google.com/maps/dir/', 'href="tel:60000001"',
                        'https://api.whatsapp.com/send?phone=50760000001', 'Ya llegué'):
@@ -620,15 +628,19 @@ class TestLasPestanasDelChofer(PestanasComun, HttpCase):
         self.assertIn('Después de guardar ya no ves la dirección ni el teléfono', texto)
         self.sin_dinero(texto)
         self.sin_script(respuesta)
-        # Sale: el paso cambia y el botón principal pasa a ser «Cerrar la entrega».
+        # Sale: el paso cambia y el botón principal pasa a ser «Entregar el pedido».
         salio = self.post(f'/choferes/entrega/{entrega.codigo}/en-camino')
         self.assertEqual(salio.headers['Location'], f'/choferes/entrega/{entrega.codigo}')
         texto = self.url_open(f'/choferes/entrega/{entrega.codigo}').text
-        self.assertRegex(texto, r'<li class="hecho">✓ Tomado</li>\s*<li class="hecho">✓ En camino</li>\s*'
-                                r'<li class="ahora">Entregar</li>')
+        camino = re.search(r'<ol class="pasos"[^>]*>(.*?)</ol>', texto, re.S).group(1)
+        self.assertEqual(re.findall(r'<li(?: class="(\w+)")?>', camino), ['hecho', 'hecho', 'ahora'])
+        self.assertRegex(plano(camino), r'^Tomado \(listo\) En camino \(listo\) Entregar \(ahora\)$')
+        self.assertIn('Ahora: entrégalo', plano(texto))
         self.assertNotIn('Ya voy en camino', texto)
         self.assertEqual(texto.count('class="barra"'), 1)
-        self.assertRegex(texto.split('class="barra"')[1], r'<a class="boton" href="#como-salio">Cerrar la entrega</a>')
+        franja = texto.split('class="barra"')[1]
+        self.assertRegex(franja, r'<a class="boton" href="#como-salio">')
+        self.assertIn('Entregar el pedido', franja)
         self.assertRegex(plano(texto), r'En camino · tomado')
 
     def test_mias_separa_lo_que_va_en_camino_de_lo_que_esta_por_salir(self):
@@ -644,12 +656,14 @@ class TestLasPestanasDelChofer(PestanasComun, HttpCase):
         self.assertIn('Llevas 2 pedidos', plano(texto))
         self.assertNotIn('<h2>En camino</h2>', texto)
         self.assertIn('<h2>Por salir</h2>', texto)
-        self.assertEqual(texto.count('Lo tienes tú'), 2)
+        self.assertEqual(texto.count('class="estado azul">Por salir<'), 2)
         self.assertIn('Ver mi ruta (2 paradas)', plano(texto))
         # Lo más usado a un toque: Waze, llamar y «Ya voy» (un formulario con su CSRF).
         self.assertIn('https://waze.com/ul?ll=', texto)
         self.assertIn('href="tel:60000001"', texto)
-        self.assertEqual(len(re.findall(r'<form method="post" action="/choferes/entrega/[\w-]+/en-camino">', texto)), 2)
+        formularios = re.findall(
+            r'<form class="ancho" method="post" action="/choferes/entrega/[\w-]+/en-camino">', texto)
+        self.assertEqual(len(formularios), 2)
         self.assertIn('Calle de prueba 1', texto, 'ya los tomó: ve adónde van')
         self.sin_dinero(texto)
         # «Ya voy» desde la tarjeta.
@@ -915,6 +929,47 @@ class TestLasPestanasEnElNavegador(PestanasComun, HttpCase):
             self.assertEqual(fijos['barraAbajo'], fijos['navArriba'])
             self.assertEqual(self._marca(browser)['amarillos'], 1)
 
+    SE_VE = """(() => {
+        const rgb = (c) => (c.match(/[0-9.]+/g) || []).map(Number);
+        const luz = (c) => { const [r, g, b] = rgb(c).map((v) => { v /= 255;
+            return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const contraste = (a, b) => { const x = luz(a), y = luz(b);
+            return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        const pintado = (e) => { for (let n = e; n; n = n.parentElement) {
+            const c = getComputedStyle(n).backgroundColor;
+            if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') { return c; } }
+            return 'rgb(255, 255, 255)'; };
+        document.querySelectorAll('details').forEach((d) => { d.removeAttribute('name'); d.open = true; });
+        return [...document.querySelectorAll('main .boton, main summary')].map((b) => {
+            // El marco de una opción es el de su caja (details); el de un botón, el suyo.
+            const marco = b.tagName === 'SUMMARY' ? b.parentElement : b;
+            const s = getComputedStyle(b), m = getComputedStyle(marco);
+            const relleno = pintado(b), detras = pintado(marco.parentElement);
+            return {texto: b.textContent.trim().slice(0, 30),
+                    letra: Math.round(contraste(s.color, relleno) * 10) / 10,
+                    // Se distingue de lo que tiene detrás por su relleno o, si no, por su borde.
+                    forma: Math.round(Math.max(contraste(relleno, detras),
+                        parseFloat(m.borderTopWidth) ? contraste(m.borderTopColor, detras) : 0) * 10) / 10};
+        });
+    })()"""
+
+    def test_de_dia_y_de_noche_cada_boton_del_pedido_se_ve_y_se_lee(self):
+        """Lo que avisó el dueño (31 dic 2026): de noche «Marcar: Entregado» era un botón azul marino sobre el fondo
+        azul medianoche y no se veía. Cada botón y cada opción del pedido se lee (4.5 a 1) y se distingue de lo que
+        tiene detrás (3 a 1), en claro y en oscuro."""
+        entrega = self.disponible()
+        entrega._tomar(self.luis)
+        entrega._salir(self.luis)
+        for oscuro in (False, True):
+            with self.subTest(oscuro=oscuro), self._chrome(f'/choferes/entrega/{entrega.codigo}',
+                                                            oscuro=oscuro) as browser:
+                botones = self._js(browser, self.SE_VE)
+                self.assertIn('Sí, ya lo entregué', [b['texto'] for b in botones])
+                for boton in botones:
+                    self.assertGreaterEqual(boton['letra'], 4.5, f'no se lee: {boton}')
+                    self.assertGreaterEqual(boton['forma'], 3, f'se pierde en el fondo: {boton}')
+
     def test_el_modo_oscuro_es_medianoche_y_el_dorado_sigue_solo_sobre_el_azul(self):
         entrega = self.disponible()
         for ruta_get in (f'/choferes/entrega/{entrega.codigo}', '/choferes/disponibles', '/choferes/historial'):
@@ -991,7 +1046,8 @@ class TestLasPestanasEnElNavegador(PestanasComun, HttpCase):
                 self.assertTrue(botones)
                 for boton in botones:
                     self.assertFalse(boton['seSale'], f'no cabe: {boton}')
-                    self.assertLessEqual(boton['alto'], 50, f'se partió en dos renglones: {boton}')
+                    # Un botón de un renglón mide 52 px (46 el chico); en dos renglones pasa de 70.
+                    self.assertLessEqual(boton['alto'], 54, f'se partió en dos renglones: {boton}')
                     self.assertGreaterEqual(boton['alto'], 44)
         with self._chrome(f'/choferes/entrega/{entrega.codigo}', ancho=320, alto=568) as browser:
             chico = self._js(browser, self.CHICO)
