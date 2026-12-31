@@ -186,5 +186,6 @@ def nota_de_pago(entorno, transaccion, pedido):
     # Caja y superiores (se ve en «Pagos con Yappy»). Aquí sale el celular del cliente, que ya figura en el pedido.
     quien = transaccion.dcasa_yappy_confirmada_por
     titulo = (f'{quien.name} confirmó a mano, mirando Yappy Comercial, que el dinero de este pedido entró.' if quien
-              else 'Yappy confirmó el pago de este pedido.')
+              else 'La consulta de pagos de Yappy encontró el cobro de este pedido (el aviso no había llegado).'
+              if transaccion.dcasa_yappy_movimiento else 'Yappy confirmó el pago de este pedido.')
     return Markup('<p>%s</p><ul>%s</ul>') % (escape(titulo), Markup('').join(elementos))

@@ -81,12 +81,13 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 
 - **En vivo:** Botón de Pago creado en Yappy Comercial para `https://midapty.com`; las cuatro variables `YAPPY_*` están en el panel del
   Worker `midapty` (`--keep-vars` las conserva) y «Yappy directo» quedó Activado por decisión del dueño.
-- **Comprobado en real:** una compra pequeña de la web quedó confirmada, con su factura pagada. No se miró en la transacción si la
-  cerró el aviso firmado o el botón de Caja.
+- **Comprobado en real:** una compra pequeña de la web quedó confirmada, con su factura pagada. La cerró el aviso firmado de
+  Yappy (un solo aviso «E», sin confirmación a mano).
 - **Sin comprobar:** un pago rechazado, uno cancelado y uno con la página cerrada a mitad.
-- **Propuesta, sin construir:** «Integraciones Yappy» (<https://www.yappy.com.pa/comercial/integraciones-yappy/>) ofrece historial y detalle
-  de pagos. Serviría para el aviso perdido y para cotejar los comprobantes del chat; Caja sigue aprobando. Falta saber si la cuenta
-  la tiene, su costo y su manual oficial. `docs/YAPPY.md` §2 y §8 dicen que no hay consulta de estado: es cierto solo del botón.
+- **Consulta de pagos (2026-12-31, en la rama `claude/project-thread-fkphrf`, SIN desplegar):** con las tres claves `YAPPY_API_*`
+  de «Integraciones», un cobro cuyo aviso se perdió se confirma solo si no hay ninguna duda (`docs/YAPPY.md` §17). Probado solo con un
+  Yappy simulado. Falta: que el dueño pegue las claves, desplegar con su «sí» y pulsar «Probar conexión».
+- **Propuesta, sin construir:** usar la misma consulta para cotejar los comprobantes del chat; Caja sigue aprobando.
 
 ## Pruebas de navegador en el CI, sus arreglos, y premios quietos con el pago en camino (2026-12-28; en producción desde las 2:22 a. m. de Panamá)
 

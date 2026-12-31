@@ -47,10 +47,9 @@ lo que el código usa; lo que no dice está en §8 y **no se adivina**.
 | 5 | La firma | `hash` = HMAC-SHA256, en hexadecimal minúsculas, de `orderId + status + domain`. La llave es el **primer trozo** (antes del primer punto) de la clave secreta una vez decodificada de base64 |
 | 6 | Servidores | Pruebas (UAT) y producción: cada uno con su API y su CDN (el código tiene los dos anfitriones; no acepta ningún otro) |
 
-Lo que Yappy **no documenta** (según lo leído; puede existir y no estar escrito): una consulta del estado de un cobro y los
-reembolsos. La API de «Integraciones» de Yappy Comercial (otra cosa que el Botón de Pago) podría leer movimientos: se pregunta
-(§8). Mientras no se sepa, si el aviso no llega **nadie puede preguntarle a Yappy desde Odoo**: queda un pendiente para una
-persona (§3.4).
+La documentación **del botón** no trae una consulta del estado de un cobro. La trae otro producto, **«Integraciones»** de Yappy
+Comercial, con sus propias tres claves y su manual oficial (v1.0.0, leído el 2026-12-31): §17. Sin esas claves, si el aviso no llega
+queda un pendiente para una persona (§3.4).
 
 ## 3. Cómo funciona
 
@@ -153,9 +152,9 @@ Detalles que importan:
 
 ### 3.4 El aviso que no llegó (y qué hace Caja: UNA sola instrucción)
 
-Yappy no documenta una consulta de estado (§8). Pasados **15 minutos** sin aviso, una tarea (`Yappy: cobros sin aviso`, cada 10
-minutos) deja **un solo pendiente** en el pedido para Caja (si no hay quien atienda, para Gerencia) con el detalle de lo que
-compró y la orden de Yappy. **No paga ni cancela por sí sola.** Si llegó una llamada a la dirección del aviso y se **rechazó** (el
+Una tarea corre cada 10 minutos. Si están las claves de la **consulta de pagos** (§17), primero le pregunta a Yappy por las órdenes
+abiertas sin aviso y confirma sola las que aparecen sin ninguna duda. Lo que siga sin aviso pasados **15 minutos** deja **un solo pendiente** en el pedido para Caja (si no hay quien atienda, para Gerencia) con el detalle de lo que
+compró, la orden de Yappy y lo que contestó la consulta. **El pendiente no paga ni cancela.** Si llegó una llamada a la dirección del aviso y se **rechazó** (el
 dominio escrito distinto, la clave mal pegada, las claves que faltan), el pendiente dice **«no se pudo aceptar ningún aviso»** y manda
 a mirar Yappy Comercial, en vez de «Yappy no avisó nada»: no afirma que Yappy sí avisó (pudo ser un aviso real o alguien probando la
 dirección) y **no copia ningún texto recibido** (antes copiaba hasta 100 caracteres del `domain` que mandó quien llamó, y decía «es
@@ -263,6 +262,9 @@ una vista, ni en una prueba, ni en este documento.
 | `YAPPY_CLAVE_SECRETA` | **Secreto** | La «Clave secreta» del botón (Yappy la muestra **una sola vez**) | Firma los avisos: sin ella no se puede comprobar un pago |
 | `YAPPY_DOMINIO` | Variable normal (Texto) | El dominio que se escribió al crear el botón, **letra por letra** | Viaja en cada cobro y entra en la firma del aviso |
 | `YAPPY_ENTORNO` | Variable normal (Texto) | `prueba` o `produccion` | A qué servidor de Yappy se le habla y qué se espera. Sin ella, `prueba` |
+| `YAPPY_API_KEY` | **Secreto**, opcional | «API Key» de *Integraciones* en Yappy Comercial (no es la del botón) | La consulta de pagos (§17) |
+| `YAPPY_API_CLAVE_SECRETA` | **Secreto**, opcional | «Secret Key» de *Integraciones* | La consulta de pagos (§17) |
+| `YAPPY_API_SEMILLA` | **Secreto**, opcional | «Semilla» de *Integraciones* | La consulta de pagos (§17) |
 | `YAPPY_URL_BASE` | Variable normal (Texto), **opcional** | La dirección pública `https://…` (sin ruta) a la que Yappy avisa. **Solo staging** (fijada en `edge/wrangler.jsonc`) | Manda sobre `web.base.url` al armar la `ipnUrl`. En producción Odoo la **ignora** |
 
 - Staging lleva `YAPPY_ENTORNO=prueba` **fijado en el código** (`edge/wrangler.jsonc`): un despliegue siempre la deja así, y
@@ -342,7 +344,7 @@ Solo con el **sí** de la dueña a lo que vio (capturas antes/después del cambi
 | 11 | ¿Cuál es la regla de **cuadre de los importes**? | Manda `subtotal = total`, `taxes = 0.00` y `discount = 0.00` (el ITBMS, el envío y el descuento ya van dentro del total del pedido). Si Yappy exigiera el ITBMS aparte, contestaría `E010` y el cobro no abre |
 | 12 | ¿`aliasYappy` es obligatorio en producción? ¿Qué teléfono vale en el programa de pruebas? | Siempre se manda el celular que escribe la clienta; si es obligatorio, ya cumple |
 | 13 | ¿El programa de pruebas sirve con **iPhone** o solo con **Android**? (su documentación pide la versión de Android y no dice nada de iPhone) | Nada: sin un Android no hay ensayo; se pregunta antes de contar con la compra de prueba |
-| 14 | ¿Hay una **consulta de estado o de movimientos** por API (la de «Integraciones» de Yappy Comercial) para recuperar un aviso perdido? | No se usa ninguna: el aviso perdido lo cubre el pendiente de §3.4 con el botón de Caja |
+| 14 | ¿Hay una **consulta de estado o de movimientos** por API (la de «Integraciones» de Yappy Comercial) para recuperar un aviso perdido? | **Contestada:** sí, la de «Integraciones», con sus propias claves (§17). Sin ellas, el pendiente de §3.4 |
 | 15 | ¿Yappy acepta una `ipnUrl` con un anfitrión distinto al de `YAPPY_DOMINIO`? (staging usa `workers.dev`, §7 B) | Si contestara `E011`, el cobro no abre y el mensaje a la clienta es el general; la salida es apuntar `staging.tommalo.example` al Worker |
 | 16 | **Cloudflare:** ¿alguna regla (WAF, Bot Fight Mode, Browser Integrity Check) bloquea el `GET` del aviso desde los servidores de Yappy? | No se sabe hasta probarlo desde afuera (§7 B); *Seguridad › Eventos* lo muestra. Es lo que Tilopay ya tiene escrito |
 | 17 | **Qué dominio se firma en el aviso** (RV7, R7-9): ¿el `hash` se calcula con el dominio que **declaramos** al crear el botón o con el **ya normalizado** que Yappy manda en `domain`? | Se firma el dominio **tal como llegó** (así lo hacen los cuatro ejemplos oficiales). **Supuesto a comprobar en la compra de ensayo:** si Yappy firma el dominio declarado y manda otro normalizado (o al revés), se rechazarían **todos** los avisos reales (quedan anotados y el pendiente lo dice con «no se pudo aceptar»). La compra de ensayo lo confirma. **No se afloja la verificación** (no se acepta un hash válido «para cualquiera de las dos cadenas»): si resultara ser así, se cambia qué cadena se firma, con la respuesta de Yappy por escrito (§15, pregunta 1) y sin quitar la comprobación del dominio antes del hash |
@@ -426,8 +428,7 @@ Solo con el **sí** de la dueña a lo que vio (capturas antes/después del cambi
 
 ## 10. Conciliar con el reporte de Yappy Comercial
 
-Hay que conciliar a diario contra el reporte de **Yappy Comercial**: es la única fuente de verdad del dinero (Yappy no documenta una
-consulta). Odoo ya lo facilita:
+Hay que conciliar a diario contra el reporte de **Yappy Comercial**: es la única fuente de verdad del dinero. Odoo ya lo facilita:
 
 - Cada pago directo cae en el diario **Yappy** (el de siempre), y la **orden de Yappy** (empieza con el número del pedido) queda
   en la referencia de la transacción y en la nota del pago. Los pagos manuales caen en el mismo diario: la conciliación es una.
@@ -658,3 +659,29 @@ citas legales a propósito):
 Google) y la frase «Usamos solo cookies técnicas… No usamos cookies de publicidad ni de analítica de terceros» (el componente usa
 almacenamiento del navegador que no son cookies). Si algún día el borde agregara una política de contenido (`script-src`), habría
 que permitir el CDN de Yappy, Google reCAPTCHA y Firebase (hoy el borde solo manda `frame-ancestors 'self'`, así que no bloquea nada).
+
+## 17. La consulta de pagos («Integraciones» de Yappy Comercial)
+
+**Para qué:** recuperar solo el cobro cuyo aviso se perdió. Es **solo lectura**: de los servicios del manual se usan abrir la sesión
+(`POST /v1/session/login`) y leer los movimientos (`POST /v1/movement/history`). El de **devolver dinero no está en el código, a
+propósito**. El código es `models/yappy_consulta.py`; no hay interruptor: funciona en cuanto están las tres claves de §6.
+
+**Cuándo pregunta:** en la tarea de §3.4, por las órdenes abiertas sin aviso de entre 6 minutos y 2 días. Si no hay ninguna, no llama.
+
+**Cuándo paga sola** (todo a la vez): la orden entera aparece en la descripción de **un solo** movimiento, recibido (`CREDIT`),
+`COMPLETED`, en USD y por el monto exacto; ese movimiento no nombra otro pedido nuestro ni pagó ya otro (la descripción de un pago
+puede escribirla quien paga). Después pasa por las **mismas comprobaciones que el aviso** (§3.3). La transacción dice «Encontrado en la
+consulta de Yappy» y su línea `Q` en los avisos. Con cualquier duda no paga y el pendiente de Caja dice qué contestó Yappy.
+
+**Si Yappy no contesta** o la lista llega incompleta o rara: como si la consulta no existiera. Si rechaza las claves, descansa 1 hora.
+
+**Lo que el manual deja ambiguo** (se prueba en orden, y lo confirma «Probar conexión» con las claves reales):
+
+| Duda | Qué hace el código |
+|---|---|
+| La dirección del servidor no está escrita (el archivo técnico dice `localhost`) | Usa la de los ejemplos de la comunidad, en los mismos dominios del botón (`yappy.cloud`, `yappycloud.com`) |
+| Con qué se firma la entrada: el manual dice la clave secreta; el ejemplo publicado cuadra con la **semilla** | Prueba la semilla y, si la rechaza, la clave |
+| Qué fecha se firma | La de UTC y, si es otra, la de Panamá |
+| El token con o sin `Bearer` | Sin él y, si no lo entiende, con él |
+
+**Sin comprobar en real:** nada de esto ha hablado todavía con Yappy de verdad; faltan las claves y el despliegue.

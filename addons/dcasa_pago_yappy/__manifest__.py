@@ -18,12 +18,13 @@ Pagos con Yappy directo
 * El cobro queda en el diario «Yappy». Sin comisiones inventadas.
 * El equipo ve **qué compró** cada persona: el pedido (productos, modelos, cantidades, precios), el cliente, la
   entrega, el origen y cómo pagó; y la orden de Yappy empieza con el número del pedido.
-* Si el aviso se pierde (Yappy no tiene consulta de estado), una tarea le deja a Caja un pendiente claro; no paga ni
-  cancela.
+* Si el aviso se pierde, una tarea le pregunta a Yappy (consulta de pagos de «Integraciones», solo lectura, con sus
+  tres claves ``YAPPY_API_*``) y confirma el cobro solo si no hay ninguna duda; si la hay, le deja a Caja un pendiente
+  claro. Nunca cancela ni devuelve dinero.
 
 Cómo funciona, qué poner en Cloudflare, la lista antes de cobrar de verdad y las amenazas: ``docs/YAPPY.md``.
 """,
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.1.0',
     'category': 'Accounting/Payment Providers',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',

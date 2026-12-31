@@ -12,12 +12,14 @@ Qué cuenta como «pagado» (docs/YAPPY.md §3):
   cancelado, cada uno con su mensaje. Idempotente: el mismo aviso dos veces no duplica nada; un pago ya hecho no se
   deshace con un aviso contrario; un cobro que llega a una transacción ya cerrada NO se paga solo: lo revisa una
   persona.
-* Si el aviso se pierde (Yappy no documenta una consulta de estado): una tarea deja un pendiente a Caja pasados 15
-  minutos. No paga ni cancela por su cuenta. Caja confirma el cobro, después de mirarlo en Yappy Comercial, con el
-  botón «Confirmar que el dinero entró» (``action_dcasa_yappy_confirmar_cobro``): pasa por el MISMO camino que el
-  aviso (un solo cobro, queda quién y cuándo) y el aviso tardío que llegue después no hace nada. NUNCA se registra a
-  mano el cobro de una orden que sigue abierta: si ya había dinero registrado por otra vía, el aviso va a revisión
-  (nunca un segundo cobro).
+* Si el aviso se pierde y las claves de la **consulta de pagos** están cargadas (``yappy_consulta``), la tarea le
+  pregunta a Yappy por esa orden. Si aparece UNA vez, recibida, completada y por el monto justo, se paga sola por el
+  MISMO camino que el aviso y queda dicho que la confirmó la consulta. Con cualquier duda no se paga.
+* Si la consulta no la encontró (o no hay claves): la tarea deja un pendiente a Caja pasados 15 minutos. Caja confirma
+  el cobro, después de mirarlo en Yappy Comercial, con el botón «Confirmar que el dinero entró»
+  (``action_dcasa_yappy_confirmar_cobro``): pasa por el MISMO camino que el aviso (un solo cobro, queda quién y
+  cuándo) y el aviso tardío que llegue después no hace nada. NUNCA se registra a mano el cobro de una orden que sigue
+  abierta: si ya había dinero registrado por otra vía, el aviso va a revisión (nunca un segundo cobro).
 * El dinero que entra y no cuadra con el pedido nunca pasa en silencio: nota en el pedido y, cuando hay que actuar,
   una actividad.
 """
@@ -39,6 +41,7 @@ from odoo.tools.misc import format_datetime
 
 from . import resumen
 from . import yappy_api as api_yappy
+from . import yappy_consulta as consulta_yappy
 
 _logger = logging.getLogger(__name__)
 
@@ -53,6 +56,10 @@ TOPE_ORDENES_POR_HORA = 300
 TOPE_ORDENES_POR_CONEXION_HORA = 30
 # Yappy cierra la solicitud a los 5 minutos: a los 15 sin aviso, una persona mira
 ESPERA_DEL_AVISO = timedelta(minutes=15)
+# Con la solicitud ya cerrada (5 minutos) y sin aviso, se le pregunta a Yappy; y se sigue preguntando un par de días por
+# si el cobro aparece tarde o Yappy estaba caído.
+ESPERA_DE_LA_CONSULTA = timedelta(minutes=6)
+VENTANA_DE_LA_CONSULTA = timedelta(days=2)
 LOTE_DEL_CRON = 50
 MAX_LINEAS_DE_AVISOS = 20
 
@@ -97,12 +104,13 @@ MENSAJE_YA_ESTABA = (
 MENSAJE_OCUPADO = (
     'Hay muchos pagos en curso en este momento. Intenta de nuevo en unos minutos o elige otra forma de pago.')
 
-AvisoVerificado = namedtuple('AvisoVerificado', 'orden estado confirmacion manual', defaults=(None,))
+AvisoVerificado = namedtuple('AvisoVerificado', 'orden estado confirmacion manual movimiento', defaults=(None, None))
 AvisoVerificado.__doc__ = (
     'Lo que le entrega el controlador a ``_apply_updates``: un aviso que ya pasó ``verificar_aviso``. Los parámetros '
     'del navegador son texto: nunca pueden ser esta clase (``_apply_updates`` la exige). ``manual`` es el usuario '
     '(``res.users``) de Caja que confirmó el cobro mirando Yappy Comercial (``action_dcasa_yappy_confirmar_cobro``) y '
-    'es ``None`` en un aviso de Yappy.')
+    'es ``None`` en un aviso de Yappy. ``movimiento`` es el identificador del cobro en Yappy cuando lo encontró la '
+    'consulta de pagos (``_dcasa_yappy_pagar_lo_encontrado``).')
 GRUPOS_DE_CAJA = 'dcasa_base.group_caja,account.group_account_user,base.group_system'
 
 
@@ -163,6 +171,10 @@ class PaymentTransaction(models.Model):
              'dinero entró»). Vacío si pagó el aviso de Yappy.')
     dcasa_yappy_confirmada_fecha = fields.Datetime(
         'Cobro confirmado a mano el', readonly=True, copy=False, groups=GRUPOS_DE_CAJA)
+    dcasa_yappy_movimiento = fields.Char(
+        'Encontrado en la consulta de Yappy', readonly=True, copy=False, index='btree_not_null', groups=GRUPOS_DE_CAJA,
+        help='El identificador del cobro en Yappy, si lo encontró la consulta de pagos porque el aviso no llegó. Un '
+             'mismo cobro nunca paga dos pedidos.')
     dcasa_yappy_rechazos = fields.Integer(
         'Avisos rechazados', readonly=True, copy=False,
         help='Cuántas veces llamaron a la dirección del aviso con esta orden y NO se aceptó (dominio escrito '
@@ -185,6 +197,8 @@ class PaymentTransaction(models.Model):
     dcasa_origen_texto = fields.Char('Origen', compute='_compute_dcasa_pedido')
 
     _dcasa_yappy_orden_uniq = models.Constraint('unique(dcasa_yappy_orden)', 'La orden de Yappy debe ser única.')
+    _dcasa_yappy_movimiento_uniq = models.Constraint(
+        'unique(dcasa_yappy_movimiento)', 'Un cobro de Yappy solo puede pagar una transacción.')
 
     # ------------------------------------------------------------------ qué compró
 
@@ -523,7 +537,7 @@ class PaymentTransaction(models.Model):
             # hecho: no se toca nada
             return
         if estado == api_yappy.EJECUTADO:
-            self._dcasa_yappy_aplicar_ejecutado(payment_data.manual)
+            self._dcasa_yappy_aplicar_ejecutado(payment_data.manual, payment_data.movimiento)
         elif self.state in ('draft', 'pending', 'authorized'):
             self._set_canceled(MENSAJES_FINALES[estado])
         elif self.state == 'cancel' and nuevo:
@@ -532,9 +546,10 @@ class PaymentTransaction(models.Model):
     def _dcasa_yappy_registrar_aviso(self, aviso):
         """Deja anotado el aviso (la bitácora, el último estado y la confirmación informativa). Devuelve ``True`` si
         es la primera vez que llega ese estado (un aviso repetido no escribe nada). Una confirmación a mano de Caja se
-        anota con su propia letra («M»), así un aviso «E» tardío todavía se anota después como lo que es."""
+        anota con su propia letra («M»), y lo que encontró la consulta de pagos con la suya («Q»): así un aviso «E»
+        tardío todavía se anota después como lo que es."""
         lineas = (self.dcasa_yappy_avisos or '').splitlines()
-        letra = 'M' if aviso.manual else aviso.estado
+        letra = 'M' if aviso.manual else 'Q' if aviso.movimiento else aviso.estado
         if any(linea.startswith(f'{letra} ') for linea in lineas):
             return False
         ahora = fields.Datetime.now()
@@ -542,6 +557,10 @@ class PaymentTransaction(models.Model):
         if aviso.manual:
             lineas.append(f"M · cobro confirmado a mano por {aviso.manual.name} (mirando Yappy Comercial) · {cuando}")
             valores = {'dcasa_yappy_avisos': '\n'.join(lineas[-MAX_LINEAS_DE_AVISOS:])}
+        elif aviso.movimiento:
+            lineas.append(f'Q · cobro encontrado en la consulta de pagos de Yappy ({aviso.movimiento}) · {cuando}')
+            valores = {'dcasa_yappy_avisos': '\n'.join(lineas[-MAX_LINEAS_DE_AVISOS:]),
+                       'dcasa_yappy_movimiento': aviso.movimiento}
         else:
             lineas.append(f"{aviso.estado} · {NOMBRES_DE_ESTADO[aviso.estado]} · {cuando}")
             valores = {'dcasa_yappy_avisos': '\n'.join(lineas[-MAX_LINEAS_DE_AVISOS:]),
@@ -564,6 +583,7 @@ class PaymentTransaction(models.Model):
                     ('summary', '=', resumen_del_pendiente)])
                 if pendientes:
                     que_paso = (self.env._('Caja confirmó el cobro a mano') if aviso.manual else
+                                self.env._('La consulta de pagos encontró el cobro en Yappy') if aviso.movimiento else
                                 self.env._('Llegó el aviso de Yappy: %s', NOMBRES_DE_ESTADO[aviso.estado]))
                     pendientes.with_user(SUPERUSER_ID).action_feedback(
                         feedback=self.env._('%(que)s (orden %(orden)s). Ya no hace falta mirar si Yappy avisó.',
@@ -571,14 +591,15 @@ class PaymentTransaction(models.Model):
         except Exception:  # noqa: BLE001 - cerrar un pendiente no debe tumbar el pago
             _logger.exception('Yappy: no se pudo cerrar el pendiente de %s.', self.reference)
 
-    def _dcasa_yappy_aplicar_ejecutado(self, manual=None):
-        """Un aviso «E» firmado (o el cobro que Caja confirmó mirando Yappy Comercial): el dinero entró. Se paga SOLO
-        si la transacción sigue abierta y todo cuadra; si no, el dinero entró pero lo resuelve una persona (nunca se
-        paga solo). Lo que NUNCA hace es registrar un segundo cobro de un pedido que ya está pagado por otra vía."""
+    def _dcasa_yappy_aplicar_ejecutado(self, manual=None, movimiento=None):
+        """Un aviso «E» firmado (o el cobro que Caja confirmó, o el que encontró la consulta de pagos): el dinero
+        entró. Se paga SOLO si la transacción sigue abierta y todo cuadra; si no, el dinero entró pero lo resuelve una
+        persona (nunca se paga solo). Lo que NUNCA hace es registrar un segundo cobro de un pedido que ya está pagado
+        por otra vía."""
         if self.dcasa_yappy_revision:
             return      # ya la tiene una persona
-        como = (self.env._('el aviso de Yappy') if not manual else
-                self.env._('la confirmación a mano de %s', manual.name))
+        como = (self.env._('la confirmación a mano de %s', manual.name) if manual else
+                self.env._('la consulta de pagos de Yappy') if movimiento else self.env._('el aviso de Yappy'))
         if self.state not in ('draft', 'pending', 'authorized'):
             # Cancelada o con error y llega un cobro: el dinero pudo entrar a pesar de lo que se le dijo a la clienta.
             self._dcasa_yappy_pedir_revision(
@@ -901,12 +922,14 @@ class PaymentTransaction(models.Model):
 
     @api.model
     def _cron_dcasa_yappy_sin_aviso(self, limite=LOTE_DEL_CRON):
-        """Yappy no tiene consulta de estado: si el aviso se pierde, nadie lo vuelve a mandar. Pasados 15 minutos de
-        haber mandado la orden (Yappy la cierra a los 5), le deja a Caja (o a Gerencia si nadie tiene Caja) un
+        """Si el aviso se pierde, nadie lo vuelve a mandar. Primero se le pregunta a Yappy por esas órdenes
+        (``_dcasa_yappy_consultar``; solo con las claves de la consulta cargadas). Después, pasados 15 minutos de haber
+        mandado la orden (Yappy la cierra a los 5), le deja a Caja (o a Gerencia si nadie tiene Caja) un
         pendiente claro en el pedido: mirar la orden en el reporte de Yappy Comercial. UNA sola vez por transacción.
-        **No paga ni cancela nada por su cuenta.** Sin claves cargadas no hace nada. Devuelve cuántas dejó."""
+        **El pendiente no paga ni cancela nada.** Sin claves cargadas no hace nada. Devuelve cuántas dejó."""
         if api_yappy.credenciales() is None:
             return 0
+        dudas = self._dcasa_yappy_consultar(limite)
         pendientes = self.sudo().search([
             ('provider_id.code', '=', CODIGO), ('state', 'in', ('draft', 'pending')),
             ('dcasa_yappy_orden', '!=', False), ('dcasa_yappy_sin_aviso', '=', False),
@@ -918,7 +941,7 @@ class PaymentTransaction(models.Model):
             try:
                 with self.env.cr.savepoint():
                     tx.dcasa_yappy_sin_aviso = True
-                    tx._dcasa_yappy_pedir_que_miren_la_orden()
+                    tx._dcasa_yappy_pedir_que_miren_la_orden(dudas.get(tx.id))
                     dejadas += 1
                 if not modules.module.current_test:
                     self.env.cr.commit()
@@ -926,7 +949,74 @@ class PaymentTransaction(models.Model):
                 _logger.exception('Yappy: no se pudo dejar el pendiente de %s.', tx.reference)
         return dejadas
 
-    def _dcasa_yappy_pedir_que_miren_la_orden(self):
+    @api.model
+    def _dcasa_yappy_consultar(self, limite=LOTE_DEL_CRON):
+        """Le pregunta a Yappy (consulta de pagos, solo lectura) por las órdenes que siguen abiertas sin aviso y paga
+        las que encuentra sin ninguna duda. UNA lectura para todas; si no hay órdenes por las que preguntar, no llama a
+        nadie. Nunca lanza un error: si Yappy no contesta, todo sigue como si la consulta no existiera. Devuelve
+        ``{id de la transacción: lo que dijo la consulta}`` para el pendiente de Caja."""
+        claves = consulta_yappy.credenciales()
+        if claves is None or consulta_yappy.en_pausa():
+            return {}
+        ahora = fields.Datetime.now()
+        abiertas = self.sudo().search([
+            ('provider_id.code', '=', CODIGO), ('state', 'in', ('draft', 'pending')),
+            ('dcasa_yappy_orden', '!=', False), ('dcasa_yappy_revision', '=', False),
+            ('dcasa_yappy_iniciada', '<=', ahora - ESPERA_DE_LA_CONSULTA),
+            ('dcasa_yappy_iniciada', '>=', ahora - VENTANA_DE_LA_CONSULTA),
+        ], order='dcasa_yappy_iniciada desc', limit=limite)
+        if not abiertas:
+            return {}
+        try:
+            # Un día de margen: el manual no dice con qué hora corta Yappy el día.
+            desde = (min(abiertas.mapped('dcasa_yappy_iniciada')) - timedelta(days=1)).date()
+            movimientos = consulta_yappy.Cliente(claves).movimientos(desde)
+        except api_yappy.ErrorYappy as error:
+            _logger.warning('Yappy: la consulta de pagos no se pudo hacer (%s, %s).', error.tipo, error.codigo or '-')
+            return {}
+        except Exception:  # noqa: BLE001 - la consulta es una ayuda: nunca impide dejar los pendientes
+            _logger.exception('Yappy: la consulta de pagos falló.')
+            return {}
+        if not modules.module.current_test:
+            # Leer a Yappy tarda: se suelta la foto vieja de la base para ver los avisos que llegaron mientras tanto.
+            self.env.cr.commit()
+        dudas = {}
+        for tx in abiertas:
+            try:
+                with self.env.cr.savepoint():
+                    duda = tx._dcasa_yappy_pagar_lo_encontrado(movimientos)
+                if duda:
+                    dudas[tx.id] = duda
+                if not modules.module.current_test:
+                    self.env.cr.commit()
+            except Exception:  # noqa: BLE001 - una transacción con problemas no detiene a las demás
+                _logger.exception('Yappy: no se pudo aplicar lo que dijo la consulta de %s.', tx.reference)
+        return dudas
+
+    def _dcasa_yappy_pagar_lo_encontrado(self, movimientos):
+        """Paga esta transacción si la consulta trae su cobro sin ninguna duda; si no, devuelve la frase (fija, sin nada
+        de lo que vino de Yappy) que va al pendiente de Caja. La descripción de un pago puede escribirla quien paga, así
+        que además se exige que el cobro nombre UNA sola orden nuestra y que no haya pagado ya otra."""
+        self.ensure_one()
+        tx = self.sudo()
+        if not tx._dcasa_yappy_bloquear() or tx.state not in ('draft', 'pending') or tx.dcasa_yappy_revision:
+            return None      # el aviso llegó (o Caja lo confirmó) mientras se preguntaba
+        movimiento, motivo = consulta_yappy.cobro_de_la_orden(movimientos, tx.dcasa_yappy_orden, tx.amount)
+        if movimiento is None:
+            if motivo:
+                return self.env._('Le preguntamos a Yappy: la orden aparece, pero no se tomó sola porque %s.', motivo)
+            return self.env._('Le preguntamos a Yappy y no aparece ningún cobro de esta orden.')
+        if tx.search_count([('dcasa_yappy_orden', 'in', list(movimiento.trozos))], limit=2) != 1 \
+                or tx.search_count([('dcasa_yappy_movimiento', '=', movimiento.id)], limit=1):
+            return self.env._(
+                'Le preguntamos a Yappy: la orden aparece, pero no se tomó sola porque ese cobro nombra más de un '
+                'pedido o ya pagó otro.')
+        _logger.info('Yappy: la consulta de pagos encontró el cobro de %s.', tx.reference)
+        tx._process(CODIGO, AvisoVerificado(tx.dcasa_yappy_orden, api_yappy.EJECUTADO, '', None, movimiento.id))
+        return None
+
+    def _dcasa_yappy_pedir_que_miren_la_orden(self, consulta=None):
+        """El pendiente para Caja. ``consulta``: la frase fija de lo que contestó la consulta de pagos, si se hizo."""
         self.ensure_one()
         pedido = self.sale_order_ids[:1]
         destinos = self.env['sale.order']._dcasa_atienden_lo_sin_vendedora() or self._dcasa_yappy_destinatarios()
@@ -947,6 +1037,8 @@ class PaymentTransaction(models.Model):
                 cuantos=self.dcasa_yappy_rechazos, motivo=self.dcasa_yappy_rechazo or '—')
         else:
             que_paso = self.env._('y Yappy no avisó nada.')
+        if consulta:
+            que_paso = f'{que_paso} {consulta}'
         if self._dcasa_yappy_la_recibio_yappy():
             que_hacer = self.env._(
                 'si el cobro entró, abre esta transacción (Facturación › Clientes › Pagos con Yappy) y pulsa '
