@@ -21,7 +21,7 @@ PANTALLAS = {
     'resumen_de_juan': ('dcasa_conversaciones.menu_dcasa_panel_resumen', 'Resumen de Juan'),
     'reparto': ('dcasa_conversaciones.menu_dcasa_panel_reparto', 'Reparto de conversaciones'),
     'sofia': ('dcasa_sofia.menu_sofia', 'Sofía'),
-    'camila': ('dcasa_camila.menu_camila', 'Camila'),
+    'camila': ('dcasa_camila.menu_camila', 'Mail Marketing'),
     'marketing': ('dcasa_marketing.menu_marketing', 'Marketing'),
     'envios': ('dcasa_envios.menu_envios_calculadora', 'Calculadora de envíos'),
     'valor_del_inventario': ('dcasa_interfaz.menu_dcasa_valor_inventario', 'Valor del inventario'),
@@ -65,7 +65,7 @@ class BrianHerramientasPantallas(models.AbstractModel):
     @herramienta(
         nombre='abrir_pantalla',
         descripcion='Abre una pantalla del sistema con un botón: Conversaciones, Resumen y Reparto de Juan, Sofía, '
-                    'Camila, Marketing, Envíos, Valor del inventario, Bodega, Reponer, la Guía… Dice también dónde '
+                    'Mail Marketing, Marketing, Envíos, Valor del inventario, Bodega, Reponer, la Guía… Dice dónde '
                     'queda en el menú.',
         parametros={'pantalla': {'type': 'string', 'enum': list(PANTALLAS),
                                  'description': 'Cuál, p. ej. «sofia», «conversaciones» o «envios».'}},

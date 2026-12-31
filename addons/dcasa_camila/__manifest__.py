@@ -1,5 +1,5 @@
 {
-    'name': "Camila, la asistente del mail marketing",
+    'name': "Mail Marketing, el asistente de los correos",
     'summary': 'Campañas de correo con lo que hay en tienda y el precio real de Odoo, para el público que elijas; una '
                'persona las aprueba y salen por Resend solo a quien dijo que sí, una cada 15 días por cliente',
     'description': """

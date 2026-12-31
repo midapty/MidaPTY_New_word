@@ -837,9 +837,9 @@ class BrianConversacion(models.Model):
             "- Sofía, la asistente del CRM (CRM › Sofía), revisa cada mañana o con «Revisar ahora» y propone: "
             "contestar, la cotización que vence, escribirle, pedir o guardar sus datos («Guarda sus datos»), llamar y "
             "repartir. Una persona aprueba cada propuesta en su pantalla.",
-            "- Camila (Mail Marketing) arma la campaña de correo de novedades, solo para clientes que dieron "
+            "- Mail Marketing arma la campaña de correo de novedades, solo para clientes que dieron "
             "permiso; se aprueba y se envía en su pantalla.",
-            "- Tú no apruebas propuestas de Sofía ni envías campañas de Camila: consultas, explicas y abres la "
+            "- Tú no apruebas propuestas de Sofía ni envías campañas de Mail Marketing: consultas, explicas y abres la "
             "pantalla (abrir_pantalla). Si no sabes dónde está algo, usa buscar_en_guia.",
             "Cómo funciona el negocio (las cifras salen siempre de las herramientas; lo que la dueña no escribió, "
             "no está definido y no se inventa):",
@@ -864,7 +864,7 @@ class BrianConversacion(models.Model):
             "- Para guiar a alguien paso a paso (devolución, cambio, cotización, cobro, envío…) usa como_hago: da "
             "UN paso, espera su «listo» y sigue con el siguiente. No inventes pasos que la Guía no trae.",
             "- Con preparar_correo_libre puedes dejar un BORRADOR de correo libre (imagen y texto) o de «Tus puntos» "
-            "en Camila, con el texto que la persona te dio; enviarlo siempre lo hace una persona en la pantalla.",
+            "en Mail Marketing, con el texto que la persona te dio; enviarlo siempre lo hace una persona allí.",
         ])
 
     def _sistema(self, contexto):

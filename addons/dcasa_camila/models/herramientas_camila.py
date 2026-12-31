@@ -46,7 +46,7 @@ class BrianHerramientasCamila(models.AbstractModel):
 
     @herramienta(
         nombre='estado_campanas',
-        descripcion='Camila (correo de novedades): las campañas abiertas, a cuántos clientes les llegaría cada una '
+        descripcion='Mail Marketing (correo de novedades): las campañas abiertas, a cuántos clientes llegaría cada una '
                     '(una cada 15 días por cliente), cuántos tienen permiso y los resultados de las enviadas.',
         parametros={
             'cuantas': {'type': 'integer', 'description': f'Cuántas campañas enviadas mostrar (1 a {MAX_CAMPANAS}). '
@@ -110,7 +110,7 @@ class BrianHerramientasCamila(models.AbstractModel):
 
     @herramienta(
         nombre='preparar_correo_libre',
-        descripcion='Camila deja un BORRADOR de correo libre (o de «tus puntos») con el texto que dio la persona. '
+        descripcion='Mail Marketing deja un BORRADOR de correo libre (o de «tus puntos») con el texto de la persona. '
                     'Nunca envía: se revisa y se aprueba en Mail Marketing. No agregues cifras ni promesas.',
         parametros={
             'asunto': {'type': 'string', 'description': 'El asunto, con las palabras de la persona (máximo 70 '
