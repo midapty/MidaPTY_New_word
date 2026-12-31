@@ -36,7 +36,7 @@ Plataforma de choferes, fase 1 (pedido de la dueña, 2026-12-10). Ver docs/CHOFE
     # pestaña «Entregas»).
     # 19.0.1.8.0 (2026-12-23): la aplicación del chofer por pestañas (Disponibles · Mías · Ruta · Historial · Cuenta),
     # vista por zona y orden por chofer, el detalle con la ruta hasta la zona y el peaje, y los días de historial.
-    'version': '19.0.1.8.0',
+    'version': '19.0.1.8.1',
     'category': 'Inventory/Delivery',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',

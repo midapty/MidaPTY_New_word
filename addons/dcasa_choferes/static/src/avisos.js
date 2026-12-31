@@ -132,8 +132,8 @@
       return suscribir().then(guardarEnElServidor).then(function () {
         mostrarActivo();
         return registro.showNotification('Avisos activados', {
-          body: 'Así te va a llegar cada pedido nuevo.', icon: '/dcasa_choferes/static/src/img/chofer-192.png',
-          badge: '/dcasa_choferes/static/src/img/chofer-badge-96.png', lang: 'es', data: { url: '/choferes' },
+          body: 'Así te va a llegar cada pedido nuevo.', icon: '/dcasa_base/static/img/icono/logo-192.png',
+          badge: '/dcasa_base/static/img/icono/insignia-96.png', lang: 'es', data: { url: '/choferes' },
         });
       });
     }).catch(function () {

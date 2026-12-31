@@ -29,7 +29,7 @@ Módulo raíz del ERP de la tienda.
   Telegram (canal de Brian, vía dcasa_seguridad) y apagado de las acciones planificadas
   de Odoo que no aplican a la tienda.
 """,
-    'version': '19.0.1.14.0',
+    'version': '19.0.1.14.1',
     'category': 'Hidden',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
@@ -54,6 +54,7 @@ Módulo raíz del ERP de la tienda.
         'data/ir_cron_data.xml',
         'data/crons_odoo.xml',
         'data/menus_roles_data.xml',
+        'views/icono_inicio_templates.xml',
         'views/res_partner_views.xml',
         'views/account_move_views.xml',
         'views/hoy_views.xml',

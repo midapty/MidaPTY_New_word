@@ -193,7 +193,9 @@ class TestRutasDeChoferes(ChoferesComun, HttpCase):
 
     # --- El enlace ---------------------------------------------------------------------------------------------
     def test_apagado_o_con_otro_secreto_es_el_mismo_404(self):
-        self.assertEqual(self.pagina().status_code, 200)
+        respuesta = self.pagina()
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn('href="/dcasa_base/static/img/icono/apple-touch-icon.png"', respuesta.text, 'el ícono de marca')
         otro = self.token[:-4] + ('aaaa' if not self.token.endswith('aaaa') else 'bbbb')
         for token in (otro, 'x' * 10, 'x' * 70, self.token.upper() if self.token.upper() != self.token else 'Q' * 32):
             with self.subTest(token=token):
