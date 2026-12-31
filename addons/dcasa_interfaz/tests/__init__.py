@@ -52,3 +52,5 @@ from . import test_rendimiento_inicio
 from . import test_formato_tienda
 from . import test_productos_graficos
 from . import test_diseno_moderno
+from . import test_una_pantalla_un_lugar
+from . import test_tablero_seccion

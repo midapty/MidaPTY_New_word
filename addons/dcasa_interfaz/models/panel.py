@@ -5,7 +5,8 @@ La agrupación vive en un solo archivo, ``data/mapa_panel.json``. Aquí se lee, 
 entrega en la forma de ``session_info['dcasa_panel']``::
 
     {"visibles_arriba": 7,
-     "grupos": [{"clave", "nombre", "icono", "apps": [{"id", "xmlid", "nombre", "icono"}]}],
+     "grupos": [{"clave", "nombre", "icono", "apps": [{"id", "xmlid", "nombre", "icono"}],
+                 "secciones"?, "en_el_tablero"?}],
      "fijos": [{"id", "xmlid", "nombre", "icono"}]}
 
 ``id`` es el id del menú de Odoo (lo que recibe ``menu.selectMenu``), ``xmlid`` su identificador externo y ``icono`` el
@@ -75,7 +76,10 @@ class DcasaPanel(models.AbstractModel):
                                  'nombre': menu.name, 'icono': 'layout-grid'})
         return {
             'visibles_arriba': mapa.get('visibles_arriba', VISIBLES_ARRIBA),
-            'grupos': [{'clave': g['clave'], 'nombre': g['nombre'], 'icono': g['icono'], 'apps': apps}
+            # ``secciones`` y ``en_el_tablero`` (solo los grupos que los definen) viajan tal cual: la barra los resuelve
+            # contra los menús que la persona ve (static/src/js/panel.js, ``seccionesPropias``).
+            'grupos': [dict({'clave': g['clave'], 'nombre': g['nombre'], 'icono': g['icono'], 'apps': apps},
+                            **{k: g[k] for k in ('secciones', 'en_el_tablero') if g.get(k)})
                        for g, apps in grupos if apps],
             'fijos': fijos,
         }

@@ -1,5 +1,5 @@
 /**
- * Camila, la asistente del mail marketing (Marketing › Camila).
+ * Camila, la asistente del mail marketing (Conversaciones › Mail Marketing).
  *
  * Todo se decide en el servidor (dcasa.camila): qué productos, qué precios (los de la tienda en línea), qué texto pasa la
  * revisión de marca, a quién le llega (el permiso, la baja y el tope de 15 días por cliente) y si la campaña puede
@@ -428,7 +428,7 @@ export class CamilaPanel extends Component {
         }
         if (this.campana && this.campana.id === c.id) {
             this.ponerLigero(r.panel);
-            this.notification.add("Camila escribió el texto: revísalo y cámbialo si quieres.", { type: "success" });
+            this.notification.add("Mail Marketing escribió el texto: revísalo y cámbialo si quieres.", { type: "success" });
         }
     }
 
@@ -530,7 +530,7 @@ export class CamilaPanel extends Component {
                 this.notification.add(
                     opciones.tipo
                         ? "Quedó el borrador: escribe el texto y, si quieres, súbele una imagen. Nada sale sin que lo apruebes."
-                        : "Camila armó la campaña nueva. Revísala antes de enviarla.",
+                        : "Mail Marketing armó la campaña nueva. Revísala antes de enviarla.",
                     { type: "success" }
                 );
                 return true;
@@ -542,14 +542,14 @@ export class CamilaPanel extends Component {
         const d = await this.llamar("armar", "armar", [this.campana ? this.campana.id : false, true, true]);
         if (d) {
             this.ponerLigero(d);
-            this.notification.add("Camila armó la campaña otra vez con lo que hay hoy en la tienda.", { type: "success" });
+            this.notification.add("Mail Marketing armó la campaña otra vez con lo que hay hoy en la tienda.", { type: "success" });
         }
     }
 
     confirmarArmar() {
         this.dialog.add(ConfirmationDialog, {
             title: "¿Volver a armar la campaña?",
-            body: "Camila escoge otra vez los productos y escribe el texto de nuevo. Lo que cambiaste a mano se pierde.",
+            body: "Mail Marketing escoge otra vez los productos y escribe el texto de nuevo. Lo que cambiaste a mano se pierde.",
             confirmLabel: "Volver a armar",
             cancelLabel: "Cancelar",
             confirm: () => this.armar(),
@@ -758,7 +758,7 @@ export class CamilaPanel extends Component {
             return;
         }
         this.ponerPanel(r.panel);
-        this.notification.add("Camila escribió el texto: revísalo y cámbialo si quieres.", { type: "success" });
+        this.notification.add("Mail Marketing escribió el texto: revísalo y cámbialo si quieres.", { type: "success" });
     }
 
     async sugerir() {

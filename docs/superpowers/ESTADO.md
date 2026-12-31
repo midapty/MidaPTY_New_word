@@ -79,6 +79,60 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Falta:** los mensajes viejos en inglés del canal #general (son datos, se borran a mano si molestan) y el ícono del
   engranaje de «acciones».
 
+## Conversaciones con su propio grupo en la barra y su tablero, etapa 2 (2026-12-31; **sin unir ni publicar**)
+
+- **Qué pidió el dueño:** «no veo el menú Conversaciones, lo sigo viendo dentro de Tienda online»; quiere ahí el chat
+  interno, los canales y el correo a clientes, que en esta tienda se llama **«Mail Marketing»** (no «Camila»).
+- **Cómo:** solo el mapa (`mapa_panel.json`), sin mover menús de Odoo. Grupo nuevo `conversaciones` (sexto, a la
+  vista; «Análisis» pasa a «Ver más») con: Tablero de conversaciones · Clientes que escriben
+  (`menu_dcasa_conversaciones_root`) · Seguimiento de ventas (`dcasa_zona_ataque.menu_za`) · Mail Marketing
+  (`dcasa_camila.menu_camila`) · Chat del equipo (`mail.menu_root_discuss`, sigue siendo solo de Gerencia). Sale de
+  «Tienda online», de «Más herramientas», de Marketing y de Clientes (regla «una pantalla, un solo lugar»).
+- Tablero: sección `conversaciones` de `tableros.json` (sin cifras de dinero; `cifras` es opcional) y
+  `dcasa_conversaciones.menu_conversaciones_tablero` (secuencia -1) con su acción.
+- «Mail Marketing»: nombre del menú, de la acción y del título de la pantalla, y las rutas en la Guía y en lo que dice
+  Brian. **Falta decidir con el dueño** si los textos de adentro que nombran a «Camila» como asistente también cambian.
+- **Pruebas:** `dcasa_conversaciones/tests/test_tablero_conversaciones.py`; `test_mapa_panel.py` al día.
+
+## Ventas: menú propio y tablero de entrada, etapa 1 de la reorganización (2026-12-31; **sin unir ni publicar**, rama `claude/project-thread-s8uwu1`)
+
+- **Qué pidió el dueño:** menús ordenados para personas de 50 a 70 años, pocos clics, «un tablero por sección con un
+  botón a cada herramienta» y **no perder ninguna herramienta**. Eligió empezar por Ventas (antes «Pedidos»).
+- **Cómo se hizo (sin mover ni renombrar ningún menú de Odoo ni xmlid):**
+  - `data/mapa_panel.json`: un grupo puede traer `secciones` (su menú propio en la barra: hojas por xmlid, carpetas con
+    `hijos` o con el `arbol` de un menú de Odoo, y una carpeta `recoge_el_resto` donde cae lo que no se nombró) y
+    `en_el_tablero` (lo que sale de la barra porque vive en el tablero). `models/panel.py` los pasa;
+    `js/panel.js › seccionesPropias` arma el árbol. El grupo conserva la clave `pedidos` y ahora se llama **Ventas**
+    (también `MENUS_RENOMBRADOS['sale.sale_menu_root']`).
+  - Barra de Ventas, 8 entradas: Tablero de ventas · Nueva venta · Pedidos · Cotizaciones · Facturas · Devolver, cambiar
+    o anular · Reportes de ventas · Ajustes de ventas.
+  - **Tablero de sección**, genérico: `data/tableros.json` (qué lleva cada uno), `models/tablero_seccion.py`
+    (`dcasa.tablero.seccion.datos(seccion)`), acción cliente `dcasa_tablero_seccion` con la sección en el contexto,
+    `js|xml|scss/tablero_seccion.*`. Arriba las cifras (las mismas definiciones del Inicio), en medio «Espera por ti»
+    (el conteo es el de la lista que abre: dominio de la acción + su filtro `search_default_*`) y abajo los botones.
+    Cada quien ve solo lo que su menú le deja ver (se comprueba el menú **y todas sus carpetas**) y nadie ve el conteo
+    de una lista que no puede leer. Para sumar Envíos, Productos…: una sección nueva en `tableros.json`, un método
+    `_cifras_<nombre>`, una acción con su contexto y las `secciones` del grupo en el mapa.
+  - El menú del tablero va con secuencia -1 bajo `sale.sale_menu_root`: tocar «Ventas» abre el tablero.
+  - Guía: tarea `tablero-ventas`. Brian: pantalla `tablero_de_ventas`.
+- **Pruebas:** `dcasa_interfaz/tests/test_tablero_seccion.py` (servidor y navegador), y al día
+  `test_mapa_panel.py`, `test_una_pantalla_un_lugar.py`, `dcasa_pedidos/tests/test_linea_tiempo.py` y
+  `dcasa_guia/tests/test_llevame_navegador.py`.
+- **Sigue (cada etapa con el visto bueno del dueño):** Envíos (con los datos de `dcasa.chofer.panel` del hilo de
+  choferes), Conversaciones con su menú y «Mail Marketing», Productos y Clientes, Finanzas/Tienda online/Marketing,
+  perfiles (Bodega, Marketing) y las herramientas de la Zona de ataque en la Bandeja.
+
+## Una pantalla, un solo lugar en la barra del panel (2026-12-31; **sin unir ni publicar**, rama `claude/project-thread-s8uwu1`)
+
+- **Qué pasaba:** lo que el mapa del panel saca a un grupo propio («Precios en combo» y «Descuentos por autorizar» en
+  Descuentos, «Productos» fuera de Pedidos, el carrusel y la campaña en Contenido…) seguía saliendo también en la sección
+  de origen. Al tocarlo ahí, la barra saltaba al otro grupo (el dueño: «toco Precios en combo en Productos y me lleva a Descuentos»).
+- **Arreglo:** `sinLoQueTieneSuGrupo` en `addons/dcasa_interfaz/static/src/js/panel.js`; la usa `secciones()` de la barra
+  (y el cajón del celular, que la hereda). No se mueve ni se borra ningún menú de Odoo. Prueba de navegador:
+  `tests/test_una_pantalla_un_lugar.py`.
+- **Lo grande está en propuesta, sin tocar código:** el reordenamiento de todos los menús (Pedidos, Envíos, Productos,
+  Conversaciones con menú propio, tableros de entrada) espera el visto bueno del dueño.
+
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 
 - **Qué pasaba:** con el envío por provincia apagado, «Entrega a domicilio» va por cotizar en $0 y se podía pagar con todo,

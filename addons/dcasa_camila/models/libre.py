@@ -460,8 +460,8 @@ class DcasaCamila(models.AbstractModel):
                             que=self.env._('Tus puntos') if tipo == 'puntos' else self.env._('Correo libre')),
             fuente='brian' if de_brian else 'persona', armada_por=self.env.uid, precios_del=fields.Datetime.now(),
             boton_whatsapp=True, boton_web=False, enlaces_productos=False,
-            nota=self.env._('Lo preparó Camila con Brian, con el texto que le dieron: revísalo palabra por palabra '
-                            'antes de enviarlo.') if de_brian else False))
+            nota=self.env._('Lo preparó Mail Marketing con Brian, con el texto que le dieron: revísalo palabra '
+                            'por palabra antes de enviarlo.') if de_brian else False))
         self._guardar_html(campana)
         return campana
 

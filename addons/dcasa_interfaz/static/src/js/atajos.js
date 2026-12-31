@@ -1,7 +1,7 @@
 /**
  * Atajos de teclado en secuencia, al estilo de un panel de tienda: «G» y enseguida una letra (en menos de un segundo).
  *
- *   G I  Inicio · G P  Pedidos · G R  Productos · G C  Clientes · G E  Envíos · ?  esta lista
+ *   G I  Inicio · G P  Ventas · G R  Productos · G C  Clientes · G E  Envíos · ?  esta lista
  *
  * Se apagan dentro de cualquier campo de texto, con Ctrl/⌘/Alt apretados y con un diálogo o el buscador abiertos.
  * Ctrl + K (el buscador) es de Odoo y sigue igual.
@@ -42,7 +42,7 @@ export const atajosService = {
             }
         };
         const ayuda = () => {
-            const filas = [["G I", "Inicio"], ["G P", "Pedidos"], ["G R", "Productos"], ["G C", "Clientes"],
+            const filas = [["G I", "Inicio"], ["G P", "Ventas"], ["G R", "Productos"], ["G C", "Clientes"],
                            ["G E", "Envíos"], ["Ctrl K", "Buscar en todo"]];
             notification.add(filas.map(([t, n]) => `${t}  ·  ${n}`).join("\n"), { title: "Atajos del teclado", type: "info" });
         };

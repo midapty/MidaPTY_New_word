@@ -50,7 +50,7 @@ class ResConfigSettings(models.TransientModel):
         help='Apagado (así viene): el logo es una imagen que el programa de correo baja de midapty.example, y algunos '
              '(Outlook, Gmail con «preguntar antes de mostrar imágenes», Apple Mail con privacidad) no la bajan solos. '
              'Encendido: el logo también viaja dentro del correo (4 KB) y se ve siempre. No cambia nada más. Las '
-             'campañas de Camila no lo usan: las manda Resend de otra forma.')
+             'campañas de Mail Marketing no lo usan: las manda Resend de otra forma.')
     dcasa_correo_estado = fields.Char('Estado del correo', compute='_compute_dcasa_correo_estado')
     dcasa_correo_bienvenida_desde = fields.Char('Clientes nuevos desde', compute='_compute_dcasa_correo_estado')
 
