@@ -122,7 +122,7 @@ class ChoferEntrega(models.Model):
                 Libro.create({'entrega_id': self.id, 'chofer_id': renglon.chofer_id.id, 'tipo': 'deshecho',
                               'monto': -renglon.monto, 'anula_id': renglon.id})
         orden = self.order_id
-        sitio = orden.website_id
+        sitio = orden._dcasa_zona_sitio()
         if a not in ('entregada', 'no_estuvo', 'devuelta') or not chofer or not sitio._dcasa_zonas_rige():
             return
         monto = orden._dcasa_zona_tarifa(orden.carrier_id).pago if a == 'entregada' else sitio.dcasa_zonas_pago_intento

@@ -78,6 +78,15 @@ proyecto, en `envios/`.
 * **Lo que no ve**: el precio sale de la provincia y el lugar que el cliente escribe, no del punto del mapa. Donde hay una
   tarifa para toda la provincia, un lugar que no está en la lista paga esa.
 
+## Juan y su enlace de pago (2026-12-31)
+
+`models/chat.py`. Con el envío por provincia encendido, Juan contesta cuánto sale el envío con **esta** tabla (si ya va en el
+precio, lo dice) y no pasa a una persona. Si no está claro en qué provincia queda, lo pregunta. En su enlace de pago, al marcar la
+casa se pone solo quien lo lleva (el más barato para el cliente; al mismo precio, el reparto propio) y puede pagar. Si después
+cambia la tarifa o la casa, no paga con el envío viejo. El retiro en agencia no se ofrece ahí. Donde no hay tarifa, lo atiende
+una persona. Las ventas hechas a mano no cambian. **Apagado, quien marca su casa en ese enlace no puede pagar** hasta que una
+persona le ponga el envío.
+
 ## Para encenderlo
 
 1. *Ajustes › Sitio web*: el nombre de la empresa de mensajería y «Si fue y no pudo entregar».
@@ -101,7 +110,7 @@ pagando antes puede llegarle el mismo día y después, al siguiente, y que los f
 
 ## Lo que NO cambia todavía
 
-- Juan y el chat de la tienda no leen estas tarifas: siguen con la calculadora.
+- El chat de la tienda (Andrés) no lee estas tarifas: sigue con la calculadora.
 - La tarifa no sube con el peso ni con el valor del pedido. El cotizador de Servientrega sí sube con los dos (el valor
   declarado parece sumar 1% más ITBMS): un pedido grande o caro le cuesta a la tienda un poco más que lo que dice la lista.
 

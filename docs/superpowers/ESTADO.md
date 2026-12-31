@@ -1,7 +1,18 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Todo vive en `main`. Última actualización: **2026-12-30**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
+Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
+
+## Juan manda solo el enlace de pago (2026-12-31; **sin publicar**: espera el «sí» del dueño)
+
+- **Qué cambia:** cuando el cliente quiere pagar, Juan le manda el enlace donde completa sus datos, marca su casa, ve el total y
+  paga. Interruptor «Juan manda el enlace de pago» en Ajustes de Juan, **encendido de fábrica** (pedido del dueño).
+- **Dónde:** `dcasa_zona_ataque/models/herramientas_juan_pago.py` y `juan/` (prompt, `conEnlaceDePago`, falta
+  `enlace_sin_herramienta`). Reglas en [JUAN.md](../JUAN.md), «El enlace de pago».
+- **Envío por provincia:** Juan lo cotiza y el enlace lo pone solo (`dcasa_envio_zonas/models/chat.py`). **Hace falta encenderlo**: apagado,
+  quien pide a domicilio espera a que una persona le ponga el envío.
+- **Orden al publicar:** primero la tienda, después Juan. Sale junto con «A dónde no vamos» (PR 55).
+- **Sin probar:** un pago real de punta a punta desde el chat.
 
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 

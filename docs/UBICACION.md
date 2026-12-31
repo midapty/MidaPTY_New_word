@@ -230,16 +230,12 @@ se suma solo a esa. Los avisos del chat pasan por el gancho `dcasa.conversacion.
 (`models/enlace.py`), donde la Zona cuelga la tarjeta. «Mensajería» es un método de `models/mensajeria.py`, sin publicar y sin
 tarifa. Reglas completas en [ZONA_DE_ATAQUE.md](ZONA_DE_ATAQUE.md), última sección.
 
-## La casa en el mapa antes del pago (2026-12-30, de la tienda hermana)
+## La casa en el mapa y el pago (2026-12-31)
 
-En la tienda hermana el asistente da el enlace de pago, y Odoo no se lo deja dar sin la casa marcada en el mapa. **Aquí Juan
-no cobra**: el enlace de pago lo saca una persona (Zona o Conversaciones, `dcasa_zona_ataque/models/enlace_pago.py`) y la
-dueña decidió el 2026-12-20 que el punto del mapa **no frena** ese enlace (sale como aviso: «Todavía no está la ubicación
-exacta del cliente…»). Por eso se trajo solo la parte que aplica, en el prompt de Juan (`juan/src/dcasa/prompt.ts`, el
-punto de la ubicación de entrega): si va a su casa y quiere comprar o pregunta cómo pagar, Juan le pide la ubicación exacta
-**antes** de pasarla a una vendedora para el pago; dos veces como mucho y nunca pierde la venta por eso (si no puede, la pasa
-igual con «falta su casa en el mapa» en el motivo). No se pide si lo retira o va a una sucursal de transportista. No hay
-casilla en Ajustes: no hay nada del lado de Odoo que encender o apagar.
+Desde el 2026-12-31 **Juan manda el enlace de pago** ([JUAN.md](JUAN.md), «El enlace de pago»). El cliente marca su casa en esa
+misma página, antes de ver el total y pagar, así que Juan **no atrasa el pago** pidiéndole la ubicación por el chat: si todavía
+pregunta, se la pide dos veces como mucho; si ya quiere pagar, le manda el enlace. No se pide si lo retira o va a una sucursal de
+transportista. El enlace que saca una persona sigue igual: el punto del mapa no lo frena (decisión del 2026-12-20).
 
 ## Privacidad (cambia una regla de la plantilla de origen)
 

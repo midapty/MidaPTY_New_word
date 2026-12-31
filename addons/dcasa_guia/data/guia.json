@@ -3861,13 +3861,15 @@
    "categoria": "tienda",
    "grupo": "Conversaciones",
    "titulo": "Cambiar cómo contesta Juan",
-   "logras": "Prendes o apagas a Juan y ajustas lo que puede hacer: por ejemplo, si manda las cotizaciones solo, si cotiza los envíos («Juan cotiza envíos») o si de noche alguien recibe clientes («De noche nadie recibe clientes»).",
+   "logras": "Prendes o apagas a Juan y ajustas lo que puede hacer: por ejemplo, si manda las cotizaciones solo, si cotiza los envíos («Juan cotiza envíos»), si le manda al cliente el enlace para pagar («Juan manda el enlace de pago») o si de noche alguien recibe clientes («De noche nadie recibe clientes»).",
    "destino": {
     "menu": "dcasa_conversaciones.menu_dcasa_juan_ajustes"
    },
    "palabras": [
     "apagar juan",
     "juan cotiza envios",
+    "enlace de pago",
+    "juan cobra",
     "asistente",
     "automatico",
     "bot",

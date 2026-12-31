@@ -45,6 +45,7 @@ export type TipoProblema =
   | "pide_datos_sensibles"
   | "competencia"
   | "pase_sin_herramienta"
+  | "enlace_sin_herramienta"
   | "afirma_sin_consultar"
   | "niega_sin_buscar"
   | "narra_su_trabajo";
@@ -109,6 +110,11 @@ export interface ContextoRevision {
    * Sin la llave (la tienda, «Sugerir», lo que escribe una persona) no se revisa.
    */
   paseHecho?: boolean;
+  /**
+   * ¿Este turno llamó a `enlace_de_pago` y salió el enlace? Solo con `false` explícito se revisa que el texto no diga que lo manda («aquí
+   * tienes el enlace de pago») sin traerlo. Sin la llave no se revisa.
+   */
+  enlaceDePagoHecho?: boolean;
   /**
    * Lo que el catálogo dijo EN ESTE TURNO (Juan con el cliente, el seguimiento). Con la llave, la guardia revisa que Juan no diga «sí lo
    * tenemos» / «sí hay» sin haber visto el producto disponible, ni «no lo tenemos» / «no lo manejamos» sin haberlo buscado a fondo (rondas del
@@ -1393,6 +1399,30 @@ export function detectarPaseSinHerramienta(texto: string): string[] {
   return hallados;
 }
 
+// ── Decir que manda el enlace de pago sin haberlo pedido ────────────────────
+// Visto en la tienda hermana (2026-12): el modelo escribió «aquí está el enlace» sin llamar la herramienta y el cliente se quedó sin cómo
+// pagar. Una pregunta o una oferta («¿te mando el enlace para pagar?») no promete nada, y hablar del que ya se le mandó tampoco.
+const DA_EL_ENLACE_DE_PAGO: RegExp[] = [
+  /\b(?:aqui|ahi|aca)\s+(?:te\s+)?(?:tienes|esta|va|dejo|mando|envio|paso|comparto)\s+(?:el|tu|un|su)?\s*(?:enlace|link)\b[^.?!\n]{0,40}\b(?:pag[a-z]+)\b/,
+  /\bte\s+(?:dejo|mando|envio|paso|comparto)\s+(?:aqui\s+|ahora\s+|ya\s+)?(?:el|tu|un)\s+(?:enlace|link)\b[^.?!\n]{0,40}\b(?:pag[a-z]+)\b/,
+  /\b(?:paga|pagar|pagalo|pagas)\s+(?:en|con|desde)\s+(?:este|el siguiente)\s+(?:enlace|link)\b/,
+  /\bhere(?:'s| is)\s+(?:the|your)\s+(?:payment\s+link|link\s+to\s+pay)\b/,
+];
+const TRAE_DIRECCION = /https?:\/\//i;
+
+/** Las frases que dicen que ahí va el enlace de pago en un texto que no trae ninguna dirección, o []. */
+export function detectarEnlaceSinHerramienta(texto: string): string[] {
+  if (TRAE_DIRECCION.test(texto)) return [];
+  const hallados: string[] = [];
+  for (const o of oraciones(texto)) {
+    const bajo = sinAcentos(o);
+    if (/\?|\bsi (?:quieres|prefieres|gustas|deseas)\b/.test(bajo)) continue;
+    const m = DA_EL_ENLACE_DE_PAGO.map((re) => re.exec(bajo)?.[0]).find((x): x is string => !!x);
+    if (m) hallados.push(m);
+  }
+  return hallados;
+}
+
 // ── Narrar lo que hace en vez de contestar ──────────────────────────────────
 // Incidente del 2026-12-15 (versión 0e734716): el cliente preguntó dónde queda la tienda y recibió «Reviso la ficha del producto
 // más parecido para descartarlo bien antes de contestarte», «no apareció en las fichas revisadas…», «Te confirmo uno de los
@@ -1485,6 +1515,7 @@ export function analizar(borradorOriginal: string, ctx: ContextoRevision): Anali
   if (prohibida) graves.push({ tipo: "palabra_prohibida", detalle: prohibida });
   for (const p of ctx.haySinPublicar ? detectarNiegaProducto(limpio).slice(0, 1) : []) graves.push({ tipo: "niega_producto", detalle: p });
   for (const p of ctx.paseHecho === false ? detectarPaseSinHerramienta(limpio).slice(0, 1) : []) graves.push({ tipo: "pase_sin_herramienta", detalle: p });
+  for (const p of ctx.enlaceDePagoHecho === false ? detectarEnlaceSinHerramienta(limpio).slice(0, 1) : []) graves.push({ tipo: "enlace_sin_herramienta", detalle: p });
   for (const p of ctx.escritoAMano ? [] : detectarNarracion(limpio).slice(0, 1)) graves.push({ tipo: "narra_su_trabajo", detalle: p });
   graves.push(...faltasDelCatalogo(limpio, ctx));
 
@@ -1536,6 +1567,7 @@ function analizarOracion(o: string, ctx: ContextoRevision): { graves: Problema[]
   if (prohibida) graves.push({ tipo: "palabra_prohibida", detalle: prohibida });
   for (const p of ctx.haySinPublicar ? detectarNiegaProducto(o).slice(0, 1) : []) graves.push({ tipo: "niega_producto", detalle: p });
   for (const p of ctx.paseHecho === false ? detectarPaseSinHerramienta(o).slice(0, 1) : []) graves.push({ tipo: "pase_sin_herramienta", detalle: p });
+  for (const p of ctx.enlaceDePagoHecho === false ? detectarEnlaceSinHerramienta(o).slice(0, 1) : []) graves.push({ tipo: "enlace_sin_herramienta", detalle: p });
   for (const p of ctx.escritoAMano ? [] : detectarNarracion(o).slice(0, 1)) graves.push({ tipo: "narra_su_trabajo", detalle: p });
   graves.push(...faltasDelCatalogo(o, ctx));
   return { graves };
@@ -1574,6 +1606,9 @@ export function notaDeCorreccion(graves: readonly Problema[], zona?: ReglasDeZon
     pase_sin_herramienta:
       "decir que una persona del equipo atiende al cliente o le va a escribir («quedas con…», «te escribe…») sin haber llamado a pasar_a_vendedora: " +
       "si de verdad hace falta una persona, llama a pasar_a_vendedora y di su texto; si no, sigue atendiendo tú",
+    enlace_sin_herramienta:
+      "decir que mandas el enlace de pago sin haberlo pedido en esta respuesta: llama a enlace_de_pago y manda su frase con el enlace; si no se puede, " +
+      "haz lo que diga la herramienta",
     afirma_sin_consultar:
       "decir que sí lo tenemos o que hay sin haberlo comprobado en esta respuesta: búscalo con buscar_productos (o ver_producto) y di que hay solo si " +
       "su disponibilidad dice «disponible» o «pocas»; si dice «agotado», dilo con honestidad y ofrécele avisarle cuando vuelva o una alternativa del catálogo",

@@ -175,7 +175,7 @@ class SaleOrder(models.Model):
             # Una venta de la Zona o de una vendedora (enlace de pago, Brian) a un lugar «Sin cobertura»: freno firme,
             # ni una persona lo salta (la tienda web ya lo frena abajo con sus propias reglas).
             return 'sin_cobertura'
-        sitio = orden.website_id
+        sitio = orden._dcasa_zona_sitio()
         rige = sitio.dcasa_envio_exigido or sitio._dcasa_zonas_rige()
         if motivo or not rige or orden.state not in ('draft', 'sent') or not orden._has_deliverable_products():
             return motivo

@@ -59,7 +59,7 @@ class StockPicking(models.Model):
         if orden._dcasa_por_cobrar() <= 0:
             return ''
         if orden.dcasa_contra_entrega:
-            if orden.website_id.dcasa_zonas_recaudo and not orden.carrier_id.dcasa_zona_agencia:
+            if orden._dcasa_zona_sitio().dcasa_zonas_recaudo and not orden.carrier_id.dcasa_zona_agencia:
                 return ''
             if not orden.dcasa_abono_recibido_el:
                 return self.env._('Es contra entrega y el recaudo de la mensajería está apagado.')

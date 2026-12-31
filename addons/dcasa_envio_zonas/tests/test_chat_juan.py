@@ -1,0 +1,163 @@
+"""Juan y su enlace de pago con las tarifas por provincia: el precio sale de la misma cuenta de la tienda web y quien
+marca su casa puede pagar (2026-12-31)."""
+from unittest.mock import patch
+
+from freezegun import freeze_time
+
+from odoo import Command
+from odoo.addons.dcasa_zona_ataque.tests.common import AHORA
+from odoo.addons.dcasa_zona_ataque.tests.test_compra_cliente import CompraCase
+from odoo.tests import tagged
+
+
+@tagged('post_install', '-at_install')
+@freeze_time(AHORA)
+class TestJuanPorProvincia(CompraCase):
+
+    def setUp(self):
+        super().setUp()
+        self.sitio = self.env['website'].sudo().search([('company_id', '=', self.env.company.id)], limit=1)
+        self.provincias = {p.name: p for p in self.env['website']._dcasa_zonas_provincias()}
+        self.sitio.write({'dcasa_zonas_activo': True, 'dcasa_zonas_empresa': 'EMPRESA ZETA',
+                          'dcasa_flete_activo': False})
+        self.Tarifa = self.env['dcasa.envio.zona.tarifa'].sudo()
+        self.Tarifa.search([]).unlink()
+        self.env['dcasa.envio.tarifa'].sudo().search([]).write({'aprobada': False}) \
+            if 'aprobada' in self.env['dcasa.envio.tarifa']._fields else None
+        self.producto.product_tmpl_id.sudo().dcasa_envio_parte = 5
+        self.env['dcasa.juan.ajustes'].sudo().obtener().cotizar_envios = True
+        self.orden.sudo().action_cancel()
+        self.conv.sudo().asignada_a = False
+        self.orden = self.env['sale.order'].with_user(self.juan).sudo().create({
+            'partner_id': self.cliente.id, 'user_id': False,
+            'origin': f'Conversación {self.conv.name or self.conv.id_externo}',
+            'order_line': [Command.create({'product_id': self.producto.id, 'product_uom_qty': 1})]})
+        self.orden.state = 'sent'
+        self.vaciar()
+        formas = patch.object(type(self.env['brian.herramientas']), '_j_formas_de_pago', return_value=['Yappy'])
+        formas.start()
+        self.addCleanup(formas.stop)
+
+    def tarifa(self, servicio, provincia, distrito='', precio=9.0, **extra):
+        return self.Tarifa.create({'servicio': servicio, 'state_id': self.provincias[provincia].id,
+                                   'distrito': distrito, 'precio': precio, **extra})
+
+    def juan_usa(self, herramienta, **argumentos):
+        r = self.env['brian.herramientas'].with_user(self.juan).with_context(
+            juan_conversacion_id=self.conv.id).ejecutar(f'juan_{herramienta}', argumentos)
+        self.assertTrue(r.get('ok'), r)
+        return r['datos']
+
+    def enlace(self):
+        r = self.juan_usa('enlace_de_pago')
+        self.assertTrue(r['enviado'], r)
+        return self.env['dcasa.compra.enlace'].sudo().search([('orden_id', '=', self.orden.id)]).with_user(
+            self.env.ref('base.public_user')).sudo()
+
+    def lineas(self):
+        return self.orden._dcasa_envio_lineas()
+
+    # --- cotizar_envio -----------------------------------------------------------------------------------------------
+
+    def test_con_el_envio_en_el_precio_lo_dice_y_no_pasa_a_una_persona(self):
+        self.tarifa('mensajeria', 'Chiriquí', 'David')
+        for texto in ('David, Chiriquí', 'David', 'para David', 'David de Chiriquí', 'David, Panamá'):
+            r = self.juan_usa('cotizar_envio', lugar=texto)
+            self.assertEqual(r['estado'], 'precio', (texto, r))
+            self.assertIn('ya va incluido en el precio', r['frase_para_el_cliente'])
+            self.assertTrue(r['respaldo_envio']['lugares'][0]['gratis'])
+            self.assertIn('enlace_de_pago', r['instruccion'])
+
+    def test_con_diferencia_dice_lo_que_paga_y_escoge_el_mas_barato(self):
+        self.sitio.write({'dcasa_zonas_sin_diferencia': False, 'dcasa_zonas_absorbe': 0,
+                          'dcasa_zonas_absorbe_propio': 0})
+        self.tarifa('propio', 'Chiriquí', precio=20)
+        self.tarifa('mensajeria', 'Chiriquí', precio=9)
+        r = self.juan_usa('cotizar_envio', lugar='Boquete, Chiriquí')
+        self.assertIn('cuesta $4.', r['frase_para_el_cliente'])
+        self.assertEqual(r['respaldo_envio']['lugares'][0]['normal'], 4)
+
+    def test_no_adivina_la_provincia_ni_da_precio_donde_no_hay(self):
+        self.tarifa('propio', 'Panamá', 'Santa Ana Zeta')
+        self.tarifa('propio', 'Los Santos', 'Santa Ana Zeta')
+        self.assertEqual(self.juan_usa('cotizar_envio', lugar='Santa Ana Zeta')['estado'], 'falta_provincia')
+        self.assertEqual(self.juan_usa('cotizar_envio', lugar='Santa Ana Zeta, Los Santos')['estado'], 'precio')
+        self.tarifa('propio', 'Darién', estado='no', precio=0)
+        r = self.juan_usa('cotizar_envio', lugar='Metetí, Darién')
+        self.assertEqual(r['estado'], 'sin_cobertura')
+        self.assertNotIn('$', r['frase_para_el_cliente'])
+        self.assertNotEqual(self.juan_usa('cotizar_envio', lugar='Chitré, Herrera')['estado'], 'sin_cobertura')
+
+    def test_la_provincia_mas_larga_manda(self):
+        Juan = self.env['brian.herramientas']
+        for texto, provincia, lugares in (
+                ('Arraiján Panamá Oeste', 'Panamá Oeste', ['arraijan']),
+                ('Santiago de Veraguas', 'Veraguas', ['santiago']),
+                ('Chiriquí', 'Chiriquí', []), ('Los Santos', 'Los Santos', [])):
+            hallada, resto, _no = Juan._j_zona_de_un_texto(texto)
+            self.assertEqual((hallada.name, resto), (provincia, lugares), texto)
+
+    def test_sin_cotizacion_solo_promete_si_todo_lo_trae(self):
+        self.tarifa('propio', 'Chiriquí')
+        self.orden.action_cancel()
+        Juan = type(self.env['brian.herramientas'])
+        for todo, estado in ((True, 'precio'), (False, 'falta_producto')):
+            with patch.object(Juan, '_j_todo_trae_el_envio', lambda *a, todo=todo: todo):
+                self.assertEqual(self.juan_usa('cotizar_envio', lugar='David, Chiriquí')['estado'], estado)
+
+    def test_apagado_todo_sigue_como_antes(self):
+        self.tarifa('propio', 'Chiriquí')
+        self.sitio.dcasa_zonas_activo = False
+        estado = self.juan_usa('cotizar_envio', lugar='David, Chiriquí')['estado']
+        self.assertNotIn(estado, ('precio', 'falta_producto'))
+        self.enlace()
+        self.assertFalse(self.orden.dcasa_zona_del_chat)
+
+    # --- El enlace de pago -------------------------------------------------------------------------------------------
+
+    def test_marca_su_casa_y_puede_pagar(self):
+        for provincia in self.provincias:
+            self.tarifa('mensajeria', provincia)
+        compra = self.enlace()
+        self.assertTrue(self.orden.dcasa_zona_del_chat)
+        r = self.escribe(compra, nombre='Rosa María Prueba', cedula='8 765 1234', correo='rosa.prueba@example.com')
+        self.assertTrue(r['ok'], r['errores'])
+        antes = self.orden.amount_total
+        self.marcar(compra)
+        estado = compra._como_lo_ve()
+        self.assertTrue(estado['puede_pagar'], estado)
+        self.assertEqual(estado['entrega']['precio'], 'Ya va en el precio')
+        self.assertEqual(self.orden.amount_total, antes)
+        self.assertTrue(self.orden.carrier_id.dcasa_zona_mensajeria)
+        self.assertFalse(self.orden._dcasa_flete_bloqueo())
+        self.assertTrue(compra._pagar({'huella': estado['huella']})['ok'])
+
+    def test_con_diferencia_la_ve_antes_de_pagar_y_si_cambia_la_casa_se_calcula_otra_vez(self):
+        self.sitio.write({'dcasa_zonas_sin_diferencia': False, 'dcasa_zonas_absorbe': 0,
+                          'dcasa_zonas_absorbe_propio': 0})
+        for provincia in self.provincias:
+            self.tarifa('mensajeria', provincia)
+        compra = self.enlace()
+        self.escribe(compra, nombre='Rosa María Prueba', cedula='8 765 1234', correo='rosa.prueba@example.com')
+        self.marcar(compra)
+        self.assertEqual(self.lineas().price_unit, 4)
+        self.assertTrue(compra._como_lo_ve()['puede_pagar'])
+        # Cambió la tarifa: no paga con el envío viejo; al marcar otra vez, queda al día.
+        self.Tarifa.search([]).write({'precio': 12})
+        self.assertFalse(compra._como_lo_ve()['puede_pagar'])
+        self.marcar(compra)
+        self.assertEqual(self.lineas().price_unit, 7)
+        self.assertTrue(compra._como_lo_ve()['puede_pagar'])
+
+    def test_donde_no_hay_tarifa_no_paga_y_le_avisa_a_una_persona(self):
+        compra = self.enlace()
+        self.escribe(compra, nombre='Rosa María Prueba', cedula='8 765 1234', correo='rosa.prueba@example.com')
+        self.marcar(compra)
+        self.assertFalse(compra._como_lo_ve()['puede_pagar'])
+        self.assertTrue(self.tareas())
+
+    def test_lo_que_cobra_una_persona_no_cambia(self):
+        self.tarifa('propio', 'Chiriquí')
+        otra = self.orden.copy()
+        self.assertFalse(otra._dcasa_zona_sitio())
+        self.assertFalse(otra._dcasa_zona_opciones())

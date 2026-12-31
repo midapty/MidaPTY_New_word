@@ -16,7 +16,8 @@ Quién cambia qué lo decide ESTE archivo, no la página:
 * **Una cédula que ya es de otra ficha:** nunca se unen solas ni se le dice al cliente. Sigue con su compra; la cédula
   queda en el pedido (``dcasa_compra_cedula``), la factura sale a nombre de ESTE cliente sin cédula (consumidor final)
   y a quien lo atiende le queda una tarea para revisarlo.
-* **Un agente de IA** no saca este enlace: con él podría escribir la cédula de un cliente.
+* **Un agente de IA** no saca este enlace: con él podría escribir la cédula de un cliente. Juan es la excepción: solo
+  puede mandárselo al cliente de su propio chat, con sus reglas y su interruptor (``herramientas_juan_pago.py``).
 
 El enlace (``/mi-compra/<id>/<firma>``): la firma es un HMAC del secreto de la base; vence a las horas de Ajustes, igual
 que el de pago (``enlace_pago_vigencia``), y deja de abrir si el pedido se cancela o pasa a otro cliente. Pasar a pagar
@@ -199,6 +200,12 @@ class CompraEnlace(models.Model):
         return bool(self.env['dcasa.za.ajustes'].sudo().obtener().cliente_completa_datos)
 
     @api.private
+    def _abre(self):
+        """¿Este enlace, ya mandado, sigue abriendo? Los de Juan tienen su propio interruptor
+        (``herramientas_juan_pago.py``)."""
+        return self._encendido()
+
+    @api.private
     @api.model
     def _sirve_para(self, orden, usuario, faltantes):
         """¿Se le puede mandar para que lo complete él? Con el interruptor, a una cotización abierta, pedido por una
@@ -266,7 +273,7 @@ class CompraEnlace(models.Model):
         self.ensure_one()
         enlace = self.sudo()
         orden = enlace.orden_id
-        if not self._encendido() or enlace.vence < fields.Datetime.now() or orden.state == 'cancel' \
+        if not enlace._abre() or enlace.vence < fields.Datetime.now() or orden.state == 'cancel' \
                 or orden.partner_id != enlace.partner_id:
             return 'no_sirve'
         freno = self.env['dcasa.envio.reglas'].sudo()._freno(orden)
@@ -416,6 +423,8 @@ class CompraEnlace(models.Model):
                                                         datos={'orden_id': orden.id})
                 responsable = next((u for u in (enlace.caso_id.persona_id, usuario, orden.user_id)
                                     if u and u.active and not u.share), None)
+                if tarea and not responsable:   # lo sacó Juan y nadie lo atiende todavía: Gerencia
+                    responsable = orden._dcasa_enlace_quien_atiende()[:1]
                 if tarea and responsable:
                     orden.with_context(mail_activity_quick_update=True).activity_schedule(
                         'mail.mail_activity_data_todo', user_id=responsable.id, summary=tarea, note=texto)

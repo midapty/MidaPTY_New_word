@@ -11,3 +11,4 @@ from . import cuentas
 from . import viaje
 from . import motorizado
 from . import herramientas_zonas
+from . import chat

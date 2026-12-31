@@ -44,6 +44,15 @@ export const HERRAMIENTAS_DE_PRUEBA: DefHerramienta[] = [
 
 /** Los lugares de envío de prueba, con la forma de lo que devuelve Odoo (`_juan_cotizar_envio`): la frase y el respaldo los arma el motor. */
 export const ENVIOS = {
+  // Con el envío por provincia (`dcasa_envio_zonas/models/chat.py`): ya va en el precio del producto.
+  david: {
+    estado: "precio",
+    frase_para_el_cliente: "Sí llegamos a David, Chiriquí. El envío ya va incluido en el precio: no pagas nada aparte.",
+    respaldo_envio: {
+      lugares: [{ nombres: ["David, Chiriquí", "Chiriquí", "david"], normal: null, final: null, ahorro: null, gratis: true, condicional: false, minimo: null, compra: null, cargos: [], lleva_itbms: false }],
+      total: null,
+    },
+  },
   villaLucre: {
     estado: "precio",
     lugar: { lugar_id: 77, nombre: "Zona Norte", zona: "Zona: Barrio Centro · Distrito Sur · Panamá" },
@@ -117,6 +126,16 @@ export const DEF_GUARDAR_INDICACIONES: DefHerramienta = {
 };
 export const ENLACE_DE_UBICACION = "https://midapty.example/u/s3cr3t0-de-un-solo-uso";
 export const FRASE_DEL_ENLACE = `📍 Marque su casa en el mapa:\n${ENLACE_DE_UBICACION}\n1️⃣ Abra el enlace\n2️⃣ Toque «Mi ubicación» y permita\n3️⃣ Escriba su número de casa y toque «Sí, aquí es»`;
+
+/** `enlace_de_pago`: el enlace donde el cliente completa sus datos y paga su cotización. No va en la lista de siempre. */
+export const DEF_ENLACE_DE_PAGO: DefHerramienta = {
+  nombre: "enlace_de_pago",
+  descripcion: "El enlace para que el cliente complete sus datos y pague su cotización.",
+  parametros: objeto({ cotizacion: texto("Número de la cotización") }),
+};
+// Con una firma como las de verdad: letras y números seguidos.
+export const ENLACE_DE_PAGO = `https://midapty.com/mi-compra/7/${"ab12c34567890123456789ef".repeat(2)}`;
+export const FRASE_DE_PAGO = `💳 Para pagar tu pedido S00031:\n1️⃣ Abre este enlace: ${ENLACE_DE_PAGO}\n2️⃣ Completa tus datos y tu entrega\n3️⃣ Toca «Pagar $533.93»\nSirve hasta hoy a las 8:00 p. m.`;
 
 /** La base de conocimiento de prueba: cada entrada responde a ciertas palabras. */
 export const CONOCIMIENTO = [
@@ -231,6 +250,7 @@ const MANEJADORES: Record<string, Manejador> = {
     const lugar = String(a.lugar ?? "").toLowerCase();
     if (a.lugar_id === 77 || lugar.includes("zona norte")) return ENVIOS.villaLucre;
     if (a.lugar_id === 78 || lugar.includes("colon") || lugar.includes("colón")) return ENVIOS.colon;
+    if (lugar.includes("david")) return ENVIOS.david;
     return { estado: "no_encontrado", parecidos: [], frase_para_el_cliente: "No encontré ese lugar. ¿Me dices un punto de referencia cercano?", instruccion: "Pide un punto de referencia." };
   },
   agregar_envio: (a, odoo) => {
@@ -258,6 +278,10 @@ const MANEJADORES: Record<string, Manejador> = {
     instruccion: "Mándale el enlace con la frase.",
     ...(odoo.botonWhatsapp === undefined ? {} : { boton_whatsapp: odoo.botonWhatsapp }),
   }),
+  enlace_de_pago: (_a, odoo) =>
+    odoo.sinEnlaceDePago
+      ? { enviado: false, motivo: "sin_forma_de_pago", instruccion: "Llama a pasar_a_vendedora." }
+      : { enviado: true, enlace: ENLACE_DE_PAGO, numero: "S00031", total_texto: "$533.93", vence_texto: "hoy a las 8:00 p. m.", formas_de_pago: ["Yappy"], frase_para_el_cliente: FRASE_DE_PAGO, instruccion: "Manda la frase tal cual." },
   guardar_indicaciones: (a, odoo) => {
     const t = String(a.texto ?? "").trim().slice(0, 200);
     odoo.indicaciones.push(t);
@@ -304,6 +328,8 @@ export class OdooFalso implements OdooApi {
   enviosSumados: Record<string, unknown>[] = [];
   /** Lo que `enlace_de_ubicacion` devuelve en `boton_whatsapp` (undefined = no lo trae, como un Odoo de antes). */
   botonWhatsapp: unknown = undefined;
+  /** `true`: `enlace_de_pago` contesta que no se puede (sin formas de pago). */
+  sinEnlaceDePago = false;
   /** Lo que `guardar_indicaciones` guardó en la ficha. */
   indicaciones: string[] = [];
   /** Lo que la dueña de Tommalo pone en Ajustes de Juan: el saludo y los prompts salen de aquí, nunca escritos a mano. */

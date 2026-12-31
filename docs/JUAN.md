@@ -318,6 +318,14 @@ Heredado del CRM de Tommalo y **ampliado con medios**. Service binding `PUENTE` 
    (`por_ubicacion`), salvo el punto que compartió en ese mismo turno. Para un regalo u otra casa también va primero la
    barriada por texto y, con el sí, `enlace_de_ubicacion(para_otra_casa=true)`. Pendiente sabido: la cotización
    corregida no manda un PDF nuevo, y pasar a retiro en tienda con el envío ya sumado no lo quita solo.
+   **El enlace de pago (2026-12-31, pedido del dueño):** cuando el cliente quiere pagar o pregunta cómo, Juan llama
+   `enlace_de_pago` y le manda el enlace de `dcasa.compra.enlace` ([ZONA_DE_ATAQUE.md](ZONA_DE_ATAQUE.md)): ahí completa sus
+   datos, marca su casa, ve el total y paga. Interruptor «Juan manda el enlace de pago» (Ajustes de Juan), encendido de
+   fábrica; apagado, los que ya mandó dejan de abrir. Solo para cotizaciones que Juan armó en ese chat. Pasa a una persona si la
+   ajustó alguien del equipo, si ya hay un pago, si el envío se cotiza aparte o si no hay forma de pago. Nunca da un pago por
+   recibido. El envío a domicilio sale de las tarifas por provincia ([ENVIO_POR_PROVINCIA.md](ENVIO_POR_PROVINCIA.md)): tienen que
+   estar encendidas para que pague sin una persona. Si el modelo pide el enlace y no lo escribe, el Worker lo agrega; si dice que lo manda sin pedirlo, la guardia lo
+   corrige (`enlace_sin_herramienta`).
 4. Socios: explica con `reglas_socios`; saldo solo con PIN; **nunca** «acredita» ni promete puntos
    de una compra no facturada.
 5. Fotos de comprobantes de pago o de documentos de identidad **no se le envían al modelo**: se
@@ -1069,8 +1077,8 @@ Precios, existencias, medidas, combos, horario, dirección, cifras de Socios, po
 las herramientas de Odoo. El prompt no tiene ni un precio ni una cifra. Las herramientas son las 9
 del contrato más la base de conocimiento, las etiquetas y las cotizaciones: `buscar_productos`, `ver_producto`, `listar_categorias`,
 `reglas_socios`, `horario_y_tienda`, `saldo_puntos`, `crear_oportunidad`, `anotar_conversacion`, `pasar_a_vendedora`,
-`buscar_conocimiento`, `registrar_pregunta_sin_respuesta`, `etiquetar_conversacion`, `cotizar`, `cotizar_envio` y
-`agregar_envio`; más una local, `enviar_foto_producto`
+`buscar_conocimiento`, `registrar_pregunta_sin_respuesta`, `etiquetar_conversacion`, `cotizar`, `cotizar_envio`,
+`agregar_envio` y `enlace_de_pago`; más una local, `enviar_foto_producto`
 (`adicionales=true` = más fotos de la galería, sin repetir).
 
 `cotizar` es la única herramienta cuyo resultado trae un archivo: el PDF llega como `documento` (URL firmada de Odoo, de vida corta).
