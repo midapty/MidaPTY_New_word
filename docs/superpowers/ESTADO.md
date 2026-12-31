@@ -6,8 +6,8 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 ## Subida conjunta del 2026-12-31 (PR 55, con el «sí» del dueño)
 
 - **Van juntos:** los PR 54 (menús de Ventas y Conversaciones), 55 (a dónde no vamos), 56 (encender lo construido), 57 (pago a los
-  choferes), 58 (chat, pie y contacto), 59 (Juan: envío y enlace de pago), 60 (icono), 61 (diseño del panel) y 62 (consulta de
-  Yappy). Donde una sección de abajo diga «sin unir» o «sin publicar», manda lo de aquí.
+  choferes), 58 (chat, pie y contacto), 59 (Juan: envío y enlace de pago), 60 (icono), 61 (diseño del panel), 62 (consulta de
+  Yappy), 63 (correo «Recibimos tu pedido») y 65 (pantalla del chofer). Donde una sección de abajo diga «sin unir» o «sin publicar», manda lo de aquí.
 - **Al juntar:** `no_vamos` se importa después de `chat` en `dcasa_envio_zonas`, para que el «no vamos» se mire antes del precio.
 - **Sin entrega (Metetí, islas):** el pago ya estaba frenado; ahora tampoco se ofrece el abono, «Entrega» dice «No llegamos a tu
   lugar» y «Confirmar» sale apagado hasta cambiar la dirección (`_dcasa_zona_sin_entrega`).
