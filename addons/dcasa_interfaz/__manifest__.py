@@ -72,6 +72,7 @@ La interfaz de trabajo de la tienda, hecha a medida:
         'data/iconos_data.xml',
         'data/avisos_data.xml',
         'data/exportaciones_data.xml',
+        'data/sin_odoobot_data.xml',
     ],
     'assets': {
         'web.assets_backend': [

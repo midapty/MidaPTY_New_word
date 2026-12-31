@@ -165,13 +165,33 @@
         <field name="code">action = env['product.product'].dcasa_accion_sin_movimiento()</field>
     </record>
 
+    <!-- Productos en gráficos (pedido del dueño, 2026-12-31): las tres entradas del menú abren la misma pantalla de
+         barras (static/src/js/productos_graficos.js), cada una en su pestaña. Las tablas de arriba siguen ahí: se llega
+         con «Ver la tabla completa». La acción de cliente no lleva grupos: los pone el menú y el servidor los exige en
+         cada llamada (models/productos_graficos.py). -->
+    <record id="accion_grafico_vendido" model="ir.actions.client">
+        <field name="name">Lo más vendido</field>
+        <field name="tag">dcasa_productos_graficos</field>
+        <field name="params" eval="{'vista': 'vendido'}"/>
+    </record>
+    <record id="accion_grafico_margen" model="ir.actions.client">
+        <field name="name">Lo que más deja</field>
+        <field name="tag">dcasa_productos_graficos</field>
+        <field name="params" eval="{'vista': 'margen'}"/>
+    </record>
+    <record id="accion_grafico_quieto" model="ir.actions.client">
+        <field name="name">Lo que no se mueve</field>
+        <field name="tag">dcasa_productos_graficos</field>
+        <field name="params" eval="{'vista': 'quieto'}"/>
+    </record>
+
     <menuitem id="menu_estadisticas" name="Estadísticas" sequence="25"
               groups="sales_team.group_sale_manager,base.group_system"
               web_icon="dcasa_interfaz,static/src/img/iconos/estadisticas.svg"/>
     <menuitem id="menu_estadisticas_mas_vendido" name="Lo más vendido" parent="menu_estadisticas"
-              action="accion_mas_vendido" sequence="3"/>
+              action="accion_grafico_vendido" sequence="3"/>
     <menuitem id="menu_estadisticas_margen" name="Mejor margen" parent="menu_estadisticas"
-              action="accion_mejor_margen" sequence="4"/>
+              action="accion_grafico_margen" sequence="4"/>
     <menuitem id="menu_estadisticas_sin_movimiento" name="Lo que no se mueve" parent="menu_estadisticas"
-              action="accion_sin_movimiento" sequence="5"/>
+              action="accion_grafico_quieto" sequence="5"/>
 </odoo>

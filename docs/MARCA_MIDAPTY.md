@@ -32,6 +32,12 @@ Derivados (mezclas medidas, no colores nuevos de marca):
 | Fondo hundido (cabecera de tabla) | `#F5F6F7` | azul marino al 4 % |
 | Verde «bien» (estados) | `#53735C` | no es de la marca: es de estados, se queda |
 
+**En el panel, de día (aprobado por el dueño el 2026-12-31):** los colores de la marca son los mismos; cambia cómo se usan.
+El botón principal y lo elegido van en **azul marino con letra blanca** (`--dc-naranja`/`--dc-en-naranja`, 16.5), uno solo
+relleno por pantalla; los demás botones, blancos con borde suave. El **dorado queda de detalle** (`--dc-oro` con letra marino
+`--dc-en-oro`: «Crear», los números en pastilla, la barra de hoy, la primera barra de un gráfico). El fondo de la página es
+gris muy claro y las tarjetas van blancas, sin borde. La tienda (la web) no cambia. Hojas: `dcasa_interfaz/static/src/scss/zzz_moderno.scss`.
+
 Modo oscuro del panel: fondo `#0E1118`, superficie `#141821` (azul marino con poca saturación a propósito: así no gira con
 el principal de otra empresa), letra blanca, botón dorado claro con letra azul marino, bordes e íconos `#C9A227`.
 

@@ -602,7 +602,9 @@ class TestMarcaEnLaPagina(HttpCase):
         self.assertRegex(pintada, rf'\.btn-primary\{{[^}}]*--btn-bg: {ACENTO}')
         self.assertRegex(pintada, rf'\.btn-primary\{{[^}}]*--btn-color: {PRINCIPAL}')
         self.assertRegex(pintada, rf'--dc-amarillo: {ACENTO}')
-        self.assertRegex(pintada, rf'--dc-naranja: {ACENTO}')
+        # Desde el 2026-12-31 el relleno de acción es el color principal (letra blanca) y el acento queda de detalle.
+        self.assertRegex(pintada, rf'--dc-naranja: {PRINCIPAL}')
+        self.assertRegex(pintada, rf'--dc-oro: {ACENTO}')
         # El navy y el naranja de fábrica solo quedan en lo que no es la marca: las paletas, los colores de la web y la
         # letra sobre el salvia (--dc-en-salvia, que no gira: el salvia tampoco).
         self.assertIn('--dc-en-salvia: #0f1e3d', pintada.lower())

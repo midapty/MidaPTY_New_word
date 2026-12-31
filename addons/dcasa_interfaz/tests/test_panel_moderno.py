@@ -31,7 +31,16 @@ class TestPanelModerno(TransactionCase):
         for tono in ('#D1B047', '#B18F22'):    # al pasar el puntero y apretado
             self.assertGreaterEqual(C.contraste(tono, NAVY), C.MINIMO_TEXTO, tono)
         tokens = (Path(__file__).resolve().parents[1] / 'static/src/scss/tokens.scss').read_text(encoding='utf-8')
-        self.assertIn(f'--dc-naranja: {DORADO};', tokens)
+        # De día (diseño aprobado el 2026-12-31) el relleno de acción es el azul marino con letra blanca y el dorado
+        # queda como detalle (--dc-oro, con letra marino); de noche el relleno sigue siendo el dorado.
+        self.assertIn(f'--dc-naranja: {NAVY};', tokens)
+        self.assertIn('--dc-en-naranja: #FFFFFF;', tokens)
+        self.assertGreaterEqual(C.contraste(NAVY, '#FFFFFF'), C.MINIMO_TEXTO)
+        for tono in ('#1D2F57', '#0A152B'):    # al pasar el puntero y apretado
+            self.assertIn(tono, tokens)
+            self.assertGreaterEqual(C.contraste(tono, '#FFFFFF'), C.MINIMO_TEXTO, tono)
+        self.assertIn(f'--dc-oro: {DORADO};', tokens)
+        self.assertIn(f'--dc-en-oro: {NAVY};', tokens)
         self.assertIn(f'--dc-amarillo: {DORADO};', tokens)
         oscuro = (Path(__file__).resolve().parents[1] / 'static/src/oscuro/tokens.dark.scss').read_text(
             encoding='utf-8')

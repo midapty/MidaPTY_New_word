@@ -1,0 +1,159 @@
+// Diseño del panel 2026-12-31 (aprobado por el dueño con fotos de antes y después: «me gusta la propuesta, el diseño y
+// los colores»). Va al final (zzz_) y SOLO usa variables --dc-*: el modo oscuro y la marca de cada empresa lo heredan.
+//
+// Las reglas del diseño (pensado para personas de 50 a 70 años: poco ruido, mucho aire, una cosa principal por pantalla):
+//   1. UN botón principal por pantalla: azul marino con letra blanca (--dc-naranja / --dc-en-naranja). Los demás,
+//      blancos con un borde suave. El dorado ya no rellena botones: es un detalle (--dc-oro).
+//   2. El fondo de la página es un gris frío muy claro y las tarjetas son blancas, SIN borde, con una sombra finísima.
+//   3. La cabecera de cada pantalla va sobre el fondo (sin caja ni raya); los títulos, más chicos y menos pesados.
+//   4. Lo elegido (píldoras, pestañas de periodo) va en azul marino con letra blanca; lo demás, blanco.
+
+.o_web_client {
+    h1, .h1 { font-size: 1.6rem; letter-spacing: -.02em; }
+    h2, .h2 { letter-spacing: -.01em; }
+}
+
+// --- Botones ------------------------------------------------------------------------------------------------------------
+.o_web_client .btn {
+    border-radius: var(--dc-r-sm);
+    font-weight: 500;
+}
+.o_web_client .btn-primary {
+    font-weight: 600;
+    &:hover { box-shadow: none; }
+}
+.o_web_client .btn-secondary,
+.o_web_client .btn-outline-primary,
+.o_web_client .btn-outline-secondary,
+.o_web_client .btn-light {
+    background-color: var(--dc-blanco);
+    border: 1px solid var(--dc-borde-suave);
+    color: var(--dc-tinta);
+    box-shadow: 0 1px 0 rgba(15, 30, 61, .04);
+
+    &:hover, &:focus {
+        background-color: var(--dc-niebla);
+        border-color: var(--dc-linea-fuerte);
+        color: var(--dc-tinta);
+    }
+    &:active, &.active, &.show {
+        background-color: var(--dc-fondo-suave);
+        border-color: var(--dc-linea-fuerte);
+        color: var(--dc-tinta);
+    }
+}
+.o_cp_switch_buttons .btn, .o_switch_view { border-radius: var(--dc-r-sm) !important; }
+
+// --- Barra superior: el azul marino de siempre, más callada. «Crear» es el único dorado ------------------------------------
+.o_dcasa_topbar .o_dcasa_crear {
+    background: var(--dc-oro);
+    color: var(--dc-en-oro);
+    border-radius: var(--dc-r-sm);
+}
+.o_dcasa_topbar .o_dcasa_barra_buscar { border-radius: var(--dc-r-md); }
+
+// --- Barra lateral: sobre el gris del fondo, sin raya; lo elegido es una pastilla blanca ---------------------------------
+@include media-breakpoint-up(md) {
+    .o_dcasa_barra {
+        background: var(--dc-niebla);
+        border-right: 0;
+    }
+}
+
+// --- Cabecera de cada pantalla: sobre el fondo, sin caja -----------------------------------------------------------------
+.o_action_manager .o_control_panel {
+    background: transparent;
+    border-bottom: 0;
+}
+.o_action_manager > .o_action,
+.o_action_manager .o_content,
+.o_form_view .o_form_view_container,
+.o_form_view .o_form_sheet_bg { background-color: var(--dc-niebla); }
+
+.o_dcasa_inicio_hero,
+.o_dcasa_pantalla_cabeza {
+    background: transparent;
+    border-bottom: 0;
+}
+
+// --- Tarjetas: sin borde, una sombra finísima ----------------------------------------------------------------------------
+.o_dcasa_kpi,
+.o_dcasa_tareas,
+.o_dcasa_panel,
+.o_dcasa_atajo,
+.o_dcasa_ventas,
+.o_dcasa_lista,
+.dcasa_ped_tarjeta,
+.o_form_view .o_form_sheet {
+    border: 0;
+    box-shadow: var(--dc-sombra-1);
+    border-radius: 12px;
+}
+.o_dcasa_kpi_titulo {
+    font-weight: 500;
+    color: var(--dc-tinta-3);
+    .fa { display: none; }
+}
+.o_dcasa_kpi_valor { letter-spacing: -.02em; }
+.o_dcasa_atajo_icono {
+    background: var(--dc-fondo-suave);
+    color: var(--dc-tinta);
+    border-radius: var(--dc-r-md);
+}
+.o_dcasa_lista_numero {
+    background: var(--dc-fondo-suave);
+    color: var(--dc-tinta);
+}
+
+// --- Inicio: un solo botón principal («Nueva venta»); los demás accesos, blancos -------------------------------------------
+.o_dcasa_inicio_accesos .btn-primary:not(.o_dcasa_nueva_venta) {
+    background-color: var(--dc-blanco);
+    border: 1px solid var(--dc-borde-suave);
+    color: var(--dc-tinta);
+    font-weight: 500;
+
+    &:hover { background-color: var(--dc-niebla); border-color: var(--dc-linea-fuerte); color: var(--dc-tinta); }
+}
+
+// --- Listas: una tarjeta blanca sobre el fondo, cabecera callada ---------------------------------------------------------
+.o_action_manager .o_list_view .o_content > .o_list_renderer {
+    margin: 0 16px 24px;
+    border-radius: 12px;
+    box-shadow: var(--dc-sombra-1);
+    overflow: hidden;
+}
+.o_list_renderer .o_list_table thead th {
+    font-weight: 500;
+    font-size: .78rem;
+    background: var(--dc-perla);
+}
+
+// --- Píldoras de filtro: blancas; la elegida, azul marino con letra blanca ----------------------------------------------
+.o_dcasa_chip {
+    border-color: var(--dc-borde-suave);
+    background: var(--dc-blanco);
+}
+.o_dcasa_chip.o_activo {
+    background: var(--dc-naranja);
+    border-color: var(--dc-naranja);
+    color: var(--dc-en-naranja);
+}
+.o_searchview {
+    border-color: var(--dc-borde-suave) !important;
+    background: var(--dc-blanco);
+    border-radius: var(--dc-r-md) !important;
+}
+
+// El número de «actividades» de la barra de arriba va en globo dorado: letra oscura encima (blanca no se leía, 2,4:1).
+.o_main_navbar .o-mail-ActivityMenu-counter.badge.badge { background: var(--dc-oro); color: var(--dc-en-oro); }
+
+// El dorado como DETALLE: los números en pastilla, la barra de «hoy» y el aviso «Pedir ya» siguen dorados con letra
+// marino (no son botones; son lo que el ojo debe encontrar primero).
+.o_dcasa_atajo_cuenta, .o_dcasa_lista_numero, .o_dcasa_reponer_aviso.o_aviso_ya {
+    background: var(--dc-oro); color: var(--dc-en-oro);
+}
+.o_dcasa_grafico_hoy .o_dcasa_grafico_relleno, .o_dcasa_grafico_hoy:hover .o_dcasa_grafico_relleno,
+.o_dcasa_es_barra.o_hoy .o_dcasa_es_barra_relleno { background: var(--dc-oro); }
+
+// Ajustes: sin los dibujos de las aplicaciones de Odoo en la columna de la izquierda (solo el nombre de cada sección).
+.o_base_settings_view .settings_tab .tab .icon { display: none !important; }

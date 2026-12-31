@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- El contacto del sistema deja de llamarse «OdooBot» (models/sin_odoobot.py). Corre al instalar y en cada
+         actualización; no pisa un nombre puesto a mano. -->
+    <function model="res.partner" name="_dcasa_sin_odoobot"/>
+</odoo>
