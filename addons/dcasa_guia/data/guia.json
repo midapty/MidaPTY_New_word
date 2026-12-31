@@ -6310,14 +6310,17 @@
     "tienda"
    ],
    "grupo": "Envíos",
-   "titulo": "Pagarle a los motorizados y escoger cada cuánto",
-   "logras": "En Envíos › Pago a los motorizados sale cada motorizado con lo que se le debe hasta el corte y lo que lleva después. Con «Cada cuánto se les paga» escoges el mismo día, por semana, por quincena o por mes, para todos o distinto para uno. Cuando le pagas, tocas «Marcar pagado» y queda su comprobante en Pagos hechos a los motorizados.",
-   "nota": "Solo contabilidad y Gerencia. Es una cuenta para llevar el control: no mueve dinero ni hace asientos, y un pago marcado no se deshace. Cuánto se paga en cada lugar se escribe en Envíos › Tarifas por provincia. Es por paquete, no por unidad. Cambiar cada cuánto se paga no toca lo que ya se pagó. Si se deshace una entrega, se descuenta sola.",
+   "titulo": "Ver cuánto se le debe a cada chofer y pagarle",
+   "logras": "En Envíos › Pago a los choferes ves en una sola pantalla cuánto se le debe hoy a cada chofer, cuánto costaron los envíos de la semana, la quincena o el mes, cuántos pedidos entregó cada uno y el efectivo que tiene por traer. La cuenta se lleva sola cuando el chofer marca «Entregado». Cuando le pagas, tocas «Marcar pagado» y queda su comprobante en «Pagos hechos». Con «Cada cuánto se les paga» escoges el mismo día, por semana, por quincena o por mes.",
+   "nota": "La ven Gerencia, contabilidad y Caja; marcar pagado, solo contabilidad y Gerencia. Es una cuenta para llevar el control: no mueve dinero ni hace asientos, y un pago marcado no se deshace. Cuánto se paga en cada lugar se escribe en Envíos › Tarifas por provincia. Es por paquete, no por unidad. Un paquete que el cliente todavía no paga queda «en espera» y no suma. Si se deshace una entrega, se descuenta sola. La misma pantalla está en Facturación › Reportes contables y en el Inicio.",
    "destino": {
     "menu": "dcasa_envio_zonas.menu_motorizado"
    },
    "palabras": [
     "pago al motorizado",
+    "pago a los choferes",
+    "cuanto le debo al chofer",
+    "cuanto cuestan los envios",
     "cuanto le debo al motorizado",
     "pago por paquete",
     "entrega fallida",

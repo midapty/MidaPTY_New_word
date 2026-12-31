@@ -49,6 +49,13 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   choferes, el mapa, el cobro y la compra, que no tenían ninguno. Tienda y panel ya estaban bien.
 - **En un celular que ya guardó el viejo:** quitarlo y volver a guardarlo.
 
+## «Pago a los choferes»: una sola pantalla (2026-12-31; en una rama, **sin unir ni publicar**)
+
+- **Qué cambia:** Envíos › Pago a los choferes muestra cuánto se le debe a cada chofer y cuánto cuestan los envíos por semana,
+  quincena o mes. Está también en Reportes contables y en el Inicio. Detalle en `docs/PAGO_MOTORIZADOS.md`.
+- **Dónde:** `dcasa_pago_motorizados` (`models/panel.py`, `static/src/panel`). No hay datos nuevos: solo lee.
+- **En vivo falta:** crear el primer chofer y encender el envío por provincia; sin eso la pantalla sale en cero.
+
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 
 - **Qué pasaba:** con el envío por provincia apagado, «Entrega a domicilio» va por cotizar en $0 y se podía pagar con todo,

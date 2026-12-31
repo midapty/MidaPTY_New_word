@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- «Pago a los choferes»: arriba, cuatro números con su frase; abajo, un renglón por chofer con lo que se le debe y
+         sus botones. Mismo armazón de Estadísticas y Valor del inventario (dcasa_interfaz). -->
+    <t t-name="dcasa_pago_motorizados.PanelChoferes">
+        <div class="o_action o_dcasa_inicio o_dcasa_estadisticas o_dcasa_pago_choferes" t-ref="raiz">
+            <header class="o_dcasa_pantalla_cabeza o_dcasa_pc_cabeza">
+                <div>
+                    <h1>Pago a los choferes</h1>
+                    <p class="o_dcasa_pantalla_frase">Cuánto se le debe a cada chofer y cuánto cuestan los envíos. La
+                        cuenta se lleva sola cada vez que un chofer marca «Entregado».</p>
+                </div>
+                <div class="o_dcasa_pc_botones">
+                    <button t-if="state.datos and state.datos.puede.crear" type="button"
+                            class="btn btn-primary o_dcasa_pc_nuevo"
+                            t-on-click="() => this.ir('dcasa_choferes_auto.accion_alta_chofer')">
+                        <i class="fa fa-plus" aria-hidden="true"/> Chofer nuevo
+                    </button>
+                    <button type="button" class="btn btn-secondary o_dcasa_pc_actualizar" t-att-disabled="state.cargando"
+                            t-on-click="() => this.cargar()">
+                        <i class="fa fa-refresh" aria-hidden="true"/> Actualizar
+                    </button>
+                </div>
+            </header>
+            <div class="o_dcasa_inicio_cuerpo">
+                <p t-if="state.error" class="o_dcasa_error" role="alert" t-out="state.error"/>
+                <t t-set="d" t-value="state.datos"/>
+                <t t-if="d">
+                    <section class="o_dcasa_ventas o_dcasa_es_controles" aria-label="Qué periodo mirar">
+                        <div class="o_dcasa_periodos o_dcasa_es_periodos" role="tablist" aria-label="Periodo">
+                            <button t-foreach="d.periodos" t-as="per" t-key="per.clave" type="button" role="tab"
+                                    t-attf-class="o_dcasa_periodo o_dcasa_pc_periodo_{{per.clave}}"
+                                    t-att-class="{'o_activo': state.periodo === per.clave}"
+                                    t-att-aria-selected="state.periodo === per.clave ? 'true' : 'false'"
+                                    t-on-click="() => this.cambiarPeriodo(per.clave)" t-out="per.nombre"/>
+                        </div>
+                        <p class="o_dcasa_base_detalle">Del <t t-out="d.desde"/> al <t t-out="d.hasta"/>.</p>
+                    </section>
+
+                    <section t-if="d.avisos.length" class="o_dcasa_panel o_dcasa_pc_avisos" role="status" aria-label="Ojo">
+                        <p t-foreach="d.avisos" t-as="aviso" t-key="aviso_index">
+                            <i class="fa fa-exclamation-triangle" aria-hidden="true"/> <t t-out="aviso"/>
+                        </p>
+                    </section>
+
+                    <div t-attf-class="o_dcasa_es_cuerpo {{state.cargando ? 'o_cargando' : ''}}">
+                        <section class="o_dcasa_es_numeros" aria-label="Resumen">
+                            <div class="o_dcasa_panel o_dcasa_es_numero o_dcasa_pc_se_debe">
+                                <span class="o_dcasa_pd_etiqueta">Se les debe hoy</span>
+                                <strong class="o_dcasa_pd_valor o_dcasa_sube" data-formato="moneda" t-att-data-valor="d.total.se_debe" t-out="dinero(d.total.se_debe)"/>
+                                <span class="o_dcasa_es_frase">Lo que falta pagarles por lo que ya entregaron. No cambia
+                                    con el periodo.</span>
+                            </div>
+                            <div class="o_dcasa_panel o_dcasa_es_numero o_dcasa_pc_costo">
+                                <span class="o_dcasa_pd_etiqueta">Costo de los envíos · <t t-out="nombreDelPeriodo"/></span>
+                                <strong class="o_dcasa_pd_valor o_dcasa_sube" data-formato="moneda" t-att-data-valor="d.total.costo" t-out="dinero(d.total.costo)"/>
+                                <span class="o_dcasa_es_frase">Lo que ganaron los choferes por
+                                    <t t-out="viajesTexto(d.total.entregados, 'entrega', 'entregas')"/>
+                                    <t t-if="d.total.no_pudo"> y <t t-out="viajesTexto(d.total.no_pudo, 'visita sin entregar', 'visitas sin entregar')"/></t>.</span>
+                            </div>
+                            <div class="o_dcasa_panel o_dcasa_es_numero o_dcasa_pc_pagado">
+                                <span class="o_dcasa_pd_etiqueta">Ya pagado · <t t-out="nombreDelPeriodo"/></span>
+                                <strong class="o_dcasa_pd_valor o_dcasa_sube" data-formato="moneda" t-att-data-valor="d.total.pagado" t-out="dinero(d.total.pagado)"/>
+                                <span class="o_dcasa_es_frase">Lo que se marcó como pagado a los choferes en esos días.</span>
+                            </div>
+                            <div class="o_dcasa_panel o_dcasa_es_numero o_dcasa_pc_efectivo">
+                                <span class="o_dcasa_pd_etiqueta">Efectivo que tienen</span>
+                                <strong class="o_dcasa_pd_valor o_dcasa_sube" data-formato="moneda" t-att-data-valor="d.total.efectivo" t-out="dinero(d.total.efectivo)"/>
+                                <span class="o_dcasa_es_frase">Lo que cobraron al entregar y todavía no traen a la
+                                    tienda. No se descuenta de su pago.</span>
+                            </div>
+                        </section>
+
+                        <section class="o_dcasa_panel o_dcasa_pc_lista" aria-label="Cada chofer">
+                            <h2>Cada chofer</h2>
+                            <div t-if="!d.hay_choferes" class="o_dcasa_pc_vacio">
+                                <p class="o_dcasa_vacio">Todavía no hay choferes. Para crear uno solo escribes su nombre y su
+                                    celular: su cuenta, su enlace y su PIN salen solos.</p>
+                                <button t-if="d.puede.crear" type="button" class="btn btn-primary o_dcasa_pc_primero"
+                                        t-on-click="() => this.ir('dcasa_choferes_auto.accion_alta_chofer')">
+                                    Crear el primer chofer
+                                </button>
+                            </div>
+                            <ul t-else="" class="list-unstyled mb-0 o_dcasa_pc_choferes">
+                                <li t-foreach="d.choferes" t-as="c" t-key="c.id" class="o_dcasa_pc_chofer"
+                                    t-att-class="{'o_dcasa_pc_inactivo': !c.activo}">
+                                    <div class="o_dcasa_pc_quien">
+                                        <span class="o_dcasa_pc_inicial" aria-hidden="true" t-out="(c.nombre || '?').slice(0, 1).toUpperCase()"/>
+                                        <div>
+                                            <strong class="o_dcasa_pc_nombre" t-out="c.nombre"/>
+                                            <small t-if="!c.activo" class="o_dcasa_pc_nota">Suspendido o archivado</small>
+                                            <small class="o_dcasa_pc_nota">
+                                                Entregó <b t-out="numero(c.entregados)"/> ·
+                                                no pudo entregar <b t-out="numero(c.no_pudo)"/> ·
+                                                devueltos <b t-out="numero(c.devueltos)"/>
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="o_dcasa_pc_cifra o_dcasa_pc_cifra_debe">
+                                        <span>Se le debe</span>
+                                        <strong t-out="dinero(c.se_debe)"/>
+                                        <small t-if="c.en_espera" class="o_dcasa_pc_espera">
+                                            <t t-out="viajesTexto(c.en_espera, 'paquete en espera', 'paquetes en espera')"/>: el cliente no ha pagado
+                                        </small>
+                                        <small t-else="">Cierra el <t t-out="c.proximo_corte"/> · <t t-out="c.cada.toLowerCase()"/></small>
+                                    </div>
+                                    <div class="o_dcasa_pc_cifra">
+                                        <span>Ganó en el periodo</span>
+                                        <strong t-out="dinero(c.costo)"/>
+                                        <span class="o_dcasa_pc_barra" aria-hidden="true"><span t-attf-style="width: {{medida(c)}}%"/></span>
+                                    </div>
+                                    <div class="o_dcasa_pc_cifra">
+                                        <span>Efectivo que tiene</span>
+                                        <strong t-out="dinero(c.efectivo)"/>
+                                        <small t-if="c.pagado">Ya pagado: <t t-out="dinero(c.pagado)"/></small>
+                                    </div>
+                                    <div class="o_dcasa_pc_acciones">
+                                        <button t-if="d.puede.pagar and c.por_paquetes > 0" type="button"
+                                                class="btn btn-primary o_dcasa_pc_pagar"
+                                                t-on-click="() => this.abrir('abrir_pago', c)">Marcar pagado</button>
+                                        <button type="button" class="btn btn-secondary o_dcasa_pc_cuenta"
+                                                t-on-click="() => this.abrir('abrir_cuenta', c)">Ver su cuenta</button>
+                                        <button type="button" class="btn btn-link o_dcasa_pc_paquetes"
+                                                t-on-click="() => this.abrir('abrir_paquetes', c)">Paquetes</button>
+                                    </div>
+                                </li>
+                            </ul>
+                        </section>
+
+                        <nav class="o_dcasa_pc_mas" aria-label="Más de los choferes">
+                            <button type="button" class="btn btn-link o_dcasa_pc_hechos"
+                                    t-on-click="() => this.ir('dcasa_pago_motorizados.accion_pago')">Pagos hechos</button>
+                            <button t-if="d.puede.pagar" type="button" class="btn btn-link o_dcasa_pc_frecuencia"
+                                    t-on-click="() => this.ir('dcasa_pago_motorizados.accion_frecuencia')">Cada cuánto se les paga</button>
+                            <button t-if="d.puede.crear" type="button" class="btn btn-link o_dcasa_pc_fichas"
+                                    t-on-click="() => this.ir('dcasa_choferes.accion_choferes')">Fichas de los choferes</button>
+                        </nav>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

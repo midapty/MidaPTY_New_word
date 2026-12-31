@@ -245,7 +245,7 @@ class TestPagoMotorizados(PropuestaDatos, TransactionCase):
         viaje = self.paquete(datetime(2026, 12, 18, 15))
         self.ventana().action_pagar()
         envio = self.por_otro_lado(viaje)
-        with self.assertRaisesRegex(UserError, 'ya se le pagó al motorizado'):
+        with self.assertRaisesRegex(UserError, 'ya se le pagó al chofer'):
             envio.with_user(self.conta)._pagar()
         viaje._deshacer_entregado('en_camino', 'Se marcó por error')
         viaje._marcar(self.chofer, 'entregada')
