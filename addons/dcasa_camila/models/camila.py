@@ -110,7 +110,7 @@ def _sha(texto):
 
 class DcasaCamila(models.AbstractModel):
     _name = 'dcasa.camila'
-    _description = "Camila, la asistente del mail marketing de la tienda"
+    _description = "Mail Marketing, el asistente de los correos de la tienda"
 
     # ------------------------------------------------------------------
     # Quién puede
@@ -123,7 +123,7 @@ class DcasaCamila(models.AbstractModel):
     @api.model
     def _exigir(self):
         if not self._es_de_marketing():
-            raise AccessError(self.env._('Camila es del equipo de marketing: el rol Marketing, Gerencia y los '
+            raise AccessError(self.env._('Mail Marketing es del equipo de marketing: el rol Marketing, Gerencia y los '
                                          'administradores.'))
 
     @api.model

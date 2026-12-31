@@ -316,7 +316,7 @@ class DcasaConversacionCatalogo(models.Model):
         informe = self.env['ir.actions.report'].with_context(force_report_rendering=True)
         pdf, tipo = informe._render_qweb_pdf(INFORME_DE_COTIZACION, [orden.id])
         if tipo != 'pdf' or not pdf or not pdf.startswith(b'%PDF'):
-            raise UserError(self.env._('No pude armar el PDF de la cotización. Ábrela en Odoo y descárgala.'))
+            raise UserError(self.env._('No pude armar el PDF de la cotización. Ábrela en Pedidos y descárgala.'))
         adjunto = self.env['ir.attachment'].create({
             'name': A.nombre_seguro(f'Cotizacion-{orden.name}.pdf'), 'raw': pdf, 'mimetype': 'application/pdf',
             'res_model': self._name, 'res_id': conv.id, 'public': False})

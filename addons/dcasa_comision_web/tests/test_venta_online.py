@@ -1,9 +1,9 @@
 """Qué cuenta como venta online (la definición única de ``dcasa_base``) y cómo se mide cada caso.
 
 Los casos de Gerencia (2026-11-19 y 2026-11-20): compra en la página → cuenta; cotiza en la página y paga en la tienda
-→ cuenta; lo que Andrés vende y el cliente paga sin más intervención → cuenta; la cotización que arma Juan y el cliente
+→ cuenta; lo que Daniel vende y el cliente paga sin más intervención → cuenta; la cotización que arma Juan y el cliente
 paga → cuenta; Juan lo manda a la página y compra solo → cuenta; si una vendedora le escribió al cliente por el chat de
-Juan en los 30 días anteriores (aunque sea para mandar el enlace, o porque Andrés pasó al cliente a una persona) → NO
+Juan en los 30 días anteriores (aunque sea para mandar el enlace, o porque Daniel pasó al cliente a una persona) → NO
 cuenta. Y lo de la tienda, nunca."""
 from odoo.exceptions import UserError
 from odoo.tests import tagged
@@ -59,14 +59,14 @@ class TestVentaOnline(ComisionCommon):
         self.assertFalse(venta.atendida_por_vendedora)
 
     def test_andres_pasa_al_cliente_a_una_vendedora_que_escribe_y_cierra_no_es_online(self):
-        """Decisión del 2026-11-20: ya no manda Andrés. Si una vendedora le escribió al cliente por el chat de Juan en
+        """Decisión del 2026-11-20: ya no manda Daniel. Si una vendedora le escribió al cliente por el chat de Juan en
         los 30 días anteriores y cerró la venta, es de ella (como hoy en su bono)."""
         self.hablar(self.cliente, 'vendedora', hace_dias=2)
         orden = self.orden(confirmar=False, vendedora=self.u_vendedora)
         orden._dcasa_escribir_marca(dcasa_via_andres=True)
         orden.action_confirm()
         self.assertTrue(orden.dcasa_via_andres and orden.dcasa_nacio_en_web)
-        self.assertTrue(orden.dcasa_llevada_por_vendedora, 'la comprobación también mira los pedidos de Andrés')
+        self.assertTrue(orden.dcasa_llevada_por_vendedora, 'la comprobación también mira los pedidos de Daniel')
         self.assertFalse(orden.dcasa_venta_online)
         factura = self.facturar(orden)
         self.pagar(factura)
@@ -88,7 +88,7 @@ class TestVentaOnline(ComisionCommon):
         tienda = self.orden(web=False)
         tienda._dcasa_escribir_marca(dcasa_via_andres=True)
         self.assertTrue(tienda.dcasa_via_andres)
-        self.assertFalse(tienda.dcasa_venta_online, 'la marca de Andrés ya no fuerza nada')
+        self.assertFalse(tienda.dcasa_venta_online, 'la marca de Daniel ya no fuerza nada')
 
     def test_juan_lo_manda_a_la_pagina_y_la_persona_compra_sola_cuenta(self):
         self.hablar(self.cliente, 'bot', hace_dias=1)

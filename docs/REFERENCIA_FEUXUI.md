@@ -32,7 +32,7 @@ y pasos del carrito con poco contraste, y bordes de alineación que no coinciden
 5. **Pasos del carrito** legibles: `opacity: 1` (de 2,38 a 7,93:1; el arreglo de `dcasa.scss:2006` lo anula la opacidad 50 % de Odoo). *(A4)*
 6. **Zonas táctiles de 44 px o más** en celular: hamburguesa (40×42), «Ordenar por» y «Filtros» (38), la X del cajón (32), «Mi cuenta» (37),
    «Enviar» del contacto (77×38). *(C2)*
-7. **La burbuja de Andrés** no debe tapar el cajón del menú, los chips de búsqueda ni la ficha a 390 px. *(C3, B)*
+7. **La burbuja de Daniel** no debe tapar el cajón del menú, los chips de búsqueda ni la ficha a 390 px. *(C3, B)*
 8. **Buscador:** nombre para el lector de pantalla, botón «Buscar», placeholder corto y una pista «Busca con una foto». *(C4)*
 9. **Contacto:** «Enviar mensaje» a ancho completo y 48 px, como `/socios`. *(C5)*
 10. **Titulares Anton:** tracking −0,02 em desde 60 px (hoy +0,5 %) e interlineado 1,02 → 1,08 (evita choques de tildes cuando se editen
@@ -103,7 +103,7 @@ Leyenda: ✅ cumple · 🟡 a medias · ❌ no cumple · ➖ no aplica · ⚠ ch
 | 7 | Márgenes | mismo margen en los cuatro lados; entre el 5 y el 10 % del lado más corto; margen mayor que el espacio entre elementos. Web: celular 16 a 24 px; en computador, contenido centrado con ancho máximo de unos 1200 px. | 🟡 cumple a medias (la portada es pareja; el resto de páginas, no). |
 | 8 | Alineación | elige un eje y respétalo; cada borde toca una línea que otro también toca. Izquierda por defecto para textos largos; centro solo en piezas de máximo tres líneas; nunca justificado. | 🟡 cumple a medias: en la portada hay cinco ejes izquierdos (48, 60, 80, 96 y 75) dentro de una franja de 48 px; en la tienda, cuatro (48, 75, 80, 123). |
 | 9 | Proximidad | lo cercano se lee junto. Dentro de un grupo, 8–16 px; entre grupos, por lo menos el doble (escala 8, 16, 32, 64). Cada titular, pegado a su texto. «Foto con nombre, precio con botón.» | ✅ en las zonas grandes (hero, secciones, legal); 🟡 en tarjetas y ficha. |
-| 10 | Lectura en Z | poco texto → Z: logo arriba a la izquierda, dato corto arriba a la derecha, mensaje en la diagonal y botón abajo a la derecha. Mucho texto → F. Aplica a portadas y páginas de inicio. | 🟡 cumple a medias: tres de cuatro puntos; el punto 4 de la portada lo ocupa la burbuja de Andrés, no el botón. |
+| 10 | Lectura en Z | poco texto → Z: logo arriba a la izquierda, dato corto arriba a la derecha, mensaje en la diagonal y botón abajo a la derecha. Mucho texto → F. Aplica a portadas y páginas de inicio. | 🟡 cumple a medias: tres de cuatro puntos; el punto 4 de la portada lo ocupa la burbuja de Daniel, no el botón. |
 | 11 | Simetría y asimetría | simetría = calma (bodas, lujo, instituciones); asimetría = energía (deporte, moda, lanzamientos, redes), con el peso compensado. Nunca a medias: lo casi centrado parece un error. | ✅ cumple. |
 | 12 | Regla de tercios | 3 × 3; lo importante en un cruce y algo que equilibre en el cruce opuesto; el horizonte fuera del centro; aire hacia donde mira el sujeto. Es un punto de partida, no una ley («siempre hay que usarla: no»). | 🟡 cumple a medias: el texto sí; la foto depende de qué foto entre al carrusel y no se pudo medir. |
 | 13 | Tensión visual | un desequilibrio pequeño y a propósito: algo al borde, cortado, girado 5–15°, casi tocándose, tamaño extremo o diagonal. Elige una o dos formas por diseño; el texto, ordenado. | ✅ cumple (con medida; la marca pide orden y confianza, no riesgo). |

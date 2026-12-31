@@ -106,7 +106,7 @@ class TestPagoEnElCelular(PagoVisualDatos, ChromeMovilCase):
 
     def _hasta_el_pago(self, browser):
         # Los ids se leen ANTES de abrir la página: con la página abierta, sus pedidos usan el cursor de la prueba y
-        # leer el ORM a la vez dio una vez «no results to fetch» (la misma carrera que las pruebas del chat de Andrés).
+        # leer el ORM a la vez dio una vez «no results to fetch» (la misma carrera que las pruebas del chat de Daniel).
         ids = {'plantilla': self.producto.product_tmpl_id.id, 'producto': self.producto.id}
         self.authenticate(CORREO, CLAVE, browser=browser)
         browser.navigate_to(self.base_url() + '/shop', wait_stop=True)

@@ -215,6 +215,42 @@ class TestPanelCobrar(AutoComun, HttpCase):
         self.env.invalidate_all()
         self.assertFalse(salida.sudo().dcasa_efectivo_ids)
 
+    def test_el_camino_tiene_el_paso_de_cobrar_y_no_deja_entregar_antes(self):
+        """Con algo por cobrar el camino es Tomado · En camino · Cobrar · Entregar: lo que toca es cobrar, el botón
+        de abajo lleva a cobrar y «Entregado» espera. Cobrado, lo que toca es entregar."""
+        _pedido, salida = self.contra_entrega(self.luis)
+        viaje = self.entrega_del(salida)
+        ruta = f'/choferes/entrega/{viaje.codigo}'
+        self.entrar(self.luis.celular)
+        token = self.csrf_de(self.url_open(ruta).text)
+
+        def camino(html):
+            lista = re.search(r'<ol class="pasos"[^>]*>(.*?)</ol>', html, re.S).group(1)
+            return [(clase, ' '.join(re.sub(r'<[^>]+>', ' ', texto).split()))
+                    for clase, texto in re.findall(r'<li(?: class="(\w+)")?>(.*?)</li>', lista, re.S)]
+
+        pagina = self.url_open(ruta + '/en-camino', data={'csrf_token': token}).text
+        self.assertEqual(camino(pagina), [('hecho', 'Tomado (listo)'), ('hecho', 'En camino (listo)'),
+                                          ('ahora', 'Cobrar (ahora)'), ('', 'Entregar')])
+        self.assertIn('Ahora: cobra', pagina)
+        franja = pagina.split('class="barra"')[1]
+        self.assertIn('href="#cobrar"', franja)
+        self.assertIn('Cobrar y entregar', franja)
+        self.assertIn('class="op entregada fuerte espera"', pagina)
+        self.assertIn('Sin cobrar no se puede marcar como entregado', pagina)
+        self.assertEqual(len(re.findall(r'<h2[^>]*class="paso"', pagina)), 3)
+        visto = re.search(r'name="visto" value="([^"]+)"', pagina).group(1)
+        self.url_open(ruta + '/efectivo', data={'csrf_token': token, 'visto': visto})
+        pagina = self.url_open(ruta).text
+        self.assertEqual(camino(pagina), [('hecho', 'Tomado (listo)'), ('hecho', 'En camino (listo)'),
+                                          ('hecho', 'Cobrado (listo)'), ('ahora', 'Entregar (ahora)')])
+        self.assertIn('Ahora: entrégalo', pagina)
+        franja = pagina.split('class="barra"')[1]
+        self.assertIn('href="#como-salio"', franja)
+        self.assertIn('Entregar el pedido', franja)
+        self.assertNotIn('espera', pagina.split('id="como-salio"')[1].split('</summary>')[0])
+        self.assertNotIn('Sin cobrar no se puede', pagina)
+
     def test_un_pedido_ya_pagado_no_muestra_dinero(self):
         viaje = self.disponible()
         viaje._tomar(self.luis)

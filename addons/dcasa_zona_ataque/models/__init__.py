@@ -136,3 +136,6 @@ from . import compra_cliente, datos_cliente
 # El aviso de la hora de corte (2026-12-30) en el mensaje y la página del enlace de pago. Va al final: extiende el
 # enlace de pago, el texto de pago y la página /mi-compra.
 from . import hora_corte
+# Juan le manda solo al cliente el enlace de pago de su cotización (2026-12-31, encendido de fábrica). Va al final: usa
+# el enlace que completa el cliente, el envío y la hora de corte.
+from . import herramientas_juan_pago

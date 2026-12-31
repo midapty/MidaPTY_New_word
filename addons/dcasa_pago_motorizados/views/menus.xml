@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- La misma entrada de siempre abre ahora la cuenta por motorizado; el detalle sale con «Paquetes». -->
-    <record id="dcasa_envio_zonas.menu_motorizado" model="ir.ui.menu">
-        <field name="action" ref="accion_corte"/>
-    </record>
     <record id="vista_libro_buscar" model="ir.ui.view">
         <field name="name">dcasa.envio.motorizado.search.nombre</field>
         <field name="model">dcasa.envio.motorizado</field>

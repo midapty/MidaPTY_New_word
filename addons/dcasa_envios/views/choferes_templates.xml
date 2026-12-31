@@ -13,6 +13,7 @@
     <meta name="robots" content="noindex, nofollow"/>
     <meta name="referrer" content="no-referrer"/>
     <meta name="theme-color" content="#FFFFFF"/>
+    <t t-call="dcasa_base.icono_inicio"/>
     <title>Envíos <t t-esc="empresa"/> · choferes</title>
     <style t-att-nonce="nonce"><![CDATA[
         @font-face { font-family: 'Poppins'; font-weight: 400 500; font-display: swap;

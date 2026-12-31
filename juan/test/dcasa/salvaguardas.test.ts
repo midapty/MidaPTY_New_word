@@ -496,7 +496,7 @@ describe("la nota para que el modelo reescriba", () => {
   it("no nombra a Tommalo: es «el asistente virtual de la tienda», sin nombre propio, y lo abonado es de la tienda", () => {
     const n = notaDeCorreccion([{ tipo: "se_hace_pasar_por_persona", detalle: "soy una persona" }]);
     expect(n).toContain("eres el asistente virtual de la tienda, sin nombre propio");
-    expect(n).not.toMatch(/\bJuan\b|Andrés/);
+    expect(n).not.toMatch(/\bJuan\b|Daniel/);
     expect(n).toContain("lo que la tienda abona o regala, solo como ahorro");
     expect(n).not.toMatch(/D['’]CASA/);
   });

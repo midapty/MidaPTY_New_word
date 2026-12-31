@@ -490,6 +490,27 @@ describe("la ubicación se usa en el turno y no se guarda", () => {
     expect(r.pose).toBe("mapa");
   });
 
+  it("el envío se consulta con lo que lleva en el carrito; con el carrito vacío, con el producto que mira", async () => {
+    const m = montar({ pasos: [responder({ texto: "Te lo llevamos ahí." }), responder({ texto: "Te lo llevamos ahí." })] });
+    const ubicacion = { lat: 8.88, lon: -79.78 };
+    ok(await m.pedir({ ubicacion, pagina: { tipo: "ficha", producto_id: 12 }, carrito: { lineas: [{ producto_id: 7, nombre: "Secador", cantidad: 2 }] } }));
+    ok(await m.pedir({ ubicacion, pagina: { tipo: "ficha", producto_id: 12 }, carrito: { lineas: [] } }));
+    expect(m.odoo.productosDelEnvio).toEqual([[{ producto_id: 7, cantidad: 2 }], [{ producto_id: 12, cantidad: 1 }]]);
+  });
+
+  it("el envío que ya va en el precio sale en su tarjeta, sin mandar a una vendedora ni ofrecer sumarlo", async () => {
+    const m = montar({ pasos: [responder({ texto: "Te lo llevamos a San Miguelito." })] });
+    const frase = "Sí llegamos a San Miguelito, Panamá. El envío ya va incluido en el precio de nuestros productos, menos en: COSA ZETA.";
+    m.odoo.manejadores.cotizar_envio = () => ({
+      estado: "precio", por_ubicacion: true, lugar: { nombre: "San Miguelito, Panamá", zona: "" }, frase_para_el_cliente: frase, cotizacion: null, instruccion: "Dile la frase tal cual.",
+      respaldo_envio: { lugares: [{ nombres: ["San Miguelito", "Panamá"], normal: null, final: null, ahorro: null, gratis: true, condicional: false, minimo: null, compra: null, cargos: [], lleva_itbms: false }], total: null },
+    });
+    const r = ok(await m.pedir({ ubicacion: { lat: 9.03, lon: -79.5 }, carrito: { lineas: [{ producto_id: 7, nombre: "Secador", cantidad: 1 }] } }));
+    expect(bloquesDe(r, "envio")).toEqual([{ tipo: "envio", texto: frase, lugar: "San Miguelito, Panamá", lugar_id: null }]);
+    expect(bloquesDe(r, "whatsapp")).toEqual([]);
+    expect(bloquesDe(r, "sumar_envio")).toEqual([]);
+  });
+
   it("pedir la ubicación: el bloque con su texto fijo", async () => {
     const m = montar({ pasos: [responder({ texto: "Con gusto te lo calculo.", pedir_ubicacion: true })] });
     const r = ok(await m.pedir({ texto: "¿cuánto cuesta el envío?" }));
@@ -668,8 +689,8 @@ describe("la guardia de Juan en cada bloque de texto", () => {
     }
   });
 
-  it("no se vuelve a presentar: «Hola, soy Andrés…» del modelo se quita", async () => {
-    const m = montar({ pasos: [responder({ texto: "¡Hola! Soy Andrés, de Tommalo. Claro, te ayudo con eso." })] });
+  it("no se vuelve a presentar: «Hola, soy Daniel…» del modelo se quita", async () => {
+    const m = montar({ pasos: [responder({ texto: "¡Hola! Soy Daniel, de Tommalo. Claro, te ayudo con eso." })] });
     const r = ok(await m.pedir({ texto: "hola" }));
     expect(textos(r)).toEqual(["Claro, te ayudo con eso."]);
   });
@@ -1046,7 +1067,7 @@ describe("«siempre activo»: avisar_cerrado (la dueña, 2026-11-15)", () => {
   });
 });
 
-// ── Andrés como buen vendedor (docs/PLAN_ANDRES_VOZ_PORTADA.md, A1 a A5) ─────────────────────────────────────────────
+// ── Daniel como buen vendedor (docs/PLAN_ANDRES_VOZ_PORTADA.md, A1 a A5) ─────────────────────────────────────────────
 
 const cotizar = (lugar = "Zona Norte"): PasoDelGuion => ({ llamadas: [{ nombre: "cotizar_envio", args: { lugar } }] });
 /** El carrito como lo manda la página (las líneas y el envío los dijo Odoo). */
@@ -1055,7 +1076,7 @@ const UN_DIFUSOR = conCarrito([{ producto_id: 456, nombre: "Difusor de prueba", 
 const DOS_DIFUSORES = conCarrito([{ producto_id: 456, nombre: "Difusor de prueba", cantidad: 2 }]);
 const SIN_CIFRAS = /\$|\d+(?:[.,]\d+)?\s*(?:dólares|balboas)|total (?:es|queda|da) /i;
 
-describe("A2. El envío en la cotización: Andrés ofrece, la página le pide a Odoo, Andrés nunca suma", () => {
+describe("A2. El envío en la cotización: Daniel ofrece, la página le pide a Odoo, Daniel nunca suma", () => {
   async function conEnvioCotizado(carrito: unknown = UN_DIFUSOR) {
     const m = montar({ pasos: [cotizar(), responder({ texto: "Gracias. Te cuento cuánto cuesta llevarlo a Zona Norte." })] });
     const r = ok(await m.pedir({ texto: "¿cuánto cuesta el envío a Zona Norte?", carrito }));
@@ -1073,7 +1094,7 @@ describe("A2. El envío en la cotización: Andrés ofrece, la página le pide a 
     expect(vacio.r.chips).not.toEqual(CHIPS_DE_ENVIO);
   });
 
-  it("«Sí, súmalo a la cotización»: sin la IA, la página recibe sumar_envio con el lugar_id; Andrés no dice ninguna cifra", async () => {
+  it("«Sí, súmalo a la cotización»: sin la IA, la página recibe sumar_envio con el lugar_id; Daniel no dice ninguna cifra", async () => {
     const { m } = await conEnvioCotizado();
     const antes = m.guion.doGenerateCalls.length;
     const r = ok(await m.pedir({ accion: { tipo: "chip", valor: CHIPS_DE_ENVIO[0] }, carrito: UN_DIFUSOR }));
@@ -1099,7 +1120,7 @@ describe("A2. El envío en la cotización: Andrés ofrece, la página le pide a 
   });
 
   it("confirmar_envio con error: un texto fijo por motivo (sin «listo»), con WhatsApp salvo que falte el carrito", async () => {
-    for (const [motivo, whatsapp] of [["sin_carrito", 0], ["aparte", 1], ["tope", 1], ["cualquier cosa", 1]] as const) {
+    for (const [motivo, whatsapp] of [["sin_carrito", 0], ["aparte", 1], ["no_vamos", 1], ["tope", 1], ["cualquier cosa", 1]] as const) {
       const { m } = await conEnvioCotizado();
       ok(await m.pedir({ texto: "súmalo", carrito: UN_DIFUSOR }));
       const r = ok(await m.pedir({ accion: { tipo: "confirmar_envio", lugar_id: 77, resultado: "error", motivo }, carrito: UN_DIFUSOR }));
@@ -1148,7 +1169,7 @@ describe("A2. El envío en la cotización: Andrés ofrece, la página le pide a 
     expect(p).toContain("No sumes, no multipliques ni calcules totales ni ahorros. El total del carrito lo calcula la tienda");
     expect(p).toContain("sumar_envio=true");
     expect(p).toContain("cambiar_carrito");
-    // Sin la frase entre comillas: si Andrés la dice tal cual («el total lo ve en su carrito y en la cotización»), no es una fuga.
+    // Sin la frase entre comillas: si Daniel la dice tal cual («el total lo ve en su carrito y en la cotización»), no es una fuga.
     expect(p).toContain("Tú nunca sumas ni dices el total: «el total lo ves en tu carrito y en la cotización».");
   });
 
@@ -1173,7 +1194,7 @@ describe("A2. El envío en la cotización: Andrés ofrece, la página le pide a 
 });
 
 describe("A3. La reacción al quitar o vaciar: una vez por sesión, amable, sin insistir", () => {
-  it("quitó un producto que Andrés le mostró: lo nombra (de la herramienta) y ofrece una alternativa, sin la IA", async () => {
+  it("quitó un producto que Daniel le mostró: lo nombra (de la herramienta) y ofrece una alternativa, sin la IA", async () => {
     const m = montar({ pasos: [buscar(), responder({ texto: "Mira estos.", productos: [456, 457] })] });
     ok(await m.pedir({ texto: "difusor" }));
     const antes = m.guion.doGenerateCalls.length;
@@ -1232,7 +1253,7 @@ describe("A3. La reacción al quitar o vaciar: una vez por sesión, amable, sin 
   });
 });
 
-describe("A4. Cambiar el carrito conversando: la página lo aplica en Odoo y Andrés confirma con lo que dice Odoo", () => {
+describe("A4. Cambiar el carrito conversando: la página lo aplica en Odoo y Daniel confirma con lo que dice Odoo", () => {
   it("«quita el difusor» con el difusor en el carrito: proponer_cambio_carrito (0 = quitar)", async () => {
     const m = montar({ pasos: [responder({ texto: "Con gusto.", cambiar_carrito: { producto: 456, cantidad: 0 } })] });
     const r = ok(await m.pedir({ texto: "quita el difusor del carrito", carrito: UN_DIFUSOR }));

@@ -70,7 +70,7 @@ class TestBrianAlDia(TransactionCase):
 
     def test_el_prompt_conoce_a_juan_sofia_y_camila(self):
         fijo = self.env['brian.conversacion']._sistema_fijo()
-        for nombre in ('Juan', 'Sofía', 'Camila', 'abrir_pantalla', 'buscar_en_guia'):
+        for nombre in ('Juan', 'Sofía', 'Mail Marketing', 'abrir_pantalla', 'buscar_en_guia'):
             self.assertIn(nombre, fijo)
         ayuda = self.datos(self.vendedora, 'ayuda')
         self.assertIn('Sofía', ayuda['tambien'])

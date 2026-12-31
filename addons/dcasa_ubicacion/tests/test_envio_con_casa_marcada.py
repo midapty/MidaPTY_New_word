@@ -1,6 +1,6 @@
 """Sumar el envío con la casa ya marcada en el mapa y la promoción de envío vigente (2026-12-10).
 
-En la otra tienda (revisión de su pasarela de envíos, 2026-12-01) Juan con ``agregar_envio`` y Andrés con «sumar envío»
+En la otra tienda (revisión de su pasarela de envíos, 2026-12-01) Juan con ``agregar_envio`` y Daniel con «sumar envío»
 fallaban con «El registro no existe»: ``_dcasa_envio_poner`` ponía el envío con ``set_delivery_line`` y la entrega a
 domicilio de ``dcasa_ubicacion`` (que hereda ``set_delivery_line``) volvía a marcar la línea con el lugar del punto y le
 sumaba la promoción; después ``_dcasa_envio_poner`` tomaba la ÚLTIMA línea de envío (que era la de la promoción, también
@@ -10,7 +10,7 @@ promoción borraba una y luego se leía la borrada.
 En D'CASA pasaba igual (las dos primeras pruebas daban ``MissingError`` y la de Juan «Record does not exist» antes del
 arreglo con ``PONIENDO_ENVIO``). Estas pruebas fijan que sumar el envío con la casa marcada deja UNA línea de envío (la
 del lugar que se pidió) y UNA de promoción: por el camino completo de Juan y por ``_dcasa_envio_poner``, el método que
-usan también Andrés (la tienda) y el Seguimiento de ventas.
+usan también Daniel (la tienda) y el Seguimiento de ventas.
 """
 from datetime import timedelta
 from unittest.mock import patch

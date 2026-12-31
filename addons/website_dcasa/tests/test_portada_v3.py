@@ -137,8 +137,9 @@ class TestPortadaV3(HttpCase):
         self.assertTrue(boton.xpath('.//svg'), 'el ícono del carrito')
         self.assertEqual(boton.get('aria-label'), f'Agregar {nombre} al carrito', 'los lectores de pantalla oyen qué hace')
         self.assertEqual(boton.get('title'), 'Agregar al carrito', 'y con el mouse, la ayuda')
-        whatsapp = tarjeta.xpath('.//a[contains(@class, "o_dcasa_pcard_wa")]')[0]
-        self.assertTrue(whatsapp.get('aria-label').startswith(f'Preguntar por {nombre} por WhatsApp'))
+        # Sin WhatsApp al lado del carrito (el dueño, 2026-12-31): en la tarjeta solo se compra.
+        self.assertFalse(tarjeta.xpath('.//a[contains(@class, "o_dcasa_pcard_wa")]'))
+        self.assertFalse(tarjeta.xpath('.//a[contains(@href, "whatsapp")]'))
         # Ni «Agregar» ni «Elegir» como texto en la tarjeta (el nombre y el precio sí).
         texto = ' '.join(tarjeta.text_content().split())
         self.assertNotIn('Agregar', texto)

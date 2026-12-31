@@ -403,7 +403,7 @@ class TestInicioPorRol(VentasCommon):
         atajos = self.env['dcasa.tablero'].with_user(self.gerencia).obtener_datos()['atajos']
         claves = [a['clave'] for a in atajos]
         esperado = ['productos', 'facturas', 'conversaciones', 'bodega', 'escaner', 'marketing', 'rotacion',
-                    'zona_ataque', 'valor_inventario', 'resumen_contable']
+                    'zona_ataque', 'valor_inventario', 'pago_choferes', 'resumen_contable']
         # Conversaciones, Bodega, Escáner, Marketing, Rotación, la Zona de Ataque y el Resumen contable viven en otros
         # módulos: si falta alguno no sale. Oportunidades ya no sale para nadie (2026-12-18).
         self.assertNotIn('oportunidades', claves)
@@ -637,7 +637,8 @@ class TestInicioEnElNavegador(VentasMixin, HttpCase):
         self.probar('gerencia_rol', """
             await esperar(() => document.querySelector('.o_dcasa_inicio .o_dcasa_cifra'), 'las cifras');
             const orden = ['Productos', 'Facturas', 'Conversaciones', 'Bodega', 'Escáner', 'Marketing', 'Rotación',
-                           'Seguimiento de ventas', 'Valor del inventario', 'Resumen contable'];
+                           'Seguimiento de ventas', 'Valor del inventario', 'Pago a los choferes',
+                           'Resumen contable'];
             const atajos = textos('.o_dcasa_atajo strong');
             if (atajos.includes('Oportunidades')) { throw new Error('Oportunidades ya no tiene acceso en el Inicio'); }
             igual(atajos, orden.filter((t) => atajos.includes(t)), 'orden de los atajos');

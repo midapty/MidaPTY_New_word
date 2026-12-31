@@ -5,7 +5,7 @@
          «(por confirmar)» salvo que quien la pida sea un usuario con sesión y el carrito sea suyo: un carrito anónimo
          nunca muestra datos de nadie (ni la dirección del sitio ni la ficha «Public user»). Sin botón en el panel (sin
          binding) y sin guardar el PDF como adjunto.
-         El envío que sumó Andrés (A2: la línea de dcasa_envios con el precio de la calculadora y, si aplica, la de la
+         El envío que sumó Daniel (A2: la línea de dcasa_envios con el precio de la calculadora y, si aplica, la de la
          promoción) va debajo de los productos, con su nombre y su monto de Odoo: la tienda no lo pone entre sus líneas
          (website_order_line), pero sí en los totales. -->
     <record id="action_report_cotizacion_carrito" model="ir.actions.report">

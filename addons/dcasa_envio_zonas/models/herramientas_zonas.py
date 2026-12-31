@@ -97,6 +97,9 @@ class BrianHerramientasZonas(models.AbstractModel):
                 raise BrianError(f'No conozco la provincia «{provincia or ""}». Escríbela completa: Chiriquí, Colón…')
             estados = dict(ESTADOS)
             salida['quien_llega'] = []
+            no_vamos = self.env['dcasa.envio.no.vamos']._veta(hallada, lugar or '')
+            if no_vamos:
+                salida['no_vamos'] = f'{no_vamos} está en Envíos › A dónde no vamos: no llega nadie.'
             for servicio, nombre in SERVICIOS:
                 tarifa = Tarifa._buscar(servicio, sitio.dcasa_zonas_origen, hallada, lugar or '', todas=True)
                 if tarifa:

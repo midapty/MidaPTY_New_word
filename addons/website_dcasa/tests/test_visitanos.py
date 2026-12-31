@@ -65,6 +65,7 @@ class TestFilasHorario(TransactionCase):
 class TestVisitanosHorario(HttpCase):
 
     def _con_horario(self, filas):
+        self.env.ref('website.default_website').dcasa_pie_con_horario = True   # de fábrica el pie no lleva horario
         self.patch(self.env.registry['website'], '_dcasa_horario_tienda', lambda website: filas)
 
     def test_tabla_en_visitanos_y_linea_en_el_pie(self):
@@ -202,6 +203,7 @@ class TestHorarioYElEditor(HttpCase):
     def setUp(self):
         super().setUp()
         self.website = self.env.ref('website.default_website')
+        self.website.dcasa_pie_con_horario = True   # de fábrica el pie no lleva horario
         self.horario = FILAS
         self.patch(self.env.registry['website'], '_dcasa_horario_tienda', lambda website: self.horario)
         # Alguien con el constructor del sitio. En Tommalo nadie lo tiene (dcasa_interfaz se lo quita a todos y frena

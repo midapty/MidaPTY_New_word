@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- El tablero de entrada de cada sección (pedido del dueño, 2026-12-31: «que al tocar Pedidos haya un tablero con
+         un botón que lleve a cada cosa»). Una sola pantalla (static/src/js/tablero_seccion.js); qué lleva cada sección
+         está en data/tableros.json. La acción no lleva grupos: el servidor filtra cada botón y cada conteo por lo que
+         la persona puede ver (models/tablero_seccion.py). -->
+    <record id="accion_tablero_ventas" model="ir.actions.client">
+        <field name="name">Tablero de ventas</field>
+        <field name="tag">dcasa_tablero_seccion</field>
+        <field name="path">tablero-de-ventas</field>
+        <field name="context">{'dcasa_seccion': 'ventas'}</field>
+    </record>
+    <!-- Lo primero de Ventas (antes que «Pedidos», que va en 0): tocar el grupo en la barra abre el tablero. -->
+    <menuitem id="menu_ventas_tablero" name="Tablero de ventas" parent="sale.sale_menu_root"
+              action="accion_tablero_ventas" sequence="-1" groups="sales_team.group_sale_salesman"/>
+</odoo>

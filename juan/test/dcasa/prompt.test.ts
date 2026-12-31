@@ -517,13 +517,17 @@ describe("la ubicación de entrega y las indicaciones para el chofer (plantilla 
     expect(bloque("ultimo_recordatorio")).toMatch(/para el envío, primero la barriada y la ubicación exacta cuando ya dijo que sí/);
   });
 
-  // La casa en el mapa antes del pago (viene de la tienda hermana, 2026-12-30): aquí Juan no cobra, así que la pide antes de
-  // pasarlo a una vendedora para el pago; dos veces como mucho y nunca frena la venta. Ni si lo retira ni si va a una sucursal de transportista.
-  it("la ubicación exacta va antes de pasarlo a una vendedora para el pago, dos veces como mucho y sin perder la venta", () => {
-    expect(como).toMatch(/Va ANTES del pago: si va a su casa y quiere comprar o pregunta cómo pagar, y en esta conversación todavía no tienes su ubicación exacta, pídesela antes de pasarlo a una vendedora para el pago/);
-    expect(como).toMatch(/Pídesela dos veces como mucho y nunca pierdas la venta por eso: si no puede o no quiere marcarla, no insistas y pásalo a una vendedora igual, con «falta su casa en el mapa» en el motivo/);
+  // El enlace de pago (2026-12-31, pedido del dueño): Juan lo manda él; la casa se marca en esa misma página, así que pedirla nunca atrasa el pago.
+  it("cuando quiere pagar, Juan manda el enlace de pago él mismo y no lo atrasa pidiendo la ubicación", () => {
+    expect(como).toMatch(/Si ya quiere pagar, no lo atrases pidiéndosela: mándale el enlace de pago, que ahí mismo marca su casa en el mapa/);
+    expect(como).toMatch(/Pídesela dos veces como mucho y nunca pierdas la venta por eso\./);
     expect(como).toMatch(/Si no va a su casa \(lo retira o va a una sucursal de transportista\), no se la pidas\./);
-    expect(bloque("ejemplos_de_tono")).toContain("Tú (antes de pasarlo a una vendedora para el pago): [la ubicación exacta, como dice el contexto del chat para este canal]");
+    expect(como).toMatch(/llama a enlace_de_pago en ese mismo turno/);
+    expect(como).toMatch(/No le pidas por el chat la cédula, el correo ni datos de tarjeta/);
+    expect(como).toMatch(/Si dice que ya pagó, agradécele sin darlo por recibido y pásalo a una vendedora/);
+    expect(como).toMatch(/Si devuelve enviado=false, haz lo que diga su instruccion/);
+    expect(bloque("identidad")).not.toMatch(/No cierras ventas ni cobras/);
+    expect(bloque("ejemplos_de_tono")).toContain("Tú (después de enlace_de_pago): Puedes pagar con [formas_de_pago]. [frase_para_el_cliente con el enlace]");
   });
 
   // Se quitó la prueba «si lo retira en la tienda: ni barriada, ni ubicación, ni envío»: esa regla es del «Retiro en tienda» de D'Casa, una

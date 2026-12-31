@@ -35,6 +35,7 @@ P_AL_PAGAR = 'dcasa_correo.al_pagar'
 P_BIENVENIDA = 'dcasa_correo.bienvenida'
 P_BIENVENIDA_DESDE = 'dcasa_correo.bienvenida_desde'
 P_RECORDATORIO = 'dcasa_correo.recordatorio_abono'
+P_PEDIDO = 'dcasa_correo.pedido_recibido'
 P_LOGO_INCRUSTADO = 'dcasa_correo.logo_incrustado'
 
 # El logo de los correos: un PNG chico (300 px, ~4 KB) de ``dcasa_base``. Su ruta es de un estático de módulo
@@ -161,6 +162,8 @@ class DcasaCorreo(models.AbstractModel):
             'bienvenida': str2bool(ICP.get_param(P_BIENVENIDA) or 'False', False),
             # D3: el recordatorio del abono unos días antes de que venza (se enciende al instalar, como los otros).
             'recordatorio': str2bool(ICP.get_param(P_RECORDATORIO) or 'False', False),
+            # «Recibimos tu pedido», a quien compra en línea y todavía debe algo (pedido_recibido.py).
+            'pedido': str2bool(ICP.get_param(P_PEDIDO) or 'False', False),
             # El logo también DENTRO del correo (apagado de fábrica: de fábrica va solo enlazado, como siempre).
             'logo_incrustado': str2bool(ICP.get_param(P_LOGO_INCRUSTADO) or 'False', False),
             'entorno': self._entorno(),
@@ -194,9 +197,15 @@ class DcasaCorreo(models.AbstractModel):
 
     @api.model
     def _correos_internos(self):
-        """Los correos del equipo (usuarios internos activos): solo a ellos puede ir la prueba."""
+        """Los correos del equipo (usuarios internos activos) y el buzón de cada empresa: solo a ellos puede ir la
+        prueba y el aviso de un mensaje del formulario de contacto."""
         usuarios = self.env['res.users'].sudo().search([('share', '=', False), ('active', '=', True)])
-        return [c for c in usuarios.mapped('email_normalized') if c]
+        correos = [c for c in usuarios.mapped('email_normalized') if c]
+        for empresa in self.env['res.company'].sudo().search([]):
+            buzon = email_normalize(empresa.email or '')
+            if buzon and buzon not in correos:
+                correos.append(buzon)
+        return correos
 
     @api.model
     def _sesion(self):

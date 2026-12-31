@@ -14,8 +14,11 @@
  *
  * El PEDIDO no usa este panel como línea de tiempo: la suya (pago, factura, entrega, chofer y las notas del equipo,
  * con los permisos de cada quien) la dibuja dcasa_pedidos dentro del formulario. Aquí el pedido solo sigue con su
- * botón «Actividad» para escribir notas o mensajes, y el panel, si se abre, va debajo (nunca al lado: el pedido ya usa
- * el ancho para sus dos columnas).
+ * botón «Actividad» para escribir notas o mensajes.
+ *
+ * DÓNDE SALE (pedido del dueño, 2026-12-31): en la computadora (desde 1280 px) el panel sale SIEMPRE AL LADO DERECHO,
+ * en todos los formularios, también en el pedido y la factura (antes iban debajo y había que bajar hasta el final para
+ * verlo). La raya que lo separa se arrastra (js/corredizo.js). En pantallas más angostas no cabe al lado: va debajo.
  */
 import { reactive, useState } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
@@ -26,8 +29,18 @@ import { FormRenderer } from "@web/views/form/form_renderer";
 export const CLAVE_ACTIVIDAD = "dcasa.actividad_visible";
 /** Los formularios donde el panel es la «Línea de tiempo» y arranca a la vista. */
 export const CON_LINEA_DE_TIEMPO = ["account.move"];
-/** Los formularios donde el panel, si se abre, va debajo y no a un lado. */
-export const PANEL_ABAJO = ["sale.order", "account.move"];
+/** Los formularios donde el panel, si se abre, va debajo y no a un lado: ninguno desde el 2026-12-31. */
+export const PANEL_ABAJO = [];
+/** Desde este ancho de ventana (px) el panel cabe al lado del formulario. */
+export const ANCHO_PANEL_AL_LADO = 1280;
+
+/** ¿Dónde va el panel? Con el visor de adjuntos («COMBO») o sin panel no se toca; si no, al lado si cabe. */
+export function disposicionDelPanel(disposicion, anchoVentana, abajo = false) {
+    if (disposicion !== "SIDE_CHATTER" && disposicion !== "BOTTOM_CHATTER") {
+        return disposicion;
+    }
+    return !abajo && anchoVentana >= ANCHO_PANEL_AL_LADO ? "SIDE_CHATTER" : "BOTTOM_CHATTER";
+}
 
 function leerGuardado() {
     try {
@@ -81,11 +94,8 @@ patch(FormRenderer.prototype, {
         if (!actividadVisibleEn(this.props.record, this.dcasaActividad, this.dcasaEleccion) && (disposicion === "SIDE_CHATTER" || disposicion === "BOTTOM_CHATTER")) {
             return "NONE";
         }
-        // Debajo del formulario del pedido y de la factura (el pedido ya usa el ancho para sus dos columnas).
-        if (abajo && disposicion === "SIDE_CHATTER") {
-            return "BOTTOM_CHATTER";
-        }
-        return disposicion;
+        // Al lado derecho si la ventana da para eso (Odoo solo lo hacía desde 1534 px); si no, debajo.
+        return disposicionDelPanel(disposicion, browser.innerWidth, abajo);
     },
 });
 

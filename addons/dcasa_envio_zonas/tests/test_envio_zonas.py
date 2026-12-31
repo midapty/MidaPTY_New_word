@@ -22,6 +22,7 @@ class ZonasDatos(PlazoDatos):
     def preparar_zonas(cls):
         cls.provincias = {p.name: p for p in cls.env['website']._dcasa_zonas_provincias()}
         cls.Tarifa = cls.env['dcasa.envio.zona.tarifa']
+        cls.env['dcasa.envio.no.vamos'].search([]).active = False      # estas pruebas usan Darién con tarifa
         # Con diferencias a la vista: así se prueba la cuenta. El ajuste de fábrica tiene su propia prueba.
         cls.website.write({'dcasa_zonas_activo': True, 'dcasa_zonas_empresa': EMPRESA,
                            'dcasa_zonas_sin_diferencia': False})

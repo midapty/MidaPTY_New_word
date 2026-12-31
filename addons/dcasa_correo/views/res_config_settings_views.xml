@@ -25,6 +25,10 @@
                                  help="En cuanto se registra un pago, al cliente le llega su factura en PDF. Si queda saldo, el correo dice cuánto pagó, cuánto le falta y hasta cuándo.">
                             <field name="dcasa_correo_al_pagar"/>
                         </setting>
+                        <setting id="dcasa_correo_pedido"
+                                 help="A quien compra en la tienda en línea y todavía debe algo (paga al recibir, dio un abono o va a transferir): qué pidió, cuánto es y cuánto le falta. Una sola vez por pedido. A quien ya pagó todo le llega su factura, no este.">
+                            <field name="dcasa_correo_pedido"/>
+                        </setting>
                         <setting id="dcasa_correo_recordatorio"
                                  help="Unos días antes de que venza un abono (5 de fábrica), al cliente le llega un correo con lo que le falta y la fecha. Una sola vez por abono y vencimiento. La lista para revisarlos está en Facturación › Clientes › Abonos por vencer.">
                             <field name="dcasa_correo_recordatorio"/>
@@ -37,7 +41,7 @@
                             </div>
                         </setting>
                         <setting id="dcasa_correo_logo_incrustado"
-                                 help="Si en tu programa de correo el logo sale como un hueco o solo se lee el nombre de la tienda en azul, enciéndelo y pulsa «Enviar correo de prueba»: el logo viaja dentro del correo y se ve siempre. Apagado (así viene), el logo es una imagen que el programa de correo baja de midapty.example. Las campañas de Camila no lo usan.">
+                                 help="Si en tu programa de correo el logo sale como un hueco o solo se lee el nombre de la tienda en azul, enciéndelo y pulsa «Enviar correo de prueba»: el logo viaja dentro del correo y se ve siempre. Apagado (así viene), el logo es una imagen que el programa de correo baja de midapty.example. Las campañas de Mail Marketing no lo usan.">
                             <field name="dcasa_correo_logo_incrustado"/>
                         </setting>
                         <setting id="dcasa_correo_remitente" string="Remitente"

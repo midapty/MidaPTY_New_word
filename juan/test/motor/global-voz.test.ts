@@ -1,5 +1,5 @@
 /**
- * Los topes de las notas de voz en el Durable Object `Global`: las de Andrés cuentan como un mensaje (red, día, presupuesto) y tienen
+ * Los topes de las notas de voz en el Durable Object `Global`: las de Daniel cuentan como un mensaje (red, día, presupuesto) y tienen
  * su tope por sesión; las de Brian del panel, su tope por usuario, por día y su techo del mes. Solo horas y llaves ofuscadas: nunca el
  * audio ni el texto.
  */
@@ -35,7 +35,7 @@ const voz = (extra: Partial<ReservaVozTienda> = {}): ReservaVozTienda => ({
   ...extra,
 });
 
-describe("TopesDeLaTienda.reservarVoz (Andrés)", () => {
+describe("TopesDeLaTienda.reservarVoz (Daniel)", () => {
   it("el tope por sesión (por hora), con el tiempo que falta para volver a poder", () => {
     const t = new TopesDeLaTienda(crearSqlNode());
     for (let i = 0; i < 3; i++) expect(t.reservarVoz(voz(), AHORA + i * 1000).ok).toBe(true);

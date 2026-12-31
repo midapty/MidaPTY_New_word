@@ -1,4 +1,4 @@
-// Utilidades de texto compartidas por las reglas de Juan (y de Andrés).
+// Utilidades de texto compartidas por las reglas de Juan (y de Daniel).
 
 /** Minúsculas y sin acentos (la ñ se conserva: «año» no es «ano»). */
 export function sinAcentos(t: string): string {

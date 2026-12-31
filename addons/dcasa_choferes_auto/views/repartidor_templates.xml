@@ -5,23 +5,39 @@
     <template id="repartidor_botones" inherit_id="dcasa_ubicacion.repartidor_pagina" name="Repartidor: botones del chofer">
         <xpath expr="//head" position="inside">
             <style t-att-nonce="nonce">
-                body { background: #f6f7f9; }
-                h1 { font-size: 1.4rem; margin: 6px 0 2px; }
-                .tarjeta { border-radius: 16px; box-shadow: 0 1px 3px rgba(15, 30, 61, .1); border-color: #e2e4e8; }
+                /* Los mismos colores con significado de «Mis entregas» (/choferes): verde «entregado», ámbar «falta
+                   cobrar», y lo que hay que tocar bien grande. De noche, la noche azul del panel. */
+                :root { color-scheme: light dark; --fondo: #f5f6fa; --sup: #fff; --borde: #d9dce5; --tinta: #0f1e3d;
+                        --pri: #0f1e3d; --pri-tinta: #fff; --si: #17663a; --si-tinta: #fff; --si-f: #e6f4ec;
+                        --ambar: #7a4b00; --ambar-f: #fff3d6; }
+                @media (prefers-color-scheme: dark) { :root { --fondo: #131a2a; --sup: #1b2336; --borde: #3b4868;
+                        --tinta: #e6eaf3; --pri: #f3e3a6; --pri-tinta: #0f1e3d; --si: #7ad3a6; --si-tinta: #0f1e3d;
+                        --si-f: #1f3a31; --ambar: #e6b866; --ambar-f: #3d3322; } }
+                body { background: var(--fondo); color: var(--tinta); font-size: 17px; line-height: 1.45; }
+                h1 { font-size: 1.5rem; margin: 6px 0 2px; }
+                .tarjeta { border-radius: 14px; border: 1px solid var(--borde); background: var(--sup); padding: 16px; }
+                .tarjeta > b { font-size: 1.15rem; }
+                .cobrar { margin-top: 8px; padding: 10px 12px; border: 2px solid var(--ambar); border-radius: 10px;
+                          background: var(--ambar-f); color: var(--ambar); font-size: 1.2rem; }
                 .resumen { display: flex; gap: 10px; margin: 10px 0 4px; }
-                .resumen div { flex: 1; background: #0f1e3d; color: #fff; border-radius: 14px; padding: 10px 12px; }
-                .resumen small { display: block; color: #f3e3a6; font-size: .78rem; }
-                .resumen b { font-size: 1.3rem; }
-                .chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600;
-                        background: #e8f5ec; color: #17653a; margin-left: 6px; }
-                .chip.falta { background: #fff4d6; color: #7a5a00; }
-                button.boton, a.boton { display: inline-block; padding: 12px 16px; border: 1px solid #0f1e3d;
-                        border-radius: 10px; color: #0f1e3d; background: #fff; font-size: 1rem; text-decoration: none;
-                        margin: 6px 6px 0 0; cursor: pointer; }
-                button.primario, a.primario { background: #0f1e3d; color: #fff; }
+                .resumen div { flex: 1; background: #0f1e3d; color: #fff; border: 1px solid var(--borde);
+                               border-radius: 14px; padding: 10px 12px; }
+                .resumen small { display: block; color: #f3e3a6; font-size: .8rem; }
+                .resumen b { font-size: 1.4rem; }
+                .chip { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: .85rem; font-weight: 700;
+                        background: var(--si-f); color: var(--si); margin-left: 6px; }
+                .chip.falta { background: var(--ambar-f); color: var(--ambar); }
+                button.boton, a.boton { display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+                        width: 100%; min-height: 52px; padding: 10px 16px; border: 2px solid var(--pri);
+                        border-radius: 10px; color: var(--pri); background: var(--sup); font: inherit; font-weight: 700;
+                        text-align: center; text-decoration: none; margin: 10px 0 0; cursor: pointer; }
+                button.primario, a.primario { background: var(--pri); color: var(--pri-tinta); }
+                button.verde { min-height: 60px; border-color: var(--si); background: var(--si); color: var(--si-tinta);
+                               font-size: 1.2rem; }
                 button.boton[disabled] { opacity: .5; }
-                #aviso { position: fixed; left: 12px; right: 12px; bottom: 12px; padding: 12px 14px; border-radius: 12px;
-                         background: #0f1e3d; color: #fff; display: none; text-align: center; }
+                #aviso { position: fixed; left: 12px; right: 12px; bottom: 12px; padding: 14px; border-radius: 12px;
+                         border: 1px solid var(--borde); background: #0f1e3d; color: #fff; display: none;
+                         text-align: center; font-weight: 700; }
             </style>
         </xpath>
         <xpath expr="//main/h1" position="after">
@@ -39,7 +55,7 @@
             <button type="button" class="boton primario" t-if="e.get('puede_anotar')" data-accion="efectivo"
                     t-att-data-codigo="e['codigo']"
                     t-att-data-confirmar="'¿Ya te pagó %s en efectivo?' % e['falta_txt']">Anoté el efectivo</button>
-            <button type="button" class="boton" t-if="e.get('puede_entregar')" data-accion="entregada"
+            <button type="button" class="boton verde" t-if="e.get('puede_entregar')" data-accion="entregada"
                     t-att-data-codigo="e['codigo']"
                     data-confirmar="¿Ya entregaste este pedido?">Ya entregué</button>
         </xpath>

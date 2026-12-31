@@ -267,7 +267,8 @@ class ZaCasoCierre(models.Model):
         def preparar(caso_, _chat):
             pdf = herramientas._j_pdf_de_cotizacion(orden)
             if not pdf:
-                raise UserError(self.env._('No pude armar el PDF de la cotización. Ábrela en Odoo y mándala a mano.'))
+                raise UserError(self.env._(
+                    'No pude armar el PDF de la cotización. Ábrela en Pedidos y mándala a mano.'))
             return caso_.env['ir.attachment'].create({
                 'name': A.nombre_seguro(f'Cotizacion-{orden.name}.pdf'), 'raw': pdf, 'mimetype': 'application/pdf',
                 'public': False})

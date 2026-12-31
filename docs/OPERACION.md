@@ -1202,7 +1202,7 @@ cotización van esa cama y uno de esos colchones, la cama se queda con su **prec
 diferencia: el par suma justo el total del anuncio. Ese precio lo autorizó Gerencia (no es rebaja de la vendedora) y
 en el papel sale como el combo de siempre («Descuento combo cama + colchón»). Lo ponen solos la cotización (también
 las de Juan y Brian), el panel «Armar combo» (el colchón de la oferta sale primero), la ficha de la página y
-/promociones (con «Agregar el combo al carrito», abajo), el carrito de la web, la ficha de Juan y la de Andrés
+/promociones (con «Agregar el combo al carrito», abajo), el carrito de la web, la ficha de Juan y la de Daniel
 (`combo_de_campana`) y Brian. Reglas: la cama necesita su precio de campaña; el total tiene que ser mayor que ese
 precio y menor que la cama y el colchón sueltos; el colchón tiene que caer entero en camas de la oferta (si no, va con
 sus reglas de siempre); funciona con el interruptor «La campaña también rebaja los combos» prendido o apagado. «Empezar
@@ -1251,7 +1251,7 @@ marcado, **«Cambiar colchón»**: los colchones del combo (del más barato al m
   se agrega por otra razón (colchones sin publicar), lo dice sin culpar al inventario. Para volver al comportamiento
   anterior: `git revert` del commit «Combo de la ficha: un colchón sin unidades libres no se ofrece».
 - **Sin WhatsApp en la ficha** (la dueña, 2026-12-11: «ya NO es un botón importante»): quedó en el pie, en la franja de
-  avisos y en Andrés. La ficha ya no lleva «Pregunta por este mueble por WhatsApp» ni el WhatsApp del combo; el botón
+  avisos y en Daniel. La ficha ya no lleva «Pregunta por este mueble por WhatsApp» ni el WhatsApp del combo; el botón
   principal es «Agregar…» (relleno azul) y «Previsualiza tu cuarto», si está abierto, es un contorno discreto debajo.
   Los sellos de confianza pasaron debajo del botón.
 - **Sin JavaScript**: los radios funcionan solos y, con `@media (scripting: none)`, aparece el botón «Agregar cama +
@@ -1272,7 +1272,7 @@ línea del colchón dice **«Combo de la … · te ahorras $X»** y el total es 
 - **Una cama, un colchón.** Dos colchones con una cama: uno en combo y el otro a su precio (la línea se parte sola en
   dos). Dos camas y un colchón: la segunda cama a su precio de campaña.
 - **Un colchón que no está en la lista**, o sin la cama, va a su precio. El combo de siempre no entra a la web.
-- **Se recalcula** al agregar (por la ficha, /shop, el chat de Andrés o el botón del combo), al cambiar cantidades, al
+- **Se recalcula** al agregar (por la ficha, /shop, el chat de Daniel o el botón del combo), al cambiar cantidades, al
   quitar la cama, al recalcular la tarifa, en el checkout y al pagar (Tilopay y Yappy cobran el total del pedido). Si
   la campaña termina o Gerencia cambia o quita el combo, el carrito abierto vuelve a sus precios en el siguiente
   recálculo (el cron de la campaña también lo hace: la firma de la campaña incluye ahora los combos).
@@ -1285,7 +1285,7 @@ línea del colchón dice **«Combo de la … · te ahorras $X»** y el total es 
   con el carrito abierto, el par sigue sumando el total del combo hasta que el checkout ponga las dos piezas al día.
 - **Partir la línea** pasa en cualquier carrito de la web (también el de un empleado o el que toca el cron), menos con
   una línea de precio puesto a mano.
-- **Andrés y Juan** (`combo_de_campana`) solo ofrecen el combo con las medidas, colores y colchones con que el carrito
+- **Daniel y Juan** (`combo_de_campana`) solo ofrecen el combo con las medidas, colores y colchones con que el carrito
   lo cobra: si un color cuesta más y el combo ya no ahorra, lo dicen («Solo con las variantes…»).
 - **La ficha guardada en el borde** (tienda rápida) se renueva al cambiar el combo de la cama (total o colchones) y al
   cambiar el precio, la publicación o las existencias de uno de sus colchones.

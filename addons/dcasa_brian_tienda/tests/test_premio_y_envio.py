@@ -1,6 +1,6 @@
 """Un premio de Socios nunca puede salirle más caro al socio que su descuento (la dueña, 2026-11-17).
 
-La revisión adversarial de Andrés vendedor encontró esto: si un socio usa un premio de puntos en el carrito web y con
+La revisión adversarial de Daniel vendedor encontró esto: si un socio usa un premio de puntos en el carrito web y con
 eso la compra baja del mínimo de la promoción de envío, **pierde el envío gratis**. Con las cifras de hoy: carrito de
 $205 sin ITBMS, premio de $10 → la compra medida queda en $195.65 (la línea del premio rebaja la base sin impuesto,
 $9.35, no los $10 de su cara), la promoción se borra y paga $45 de envío. Gastaba puntos para pagar más.

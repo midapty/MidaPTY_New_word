@@ -15,10 +15,10 @@
             <t t-set="dcasa_es_entrega" t-value="address_type == 'delivery' or use_delivery_as_billing or is_anonymous_cart
                                                  or (partner_sudo and dcasa_carrito and partner_sudo == dcasa_carrito.partner_shipping_id)"/>
             <t t-set="dcasa_destino" t-value="partner_sudo"/>
-            <!-- Lo que dio HOY en el chat de la tienda (Andrés) manda sobre lo viejo de la ficha: es lo último que dijo
+            <!-- Lo que dio HOY en el chat de la tienda (Daniel) manda sobre lo viejo de la ficha: es lo último que dijo
                  (auditoría 1). Solo para su dirección de entrega o la primera de una invitada: no en «Agregar
                  dirección» de alguien con cuenta (auditoría 2: la de la mamá abría con el punto de su propia casa).
-                 Con un GPS impreciso, Andrés guarda al menos la casa que escribió (dcasa_casa_chat). -->
+                 Con un GPS impreciso, Daniel guarda al menos la casa que escribió (dcasa_casa_chat). -->
             <t t-set="dcasa_chat_vale" t-value="dcasa_es_entrega and dcasa_carrito and ((partner_sudo and partner_sudo == dcasa_carrito.partner_shipping_id)
                                                 or (not partner_sudo and is_anonymous_cart))"/>
             <t t-set="dcasa_pend" t-value="dcasa_chat_vale and dcasa_carrito._dcasa_ubic_pendiente()"/>
@@ -187,7 +187,7 @@
     </template>
 
     <!-- /shop/checkout de alguien que ya tiene dirección (Odoo no pasa por el formulario): si en el chat de la tienda
-         (Andrés) dio OTRO lugar que la dirección de entrega elegida, se le pregunta arriba (auditoría 2: Andrés decía
+         (Daniel) dio OTRO lugar que la dirección de entrega elegida, se le pregunta arriba (auditoría 2: Daniel decía
          «Listo» y el punto nunca llegaba). «Sí» abre esa dirección con el punto del chat (lo confirma con un toque);
          «No» lo olvida. ``sale.order._dcasa_ubic_chat_distinto``. -->
     <template id="checkout_punto_del_chat" inherit_id="website_sale.checkout" name="Ubicación: el punto que dio en el chat">

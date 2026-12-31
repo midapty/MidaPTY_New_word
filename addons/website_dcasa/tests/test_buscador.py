@@ -200,6 +200,9 @@ class TestBuscarComoElCatalogo(HttpCase):
         self.assertNotIn('No se encontraron resultados', html)
 
     def test_sin_resultados_ofrece_categorias_y_whatsapp(self):
+        # Con el chat de la tienda encendido (dcasa_brian_tienda), este botón abre el chat: lo prueba su test_al_chat.
+        # Aquí, el botón propio de este módulo: el de WhatsApp, que es el que queda con el chat apagado.
+        self.env['ir.config_parameter'].sudo().set_param('dcasa_brian_tienda.activo', 'False')
         html = self.url_open('/shop?search=zzqqxxlampara').text
         bloque = re.search(r'class="o_dcasa_sin_resultados".*?</div>\s*</div>', html, re.S).group(0)
         self.assertIn('No encontramos “zzqqxxlampara”', bloque)

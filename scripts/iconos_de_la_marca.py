@@ -16,6 +16,7 @@ fondo transparente) para quien solo tenga Pillow (las pruebas). Todos son el mon
   segura (el círculo del 80 %), para que Android lo recorte en círculo o en gota sin cortarle nada.
 * ``apple-touch-icon.png`` (180 × 180): azul marino a pleno cuadro, sin transparencia (el iPhone pinta de negro lo
   transparente; él mismo redondea las esquinas).
+* ``insignia-96.png``: el monograma en blanco sobre transparente, para la barra de avisos de Android.
 * ``addons/website_dcasa/static/src/img/favicon.png``: el mismo de 512 «any», del que Odoo saca el favicon del sitio.
 
 La cabecera del sitio y la del pago muestran ``logo-principal.svg`` directamente (website_dcasa/static/src/img/).
@@ -88,6 +89,17 @@ def componer(monograma, lado, ancho_relativo, forma):
     return lienzo if forma == 'redondo' else lienzo.convert('RGB')
 
 
+def insignia(monograma, lado=96):
+    """La forma del monograma, blanca sobre transparente, centrada y con un poco de aire."""
+    ancho = round(lado * 0.86)
+    alto = round(ancho * monograma.height / monograma.width)
+    forma = monograma.getchannel('A').resize((ancho, alto), Image.LANCZOS)
+    lienzo = Image.new('RGBA', (lado, lado), (255, 255, 255, 0))
+    blanco = Image.new('RGBA', (ancho, alto), (255, 255, 255, 255))
+    lienzo.paste(blanco, ((lado - ancho) // 2, (lado - alto) // 2), forma)
+    return lienzo
+
+
 def main():
     completo = dibujar_monograma()
     completo.save(MONOGRAMA, optimize=True)
@@ -98,6 +110,8 @@ def main():
         relativo = ancho_en_zona_segura(monograma) if ancho == ZONA_SEGURA else ancho
         componer(monograma, lado, relativo, forma).save(CARPETA / archivo, optimize=True)
         print(f'{CARPETA.relative_to(RAIZ) / archivo}')
+    insignia(monograma).save(CARPETA / 'insignia-96.png', optimize=True)
+    print(f'{CARPETA.relative_to(RAIZ) / "insignia-96.png"}')
     componer(monograma, 512, 0.70, 'redondo').save(FAVICON_DEL_SITIO, optimize=True)
     print(FAVICON_DEL_SITIO.relative_to(RAIZ))
 

@@ -7,7 +7,8 @@
   CSRF). El celular se liga a **la ficha del chofer**, no a un usuario de Odoo (``dcasa.chofer.push``).
 * ``GET /choferes/sw.js``: el service worker, servido bajo ``/choferes`` para que su alcance sea ``/choferes``.
 * ``GET /choferes/manifest.webmanifest``: lo que hace instalable la pantalla en Android y en iPhone (sin Play Store ni
-  App Store). Los íconos son los de ``static/src/img`` (azul de la marca, plano).
+  App Store). Los íconos son los de la marca (``dcasa_base/static/img/icono``), los mismos de la
+  tienda y del panel: aquí no hay copia propia (la que hubo se quedó con el nombre del molde).
 
 Sin las claves VAPID en el entorno todo esto queda apagado: la pantalla lo dice y no registra nada; «Disponibles» sigue
 refrescándose sola cada minuto.
@@ -32,7 +33,7 @@ _logger = logging.getLogger(__name__)
 MAX_CUERPO = 4096
 MAX_REGISTROS_POR_MINUTO = 20
 CABECERAS = {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer'}
-ICONOS = '/dcasa_choferes/static/src/img/'
+ICONOS = '/dcasa_base/static/img/icono/'
 # Lo que hace instalable la pantalla. ``scope`` sin barra final para que ``/choferes`` (la entrada) también quede
 # dentro.
 MANIFIESTO = {
@@ -49,9 +50,10 @@ MANIFIESTO = {
     'theme_color': '#0F1E3D',
     'background_color': '#0F1E3D',
     'icons': [
-        {'src': ICONOS + 'chofer-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
-        {'src': ICONOS + 'chofer-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
-        {'src': ICONOS + 'chofer-maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'},
+        {'src': ICONOS + 'logo-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
+        {'src': ICONOS + 'logo-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
+        {'src': ICONOS + 'logo-maskable-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'maskable'},
+        {'src': ICONOS + 'logo-maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'},
     ],
 }
 

@@ -1,4 +1,4 @@
-// `POST /tienda/v1/voz` (y `GET`, `OPTIONS`): las notas de voz del chat de la tienda (Andrés). docs/JUAN.md › «Notas de voz».
+// `POST /tienda/v1/voz` (y `GET`, `OPTIONS`): las notas de voz del chat de la tienda (Daniel). docs/JUAN.md › «Notas de voz».
 //
 // El navegador manda el audio crudo con el mismo pase y desde los mismos orígenes que `/tienda/v1/mensaje` (tienda/rutas.ts ya
 // comprobó CORS y el pase antes de llegar aquí). Este Worker lo pasa a texto con Whisper (motor/voz.ts) y devuelve SOLO el texto.

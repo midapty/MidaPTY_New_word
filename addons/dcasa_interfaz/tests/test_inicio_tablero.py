@@ -100,8 +100,13 @@ COMUN_JS = ESPERAR_JS + r"""
             // navy; la Guía y, con «Nueva venta» como principal (dcasa_venta_guiada), «Nueva cotización» van de
             // contorno.
             if (!boton.classList.contains('o_dcasa_inicio_guia') && !boton.classList.contains('btn-outline-primary')) {
-                igual(getComputedStyle(boton).backgroundColor, 'rgb(201, 162, 39)', `${que}: «${nombre}», naranja`);
-                igual(getComputedStyle(boton).color, 'rgb(15, 30, 61)', `${que}: «${nombre}», con letra navy`);
+                // Desde el 2026-12-31 (diseño aprobado por el dueño): solo «Nueva venta» va rellena, en azul marino con
+                // letra blanca; los demás accesos son botones blancos con letra marino.
+                const principal = boton.classList.contains('o_dcasa_nueva_venta');
+                igual(getComputedStyle(boton).backgroundColor, principal ? 'rgb(15, 30, 61)' : 'rgb(255, 255, 255)',
+                      `${que}: «${nombre}», ${principal ? 'relleno marino' : 'blanco'}`);
+                igual(getComputedStyle(boton).color, principal ? 'rgb(255, 255, 255)' : 'rgb(15, 30, 61)',
+                      `${que}: «${nombre}», su letra`);
             }
             (filas[Math.round(c.top)] ||= []).push(boton);
             if (window.innerWidth < 576 && Math.round(c.height) < 44) {

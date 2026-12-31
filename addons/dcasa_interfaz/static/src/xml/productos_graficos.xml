@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- «Productos en gráficos» (solo Gerencia y administradores): tres pestañas (lo más vendido, lo que más deja, lo
+         que no se mueve), el periodo, tres números y una barra por producto. Mismo sistema de Estadísticas. -->
+    <t t-name="dcasa_interfaz.ProductosGraficos">
+        <div class="o_action o_dcasa_inicio o_dcasa_estadisticas o_dcasa_pg" t-ref="raiz">
+            <header class="o_dcasa_pantalla_cabeza">
+                <div>
+                    <h1>Productos: qué se vende y qué no</h1>
+                    <p class="o_dcasa_pantalla_frase">Tres vistas de tus productos, en barras. Las ventas van sin ITBMS.</p>
+                </div>
+            </header>
+            <div class="o_dcasa_inicio_cuerpo">
+                <section class="o_dcasa_pg_controles" aria-label="Qué ver y de qué periodo">
+                    <div class="o_dcasa_interruptor o_dcasa_pg_vistas" role="tablist" aria-label="Qué ver">
+                        <button t-foreach="vistas" t-as="v" t-key="v.clave" type="button" role="tab"
+                                t-attf-class="o_dcasa_interruptor_opcion o_dcasa_pg_vista_{{v.clave}}"
+                                t-att-class="{'o_activo': state.vista === v.clave}"
+                                t-att-aria-selected="state.vista === v.clave ? 'true' : 'false'"
+                                t-on-click="() => this.cambiarVista(v.clave)" t-out="v.nombre"/>
+                    </div>
+                    <div t-if="state.datos" class="o_dcasa_periodos o_dcasa_pg_periodos" role="radiogroup" aria-label="Periodo">
+                        <button t-foreach="state.datos.periodos" t-as="per" t-key="per.clave" type="button" role="radio"
+                                t-attf-class="o_dcasa_periodo o_dcasa_pg_periodo_{{per.clave}}"
+                                t-att-class="{'o_activo': state.datos.periodo === per.clave}"
+                                t-att-aria-checked="state.datos.periodo === per.clave ? 'true' : 'false'"
+                                t-on-click="() => this.cambiarPeriodo(per.clave)" t-out="per.nombre"/>
+                    </div>
+                </section>
+                <p t-if="state.error" class="o_dcasa_error" role="alert" t-out="state.error"/>
+                <t t-set="d" t-value="state.datos"/>
+                <div t-if="d" t-attf-class="o_dcasa_es_cuerpo o_dcasa_pg_{{d.vista}} {{state.cargando ? 'o_cargando' : ''}}">
+                    <t t-set="primera" t-value="d.filas[0]"/>
+                    <section class="o_dcasa_es_numeros o_dcasa_pg_numeros" aria-label="Resumen">
+                        <t t-if="d.vista === 'vendido'">
+                            <div class="o_dcasa_panel o_dcasa_es_numero">
+                                <span class="o_dcasa_pd_etiqueta">Unidades vendidas</span>
+                                <strong class="o_dcasa_pd_valor o_dcasa_pg_total" t-out="unidades(d.total.unidades)"/>
+                                <span class="o_dcasa_es_frase">en <t t-out="productosTexto(d.total.productos)"/></span>
+                            </div>
+                            <div class="o_dcasa_panel o_dcasa_es_numero">
+                                <span class="o_dcasa_pd_etiqueta">Vendido</span>
+                                <strong class="o_dcasa_pd_valor o_dcasa_sube" data-formato="moneda" t-att-data-valor="d.total.vendido" t-out="dinero(d.total.vendido)"/>
+                                <span class="o_dcasa_es_frase">sin ITBMS, solo mercancía</span>
+                            </div>
+                            <div class="o_dcasa_panel o_dcasa_es_numero">
+                                <span class="o_dcasa_pd_etiqueta">El que más se vende</span>
+                                <strong class="o_dcasa_pd_valor o_dcasa_pg_nombre" t-out="primera ? primera.nombre : '—'"/>
+                                <span t-if="primera" class="o_dcasa_es_frase" t-out="unidadesTexto(primera.unidades)"/>
+                            </div>
+                        </t>
+                        <t t-elif="d.vista === 'margen'">
+                            <div class="o_dcasa_panel o_dcasa_es_numero">
+                                <span class="o_dcasa_pd_etiqueta">Ganancia</span>
+                                <strong class="o_dcasa_pd_valor o_dcasa_sube o_dcasa_pg_total" data-formato="moneda" t-att-data-valor="d.total.ganancia" t-out="dinero(d.total.ganancia)"/>
+                                <span class="o_dcasa_es_frase">de <t t-out="dinero(d.total.vendido)"/> vendidos</span>
+                            </div>
+                            <div class="o_dcasa_panel o_dcasa_es_numero">
+                                <span class="o_dcasa_pd_etiqueta">De cada 100 vendidos quedan</span>
+                                <strong class="o_dcasa_pd_valor" t-out="numero(d.total.de_cada_cien, 2)"/>
+                                <span class="o_dcasa_es_frase">en promedio, después del costo</span>
+                            </div>
+                            <div class="o_dcasa_panel o_dcasa_es_numero">
+                                <span class="o_dcasa_pd_etiqueta">El que más deja</span>
+                                <strong class="o_dcasa_pd_valor o_dcasa_pg_nombre" t-out="primera ? primera.nombre : '—'"/>
+                                <span t-if="primera" class="o_dcasa_es_frase"><t t-out="dinero(primera.ganancia)"/> de ganancia</span>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div class="o_dcasa_panel o_dcasa_es_numero">
+                                <span class="o_dcasa_pd_etiqueta">Dinero parado</span>
+                                <strong class="o_dcasa_pd_valor o_dcasa_sube o_dcasa_pg_total" data-formato="moneda" t-att-data-valor="d.total.parado" t-out="dinero(d.total.parado)"/>
+                                <span class="o_dcasa_es_frase">al costo</span>
+                            </div>
+                            <div class="o_dcasa_panel o_dcasa_es_numero">
+                                <span class="o_dcasa_pd_etiqueta">Productos quietos</span>
+                                <strong class="o_dcasa_pd_valor" t-out="numero(d.total.productos)"/>
+                                <span class="o_dcasa_es_frase">de <t t-out="numero(d.total.con_existencias)"/> con existencias</span>
+                            </div>
+                            <div class="o_dcasa_panel o_dcasa_es_numero">
+                                <span class="o_dcasa_pd_etiqueta">El que más dinero tiene parado</span>
+                                <strong class="o_dcasa_pd_valor o_dcasa_pg_nombre" t-out="primera ? primera.nombre : '—'"/>
+                                <span t-if="primera" class="o_dcasa_es_frase"><t t-out="unidadesTexto(primera.unidades)"/> · <t t-out="dinero(primera.parado)"/></span>
+                            </div>
+                        </t>
+                    </section>
+
+                    <section class="o_dcasa_panel o_dcasa_pg_tarjeta">
+                        <div class="o_dcasa_pg_tarjeta_cabeza">
+                            <div>
+                                <h2 t-if="d.vista === 'vendido'">Lo más vendido</h2>
+                                <h2 t-elif="d.vista === 'margen'">Lo que más deja</h2>
+                                <h2 t-else="">Lo que no se mueve</h2>
+                                <p t-if="d.vista === 'vendido'">Los productos que más unidades vendieron en el periodo. Cuenta los pedidos ya facturados por completo. Toca uno para abrirlo.</p>
+                                <p t-elif="d.vista === 'margen'">La ganancia de cada producto: lo vendido menos lo que costó. En rojo, lo que se vendió perdiendo. Solo cuenta lo que tiene el costo cargado.</p>
+                                <p t-else="">Productos con existencias que no han tenido ni una venta en <t t-out="d.total.dias"/> días. La barra es el dinero que tienes parado en cada uno, al costo.</p>
+                            </div>
+                            <button type="button" class="btn btn-secondary o_dcasa_pg_tabla" t-on-click="() => this.abrirTabla()">Ver la tabla completa</button>
+                        </div>
+                        <p t-if="!d.filas.length" class="o_dcasa_pg_vacio">
+                            <t t-if="d.vista === 'quieto'">Nada parado: todo lo que tiene existencias se vendió en este tiempo.</t>
+                            <t t-else="">Todavía no hay ventas en este periodo.</t>
+                        </p>
+                        <ol t-else="" class="o_dcasa_pg_filas">
+                            <li t-foreach="d.filas" t-as="f" t-key="f.id or 'descuento'">
+                                <button type="button" t-attf-class="o_dcasa_pg_fila {{f_first and d.vista !== 'quieto' ? 'o_primera' : ''}} {{f.negativo ? 'o_negativa' : ''}}"
+                                        t-att-title="explicacion(f)" t-att-aria-label="explicacion(f)" t-att-disabled="!f.id"
+                                        t-on-click="() => this.abrirProducto(f)">
+                                    <img t-if="f.id" class="o_dcasa_pg_foto" t-attf-src="/web/image/product.product/{{f.id}}/image_128" alt="" loading="lazy"/>
+                                    <span t-else="" class="o_dcasa_pg_foto"/>
+                                    <span class="o_dcasa_pg_nombre_fila"><t t-out="f.nombre"/><small t-if="f.detalle" t-out="f.detalle"/></span>
+                                    <span class="o_dcasa_pg_barra" aria-hidden="true"><i t-attf-style="width: {{ancho(f)}}%"/></span>
+                                    <span class="o_dcasa_pg_valor">
+                                        <t t-if="d.vista === 'vendido'"><b t-out="unidadesTexto(f.unidades)"/><small t-out="dinero(f.vendido)"/></t>
+                                        <t t-elif="d.vista === 'margen'"><b t-out="dinero(f.ganancia)"/><small>de <t t-out="dinero(f.vendido)"/></small></t>
+                                        <t t-else=""><b t-out="dinero(f.parado)"/><small t-out="unidadesTexto(f.unidades) + ' guardadas'"/></t>
+                                    </span>
+                                </button>
+                            </li>
+                        </ol>
+                        <p t-if="d.hay_mas" class="o_dcasa_pg_mas">Y <t t-out="productosTexto(d.hay_mas)"/> más: están en «Ver la tabla completa».</p>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

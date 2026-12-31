@@ -4,19 +4,20 @@
  * de Tommalo (Tommalo/src/components/Chatbot.tsx).
  *
  *   · La burbuja reemplaza la de WhatsApp. Sin JS es un enlace a WhatsApp; con JS abre el chat. Es la de Tommalo: un
- *     círculo naranja con el globo de chat en navy, quieta (el robot de Tommalo y sus poses se fueron con la marca,
- *     2026-11-19). Se hace a un lado si fuera a tapar un botón de la página; en la ficha del celular sube sobre la barra
+ *     círculo de acento con el globo de chat (el robot del molde y sus poses se fueron con la marca, 2026-11-19).
+ *     No se queda quieta: cada tanto flota, saluda, brinca o late, y las primeras veces suelta un halo
+ *     (``darVidaALaBurbuja``, 2026-12-31). Se hace a un lado si fuera a tapar un botón de la página; en la ficha del celular sube sobre la barra
  *     de «Agregar al carrito».
  *   · Funciona sobre páginas guardadas en el borde: nada viene personalizado en el HTML. Al abrir, el JS pide un token
  *     CSRF fresco (/dcasa/borde/csrf), el pase (POST /dcasa/brian/v1/pase) y el carrito (GET /dcasa/brian/v1/carrito).
  *   · Los mensajes van DIRECTO al Worker de Juan (POST {worker}/tienda/v1/mensaje, «Authorization: Pase …»). El modelo
  *     nunca toca el carrito: si Brian propone agregar, la página lo aplica en Odoo con la sesión del visitante y le
  *     cuenta el resultado (accion confirmar_carrito). Los precios y totales que se ven salen de Odoo.
- *   · Andrés como buen vendedor (docs/PLAN_ANDRES_VOZ_PORTADA.md, A1 a A5): la barra del carrito fija encima del campo
+ *   · Daniel como buen vendedor (docs/PLAN_ANDRES_VOZ_PORTADA.md, A1 a A5): la barra del carrito fija encima del campo
  *     de texto («N artículos · $X + ITBMS · Ver / Cotización»; al tocarla, el carrito editable sin salir del chat); el
- *     envío que Andrés calculó se suma a la cotización con el sí del visitante (la página se lo pide a Odoo:
+ *     envío que Daniel calculó se suma a la cotización con el sí del visitante (la página se lo pide a Odoo:
  *     POST /dcasa/brian/v1/carrito/envio, solo con el lugar de la tabla); al bajar o quitar algo con el chat abierto,
- *     la página le avisa al Worker UNA vez por sesión (accion carrito_bajo); lo que Andrés propone cambiar
+ *     la página le avisa al Worker UNA vez por sesión (accion carrito_bajo); lo que Daniel propone cambiar
  *     (proponer_cambio_carrito) lo aplica la página en Odoo y le cuenta lo que quedó (confirmar_cambio); la vitrina va
  *     ordenada: «En tu carrito» arriba y un grupo plegable por cada pedido, el más reciente primero.
  *   · La ubicación (navigator.geolocation) solo se pide al tocar «Usar mi ubicación actual» y viaja solo en ese turno.
@@ -63,9 +64,9 @@ const CLAVE_CHAT = "dcasa.brian.chat";
 const CLAVE_PASE = "dcasa.brian.pase";
 /** El tamaño que la persona dejó al chat en la computadora: «normal» o «ampliado» (en localStorage: solo esta marca). */
 const CLAVE_TAMANO = "dcasa.brian.tamano";
-/** A3: Andrés ya reaccionó en esta sesión a que el visitante quitó algo (una sola vez; el Worker también lo cuida). */
+/** A3: Daniel ya reaccionó en esta sesión a que el visitante quitó algo (una sola vez; el Worker también lo cuida). */
 const CLAVE_REACCION = "dcasa.brian.reaccion";
-/** Lo que Andrés propone y la página aplica en Odoo con la sesión del visitante (nunca al restaurar la conversación). */
+/** Lo que Daniel propone y la página aplica en Odoo con la sesión del visitante (nunca al restaurar la conversación). */
 const PROPUESTAS = new Set(["proponer_carrito", "proponer_cambio_carrito", "sumar_envio"]);
 const TEXTO_ENVIO_SUMADO = "Listo, te lo sumé: el total lo ves en tu carrito y en la cotización.";
 /** Notas de voz: Opus a 32 kbps (un minuto pesa unos 240 KB; el tope del Worker es 1 MB). Por orden: Chrome y Edge
@@ -81,7 +82,7 @@ const VOZ_MIN_MS = 600;
 const CLAVE_VOZ_PISTA = "dcasa.brian.voz_pista";
 const RUTA = "/dcasa/brian/v1";
 /** Botones de la página que la burbuja nunca tapa (se hace a un lado mientras estén debajo). */
-const NO_TAPAR = '.o_dcasa_wa_producto, #add_to_cart, a.btn[href*="wa.me"], a.btn[href*="api.whatsapp.com/send"], a.btn[href^="/whatsapp"], [name="website_sale_main_button"], .o_dcasa_brian_no_tapar';
+const NO_TAPAR = '.o_dcasa_wa_producto, #add_to_cart, a.btn[href*="wa.me"], a.btn[href*="api.whatsapp.com/send"], a.btn[href^="/whatsapp"], [name="website_sale_main_button"], .o_vitrina_btn_agregar, .o_vitrina_btn_ver, .o_dcasa_brian_no_tapar';
 
 const TRAZO = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const ICO = {
@@ -314,6 +315,20 @@ function guardarTamano(valor) {
     }
 }
 
+/** La burbuja en reposo: un movimiento corto cada tanto, con el chat cerrado (propiedades sueltas: no pisan el
+ *  ``transform`` de pasar el cursor ni el de hacerse a un lado). */
+const REPOSO = {
+    flotar: { k: [{ translate: "0 0" }, { translate: "0 -8px", offset: 0.3 }, { translate: "0 0", offset: 0.6 }, { translate: "0 -4px", offset: 0.8 }, { translate: "0 0" }], d: 1800 },
+    saludo: { k: [{ rotate: "0deg" }, { rotate: "-14deg", offset: 0.25 }, { rotate: "9deg", offset: 0.5 }, { rotate: "-5deg", offset: 0.75 }, { rotate: "0deg" }], d: 1100 },
+    brinco: { k: [{ translate: "0 0", scale: "1 1" }, { translate: "0 0", scale: "1.1 .88", offset: 0.2 }, { translate: "0 -12px", scale: ".92 1.08", offset: 0.45 }, { translate: "0 0", scale: "1.06 .94", offset: 0.7 }, { translate: "0 0", scale: "1 1" }], d: 900 },
+    latido: { k: [{ scale: "1" }, { scale: "1.12", offset: 0.2 }, { scale: "1", offset: 0.4 }, { scale: "1.08", offset: 0.6 }, { scale: "1" }], d: 900 },
+};
+const TURNOS_DE_REPOSO = ["flotar", "saludo", "brinco", "latido"];
+const PRIMER_REPOSO_MS = 3400;
+const CADA_REPOSO_MS = 7000;
+const HALOS = 3;
+const MAX_TEXTO_DE_ENLACE = 200;
+
 const reducir = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esCelular = () => window.matchMedia && window.matchMedia("(max-width: 767.98px)").matches;
 /** «Computadora» para el chat ampliado: pantalla ancha de verdad (el chat de 400 px y la vitrina caben con holgura, desde
@@ -416,6 +431,8 @@ export class ChatBrian {
         }
         this.vigilarBotonesDeLaPagina();
         this.vigilarCarritoDeLaPagina();
+        this.vigilarEnlacesAlChat();
+        this.darVidaALaBurbuja();
         this.escuchar(document, "visibilitychange", () => {
             if (!document.hidden && this.estado.abierto) {
                 this.refrescarCarrito(); // pudo cambiarlo en otra pestaña
@@ -426,7 +443,9 @@ export class ChatBrian {
         const guardado = leerAlmacen(CLAVE_CHAT);
         if (guardado && Array.isArray(guardado.historial) && guardado.historial.length) {
             this.restaurado = guardado;
-            if (guardado.abierto && !esCelular()) {
+            // En el carrito no se reabre solo: el chat abierto tapaba «Finalizar compra» (prueba del dueño, 2026-12-31).
+            // Queda la burbuja, y al tocarla vuelve la conversación entera.
+            if (guardado.abierto && !esCelular() && this.pagina.tipo !== "carrito") {
                 this.abrir({ sinAnimar: true });
             }
         }
@@ -449,6 +468,60 @@ export class ChatBrian {
         if (this.enlace && this.burbuja && this.burbuja.isConnected) {
             this.burbuja.replaceWith(this.enlace);
         }
+    }
+
+    // ------------------------------------------------------------------ la burbuja con vida
+
+    /** La burbuja no se queda quieta: cada 7 s hace un movimiento corto (flota, saluda, brinca o late, por turnos) y las
+     *  tres primeras veces suelta un halo, hasta que el visitante abre el chat. Con «reducir movimiento» no se mueve. */
+    darVidaALaBurbuja() {
+        if (reducir()) {
+            return;
+        }
+        const primero = setTimeout(() => {
+            this.reposo();
+            this.intervaloReposo = setInterval(() => this.reposo(), CADA_REPOSO_MS);
+        }, PRIMER_REPOSO_MS);
+        this.limpiezas.push(() => {
+            clearTimeout(primero);
+            clearInterval(this.intervaloReposo);
+        });
+    }
+
+    reposo() {
+        const b = this.burbuja;
+        if (this.estado.abierto || document.hidden || b.hidden || reducir() || !b.animate || b.classList.contains("o_dcbt_aparte")) {
+            return;
+        }
+        this.reposoN = (this.reposoN || 0) + 1;
+        const r = REPOSO[TURNOS_DE_REPOSO[(this.reposoN - 1) % TURNOS_DE_REPOSO.length]];
+        b.animate(r.k, { duration: r.d, easing: r.e || "ease-in-out" });
+        if (!this.yaAbrio && this.reposoN <= HALOS) {
+            b.classList.remove("o_dcbt_halo");
+            void b.offsetWidth;
+            b.classList.add("o_dcbt_halo");
+        }
+    }
+
+    /** Los enlaces de la página que llevan al chat (``data-dcbt-abrir``: «No encontramos…», el carrito vacío): abren el
+     *  chat y, si traen ``data-dcbt-texto``, lo dejan escrito para que el visitante solo toque «Enviar». Sin JS (o con
+     *  el chat apagado, que no los dibuja) son un enlace a WhatsApp, como la burbuja. */
+    vigilarEnlacesAlChat() {
+        this.escuchar(document, "click", (ev) => {
+            const enlace = ev.target && ev.target.closest ? ev.target.closest("[data-dcbt-abrir]") : null;
+            if (!enlace || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey) {
+                return;
+            }
+            ev.preventDefault();
+            this.abrir();
+            const texto = (enlace.dataset.dcbtTexto || "").trim().slice(0, MAX_TEXTO_DE_ENLACE);
+            if (texto && this.campo && !this.campo.disabled && !this.campo.value) {
+                this.campo.value = texto;
+                this.autoAlto();
+                this.btnEnviar.disabled = this.estado.pausa;
+                this.campo.focus({ preventScroll: true });
+            }
+        });
     }
 
     escuchar(objetivo, evento, fn, opciones) {
@@ -706,7 +779,8 @@ export class ChatBrian {
         }
         this.estado.abierto = true;
         this.pintarVoz();
-        this.burbuja.classList.remove("o_dcbt_aparte");
+        this.yaAbrio = true;
+        this.burbuja.classList.remove("o_dcbt_aparte", "o_dcbt_halo");
         this.burbuja.classList.add("o_dcbt_ya_entro");
         this.burbuja.setAttribute("aria-expanded", "true");
         this.panel.hidden = false;
@@ -915,7 +989,7 @@ export class ChatBrian {
 
     escribiendo() {
         const antes = this.estado.autor;
-        const fila = this.filaBrian(el("div", { class: "o_dcbt_globo o_dcbt_escribiendo" }, el("i"), el("i"), el("i"), el("span", { class: "visually-hidden", text: "Andrés está escribiendo" })));
+        const fila = this.filaBrian(el("div", { class: "o_dcbt_globo o_dcbt_escribiendo" }, el("i"), el("i"), el("i"), el("span", { class: "visually-hidden", text: "Daniel está escribiendo" })));
         return () => {
             fila.remove();
             this.estado.autor = antes;
@@ -1345,20 +1419,20 @@ export class ChatBrian {
             hijos.push(grupo);
         });
         if (!grupos.length && this.sugeridos && this.sugeridos.length) {
-            // Mientras Andrés no muestra nada, el espacio grande no queda vacío (pedido de la dueña, 2026-11-15):
+            // Mientras Daniel no muestra nada, el espacio grande no queda vacío (pedido de la dueña, 2026-11-15):
             // «Lo más buscado» de la portada, con las mismas tarjetas (se agregan desde aquí).
             this.productos = this.productos || new Map();
             for (const p of this.sugeridos) {
                 this.productos.set(String(p.producto_id || p.plantilla_id || p.nombre), p);
             }
             const cab = el("div", { class: "o_dcbt_sugeridos_cab" },
-                el("p", { class: "o_dcbt_sugeridos_eti", text: "Andrés te sugiere" }),
+                el("p", { class: "o_dcbt_sugeridos_eti", text: "Daniel te sugiere" }),
                 el("p", { class: "o_dcbt_sugeridos_titulo", text: "Lo más buscado" }),
                 chipsDeCategorias());
             hijos.push(el("section", { class: "o_dcbt_seccion o_dcbt_seccion_sugeridos" }, cab,
                 el("div", { class: "o_dcbt_rejilla", role: "list" }, ...this.sugeridos.map((p) => this.tarjeta(p)))));
         } else if (!grupos.length) {
-            const vacia = el("div", { class: "o_dcbt_vitrina_vacia" }, ico("carrito", "o_dcbt_avatar_marca o_dcbt_vitrina_vacia_ico"), el("p", { text: "Aquí verás, en cuadrícula, los productos que te muestre Andrés." }));
+            const vacia = el("div", { class: "o_dcbt_vitrina_vacia" }, ico("carrito", "o_dcbt_avatar_marca o_dcbt_vitrina_vacia_ico"), el("p", { text: "Aquí verás, en cuadrícula, los productos que te muestre Daniel." }));
             vacia.append(chipsDeCategorias());
             hijos.push(vacia);
             this.cargarSugeridos();
@@ -1386,7 +1460,7 @@ export class ChatBrian {
 
     // ------------------------------------------------------------------ el carrito (el de Odoo, con la sesión del visitante)
 
-    /** El carrito de Odoo en el chat. ``origen``: «andres» cuando lo cambió una propuesta de Andrés que la página aplicó
+    /** El carrito de Odoo en el chat. ``origen``: «andres» cuando lo cambió una propuesta de Daniel que la página aplicó
      *  (A4): eso no es «el visitante quitó algo» (A3). */
     ponerCarrito(carrito, salta, origen = "visitante") {
         if (!carrito || !Array.isArray(carrito.lineas)) {
@@ -1443,7 +1517,7 @@ export class ChatBrian {
     }
 
     /** A3: con el chat abierto, si el visitante bajó una cantidad o quitó algo (desde el chat, la página u otra pestaña),
-     *  Andrés lo sabe UNA vez por sesión y contesta con una alternativa; nunca insiste. */
+     *  Daniel lo sabe UNA vez por sesión y contesta con una alternativa; nunca insiste. */
     revisarBaja(previo, nuevo) {
         if (!previo || !Array.isArray(previo.lineas) || !this.estado.abierto || this.estado.pausa || leerAlmacen(CLAVE_REACCION)) {
             return;
@@ -1530,7 +1604,7 @@ export class ChatBrian {
             return null;
         }
         const datos = { lineas: c.lineas.slice(0, 20).map((l) => ({ producto_id: l.producto_id, nombre: l.nombre, cantidad: l.cantidad })), total_texto: c.total_texto };
-        // A2: el envío que ya está sumado (lo dice Odoo), para que Andrés no lo vuelva a ofrecer y lo sepa.
+        // A2: el envío que ya está sumado (lo dice Odoo), para que Daniel no lo vuelva a ofrecer y lo sepa.
         if (c.envio && entero(c.envio.lugar_id)) {
             datos.envio = { lugar_id: c.envio.lugar_id, lugar: String(c.envio.lugar || "").slice(0, 80) };
         }
@@ -1735,7 +1809,7 @@ export class ChatBrian {
             return;
         }
         if (!Array.isArray(r.bloques) || !r.bloques.length) {
-            return; // nada que decir (p. ej. Andrés ya reaccionó en esta sesión)
+            return; // nada que decir (p. ej. Daniel ya reaccionó en esta sesión)
         }
         await this.pintarRespuesta(r);
         this.anotar({ tipo: "respuesta", datos: r });
@@ -1826,7 +1900,7 @@ export class ChatBrian {
         return true;
     }
 
-    /** A2: Andrés propuso sumar el envío (el visitante dijo que sí): la página le pide a Odoo que ponga la línea del envío
+    /** A2: Daniel propuso sumar el envío (el visitante dijo que sí): la página le pide a Odoo que ponga la línea del envío
      *  (solo el lugar de la tabla; el precio y la promoción los pone Odoo) y le cuenta al Worker qué pasó. */
     async aplicarEnvio(b) {
         const lugarId = entero(b.lugar_id);
@@ -1857,8 +1931,8 @@ export class ChatBrian {
         }
     }
 
-    /** A4: Andrés propuso cambiar una cantidad o quitar algo (el visitante lo pidió): la página lo aplica en Odoo con su
-     *  sesión y le manda al Worker el carrito que quedó (la verdad de Odoo) para que Andrés lo confirme. */
+    /** A4: Daniel propuso cambiar una cantidad o quitar algo (el visitante lo pidió): la página lo aplica en Odoo con su
+     *  sesión y le manda al Worker el carrito que quedó (la verdad de Odoo) para que Daniel lo confirme. */
     async aplicarCambio(b) {
         const productoId = entero(b.producto_id);
         const cantidad = entero(b.cantidad);
@@ -2097,7 +2171,7 @@ export class ChatBrian {
             const quitar = this.escribiendo();
             await pausa(700);
             quitar();
-            const saludo = "Hola, soy Andrés. ¿Qué buscas hoy?";
+            const saludo = "Hola, soy Daniel. ¿Qué buscas hoy?";
             const segundo = noche
                 ? "Ahora la tienda está cerrada, pero yo te ayudo con gusto. Si necesitas a una vendedora, te responde por WhatsApp en cuanto abramos" + (pase.horario_texto ? " (atendemos " + pase.horario_texto + ")" : "") + "."
                 : "Con gusto te ayudo a encontrar lo que buscas, ver precios, calcular el envío o dejarte el carrito listo.";
@@ -2535,7 +2609,7 @@ export class ChatBrian {
         }
     }
 
-    /** Lo que no salió, dicho por Andrés en palabras amables (siempre con la salida de escribirlo). */
+    /** Lo que no salió, dicho por Daniel en palabras amables (siempre con la salida de escribirlo). */
     errorVoz(motivo) {
         if (motivo === "apagado") {
             this.sinRespuesta("apagado", null, null); // la tienda se apagó: el chat entero pasa a WhatsApp

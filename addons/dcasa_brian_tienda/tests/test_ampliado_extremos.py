@@ -1,5 +1,5 @@
 # ruff: noqa: E501  (JavaScript del navegador embebido en texto)
-"""Casos extremos del chat de Andrés que abre ampliado en la computadora (revisión independiente, 2026-11-19;
+"""Casos extremos del chat de Daniel que abre ampliado en la computadora (revisión independiente, 2026-11-19;
 static/src/js/brian_tienda.js: ``esEscritorio``, ``leerTamano``, ``guardarTamano``, ``abreAmpliado``).
 
 Valores raros en ``dcasa.brian.tamano``, cuota llena, umbral exacto de alto y ancho, zoom al 200 %, la ventana que se

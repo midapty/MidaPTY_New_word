@@ -352,7 +352,7 @@ cotización?»). Lo de Juan está en [JUAN.md](JUAN.md) › Reglas (3); aquí, l
   Solo suma un lugar que `cotizar_envio` cotizó en esa misma conversación; con más de una cotización abierta, pregunta a
   cuál. Nunca toca una venta confirmada ni la de otro cliente.
 * **Con la casa ya marcada y la promoción vigente** (2026-12-10, `test_envio_con_casa_marcada`): `_dcasa_envio_poner`
-  (Juan, Andrés y la Zona de Ataque) pone el envío con `set_delivery_line` bajo el marcador de contexto `PONIENDO_ENVIO`,
+  (Juan, Daniel y la Zona de Ataque) pone el envío con `set_delivery_line` bajo el marcador de contexto `PONIENDO_ENVIO`,
   para que la herencia de `dcasa_ubicacion` no marque la línea ni sume la promoción por su cuenta; la línea del envío es
   la de envío que **no** es la de la promoción. Sin eso quedaban dos líneas «con lugar» y salía «El registro no existe»
   (el mismo error que se vio en la otra tienda el 2026-12-01).

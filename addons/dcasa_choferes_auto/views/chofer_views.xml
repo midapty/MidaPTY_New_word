@@ -98,7 +98,7 @@
             </xpath>
             <field name="celular" position="after">
                 <field name="zonas" placeholder="La Chorrera, Arraiján"/>
-                <field name="tarifa_entrega" widget="monetary"/>
+                <field name="tarifa_entrega" widget="monetary" string="Tarifa acordada (opcional, solo de referencia)"/>
                 <field name="forma_pago" widget="radio" options="{'horizontal': true}"/>
                 <field name="pago_dato" placeholder="6000-0000" invisible="forma_pago == 'efectivo'"/>
                 <field name="currency_id" invisible="True"/>

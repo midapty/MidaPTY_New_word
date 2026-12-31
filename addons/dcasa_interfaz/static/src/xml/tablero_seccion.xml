@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- El tablero de entrada de una sección. Usa las piezas del Inicio (cifras, «Por hacer», accesos) para que se vea
+         y se aprenda igual; «o_dcasa_seccion» es solo de esta pantalla (scss/tablero_seccion.scss). -->
+    <t t-name="dcasa_interfaz.TableroSeccion">
+        <div class="o_action o_dcasa_seccion o_dcasa_tablero" t-ref="raiz" t-att-data-seccion="seccion">
+            <t t-if="state.datos">
+                <t t-set="d" t-value="state.datos"/>
+                <header class="o_dcasa_inicio_hero o_dcasa_seccion_cabeza">
+                    <div class="o_dcasa_inicio_hero_texto">
+                        <h1 t-out="d.titulo"/>
+                        <p class="o_dcasa_seccion_bajada" t-out="d.bajada"/>
+                    </div>
+                    <button t-if="d.principal" type="button" class="btn btn-primary o_dcasa_seccion_principal"
+                            t-on-click="() => this.abrir(d.principal.menu_id)">
+                        <i class="fa fa-plus me-2" aria-hidden="true"/><t t-out="d.principal.titulo"/>
+                    </button>
+                </header>
+                <div class="o_dcasa_inicio_cuerpo">
+                    <!-- 1. Las cifras de hoy: las mismas del Inicio. Cada una abre la lista que la explica. -->
+                    <section t-if="d.cifras.length" class="o_dcasa_kpis" aria-label="Cifras de hoy">
+                        <t t-foreach="d.cifras" t-as="k" t-key="k.clave">
+                            <button t-if="k.menu_id" type="button" t-attf-class="o_dcasa_kpi o_dcasa_kpi_{{k.clave}}"
+                                    t-on-click="() => this.abrir(k.menu_id)">
+                                <t t-call="dcasa_interfaz.TableroSeccion.cifra"/>
+                            </button>
+                            <div t-else="" t-attf-class="o_dcasa_kpi o_dcasa_kpi_{{k.clave}}">
+                                <t t-call="dcasa_interfaz.TableroSeccion.cifra"/>
+                            </div>
+                        </t>
+                    </section>
+
+                    <!-- 2. Espera por ti: solo lo que tiene algo pendiente, con cuántos hay de verdad. -->
+                    <section t-if="d.espera.length" class="o_dcasa_tareas o_dcasa_seccion_espera" aria-label="Espera por ti">
+                        <h2>Espera por ti</h2>
+                        <ul t-if="pendientes.length" class="o_dcasa_tareas_lista">
+                            <li t-foreach="pendientes" t-as="e" t-key="e.clave">
+                                <button type="button" t-attf-class="o_dcasa_tarea o_dcasa_tarea_{{e.clave}}"
+                                        t-att-data-menu-xmlid="e.xmlid" t-on-click="() => this.abrir(e.menu_id)">
+                                    <span t-attf-class="o_dcasa_tarea_icono o_dcasa_insignia o_tono_{{e.tono}}" aria-hidden="true"><i t-attf-class="fa {{e.icono}}"/></span>
+                                    <span class="o_dcasa_tarea_texto"><strong t-out="cuenta(e.cuenta)"/> <t t-out="e.texto"/></span>
+                                    <i class="fa fa-angle-right o_dcasa_tarea_flecha" aria-hidden="true"/>
+                                </button>
+                            </li>
+                        </ul>
+                        <p t-else="" class="o_dcasa_tareas_vacio"><i class="fa fa-check-circle" aria-hidden="true"/> Todo al día: nada espera por ti.</p>
+                        <div t-if="alDia.length" class="o_dcasa_seccion_al_dia">
+                            <span class="o_dcasa_seccion_al_dia_titulo">Sin pendientes:</span>
+                            <button t-foreach="alDia" t-as="e" t-key="e.clave" type="button" class="o_dcasa_seccion_ficha"
+                                    t-att-data-menu-xmlid="e.xmlid" t-on-click="() => this.abrir(e.menu_id)" t-out="e.al_dia"/>
+                        </div>
+                    </section>
+
+                    <!-- 3. Las herramientas de la sección, en el orden en que se usan. -->
+                    <section t-foreach="d.herramientas" t-as="grupo" t-key="grupo.titulo" class="o_dcasa_seccion_grupo"
+                             t-att-aria-label="grupo.titulo">
+                        <h2 t-out="grupo.titulo"/>
+                        <div class="o_dcasa_atajos">
+                            <button t-foreach="grupo.items" t-as="a" t-key="a.xmlid" type="button" class="o_dcasa_atajo"
+                                    t-att-data-menu-xmlid="a.xmlid" t-on-click="() => this.abrir(a.menu_id)">
+                                <span class="o_dcasa_atajo_icono"><i t-attf-class="fa {{a.icono}}" aria-hidden="true"/></span>
+                                <span class="o_dcasa_atajo_texto">
+                                    <strong t-out="a.titulo"/>
+                                    <span t-out="a.detalle"/>
+                                </span>
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            </t>
+            <div t-else="" class="o_dcasa_inicio_cuerpo">
+                <div class="o_dcasa_arranque_error" role="alert">
+                    <p>No pudimos traer el tablero. Revisa la conexión y vuelve a intentar; el menú de la izquierda sigue funcionando.</p>
+                    <button type="button" class="btn btn-primary" t-on-click="() => this.cargar()">
+                        <i class="fa fa-refresh me-2" aria-hidden="true"/>Reintentar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="dcasa_interfaz.TableroSeccion.cifra">
+        <span class="o_dcasa_kpi_titulo"><i t-attf-class="fa {{k.icono}}" aria-hidden="true"/><t t-out="k.titulo"/></span>
+        <span class="o_dcasa_kpi_valor"><span class="o_dcasa_sube" t-att-data-formato="k.formato === 'moneda' ? 'moneda' : 'entero'" t-att-data-valor="k.valor" t-out="texto(k)"/></span>
+        <span class="o_dcasa_kpi_detalle" t-out="k.detalle"/>
+    </t>
+</templates>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- «Pago a los choferes»: una sola pantalla con lo que se le debe a cada chofer y lo que cuestan los envíos
+         (static/src/panel). La acción de cliente no lleva grupos: los ponen los menús y el servidor los exige en cada
+         llamada (models/panel.py). -->
+    <record id="accion_panel_choferes" model="ir.actions.client">
+        <field name="name">Pago a los choferes</field>
+        <field name="tag">dcasa_pago_choferes</field>
+    </record>
+
+    <!-- La entrada de siempre en Envíos abre ahora esta pantalla; la lista por corte sigue detrás de «Marcar pagado». -->
+    <record id="dcasa_envio_zonas.menu_motorizado" model="ir.ui.menu">
+        <field name="name">Pago a los choferes</field>
+        <field name="action" ref="accion_panel_choferes"/>
+        <field name="group_ids" eval="[(4, ref('dcasa_base.group_gerencia')), (4, ref('dcasa_base.group_caja'))]"/>
+    </record>
+
+    <!-- Y la misma pantalla en contabilidad, junto a los reportes. -->
+    <menuitem id="menu_reporte_pago_choferes" name="Pago a los choferes" parent="dcasa_contabilidad.menu_reportes"
+              action="accion_panel_choferes" sequence="30"/>
+</odoo>

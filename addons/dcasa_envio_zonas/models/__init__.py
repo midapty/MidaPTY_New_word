@@ -11,3 +11,5 @@ from . import cuentas
 from . import viaje
 from . import motorizado
 from . import herramientas_zonas
+from . import chat
+from . import no_vamos      # después de chat: Juan primero mira si a ese lugar no vamos

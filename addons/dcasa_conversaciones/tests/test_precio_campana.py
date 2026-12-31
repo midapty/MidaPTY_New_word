@@ -1,4 +1,4 @@
-"""Juan y Andrés (el chat de la tienda) dicen el precio que cobra el carrito: durante una campaña del sitio con
+"""Juan y Daniel (el chat de la tienda) dicen el precio que cobra el carrito: durante una campaña del sitio con
 precio de campaña (website_dcasa, models/campana.py), ese, con el normal de referencia (pedido de la dueña, 2026-11-15).
 """
 from datetime import timedelta
@@ -47,7 +47,7 @@ class TestPrecioDeCampanaEnLaFicha(TransactionCase):
         self.assertIn('$200.00', ficha['precio_texto'])
 
     def test_en_campana_la_tarjeta_lleva_el_precio_solo_y_el_normal_aparte(self):
-        """La tarjeta de Andrés mostraba «$150.00 + ITBMS (precio de Black Fr» (2026-12-10): el precio de la tarjeta
+        """La tarjeta de Daniel mostraba «$150.00 + ITBMS (precio de Black Fr» (2026-12-10): el precio de la tarjeta
         va sin la nota, el normal y la campaña en sus llaves; ``precio_texto`` sigue igual para Juan."""
         hoy = fields.Date.context_today(self.campana)
         self.campana.write({'fecha_inicio': hoy - timedelta(days=1), 'fecha_fin': hoy + timedelta(days=1)})
@@ -111,7 +111,7 @@ class TestPrecioDeCampanaEnLaFicha(TransactionCase):
 
     def test_el_combo_de_la_campana_solo_con_las_variantes_en_que_el_carrito_lo_cobra(self):
         """Revisión del combo en la web (2026-12-10): un color que cuesta más puede dejar el precio de campaña de la
-        cama en el total del combo o encima; ahí el carrito no lo cobra y Juan y Andrés no lo ofrecen."""
+        cama en el total del combo o encima; ahí el carrito no lo cobra y Juan y Daniel no lo ofrecen."""
         hoy = fields.Date.context_today(self.campana)
         self.campana.write({'fecha_inicio': hoy - timedelta(days=1), 'fecha_fin': hoy + timedelta(days=1)})
         color = self.env['product.attribute'].create({

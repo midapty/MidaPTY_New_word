@@ -73,8 +73,8 @@ describe("el prompt de Brian de la tienda", () => {
   it("habla en nombre de la tienda (sin nombre propio), no se vuelve a presentar, reusa las reglas de Juan y nombra solo la lista blanca", () => {
     expect(p).toContain("Eres el asistente de la tienda en línea de «la tienda» y hablas en su nombre: no tienes nombre propio.");
     expect(p).not.toContain("Brian");
-    expect(p).not.toMatch(/\bJuan\b|Andrés/);
-    // El saludo de la página dice un nombre propio («soy Andrés»): el prompt ya no lo cita.
+    expect(p).not.toMatch(/\bJuan\b|Daniel/);
+    // El saludo de la página dice un nombre propio («soy Daniel»): el prompt ya no lo cita.
     expect(p).not.toContain(SALUDO_DE_LA_PAGINA);
     expect(p).toContain("La página ya le dio la bienvenida al abrir el chat: NO te vuelvas a presentar");
     expect(p).toContain("+ ITBMS");
@@ -148,7 +148,7 @@ describe("el prompt de Brian de la tienda", () => {
     expect(fugas).toContain("<reglas>");
   });
 
-  it("lo que Andrés dirá de usted (hay_sin_publicar, el carrito, el envío) no se toma por una copia del prompt", () => {
+  it("lo que Daniel dirá de usted (hay_sin_publicar, el carrito, el envío) no se toma por una copia del prompt", () => {
     const ctxFugas = { preciosProducto: new Set<number>(), cifrasConocidas: new Set<number>(), textoDelPrompt: promptTiendaParaFugas(cfg) };
     for (const frase of [
       "Sí, lo trabajamos, solo que no está en la tienda en línea. Una vendedora le confirma modelos y precios por WhatsApp.",
@@ -213,11 +213,11 @@ describe("lo que se decide sin la IA", () => {
   });
 
   it("la presentación que ya hizo la página se quita", () => {
-    expect(sinPresentacion("Hola, soy Andrés. ¿Qué buscas hoy?")).toBe("¿Qué buscas hoy?");
+    expect(sinPresentacion("Hola, soy Daniel. ¿Qué buscas hoy?")).toBe("¿Qué buscas hoy?");
     expect(sinPresentacion("Hola, soy Andres. Te ayudo.")).toBe("Te ayudo.");
     expect(sinPresentacion("Hola, soy Brian. ¿Qué buscas hoy?")).toBe("¿Qué buscas hoy?");
-    expect(sinPresentacion("¡Hola! Soy Andrés, de Tommalo. Te ayudo.")).toBe("Te ayudo.");
-    expect(sinPresentacion("Soy Andrés, el asistente virtual de Tommalo.")).toBe("Soy Andrés, el asistente virtual de Tommalo.");
+    expect(sinPresentacion("¡Hola! Soy Daniel, de Tommalo. Te ayudo.")).toBe("Te ayudo.");
+    expect(sinPresentacion("Soy Daniel, el asistente virtual de Tommalo.")).toBe("Soy Daniel, el asistente virtual de Tommalo.");
   });
 
   it("el mensaje de WhatsApp: lo del carrito (o lo último que vio), sin enlaces ni etiquetas", () => {

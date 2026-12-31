@@ -792,8 +792,13 @@ class TestElBotonDeYappyEnElNavegador(PagoVisualDatos, ChromeMovilCase):
                 time.sleep(0.1)
             # La dirección cambia antes de que la página termine de arrancar. Cerrar el navegador a media carga corta lo
             # que Odoo está pidiendo (las traducciones) y deja un «TypeError: Failed to fetch» que cuenta como error.
+            # Con las traducciones ya guardadas en el navegador, la página queda lista ANTES de que esa petición vuelva
+            # («is-ready» no basta): se espera también a que la petición termine.
             self._correr(browser, ESPERAR + """
-                return hasta(() => document.body?.getAttribute('is-ready') === 'true', 200);""")
+                const traducida = () => performance.getEntriesByType('resource')
+                    .some((r) => r.name.includes('/website/translations') && r.responseEnd > 0);
+                return hasta(() => document.body?.getAttribute('is-ready') === 'true' && traducida(), 200)
+                    .then((lista) => esperar(100).then(() => lista));""")
         direcciones = [entrada['url'].split('?')[0] for entrada in historial['entries']]
         self.assertTrue(direcciones[historial['currentIndex']].endswith('/payment/status'), direcciones)
         self.assertFalse([d for d in direcciones if d.endswith('/shop/payment')],

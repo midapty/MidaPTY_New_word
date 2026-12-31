@@ -1,5 +1,5 @@
 {
-    'name': "Camila, la asistente del mail marketing",
+    'name': "Mail Marketing, el asistente de los correos",
     'summary': 'Campañas de correo con lo que hay en tienda y el precio real de Odoo, para el público que elijas; una '
                'persona las aprueba y salen por Resend solo a quien dijo que sí, una cada 15 días por cliente',
     'description': """
@@ -9,7 +9,7 @@ Camila (decisiones de la dueña, 2026-11-06; docs/CAMILA.md):
   enlace firmado «¿Te avisamos de lo nuevo? Sí, quiero» al pie del correo de la factura y de la bienvenida, y el
   correo que dio cuando Sofía se lo pidió para avisarle de promociones (solo si el mensaje que salió lo decía). Una
   baja se respeta siempre; en la fusión de fichas se queda el permiso más reciente y cualquier baja manda.
-* **Las campañas** (Marketing › Camila, y «Crear campaña con estos» en el tablero de Marketing): varias a la vez, para
+* **Las campañas** (Mail Marketing, y «Crear campaña con estos» en el tablero de Marketing): varias a la vez, para
   públicos distintos del CRM; productos en tienda, con foto y publicados, el precio de la tienda en línea, el
   redactor con la IA de Brian (por producto y desde una idea) con revisión de marca, «Previsualizar», «Enviarme una
   prueba» y «Enviar a N clientes». A cada cliente le llega como mucho una cada 15 días; staging nunca envía; el

@@ -448,7 +448,8 @@ class TestPantallaYMenus(Comun, TransactionCase):
         self.assertEqual(menu.action, self.env.ref('sale.action_orders'))
         hermanos = self.env.ref('sale.sale_menu_root').child_id.filtered('action').sorted(
             lambda m: (m.sequence, m.id))
-        self.assertEqual(hermanos[:1], menu, 'es lo primero con acción: tocar «Pedidos» en el panel abre la lista')
+        # Lo primero con acción es el tablero de la sección (2026-12-31); la lista de pedidos va enseguida.
+        self.assertEqual(hermanos[:2], self.env.ref('dcasa_interfaz.menu_ventas_tablero') | menu)
         accion = self.env.ref('sale.action_orders')
         self.assertEqual(accion.view_ids.filtered(lambda v: v.view_mode == 'list').view_id,
                          self.env.ref('dcasa_pedidos.sale_order_list_dcasa_pedidos'))

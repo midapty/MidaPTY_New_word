@@ -114,6 +114,10 @@ export interface Env {
   YAPPY_ID_COMERCIO?: string;
   /** Secreto: la «Clave secreta» del botón (Yappy la muestra una sola vez). Firma los avisos de pago. */
   YAPPY_CLAVE_SECRETA?: string;
+  /** Secretos: las tres claves de «Integraciones» de Yappy Comercial (la consulta de pagos, solo lectura). */
+  YAPPY_API_KEY?: string;
+  YAPPY_API_CLAVE_SECRETA?: string;
+  YAPPY_API_SEMILLA?: string;
   /** Variable (no secreta): el dominio que se registró en el botón, letra por letra (ej. «midapty.example»). */
   YAPPY_DOMINIO?: string;
   /** Opcionales: Google Maps para la ubicación de entrega (addons/dcasa_ubicacion, docs/UBICACION.md). */

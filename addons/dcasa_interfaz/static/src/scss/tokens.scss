@@ -18,17 +18,17 @@
     // --- MidaPTY (la lámina de marca aprobada) ---------------------------------------------------------------------
     --dc-crema: #FFFFFF;            // bg: el fondo de la página (blanco)
     --dc-superficie: #FFFFFF;       // surface: tarjetas, barras, hojas
-    --dc-naranja: #C9A227;          // accent: RELLENO (botón principal, lo elegido, barras): el dorado de la marca. Nunca letra ni borde (2.42)
-    --dc-en-naranja: #0F1E3D;       // accent-fg: la letra sobre el dorado, azul marino (6.82). Nunca blanca
-    --dc-naranja-puntero: #D1B047;  // el dorado con un 15 % de blanco, al pasar el puntero (marino 7.9)
-    --dc-naranja-pulsado: #B18F22;  // el dorado apretado, con un 12 % de negro (marino 5.4)
+    --dc-naranja: #0F1E3D;  // acción: RELLENO del botón principal y de lo elegido: el azul marino, con letra blanca encima (16.5)
+    --dc-en-naranja: #FFFFFF;  // la letra sobre el relleno de acción: blanca (16.5)
+    --dc-naranja-puntero: #1D2F57;  // el relleno de acción al pasar el puntero (blanco 13.3)
+    --dc-naranja-pulsado: #0A152B;  // el relleno de acción apretado (blanco 18)
     --dc-naranja-fuerte: #8A6D12;   // accent-strong: letra dorada chica sobre blanco (4.91)
     --dc-naranja-filo: #A8841C;     // accent-edge: bordes e íconos dorados (3.51); letra solo ≥ 24 px
-    --dc-salvia: #C9A227;           // sage: RELLENO dorado (bandas, insignias). Nunca letra ni borde (2.42)
+    --dc-salvia: #EDEFF3;  // RELLENO callado de bandas e insignias: gris azulado muy claro, letra marino encima (14.3)
     --dc-en-salvia: #0F1E3D;        // la letra sobre el dorado: azul marino (6.82), también de noche
     --dc-salvia-fuerte: #53735C;    // sage-strong: letra verde sobre crema o superficie (4.92 / 4.62)
-    --dc-salvia-filo: #A8841C;      // sage-edge: bordes e íconos dorados (3.51)
-    --dc-salvia-claro: #FCF8E9;     // el dorado claro al 25 % sobre blanco: fondo de píldoras y de lo elegido (marino 15.5)
+    --dc-salvia-filo: #C5CAD3;  // borde de las bandas calladas
+    --dc-salvia-claro: #F1F3F7;  // fondo de píldoras y de lo elegido: gris azulado claro (marino 14.9)
     --dc-control: #7B8394;          // control: el azul marino al 55 % sobre blanco, el borde de lo que se toca (3.81)
 
     // Azules → la escala del navy. El 600 es el principal; los oscuros son el mismo navy con menos luz (letra fuerte,
@@ -42,17 +42,17 @@
     --dc-azul-600: #0F1E3D;
     --dc-azul-500: #142852;
     --dc-azul-400: #183062;
-    --dc-azul-300: #A8841C;
-    --dc-azul-200: #A8841C;
-    --dc-azul-100: #FCF8E9;
-    --dc-azul-50: #F5F6F7;
+    --dc-azul-300: #B9C0CD;
+    --dc-azul-200: #C5CAD3;
+    --dc-azul-100: #EEF1F6;
+    --dc-azul-50: #F6F7F9;
 
     // Superficies (los «blancos») y líneas
     --dc-blanco: #FFFFFF;           // superficie: lo que antes era blanco (tarjetas, listas, hojas, botones claros)
     --dc-nieve: #FFFFFF;            // crema (blanco)
-    --dc-niebla: #F4F5F8;           // el fondo de la página: un gris frío muy claro, para que las tarjetas blancas se despeguen (azul marino 15.1)
-    --dc-perla: #F5F6F7;            // la superficie con un 4 % de azul marino: lo hundido (cabeceras de tabla, al pasar el puntero)
-    --dc-linea: #E2E4E8;            // line: el azul marino al 12 % sobre blanco, los filos que separan
+    --dc-niebla: #F4F5F8;  // el fondo de la página: gris frío muy claro; las tarjetas blancas se despegan sin borde
+    --dc-perla: #F6F7F9;  // lo hundido (cabeceras de tabla, al pasar el puntero)
+    --dc-linea: #E6E8EC;  // line: los filos que separan
     --dc-linea-fuerte: #7B8394;     // control: el borde de los campos y de los botones de contorno (3:1)
 
     // Tinta (texto)
@@ -68,12 +68,12 @@
     --dc-falta: #855700;
 
     // Forma: radio de 14 px (el del panel de Tommalo) y sombra casi nada
-    --dc-r-sm: 10px;
-    --dc-r-md: 14px;
-    --dc-r-lg: 16px;
+    --dc-r-sm: 8px;
+    --dc-r-md: 10px;
+    --dc-r-lg: 14px;
     --dc-r-pastilla: 999px;
-    --dc-sombra-1: 0 1px 2px rgba(15, 30, 61, .05);
-    --dc-sombra-2: 0 4px 20px -2px rgba(15, 30, 61, .05);
+    --dc-sombra-1: 0 0 0 1px rgba(15, 30, 61, .06), 0 1px 2px rgba(15, 30, 61, .06);
+    --dc-sombra-2: 0 0 0 1px rgba(15, 30, 61, .06), 0 6px 20px -6px rgba(15, 30, 61, .16);
     // Aro de foco: 2 px de navy, separado 2 px del control (se ve sobre todos los fondos)
     --dc-foco: 0 0 0 2px var(--dc-crema), 0 0 0 4px var(--dc-tinta);
 
@@ -91,7 +91,14 @@
     --dc-barra-campo: #1D2C4D;      // el campo de búsqueda sobre ella: el azul marino con un 6 % de blanco (letra de apoyo 8.6)
     --dc-barra-borde: #4A5778;      // su borde (2.3 sobre la barra: es un adorno; el campo se ve por su letra y su ícono)
     --dc-barra-aviso: #C9A227;      // el contador de la campana: dorado con letra azul marino encima (6.8)
-    --dc-barra-activa: #FCF8E9;     // el fondo de lo elegido en la barra lateral (el dorado claro al 25 %)
+    --dc-barra-activa: #FFFFFF;  // lo elegido en la barra lateral: una pastilla blanca sobre el gris del fondo
+    // Diseño 2026-12-31 (aprobado por el dueño): el azul marino es la ACCIÓN (un botón principal por pantalla, letra
+    // blanca); el dorado deja de ser relleno de botones y queda como detalle (--dc-oro: el logo, «Crear», el punto del
+    // día, la barra del primero de una gráfica). Botones secundarios blancos con un borde suave; tarjetas sin borde.
+    --dc-oro: #C9A227;              // el dorado de la marca como DETALLE (con letra marino encima si lleva letra, 6.8)
+    --dc-en-oro: #0F1E3D;
+    --dc-borde-suave: #D9DCE3;      // borde de botones secundarios y píldoras (adorno: el botón se lee por su letra)
+    --dc-fondo-suave: #F1F3F7;      // fondo de íconos, avatares y pistas de las barras
     --dc-transicion: 200ms cubic-bezier(.2, .8, .2, 1);
     --dc-curva: cubic-bezier(.2, .8, .2, 1);   // la misma curva, para las animaciones cortas del Inicio
 }

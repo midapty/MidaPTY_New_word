@@ -13,7 +13,7 @@
                     <p t-if="archivo" class="o_dcj_ayuda">Archivo: <strong t-out="archivo.nombre"/>. Se copia al historial del documento que elijas; el original se queda en la conversación.</p>
                     <p t-if="local.cargando" class="o_dcj_cargando" role="status"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/> Buscando los documentos del cliente…</p>
                     <p t-elif="local.error" class="o_dcj_error" role="alert" t-out="local.error"/>
-                    <p t-elif="!local.cliente" class="o_dcj_vacio_chico">Esta conversación todavía no tiene un cliente en Odoo, así que no hay documentos a los que adjuntar.</p>
+                    <p t-elif="!local.cliente" class="o_dcj_vacio_chico">Esta conversación todavía no tiene un cliente guardado, así que no hay documentos a los que adjuntar.</p>
                     <t t-else="">
                         <h3 class="o_dcj_subtitulo">Pedidos</h3>
                         <p t-if="!local.pedidos.length" class="o_dcj_secundario">Este cliente no tiene pedidos.</p>
