@@ -1,0 +1,176 @@
+{
+  "$comentario": "LOS TABLEROS DE ENTRADA DE CADA SECCIÓN. Una sola fuente: models/tablero_seccion.py lo lee y lo filtra por lo que cada persona puede ver. Cada cosa es un menú de Odoo por su xmlid (nunca se cambian xmlids): si el módulo no está instalado o la persona no ve ese menú, no sale. 'espera': lo que pide una acción; el conteo sale del dominio de la acción de ese menú (más su filtro search_default_*), con los permisos de quien mira; 'uno' y 'varios' son el texto para 1 y para más ({n} es el conteo). 'herramientas': los botones grandes, por grupos. 'cifras' es el nombre del método de Python que trae los números de arriba (_cifras_<nombre>). Ninguna cifra se escribe aquí.",
+  "version": 1,
+  "secciones": {
+    "ventas": {
+      "titulo": "Ventas",
+      "bajada": "Lo de hoy, lo que espera por ti y todas las herramientas para vender.",
+      "cifras": "ventas",
+      "principal": {"xmlid": "dcasa_venta_guiada.menu_venta_nueva", "titulo": "Nueva venta"},
+      "espera": [
+        {"clave": "por_cobrar", "xmlid": "dcasa_sencillez.menu_por_cobrar", "icono": "fa-money", "tono": "aviso",
+         "uno": "pedido por cobrar", "varios": "pedidos por cobrar", "al_dia": "Por cobrar"},
+        {"clave": "sin_factura", "xmlid": "sale.menu_sale_order_invoice", "icono": "fa-file-text-o", "tono": "info",
+         "uno": "pedido sin factura", "varios": "pedidos sin factura", "al_dia": "Sin factura"},
+        {"clave": "contra_entrega", "xmlid": "website_dcasa.menu_dcasa_contra_entrega", "icono": "fa-handshake-o", "tono": "aviso",
+         "uno": "pedido contra entrega por confirmar", "varios": "pedidos contra entrega por confirmar", "al_dia": "Contra entrega"},
+        {"clave": "web_pago", "xmlid": "website_dcasa.menu_dcasa_web_pago_pendiente", "icono": "fa-globe", "tono": "aviso",
+         "uno": "compra de la web con el pago por validar", "varios": "compras de la web con el pago por validar", "al_dia": "Pagos de la web"},
+        {"clave": "apartados", "xmlid": "website_dcasa.menu_dcasa_apartados", "icono": "fa-clock-o", "tono": "info",
+         "uno": "apartado que puede vencer", "varios": "apartados que pueden vencer", "al_dia": "Apartados"},
+        {"clave": "descuentos", "xmlid": "dcasa_base.menu_dcasa_descuentos_por_autorizar", "icono": "fa-percent", "tono": "aviso",
+         "uno": "descuento por autorizar", "varios": "descuentos por autorizar", "al_dia": "Descuentos"}
+      ],
+      "herramientas": [
+        {"titulo": "Vender", "items": [
+          {"xmlid": "dcasa_venta_guiada.menu_venta_nueva", "titulo": "Nueva venta", "detalle": "De principio a fin, paso a paso", "icono": "fa-plus-circle"},
+          {"xmlid": "sale.menu_sale_order", "titulo": "Pedidos", "detalle": "Todos, con sus pestañas", "icono": "fa-shopping-bag"},
+          {"xmlid": "sale.menu_sale_quotations", "titulo": "Cotizaciones", "detalle": "Propuestas que aún no son pedido", "icono": "fa-file-o"},
+          {"xmlid": "dcasa_base.menu_dcasa_ventas_facturas", "titulo": "Facturas", "detalle": "Las que ya emitiste", "icono": "fa-file-text-o"}
+        ]},
+        {"titulo": "El día", "items": [
+          {"xmlid": "dcasa_base.menu_dcasa_ventas_hoy", "titulo": "Ventas de hoy", "detalle": "Lo vendido desde la medianoche", "icono": "fa-sun-o"},
+          {"xmlid": "dcasa_base.menu_dcasa_cobros_hoy", "titulo": "Cobros de hoy", "detalle": "El dinero que entró, por forma de pago", "icono": "fa-money"},
+          {"xmlid": "dcasa_interfaz.menu_dcasa_ventas_por_dia", "titulo": "Ventas por día", "detalle": "La gráfica día por día", "icono": "fa-bar-chart"}
+        ]},
+        {"titulo": "Después de la venta", "items": [
+          {"xmlid": "dcasa_sencillez.menu_devolver", "titulo": "Devolver un producto", "detalle": "El cliente lo regresa", "icono": "fa-undo"},
+          {"xmlid": "dcasa_sencillez.menu_cambiar", "titulo": "Cambiar un producto", "detalle": "Se lleva otro en su lugar", "icono": "fa-exchange"},
+          {"xmlid": "dcasa_sencillez.menu_anular", "titulo": "Anular o corregir", "detalle": "Una venta o una factura con error", "icono": "fa-eraser"},
+          {"xmlid": "dcasa_pedidos.menu_dcasa_reembolsos", "titulo": "Reembolsos", "detalle": "Dinero devuelto al cliente", "icono": "fa-reply"}
+        ]},
+        {"titulo": "Más", "items": [
+          {"xmlid": "website_dcasa.menu_dcasa_transportistas", "titulo": "Transportistas y efectivo", "detalle": "Quién reparte y lo que cobró", "icono": "fa-truck"},
+          {"xmlid": "sale.menu_reporting_sales", "titulo": "Reportes de ventas", "detalle": "Por vendedora, producto y cliente", "icono": "fa-line-chart"},
+          {"xmlid": "dcasa_base.menu_dcasa_permisos_vendedoras", "titulo": "Permisos de las vendedoras", "detalle": "Qué puede hacer cada una", "icono": "fa-key"}
+        ]}
+      ]
+    },
+    "conversaciones": {
+      "titulo": "Conversaciones",
+      "bajada": "Los clientes que escriben, el seguimiento de ventas, los correos y el chat del equipo.",
+      "principal": {
+        "xmlid": "dcasa_conversaciones.menu_dcasa_panel_conversaciones",
+        "titulo": "Abrir conversaciones"
+      },
+      "espera": [
+        {
+          "clave": "abiertas",
+          "xmlid": "dcasa_conversaciones.menu_dcasa_bandeja",
+          "icono": "fa-comments-o",
+          "tono": "info",
+          "uno": "conversación abierta",
+          "varios": "conversaciones abiertas",
+          "al_dia": "Bandeja"
+        },
+        {
+          "clave": "preguntas",
+          "xmlid": "dcasa_conversaciones.menu_dcasa_preguntas_pendientes",
+          "icono": "fa-question-circle-o",
+          "tono": "aviso",
+          "uno": "pregunta que el asistente no supo responder",
+          "varios": "preguntas que el asistente no supo responder",
+          "al_dia": "Preguntas sin respuesta"
+        },
+        {
+          "clave": "por_enviar",
+          "xmlid": "dcasa_conversaciones.menu_dcasa_mensajes_por_enviar",
+          "icono": "fa-paper-plane-o",
+          "tono": "aviso",
+          "uno": "mensaje sin salir",
+          "varios": "mensajes sin salir",
+          "al_dia": "Mensajes por enviar"
+        }
+      ],
+      "herramientas": [
+        {
+          "titulo": "Hablar con clientes",
+          "items": [
+            {
+              "xmlid": "dcasa_conversaciones.menu_dcasa_panel_conversaciones",
+              "titulo": "Conversaciones",
+              "detalle": "Todos los chats de los clientes en un solo lugar",
+              "icono": "fa-comments"
+            },
+            {
+              "xmlid": "dcasa_zona_ataque.menu_za_trabajo",
+              "titulo": "Seguimiento de ventas",
+              "detalle": "A quién escribirle hoy para cerrar la venta",
+              "icono": "fa-bullseye"
+            },
+            {
+              "xmlid": "dcasa_camila.menu_camila",
+              "titulo": "Mail Marketing",
+              "detalle": "Correos para tus clientes; tú decides cuándo salen",
+              "icono": "fa-envelope-o"
+            },
+            {
+              "xmlid": "dcasa_conversaciones.menu_dcasa_oportunidades",
+              "titulo": "Oportunidades",
+              "detalle": "Clientes interesados que aún no compran",
+              "icono": "fa-star-o"
+            }
+          ]
+        },
+        {
+          "titulo": "El equipo",
+          "items": [
+            {
+              "xmlid": "mail.main_menu_discuss",
+              "titulo": "Chat del equipo",
+              "detalle": "Mensajes internos entre ustedes",
+              "icono": "fa-users"
+            },
+            {
+              "xmlid": "mail.menu_channel",
+              "titulo": "Canales",
+              "detalle": "Grupos de chat por tema",
+              "icono": "fa-hashtag"
+            },
+            {
+              "xmlid": "dcasa_conversaciones.menu_dcasa_panel_reparto",
+              "titulo": "Reparto",
+              "detalle": "Quién atiende cada conversación",
+              "icono": "fa-random"
+            },
+            {
+              "xmlid": "dcasa_conversaciones.menu_dcasa_panel_resumen",
+              "titulo": "Resumen",
+              "detalle": "Cómo van las conversaciones",
+              "icono": "fa-bar-chart"
+            }
+          ]
+        },
+        {
+          "titulo": "El asistente y los ajustes",
+          "items": [
+            {
+              "xmlid": "dcasa_conversaciones.menu_dcasa_conocimiento",
+              "titulo": "Lo que sabe el asistente",
+              "detalle": "Respuestas que ya aprendió",
+              "icono": "fa-book"
+            },
+            {
+              "xmlid": "dcasa_conversaciones.menu_dcasa_respuestas_rapidas",
+              "titulo": "Respuestas rápidas",
+              "detalle": "Textos listos para contestar",
+              "icono": "fa-bolt"
+            },
+            {
+              "xmlid": "dcasa_conversaciones.menu_dcasa_panel_conexiones",
+              "titulo": "Conexiones",
+              "detalle": "Los canales por donde te escriben",
+              "icono": "fa-plug"
+            },
+            {
+              "xmlid": "dcasa_conversaciones.menu_dcasa_panel_costos",
+              "titulo": "Costos de IA",
+              "detalle": "Cuánto gasta el asistente",
+              "icono": "fa-calculator"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

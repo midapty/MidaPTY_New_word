@@ -1,7 +1,7 @@
 // «Brian de la tienda» (static/src/js/brian_tienda.js): la burbuja y el chat con la marca Tommalo
 // (docs/MARCA_MIDAPTY.md), como el chat de su web (Tommalo/src/components/Chatbot.tsx): la burbuja de acento con el
 // globo de chat en oscuro, la cabecera de acento con el corazón en un círculo claro, el panel claro y los mensajes con las
-// formas de la marca (los de Andrés en `surface` con su filo; los del cliente, en el de acento con letra oscuro). El de acento
+// formas de la marca (los de Daniel en `surface` con su filo; los del cliente, en el de acento con letra oscuro). El de acento
 // y el suave son RELLENO: nunca texto ni borde (para texto, `accent-strong`; para bordes e íconos, `accent-edge` o
 // `control`). Poppins para todo (la @font-face la declara website_dcasa). Todo cuelga de `.o_dcbt`: nada de aquí toca
 // el resto del sitio. Clases con el prefijo `o_dcbt_` (las del prototipo, `.btn`, `.panel`, `.toast`, chocarían con
@@ -9,7 +9,7 @@
 
 .o_dcbt {
     --o-dcbt-bg: #FFFFFF;                       // claro: el fondo
-    --o-dcbt-surface: #FFFFFF;                  // tarjetas, globos de Andrés y campos sobre claro
+    --o-dcbt-surface: #FFFFFF;                  // tarjetas, globos de Daniel y campos sobre claro
     --o-dcbt-fg: #0f1e3d;                       // oscuro: texto, íconos y aro de foco (12.21 · 11.47)
     --o-dcbt-muted: rgba(15, 30, 61, .7);       // texto secundario (4.95 · 4.80)
     --o-dcbt-line: rgba(15, 30, 61, .12);       // filos que separan
@@ -135,6 +135,21 @@
         outline-offset: 4px;
     }
 
+    // El halo de las primeras veces (lo pone el JS, ``reposo``): un aro del color de acento que se abre y se apaga.
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 2px solid var(--o-dcbt-accent-edge);
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    &.o_dcbt_halo::after {
+        animation: o_dcbt_halo 1.6s ease-out;
+    }
+
     &.o_dcbt_abriendo {
         z-index: 1046;
         pointer-events: none;
@@ -194,6 +209,18 @@ body.editor_enable .o_dcbt {
 
     100% {
         transform: scale(1);
+    }
+}
+
+@keyframes o_dcbt_halo {
+    0% {
+        opacity: .7;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.7);
     }
 }
 
@@ -826,7 +853,7 @@ body.editor_enable .o_dcbt {
     white-space: pre-line;
 }
 
-// Las formas del chat de Tommalo: el globo de Andrés en `surface` con su filo y la esquina de arriba a la izquierda
+// Las formas del chat de Tommalo: el globo de Daniel en `surface` con su filo y la esquina de arriba a la izquierda
 // en pico; el del cliente, de acento con letra oscuro (5.56) y el pico arriba a la derecha.
 .o_dcbt_de_brian .o_dcbt_globo {
     background: var(--o-dcbt-surface);
@@ -2144,7 +2171,7 @@ body.editor_enable .o_dcbt {
     }
 }
 
-// «Andrés te sugiere»: el antetítulo de la marca; «Lo más buscado»: el titular, como frase.
+// «Daniel te sugiere»: el antetítulo de la marca; «Lo más buscado»: el titular, como frase.
 .o_dcbt_sugeridos_eti {
     margin: 0;
     width: 100%;

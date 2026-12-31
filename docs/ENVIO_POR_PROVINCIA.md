@@ -15,6 +15,11 @@ código no cambia la tienda.
 - **Qué lugar es**: primero el corregimiento del punto del mapa, luego la ciudad que escribió el cliente y por último el
   distrito del mapa. El campo Ciudad sugiere los lugares donde llega la mensajería. Si ninguno está en la lista y la
   provincia no tiene tarifa general, la mensajería no sale: no se adivina un precio.
+- **Envíos › A dónde no vamos** (Gerencia, dueño 2026-12-31): una provincia, un lugar o todas las islas a donde no se entrega
+  **con nadie**. Manda sobre cualquier tarifa, también si se vuelve a pegar la lista; se aplica en `_buscar`
+  (`models/no_vamos.py`). Al actualizar, la lista nace con Darién, las comarcas a donde se llega por mar o río y las islas.
+  «Isla …» queda fuera por el nombre; las que se escriben sin «Isla» (Contadora, Taboga) van una por una. Juan contesta
+  `no_vamos` con su frase. Archivar una regla devuelve la entrega.
 - **Días**: en la lista, después del precio (`; 3 días`). El cliente los ve junto a cada opción; vacío, no se le dice nada.
 - **Ajustes › Sitio web › «Envío por provincia»**: el interruptor, el nombre de la empresa de mensajería y los topes de abajo.
 - **Lo que paga el cliente** = tarifa − (lo que ya trae cada unidad × unidades del carrito), nunca menos de cero. Un
@@ -78,6 +83,15 @@ proyecto, en `envios/`.
 * **Lo que no ve**: el precio sale de la provincia y el lugar que el cliente escribe, no del punto del mapa. Donde hay una
   tarifa para toda la provincia, un lugar que no está en la lista paga esa.
 
+## Juan y su enlace de pago (2026-12-31)
+
+`models/chat.py`. Con el envío por provincia encendido, Juan contesta cuánto sale el envío con **esta** tabla (si ya va en el
+precio, lo dice) y no pasa a una persona. Si no está claro en qué provincia queda, lo pregunta. En su enlace de pago, al marcar la
+casa se pone solo quien lo lleva (el más barato para el cliente; al mismo precio, el reparto propio) y puede pagar. Si después
+cambia la tarifa o la casa, no paga con el envío viejo. El retiro en agencia no se ofrece ahí. Donde no hay tarifa, lo atiende
+una persona. Las ventas hechas a mano no cambian. **Apagado, quien marca su casa en ese enlace no puede pagar** hasta que una
+persona le ponga el envío.
+
 ## Para encenderlo
 
 1. *Ajustes › Sitio web*: el nombre de la empresa de mensajería y «Si fue y no pudo entregar».
@@ -99,9 +113,17 @@ pagando antes puede llegarle el mismo día y después, al siguiente, y que los f
 
 **Sin una forma de pagar por adelantado encendida no se enciende**: lo que va por la mensajería no se cobra al recibir.
 
+## El chat de la tienda web
+
+- Lee estas mismas tarifas, por escrito («San Miguelito») y con «Usar mi ubicación» (`controllers/juan.py`: del punto salen la
+  provincia, el distrito y el corregimiento; las coordenadas no siguen ni se guardan).
+- La página manda lo que lleva el carrito (o el producto que se mira) y el envío sale de la misma cuenta del carrito.
+- Sin producto dice «ya va incluido en el precio». Si hasta 3 productos a la venta no lo traen anotado, los nombra («menos
+  en: …»); si son más, pregunta cuál quiere.
+- Donde no hay tarifa sigue como antes (la calculadora o una vendedora).
+
 ## Lo que NO cambia todavía
 
-- Juan y el chat de la tienda no leen estas tarifas: siguen con la calculadora.
 - La tarifa no sube con el peso ni con el valor del pedido. El cotizador de Servientrega sí sube con los dos (el valor
   declarado parece sumar 1% más ITBMS): un pedido grande o caro le cuesta a la tienda un poco más que lo que dice la lista.
 
@@ -165,6 +187,10 @@ Pedido del dueño (2026-12-23): que no se traspapele un envío sin autorizar y q
 3. **Revisar las guías**: se pega `Guía; Pedido` del panel. Anota las que cuadran y dice cuáles **no son de ningún pedido** y
    qué aprobados **siguen sin guía**. El filtro «Aprobados sin guía» enseña lo mismo a diario.
 4. Nadie entra al panel con el usuario del dueño: no hay robot.
+
+**Visto en el panel (2026-12-31):** las 28 columnas coinciden en nombre y orden; el último título lleva un punto de ejemplo y va tal
+cual. PROVINCIA y CORREGIMIENTO tienen que ser iguales a los de `matriz_destinos.xlsx`, no a los de la plantilla: falta comparar
+nuestros lugares con ese archivo. Cobra como mínimo 3 kg.
 
 **Por probar con una guía real:** que el panel acepte el archivo, si exige DISTRITO y qué espera en RECAUDAR cuando es cero.
 Para leer solo el «Informe General» falta un ejemplo de ese archivo: sus columnas no se inventan.

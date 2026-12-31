@@ -737,6 +737,10 @@ LISTA_BLANCA = {
     # --- dcasa_interfaz -----------------------------------------------------------------
     ('dcasa_interfaz', 'dcasa.tablero', 'obtener_datos'):
         SIN_SUDO + ' Cada bloque del tablero pregunta has_access antes de leer.',
+    ('dcasa_interfaz', 'dcasa.tablero.seccion', 'datos'):
+        'Lectura del tablero de entrada de una sección: AccessError a quien no es usuario interno ANTES de leer; la '
+        'sección se busca en un archivo fijo (tableros.json). Cuenta sin sudo y solo listas cuyo menú ve quien mira; '
+        'las cifras son las del Inicio, con sus mismos permisos. No escribe nada.',
     ('dcasa_interfaz', 'dcasa.tablero', 'ventas_del_periodo'):
         'Lectura. Pregunta has_access de pedidos; quien vende sin controlar ve solo lo suyo (sus pedidos), y la '
         'ganancia solo sale con el grupo de Gerencia o de administrador (la lee con sudo ya comprobado ese grupo). '
@@ -788,6 +792,11 @@ LISTA_BLANCA = {
         'Lectura del valor del inventario (al costo y a precio de venta sin ITBMS): exige Gerencia o administrador '
         '(_ve_utilidad, AccessError) ANTES de leer; recién después lee con sudo la valuación de Odoo, las existencias '
         'y los precios. Sin argumentos; no escribe nada.',
+    ('dcasa_interfaz', 'dcasa.tablero', 'productos_en_graficos'):
+        'Lectura de «Productos en gráficos» (lo más vendido, lo que más deja, lo que no se mueve): exige Gerencia o '
+        'administrador (_ve_utilidad, AccessError) ANTES de leer; la vista y el periodo se validan contra listas fijas '
+        '(lo desconocido cae al de fábrica); el costo de lo parado se lee con sudo después de esa revisión. No '
+        'escribe.',
     ('dcasa_interfaz', 'dcasa.movimientos', 'movimientos'):
         'Lectura de la línea de tiempo de inventario: exige Gerencia (administra Inventario) o administrador '
         '(_exigir_permiso, AccessError) ANTES de leer con sudo, siempre filtrado a las empresas de quien mira; valida '
@@ -2243,7 +2252,7 @@ LISTA_BLANCA = {
                    'centinela no cambia nada y sigue el super(); sin sudo().',
     # --- dcasa_base: el origen de la venta online ------------------------------------------------------
     ('dcasa_base', 'sale.order', 'write'):
-        OVERRIDE + ' Solo NIEGA escribir las marcas de origen de la venta online (nació en la web, Andrés, la llevó '
+        OVERRIDE + ' Solo NIEGA escribir las marcas de origen de la venta online (nació en la web, Daniel, la llevó '
                    'una vendedora): solo se escriben por código, con una llave interna que por RPC nunca llega; y '
                    'ligar o soltar cobros (transaction_ids) a quien no cobra (RV8 R8-1); sin sudo().',
     ('dcasa_base', 'sale.order', 'default_get'):
@@ -2397,6 +2406,14 @@ LISTA_BLANCA = {
     ('dcasa_pago_motorizados', 'dcasa.motorizado.pagar', 'action_pagar'):
         MOTORIZADOS + ' Marca solo renglones sin pagar de ese motorizado y esa empresa, los que la ventana '
         'enseñó.',
+    ('dcasa_pago_motorizados', 'dcasa.chofer.panel', 'datos'):
+        'Pago a los choferes (2026-12-31): solo lee; exige ver el dinero (exigir_el_dinero) en el servidor.',
+    ('dcasa_pago_motorizados', 'dcasa.chofer.panel', 'abrir_pago'):
+        'Solo abre la ventana de pagar; exige a quien paga (exigir_quien_paga) y la ventana lo vuelve a exigir.',
+    ('dcasa_pago_motorizados', 'dcasa.chofer.panel', 'abrir_cuenta'):
+        'Solo abre el estado de cuenta del chofer; exige ver el dinero (exigir_el_dinero).',
+    ('dcasa_pago_motorizados', 'dcasa.chofer.panel', 'abrir_paquetes'):
+        'Solo abre la lista de paquetes del chofer; exige ver el dinero (exigir_el_dinero).',
     ('dcasa_pago_motorizados', 'dcasa.chofer', 'write'):
         'ACL de escritura de siempre; cambiar la frecuencia exige además exigir_quien_paga (nunca un agente de IA).',
     ('dcasa_pago_motorizados', 'dcasa.chofer.ajustes', 'write'):

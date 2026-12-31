@@ -27,7 +27,7 @@ import { partirEnBurbujas } from "../motor/burbujas";
 import type { Sql } from "../motor/sql";
 import { sinCoordenadas } from "../motor/ubicacion";
 import { limpiarError } from "../motor/conversacion";
-import type { DefHerramienta, OdooApi, ResultadoHerramienta } from "../odoo/cliente";
+import type { DefHerramienta, OdooApi, ProductoDelVisitante, ResultadoHerramienta } from "../odoo/cliente";
 import {
   afirmaCarrito,
   buscarProducto,
@@ -386,7 +386,7 @@ export function textoListo(nombre: string, cantidad: number): string {
   return `Listo, te puse ${cantidad > 1 ? `${cantidad} × ` : ""}${nombre} en el carrito. ¡Gracias!`;
 }
 
-// A2. El envío en la cotización: Andrés ofrece; la página le pide a Odoo que lo ponga; Andrés nunca dice la cifra sumada.
+// A2. El envío en la cotización: Daniel ofrece; la página le pide a Odoo que lo ponga; Daniel nunca dice la cifra sumada.
 export const TEXTO_OFRECER_ENVIO = "¿Te lo sumo a la cotización?";
 export const CHIPS_DE_ENVIO = ["Sí, súmalo a la cotización", "No, gracias"];
 export const TEXTO_SUMO_ENVIO = "Con gusto, te lo sumo a la cotización.";
@@ -395,17 +395,18 @@ export const TEXTO_ENVIO_YA_ESTABA = "Ese envío ya está sumado: el total lo ve
 export const TEXTO_ENVIO_SIN_CARRITO = "Para sumarte el envío, primero pon en el carrito lo que te gustó; después te lo sumo con gusto.";
 export const OPCIONES_DESPUES_DEL_ENVIO = ["Formas de pago", "Seguir viendo"];
 
-/** Lo que dice Andrés cuando Odoo no sumó el envío (por el motivo que contó la página). Nunca una cifra. */
+/** Lo que dice Daniel cuando Odoo no sumó el envío (por el motivo que contó la página). Nunca una cifra. */
 export function textoEnvioNoSumado(motivo: MotivoDelEnvio | null): string {
   if (motivo === "sin_carrito") return TEXTO_ENVIO_SIN_CARRITO;
   if (motivo === "sin_tarifa" || motivo === "aparte" || motivo === "lugar") return "Ese envío te lo confirma una vendedora por WhatsApp, para no darte un dato equivocado.";
+  if (motivo === "no_vamos") return "Lo sentimos mucho, por ahora no llegamos hasta ahí. Si puedes recibirlo en otro lugar, con gusto te lo llevamos.";
   if (motivo === "tope") return "Por ahora no puedo sumar más envíos. Inténtalo en un rato o escríbenos por WhatsApp.";
   // Ya hay un envío que no puso el chat (una persona, o un flete): volver a intentarlo no cambia nada (revisión, 2026-11-16).
   if (motivo === "ajeno") return "Tu carrito ya tiene un envío que no puedo cambiar desde aquí: una vendedora te lo confirma por WhatsApp.";
   return "No pude sumar el envío ahorita, disculpa. Inténtalo otra vez en un momento o escríbenos por WhatsApp.";
 }
 
-// A4. Cambiar el carrito conversando: la página lo aplica en Odoo y Andrés confirma con lo que dice el carrito de Odoo.
+// A4. Cambiar el carrito conversando: la página lo aplica en Odoo y Daniel confirma con lo que dice el carrito de Odoo.
 export const CHIPS_DE_CAMBIO = ["Sí, cámbialo", "No, gracias"];
 export const TEXTO_CAMBIO = "Con gusto, ya lo cambio.";
 export const TEXTO_CAMBIO_FALLO = "No pude cambiar el carrito ahorita, disculpa. Puedes hacerlo desde «Ver» en la barra del carrito o, si prefieres, te ayudan por WhatsApp.";
@@ -452,6 +453,7 @@ const QUE_ESTUVO_MAL: Record<TipoProblema, string> = {
   pide_datos_sensibles: "pedir datos sensibles del cliente",
   competencia: "hablar de la competencia",
   pase_sin_herramienta: "decir que una persona del equipo atiende o va a escribir sin haber pasado la conversación",
+  enlace_sin_herramienta: "decir que ahí va el enlace de pago sin traerlo",
   // Solo la guardia de Juan con el cliente los revisa (llave `catalogo`); aquí nunca salen, pero el mapa tiene que estar completo.
   afirma_sin_consultar: "decir que sí hay un producto sin haberlo comprobado en el catálogo",
   niega_sin_buscar: "decir que no tenemos un producto sin haberlo buscado en el catálogo",
@@ -607,7 +609,7 @@ export class MotorTienda {
     // ── Qué se va a hacer (y si llama a la IA) ──
     const plan = this.planear(p);
     diag.plan = plan.tipo;
-    // A3: la reacción ya se dio en esta sesión: nada que decir (ni topes, ni contexto, ni IA). Andrés nunca insiste.
+    // A3: la reacción ya se dio en esta sesión: nada que decir (ni topes, ni contexto, ni IA). Daniel nunca insiste.
     if (plan.tipo === "nada") return terminar({ status: 200, cuerpo: { ok: true, pose: "asomado_burbuja", bloques: [], chips: [] } });
     const usaIa = plan.tipo === "modelo" || plan.tipo === "agregado" || plan.tipo === "cambio_hecho";
     const mes = mesDelNegocio(cfg.horario.zona, ahora);
@@ -703,13 +705,13 @@ export class MotorTienda {
       return accion.resultado === "ok" ? { tipo: "agregado", oferta: pendiente } : { tipo: "carrito_fallo", oferta: pendiente };
     }
     if (accion?.tipo === "confirmar_envio") {
-      // A2: solo el envío que Andrés propuso sumar (y una vez): otro lugar, o repetido, no confirma nada.
+      // A2: solo el envío que Daniel propuso sumar (y una vez): otro lugar, o repetido, no confirma nada.
       const pendiente = this.leerJson<EnvioCotizado>("pendiente_envio");
       if (!pendiente || pendiente.lugar_id !== accion.lugar_id) return { tipo: "sin_confirmar" };
       return accion.resultado === "ok" ? { tipo: "envio_sumado", envio: pendiente } : { tipo: "envio_fallo", envio: pendiente, motivo: accion.motivo };
     }
     if (accion?.tipo === "confirmar_cambio") {
-      // A4: solo el cambio que Andrés propuso; lo que se dice sale del carrito que manda la página con la confirmación (el de Odoo).
+      // A4: solo el cambio que Daniel propuso; lo que se dice sale del carrito que manda la página con la confirmación (el de Odoo).
       const pendiente = this.leerJson<Oferta>("pendiente_cambio");
       if (!pendiente || pendiente.producto_id !== accion.producto_id || pendiente.cantidad !== accion.cantidad) return { tipo: "sin_confirmar" };
       if (accion.resultado !== "ok") return { tipo: "cambio_fallo", oferta: pendiente };
@@ -795,7 +797,7 @@ export class MotorTienda {
         return fijo([{ tipo: "texto", texto: TEXTO_NO }]);
       }
       case "sumar_envio": {
-        // A2: Andrés no suma: le pide a la página que le pida a Odoo la línea del envío (la de dcasa_envios, con su promoción).
+        // A2: Daniel no suma: le pide a la página que le pida a Odoo la línea del envío (la de dcasa_envios, con su promoción).
         this.olvidarOfertas();
         if (plan.sinCarrito) return fijo([{ tipo: "texto", texto: TEXTO_ENVIO_SIN_CARRITO }]);
         if (plan.ya) return fijo([{ tipo: "texto", texto: TEXTO_ENVIO_YA_ESTABA }, { tipo: "carrito" }], [], undefined, "bolsita");
@@ -930,7 +932,7 @@ export class MotorTienda {
       herramienta: async (nombre: string, argumentos: Record<string, unknown>): Promise<ResultadoHerramienta> => {
         if (!HERRAMIENTAS_DE_LA_TIENDA.has(nombre)) return { ok: false, error: "herramienta no permitida", transitorio: false, rechazo: "Esa herramienta no está disponible en el chat de la página." };
         if (!odoo.herramientaTienda) return { ok: false, error: "sin herramientas de la tienda", transitorio: true };
-        return odoo.herramientaTienda(nombre, argumentosLimpios(nombre, argumentos));
+        return odoo.herramientaTienda(nombre, argumentosLimpios(nombre, argumentos), productosParaElEnvio(nombre, p));
       },
     };
     const herramientas: ToolSet = construirHerramientas({
@@ -954,7 +956,7 @@ export class MotorTienda {
     let envioPorUbicacion: unknown = null;
     const consultasPrevias: ConsultaDelTurno[] = [];
     if (p.ubicacion && odoo.herramientaTienda) {
-      const r = await odoo.herramientaTienda("cotizar_envio", { lat: p.ubicacion.lat, lon: p.ubicacion.lon }).catch(() => null);
+      const r = await odoo.herramientaTienda("cotizar_envio", { lat: p.ubicacion.lat, lon: p.ubicacion.lon }, productosParaElEnvio("cotizar_envio", p)).catch(() => null);
       if (r?.ok) {
         const sinRespaldo = tomarRespaldoDeEnvio(sinCoordenadas(r.resultado), registro);
         envioPorUbicacion = procesarResultado(sinRespaldo, registro, this.deps.sitio);
@@ -1168,7 +1170,7 @@ export class MotorTienda {
         }
       }
     }
-    // A2: sumar el envío a la cotización. Andrés no suma: la página le pide a Odoo la línea del envío. Con el pedido del visitante
+    // A2: sumar el envío a la cotización. Daniel no suma: la página le pide a Odoo la línea del envío. Con el pedido del visitante
     // (y un envío con precio de la sesión, con algo en el carrito y que no esté ya sumado), sale `sumar_envio`; si no, se ofrece.
     const cotizado = this.leerJson<EnvioCotizado>("envio_cotizado");
     const sumable = (c: EnvioCotizado | null): c is EnvioCotizado => !!c && p.carrito.length > 0 && p.envioDelCarrito?.lugar_id !== c.lugar_id;
@@ -1303,6 +1305,13 @@ function planDeEnvio(p: PeticionTienda, envio: EnvioCotizado): Plan {
 }
 
 // ── Ayudas ───────────────────────────────────────────────────────────────────
+
+/** Para el envío: lo que lleva en el carrito o, si está vacío, el producto que está mirando. Las demás herramientas no lo necesitan. */
+export function productosParaElEnvio(nombre: string, p: Pick<PeticionTienda, "carrito" | "pagina">): ProductoDelVisitante[] {
+  if (nombre !== "cotizar_envio") return [];
+  const lineas = p.carrito.flatMap((l) => (l.producto_id ? [{ producto_id: l.producto_id, cantidad: l.cantidad }] : []));
+  return lineas.length || !p.pagina.producto_id ? lineas : [{ producto_id: p.pagina.producto_id, cantidad: 1 }];
+}
 
 /** Los argumentos que el modelo pone en una herramienta: textos tapados y recortados; sin coordenadas en `cotizar_envio`. */
 export function argumentosLimpios(nombre: string, argumentos: Record<string, unknown>): Record<string, unknown> {

@@ -10,6 +10,10 @@
                          help="Número al que llevan todos los botones «Escríbenos por WhatsApp».">
                     <field name="dcasa_whatsapp_number" placeholder="+507 6000-0002"/>
                 </setting>
+                <setting id="dcasa_pie_con_horario" string="Horario en el pie de página"
+                         help="Encendido: el pie de todas las páginas dice tu horario de atención. Apagado: el horario queda solo en la página «Horario y contacto».">
+                    <field name="dcasa_pie_con_horario"/>
+                </setting>
                 <setting id="dcasa_plazo_entrega" string="Plazo de entrega a domicilio"
                          help="La frase que lee el cliente que pide entrega a domicilio: en la tienda (entrega, pago y confirmación), en el correo de confirmación y en Mi cuenta. La escribes tú, con tus palabras: el sistema no trae ningún plazo. No sale con «Retiro en tienda». Vacía = no se muestra (si pones un número en «Días hábiles para despachar», se usa esa frase en su lugar).">
                     <field name="dcasa_plazo_entrega" placeholder="Escribe aquí lo que le dices al cliente sobre cuándo sale su pedido"/>

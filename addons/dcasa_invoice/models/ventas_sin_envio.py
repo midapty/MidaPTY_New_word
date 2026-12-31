@@ -42,7 +42,7 @@ class ResCompany(models.Model):
     dcasa_ventas_sin_envio = fields.Boolean(
         'Las ventas no cuentan el envío', default=True,
         help='Encendido: el envío que se le cobra al cliente NO es venta. No suma en el Inicio, el Análisis, Brian, '
-             'Camila, las comisiones, los puntos de Socios ni las metas. La factura sigue llevando productos y envío. '
+             'Mail Marketing, las comisiones, los puntos de Socios ni las metas. La factura lleva productos y envío. '
              'Apagado, todo cuenta como antes (el envío es venta).')
 
 

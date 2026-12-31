@@ -2,10 +2,10 @@
 ``dcasa_base.models.venta_online``).
 
 * **Desde cuándo** una venta online deja de ser de una vendedora: el día de la primera versión de las reglas.
-* **Si la llevó una vendedora**: al confirmar un pedido que nació por un flujo digital (la página, Andrés o la
+* **Si la llevó una vendedora**: al confirmar un pedido que nació por un flujo digital (la página, Daniel o la
   cotización de Juan), se mira el chat de Juan. Si una vendedora le escribió al cliente en los 30 días anteriores
   (la misma ventana con que el panel de Juan atribuye las ventas), la venta fue de ella: no es venta online. Si solo
-  contestó el asistente, o nadie, la persona compró sola: es venta online. Con Andrés vale lo mismo (decisión del
+  contestó el asistente, o nadie, la persona compró sola: es venta online. Con Daniel vale lo mismo (decisión del
   2026-11-20): si pasa al cliente a una persona y una vendedora lo atiende y cierra, es de ella; que solo confirme el
   pedido, sin haberle escrito por el chat de Juan, no cuenta.
 """

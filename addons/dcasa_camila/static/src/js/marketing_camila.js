@@ -27,7 +27,7 @@ patch(DcasaMarketing.prototype, {
             await this.action.doAction({
                 type: "ir.actions.client",
                 tag: "dcasa_camila.panel",
-                name: "Camila",
+                name: "Mail Marketing",
                 params: { campana_id: panel.campana && panel.campana.id },
             });
         } catch (error) {
@@ -55,7 +55,7 @@ patch(DcasaMovimiento.prototype, {
             await this.action.doAction({
                 type: "ir.actions.client",
                 tag: "dcasa_camila.panel",
-                name: "Camila",
+                name: "Mail Marketing",
                 params: { campana_id: panel.campana && panel.campana.id },
             });
         } catch (error) {
@@ -82,7 +82,7 @@ patch(DcasaMovimiento.prototype, {
             await this.action.doAction({
                 type: "ir.actions.client",
                 tag: "dcasa_camila.panel",
-                name: "Camila",
+                name: "Mail Marketing",
                 params: { campana_id: panel.campana && panel.campana.id },
             });
         } catch (error) {

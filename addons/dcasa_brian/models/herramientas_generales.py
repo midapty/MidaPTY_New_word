@@ -68,7 +68,7 @@ class BrianHerramientasGenerales(models.AbstractModel):
             grupo['herramientas'].append(f"{esquema['name']}: {esquema['description'].split(' Ejemplos:')[0]}"
                                          f" ({etiqueta})")
         return {'areas': list(areas.values()),
-                'tambien': 'Te explico y te abro lo de Juan (Conversaciones), Sofía (CRM) y Camila (correo de '
+                'tambien': 'Te explico y te abro lo de Juan (Conversaciones), Sofía (CRM) y Mail Marketing (correo de '
                            'novedades); sus propuestas y campañas se aprueban en su pantalla, no conmigo. Si no '
                            'sabes cómo hacer algo, pregúntame «¿cómo hago…?» y te llevo paso a paso con la Guía.',
                 'nota': 'Nunca borro registros contables ni del libro de puntos, ni toco contraseñas o '

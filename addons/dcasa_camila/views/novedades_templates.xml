@@ -4,7 +4,7 @@
          de la marca con la letra navy y el botón en pastilla naranja (static/src/frontend/novedades.scss); un solo CTA
          de WhatsApp en la página de gracias. La clase o_dcasa_btn_amarillo se queda (es el nombre técnico del botón
          principal del sitio). -->
-    <template id="pagina_novedades" name="Camila: página «Sí, quiero»">
+    <template id="pagina_novedades" name="Mail Marketing: página «Sí, quiero»">
         <t t-call="website.layout">
             <t t-set="additional_title" t-value="titulo"/>
             <div id="wrap" class="o_camila_novedades">

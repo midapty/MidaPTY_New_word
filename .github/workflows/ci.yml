@@ -348,6 +348,11 @@ jobs:
         run: |
           psql_odoo() { docker exec odoo psql -h /var/lib/odoo/pg/run -U dcasa -d dcasa -tAqc "$1"; }
           docker logs odoo 2>&1 | grep -F "ITBMS=1, tienda física=0, conocimiento=ninguno"
+          # Lo ya construido sale encendido (DCASA_ENCENDER_LO_LISTO=1): el arranque lo dijo y lo anotó en la base.
+          docker logs odoo 2>&1 | grep -F "▶ Lo ya construido sale encendido"
+          encendido="$(psql_odoo "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.encendido_hecho'")"
+          [[ "$encendido" == *'"pago_una_pagina"'* ]] \
+            || { echo "::error::El arranque no anotó las piezas encendidas (dcasa_base.encendido_hecho)"; docker logs odoo 2>&1 | grep -E "▶|⚠|✖" | tail -40; exit 1; }
           psql_odoo "SELECT value FROM ir_config_parameter WHERE key = 'website_dcasa.sin_tienda_fisica'" | grep -qx 1 \
             || { echo "::error::website_dcasa.sin_tienda_fisica no quedó en 1"; docker logs odoo 2>&1 | grep -E "▶|⚠|✖" | tail -40; exit 1; }
           sin_itbms="$(psql_odoo "SELECT value FROM ir_config_parameter WHERE key = 'dcasa_base.sin_itbms'")"

@@ -11,7 +11,7 @@
      tienda en línea» (de contorno: crema con el borde y la letra navy) o los dos. Los enlaces a la web llevan UTM. Las
      redes del sitio, si se eligen, al pie: píldoras verdes con la letra navy. -->
 <odoo>
-    <template id="correo_campana" name="Camila: correo de la campaña">
+    <template id="correo_campana" name="Mail Marketing: correo de la campaña">
 <html lang="es">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
@@ -144,7 +144,7 @@
          La imagen: dirección https completa, ancho fijo (600 px como mucho, nunca más ancha que el correo) y su
          descripción. «Tus puntos» lleva una placa gris con los puntos de cada quien: letra oscura sobre gris.
          El botón (uno solo, oscuro sobre la banda gris): «Escríbenos por WhatsApp» o un enlace a la web de la tienda. -->
-    <template id="correo_libre" name="Camila: correo libre">
+    <template id="correo_libre" name="Mail Marketing: correo libre">
 <html lang="es">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
@@ -252,7 +252,7 @@
     <!-- El pie del correo de la factura y de la bienvenida (dcasa_correo): «¿Te avisamos de lo nuevo? Sí, quiero». Solo
          si la ficha todavía no dijo que sí y no se dio de baja (``dcasa.camila._enlace_si``). Texto, no botón: el botón
          del correo sigue siendo uno solo. -->
-    <template id="layout_correo_novedades" inherit_id="dcasa_correo.layout_correo" name="Camila: «Sí, quiero» al pie">
+    <template id="layout_correo_novedades" inherit_id="dcasa_correo.layout_correo" name="Mail Marketing: «Sí, quiero» al pie">
         <xpath expr="//span[@t-out=&quot;pie['nombre']&quot;]/../.." position="after">
             <tr t-if="dcasa.get('novedades')">
                 <td align="center" style="padding:8px 24px 4px 24px;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:13px;line-height:1.6;color:#0f1e3d;">

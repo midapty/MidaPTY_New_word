@@ -511,7 +511,8 @@ class TestRutasDelChofer(ChoferesComun, HttpCase):
                 self.assertEqual(respuesta.status_code, 200)
                 self.assertIn('Cuéntanos en una frase qué pasó', respuesta.text)
                 titulo = 'No estuvo en casa' if resultado == 'no_estuvo' else 'Se devolvió'
-                self.assertRegex(respuesta.text, rf'<details open="open">\s*<summary>{titulo}')
+                self.assertRegex(respuesta.text, rf'<details name="como-salio" class="op {resultado}" open="open">'
+                                                 rf'\s*<summary>(?:<[^>]+>)*{titulo}')
                 self.assertIn('Calle de prueba 1', respuesta.text, 'sigue viendo adónde llevarlo')
         self.env.invalidate_all()
         self.assertEqual(entrega.estado, 'tomada')

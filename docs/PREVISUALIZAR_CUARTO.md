@@ -44,7 +44,7 @@ La página es `/previsualiza-tu-cuarto` (con `?producto=<id>` llega con la cama 
 - **No garantiza la cama al píxel.** Muse Image no tiene máscara ni `input_fidelity` y avisa que puede redibujar lo que
   recibe. Es una ilustración «lo más fiel posible» (la dueña lo aclaró: no tiene que ser idéntica, y funciona con
   fotos de producto en fondo blanco, de otro color o ambientadas). La página lo dice siempre.
-- **No toca** el carrito, el pago (Yappy/tarjeta), Mi cuenta, el chat de Andrés, precios, inventario ni lo publicado.
+- **No toca** el carrito, el pago (Yappy/tarjeta), Mi cuenta, el chat de Daniel, precios, inventario ni lo publicado.
 
 ## Extras opcionales para pedirle la imagen a Muse (`MUSE_EXTRAS`, 2026-12-11, apagados de fábrica)
 
@@ -381,7 +381,7 @@ que las pruebas usan `registry_enter_test_mode()`.
 ## El botón principal es comprar (2026-12-11)
 
 La dueña aprobó que, cuando sale la imagen, el botón principal sea **comprar** y no «Pedirla por WhatsApp» (la regla de la
-marca: el llamado principal de compra es «Agregar al carrito» y luego «Ir a pagar»; WhatsApp vive en el pie y en Andrés).
+marca: el llamado principal de compra es «Agregar al carrito» y luego «Ir a pagar»; WhatsApp vive en el pie y en Daniel).
 
 - **Antes de agregar:** botón lleno azul **«Agregar al carrito»**. Es un formulario (funciona sin JavaScript) que hace POST con CSRF
   a `/previsualiza-tu-cuarto/ir/<clave>/comprar`. Esa ruta **cuenta el toque** (`clics_comprar`, una vez por vista y navegador,

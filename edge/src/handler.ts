@@ -597,6 +597,11 @@ export const VARIABLES_DEL_CONTENEDOR = [
   "YAPPY_CLAVE_SECRETA",
   "YAPPY_DOMINIO",
   "YAPPY_ENTORNO",
+  // La consulta de pagos de Yappy («Integraciones» de Yappy Comercial, otras claves que las del botón). Las tres son
+  // secretos y opcionales: sin ellas, un aviso perdido lo resuelve Caja a mano, como siempre.
+  "YAPPY_API_KEY",
+  "YAPPY_API_CLAVE_SECRETA",
+  "YAPPY_API_SEMILLA",
   // YAPPY_URL_BASE (no secreta, opcional): la dirección pública a la que Yappy avisa; manda sobre web.base.url al armar la
   // ipnUrl. Solo staging la fija (su dominio propio todavía no apunta al Worker); Odoo la ignora en producción.
   "YAPPY_URL_BASE",

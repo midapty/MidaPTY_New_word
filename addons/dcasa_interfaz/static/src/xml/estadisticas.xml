@@ -174,11 +174,11 @@
                             <span class="o_dcasa_atajo_icono"><i class="fa fa-cubes"/></span>
                             <span class="o_dcasa_atajo_texto"><strong>Valor del inventario</strong><span>La mercancía de hoy al costo y a precio de venta</span></span>
                         </button>
-                        <button type="button" class="o_dcasa_atajo o_dcasa_es_enlace_margen" t-on-click="() => this.abrirAccion('dcasa_interfaz.accion_mejor_margen')">
+                        <button type="button" class="o_dcasa_atajo o_dcasa_es_enlace_margen" t-on-click="() => this.abrirAccion('dcasa_interfaz.accion_grafico_margen')">
                             <span class="o_dcasa_atajo_icono"><i class="fa fa-line-chart"/></span>
                             <span class="o_dcasa_atajo_texto"><strong>Mejor margen</strong><span>Qué producto deja más ganancia</span></span>
                         </button>
-                        <button type="button" class="o_dcasa_atajo o_dcasa_es_enlace_parado" t-on-click="() => this.abrirAccion('dcasa_interfaz.accion_sin_movimiento')">
+                        <button type="button" class="o_dcasa_atajo o_dcasa_es_enlace_parado" t-on-click="() => this.abrirAccion('dcasa_interfaz.accion_grafico_quieto')">
                             <span class="o_dcasa_atajo_icono"><i class="fa fa-pause-circle"/></span>
                             <span class="o_dcasa_atajo_texto"><strong>Lo que no se mueve</strong><span>Con existencias y sin ventas en 90 días</span></span>
                         </button>

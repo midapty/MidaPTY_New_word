@@ -59,7 +59,7 @@
                     <t t-set="d" t-value="state.datos"/>
                     <div t-if="!d.bot_conectado" class="o_dcj_p_aviso o_dcj_p_aviso_alerta" role="status">
                         <i class="fa fa-plug" aria-hidden="true"/>
-                        <p><strong>Falta conectar el bot.</strong> Estos números son de lo que ya hay en Odoo; el asistente todavía no contesta.</p>
+                        <p><strong>Falta conectar el bot.</strong> Estos números son de lo que ya hay en el sistema; el asistente todavía no contesta.</p>
                     </div>
                     <div t-elif="!d.bot_encendido" class="o_dcj_p_aviso" role="status">
                         <i class="fa fa-power-off" aria-hidden="true"/>

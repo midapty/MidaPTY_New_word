@@ -244,7 +244,7 @@ class Website(models.Model):
 
     def _dcasa_campana_rebaja_vigente(self, plantilla, ahora=None):
         """Lo que baja ``plantilla`` (y cada una de sus medidas o colores) por la campaña en este momento: la rebaja
-        de su regla en la tarifa del sitio (negativa), o 0.0 si no rige. Para Juan y Andrés, que dicen el precio sin
+        de su regla en la tarifa del sitio (negativa), o 0.0 si no rige. Para Juan y Daniel, que dicen el precio sin
         pasar por la tarifa: así dicen el mismo que cobra el carrito."""
         if not self.env['res.groups']._is_feature_enabled('product.group_product_pricelist'):
             return 0.0

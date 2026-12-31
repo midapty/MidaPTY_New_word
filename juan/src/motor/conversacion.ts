@@ -33,7 +33,7 @@ import { Bandeja, Cola, Comentarios, crearEsquema, Fotos, Kv, Medios, Mensajes, 
 import { DESCANSO_POR_REPETIDO_MS, DESCANSO_POR_TOPE_MS, esRepetido, MIRAR_ATRAS, superaTopeDiario, TOPE_DIARIO_POR_DEFECTO } from "./antispam";
 import { partirEnBurbujas } from "./burbujas";
 import { clasePorReglas, clasificarConIa, notaDelTurnoDeComentario, pareceQueja, textoPublico, unSoloMensaje, type ClaseDeComentario } from "./comentarios";
-import { cifrasDeTexto, consultaPrevia, construirHerramientas, RegistroDelTurno, respaldoDelCatalogo, textoDeLaHerramienta } from "./herramientas";
+import { cifrasDeTexto, conEnlaceDePago, consultaPrevia, construirHerramientas, RegistroDelTurno, respaldoDelCatalogo, textoDeLaHerramienta } from "./herramientas";
 import { consultasComoTexto, correrTurno, cortarSinPartir, elegirNivel, rondasDeHerramientas, type ConsultaDelTurno, type EntradaDelTurno, type SalidaDelTurno } from "./modelo";
 import { planDeIntentos, type FabricaDeModelos, type ProveedorIa, type SeleccionDeModelo } from "./proveedores";
 import { aplicarTope, costoDe, sumarUso, USO_VACIO, type Nivel, type Uso } from "./precios";
@@ -2379,6 +2379,8 @@ export class MotorConversacion {
       catalogo: respaldoDelCatalogo(registro),
       // «Quedas con…», «una vendedora te escribe»: solo si este turno pasó la conversación con la herramienta (conversación 836).
       ...(zona ? {} : { paseHecho: registro.pasoAVendedora }),
+      // «Aquí tienes el enlace de pago»: solo si este turno lo pidió con la herramienta (en la tienda hermana salió sin enlace).
+      enlaceDePagoHecho: registro.enlaceDePago !== null,
       // Seguimiento de ventas: tope de descuento de Odoo, unidades que dijo la herramienta de existencias, nunca confirmar pagos ni inventar urgencia.
       ...(zona
         ? {
@@ -2431,7 +2433,8 @@ export class MotorConversacion {
     if (!texto && registro.textoDeVendedora) texto = limpiarForma(registro.textoDeVendedora);
     // El borrador era solo una nota interna («[No responder: …]», «[SIN RESPUESTA]»): no se envía nada (conversación 537).
     const soloNotas = !texto && !!analisis.notasInternas?.length;
-    if (!texto && !soloNotas) texto = TEXTO_SIN_DATO;
+    if (!texto && !soloNotas) texto = registro.enlaceDePago ? registro.enlaceDePago.frase : TEXTO_SIN_DATO;
+    if (texto !== TEXTO_FUGA) texto = conEnlaceDePago(texto, registro);
 
     // El gasto se anota aunque la respuesta no llegue a salir (cada modelo con SU precio).
     for (const { sel, uso } of usos.values()) await this.anotarGasto(mes, sel.modelo, uso, cfg);

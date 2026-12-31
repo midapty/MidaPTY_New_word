@@ -6,7 +6,7 @@ navegadores de adentro de Instagram y Messenger cambian los emojis por «�» (
 Con ``api.whatsapp.com`` el mensaje llega como se escribió.
 
 Lo usan el sitio (``website._dcasa_whatsapp_url``), la ubicación (avisos, «Avisar que llegué», el respaldo de la
-página ``/u``) y el chat de la tienda (Andrés arma el mismo enlace en el navegador: ``brian_tienda.js``).
+página ``/u``) y el chat de la tienda (Daniel arma el mismo enlace en el navegador: ``brian_tienda.js``).
 """
 from urllib.parse import parse_qs, quote, urlsplit
 

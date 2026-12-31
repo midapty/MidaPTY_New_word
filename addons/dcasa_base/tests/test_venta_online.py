@@ -1,5 +1,5 @@
 """La definición única de «venta online» y su testigo de origen (``models/venta_online.py``), sin depender de ningún
-módulo que la use. Los casos de la comisión web (Andrés, Juan, bono, Inicio) se prueban en ``dcasa_comision_web``."""
+módulo que la use. Los casos de la comisión web (Daniel, Juan, bono, Inicio) se prueban en ``dcasa_comision_web``."""
 import importlib.util
 from pathlib import Path
 
@@ -63,7 +63,7 @@ class TestVentaOnline(TransactionCase):
 
     def test_la_definicion_es_la_tabla_de_verdad_de_las_tres_marcas(self):
         orden = self.orden(False)
-        # (nació por un flujo digital, pasó por Andrés, la llevó una vendedora, ¿es online?): Andrés ya no fuerza nada.
+        # (nació por un flujo digital, pasó por Daniel, la llevó una vendedora, ¿es online?): Daniel ya no fuerza nada.
         casos = [(False, False, False, False), (True, False, False, True), (True, False, True, False),
                  (True, True, True, False), (True, True, False, True), (False, True, False, False)]
         for nacio, andres, vendedora, esperado in casos:
@@ -83,7 +83,7 @@ class TestVentaOnline(TransactionCase):
             orden.sudo().write({'dcasa_nacio_en_web': True})
         orden._dcasa_escribir_marca(dcasa_via_andres=True)
         self.assertTrue(orden.dcasa_via_andres)
-        self.assertFalse(orden.dcasa_venta_online, 'pasar por Andrés dice por dónde llegó, no que sea online')
+        self.assertFalse(orden.dcasa_venta_online, 'pasar por Daniel dice por dónde llegó, no que sea online')
 
     def test_sin_reglas_de_la_comision_web_la_regla_para_las_vendedoras_no_rige(self):
         Orden = self.env['sale.order']

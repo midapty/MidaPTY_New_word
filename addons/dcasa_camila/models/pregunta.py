@@ -42,7 +42,7 @@ MARCA = 'dcasa_camila_preguntar'
 
 class CamilaPregunta(models.TransientModel):
     _name = 'dcasa.camila.pregunta'
-    _description = 'Camila: ¿el cliente quiere recibir novedades por correo?'
+    _description = 'Mail Marketing: ¿el cliente quiere recibir novedades por correo?'
 
     partner_id = fields.Many2one('res.partner', 'Cliente', required=True, readonly=True, ondelete='cascade')
     nombre = fields.Char(related='partner_id.name', string='Nombre')

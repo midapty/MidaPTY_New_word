@@ -7,6 +7,10 @@
          dentro de la franja azul de abajo.
          Marca: azul marino #0F1E3D y dorado claro #F3E3A6 (el dorado solo sobre el azul), Poppins, plano (sin
          degradados ni sombras). De noche, la noche azul marino del panel, según el celular. Estilos con el nonce de la CSP.
+         Paso a paso del 31 dic 2026 (lo pidió el dueño; la usan personas de 50 a 70 años): el camino del pedido va
+         numerado, una franja dice «Ahora: …» y los colores dicen algo en toda la aplicación (verde = salió bien, ámbar =
+         ojo, rojo = no se pudo, y el relleno principal para lo que toca ahora: marino de día y dorado claro de noche, donde el marino se
+         perdía en el fondo). Sin mayúsculas sostenidas.
          De ningún dato de la lista blanca (motor/reglas.py) sale dinero, factura, conversación ni el número de la venta. -->
 
     <template id="chofer_base" name="Mis entregas: la página">&lt;!DOCTYPE html&gt;
@@ -32,13 +36,20 @@
                 --fuerte: #0F1E3D; --gris: #55607A; --acento: #0F1E3D; --cab: #0F1E3D; --cab-sub: #D9DCE5;
                 --rojo: #A3201A; --rojo-f: #FBEAE9; --verde: #17663A; --verde-f: #E6F4EC;
                 --ambar: #7A4B00; --ambar-f: #FFF3D6; --globo: #0F1E3D; --globo-tinta: #FFFFFF;
+                /* Los colores que dicen algo, iguales en toda la aplicación: --pri es «lo que toca ahora», verde es
+                   «salió bien», ámbar es «ojo» y rojo es «no se pudo». Cada relleno con su letra encima. */
+                --pri: #0F1E3D; --pri-tinta: #FFFFFF; --si: #17663A; --si-tinta: #FFFFFF;
+                --ojo-r: #FFE2A0; --ojo-tinta: #4A2E00; --no: #A3201A; --no-tinta: #FFFFFF; --filo-barra: #0F1E3D;
                 --alto-nav: 64px; --alto-barra: 150px; }
         /* Oscuro: la noche del panel (za_marca.dark.scss), azul medianoche con acentos dorados. */
         @media (prefers-color-scheme: dark) { :root {
                 --fondo: #131A2A; --sup: #1B2336; --sup2: #262F46; --borde: #3B4868; --tinta: #E6EAF3;
                 --fuerte: #FFFFFF; --gris: #B8C1D4; --acento: #F3E3A6; --cab: #0F1E3D; --cab-sub: #B8C1D4;
                 --rojo: #FF9D96; --rojo-f: #3A2430; --verde: #7AD3A6; --verde-f: #1F3A31;
-                --ambar: #E6B866; --ambar-f: #3D3322; --globo: #F3E3A6; --globo-tinta: #0F1E3D; } }
+                --ambar: #E6B866; --ambar-f: #3D3322; --globo: #F3E3A6; --globo-tinta: #0F1E3D;
+                /* De noche el azul marino se pierde en el fondo: lo que hay que tocar va en claro, con letra marino. */
+                --pri: #F3E3A6; --pri-tinta: #0F1E3D; --si: #7AD3A6; --si-tinta: #0F1E3D;
+                --ojo-r: #E6B866; --ojo-tinta: #0F1E3D; --no: #FF9D96; --no-tinta: #0F1E3D; --filo-barra: #3B4868; } }
         *, *::before, *::after { box-sizing: border-box; }
         html { -webkit-text-size-adjust: 100%; }
         body { margin: 0; background: var(--fondo); color: var(--tinta); overflow-wrap: anywhere;
@@ -63,7 +74,7 @@
         .marca { margin: 0; font: 400 .8rem/1.2 Poppins, Arial, sans-serif; text-transform: uppercase;
                  letter-spacing: .08em; color: var(--cab-sub); }
         h1 { margin: 4px 0 0; font-family: Poppins, Arial, sans-serif; font-weight: 700;
-             font-size: 1.75rem; line-height: 1.08; text-transform: uppercase; letter-spacing: .01em; }
+             font-size: 1.7rem; line-height: 1.12; letter-spacing: -.01em; }
         .cab .sub { margin: 4px 0 0; font-size: .85rem; color: var(--cab-sub); }
         .volver { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -8px 0 -6px;
                   font-weight: 600; font-size: .95rem; text-decoration: none; }
@@ -106,7 +117,7 @@
         .motivos span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
                         border: 1px solid var(--borde); border-radius: 22px; background: var(--sup);
                         color: var(--fuerte); font-weight: 600; }
-        .motivos input:checked + span { border-color: var(--azul); background: var(--azul); color: #fff; }
+        .motivos input:checked + span { border-color: var(--pri); background: var(--pri); color: var(--pri-tinta); }
         .motivos input:focus-visible + span { outline: 3px solid var(--fuerte); outline-offset: 2px; }
         .frase { margin: 0 0 12px; color: var(--fuerte); font-weight: 600; }
         @supports selector(:has(*)) {
@@ -115,8 +126,7 @@
         }
         .enlace { min-height: 44px; padding: 0; border: 0; background: none; color: var(--gris); cursor: pointer;
                   font: inherit; text-decoration: underline; }
-        h2 { margin: 20px 0 8px; font: 700 1rem/1.2 Poppins, Arial, sans-serif; text-transform: uppercase;
-             letter-spacing: .06em; color: var(--acento); }
+        h2 { margin: 22px 0 8px; font: 700 1.15rem/1.25 Poppins, Arial, sans-serif; color: var(--fuerte); }
         main.caja { padding-top: 14px; padding-bottom: 20px; }
         main > h2:first-child { margin-top: 4px; }
 
@@ -124,6 +134,7 @@
         .aviso { margin: 0 0 12px; padding: 10px 12px; border-left: 4px solid var(--acento); background: var(--sup2);
                  color: var(--fuerte); font-weight: 600; border-radius: 0 6px 6px 0; }
         .aviso.ok { border-left-color: var(--verde); background: var(--verde-f); color: var(--verde); }
+        .aviso.ok::before { content: '\2713\00a0'; }
         .aviso.error { border-left-color: var(--rojo); background: var(--rojo-f); color: var(--rojo); }
         .ojo { margin: 0 0 12px; padding: 10px 12px; border-left: 4px solid var(--rojo); background: var(--rojo-f);
                color: var(--rojo); font-weight: 600; border-radius: 0 6px 6px 0; }
@@ -131,8 +142,8 @@
                 color: var(--fuerte); font-weight: 600; border-radius: 0 6px 6px 0; }
         .nota { margin: 8px 0 0; font-size: .85rem; color: var(--gris); }
         .vacio { margin: 0 0 14px; color: var(--gris); }
-        .corredores { margin: 12px 0; padding: 10px 14px; border-radius: 8px; background: var(--azul); color: #fff;
-                      font-size: .92rem; }
+        .corredores { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--filo-barra); border-radius: 10px;
+                      background: var(--azul); color: #fff; font-size: .92rem; }
         .corredores b { display: block; color: var(--amarillo); font: 700 1.05rem/1.2 Poppins, Arial, sans-serif; }
 
         /* Tarjetas. */
@@ -165,30 +176,35 @@
         .pill.gris { background: var(--sup2); color: var(--gris); }
 
         /* Botones. El amarillo vive solo en la franja azul (.barra) y en el bloque azul de «Entrar» (.hero). */
-        .boton { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px;
-                 margin: 10px 0 0; padding: 10px 14px; border: 0; border-radius: 8px; background: var(--azul);
-                 color: #fff; cursor: pointer; text-align: center; text-decoration: none;
-                 font: 700 1rem/1.15 Poppins, Arial, sans-serif; text-transform: uppercase;
-                 letter-spacing: .04em; }
-        .boton:hover { background: var(--navy); }
+        .boton { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px;
+                 margin: 10px 0 0; padding: 10px 14px; border: 0; border-radius: 10px; background: var(--pri);
+                 color: var(--pri-tinta); cursor: pointer; text-align: center; text-decoration: none;
+                 font: 700 1.05rem/1.2 Poppins, Arial, sans-serif; }
+        .boton:hover { background: var(--pri); }
+        /* Los botones con color propio: verde «salió bien», ámbar «ojo», rojo «no se pudo». */
+        .boton.verde, .boton.verde:hover { background: var(--si); color: var(--si-tinta); }
+        .boton.ambar, .boton.ambar:hover { border: 2px solid var(--ambar); background: var(--ojo-r);
+                                           color: var(--ojo-tinta); }
+        .boton.rojo, .boton.rojo:hover { background: var(--no); color: var(--no-tinta); }
+        .boton.alto { min-height: 60px; font-size: 1.2rem; }
         .boton.contorno { background: var(--sup); color: var(--acento); border: 2px solid var(--acento); }
         .boton.contorno:hover { background: var(--sup2); }
         .boton.peligro { background: var(--sup); color: var(--rojo); border: 2px solid var(--rojo); }
         .boton.peligro:hover { background: var(--rojo-f); }
-        .boton.chico { min-height: 44px; padding: 6px 8px; font-size: .9rem; }
+        .boton.chico { min-height: 46px; padding: 6px 8px; font-size: .95rem; }
         .rej .boton { white-space: nowrap; }
         .rej .boton.ancho { white-space: normal; }
         /* Celulares angostos: los botones chicos de las tarjetas van sin icono para que la palabra quepa entera. */
         @media (max-width: 359px) {
-            .rej .boton.chico { gap: 0; padding: 6px 4px; letter-spacing: .02em; }
+            .rej .boton.chico { gap: 0; padding: 6px 4px; }
             .rej .boton.chico .ico { display: none; }
-            .rej.c2 .boton:not(.chico) { gap: 6px; padding: 10px 6px; font-size: .92rem; letter-spacing: .02em; }
+            .rej.c2 .boton:not(.chico) { gap: 6px; padding: 10px 6px; font-size: .92rem; }
         }
         .rej { display: grid; gap: 8px; margin-top: 10px; }
         .rej.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         /* Poppins es más ancha: «Llamar al otro» y «Avisar al otro» se achican, y en los más chicos ocupan su renglón. */
         @media (max-width: 479px) {
-            .rej.c2 .boton:not(.chico):not(.ancho) { gap: 5px; padding: 10px 4px; font-size: .85rem; letter-spacing: 0; }
+            .rej.c2 .boton:not(.chico):not(.ancho) { gap: 5px; padding: 10px 4px; font-size: .9rem; }
         }
         @media (max-width: 389px) { .rej.c2 .otro { grid-column: 1 / -1; } }
         @media (max-width: 359px) { .rej.c2 .boton:not(.ancho):not(.otro) .ico { display: none; } }
@@ -207,9 +223,10 @@
         .campo { display: block; width: 100%; min-height: 48px; padding: 12px; border: 1px solid var(--borde);
                  border-radius: 8px; background: var(--sup); color: var(--fuerte); font: inherit; font-size: 1.05rem; }
         textarea.campo { min-height: 84px; resize: vertical; }
-        label { display: block; margin: 12px 0 6px; font: 700 .95rem/1.2 Poppins, Arial, sans-serif;
-                text-transform: uppercase; letter-spacing: .04em; color: var(--fuerte); }
-        .hero { margin-top: 8px; padding: 18px 16px 20px; border-radius: 10px; background: var(--azul); color: #fff; }
+        label { display: block; margin: 12px 0 6px; font: 700 1rem/1.25 Poppins, Arial, sans-serif;
+                color: var(--fuerte); }
+        .hero { margin-top: 8px; padding: 18px 16px 20px; border: 1px solid var(--filo-barra); border-radius: 12px;
+                background: var(--azul); color: #fff; }
         .hero label { margin-top: 0; color: #fff; }
         .hero label + .campo { margin-bottom: 14px; }
         .hero .campo { border: 0; background: #fff; color: #0F1E3D; }
@@ -220,9 +237,11 @@
 
         /* La franja azul de abajo, encima de las pestañas: lo que toca hacer ahora (el único botón amarillo). */
         .barra { position: fixed; left: 0; right: 0; z-index: 5; padding: 10px 0 12px; background: var(--azul);
-                 color: #fff; bottom: calc(var(--alto-nav) + env(safe-area-inset-bottom, 0px)); }
-        .barra p { margin: 0 0 8px; font-size: .85rem; }
-        .barra .boton { margin: 0; background: var(--amarillo); color: var(--navy); }
+                 color: #fff; bottom: calc(var(--alto-nav) + env(safe-area-inset-bottom, 0px));
+                 border-top: 1px solid var(--filo-barra); }
+        .barra p { margin: 0 0 8px; font-size: .92rem; }
+        .barra .boton { margin: 0; min-height: 56px; background: var(--amarillo); color: var(--navy);
+                        font-size: 1.15rem; }
         .barra .boton:hover { background: #fff; }
         /* Con el teclado abierto, la franja y las pestañas no deben tapar el campo: se esconden mientras se escribe. */
         body:has(textarea:focus) .barra, body:has(textarea:focus) .nav,
@@ -262,7 +281,7 @@
                background: var(--sup); }
         .seg a { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
                  border-radius: 7px; font-weight: 600; font-size: .92rem; color: var(--gris); text-decoration: none; }
-        .seg a.on { background: var(--azul); color: #fff; }
+        .seg a.on { background: var(--pri); color: var(--pri-tinta); }
         .chips { display: grid; grid-template-columns: 1fr 1.08fr 1fr 1.3fr; gap: 6px; margin: 10px 0 12px; }
         .chip { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 4px;
                 border: 1px solid var(--borde); border-radius: 22px; background: var(--sup); font-size: .8rem;
@@ -285,8 +304,7 @@
         }
         .grupo { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 18px 0 8px; }
         .grupo p { margin: 0; }
-        .grupo .g1 { font: 700 1.08rem/1.15 Poppins, Arial, sans-serif; color: var(--fuerte);
-                     text-transform: uppercase; letter-spacing: .03em; }
+        .grupo .g1 { font: 700 1.1rem/1.2 Poppins, Arial, sans-serif; color: var(--fuerte); }
         .grupo .g2 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: .82rem;
                      color: var(--gris); font-weight: 600; }
         .marcar-z { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
@@ -322,13 +340,82 @@
         .candado { margin: 0; padding: 0; list-style: none; }
         .candado li { display: flex; align-items: center; gap: 8px; padding: 5px 0; color: var(--gris);
                       font-size: .92rem; }
-        .etapas { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 12px; padding: 0; list-style: none;
-                 border: 1px solid var(--borde); border-radius: 10px; background: var(--sup); overflow: hidden; }
-        .etapas li { padding: 9px 4px; text-align: center; font-size: .8rem; font-weight: 700; color: var(--gris);
-                    border-left: 1px solid var(--borde); }
-        .etapas li:first-child { border-left: 0; }
-        .etapas .hecho { color: var(--verde); background: var(--verde-f); }
-        .etapas .ahora { color: #fff; background: var(--azul); }
+        /* El camino del pedido, con número: verde lo hecho, relleno lo que toca ahora, gris lo que falta. El número
+           lo pone la hoja (un contador), así un módulo puede sumar un paso (cobrar) sin renumerar nada. */
+        .pasos { display: flex; margin: 0 0 14px; padding: 12px 4px 10px; list-style: none; counter-reset: paso;
+                 border: 1px solid var(--borde); border-radius: 12px; background: var(--sup); }
+        .pasos li { position: relative; flex: 1; min-width: 0; counter-increment: paso; text-align: center;
+                    font-size: .82rem; font-weight: 600; line-height: 1.2; color: var(--gris); }
+        .pasos li::before { content: ''; position: absolute; top: 16px; left: -50%; width: 100%;
+                            border-top: 3px solid var(--borde); }
+        .pasos li:first-child::before { content: none; }
+        .pasos li.hecho::before, .pasos li.ahora::before { border-top-color: var(--verde); }
+        .pasos .n { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
+                    width: 34px; height: 34px; margin: 0 auto 5px; border: 2px solid var(--borde); border-radius: 50%;
+                    background: var(--sup); color: var(--gris); font: 700 1rem/1 Poppins, Arial, sans-serif; }
+        .pasos .n::before { content: counter(paso); }
+        .pasos .hecho { color: var(--verde); }
+        .pasos .hecho .n { border-color: var(--si); background: var(--si); color: var(--si-tinta); }
+        .pasos .hecho .n::before { content: '\2713'; }
+        .pasos .ahora { color: var(--fuerte); font-weight: 700; }
+        .pasos .ahora .n { border-color: var(--pri); background: var(--pri); color: var(--pri-tinta); }
+        /* «Ahora te toca»: una sola frase, arriba, que dice qué hacer. */
+        .toca { display: flex; align-items: center; gap: 12px; margin: 0 0 6px; padding: 12px 14px;
+                border: 1px solid var(--filo-barra); border-radius: 12px; background: var(--azul); color: #fff; }
+        .toca .ico { color: var(--amarillo); }
+        .toca p { margin: 0; font-size: .95rem; }
+        .toca b { display: block; color: var(--amarillo); font: 700 1.15rem/1.2 Poppins, Arial, sans-serif; }
+        /* Los títulos de cada paso llevan su número delante (contador: el paso 1 es «Tomado»). */
+        main { counter-reset: titulo 1; }
+        h2.paso { display: flex; align-items: center; gap: 10px; margin-top: 26px; counter-increment: titulo;
+                  font-size: 1.25rem; scroll-margin-top: 12px; }
+        h2.paso::before { content: 'Paso ' counter(titulo); flex: none; padding: 4px 10px; border-radius: 14px;
+                          background: var(--sup2); color: var(--fuerte); font-size: .85rem; white-space: nowrap; }
+        .guia { margin: 0 0 10px; color: var(--gris); }
+        /* Las opciones grandes de un toque (cómo salió, me pagó en efectivo): un renglón de color con su dibujo. Al
+           tocarlo se abre debajo lo poco que falta. */
+        details.op { margin: 0 0 12px; border: 2px solid var(--op, var(--borde)); border-radius: 14px;
+                     background: var(--sup); }
+        details.op > summary { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 14px;
+                               border-radius: 11px; background: var(--op-f, var(--sup)); color: var(--op, var(--fuerte));
+                               list-style: none; font: 700 1.2rem/1.2 Poppins, Arial, sans-serif; }
+        details.op > summary::-webkit-details-marker { display: none; }
+        details.op[open] > summary { border-bottom: 2px solid var(--op, var(--borde)); border-radius: 11px 11px 0 0; }
+        details.op .dib { flex: none; display: flex; align-items: center; justify-content: center; width: 44px;
+                          height: 44px; border-radius: 50%; background: var(--op, var(--fuerte)); color: var(--op-t, #fff); }
+        details.op .dib .ico { width: 26px; height: 26px; stroke-width: 2.6; }
+        details.op .txt { flex: 1; min-width: 0; }
+        details.op .txt small { display: block; margin-top: 2px; font: 400 .88rem/1.3 Poppins, Arial, sans-serif;
+                                color: var(--tinta); }
+        details.op .abre { flex: none; transition: none; }
+        details.op[open] .abre { transform: rotate(90deg); }
+        details.op form { padding: 2px 14px 16px; }
+        details.op.efectivo { --op: var(--verde); --op-f: var(--verde-f); }
+        details.op.entregada { --op: var(--verde); --op-f: var(--verde-f); --op-t: var(--op-tinta-dib, #fff); }
+        details.op.no_estuvo { --op: var(--ambar); --op-f: var(--ambar-f); --op-t: var(--op-tinta-dib, #fff); }
+        details.op.devuelta { --op: var(--rojo); --op-f: var(--rojo-f); --op-t: var(--op-tinta-dib, #fff); }
+        /* «Entregado» es lo de siempre: va relleno de verde y más grande. Las otras dos, más calladas. */
+        details.op.fuerte > summary { min-height: 80px; background: var(--si); color: var(--si-tinta);
+                                      font-size: 1.4rem; }
+        details.op.fuerte .dib { width: 52px; height: 52px; background: var(--si-tinta); color: var(--si); }
+        details.op.fuerte .txt small { color: inherit; }
+        details.op.fuerte { --op: var(--si); }
+        details.op.espera > summary { opacity: .55; }
+        @media (prefers-color-scheme: dark) { :root { --op-tinta-dib: #0F1E3D; } }
+        .opcional { margin: 16px 0 0; padding-top: 12px; border-top: 1px dashed var(--borde); color: var(--gris);
+                    font-size: .92rem; }
+        /* Cuánto cobrar: el número grande, en ámbar. */
+        .cobro { border: 2px solid var(--ambar); background: var(--ambar-f); }
+        .cobro .t { margin: 0; color: var(--ambar); font-weight: 700; }
+        .cobro .cuanto { margin: 2px 0 0; color: var(--fuerte); font: 700 2.2rem/1.1 Poppins, Arial, sans-serif; }
+        .cobro .nota { color: var(--tinta); }
+        .aviso.grande { display: flex; align-items: center; gap: 10px; padding: 14px; border: 2px solid var(--verde);
+                        border-radius: 12px; font-size: 1.1rem; }
+        .estado { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 16px;
+                  font-size: .92rem; font-weight: 700; }
+        .estado.verde { background: var(--verde-f); color: var(--verde); }
+        .estado.azul { background: var(--sup2); color: var(--fuerte); }
+        .estado.ambar { background: var(--ambar-f); color: var(--ambar); }
         .fila-datos { margin: 0; }
         .fila-datos dt { margin: 10px 0 0; color: var(--gris); font-size: .8rem; font-weight: 600; }
         .fila-datos dt:first-child { margin-top: 0; }
@@ -337,14 +424,12 @@
                 object-fit: cover; }
         details { margin: 0 0 10px; border: 1px solid var(--borde); border-radius: 10px; background: var(--sup); }
         summary { min-height: 52px; padding: 14px; cursor: pointer; color: var(--fuerte);
-                  font: 700 1.05rem/1.2 Poppins, Arial, sans-serif; text-transform: uppercase;
-                  letter-spacing: .03em; list-style-position: inside; }
+                  font: 700 1.1rem/1.2 Poppins, Arial, sans-serif; list-style-position: inside; }
         details[open] summary { border-bottom: 1px solid var(--borde); }
         details form { padding: 0 14px 14px; }
         details p.ayuda { margin: 12px 0 0; color: var(--gris); font-size: .92rem; }
-        .boton.dejar { margin-top: 22px; }
-        .parada { margin: 0 0 4px; font: 700 1.35rem/1.1 Poppins, Arial, sans-serif;
-                  color: var(--acento); text-transform: uppercase; }
+        .boton.dejar { margin-top: 26px; min-height: 48px; border-width: 1px; font-size: .95rem; font-weight: 600; }
+        .parada { margin: 0 0 4px; font: 700 1.35rem/1.1 Poppins, Arial, sans-serif; color: var(--acento); }
 
         /* Historial y estados vacíos. */
         .cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 6px; }
@@ -385,6 +470,9 @@
         <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
         <symbol id="i-salir" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></symbol>
         <symbol id="i-lista" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+        <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></symbol>
+        <symbol id="i-volver" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h11a5 5 0 010 10h-3"/></symbol>
+        <symbol id="i-billete" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></symbol>
         <symbol id="i-grupo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/></symbol>
     </svg>
     <header class="cab">
@@ -652,13 +740,18 @@
             <t t-set="con_barra" t-value="True"/>
             <t t-set="p" t-value="pedido"/>
             <p t-if="error" class="aviso error" role="alert"><t t-out="error"/></p>
-            <ol class="etapas" aria-label="En qué va este pedido">
-                <li class="hecho">✓ Tomado</li>
-                <li t-att-class="'hecho' if pedido.get('en_camino') else 'ahora'"><t t-if="pedido.get('en_camino')">✓ En camino</t><t t-else="">Salir</t></li>
-                <li t-att-class="'ahora' if pedido.get('en_camino') else None">Entregar</li>
+            <ol class="pasos" aria-label="En qué va este pedido">
+                <li class="hecho"><span class="n" aria-hidden="true"/>Tomado<span class="sr"> (listo)</span></li>
+                <li t-att-class="'hecho' if pedido.get('en_camino') else 'ahora'"><span class="n" aria-hidden="true"/><t t-if="pedido.get('en_camino')">En camino<span class="sr"> (listo)</span></t><t t-else="">Salir<span class="sr"> (ahora)</span></t></li>
+                <li t-att-class="'ahora' if pedido.get('en_camino') else None"><span class="n" aria-hidden="true"/>Entregar<span class="sr" t-if="pedido.get('en_camino')"> (ahora)</span></li>
             </ol>
+            <div class="toca" role="note">
+                <svg class="ico grande" aria-hidden="true"><use t-att-href="'#i-casa' if pedido.get('en_camino') else '#i-camion'"/></svg>
+                <p t-if="pedido.get('en_camino')"><b>Ahora: entrégalo</b>Al llegar, toca abajo cómo salió.</p>
+                <p t-else=""><b>Ahora: sal con el pedido</b>Al salir, toca el botón amarillo de abajo.</p>
+            </div>
 
-            <h2>Adónde</h2>
+            <h2 class="paso">Llévalo aquí</h2>
             <p class="ojo" t-if="not pedido.get('tiene_punto')">⚠ Sin punto en el mapa: llama antes de salir.</p>
             <p class="ojo" t-elif="not pedido.get('confiable')">⚠ Punto aproximado<t t-if="pedido.get('origen_punto')"> (<t t-out="pedido['origen_punto']"/>)</t>: llama para confirmarlo.</p>
             <article class="tarjeta mia">
@@ -694,26 +787,39 @@
                 </ul>
             </article>
 
-            <h2 id="como-salio">¿Cómo salió?</h2>
+            <h2 id="como-salio" class="paso">¿Cómo salió?</h2>
+            <p class="guia">Toca una de las tres.</p>
+            <t t-set="dibujos" t-value="{'entregada': 'i-ok', 'no_estuvo': 'i-casa', 'devuelta': 'i-volver'}"/>
+            <t t-set="frases" t-value="{'entregada': 'El cliente ya tiene su pedido', 'no_estuvo': 'Fuiste y nadie recibió', 'devuelta': 'El pedido regresa a la tienda'}"/>
+            <t t-set="colores" t-value="{'entregada': 'verde', 'no_estuvo': 'ambar', 'devuelta': 'rojo'}"/>
             <t t-foreach="resultados.items()" t-as="r">
-                <details t-att-open="'open' if abierto == r[0] else None">
-                    <summary><t t-out="r[1]['texto']"/></summary>
+                <details name="como-salio" t-att-class="'op ' + r[0] + (' fuerte' if r[0] == 'entregada' else '') + (' espera' if r[0] == 'entregada' and por_cobrar else '')" t-att-open="'open' if abierto == r[0] else None">
+                    <summary><span class="dib" aria-hidden="true"><svg class="ico"><use t-att-href="'#' + dibujos.get(r[0], 'i-ok')"/></svg></span><span class="txt"><t t-out="r[1]['texto']"/><small t-if="frases.get(r[0])" t-out="frases[r[0]]"/></span><svg class="ico abre" aria-hidden="true"><use href="#i-flecha"/></svg></summary>
                     <form method="post" enctype="multipart/form-data" t-att-action="'/choferes/entrega/' + pedido['codigo'] + '/marcar'">
                         <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
                         <input type="hidden" name="resultado" t-att-value="r[0]"/>
-                        <p class="ayuda"><t t-out="r[1]['ayuda']"/></p>
-                        <label t-att-for="'nota_' + r[0]"><t t-if="r[1]['nota_obligatoria']">Qué pasó</t><t t-else="">Nota (si quieres)</t></label>
-                        <textarea class="campo" t-att-id="'nota_' + r[0]" name="nota" maxlength="500"
-                                  t-att-required="'required' if r[1]['nota_obligatoria'] else None"><t t-if="abierto == r[0]" t-out="nota"/></textarea>
-                        <label t-att-for="'foto_' + r[0]">Foto (si quieres)</label>
-                        <input class="campo" type="file" name="foto" accept="image/*" t-att-id="'foto_' + r[0]" capture="environment"/>
-                        <p class="ayuda">Después de guardar ya no ves la dirección ni el teléfono.</p>
-                        <button class="boton" type="submit">Marcar: <t t-out="r[1]['texto']"/></button>
+                        <t t-if="r[1]['nota_obligatoria']">
+                            <label t-att-for="'nota_' + r[0]">Cuéntanos qué pasó</label>
+                            <textarea class="campo" t-att-id="'nota_' + r[0]" name="nota" maxlength="500" required="required"><t t-if="abierto == r[0]" t-out="nota"/></textarea>
+                            <p class="ayuda"><t t-out="r[1]['ayuda']"/></p>
+                            <label t-att-for="'foto_' + r[0]">Foto (si quieres)</label>
+                            <input class="campo" type="file" name="foto" accept="image/*" t-att-id="'foto_' + r[0]" capture="environment"/>
+                            <button t-att-class="'boton alto ' + colores.get(r[0], '')" type="submit">Guardar: <t t-out="r[1]['texto'].lower()"/></button>
+                        </t>
+                        <t t-else="">
+                            <button class="boton alto verde marcar" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-ok"/></svg>Sí, ya lo entregué</button>
+                            <p class="opcional">Si quieres dejar una nota o una foto, ponla aquí antes de tocar el botón verde.</p>
+                            <label t-att-for="'nota_' + r[0]">Nota (si quieres)</label>
+                            <textarea class="campo" t-att-id="'nota_' + r[0]" name="nota" maxlength="500"><t t-if="abierto == r[0]" t-out="nota"/></textarea>
+                            <label t-att-for="'foto_' + r[0]">Foto (si quieres)</label>
+                            <input class="campo" type="file" name="foto" accept="image/*" t-att-id="'foto_' + r[0]" capture="environment"/>
+                        </t>
+                        <p class="nota">Después de guardar ya no ves la dirección ni el teléfono.</p>
                     </form>
                 </details>
             </t>
 
-<a class="boton peligro dejar" t-att-href="'/choferes/entrega/' + pedido['codigo'] + '/dejar'">No puedo llevarlo: dejar el pedido</a>
+            <a class="boton peligro dejar" t-att-href="'/choferes/entrega/' + pedido['codigo'] + '/dejar'">No puedo llevarlo: dejar el pedido</a>
 
             <div class="barra">
                 <div class="caja">
@@ -721,11 +827,11 @@
                           t-att-action="'/choferes/entrega/' + pedido['codigo'] + '/en-camino'">
                         <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
                         <p class="extra">Tócalo al salir: la tienda y el cliente ven que vas en camino.</p>
-                        <button class="boton" type="submit">Ya voy en camino</button>
+                        <button class="boton" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-camion"/></svg>Ya voy en camino</button>
                     </form>
                     <t t-else="">
-                        <p class="extra">Vas en camino con este pedido. Al entregarlo, dinos cómo salió.</p>
-                        <a class="boton" href="#como-salio">Cerrar la entrega</a>
+                        <p class="extra">Vas en camino con este pedido. Al llegar, toca aquí.</p>
+                        <a class="boton" href="#como-salio"><svg class="ico" aria-hidden="true"><use href="#i-casa"/></svg><span class="rotulo">Entregar el pedido</span></a>
                     </t>
                 </div>
             </div>
@@ -766,19 +872,19 @@
     <!-- Pestaña «Mías»: lo que llevo. Primero lo que ya va en camino; lo más usado, a un toque. -->
     <template id="chofer_mia" name="Mis entregas: tarjeta de un pedido que llevo">
         <article class="tarjeta mia">
-            <p class="meta arriba"><span t-if="p.get('en_camino')" class="pill verde">En camino</span><span t-else="" class="pill azul">Lo tienes tú</span><span class="num"><t t-out="p['numero']"/></span><span t-if="p.get('km')"><t t-out="p['km']"/></span></p>
+            <p class="meta arriba"><span t-if="p.get('en_camino')" class="estado verde"><svg class="ico chico" aria-hidden="true"><use href="#i-camion"/></svg>En camino</span><span t-else="" class="estado azul">Por salir</span><span class="num"><t t-out="p['numero']"/></span><span t-if="p.get('km')"><t t-out="p['km']"/></span></p>
             <p class="zona"><t t-out="p['zona'] or 'Zona por confirmar'"/></p>
             <p class="lleva" t-if="p.get('cliente') or p.get('direccion')"><b t-if="p.get('cliente')"><t t-out="p['cliente']"/></b><t t-if="p.get('cliente') and p.get('direccion')"> · </t><t t-out="p.get('direccion')"/></p>
             <p class="lleva"><t t-out="resumen(p['productos'])"/></p>
             <p class="nota" t-if="not p.get('tiene_punto')">⚠ Sin punto en el mapa: llama antes de salir.</p>
-            <div class="rej c3">
+            <div class="rej c2">
                 <a t-if="p.get('waze')" class="boton chico contorno" t-att-href="p['waze']" rel="noopener noreferrer"><svg class="ico chico" aria-hidden="true"><use href="#i-nav"/></svg>Waze</a>
                 <a t-elif="p.get('sin_punto')" class="boton chico contorno" t-att-href="p['sin_punto']" rel="noopener noreferrer"><svg class="ico chico" aria-hidden="true"><use href="#i-mapa"/></svg>Buscar</a>
                 <a t-if="p.get('telefono_tel')" class="boton chico contorno" t-att-href="'tel:' + p['telefono_tel']"><svg class="ico chico" aria-hidden="true"><use href="#i-llamar"/></svg>Llamar</a>
-                <a t-if="p.get('en_camino')" class="boton chico" t-att-href="'/choferes/entrega/' + p['codigo'] + '#como-salio'">Cerrar</a>
-                <form t-else="" method="post" t-att-action="'/choferes/entrega/' + p['codigo'] + '/en-camino'">
+                <a t-if="p.get('en_camino')" class="boton verde ancho" t-att-href="'/choferes/entrega/' + p['codigo'] + '#como-salio'"><svg class="ico" aria-hidden="true"><use href="#i-casa"/></svg>Entregar el pedido</a>
+                <form t-else="" class="ancho" method="post" t-att-action="'/choferes/entrega/' + p['codigo'] + '/en-camino'">
                     <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
-                    <button class="boton chico" type="submit">Ya voy</button>
+                    <button class="boton" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-camion"/></svg>Ya voy en camino</button>
                 </form>
             </div>
             <div class="pie-t"><a class="ver" t-att-href="'/choferes/entrega/' + p['codigo']">Ver el pedido <svg class="ico chico" aria-hidden="true"><use href="#i-flecha"/></svg></a></div>
@@ -809,7 +915,7 @@
                     <h2>Por salir</h2>
                     <t t-foreach="por_salir" t-as="p" t-call="dcasa_choferes.chofer_mia"/>
                 </t>
-                <p class="nota">«Cerrar» abre cómo salió: entregado, no estuvo en casa o se devolvió.</p>
+                <p class="nota">Al llegar, toca «Entregar el pedido» y dinos cómo salió: entregado, no estuvo en casa o se devolvió.</p>
             </t>
         </t>
     </template>
@@ -829,7 +935,7 @@
             <t t-foreach="paradas" t-as="p">
                 <article class="tarjeta mia">
                     <p class="parada">Parada <t t-out="p_index + 1"/></p>
-                    <p class="meta arriba"><span t-if="p.get('en_camino')" class="pill verde">En camino</span><span t-else="" class="pill azul">Lo tienes tú</span><span class="num"><t t-out="p['numero']"/></span><span t-if="p.get('km')"><t t-out="p['km']"/> desde la tienda</span><span t-if="p.get('fecha')" class="pill azul">Prometido para el <t t-out="p['fecha']"/></span></p>
+                    <p class="meta arriba"><span t-if="p.get('en_camino')" class="pill verde">En camino</span><span t-else="" class="pill azul">Por salir</span><span class="num"><t t-out="p['numero']"/></span><span t-if="p.get('km')"><t t-out="p['km']"/> desde la tienda</span><span t-if="p.get('fecha')" class="pill azul">Prometido para el <t t-out="p['fecha']"/></span></p>
                     <p class="zona"><t t-out="p['zona'] or 'Zona por confirmar'"/></p>
                     <p class="ojo" t-if="not p.get('tiene_punto')">⚠ Sin punto en el mapa: va al final de la ruta. Llama antes de salir.</p>
                     <p class="lleva" t-if="p.get('cliente') or p.get('direccion')"><b t-if="p.get('cliente')"><t t-out="p['cliente']"/></b><t t-if="p.get('cliente') and p.get('direccion')"> · </t><t t-out="p.get('direccion')"/></p>

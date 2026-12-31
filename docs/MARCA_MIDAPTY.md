@@ -32,6 +32,12 @@ Derivados (mezclas medidas, no colores nuevos de marca):
 | Fondo hundido (cabecera de tabla) | `#F5F6F7` | azul marino al 4 % |
 | Verde «bien» (estados) | `#53735C` | no es de la marca: es de estados, se queda |
 
+**En el panel, de día (aprobado por el dueño el 2026-12-31):** los colores de la marca son los mismos; cambia cómo se usan.
+El botón principal y lo elegido van en **azul marino con letra blanca** (`--dc-naranja`/`--dc-en-naranja`, 16.5), uno solo
+relleno por pantalla; los demás botones, blancos con borde suave. El **dorado queda de detalle** (`--dc-oro` con letra marino
+`--dc-en-oro`: «Crear», los números en pastilla, la barra de hoy, la primera barra de un gráfico). El fondo de la página es
+gris muy claro y las tarjetas van blancas, sin borde. La tienda (la web) no cambia. Hojas: `dcasa_interfaz/static/src/scss/zzz_moderno.scss`.
+
 Modo oscuro del panel: fondo `#0E1118`, superficie `#141821` (azul marino con poca saturación a propósito: así no gira con
 el principal de otra empresa), letra blanca, botón dorado claro con letra azul marino, bordes e íconos `#C9A227`.
 
@@ -78,12 +84,12 @@ foto, chat de la tienda, Socios, Camila, cookies y acceso del equipo). Antes de 
 | Logo para correos | `addons/dcasa_base/static/img/logo_correo.png` (300 px de ancho) |
 | Monograma («M» dorada con destello ✦) | `monograma.svg` y `monograma.png`; `monograma-negativo.svg` (sobre cuadrado azul marino) |
 | Favicon del sitio | `website_dcasa/static/src/img/favicon.png` (512), `favicon.svg`, `favicon.ico`; Odoo saca el del sitio de `website.favicon` |
-| Íconos de la pantalla de inicio y de la app | `addons/dcasa_base/static/img/icono/` (`logo-192`, `logo-512`, `logo-maskable-*`, `apple-touch-icon`) |
+| Íconos de la pantalla de inicio y de la app | `addons/dcasa_base/static/img/icono/` (`logo-192`, `logo-512`, `logo-maskable-*`, `apple-touch-icon`; `insignia-96`, la «M» blanca de la barra de avisos). Los usan la tienda, el panel, la app de los choferes y las páginas sueltas (`dcasa_base.icono_inicio`): ningún módulo lleva copia propia |
 
 * La **cabecera del sitio** y la del pago muestran el logo **en imagen** (`logo-principal.svg`, con el nombre del sitio como
   `alt`), no el nombre escrito. En el editor sigue el campo del logo de Odoo.
 * Los **íconos de apps** salen del **monograma**, no del logo con letras (una palabra ancha sale diminuta en un cuadrado):
-  `python scripts/iconos_de_la_marca.py` (necesita `cairosvg`) regenera `monograma.png`, los cinco íconos y el favicon del
+  `python scripts/iconos_de_la_marca.py` (necesita `cairosvg`) regenera `monograma.png`, los íconos, la insignia y el favicon del
   sitio.
 * Reglas del logo: sobre blanco, «Mida» azul marino y «PTY» `#A8841C` (es texto grande: el logo); sobre azul marino, «Mida»
   blanco y «PTY» `#C9A227`. No se recolorea ni se deforma.

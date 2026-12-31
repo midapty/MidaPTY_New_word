@@ -10,6 +10,7 @@ Cuando esté encendido, a cada cliente le llega:
 | Correo | Cuándo | Qué lleva |
 |---|---|---|
 | **Su factura o su abono** | En cuanto alguien registra un pago de su factura (el botón «Pagar», Brian o la conciliación del banco) | El PDF nuevo, el mismo papel y el mismo nombre que «Imprimir». **Si todavía debe algo es el correo del abono**: el asunto dice «Recibimos tu abono», el correo dice el total, lo que ya pagó, **lo que le falta** y hasta cuándo tiene, y va el papel de ABONO («Abono INV_…pdf», con SALDO POR PAGAR). **Si quedó pagada es el de la factura pagada** (nunca dice «abono») y, si la compra sumó puntos, cuántos (del libro de Socios). Un botón «Ver en Mi cuenta» |
+| **«Recibimos tu pedido»** (desde el 2026-12-31) | Al hacer su compra en la tienda en línea, si todavía debe algo: paga al recibir, retira y paga en la tienda, dio un abono o escogió transferencia. **Una sola vez por pedido.** A quien ya pagó todo no le llega (recibe su factura), ni a quien dejó Yappy o la tarjeta a medias (eso sigue siendo un carrito), ni si el pedido lo confirmó una persona del equipo | Qué pidió, el total, lo que ya pagó y lo que falta, con las palabras de su forma de pago. El plazo de entrega solo si la dueña lo escribió en Ajustes. Botón «Ver mi pedido» para quien ya puede entrar a Mi cuenta; para los demás, WhatsApp |
 | **El recordatorio del abono** (D3, desde el 2026-10-22) | **5 días antes** de que venza un abono (la cifra de la gerencia; `dcasa_abonos.aviso_dias`). Lo arma el cron de cada mañana. **Uno solo por abono y vencimiento**: no se repite si el cron corre otra vez, y si el cliente no tenía correo vuelve a intentarse cuando se lo escriban (si sigue dentro del plazo) | «Tu abono vence el dd/mm/aaaa · Factura INV/…»: el total, lo que ya pagó, **lo que le falta** y hasta cuándo (de `_dcasa_estado_abono`, la misma fuente del papel de ABONO). Sin PDF. El botón «Ver en Mi cuenta». Si se paga antes de armarlo, no sale |
 | **La bienvenida** | Una sola vez por persona, **solo a clientes nuevos**, cuando ya puede entrar a Mi cuenta (si su primera compra va en abono, con el pago que la termina: su código de socio llega con la factura pagada) | Corta: «¡Te damos la bienvenida, Ana!», «Gracias por tu compra. En Mi cuenta ves tus compras, tus pagos y tus puntos», una línea de cómo entra la primera vez (con PIN: celular y PIN; con cuenta de la tienda en línea: su correo; si no: «¿Primera vez? Hazte socio» con su celular, el código de socio de su factura y un PIN que elige; si su celular no sirve: que escriba por WhatsApp) y el botón «Entrar a Mi cuenta». **Sin reglas de puntos, sin abonos y sin cifras** |
 | **La factura cuando la mandas tú** | Abres la factura › «Enviar» › dejas marcada la casilla de correo | La factura con la marca D'CASA |
@@ -47,7 +48,7 @@ Lo que **no** hace:
   tampoco una ficha nueva a la que se le fusionó la de un cliente de antes (trae sus facturas, ventas o contactos
   viejos). Y si la misma persona tiene dos fichas (repetida o fusionada), le llega una sola.
 - **No manda los correos automáticos de Odoo** (confirmación de un pedido web, pago recibido, carrito abandonado). Están
-  bloqueados hasta que tú digas que sí.
+  bloqueados hasta que tú digas que sí. El aviso de un pedido web por pagar lo da el nuestro, «Recibimos tu pedido».
 - **Staging nunca le escribe a un cliente**, aunque sea una copia con todo encendido. Ahí solo sale la prueba. Lo mismo
   cualquier servidor que no diga que es producción (`DCASA_ENTORNO=produccion`, que el Worker siempre pone): una copia
   en otra máquina no le escribe a nadie más que al equipo.
@@ -275,6 +276,11 @@ con una dirección mejor: se arregla poniendo el logo **dentro** del correo.
   (`env.uid`, no `env.su`): `/mail/message/post` publica con `sudo()` y deja pasar el `context` del navegador. La prueba solo sale a correos del equipo; apagado o en staging no sale nada más;
   `odoo` nunca. Lo que la política frena se marca «no enviado» (`DCASA_NO_ENVIADO:`) en `mail.mail.send` antes de
   intentarlo: no se llama a Resend ni se llena el log de errores; el transporte vuelve a revisar lo mismo.
+- **Contacto del sitio web** (`controllers/contacto_web.py`, `models/contacto_web.py`, 2026-12-31): cuando alguien llena
+  el formulario de `/contactus`, la oportunidad queda con la etiqueta «Contacto del sitio web» y sale un aviso al correo
+  de la empresa (*Ajustes › Empresas*), clase `contacto`. La política solo deja salir esa clase si **todos** los
+  destinatarios son del equipo o el correo de la empresa: nunca le llega a un cliente. Corre en un savepoint: si el
+  aviso falla, el formulario igual se guarda. Tope de 30 avisos por hora. Sin correo encendido, queda solo la etiqueta.
 - **Gancho del pago** (`models/account_move_line.py`): `_reconcile_pre_hook`/`_reconcile_post_hook`, en un savepoint,
   solo encola en `dcasa.correo.envio` (único por `(tipo, huella)`; huella `factura:saldo en centavos`). Apagado, el
   pago no hace nada del correo. Si el saldo vuelve a quedar igual por un pago (desconciliar y volver a conciliar) y el

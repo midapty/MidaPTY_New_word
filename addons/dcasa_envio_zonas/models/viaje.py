@@ -30,7 +30,7 @@ class SaleOrder(models.Model):
 
     def _action_confirm(self):
         resultado = super()._action_confirm()
-        for orden in self.sudo().filtered(lambda o: o.website_id._dcasa_zonas_rige()):
+        for orden in self.sudo().filtered(lambda o: o._dcasa_zona_sitio()._dcasa_zonas_rige()):
             if orden.carrier_id.dcasa_por_cotizar and orden._dcasa_zona_tarifa(orden.carrier_id).viaje:
                 orden.write({'dcasa_viaje': True, 'dcasa_viaje_desde': fields.Datetime.now(),
                              'dcasa_viaje_aviso': False, 'dcasa_viaje_junto': False})
@@ -44,7 +44,7 @@ class SaleOrder(models.Model):
 
     def _dcasa_viaje_se_paso(self):
         self.ensure_one()
-        horas = self.website_id.dcasa_zonas_viaje_horas
+        horas = self._dcasa_zona_sitio().dcasa_zonas_viaje_horas
         return bool(horas and self.dcasa_viaje_desde
                     and self.dcasa_viaje_desde <= fields.Datetime.now() - timedelta(hours=horas))
 
@@ -54,14 +54,14 @@ class SaleOrder(models.Model):
         orden = self.sudo()
         if orden.state != 'sale' or not orden.carrier_id.dcasa_por_cotizar:
             return self.env._('No es un pedido confirmado del reparto propio.')
-        if not orden.website_id._dcasa_zonas_rige():
+        if not orden._dcasa_zona_sitio()._dcasa_zonas_rige():
             return self.env._('El envío por provincia está apagado.')
         salidas = orden.picking_ids.filtered(lambda p: p.picking_type_code == 'outgoing' and p.state != 'cancel')
         if not salidas or salidas != orden._dcasa_salidas_pendientes():
             return self.env._('Ya salió o ya lo tiene alguien.')
         if not self.env['dcasa.envio.zona.tarifa']._buscar(
-                'mensajeria', orden.website_id.dcasa_zonas_origen, *self._dcasa_zona_lugar_plano()):
-            return self.env._('%s no llega a ese lugar.', orden.website_id._dcasa_zonas_empresa())
+                'mensajeria', orden._dcasa_zona_sitio().dcasa_zonas_origen, *self._dcasa_zona_lugar_plano()):
+            return self.env._('%s no llega a ese lugar.', orden._dcasa_zona_sitio()._dcasa_zonas_empresa())
         if orden._dcasa_por_cobrar() > 0:
             return self.env._('Primero el cliente paga lo que falta: %s.', dinero(orden._dcasa_por_cobrar()))
         return ''
@@ -105,7 +105,7 @@ class SaleOrder(models.Model):
         """Los pedidos que esperan un viaje, del que más lleva al que menos."""
         dominio = [('dcasa_viaje', '=', True), ('state', '=', 'sale'), ('carrier_id.dcasa_por_cotizar', '=', True)]
         if sitio:
-            dominio.append(('website_id', '=', sitio.id))
+            dominio += ['|', ('website_id', '=', sitio.id), ('dcasa_zona_del_chat', '=', True)]
         return self.sudo().search(dominio, order='dcasa_viaje_desde, id').filtered(
             lambda o: o._dcasa_salidas_pendientes())
 

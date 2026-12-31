@@ -1,7 +1,194 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Todo vive en `main`. Última actualización: **2026-12-30**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
+Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
+
+## Subida conjunta del 2026-12-31 (PR 55, con el «sí» del dueño)
+
+- **Van juntos:** los PR 54 (menús de Ventas y Conversaciones), 55 (a dónde no vamos), 56 (encender lo construido), 57 (pago a los
+  choferes), 58 (chat, pie y contacto), 59 (Juan: envío y enlace de pago), 60 (icono), 61 (diseño del panel), 62 (consulta de
+  Yappy), 63 (correo «Recibimos tu pedido») y 65 (pantalla del chofer). Donde una sección de abajo diga «sin unir» o «sin publicar», manda lo de aquí.
+- **Al juntar:** `no_vamos` se importa después de `chat` en `dcasa_envio_zonas`, para que el «no vamos» se mire antes del precio.
+- **Sin entrega (Metetí, islas):** el pago ya estaba frenado; ahora tampoco se ofrece el abono, «Entrega» dice «No llegamos a tu
+  lugar» y «Confirmar» sale apagado hasta cambiar la dirección (`_dcasa_zona_sin_entrega`).
+- **Orden:** la tienda y después Juan. Si algo sale mal, se vuelve a la imagen anterior con «Volver a la versión anterior».
+
+## A dónde no vamos: Darién y las islas (2026-12-31; PR 55)
+
+- **Qué pasaba:** al encender el envío por provincia, la mensajería se ofrecía en 7 lugares de Darién, 3 de Guna Yala, Isla
+  Grande e Isla Colón, y el reparto propio en islas que no están en la tabla (Contadora) con la tarifa general de Panamá.
+- **Arreglo:** Envíos › A dónde no vamos (`addons/dcasa_envio_zonas/models/no_vamos.py`). Al actualizar nace con la lista del
+  dueño (migración 19.0.1.3.0). Juan contesta `no_vamos`: publicar Odoo y luego Juan.
+- **Mientras se publica:** dos listas para pegar en Tarifas por provincia (Biblioteca, `envios/chrome/`).
+
+## Juan manda solo el enlace de pago (2026-12-31; **sin publicar**: espera el «sí» del dueño)
+
+- **Qué cambia:** cuando el cliente quiere pagar, Juan le manda el enlace donde completa sus datos, marca su casa, ve el total y
+  paga. Interruptor «Juan manda el enlace de pago» en Ajustes de Juan, **encendido de fábrica** (pedido del dueño).
+- **Dónde:** `dcasa_zona_ataque/models/herramientas_juan_pago.py` y `juan/` (prompt, `conEnlaceDePago`, falta
+  `enlace_sin_herramienta`). Reglas en [JUAN.md](../JUAN.md), «El enlace de pago».
+- **Envío por provincia:** Juan lo cotiza y el enlace lo pone solo (`dcasa_envio_zonas/models/chat.py`). **Encendido en producción desde el 2026-12-31**; apagado,
+  quien pide a domicilio espera a que una persona le ponga el envío.
+- **El chat de la web dice el mismo envío que el carrito** (lo vio el dueño el 31-dic: el carrito decía $0.00 y el chat mandaba a una
+  vendedora), por escrito y con «Usar mi ubicación»: `dcasa_envio_zonas/controllers/juan.py`.
+- **Orden al publicar:** primero la tienda, después Juan. Sale junto con «A dónde no vamos» (PR 55).
+- **Sin probar:** un pago real de punta a punta desde el chat.
+
+## Lo ya construido sale encendido (2026-12-31; en su rama, SIN unir ni publicar: espera el «sí» del dueño)
+
+- **Pedido del dueño:** lo que se programa no debe quedar apagado; prefiere apagarlo él. Mida nunca ha vendido.
+- **Qué es:** `DCASA_ENCENDER_LO_LISTO=1` en `docker/negocio.env`; el arranque (paso «2c5») enciende, UNA vez cada pieza, lo
+  que no necesita clave, cifra ni texto (`addons/dcasa_base/encendido.py`). Lo que Gerencia apague después se respeta.
+- **Qué enciende de nuevo (14):** pago en una sola página, envío a la vista desde el carrito, opiniones al pagar, insignias,
+  combos, guía de tallas, existencias para Google, QR en documentos, nota de entrega fácil, búsqueda por significado de Juan,
+  enlace de pago para las vendedoras, el cliente completa sus datos, «Mandar a Caja» en Conversaciones y el cobro del chofer
+  con Yappy o tarjeta. La lista entera, con lo que NO se enciende y por qué: [ENCENDIDO](../ENCENDIDO.md).
+- **Regla desde hoy:** una pieza nueva que no necesite un dato del dueño entra a `PIEZAS` en el mismo cambio que la crea.
+- **Probado en local** (todos los módulos instalados): las 7 pruebas de `TestEncendido`; y en Chromium, tres compras de
+  invitado hasta el final con el pago en una sola página (celular y computadora, Yappy manual), sin el aviso «No pudimos
+  seguir» que se había anotado el 27-dic. **Sin probar:** el paso del arranque dentro de la imagen (lo prueba el trabajo
+  «docker» del CI) y una compra de verdad con Yappy directo desde la página nueva.
+- **Ojo al publicar:** «Nuevo» saldrá en casi todo el catálogo hasta que cumpla 30 días de cargado.
+
+## El ícono de Mida en la app de los choferes (2026-12-31; **sin publicar**, espera el «sí» del dueño)
+
+- **Qué pasaba:** al guardar «Mis entregas» en el celular salía el nombre del molde. El módulo llevaba sus propias imágenes; al
+  cambiar la marca se recolorearon y así la revisión de huellas ya no las reconocía.
+- **Arreglo:** `dcasa_choferes` usa los íconos de la marca (`dcasa_base/static/img/icono`), sin copia propia, también en los avisos
+  (`insignia-96.png`, nueva). La plantilla `dcasa_base.icono_inicio` los pone además en el enlace del repartidor, el de envíos para
+  choferes, el mapa, el cobro y la compra, que no tenían ninguno. Tienda y panel ya estaban bien.
+- **En un celular que ya guardó el viejo:** quitarlo y volver a guardarlo.
+
+## «Pago a los choferes»: una sola pantalla (2026-12-31; en una rama, **sin unir ni publicar**)
+
+- **Qué cambia:** Envíos › Pago a los choferes muestra cuánto se le debe a cada chofer y cuánto cuestan los envíos por semana,
+  quincena o mes. Está también en Reportes contables y en el Inicio. Detalle en `docs/PAGO_MOTORIZADOS.md`.
+- **Dónde:** `dcasa_pago_motorizados` (`models/panel.py`, `static/src/panel`). No hay datos nuevos: solo lee.
+- **En vivo falta:** crear el primer chofer y encender el envío por provincia; sin eso la pantalla sale en cero.
+
+## El panel con el diseño nuevo: marino para actuar, dorado de detalle (2026-12-31; **sin unir ni desplegar**: rama `claude/project-thread-k99vgt`)
+
+- **Pedido del dueño (puntos 14, 18, 19, 20 y 21 de su lista):** el botón dorado con letra oscura no le gustaba, volver atrás
+  era difícil, el pedido no usaba el ancho, la Actividad salía abajo y quedaban cosas de Odoo a la vista. Aprobó la
+  propuesta con fotos el 2026-12-31 y pidió llevarla a producción.
+- **Colores (solo de día; la noche no cambia):** el relleno de acción (`--dc-naranja`) pasa a azul marino con letra blanca;
+  un solo botón relleno por pantalla y los demás blancos; el dorado queda de detalle (`--dc-oro`/`--dc-en-oro`: «Crear», los
+  números en pastilla, la barra de hoy); fondo gris muy claro y tarjetas sin borde. Todo en hojas nuevas que solo usan fichas
+  (`zzz_moderno.scss`), así la «Marca del panel» de cada negocio lo hereda. La tienda (web) no cambia.
+- **Volver:** la miga de Odoo se ve como un botón «← Pedidos» a la izquierda del título (`zzz_volver.scss`; mismo enlace).
+- **Pedido a todo el ancho** (`dcasa_pedidos/static/src/scss/zz_pedido_moderno.scss`): tarjetas a la izquierda, cliente y
+  datos a la derecha.
+- **Actividad a la derecha** en pantallas de 1280 px o más (`actividad.js`, `disposicionDelPanel`) con borde que se arrastra
+  (`corredizo.js`; también la ficha del cliente en Conversaciones). El ancho se recuerda en el navegador de cada persona.
+- **Productos en gráficos:** «Lo más vendido», «Mejor margen» y «Lo que no se mueve» abren una pantalla de barras con tres
+  pestañas (`models/productos_graficos.py`, `productos_graficos.js`). Mismas cifras que las tablas, que siguen en «Ver la
+  tabla completa». Solo Gerencia.
+- **Sin Odoo a la vista:** el contacto del sistema ya no se llama «OdooBot» sino «Sistema» (`models/sin_odoobot.py`; no pisa
+  un nombre puesto a mano), Ajustes sin los dibujos de las apps y los textos de Conversaciones ya no dicen «en Odoo».
+- **Pruebas:** `test_diseno_moderno.py`, `test_productos_graficos.py` y las de color que cambiaron de dorado a marino.
+- **Falta:** los mensajes viejos en inglés del canal #general (son datos, se borran a mano si molestan) y el ícono del
+  engranaje de «acciones».
+
+## Conversaciones con su propio grupo en la barra y su tablero, etapa 2 (2026-12-31; **sin unir ni publicar**)
+
+- **Qué pidió el dueño:** «no veo el menú Conversaciones, lo sigo viendo dentro de Tienda online»; quiere ahí el chat
+  interno, los canales y el correo a clientes, que en esta tienda se llama **«Mail Marketing»** (no «Camila»).
+- **Cómo:** solo el mapa (`mapa_panel.json`), sin mover menús de Odoo. Grupo nuevo `conversaciones` (sexto, a la
+  vista; «Análisis» pasa a «Ver más») con: Tablero de conversaciones · Clientes que escriben
+  (`menu_dcasa_conversaciones_root`) · Seguimiento de ventas (`dcasa_zona_ataque.menu_za`) · Mail Marketing
+  (`dcasa_camila.menu_camila`) · Chat del equipo (`mail.menu_root_discuss`, sigue siendo solo de Gerencia). Sale de
+  «Tienda online», de «Más herramientas», de Marketing y de Clientes (regla «una pantalla, un solo lugar»).
+- Tablero: sección `conversaciones` de `tableros.json` (sin cifras de dinero; `cifras` es opcional) y
+  `dcasa_conversaciones.menu_conversaciones_tablero` (secuencia -1) con su acción.
+- «Mail Marketing»: nombre del menú, de la acción y del título de la pantalla, y las rutas en la Guía y en lo que dice
+  Brian. **Falta decidir con el dueño** si los textos de adentro que nombran a «Camila» como asistente también cambian.
+- **Pruebas:** `dcasa_conversaciones/tests/test_tablero_conversaciones.py`; `test_mapa_panel.py` al día.
+
+## Ventas: menú propio y tablero de entrada, etapa 1 de la reorganización (2026-12-31; **sin unir ni publicar**, rama `claude/project-thread-s8uwu1`)
+
+- **Qué pidió el dueño:** menús ordenados para personas de 50 a 70 años, pocos clics, «un tablero por sección con un
+  botón a cada herramienta» y **no perder ninguna herramienta**. Eligió empezar por Ventas (antes «Pedidos»).
+- **Cómo se hizo (sin mover ni renombrar ningún menú de Odoo ni xmlid):**
+  - `data/mapa_panel.json`: un grupo puede traer `secciones` (su menú propio en la barra: hojas por xmlid, carpetas con
+    `hijos` o con el `arbol` de un menú de Odoo, y una carpeta `recoge_el_resto` donde cae lo que no se nombró) y
+    `en_el_tablero` (lo que sale de la barra porque vive en el tablero). `models/panel.py` los pasa;
+    `js/panel.js › seccionesPropias` arma el árbol. El grupo conserva la clave `pedidos` y ahora se llama **Ventas**
+    (también `MENUS_RENOMBRADOS['sale.sale_menu_root']`).
+  - Barra de Ventas, 8 entradas: Tablero de ventas · Nueva venta · Pedidos · Cotizaciones · Facturas · Devolver, cambiar
+    o anular · Reportes de ventas · Ajustes de ventas.
+  - **Tablero de sección**, genérico: `data/tableros.json` (qué lleva cada uno), `models/tablero_seccion.py`
+    (`dcasa.tablero.seccion.datos(seccion)`), acción cliente `dcasa_tablero_seccion` con la sección en el contexto,
+    `js|xml|scss/tablero_seccion.*`. Arriba las cifras (las mismas definiciones del Inicio), en medio «Espera por ti»
+    (el conteo es el de la lista que abre: dominio de la acción + su filtro `search_default_*`) y abajo los botones.
+    Cada quien ve solo lo que su menú le deja ver (se comprueba el menú **y todas sus carpetas**) y nadie ve el conteo
+    de una lista que no puede leer. Para sumar Envíos, Productos…: una sección nueva en `tableros.json`, un método
+    `_cifras_<nombre>`, una acción con su contexto y las `secciones` del grupo en el mapa.
+  - El menú del tablero va con secuencia -1 bajo `sale.sale_menu_root`: tocar «Ventas» abre el tablero.
+  - Guía: tarea `tablero-ventas`. Brian: pantalla `tablero_de_ventas`.
+- **Pruebas:** `dcasa_interfaz/tests/test_tablero_seccion.py` (servidor y navegador), y al día
+  `test_mapa_panel.py`, `test_una_pantalla_un_lugar.py`, `dcasa_pedidos/tests/test_linea_tiempo.py` y
+  `dcasa_guia/tests/test_llevame_navegador.py`.
+- **Sigue (cada etapa con el visto bueno del dueño):** Envíos (con los datos de `dcasa.chofer.panel` del hilo de
+  choferes), Conversaciones con su menú y «Mail Marketing», Productos y Clientes, Finanzas/Tienda online/Marketing,
+  perfiles (Bodega, Marketing) y las herramientas de la Zona de ataque en la Bandeja.
+
+## Una pantalla, un solo lugar en la barra del panel (2026-12-31; **sin unir ni publicar**, rama `claude/project-thread-s8uwu1`)
+
+- **Qué pasaba:** lo que el mapa del panel saca a un grupo propio («Precios en combo» y «Descuentos por autorizar» en
+  Descuentos, «Productos» fuera de Pedidos, el carrusel y la campaña en Contenido…) seguía saliendo también en la sección
+  de origen. Al tocarlo ahí, la barra saltaba al otro grupo (el dueño: «toco Precios en combo en Productos y me lleva a Descuentos»).
+- **Arreglo:** `sinLoQueTieneSuGrupo` en `addons/dcasa_interfaz/static/src/js/panel.js`; la usa `secciones()` de la barra
+  (y el cajón del celular, que la hereda). No se mueve ni se borra ningún menú de Odoo. Prueba de navegador:
+  `tests/test_una_pantalla_un_lugar.py`.
+- **Lo grande está en propuesta, sin tocar código:** el reordenamiento de todos los menús (Pedidos, Envíos, Productos,
+  Conversaciones con menú propio, tableros de entrada) espera el visto bueno del dueño.
+
+## El chat de la tienda vende y WhatsApp queda como dato (2026-12-31, rama `claude/project-thread-d5yl0d`; **sin unir ni publicar**)
+
+- **Comparado con la tienda de referencia:** el chat de la web es el mismo motor (se amplía, propone productos, arma el
+  carrito, calcula el envío, da la cotización en PDF, notas de voz). Lo único que no se trajo es el robot de la burbuja
+  (imágenes del molde). Viene encendido.
+- **Qué cambia:** la burbuja se mueve cada tanto y suelta un halo las primeras veces; «Pregunta en el chat» en la
+  búsqueda sin resultados y en el carrito vacío; en el pie el WhatsApp es el número a la vista, sin botón; la tarjeta
+  vieja de producto pierde el WhatsApp al lado del carrito. Detalle en [BRIAN_TIENDA.md](../BRIAN_TIENDA.md).
+- **Al escribir el número** (Sitio web › Ajustes › «WhatsApp de ventas») siguen saliendo, a propósito: el número en el
+  pie y en «Horario y contacto», los botones de las páginas de contacto, «¿Dudas? Escríbenos» al pagar, «Coordinar mi
+  entrega por WhatsApp» después de comprar, el ícono dentro del chat y la burbuja verde donde el chat no sale (Mi cuenta).
+- **Tras la prueba en vivo del dueño (2026-12-31):** el asistente se llama **Daniel** (Odoo, página y Worker de Juan:
+  hay que publicar los dos); el pie ya no lleva horario (se enciende en Sitio web › Ajustes si hace falta) y cada forma
+  de pago sale con su ícono, Yappy una sola vez; el chat no se reabre solo en el carrito y la burbuja se aparta de los
+  botones de la lista; el formulario de contacto queda con la etiqueta «Contacto del sitio web» y avisa al correo de la
+  empresa ([CORREO.md](../CORREO.md) § 8). Los botones de WhatsApp abren el formulario mientras no se escriba el número.
+  **Sin resolver:** en celular «cuidado de la piel» trajo sostenes (relevancia de la búsqueda del chat).
+- **Probado en local** con el Worker simulado, en celular y computadora. **Sin probar:** el chat en vivo en midapty.com
+  (esta sesión no llega al sitio).
+- **Falta:** el «sí» del dueño para unir y publicar, y escribir el número en Ajustes.
+
+
+## Correo «Recibimos tu pedido» (2026-12-31, `dcasa_correo` 19.0.1.3.0; sin unir ni desplegar)
+
+- A quien compra en la tienda en línea y todavía debe algo (contra entrega, pago en la tienda, abono o transferencia) le llega
+  qué pidió, el total, lo pagado y lo que falta. Uno por pedido; encendido de fábrica. Ver [CORREO](../CORREO.md).
+- Corregido: con la «Factura automática», el correo de la factura del abono decía «¡Tu compra está pagada!» a quien todavía
+  debía el resto. Ahora es el correo del abono, con las cifras del pedido.
+- En producción el correo a clientes está encendido desde el 2026-12-31 (remitente `ventas@` del dominio de la tienda).
+
+## La pantalla del chofer, paso a paso y con colores que dicen algo (2026-12-31; **propuesta, sin unir ni publicar**: espera el «sí» del dueño)
+
+- **Qué avisó el dueño:** tras su entrega de prueba, «¿Cómo salió?» era mucho texto y, con el celular en oscuro, el botón
+  «Marcar: Entregado» (azul marino) se perdía en el fondo azul medianoche. La usarán personas de 50 a 70 años.
+- **Qué cambia en `/choferes`:** el camino del pedido va numerado (Tomado · En camino · Cobrar, si hay algo por cobrar ·
+  Entregar), una franja «Ahora: …» dice qué toca, y «¿Cómo salió?» son tres opciones grandes con dibujo: **Entregado** en
+  verde relleno (un toque y «Sí, ya lo entregué»; la nota y la foto quedan debajo, opcionales), «No estuvo en casa» en ámbar
+  y «Se devolvió» en rojo. Cuánto cobrar va en grande; sin cobrar, «Entregado» espera y el botón de abajo lleva a cobrar.
+- **Colores:** verde = salió bien, ámbar = ojo, rojo = no se pudo, y `--pri` = lo que toca (marino de día, dorado claro de
+  noche). Sin mayúsculas sostenidas. El dorado sigue solo sobre azul de día. El enlace `/repartidor/<secreto>` usa los mismos.
+- **Dónde:** `dcasa_choferes/views/choferes_templates.xml` y, en `dcasa_choferes_auto`, `cobrar_templates.xml` y
+  `repartidor_templates.xml`. Solo plantillas y estilos: ni rutas, ni reglas, ni datos. Sigue sin script.
+- **Pruebas:** `test_de_dia_y_de_noche_cada_boton_del_pedido_se_ve_y_se_lee` (Chrome, claro y oscuro: letra 4.5 a 1 y forma
+  3 a 1; con la hoja de antes falla de noche) y `test_el_camino_tiene_el_paso_de_cobrar_y_no_deja_entregar_antes`.
+- **Capturas** de cada paso en claro y oscuro: carpeta `pantalla-chofer/` de los archivos del proyecto.
+- **No se tocó:** lo del PR #60 (ícono, avisos, `push_templates.xml`) ni lo del PR #57 (fichas del panel y pago a choferes).
 
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 
@@ -76,6 +263,18 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **WhatsApp oficial:** conectado y contestando en la prueba del dueño. **Falta:** probar que una persona conteste desde Conversaciones, y que
   el aviso de «un cliente pide una persona» le llegue a alguien: no hay ningún Telegram vinculado. Después, el número en la tienda.
 - **Falta también:** otra lectura en el Depurador de Meta, la «Eliminación de datos» de la app, y conectar Instagram y Messenger.
+
+## Yappy directo, encendido y con un cobro real (2026-12-29)
+
+- **En vivo:** Botón de Pago creado en Yappy Comercial para `https://midapty.com`; las cuatro variables `YAPPY_*` están en el panel del
+  Worker `midapty` (`--keep-vars` las conserva) y «Yappy directo» quedó Activado por decisión del dueño.
+- **Comprobado en real:** una compra pequeña de la web quedó confirmada, con su factura pagada. La cerró el aviso firmado de
+  Yappy (un solo aviso «E», sin confirmación a mano).
+- **Sin comprobar:** un pago rechazado, uno cancelado y uno con la página cerrada a mitad.
+- **Consulta de pagos (2026-12-31, en la rama `claude/project-thread-fkphrf`, SIN desplegar):** con las tres claves `YAPPY_API_*`
+  de «Integraciones», un cobro cuyo aviso se perdió se confirma solo si no hay ninguna duda (`docs/YAPPY.md` §17). Probado solo con un
+  Yappy simulado. Falta: que el dueño pegue las claves, desplegar con su «sí» y pulsar «Probar conexión».
+- **Propuesta, sin construir:** usar la misma consulta para cotejar los comprobantes del chat; Caja sigue aprobando.
 
 ## Pruebas de navegador en el CI, sus arreglos, y premios quietos con el pago en camino (2026-12-28; en producción desde las 2:22 a. m. de Panamá)
 

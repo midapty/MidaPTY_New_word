@@ -118,7 +118,7 @@ class TestServiceWorkerDeLosAvisos(BaseCase):
         self.assertEqual(opciones['body'], 'Hay un pedido nuevo en Zona Uno.')
         self.assertEqual(opciones['tag'], 'oferta-7')
         self.assertEqual(opciones['data'], {'url': '/choferes/disponibles'})
-        self.assertEqual(opciones['icon'], '/dcasa_choferes/static/src/img/chofer-192.png')
+        self.assertEqual(opciones['icon'], '/dcasa_base/static/img/icono/logo-192.png')
         self.assertEqual(opciones['lang'], 'es')
 
     def test_siempre_muestra_algo_aunque_llegue_vacio_o_danado(self):

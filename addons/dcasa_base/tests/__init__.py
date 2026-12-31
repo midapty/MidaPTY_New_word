@@ -30,3 +30,4 @@ from . import test_cero_dcasa
 from . import test_seguridad_roles
 from . import test_titulos_ventanas
 from . import test_entrega_palabras
+from . import test_encendido

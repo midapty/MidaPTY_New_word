@@ -35,7 +35,7 @@ CONCURRENCIA = (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY)
 PAGADA = ('paid', 'in_payment')
 LLAVE_DE_VENTA = 731_900_102          # una sola llave por venta (reconciliar)
 LLAVE_DE_CREACION = 731_900_104       # anotar la venta de una factura por primera vez
-COMO_LLEGO = [('web', 'Página'), ('tienda', 'Pagó en tienda'), ('andres', 'Andrés'), ('juan', 'Juan')]
+COMO_LLEGO = [('web', 'Página'), ('tienda', 'Pagó en tienda'), ('andres', 'Daniel'), ('juan', 'Juan')]
 FORMAS_DE_PAGO = [('pasarela', 'Pasarela'), ('a_mano', 'Transferencia o Yappy'), ('en_tienda', 'En la tienda')]
 LOTE = 200
 

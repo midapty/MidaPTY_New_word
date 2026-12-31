@@ -20,7 +20,7 @@ altos**, cuando alguien compra con su código. Los puntos de vendedor se cambian
 ## Las ventas del sitio web no dan comisión de vendedor
 
 Decisión de Gerencia (2026-11-19, afinada el 2026-11-20): **una venta online sin código de vendedor no da comisión de
-vendedor** (la que nace en la página web, la de Andrés o la cotización de Juan, sin que una vendedora la atienda); queda
+vendedor** (la que nace en la página web, la de Daniel o la cotización de Juan, sin que una vendedora la atienda); queda
 escrita con el motivo «venta del sitio web» y cero puntos. **La compra por un enlace `VEN…` sigue dando al dueño del enlace
 lo de siempre aunque sea online, y además cuenta para la comisión del sitio** (la empresa paga las dos cosas): si una
 vendedora de la tienda usa su propio enlace, también gana por esa venta; se podría limitar a vendedores externos. Lo de

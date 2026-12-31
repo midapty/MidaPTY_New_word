@@ -18,6 +18,7 @@ from odoo.tools.misc import format_datetime
 from odoo.tools.urls import urljoin
 
 from . import yappy_api as api_yappy
+from . import yappy_consulta as consulta_yappy
 
 _logger = logging.getLogger(__name__)
 
@@ -66,6 +67,11 @@ class PaymentProvider(models.Model):
              'desde '
              'internet, sin sesión y sin que ninguna regla de Cloudflare la bloquee: sin eso Yappy no puede avisar y '
              'ningún pago queda pagado. Se comprueba con «curl -i» desde fuera (docs/YAPPY.md §7).')
+    dcasa_yappy_consulta = fields.Char(
+        string='Consulta de pagos', compute='_compute_dcasa_yappy',
+        help='Las tres claves de «Integraciones» de Yappy Comercial. Con ellas, si el aviso de un pago no llega, el '
+             'sistema le pregunta a Yappy y lo confirma solo. Es otra cosa que las claves del botón. Aquí nunca se ve '
+             'una clave.')
     dcasa_yappy_aviso = fields.Text(string='Yappy en la tienda', compute='_compute_dcasa_yappy')
     dcasa_yappy_prueba_fecha = fields.Datetime('Última prueba de conexión con Yappy', readonly=True, copy=False)
     dcasa_yappy_prueba_ok = fields.Boolean('La última prueba con Yappy salió bien', readonly=True, copy=False)
@@ -81,6 +87,7 @@ class PaymentProvider(models.Model):
                 proveedor.dcasa_yappy_entorno = False
                 proveedor.dcasa_yappy_dominio = False
                 proveedor.dcasa_yappy_url_del_aviso = False
+                proveedor.dcasa_yappy_consulta = False
                 proveedor.dcasa_yappy_aviso = False
                 proveedor.dcasa_yappy_prueba_texto = False
                 continue
@@ -88,6 +95,10 @@ class PaymentProvider(models.Model):
             proveedor.dcasa_yappy_entorno = api_yappy.entorno_esperado()
             proveedor.dcasa_yappy_dominio = api_yappy._variable(api_yappy.VARIABLE_DOMINIO) or False
             proveedor.dcasa_yappy_url_del_aviso = proveedor._dcasa_yappy_url_del_aviso() or False
+            faltan = consulta_yappy.faltantes()
+            proveedor.dcasa_yappy_consulta = (
+                self.env._('Claves cargadas: si un aviso no llega, se le pregunta a Yappy.') if not faltan else
+                self.env._('Faltan en Cloudflare: %s', ', '.join(faltan)))
             problema = proveedor._dcasa_yappy_problema()
             proveedor.dcasa_yappy_aviso = problema or self.env._(
                 'Listo: Yappy aparece en la tienda como «%s» y reemplaza al «Yappy» de siempre.', NOMBRE_DEL_METODO)
@@ -256,13 +267,34 @@ class PaymentProvider(models.Model):
                     'red': self.env._('No: no se pudo hablar con Yappy ahora. Intenta de nuevo en un momento.'),
                 }.get(error.tipo, self.env._('No: Yappy respondió algo inesperado. Intenta de nuevo.'))
                 bien = False
+        consulta_bien, texto_consulta = proveedor._dcasa_yappy_probar_consulta()
+        texto = f'{texto} {texto_consulta}'
         proveedor.write({'dcasa_yappy_prueba_fecha': fields.Datetime.now(), 'dcasa_yappy_prueba_ok': bien})
         return {
             'type': 'ir.actions.client', 'tag': 'display_notification',
             'params': {'title': self.env._('Conexión con Yappy'), 'message': texto,
-                       'type': 'warning' if bien else 'danger', 'sticky': not bien,
+                       'type': 'warning' if bien else 'danger', 'sticky': not (bien and consulta_bien),
                        'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'}},
         }
+
+    def _dcasa_yappy_probar_consulta(self):
+        """``(bien, frase)`` de la consulta de pagos: entra con sus claves y pide los movimientos de hoy (solo lectura).
+        Sin claves no es un fallo: es opcional y se dice cuáles faltan."""
+        faltan = consulta_yappy.faltantes()
+        if faltan:
+            return True, self.env._('Consulta de pagos: faltan en Cloudflare %s.', ', '.join(faltan))
+        try:
+            consulta_yappy.Cliente(consulta_yappy.credenciales()).probar()
+        except api_yappy.ErrorYappy as error:
+            _logger.warning('Yappy: la prueba de la consulta falló (%s, %s).', error.tipo, error.codigo or '-')
+            codigo = f' ({error.codigo})' if error.codigo else ''
+            return False, {
+                'comercio': self.env._(
+                    'Consulta de pagos: NO. Yappy no aceptó esas tres claves%s. Si se generaron otra vez en Yappy '
+                    'Comercial, las de antes ya no sirven.', codigo),
+                'red': self.env._('Consulta de pagos: no se pudo hablar con Yappy ahora%s.', codigo),
+            }.get(error.tipo, self.env._('Consulta de pagos: Yappy respondió algo inesperado%s.', codigo))
+        return True, self.env._('Consulta de pagos: funciona.')
 
     # ------------------------------------------------------------------ al instalar
 

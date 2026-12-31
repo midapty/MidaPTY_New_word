@@ -17,10 +17,10 @@ ROLES = {
                       'stock.group_stock_manager'),
     'empleado': (),
 }
-GRUPOS_ESPERADOS = ['inicio', 'pedidos', 'envios', 'productos', 'clientes', 'marketing', 'analisis', 'descuentos',
-                    'contenido', 'tienda', 'finanzas']
-NOMBRES = {'Inicio', 'Pedidos', 'Envíos', 'Productos', 'Clientes', 'Marketing', 'Análisis', 'Descuentos', 'Contenido',
-           'Tienda online', 'Finanzas'}
+GRUPOS_ESPERADOS = ['inicio', 'pedidos', 'envios', 'productos', 'clientes', 'conversaciones', 'marketing', 'analisis',
+                    'descuentos', 'contenido', 'tienda', 'finanzas']
+NOMBRES = {'Inicio', 'Ventas', 'Envíos', 'Productos', 'Clientes', 'Conversaciones', 'Marketing', 'Análisis',
+           'Descuentos', 'Contenido', 'Tienda online', 'Finanzas'}
 
 
 def _entradas(mapa):
@@ -104,7 +104,7 @@ class TestMapaPanel(TransactionCase):
         self.assertEqual(panel['visibles_arriba'], 7)
         self.assertTrue(panel['grupos'])
         for grupo in panel['grupos']:
-            self.assertEqual(set(grupo), {'clave', 'nombre', 'icono', 'apps'})
+            self.assertEqual(set(grupo) - {'secciones', 'en_el_tablero'}, {'clave', 'nombre', 'icono', 'apps'})
             self.assertTrue(grupo['apps'], f"{grupo['clave']}: un grupo sin entradas no debe salir")
             for app in grupo['apps']:
                 self.assertEqual(set(app), {'id', 'xmlid', 'nombre', 'icono'})
@@ -151,13 +151,14 @@ class TestMapaPanel(TransactionCase):
         self.assertGreater(len(self.panel('administrador')['grupos']), 7)
 
     def test_los_siete_de_arriba_son_los_que_propuso_la_duena(self):
-        """Inicio, Pedidos, Envíos, Productos, Clientes, Marketing y Análisis van a la vista; el resto, en «Ver más».
+        """Inicio, Ventas, Envíos, Productos, Clientes, Conversaciones (pedido del dueño, 2026-12-31: con su propio
+        menú, fuera de Tienda online) y Marketing van a la vista; el resto, en «Ver más».
         (No todos los módulos están instalados en toda base de pruebas: se compara con lo que sí está.)"""
         panel = self.panel('administrador')
         claves = [g['clave'] for g in panel['grupos']]
         orden = [c for c in GRUPOS_ESPERADOS + ['mas'] if c in claves]
         self.assertEqual(claves, orden, 'los grupos salen en el orden del mapa')
-        propuestos = ['inicio', 'pedidos', 'envios', 'productos', 'clientes', 'marketing', 'analisis']
+        propuestos = ['inicio', 'pedidos', 'envios', 'productos', 'clientes', 'conversaciones', 'marketing']
         a_la_vista = [c for c in propuestos if c in claves]
         resto = [c for c in claves if c not in propuestos]
         self.assertEqual(claves[:7], a_la_vista + resto[:7 - len(a_la_vista)])
@@ -174,7 +175,7 @@ class TestMapaPanel(TransactionCase):
         self.assertIn(raiz.id, [a['id'] for a in recoge['apps']])
 
     def test_los_nombres_de_los_menus_son_los_del_panel(self):
-        self.assertEqual(self.env.ref('sale.sale_menu_root').with_context(lang='es_419').name, 'Pedidos')
+        self.assertEqual(self.env.ref('sale.sale_menu_root').with_context(lang='es_419').name, 'Ventas')
         self.assertEqual(self.env.ref('contacts.menu_contacts').with_context(lang='es_419').name, 'Clientes')
         self.assertEqual(self.env.ref('dcasa_interfaz.menu_estadisticas').with_context(lang='es_419').name, 'Análisis')
 

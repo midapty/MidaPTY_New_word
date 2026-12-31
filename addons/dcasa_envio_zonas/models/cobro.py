@@ -175,13 +175,16 @@ class SaleOrder(models.Model):
             # Una venta de la Zona o de una vendedora (enlace de pago, Brian) a un lugar «Sin cobertura»: freno firme,
             # ni una persona lo salta (la tienda web ya lo frena abajo con sus propias reglas).
             return 'sin_cobertura'
-        sitio = orden.website_id
+        sitio = orden._dcasa_zona_sitio()
         rige = sitio.dcasa_envio_exigido or sitio._dcasa_zonas_rige()
         if motivo or not rige or orden.state not in ('draft', 'sent') or not orden._has_deliverable_products():
             return motivo
         if orden._dcasa_flete_activo():
             return '' if orden.carrier_id else 'sin_envio'      # lo demás lo revisan las dos entregas
-        return orden._dcasa_envio_que_falta()
+        falta = orden._dcasa_envio_que_falta()
+        # Una venta del chat que siguió una persona sin decir la entrega se cobra como siempre: el enlace de Juan ya no
+        # deja pagar sin ella (``chat.py``).
+        return '' if falta == 'sin_envio' and not orden.website_id else falta
 
     def _dcasa_flete_mensaje(self, motivo, fuera_del_checkout=False):
         if motivo not in MOTIVOS:

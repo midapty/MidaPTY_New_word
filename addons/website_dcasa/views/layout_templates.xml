@@ -371,15 +371,16 @@
                                 <p class="o_dcasa_pie_contacto_sub">Escríbenos y te ayudamos a elegir.</p>
                             </div>
                             <ul class="o_dcasa_pie_contacto_lista list-unstyled" role="list">
-                                <li t-if="dcasa_contacto['whatsapp']">
+                                <!-- El WhatsApp es un DATO, no un botón (el dueño, 2026-12-31): el número a la vista, como
+                                     el correo y la dirección. Quien lo toca abre WhatsApp; lo que vende es el chat. -->
+                                <li t-if="dcasa_contacto['whatsapp']" class="o_dcasa_pie_wa_dato"><i class="fa fa-whatsapp" aria-hidden="true"/>
+                                    <span>WhatsApp:</span>
                                     <a t-att-href="dcasa_contacto['whatsapp_url']" target="_blank" rel="noopener"
-                                       class="btn btn-primary o_dcasa_pie_wa"><i class="fa fa-whatsapp" aria-hidden="true"/>
-                                        Escríbenos por WhatsApp<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+                                       class="o_dcasa_pie_wa"><t t-out="dcasa_contacto['whatsapp_texto']"/><span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
                                 </li>
-                                <!-- Sin número todavía: el logo ya está y lleva al formulario, sin prometer un chat. -->
-                                <li t-else="">
-                                    <a href="/contactus" class="btn btn-primary o_dcasa_pie_wa"><i class="fa fa-whatsapp" aria-hidden="true"/>
-                                        Escríbenos</a>
+                                <!-- Sin número todavía: un enlace al formulario, sin prometer un chat. -->
+                                <li t-else=""><i class="fa fa-comment-o" aria-hidden="true"/>
+                                    <a href="/contactus" class="o_dcasa_pie_wa">Escríbenos</a>
                                 </li>
                                 <li t-if="dcasa_contacto['correo']"><i class="fa fa-envelope-o" aria-hidden="true"/>
                                     <a t-att-href="'mailto:' + dcasa_contacto['correo']" t-out="dcasa_contacto['correo']"/></li>
@@ -400,16 +401,17 @@
     </template>
 
     <!-- Los métodos de pago habilitados, en su propia franja bajo el pie (dinámica: sale de los métodos de pago activos y
-         publicados de la empresa; los apagados o en prueba no salen). Sin ninguno, no existe. -->
+         publicados de la empresa; los apagados o en prueba no salen). Sin ninguno, no existe. Cada una con su ícono, y
+         Yappy una sola vez aunque haya dos métodos de Yappy (website._dcasa_metodos_pago_pie). -->
     <template id="pie_pagos" inherit_id="website.layout" name="dcasa: métodos de pago en el pie" priority="30">
         <xpath expr="//div[@id='footer']" position="after">
             <div class="o_dcasa_pie_franja_pagos">
-                <t t-foreach="[website._dcasa_metodos_pago()] if website and not no_footer else []" t-as="dcasa_pagos">
+                <t t-foreach="[website._dcasa_metodos_pago_pie()] if website and not no_footer else []" t-as="dcasa_pagos">
                     <div t-if="dcasa_pagos" class="o_dcasa_pie_pagos" t-ignore="true">
                         <div class="container">
                             <p class="o_dcasa_pie_pagos_fila">
                                 <span class="o_dcasa_pie_pagos_titulo">Formas de pago</span>
-                                <span t-foreach="dcasa_pagos" t-as="metodo" class="o_dcasa_pie_pago" t-out="metodo"/>
+                                <span t-foreach="dcasa_pagos" t-as="metodo" class="o_dcasa_pie_pago"><i t-attf-class="fa #{metodo['icono']}" aria-hidden="true"/><span class="o_dcasa_pie_pago_nombre" t-out="metodo['nombre']"/></span>
                             </p>
                         </div>
                     </div>
@@ -421,14 +423,15 @@
     <!-- El horario de la tienda en el pie, en su propia franja FUERA de #footer: #footer es la zona que guarda el
          constructor del sitio (oe_structure) y lo que se dibuja dentro se guarda como texto fijo al editar el pie.
          Aquí no es una zona que el editor guarde, así que siempre sale de los Ajustes de Juan
-         (website._dcasa_horario_tienda, models/horario_tienda.py). t-ignore: sin las marcas del editor, el constructor
+         (website._dcasa_horario_tienda, models/horario_tienda.py) y solo si el sitio lo pide («Horario en el pie de
+         página», apagado de fábrica: el dueño, 2026-12-31, quiere el pie sin horario). t-ignore: sin las marcas del editor, el constructor
          tampoco la toca. Sin <t> sueltos: elementos de verdad (lección del lote 1 con las marcas del editor). -->
     <template id="pie_horario" inherit_id="website.layout" name="dcasa: horario en el pie">
         <xpath expr="//div[@id='footer']" position="after">
             <!-- El div de afuera es el que mete la herencia: Odoo le pega las marcas del editor (data-oe-*) aunque
                  lleve t-ignore. Por eso el t-ignore va en el de adentro: así ninguno de los dos queda con marcas. -->
             <div class="o_dcasa_pie_franja">
-                <div t-foreach="[website._dcasa_horario_tienda()] if website and not no_footer else []"
+                <div t-foreach="[website._dcasa_horario_pie()] if website and not no_footer else []"
                      t-as="dcasa_horario_pie" t-if="dcasa_horario_pie" class="o_dcasa_pie_horario_banda" t-ignore="true">
                     <div class="container">
                         <p class="o_dcasa_pie_horario">

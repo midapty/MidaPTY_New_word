@@ -1,0 +1,44 @@
+// Conversaciones con el diseño 2026-12-31 (aprobado por el dueño): menos rayas y menos color. Lo que escribe la tienda
+// (el asistente o una vendedora) va en el relleno de acción con su letra encima; lo del cliente, en una burbuja blanca.
+// Solo variables --dc-*: el modo oscuro lo hereda.
+.o_dcj {
+    .o_dcj_aviso.o_dcj_aviso_alerta {
+        background: var(--dc-blanco);
+        color: var(--dc-tinta-2);
+        border: 0;
+        border-bottom: 1px solid var(--dc-linea);
+        font-size: .84rem;
+
+        strong, .fa { color: var(--dc-tono-critico-texto); }
+        strong { font-weight: 600; }
+    }
+
+    .o_dcj_hilo_cuerpo { background: var(--dc-niebla); }
+    .o_dcj_burbuja {
+        border: 0;
+        border-radius: 14px;
+        box-shadow: var(--dc-sombra-1);
+    }
+    // La del asistente, clara y sin borde; la de la vendedora ya va en el relleno de acción (panel.scss).
+    .o_dcj_burbuja_vendedora { box-shadow: none; }
+    // Dentro de la burbuja de la vendedora (relleno de acción, letra clara encima) la cita y los documentos iban en un
+    // recuadro casi blanco pensado para letra oscura: ahora van en un velo del color de la letra, que se lee con ella.
+    .o_dcj_burbuja.o_dcj_burbuja_vendedora .o_dcj_cita {
+        background: color-mix(in srgb, var(--dc-en-naranja) 16%, transparent);
+    }
+    .o_dcj_burbuja_vendedora .o_dcj_documentos a {
+        background: color-mix(in srgb, var(--dc-en-naranja) 16%, transparent);
+        border-color: color-mix(in srgb, var(--dc-en-naranja) 40%, transparent);
+        color: inherit;
+    }
+
+    .o_dcj_chip { border-color: var(--dc-borde-suave); }
+    .o_dcj_chip.o_activa {
+        background: var(--dc-naranja);
+        border-color: var(--dc-naranja);
+        color: var(--dc-en-naranja);
+    }
+
+    .o_dcj_avatar { background: var(--dc-fondo-suave); color: var(--dc-tinta); }
+    .o_dcj_tarjeta { border: 0; border-radius: 12px; box-shadow: var(--dc-sombra-1); }
+}

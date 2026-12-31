@@ -83,6 +83,7 @@
   }
  ],
  "tareas": [
+  {"id": "tablero-ventas", "categoria": "vender", "grupo": "Vender", "titulo": "Ver cómo van las ventas y qué espera por ti (Tablero de ventas)", "logras": "Una sola pantalla con lo de hoy: lo vendido, lo cobrado y lo que falta por cobrar. Debajo, «Espera por ti» te dice cuántos pedidos están por cobrar, sin factura, contra entrega por confirmar o con el pago de la web por validar. Al final hay un botón grande para cada herramienta de Ventas.", "destino": {"menu": "dcasa_interfaz.menu_ventas_tablero"}, "pasos": [{"texto": "Toca «Ventas» en el menú de la izquierda: se abre el tablero.", "destino": {"menu": "dcasa_interfaz.menu_ventas_tablero"}}, {"texto": "Mira los números de arriba. Toca uno para ver la lista de donde sale."}, {"texto": "En «Espera por ti», toca lo que tenga pendientes: abre la lista ya filtrada."}, {"texto": "Para lo demás, usa los botones de abajo: «Nueva venta», «Pedidos», «Facturas», «Devolver un producto»…"}], "nota": "Cada quien ve solo lo que puede abrir: una vendedora ve sus ventas y sus cotizaciones; lo cobrado y lo por cobrar lo ven Caja y Gerencia.", "palabras": ["tablero de ventas", "tablero", "ventas", "como van las ventas", "resumen de ventas", "pedidos por cobrar", "pedidos sin factura", "que falta por cobrar", "menu de ventas", "pedidos"]},
   {
    "id": "venta-nueva",
    "categoria": "vender",
@@ -2496,7 +2497,7 @@
      "destino": null
     },
     {
-     "texto": "Con la lista que te sirva, toca «Crear campaña con los primeros 8» (Camila arma el correo) o «Ver estos en Productos» para sacar las fotos y publicar en redes. Antes de anunciar un producto mira que no esté agotado y que le alcance lo que hay.",
+     "texto": "Con la lista que te sirva, toca «Crear campaña con los primeros 8» (Mail Marketing arma el correo) o «Ver estos en Productos» para sacar las fotos y publicar en redes. Antes de anunciar un producto mira que no esté agotado y que le alcance lo que hay.",
      "destino": null
     },
     {
@@ -2514,8 +2515,8 @@
     "productos"
    ],
    "grupo": "Correo",
-   "titulo": "Preparar y enviar una campaña de correo de novedades (Camila)",
-   "logras": "Tocas «Nueva campaña» (desde una idea, lo nuevo, lo más vendido, lo quieto, lo que más hay o en blanco) y Camila arma el correo con productos que hay en tienda, con foto y publicados en la web, con el precio de hoy de la tienda en línea. La IA escribe con los datos reales de cada producto («Escribir con IA»); «Cambiar» abre una ventana para buscar otro producto. Eliges los botones (WhatsApp, la tienda en línea o los dos), a quién va con los chips (compraron, cotizaron, tibios, calientes…), miras «Previsualizar» en celular o computadora, te mandas una prueba y tocas «Enviar a N clientes». Solo les llega a los clientes que dijeron que sí.",
+   "titulo": "Preparar y enviar una campaña de correo de novedades (Mail Marketing)",
+   "logras": "Tocas «Nueva campaña» (desde una idea, lo nuevo, lo más vendido, lo quieto, lo que más hay o en blanco) y Mail Marketing arma el correo con productos que hay en tienda, con foto y publicados en la web, con el precio de hoy de la tienda en línea. La IA escribe con los datos reales de cada producto («Escribir con IA»); «Cambiar» abre una ventana para buscar otro producto. Eliges los botones (WhatsApp, la tienda en línea o los dos), a quién va con los chips (compraron, cotizaron, tibios, calientes…), miras «Previsualizar» en celular o computadora, te mandas una prueba y tocas «Enviar a N clientes». Solo les llega a los clientes que dijeron que sí.",
    "nota": "A cada cliente le llega un correo de campaña cada 15 días como mucho (la pantalla dice cuántos quedan fuera y por qué) y solo sale desde producción. También se arma desde el tablero de Marketing con «Crear campaña con estos». Para enviar hace falta la clave de campañas de Resend (la crea y la pega quien administra el sistema). Es del rol Marketing, de Gerencia y de los administradores.",
    "destino": {
     "menu": "dcasa_camila.menu_camila"
@@ -2543,7 +2544,7 @@
    "categoria": "clientes",
    "grupo": "Correo",
    "titulo": "Enviar un correo libre a los clientes (una imagen y tu texto)",
-   "logras": "En Marketing › Camila tocas «Nueva campaña» y escoges «Correo libre». Escribes el asunto y el texto como en un mensaje, subes una imagen si quieres (y dices qué se ve en ella), eliges el botón («Escríbenos por WhatsApp», un enlace a la página de la tienda o ninguno) y a quién va. Miras «Previsualizar» en celular y computadora, te mandas una prueba y tocas «Enviar a N clientes». Sale con la marca de la tienda y solo a quienes dijeron que sí.",
+   "logras": "En Conversaciones › Mail Marketing tocas «Nueva campaña» y escoges «Correo libre». Escribes el asunto y el texto como en un mensaje, subes una imagen si quieres (y dices qué se ve en ella), eliges el botón («Escríbenos por WhatsApp», un enlace a la página de la tienda o ninguno) y a quién va. Miras «Previsualizar» en celular y computadora, te mandas una prueba y tocas «Enviar a N clientes». Sale con la marca de la tienda y solo a quienes dijeron que sí.",
    "nota": "El texto lo escribes tú: ahí la IA no escribe. Puedes poner ofertas y cifras; la pantalla te las muestra para que las revises antes de enviar. No se puede usar «remate», gritos en mayúsculas ni el trato de usted. A cada cliente le llega un correo de campaña cada 15 días como mucho. Si «Enviar correos a clientes» está apagado en Ajustes, no sale ninguna campaña (la prueba a tu correo sí). Es del rol Marketing, de Gerencia y de los administradores.",
    "destino": {
     "menu": "dcasa_camila.menu_camila"
@@ -2568,7 +2569,7 @@
    "categoria": "clientes",
    "grupo": "Correo",
    "titulo": "Recordarles a los socios cuántos puntos tienen (correo «Tus puntos»)",
-   "logras": "En Marketing › Camila tocas «Nueva campaña» y escoges «Tus puntos». Queda un borrador con un texto corto que puedes cambiar; a cada socio le llega con sus puntos y cuánto valen en premios. Eliges a quién va (socios con puntos, o solo los que ya tienen para un premio), miras «Previsualizar», te mandas una prueba y tocas «Enviar».",
+   "logras": "En Conversaciones › Mail Marketing tocas «Nueva campaña» y escoges «Tus puntos». Queda un borrador con un texto corto que puedes cambiar; a cada socio le llega con sus puntos y cuánto valen en premios. Eliges a quién va (socios con puntos, o solo los que ya tienen para un premio), miras «Previsualizar», te mandas una prueba y tocas «Enviar».",
    "nota": "Los puntos de cada socio salen de su libro de puntos en el momento de enviar. A quien no tiene puntos, o no tiene un nombre que se pueda poner en el saludo, no le llega: la pantalla dice cuántos quedan fuera y por qué. En la vista previa y en la prueba el nombre y los puntos son de ejemplo. Solo les llega a los socios que dijeron que sí a las novedades.",
    "destino": {
     "menu": "dcasa_camila.menu_camila"
@@ -2619,8 +2620,8 @@
    "categoria": "clientes",
    "grupo": "Correo",
    "titulo": "¿Por qué Abrieron sale en 0?",
-   "logras": "Entiendes por qué la tabla de campañas de Camila dice 0 en «Abrieron» y «Tocaron» y enciendes en Resend el conteo de aperturas y clics solo para las campañas, sin tocar las facturas.",
-   "nota": "Resend trae el conteo apagado. No lo enciendas en el dominio de las facturas (tudominio.com): las facturas también llevarían el píxel y sus enlaces cambiarían. Las campañas que ya salieron con el conteo apagado siempre dirán 0, porque el píxel y los enlaces se ponen al enviar. Camila lo revisa sola y lo avisa arriba de su pantalla; el remitente de las campañas lo cambian Gerencia o un administrador.",
+   "logras": "Entiendes por qué la tabla de campañas de Mail Marketing dice 0 en «Abrieron» y «Tocaron» y enciendes en Resend el conteo de aperturas y clics solo para las campañas, sin tocar las facturas.",
+   "nota": "Resend trae el conteo apagado. No lo enciendas en el dominio de las facturas (tudominio.com): las facturas también llevarían el píxel y sus enlaces cambiarían. Las campañas que ya salieron con el conteo apagado siempre dirán 0, porque el píxel y los enlaces se ponen al enviar. Mail Marketing lo revisa sola y lo avisa arriba de su pantalla; el remitente de las campañas lo cambian Gerencia o un administrador.",
    "destino": {
     "menu": "dcasa_camila.menu_camila"
    },
@@ -2639,7 +2640,7 @@
      "destino": null
     },
     {
-     "texto": "En Marketing › Camila, al final, escribe en «Remitente de las campañas» un correo de ese subdominio y toca «Guardar». Si falta algo, el aviso de arriba lo dice; «Revisar ahora» vuelve a mirar.",
+     "texto": "En Conversaciones › Mail Marketing, al final, escribe en «Remitente de las campañas» un correo de ese subdominio y toca «Guardar». Si falta algo, el aviso de arriba lo dice; «Revisar ahora» vuelve a mirar.",
      "destino": {
       "menu": "dcasa_camila.menu_camila"
      }
@@ -3744,6 +3745,7 @@
     "por cerrar"
    ]
   },
+  {"id": "tablero-conversaciones", "categoria": "tienda", "grupo": "Conversaciones", "titulo": "Encontrar todo lo de Conversaciones en un solo lugar (Tablero de conversaciones)", "logras": "Conversaciones tiene su propio menú a la izquierda. Al tocarlo se abre un tablero que te dice cuántas conversaciones están abiertas, qué preguntas no supo responder el asistente y qué mensajes no salieron. Debajo hay un botón grande para cada herramienta: las conversaciones con clientes, el seguimiento de ventas, Mail Marketing y el chat del equipo.", "destino": {"menu": "dcasa_conversaciones.menu_conversaciones_tablero"}, "pasos": [{"texto": "Toca «Conversaciones» en el menú de la izquierda: se abre el tablero.", "destino": {"menu": "dcasa_conversaciones.menu_conversaciones_tablero"}}, {"texto": "En «Espera por ti», toca lo que tenga pendientes: abre la lista ya filtrada."}, {"texto": "Para contestarles a los clientes, toca «Abrir conversaciones»."}, {"texto": "Para lo demás, usa los botones de abajo: «Seguimiento de ventas», «Mail Marketing», «Chat del equipo»…"}], "nota": "Cada quien ve solo lo que puede abrir: el chat del equipo y los ajustes los ve Gerencia.", "palabras": ["conversaciones", "tablero de conversaciones", "menu de conversaciones", "donde estan las conversaciones", "chat interno", "chat del equipo", "canales", "mail marketing", "correos a clientes", "mensajes", "whatsapp"]},
   {
    "id": "conversaciones",
    "categoria": "tienda",
@@ -3861,13 +3863,15 @@
    "categoria": "tienda",
    "grupo": "Conversaciones",
    "titulo": "Cambiar cómo contesta Juan",
-   "logras": "Prendes o apagas a Juan y ajustas lo que puede hacer: por ejemplo, si manda las cotizaciones solo, si cotiza los envíos («Juan cotiza envíos») o si de noche alguien recibe clientes («De noche nadie recibe clientes»).",
+   "logras": "Prendes o apagas a Juan y ajustas lo que puede hacer: por ejemplo, si manda las cotizaciones solo, si cotiza los envíos («Juan cotiza envíos»), si le manda al cliente el enlace para pagar («Juan manda el enlace de pago») o si de noche alguien recibe clientes («De noche nadie recibe clientes»).",
    "destino": {
     "menu": "dcasa_conversaciones.menu_dcasa_juan_ajustes"
    },
    "palabras": [
     "apagar juan",
     "juan cotiza envios",
+    "enlace de pago",
+    "juan cobra",
     "asistente",
     "automatico",
     "bot",
@@ -4221,12 +4225,12 @@
    "id": "brian-tienda",
    "categoria": "tienda",
    "grupo": "Tienda en línea",
-   "titulo": "Encender o apagar a Andrés, el chat de la tienda",
-   "logras": "En la tienda web sale la burbuja de Andrés (en lugar de la de WhatsApp): busca productos, calcula el envío y deja el carrito listo. Aquí lo enciendes o lo apagas, decides si fuera del horario avisa que la tienda está cerrada y si el robot de la burbuja duerme de noche, cambias el presupuesto del mes y los topes de mensajes, y ves cuánto va gastando y cómo lo califican los clientes.",
+   "titulo": "Encender o apagar a Daniel, el chat de la tienda",
+   "logras": "En la tienda web sale la burbuja de Daniel (en lugar de la de WhatsApp): busca productos, calcula el envío y deja el carrito listo. Aquí lo enciendes o lo apagas, decides si fuera del horario avisa que la tienda está cerrada y si el robot de la burbuja duerme de noche, cambias el presupuesto del mes y los topes de mensajes, y ves cuánto va gastando y cómo lo califican los clientes.",
    "destino": {
     "menu": "dcasa_brian_tienda.menu_dcasa_brian_tienda"
    },
-   "nota": "Viene encendido, saludando igual de día y de noche (fuera del horario no avisa que la tienda está cerrada) y con el robot dormido de noche. No guarda la conversación ni crea contactos; para atención personal ofrece WhatsApp. Si las notas de voz de Juan están encendidas, junto a «Enviar» sale un micrófono: el cliente le habla hasta un minuto y Andrés recibe lo que dijo como texto; el audio no se guarda en ningún lado. En la computadora el chat abre ya ampliado: el chat a la izquierda y, a la derecha, «Lo más buscado» (después, los productos de la conversación); quien lo prefiere lo achica con el botón de la esquina y su navegador lo recuerda. En el celular no cambia. Su gasto va en su propio renglón de Costos de IA y no se suma a «Por pagar a Meta». Solo Gerencia y los administradores lo cambian.",
+   "nota": "Viene encendido, saludando igual de día y de noche (fuera del horario no avisa que la tienda está cerrada) y con el robot dormido de noche. No guarda la conversación ni crea contactos; para atención personal ofrece WhatsApp. Si las notas de voz de Juan están encendidas, junto a «Enviar» sale un micrófono: el cliente le habla hasta un minuto y Daniel recibe lo que dijo como texto; el audio no se guarda en ningún lado. En la computadora el chat abre ya ampliado: el chat a la izquierda y, a la derecha, «Lo más buscado» (después, los productos de la conversación); quien lo prefiere lo achica con el botón de la esquina y su navegador lo recuerda. En el celular no cambia. Su gasto va en su propio renglón de Costos de IA y no se suma a «Por pagar a Meta». Solo Gerencia y los administradores lo cambian.",
    "palabras": [
     "chat",
     "chat de la tienda",
@@ -4251,7 +4255,7 @@
    "categoria": "tienda",
    "grupo": "Tienda en línea",
    "titulo": "Preparar una campaña como Black Friday (productos, precios y fechas)",
-   "logras": "Pones el nombre de la campaña y sus fechas, y eliges los productos con una casilla. A cada uno le puedes poner un precio de campaña (o un mismo descuento a varios). En esas fechas salen solos la sección en la portada, la página de la campaña, la etiqueta en las tarjetas y «Promociones» en el menú; el carrito cobra el precio de campaña y Juan y Andrés dicen ese mismo precio. Al terminar, todo vuelve solo a la normalidad.",
+   "logras": "Pones el nombre de la campaña y sus fechas, y eliges los productos con una casilla. A cada uno le puedes poner un precio de campaña (o un mismo descuento a varios). En esas fechas salen solos la sección en la portada, la página de la campaña, la etiqueta en las tarjetas y «Promociones» en el menú; el carrito cobra el precio de campaña y Juan y Daniel dicen ese mismo precio. Al terminar, todo vuelve solo a la normalidad.",
    "destino": {
     "menu": "website_dcasa.menu_dcasa_campana"
    },
@@ -4528,7 +4532,7 @@
      "destino": null
     },
     {
-     "texto": "Abre «Yappy directo» en la lista, mira «Claves de Yappy cargadas» y «Entorno de Yappy» y pulsa «Probar conexión».",
+     "texto": "Abre «Yappy directo» en la lista, mira «Claves de Yappy cargadas» y «Entorno de Yappy» y pulsa «Probar conexión». «Consulta de pagos» son otras tres claves, opcionales: con ellas, si el aviso de un pago no llega, el sistema le pregunta a Yappy y lo confirma solo.",
      "destino": {
       "menu": "account_payment.payment_provider_menu"
      }
@@ -4584,7 +4588,7 @@
      "destino": null
     }
    ],
-   "nota": "El número de confirmación que a veces trae Yappy es solo informativo: nunca decide si un pedido está pagado. Un pedido solo queda pagado cuando Yappy avisa con su firma o cuando Caja confirma, mirando Yappy Comercial, que el dinero entró. Si el pedido ya estaba pagado por otro lado y llega el aviso de Yappy, no se cobra otra vez: queda una alerta para revisarlo. Pueden confirmar este pago Caja, Gerencia, contabilidad y quien tiene el rol «Administra la nómina» (ese rol incluye contabilidad). Si el cobro se quedó a medio abrir y Yappy nunca lo recibió, el botón no lo acepta.",
+   "nota": "El número de confirmación que a veces trae Yappy es solo informativo: nunca decide si un pedido está pagado. Un pedido solo queda pagado cuando Yappy avisa con su firma, cuando la consulta de pagos encuentra el cobro exacto en Yappy, o cuando Caja confirma, mirando Yappy Comercial, que el dinero entró. Si el pedido ya estaba pagado por otro lado y llega el aviso de Yappy, no se cobra otra vez: queda una alerta para revisarlo. Pueden confirmar este pago Caja, Gerencia, contabilidad y quien tiene el rol «Administra la nómina» (ese rol incluye contabilidad). Si el cobro se quedó a medio abrir y Yappy nunca lo recibió, el botón no lo acepta.",
    "palabras": [
     "yappy",
     "que compro",
@@ -4803,7 +4807,7 @@
    "categoria": "administrar",
    "grupo": "Correo a clientes",
    "titulo": "Encender o apagar los correos a clientes",
-   "logras": "Ves si el correo está listo, mandas un correo de prueba a tu propio correo y enciendes o apagas lo que les llega a los clientes: la factura al registrar un pago, el recordatorio de un abono antes de que venza y la bienvenida a los clientes nuevos. Si el logo no se ve en tu programa de correo, enciendes «Logo dentro del correo» y mandas la prueba.",
+   "logras": "Ves si el correo está listo, mandas un correo de prueba a tu propio correo y enciendes o apagas lo que les llega a los clientes: la factura al registrar un pago, «Recibimos tu pedido» a quien compra en línea y todavía debe algo, el recordatorio de un abono antes de que venza y la bienvenida a los clientes nuevos. Si el logo no se ve en tu programa de correo, enciendes «Logo dentro del correo» y mandas la prueba.",
    "nota": "Viene apagado. La clave de Resend no se pega aquí: el paso a paso está en la guía del correo (docs/CORREO.md).",
    "destino": {
     "menu": "dcasa_correo.menu_dcasa_correo_ajustes"
@@ -6219,6 +6223,28 @@
    ]
   },
   {
+   "id": "a-donde-no-vamos",
+   "categoria": "tienda",
+   "tambien": [
+    "facturar"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Decir a dónde no hacemos entregas",
+   "logras": "En Envíos › A dónde no vamos escoges una provincia entera, un lugar o todas las islas. La tienda no le ofrece ninguna entrega a quien vive ahí, no le deja pagar y Juan se lo dice con educación.",
+   "nota": "Solo Gerencia. Manda sobre cualquier tarifa, con el motorizado y con la empresa de mensajería. Para volver a ir a un lugar, ábrelo y archívalo: sus tarifas siguen como estaban.",
+   "destino": {
+    "menu": "dcasa_envio_zonas.menu_no_vamos"
+   },
+   "palabras": [
+    "no vamos",
+    "sin entrega",
+    "islas",
+    "darien",
+    "lugares sin envio",
+    "no hacemos entregas"
+   ]
+  },
+  {
    "id": "envio-incluido-o-aparte",
    "categoria": "tienda",
    "tambien": [
@@ -6286,14 +6312,17 @@
     "tienda"
    ],
    "grupo": "Envíos",
-   "titulo": "Pagarle a los motorizados y escoger cada cuánto",
-   "logras": "En Envíos › Pago a los motorizados sale cada motorizado con lo que se le debe hasta el corte y lo que lleva después. Con «Cada cuánto se les paga» escoges el mismo día, por semana, por quincena o por mes, para todos o distinto para uno. Cuando le pagas, tocas «Marcar pagado» y queda su comprobante en Pagos hechos a los motorizados.",
-   "nota": "Solo contabilidad y Gerencia. Es una cuenta para llevar el control: no mueve dinero ni hace asientos, y un pago marcado no se deshace. Cuánto se paga en cada lugar se escribe en Envíos › Tarifas por provincia. Es por paquete, no por unidad. Cambiar cada cuánto se paga no toca lo que ya se pagó. Si se deshace una entrega, se descuenta sola.",
+   "titulo": "Ver cuánto se le debe a cada chofer y pagarle",
+   "logras": "En Envíos › Pago a los choferes ves en una sola pantalla cuánto se le debe hoy a cada chofer, cuánto costaron los envíos de la semana, la quincena o el mes, cuántos pedidos entregó cada uno y el efectivo que tiene por traer. La cuenta se lleva sola cuando el chofer marca «Entregado». Cuando le pagas, tocas «Marcar pagado» y queda su comprobante en «Pagos hechos». Con «Cada cuánto se les paga» escoges el mismo día, por semana, por quincena o por mes.",
+   "nota": "La ven Gerencia, contabilidad y Caja; marcar pagado, solo contabilidad y Gerencia. Es una cuenta para llevar el control: no mueve dinero ni hace asientos, y un pago marcado no se deshace. Cuánto se paga en cada lugar se escribe en Envíos › Tarifas por provincia. Es por paquete, no por unidad. Un paquete que el cliente todavía no paga queda «en espera» y no suma. Si se deshace una entrega, se descuenta sola. La misma pantalla está en Facturación › Reportes contables y en el Inicio.",
    "destino": {
     "menu": "dcasa_envio_zonas.menu_motorizado"
    },
    "palabras": [
     "pago al motorizado",
+    "pago a los choferes",
+    "cuanto le debo al chofer",
+    "cuanto cuestan los envios",
     "cuanto le debo al motorizado",
     "pago por paquete",
     "entrega fallida",
@@ -8110,7 +8139,7 @@
    "titulo": "Las dos entregas de la tienda web: a domicilio o retiro en la empresa de transporte",
    "logras": "Viene apagado: mientras no lo enciendas, la tienda web entrega como siempre. Lo enciendes en Ajustes › Sitio web › «Las dos entregas de la tienda web». Encendido, el cliente escoge entre «Te lo llevamos a tu casa» y «Lo retiras en una sucursal de la empresa de transporte». A domicilio cobra el envío de la tabla de envíos y solo se paga con la casa marcada en el mapa (una dirección escrita no basta), su celular y su correo; si la tabla no da precio para esa casa, esa opción no sale y la página le dice qué hacer. La otra opción cobra el flete que tú escribas por llevar el pedido de la tienda a la empresa de transporte: esa empresa no lo lleva a la casa, el cliente lo retira en su sucursal y le paga su envío al retirar. El flete nunca reemplaza la entrega a domicilio. Con el flete en 0, esa opción no sale. «Retiro en tienda» no cambia.",
    "destino": null,
-   "nota": "Solo Gerencia decide. El sistema no trae ninguna cifra ni regla: en el mismo lugar escribes el nombre de la empresa de transporte, el flete, las zonas a las que no entregas (separadas por comas; vacío = entregas en todas), la hora de corte del despacho (0 = sin hora de corte) con sus dos frases («antes» y «después»), y las categorías que esa empresa no lleva. También están los textos cortos que lee el cliente; un texto vacío no sale. No pongas ahí lo que cobra la empresa de transporte: el cliente lo lee como tu precio. La casilla «Entiendo que … NO lo lleva a mi casa…» es obligatoria: sin marcarla no se paga. En la orden ves «Entrega» (A domicilio, Retiro en sucursal o Retiro en tienda) y cuándo marcó la casilla. Si Juan o Andrés ya le sumaron el envío, se cobra ese envío.",
+   "nota": "Solo Gerencia decide. El sistema no trae ninguna cifra ni regla: en el mismo lugar escribes el nombre de la empresa de transporte, el flete, las zonas a las que no entregas (separadas por comas; vacío = entregas en todas), la hora de corte del despacho (0 = sin hora de corte) con sus dos frases («antes» y «después»), y las categorías que esa empresa no lleva. También están los textos cortos que lee el cliente; un texto vacío no sale. No pongas ahí lo que cobra la empresa de transporte: el cliente lo lee como tu precio. La casilla «Entiendo que … NO lo lleva a mi casa…» es obligatoria: sin marcarla no se paga. En la orden ves «Entrega» (A domicilio, Retiro en sucursal o Retiro en tienda) y cuándo marcó la casilla. Si Juan o Daniel ya le sumaron el envío, se cobra ese envío.",
    "palabras": [
     "flete",
     "empresa de transporte",

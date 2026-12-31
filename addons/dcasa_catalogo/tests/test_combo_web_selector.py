@@ -140,7 +140,7 @@ class TestComboWebSelector(ComboWebSelectorCommon):
         self.assertIn('checked', radios[0])
 
     def test_sin_whatsapp_en_la_zona_de_comprar(self):
-        """La dueña (2026-12-11): WhatsApp ya no es un botón de la ficha: queda en el pie y en Andrés."""
+        """La dueña (2026-12-11): WhatsApp ya no es un botón de la ficha: queda en el pie y en Daniel."""
         html = self.ficha()
         zona = self.zona_de_comprar(html)
         self.assertNotIn('o_dcasa_wa_producto', html)
@@ -251,7 +251,7 @@ class ColchonAgotadoPruebas:
         self.assertIn('id="add_to_cart"', html)
         self.assertRegex(html, r'<span class="o_dcasa_boton_texto">Agregar la cama · [^<]*</span>')
         self.assertIsNone(re.search(r'<a[^>]+href="[^"]*(wa\.me|whatsapp)', self.zona_de_comprar(html)),
-                          'sin enlace de WhatsApp: Andrés y el pie cubren ese contacto')
+                          'sin enlace de WhatsApp: Daniel y el pie cubren ese contacto')
         self.assertNotIn('Escríbenos por WhatsApp', self.zona_de_comprar(html))
 
     def test_todos_disponibles_es_el_caso_normal(self):

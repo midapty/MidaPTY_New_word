@@ -89,7 +89,7 @@ class SaleOrder(models.Model):
         informe = self.env['ir.actions.report'].with_context(force_report_rendering=True)
         pdf, tipo = informe._render_qweb_pdf(INFORME_COTIZACION, [self.id])
         if tipo != 'pdf' or not pdf or not pdf.startswith(b'%PDF'):
-            raise UserError(self.env._('No pude armar el PDF de la cotización. Ábrela en Odoo y descárgala.'))
+            raise UserError(self.env._('No pude armar el PDF de la cotización. Ábrela en Pedidos y descárgala.'))
         numero = (self.name or '').replace('/', '-')
         mensaje = correo._postear(self, self.env.ref('dcasa_correo.plantilla_cotizacion'), destino,
                                   [(f'Cotizacion {numero}.pdf', pdf)], tipo='cotizacion')

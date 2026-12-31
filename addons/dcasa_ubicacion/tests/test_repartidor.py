@@ -48,6 +48,18 @@ class TestRepartidor(base.ContraEntregaComun, HttpCase):
         self.assertIn(ajena.name, otra.text)
         self.assertNotIn(mia.name, otra.text)
 
+    def test_guardada_en_el_celular_sale_con_el_icono_de_la_marca(self):
+        """Sin apple-touch-icon el iPhone inventa el ícono (una letra o una foto de la página)."""
+        texto = self.abrir(self.uno).text
+        self.assertEqual(texto.count('rel="apple-touch-icon"'), 1)
+        self.assertIn('href="/dcasa_base/static/img/icono/apple-touch-icon.png"', texto)
+        self.assertIn('href="/dcasa_base/static/img/icono/logo-512.png"', texto)
+        self.assertIn('<meta name="theme-color" content="#0F1E3D"/>', texto)
+        for plantilla in ('dcasa_ubicacion.cabeza', 'dcasa_envios.choferes_pagina'):
+            with self.subTest(plantilla):
+                arch = self.env.ref(plantilla).get_combined_arch()
+                self.assertEqual(arch.count('t-call="dcasa_base.icono_inicio"'), 1)
+
     def test_sin_confirmar_o_ya_entregada_no_sale(self):
         sin_confirmar = self.asignar(self.uno, confirmar=False)
         self.assertNotIn(sin_confirmar.name, self.abrir(self.uno).text)

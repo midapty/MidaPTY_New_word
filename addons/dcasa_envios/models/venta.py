@@ -70,7 +70,7 @@ DIFERIDA = object()
 # Mientras ``_dcasa_envio_poner`` pone el envío: quien hereda ``set_delivery_line`` (dcasa_ubicacion, el precio del
 # punto de entrega) no marca la línea ni suma la promoción por su cuenta, porque aquí ya se marca con el lugar que se
 # pidió y se suma la promoción. Las dos cosas a la vez dejaban dos líneas con lugar, la revisión de la promoción borraba
-# una y luego se leía la borrada: «El registro no existe» (Juan o Andrés sumando el envío con la casa ya marcada y la
+# una y luego se leía la borrada: «El registro no existe» (Juan o Daniel sumando el envío con la casa ya marcada y la
 # promoción vigente; visto en la otra tienda el 2026-12-01 y reproducido aquí el 2026-12-10).
 PONIENDO_ENVIO = 'dcasa_envios_poniendo_envio'
 PONIENDO = object()

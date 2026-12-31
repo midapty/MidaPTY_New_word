@@ -15,7 +15,7 @@ class SofiaPropuesta(models.Model):
     _inherit = 'dcasa.sofia.propuesta'
 
     dcasa_camila_mensaje_id = fields.Many2one(
-        'dcasa.mensaje', 'Mensaje enviado (Camila)', readonly=True, ondelete='set null',
+        'dcasa.mensaje', 'Mensaje enviado (Mail Marketing)', readonly=True, ondelete='set null',
         help='El mensaje que salió con «Enviar ya»: el permiso de novedades solo se lee de ese.')
 
 

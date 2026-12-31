@@ -55,6 +55,7 @@ La interfaz de trabajo de la tienda, hecha a medida:
         'security/ir.model.access.csv',
         'views/inicio_views.xml',
         'views/panel_views.xml',
+        'views/tablero_seccion_views.xml',
         'views/sitio_views.xml',
         'views/estadisticas_views.xml',
         'views/por_dia_views.xml',
@@ -72,6 +73,7 @@ La interfaz de trabajo de la tienda, hecha a medida:
         'data/iconos_data.xml',
         'data/avisos_data.xml',
         'data/exportaciones_data.xml',
+        'data/sin_odoobot_data.xml',
     ],
     'assets': {
         'web.assets_backend': [

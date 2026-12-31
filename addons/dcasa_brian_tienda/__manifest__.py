@@ -15,7 +15,7 @@
 * Sitio web › Brian de la tienda (Gerencia y administradores): interruptor, presupuesto del mes, topes, gasto y
   calificaciones. Los ajustes llegan al Worker en ``GET /dcasa/juan/v1/config`` (clave ``brian_tienda``).
 """,
-    'version': '19.0.1.1.0',
+    'version': '19.0.1.1.1',
     'category': 'Website/Website',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',

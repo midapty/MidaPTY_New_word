@@ -195,7 +195,8 @@ class TestCeroDcasaDocumentos(PonerNombre, DocumentosDePrueba):
     def test_los_correos_de_un_pedido_dicen_zeta_y_nada_del_molde(self):
         pedido = self.cotizacion(confirmar=True)
         correos = ('dcasa_correo.plantilla_cotizacion', 'dcasa_correo.plantilla_factura',
-                   'dcasa_correo.plantilla_recordatorio_abono', 'dcasa_correo.plantilla_bienvenida')
+                   'dcasa_correo.plantilla_recordatorio_abono', 'dcasa_correo.plantilla_bienvenida',
+                   'dcasa_correo.plantilla_pedido')
         vistos = 0
         for xmlid in correos:
             plantilla = self.env.ref(xmlid)
@@ -208,7 +209,7 @@ class TestCeroDcasaDocumentos(PonerNombre, DocumentosDePrueba):
                 ajeno = AJENO.findall(visible(valor) if campo == 'body_html' else valor)
                 self.assertFalse(ajeno, f'{xmlid}.{campo}: sale el nombre del molde: {ajeno[:3]}')
                 vistos += 1
-        self.assertGreaterEqual(vistos, 4, 'no se pintó ningún correo de pedido')
+        self.assertGreaterEqual(vistos, 5, 'no se pintó ningún correo de pedido')
         cuerpo = str(self.env.ref('dcasa_correo.plantilla_cotizacion')._render_field(
             'body_html', pedido.ids, compute_lang=True)[pedido.id])
         self.assertIn(NEGOCIO, visible(cuerpo) + str(self.env.ref('dcasa_correo.plantilla_cotizacion')._render_field(

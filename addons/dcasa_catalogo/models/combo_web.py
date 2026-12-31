@@ -39,7 +39,7 @@ class Website(models.Model):
     @api.model
     def _dcasa_campana_combo_nombre(self):
         """«Combo de la campaña»: el nombre del combo de la campaña del sitio
-        (el carrito, la ficha, Juan y Andrés dicen el mismo)."""
+        (el carrito, la ficha, Juan y Daniel dicen el mismo)."""
         return self.env._('Combo %s', self._dcasa_campana_de())
 
     def _dcasa_hero_con_existencias(self, productos):
@@ -116,7 +116,7 @@ class ProductProduct(models.Model):
         """Los colchones del combo de la campaña con los que el carrito de la tienda (``carrito``, de
         ``_dcasa_combo_web_carrito``) cobraría el combo con esta cama (variante): el mismo cálculo del carrito
         (``_dcasa_combo_precios`` con la cama). Vacío si ninguno: p. ej. un color que cuesta más y deja el precio de
-        campaña de la cama en el total del combo o encima (Juan y Andrés no lo ofrecen ahí; revisión, 2026-12-10)."""
+        campaña de la cama en el total del combo o encima (Juan y Daniel no lo ofrecen ahí; revisión, 2026-12-10)."""
         self.ensure_one()
         cama = self.sudo()
         vigente = cama.product_tmpl_id._dcasa_oferta_de_combo_vigente(carrito.website_id)

@@ -267,8 +267,8 @@ $sofia-niebla: var(--dc-niebla, #FFFFFF);
     .o_sofia_s3 .o_sofia_seccion_titulo {
         border-radius: 8px;
         padding: 7px 12px;
-        background: var(--dc-naranja);
-        color: var(--dc-en-naranja);
+        background: var(--dc-oro);      // el dorado de detalle (2026-12-31: de día --dc-naranja pasó a ser el marino)
+        color: var(--dc-en-oro);
 
         .o_sofia_seccion_cuenta { background: var(--dc-crema); border-color: var(--dc-crema); color: var(--dc-tinta); }
     }

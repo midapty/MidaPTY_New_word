@@ -1,0 +1,54 @@
+// Paneles corredizos (js/corredizo.js) y la Actividad al lado derecho (js/actividad.js), diseño 2026-12-31.
+
+// --- La raya que se arrastra: una franja de 12 px en el borde izquierdo del panel, con un agarre a la vista ------------
+.o-mail-Form-chatter.o-aside,
+.o_dcj.o_dcj_ficha_abierta .o_dcj_ficha {
+    position: relative;
+
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: 8;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 12px;
+        cursor: col-resize;
+        touch-action: none;
+        // El agarre: una barrita redonda a media altura.
+        background: linear-gradient(var(--dc-azul-300), var(--dc-azul-300)) center / 4px 48px no-repeat;
+    }
+    &:hover::before, &.o_dcasa_arrastrando::before {
+        background: linear-gradient(var(--dc-tinta-3), var(--dc-tinta-3)) center / 4px 48px no-repeat;
+    }
+}
+body.o_dcasa_arrastrando_panel { cursor: col-resize; user-select: none; }
+
+// En el celular y la tableta no hay raya: los paneles van debajo o encima, a todo el ancho.
+@media (max-width: 1023.98px) {
+    .o_dcj.o_dcj_ficha_abierta .o_dcj_ficha::before { display: none; }
+}
+
+// --- La Actividad al lado derecho del formulario ----------------------------------------------------------------------
+// El ancho lo elige la persona (--dc-actividad-ancho); de fábrica, 400 px. El formulario toma el resto.
+.o_form_view .o_form_renderer > .o-mail-Form-chatter.o-aside {
+    flex: 0 0 var(--dc-actividad-ancho, 400px);
+    width: var(--dc-actividad-ancho, 400px);
+    max-width: calc(100% - 360px);
+    padding: 12px 16px 16px 20px;
+    background: var(--dc-niebla);
+    overflow-y: auto;
+
+    .o-mail-Chatter {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: var(--dc-blanco);
+        box-shadow: var(--dc-sombra-1);
+        min-height: 0;
+    }
+}
+.o_form_view .o_form_renderer:has(> .o-mail-Form-chatter.o-aside) > .o_form_sheet_bg {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+}

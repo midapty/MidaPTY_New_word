@@ -7,6 +7,8 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="robots" content="noindex, nofollow"/>
+    <meta name="theme-color" content="#0F1E3D"/>
+    <t t-call="dcasa_base.icono_inicio"/>
     <title>Mis entregas · <t t-esc="empresa"/></title>
     <style t-att-nonce="nonce">
         body { font-family: system-ui, sans-serif; margin: 0; background: #ffffff; color: #0f1e3d; }

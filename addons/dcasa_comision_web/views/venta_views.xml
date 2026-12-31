@@ -177,7 +177,7 @@
         <field name="context">{}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Todavía no hay ventas del sitio.</p>
-            <p>Aquí aparece cada factura pagada por completo que salió de un pedido de la página web, de Andrés o de
+            <p>Aquí aparece cada factura pagada por completo que salió de un pedido de la página web, de Daniel o de
                alguien que compró solo después de hablar con Juan. Se mide siempre, aunque todavía no haya porcentaje.
                Puedes bajarlo a Excel con «Exportar».</p>
         </field>
