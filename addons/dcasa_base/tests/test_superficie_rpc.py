@@ -2397,6 +2397,14 @@ LISTA_BLANCA = {
     ('dcasa_pago_motorizados', 'dcasa.motorizado.pagar', 'action_pagar'):
         MOTORIZADOS + ' Marca solo renglones sin pagar de ese motorizado y esa empresa, los que la ventana '
         'enseñó.',
+    ('dcasa_pago_motorizados', 'dcasa.chofer.panel', 'datos'):
+        'Pago a los choferes (2026-12-31): solo lee; exige ver el dinero (exigir_el_dinero) en el servidor.',
+    ('dcasa_pago_motorizados', 'dcasa.chofer.panel', 'abrir_pago'):
+        'Solo abre la ventana de pagar; exige a quien paga (exigir_quien_paga) y la ventana lo vuelve a exigir.',
+    ('dcasa_pago_motorizados', 'dcasa.chofer.panel', 'abrir_cuenta'):
+        'Solo abre el estado de cuenta del chofer; exige ver el dinero (exigir_el_dinero).',
+    ('dcasa_pago_motorizados', 'dcasa.chofer.panel', 'abrir_paquetes'):
+        'Solo abre la lista de paquetes del chofer; exige ver el dinero (exigir_el_dinero).',
     ('dcasa_pago_motorizados', 'dcasa.chofer', 'write'):
         'ACL de escritura de siempre; cambiar la frecuencia exige además exigir_quien_paga (nunca un agente de IA).',
     ('dcasa_pago_motorizados', 'dcasa.chofer.ajustes', 'write'):
