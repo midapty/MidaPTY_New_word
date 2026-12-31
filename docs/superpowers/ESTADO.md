@@ -1,7 +1,25 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Todo vive en `main`. Última actualización: **2026-12-30**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
+Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
+
+## Lo que vino de Baby Caleb, el aviso de la hora de corte y los lugares sin cobertura (2026-12-30; **en producción desde el 2026-12-30 a las 8:50 p. m.**: main 864cc97, imagen probada 6a180e9, corrida 52858544083, Desplegar 52877304898, Desplegar Juan 52879283919)
+
+Pedido de ABRINAY en la sesión fija el 2026-12-30.
+
+- **Juan cotiza sin perder la venta** (juan/src/odoo/cliente.ts, motor/herramientas.ts, motor/conversacion.ts; Odoo: herramientas_juan_cotizacion.py con candado): `cotizar` se pide una vez más si Odoo tarda (18 s por intento), sin duplicarse; si falla dos veces, pasa a una vendedora. Un «si» o un «2» llega a `registrar_pregunta_sin_respuesta` con la pregunta que contestaba.
+- **Barriadas** (herramientas_juan_envios.py): barriada y corregimiento en cualquier orden sin lista; solo el distrito → `pedir_barriada`; si todos cuestan igual, sale el precio sin escoger.
+- **La casa antes del pago**: solo en el prompt (aquí Juan no cobra; el enlace lo saca una persona y el punto no lo frena, decisión del 2026-12-20).
+- **Aviso de la hora de corte** (website_dcasa/models/hora_corte.py, docs/HORA_CORTE_ENVIO.md): Sitio web › Configuración › Ajustes; sin hora, no sale. Sale en /shop/payment, en la página del enlace de pago, en /mi-compra y en el mensaje con el enlace.
+- **Lugares «Sin cobertura» sin enlace de pago** (dcasa_envio_zonas/models/cobro.py, dcasa_zona_ataque/models/enlace_pago.py): freno firme para ventas de la Zona, vendedoras y Brian; retiro y agencia siguen.
+- No se trajo: la lista recordada de lugares, el turno rehecho, agencia por distrito (no existen aquí).
+
+## Sigue (2026-12-31)
+
+- **Privacidad de Mi cuenta** (dcasa_contactos/security/portal_compra_sin_cuenta.xml, en la rama claude/busy-wozniak-v37trp, 90c3919): la compra web sin cuenta de otra persona ya no se ve en /my. Probado en local (la prueba falló antes del arreglo; checkout de invitado y pago con token siguen). Falta la corrida completa y publicar.
+- **Seguimiento de ventas, `iniciar()` sin `this.version`** (dcasa_zona_ataque/static/src/pantalla/js/store.js:200): traer el arreglo de D'CASA (557f1bc2) cuando esté en su principal.
+- Enlace único de Baby Caleb (datos, casa, «¿va para esta dirección?» y pago): traerlo cuando lo publiquen.
+- Los dos interruptores del enlace de pago desde las conversaciones los enciende la dueña (CRM › Configuración › Seguimiento de ventas › Ajustes).
 
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 
