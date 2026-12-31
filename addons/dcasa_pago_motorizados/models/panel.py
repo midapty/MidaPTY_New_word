@@ -188,6 +188,17 @@ class DcasaChoferPanel(models.AbstractModel):
 class DcasaChofer(models.Model):
     _inherit = 'dcasa.chofer'
 
+    @api.model
+    def _alerta_de_ajustes(self):
+        """Con el envío por provincia encendido el chofer cobra por paquete (su libro): la cuenta y el diario de
+        «Envíos por pagar» no hacen falta, así que su aviso en la campana no sale (y se quita si estaba)."""
+        if any(sitio._dcasa_zonas_rige() for sitio in self.env['website'].sudo().search([])):
+            ficha = self.env['dcasa.chofer.ajustes'].sudo().search([], order='id', limit=1)
+            if not ficha:
+                return 0
+            return self._poner_o_quitar_alerta(ficha, 'config', '', [])
+        return super()._alerta_de_ajustes()
+
     def _debido_por_envios(self):
         """Solo lo de «Envíos por pagar» (sin los paquetes)."""
         return super()._debido_por_chofer()

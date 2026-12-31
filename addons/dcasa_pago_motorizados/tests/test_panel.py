@@ -138,6 +138,19 @@ class TestPanelChoferes(PanelDatos, TransactionCase):
 
 
 @tagged('post_install', '-at_install')
+class TestAvisoDeAjustes(PanelDatos, TransactionCase):
+    def test_con_el_envio_por_provincia_no_sale_el_aviso_de_la_otra_forma_de_pagar(self):
+        """Pedido del dueño (2026-12-31): la campana pedía ajustes de la otra forma de pagar sin que faltara nada."""
+        Chofer = self.env['dcasa.chofer']
+        self.env.company.sudo().write({'dcasa_envio_cuenta_pasivo_id': False, 'dcasa_envio_diario_id': False})
+        self.assertTrue(self.website._dcasa_zonas_rige())
+        self.assertEqual(Chofer._alerta_de_ajustes(), 0)
+        self.website.dcasa_zonas_activo = False
+        self.assertGreater(Chofer._alerta_de_ajustes(), 0, 'sin el envío por provincia el aviso sigue saliendo')
+        self.website.dcasa_zonas_activo = True
+        self.assertEqual(Chofer._alerta_de_ajustes(), 0, 'al encenderlo, el aviso se quita')
+
+
 class TestPanelEnElNavegador(PanelDatos, HttpCase):
 
     def test_la_pantalla_abre_y_cambia_de_periodo(self):
