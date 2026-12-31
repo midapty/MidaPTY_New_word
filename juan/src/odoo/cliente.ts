@@ -253,9 +253,15 @@ export interface OdooApi {
    * Brian de la tienda (docs/JUAN.md › «Brian de la tienda»): una herramienta de LECTURA, sin `conversacion_id` (la tienda no tiene
    * conversación en Odoo) y con `origen: "tienda"`. La misma ruta y el mismo token que las de Juan.
    */
-  herramientaTienda?(nombre: string, argumentos: Record<string, unknown>): Promise<ResultadoHerramienta>;
+  herramientaTienda?(nombre: string, argumentos: Record<string, unknown>, productos?: ProductoDelVisitante[]): Promise<ResultadoHerramienta>;
   /** Opcional: guardar el punto de entrega de la conversación (`POST /ubicacion`). Nunca lanza. Un Odoo viejo contesta 404. */
   guardarUbicacion?(cuerpo: CuerpoUbicacion): Promise<ResultadoUbicacion>;
+}
+
+/** Lo que el visitante lleva en el carrito (o el producto que mira): `cotizar_envio` saca con eso el mismo envío que el carrito. */
+export interface ProductoDelVisitante {
+  producto_id: number;
+  cantidad: number;
 }
 
 export interface OpcionesCliente {
@@ -354,8 +360,8 @@ export class OdooCliente implements OdooApi {
   }
 
   /** Brian de la tienda: la misma ruta, SIN la clave `conversacion_id` y con `origen: "tienda"` (un Odoo viejo lo ignora). */
-  async herramientaTienda(nombre: string, argumentos: Record<string, unknown>): Promise<ResultadoHerramienta> {
-    return this.ejecutarHerramienta({ nombre, argumentos, origen: "tienda" });
+  async herramientaTienda(nombre: string, argumentos: Record<string, unknown>, productos: ProductoDelVisitante[] = []): Promise<ResultadoHerramienta> {
+    return this.ejecutarHerramienta({ nombre, argumentos, origen: "tienda", ...(productos.length ? { productos } : {}) });
   }
 
   private async ejecutarHerramienta(cuerpo: Record<string, unknown>): Promise<ResultadoHerramienta> {

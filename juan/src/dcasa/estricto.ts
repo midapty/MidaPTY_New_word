@@ -317,7 +317,8 @@ export function datosDePagoAjenos(texto: string, permitidos: ReadonlySet<string>
   const ajenos = extraerDatos(texto)
     .filter((formas) => !formas.some((f) => permitidos.has(f)))
     .map((formas) => formas[0].slice(0, 6) + "…");
-  const iban = CUENTA_IBAN.exec(sinAcentos(texto));
+  // Sin las direcciones (se revisan aparte): la firma de un enlace de pago («…/ab12c3…») tiene la forma de una cuenta.
+  const iban = CUENTA_IBAN.exec(sinAcentos(texto.replace(/https?:\/\/\S+/gi, " ")));
   if (iban && !permitidos.has(iban[0])) ajenos.push("cuenta (IBAN)");
   return ajenos;
 }

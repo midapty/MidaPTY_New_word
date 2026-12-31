@@ -59,6 +59,8 @@ export class RegistroDelTurno {
    * canal lo tiene: `Capacidades.pedirUbicacion`).
    */
   pedirUbicacion = false;
+  /** Lo que devolvió `enlace_de_pago` en este turno: si el modelo olvida el enlace, el Worker agrega la frase (`conEnlaceDePago`). */
+  enlaceDePago: { url: string; frase: string } | null = null;
   /**
    * Las `frase_para_el_cliente` que devolvieron las herramientas en este turno: las escribió Odoo para el cliente, así que la guardia de
    * salida deja sus íconos tal cual cuando el modelo las copia (`ContextoRevision.frasesDeLaTienda`).
@@ -166,6 +168,21 @@ export function tomarBotonDeUbicacion(resultado: unknown, reg: RegistroDelTurno,
   if (boton === true && !otraCasa) reg.pedirUbicacion = true;
   if (!otraCasa) return resto;
   return { ...resto, instruccion: [typeof resto.instruccion === "string" ? resto.instruccion : "", INSTRUCCION_OTRA_CASA].filter(Boolean).join(" ") };
+}
+
+/** `enlace_de_pago`: se anota el enlace que salió (solo una dirección https) para que nunca se quede fuera de la respuesta. */
+export function tomarEnlaceDePago(resultado: unknown, reg: RegistroDelTurno): void {
+  if (!esObjeto(resultado) || resultado.enviado !== true) return;
+  const url = aTexto(resultado.enlace).trim();
+  const frase = aTexto(resultado.frase_para_el_cliente).trim();
+  if (/^https:\/\//i.test(url) && frase.includes(url)) reg.enlaceDePago = { url, frase };
+}
+
+/** La respuesta con el enlace de pago adentro: si el modelo lo pidió y no lo escribió (o lo cambió), va la frase de Odoo al final. */
+export function conEnlaceDePago(texto: string, reg: RegistroDelTurno): string {
+  const e = reg.enlaceDePago;
+  if (!e || !texto || texto.includes(e.url)) return texto;
+  return `${texto}\n\n${e.frase}`;
 }
 
 /** Las herramientas de envíos de Odoo: lo que devuelven respalda el costo del envío en la guardia de salida. */
@@ -726,6 +743,7 @@ export function construirHerramientas(op: OpcionesHerramientas): ToolSet {
         if (noEstaAhi) resultado = sinLaUbicacionDeAntes(resultado, op.compartioSuUbicacion?.() ?? false);
         if (HERRAMIENTAS_DE_ENVIO.has(def.nombre)) resultado = tomarRespaldoDeEnvio(resultado, registro);
         if (def.nombre === "agregar_envio") resultado = tomarDocumentoDeLaCotizacion(resultado, registro, true);
+        if (def.nombre === "enlace_de_pago") tomarEnlaceDePago(resultado, registro);
         if (def.nombre === "enlace_de_ubicacion") resultado = tomarBotonDeUbicacion(resultado, registro, otraCasa);
         return { ok: true, resultado: acotar(anotarConsulta(def.nombre, resultado, registro, op.sitio, argumentos)) };
       }),

@@ -16,10 +16,11 @@ El envío de la tienda web por provincia (docs/ENVIO_POR_PROVINCIA.md). Apagado 
 * Nadie paga sin un envío con precio (o gratis), con ninguna forma de pago («No cobrar sin envío»).
 * A dónde no vamos: provincias, lugares o todas las islas sin entrega, con cualquiera que reparta.
 * Retiro en agencia: el cliente escoge cuál y marca que lo retira él.
+* Juan y su enlace de pago usan estas mismas tarifas.
 * Brian: ver cómo está, cargar una lista de tarifas y encenderlo con sus ajustes en un solo paso.
 * Sin ninguna cifra de fábrica: las tarifas y lo que se descuenta los escribe Gerencia.
 """,
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.4.0',
     'category': 'Inventory/Delivery',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',

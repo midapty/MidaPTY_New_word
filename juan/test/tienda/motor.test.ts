@@ -490,6 +490,27 @@ describe("la ubicación se usa en el turno y no se guarda", () => {
     expect(r.pose).toBe("mapa");
   });
 
+  it("el envío se consulta con lo que lleva en el carrito; con el carrito vacío, con el producto que mira", async () => {
+    const m = montar({ pasos: [responder({ texto: "Te lo llevamos ahí." }), responder({ texto: "Te lo llevamos ahí." })] });
+    const ubicacion = { lat: 8.88, lon: -79.78 };
+    ok(await m.pedir({ ubicacion, pagina: { tipo: "ficha", producto_id: 12 }, carrito: { lineas: [{ producto_id: 7, nombre: "Secador", cantidad: 2 }] } }));
+    ok(await m.pedir({ ubicacion, pagina: { tipo: "ficha", producto_id: 12 }, carrito: { lineas: [] } }));
+    expect(m.odoo.productosDelEnvio).toEqual([[{ producto_id: 7, cantidad: 2 }], [{ producto_id: 12, cantidad: 1 }]]);
+  });
+
+  it("el envío que ya va en el precio sale en su tarjeta, sin mandar a una vendedora ni ofrecer sumarlo", async () => {
+    const m = montar({ pasos: [responder({ texto: "Te lo llevamos a San Miguelito." })] });
+    const frase = "Sí llegamos a San Miguelito, Panamá. El envío ya va incluido en el precio de nuestros productos, menos en: COSA ZETA.";
+    m.odoo.manejadores.cotizar_envio = () => ({
+      estado: "precio", por_ubicacion: true, lugar: { nombre: "San Miguelito, Panamá", zona: "" }, frase_para_el_cliente: frase, cotizacion: null, instruccion: "Dile la frase tal cual.",
+      respaldo_envio: { lugares: [{ nombres: ["San Miguelito", "Panamá"], normal: null, final: null, ahorro: null, gratis: true, condicional: false, minimo: null, compra: null, cargos: [], lleva_itbms: false }], total: null },
+    });
+    const r = ok(await m.pedir({ ubicacion: { lat: 9.03, lon: -79.5 }, carrito: { lineas: [{ producto_id: 7, nombre: "Secador", cantidad: 1 }] } }));
+    expect(bloquesDe(r, "envio")).toEqual([{ tipo: "envio", texto: frase, lugar: "San Miguelito, Panamá", lugar_id: null }]);
+    expect(bloquesDe(r, "whatsapp")).toEqual([]);
+    expect(bloquesDe(r, "sumar_envio")).toEqual([]);
+  });
+
   it("pedir la ubicación: el bloque con su texto fijo", async () => {
     const m = montar({ pasos: [responder({ texto: "Con gusto te lo calculo.", pedir_ubicacion: true })] });
     const r = ok(await m.pedir({ texto: "¿cuánto cuesta el envío?" }));

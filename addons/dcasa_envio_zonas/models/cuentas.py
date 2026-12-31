@@ -54,6 +54,6 @@ class SaleOrder(models.Model):
 
     def _action_confirm(self):
         resultado = super()._action_confirm()
-        for orden in self.sudo().filtered('website_id'):
+        for orden in self.sudo().filtered(lambda o: o._dcasa_zona_sitio()):
             orden.dcasa_envio_incluido = orden._dcasa_zona_incluido() if orden._dcasa_quien_lo_lleva() else 0.0
         return resultado

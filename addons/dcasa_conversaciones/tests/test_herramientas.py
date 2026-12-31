@@ -22,7 +22,7 @@ PUBLICAS = {'buscar_productos', 'ver_producto', 'listar_categorias', 'reglas_soc
 # Las que agregan otros módulos cuando están instalados (dcasa_camila: el correo del cliente y el «no» a las novedades).
 # De dcasa_camila (las novedades por correo) y de dcasa_ubicacion (el enlace del mapa y las indicaciones de la casa).
 DE_OTROS_MODULOS = {'guardar_correo', 'no_quiere_novedades', 'enlace_de_ubicacion', 'guardar_indicaciones',
-                    'guardar_quien_recibe'}
+                    'guardar_quien_recibe', 'enlace_de_pago'}
 PIN = '482913'
 
 
