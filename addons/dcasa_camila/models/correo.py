@@ -8,7 +8,7 @@ quiero» y queda el permiso con la fecha, por dónde y a qué correo. Solo va:
   genérico «Enviar» o del chatter, ni a seguidores;
 * cuando el correo va a **una sola persona y es la ficha comercial firmada**, con el mismo correo (``_enlace_si``): si
   la factura va a un contacto hijo, el enlace de la empresa no le llega a él;
-* con el interruptor de Gerencia encendido (Marketing › Camila; de fábrica, encendido).
+* con el interruptor de Gerencia encendido (Conversaciones › Mail Marketing; de fábrica, encendido).
 
 ``_postear`` deja una marca en el contexto (qué registro y a quién); al pintar el correo, el layout solo pone la línea
 si la marca coincide con ese registro y con los destinatarios del mensaje, y si lo envía el equipo o el sistema (el

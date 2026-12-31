@@ -837,7 +837,7 @@ class BrianConversacion(models.Model):
             "- Sofía, la asistente del CRM (CRM › Sofía), revisa cada mañana o con «Revisar ahora» y propone: "
             "contestar, la cotización que vence, escribirle, pedir o guardar sus datos («Guarda sus datos»), llamar y "
             "repartir. Una persona aprueba cada propuesta en su pantalla.",
-            "- Camila (Marketing › Camila) arma la campaña de correo de novedades, solo para clientes que dieron "
+            "- Camila (Mail Marketing) arma la campaña de correo de novedades, solo para clientes que dieron "
             "permiso; se aprueba y se envía en su pantalla.",
             "- Tú no apruebas propuestas de Sofía ni envías campañas de Camila: consultas, explicas y abres la "
             "pantalla (abrir_pantalla). Si no sabes dónde está algo, usa buscar_en_guia.",

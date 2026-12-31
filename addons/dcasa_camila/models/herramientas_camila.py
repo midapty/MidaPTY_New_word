@@ -101,7 +101,7 @@ class BrianHerramientasCamila(models.AbstractModel):
                               'facturas pagadas de esos clientes con el chat en los 30 días antes de la factura (como '
                               'las ventas atribuidas de Conversaciones). Aperturas y clics: los que da Resend (las '
                               'aperturas pueden no ser exactas).',
-            'donde': 'Marketing › Camila (ahí se revisa, se edita y se aprueba el envío).',
+            'donde': 'Conversaciones › Mail Marketing (ahí se revisa, se edita y se aprueba el envío).',
         }
 
     # ------------------------------------------------------------------
@@ -111,7 +111,7 @@ class BrianHerramientasCamila(models.AbstractModel):
     @herramienta(
         nombre='preparar_correo_libre',
         descripcion='Camila deja un BORRADOR de correo libre (o de «tus puntos») con el texto que dio la persona. '
-                    'Nunca envía: se revisa y se aprueba en Marketing › Camila. No agregues cifras ni promesas.',
+                    'Nunca envía: se revisa y se aprueba en Mail Marketing. No agregues cifras ni promesas.',
         parametros={
             'asunto': {'type': 'string', 'description': 'El asunto, con las palabras de la persona (máximo 70 '
                                                         'letras).'},
@@ -150,7 +150,7 @@ class BrianHerramientasCamila(models.AbstractModel):
         ejemplo = libre['ejemplo']
         salida = {
             'borrador': datos['nombre'],
-            'estado': 'Borrador: NO se ha enviado nada. Lo aprueba una persona en Marketing › Camila.',
+            'estado': 'Borrador: NO se ha enviado nada. Lo aprueba una persona en Conversaciones › Mail Marketing.',
             'tipo': datos['tipo_nombre'],
             'asunto': datos['asunto'],
             **({'titulo': libre['titulo']} if libre['titulo'] else {}),
@@ -159,7 +159,7 @@ class BrianHerramientasCamila(models.AbstractModel):
             'le_llegaria_a': quienes['total'],
             'quedan_fuera': {fuera['texto']: fuera['n'] for fuera in quienes['fuera']},
             'falta_para_poder_enviarlo': Camila._bloqueos_del_contenido(campana),
-            'que_sigue': 'Abre Marketing › Camila: ahí se le pone la imagen, se mira «Previsualizar», se manda una '
+            'que_sigue': 'Abre Mail Marketing: ahí se le pone la imagen, se mira «Previsualizar», se manda una '
                          'prueba y una persona aprueba el envío. Dile a la persona que revise el texto palabra por '
                          'palabra.',
         }

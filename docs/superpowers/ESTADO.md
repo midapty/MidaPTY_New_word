@@ -3,6 +3,21 @@
 Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Conversaciones con su propio grupo en la barra y su tablero, etapa 2 (2026-12-31; **sin unir ni publicar**)
+
+- **Qué pidió el dueño:** «no veo el menú Conversaciones, lo sigo viendo dentro de Tienda online»; quiere ahí el chat
+  interno, los canales y el correo a clientes, que en esta tienda se llama **«Mail Marketing»** (no «Camila»).
+- **Cómo:** solo el mapa (`mapa_panel.json`), sin mover menús de Odoo. Grupo nuevo `conversaciones` (sexto, a la
+  vista; «Análisis» pasa a «Ver más») con: Tablero de conversaciones · Clientes que escriben
+  (`menu_dcasa_conversaciones_root`) · Seguimiento de ventas (`dcasa_zona_ataque.menu_za`) · Mail Marketing
+  (`dcasa_camila.menu_camila`) · Chat del equipo (`mail.menu_root_discuss`, sigue siendo solo de Gerencia). Sale de
+  «Tienda online», de «Más herramientas», de Marketing y de Clientes (regla «una pantalla, un solo lugar»).
+- Tablero: sección `conversaciones` de `tableros.json` (sin cifras de dinero; `cifras` es opcional) y
+  `dcasa_conversaciones.menu_conversaciones_tablero` (secuencia -1) con su acción.
+- «Mail Marketing»: nombre del menú, de la acción y del título de la pantalla, y las rutas en la Guía y en lo que dice
+  Brian. **Falta decidir con el dueño** si los textos de adentro que nombran a «Camila» como asistente también cambian.
+- **Pruebas:** `dcasa_conversaciones/tests/test_tablero_conversaciones.py`; `test_mapa_panel.py` al día.
+
 ## Ventas: menú propio y tablero de entrada, etapa 1 de la reorganización (2026-12-31; **sin unir ni publicar**, rama `claude/project-thread-s8uwu1`)
 
 - **Qué pidió el dueño:** menús ordenados para personas de 50 a 70 años, pocos clics, «un tablero por sección con un

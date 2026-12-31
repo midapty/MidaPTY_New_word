@@ -1,5 +1,5 @@
 /**
- * Camila, la asistente del mail marketing (Marketing › Camila).
+ * Camila, la asistente del mail marketing (Conversaciones › Mail Marketing).
  *
  * Todo se decide en el servidor (dcasa.camila): qué productos, qué precios (los de la tienda en línea), qué texto pasa la
  * revisión de marca, a quién le llega (el permiso, la baja y el tope de 15 días por cliente) y si la campaña puede

@@ -38,7 +38,8 @@ class TestTableroSeccion(TransactionCase):
         self.assertIn('ventas', tableros)
         for clave, seccion in tableros.items():
             self.assertTrue(seccion['titulo'], clave)
-            self.assertTrue(hasattr(self.Tablero, f"_cifras_{seccion['cifras']}"), clave)
+            if seccion.get('cifras'):
+                self.assertTrue(hasattr(self.Tablero, f"_cifras_{seccion['cifras']}"), clave)
             claves = [e['clave'] for e in seccion['espera']]
             self.assertEqual(len(claves), len(set(claves)), 'claves repetidas en «espera»')
             for espera in seccion['espera']:

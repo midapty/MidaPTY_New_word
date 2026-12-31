@@ -41,6 +41,13 @@
    {"xmlid": "dcasa_socios.menu_dcasa_socios_root", "icono": "badge-percent"},
    {"xmlid": "crm.crm_menu_root", "icono": "handshake"}
   ]},
+  {"clave": "conversaciones", "nombre": "Conversaciones", "icono": "message-circle", "apps": [
+   {"xmlid": "dcasa_conversaciones.menu_conversaciones_tablero", "icono": "layout-dashboard", "nombre": "Tablero de conversaciones"},
+   {"xmlid": "dcasa_conversaciones.menu_dcasa_conversaciones_root", "icono": "message-circle", "nombre": "Clientes que escriben"},
+   {"xmlid": "dcasa_zona_ataque.menu_za", "icono": "target", "nombre": "Seguimiento de ventas"},
+   {"xmlid": "dcasa_camila.menu_camila", "icono": "megaphone", "nombre": "Mail Marketing"},
+   {"xmlid": "mail.menu_root_discuss", "icono": "messages-square", "nombre": "Chat del equipo"}
+  ]},
   {"clave": "marketing", "nombre": "Marketing", "icono": "megaphone", "apps": [
    {"xmlid": "dcasa_marketing.menu_marketing", "icono": "megaphone"},
    {"xmlid": "dcasa_meta_catalogo.menu_meta_raiz", "icono": "target"}
@@ -60,8 +67,7 @@
   ]},
   {"clave": "tienda", "nombre": "Tienda online", "icono": "store", "apps": [
    {"xmlid": "website.menu_website_configuration", "icono": "globe"},
-   {"xmlid": "dcasa_interfaz.menu_dcasa_vista_previa", "icono": "smartphone"},
-   {"xmlid": "dcasa_conversaciones.menu_dcasa_conversaciones_root", "icono": "message-circle"}
+   {"xmlid": "dcasa_interfaz.menu_dcasa_vista_previa", "icono": "smartphone"}
   ]},
   {"clave": "finanzas", "nombre": "Finanzas", "icono": "landmark", "apps": [
    {"xmlid": "account.menu_finance", "icono": "receipt-text"},
@@ -70,7 +76,6 @@
    {"xmlid": "hr.menu_hr_root", "icono": "id-card"}
   ]},
   {"clave": "mas", "nombre": "Más herramientas", "icono": "layout-grid", "recoge_el_resto": true, "apps": [
-   {"xmlid": "mail.menu_root_discuss", "icono": "messages-square"},
    {"xmlid": "calendar.mail_menu_calendar", "icono": "calendar"},
    {"xmlid": "spreadsheet_dashboard.spreadsheet_dashboard_menu_root", "icono": "layout-dashboard"},
    {"xmlid": "utm.menu_link_tracker_root", "icono": "link"},

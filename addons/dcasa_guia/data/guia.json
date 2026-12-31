@@ -2515,7 +2515,7 @@
     "productos"
    ],
    "grupo": "Correo",
-   "titulo": "Preparar y enviar una campaña de correo de novedades (Camila)",
+   "titulo": "Preparar y enviar una campaña de correo de novedades (Mail Marketing)",
    "logras": "Tocas «Nueva campaña» (desde una idea, lo nuevo, lo más vendido, lo quieto, lo que más hay o en blanco) y Camila arma el correo con productos que hay en tienda, con foto y publicados en la web, con el precio de hoy de la tienda en línea. La IA escribe con los datos reales de cada producto («Escribir con IA»); «Cambiar» abre una ventana para buscar otro producto. Eliges los botones (WhatsApp, la tienda en línea o los dos), a quién va con los chips (compraron, cotizaron, tibios, calientes…), miras «Previsualizar» en celular o computadora, te mandas una prueba y tocas «Enviar a N clientes». Solo les llega a los clientes que dijeron que sí.",
    "nota": "A cada cliente le llega un correo de campaña cada 15 días como mucho (la pantalla dice cuántos quedan fuera y por qué) y solo sale desde producción. También se arma desde el tablero de Marketing con «Crear campaña con estos». Para enviar hace falta la clave de campañas de Resend (la crea y la pega quien administra el sistema). Es del rol Marketing, de Gerencia y de los administradores.",
    "destino": {
@@ -2544,7 +2544,7 @@
    "categoria": "clientes",
    "grupo": "Correo",
    "titulo": "Enviar un correo libre a los clientes (una imagen y tu texto)",
-   "logras": "En Marketing › Camila tocas «Nueva campaña» y escoges «Correo libre». Escribes el asunto y el texto como en un mensaje, subes una imagen si quieres (y dices qué se ve en ella), eliges el botón («Escríbenos por WhatsApp», un enlace a la página de la tienda o ninguno) y a quién va. Miras «Previsualizar» en celular y computadora, te mandas una prueba y tocas «Enviar a N clientes». Sale con la marca de la tienda y solo a quienes dijeron que sí.",
+   "logras": "En Conversaciones › Mail Marketing tocas «Nueva campaña» y escoges «Correo libre». Escribes el asunto y el texto como en un mensaje, subes una imagen si quieres (y dices qué se ve en ella), eliges el botón («Escríbenos por WhatsApp», un enlace a la página de la tienda o ninguno) y a quién va. Miras «Previsualizar» en celular y computadora, te mandas una prueba y tocas «Enviar a N clientes». Sale con la marca de la tienda y solo a quienes dijeron que sí.",
    "nota": "El texto lo escribes tú: ahí la IA no escribe. Puedes poner ofertas y cifras; la pantalla te las muestra para que las revises antes de enviar. No se puede usar «remate», gritos en mayúsculas ni el trato de usted. A cada cliente le llega un correo de campaña cada 15 días como mucho. Si «Enviar correos a clientes» está apagado en Ajustes, no sale ninguna campaña (la prueba a tu correo sí). Es del rol Marketing, de Gerencia y de los administradores.",
    "destino": {
     "menu": "dcasa_camila.menu_camila"
@@ -2569,7 +2569,7 @@
    "categoria": "clientes",
    "grupo": "Correo",
    "titulo": "Recordarles a los socios cuántos puntos tienen (correo «Tus puntos»)",
-   "logras": "En Marketing › Camila tocas «Nueva campaña» y escoges «Tus puntos». Queda un borrador con un texto corto que puedes cambiar; a cada socio le llega con sus puntos y cuánto valen en premios. Eliges a quién va (socios con puntos, o solo los que ya tienen para un premio), miras «Previsualizar», te mandas una prueba y tocas «Enviar».",
+   "logras": "En Conversaciones › Mail Marketing tocas «Nueva campaña» y escoges «Tus puntos». Queda un borrador con un texto corto que puedes cambiar; a cada socio le llega con sus puntos y cuánto valen en premios. Eliges a quién va (socios con puntos, o solo los que ya tienen para un premio), miras «Previsualizar», te mandas una prueba y tocas «Enviar».",
    "nota": "Los puntos de cada socio salen de su libro de puntos en el momento de enviar. A quien no tiene puntos, o no tiene un nombre que se pueda poner en el saludo, no le llega: la pantalla dice cuántos quedan fuera y por qué. En la vista previa y en la prueba el nombre y los puntos son de ejemplo. Solo les llega a los socios que dijeron que sí a las novedades.",
    "destino": {
     "menu": "dcasa_camila.menu_camila"
@@ -2640,7 +2640,7 @@
      "destino": null
     },
     {
-     "texto": "En Marketing › Camila, al final, escribe en «Remitente de las campañas» un correo de ese subdominio y toca «Guardar». Si falta algo, el aviso de arriba lo dice; «Revisar ahora» vuelve a mirar.",
+     "texto": "En Conversaciones › Mail Marketing, al final, escribe en «Remitente de las campañas» un correo de ese subdominio y toca «Guardar». Si falta algo, el aviso de arriba lo dice; «Revisar ahora» vuelve a mirar.",
      "destino": {
       "menu": "dcasa_camila.menu_camila"
      }
@@ -3745,6 +3745,7 @@
     "por cerrar"
    ]
   },
+  {"id": "tablero-conversaciones", "categoria": "tienda", "grupo": "Conversaciones", "titulo": "Encontrar todo lo de Conversaciones en un solo lugar (Tablero de conversaciones)", "logras": "Conversaciones tiene su propio menú a la izquierda. Al tocarlo se abre un tablero que te dice cuántas conversaciones están abiertas, qué preguntas no supo responder el asistente y qué mensajes no salieron. Debajo hay un botón grande para cada herramienta: las conversaciones con clientes, el seguimiento de ventas, Mail Marketing y el chat del equipo.", "destino": {"menu": "dcasa_conversaciones.menu_conversaciones_tablero"}, "pasos": [{"texto": "Toca «Conversaciones» en el menú de la izquierda: se abre el tablero.", "destino": {"menu": "dcasa_conversaciones.menu_conversaciones_tablero"}}, {"texto": "En «Espera por ti», toca lo que tenga pendientes: abre la lista ya filtrada."}, {"texto": "Para contestarles a los clientes, toca «Abrir conversaciones»."}, {"texto": "Para lo demás, usa los botones de abajo: «Seguimiento de ventas», «Mail Marketing», «Chat del equipo»…"}], "nota": "Cada quien ve solo lo que puede abrir: el chat del equipo y los ajustes los ve Gerencia.", "palabras": ["conversaciones", "tablero de conversaciones", "menu de conversaciones", "donde estan las conversaciones", "chat interno", "chat del equipo", "canales", "mail marketing", "correos a clientes", "mensajes", "whatsapp"]},
   {
    "id": "conversaciones",
    "categoria": "tienda",
