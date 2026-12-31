@@ -91,7 +91,7 @@ class EnvioPorPagar(models.Model):
                            ('pagado_el', '!=', False)])
         ya -= Libro.search([('anula_id', 'in', ya.ids)]).anula_id     # lo deshecho ya se le descuenta allá
         if puede_pagar(self.env.user) and ya:
-            raise UserError(self.env._('Ese envío ya se le pagó al motorizado en «Pago a los motorizados»: %s.',
+            raise UserError(self.env._('Ese envío ya se le pagó al chofer en «Pago a los choferes»: %s.',
                                        ', '.join(ya.order_id.mapped('name'))))
         return super()._pagar(chofer=chofer)
 

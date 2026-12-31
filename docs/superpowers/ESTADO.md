@@ -1,7 +1,14 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Todo vive en `main`. Última actualización: **2026-12-30**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
+Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
+
+## «Pago a los choferes»: una sola pantalla (2026-12-31; en una rama, **sin unir ni publicar**)
+
+- **Qué cambia:** Envíos › Pago a los choferes muestra cuánto se le debe a cada chofer y cuánto cuestan los envíos por semana,
+  quincena o mes. Está también en Reportes contables y en el Inicio. Detalle en `docs/PAGO_MOTORIZADOS.md`.
+- **Dónde:** `dcasa_pago_motorizados` (`models/panel.py`, `static/src/panel`). No hay datos nuevos: solo lee.
+- **En vivo falta:** crear el primer chofer y encender el envío por provincia; sin eso la pantalla sale en cero.
 
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 
