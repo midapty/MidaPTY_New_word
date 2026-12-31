@@ -73,7 +73,8 @@ class TestLaZonaSeVeComoConversaciones(PantallaCase):
             igual(fondo('.o_za_msg_nuestro:not(.o_contexto)'), relleno, 'La burbuja de lo nuestro');
             igual(fondo('#o_za_texto'), token('--dc-blanco'), 'La caja de escribir');
             const radio = parseFloat(getComputedStyle(document.querySelector('.o_za_caja .o_za_btn')).borderTopLeftRadius);
-            if (radio !== 10) { throw new Error('Los botones llevan el radio de la marca (10 px): ' + radio); }
+            const deLaMarca = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dc-r-sm'));
+            if (!deLaMarca || radio !== deLaMarca) { throw new Error('Los botones llevan el radio del panel (' + deLaMarca + ' px): ' + radio); }
             leible([['.o_za_msg_nuestro .o_za_msg_meta span', 4.5], ['.o_za_msg_nuestro .o_za_msg_texto', 4.5], ['.o_za_caja .o_za_btn', 4.5],
                     ['.o_za_tono', 4.5], ['.o_za_hecho', 4.5], ['.o_za_detalle_titulo h2', 4.5]]);
             sinErrores();
