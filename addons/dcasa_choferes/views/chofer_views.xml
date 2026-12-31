@@ -70,17 +70,8 @@
                         </group>
                     </group>
                     <p class="text-muted">
-                        «Disponible» lo mueve el chofer en su celular («Disponible» / «No estoy»); aquí lo puedes cambiar
-                        por él. Apagado no le llegan avisos de pedidos nuevos, pero puede entrar y tomar: al tomar uno
-                        vuelve solo a «Disponible». «Sin aplicación» es un chofer sin PIN: le asignas los pedidos y los
-                        marcas por él. La tienda ve cuándo abrió la aplicación, nunca dónde está.
-                    </p>
-                    <p class="text-muted">
-                        El chofer no es usuario de Odoo: entra a <b>/choferes</b> con este celular y un PIN. Toca «Dar un PIN
-                        nuevo» y díctaselo: al entrar elige el suyo. Solo ve los pedidos disponibles (zona y qué lleva, sin
-                        dinero) y, cuando toma uno, la dirección y el teléfono de ESE pedido; nunca facturas, chats ni ventas.
-                        En «Mi cuenta» ve solo lo suyo: lo que generó, lo que se le debe y el efectivo que cobró. Si lo
-                        suspendes, su sesión se corta al instante.
+                        El chofer entra con su enlace, su celular y un PIN. Si lo olvida, toca «Dar un PIN nuevo» y díctaselo.
+                        Solo ve sus pedidos y su cuenta; nunca facturas ni ventas.
                     </p>
                 </sheet>
                 <chatter/>
