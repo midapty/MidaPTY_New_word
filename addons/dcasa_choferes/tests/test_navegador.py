@@ -228,15 +228,20 @@ class TestMisEntregasEnElNavegador(ChoferesComun, HttpCase):
             abiertos = self._js(browser, """(() => {
                 const todos = [...document.querySelectorAll('details')];
                 const antes = todos.map((d) => d.open);
-                todos.forEach((d) => d.querySelector('summary').click());
-                return {antes, despues: todos.map((d) => d.open),
+                // Se abren de a uno (comparten nombre): al tocar otro, el anterior se cierra solo.
+                const despues = todos.map((d) => {
+                    d.querySelector('summary').click();
+                    return todos.map((o) => o.open);
+                });
+                return {antes, despues,
                         capture: [...document.querySelectorAll('input[type=file]')]
                             .map((i) => i.getAttribute('capture')),
                         requeridas: [...document.querySelectorAll('textarea')].map((t) => t.required)};
             })()""")
             # Los tres «cómo salió» («dejar el pedido» tiene su propia pantalla desde el 23 dic 2026).
             self.assertEqual(abiertos['antes'], [False, False, False])
-            self.assertEqual(abiertos['despues'], [True, True, True], 'tocar el título abre cada uno')
+            self.assertEqual(abiertos['despues'], [[True, False, False], [False, True, False], [False, False, True]],
+                             'tocar una opción la abre y cierra la que estaba abierta')
             self.assertEqual(abiertos['capture'], ['environment'] * 3, 'la cámara de atrás')
             self.assertEqual(abiertos['requeridas'], [False, True, True],
                              'la nota es obligatoria si no se entregó')
