@@ -63,3 +63,37 @@
     .o_dcasa_seccion_cabeza .o_dcasa_seccion_principal { width: 100%; }
     .o_dcasa_seccion_ficha { min-height: 44px; }
 }
+
+// La lista propia de una sección (en Envíos: lo que se le debe a cada chofer).
+.o_dcasa_seccion .o_dcasa_seccion_lista {
+    .o_dcasa_seccion_lista_cabeza {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        h2 { margin: 0; }
+    }
+    .o_dcasa_seccion_lista_ver { padding: 0; font-weight: 600; text-decoration: none; }
+    .o_dcasa_seccion_lista_nota { margin: 4px 0 0; color: var(--dc-texto-suave, #5b6478); }
+    .o_dcasa_seccion_lista_filas {
+        list-style: none;
+        margin: 12px 0 0;
+        padding: 0;
+        li {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) auto;
+            gap: 12px;
+            align-items: center;
+            padding: 12px 4px;
+            border-top: 1px solid rgba(15, 30, 61, 0.08);
+            font-size: 1rem;
+        }
+    }
+    .o_dcasa_seccion_lista_nombre { font-weight: 600; overflow-wrap: anywhere; }
+    .o_dcasa_seccion_lista_detalle { color: var(--dc-texto-suave, #5b6478); }
+    .o_dcasa_seccion_lista_valor { font-size: 1.1rem; white-space: nowrap; }
+    @media (max-width: 767px) {
+        .o_dcasa_seccion_lista_filas li { grid-template-columns: minmax(0, 1fr) auto; }
+        .o_dcasa_seccion_lista_detalle { grid-column: 1 / -1; grid-row: 2; }
+    }
+}

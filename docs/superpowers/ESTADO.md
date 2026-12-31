@@ -3,6 +3,23 @@
 Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Envíos: menú ordenado y tablero con lo que se le debe a cada chofer, etapa 3 (2026-12-31; **sin unir ni publicar**, rama `claude/project-thread-s8uwu1`)
+
+- Las etapas 1 y 2 (Ventas, Conversaciones y «Mail Marketing») ya están en `main` y en producción (subida conjunta #55).
+- **Qué pidió el dueño:** Envíos tenía unas 25 entradas sueltas; quiere «un tablero atractivo» y saber de una vez
+  cuánto se le debe a cada chofer.
+- **Cómo (solo el mapa, ningún menú de Odoo se mueve):** el grupo `envios` trae `secciones`: Tablero de envíos · Pago a
+  los choferes · Tablero de entregas · Calculadora · Choferes · carpetas «Cuentas con los choferes», «Tarifas y
+  lugares» y «Ajustes de envíos» (recoge el resto).
+- **Tablero:** sección `envios` de `tableros.json`; menú y acción en `dcasa_pago_motorizados`
+  (`menu_envios_tablero`, secuencia -1). Las cifras y la lista «Lo que se le debe a cada chofer» salen de
+  `dcasa.chofer.panel.datos('mes')` (`dcasa_pago_motorizados/models/tablero_envios.py`): los mismos números de «Pago a
+  los choferes». Quien no puede ver ese dinero no ve cifras ni lista.
+- El tablero genérico acepta ahora una **lista propia** por sección (`"lista": "<nombre>"` → `_lista_<nombre>`).
+- Guía: tarea `tablero-envios`. Pruebas: `dcasa_pago_motorizados/tests/test_tablero_envios.py`.
+- **Sigue:** Productos y Clientes, Finanzas/Tienda online/Marketing, perfiles (Bodega, Marketing) y las herramientas
+  de la Zona de ataque en la Bandeja.
+
 ## Subida conjunta del 2026-12-31 (PR 55, con el «sí» del dueño)
 
 - **Van juntos:** los PR 54 (menús de Ventas y Conversaciones), 55 (a dónde no vamos), 56 (encender lo construido), 57 (pago a los
