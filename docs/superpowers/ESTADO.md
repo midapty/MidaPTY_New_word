@@ -3,7 +3,15 @@
 Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
-## A dónde no vamos: Darién y las islas (2026-12-31; en la rama, **sin unir ni publicar**)
+## Subida conjunta del 2026-12-31 (PR 55, con el «sí» del dueño)
+
+- **Van juntos:** los PR 54 (menús de Ventas y Conversaciones), 55 (a dónde no vamos), 56 (encender lo construido), 57 (pago a los
+  choferes), 58 (chat, pie y contacto), 59 (Juan: envío y enlace de pago), 60 (icono), 61 (diseño del panel) y 62 (consulta de
+  Yappy). Donde una sección de abajo diga «sin unir» o «sin publicar», manda lo de aquí.
+- **Al juntar:** `no_vamos` se importa después de `chat` en `dcasa_envio_zonas`, para que el «no vamos» se mire antes del precio.
+- **Orden:** la tienda y después Juan. Si algo sale mal, se vuelve a la imagen anterior con «Volver a la versión anterior».
+
+## A dónde no vamos: Darién y las islas (2026-12-31; PR 55)
 
 - **Qué pasaba:** al encender el envío por provincia, la mensajería se ofrecía en 7 lugares de Darién, 3 de Guna Yala, Isla
   Grande e Isla Colón, y el reparto propio en islas que no están en la tabla (Contadora) con la tarifa general de Panamá.
