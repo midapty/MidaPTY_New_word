@@ -220,6 +220,8 @@ class DcasaTablero(models.AbstractModel):
             detalle = self.env._('Se les debe %s', moneda_txt(self.env, debe))
         else:
             detalle = self.env._('Al día: no se les debe nada')
-        atajos.append({'clave': 'pago_choferes', 'titulo': self.env._('Pago a los choferes'), 'detalle': detalle,
-                       'icono': 'fa-motorcycle', 'accion': ACCION, 'vista': None})
+        # Antes del Resumen contable, que cierra la lista.
+        lugar = next((i for i, a in enumerate(atajos) if a.get('clave') == 'resumen_contable'), len(atajos))
+        atajos.insert(lugar, {'clave': 'pago_choferes', 'titulo': self.env._('Pago a los choferes'),
+                              'detalle': detalle, 'icono': 'fa-motorcycle', 'accion': ACCION, 'vista': None})
         return atajos
