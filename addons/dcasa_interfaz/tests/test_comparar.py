@@ -621,8 +621,8 @@ class TestCompararEnElNavegador(VentasMixin, HttpCase):
             igual(textos('.o_dcasa_interruptor_opcion'), ['Facturado', 'Con abonos', 'Completadas'], 'el interruptor');
             const activa = document.querySelector('.o_dcasa_base_facturado.o_activo');
             if (!activa) { throw new Error('abre en «Facturado»'); }
-            igual(getComputedStyle(activa).backgroundColor, 'rgb(201, 162, 39)', 'la píldora activa, en el naranja');
-            igual(getComputedStyle(activa).color, 'rgb(15, 30, 61)', 'con letra navy');
+            igual(getComputedStyle(activa).backgroundColor, 'rgb(15, 30, 61)', 'la píldora activa, en azul marino');
+            igual(getComputedStyle(activa).color, 'rgb(255, 255, 255)', 'con letra blanca');
             igual(document.querySelector('.o_dcasa_base_detalle').textContent.trim(),
                   'Todas las facturas, igual que Contabilidad', 'la línea corta');
             // Las tres en una sola fila (también en el celular).

@@ -788,6 +788,11 @@ LISTA_BLANCA = {
         'Lectura del valor del inventario (al costo y a precio de venta sin ITBMS): exige Gerencia o administrador '
         '(_ve_utilidad, AccessError) ANTES de leer; recién después lee con sudo la valuación de Odoo, las existencias '
         'y los precios. Sin argumentos; no escribe nada.',
+    ('dcasa_interfaz', 'dcasa.tablero', 'productos_en_graficos'):
+        'Lectura de «Productos en gráficos» (lo más vendido, lo que más deja, lo que no se mueve): exige Gerencia o '
+        'administrador (_ve_utilidad, AccessError) ANTES de leer; la vista y el periodo se validan contra listas fijas '
+        '(lo desconocido cae al de fábrica); el costo de lo parado se lee con sudo después de esa revisión. No '
+        'escribe.',
     ('dcasa_interfaz', 'dcasa.movimientos', 'movimientos'):
         'Lectura de la línea de tiempo de inventario: exige Gerencia (administra Inventario) o administrador '
         '(_exigir_permiso, AccessError) ANTES de leer con sudo, siempre filtrado a las empresas de quien mira; valida '

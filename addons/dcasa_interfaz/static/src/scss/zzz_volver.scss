@@ -1,0 +1,72 @@
+// «Volver» a la vista (pedido del dueño, 2026-12-31: «un dolor de cabeza siempre es volver atrás: Inicio, pedidos,
+// factura, orden»). En la computadora, el camino de migas de Odoo (dos renglones de enlaces chicos) pasa a ser UN botón
+// con flecha y el nombre de la pantalla a la que se vuelve («← Pedidos»), a la izquierda del título. El enlace es el
+// mismo de Odoo (misma tecla rápida y mismo destino): solo cambia cómo se ve. En el celular Odoo ya pone su flecha.
+@include media-breakpoint-up(md) {
+    .o_control_panel .o_breadcrumb:has(> .breadcrumb) {
+        flex-direction: row !important;
+        align-items: center;
+        align-self: center !important;
+        justify-content: flex-start !important;
+        gap: 12px;
+
+        > .breadcrumb {
+            margin: 0;
+            align-items: center;
+            flex: 0 0 auto;
+
+            // Las migas más viejas (y su menú de tres puntos) se guardan: se vuelve un paso a la vez.
+            > .breadcrumb-item:not(.o_back_button) { display: none !important; }
+
+            > .breadcrumb-item.o_back_button {
+                padding: 0;
+                &::before, &::after { display: none !important; content: none !important; }
+
+                > a {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+                    max-width: 240px;
+                    min-height: 40px;
+                    padding: 0 14px 0 10px;
+                    border: 1px solid var(--dc-borde-suave);
+                    border-radius: var(--dc-r-md);
+                    background: var(--dc-blanco);
+                    box-shadow: 0 1px 0 rgba(15, 30, 61, .04);
+                    color: var(--dc-tinta);
+                    font-weight: 500 !important;
+                    text-decoration: none;
+
+                    // La flecha (Lucide «arrow-left», trazo de 2 px), pintada con el color de la letra.
+                    &::before {
+                        content: "";
+                        flex: none;
+                        width: 18px;
+                        height: 18px;
+                        background: currentColor;
+                        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E") center / contain no-repeat;
+                        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E") center / contain no-repeat;
+                    }
+                    &:hover { background: var(--dc-niebla); border-color: var(--dc-linea-fuerte); }
+                    &:focus-visible { box-shadow: var(--dc-foco); outline: none; }
+                }
+            }
+        }
+
+        // El nombre de lo que está abierto: el título de la pantalla.
+        .o_last_breadcrumb_item { font-size: 1.25rem; font-weight: 700; }
+    }
+}
+
+// En un formulario, «Nuevo» no es lo principal (lo principal es lo que se hace con ESE documento): va de botón callado.
+.o_form_view .o_control_panel .o_form_button_create {
+    background-color: var(--dc-blanco);
+    border: 1px solid var(--dc-borde-suave);
+    color: var(--dc-tinta);
+    font-weight: 500;
+}
+
+// Y en un formulario el orden es: volver, el nombre de lo abierto y, después, «Nuevo».
+@include media-breakpoint-up(md) {
+    .o_form_view .o_control_panel_breadcrumbs > .o_control_panel_main_buttons { order: 5; }
+}

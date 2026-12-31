@@ -50,3 +50,5 @@ from . import test_panel_moderno
 from . import test_accesibilidad_panel
 from . import test_rendimiento_inicio
 from . import test_formato_tienda
+from . import test_productos_graficos
+from . import test_diseno_moderno

@@ -15,7 +15,11 @@ class TestLineaTiempo(TransactionCase):
     def test_js_decide_linea_de_tiempo_solo_para_la_factura(self):
         js = (FUENTES / 'js' / 'actividad.js').read_text()
         self.assertIn('CON_LINEA_DE_TIEMPO = ["account.move"]', js)
-        self.assertIn('PANEL_ABAJO = ["sale.order", "account.move"]', js)
+        # Desde el 2026-12-31 el panel abre a la DERECHA en pantallas anchas (ningún modelo lo fuerza abajo); abajo
+        # queda para las pantallas angostas.
+        self.assertIn('PANEL_ABAJO = []', js)
+        self.assertIn('export function disposicionDelPanel(', js)
+        self.assertIn('ANCHO_PANEL_AL_LADO = 1280', js)
         self.assertIn('BOTTOM_CHATTER', js)
         self.assertIn('Línea de tiempo', js)
 

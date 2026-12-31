@@ -1414,8 +1414,8 @@ body.o_dcj_arrastrando_ancho { cursor: col-resize; user-select: none; }
         display: none;
     }
     .o_dcj.o_dcj_ficha_abierta .o_dcj_ficha { display: flex; }
-    .o_dcj.o_dcj_ficha_abierta .o_dcj_cuerpo { grid-template-columns: var(--dcj-col-lista-ficha, 300px) minmax(0, 1fr) 320px; }
-    .o_dcj.o_dcj_ficha_abierta.o_dcj_lista_compacta .o_dcj_cuerpo { grid-template-columns: 72px minmax(0, 1fr) 320px; }
+    .o_dcj.o_dcj_ficha_abierta .o_dcj_cuerpo { grid-template-columns: var(--dcj-col-lista-ficha, 300px) minmax(0, 1fr) var(--dcj-col-ficha, 320px); }
+    .o_dcj.o_dcj_ficha_abierta.o_dcj_lista_compacta .o_dcj_cuerpo { grid-template-columns: 72px minmax(0, 1fr) var(--dcj-col-ficha, 320px); }
 }
 
 // --- La lista reducida a las fotos (desde tablet hacia arriba; en celular la lista ya es una pantalla entera) ------------

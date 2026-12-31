@@ -56,6 +56,29 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Dónde:** `dcasa_pago_motorizados` (`models/panel.py`, `static/src/panel`). No hay datos nuevos: solo lee.
 - **En vivo falta:** crear el primer chofer y encender el envío por provincia; sin eso la pantalla sale en cero.
 
+## El panel con el diseño nuevo: marino para actuar, dorado de detalle (2026-12-31; **sin unir ni desplegar**: rama `claude/project-thread-k99vgt`)
+
+- **Pedido del dueño (puntos 14, 18, 19, 20 y 21 de su lista):** el botón dorado con letra oscura no le gustaba, volver atrás
+  era difícil, el pedido no usaba el ancho, la Actividad salía abajo y quedaban cosas de Odoo a la vista. Aprobó la
+  propuesta con fotos el 2026-12-31 y pidió llevarla a producción.
+- **Colores (solo de día; la noche no cambia):** el relleno de acción (`--dc-naranja`) pasa a azul marino con letra blanca;
+  un solo botón relleno por pantalla y los demás blancos; el dorado queda de detalle (`--dc-oro`/`--dc-en-oro`: «Crear», los
+  números en pastilla, la barra de hoy); fondo gris muy claro y tarjetas sin borde. Todo en hojas nuevas que solo usan fichas
+  (`zzz_moderno.scss`), así la «Marca del panel» de cada negocio lo hereda. La tienda (web) no cambia.
+- **Volver:** la miga de Odoo se ve como un botón «← Pedidos» a la izquierda del título (`zzz_volver.scss`; mismo enlace).
+- **Pedido a todo el ancho** (`dcasa_pedidos/static/src/scss/zz_pedido_moderno.scss`): tarjetas a la izquierda, cliente y
+  datos a la derecha.
+- **Actividad a la derecha** en pantallas de 1280 px o más (`actividad.js`, `disposicionDelPanel`) con borde que se arrastra
+  (`corredizo.js`; también la ficha del cliente en Conversaciones). El ancho se recuerda en el navegador de cada persona.
+- **Productos en gráficos:** «Lo más vendido», «Mejor margen» y «Lo que no se mueve» abren una pantalla de barras con tres
+  pestañas (`models/productos_graficos.py`, `productos_graficos.js`). Mismas cifras que las tablas, que siguen en «Ver la
+  tabla completa». Solo Gerencia.
+- **Sin Odoo a la vista:** el contacto del sistema ya no se llama «OdooBot» sino «Sistema» (`models/sin_odoobot.py`; no pisa
+  un nombre puesto a mano), Ajustes sin los dibujos de las apps y los textos de Conversaciones ya no dicen «en Odoo».
+- **Pruebas:** `test_diseno_moderno.py`, `test_productos_graficos.py` y las de color que cambiaron de dorado a marino.
+- **Falta:** los mensajes viejos en inglés del canal #general (son datos, se borran a mano si molestan) y el ícono del
+  engranaje de «acciones».
+
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 
 - **Qué pasaba:** con el envío por provincia apagado, «Entrega a domicilio» va por cotizar en $0 y se podía pagar con todo,

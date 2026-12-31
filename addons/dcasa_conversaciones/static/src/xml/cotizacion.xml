@@ -13,7 +13,7 @@
                 <div t-if="local.cargando" class="o_dcj_hoja_cuerpo"><p class="o_dcj_cargando" role="status"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/> Buscando la cotización del cliente…</p></div>
                 <div t-elif="local.error" class="o_dcj_hoja_cuerpo"><p class="o_dcj_error" role="alert" t-out="local.error"/></div>
                 <div t-elif="!local.tieneCliente" class="o_dcj_hoja_cuerpo">
-                    <p class="o_dcj_vacio_chico">Esta conversación todavía no tiene un cliente en Odoo, así que no hay a quién cotizarle.</p>
+                    <p class="o_dcj_vacio_chico">Esta conversación todavía no tiene un cliente guardado, así que no hay a quién cotizarle.</p>
                 </div>
 
                 <!-- Ver y enviar la cotización abierta -->
@@ -61,7 +61,7 @@
                     </div>
                     <footer class="o_dcj_hoja_pie">
                         <button type="button" class="btn btn-secondary o_dcj_boton" t-on-click="empezarOtra">Crear otra</button>
-                        <button type="button" class="btn btn-secondary o_dcj_boton" t-on-click="abrirEnOdoo">Abrir en Odoo</button>
+                        <button type="button" class="btn btn-secondary o_dcj_boton" t-on-click="abrirEnOdoo">Abrir la cotización</button>
                         <span class="o_dcj_espaciador"/>
                         <button type="button" class="btn btn-primary o_dcj_boton" t-att-disabled="local.ocupado or !cotizacion" t-on-click="enviar">
                             <t t-if="local.ocupado">Armando el PDF…</t><t t-else=""><i class="fa fa-paper-plane" aria-hidden="true"/> Enviar el PDF</t>
@@ -112,7 +112,7 @@
                                 <button type="button" class="o_dcj_icono_boton" t-att-aria-label="'Quitar ' + l.nombre" t-on-click="() => this.quitar(l)"><i class="fa fa-trash-o" aria-hidden="true"/></button>
                             </li>
                         </ul>
-                        <p class="o_dcj_ayuda">Los precios los pone Odoo con la lista de precios de la tienda; aquí no se cambian.</p>
+                        <p class="o_dcj_ayuda">Los precios los pone el sistema con la lista de precios de la tienda; aquí no se cambian.</p>
                     </div>
                     <footer class="o_dcj_hoja_pie">
                         <button t-if="local.cotizaciones.length" type="button" class="btn btn-secondary o_dcj_boton" t-on-click="volver">Volver</button>

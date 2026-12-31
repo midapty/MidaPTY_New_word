@@ -127,6 +127,13 @@ Organización de un panel de tienda (referencia: panel_shopify.md del equipo; so
   `#F4F5F8` como fondo de la página (tarjetas blancas encima). El contraste de cada par lo mide
   `tests/test_barra_superior.py` con el medidor de `marca/colores.py`.
 
+## El relleno de acción es el principal (2026-12-31)
+
+De día, `--dc-naranja` (el relleno del botón principal y de lo elegido) es el color **principal** con letra blanca, y el
+acento vive en `--dc-oro` como detalle. Con los colores de otra empresa la hoja pintada gira igual: `--dc-naranja` sale con
+su principal y `--dc-oro` con su acento (lo comprueba `test_marca_panel.py`). De noche no cambió: el relleno sigue siendo
+el acento con la letra del principal.
+
 ## Lo que no cambia
 
 - **La página web** (`website_dcasa`): portada, tienda, `/web/login` (que usa el diseño del sitio) y `/master`. Una

@@ -1,0 +1,124 @@
+// El pedido, diseño 2026-12-31 (aprobado por el dueño con fotos): aprovecha el ancho. A la izquierda, ancho, lo que se
+// trabaja (Pago / Factura / Entrega, las líneas y la línea de tiempo); a la derecha, una columna angosta con quién
+// compra y los datos del pedido. Los avisos de arriba dejan de ser tres bandas de color: una tarjeta con un renglón por
+// aviso. Solo hoja de estilos: ningún campo cambia de sitio en la vista (lo que otros módulos agregan cae en su lugar).
+.o_form_view.o_sale_order {
+    // --- Los botones del pedido: una fila sobre el fondo, sin caja ----------------------------------------------------
+    .o_form_statusbar {
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
+
+    // --- Los avisos: una tarjeta, un renglón por aviso, con un punto de color ------------------------------------------
+    .o_form_sheet_bg > .alert {
+        position: relative;
+        margin: 0 var(--formView-sheetBg-padding-x, 16px) !important;
+        padding: 10px 16px 10px 36px;
+        border: 0;
+        border-top: 1px solid var(--dc-linea);
+        border-radius: 0;
+        background: var(--dc-blanco);
+        color: var(--dc-tinta-2);
+        font-size: .875rem;
+        box-shadow: 1px 0 0 rgba(15, 30, 61, .06), -1px 0 0 rgba(15, 30, 61, .06);
+
+        strong, b { color: var(--dc-tinta); font-weight: 600; }
+        > .fa:first-child, > i:first-child { display: none; }
+
+        &::before {
+            content: "";
+            position: absolute;
+            left: 16px;
+            top: 17px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--dc-tono-aviso-punto);
+        }
+        &.alert-info::before { background: var(--dc-tono-info-punto); }
+        &.alert-danger::before { background: var(--dc-tono-critico-punto); }
+        &.alert-success::before { background: var(--dc-tono-exito-punto); }
+    }
+    // El primero y el último redondean la tarjeta.
+    .o_form_sheet_bg > .alert:not(.alert + .alert) {
+        margin-top: 4px !important;
+        border-top: 0;
+        border-radius: 12px 12px 0 0;
+        box-shadow: 0 0 0 1px rgba(15, 30, 61, .06);
+    }
+    .o_form_sheet_bg > .alert:not(:has(+ .alert)) {
+        border-radius: 0 0 12px 12px;
+        box-shadow: 1px 0 0 rgba(15, 30, 61, .06), -1px 0 0 rgba(15, 30, 61, .06), 0 1px 0 rgba(15, 30, 61, .06), 0 1px 2px rgba(15, 30, 61, .06);
+    }
+    .o_form_sheet_bg > .alert:not(.alert + .alert):not(:has(+ .alert)) {
+        border-radius: 12px;
+        box-shadow: var(--dc-sombra-1);
+    }
+
+    // Las tarjetas de adentro: sin borde, con la sombra fina del diseño.
+    .dcasa_ped_tarjeta { border-top: 0; }
+    .dcasa_ped_tiempo { border: 0; border-radius: 12px; box-shadow: var(--dc-sombra-1); }
+
+    @include media-breakpoint-up(lg) {
+        .o_form_sheet {
+            max-width: none;
+            grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+            grid-template-rows: auto auto auto auto auto;
+            column-gap: 16px;
+            align-items: start;
+
+            > .oe_title { grid-column: 1; grid-row: 1; }
+            // El número ya es el título de la cabecera (junto a «volver»): aquí queda su estado, grande.
+            > .oe_title > h1 { display: none; }
+            > .o_widget_dcasa_mas_datos { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; margin: 0; }
+            > .o_field_widget.o_field_dcasa_pedido_resumen { grid-column: 1; grid-row: 2; margin: 0 0 12px; }
+            > .o_notebook { grid-column: 1; grid-row: 3; width: auto; }
+            > .o_field_widget.o_field_dcasa_linea_tiempo { grid-column: 1; grid-row: 4; margin: 0; }
+            > .o_field_widget.o_dc_logis_campo { grid-column: 1; grid-row: 5; }
+            // La columna de la derecha: quién compra (junto a las tarjetas y las líneas) y los datos del pedido.
+            > .o_group > .o_inner_group:nth-child(1) { grid-column: 2; grid-row: 2 / span 2; align-self: start; }
+            > .o_group > .o_inner_group:nth-child(2) { grid-column: 2; grid-row: 4 / span 2; align-self: start; }
+
+            > .o_group > .o_inner_group,
+            > .o_inner_group,
+            > .o_notebook {
+                border: 0;
+                border-radius: 12px;
+                box-shadow: var(--dc-sombra-1);
+            }
+
+            // En la columna angosta cada dato va con su nombre encima (no se corta «Cliente de prueba im…»), y el título
+            // de la tarjeta ya no se estira dejando un hueco (el renglón del título tomaba el alto que sobraba).
+            > .o_group > .o_inner_group {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                width: auto;
+                max-width: none;
+
+                > .o_wrap_label { margin-top: 10px; }
+                > .o_wrap_label .o_form_label { font-size: .8rem; color: var(--dc-tinta-3); font-weight: 400; }
+                > .o_wrap_input { margin-bottom: 0 !important; }
+                .o_horizontal_separator {
+                    text-transform: none;
+                    font-size: .95rem;
+                    font-weight: 600;
+                    letter-spacing: 0;
+                    border: 0;
+                }
+            }
+        }
+        .dcasa_ped_resumen { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+        // Con la Actividad abierta al lado queda menos ancho: el pedido baja a una columna (cliente y datos, debajo).
+        .o_form_renderer:has(> .o-mail-Form-chatter.o-aside) .o_form_sheet {
+            grid-template-columns: minmax(0, 1fr);
+
+            > .o_widget_dcasa_mas_datos { grid-column: 1; grid-row: auto; justify-self: start; }
+            > .o_group > .o_inner_group:nth-child(1),
+            > .o_group > .o_inner_group:nth-child(2) { grid-column: 1; grid-row: auto; }
+            > .o_field_widget.o_dc_logis_campo { grid-row: auto; }
+        }
+    }
+}

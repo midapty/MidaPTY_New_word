@@ -42,7 +42,7 @@
                         <span t-if="f.cliente.no_contactar" class="o_dcj_insignia o_dcj_insignia_alerta"><i class="fa fa-ban" aria-hidden="true"/> No contactar</span>
                     </div>
                     <button t-if="f.cliente.id" type="button" class="btn btn-secondary o_dcj_boton o_dcj_ancho" t-on-click="abrirContacto">
-                        <i class="fa fa-external-link" aria-hidden="true"/> Abrir el contacto en Odoo
+                        <i class="fa fa-external-link" aria-hidden="true"/> Abrir la ficha del cliente
                     </button>
                 </section>
 
