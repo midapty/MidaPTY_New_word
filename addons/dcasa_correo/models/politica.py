@@ -9,7 +9,7 @@ factura,   Los arma Tommalo (cabecera ``X-Tienda-Correo``): la factura o el abon
 abono, …   la cotización, la factura del botón «Enviar», el correo de prueba y el comprobante de pago de la
            planilla a cada colaborador (``nomina``, módulo dcasa_nomina), el enlace para verificar el
            correo de un socio (``verificacion``, módulo dcasa_socios: misión «completar tus datos») y el aviso
-           «tu pedido va en camino» (``camino``, módulo dcasa_choferes).
+           «tu pedido va en camino» (``camino``, módulo dcasa_choferes) y «Recibimos tu pedido» (``pedido``).
 acceso     ``res.users``: cambiar la contraseña o la invitación a la tienda (lo necesita «Mi cuenta»). Y, con la
            cabecera ``X-Tienda-Correo: acceso``, el enlace con que un socio elige un PIN nuevo (dcasa_socios:
            «Olvidé mi PIN» y «Atender a un socio»).
@@ -36,17 +36,18 @@ CLASE_PRUEBA = 'prueba'
 CLASE_CONTACTO = 'contacto'
 # Valores de X-Tienda-Correo que se respetan (otro valor cuenta como «odoo»).
 CLASES_DCASA = ('factura', 'abono', 'bienvenida', 'cotizacion', 'documento', 'nomina', 'verificacion', 'acceso',
-                'camino', CLASE_PRUEBA, CLASE_CONTACTO)
+                'camino', 'pedido', CLASE_PRUEBA, CLASE_CONTACTO)
 # «nomina»: el comprobante de pago que Nómina manda a cada colaborador; sale con el mismo interruptor (apagado de
 # fábrica, nunca en staging) que los correos a clientes.
 # «verificacion»: el enlace con que un socio confirma su correo en Mi cuenta (lo pide él mismo); mismo interruptor.
 # «camino»: el aviso «tu pedido va en camino» que dcasa_choferes le manda al cliente cuando un chofer lleva su
 # pedido; mismo interruptor (apagado de fábrica, nunca en staging) que el resto de los correos a clientes.
+# «pedido»: «Recibimos tu pedido», a quien compró en la tienda en línea y todavía debe algo; mismo interruptor.
 # «acceso» (como cabecera): el enlace para elegir un PIN nuevo de Socios. Sale con el MISMO interruptor que
 # «verificacion»: dcasa_socios pregunta por una y manda la otra (``res.partner._dcasa_puede_mandar_acceso``), así que
 # las dos tienen que seguir juntas en CLASES_A_CLIENTES (lo cuida tests/test_politica.py).
 CLASES_A_CLIENTES = ('factura', 'abono', 'bienvenida', 'cotizacion', 'documento', 'acceso', 'nomina', 'verificacion',
-                     'camino')
+                     'camino', 'pedido')
 MODELOS_DOCUMENTO = ('account.move', 'sale.order')
 
 MOTIVO_APAGADO = 'Correos a clientes apagados.'

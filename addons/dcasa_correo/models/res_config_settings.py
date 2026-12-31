@@ -9,6 +9,7 @@ from .correo import (
     P_BIENVENIDA,
     P_LOGO_INCRUSTADO,
     P_NOMBRE,
+    P_PEDIDO,
     P_RECORDATORIO,
     P_REMITENTE,
     P_RESPONDER_A,
@@ -45,6 +46,11 @@ class ResConfigSettings(models.TransientModel):
         'Recordar el abono antes de que venza', config_parameter=P_RECORDATORIO,
         help='Unos días antes de que venza un abono (5 de fábrica), al cliente le llega un correo con lo que le '
              'falta y la fecha. Una sola vez por abono y vencimiento.')
+    dcasa_correo_pedido = fields.Boolean(
+        'Avisar que recibimos el pedido', config_parameter=P_PEDIDO,
+        help='A quien compra en la tienda en línea y todavía debe algo (paga al recibir, dio un abono o va a '
+             'transferir): qué pidió, cuánto es y cuánto le falta. Una sola vez por pedido. A quien ya pagó todo le '
+             'llega su factura, no este.')
     dcasa_correo_logo_incrustado = fields.Boolean(
         'Logo dentro del correo', config_parameter=P_LOGO_INCRUSTADO,
         help='Apagado (así viene): el logo es una imagen que el programa de correo baja de midapty.example, y algunos '

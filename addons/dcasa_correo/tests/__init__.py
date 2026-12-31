@@ -2,6 +2,7 @@ from . import test_resend_puro
 from . import test_politica
 from . import test_transporte
 from . import test_pago
+from . import test_pedido_recibido
 from . import test_cola
 from . import test_envio_manual
 from . import test_layout

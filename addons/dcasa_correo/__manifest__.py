@@ -19,12 +19,14 @@ Correo a clientes por Resend
   ``enviar_cotizacion_por_correo``.
 * **Recordatorio del abono** (D3): unos días antes de que venza un abono (5 de fábrica), un correo con lo que falta y
   la fecha; uno solo por abono y vencimiento. Lo arma el cron de ``dcasa_abonos`` cada mañana.
+* **«Recibimos tu pedido»**: a quien compra en la tienda en línea y todavía debe algo (paga al recibir, dio un abono o
+  va a transferir): qué pidió, cuánto es y cuánto le falta. Una sola vez por pedido.
 * La lista «Correos a clientes» (Gerencia) dice qué salió, qué no y por qué. Los errores temporales de Resend se
   reintentan solos.
 
 Paso a paso para la dueña: ``docs/CORREO.md``.
 """,
-    'version': '19.0.1.2.1',
+    'version': '19.0.1.3.0',
     'category': 'Sales/Sales',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
