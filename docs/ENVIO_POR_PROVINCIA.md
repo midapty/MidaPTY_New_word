@@ -188,6 +188,10 @@ Pedido del dueño (2026-12-23): que no se traspapele un envío sin autorizar y q
    qué aprobados **siguen sin guía**. El filtro «Aprobados sin guía» enseña lo mismo a diario.
 4. Nadie entra al panel con el usuario del dueño: no hay robot.
 
+**Visto en el panel (2026-12-31):** las 28 columnas coinciden en nombre y orden; el último título lleva un punto de ejemplo y va tal
+cual. PROVINCIA y CORREGIMIENTO tienen que ser iguales a los de `matriz_destinos.xlsx`, no a los de la plantilla: falta comparar
+nuestros lugares con ese archivo. Cobra como mínimo 3 kg.
+
 **Por probar con una guía real:** que el panel acepte el archivo, si exige DISTRITO y qué espera en RECAUDAR cuando es cero.
 Para leer solo el «Informe General» falta un ejemplo de ese archivo: sus columnas no se inventan.
 
