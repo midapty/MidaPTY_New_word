@@ -153,6 +153,8 @@
     background: var(--dc-oro); color: var(--dc-en-oro);
 }
 .o_dcasa_grafico_hoy .o_dcasa_grafico_relleno, .o_dcasa_grafico_hoy:hover .o_dcasa_grafico_relleno,
+.o_dcasa_tablero .o_dcasa_grafico_hoy .o_dcasa_grafico_relleno,
+.o_dcasa_tablero .o_dcasa_grafico_hoy:hover .o_dcasa_grafico_relleno,
 .o_dcasa_es_barra.o_hoy .o_dcasa_es_barra_relleno { background: var(--dc-oro); }
 
 // Ajustes: sin los dibujos de las aplicaciones de Odoo en la columna de la izquierda (solo el nombre de cada sección).

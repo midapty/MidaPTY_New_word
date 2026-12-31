@@ -792,12 +792,22 @@ class TestMarcaEnElNavegador(HttpCase):
                 throw new Error('logo: ' + logo.outerHTML);
             }}
             await esperar(() => logo.complete && logo.naturalWidth > 0, 'que el logo cargue');
-            const boton = await esperar(() => document.querySelector('.o_dcasa_inicio_accesos .btn-primary'),
-                                        'el botón principal del Inicio');
-            // El botón principal: el acento de la empresa de relleno, con la letra en su principal.
+            await esperar(() => document.querySelector('.o_dcasa_inicio_accesos .btn-primary'),
+                          'los accesos del Inicio');
+            // Desde el 2026-12-31: el botón relleno («Nueva venta», si está) va en el PRINCIPAL de la empresa con letra
+            // blanca; los demás accesos, blancos con la letra en su principal; el acento queda de detalle (--dc-oro).
+            const boton = document.querySelector('.o_dcasa_inicio_accesos .o_dcasa_nueva_venta')
+                || document.querySelector('.o_dcasa_inicio_accesos .btn-primary');
+            const relleno = boton.classList.contains('o_dcasa_nueva_venta');
             const fondo = getComputedStyle(boton).backgroundColor, letra = getComputedStyle(boton).color;
-            if (fondo !== 'rgb(242, 193, 78)') {{ throw new Error('el botón principal sale ' + fondo); }}
-            if (letra !== 'rgb(23, 58, 43)') {{ throw new Error('la letra del botón principal sale ' + letra); }}
+            if (fondo !== (relleno ? 'rgb(23, 58, 43)' : 'rgb(255, 255, 255)')) {{
+                throw new Error('el botón principal sale ' + fondo);
+            }}
+            if (letra !== (relleno ? 'rgb(255, 255, 255)' : 'rgb(23, 58, 43)')) {{
+                throw new Error('la letra del botón principal sale ' + letra);
+            }}
+            const oro = getComputedStyle(document.documentElement).getPropertyValue('--dc-oro').trim().toUpperCase();
+            if (oro !== '#F2C14E') {{ throw new Error('el detalle no sale en el acento de la empresa: ' + oro); }}
             const hojas = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.href);
             if (!hojas.some((h) => h.includes('/dcasa_interfaz/marca/hoja/'))) {{
                 throw new Error('hojas: ' + JSON.stringify(hojas));

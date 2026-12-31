@@ -462,6 +462,7 @@ class TestPantallaDeSofia(HttpCase):
                 self.assertTrue(encima['hover'], f'el puntero no quedó sobre «{caja["texto"]}»')
                 self.assertNotEqual(encima['color'], encima['fondo'],
                                     f'«{caja["texto"]}» se borra con el puntero encima: {encima}')
-                self.assertEqual((encima['color'], encima['fondo']), (NAVY, NARANJA),
-                                 f'«{caja["texto"]}» con el puntero encima: navy sobre el naranja')
+                # Desde el 2026-12-31 el relleno de acción de día es el azul marino con letra blanca.
+                self.assertEqual((encima['color'], encima['fondo']), (SUPERFICIE, NAVY),
+                                 f'«{caja["texto"]}» con el puntero encima: blanco sobre el marino')
                 browser._websocket_request('Input.dispatchMouseEvent', params={'type': 'mouseMoved', 'x': 2, 'y': 2})
