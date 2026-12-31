@@ -133,6 +133,27 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Lo grande está en propuesta, sin tocar código:** el reordenamiento de todos los menús (Pedidos, Envíos, Productos,
   Conversaciones con menú propio, tableros de entrada) espera el visto bueno del dueño.
 
+## El chat de la tienda vende y WhatsApp queda como dato (2026-12-31, rama `claude/project-thread-d5yl0d`; **sin unir ni publicar**)
+
+- **Comparado con la tienda de referencia:** el chat de la web es el mismo motor (se amplía, propone productos, arma el
+  carrito, calcula el envío, da la cotización en PDF, notas de voz). Lo único que no se trajo es el robot de la burbuja
+  (imágenes del molde). Viene encendido.
+- **Qué cambia:** la burbuja se mueve cada tanto y suelta un halo las primeras veces; «Pregunta en el chat» en la
+  búsqueda sin resultados y en el carrito vacío; en el pie el WhatsApp es el número a la vista, sin botón; la tarjeta
+  vieja de producto pierde el WhatsApp al lado del carrito. Detalle en [BRIAN_TIENDA.md](../BRIAN_TIENDA.md).
+- **Al escribir el número** (Sitio web › Ajustes › «WhatsApp de ventas») siguen saliendo, a propósito: el número en el
+  pie y en «Horario y contacto», los botones de las páginas de contacto, «¿Dudas? Escríbenos» al pagar, «Coordinar mi
+  entrega por WhatsApp» después de comprar, el ícono dentro del chat y la burbuja verde donde el chat no sale (Mi cuenta).
+- **Tras la prueba en vivo del dueño (2026-12-31):** el asistente se llama **Daniel** (Odoo, página y Worker de Juan:
+  hay que publicar los dos); el pie ya no lleva horario (se enciende en Sitio web › Ajustes si hace falta) y cada forma
+  de pago sale con su ícono, Yappy una sola vez; el chat no se reabre solo en el carrito y la burbuja se aparta de los
+  botones de la lista; el formulario de contacto queda con la etiqueta «Contacto del sitio web» y avisa al correo de la
+  empresa ([CORREO.md](../CORREO.md) § 8). Los botones de WhatsApp abren el formulario mientras no se escriba el número.
+  **Sin resolver:** en celular «cuidado de la piel» trajo sostenes (relevancia de la búsqueda del chat).
+- **Probado en local** con el Worker simulado, en celular y computadora. **Sin probar:** el chat en vivo en midapty.com
+  (esta sesión no llega al sitio).
+- **Falta:** el «sí» del dueño para unir y publicar, y escribir el número en Ajustes.
+
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 
 - **Qué pasaba:** con el envío por provincia apagado, «Entrega a domicilio» va por cotizar en $0 y se podía pagar con todo,

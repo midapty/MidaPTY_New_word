@@ -15,3 +15,4 @@ from . import herramientas_correo
 from . import res_config_settings
 from . import res_partner
 from . import mail_template
+from . import contacto_web

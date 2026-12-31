@@ -434,7 +434,7 @@ class BrianHerramientasJuan(models.AbstractModel):
             'agregable': self._j_agregable(plantilla),
         }, plantilla)
         if campana:
-            # Para la tarjeta de Andrés (2026-12-10): ``precio_texto`` sigue con su nota para Juan y Andrés, pero en la
+            # Para la tarjeta de Daniel (2026-12-10): ``precio_texto`` sigue con su nota para Juan y Daniel, pero en la
             # tarjeta no cabe («$99.99 + ITBMS (precio de Oferta de Reye»): la tarjeta pinta el precio solo, el normal
             # tachado y el nombre de la campaña, cada uno en su llave. Mismas cifras, ninguna nueva.
             ficha.update({'precio_tarjeta_texto': precio_corto, 'precio_normal_texto': P.precio_texto(normal, False),

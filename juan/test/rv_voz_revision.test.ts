@@ -160,7 +160,7 @@ describe("hallazgo 1: el «peor caso» de 6 kbps no es el peor caso", () => {
   });
 });
 
-describe("hallazgo 1b: con esas notas, 90 peticiones de 2 conexiones apagan a Andrés el resto del mes", () => {
+describe("hallazgo 1b: con esas notas, 90 peticiones de 2 conexiones apagan a Daniel el resto del mes", () => {
   it("Whisper termina y dice la duración (11 h): cada nota se cobra US$0.34 y el presupuesto de US$30 se acaba", async () => {
     const { bytes, segundosReales } = oggDeHoras(MAX_BYTES_VOZ, 10);
     const topes = new TopesDeLaTienda(crearSqlNode());

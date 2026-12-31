@@ -7,7 +7,7 @@ Chrome, con el teléfono emulado, lo que la persona ve:
 * Arreglo 5: el buscador del catálogo dice qué busca (aria-label), su botón dice «Buscar» y su texto de ayuda no se
   corta en el menú del celular. (La pista visible de la cámara es de dcasa_buscar_foto y se prueba allá.)
 * Arreglo 6: «Enviar mensaje» del contacto, a todo el ancho y de 48 px o más, como el formulario de /socios.
-* Arreglo 7: el botón del hero no queda pegado a la burbuja de Andrés en el celular, y los botones de categoría de «no
+* Arreglo 7: el botón del hero no queda pegado a la burbuja de Daniel en el celular, y los botones de categoría de «no
   encontramos» se apartan de la burbuja con el gancho que el chat ya tiene.
 
 Viene de la plantilla de origen y se puso al día con la marca provisional de Tommalo: el gris es `muted`
@@ -265,7 +265,7 @@ class TestLegibilidadContacto(ChromeMovilCase):
 @tagged('post_install', '-at_install')
 class TestLegibilidadBurbuja(ChromeMovilCase):
     """Arreglo 7 (la parte de CSS y de plantilla; el chat no se toca): en el celular el botón del hero («Ver el
-    catálogo»; el de Tommalo no lleva WhatsApp) deja al menos 16 px de aire a la burbuja de Andrés (68 px de ancho y
+    catálogo»; el de Tommalo no lleva WhatsApp) deja al menos 16 px de aire a la burbuja de Daniel (68 px de ancho y
     16 px del borde derecho), y los botones de categoría de «no encontramos» llevan el gancho `o_dcasa_brian_no_tapar`
     con el que el chat se aparta de ellos."""
 
@@ -290,7 +290,7 @@ class TestLegibilidadBurbuja(ChromeMovilCase):
             // El botón del hero de la portada: el de la vitrina (dcasa_vitrina) si está instalada, o el de este módulo.
             const b = document.querySelector(
                 '.o_vitrina_hero .o_vitrina_btn_hero, .o_dcasa_hero_vitrina .o_dcasa_btn_hero').getBoundingClientRect();
-            // La burbuja de Andrés si está (68 px, a 16 px del borde derecho y de abajo); si no, donde iría.
+            // La burbuja de Daniel si está (68 px, a 16 px del borde derecho y de abajo); si no, donde iría.
             const burbuja = document.querySelector('.o_dcbt_burbuja');
             const r = burbuja && burbuja.getClientRects().length ? burbuja.getBoundingClientRect()
                 : { left: innerWidth - 84, right: innerWidth - 16, top: innerHeight - 84, bottom: innerHeight - 16 };

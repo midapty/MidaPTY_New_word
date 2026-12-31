@@ -2,7 +2,7 @@
  * La voz del negocio en TODOS los asistentes del Worker: de tú (tuteo), siempre;
  * uno o dos emojis cálidos como mucho; y los precios tal cual los da la herramienta (`precio_texto` dice si lleva ITBMS).
  *
- * Una sola prueba que recorre los prompts de Juan (mensajería y seguimiento), de Andrés (el chat de la web), de las
+ * Una sola prueba que recorre los prompts de Juan (mensajería y seguimiento), de Daniel (el chat de la web), de las
  * sugerencias del panel y las notas de reintento del guardián: que ninguno vuelva a pedir el usted, los cero emojis o el
  * «+ ITBMS» siempre. El resumen del panel es para el equipo y se queda sin emojis (test/odoo-panel-resumir.test.ts).
  */
@@ -29,7 +29,7 @@ const PROMPTS: Record<string, string> = {
   "Juan (mensajería)": promptEstable(cfg),
   "Juan (seguimiento 1)": promptSeguimiento(cfg, { numero: 1, interes: "crema de prueba talla M", ahora: AHORA_INICIAL }),
   "Juan (seguimiento 2)": promptSeguimiento(cfg, { numero: 2, interes: "", ahora: AHORA_INICIAL }),
-  "Andrés (chat de la web)": promptTienda(cfg),
+  "Daniel (chat de la web)": promptTienda(cfg),
   "Sugerencias del panel": promptDelBorrador(cfg, peticion),
   "Guardián (nota de reintento)": notaDeCorreccion([{ tipo: "precio_inventado", detalle: "$5.00" }]),
 };
@@ -54,22 +54,22 @@ describe("la voz del negocio en todos los prompts", () => {
   });
 
   it("los prompts con precios piden copiar precio_texto tal cual", () => {
-    for (const nombre of ["Juan (mensajería)", "Andrés (chat de la web)", "Sugerencias del panel"]) {
+    for (const nombre of ["Juan (mensajería)", "Daniel (chat de la web)", "Sugerencias del panel"]) {
       expect(PROMPTS[nombre], nombre).toContain("copia el campo precio_texto tal cual: si trae «+ ITBMS», va con eso; si no, sin nada.");
     }
   });
 
-  // Decisión del negocio: con el cliente el asistente no tiene nombre propio; habla en nombre de la tienda («Somos Tommalo»). «Juan» y «Andrés» quedan como nombres internos del código y del panel.
-  it.each(Object.entries(PROMPTS))("%s: no le da al asistente un nombre propio («Soy Juan», «Soy Andrés»)", (_nombre, p) => {
-    expect(p).not.toMatch(/\bsoy (?:Juan|Andrés|Brian)\b/i);
-    expect(p).not.toMatch(/\beres (?:Juan|Andrés|Brian)\b/i);
-    expect(p).not.toMatch(/te presentas como (?:Juan|Andrés)/i);
+  // Decisión del negocio: con el cliente el asistente no tiene nombre propio; habla en nombre de la tienda («Somos Tommalo»). «Juan» y «Daniel» quedan como nombres internos del código y del panel.
+  it.each(Object.entries(PROMPTS))("%s: no le da al asistente un nombre propio («Soy Juan», «Soy Daniel»)", (_nombre, p) => {
+    expect(p).not.toMatch(/\bsoy (?:Juan|Daniel|Brian)\b/i);
+    expect(p).not.toMatch(/\beres (?:Juan|Daniel|Brian)\b/i);
+    expect(p).not.toMatch(/te presentas como (?:Juan|Daniel)/i);
   });
 
   it("si preguntan si es un bot: «Soy el asistente virtual de …» (el nombre de Ajustes) y ofrece una persona del equipo", () => {
     expect(PROMPTS["Juan (mensajería)"]).toContain("Tú: Soy el asistente virtual de Tommalo. Si prefieres, te paso con una persona del equipo.");
-    expect(PROMPTS["Andrés (chat de la web)"]).toContain("Tú (whatsapp=true): Soy el asistente virtual de Tommalo. Si prefieres, una persona del equipo te atiende por WhatsApp.");
-    for (const nombre of ["Juan (mensajería)", "Andrés (chat de la web)"]) expect(PROMPTS[nombre], nombre).toMatch(/no tienes nombre propio/);
+    expect(PROMPTS["Daniel (chat de la web)"]).toContain("Tú (whatsapp=true): Soy el asistente virtual de Tommalo. Si prefieres, una persona del equipo te atiende por WhatsApp.");
+    for (const nombre of ["Juan (mensajería)", "Daniel (chat de la web)"]) expect(PROMPTS[nombre], nombre).toMatch(/no tienes nombre propio/);
     expect(PROMPTS["Juan (seguimiento 1)"]).toMatch(/sin nombre propio \(«somos Tommalo»\)/);
   });
 

@@ -1368,7 +1368,7 @@ const PASE_CON_NOMBRE: RegExp[] = [
   /\b[Qq]uedas? con ([A-Z][a-zñ]{2,})\b/,
 ];
 const NO_ES_UN_NOMBRE = new Set([
-  "Juan", "Andres", "Aqui", "Ahora", "Hoy", "Manana", "Luego", "Ya", "Hola", "Claro", "Listo", "Perfecto", "Igual", "Bueno", "Ella", "Alguien",
+  "Juan", "Andres", "Daniel", "Aqui", "Ahora", "Hoy", "Manana", "Luego", "Ya", "Hola", "Claro", "Listo", "Perfecto", "Igual", "Bueno", "Ella", "Alguien",
   "Quien", "Nadie", "Dale", "Pronto", "Enseguida", "Tranquilo", "Tranquila", "Gracias", "Con", "Esto", "Eso", "Todo",
 ]);
 /** Una oferta, una condición o lo que pasa en la tienda: no promete un pase. */

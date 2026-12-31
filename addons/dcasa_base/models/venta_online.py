@@ -10,13 +10,13 @@ sitio web (``dcasa_comision_web``). Por eso vive aquí, en la base: ninguna de e
 digitales reales son dos:
 
 1. el carrito de la página web (``website._create_cart``): la compra normal, la cotización hecha en la página y
-   llevada a la tienda («Pago en la tienda», apartado: es el mismo pedido) y el carrito de **Andrés**, el chat de la
+   llevada a la tienda («Pago en la tienda», apartado: es el mismo pedido) y el carrito de **Daniel**, el chat de la
    tienda, que trabaja sobre el carrito real;
 2. la cotización que arma **Juan** (la herramienta de cotizar del chat de WhatsApp) y el cliente paga.
 
 **Una vendedora llevó el pedido** cuando, en los 30 días anteriores a confirmarlo, le escribió al cliente por el chat de
 Juan (aunque sea un mensaje: ``dcasa_comision_web`` lo comprueba al confirmar). Entonces es de ella y no es online,
-venga del flujo que venga: Andrés que pasa al cliente a una persona que lo atiende y cierra, o la cotización de Juan que
+venga del flujo que venga: Daniel que pasa al cliente a una persona que lo atiende y cierra, o la cotización de Juan que
 una vendedora retoma. **Que la vendedora solo confirme el pedido, sin haberle escrito por el chat de Juan, no cuenta**
 (caso gris que Gerencia puede afinar). ``dcasa_via_andres`` solo dice por dónde llegó la venta: **ya no fuerza** que
 sea online.
@@ -25,7 +25,7 @@ sea online.
 persona), ni lo que una vendedora atendió.
 
 Las marcas se escriben UNA vez, **solo por código del flujo real** (el carrito: ``website._create_cart``, en
-``website_dcasa``; la herramienta de cotizar de Juan, en ``dcasa_conversaciones``; Andrés marca el suyo;
+``website_dcasa``; la herramienta de cotizar de Juan, en ``dcasa_conversaciones``; Daniel marca el suyo;
 ``dcasa_comision_web`` decide «la llevó una vendedora» al confirmar), y nadie las cambia a mano ni con ``sudo()``: solo
 con la llave interna ``ESCRIBIR``, que por RPC nunca llega (el contexto de una llamada es JSON). **Tener ``website_id``
 NO basta** (revisión adversarial, 2026-11-19): ese campo se acepta por RPC, así que quien teclea un pedido de mostrador
@@ -77,10 +77,10 @@ class SaleOrderOnline(models.Model):
     dcasa_nacio_en_web = fields.Boolean(
         'Nació por un flujo digital', readonly=True, copy=False, index=True,
         help='Se escribe una sola vez al crear el pedido, desde el flujo real: el carrito de la página (también el de '
-             'Andrés) o la cotización que arma Juan. Nadie lo cambia a mano.')
+             'Daniel) o la cotización que arma Juan. Nadie lo cambia a mano.')
     dcasa_via_andres = fields.Boolean(
-        'Pasó por Andrés', readonly=True, copy=False,
-        help='El carrito de este pedido lo armó o lo tocó Andrés, el chat de la tienda. Solo dice por dónde llegó la '
+        'Pasó por Daniel', readonly=True, copy=False,
+        help='El carrito de este pedido lo armó o lo tocó Daniel, el chat de la tienda. Solo dice por dónde llegó la '
              'venta: si es online lo decide si una vendedora la atendió.')
     dcasa_llevada_por_vendedora = fields.Boolean(
         'La llevó una vendedora', readonly=True, copy=False,
@@ -99,7 +99,7 @@ class SaleOrderOnline(models.Model):
              'alguien a mano para cobrarlo como venta del sitio.')
     dcasa_venta_online = fields.Boolean(
         'Venta online', compute='_compute_dcasa_venta_online', store=True, index=True,
-        help='La definición única: nació por un flujo digital (la página, Andrés, la cotización de Juan) y no la llevó '
+        help='La definición única: nació por un flujo digital (la página, Daniel, la cotización de Juan) y no la llevó '
              'una vendedora. Una venta online jamás se atribuye a una vendedora (bono por meta e Inicio; el programa '
              'de vendedores solo paga la compra con un código VEN).')
 
@@ -129,7 +129,7 @@ class SaleOrderOnline(models.Model):
     def write(self, vals):
         if any(clave in vals for clave in TESTIGOS) and self.env.context.get(CLAVE_CONTEXTO) is not ESCRIBIR:
             raise UserError(self.env._(
-                'El origen de la venta (si nació en la web, si pasó por Andrés o si la llevó una vendedora) lo pone '
+                'El origen de la venta (si nació en la web, si pasó por Daniel o si la llevó una vendedora) lo pone '
                 'el sistema una sola vez: no se cambia a mano.'))
         if any(clave in vals for clave in DERIVADOS):
             # «Venta online» se calcula de las marcas: escribirla a mano no cambia nada (en ningún sentido).

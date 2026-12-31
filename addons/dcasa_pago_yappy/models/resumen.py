@@ -129,7 +129,7 @@ def envio(pedido):
 
 
 def origen(pedido):
-    """De dónde llegó la compra, en palabras: Chat de la tienda (Andrés), enlace de una vendedora del programa, la
+    """De dónde llegó la compra, en palabras: Chat de la tienda (Daniel), enlace de una vendedora del programa, la
     página web, el chat de Juan o una vendedora. Solo lo que el sistema marcó (nunca se adivina por el nombre)."""
     campos = pedido._fields
     if 'dcasa_origen' in campos and pedido.dcasa_origen == 'chatbot':
@@ -137,7 +137,7 @@ def origen(pedido):
     if 'dcasa_llevada_por_vendedora' in campos and pedido.dcasa_llevada_por_vendedora:
         return 'Atendida por una vendedora'
     if 'dcasa_via_andres' in campos and pedido.dcasa_via_andres:
-        texto = 'Página web · chat de la tienda (Andrés)'
+        texto = 'Página web · chat de la tienda (Daniel)'
     elif pedido.website_id:
         texto = 'Página web'
     else:

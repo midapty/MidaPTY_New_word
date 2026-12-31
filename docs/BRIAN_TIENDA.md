@@ -1,6 +1,6 @@
-# Andrés, el chat de ventas de tommalo.example (antes «Brian de la tienda»)
+# Daniel, el chat de ventas de tommalo.example (antes «Brian de la tienda»)
 
-Aprobado por la dueña el 2026-11-13 (prototipo v2). Desde el 2026-11-16 se llama **Andrés** (Brian es solo el asistente del
+Aprobado por la dueña el 2026-11-13 (prototipo v2). En esta tienda se llama **Daniel** desde el 2026-12-31 (pedido del dueño; el molde traía otro nombre). (Brian es solo el asistente del
 panel); el módulo y las rutas conservan el nombre `brian` (`dcasa_brian_tienda`, `/dcasa/brian/v1/`). Módulo `addons/dcasa_brian_tienda` (Odoo y la página) y el Worker de
 Juan (`juan/`, rama aparte; su parte está en [JUAN.md](JUAN.md) › Brian de la tienda). **Viene encendido.**
 
@@ -10,6 +10,15 @@ Juan (`juan/`, rama aparte; su parte está en [JUAN.md](JUAN.md) › Brian de la
   (2026-11-19, [MARCA_MIDAPTY.md](MARCA_MIDAPTY.md)), la de su web: un círculo naranja con el globo de chat en
   navy, quieto. El robot de D'CASA y sus poses se fueron con su marca. Los botones «Escríbenos por WhatsApp» de la
   página se quedan.
+- **La burbuja tiene vida** (pedido del dueño, 2026-12-31): cada 7 segundos flota, saluda, brinca o late, y las tres
+  primeras veces suelta un halo, hasta que el visitante abre el chat. Sin robot: es movimiento, no una imagen del
+  molde. Con «reducir movimiento» del teléfono se queda quieta.
+- **El chat es la salida que vende** (mismo pedido): en la búsqueda sin resultados y en el carrito vacío el botón dice
+  «Pregunta en el chat» y abre el chat (con lo que la persona buscó ya escrito) en vez de mandar a WhatsApp. Cualquier
+  enlace de una página con `data-dcbt-abrir` abre el chat (`data-dcbt-texto` deja el mensaje escrito). Con el chat
+  apagado vuelven los botones de WhatsApp. **WhatsApp es un dato**: en el pie sale el número a la vista
+  («WhatsApp: +507 …»), sin botón, y la tarjeta de producto ya no trae WhatsApp al lado del carrito. Dentro del chat
+  sigue el ícono de WhatsApp en la cabecera (con algo en el carrito lo reemplaza el carrito).
 - Al tocarla se abre el chat: Brian saluda una sola vez («Hola, soy Brian. ¿Qué buscas hoy?»), busca muebles y los
   muestra en tarjetas que se deslizan (con foto, precio + ITBMS, disponibilidad y cantidad), deja el carrito listo,
   calcula el envío con la tarifa aprobada (escribiendo el barrio o tocando «Usar mi ubicación actual»), da la
@@ -25,25 +34,25 @@ Juan (`juan/`, rama aparte; su parte está en [JUAN.md](JUAN.md) › Brian de la
 - **Sitio web › Brian de la tienda** (Gerencia y administradores): encender o apagar, el aviso de la noche, el
   presupuesto del mes (30 USD de fábrica, aparte del de Juan), los topes de mensajes, cuánto va gastando y las
   calificaciones del mes.
-- **Andrés como buen vendedor** (pedido de la dueña, 2026-11-16, plan A1 a A5 de `PLAN_ANDRES_VOZ_PORTADA.md`):
+- **Daniel como buen vendedor** (pedido de la dueña, 2026-11-16, plan A1 a A5 de `PLAN_ANDRES_VOZ_PORTADA.md`):
   - **El carrito siempre a mano:** con algo en el carrito, una barra fija encima del campo de escribir dice «4 artículos ·
     $649.96 + ITBMS · Ver» y tiene el botón «Cotización» (el PDF). Al tocarla se abre el carrito (cambiar cantidades,
     quitar, el envío si está, el ITBMS y el total) sin salir del chat; en el celular, igual.
-  - **El envío en la cotización:** cuando Andrés calcula el envío y hay algo en el carrito, pregunta «¿Te lo sumo a la
+  - **El envío en la cotización:** cuando Daniel calcula el envío y hay algo en el carrito, pregunta «¿Te lo sumo a la
     cotización?». Con el sí, la página le pide a Odoo que ponga el envío en el carrito (la misma línea que pone Juan, con
-    la promoción del mes si la compra la cumple) y Andrés dice «Listo, te lo sumé: el total lo ves en tu carrito y en la
-    cotización». Andrés nunca dice la cifra sumada.
-  - **Si quitas algo:** con el chat abierto, la primera vez que el cliente baja una cantidad o vacía el carrito, Andrés
+    la promoción del mes si la compra la cumple) y Daniel dice «Listo, te lo sumé: el total lo ves en tu carrito y en la
+    cotización». Daniel nunca dice la cifra sumada.
+  - **Si quitas algo:** con el chat abierto, la primera vez que el cliente baja una cantidad o vacía el carrito, Daniel
     dice una sola vez algo como «Vi que quitaste la cama. ¿Te busco una opción más económica o una con más
     prestaciones?». No insiste.
-  - **Cambiar el carrito conversando:** «quita la cama», «déjame solo uno». Andrés lo propone, la página lo hace en Odoo y
-    Andrés confirma con lo que quedó en el carrito («Listo, quité…») y, si quitó algo, ofrece una alternativa una vez.
+  - **Cambiar el carrito conversando:** «quita la cama», «déjame solo uno». Daniel lo propone, la página lo hace en Odoo y
+    Daniel confirma con lo que quedó en el carrito («Listo, quité…») y, si quitó algo, ofrece una alternativa una vez.
   - **La vitrina ordenada:** en el chat ampliado, arriba «En tu carrito»; después un grupo por cada cosa que se pidió (el
     más reciente primero y abierto; los de antes, plegados). «Lo más buscado» sigue saliendo cuando todavía no hay nada.
 - **Notas de voz** (pedido de la dueña, 2026-11-16, plan B): si las notas de voz están encendidas en el Worker, junto a
   «Enviar» sale un micrófono. El cliente habla hasta un minuto, toca «Listo» y lo que dijo sale escrito en su globo y le
-  llega a Andrés como si lo hubiera escrito. El audio no se guarda en ningún lado. Una vez por visita, bajo el campo,
-  Andrés sugiere «Si prefieres, mándame una nota de voz».
+  llega a Daniel como si lo hubiera escrito. El audio no se guarda en ningún lado. Una vez por visita, bajo el campo,
+  Daniel sugiere «Si prefieres, mándame una nota de voz».
 
 ## Cómo está armado
 
@@ -116,7 +125,7 @@ navegador ──(3) /dcasa/brian/v1/carrito/* (sesión, CSRF) ──────
       página, con su promoción, hasta `/shop/payment`.
     - Si el visitante vuelve al chat, la línea de «te cotizamos» en $0 que puso la tienda se cambia por el envío al
       volver a sumarlo (como la de «Retiro en tienda»); un envío con precio que puso una persona no se toca (`ajeno`,
-      y Andrés dice que una vendedora se lo confirma por WhatsApp).
+      y Daniel dice que una vendedora se lo confirma por WhatsApp).
     - **Pregunta abierta a la dueña:** ¿quiere que el pago respete el envío sumado? No se cambió sin su «sí».
   - **Los premios de Socios no cuentan el envío** (`dcasa_socios`, `_dcasa_total_sin_premios`): un premio de puntos
     solo cabe en lo que valen los productos, como antes de que el chat sumara envíos; y si al elegir la entrega el
@@ -154,7 +163,7 @@ navegador ──(3) /dcasa/brian/v1/carrito/* (sesión, CSRF) ──────
   La burbuja, 56 px, naranja `#EE924A` con el globo de chat (lucide) en navy `#1B3246` (5.56), quieta: la misma en
   todas las páginas, al bajar y de noche. La cabecera, naranja con el nombre de la tienda (la empresa del sitio, en el
   HTML como `data-marca`), el estado y los íconos en navy, y el corazón en un círculo crema. El panel en `surface`, la
-  conversación en crema; los globos de Andrés en `surface` con su filo y el pico arriba a la izquierda, los del cliente
+  conversación en crema; los globos de Daniel en `surface` con su filo y el pico arriba a la izquierda, los del cliente
   en naranja con letra navy y el pico arriba a la derecha (sin avatar en cada globo). Botones en pastilla (el
   principal naranja con letra navy, el de contorno con el filo `accent-edge` y letra `accent-strong`), el campo de 16 px
   con radio de 14 y borde `control`, el aro de foco navy, Montserrat. Todo cuelga de `.o_dcbt` (clases `o_dcbt_*`;
@@ -175,20 +184,20 @@ navegador ──(3) /dcasa/brian/v1/carrito/* (sesión, CSRF) ──────
   conversación con el carrito editable, el envío, el ITBMS y el total con ITBMS de Odoo; «Cotización» descarga el PDF. Esc
   cierra primero la hoja; al abrirla el foco va a «Cerrar» y al cerrarla vuelve a la barra. En la computadora, con la
   barra a la vista, el pie de la vitrina ampliada no se repite.
-- **Lo que Andrés propone, lo aplica la página** con la sesión del visitante y le cuenta al Worker lo que dijo Odoo:
+- **Lo que Daniel propone, lo aplica la página** con la sesión del visitante y le cuenta al Worker lo que dijo Odoo:
   `proponer_carrito` → `/carrito/agregar` → `confirmar_carrito`; `sumar_envio` → `/carrito/envio` → `confirmar_envio`
   (A2); `proponer_cambio_carrito` → `/carrito/cantidad` → `confirmar_cambio`, con el carrito que quedó (A4). La tarjeta
   del carrito sale justo después del «Listo…». Al restaurar la conversación en otra página, nada se vuelve a aplicar.
 - **La reacción al quitar** (A3): `ponerCarrito` compara el carrito de antes con el nuevo; con el chat abierto, si una
   cantidad bajó (desde el chat, la página u otra pestaña), le avisa al Worker (`accion: carrito_bajo`) **una vez por
-  sesión** (`sessionStorage`, `dcasa.brian.reaccion`; el Worker también lo cuida). Lo que cambió una propuesta de Andrés
+  sesión** (`sessionStorage`, `dcasa.brian.reaccion`; el Worker también lo cuida). Lo que cambió una propuesta de Daniel
   no cuenta. Si el aviso falla, no se dice nada.
 - **La vitrina** (A5): «En tu carrito» (las líneas editables) y un `<details>` por cada respuesta con tarjetas, el más
   reciente primero, con el título que manda el Worker (`titulo` del bloque `productos`) o lo que pidió el visitante; un
   producto sale solo en su grupo más reciente; lo que el visitante abre o cierra se respeta.
 - **El chat abre ya ampliado en la computadora** (pedido de la dueña, 2026-11-19: «por defecto, en la versión de solo
   escritorio… quiero el modo ampliado… y que, si la persona quiere, pueda achicarlo o cerrarlo»): el chat a la izquierda
-  y, a la derecha, «Lo más buscado» mientras Andrés no haya mostrado nada y después los productos de la conversación
+  y, a la derecha, «Lo más buscado» mientras Daniel no haya mostrado nada y después los productos de la conversación
   (la vitrina de siempre).
   - **Qué es «computadora»** (`esEscritorio` en el JS): al menos **1024 px** de ancho (el chat de 400 px y una vitrina de
     unos 570 px caben con holgura; a 768 px la vitrina quedaba en 320), al menos **600 px** de alto (las dos columnas) y
@@ -284,12 +293,12 @@ sección «notas de voz»; estilos en `brian_tienda.scss`):
 - **Con `{ok: true, texto}`**: el texto sale en el globo del visitante y se manda por `/tienda/v1/mensaje` como un
   mensaje normal (el motor no cambia). Con `recortado: true`, o si el visitante ya tenía algo escrito, el texto queda en
   la caja para que lo revise y lo mande él.
-- **Los errores** los dice Andrés, amable y con la salida de escribirlo: sin permiso del micrófono, sin micrófono, muy
+- **Los errores** los dice Daniel, amable y con la salida de escribirlo: sin permiso del micrófono, sin micrófono, muy
   corta, muy larga o pesada, no se entendió, los topes y el presupuesto («Escríbelo, por favor»), y lo demás («No pude
   escuchar tu nota ahora…»). Con `no_disponible` el micrófono se va; con `apagado`, el chat entero pasa a WhatsApp.
 - **«Si prefieres, mándame una nota de voz.»** sale bajo el campo una sola vez por sesión
   (`sessionStorage`, `dcasa.brian.voz_pista`) y solo con micrófono; se va con el primer mensaje, al tocar el micrófono o
-  al cerrar el chat. El prompt de Andrés no cambió.
+  al cerrar el chat. El prompt de Daniel no cambió.
 - **Accesible:** `aria-label` en el micrófono, cancelar y «Listo», el tiempo como `role="timer"` y un aviso para
   lectores de pantalla («Grabando…», «Nota de voz cancelada: no se mandó nada»). Con movimiento reducido, el punto no
   late. En el celular la nota ocupa el renglón del campo: no tapa la barra del carrito ni la conversación.
@@ -311,7 +320,7 @@ sección «notas de voz»; estilos en `brian_tienda.scss`):
 - `test_navegador.py` (Chrome): el chat de punta a punta a 390 y 1366 px con el Worker simulado; las notas de voz
   (`TestNotaDeVoz`, con el micrófono de prueba de Chrome: el botón solo si el Worker lo ofrece, grabar, mandar, el globo
   y el mensaje normal a 390 y 1440 px con la barra del carrito, cancelar con Esc y con la X, el tope, lo recortado, los
-  errores amables, sin permiso, `no_disponible` y el movimiento reducido); Andrés vendedor
+  errores amables, sin permiso, `no_disponible` y el movimiento reducido); Daniel vendedor
   (`TestAndresVendedor`: la barra encima del campo, la vitrina por pedidos, el envío sumado, la hoja, la reacción una
   sola vez, quitar conversando y lo que llegó al Worker); la burbuja a 360, 390,
   430 y 1366 px en inicio, catálogo, ficha y carrito, que no tape la barra ni el botón de WhatsApp de la ficha, el

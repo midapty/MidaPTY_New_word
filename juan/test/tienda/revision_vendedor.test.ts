@@ -1,4 +1,4 @@
-// Revisión adversarial de Andrés vendedor (A2, A4; 2026-11-16): la guardia de «ya lo hice» del carrito y del envío, y lo
+// Revisión adversarial de Daniel vendedor (A2, A4; 2026-11-16): la guardia de «ya lo hice» del carrito y del envío, y lo
 // que NO debe borrar (las preguntas en subjuntivo, lo que se dice del ITBMS).
 import { describe, expect, it } from "vitest";
 import { afirmaCarrito } from "../../src/tienda/bloques";

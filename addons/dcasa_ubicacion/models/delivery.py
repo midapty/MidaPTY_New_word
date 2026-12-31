@@ -30,7 +30,7 @@ class DeliveryCarrier(models.Model):
             if envio:
                 resultado = dict(resultado, price=envio['total'])
             elif calculado and order._dcasa_flete_conservar_envio(self):
-                # El envío que Juan/Andrés/la Zona ya calcularon con la tabla se respeta (models/flete.py).
+                # El envío que Juan/Daniel/la Zona ya calcularon con la tabla se respeta (models/flete.py).
                 resultado = dict(resultado, price=calculado.price_unit)
             # Sin precio de la tabla queda «por cotizar». Con las dos entregas encendidas (models/flete.py) esa compra
             # web no se puede pagar a domicilio: el flete es otra opción que el cliente escoge, nunca un reemplazo.
@@ -46,7 +46,7 @@ MAX_LUGAR_TARJETA = 60  # lo que cabe en «No, en …» y en «En el chat nos di
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
-    # El punto que el cliente dio en el chat de la tienda (Andrés) antes de pagar: solo para llenar el checkout, donde
+    # El punto que el cliente dio en el chat de la tienda (Daniel) antes de pagar: solo para llenar el checkout, donde
     # lo confirma con «Sí, aquí es» (controllers/tienda.py).
     dcasa_ubic_pend_lat = fields.Float('Latitud (del chat)', digits=(10, 7), readonly=True, copy=False)
     dcasa_ubic_pend_lon = fields.Float('Longitud (del chat)', digits=(10, 7), readonly=True, copy=False)
@@ -86,7 +86,7 @@ class SaleOrder(models.Model):
 
     def _dcasa_ubic_chat_distinto(self):
         """Para la tarjeta de arriba de ``/shop/checkout`` (auditoría 2): alguien que ya tiene dirección no pasa por el
-        formulario, así que el punto que dio en el chat de la tienda nunca llegaba aunque Andrés dijera «Listo». Si el
+        formulario, así que el punto que dio en el chat de la tienda nunca llegaba aunque Daniel dijera «Listo». Si el
         carrito tiene ese punto y NO es el de la dirección de entrega elegida (a más de 30 m, o ella sin punto),
         ``{'donde': 'Barriada Nueva Ficción, Oficina 3', 'actual': 'Villa Prueba II', 'url_si': '/shop/address?…'}``;
         si no, ``None``. Sin coordenadas en lo que devuelve: ``url_si`` abre esa dirección con el punto del chat."""
@@ -283,7 +283,7 @@ class SaleOrder(models.Model):
     def set_delivery_line(self, carrier, amount):
         # «Agregar envío» / «Actualizar costo» del panel: con el precio del punto, la línea queda como la del sistema
         # (con su lugar y la promoción de hoy), igual que en la web (auditoría 1: quedaba sin promoción y «de persona»).
-        # Con el envío que pone ``_dcasa_envio_poner`` (Juan, Andrés, el Seguimiento de ventas) no: lo marca con el
+        # Con el envío que pone ``_dcasa_envio_poner`` (Juan, Daniel, el Seguimiento de ventas) no: lo marca con el
         # lugar que
         # se pidió y le suma la promoción ese método (``test_envio_con_casa_marcada``).
         resultado = super().set_delivery_line(carrier, amount)
@@ -294,7 +294,7 @@ class SaleOrder(models.Model):
 
     def _set_delivery_method(self, delivery_method, rate=None):
         if len(self) == 1 and self._dcasa_flete_conservar_envio(delivery_method):
-            # Con las dos entregas encendidas, el envío ya calculado con la tabla (Juan, Andrés, la Zona) no se cambia
+            # Con las dos entregas encendidas, el envío ya calculado con la tabla (Juan, Daniel, la Zona) no se cambia
             # por el flete ni por el «por cotizar»: el total no cambia (models/flete.py).
             return None
         resultado = super()._set_delivery_method(delivery_method, rate=rate)

@@ -18,7 +18,7 @@ La regla, en palabras del jefe:
   e ISR como el salario (la contadora lo confirma, docs/NOMINA.md). Si esa planilla no la incluye (le falta salario o
   fecha de ingreso), el bono queda por pagar y entra en la siguiente primera quincena que sí la incluya.
 * Cada vendedora ve **solo lo suyo** en su Inicio; nunca lo que vendió la tienda ni sus gastos.
-* **Una venta online nunca cuenta** (decisión de Gerencia, 2026-11-19): lo que sale de la página web, de Andrés o de
+* **Una venta online nunca cuenta** (decisión de Gerencia, 2026-11-19): lo que sale de la página web, de Daniel o de
   alguien que compró solo después de hablar con Juan no suma a la meta de ninguna vendedora, aunque ella lo haya
   confirmado o facturado (``dcasa_base.models.venta_online``). Rige hacia adelante: desde el día en que Gerencia pone en
   vigencia la primera versión de las reglas de la comisión web (``_dcasa_online_desde``); lo cobrado antes de ese día

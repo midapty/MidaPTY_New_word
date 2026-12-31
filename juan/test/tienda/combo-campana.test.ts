@@ -1,5 +1,5 @@
 /**
- * Andrés y el combo de la campaña (2026-12-10).
+ * Daniel y el combo de la campaña (2026-12-10).
  *
  *  · La regla del prompt (genérica, sin ningún producto concreto): el combo por su nombre y con su precio tal cual viene de
  *    `combo_de_campana`; el producto y UNA pieza de su lista al carrito (el carrito pone solo el precio) o a WhatsApp; nunca una
@@ -51,7 +51,7 @@ const CAMA = {
   categorias: ["Camas"],
 };
 
-describe("la regla del combo de campaña en el prompt de Andrés", () => {
+describe("la regla del combo de campaña en el prompt de Daniel", () => {
   const reglas = promptTienda(normalizarConfig({})).split("<reglas>")[1]!.split("</reglas>")[0]!;
   const regla = reglas.split("\n").find((l) => l.startsWith("7. Combo de campaña:")) ?? "";
 

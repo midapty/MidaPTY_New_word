@@ -46,7 +46,7 @@ class Website(models.Model):
     _inherit = 'website'
 
     def _create_cart(self):
-        """Único lugar donde nace un carrito de la página (el visitante, Andrés, «volver a comprar»): aquí se escribe,
+        """Único lugar donde nace un carrito de la página (el visitante, Daniel, «volver a comprar»): aquí se escribe,
         una sola vez, que el pedido **nació en la tienda en línea** y quién abrió el carrito
         (``dcasa_base.models.venta_online``). Un pedido tecleado a mano con ``website_id`` no pasa por aquí y no queda
         marcado: el origen no se fabrica."""

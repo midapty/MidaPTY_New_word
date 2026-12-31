@@ -1,4 +1,4 @@
-"""El carrito del chat de la tienda (Andrés) con la promoción por pares (dcasa_catalogo, ``precio_par.py``): un mismo
+"""El carrito del chat de la tienda (Daniel) con la promoción por pares (dcasa_catalogo, ``precio_par.py``): un mismo
 producto puede ir en dos líneas (el par y la caja suelta), pero el chat lo enseña y lo cambia como UN producto con su
 cantidad total. Sumar, cambiar y quitar cajas no pierde ni duplica ninguna, y el total sale exacto."""
 from odoo import Command

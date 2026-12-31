@@ -6,7 +6,7 @@
 * Las páginas sueltas: sin precio con la venta confirmada, salida por WhatsApp de un enlace vencido o usado, los pasos
   del chat, el chofer sin punto (primero «Llamar» y buscar la dirección) y el pedido del portal con el mismo
   criterio que «¡Gracias!».
-* Andrés no guarda un GPS de ±800 m.
+* Daniel no guarda un GPS de ±800 m.
 * En Chrome (el teléfono emulado): el mapa sin la clave buena, lo buscado que hay que mover, el GPS impreciso sin
   mapa y «Confirmar» en el checkout (cuenta como el «sí»; si falta algo, lo dice en el bloque).
 """
@@ -332,7 +332,7 @@ class TestAndresUbicacion(TiendaCase):
         self.addCleanup(reiniciar_limite)
 
     def test_no_guarda_un_gps_de_800_metros(self):
-        """Punto 7: Andrés guardaba un GPS de ±800 m y decía «Listo»."""
+        """Punto 7: Daniel guardaba un GPS de ±800 m y decía «Listo»."""
         malo = self.post('carrito/ubicacion', {'lat': CERCA[0], 'lon': CERCA[1], 'precision': 800,
                                                'referencia': 'Casa 24'})
         self.assertEqual((malo.status_code, malo.json()['motivo'], malo.json()['precision']), (422, 'impreciso', 800))

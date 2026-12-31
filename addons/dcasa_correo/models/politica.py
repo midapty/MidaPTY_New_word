@@ -20,6 +20,7 @@ odoo       Todo lo demás: confirmaciones automáticas de Odoo, pago recibido, c
 Y ``puede_salir`` decide:
 
 * ``prueba`` sale solo si TODOS los destinatarios son correos del equipo, aunque el interruptor esté apagado;
+* ``contacto`` (el aviso de un mensaje del formulario del sitio), igual: solo al equipo o al buzón de la empresa;
 * con el interruptor apagado, o fuera de producción (staging, o un servidor sin ``DCASA_ENTORNO=produccion``), no
   sale nada más;
 * encendido salen las clases de ``CLASES_A_CLIENTES``; ``odoo`` nunca (lo decide la dueña).
@@ -29,9 +30,13 @@ CABECERA_CORREO = 'X-Tienda-Correo'   # la pone la tienda al armar el correo
 CABECERA_CLASE = 'X-Tienda-Clase'     # la pone mail.mail justo antes de enviar; la lee el transporte
 CLASE_ODOO = 'odoo'
 CLASE_PRUEBA = 'prueba'
+# «contacto»: el aviso de un mensaje del formulario de contacto del sitio. Va SOLO al correo de la tienda (como la
+# prueba: todos los destinatarios tienen que ser del equipo o el buzón de la empresa), aunque el interruptor de los
+# correos a clientes esté apagado. Nunca le llega a un cliente.
+CLASE_CONTACTO = 'contacto'
 # Valores de X-Tienda-Correo que se respetan (otro valor cuenta como «odoo»).
 CLASES_DCASA = ('factura', 'abono', 'bienvenida', 'cotizacion', 'documento', 'nomina', 'verificacion', 'acceso',
-                'camino', CLASE_PRUEBA)
+                'camino', CLASE_PRUEBA, CLASE_CONTACTO)
 # «nomina»: el comprobante de pago que Nómina manda a cada colaborador; sale con el mismo interruptor (apagado de
 # fábrica, nunca en staging) que los correos a clientes.
 # «verificacion»: el enlace con que un socio confirma su correo en Mi cuenta (lo pide él mismo); mismo interruptor.
@@ -50,6 +55,7 @@ MOTIVO_NO_PRODUCCION = 'Sin DCASA_ENTORNO=produccion: nunca se envía a clientes
 ENTORNO_PRODUCCION = 'produccion'
 MOTIVO_ODOO = 'Correo automático de Odoo sin permiso.'
 MOTIVO_PRUEBA = 'La prueba solo va a correos del equipo.'
+MOTIVO_CONTACTO = 'El aviso de contacto solo va al correo de la tienda.'
 MOTIVO_SIN_DESTINO = 'Sin destinatarios.'
 
 
@@ -73,6 +79,8 @@ def puede_salir(clase, a_clientes, entorno, destinatarios, correos_internos):
     internos = {(c or '').strip().lower() for c in correos_internos or [] if c}
     if clase == CLASE_PRUEBA:
         return (True, '') if destinos <= internos else (False, MOTIVO_PRUEBA)
+    if clase == CLASE_CONTACTO:
+        return (True, '') if destinos <= internos else (False, MOTIVO_CONTACTO)
     if entorno != ENTORNO_PRODUCCION:   # solo producción le escribe a clientes (sin el dato, tampoco)
         return False, MOTIVO_STAGING if entorno == 'staging' else MOTIVO_NO_PRODUCCION
     if not a_clientes:

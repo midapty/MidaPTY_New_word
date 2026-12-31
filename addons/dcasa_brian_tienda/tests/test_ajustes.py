@@ -248,7 +248,7 @@ class TestLaPagina(TiendaCase):
                       'nota de voz de hasta un minuto', 'la convierte en texto', 'el audio no se guarda en ningún lado',
                       'no se usa para imitar tu voz', 'chats, mensajes y notas de voz'):
             self.assertIn(frase, html)
-        self.assertIn('Andrés, el chat de la tienda', html)
+        self.assertIn('Daniel, el chat de la tienda', html)
         # La fecha es la de este módulo o una más nueva (otro cambio a la política, como la sección de Meta del
         # 5 de diciembre, puede haber puesto la suya): nunca una más vieja.
         fecha = re.search(r'Última actualización: ([^<]+)</p>', html).group(1).strip()

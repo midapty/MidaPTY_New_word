@@ -2248,7 +2248,7 @@ LISTA_BLANCA = {
                    'centinela no cambia nada y sigue el super(); sin sudo().',
     # --- dcasa_base: el origen de la venta online ------------------------------------------------------
     ('dcasa_base', 'sale.order', 'write'):
-        OVERRIDE + ' Solo NIEGA escribir las marcas de origen de la venta online (nació en la web, Andrés, la llevó '
+        OVERRIDE + ' Solo NIEGA escribir las marcas de origen de la venta online (nació en la web, Daniel, la llevó '
                    'una vendedora): solo se escriben por código, con una llave interna que por RPC nunca llega; y '
                    'ligar o soltar cobros (transaction_ids) a quien no cobra (RV8 R8-1); sin sudo().',
     ('dcasa_base', 'sale.order', 'default_get'):

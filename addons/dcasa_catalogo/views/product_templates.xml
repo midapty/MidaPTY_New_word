@@ -122,7 +122,7 @@
     <!-- El bloque de la cama sola o con colchón en la ficha (combo = product.product._dcasa_combo_web(); product_variant, la
          variante que pinta la página). Todos los montos y los textos del botón los escribe el servidor: el navegador solo
          muestra, esconde y elige entre lo que ya viene escrito. «Solo la cama» viene marcada. «Te ahorras» solo sale si el
-         ahorro es mayor que cero. Sin WhatsApp: la dueña (2026-12-11) lo dejó en el pie y en Andrés. -->
+         ahorro es mayor que cero. Sin WhatsApp: la dueña (2026-12-11) lo dejó en el pie y en Daniel. -->
     <template id="combo_web_bloque" name="dcasa: la cama sola o con colchón en la ficha">
         <t t-set="cama_id" t-value="combo['cama'].id"/>
         <t t-set="visible" t-value="bool(product_variant and combo['cama'] == product_variant)"/>

@@ -247,7 +247,7 @@ export interface ReservaTienda {
 }
 
 /**
- * Las notas de voz de Andrés (tienda/voz.ts): su costo va en el gasto de la tienda con este renglón y este proveedor (lo cobra
+ * Las notas de voz de Daniel (tienda/voz.ts): su costo va en el gasto de la tienda con este renglón y este proveedor (lo cobra
  * Cloudflare, no Meta: nunca entra en «Por pagar a Meta»). No suman en las «respuestas» del mes.
  */
 export const MODELO_DE_LA_VOZ = "notas de voz (Whisper)";
@@ -373,7 +373,7 @@ export class TopesDeLaTienda {
   }
 
   /**
-   * Una nota de voz de Andrés: primero su tope por sesión (por hora) y después lo mismo que un mensaje (red, /48, día, turnos a la vez
+   * Una nota de voz de Daniel: primero su tope por sesión (por hora) y después lo mismo que un mensaje (red, /48, día, turnos a la vez
    * y presupuesto, con `reservaUsd` > 0). Todo en la misma llamada: atómico. Se cierra con `cerrar`, como un turno.
    */
   reservarVoz(p: ReservaVozTienda, ahora: number): ResultadoReservaVozTienda {
@@ -495,7 +495,7 @@ export class Global extends DurableObject<Env> {
     return this.tienda.reservar(p, Date.now());
   }
 
-  /** Andrés: aparta una nota de voz (su tope por sesión más los de un mensaje y el presupuesto). Se cierra con `cerrarTurnoTienda`. */
+  /** Daniel: aparta una nota de voz (su tope por sesión más los de un mensaje y el presupuesto). Se cierra con `cerrarTurnoTienda`. */
   reservarVozTienda(p: ReservaVozTienda): ResultadoReservaVozTienda {
     return this.tienda.reservarVoz(p, Date.now());
   }
