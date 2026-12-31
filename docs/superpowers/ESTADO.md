@@ -1,7 +1,18 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Todo vive en `main`. Última actualización: **2026-12-30**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
+Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
+
+## Una pantalla, un solo lugar en la barra del panel (2026-12-31; **sin unir ni publicar**, rama `claude/project-thread-s8uwu1`)
+
+- **Qué pasaba:** lo que el mapa del panel saca a un grupo propio («Precios en combo» y «Descuentos por autorizar» en
+  Descuentos, «Productos» fuera de Pedidos, el carrusel y la campaña en Contenido…) seguía saliendo también en la sección
+  de origen. Al tocarlo ahí, la barra saltaba al otro grupo (el dueño: «toco Precios en combo en Productos y me lleva a Descuentos»).
+- **Arreglo:** `sinLoQueTieneSuGrupo` en `addons/dcasa_interfaz/static/src/js/panel.js`; la usa `secciones()` de la barra
+  (y el cajón del celular, que la hereda). No se mueve ni se borra ningún menú de Odoo. Prueba de navegador:
+  `tests/test_una_pantalla_un_lugar.py`.
+- **Lo grande está en propuesta, sin tocar código:** el reordenamiento de todos los menús (Pedidos, Envíos, Productos,
+  Conversaciones con menú propio, tableros de entrada) espera el visto bueno del dueño.
 
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 

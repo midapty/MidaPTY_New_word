@@ -73,6 +73,41 @@ export function armarPanel(menu, info = session.dcasa_panel) {
     return planoDeApps(menu);
 }
 
+/**
+ * Una pantalla, un solo lugar: lo que el mapa sacó a un grupo propio («Precios en combo» en Descuentos, «Productos»
+ * fuera de Pedidos, «Carrusel de la portada» en Contenido…) ya no se repite dentro de la sección de donde salió. Antes
+ * salía en los dos lados y, al tocarlo en el de origen, la barra saltaba al otro grupo (pedido del dueño, 2026-12-31:
+ * «toco Precios en combo en Productos y me lleva a Descuentos»). Una sección que se queda sin nada adentro tampoco sale.
+ * Devuelve copias: el árbol del servicio `menu` no se toca.
+ */
+export function sinLoQueTieneSuGrupo(panel, nodos) {
+    const conGrupo = new Set();
+    for (const grupo of panel?.grupos || []) {
+        for (const entrada of grupo.entradas) {
+            conGrupo.add(entrada.id);
+        }
+    }
+    const limpiar = (lista) => {
+        const quedan = [];
+        for (const nodo of lista || []) {
+            if (conGrupo.has(nodo.id)) {
+                continue;
+            }
+            const hijos = nodo.childrenTree || [];
+            if (!hijos.length) {
+                quedan.push(nodo);
+                continue;
+            }
+            const hijosQueQuedan = limpiar(hijos);
+            if (hijosQueQuedan.length || nodo.actionID) {
+                quedan.push(hijosQueQuedan.length === hijos.length ? nodo : { ...nodo, childrenTree: hijosQueQuedan });
+            }
+        }
+        return quedan;
+    };
+    return conGrupo.size ? limpiar(nodos) : nodos || [];
+}
+
 export function esElInicio(entrada) {
     return entrada?.xmlid === MENU_DEL_INICIO;
 }
