@@ -181,7 +181,10 @@ class SaleOrder(models.Model):
             return motivo
         if orden._dcasa_flete_activo():
             return '' if orden.carrier_id else 'sin_envio'      # lo demás lo revisan las dos entregas
-        return orden._dcasa_envio_que_falta()
+        falta = orden._dcasa_envio_que_falta()
+        # Una venta del chat que siguió una persona sin decir la entrega se cobra como siempre: el enlace de Juan ya no
+        # deja pagar sin ella (``chat.py``).
+        return '' if falta == 'sin_envio' and not orden.website_id else falta
 
     def _dcasa_flete_mensaje(self, motivo, fuera_del_checkout=False):
         if motivo not in MOTIVOS:

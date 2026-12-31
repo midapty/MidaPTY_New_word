@@ -156,6 +156,16 @@ class TestJuanPorProvincia(CompraCase):
         self.assertFalse(compra._como_lo_ve()['puede_pagar'])
         self.assertTrue(self.tareas())
 
+    def test_si_la_sigue_una_persona_puede_cobrarla_como_siempre(self):
+        self.tarifa('propio', 'Chiriquí')
+        compra = self.enlace()
+        self.assertIn('entrega', compra._faltan(), 'el enlace de Juan no deja pagar sin decir la entrega')
+        self.assertFalse(self.orden._dcasa_flete_bloqueo())
+        self.orden.with_user(self.vendedora).sudo().set_delivery_line(self.env['delivery.carrier'].sudo().search(
+            [('dcasa_por_cotizar', '=', True)], limit=1), 0)
+        self.assertTrue(self.lineas().dcasa_envio_a_mano)
+        self.assertFalse(self.orden._dcasa_flete_bloqueo(), 'el envío de cortesía de una persona se respeta')
+
     def test_lo_que_cobra_una_persona_no_cambia(self):
         self.tarifa('propio', 'Chiriquí')
         otra = self.orden.copy()
