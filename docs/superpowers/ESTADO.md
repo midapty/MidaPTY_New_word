@@ -1,7 +1,24 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Todo vive en `main`. Última actualización: **2026-12-30**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
+Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
+
+## La pantalla del chofer, paso a paso y con colores que dicen algo (2026-12-31; **propuesta, sin unir ni publicar**: espera el «sí» del dueño)
+
+- **Qué avisó el dueño:** tras su entrega de prueba, «¿Cómo salió?» era mucho texto y, con el celular en oscuro, el botón
+  «Marcar: Entregado» (azul marino) se perdía en el fondo azul medianoche. La usarán personas de 50 a 70 años.
+- **Qué cambia en `/choferes`:** el camino del pedido va numerado (Tomado · En camino · Cobrar, si hay algo por cobrar ·
+  Entregar), una franja «Ahora: …» dice qué toca, y «¿Cómo salió?» son tres opciones grandes con dibujo: **Entregado** en
+  verde relleno (un toque y «Sí, ya lo entregué»; la nota y la foto quedan debajo, opcionales), «No estuvo en casa» en ámbar
+  y «Se devolvió» en rojo. Cuánto cobrar va en grande; sin cobrar, «Entregado» espera y el botón de abajo lleva a cobrar.
+- **Colores:** verde = salió bien, ámbar = ojo, rojo = no se pudo, y `--pri` = lo que toca (marino de día, dorado claro de
+  noche). Sin mayúsculas sostenidas. El dorado sigue solo sobre azul de día. El enlace `/repartidor/<secreto>` usa los mismos.
+- **Dónde:** `dcasa_choferes/views/choferes_templates.xml` y, en `dcasa_choferes_auto`, `cobrar_templates.xml` y
+  `repartidor_templates.xml`. Solo plantillas y estilos: ni rutas, ni reglas, ni datos. Sigue sin script.
+- **Pruebas:** `test_de_dia_y_de_noche_cada_boton_del_pedido_se_ve_y_se_lee` (Chrome, claro y oscuro: letra 4.5 a 1 y forma
+  3 a 1; con la hoja de antes falla de noche) y `test_el_camino_tiene_el_paso_de_cobrar_y_no_deja_entregar_antes`.
+- **Capturas** de cada paso en claro y oscuro: carpeta `pantalla-chofer/` de los archivos del proyecto.
+- **No se tocó:** lo del PR #60 (ícono, avisos, `push_templates.xml`) ni lo del PR #57 (fichas del panel y pago a choferes).
 
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 
