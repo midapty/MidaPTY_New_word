@@ -54,6 +54,10 @@
 
     // En el celular: el nombre y la cifra arriba, la barra debajo a todo el ancho.
     @include media-breakpoint-down(md) {
+        .o_dcasa_pg_vistas {
+            display: flex; flex-wrap: wrap; gap: 6px; width: 100%;
+            .o_dcasa_interruptor_opcion { flex: 1 1 100%; white-space: normal; }
+        }
         .o_dcasa_pg_numeros { grid-template-columns: 1fr; }
         .o_dcasa_pg_tarjeta { padding: 14px 12px; }
         .o_dcasa_pg_tarjeta_cabeza { flex-direction: column; }
