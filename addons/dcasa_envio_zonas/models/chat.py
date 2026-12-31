@@ -6,18 +6,22 @@ preguntaba por el envío, y quien marcaba su casa en el enlace de pago se quedab
 * Rige solo con el envío por provincia encendido y solo en lo que cobra Juan (``dcasa_zona_del_chat``): las ventas
   hechas a mano siguen igual. Lo que paga el cliente sale de la MISMA cuenta de la tienda web (``_dcasa_zona_precio``).
 * El enlace pone solo el que menos le cuesta al cliente; al mismo precio, el reparto propio. El retiro en agencia no.
-* Donde no hay tarifa, todo sigue como estaba (la calculadora o una persona)."""
+* Donde no hay tarifa, todo sigue como estaba (la calculadora o una persona).
+* El chat de la tienda web (sin conversación) usa lo mismo, con lo que el visitante lleva en el carrito
+  (``dcasa_zona_carrito``, ``controllers/juan.py``) y también con «Usar mi ubicación»."""
 import re
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.addons.dcasa_envios.motor.texto import dinero
 from odoo.addons.dcasa_ubicacion.models.herramientas import SIN_UBICACION
+from odoo.addons.dcasa_ubicacion.motor import geo
 
 from .cobro import MOTIVOS
 from .tarifa import normal
 
 A_DOMICILIO = ('propio', 'mensajeria')
 MAX_LUGAR = 80
+MAX_SIN_ENVIO = 3               # más productos sin el envío en el precio, y ya no se nombran: se pregunta cuál quiere
 ANTES = re.compile(r'^(?:(?:soy|vivo|estoy|es|para|hasta|hacia|a|en|de|provincia|distrito|corregimiento) )+')
 
 
@@ -166,14 +170,28 @@ class BrianHerramientasZonasDeJuan(models.AbstractModel):
             lugar=lugar, lugar_id=lugar_id, confirmada=confirmada, destino=destino)
 
     @api.model
-    def _j_envio_por_provincia(self, lugar, lugar_id, confirmada):
+    def _j_envio_al_punto(self, zona):
+        """«Usar mi ubicación» del chat de la tienda: lo mismo que por escrito, con la zona del punto (``geo``). Las
+        coordenadas no llegan aquí."""
+        respuesta = self._j_envio_por_provincia(None, None, False, punto=zona)
+        return dict(respuesta, por_ubicacion=True) if respuesta else None
+
+    @api.model
+    def _j_envio_por_provincia(self, lugar, lugar_id, confirmada, punto=None):
         """La respuesta con las tarifas por provincia, o ``None`` si no rigen o no hay para ese lugar."""
         sitio = self.env['website'].sudo().search([('company_id', '=', self.env.company.id)], limit=1)
         if lugar_id is not None or not sitio._dcasa_zonas_rige() \
                 or not self.env['dcasa.juan.ajustes'].obtener().cotizar_envios:
             return None
         conv = self._j_conversacion_opcional()
-        if isinstance(lugar, str) and lugar.strip():
+        if punto is not None:
+            provincia, pregunta, nombre = self._j_provincia(punto['provincia']), None, geo.donde(punto)
+            lugares = [p for p in (punto['corregimiento'], punto['distrito']) if p]
+            nombre = nombre or provincia.name or ''
+            no_vamos = self._j_punto_a_donde_no_vamos(provincia, lugares)
+            if no_vamos:
+                return no_vamos
+        elif isinstance(lugar, str) and lugar.strip():
             nombre = ' '.join(lugar.split())[:MAX_LUGAR]
             provincia, lugares, pregunta = self._j_zona_de_un_texto(nombre)
         else:
@@ -196,14 +214,43 @@ class BrianHerramientasZonasDeJuan(models.AbstractModel):
         if conv:
             abiertas |= self._j_cotizaciones_de_la_conversacion(conv) | self._j_abiertas_de_juan(conv)
         orden = abiertas if len(abiertas) == 1 else abiertas.browse()
-        paga, itbms = 0.0 if self._j_todo_trae_el_envio(sitio) else None, False
-        if orden:
-            opciones = orden.with_context(
+        cuenta = orden or self._j_carrito_de_la_tienda(sitio)
+        sin_envio = [] if cuenta else self._j_productos_sin_el_envio(sitio)
+        paga, itbms = 0.0 if sin_envio is not None else None, False
+        if cuenta:
+            opciones = cuenta.with_context(
                 dcasa_zona_chat=True, dcasa_zona_donde=(provincia, lugares))._dcasa_zona_opciones()
             if not opciones:
                 return None
-            paga, itbms = opciones[0]['paga'], orden._dcasa_envio_lleva_itbms()
-        return self._j_respuesta_por_provincia(donde, [nombre, provincia.name, *lugares], orden, paga, itbms)
+            paga, itbms = opciones[0]['paga'], cuenta._dcasa_envio_lleva_itbms()
+        return self._j_respuesta_por_provincia(
+            donde, [nombre, provincia.name, *lugares], orden, paga, itbms, sin_envio=sin_envio)
+
+    @api.model
+    def _j_punto_a_donde_no_vamos(self, provincia, lugares):
+        """La disculpa si el punto cae donde la tienda no entrega («A dónde no vamos», si está instalado)."""
+        if 'dcasa.envio.no.vamos' not in self.env:
+            return None
+        NoVamos = self.env['dcasa.envio.no.vamos'].sudo()
+        donde = NoVamos._veta(provincia, *lugares)
+        return {'estado': 'no_vamos', 'motivo': 'no_vamos', 'lugar': {'nombre': donde, 'zona': ''},
+                'frase_para_el_cliente': NoVamos._frase(donde),
+                'instruccion': 'La tienda no entrega ahí. Dile la frase con amabilidad, sin precio de envío y sin '
+                               'mandarlo a una vendedora. Si da otro lugar, vuelve a llamar.'} if donde else None
+
+    @api.model
+    def _j_carrito_de_la_tienda(self, sitio):
+        """Lo que el visitante de la web lleva en el carrito (o el producto que mira) como una venta en memoria, para
+        sacar el envío con la misma cuenta del carrito. No se guarda nada."""
+        cantidades = dict(self.env.context.get('dcasa_zona_carrito') or [])
+        productos = self.env['product.product'].sudo().browse(cantidades).exists().filtered(
+            lambda p: p.is_published and p.sale_ok)
+        if not productos:
+            return self.env['sale.order']
+        return self.env['sale.order'].sudo().with_company(sitio.company_id).new({
+            'website_id': sitio.id, 'company_id': sitio.company_id.id, 'partner_id': sitio.user_id.partner_id.id,
+            'order_line': [Command.create({'product_id': p.id, 'product_uom_qty': cantidades[p.id]})
+                           for p in productos]})
 
     @api.model
     def _j_zona_de_su_punto(self, conv, confirmada):
@@ -223,19 +270,31 @@ class BrianHerramientasZonasDeJuan(models.AbstractModel):
         return self._j_provincia(ficha.dcasa_provincia), lugares, None, nombre or ficha.dcasa_provincia or ''
 
     @api.model
-    def _j_respuesta_por_provincia(self, donde, nombres, orden, paga, itbms):
-        sigue = (' Si quiere comprarlo, llama a enlace_de_pago: en esa página marca su casa y el envío queda puesto '
-                 'solo. No llames a agregar_envio.' if orden else ' Si quiere comprar, arma la cotización con cotizar.')
+    def _j_respuesta_por_provincia(self, donde, nombres, orden, paga, itbms, sin_envio=None):
+        en_la_tienda = 'dcasa_zona_carrito' in self.env.context
+        if en_la_tienda:
+            sigue = ' No lo mandes a una vendedora por el envío: lo ve en su carrito.'
+        elif orden:
+            sigue = (' Si quiere comprarlo, llama a enlace_de_pago: en esa página marca su casa y el envío queda '
+                     'puesto solo. No llames a agregar_envio.')
+        else:
+            sigue = ' Si quiere comprar, arma la cotización con cotizar.'
         if paga is None:
             return {'estado': 'falta_producto',
                     'frase_para_el_cliente': self.env._(
                         'Sí llegamos a %s. ¿Qué producto quieres? Con eso te digo cuánto sale con tu envío.', donde),
                     'instruccion': 'No des ningún precio de envío todavía: depende del producto. Si ya sabes cuál '
-                                   'quiere, arma la cotización con cotizar y vuelve a llamar.'}
+                                   'quiere, ' + ('ofrécele ponerlo en el carrito: ahí sale su envío. No lo mandes a '
+                                                 'una vendedora.' if en_la_tienda else
+                                                 'arma la cotización con cotizar y vuelve a llamar.')}
         gratis = not paga
         frase = self.env._('Sí llegamos a %s. El envío ya va incluido en el precio: no pagas nada aparte.', donde) \
             if gratis else self.env._('El envío a %(donde)s cuesta %(paga)s%(itbms)s.', donde=donde, paga=dinero(paga),
                                       itbms=self.env._(' más ITBMS') if itbms else '')
+        if sin_envio:
+            frase = self.env._(
+                'Sí llegamos a %(donde)s. El envío ya va incluido en el precio de nuestros productos, menos en: '
+                '%(productos)s.', donde=donde, productos=', '.join(sin_envio))
         return {
             'estado': 'precio', 'lugar': {'nombre': donde, 'zona': ''}, 'frase_para_el_cliente': frase,
             'cotizacion': {'numero': orden.name} if orden else None,
@@ -247,12 +306,19 @@ class BrianHerramientasZonasDeJuan(models.AbstractModel):
         }
 
     @api.model
-    def _j_todo_trae_el_envio(self, sitio):
-        """Sin cotización no se sabe el producto: se dice «ya va en el precio» si es así en todo lo que se vende."""
-        return bool(sitio.dcasa_zonas_modo == 'incluido' and sitio.dcasa_zonas_sin_diferencia
-                    and not self.env['product.template'].sudo().search_count([
-                        ('sale_ok', '=', True), ('is_published', '=', True), ('type', '!=', 'service'),
-                        '|', ('dcasa_envio_parte', '<=', 0), ('dcasa_envio_quitado', '>', 0)], limit=1))
+    def _j_productos_sin_el_envio(self, sitio):
+        """Sin cotización ni carrito no se sabe el producto: los nombres de los que no traen el envío en el precio, para
+        decir «ya va incluido, menos en…». ``None`` si son muchos o si el cliente podría pagar una diferencia."""
+        if sitio.dcasa_zonas_modo != 'incluido' or not sitio.dcasa_zonas_sin_diferencia:
+            return None
+        Plantilla = self.env['product.template'].sudo()
+        a_la_venta = [('sale_ok', '=', True), ('is_published', '=', True), ('type', '!=', 'service')]
+        sin_envio = Plantilla.search(
+            a_la_venta + ['|', ('dcasa_envio_parte', '<=', 0), ('dcasa_envio_quitado', '>', 0)],
+            limit=MAX_SIN_ENVIO + 1)
+        if len(sin_envio) > MAX_SIN_ENVIO or len(sin_envio) >= Plantilla.search_count(a_la_venta):
+            return None
+        return sin_envio.mapped('name')
 
     @api.model
     def _j_provincia(self, nombre):

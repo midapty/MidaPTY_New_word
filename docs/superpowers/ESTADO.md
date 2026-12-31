@@ -9,8 +9,10 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   paga. Interruptor «Juan manda el enlace de pago» en Ajustes de Juan, **encendido de fábrica** (pedido del dueño).
 - **Dónde:** `dcasa_zona_ataque/models/herramientas_juan_pago.py` y `juan/` (prompt, `conEnlaceDePago`, falta
   `enlace_sin_herramienta`). Reglas en [JUAN.md](../JUAN.md), «El enlace de pago».
-- **Envío por provincia:** Juan lo cotiza y el enlace lo pone solo (`dcasa_envio_zonas/models/chat.py`). **Hace falta encenderlo**: apagado,
+- **Envío por provincia:** Juan lo cotiza y el enlace lo pone solo (`dcasa_envio_zonas/models/chat.py`). **Encendido en producción desde el 2026-12-31**; apagado,
   quien pide a domicilio espera a que una persona le ponga el envío.
+- **El chat de la web dice el mismo envío que el carrito** (lo vio el dueño el 31-dic: el carrito decía $0.00 y el chat mandaba a una
+  vendedora), por escrito y con «Usar mi ubicación»: `dcasa_envio_zonas/controllers/juan.py`.
 - **Orden al publicar:** primero la tienda, después Juan. Sale junto con «A dónde no vamos» (PR 55).
 - **Sin probar:** un pago real de punta a punta desde el chat.
 

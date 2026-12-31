@@ -108,9 +108,17 @@ pagando antes puede llegarle el mismo día y después, al siguiente, y que los f
 
 **Sin una forma de pagar por adelantado encendida no se enciende**: lo que va por la mensajería no se cobra al recibir.
 
+## El chat de la tienda web
+
+- Lee estas mismas tarifas, por escrito («San Miguelito») y con «Usar mi ubicación» (`controllers/juan.py`: del punto salen la
+  provincia, el distrito y el corregimiento; las coordenadas no siguen ni se guardan).
+- La página manda lo que lleva el carrito (o el producto que se mira) y el envío sale de la misma cuenta del carrito.
+- Sin producto dice «ya va incluido en el precio». Si hasta 3 productos a la venta no lo traen anotado, los nombra («menos
+  en: …»); si son más, pregunta cuál quiere.
+- Donde no hay tarifa sigue como antes (la calculadora o una vendedora).
+
 ## Lo que NO cambia todavía
 
-- El chat de la tienda (Andrés) no lee estas tarifas: sigue con la calculadora.
 - La tarifa no sube con el peso ni con el valor del pedido. El cotizador de Servientrega sí sube con los dos (el valor
   declarado parece sumar 1% más ITBMS): un pedido grande o caro le cuesta a la tienda un poco más que lo que dice la lista.
 

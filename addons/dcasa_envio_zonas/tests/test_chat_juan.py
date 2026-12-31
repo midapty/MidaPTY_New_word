@@ -5,9 +5,11 @@ from unittest.mock import patch
 from freezegun import freeze_time
 
 from odoo import Command
+from odoo.addons.dcasa_conversaciones.tests.test_api import ApiCase
+from odoo.addons.dcasa_envios.tests.common import importar
 from odoo.addons.dcasa_zona_ataque.tests.common import AHORA
 from odoo.addons.dcasa_zona_ataque.tests.test_compra_cliente import CompraCase
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 
 @tagged('post_install', '-at_install')
@@ -101,9 +103,23 @@ class TestJuanPorProvincia(CompraCase):
         self.tarifa('propio', 'Chiriquí')
         self.orden.action_cancel()
         Juan = type(self.env['brian.herramientas'])
-        for todo, estado in ((True, 'precio'), (False, 'falta_producto')):
-            with patch.object(Juan, '_j_todo_trae_el_envio', lambda *a, todo=todo: todo):
-                self.assertEqual(self.juan_usa('cotizar_envio', lugar='David, Chiriquí')['estado'], estado)
+        for sin_envio, estado in (([], 'precio'), (['COSA ZETA'], 'precio'), (None, 'falta_producto')):
+            with patch.object(Juan, '_j_productos_sin_el_envio', lambda *a, s=sin_envio: s):
+                r = self.juan_usa('cotizar_envio', lugar='David, Chiriquí')
+            self.assertEqual(r['estado'], estado)
+            self.assertEqual('menos en: COSA ZETA' in r['frase_para_el_cliente'], bool(sin_envio))
+
+    def test_los_productos_sin_el_envio_se_nombran_si_son_pocos(self):
+        Juan, Plantilla = self.env['brian.herramientas'], self.env['product.template'].sudo()
+        Plantilla.search([('is_published', '=', True)]).is_published = False
+        cosas = Plantilla.create([{'name': f'COSA {n}', 'list_price': 20, 'type': 'consu', 'is_published': True,
+                                   'dcasa_envio_parte': 0 if n < 2 else 5} for n in range(8)])
+        self.assertEqual(sorted(Juan._j_productos_sin_el_envio(self.sitio)), ['COSA 0', 'COSA 1'])
+        cosas[2:5].dcasa_envio_parte = 0
+        self.assertIsNone(Juan._j_productos_sin_el_envio(self.sitio))
+        cosas.dcasa_envio_parte = 5
+        self.sitio.dcasa_zonas_sin_diferencia = False
+        self.assertIsNone(Juan._j_productos_sin_el_envio(self.sitio))
 
     def test_apagado_todo_sigue_como_antes(self):
         self.tarifa('propio', 'Chiriquí')
@@ -171,3 +187,62 @@ class TestJuanPorProvincia(CompraCase):
         otra = self.orden.copy()
         self.assertFalse(otra._dcasa_zona_sitio())
         self.assertFalse(otra._dcasa_zona_opciones())
+
+
+@tagged('post_install', '-at_install')
+class TestChatDeLaTiendaPorProvincia(ApiCase):
+    """El chat de la web dice el envío igual que el carrito, por escrito y con «Usar mi ubicación»."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        importar(cls.env, new_test_user(
+            cls.env, login='ger_zona_tienda', name='Gerencia Zona Tienda',
+            groups='base.group_user,dcasa_base.group_gerencia'))
+        cls.sitio = cls.env['website'].sudo().search([('company_id', '=', cls.env.company.id)], limit=1)
+        cls.sitio.write({'dcasa_zonas_activo': True, 'dcasa_zonas_empresa': 'EMPRESA ZETA'})
+        cls.env['dcasa.juan.ajustes'].sudo().obtener().cotizar_envios = True
+        cls.env['dcasa.envio.zona.tarifa'].sudo().search([]).unlink()
+        cls.panama = cls.env.ref('base.pa').sudo().state_ids.filtered(lambda e: e.name == 'Panamá')
+        cls.env['dcasa.envio.zona.tarifa'].sudo().create(
+            {'servicio': 'propio', 'state_id': cls.panama.id, 'precio': 8.0})
+        cls.con, cls.sin = cls.env['product.product'].sudo().create([
+            {'name': f'COSA {n}', 'list_price': 30, 'type': 'consu', 'is_published': True, 'dcasa_envio_parte': parte}
+            for n, parte in (('CON', 8), ('SIN', 0))])
+        cls.punto = cls.env['dcasa.envio.lugar'].sudo().search(
+            [('dist', '=', 'San Miguelito'), ('lat', '!=', False)], limit=1)
+
+    def cotizar(self, producto=None, **argumentos):
+        r = self.post('herramienta', {
+            'nombre': 'cotizar_envio', 'origen': 'tienda', 'argumentos': argumentos,
+            **({'productos': [{'producto_id': producto.id, 'cantidad': 1}]} if producto else {})})
+        self.assertEqual(r.status_code, 200, r.text)
+        return r.json()['resultado']
+
+    def test_por_escrito_y_con_la_ubicacion_dice_lo_del_carrito(self):
+        self.assertTrue(self.punto)
+        antes = self.env['sale.order'].search_count([])
+        for argumentos in ({'lugar': 'San Miguelito'}, {'lat': self.punto.lat, 'lon': self.punto.lon}):
+            con = self.cotizar(self.con, **argumentos)
+            self.assertEqual(con['estado'], 'precio', con)
+            self.assertIn('ya va incluido en el precio', con['frase_para_el_cliente'])
+            self.assertIn('San Miguelito', con['frase_para_el_cliente'])
+            self.assertNotIn('enlace_de_pago', con['instruccion'])
+            sin = self.cotizar(self.sin, **argumentos)
+            self.assertIn('cuesta $8.', sin['frase_para_el_cliente'])
+            self.assertNotIn('vendedora', con['frase_para_el_cliente'] + sin['frase_para_el_cliente'])
+        self.assertTrue(con['por_ubicacion'])
+        self.assertNotIn(str(self.punto.lat), str(con))
+        self.assertEqual(self.env['sale.order'].search_count([]), antes)
+
+    def test_lo_que_mande_mal_la_pagina_se_ignora(self):
+        for productos in ('x', [1, {'producto_id': True, 'cantidad': 1}, {'producto_id': 999999999, 'cantidad': 1}]):
+            r = self.post('herramienta', {'nombre': 'cotizar_envio', 'origen': 'tienda', 'productos': productos,
+                                          'argumentos': {'lugar': 'San Miguelito'}})
+            self.assertEqual(r.status_code, 200, r.text)
+            self.assertIn(r.json()['resultado']['estado'], ('precio', 'falta_producto'))
+
+    def test_apagado_sigue_como_antes(self):
+        self.sitio.dcasa_zonas_activo = False
+        r = self.cotizar(self.con, lat=self.punto.lat, lon=self.punto.lon)
+        self.assertNotIn('ya va incluido', r['frase_para_el_cliente'])

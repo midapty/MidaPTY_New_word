@@ -447,8 +447,11 @@ export class OdooFalso implements OdooApi {
 
   /** Brian de la tienda: las herramientas que pidió (sin conversación). También quedan en `llamadas` con `conversacion_id: null`. */
   llamadasTienda: { nombre: string; args: Record<string, unknown> }[] = [];
+  /** Los productos del visitante que fueron con cada `cotizar_envio`. */
+  productosDelEnvio: { producto_id: number; cantidad: number }[][] = [];
 
-  async herramientaTienda(nombre: string, args: Record<string, unknown>): Promise<ResultadoHerramienta> {
+  async herramientaTienda(nombre: string, args: Record<string, unknown>, productos: { producto_id: number; cantidad: number }[] = []): Promise<ResultadoHerramienta> {
+    if (nombre === "cotizar_envio") this.productosDelEnvio.push(productos);
     if (!this.caido) this.llamadasTienda.push({ nombre, args });
     return this.herramienta(nombre, args, null);
   }

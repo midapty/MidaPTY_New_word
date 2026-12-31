@@ -27,7 +27,7 @@ import { partirEnBurbujas } from "../motor/burbujas";
 import type { Sql } from "../motor/sql";
 import { sinCoordenadas } from "../motor/ubicacion";
 import { limpiarError } from "../motor/conversacion";
-import type { DefHerramienta, OdooApi, ResultadoHerramienta } from "../odoo/cliente";
+import type { DefHerramienta, OdooApi, ProductoDelVisitante, ResultadoHerramienta } from "../odoo/cliente";
 import {
   afirmaCarrito,
   buscarProducto,
@@ -931,7 +931,7 @@ export class MotorTienda {
       herramienta: async (nombre: string, argumentos: Record<string, unknown>): Promise<ResultadoHerramienta> => {
         if (!HERRAMIENTAS_DE_LA_TIENDA.has(nombre)) return { ok: false, error: "herramienta no permitida", transitorio: false, rechazo: "Esa herramienta no está disponible en el chat de la página." };
         if (!odoo.herramientaTienda) return { ok: false, error: "sin herramientas de la tienda", transitorio: true };
-        return odoo.herramientaTienda(nombre, argumentosLimpios(nombre, argumentos));
+        return odoo.herramientaTienda(nombre, argumentosLimpios(nombre, argumentos), productosParaElEnvio(nombre, p));
       },
     };
     const herramientas: ToolSet = construirHerramientas({
@@ -955,7 +955,7 @@ export class MotorTienda {
     let envioPorUbicacion: unknown = null;
     const consultasPrevias: ConsultaDelTurno[] = [];
     if (p.ubicacion && odoo.herramientaTienda) {
-      const r = await odoo.herramientaTienda("cotizar_envio", { lat: p.ubicacion.lat, lon: p.ubicacion.lon }).catch(() => null);
+      const r = await odoo.herramientaTienda("cotizar_envio", { lat: p.ubicacion.lat, lon: p.ubicacion.lon }, productosParaElEnvio("cotizar_envio", p)).catch(() => null);
       if (r?.ok) {
         const sinRespaldo = tomarRespaldoDeEnvio(sinCoordenadas(r.resultado), registro);
         envioPorUbicacion = procesarResultado(sinRespaldo, registro, this.deps.sitio);
@@ -1304,6 +1304,13 @@ function planDeEnvio(p: PeticionTienda, envio: EnvioCotizado): Plan {
 }
 
 // ── Ayudas ───────────────────────────────────────────────────────────────────
+
+/** Para el envío: lo que lleva en el carrito o, si está vacío, el producto que está mirando. Las demás herramientas no lo necesitan. */
+export function productosParaElEnvio(nombre: string, p: Pick<PeticionTienda, "carrito" | "pagina">): ProductoDelVisitante[] {
+  if (nombre !== "cotizar_envio") return [];
+  const lineas = p.carrito.flatMap((l) => (l.producto_id ? [{ producto_id: l.producto_id, cantidad: l.cantidad }] : []));
+  return lineas.length || !p.pagina.producto_id ? lineas : [{ producto_id: p.pagina.producto_id, cantidad: 1 }];
+}
 
 /** Los argumentos que el modelo pone en una herramienta: textos tapados y recortados; sin coordenadas en `cotizar_envio`. */
 export function argumentosLimpios(nombre: string, argumentos: Record<string, unknown>): Record<string, unknown> {
