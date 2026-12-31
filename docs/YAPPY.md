@@ -669,11 +669,14 @@ propósito**. El código es `models/yappy_consulta.py`; no hay interruptor: func
 **Cuándo pregunta:** en la tarea de §3.4, por las órdenes abiertas sin aviso de entre 6 minutos y 2 días. Si no hay ninguna, no llama.
 
 **Cuándo paga sola** (todo a la vez): la orden entera aparece en la descripción de **un solo** movimiento, recibido (`CREDIT`),
-`COMPLETED`, en USD y por el monto exacto; ese movimiento no nombra otro pedido nuestro ni pagó ya otro (la descripción de un pago
+`COMPLETED`, hecho con el **botón** (`TXN-ECOM`: un Yappy suelto con la orden escrita a mano no vale), en USD y por el monto exacto; no
+salió dinero por ese mismo monto (podría ser su devolución); Caja no había cerrado ya el pendiente de esa orden; y ese movimiento no nombra otro pedido nuestro ni pagó ya otro (la descripción de un pago
 puede escribirla quien paga). Después pasa por las **mismas comprobaciones que el aviso** (§3.3). La transacción dice «Encontrado en la
-consulta de Yappy» y su línea `Q` en los avisos. Con cualquier duda no paga y el pendiente de Caja dice qué contestó Yappy.
+consulta de Yappy» y su línea `Q` en los avisos. Con cualquier duda no paga y el pendiente de Caja dice qué contestó Yappy; si la
+duda aparece después, se le avisa otra vez (una por motivo).
 
-**Si Yappy no contesta** o la lista llega incompleta o rara: como si la consulta no existiera. Si rechaza las claves, descansa 1 hora.
+**Si Yappy no contesta** o la lista llega incompleta o rara: como si la consulta no existiera. Si rechaza las claves, descansa 1 hora. Toda la consulta
+tiene un plazo de 60 segundos: el hilo de tareas de la tienda es uno solo.
 
 **Lo que el manual deja ambiguo** (se prueba en orden, y lo confirma «Probar conexión» con las claves reales):
 
@@ -682,6 +685,7 @@ consulta de Yappy» y su línea `Q` en los avisos. Con cualquier duda no paga y 
 | La dirección del servidor no está escrita (el archivo técnico dice `localhost`) | Usa la de los ejemplos de la comunidad, en los mismos dominios del botón (`yappy.cloud`, `yappycloud.com`) |
 | Con qué se firma la entrada: el manual dice la clave secreta; el ejemplo publicado cuadra con la **semilla** | Prueba la semilla y, si la rechaza, la clave |
 | Qué fecha se firma | La de UTC y, si es otra, la de Panamá |
+| Cómo se ve una **devolución** en la lista | No decide solo si salió dinero por el mismo monto o si Caja ya cerró el pendiente. Falta verlo con una devolución real |
 | El token con o sin `Bearer` | Sin él y, si no lo entiende, con él |
 
 **Sin comprobar en real:** nada de esto ha hablado todavía con Yappy de verdad; faltan las claves y el despliegue.

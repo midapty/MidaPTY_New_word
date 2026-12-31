@@ -19,6 +19,7 @@ import hashlib
 import hmac
 import logging
 import re
+import threading
 import time
 from collections import namedtuple
 from datetime import UTC, datetime, timedelta
@@ -54,8 +55,11 @@ RE_CODIGO = re.compile(r'YP-\d{4}')
 
 COMPLETADO = 'COMPLETED'
 RECIBIDO = 'CREDIT'            # el comercio es quien recibe
+ENVIADO = 'DEBIT'              # el comercio es quien paga: puede ser una devolución
+DEL_BOTON = 'TXN-ECOM'         # «Transacciones generadas por botón de pago»; un Yappy suelto trae otro tipo
 POR_PAGINA = 100
 MAX_PAGINAS = 20
+PLAZO_TOTAL = 60               # segundos para TODA la consulta: el hilo de tareas de la tienda es uno solo
 PAUSA = timedelta(hours=1)     # tras un «no» a las claves, la tarea no vuelve a intentar en este rato
 RE_TROZO = re.compile(r'[A-Za-z0-9]+', re.ASCII)
 
@@ -73,7 +77,7 @@ class Credenciales(namedtuple('Credenciales', 'api_key clave semilla')):
     __str__ = __repr__
 
 
-Movimiento = namedtuple('Movimiento', 'id estado rol monto moneda trozos')
+Movimiento = namedtuple('Movimiento', 'id tipo estado rol monto moneda trozos')
 
 
 def credenciales():
@@ -122,7 +126,8 @@ def leer_movimiento(crudo):
         monto = None
     # La orden viaja en la descripción («Por pedido: S00011…»); en cuál de los dos campos no lo dice el manual.
     texto = ' '.join(crudo[campo] for campo in ('description', 'bill_description') if isinstance(crudo.get(campo), str))
-    return Movimiento(identificador, api._texto(crudo.get('status')), api._texto(crudo.get('role')), monto,
+    return Movimiento(identificador, api._texto(crudo.get('type')), api._texto(crudo.get('status')),
+                      api._texto(crudo.get('role')), monto,
                       api._texto(cargo.get('currency')), frozenset(RE_TROZO.findall(texto.upper())))
 
 
@@ -133,8 +138,9 @@ def de_la_orden(movimientos, orden):
 
 def cobro_de_la_orden(movimientos, orden, monto):
     """``(movimiento, None)`` si hay EXACTAMENTE un movimiento de esa orden y es un cobro recibido, completado, en
-    dólares y por el monto justo. Si no, ``(None, motivo)``; ``(None, None)`` si la orden no aparece. Una devolución
-    deja un segundo movimiento de la misma orden: eso ya no es «exactamente uno» y lo mira una persona."""
+    dólares y por el monto justo. Si no, ``(None, motivo)``; ``(None, None)`` si la orden no aparece. Solo vale un
+    cobro del Botón de Pago: un Yappy suelto con la orden escrita a mano pudo usarse ya para pagar otra cosa. Cómo se ve
+    una devolución no lo dice el manual: si salió dinero por el mismo monto, tampoco se decide solo."""
     suyos = de_la_orden(movimientos, orden)
     if not suyos:
         return None, None
@@ -143,12 +149,37 @@ def cobro_de_la_orden(movimientos, orden, monto):
     movimiento = suyos[0]
     if movimiento.rol != RECIBIDO:
         return None, 'no es un cobro recibido'
+    if movimiento.tipo != DEL_BOTON:
+        return None, 'no se pagó con el botón de la tienda'
     if movimiento.estado != COMPLETADO:
         return None, 'no figura como completada'
     if movimiento.moneda != 'USD' or movimiento.monto is None \
             or movimiento.monto != Decimal(api.importe(monto)):
         return None, 'el monto no es el que se mandó a cobrar'
+    if any(otro.rol == ENVIADO and otro.monto == movimiento.monto for otro in movimientos):
+        return None, 'salió dinero por el mismo monto y puede ser su devolución'
     return movimiento, None
+
+
+def _con_plazo(segundos, llamar):
+    """Hace la llamada en un hilo aparte y no espera más de ``segundos``. El ``timeout`` de ``requests`` cuenta entre un
+    pedazo y otro: una respuesta a goteo lo pasa siempre y dejaría colgado el único hilo de tareas."""
+    caja = {}
+
+    def trabajo():
+        try:
+            caja['respuesta'] = llamar()
+        except Exception as error:  # noqa: BLE001 - se lanza abajo, en el hilo que espera
+            caja['error'] = error
+
+    hilo = threading.Thread(target=trabajo, name='yappy-consulta', daemon=True)
+    hilo.start()
+    hilo.join(max(segundos, 0))
+    if hilo.is_alive():
+        raise requests.exceptions.Timeout('plazo total')
+    if 'error' in caja:
+        raise caja['error']
+    return caja['respuesta']
 
 
 class Cliente:
@@ -158,6 +189,7 @@ class Cliente:
         self._creds = creds
         self._entorno = entorno or api.entorno_esperado()
         self._autorizacion = None
+        self._limite = time.monotonic() + PLAZO_TOTAL
 
     def _post(self, ruta, cuerpo):
         """``(rechazo, codigo, datos)``. ``rechazo``: Yappy no aceptó quiénes somos (no es que se haya caído)."""
@@ -165,10 +197,14 @@ class Cliente:
                      'Api-Key': self._creds.api_key, 'Secret-Key': self._creds.clave}
         if self._autorizacion:
             cabeceras['Authorization'] = self._autorizacion
+        queda = self._limite - time.monotonic()
+        if queda <= 0:
+            raise ErrorYappy('red', 'la consulta tardó demasiado')
         try:
             with api.cupo():
-                respuesta = requests.post(HOSTS[self._entorno] + ruta, json={'body': cuerpo}, headers=cabeceras,
-                                          timeout=api.TIEMPO_ESPERA, allow_redirects=False)
+                respuesta = _con_plazo(min(queda, sum(api.TIEMPO_ESPERA)), lambda: requests.post(
+                    HOSTS[self._entorno] + ruta, json={'body': cuerpo}, headers=cabeceras, timeout=api.TIEMPO_ESPERA,
+                    allow_redirects=False))
         except requests.exceptions.RequestException as error:
             _logger.warning('Yappy (consulta) %s: sin conexión (%s).', ruta, type(error).__name__)
             raise ErrorYappy('red', 'sin conexión') from None
@@ -240,18 +276,22 @@ class Cliente:
             codigo, datos = self._pagina(token, paginacion)
             if codigo == PARAMETROS_MALOS and not leidos:
                 return codigo, []
-            if codigo == SIN_DATOS:
+            if codigo == SIN_DATOS and not siguiente:
                 return codigo, list(leidos)
             cuerpo = datos.get('body')
             if codigo != BIEN or not isinstance(cuerpo, dict) or not isinstance(cuerpo.get('transactions'), list):
                 raise ErrorYappy('respuesta', 'la lista de movimientos no vino como dice el manual', codigo=codigo)
-            for crudo in cuerpo['transactions']:
+            crudos = cuerpo['transactions']
+            pagina = cuerpo.get('pagination') if isinstance(cuerpo.get('pagination'), dict) else {}
+            sigue = pagina.get('has_next_page')
+            if not isinstance(sigue, bool) and len(crudos) >= limite:
+                raise ErrorYappy('respuesta', 'una página llena que no dice si hay más')
+            for crudo in crudos:
                 movimiento = leer_movimiento(crudo)
                 if movimiento is None:
                     raise ErrorYappy('respuesta', 'un movimiento no vino como dice el manual')
                 leidos[movimiento] = True      # el mismo movimiento repetido en dos páginas cuenta una vez
-            pagina = cuerpo.get('pagination') if isinstance(cuerpo.get('pagination'), dict) else {}
-            if not pagina.get('has_next_page'):
+            if not sigue:
                 return codigo, list(leidos)
             siguiente = api._texto(pagina.get('token'))
             if not siguiente:
@@ -260,10 +300,6 @@ class Cliente:
 
     def probar(self):
         """«Probar conexión»: entra y pide los movimientos de hoy (solo mira que Yappy conteste bien)."""
-        token = self.entrar()
-        for hoy in fechas_de_hoy():
-            codigo, datos = self._pagina(token, {'start_date': hoy, 'end_date': hoy, 'limit': 10})
-            if codigo == SIN_DATOS or (codigo == BIEN and isinstance(datos.get('body'), dict)):
-                olvidar_la_pausa()
-                return True
-        raise ErrorYappy('respuesta', 'Yappy no contestó como dice el manual', codigo=codigo)
+        self.movimientos(datetime.now(ZoneInfo(DCASA_TZ)).date())
+        olvidar_la_pausa()
+        return True

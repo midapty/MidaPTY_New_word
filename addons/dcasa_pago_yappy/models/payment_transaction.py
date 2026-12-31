@@ -61,6 +61,7 @@ ESPERA_DEL_AVISO = timedelta(minutes=15)
 ESPERA_DE_LA_CONSULTA = timedelta(minutes=6)
 VENTANA_DE_LA_CONSULTA = timedelta(days=2)
 LOTE_DEL_CRON = 50
+SIN_RASTRO = 'Le preguntamos a Yappy y no aparece ningún cobro de esta orden.'
 MAX_LINEAS_DE_AVISOS = 20
 
 MENSAJE_NO_CONFIRMO = (
@@ -175,6 +176,9 @@ class PaymentTransaction(models.Model):
         'Encontrado en la consulta de Yappy', readonly=True, copy=False, index='btree_not_null', groups=GRUPOS_DE_CAJA,
         help='El identificador del cobro en Yappy, si lo encontró la consulta de pagos porque el aviso no llegó. Un '
              'mismo cobro nunca paga dos pedidos.')
+    dcasa_yappy_duda = fields.Char(
+        'Por qué la consulta no lo tomó solo', readonly=True, copy=False, groups=GRUPOS_DE_CAJA,
+        help='La consulta de pagos vio esta orden en Yappy, pero algo no cuadra y la decide una persona.')
     dcasa_yappy_rechazos = fields.Integer(
         'Avisos rechazados', readonly=True, copy=False,
         help='Cuántas veces llamaron a la dirección del aviso con esta orden y NO se aceptó (dominio escrito '
@@ -985,6 +989,8 @@ class PaymentTransaction(models.Model):
             try:
                 with self.env.cr.savepoint():
                     duda = tx._dcasa_yappy_pagar_lo_encontrado(movimientos)
+                    if duda and tx.dcasa_yappy_sin_aviso:
+                        tx._dcasa_yappy_contar_la_duda(duda)
                 if duda:
                     dudas[tx.id] = duda
                 if not modules.module.current_test:
@@ -1005,15 +1011,47 @@ class PaymentTransaction(models.Model):
         if movimiento is None:
             if motivo:
                 return self.env._('Le preguntamos a Yappy: la orden aparece, pero no se tomó sola porque %s.', motivo)
-            return self.env._('Le preguntamos a Yappy y no aparece ningún cobro de esta orden.')
+            return self.env._(SIN_RASTRO)
         if tx.search_count([('dcasa_yappy_orden', 'in', list(movimiento.trozos))], limit=2) != 1 \
                 or tx.search_count([('dcasa_yappy_movimiento', '=', movimiento.id)], limit=1):
             return self.env._(
                 'Le preguntamos a Yappy: la orden aparece, pero no se tomó sola porque ese cobro nombra más de un '
                 'pedido o ya pagó otro.')
+        if tx.dcasa_yappy_sin_aviso and tx._dcasa_yappy_caja_ya_lo_atendio():
+            # Pudo devolver el dinero, y una devolución no siempre se reconoce en la lista.
+            return self.env._(
+                'Le preguntamos a Yappy: la orden aparece cobrada, pero no se tomó sola porque su pendiente ya se '
+                'había cerrado. Mira en Yappy Comercial que ese dinero no se haya devuelto.')
         _logger.info('Yappy: la consulta de pagos encontró el cobro de %s.', tx.reference)
         tx._process(CODIGO, AvisoVerificado(tx.dcasa_yappy_orden, api_yappy.EJECUTADO, '', None, movimiento.id))
         return None
+
+    def _dcasa_yappy_caja_ya_lo_atendio(self):
+        """¿Alguien cerró ya el pendiente «sin aviso» de esta orden? (cerrado = archivado, o borrado)."""
+        self.ensure_one()
+        pendientes = self.env['mail.activity'].sudo().with_context(active_test=False).search([
+            ('res_model', '=', 'sale.order'), ('res_id', 'in', self.sudo().sale_order_ids.ids),
+            ('summary', '=', self.env._('Yappy: sin aviso de pago (%s)', self.dcasa_yappy_orden))])
+        return not pendientes or any(not pendiente.active for pendiente in pendientes)
+
+    def _dcasa_yappy_contar_la_duda(self, duda):
+        """La consulta vio algo de una orden que YA tenía su pendiente: se le avisa a Caja, una vez por cada motivo (si
+        no, el pendiente seguiría diciendo «no aparece ningún cobro»)."""
+        self.ensure_one()
+        if duda in (self.env._(SIN_RASTRO), self.dcasa_yappy_duda):
+            return
+        self.dcasa_yappy_duda = duda
+        titulo = self.env._('Yappy: sin aviso de pago (%s)', self.dcasa_yappy_orden)
+        texto = self.env._('Novedad de la orden %(orden)s. %(duda)s Mírala en Yappy Comercial antes de confirmar nada.',
+                           orden=self.dcasa_yappy_orden, duda=duda)
+        abiertos = self.env['mail.activity'].sudo().search([
+            ('res_model', '=', 'sale.order'), ('res_id', 'in', self.sudo().sale_order_ids.ids),
+            ('summary', '=', titulo)])
+        for pendiente in abiertos:      # sigue abierto: la novedad va arriba, en el mismo pendiente
+            pendiente.note = Markup('<p><b>%s</b></p>%s') % (texto, pendiente.note or '')
+        self._dcasa_yappy_alertar(
+            texto, titulo,
+            destinos=self.env['sale.order']._dcasa_atienden_lo_sin_vendedora() or self._dcasa_yappy_destinatarios())
 
     def _dcasa_yappy_pedir_que_miren_la_orden(self, consulta=None):
         """El pendiente para Caja. ``consulta``: la frase fija de lo que contestó la consulta de pagos, si se hizo."""
@@ -1038,6 +1076,7 @@ class PaymentTransaction(models.Model):
         else:
             que_paso = self.env._('y Yappy no avisó nada.')
         if consulta:
+            self.dcasa_yappy_duda = consulta if consulta != self.env._(SIN_RASTRO) else False
             que_paso = f'{que_paso} {consulta}'
         if self._dcasa_yappy_la_recibio_yappy():
             que_hacer = self.env._(

@@ -1,6 +1,8 @@
 """La consulta de pagos de Yappy (solo lectura): recupera el cobro cuyo aviso se perdió, y ante la duda no paga."""
 import hashlib
 import hmac
+import threading
+import time
 from contextlib import contextmanager
 from datetime import UTC, date, datetime
 from unittest.mock import patch
@@ -39,6 +41,7 @@ class ConsultaFalsa:
     def __init__(self, *movimientos):
         self.paginas = [list(movimientos)]
         self.firma, self.bearer, self.falla, self.fecha_mala = SEMILLA, False, None, None
+        self.pagina_rara = False
         self.llamadas = []
 
     def rutas(self):
@@ -72,6 +75,8 @@ class ConsultaFalsa:
         pagina = json['body']['pagination']
         if self.fecha_mala == pagina['end_date']:
             return self._estado('YP-0010', 400)
+        if self.pagina_rara:
+            return self._estado('YP-0000', body={'transactions': self.paginas[0]})
         cual = int(pagina.get('token') or 0)
         if not self.paginas[cual]:
             return self._estado('YP-0001')
@@ -162,7 +167,8 @@ class TestClienteDeLaConsulta(ConClaves, TransactionCase):
         self.assertTrue(ver({**bueno, 'description': None, 'bill_description': 'Por pedido: s1aaaaa.'})[0])
         self.assertEqual(ver(movimiento('S1AAAAAX', 10.50)), (None, None), 'un pedazo de otra orden no es la orden')
         for cambios in ({'status': 'PENDING'}, {'status': 'REVERSED'}, {'status': None}, {'status': {'a': 1}},
-                        {'role': 'DEBIT'}, {'charge': {'amount': 10.49, 'currency': 'USD'}},
+                        {'role': 'DEBIT'}, {'type': 'TXN-M2M'}, {'type': None},
+                        {'charge': {'amount': 10.49, 'currency': 'USD'}},
                         {'charge': {'amount': 'NaN', 'currency': 'USD'}}, {'charge': None},
                         {'charge': {'amount': 10.50, 'currency': 'PAB'}}):
             with self.subTest(cambios=cambios):
@@ -170,6 +176,31 @@ class TestClienteDeLaConsulta(ConClaves, TransactionCase):
                 self.assertIsNone(cobro)
                 self.assertTrue(motivo)
         self.assertIsNone(ver(bueno, {**bueno, 'id': 'OTRO', 'role': 'DEBIT'})[0], 'una devolución deja dudas')
+        self.assertIsNone(ver(bueno, movimiento('X', 10.50, role='DEBIT', description='Devolución'))[0])
+        self.assertTrue(ver(bueno, movimiento('X', 3, role='DEBIT', description='Devolución'))[0])
+
+    def test_una_pagina_llena_que_no_dice_si_hay_mas_es_un_error(self):
+        with self.yappy(movimiento('S1AAAAA', 1), movimiento('S2BBBBB', 1)) as falsa:
+            falsa.pagina_rara = True
+            self.assertEqual(len(self.cliente().movimientos(date(2026, 12, 30), limite=3)), 2)
+            with self.assertRaises(api.ErrorYappy):
+                self.cliente().movimientos(date(2026, 12, 30), limite=2)
+
+    def test_una_pagina_siguiente_sin_datos_es_una_lista_a_medias(self):
+        with self.yappy() as falsa, self.assertRaises(api.ErrorYappy):
+            falsa.paginas = [[movimiento('S1AAAAA', 1)], []]
+            self.cliente().movimientos(date(2026, 12, 30))
+
+    def test_una_respuesta_a_goteo_no_cuelga_la_tarea(self):
+        soltar = threading.Event()
+        self.addCleanup(soltar.set)
+        with patch.object(requests, 'post', side_effect=lambda *a, **k: soltar.wait(20)), \
+                patch.object(consulta, 'PLAZO_TOTAL', 0.2):
+            inicio = time.monotonic()
+            with self.assertRaises(api.ErrorYappy) as error:
+                self.cliente().movimientos(date(2026, 12, 30))
+        self.assertLess(time.monotonic() - inicio, 5)
+        self.assertEqual((error.exception.tipo, api.llamadas_en_vuelo()), ('red', 0))
 
 
 @tagged('post_install', '-at_install')
@@ -236,6 +267,32 @@ class TestLaConsultaRecuperaElCobro(ConClaves, BaseDinero):
         with self.yappy(movimiento(orden_uno, uno.amount, description=f'{orden_uno} {orden_dos}')):
             self.assertEqual(self.tarea(), 2)
         self.assertEqual((uno.state, dos.state), ('pending', 'pending'))
+
+    def test_si_caja_ya_cerro_el_pendiente_no_paga_sola_y_le_avisa_una_vez(self):
+        """Caja pudo devolver el dinero: el cobro viejo sigue «completado» en la lista."""
+        tx, orden = self.abierta()
+        pedido = tx.sale_order_ids
+        with self.yappy() as falsa:
+            self.tarea()
+            self.actividades(pedido, 'sin aviso').action_feedback(feedback='Se devolvió')
+            falsa.paginas = [[movimiento(orden, tx.amount)]]
+            self.tarea()
+            nuevas = self.actividades(pedido, 'sin aviso')
+            self.assertIn('ya se había cerrado', nuevas[0].note)
+            self.tarea()
+        self.assertEqual(self.actividades(pedido, 'sin aviso'), nuevas, 'una vez por motivo')
+        self.assertEqual(tx.state, 'pending')
+
+    def test_una_duda_que_aparece_despues_del_pendiente_se_le_cuenta_a_caja(self):
+        tx, orden = self.abierta()
+        with self.yappy() as falsa:
+            self.tarea()
+            pendientes = self.actividades(tx.sale_order_ids, 'sin aviso')
+            falsa.paginas = [[movimiento(orden, 1)]]
+            self.tarea()
+            self.tarea()
+        self.assertEqual(self.actividades(tx.sale_order_ids, 'sin aviso'), pendientes, 'en el mismo pendiente')
+        self.assertEqual(pendientes[0].note.count('el monto no es'), 1, 'una vez por motivo')
 
     def test_un_cobro_ya_usado_no_paga_otro_pedido(self):
         (uno, _o), (dos, orden) = self.abierta(), self.abierta()
