@@ -46,7 +46,7 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Orden al publicar:** primero la tienda, después Juan. Sale junto con «A dónde no vamos» (PR 55).
 - **Sin probar:** un pago real de punta a punta desde el chat.
 
-## Lo ya construido sale encendido (2026-12-31; en su rama, SIN unir ni publicar: espera el «sí» del dueño)
+## Lo ya construido sale encendido (2026-12-31; en producción desde ese día, versión `dcf7fb43197e`, dentro de la subida conjunta del PR 55)
 
 - **Pedido del dueño:** lo que se programa no debe quedar apagado; prefiere apagarlo él. Mida nunca ha vendido.
 - **Qué es:** `DCASA_ENCENDER_LO_LISTO=1` en `docker/negocio.env`; el arranque (paso «2c5») enciende, UNA vez cada pieza, lo
@@ -61,6 +61,9 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   seguir» que se había anotado el 27-dic. **Sin probar:** el paso del arranque dentro de la imagen (lo prueba el trabajo
   «docker» del CI) y una compra de verdad con Yappy directo desde la página nueva.
 - **Ojo al publicar:** «Nuevo» saldrá en casi todo el catálogo hasta que cumpla 30 días de cargado.
+- **Comprobado en vivo (2026-12-31):** `/dcasa/salud` sana con la versión `dcf7fb43197e` y la tienda ya muestra «Nuevo» en
+  las tarjetas (una de las piezas que enciende este paso). **Sin comprobar:** el registro del arranque (no hay acceso desde
+  una sesión) y una compra de verdad con Yappy directo desde el pago en una sola página.
 
 ## El ícono de Mida en la app de los choferes (2026-12-31; **sin publicar**, espera el «sí» del dueño)
 
