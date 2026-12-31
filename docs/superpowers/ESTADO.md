@@ -1,7 +1,23 @@
 # Estado de la base de Tommalo (se actualiza a medida que avanza)
 
-Todo vive en `main`. Última actualización: **2026-12-30**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
+Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
+
+## Lo ya construido sale encendido (2026-12-31; en su rama, SIN unir ni publicar: espera el «sí» del dueño)
+
+- **Pedido del dueño:** lo que se programa no debe quedar apagado; prefiere apagarlo él. Mida nunca ha vendido.
+- **Qué es:** `DCASA_ENCENDER_LO_LISTO=1` en `docker/negocio.env`; el arranque (paso «2c5») enciende, UNA vez cada pieza, lo
+  que no necesita clave, cifra ni texto (`addons/dcasa_base/encendido.py`). Lo que Gerencia apague después se respeta.
+- **Qué enciende de nuevo (14):** pago en una sola página, envío a la vista desde el carrito, opiniones al pagar, insignias,
+  combos, guía de tallas, existencias para Google, QR en documentos, nota de entrega fácil, búsqueda por significado de Juan,
+  enlace de pago para las vendedoras, el cliente completa sus datos, «Mandar a Caja» en Conversaciones y el cobro del chofer
+  con Yappy o tarjeta. La lista entera, con lo que NO se enciende y por qué: [ENCENDIDO](../ENCENDIDO.md).
+- **Regla desde hoy:** una pieza nueva que no necesite un dato del dueño entra a `PIEZAS` en el mismo cambio que la crea.
+- **Probado en local** (todos los módulos instalados): las 7 pruebas de `TestEncendido`; y en Chromium, tres compras de
+  invitado hasta el final con el pago en una sola página (celular y computadora, Yappy manual), sin el aviso «No pudimos
+  seguir» que se había anotado el 27-dic. **Sin probar:** el paso del arranque dentro de la imagen (lo prueba el trabajo
+  «docker» del CI) y una compra de verdad con Yappy directo desde la página nueva.
+- **Ojo al publicar:** «Nuevo» saldrá en casi todo el catálogo hasta que cumpla 30 días de cargado.
 
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 

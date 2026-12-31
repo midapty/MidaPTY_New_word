@@ -65,6 +65,9 @@ arreglo; viene de D'CASA y sigue valiendo). Al terminar la sesión, poner al dí
 - Constraints SQL con `models.Constraint(...)` (no `_sql_constraints`).
 - `res.users.group_ids` (no `groups_id`). `self.env._('...')` para textos traducibles.
 - Tests: `@tagged('post_install', '-at_install')`. Todo cambio lleva test.
+- **Lo nuevo nace encendido** (el dueño, 2026-12-31: prefiere apagarlo él). Un interruptor nuevo que no necesite una
+  clave, una cifra ni un texto suyo se suma a `PIEZAS` en `addons/dcasa_base/encendido.py` en el mismo cambio; lo que sí
+  necesita un dato se anota en `docs/ENCENDIDO.md` con lo que le falta.
 - La Guía (`dcasa_guia`, `docs/GUIA.md`): toda pantalla nueva que un administrador deba encontrar se agrega a `data/guia.json` en palabras sencillas; nunca fechas ni montos de impuestos inventados.
 - Adjuntos en R2 (`dcasa_adjuntos_r2`, `ir_attachment.location = r2`; `db` sin credenciales): el contenedor
   no tiene disco persistente. Nunca se borran objetos de R2 al desvincular (lo hace un cron a los 45 días).
