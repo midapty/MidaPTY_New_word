@@ -24,7 +24,7 @@ Correo a clientes por Resend
 
 Paso a paso para la dueña: ``docs/CORREO.md``.
 """,
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.2.1',
     'category': 'Sales/Sales',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',

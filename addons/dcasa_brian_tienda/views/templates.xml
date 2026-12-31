@@ -73,8 +73,8 @@
     <template id="privacidad_brian_tienda" inherit_id="website_dcasa.privacidad_cuerpo"
               name="dcasa: privacidad de Brian de la tienda">
         <xpath expr="//h2[@id='inteligencia-artificial']/following-sibling::ul[1]" position="after">
-            <p id="brian-de-la-tienda"><strong>Andrés, el chat de la tienda.</strong> En nuestra tienda en línea puedes
-                conversar con Andrés, un asistente de inteligencia artificial. Lo que le escribes se envía a nuestro
+            <p id="brian-de-la-tienda"><strong>Daniel, el chat de la tienda.</strong> En nuestra tienda en línea puedes
+                conversar con Daniel, un asistente de inteligencia artificial. Lo que le escribes se envía a nuestro
                 proveedor de inteligencia artificial (el mismo de Juan, con las mismas condiciones de arriba) para
                 contestarte. Si prefieres hablarle, puedes mandarle una nota de voz de hasta un minuto: la
                 inteligencia artificial de Cloudflare la convierte en texto y el audio no se guarda en ningún lado (nadie
@@ -82,7 +82,7 @@
                 escrito. No guardamos la conversación ni creamos una ficha tuya: el chat recuerda lo que hablaron
                 como mucho dos horas sin actividad (hasta 30 mensajes: los últimos 15 intercambios) y después se borra
                 solo. Si tocas «Usar mi ubicación», tu ubicación se usa solo para encontrar el lugar de entrega más
-                cercano y calcular el envío, y no se guarda. Andrés no ve ni cambia tus datos ni tus compras: el carrito lo cambias tú, desde tu
+                cercano y calcular el envío, y no se guarda. Daniel no ve ni cambia tus datos ni tus compras: el carrito lo cambias tú, desde tu
                 navegador. Si calificas la atención con estrellas, guardamos solo el número de estrellas y la fecha.
                 Para evitar abusos contamos cuántos chats, mensajes y notas de voz llegan por hora desde una misma
                 conexión, sin guardar quién eres.</p>

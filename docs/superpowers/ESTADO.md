@@ -14,6 +14,12 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Al escribir el número** (Sitio web › Ajustes › «WhatsApp de ventas») siguen saliendo, a propósito: el número en el
   pie y en «Horario y contacto», los botones de las páginas de contacto, «¿Dudas? Escríbenos» al pagar, «Coordinar mi
   entrega por WhatsApp» después de comprar, el ícono dentro del chat y la burbuja verde donde el chat no sale (Mi cuenta).
+- **Tras la prueba en vivo del dueño (2026-12-31):** el asistente se llama **Daniel** (Odoo, página y Worker de Juan:
+  hay que publicar los dos); el pie ya no lleva horario (se enciende en Sitio web › Ajustes si hace falta) y cada forma
+  de pago sale con su ícono, Yappy una sola vez; el chat no se reabre solo en el carrito y la burbuja se aparta de los
+  botones de la lista; el formulario de contacto queda con la etiqueta «Contacto del sitio web» y avisa al correo de la
+  empresa ([CORREO.md](../CORREO.md) § 8). Los botones de WhatsApp abren el formulario mientras no se escriba el número.
+  **Sin resolver:** en celular «cuidado de la piel» trajo sostenes (relevancia de la búsqueda del chat).
 - **Probado en local** con el Worker simulado, en celular y computadora. **Sin probar:** el chat en vivo en midapty.com
   (esta sesión no llega al sitio).
 - **Falta:** el «sí» del dueño para unir y publicar, y escribir el número en Ajustes.

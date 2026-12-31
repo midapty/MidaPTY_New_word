@@ -91,6 +91,9 @@ class TestPie(HttpCase):
         Proveedor = self.env['payment.provider'].sudo()
         proveedor = Proveedor.search([('code', '=', 'none'), ('company_id', '=', self.empresa.id)], limit=1)
         self.assertTrue(proveedor, 'hay un proveedor para probar')
+        # El nombre se traduce: se escribe y se lee en el idioma en que la página lo muestra.
+        idioma = self.website.default_lang_id.code
+        proveedor = proveedor.with_context(lang=idioma)
         proveedor.write({'name': 'ZZ Forma de prueba', 'state': 'disabled', 'is_published': True})
         self.assertNotIn('ZZ Forma de prueba', self.website._dcasa_metodos_pago())
         proveedor.state = 'test'
@@ -101,9 +104,30 @@ class TestPie(HttpCase):
         proveedor.is_published = True
         self.assertIn('ZZ Forma de prueba', self.website._dcasa_metodos_pago())
         texto, arbol = self._pie()
-        nombres = arbol.xpath('//footer//span[@class="o_dcasa_pie_pago"]/text()')
-        self.assertEqual(len(nombres), len(self.website._dcasa_metodos_pago()), 'el pie dice los mismos métodos')
+        nombres = arbol.xpath('//span[@class="o_dcasa_pie_pago_nombre"]/text()')
+        formas = self.website.with_context(lang=idioma)._dcasa_metodos_pago_pie()
+        self.assertEqual(nombres, [f['nombre'] for f in formas], 'las mismas formas')
         self.assertEqual(len(nombres), len(set(nombres)), 'sin repetir')
+        self.assertIn('ZZ Forma de prueba', nombres, 'una que no se reconoce sale igual, con ícono neutro')
+        self.assertEqual(len(arbol.xpath('//span[@class="o_dcasa_pie_pago"]/i[contains(@class, "fa ")]')),
+                         len(nombres), 'cada una con su ícono')
+
+    def test_cada_forma_de_pago_con_su_icono_y_yappy_una_sola_vez(self):
+        """El dueño (2026-12-31): contra entrega y transferencia con su ícono; Yappy y «Yappy directo», uno solo."""
+        nombres = ['Pago contra entrega', 'Transferencia bancaria', 'Yappy', 'Yappy directo', 'Tarjeta de crédito']
+        self.patch(self.env.registry['website'], '_dcasa_metodos_pago', lambda website: nombres)
+        formas = self.website._dcasa_metodos_pago_pie()
+        self.assertEqual([(f['nombre'], f['icono']) for f in formas], [
+            ('Pago contra entrega', 'fa-money'), ('Transferencia bancaria', 'fa-university'),
+            ('Yappy', 'fa-mobile'), ('Tarjeta de crédito', 'fa-credit-card')])
+
+    def test_el_pie_no_lleva_horario_salvo_que_el_sitio_lo_pida(self):
+        filas = [{'corto': 'Lun. a sáb. 9:00 a. m. a 6:00 p. m.'}]
+        self.patch(self.env.registry['website'], '_dcasa_horario_tienda', lambda website: filas)
+        self.website.dcasa_pie_con_horario = False
+        self.assertNotIn('o_dcasa_pie_horario_fila', self.url_open('/').text)
+        self.website.dcasa_pie_con_horario = True
+        self.assertIn('o_dcasa_pie_horario_fila', self.url_open('/').text)
 
     def test_sin_formas_de_pago_la_franja_no_existe(self):
         self.env['payment.provider'].sudo().search([]).write({'state': 'disabled'})

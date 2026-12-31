@@ -49,7 +49,7 @@ ajuste también está en el menú **Nómina › Comisión del sitio web › Anot
 
 Hay **una sola definición** en todo el sistema (`dcasa_base/models/venta_online.py`). La usan la comisión del sitio, el bono
 por meta, el Inicio de la vendedora y el programa de vendedores. En una línea (decisión del 2026-11-20): **un pedido que
-nació por un flujo digital real (el carrito de la página, Andrés o la cotización de Juan) y al que ninguna vendedora llevó
+nació por un flujo digital real (el carrito de la página, Daniel o la cotización de Juan) y al que ninguna vendedora llevó
 (no le escribió al cliente por el chat de Juan en los 30 días anteriores)**. Todo lo demás (mostrador, pedido tecleado,
 lo que una vendedora atendió) no es venta online.
 
@@ -58,9 +58,9 @@ lo que una vendedora atendió) no es venta online.
 | Alguien compra en la página web | **Sí** | El pedido nació en la tienda en línea: lo marca **el carrito real de la tienda** (`website._create_cart`), una sola vez (`dcasa_nacio_en_web`), y anota quién lo abrió (`dcasa_creada_por_id`). |
 | Alguien cotiza en la página y llega a la tienda con esa cotización («Pago en la tienda», apartado) | **Sí** | Es el mismo pedido: nació en la página. |
 | Un pedido de la página que el cliente paga **contra entrega** | **Sí, pero solo con el cobro registrado** | La comisión sigue a la factura **pagada**: mientras nadie registre el cobro, no hay comisión. |
-| Lo que **Andrés** (el chat de la tienda) vende y el cliente paga **sin más intervención** | **Sí** | El carrito de Andrés es el carrito real (nace por `website._create_cart`); `dcasa_via_andres` solo dice por dónde llegó la venta, **ya no fuerza** que sea online. |
-| Andrés pasa al cliente a una persona (WhatsApp) y **la vendedora lo atiende y cierra** | **No** | Se comprueba lo de siempre al confirmar: si una vendedora le escribió al cliente por el chat de Juan en los 30 días anteriores, la llevó ella y lo recibe como hoy en su bono. |
-| Un carrito de Andrés que la vendedora **solo confirma**, sin haberle escrito por el chat de Juan en 30 días | **Sí** (caso gris) | Confirmar el pedido no basta para que sea de ella. Gerencia puede afinarlo (por ejemplo, contar también al que confirma). |
+| Lo que **Daniel** (el chat de la tienda) vende y el cliente paga **sin más intervención** | **Sí** | El carrito de Daniel es el carrito real (nace por `website._create_cart`); `dcasa_via_andres` solo dice por dónde llegó la venta, **ya no fuerza** que sea online. |
+| Daniel pasa al cliente a una persona (WhatsApp) y **la vendedora lo atiende y cierra** | **No** | Se comprueba lo de siempre al confirmar: si una vendedora le escribió al cliente por el chat de Juan en los 30 días anteriores, la llevó ella y lo recibe como hoy en su bono. |
+| Un carrito de Daniel que la vendedora **solo confirma**, sin haberle escrito por el chat de Juan en 30 días | **Sí** (caso gris) | Confirmar el pedido no basta para que sea de ella. Gerencia puede afinarlo (por ejemplo, contar también al que confirma). |
 | La cotización que arma **Juan** y el cliente paga | **Sí**, mientras ninguna vendedora haya intervenido | La herramienta de cotizar de Juan marca el pedido (`dcasa_nacio_en_web`) desde su propio flujo; al confirmar se hace la misma comprobación de los 30 días. |
 | Entra al chat de **Juan**, Juan lo manda a la página o al catálogo y **compra solo** | **Sí** | Nació en la página y, en los 30 días antes de confirmar, ninguna vendedora le escribió por el chat de Juan. |
 | Entra al chat de **Juan** y lo **atiende una vendedora** (aunque ella le mande el enlace después) | **No** | Al confirmar el pedido se mira el chat de Juan: si una vendedora le escribió al cliente en los 30 días anteriores, la venta la llevó ella (`dcasa_llevada_por_vendedora`). |
@@ -72,7 +72,7 @@ de las marcas lo descarta), ni al importar o duplicar un pedido; tampoco el camp
 solo. Lo mismo vale para el estado de una liquidación («propuesta» siempre al crearla) y para «anulada» en una versión. **Tener `website_id` no basta**: ese campo se acepta por RPC y
 cualquiera que teclee un pedido de mostrador podría ponérselo. Solo dos flujos reales marcan el origen: el carrito real
 (`website._create_cart`) y la herramienta de cotizar de Juan (la API que usa el Worker, con su autenticación). Por
-`_create_cart` nace todo lo que es de la página: la compra normal, la recompra, el carrito de **Andrés** (que además marca
+`_create_cart` nace todo lo que es de la página: la compra normal, la recompra, el carrito de **Daniel** (que además marca
 `dcasa_via_andres`), la cotización de la página y «Pago en la tienda»; lo que se arma en Ventas o en el Punto de Venta, y
 la cotización que arma una vendedora desde el panel de conversaciones, **no** pasan por ahí. Los pedidos que ya existían se marcaron una sola vez al
 instalar (a los de la página ya confirmados y todavía sin pagar por completo también se les miró el chat de Juan, para que
@@ -395,9 +395,9 @@ referencia.
 
 1. **Cuántos días hacia atrás se mira el chat de Juan** para saber si una vendedora llevó la venta: 30, los mismos con que
    el panel de Juan atribuye ventas (Gerencia, 2026-11-20: se queda).
-2. **El caso gris:** un carrito de Andrés, una cotización de la página llevada a la tienda o una cotización de Juan que la
+2. **El caso gris:** un carrito de Daniel, una cotización de la página llevada a la tienda o una cotización de Juan que la
    vendedora **solo confirma**, sin haberle escrito por el chat de Juan, cuenta como online. Gerencia no quiere
-   trazabilidad extra, pero lo puede afinar. Andrés, por sí solo, no deja un registro de que pasó al cliente a una persona:
+   trazabilidad extra, pero lo puede afinar. Daniel, por sí solo, no deja un registro de que pasó al cliente a una persona:
    lo único fiable es el mensaje de la vendedora en el chat de Juan.
 3. **Códigos VEN y vendedoras de la tienda:** hoy una vendedora que usa su propio enlace también gana por esa venta
    online; se podría limitar a vendedores externos.

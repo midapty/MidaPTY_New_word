@@ -135,7 +135,7 @@ class TestPedidoPagadoConVariantes(BaseCompra):
     def test_el_origen_dice_si_llego_por_andres(self):
         pedido = self.pedido()
         pedido.with_context(**{CLAVE_CONTEXTO: ESCRIBIR}).write({'dcasa_via_andres': True})
-        self.assertIn('Andrés', pedido.dcasa_origen_texto)
+        self.assertIn('Daniel', pedido.dcasa_origen_texto)
         self.assertIn('Página web', pedido.dcasa_origen_texto)
 
     def test_un_pedido_sin_pagos_no_inventa_un_pago(self):

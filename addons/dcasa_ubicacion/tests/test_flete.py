@@ -331,7 +331,7 @@ class TestFleteWeb(UbicacionCase):
         envio.with_user(self.gerencia_envios).write({'price_unit': 0, 'name': 'Envío de cortesía'})
         envio.invalidate_recordset()
         self.assertTrue(envio._dcasa_envio_de_persona())
-        self.assertTrue(envio._dcasa_envio_ajeno(), 'Juan y Andrés no lo reemplazan')
+        self.assertTrue(envio._dcasa_envio_ajeno(), 'Juan y Daniel no lo reemplazan')
         self.assertTrue(orden._dcasa_flete_atendida_por_persona())
         self.assertEqual(orden._dcasa_flete_estado(), '')
         self.assertEqual(orden._dcasa_flete_bloqueo(), '')
@@ -371,7 +371,7 @@ class TestFleteWeb(UbicacionCase):
         self._transaccion(orden)
 
     def test_el_envio_que_ya_calculo_juan_o_andres_se_respeta(self):
-        """Flete solo si no se calcula el envío: el envío que Juan/Andrés/la Zona sumaron con
+        """Flete solo si no se calcula el envío: el envío que Juan/Daniel/la Zona sumaron con
         el lugar de la tabla ya es un envío calculado; el checkout y /shop/payment no lo cambian."""
         self.env['dcasa.juan.ajustes'].sudo().obtener().cotizar_envios = True
         orden = self._carrito(self.domicilio)

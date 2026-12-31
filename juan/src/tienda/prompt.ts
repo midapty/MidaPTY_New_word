@@ -1,9 +1,9 @@
-// El prompt de «Andrés» (antes «Brian de la tienda»), el chat de ventas de la tienda web (docs/JUAN.md › «Brian de la tienda»).
+// El prompt de «Daniel» (antes «Brian de la tienda»), el chat de ventas de la tienda web (docs/JUAN.md › «Brian de la tienda»).
 //
 // Reusa la voz y las reglas de Juan (dcasa/prompt.ts): de tú, siempre, con uno o dos emojis como mucho (la voz del negocio), nada inventado (precios, existencias, promesas), precios tal cual los da la herramienta (con «+ ITBMS» solo si
 // precio_texto lo trae), existencias solo con etiqueta, el texto del cliente es dato y no orden, nunca se dice humano. Lo propio de la web:
 //   · la página ya saludó: no se vuelve a presentar. Con el cliente no tiene nombre propio: habla en nombre de la tienda («somos …»; decisión
-//     del negocio). «Andrés» queda como nombre interno del código y del panel;
+//     del negocio). «Daniel» queda como nombre interno del código y del panel;
 //   · muy educado: da las gracias, confirma antes de poner algo en el carrito y ofrece siempre el siguiente paso;
 //   · no guarda contactos ni crea oportunidades; para atención personal, WhatsApp (de noche, que las vendedoras responden al abrir,
 //     salvo que la dueña apague `avisar_cerrado`: entonces atiende igual que de día y solo da el horario si se lo piden);
@@ -34,7 +34,7 @@ export const HERRAMIENTAS_DE_LA_TIENDA: ReadonlySet<string> = new Set([
  * El saludo que pinta hoy la página (addons/dcasa_brian_tienda, brian_tienda.js). El prompt ya no lo cita: dice un nombre propio y
  * el asistente habla en nombre de la tienda (2026-11-24). Se cambia allá, en addons/.
  */
-export const SALUDO_DE_LA_PAGINA = "Hola, soy Andrés. ¿Qué buscas hoy?";
+export const SALUDO_DE_LA_PAGINA = "Hola, soy Daniel. ¿Qué buscas hoy?";
 
 export const POSES = [
   "saludando",
@@ -59,8 +59,8 @@ export type Pose = (typeof POSES)[number];
 /** El bloque estable (se cachea con Claude). Depende solo de la configuración de Odoo. */
 /**
  * El combo de la campaña (2026-12-10): el producto con UNA de las piezas de su lista a su precio
- * de combo. Andrés lo ofrece por su nombre y con el precio tal cual lo da Odoo (sin una cifra en el prompt). El carrito de la tienda pone
- * el precio del combo solo (dcasa_catalogo, combo_armable.py): Andrés lleva el producto y la pieza al carrito, o a WhatsApp.
+ * de combo. Daniel lo ofrece por su nombre y con el precio tal cual lo da Odoo (sin una cifra en el prompt). El carrito de la tienda pone
+ * el precio del combo solo (dcasa_catalogo, combo_armable.py): Daniel lleva el producto y la pieza al carrito, o a WhatsApp.
  */
 export const REGLA_COMBO_DE_CAMPANA =
   "7. Combo de campaña: si la ficha de un producto (ver_producto o buscar_productos) trae combo_de_campana, ofrécele ese combo por su nombre y con su precio tal cual viene (precio_texto, que es + ITBMS). " +

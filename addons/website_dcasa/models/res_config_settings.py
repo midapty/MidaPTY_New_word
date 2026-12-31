@@ -7,6 +7,7 @@ class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
     dcasa_whatsapp_number = fields.Char(related='website_id.dcasa_whatsapp_number', readonly=False)
+    dcasa_pie_con_horario = fields.Boolean(related='website_id.dcasa_pie_con_horario', readonly=False)
     dcasa_plazo_entrega = fields.Text(related='website_id.dcasa_plazo_entrega', readonly=False)
     dcasa_hora_corte = fields.Float(related='website_id.dcasa_hora_corte', readonly=False)
     dcasa_hora_corte_texto = fields.Char(related='website_id.dcasa_hora_corte_texto', readonly=False)

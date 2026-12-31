@@ -275,6 +275,11 @@ con una dirección mejor: se arregla poniendo el logo **dentro** del correo.
   (`env.uid`, no `env.su`): `/mail/message/post` publica con `sudo()` y deja pasar el `context` del navegador. La prueba solo sale a correos del equipo; apagado o en staging no sale nada más;
   `odoo` nunca. Lo que la política frena se marca «no enviado» (`DCASA_NO_ENVIADO:`) en `mail.mail.send` antes de
   intentarlo: no se llama a Resend ni se llena el log de errores; el transporte vuelve a revisar lo mismo.
+- **Contacto del sitio web** (`controllers/contacto_web.py`, `models/contacto_web.py`, 2026-12-31): cuando alguien llena
+  el formulario de `/contactus`, la oportunidad queda con la etiqueta «Contacto del sitio web» y sale un aviso al correo
+  de la empresa (*Ajustes › Empresas*), clase `contacto`. La política solo deja salir esa clase si **todos** los
+  destinatarios son del equipo o el correo de la empresa: nunca le llega a un cliente. Corre en un savepoint: si el
+  aviso falla, el formulario igual se guarda. Tope de 30 avisos por hora. Sin correo encendido, queda solo la etiqueta.
 - **Gancho del pago** (`models/account_move_line.py`): `_reconcile_pre_hook`/`_reconcile_post_hook`, en un savepoint,
   solo encola en `dcasa.correo.envio` (único por `(tipo, huella)`; huella `factura:saldo en centavos`). Apagado, el
   pago no hace nada del correo. Si el saldo vuelve a quedar igual por un pago (desconciliar y volver a conciliar) y el

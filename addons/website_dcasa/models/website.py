@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 import os
+import re
 from urllib.parse import urlsplit
 
 from markupsafe import Markup
@@ -111,6 +112,12 @@ class Website(models.Model):
              'Si está vacío se usa el teléfono de la empresa.',
     )
 
+    dcasa_pie_con_horario = fields.Boolean(
+        string='Horario en el pie de página',
+        help='Encendido: el pie de todas las páginas dice el horario de atención. Apagado (de fábrica): el horario '
+             'queda solo en «Horario y contacto».',
+    )
+
     dcasa_zonas_entrega = fields.Text(
         string='Zonas de entrega',
         help='Escribe aquí dónde entregas, con tus palabras. Mientras esté vacío, el sitio no dice nada de zonas '
@@ -176,6 +183,42 @@ class Website(models.Model):
             'redes': redes,
         }
         return datos if (whatsapp or datos['correo'] or direccion or redes) else False
+
+    def _dcasa_horario_pie(self):
+        """Las filas del horario para el pie, o ``[]`` si el pie no lo lleva (el dueño, 2026-12-31: el pie sin horario;
+        sigue en «Horario y contacto»). Se enciende en Sitio web › Ajustes."""
+        self.ensure_one()
+        return self._dcasa_horario_tienda() if self.dcasa_pie_con_horario else []
+
+    # La forma de pago según su nombre: (palabras que la delatan, familia, ícono, nombre que se lee o None = el suyo).
+    # Dos métodos de la misma familia con nombre fijo (Yappy y «Yappy directo») salen una sola vez.
+    _DCASA_FAMILIAS_DE_PAGO = (
+        (('yappy',), 'yappy', 'fa-mobile', 'Yappy'),
+        (('contra entrega', 'contraentrega', 'efectivo'), 'efectivo', 'fa-money', None),
+        (('transferencia', 'ach', 'banco'), 'banco', 'fa-university', None),
+        (('tarjeta', 'tilopay', 'visa', 'mastercard', 'crédito', 'credito'), 'tarjeta', 'fa-credit-card', None),
+        (('tienda', 'retiro'), 'tienda', 'fa-shopping-bag', None),
+    )
+
+    def _dcasa_metodos_pago_pie(self):
+        """Las formas de pago del pie, cada una con su ícono: ``[{'nombre', 'icono', 'familia'}]``. Salen de
+        ``_dcasa_metodos_pago`` (solo lo habilitado y publicado); el ícono, del nombre. Una que no se reconoce lleva un
+        ícono neutro: nunca se esconde una forma de pago que sí se puede usar."""
+        self.ensure_one()
+        formas, vistas = [], set()
+        for nombre in self._dcasa_metodos_pago():
+            bajo = nombre.lower()
+            hallada = next(
+                (fila for fila in self._DCASA_FAMILIAS_DE_PAGO
+                 if any(re.search(rf'\b{re.escape(palabra)}\b', bajo) for palabra in fila[0])),
+                None)
+            _palabras, familia, icono, fijo = hallada or ((), f'otra:{bajo}', 'fa-check-circle', None)
+            llave = familia if fijo else f'{familia}:{bajo}'
+            if llave in vistas:
+                continue
+            vistas.add(llave)
+            formas.append({'nombre': fijo or nombre, 'icono': icono, 'familia': familia.split(':')[0]})
+        return formas
 
     def _dcasa_metodos_pago(self):
         """Los nombres de los métodos de pago habilitados y publicados de la empresa del sitio (sin repetir), o ``[]``.

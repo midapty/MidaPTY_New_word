@@ -147,7 +147,7 @@ nada se paga por afiliar…) son **invariantes del código**: se quedan. Están 
 
 | Qué | Dónde | Qué hacer |
 |---|---|---|
-| Quién es Juan y de qué tienda | `juan/src/dcasa/prompt.ts` (`<identidad>`, ejemplos de tono, seguimiento) y `juan/src/tienda/prompt.ts` (Andrés) | Solo el nombre del negocio y de los asistentes: desde el 2026-11-18 los prompts no dicen el giro, la ciudad, el dominio ni el catálogo (los dicen las herramientas; lo vigila `juan/test/dcasa/conocimiento-en-cero.test.ts`). El resto del prompt (fuentes de verdad, reglas, voz) se conserva salvo que el negocio cambie la voz («el pana que sabe de casas») |
+| Quién es Juan y de qué tienda | `juan/src/dcasa/prompt.ts` (`<identidad>`, ejemplos de tono, seguimiento) y `juan/src/tienda/prompt.ts` (Daniel) | Solo el nombre del negocio y de los asistentes: desde el 2026-11-18 los prompts no dicen el giro, la ciudad, el dominio ni el catálogo (los dicen las herramientas; lo vigila `juan/test/dcasa/conocimiento-en-cero.test.ts`). El resto del prompt (fuentes de verdad, reglas, voz) se conserva salvo que el negocio cambie la voz («el pana que sabe de casas») |
 | Lo mismo para los borradores y resúmenes del panel | `juan/src/odoo-panel-sugerir.ts`, `juan/src/odoo-panel-resumir.ts` | Ídem |
 | Guardia de salida: dominio de las páginas legales que Juan puede citar y el texto «asistente virtual de D'CASA» | `juan/src/dcasa/salvaguardas.ts:217,417` | Su dominio y su nombre |
 | Nombre público por defecto del Worker | `juan/src/config.ts:87` | «el equipo de <negocio>» |

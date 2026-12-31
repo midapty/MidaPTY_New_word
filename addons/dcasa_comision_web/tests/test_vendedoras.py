@@ -89,7 +89,7 @@ class TestBonoPorMeta(VendedoraCommon):
 
     def test_andres_que_pasa_al_cliente_a_la_vendedora_que_escribe_y_cierra_es_de_ella(self):
         """Decisión del 2026-11-20: si la vendedora atiende (le escribió por el chat de Juan) y cierra, lo recibe ella
-        como hoy en su bono; ya no manda Andrés."""
+        como hoy en su bono; ya no manda Daniel."""
         self.version(10.0)
         self.hablar(self.cliente, 'vendedora', hace_dias=1)
         orden = self.orden(web=True, vendedora=self.u_vendedora, confirmar=False)

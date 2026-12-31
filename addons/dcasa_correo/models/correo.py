@@ -194,9 +194,15 @@ class DcasaCorreo(models.AbstractModel):
 
     @api.model
     def _correos_internos(self):
-        """Los correos del equipo (usuarios internos activos): solo a ellos puede ir la prueba."""
+        """Los correos del equipo (usuarios internos activos) y el buzón de cada empresa: solo a ellos puede ir la
+        prueba y el aviso de un mensaje del formulario de contacto."""
         usuarios = self.env['res.users'].sudo().search([('share', '=', False), ('active', '=', True)])
-        return [c for c in usuarios.mapped('email_normalized') if c]
+        correos = [c for c in usuarios.mapped('email_normalized') if c]
+        for empresa in self.env['res.company'].sudo().search([]):
+            buzon = email_normalize(empresa.email or '')
+            if buzon and buzon not in correos:
+                correos.append(buzon)
+        return correos
 
     @api.model
     def _sesion(self):

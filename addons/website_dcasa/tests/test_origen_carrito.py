@@ -15,7 +15,7 @@ class TestOrigenDelCarrito(TransactionCase):
         cls.website = cls.env.ref('website.default_website')
 
     def abrir_carrito(self, usuario):
-        """El carrito que abre ``usuario`` en la tienda, por el mismo camino que la página y el chat de Andrés."""
+        """El carrito que abre ``usuario`` en la tienda, por el mismo camino que la página y el chat de Daniel."""
         website = self.website.with_user(usuario)
         with MockRequest(website.env, website=website):
             return website._create_cart()

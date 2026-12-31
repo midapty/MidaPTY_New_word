@@ -273,7 +273,7 @@ Heredado del CRM de Tommalo y **ampliado con medios**. Service binding `PUENTE` 
    carrito de la tienda («Combo de la Oferta de Reyes Magos», `website._dcasa_campana_combo_nombre`).
    **La ficha en campaña** sigue con `precio_texto` = «$99.99 + ITBMS (precio de Oferta de Reyes Magos; el normal es
    $114.99)» (Juan lo dice igual que antes) y suma `precio_tarjeta_texto` (el precio solo), `precio_normal_texto` y
-   `campana`, para las tarjetas de Andrés (abajo).
+   `campana`, para las tarjetas de Daniel (abajo).
 3. Entregas, flete, financiamiento, apartados y descuentos (decisión de la dueña, 2026-10-16): explica **solo lo que
    diga `buscar_conocimiento`**, con sus mismas cifras y condiciones; lo que no esté ahí, y el caso concreto del
    cliente (costo y fecha de su entrega, si le aprueban el crédito), «te lo confirma una vendedora». El bot no hace
@@ -391,7 +391,7 @@ atiende el número real por la API oficial. Siguen fuera a propósito las campa�
 también estaba fuera, lo aprobó la dueña el 2026-11-13 como **Brian de la tienda** (sección siguiente); los botones
 «Escríbenos por WhatsApp» de la página se quedan.
 
-## Brian de la tienda (el chat de ventas de midapty.example; desde el 2026-11-16, «Andrés»)
+## Brian de la tienda (el chat de ventas de midapty.example; desde el 2026-11-16, «Daniel»)
 
 Lo aprobó la dueña el 2026-11-13 (prototipo v2). Es un chat de ventas en la página: ayuda a encontrar muebles, ver precios
 y disponibilidad, calcular el envío y dejar el carrito listo. **No es Juan en otro canal**: no tiene conversación en Odoo,
@@ -410,7 +410,7 @@ respuesta de IA tarda de 3 a 20 s y ocuparía un hilo y una conexión de Odoo to
 - **Cabeceras:** `Authorization: Pase <pase>` y `Content-Type: application/json`.
 - **Cuerpo:** `{texto, accion, pagina, carrito, ubicacion}`. `texto` hasta **500 letras**; `accion` va en lugar del texto:
   `chip` (cuenta como escrito), `confirmar_carrito` (lo que pasó al aplicar en Odoo) o `calificar`; desde el 2026-11-16
-  (Andrés vendedor, A2 a A4) también `confirmar_envio` `{lugar_id, resultado: ok|error, motivo?}` (`motivo` de una lista
+  (Daniel vendedor, A2 a A4) también `confirmar_envio` `{lugar_id, resultado: ok|error, motivo?}` (`motivo` de una lista
   fija: `sin_carrito`, `sin_tarifa`, `aparte`, `lugar`, `ajeno`, `tope`, `apagado`; otro cualquiera es `fallo`),
   `confirmar_cambio` `{producto_id, cantidad 0 a 20, resultado}` y `carrito_bajo` `{producto_id, nombre, antes, ahora}`
   (`ahora` menor que `antes`; 0 = lo quitó). `carrito` puede traer `envio: {lugar_id, lugar}`, el envío que Odoo dice que
@@ -520,9 +520,9 @@ sin una copia reciente) está apagado.** Además, opcional, `avisar_cerrado` (ve
   `test_combo_de_campana.py` y `test_navegador.py` (`dcasa_brian_tienda`). Captura:
   [docs/capturas/combo_en_la_web/andres_tarjeta_390.png](capturas/combo_en_la_web/andres_tarjeta_390.png).
 - **El combo de la campaña (regla 7 del prompt, 2026-12-10)**, como la de Juan: si el visitante pregunta por una cama con
-  colchón y la ficha trae `combo_de_campana`, Andrés lo ofrece por su nombre y con su `precio_texto` tal cual. El precio
+  colchón y la ficha trae `combo_de_campana`, Daniel lo ofrece por su nombre y con su `precio_texto` tal cual. El precio
   del combo lo pone el carrito de la tienda solo cuando están la cama y UNO de los colchones de la lista
-  (`dcasa_catalogo`, ver OPERACION.md): Andrés invita a abrir la ficha de la cama («Agregar el combo al carrito» pone los
+  (`dcasa_catalogo`, ver OPERACION.md): Daniel invita a abrir la ficha de la cama («Agregar el combo al carrito» pone los
   dos) o, si se lo piden ahí, pone la cama y el colchón uno a la vez, cada uno con su sí (`proponer_carrito` lleva un
   solo producto). Otro colchón: cada pieza a su precio. Colchón no cotizable o todos agotados: WhatsApp. Nunca calcula el
   precio ni el ahorro; si preguntan por combos en general, busca las camas en vez de negarlo; nunca dice la fecha de fin.
@@ -540,10 +540,10 @@ sin una copia reciente) está apagado.** Además, opcional, `avisar_cerrado` (ve
 - **Sin IA:** pedir una persona (WhatsApp, con lo del carrito en el mensaje, sin datos personales), calificar (solo agradece:
   las estrellas las guarda la página en Odoo, número y fecha), el «sí»/«no» al carrito y el carrito que falló.
 
-### Andrés como buen vendedor (A1 a A5, 2026-11-16)
+### Daniel como buen vendedor (A1 a A5, 2026-11-16)
 
 Pedido de la dueña con capturas del chat (`docs/PLAN_ANDRES_VOZ_PORTADA.md` § A). La regla «No sumes… el total lo calcula
-la tienda» se queda: Andrés **ofrece**, la página le pide a Odoo y el total lo dice el carrito.
+la tienda» se queda: Daniel **ofrece**, la página le pide a Odoo y el total lo dice el carrito.
 
 - **A2. El envío en la cotización.** Cuando `cotizar_envio` da un precio, el bloque `envio` lleva el `lugar_id` de la tabla y
   la sesión lo recuerda (`envio_cotizado`). Con algo en el carrito y ese envío todavía no sumado, el Worker agrega «¿Te lo
@@ -1138,9 +1138,9 @@ Workers AI, dentro de la misma cuenta de Cloudflare, y el texto entra a la conve
   de tu cuenta; el texto sigue las mismas reglas que cualquier mensaje (los comprobantes y cédulas
   nunca llegan a la IA).
 
-## 12a. Notas de voz de Andrés y de Brian del panel (2026-11-16, en la rama)
+## 12a. Notas de voz de Daniel y de Brian del panel (2026-11-16, en la rama)
 
-Pedido de la dueña: poder hablarle a Andrés (el chat de la tienda) y a Brian del panel, **con protección para que nadie
+Pedido de la dueña: poder hablarle a Daniel (el chat de la tienda) y a Brian del panel, **con protección para que nadie
 use la herramienta para clonar voces**. Dos rutas nuevas transcriben con el mismo Whisper de las notas de WhatsApp
 (`motor/transcribir.ts`, con `TRANSCRIBIR_AUDIO=1` y el binding `ai`) y devuelven **solo el texto**. La lógica común está
 en `juan/src/motor/voz.ts`.
@@ -1154,7 +1154,7 @@ en `juan/src/motor/voz.ts`.
 - **No se devuelve ni se reenvía**: la respuesta trae solo `texto` (ni segmentos, ni palabras con sus tiempos, ni VTT).
 - **No se usa para generar voz**: el único modelo que recibe el audio es `@cf/openai/whisper-large-v3-turbo`; en el
   Worker no existe ningún modelo que hable (una prueba lo exige).
-- **Notas cortas**: hasta **30 s** en el chat de la tienda (Andrés) y **60 s** en el panel (Brian), **1 MB**, solo WebM,
+- **Notas cortas**: hasta **30 s** en el chat de la tienda (Daniel) y **60 s** en el panel (Brian), **1 MB**, solo WebM,
   Ogg u MP4 (lo que graba un navegador) y con los bytes que corresponden al tipo. La duración es **la que de verdad se
   decodifica** (`motor/duracion.ts`): se cuenta paquete por paquete, sin decodificar (el TOC de cada paquete Opus en el
   Ogg y en el WebM; las muestras de AAC en el MP4), así que lo que diga el contenedor de sí mismo no sirve para mentir.
@@ -1170,7 +1170,7 @@ Cloudflare). Nunca se cobra de menos: si Whisper no dice la duración, tarda o f
 «estimado». El gasto va al renglón de **Cloudflare** («notas de voz (Whisper)»), nunca al del modelo de Juan ni a «Por
 pagar a Meta».
 
-### `POST /tienda/v1/voz` (Andrés)
+### `POST /tienda/v1/voz` (Daniel)
 
 - **La misma puerta que `/tienda/v1/mensaje`**: el mismo CORS (solo los orígenes de la tienda; `OPTIONS` dice
   `GET, POST, OPTIONS`) y el mismo pase (`Authorization: Pase <pase>`).
@@ -1194,7 +1194,7 @@ pagar a Meta».
   (`tienda_turnos` de `Global`: comparte la cuenta con los mensajes) y tiene **su propio tope por sesión** (el mismo
   número que `tope_sesion_hora`, contado aparte en `tienda_voz`, con el `sid` ofuscado y solo la hora). Su costo va al
   **gasto de la tienda** (renglón «notas de voz (Whisper)», proveedor `cloudflare`): suma en su presupuesto, nunca en el
-  de Juan ni en «Por pagar a Meta», y no suma en las «respuestas» del mes. En Costos de IA sale en la tarjeta de Andrés.
+  de Juan ni en «Por pagar a Meta», y no suma en las «respuestas» del mes. En Costos de IA sale en la tarjeta de Daniel.
 
 ### `POST /odoo/voz` (Brian del panel)
 

@@ -2208,11 +2208,16 @@ $pie-linea: rgba(255, 255, 255, .16);
 .o_dcasa_pie_pagos_titulo { margin-right: .5rem; }
 
 .o_dcasa_pie_pago {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
     padding: .2rem .75rem;
     border: 1px solid rgba(255, 255, 255, .35);
     border-radius: 999px;
     color: #fff;
     font-size: .8125rem;
+
+    .fa { color: #c9a227; font-size: 1rem; }
 }
 
 // El copyright: mismo azul, letra de apoyo de 12 px.

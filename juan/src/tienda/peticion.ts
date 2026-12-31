@@ -13,7 +13,7 @@ const MAX_ID = 2 ** 31;
 
 /**
  * Por qué Odoo no sumó el envío (`POST /dcasa/brian/v1/carrito/envio`): la página lo cuenta tal cual. Otro motivo cualquiera se
- * lee como `fallo` (nunca llega texto libre de la página a lo que dice Andrés).
+ * lee como `fallo` (nunca llega texto libre de la página a lo que dice Daniel).
  */
 export const MOTIVOS_DEL_ENVIO = ["sin_carrito", "sin_tarifa", "aparte", "lugar", "ajeno", "tope", "apagado", "fallo"] as const;
 export type MotivoDelEnvio = (typeof MOTIVOS_DEL_ENVIO)[number];
@@ -21,9 +21,9 @@ export type MotivoDelEnvio = (typeof MOTIVOS_DEL_ENVIO)[number];
 export type AccionTienda =
   | { tipo: "chip"; valor: string }
   | { tipo: "confirmar_carrito"; producto_id: number; cantidad: number; resultado: "ok" | "error" }
-  /** A2: lo que pasó cuando la página le pidió a Odoo sumar el envío que Andrés propuso (`sumar_envio`). */
+  /** A2: lo que pasó cuando la página le pidió a Odoo sumar el envío que Daniel propuso (`sumar_envio`). */
   | { tipo: "confirmar_envio"; lugar_id: number; resultado: "ok" | "error"; motivo: MotivoDelEnvio | null }
-  /** A4: lo que pasó cuando la página aplicó en Odoo el cambio que Andrés propuso (`proponer_cambio_carrito`). */
+  /** A4: lo que pasó cuando la página aplicó en Odoo el cambio que Daniel propuso (`proponer_cambio_carrito`). */
   | { tipo: "confirmar_cambio"; producto_id: number; cantidad: number; resultado: "ok" | "error" }
   /** A3: el visitante bajó una cantidad o quitó algo del carrito (con el chat abierto). `ahora` 0 = lo quitó. */
   | { tipo: "carrito_bajo"; producto_id: number | null; nombre: string; antes: number; ahora: number }
