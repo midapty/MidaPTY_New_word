@@ -11,6 +11,9 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Al juntar:** `no_vamos` se importa después de `chat` en `dcasa_envio_zonas`, para que el «no vamos» se mire antes del precio.
 - **Sin entrega (Metetí, islas):** el pago ya estaba frenado; ahora tampoco se ofrece el abono, «Entrega» dice «No llegamos a tu
   lugar» y «Confirmar» sale apagado hasta cambiar la dirección (`_dcasa_zona_sin_entrega`).
+- **En producción desde el 2026-12-31, 4:58 p. m. (Juan, 5:00 p. m.):** main `13264da3`, imagen probada `dcf7fb43197e`, corridas
+  53043033087 (tienda, vigilada 10 minutos) y 53044834753 (Juan). Falta ver en vivo un pago real y la consulta a Yappy.
+- **Próxima subida:** PR 64 (categorías), cuando el dueño apruebe la lista.
 - **Orden:** la tienda y después Juan. Si algo sale mal, se vuelve a la imagen anterior con «Volver a la versión anterior».
 
 ## A dónde no vamos: Darién y las islas (2026-12-31; PR 55)
