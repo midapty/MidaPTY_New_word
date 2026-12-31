@@ -31,6 +31,10 @@
                        groups="dcasa_base.group_caja,account.group_account_user,base.group_system"/>
                 <field name="dcasa_yappy_confirmada_fecha" invisible="provider_code != 'yappy' or not dcasa_yappy_confirmada_fecha"
                        groups="dcasa_base.group_caja,account.group_account_user,base.group_system"/>
+                <field name="dcasa_yappy_movimiento" invisible="provider_code != 'yappy' or not dcasa_yappy_movimiento"
+                       groups="dcasa_base.group_caja,account.group_account_user,base.group_system"/>
+                <field name="dcasa_yappy_duda" invisible="provider_code != 'yappy' or not dcasa_yappy_duda or state == 'done'"
+                       groups="dcasa_base.group_caja,account.group_account_user,base.group_system"/>
                 <field name="dcasa_yappy_rechazos" invisible="provider_code != 'yappy' or not dcasa_yappy_rechazos"/>
                 <field name="dcasa_yappy_rechazo" invisible="provider_code != 'yappy' or not dcasa_yappy_rechazo"/>
                 <field name="dcasa_yappy_revision" invisible="provider_code != 'yappy' or not dcasa_yappy_revision"/>
