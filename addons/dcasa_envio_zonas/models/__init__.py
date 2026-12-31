@@ -3,6 +3,7 @@ from . import parte
 from . import website
 from . import entrega
 from . import cobro
+from . import no_vamos
 from . import cargar
 from . import agencia
 from . import responsable

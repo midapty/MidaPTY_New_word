@@ -3,6 +3,15 @@
 Todo vive en `main`. Última actualización: **2026-12-30**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## A dónde no vamos: Darién y las islas (2026-12-31; en la rama, **sin unir ni publicar**)
+
+- **Qué pasaba:** al encender el envío por provincia, la mensajería se ofrecía en 7 lugares de Darién, 3 de Guna Yala, Isla
+  Grande e Isla Colón, y el reparto propio en islas que no están en la tabla (Contadora) con la tarifa general de Panamá.
+- **Arreglo:** Envíos › A dónde no vamos (`addons/dcasa_envio_zonas/models/no_vamos.py`). Al actualizar nace con la lista del
+  dueño (migración 19.0.1.3.0). Juan contesta `no_vamos`: publicar Odoo y luego Juan.
+- **Mientras se publica:** dos listas para pegar en Tarifas por provincia (Biblioteca, `envios/chrome/`).
+- **Falta:** que Juan diga los precios por provincia; hoy usa la calculadora, que está sin tarifa, y pasa a una vendedora.
+
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 
 - **Qué pasaba:** con el envío por provincia apagado, «Entrega a domicilio» va por cotizar en $0 y se podía pagar con todo,

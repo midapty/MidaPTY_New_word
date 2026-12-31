@@ -20,3 +20,6 @@ access_envio_viaje_linea_gerencia,dcasa.envio.viaje.linea gerencia,model_dcasa_e
 access_envio_viaje_linea_admin,dcasa.envio.viaje.linea administrador,model_dcasa_envio_viaje_linea,base.group_system,1,1,1,1
 access_envio_motorizado_contabilidad,dcasa.envio.motorizado contabilidad,model_dcasa_envio_motorizado,account.group_account_user,1,0,0,0
 access_envio_motorizado_admin,dcasa.envio.motorizado administrador,model_dcasa_envio_motorizado,base.group_system,1,0,0,0
+access_envio_no_vamos_equipo,dcasa.envio.no.vamos equipo,model_dcasa_envio_no_vamos,base.group_user,1,0,0,0
+access_envio_no_vamos_gerencia,dcasa.envio.no.vamos gerencia,model_dcasa_envio_no_vamos,dcasa_base.group_gerencia,1,1,1,1
+access_envio_no_vamos_admin,dcasa.envio.no.vamos administrador,model_dcasa_envio_no_vamos,base.group_system,1,1,1,1

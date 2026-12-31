@@ -15,6 +15,11 @@ código no cambia la tienda.
 - **Qué lugar es**: primero el corregimiento del punto del mapa, luego la ciudad que escribió el cliente y por último el
   distrito del mapa. El campo Ciudad sugiere los lugares donde llega la mensajería. Si ninguno está en la lista y la
   provincia no tiene tarifa general, la mensajería no sale: no se adivina un precio.
+- **Envíos › A dónde no vamos** (Gerencia, dueño 2026-12-31): una provincia, un lugar o todas las islas a donde no se entrega
+  **con nadie**. Manda sobre cualquier tarifa, también si se vuelve a pegar la lista; se aplica en `_buscar`
+  (`models/no_vamos.py`). Al actualizar, la lista nace con Darién, las comarcas a donde se llega por mar o río y las islas.
+  «Isla …» queda fuera por el nombre; las que se escriben sin «Isla» (Contadora, Taboga) van una por una. Juan contesta
+  `no_vamos` con su frase. Archivar una regla devuelve la entrega.
 - **Días**: en la lista, después del precio (`; 3 días`). El cliente los ve junto a cada opción; vacío, no se le dice nada.
 - **Ajustes › Sitio web › «Envío por provincia»**: el interruptor, el nombre de la empresa de mensajería y los topes de abajo.
 - **Lo que paga el cliente** = tarifa − (lo que ya trae cada unidad × unidades del carrito), nunca menos de cero. Un

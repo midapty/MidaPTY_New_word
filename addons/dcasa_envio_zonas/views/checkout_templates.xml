@@ -39,8 +39,12 @@
         <xpath expr="//h4" position="after">
             <t t-set="dcasa_orden_zona" t-value="website_sale_order or request.cart"/>
             <div t-if="dcasa_orden_zona and dcasa_orden_zona._dcasa_zona_nadie_llega(delivery_methods)"
-                 class="alert alert-warning o_dcasa_zona_nadie">Todavía no tenemos envío directo a tu lugar. Revisa que esté bien
-                escrito en tu dirección o escríbenos y lo resolvemos contigo.</div>
+                 class="alert alert-warning o_dcasa_zona_nadie">
+                <t t-set="dcasa_no_vamos" t-value="dcasa_orden_zona._dcasa_zona_no_vamos()"/>
+                <t t-if="dcasa_no_vamos" t-out="request.env['dcasa.envio.no.vamos']._frase(dcasa_no_vamos)"/>
+                <t t-else="">Todavía no tenemos envío directo a tu lugar. Revisa que esté bien
+                escrito en tu dirección o escríbenos y lo resolvemos contigo.</t>
+            </div>
         </xpath>
     </template>
 

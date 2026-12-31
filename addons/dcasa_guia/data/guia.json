@@ -6219,6 +6219,28 @@
    ]
   },
   {
+   "id": "a-donde-no-vamos",
+   "categoria": "tienda",
+   "tambien": [
+    "facturar"
+   ],
+   "grupo": "Envíos",
+   "titulo": "Decir a dónde no hacemos entregas",
+   "logras": "En Envíos › A dónde no vamos escoges una provincia entera, un lugar o todas las islas. La tienda no le ofrece ninguna entrega a quien vive ahí, no le deja pagar y Juan se lo dice con educación.",
+   "nota": "Solo Gerencia. Manda sobre cualquier tarifa, con el motorizado y con la empresa de mensajería. Para volver a ir a un lugar, ábrelo y archívalo: sus tarifas siguen como estaban.",
+   "destino": {
+    "menu": "dcasa_envio_zonas.menu_no_vamos"
+   },
+   "palabras": [
+    "no vamos",
+    "sin entrega",
+    "islas",
+    "darien",
+    "lugares sin envio",
+    "no hacemos entregas"
+   ]
+  },
+  {
    "id": "envio-incluido-o-aparte",
    "categoria": "tienda",
    "tambien": [

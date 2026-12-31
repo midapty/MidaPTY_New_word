@@ -1099,7 +1099,7 @@ describe("A2. El envío en la cotización: Andrés ofrece, la página le pide a 
   });
 
   it("confirmar_envio con error: un texto fijo por motivo (sin «listo»), con WhatsApp salvo que falte el carrito", async () => {
-    for (const [motivo, whatsapp] of [["sin_carrito", 0], ["aparte", 1], ["tope", 1], ["cualquier cosa", 1]] as const) {
+    for (const [motivo, whatsapp] of [["sin_carrito", 0], ["aparte", 1], ["no_vamos", 1], ["tope", 1], ["cualquier cosa", 1]] as const) {
       const { m } = await conEnvioCotizado();
       ok(await m.pedir({ texto: "súmalo", carrito: UN_DIFUSOR }));
       const r = ok(await m.pedir({ accion: { tipo: "confirmar_envio", lugar_id: 77, resultado: "error", motivo }, carrito: UN_DIFUSOR }));

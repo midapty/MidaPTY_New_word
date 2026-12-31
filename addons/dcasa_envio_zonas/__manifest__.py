@@ -14,11 +14,12 @@ El envío de la tienda web por provincia (docs/ENVIO_POR_PROVINCIA.md). Apagado 
 * Lo que se le debe a cada motorizado por paquete, con sus montos como ajustes.
 * En el paso de entrega sale el precio de cada opción y se marca la más económica.
 * Nadie paga sin un envío con precio (o gratis), con ninguna forma de pago («No cobrar sin envío»).
+* A dónde no vamos: provincias, lugares o todas las islas sin entrega, con cualquiera que reparta.
 * Retiro en agencia: el cliente escoge cuál y marca que lo retira él.
 * Brian: ver cómo está, cargar una lista de tarifas y encenderlo con sus ajustes en un solo paso.
 * Sin ninguna cifra de fábrica: las tarifas y lo que se descuenta los escribe Gerencia.
 """,
-    'version': '19.0.1.2.0',
+    'version': '19.0.1.3.0',
     'category': 'Inventory/Delivery',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
@@ -28,6 +29,7 @@ El envío de la tienda web por provincia (docs/ENVIO_POR_PROVINCIA.md). Apagado 
         'security/ir.model.access.csv',
         'security/motorizado_security.xml',
         'views/tarifa_views.xml',
+        'views/no_vamos_views.xml',
         'views/parte_views.xml',
         'views/agencia_views.xml',
         'views/responsable_views.xml',
