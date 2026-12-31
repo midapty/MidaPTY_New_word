@@ -48,6 +48,15 @@
         </xpath>
     </template>
 
+    <!-- Sin nadie que llegue, «Confirmar» no lleva a ninguna parte: se ve apagado hasta que cambie la dirección (al cambiarla
+         la página se vuelve a cargar). En el carrito no se toca: de ahí se llega a la dirección. -->
+    <template id="boton_sin_entrega" inherit_id="website_sale.navigation_buttons"
+              name="Envío por provincia: sin entrega no se sigue">
+        <xpath expr="//a[@name='website_sale_main_button']" position="attributes">
+            <attribute name="t-attf-class">btn btn-primary #{(not website_sale_order._is_cart_ready() or (current_website_checkout_step_href == '/shop/checkout' and website_sale_order._dcasa_zona_sin_entrega())) and 'disabled'} w-100</attribute>
+        </xpath>
+    </template>
+
     <!-- Las provincias existen desde que Gerencia carga la primera tarifa, pero la dirección solo las pide con el envío
          por provincia encendido: antes, el formulario se ve como siempre. -->
     <template id="direccion_sin_provincia" inherit_id="website_sale.address_form_fields"

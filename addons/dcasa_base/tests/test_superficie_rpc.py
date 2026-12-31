@@ -737,6 +737,10 @@ LISTA_BLANCA = {
     # --- dcasa_interfaz -----------------------------------------------------------------
     ('dcasa_interfaz', 'dcasa.tablero', 'obtener_datos'):
         SIN_SUDO + ' Cada bloque del tablero pregunta has_access antes de leer.',
+    ('dcasa_interfaz', 'dcasa.tablero.seccion', 'datos'):
+        'Lectura del tablero de entrada de una sección: AccessError a quien no es usuario interno ANTES de leer; la '
+        'sección se busca en un archivo fijo (tableros.json). Cuenta sin sudo y solo listas cuyo menú ve quien mira; '
+        'las cifras son las del Inicio, con sus mismos permisos. No escribe nada.',
     ('dcasa_interfaz', 'dcasa.tablero', 'ventas_del_periodo'):
         'Lectura. Pregunta has_access de pedidos; quien vende sin controlar ve solo lo suyo (sus pedidos), y la '
         'ganancia solo sale con el grupo de Gerencia o de administrador (la lee con sudo ya comprobado ese grupo). '

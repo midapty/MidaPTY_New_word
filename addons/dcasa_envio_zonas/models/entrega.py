@@ -292,6 +292,24 @@ class SaleOrder(models.Model):
         return bool(self.sudo()._dcasa_zona_sitio()._dcasa_zonas_rige() and self._dcasa_zona_destino()[0]
                     and not (metodos or self.env['delivery.carrier']).filtered(lambda m: m._dcasa_zona_servicio()))
 
+    def _dcasa_zona_sin_entrega(self):
+        """¿A este carrito no se lo podemos llevar? Entonces no se le ofrece nada que suponga una entrega."""
+        self.ensure_one()
+        return self.state in ('draft', 'sent') and self._has_deliverable_products() \
+            and self._dcasa_zona_nadie_llega(self._get_delivery_methods())
+
+    def _dcasa_abono_estado(self):
+        estado = super()._dcasa_abono_estado()
+        if estado['ofrece'] and not estado['elegido'] and self._dcasa_zona_sin_entrega():
+            estado = dict(estado, ofrece=False)     # no se reserva lo que no se puede entregar
+        return estado
+
+    def _cierre_entrega_linea(self):
+        linea = super()._cierre_entrega_linea()
+        if linea and not self.sudo().carrier_id and self._dcasa_zona_sin_entrega():
+            linea = dict(linea, texto=self.env._('No llegamos a tu lugar'))
+        return linea
+
     def _cierre_envio_espera_direccion(self):
         """Con el envío por provincia, el precio sale al saber el lugar (dcasa_cierre_venta lo pregunta)."""
         return super()._cierre_envio_espera_direccion() or bool(

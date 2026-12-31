@@ -1,4 +1,8 @@
 """«A dónde no vamos» (models/no_vamos.py): Darién y las islas, con cualquiera que reparta (dueño, 2026-12-31)."""
+from unittest.mock import patch
+
+from lxml import html
+
 from odoo.addons.website_dcasa.tests.test_plazo_entrega import PlazoEnLaTienda
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
@@ -127,6 +131,39 @@ class TestNoVamosEnLaTienda(ZonasDatos, PlazoEnLaTienda, HttpCase):
         self.llenar_el_carrito()
         self.env.flush_all()
         self.assertIn('no llegamos hasta Isla Contadora', self.url_open('/shop/checkout').text)
-        html = self.url_open('/shop/payment').text
-        self.assertIn('no llegamos hasta Isla Contadora', html)
-        self.assertNotIn('o_payment_radio', html)
+        pago = self.url_open('/shop/payment').text
+        self.assertIn('no llegamos hasta Isla Contadora', pago)
+        self.assertNotIn('o_payment_radio', pago)
+
+    def test_sin_entrega_no_se_ofrece_abono_ni_se_sigue(self):
+        self.preparar_pago()
+        self.preparar_tienda()
+        self.preparar_zonas()
+        self.env['dcasa.envio.no.vamos'].with_context(active_test=False).search([]).unlink()
+        self.env['dcasa.envio.no.vamos']._poner_los_de_la_tienda()
+        self.retiro.is_published = False
+
+        def boton(ruta):
+            pagina = html.fromstring(self.url_open(ruta).text)
+            return ['disabled' in (b.get('class') or '').split()
+                    for b in pagina.xpath("//a[@name='website_sale_main_button']")]
+
+        self.cliente.write({'state_id': self.provincias['Panamá'].id, 'city': 'Isla Contadora'})
+        orden = self.llenar_el_carrito()
+        self.assertTrue(orden._dcasa_zona_sin_entrega())
+        ofrecido = dict(orden._dcasa_abono_estado(), ofrece=True, elegido=False)
+        padre = type(self.env['sale.order']).mro()
+        clase = next(c for c in padre if c.__module__.endswith('dcasa_abono_precio.models.sale_order'))
+        with patch.object(clase, '_dcasa_abono_estado', lambda self: dict(ofrecido)):
+            self.assertFalse(orden._dcasa_abono_estado()['ofrece'])
+        self.env.flush_all()
+        confirmar = boton('/shop/checkout')
+        self.assertTrue(confirmar and all(confirmar))
+        self.assertFalse(any(boton('/shop/cart')), 'del carrito sí se pasa a la dirección')
+
+        self.cliente.write({'state_id': self.provincias['Chiriquí'].id, 'city': 'David'})
+        self.env.flush_all()
+        self.assertFalse(orden._dcasa_zona_sin_entrega())
+        confirmar = boton('/shop/checkout')
+        self.assertTrue(confirmar)
+        self.assertFalse(any(confirmar))
