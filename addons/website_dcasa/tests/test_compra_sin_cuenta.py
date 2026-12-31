@@ -208,3 +208,36 @@ class TestCompraSinCuenta(HttpCase):
         self.assertNotIn('Calle Escrita 12', self.url_open('/my/addresses').text)
         self.assertFalse(contacto.with_user(usuaria).sudo()._can_be_edited_by_current_customer())
         self.assertNotIn('¿Ya compraste con nosotros?', pagina, 'La nota es solo para quien no entró')
+
+    # --- El visitante sigue su compra con el enlace (dcasa_contactos/security/portal_compra_sin_cuenta.xml) ----------
+
+    def test_el_visitante_sigue_su_compra_y_la_paga_con_el_enlace_del_pedido(self):
+        """Las reglas que esconden en /my la compra sin cuenta ajena no frenan a quien la hizo sin entrar: el usuario
+        público también es «share», y su pedido es justo de un contacto de compra sin cuenta."""
+        orden, _respuesta = self._comprar()
+        self.assertTrue(orden.partner_id.dcasa_compra_sin_cuenta)
+        for ruta in ('/shop/cart', '/shop/address', '/shop/checkout', '/shop/payment'):
+            with self.subTest(ruta=ruta):
+                pagina = self.url_open(ruta)
+                self.assertEqual(pagina.status_code, 200)
+                self.assertIn('zapatera de prueba', pagina.text.lower(), 'El carrito sigue ahí')
+        orden.action_confirm()
+        factura = orden._create_invoices()
+        factura.action_post()
+        enlace_pago = self.env['payment.link.wizard'].with_context(
+            active_model='sale.order', active_id=orden.id).create({'amount': orden.amount_total}).link
+        paginas = ((orden.get_portal_url(), orden.name), (factura.get_portal_url(), factura.name),
+                   (enlace_pago, orden.name))
+        for ruta, texto in paginas:
+            with self.subTest(ruta=ruta):
+                pagina = self.url_open(ruta)
+                self.assertEqual(pagina.status_code, 200)
+                self.assertNotIn('/web/login', pagina.url)
+                self.assertIn(texto.lower(), pagina.text.lower())
+        # La dueña de la ficha, con su cuenta: con el enlace (el token) la abre; sin él, no le sale.
+        usuaria = new_test_user(self.env, login='duena_ficha', password='clave-duena-123', groups='base.group_portal',
+                                partner_id=self.ficha.id)
+        self.authenticate(usuaria.login, 'clave-duena-123')
+        self.assertIn(orden.name, self.url_open(orden.get_portal_url()).text)
+        self.assertNotIn(orden.name, self.url_open('/my/orders').text)
+        self.assertNotIn(orden.name, self.url_open(f'/my/orders/{orden.id}').text)
