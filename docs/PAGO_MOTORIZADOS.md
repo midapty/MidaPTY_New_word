@@ -33,6 +33,9 @@ de Panamá.
 - **Deshacer un «Entregado»** se descuenta enseguida, aunque ya se haya pagado. Si queda debiendo, no se le puede marcar un
   pago hasta que sus entregas nuevas lo cubran.  Desde «Paquetes» tampoco se puede marcar algo dejando fuera el descuento.
 - **Lo que va por «Envíos por pagar»** (cuando la contadora puso esa cuenta) se paga por allá y aquí no se cuenta.
+- **No se le paga lo que el cliente debe** (2026-12-29): un paquete contra entrega sin cobrar queda «En espera» y no suma. Entra
+  solo al registrarse el pago. Gerencia puede marcarlo igual desde «Paquetes». La visita sin entregar sí se paga.
+- **Con este plan, la cuenta de «Envíos por pagar» se deja vacía**: si se llena, el envío que el cliente pague aparte va por allá.
 - **Quién**: una persona de contabilidad o de Gerencia. Un agente de IA, nunca. No hay herramienta de Brian para esto.
 - **No mueve dinero ni hace asientos.** Un pago marcado no se deshace desde la pantalla.
 - El efectivo que cobró y no ha entregado se muestra, pero no se cruza con este pago: lo entrega completo. Su celular le dice

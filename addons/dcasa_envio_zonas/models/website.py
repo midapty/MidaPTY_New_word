@@ -160,6 +160,7 @@ class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
     dcasa_zonas_activo = fields.Boolean(related='website_id.dcasa_zonas_activo', readonly=False)
+    dcasa_envio_exigido = fields.Boolean(related='website_id.dcasa_envio_exigido', readonly=False)
     dcasa_zonas_modo = fields.Selection(related='website_id.dcasa_zonas_modo')
     dcasa_zonas_absorbe = fields.Float(related='website_id.dcasa_zonas_absorbe', readonly=False)
     dcasa_zonas_absorbe_propio = fields.Float(related='website_id.dcasa_zonas_absorbe_propio', readonly=False)

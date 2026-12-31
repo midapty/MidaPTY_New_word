@@ -27,7 +27,7 @@ Yappy o tarjeta no entra en «pendiente de rendir».
 
 Se enciende en Ajustes › Sitio web › «Cobrar contra entrega con Yappy o tarjeta». Ver ``docs/COBRO_ENTREGA.md``.
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Inventory/Delivery',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',

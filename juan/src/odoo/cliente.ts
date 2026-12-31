@@ -346,7 +346,7 @@ export class OdooCliente implements OdooApi {
   }
 
   /**
-   * Ejecutar una herramienta NO se repite solo: una nota o una oportunidad podrían duplicarse.
+   * Ejecutar una herramienta NO se repite solo (una nota o una oportunidad podrían duplicarse), salvo las de `SE_REPITEN_SIN_DUPLICAR`.
    * Si falla, el modelo recibe el error y lo dice con honestidad.
    */
   async herramienta(nombre: string, argumentos: Record<string, unknown>, conversacion_id: number | null): Promise<ResultadoHerramienta> {
@@ -359,8 +359,15 @@ export class OdooCliente implements OdooApi {
   }
 
   private async ejecutarHerramienta(cuerpo: Record<string, unknown>): Promise<ResultadoHerramienta> {
+    const seRepite = SE_REPITEN_SIN_DUPLICAR.has(String(cuerpo.nombre));
     try {
-      const r = await this.llamar<{ ok?: boolean; resultado?: unknown; error?: string }>("POST", "/herramienta", cuerpo, 0, 30_000);
+      const r = await this.llamar<{ ok?: boolean; resultado?: unknown; error?: string }>(
+        "POST",
+        "/herramienta",
+        cuerpo,
+        seRepite ? 1 : 0,
+        seRepite ? PLAZO_DE_LA_QUE_SE_REPITE_MS : 30_000,
+      );
       return r.ok === false ? { ok: false, error: r.error ?? "la herramienta falló", transitorio: false } : { ok: true, resultado: r.resultado };
     } catch (e) {
       const rechazo = e instanceof OdooError && e.estado === 422 && e.detalle ? e.detalle.slice(0, 400) : undefined;
@@ -422,6 +429,15 @@ export class OdooCliente implements OdooApi {
 }
 
 // ── Herramientas: tolerancia con la forma exacta que mande Odoo ─────────────
+
+/**
+ * Las herramientas que escriben pero Odoo reconoce repetidas: `cotizar` devuelve la MISMA cotización si los productos son los mismos
+ * (`_j_decidir_cotizacion`), y si la primera sigue corriendo la segunda la espera (el candado de la conversación en `_juan_cotizar`). Si
+ * Odoo tarda o se corta, se pide una vez más (visto en la tienda hermana, 2026-12-30: la cotización sí quedó hecha y a la clienta se le
+ * dijo que no se pudo). Los dos plazos juntos caben en el del turno. Las demás que escriben NO se repiten.
+ */
+const SE_REPITEN_SIN_DUPLICAR = new Set(["cotizar"]);
+const PLAZO_DE_LA_QUE_SE_REPITE_MS = 18_000;
 
 const NOMBRE_VALIDO = /^[a-zA-Z0-9_-]{1,64}$/;
 

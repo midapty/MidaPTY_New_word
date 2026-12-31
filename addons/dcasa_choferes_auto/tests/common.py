@@ -55,6 +55,12 @@ class AutoComun(CuentasComun):
         self.entrega_del(salida)._marcar(chofer, 'entregada', 'Entregado')
         return monto
 
+    def entregado_sin_cobrar(self, salida, chofer):
+        """Lo que hoy ya no se puede desde el celular (falta cobrar): queda así por una marca de antes o de Gerencia."""
+        self.entrega_del(salida)._transicion(
+            'entregada', 'tomada', tipo='entrega', origen='chofer', chofer_de=chofer, chofer_a=chofer, nota='ok'
+        )
+
     def liquidar(self, chofer, usuario=None):
         usuario = usuario or self.ger
         return chofer.with_user(usuario)._liquidar()

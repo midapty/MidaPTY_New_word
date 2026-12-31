@@ -52,17 +52,33 @@ class SaleOrder(models.Model):
         return bool(self._dcasa_cobro_abiertos())
 
     def _dcasa_cobro_con_dinero(self):
-        """¿Hay un cobro del chofer pagado o esperando revisión (dinero que entró por Yappy o tarjeta)?"""
+        """¿Hay un cobro del chofer pagado o esperando revisión (dinero que entró por Yappy o tarjeta)? Una revisión que
+        una persona ya resolvió y cuya transacción no quedó como pagada (se devolvió ese dinero) no cuenta: si no, el
+        pedido no se podría cobrar nunca más."""
         self.ensure_one()
         return bool(self.env['dcasa.cobro.entrega'].sudo().search_count(
-            [('order_id', '=', self.id), ('estado', 'in', ('pagado', 'revision'))], limit=1))
+            [('order_id', '=', self.id), '|', ('estado', '=', 'pagado'), '&', ('estado', '=', 'revision'),
+             '|', ('revisado_el', '=', False), ('transaction_id.state', 'in', ('authorized', 'done'))], limit=1))
 
     def _dcasa_cobro_salida_de(self, transportista):
-        """La salida de bodega de este pedido que lleva ESE transportista y todavía no sale, o vacío."""
+        """La salida de bodega de este pedido que lleva ESE transportista, o vacío. También la que Bodega ya validó: lo
+        normal es que la mercancía salga del inventario ANTES de que el chofer llegue a la puerta y cobre."""
         self.ensure_one()
-        return self.sudo().picking_ids.filtered(
-            lambda p: p.picking_type_code == 'outgoing' and p.state not in ('done', 'cancel')
-            and p.dcasa_transportista_id == transportista)[:1]
+        salidas = self.sudo().picking_ids.filtered(
+            lambda p: p.picking_type_code == 'outgoing' and p.state != 'cancel'
+            and p.dcasa_transportista_id == transportista)
+        return (salidas.filtered(lambda p: p.state != 'done') or salidas)[:1]
+
+    def _dcasa_cobro_es_saldo(self):
+        """¿Lo que falta es justo el saldo del pedido que ya pagó su abono en línea, y nadie lo ha cobrado? Entonces el
+        chofer lo puede cobrar con Yappy o tarjeta por ese monto (lo comprueba la pasarela con la misma función)."""
+        self.ensure_one()
+        orden = self.sudo()
+        falta = orden._dcasa_por_cobrar()
+        moneda = orden.currency_id
+        return (moneda.compare_amounts(falta, 0) > 0 and moneda.compare_amounts(falta, orden.amount_total) < 0
+                and moneda.compare_amounts(orden._dcasa_cobro_efectivo_anotado(), 0) == 0
+                and not orden._dcasa_cobro_con_dinero() and orden._dcasa_es_el_saldo(falta))
 
     def _dcasa_cobro_motivo(self, transportista):
         """``''`` si ESE transportista puede abrir un cobro en este pedido ahora; si no, por qué no (en palabras
@@ -85,17 +101,20 @@ class SaleOrder(models.Model):
         if moneda.compare_amounts(orden.amount_total, 0) <= 0:
             return env._('El pedido no tiene nada que cobrar.')
         # Nada cobrado todavía: ni factura pagada, ni pasarela, ni EFECTIVO en el libro, ni otro cobro del chofer con
-        # dinero. «Cobrar al entregar» = total − ya cobrado: aquí tiene que ser el total completo.
-        if moneda.compare_amounts(orden._dcasa_por_cobrar(), orden.amount_total) < 0 \
+        # dinero. «Cobrar al entregar» = total − ya cobrado: aquí tiene que ser el total completo o, con el abono pagado
+        # en línea, exactamente el saldo.
+        es_saldo = orden._dcasa_cobro_es_saldo()
+        if not es_saldo and moneda.compare_amounts(orden._dcasa_por_cobrar(), orden.amount_total) < 0 \
                 and moneda.compare_amounts(orden._dcasa_por_cobrar(), 0) > 0 \
                 and moneda.compare_amounts(orden._dcasa_cobro_efectivo_anotado(), 0) == 0 \
                 and not orden._dcasa_cobro_con_dinero():
-            return env._('Este pedido ya tiene un abono. El botón solo cobra el pedido completo: cobra lo que falta '
-                         'en efectivo con «Anoté el efectivo», o avisa a Caja.')
-        if moneda.compare_amounts(orden._dcasa_por_cobrar(), orden.amount_total) != 0 \
-                or moneda.compare_amounts(orden._dcasa_cobro_efectivo_anotado(), 0) != 0 \
-                or orden.transaction_ids.filtered(lambda t: t.state in ('authorized', 'done')) \
-                or orden._dcasa_cobro_con_dinero():
+            return env._('Este pedido ya tiene un abono registrado por Caja. El botón no cobra el resto: cobra lo '
+                         'que falta en efectivo con «Anoté el efectivo», o avisa a Caja.')
+        if not es_saldo and (
+                moneda.compare_amounts(orden._dcasa_por_cobrar(), orden.amount_total) != 0
+                or moneda.compare_amounts(orden._dcasa_cobro_efectivo_anotado(), 0) != 0
+                or orden.transaction_ids.filtered(lambda t: t.state in ('authorized', 'done'))
+                or orden._dcasa_cobro_con_dinero()):
             return env._('Ya hay un cobro en este pedido: avisa a Caja.')
         if orden._dcasa_cobro_en_curso():
             return env._('Ya hay un cobro abierto en este pedido.')

@@ -64,6 +64,10 @@ class TestEnlaceDelChofer(AutoComun, HttpCase):
         self.assertEqual(self.Movimiento.sudo().search_count([('picking_id', '=', self.salida.id)]), 1)
 
     def test_ya_entregue_marca_la_entrega_y_deja_su_libro(self):
+        sin_cobrar = self.post(f'{self.enlace()}/entregada', {'codigo': self.entrega.codigo})
+        self.assertEqual(sin_cobrar.status_code, 409)
+        self.assertIn('Falta cobrar', sin_cobrar.json()['error'])
+        self.post(f'{self.enlace()}/efectivo', {'codigo': self.entrega.codigo})
         respuesta = self.post(f'{self.enlace()}/entregada', {'codigo': self.entrega.codigo})
         self.assertEqual(respuesta.status_code, 200, respuesta.text)
         self.env.invalidate_all()
@@ -76,7 +80,7 @@ class TestEnlaceDelChofer(AutoComun, HttpCase):
         self.assertEqual(len(self.libro(self.entrega)), lineas, 'repetir no agrega nada al libro')
 
     def test_entregado_pero_sin_cobrar_sigue_en_la_lista(self):
-        self.post(f'{self.enlace()}/entregada', {'codigo': self.entrega.codigo})
+        self.entregado_sin_cobrar(self.salida, self.luis)
         self.despachar(self.salida)
         pagina = self.url_open(self.enlace()).text
         self.assertIn(self.pedido.name, pagina, 'ya despachado y entregado, pero falta cobrar')

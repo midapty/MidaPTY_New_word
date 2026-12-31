@@ -11,7 +11,7 @@
                 <header>
                     <button name="action_liquidar" type="object" string="Liquidar" class="btn-primary"
                             invisible="not hay_algo" data-hotkey="q"
-                            confirm="Se anotará el efectivo que entrega y se le pagará lo que se le debe. ¿Liquidamos?"
+                            confirm="Se anotará el efectivo que escribiste y se le pagará lo que se le debe. ¿Liquidamos?"
                             groups="dcasa_base.group_gerencia,base.group_system"/>
                     <button name="action_actualizar" type="object" string="Actualizar"/>
                 </header>
@@ -25,9 +25,14 @@
                         <div class="o_dca_cifra o_dca_neto"><div class="o_dca_etiqueta">Saldo neto</div>
                             <div class="o_dca_valor o_dca_valor_frase"><field name="neto_frase"/></div></div>
                     </div>
+                    <group invisible="not efectivo_total">
+                        <field name="efectivo_recibido" string="¿Cuánto efectivo te entregó?"/>
+                        <div colspan="2" class="text-muted">Cuenta lo que trae antes de descontarle lo suyo. Si trae menos,
+                            lo que falte sigue a su nombre.</div>
+                    </group>
                     <div class="o_dca_ojo" invisible="not avisos"><field name="avisos" nolabel="1"/></div>
                     <field name="cuerpo" nolabel="1"/>
-                    <p class="o_dca_ayuda">«Liquidar» anota que entregó el efectivo (en el libro del efectivo y, si está
+                    <p class="o_dca_ayuda">«Liquidar» anota el efectivo que contaste (en el libro del efectivo y, si está
                         encendido en los ajustes, en la factura del cliente) y le paga lo que se le debe con «Pagar al chofer»:
                         factura del chofer y pago. No hay que hacer nada más.</p>
                 </sheet>

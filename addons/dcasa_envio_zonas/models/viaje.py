@@ -128,14 +128,14 @@ class SaleOrder(models.Model):
                                                      sitio._dcasa_zonas_empresa()))
                 orden.dcasa_viaje_aviso = 'vencido'
 
-    def _dcasa_avisar_viaje(self, texto):
+    def _dcasa_avisar_viaje(self, texto, nota=None):
         usuario = self.env['res.users'].sudo().search([
             ('share', '=', False), ('all_group_ids', 'in', self.env.ref('dcasa_base.group_gerencia').ids)], limit=1)
         if not usuario:
             _logger.warning('Viaje a la ciudad: nadie de Gerencia a quien avisarle. %s', texto)
             return
         self.activity_schedule('mail.mail_activity_data_todo', user_id=usuario.id, summary=texto,
-                               note=self.env._('Míralo en Envíos › Viaje a la ciudad.'))
+                               note=self.env._('Míralo en Envíos › Viaje a la ciudad.') if nota is None else nota)
 
 
 class StockPicking(models.Model):

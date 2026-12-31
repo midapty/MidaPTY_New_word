@@ -42,7 +42,7 @@ ninguna: no
 Todo el contenido de las páginas es editable con el constructor de Odoo
 (Sitio web > Editar), sin programador.
 """,
-    'version': '19.0.1.28.1',
+    'version': '19.0.1.28.2',
     'category': 'Website/Website',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',
@@ -84,6 +84,7 @@ Todo el contenido de las páginas es editable con el constructor de Odoo
         'views/buscador_templates.xml',
         'views/nombres_cliente_templates.xml',
         'views/pago_templates.xml',
+        'views/hora_corte_templates.xml',
         'data/seo_data.xml',
         'data/black_weekend_data.xml',
         'data/ir_cron_data.xml',

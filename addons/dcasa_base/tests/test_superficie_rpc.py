@@ -2022,6 +2022,11 @@ LISTA_BLANCA = {
         OVERRIDE + ' Solo agrega frenos: la parte de envío es de Gerencia y lo quitado no se escribe a mano.',
     ('dcasa_envio_zonas', 'product.template', 'write'):
         OVERRIDE + ' Solo agrega frenos: la parte de envío es de Gerencia y lo quitado no se escribe a mano.',
+    ('dcasa_envio_zonas', 'sale.order.line', 'create'):
+        OVERRIDE + ' Solo anota que el envío lo puso una persona del equipo; esa marca no se acepta desde afuera.',
+    ('dcasa_envio_zonas', 'sale.order.line', 'write'):
+        OVERRIDE + ' Solo anota que el envío lo puso una persona del equipo; ni la tienda, ni un cliente ni un agente '
+                   'pueden marcarlo.',
     ('dcasa_envio_zonas', 'sale.order', 'write'):
         OVERRIDE + ' Solo agrega un freno: el método no cambia con el envío ya aprobado para la mensajería.',
     ('dcasa_envio_zonas', 'stock.picking', 'action_dcasa_aprobar_guia'):
@@ -2568,6 +2573,9 @@ LISTA_BLANCA = {
         'Solo BLOQUEA: el libro de reembolsos no se edita (UserError) salvo desde los asistentes con la llave interna.'),  # noqa: E501
     ('dcasa_pedidos', 'dcasa.reembolso', 'unlink'): 'Solo BLOQUEA: el libro de reembolsos no se borra, con nadie.',
     # --- Cobro del chofer con Yappy o tarjeta (dcasa_cobro_entrega) --------------------------------------------------
+    ('dcasa_cobro_entrega', 'dcasa.efectivo.movimiento', 'action_corregir'): (
+        OVERRIDE + ' Exige Caja, Gerencia o administrador (_exigir_caja, AccessError) ANTES del candado del pedido; '
+                   'después sigue el de website_dcasa, que pide el motivo.'),
     ('dcasa_cobro_entrega', 'dcasa.cobro.entrega', 'create'): (
         'Solo BLOQUEA: el libro de cobros del chofer lo abre el sistema con una llave interna del contexto que el RPC '
         '(JSON) no puede traer; sin ella, AccessError con cualquier usuario, administrador incluido. Monto, método y '

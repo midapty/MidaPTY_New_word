@@ -413,7 +413,7 @@
         return;
       }
       zonaValida = true;
-      zona.textContent = corta(r.j) || "Fuera de nuestra lista";
+      zona.textContent = corta(r.j) || r.j.sin_zona;
       // Con el pedido ya confirmado no se habla de precio: lo cobrado no se cambia (controllers/publico.py).
       if (r.j.mostrar_precio === false) precioLinea.hidden = true;
       else precio.textContent = r.j.precio ? "Envío " + r.j.precio : "Envío: te lo confirmamos";

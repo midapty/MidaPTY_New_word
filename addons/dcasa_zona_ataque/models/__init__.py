@@ -133,3 +133,6 @@ from . import pago_cobro, pago_wa, pago_inicio
 # El cliente completa lo que falta de su pedido y paga con un solo enlace (2026-12-22, apagado de fábrica), y «Copiar
 # datos» / «Mandar al cliente». Van al final: extienden el enlace de pago, el envío y el enlace del mapa.
 from . import compra_cliente, datos_cliente
+# El aviso de la hora de corte (2026-12-30) en el mensaje y la página del enlace de pago. Va al final: extiende el
+# enlace de pago, el texto de pago y la página /mi-compra.
+from . import hora_corte

@@ -8,6 +8,8 @@ class ResConfigSettings(models.TransientModel):
 
     dcasa_whatsapp_number = fields.Char(related='website_id.dcasa_whatsapp_number', readonly=False)
     dcasa_plazo_entrega = fields.Text(related='website_id.dcasa_plazo_entrega', readonly=False)
+    dcasa_hora_corte = fields.Float(related='website_id.dcasa_hora_corte', readonly=False)
+    dcasa_hora_corte_texto = fields.Char(related='website_id.dcasa_hora_corte_texto', readonly=False)
     dcasa_envio_gratis = fields.Boolean(related='website_id.dcasa_envio_gratis', readonly=False)
     dcasa_zonas_entrega = fields.Text(related='website_id.dcasa_zonas_entrega', readonly=False)
     dcasa_itbms = fields.Selection(

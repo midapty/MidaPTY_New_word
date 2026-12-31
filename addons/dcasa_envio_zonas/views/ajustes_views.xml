@@ -27,6 +27,10 @@
                         <div class="text-muted" invisible="not dcasa_zonas_recaudo">Lo que cobre la empresa por recaudar no se suma solo: inclúyelo en el cargo por gestión.</div>
                     </div>
                 </setting>
+                <setting id="dcasa_envio_exigido" string="No cobrar sin envío"
+                         help="La tienda no deja pagar, con ninguna forma de pago, una compra sin un envío con precio (o gratis). Se enciende solo con el envío por provincia. Si lo apagas y también apagas el envío por provincia, se puede pagar con el envío por cotizar.">
+                    <field name="dcasa_envio_exigido"/>
+                </setting>
             </xpath>
         </field>
     </record>

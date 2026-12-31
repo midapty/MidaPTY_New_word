@@ -198,6 +198,21 @@ class DcasaChoferLiquidar(models.Model):
                     }
                 )
                 continue
+            falta = self.env['dcasa.transportista']._falta_cobrar(fila.entrega_id.sudo().picking_id)
+            if falta > 0:
+                bloqueados.append(
+                    {
+                        'envio': envio,
+                        'orden': envio.orden_id,
+                        'motivo': self.env._(
+                            'Todavía falta cobrarle %(falta)s al cliente: el envío se le paga al chofer cuando ese '
+                            'dinero '
+                            'esté registrado.',
+                            falta=moneda_txt(self.env, falta),
+                        ),
+                    }
+                )
+                continue
             envios.append(
                 {
                     'envio': envio,
@@ -256,8 +271,9 @@ class DcasaChoferLiquidar(models.Model):
         self.env.invalidate_all()
 
     def _cobrar_en_la_factura(self, orden, monto, liquidacion):
-        """El pago del efectivo entregado en la factura del cliente (diario de efectivo). ``None`` si no hay factura
-        por cobrar o no hay diario de efectivo: en ese caso Caja lo registra como siempre."""
+        """El pago del efectivo entregado en la factura del cliente (diario de efectivo). Devuelve ``(pago, resto)``:
+        ``resto`` es lo que no cupo en ninguna factura (todo, si no hay factura por cobrar o no hay diario de efectivo);
+        quien llama lo dice en el comprobante para que Caja lo registre."""
         orden = orden.sudo()
         diario = self.env['account.journal'].search(
             [('type', '=', 'cash'), ('company_id', '=', orden.company_id.id)], limit=1
@@ -266,7 +282,7 @@ class DcasaChoferLiquidar(models.Model):
             lambda f: f.move_type == 'out_invoice' and f.state == 'posted' and f.amount_residual > 0
         )
         if not diario or not facturas:
-            return self.env['account.payment']
+            return self.env['account.payment'], monto
         pagos = self.env['account.payment']
         restante = monto
         for factura in facturas.sorted('id'):
@@ -290,10 +306,64 @@ class DcasaChoferLiquidar(models.Model):
             )
             pagos |= registro._create_payments()[:1]
             restante -= parte
-        return pagos[:1]
+        return pagos[:1], orden.currency_id.round(restante)
 
-    def _liquidar(self):
-        """El botón «Liquidar» (ver la nota del módulo). Devuelve la liquidación."""
+    def _repartir_lo_recibido(self, items, recibido):
+        """Reparte el efectivo contado entre los pedidos, del más viejo al más nuevo: ``[(item, monto)]``. Lo que falte
+        sigue a nombre del chofer. ``None``: lo entregó todo."""
+        moneda = self.env.company.currency_id
+        if recibido is None:
+            return [(item, item['monto']) for item in items]
+        total = moneda.round(sum(item['monto'] for item in items))
+        if moneda.compare_amounts(recibido, 0) < 0 or moneda.compare_amounts(recibido, total) > 0:
+            raise UserError(
+                self.env._(
+                    'Escribiste %(recibido)s, pero %(chofer)s tiene que entregar %(total)s: cuenta otra vez el '
+                    'efectivo. Si '
+                    'cobró un pedido que no está anotado, anótalo primero.',
+                    recibido=moneda_txt(self.env, recibido),
+                    chofer=self.name,
+                    total=moneda_txt(self.env, total),
+                )
+            )
+        reparto, queda = [], recibido
+        for item in items:
+            parte = moneda.round(min(item['monto'], queda))
+            if parte > 0:
+                reparto.append((item, parte))
+                queda = moneda.round(queda - parte)
+        return reparto
+
+    def _llevar_a_la_factura(self, orden, monto, liquidacion, no_pudo):
+        """Registra el efectivo en la factura del cliente. Lo que no entre se dice en ``no_pudo``; devuelve el pago."""
+        try:
+            with self.env.cr.savepoint():
+                cobro, resto = self._cobrar_en_la_factura(orden, monto, liquidacion)
+        except (UserError, AccessError) as error:
+            no_pudo.append(
+                self.env._(
+                    '%(pedido)s: el efectivo quedó entregado, pero no pude registrarlo en la '
+                    'factura (%(motivo)s). Regístralo en la factura.',
+                    pedido=orden.name,
+                    motivo=error.args[0],
+                )
+            )
+            return self.env['account.payment']
+        if resto > 0:
+            no_pudo.append(
+                self.env._(
+                    '%(pedido)s: recibiste el efectivo, pero %(resto)s no se registró en ninguna factura '
+                    '(no hay factura publicada por cobrar o falta el diario de efectivo). Regístralo en la '
+                    'factura para que el pedido no quede como sin pagar.',
+                    pedido=orden.name,
+                    resto=moneda_txt(self.env, resto),
+                )
+            )
+        return cobro
+
+    def _liquidar(self, recibido=None):
+        """El botón «Liquidar» (ver la nota del módulo). ``recibido``: el efectivo que la persona contó (``None``: todo
+        lo que tenía que entregar). Devuelve la liquidación."""
         self.ensure_one()
         exigir_para_liquidar(self.env)
         self._preparar_cuentas()
@@ -310,6 +380,9 @@ class DcasaChoferLiquidar(models.Model):
             raise UserError(self.env._('%s no tiene nada por liquidar ahora.', self.name))
         if pendiente['faltan']:
             raise UserError(self.env.company._dcasa_envio_texto_faltan(pendiente['faltan']))
+        reparto = self._repartir_lo_recibido(pendiente['efectivo'], recibido)
+        if not reparto and not pendiente['envios']:
+            raise UserError(self.env._('Escribe cuánto efectivo te entregó %s.', self.name))
         ajustes = self.env['dcasa.chofer.ajustes']._vigentes_auto()
         Linea = self.env['dcasa.chofer.liquidacion.linea'].with_context(**{PERMITE: ESCRIBIR})
         liquidacion = (
@@ -320,37 +393,36 @@ class DcasaChoferLiquidar(models.Model):
         )
         lineas, no_pudo = [], []
         efectivo_total = envios_total = 0.0
-        for item in pendiente['efectivo']:
+        for item, monto in reparto:
             movimiento = (
                 self.env['dcasa.efectivo.movimiento']
                 .with_user(SUPERUSER_ID)
-                ._registrar(item['salida'], 'entregado', item['monto'], self.env._('Liquidación %s', liquidacion.name))
+                ._registrar(item['salida'], 'entregado', monto, self.env._('Liquidación %s', liquidacion.name))
             )
             cobro = self.env['account.payment']
             if ajustes['cobrar_factura_al_liquidar']:
-                try:
-                    with self.env.cr.savepoint():
-                        cobro = self._cobrar_en_la_factura(item['orden'], item['monto'], liquidacion)
-                except (UserError, AccessError) as error:
-                    no_pudo.append(
-                        self.env._(
-                            '%(pedido)s: el efectivo quedó entregado, pero no pude registrarlo en la '
-                            'factura (%(motivo)s). Regístralo en la factura.',
-                            pedido=item['orden'].name,
-                            motivo=error.args[0],
-                        )
-                    )
+                cobro = self._llevar_a_la_factura(item['orden'], monto, liquidacion, no_pudo)
             lineas.append(
                 {
                     'tipo': 'efectivo',
                     'orden_id': item['orden'].id,
-                    'monto': item['monto'],
+                    'monto': monto,
                     'movimiento_id': movimiento.id,
                     'cobro_cliente_id': cobro.id or False,
                     'detalle': self.env._('Entregó el efectivo del pedido %s', item['orden'].name),
                 }
             )
-            efectivo_total += item['monto']
+            efectivo_total += monto
+        falta = self.env.company.currency_id.round(sum(i['monto'] for i in pendiente['efectivo']) - efectivo_total)
+        if falta > 0:
+            no_pudo.append(
+                self.env._(
+                    'Entregó %(entrego)s en efectivo y le faltan %(falta)s: siguen a su nombre como «efectivo por '
+                    'entregar».',
+                    entrego=moneda_txt(self.env, efectivo_total),
+                    falta=moneda_txt(self.env, falta),
+                )
+            )
         contacto = self.contacto_pago_id
         for item in pendiente['envios']:
             envio = item['envio']
