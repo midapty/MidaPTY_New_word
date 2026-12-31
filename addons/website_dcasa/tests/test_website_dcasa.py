@@ -171,7 +171,7 @@ class TestPortadaDinamica(HttpCase):
             return next(t for t in self.website._dcasa_categorias() if t['nombre'] == nombre)
 
         self.assertEqual([t['nombre'] for t in self.website._dcasa_categorias()],
-                         ['Belleza', 'Hogar', 'Salud', 'Otros'])
+                         ['Belleza', 'Hogar', 'Salud', 'Ropa', 'Joyería', 'Juguetes', 'Otros'])
         con = tarjeta('Hogar')
         self.assertFalse(con['whatsapp'])
         self.assertTrue(con['url'].startswith('/shop/category/'), con['url'])

@@ -3,6 +3,18 @@
 Todo vive en `main`. Última actualización: **2026-12-30**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Cada producto en su categoría de la tienda (2026-12-31; **sin publicar**)
+
+- **Qué pasaba:** el proveedor mete en Belleza ropa, joyería y audífonos. Al pedir «cuidado de la piel», el chat mostró
+  brasieres: ningún producto decía «piel», salvo los brasieres **color PIEL**.
+- **Arreglo:** categorías nuevas (Ropa, Joyería y Juguetes, y debajo de Belleza, Hogar y Ropa las suyas) y la lista a mano
+  `addons/dcasa_catalogo/data/categorias_tienda.json`; la migración 19.0.2.7.0 de `dcasa_catalogo` mueve 163 de 189 productos.
+  Quien pide una categoría ve primero lo de esa categoría y no lo que coincide por color (`_j_puntuados`).
+- **No cambia:** precios, existencias, publicación, la categoría interna (inventario) ni la dirección de Belleza, Hogar,
+  Salud y Otros. Lo que alguien movió a mano no se toca.
+- **Para volver atrás:** `categorias_tienda.devolver(env)`; lo de antes queda en `dcasa_catalogo.categorias_tienda_antes`.
+- **Un producto nuevo** que no está en la lista entra en la categoría del proveedor: hay que ponerle la suya.
+
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 
 - **Qué pasaba:** con el envío por provincia apagado, «Entrega a domicilio» va por cotizar en $0 y se podía pagar con todo,

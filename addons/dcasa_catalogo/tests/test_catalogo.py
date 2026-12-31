@@ -80,7 +80,7 @@ class TestCatalogoVacioAProposito(TransactionCase):
             self.assertEqual(C.categoria_web(self.env, clave), publica)
             self.assertEqual(self.env.ref(C.CATEGORIA_INTERNA[clave]), interna)
         self.assertEqual(set(C.CATEGORIA_INTERNA), set(CATEGORIAS))
-        self.assertEqual(set(C.CATEGORIA_WEB), set(CATEGORIAS))
+        self.assertLessEqual(set(CATEGORIAS), set(C.CATEGORIA_WEB), 'la tienda tiene además las suyas (Fajas, Piel…)')
 
     def test_las_categorias_de_los_negocios_de_origen_ya_no_existen(self):
         for viejo in ('product_category_panales', 'product_category_toallitas', 'product_category_fulares',
