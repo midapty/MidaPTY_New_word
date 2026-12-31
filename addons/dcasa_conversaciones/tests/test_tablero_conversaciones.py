@@ -117,7 +117,8 @@ CODIGO = """(async () => {
         const flecha = tienda.querySelector('.o_dcasa_barra_flecha');
         if (flecha && flecha.getAttribute('aria-expanded') !== 'true') { flecha.click(); }
         await new Promise((ok) => setTimeout(ok, 300));
-        if (tienda.querySelector(`[data-menu-xmlid^="dcasa_conversaciones."]`) || tienda.textContent.includes('Conversaciones')) {
+        const sigue = tienda.querySelector(`[data-menu-xmlid^="dcasa_conversaciones."]`);
+        if (sigue || tienda.textContent.includes('Conversaciones')) {
             throw new Error('Conversaciones sigue dentro de Tienda online');
         }
     }
