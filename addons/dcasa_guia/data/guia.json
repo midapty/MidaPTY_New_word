@@ -8149,6 +8149,28 @@
    "brian": "¿Qué plantillas del WhatsApp oficial tengo aprobadas?"
   },
   {
+   "id": "hora-corte-envio",
+   "categoria": "tienda",
+   "grupo": "Tienda en línea",
+   "titulo": "Poner la hora de corte del envío (el aviso de «sale al día siguiente»)",
+   "logras": "En Ajustes del sitio web, en «Aviso de la hora de corte», pones la hora desde la que le avisas al cliente que su pedido probablemente sale al día siguiente, y el texto del aviso. Sale al pagar en la tienda, en la página del enlace de pago y en el mensaje con el enlace de pago, desde esa hora hasta la medianoche.",
+   "destino": {
+    "menu": "website.menu_website_website_settings"
+   },
+   "nota": "De fábrica no hay hora: en blanco (0:00) el aviso no sale en ninguna parte. La hora es la de Panamá. En el texto, escribe {hora} donde va la hora y se pone sola (por ejemplo «1:00 p. m.»). Solo sale cuando el pedido se envía (a domicilio, por mensajería o a una agencia), nunca con «Retiro en tienda». Esta pantalla es del administrador.",
+   "palabras": [
+    "hora de corte",
+    "hora limite",
+    "sale al dia siguiente",
+    "no sale hoy",
+    "envio del mismo dia",
+    "aviso de envio",
+    "despues de la hora",
+    "tienda en linea",
+    "enlace de pago"
+   ]
+  },
+  {
    "id": "plazo-entrega-web",
    "categoria": "tienda",
    "grupo": "Tienda en línea",

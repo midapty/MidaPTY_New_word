@@ -517,6 +517,15 @@ describe("la ubicación de entrega y las indicaciones para el chofer (plantilla 
     expect(bloque("ultimo_recordatorio")).toMatch(/para el envío, primero la barriada y la ubicación exacta cuando ya dijo que sí/);
   });
 
+  // La casa en el mapa antes del pago (viene de la tienda hermana, 2026-12-30): aquí Juan no cobra, así que la pide antes de
+  // pasarlo a una vendedora para el pago; dos veces como mucho y nunca frena la venta. Ni si lo retira ni si va a una sucursal de transportista.
+  it("la ubicación exacta va antes de pasarlo a una vendedora para el pago, dos veces como mucho y sin perder la venta", () => {
+    expect(como).toMatch(/Va ANTES del pago: si va a su casa y quiere comprar o pregunta cómo pagar, y en esta conversación todavía no tienes su ubicación exacta, pídesela antes de pasarlo a una vendedora para el pago/);
+    expect(como).toMatch(/Pídesela dos veces como mucho y nunca pierdas la venta por eso: si no puede o no quiere marcarla, no insistas y pásalo a una vendedora igual, con «falta su casa en el mapa» en el motivo/);
+    expect(como).toMatch(/Si no va a su casa \(lo retira o va a una sucursal de transportista\), no se la pidas\./);
+    expect(bloque("ejemplos_de_tono")).toContain("Tú (antes de pasarlo a una vendedora para el pago): [la ubicación exacta, como dice el contexto del chat para este canal]");
+  });
+
   // Se quitó la prueba «si lo retira en la tienda: ni barriada, ni ubicación, ni envío»: esa regla es del «Retiro en tienda» de D'Casa, una
   // función que no entró (esta tienda vende solo en línea: DCASA_TIENDA_FISICA=0 en docker/negocio.env). Si algún día hay retiro, la regla y su prueba vuelven juntas.
 

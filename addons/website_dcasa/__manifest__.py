@@ -84,6 +84,7 @@ Todo el contenido de las páginas es editable con el constructor de Odoo
         'views/buscador_templates.xml',
         'views/nombres_cliente_templates.xml',
         'views/pago_templates.xml',
+        'views/hora_corte_templates.xml',
         'data/seo_data.xml',
         'data/black_weekend_data.xml',
         'data/ir_cron_data.xml',

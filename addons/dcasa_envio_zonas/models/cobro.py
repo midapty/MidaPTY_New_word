@@ -129,9 +129,52 @@ class SaleOrder(models.Model):
             return 'sin_cobertura'
         return ''
 
+    def _dcasa_zona_sitio_que_rige(self):
+        """El sitio cuyo envío por provincia vale para esta venta: el suyo o, para una venta de la Zona o de una
+        vendedora (sin sitio), el primero de su empresa."""
+        self.ensure_one()
+        orden = self.sudo()
+        Sitio = self.env['website'].sudo()
+        return orden.website_id or Sitio.search([('company_id', '=', orden.company_id.id)], limit=1) \
+            or Sitio.search([], limit=1)
+
+    def _dcasa_zona_servicio_de_la_venta(self):
+        """Quién lleva esta venta, para la tabla por provincia: ``propio`` (a domicilio), ``mensajeria`` o ``''``
+        (retiro en la tienda, retiro en agencia, sucursal de transporte o sin decirlo)."""
+        self.ensure_one()
+        orden = self.sudo()
+        if orden.carrier_id.dcasa_zona_agencia:
+            return ''
+        opcion = orden._dcasa_entrega_opcion()
+        if not opcion and 'dcasa_za_a_domicilio' in orden._fields and orden.dcasa_za_a_domicilio:
+            opcion = 'domicilio'        # la Zona dijo «va a domicilio» y el envío se suma después
+        return {'domicilio': 'propio', 'mensajeria': 'mensajeria'}.get(opcion, '')
+
+    def _dcasa_zona_sin_cobertura(self):
+        """Si esta venta va a domicilio o por mensajería a un lugar marcado «Sin cobertura» en la tabla de envío por
+        provincia, el nombre de ese lugar; si no, ``''``. Con el envío por provincia apagado, siempre ``''``. Un lugar
+        que no está en la tabla no cuenta: solo el que la tabla dice que no (pedido de la dueña, 2026-12-30)."""
+        self.ensure_one()
+        orden = self.sudo()
+        sitio = orden._dcasa_zona_sitio_que_rige()
+        servicio = orden._dcasa_zona_servicio_de_la_venta()
+        if not servicio or not sitio._dcasa_zonas_rige():
+            return ''
+        provincia, lugares = orden._dcasa_zona_destino()
+        tarifa = self.env['dcasa.envio.zona.tarifa']._buscar(
+            servicio, sitio.dcasa_zonas_origen, provincia, *lugares, todas=True)
+        if tarifa.estado != 'no':
+            return ''
+        return ', '.join(parte for parte in (tarifa.distrito, tarifa.state_id.name) if parte)
+
     def _dcasa_flete_bloqueo(self):
         motivo = super()._dcasa_flete_bloqueo()
         orden = self.sudo()
+        if not motivo and not orden.website_id and orden.state in ('draft', 'sent') \
+                and orden._has_deliverable_products() and orden._dcasa_zona_sin_cobertura():
+            # Una venta de la Zona o de una vendedora (enlace de pago, Brian) a un lugar «Sin cobertura»: freno firme,
+            # ni una persona lo salta (la tienda web ya lo frena abajo con sus propias reglas).
+            return 'sin_cobertura'
         sitio = orden.website_id
         rige = sitio.dcasa_envio_exigido or sitio._dcasa_zonas_rige()
         if motivo or not rige or orden.state not in ('draft', 'sent') or not orden._has_deliverable_products():

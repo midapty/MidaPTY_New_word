@@ -134,3 +134,5 @@ from . import test_compra_cliente
 from . import test_compra_cliente_navegador
 from . import test_enlace_vigencia
 from . import test_corregir_y_cobrar
+from . import test_hora_corte_enlace
+from . import test_sin_cobertura_enlace
