@@ -1,0 +1,65 @@
+// El tablero de entrada de una sección (Ventas, Envíos…): xml/tablero_seccion.xml. Reutiliza las piezas del Inicio
+// (cifras, «Por hacer» y accesos: tablero.scss e interfaz.scss); aquí va solo lo propio. Sistema plano y colores con las
+// variables `--dc-*` de tokens.scss.
+.o_dcasa_seccion {
+    height: 100%;
+    background: var(--dc-niebla);
+    color: var(--dc-tinta);
+    font-variant-numeric: tabular-nums;
+}
+
+// Igual que el Inicio: Odoo deja a todo `.o_action` sin barra; aquí la pantalla se desliza.
+.o_web_client > .o_action_manager > .o_dcasa_seccion.o_action {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    > * { flex-shrink: 0; }
+}
+
+.o_dcasa_seccion_cabeza {
+    align-items: center;
+
+    .o_dcasa_seccion_bajada { margin: 4px 0 0; color: var(--dc-tinta-2); font-size: .95rem; }
+    .o_dcasa_seccion_principal { min-height: 44px; padding: 0 20px; font-weight: 600; }
+}
+
+// Las listas que hoy no tienen nada: a mano, en chico.
+.o_dcasa_seccion_al_dia {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0 12px;
+    border-top: 1px solid var(--dc-linea);
+}
+.o_dcasa_seccion_al_dia_titulo { color: var(--dc-tinta-3); font-size: .8125rem; }
+.o_dcasa_seccion_ficha {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--dc-linea);
+    border-radius: 16px;
+    background: var(--dc-blanco);
+    color: var(--dc-tinta-2);
+    font-size: .8125rem;
+
+    &:hover { border-color: var(--dc-naranja-filo); color: var(--dc-tinta); }
+    &:focus-visible { outline: none; box-shadow: var(--dc-foco); }
+}
+
+.o_dcasa_seccion_grupo {
+    margin: 0 0 20px;
+
+    h2 {
+        margin: 0 0 10px;
+        font-size: .8125rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: var(--dc-tinta-3);
+    }
+    .o_dcasa_atajos { margin: 0; }
+}
+
+@media (max-width: 767.98px) {
+    .o_dcasa_seccion_cabeza .o_dcasa_seccion_principal { width: 100%; }
+    .o_dcasa_seccion_ficha { min-height: 44px; }
+}

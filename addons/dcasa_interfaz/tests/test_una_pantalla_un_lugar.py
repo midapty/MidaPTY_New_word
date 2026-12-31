@@ -46,7 +46,7 @@ CODIGO = """(async () => {
         throw new Error('Productos perdió sus pantallas: ' + menusDe(productos).join(' | '));
     }
 
-    // 2. Pedidos ya no repite «Productos» ni «Descuentos por autorizar» (tienen su grupo), y conserva lo demás.
+    // 2. Ventas (el grupo «pedidos») no repite «Productos» ni «Descuentos por autorizar» (tienen su grupo).
     const pedidos = await grupo('pedidos');
     pedidos.querySelector('.o_dcasa_barra_app').click();
     await esperar(() => pedidos.classList.contains('o_activa'), 'Pedidos activo');
@@ -61,7 +61,7 @@ CODIGO = """(async () => {
     for (const repetido of [AUTORIZAR, COMBO, 'sale.product_menu_catalog']) {
         if (dePedidos.has(repetido)) { throw new Error('Pedidos repite lo que tiene su grupo: ' + repetido); }
     }
-    if (!dePedidos.has('dcasa_base.menu_dcasa_hoy') || !dePedidos.has('sale.menu_sale_quotations')) {
+    if (!dePedidos.has('sale.menu_sale_order') || !dePedidos.has('sale.menu_sale_quotations')) {
         throw new Error('Pedidos perdió sus secciones: ' + [...dePedidos].join(' | '));
     }
 

@@ -3,6 +3,34 @@
 Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Ventas: menú propio y tablero de entrada, etapa 1 de la reorganización (2026-12-31; **sin unir ni publicar**, rama `claude/project-thread-s8uwu1`)
+
+- **Qué pidió el dueño:** menús ordenados para personas de 50 a 70 años, pocos clics, «un tablero por sección con un
+  botón a cada herramienta» y **no perder ninguna herramienta**. Eligió empezar por Ventas (antes «Pedidos»).
+- **Cómo se hizo (sin mover ni renombrar ningún menú de Odoo ni xmlid):**
+  - `data/mapa_panel.json`: un grupo puede traer `secciones` (su menú propio en la barra: hojas por xmlid, carpetas con
+    `hijos` o con el `arbol` de un menú de Odoo, y una carpeta `recoge_el_resto` donde cae lo que no se nombró) y
+    `en_el_tablero` (lo que sale de la barra porque vive en el tablero). `models/panel.py` los pasa;
+    `js/panel.js › seccionesPropias` arma el árbol. El grupo conserva la clave `pedidos` y ahora se llama **Ventas**
+    (también `MENUS_RENOMBRADOS['sale.sale_menu_root']`).
+  - Barra de Ventas, 8 entradas: Tablero de ventas · Nueva venta · Pedidos · Cotizaciones · Facturas · Devolver, cambiar
+    o anular · Reportes de ventas · Ajustes de ventas.
+  - **Tablero de sección**, genérico: `data/tableros.json` (qué lleva cada uno), `models/tablero_seccion.py`
+    (`dcasa.tablero.seccion.datos(seccion)`), acción cliente `dcasa_tablero_seccion` con la sección en el contexto,
+    `js|xml|scss/tablero_seccion.*`. Arriba las cifras (las mismas definiciones del Inicio), en medio «Espera por ti»
+    (el conteo es el de la lista que abre: dominio de la acción + su filtro `search_default_*`) y abajo los botones.
+    Cada quien ve solo lo que su menú le deja ver (se comprueba el menú **y todas sus carpetas**) y nadie ve el conteo
+    de una lista que no puede leer. Para sumar Envíos, Productos…: una sección nueva en `tableros.json`, un método
+    `_cifras_<nombre>`, una acción con su contexto y las `secciones` del grupo en el mapa.
+  - El menú del tablero va con secuencia -1 bajo `sale.sale_menu_root`: tocar «Ventas» abre el tablero.
+  - Guía: tarea `tablero-ventas`. Brian: pantalla `tablero_de_ventas`.
+- **Pruebas:** `dcasa_interfaz/tests/test_tablero_seccion.py` (servidor y navegador), y al día
+  `test_mapa_panel.py`, `test_una_pantalla_un_lugar.py`, `dcasa_pedidos/tests/test_linea_tiempo.py` y
+  `dcasa_guia/tests/test_llevame_navegador.py`.
+- **Sigue (cada etapa con el visto bueno del dueño):** Envíos (con los datos de `dcasa.chofer.panel` del hilo de
+  choferes), Conversaciones con su menú y «Mail Marketing», Productos y Clientes, Finanzas/Tienda online/Marketing,
+  perfiles (Bodega, Marketing) y las herramientas de la Zona de ataque en la Bandeja.
+
 ## Una pantalla, un solo lugar en la barra del panel (2026-12-31; **sin unir ni publicar**, rama `claude/project-thread-s8uwu1`)
 
 - **Qué pasaba:** lo que el mapa del panel saca a un grupo propio («Precios en combo» y «Descuentos por autorizar» en

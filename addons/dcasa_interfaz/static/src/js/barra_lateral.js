@@ -25,7 +25,7 @@ import { patch } from "@web/core/utils/patch";
 import { WebClient } from "@web/webclient/webclient";
 import { logoDelPanel, nombreDelPanel } from "./marca";
 import { estiloDeIcono, iconoEnLinea } from "./iconos_panel";
-import { armarPanel, dondeEstoy, sinLoQueTieneSuGrupo } from "./panel";
+import { armarPanel, dondeEstoy, seccionesPropias, sinLoQueTieneSuGrupo } from "./panel";
 
 const CLAVE = "dcasa.barra_lateral.modo";
 // Espera antes de recoger la barra al salir el mouse (evita que se cierre por un roce).
@@ -231,6 +231,10 @@ export class DcasaBarraLateral extends Component {
 
     secciones(app) {
         this.state.version;
+        // Un grupo con sus secciones ya ordenadas en el mapa (Ventas): se pinta eso y no el árbol de Odoo.
+        if (app.secciones) {
+            return seccionesPropias(this.menu, this.panel, app);
+        }
         // Lo que tiene su propio grupo en la barra no se repite aquí adentro (una pantalla, un solo lugar).
         const arbol = sinLoQueTieneSuGrupo(this.panel, this.menu.getMenuAsTree(app.id).childrenTree || []);
         if (this.menusSitio && app.xmlid === "website.menu_website_configuration") {

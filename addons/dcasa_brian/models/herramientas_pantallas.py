@@ -16,6 +16,7 @@ ACCIONES_QUE_SE_ABREN = ('ir.actions.client', 'ir.actions.act_window')
 # clave → (xmlid del menú, nombre para la persona)
 PANTALLAS = {
     'inicio': ('dcasa_interfaz.menu_dcasa_inicio', 'Inicio'),
+    'tablero_de_ventas': ('dcasa_interfaz.menu_ventas_tablero', 'Tablero de ventas'),
     'conversaciones': ('dcasa_conversaciones.menu_dcasa_panel_conversaciones', 'Conversaciones'),
     'resumen_de_juan': ('dcasa_conversaciones.menu_dcasa_panel_resumen', 'Resumen de Juan'),
     'reparto': ('dcasa_conversaciones.menu_dcasa_panel_reparto', 'Reparto de conversaciones'),

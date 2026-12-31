@@ -1,13 +1,32 @@
 {
- "$comentario": "EL MAPA DEL PANEL (estilo Shopify): qué entradas lleva cada grupo de la barra lateral y con qué ícono. Una sola fuente: models/panel.py lo lee, lo filtra por lo que cada persona puede ver y lo manda a la barra en session_info['dcasa_panel']. Cada entrada es un menú de Odoo por su xmlid: NO se cambian xmlids (la Guía y los permisos enlazan por ellos), solo se agrupan. Los grupos se muestran en este orden: los primeros 'visibles_arriba' quedan a la vista y el resto bajo «Ver más». 'icono' es el nombre de un dibujo de Lucide en static/src/img/lucide/<icono>.svg. 'nombre' (opcional) pisa el nombre del menú. Un xmlid que no existe (módulo sin instalar) o que la persona no ve, simplemente no sale; un grupo sin entradas no sale. El grupo con 'recoge_el_resto' recibe además cualquier app visible que no esté en ningún lado de este archivo, para que nada desaparezca del panel.",
+ "$comentario": "EL MAPA DEL PANEL (estilo Shopify): qué entradas lleva cada grupo de la barra lateral y con qué ícono. Una sola fuente: models/panel.py lo lee, lo filtra por lo que cada persona puede ver y lo manda a la barra en session_info['dcasa_panel']. Cada entrada es un menú de Odoo por su xmlid: NO se cambian xmlids (la Guía y los permisos enlazan por ellos), solo se agrupan. Los grupos se muestran en este orden: los primeros 'visibles_arriba' quedan a la vista y el resto bajo «Ver más». 'icono' es el nombre de un dibujo de Lucide en static/src/img/lucide/<icono>.svg. 'nombre' (opcional) pisa el nombre del menú. Un xmlid que no existe (módulo sin instalar) o que la persona no ve, simplemente no sale; un grupo sin entradas no sale. El grupo con 'recoge_el_resto' recibe además cualquier app visible que no esté en ningún lado de este archivo, para que nada desaparezca del panel. Un grupo de UNA sola entrada puede traer 'secciones': la lista, en orden, de lo que se ve al desplegarlo, en lugar del árbol de menús de Odoo. Cada sección es una pantalla ({'xmlid', 'nombre' opcional}) o una carpeta ({'nombre', 'hijos': [pantallas], 'arbol': xmlid de un menú de Odoo cuyo contenido va adentro tal cual}). 'en_el_tablero' son las pantallas de esa app que no van en la barra porque se abren desde el tablero de la sección (data/tableros.json). Lo que la app tenga y no esté en ninguno de los dos lados cae en la carpeta con 'recoge_el_resto': ninguna pantalla desaparece. Los menús de Odoo no se mueven ni se renombran.",
  "version": 1,
  "visibles_arriba": 7,
  "grupos": [
   {"clave": "inicio", "nombre": "Inicio", "icono": "house", "apps": [
    {"xmlid": "dcasa_interfaz.menu_dcasa_inicio", "icono": "house"}
   ]},
-  {"clave": "pedidos", "nombre": "Pedidos", "icono": "shopping-bag", "apps": [
+  {"clave": "pedidos", "nombre": "Ventas", "icono": "shopping-bag", "apps": [
    {"xmlid": "sale.sale_menu_root", "icono": "shopping-bag"}
+  ], "secciones": [
+   {"xmlid": "dcasa_interfaz.menu_ventas_tablero", "nombre": "Tablero de ventas"},
+   {"xmlid": "dcasa_venta_guiada.menu_venta_nueva"},
+   {"xmlid": "sale.menu_sale_order", "nombre": "Pedidos"},
+   {"xmlid": "sale.menu_sale_quotations"},
+   {"xmlid": "dcasa_base.menu_dcasa_ventas_facturas"},
+   {"nombre": "Devolver, cambiar o anular", "hijos": [{"xmlid": "dcasa_sencillez.menu_devolver"}, {"xmlid": "dcasa_sencillez.menu_cambiar"}, {"xmlid": "dcasa_sencillez.menu_anular"}, {"xmlid": "dcasa_pedidos.menu_dcasa_reembolsos"}]},
+   {"nombre": "Reportes de ventas", "arbol": "sale.menu_sale_report", "hijos": [{"xmlid": "sale.report_sales_team", "nombre": "Por equipo de ventas"}]},
+   {"nombre": "Ajustes de ventas", "arbol": "sale.menu_sale_config", "recoge_el_resto": true, "hijos": [{"xmlid": "sale.menu_sale_order_upselling"}]}
+  ], "en_el_tablero": [
+   "dcasa_base.menu_dcasa_ventas_hoy",
+   "dcasa_base.menu_dcasa_cobros_hoy",
+   "dcasa_interfaz.menu_dcasa_ventas_por_dia",
+   "dcasa_sencillez.menu_por_cobrar",
+   "sale.menu_sale_order_invoice",
+   "website_dcasa.menu_dcasa_contra_entrega",
+   "website_dcasa.menu_dcasa_web_pago_pendiente",
+   "website_dcasa.menu_dcasa_apartados",
+   "website_dcasa.menu_dcasa_transportistas"
   ]},
   {"clave": "envios", "nombre": "Envíos", "icono": "truck", "apps": [
    {"xmlid": "dcasa_contabilidad.menu_envios_root", "icono": "truck"}

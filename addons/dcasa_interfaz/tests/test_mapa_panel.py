@@ -19,7 +19,7 @@ ROLES = {
 }
 GRUPOS_ESPERADOS = ['inicio', 'pedidos', 'envios', 'productos', 'clientes', 'marketing', 'analisis', 'descuentos',
                     'contenido', 'tienda', 'finanzas']
-NOMBRES = {'Inicio', 'Pedidos', 'Envíos', 'Productos', 'Clientes', 'Marketing', 'Análisis', 'Descuentos', 'Contenido',
+NOMBRES = {'Inicio', 'Ventas', 'Envíos', 'Productos', 'Clientes', 'Marketing', 'Análisis', 'Descuentos', 'Contenido',
            'Tienda online', 'Finanzas'}
 
 
@@ -104,7 +104,7 @@ class TestMapaPanel(TransactionCase):
         self.assertEqual(panel['visibles_arriba'], 7)
         self.assertTrue(panel['grupos'])
         for grupo in panel['grupos']:
-            self.assertEqual(set(grupo), {'clave', 'nombre', 'icono', 'apps'})
+            self.assertEqual(set(grupo) - {'secciones', 'en_el_tablero'}, {'clave', 'nombre', 'icono', 'apps'})
             self.assertTrue(grupo['apps'], f"{grupo['clave']}: un grupo sin entradas no debe salir")
             for app in grupo['apps']:
                 self.assertEqual(set(app), {'id', 'xmlid', 'nombre', 'icono'})
@@ -174,7 +174,7 @@ class TestMapaPanel(TransactionCase):
         self.assertIn(raiz.id, [a['id'] for a in recoge['apps']])
 
     def test_los_nombres_de_los_menus_son_los_del_panel(self):
-        self.assertEqual(self.env.ref('sale.sale_menu_root').with_context(lang='es_419').name, 'Pedidos')
+        self.assertEqual(self.env.ref('sale.sale_menu_root').with_context(lang='es_419').name, 'Ventas')
         self.assertEqual(self.env.ref('contacts.menu_contacts').with_context(lang='es_419').name, 'Clientes')
         self.assertEqual(self.env.ref('dcasa_interfaz.menu_estadisticas').with_context(lang='es_419').name, 'Análisis')
 

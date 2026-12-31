@@ -83,6 +83,7 @@
   }
  ],
  "tareas": [
+  {"id": "tablero-ventas", "categoria": "vender", "grupo": "Vender", "titulo": "Ver cómo van las ventas y qué espera por ti (Tablero de ventas)", "logras": "Una sola pantalla con lo de hoy: lo vendido, lo cobrado y lo que falta por cobrar. Debajo, «Espera por ti» te dice cuántos pedidos están por cobrar, sin factura, contra entrega por confirmar o con el pago de la web por validar. Al final hay un botón grande para cada herramienta de Ventas.", "destino": {"menu": "dcasa_interfaz.menu_ventas_tablero"}, "pasos": [{"texto": "Toca «Ventas» en el menú de la izquierda: se abre el tablero.", "destino": {"menu": "dcasa_interfaz.menu_ventas_tablero"}}, {"texto": "Mira los números de arriba. Toca uno para ver la lista de donde sale."}, {"texto": "En «Espera por ti», toca lo que tenga pendientes: abre la lista ya filtrada."}, {"texto": "Para lo demás, usa los botones de abajo: «Nueva venta», «Pedidos», «Facturas», «Devolver un producto»…"}], "nota": "Cada quien ve solo lo que puede abrir: una vendedora ve sus ventas y sus cotizaciones; lo cobrado y lo por cobrar lo ven Caja y Gerencia.", "palabras": ["tablero de ventas", "tablero", "ventas", "como van las ventas", "resumen de ventas", "pedidos por cobrar", "pedidos sin factura", "que falta por cobrar", "menu de ventas", "pedidos"]},
   {
    "id": "venta-nueva",
    "categoria": "vender",
