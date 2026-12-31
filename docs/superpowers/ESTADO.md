@@ -3,6 +3,21 @@
 Todo vive en `main`. Última actualización: **2026-12-30**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## El chat de la tienda vende y WhatsApp queda como dato (2026-12-31, rama `claude/project-thread-d5yl0d`; **sin unir ni publicar**)
+
+- **Comparado con la tienda de referencia:** el chat de la web es el mismo motor (se amplía, propone productos, arma el
+  carrito, calcula el envío, da la cotización en PDF, notas de voz). Lo único que no se trajo es el robot de la burbuja
+  (imágenes del molde). Viene encendido.
+- **Qué cambia:** la burbuja se mueve cada tanto y suelta un halo las primeras veces; «Pregunta en el chat» en la
+  búsqueda sin resultados y en el carrito vacío; en el pie el WhatsApp es el número a la vista, sin botón; la tarjeta
+  vieja de producto pierde el WhatsApp al lado del carrito. Detalle en [BRIAN_TIENDA.md](../BRIAN_TIENDA.md).
+- **Al escribir el número** (Sitio web › Ajustes › «WhatsApp de ventas») siguen saliendo, a propósito: el número en el
+  pie y en «Horario y contacto», los botones de las páginas de contacto, «¿Dudas? Escríbenos» al pagar, «Coordinar mi
+  entrega por WhatsApp» después de comprar, el ícono dentro del chat y la burbuja verde donde el chat no sale (Mi cuenta).
+- **Probado en local** con el Worker simulado, en celular y computadora. **Sin probar:** el chat en vivo en midapty.com
+  (esta sesión no llega al sitio).
+- **Falta:** el «sí» del dueño para unir y publicar, y escribir el número en Ajustes.
+
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 
 - **Qué pasaba:** con el envío por provincia apagado, «Entrega a domicilio» va por cotizar en $0 y se podía pagar con todo,

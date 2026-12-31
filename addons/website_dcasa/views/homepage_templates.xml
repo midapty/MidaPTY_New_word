@@ -23,7 +23,8 @@
     </template>
 
     <!-- Tarjeta de producto de los carruseles: tarjeta con un filo fino y radio de 16 px, la foto entera sobre un plato
-         neutro (las fotos traen su propio fondo), el nombre, el precio grande y abajo el carrito y WhatsApp (contorno). -->
+         neutro (las fotos traen su propio fondo), el nombre, el precio grande y abajo el carrito. Sin WhatsApp al lado del carrito (el dueño,
+         2026-12-31): en la tarjeta solo se compra; para preguntar están el chat de la tienda y el pie. -->
     <template id="tarjeta_producto" name="dcasa: tarjeta de producto">
         <t t-set="producto" t-value="item['producto']"/>
         <article class="o_dcasa_pcard">
@@ -59,11 +60,6 @@
                         <a t-else="" t-att-href="producto.website_url" class="btn btn-primary o_dcasa_pcard_add" title="Elegir opciones"
                            t-attf-aria-label="Elegir opciones de {{ producto._dcasa_nombre_cliente() }}">
                             <t t-call="website_dcasa.icono_carrito"/>
-                        </a>
-                        <a t-att-href="website._dcasa_whatsapp_producto(producto)" target="_blank" rel="noopener"
-                           class="btn o_dcasa_pcard_wa" title="Preguntar por WhatsApp"
-                           t-attf-aria-label="Preguntar por {{ producto._dcasa_nombre_cliente() }} por WhatsApp (se abre en una pestaña nueva)">
-                            <i class="fa fa-whatsapp" aria-hidden="true"/>
                         </a>
                     </div>
                 </div>

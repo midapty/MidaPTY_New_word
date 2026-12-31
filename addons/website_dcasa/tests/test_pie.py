@@ -110,6 +110,28 @@ class TestPie(HttpCase):
         self.assertEqual(self.website._dcasa_metodos_pago(), [])
         self.assertNotIn('o_dcasa_pie_pagos"', self.url_open('/').text)
 
+    def test_el_whatsapp_del_pie_es_un_dato_con_el_numero_a_la_vista_y_no_un_boton(self):
+        """El dueño (2026-12-31): en el pie el WhatsApp es informativo. Se lee el número y no hay botón."""
+        self._sin_contacto()
+        self.website.dcasa_whatsapp_number = '6000-0002'
+        self.assertEqual(self.website._dcasa_pie_contacto()['whatsapp_texto'], '+507 6000-0002')
+        for ruta in ('/', '/shop'):
+            with self.subTest(ruta=ruta):
+                _texto, arbol = self._pie(ruta)
+                franja, = arbol.xpath('//div[contains(@class, "o_dcasa_pie_franja_contacto")]')
+                enlace, = franja.xpath('.//a[contains(@class, "o_dcasa_pie_wa")]')
+                self.assertIn('+507 6000-0002', enlace.text_content(), 'el número se lee')
+                self.assertIn('phone=50760000002', enlace.get('href'))
+                self.assertNotIn('btn', (enlace.get('class') or '').split(), 'es un dato, no un botón')
+                self.assertFalse(franja.xpath('.//a[contains(concat(" ", @class, " "), " btn ")]'), 'sin botones')
+                self.assertNotIn('Escríbenos por WhatsApp', franja.text_content())
+
+    def test_el_numero_a_la_vista(self):
+        ver = self.website._dcasa_whatsapp_a_la_vista
+        self.assertEqual(ver('50760000002'), '+507 6000-0002')
+        self.assertEqual(ver('15550001111'), '+15550001111', 'otro país: los dígitos con su +')
+        self.assertEqual(ver(''), '')
+
     def test_sin_numero_el_logo_de_whatsapp_lleva_al_formulario(self):
         self._sin_contacto()
         self.empresa.email = 'hola@midapty.example'

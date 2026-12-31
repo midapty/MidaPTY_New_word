@@ -371,15 +371,16 @@
                                 <p class="o_dcasa_pie_contacto_sub">Escríbenos y te ayudamos a elegir.</p>
                             </div>
                             <ul class="o_dcasa_pie_contacto_lista list-unstyled" role="list">
-                                <li t-if="dcasa_contacto['whatsapp']">
+                                <!-- El WhatsApp es un DATO, no un botón (el dueño, 2026-12-31): el número a la vista, como
+                                     el correo y la dirección. Quien lo toca abre WhatsApp; lo que vende es el chat. -->
+                                <li t-if="dcasa_contacto['whatsapp']" class="o_dcasa_pie_wa_dato"><i class="fa fa-whatsapp" aria-hidden="true"/>
+                                    <span>WhatsApp:</span>
                                     <a t-att-href="dcasa_contacto['whatsapp_url']" target="_blank" rel="noopener"
-                                       class="btn btn-primary o_dcasa_pie_wa"><i class="fa fa-whatsapp" aria-hidden="true"/>
-                                        Escríbenos por WhatsApp<span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
+                                       class="o_dcasa_pie_wa"><t t-out="dcasa_contacto['whatsapp_texto']"/><span class="visually-hidden"> (se abre en una pestaña nueva)</span></a>
                                 </li>
-                                <!-- Sin número todavía: el logo ya está y lleva al formulario, sin prometer un chat. -->
-                                <li t-else="">
-                                    <a href="/contactus" class="btn btn-primary o_dcasa_pie_wa"><i class="fa fa-whatsapp" aria-hidden="true"/>
-                                        Escríbenos</a>
+                                <!-- Sin número todavía: un enlace al formulario, sin prometer un chat. -->
+                                <li t-else=""><i class="fa fa-comment-o" aria-hidden="true"/>
+                                    <a href="/contactus" class="o_dcasa_pie_wa">Escríbenos</a>
                                 </li>
                                 <li t-if="dcasa_contacto['correo']"><i class="fa fa-envelope-o" aria-hidden="true"/>
                                     <a t-att-href="'mailto:' + dcasa_contacto['correo']" t-out="dcasa_contacto['correo']"/></li>

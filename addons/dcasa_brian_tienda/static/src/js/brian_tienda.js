@@ -4,8 +4,9 @@
  * de Tommalo (Tommalo/src/components/Chatbot.tsx).
  *
  *   · La burbuja reemplaza la de WhatsApp. Sin JS es un enlace a WhatsApp; con JS abre el chat. Es la de Tommalo: un
- *     círculo naranja con el globo de chat en navy, quieta (el robot de Tommalo y sus poses se fueron con la marca,
- *     2026-11-19). Se hace a un lado si fuera a tapar un botón de la página; en la ficha del celular sube sobre la barra
+ *     círculo de acento con el globo de chat (el robot del molde y sus poses se fueron con la marca, 2026-11-19).
+ *     No se queda quieta: cada tanto flota, saluda, brinca o late, y las primeras veces suelta un halo
+ *     (``darVidaALaBurbuja``, 2026-12-31). Se hace a un lado si fuera a tapar un botón de la página; en la ficha del celular sube sobre la barra
  *     de «Agregar al carrito».
  *   · Funciona sobre páginas guardadas en el borde: nada viene personalizado en el HTML. Al abrir, el JS pide un token
  *     CSRF fresco (/dcasa/borde/csrf), el pase (POST /dcasa/brian/v1/pase) y el carrito (GET /dcasa/brian/v1/carrito).
@@ -314,6 +315,20 @@ function guardarTamano(valor) {
     }
 }
 
+/** La burbuja en reposo: un movimiento corto cada tanto, con el chat cerrado (propiedades sueltas: no pisan el
+ *  ``transform`` de pasar el cursor ni el de hacerse a un lado). */
+const REPOSO = {
+    flotar: { k: [{ translate: "0 0" }, { translate: "0 -8px", offset: 0.3 }, { translate: "0 0", offset: 0.6 }, { translate: "0 -4px", offset: 0.8 }, { translate: "0 0" }], d: 1800 },
+    saludo: { k: [{ rotate: "0deg" }, { rotate: "-14deg", offset: 0.25 }, { rotate: "9deg", offset: 0.5 }, { rotate: "-5deg", offset: 0.75 }, { rotate: "0deg" }], d: 1100 },
+    brinco: { k: [{ translate: "0 0", scale: "1 1" }, { translate: "0 0", scale: "1.1 .88", offset: 0.2 }, { translate: "0 -12px", scale: ".92 1.08", offset: 0.45 }, { translate: "0 0", scale: "1.06 .94", offset: 0.7 }, { translate: "0 0", scale: "1 1" }], d: 900 },
+    latido: { k: [{ scale: "1" }, { scale: "1.12", offset: 0.2 }, { scale: "1", offset: 0.4 }, { scale: "1.08", offset: 0.6 }, { scale: "1" }], d: 900 },
+};
+const TURNOS_DE_REPOSO = ["flotar", "saludo", "brinco", "latido"];
+const PRIMER_REPOSO_MS = 3400;
+const CADA_REPOSO_MS = 7000;
+const HALOS = 3;
+const MAX_TEXTO_DE_ENLACE = 200;
+
 const reducir = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esCelular = () => window.matchMedia && window.matchMedia("(max-width: 767.98px)").matches;
 /** «Computadora» para el chat ampliado: pantalla ancha de verdad (el chat de 400 px y la vitrina caben con holgura, desde
@@ -416,6 +431,8 @@ export class ChatBrian {
         }
         this.vigilarBotonesDeLaPagina();
         this.vigilarCarritoDeLaPagina();
+        this.vigilarEnlacesAlChat();
+        this.darVidaALaBurbuja();
         this.escuchar(document, "visibilitychange", () => {
             if (!document.hidden && this.estado.abierto) {
                 this.refrescarCarrito(); // pudo cambiarlo en otra pestaña
@@ -449,6 +466,60 @@ export class ChatBrian {
         if (this.enlace && this.burbuja && this.burbuja.isConnected) {
             this.burbuja.replaceWith(this.enlace);
         }
+    }
+
+    // ------------------------------------------------------------------ la burbuja con vida
+
+    /** La burbuja no se queda quieta: cada 7 s hace un movimiento corto (flota, saluda, brinca o late, por turnos) y las
+     *  tres primeras veces suelta un halo, hasta que el visitante abre el chat. Con «reducir movimiento» no se mueve. */
+    darVidaALaBurbuja() {
+        if (reducir()) {
+            return;
+        }
+        const primero = setTimeout(() => {
+            this.reposo();
+            this.intervaloReposo = setInterval(() => this.reposo(), CADA_REPOSO_MS);
+        }, PRIMER_REPOSO_MS);
+        this.limpiezas.push(() => {
+            clearTimeout(primero);
+            clearInterval(this.intervaloReposo);
+        });
+    }
+
+    reposo() {
+        const b = this.burbuja;
+        if (this.estado.abierto || document.hidden || b.hidden || reducir() || !b.animate || b.classList.contains("o_dcbt_aparte")) {
+            return;
+        }
+        this.reposoN = (this.reposoN || 0) + 1;
+        const r = REPOSO[TURNOS_DE_REPOSO[(this.reposoN - 1) % TURNOS_DE_REPOSO.length]];
+        b.animate(r.k, { duration: r.d, easing: r.e || "ease-in-out" });
+        if (!this.yaAbrio && this.reposoN <= HALOS) {
+            b.classList.remove("o_dcbt_halo");
+            void b.offsetWidth;
+            b.classList.add("o_dcbt_halo");
+        }
+    }
+
+    /** Los enlaces de la página que llevan al chat (``data-dcbt-abrir``: «No encontramos…», el carrito vacío): abren el
+     *  chat y, si traen ``data-dcbt-texto``, lo dejan escrito para que el visitante solo toque «Enviar». Sin JS (o con
+     *  el chat apagado, que no los dibuja) son un enlace a WhatsApp, como la burbuja. */
+    vigilarEnlacesAlChat() {
+        this.escuchar(document, "click", (ev) => {
+            const enlace = ev.target && ev.target.closest ? ev.target.closest("[data-dcbt-abrir]") : null;
+            if (!enlace || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey) {
+                return;
+            }
+            ev.preventDefault();
+            this.abrir();
+            const texto = (enlace.dataset.dcbtTexto || "").trim().slice(0, MAX_TEXTO_DE_ENLACE);
+            if (texto && this.campo && !this.campo.disabled && !this.campo.value) {
+                this.campo.value = texto;
+                this.autoAlto();
+                this.btnEnviar.disabled = this.estado.pausa;
+                this.campo.focus({ preventScroll: true });
+            }
+        });
     }
 
     escuchar(objetivo, evento, fn, opciones) {
@@ -706,7 +777,8 @@ export class ChatBrian {
         }
         this.estado.abierto = true;
         this.pintarVoz();
-        this.burbuja.classList.remove("o_dcbt_aparte");
+        this.yaAbrio = true;
+        this.burbuja.classList.remove("o_dcbt_aparte", "o_dcbt_halo");
         this.burbuja.classList.add("o_dcbt_ya_entro");
         this.burbuja.setAttribute("aria-expanded", "true");
         this.panel.hidden = false;

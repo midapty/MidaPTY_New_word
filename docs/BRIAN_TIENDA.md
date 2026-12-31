@@ -10,6 +10,15 @@ Juan (`juan/`, rama aparte; su parte está en [JUAN.md](JUAN.md) › Brian de la
   (2026-11-19, [MARCA_MIDAPTY.md](MARCA_MIDAPTY.md)), la de su web: un círculo naranja con el globo de chat en
   navy, quieto. El robot de D'CASA y sus poses se fueron con su marca. Los botones «Escríbenos por WhatsApp» de la
   página se quedan.
+- **La burbuja tiene vida** (pedido del dueño, 2026-12-31): cada 7 segundos flota, saluda, brinca o late, y las tres
+  primeras veces suelta un halo, hasta que el visitante abre el chat. Sin robot: es movimiento, no una imagen del
+  molde. Con «reducir movimiento» del teléfono se queda quieta.
+- **El chat es la salida que vende** (mismo pedido): en la búsqueda sin resultados y en el carrito vacío el botón dice
+  «Pregunta en el chat» y abre el chat (con lo que la persona buscó ya escrito) en vez de mandar a WhatsApp. Cualquier
+  enlace de una página con `data-dcbt-abrir` abre el chat (`data-dcbt-texto` deja el mensaje escrito). Con el chat
+  apagado vuelven los botones de WhatsApp. **WhatsApp es un dato**: en el pie sale el número a la vista
+  («WhatsApp: +507 …»), sin botón, y la tarjeta de producto ya no trae WhatsApp al lado del carrito. Dentro del chat
+  sigue el ícono de WhatsApp en la cabecera (con algo en el carrito lo reemplaza el carrito).
 - Al tocarla se abre el chat: Brian saluda una sola vez («Hola, soy Brian. ¿Qué buscas hoy?»), busca muebles y los
   muestra en tarjetas que se deslizan (con foto, precio + ITBMS, disponibilidad y cantidad), deja el carrito listo,
   calcula el envío con la tarifa aprobada (escribiendo el barrio o tocando «Usar mi ubicación actual»), da la

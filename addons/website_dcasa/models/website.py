@@ -138,10 +138,20 @@ class Website(models.Model):
             digits = f'507{digits}'
         return digits or ''
 
+    @staticmethod
+    def _dcasa_whatsapp_a_la_vista(digitos):
+        """El número como lo lee una persona: «+507 6000-0002» (Panamá) o «+<dígitos>»; ``''`` sin número."""
+        if not digitos:
+            return ''
+        if len(digitos) == 11 and digitos.startswith('507'):
+            return f'+507 {digitos[3:7]}-{digitos[7:]}'
+        return f'+{digitos}'
+
     def _dcasa_pie_contacto(self):
         """Lo que la dueña configuró para la franja de contacto del pie, o ``False`` si no hay nada (la franja no sale).
 
-        ``{'whatsapp', 'whatsapp_url', 'correo', 'direccion', 'redes': [{'nombre', 'icono', 'url'}]}``. Todo viene de
+        ``{'whatsapp', 'whatsapp_url', 'whatsapp_texto' (el número como se lee), 'correo',
+         'direccion', 'redes': [{'nombre', 'icono', 'url'}]}``. Todo viene de
         Sitio web › Ajustes (WhatsApp, redes) y de la empresa (correo, calle y ciudad); nada se inventa. De las redes
         solo salen los enlaces que empiezan con http:// o https://."""
         self.ensure_one()
@@ -160,6 +170,7 @@ class Website(models.Model):
         datos = {
             'whatsapp': whatsapp,
             'whatsapp_url': self._dcasa_whatsapp_url() if whatsapp else '',
+            'whatsapp_texto': self._dcasa_whatsapp_a_la_vista(whatsapp),
             'correo': (empresa.email or '').strip(),
             'direccion': direccion,
             'redes': redes,

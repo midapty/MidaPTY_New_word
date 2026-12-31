@@ -1986,7 +1986,7 @@ $pie-linea: rgba(255, 255, 255, .16);
     color: #fff;
 }
 
-// La franja de contacto: titular a la izquierda, el botón de WhatsApp y los datos en el centro, las redes a la derecha.
+// La franja de contacto: titular a la izquierda, el WhatsApp (el número, como dato) y los datos en el centro, las redes a la derecha.
 .o_dcasa_pie_contacto {
     border-bottom: 1px solid $pie-linea;
     background: rgba(255, 255, 255, .04);
@@ -2031,15 +2031,13 @@ $pie-linea: rgba(255, 255, 255, .16);
     .fa { color: #c9a227; }
 }
 
-#wrapwrap .o_dcasa_pie_wa.btn {
-    gap: .5rem;
-    background: #f3e3a6;
-    border-color: #f3e3a6;
-    color: $bc-fg;
-    font-weight: 700;
-
-    .fa { color: $bc-fg; }
-    &:hover, &:focus-visible { background: #f5e9b8; border-color: #f5e9b8; color: $bc-fg; }
+// El WhatsApp del pie es un dato (el número a la vista), no un botón: lo que vende es el chat de la tienda.
+#wrapwrap .o_dcasa_pie_franja_contacto a.o_dcasa_pie_wa {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;   // se toca con el dedo
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .o_dcasa_pie_redes {

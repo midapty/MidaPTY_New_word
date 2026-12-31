@@ -37,6 +37,37 @@
         </xpath>
     </template>
 
+    <!-- Donde la página ofrecía «Escríbenos por WhatsApp» como salida (la búsqueda sin resultados y el carrito vacío),
+         con el chat encendido el botón abre el chat (el dueño, 2026-12-31: primero se cierra la venta en la tienda;
+         WhatsApp queda como dato en el pie y dentro del chat). ``data-dcbt-abrir`` lo atiende brian_tienda.js; sin JS
+         es un enlace a WhatsApp, como la burbuja. Con el chat apagado vuelve el botón de WhatsApp de website_dcasa. -->
+    <template id="sin_resultados_al_chat" inherit_id="website_dcasa.busqueda_sin_resultados"
+              name="dcasa: sin resultados, al chat de la tienda">
+        <xpath expr="//a[hasclass('o_dcasa_sin_resultados_wa')]" position="attributes">
+            <attribute name="t-if">not website._dcasa_brian_en_esta_pagina(request.httprequest.path)</attribute>
+        </xpath>
+        <xpath expr="//a[hasclass('o_dcasa_sin_resultados_wa')]" position="after">
+            <a t-if="website._dcasa_brian_en_esta_pagina(request.httprequest.path)"
+               class="btn btn-primary btn-lg o_dcasa_sin_resultados_wa o_dcasa_al_chat" href="/whatsapp" rel="nofollow"
+               data-dcbt-abrir="1" t-att-data-dcbt-texto="('Busco: %s' % search)[:200] if search else None">
+                <i class="fa fa-comments-o me-2" aria-hidden="true"/>Pregunta en el chat
+            </a>
+        </xpath>
+    </template>
+
+    <template id="carrito_vacio_al_chat" inherit_id="website_dcasa.carrito_vacio_tuteo"
+              name="dcasa: carrito vacío, al chat de la tienda">
+        <xpath expr="//p[hasclass('o_dcasa_carrito_vacio_acciones')]/a[@target='_blank']" position="attributes">
+            <attribute name="t-if">not request.website._dcasa_brian_en_esta_pagina(request.httprequest.path)</attribute>
+        </xpath>
+        <xpath expr="//p[hasclass('o_dcasa_carrito_vacio_acciones')]" position="inside">
+            <a t-if="request.website._dcasa_brian_en_esta_pagina(request.httprequest.path)"
+               class="btn btn-lg o_dcasa_btn_contorno o_dcasa_al_chat" href="/whatsapp" rel="nofollow" data-dcbt-abrir="1">
+                <i class="fa fa-comments-o me-2" aria-hidden="true"/>Pregunta en el chat
+            </a>
+        </xpath>
+    </template>
+
     <!-- Política de privacidad (Ley 81 de 2019): «Brian, el chat de la tienda», en la sección de inteligencia artificial.
          TEXTO PROPUESTO: lo aprueba la dueña (y el abogado) antes de producción. -->
     <template id="privacidad_brian_tienda" inherit_id="website_dcasa.privacidad_cuerpo"
