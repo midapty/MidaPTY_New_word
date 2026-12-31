@@ -151,6 +151,7 @@ class TestAvisoDeAjustes(PanelDatos, TransactionCase):
         self.assertEqual(Chofer._alerta_de_ajustes(), 0, 'al encenderlo, el aviso se quita')
 
 
+@tagged('post_install', '-at_install')
 class TestPanelEnElNavegador(PanelDatos, HttpCase):
 
     def test_la_pantalla_abre_y_cambia_de_periodo(self):

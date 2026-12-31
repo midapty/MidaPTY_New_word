@@ -94,15 +94,16 @@ class TestPie(HttpCase):
         # El nombre se traduce: se escribe y se lee en el idioma en que la página lo muestra.
         idioma = self.website.default_lang_id.code
         proveedor = proveedor.with_context(lang=idioma)
+        sitio = self.website.with_context(lang=idioma)
         proveedor.write({'name': 'ZZ Forma de prueba', 'state': 'disabled', 'is_published': True})
-        self.assertNotIn('ZZ Forma de prueba', self.website._dcasa_metodos_pago())
+        self.assertNotIn('ZZ Forma de prueba', sitio._dcasa_metodos_pago())
         proveedor.state = 'test'
-        self.assertNotIn('ZZ Forma de prueba', self.website._dcasa_metodos_pago(), 'en prueba no sale')
+        self.assertNotIn('ZZ Forma de prueba', sitio._dcasa_metodos_pago(), 'en prueba no sale')
         proveedor.state = 'enabled'
         proveedor.is_published = False
-        self.assertNotIn('ZZ Forma de prueba', self.website._dcasa_metodos_pago(), 'sin publicar no sale')
+        self.assertNotIn('ZZ Forma de prueba', sitio._dcasa_metodos_pago(), 'sin publicar no sale')
         proveedor.is_published = True
-        self.assertIn('ZZ Forma de prueba', self.website._dcasa_metodos_pago())
+        self.assertIn('ZZ Forma de prueba', sitio._dcasa_metodos_pago())
         texto, arbol = self._pie()
         nombres = arbol.xpath('//span[@class="o_dcasa_pie_pago_nombre"]/text()')
         formas = self.website.with_context(lang=idioma)._dcasa_metodos_pago_pie()
