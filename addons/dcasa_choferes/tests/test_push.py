@@ -6,6 +6,7 @@ import io
 import json
 import os
 import re
+from pathlib import Path
 from unittest.mock import patch
 
 from cryptography.hazmat.primitives import hashes
@@ -19,7 +20,7 @@ from odoo.addons.dcasa_choferes.controllers import push as ruta_push
 from odoo.addons.dcasa_choferes.models import push as modelo_push
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import BaseCase, HttpCase, tagged
-from odoo.tools import mute_logger
+from odoo.tools import file_open, file_path, mute_logger
 
 from ..motor import push as P
 from .common import CELULAR_LUIS, CELULAR_MARIO, PIN, ChoferesComun
@@ -724,7 +725,8 @@ class TestRutasDeLosAvisos(PushComun, HttpCase):
                 self.assertEqual(icono_http.headers['Content-Type'], 'image/png')
                 imagen = Image.open(io.BytesIO(icono_http.content))
                 self.assertEqual('{}x{}'.format(*imagen.size), icono['sizes'])
-                self.assertEqual(imagen.getpixel((2, 2))[:3], (15, 30, 61), 'fondo azul de la marca, plano')
+                borde = (imagen.width // 2, 2)     # las esquinas del «any» son redondas y transparentes
+                self.assertEqual(imagen.convert('RGB').getpixel(borde), (15, 30, 61), 'fondo azul de la marca, plano')
         texto = json.dumps(manifiesto)
         for dato in ('precio', '$', 'ENT-', 'teléfono'):
             self.assertNotIn(dato, texto)
@@ -754,22 +756,22 @@ class TestRutasDeLosAvisos(PushComun, HttpCase):
         self.assertNotIn(self.privada_vapid, respuesta.text)
         self.assertNotRegex(respuesta.text, r'\beval\(|innerHTML|document\.write')
 
-    def test_los_iconos_son_del_azul_de_la_marca_y_el_amarillo_solo_toca_el_azul(self):
-        for nombre in ('chofer-192.png', 'chofer-512.png', 'chofer-maskable-512.png', 'chofer-apple-180.png'):
-            with self.subTest(nombre):
-                contenido = self.url_open(f'/dcasa_choferes/static/src/img/{nombre}').content
-                imagen = Image.open(io.BytesIO(contenido)).convert('RGB')
-                colores = {color for _, color in imagen.getcolors(maxcolors=10_000) or []}
-                self.assertIn((15, 30, 61), colores)
-                self.assertIn((243, 227, 166), colores)
-                ancho, alto = imagen.size
-                pixeles = imagen.load()
-                for y in range(alto):
-                    for x in range(ancho):
-                        if pixeles[x, y] != (243, 227, 166):
-                            continue
-                        for dx in (-1, 0, 1):
-                            for dy in (-1, 0, 1):
-                                if 0 <= x + dx < ancho and 0 <= y + dy < alto:
-                                    self.assertNotEqual(pixeles[x + dx, y + dy], (255, 255, 255),
-                                                        'el amarillo nunca toca el blanco')
+    def test_los_iconos_son_los_de_la_marca_y_el_modulo_no_guarda_copia_propia(self):
+        """La app de los choferes salía con el nombre del molde: llevaba sus propias imágenes y al cambiar la marca
+        nadie las cambió. Ahora son los mismos archivos de la tienda y del panel."""
+        marca = '/dcasa_base/static/img/icono/'
+        for icono in self.url_open('/choferes/manifest.webmanifest').json()['icons']:
+            self.assertTrue(icono['src'].startswith(marca), icono['src'])
+        entrada = self.url_open('/choferes').text
+        self.assertIn(f'href="{marca}apple-touch-icon.png"', entrada)
+        self.assertEqual(entrada.count('rel="apple-touch-icon"'), 1)
+        for ruta in ('/choferes/sw.js', '/choferes/avisos.js'):
+            codigo = self.url_open(ruta).text
+            self.assertIn(f'{marca}logo-192.png', codigo)
+            self.assertIn(f'{marca}insignia-96.png', codigo)
+        with file_open('dcasa_base/static/img/icono/insignia-96.png', 'rb') as archivo:
+            insignia = Image.open(archivo).convert('RGBA')
+        self.assertEqual(insignia.size, (96, 96))
+        self.assertEqual(insignia.getpixel((0, 0))[3], 0, 'Android solo usa la forma: el fondo va transparente')
+        propias = Path(file_path('dcasa_choferes/static'))
+        self.assertFalse([a.name for a in propias.rglob('*.png') if a.name != 'icon.png'])

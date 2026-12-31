@@ -238,12 +238,11 @@ sale de **Envíos › Ajustes de los choferes** (Gerencia y administradores): **
 ### Avisos en el celular (app instalable y push)
 
 Decisión de la dueña (2026-12-11): **un aviso por cada oferta nueva**, sin grupo de Bodega aparte, y sin pasar por Play Store ni App Store.
-Código: `models/push.py`, `models/push_ganchos.py`, `controllers/push.py`, `motor/push.py`, `static/src/sw.js`, `static/src/avisos.js` y
-los íconos de `static/src/img/`.
+Código: `models/push.py`, `models/push_ganchos.py`, `controllers/push.py`, `motor/push.py`, `static/src/sw.js` y `static/src/avisos.js`.
 
 - **La app instalable (PWA).** `/choferes` se instala en Android (Chrome: «Instalar aplicación») y en iPhone (Safari: Compartir ›
-  «Agregar a pantalla de inicio») y queda con su ícono (azul de la marca, plano; `scripts/generar_iconos_choferes.py` los vuelve a
-  hacer). Los pasos están en la propia pantalla **Avisos de pedidos nuevos** (`/choferes/avisos`, desde la pestaña «Cuenta» del
+  «Agregar a pantalla de inicio») y queda con el ícono de la marca, el mismo de la tienda y
+  el panel (`dcasa_base/static/img/icono/`, hechos con `scripts/iconos_de_la_marca.py`). Los pasos están en la propia pantalla **Avisos de pedidos nuevos** (`/choferes/avisos`, desde la pestaña «Cuenta» del
   chofer). Manifiesto: `/choferes/manifest.webmanifest` (`start_url` y `scope` `/choferes`).
 - **Quién recibe.** Cada **celular** se registra ligado **a la ficha del chofer** (`dcasa.chofer.push`), no a un usuario de Odoo (el
   Web Push de Odoo, `mail.push.device`, exige uno y el chofer no lo es). El registro (`POST /choferes/avisos/suscribir`) solo lo abre quien

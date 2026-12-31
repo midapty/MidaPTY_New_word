@@ -10,7 +10,7 @@
         <xpath expr="//head" position="inside">
             <meta name="apple-mobile-web-app-capable" content="yes"/>
             <meta name="apple-mobile-web-app-title" content="Mis entregas"/>
-            <link rel="apple-touch-icon" href="/dcasa_choferes/static/src/img/chofer-apple-180.png"/>
+            <t t-call="dcasa_base.icono_inicio"/>
             <t t-if="push_pagina">
                 <link rel="manifest" href="/choferes/manifest.webmanifest"/>
                 <script src="/choferes/avisos.js" defer="defer"></script>

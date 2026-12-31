@@ -3,6 +3,15 @@
 Todo vive en `main`. Última actualización: **2026-12-30**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## El ícono de Mida en la app de los choferes (2026-12-31; **sin publicar**, espera el «sí» del dueño)
+
+- **Qué pasaba:** al guardar «Mis entregas» en el celular salía el nombre del molde. El módulo llevaba sus propias imágenes; al
+  cambiar la marca se recolorearon y así la revisión de huellas ya no las reconocía.
+- **Arreglo:** `dcasa_choferes` usa los íconos de la marca (`dcasa_base/static/img/icono`), sin copia propia, también en los avisos
+  (`insignia-96.png`, nueva). La plantilla `dcasa_base.icono_inicio` los pone además en el enlace del repartidor, el de envíos para
+  choferes, el mapa, el cobro y la compra, que no tenían ninguno. Tienda y panel ya estaban bien.
+- **En un celular que ya guardó el viejo:** quitarlo y volver a guardarlo.
+
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 
 - **Qué pasaba:** con el envío por provincia apagado, «Entrega a domicilio» va por cotizar en $0 y se podía pagar con todo,
