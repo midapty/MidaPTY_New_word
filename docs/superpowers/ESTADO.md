@@ -3,6 +3,15 @@
 Todo vive en `main`. Última actualización: **2026-12-30**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+
+## Correo «Recibimos tu pedido» (2026-12-31, `dcasa_correo` 19.0.1.3.0; sin unir ni desplegar)
+
+- A quien compra en la tienda en línea y todavía debe algo (contra entrega, pago en la tienda, abono o transferencia) le llega
+  qué pidió, el total, lo pagado y lo que falta. Uno por pedido; encendido de fábrica. Ver [CORREO](../CORREO.md).
+- Corregido: con la «Factura automática», el correo de la factura del abono decía «¡Tu compra está pagada!» a quien todavía
+  debía el resto. Ahora es el correo del abono, con las cifras del pedido.
+- En producción el correo a clientes está encendido desde el 2026-12-31 (remitente `ventas@` del dominio de la tienda).
+
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 
 - **Qué pasaba:** con el envío por provincia apagado, «Entrega a domicilio» va por cotizar en $0 y se podía pagar con todo,

@@ -35,6 +35,7 @@ P_AL_PAGAR = 'dcasa_correo.al_pagar'
 P_BIENVENIDA = 'dcasa_correo.bienvenida'
 P_BIENVENIDA_DESDE = 'dcasa_correo.bienvenida_desde'
 P_RECORDATORIO = 'dcasa_correo.recordatorio_abono'
+P_PEDIDO = 'dcasa_correo.pedido_recibido'
 P_LOGO_INCRUSTADO = 'dcasa_correo.logo_incrustado'
 
 # El logo de los correos: un PNG chico (300 px, ~4 KB) de ``dcasa_base``. Su ruta es de un estático de módulo
@@ -161,6 +162,8 @@ class DcasaCorreo(models.AbstractModel):
             'bienvenida': str2bool(ICP.get_param(P_BIENVENIDA) or 'False', False),
             # D3: el recordatorio del abono unos días antes de que venza (se enciende al instalar, como los otros).
             'recordatorio': str2bool(ICP.get_param(P_RECORDATORIO) or 'False', False),
+            # «Recibimos tu pedido», a quien compra en línea y todavía debe algo (pedido_recibido.py).
+            'pedido': str2bool(ICP.get_param(P_PEDIDO) or 'False', False),
             # El logo también DENTRO del correo (apagado de fábrica: de fábrica va solo enlazado, como siempre).
             'logo_incrustado': str2bool(ICP.get_param(P_LOGO_INCRUSTADO) or 'False', False),
             'entorno': self._entorno(),

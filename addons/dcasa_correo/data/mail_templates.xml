@@ -80,6 +80,47 @@
             </field>
         </record>
 
+        <!-- ================= Recibimos tu pedido (compra en línea con algo por pagar) =================
+             Qué pidió, cuánto es y cuánto le falta (models/pedido_recibido.py). El plazo, solo si la dueña lo escribió. -->
+        <record id="plantilla_pedido" model="mail.template">
+            <field name="name">dcasa: recibimos tu pedido</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="email_from">{{ object.company_id.email_formatted }}</field>
+            <field name="use_default_to" eval="True"/>
+            <field name="subject">Recibimos tu pedido {{ object.name }}</field>
+            <field name="description">A quien compra en la tienda en línea y todavía debe algo: qué pidió, el total y lo que falta.</field>
+            <field name="email_layout_xmlid">dcasa_correo.layout_correo</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div>
+    <t t-set="v" t-value="object._dcasa_correo_pedido_valores()"/>
+    <p style="margin:0 0 16px 0;">Gracias por tu compra<t t-if="v['nombre']">, <t t-out="v['nombre']"/></t>. Este es tu pedido <strong t-out="v['numero']"/>:</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;margin:0 0 16px 0;font-family:Poppins, Arial, Helvetica, sans-serif;font-size:16px;line-height:1.6;color:#0f1e3d;">
+        <tr t-foreach="v['productos']" t-as="producto">
+            <td style="padding:8px 0;border-bottom:1px solid #D6D6D6;" t-out="producto['nombre']"/>
+            <td align="right" style="padding:8px 0;border-bottom:1px solid #D6D6D6;white-space:nowrap;">x <t t-out="producto['cantidad']"/></td>
+        </tr>
+        <tr>
+            <td style="padding:8px 0;border-bottom:1px solid #D6D6D6;color:#8a6d12;">Total de tu compra</td>
+            <td align="right" style="padding:8px 0;border-bottom:1px solid #D6D6D6;" t-out="v['total']"/>
+        </tr>
+        <tr t-if="v['pagado']">
+            <td style="padding:8px 0;border-bottom:1px solid #D6D6D6;color:#8a6d12;">Ya pagaste</td>
+            <td align="right" style="padding:8px 0;border-bottom:1px solid #D6D6D6;" t-out="v['pagado']"/>
+        </tr>
+        <tr>
+            <td style="padding:12px 0 8px 0;font-weight:bold;"><t t-if="v['como'] == 'recibir'">Pagas al recibir</t><t t-elif="v['como'] == 'tienda'">Pagas al retirar</t><t t-else="">Te falta pagar</t></td>
+            <td align="right" style="padding:12px 0 8px 0;font-size:24px;font-weight:bold;color:#0f1e3d;" t-out="v['falta']"/>
+        </tr>
+    </table>
+    <p t-if="v['por_confirmar']" style="margin:0 0 12px 0;">Antes de enviarlo te escribimos para confirmarlo contigo.</p>
+    <p t-if="v['como'] == 'transferencia'" style="margin:0 0 12px 0;">Apenas confirmemos tu transferencia, preparamos tu pedido.</p>
+    <p t-if="v['como'] == 'antes'" style="margin:0 0 12px 0;">Tu pedido sale cuando esté pagado.</p>
+    <p t-if="v['plazo']" style="margin:0;font-weight:bold;" t-out="v['plazo']"/>
+</div>
+            </field>
+        </record>
+
         <!-- ================= Recordatorio del abono (D3) =================
              Unos días antes de que venza (dcasa_abonos.aviso_dias, 5 de fábrica). Las cifras y la fecha son las de
              _dcasa_estado_abono; el botón «Ver en Mi cuenta» lo pone el layout. -->
