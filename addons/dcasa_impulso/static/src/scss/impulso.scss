@@ -433,6 +433,18 @@ body:has(.o_impulso_barra_movil) #product_detail #o_wsale_cta_wrapper > div:firs
 .o_impulso_postcompra_nota { margin: 0 0 .75rem; font-size: .85rem; color: $im-muted; }
 .o_impulso_seccion_dia, .o_impulso_seccion_promos, .o_impulso_seccion_vendidos, .o_impulso_seccion_nuevos { margin: 1.5rem 0; }
 .o_impulso_mi_cuenta_ofertas { margin-bottom: 1rem; }
+// Sin sesión y con «Ingresa con Google», el cuadro «Ingresa a tu cuenta» de Mi cuenta sube sobre la cabecera (margen
+// negativo en mi_cuenta.scss) y pasaba por encima de esta franja, que va justo antes: tapaba «Oferta del día» en el
+// celular y en la computadora. Ahora la que sube es la franja (los mismos 9 y 14 rem, del ancho del cuadro) y el cuadro
+// queda debajo de ella, sin subir otra vez.
+.o_dcasa_mc:has(.o_dcasa_mc_entrar_google) .o_impulso_mi_cuenta_ofertas {
+    position: relative; z-index: 2; max-width: 76rem; margin-top: -9rem; margin-bottom: 0;
+    @media (min-width: 992px) { margin-top: -14rem; }
+    // Alineada con el cuadro: 34 rem de ancho, centrada en la columna de 60 rem de Mi cuenta (como el cuadro).
+    .o_impulso_franja { max-width: 34rem; margin-left: #{"max(0px, calc((min(100%, 60rem) - 34rem) / 2))"}; }
+    ~ .o_dcasa_mc_cuerpo { padding-top: 0; }
+    ~ .o_dcasa_mc_cuerpo .o_dcasa_mc_entrar_google { margin-top: 0; }
+}
 
 // Recordatorio de carrito (abajo, sobre la barra móvil) y aviso al salir
 .o_impulso_recordatorio { position: fixed; left: .75rem; right: .75rem; bottom: .75rem; z-index: 1040; display: flex; align-items: center;
