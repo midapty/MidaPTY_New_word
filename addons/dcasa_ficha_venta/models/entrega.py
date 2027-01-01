@@ -97,11 +97,12 @@ class ProductTemplate(models.Model):
 
     def _paga_al_recibir(self, website, precio, total=None):
         """¿Este producto, comprado solo, se puede pagar completo al recibirlo? Mira lo mismo que la pantalla de pago:
-        que ese pago esté encendido, el monto máximo (contra ``total``, con impuesto) y la tabla del abono por precio
-        (contra ``precio``, sin impuesto)."""
+        que ese pago esté encendido, que no rija «Pagar al recibir solo con abono» (con él nadie pide sin pagar nada, en
+        ningún lugar), el monto máximo (contra ``total``, con impuesto) y la tabla del abono por precio (contra
+        ``precio``, sin impuesto)."""
         self.ensure_one()
         if (not website._impulso_on('paga_al_recibir') or self.type == 'service' or not precio
-                or not website._contra_entrega_encendido()):
+                or not website._contra_entrega_encendido() or self.env['sale.order']._dcasa_abono_es_exigido()):
             return False
         tope = tope_de_contra_entrega(self.env)
         if tope and (total or precio) > tope:

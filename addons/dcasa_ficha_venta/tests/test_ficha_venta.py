@@ -312,6 +312,19 @@ class TestPagaAlRecibir(ContraEntregaComun, _Tallas, TransactionCase):
         self.domicilio.is_published = False
         self.assertFalse(plantilla._paga_al_recibir(sitio, 40))
 
+    def test_con_pagar_al_recibir_solo_con_abono_no_se_ofrece(self):
+        """Con «Pagar al recibir solo con abono» nadie pide sin pagar nada: la ficha no puede decir «Pides ahora y
+        pagas cuando te llega», ni en un precio que la tabla del abono no nombra."""
+        self._ajuste(activo=True, usar_paga_al_recibir=True)
+        plantilla, sitio = self.producto.product_tmpl_id, self.website
+        self.domicilio.write({'is_published': True, 'allow_cash_on_delivery': True})
+        self.proveedor.write({'state': 'enabled', 'is_published': True})
+        self.assertTrue(plantilla._paga_al_recibir(sitio, 40))
+        self.env['ir.config_parameter'].set_param('dcasa_abono_precio.exigido', 'True')
+        self.assertFalse(plantilla._paga_al_recibir(sitio, 40))
+        self.env['ir.config_parameter'].set_param('dcasa_abono_precio.exigido', False)
+        self.assertTrue(plantilla._paga_al_recibir(sitio, 40))
+
 
 @tagged('post_install', '-at_install')
 class TestFichaEnLaTienda(_Tallas, HttpCase):
