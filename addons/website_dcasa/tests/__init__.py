@@ -54,3 +54,4 @@ from . import test_compra_sin_cuenta
 from . import test_envio_gratis
 from . import test_modo_itbms
 from . import test_hora_corte
+from . import test_entrada_movil

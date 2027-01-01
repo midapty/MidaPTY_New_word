@@ -2296,6 +2296,15 @@ body.editor_enable .o_dcasa_wa_float {
     display: none;
 }
 
+// «Iniciar sesión» (/web/login) en el celular: el formulario ocupa todo el ancho y la burbuja quedaba encima de «Usa una
+// llave de acceso» y de «¿No tienes una cuenta?». Ahí no sale (el WhatsApp sigue en el pie de la página); en la
+// computadora y en el resto del sitio, sí.
+@media (max-width: 767.98px) {
+    body:has(form.oe_login_form) .o_dcasa_wa_float {
+        display: none;
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Opiniones de Google (cinta en movimiento; sin opiniones no sale)
 // ---------------------------------------------------------------------------
