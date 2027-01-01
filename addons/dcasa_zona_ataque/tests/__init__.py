@@ -137,3 +137,4 @@ from . import test_corregir_y_cobrar
 from . import test_hora_corte_enlace
 from . import test_sin_cobertura_enlace
 from . import test_juan_enlace_pago
+from . import test_enlace_unico

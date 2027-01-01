@@ -119,11 +119,12 @@ class TestCompraDelCliente(CompraCase):
             with self.assertRaises(AccessError):
                 self.za_ajustes.with_user(quien).write({'cliente_completa_datos': True})
 
-    def test_con_todo_completo_sale_el_de_siempre(self):
+    def test_con_todo_completo_tambien_sale_el_enlace_unico(self):
+        # Antes salía el de la página del pedido; desde el enlace único (docs/ENLACE_UNICO.md), el mismo para todos.
         r = self.sacar(entrega='retiro')
         self.assertTrue(r['listo'], r['faltan'])
-        self.assertIn('allow_payment=yes', r['enlace'])
-        self.assertFalse(self.env['dcasa.compra.enlace'].sudo().search([('orden_id', '=', self.orden.id)]))
+        self.assertIn('/mi-compra/', r['enlace'])
+        self.assertTrue(self.env['dcasa.compra.enlace'].sudo().search([('orden_id', '=', self.orden.id)]))
 
     def test_sin_el_interruptor_de_las_vendedoras_no_hay_nada(self):
         self.vaciar()
@@ -560,7 +561,7 @@ class TestCompraDelCliente(CompraCase):
     def test_el_mensaje_que_lleva_el_enlace_no_saluda(self):
         self.sacar(entrega='retiro', enviar=True)
         completo = self.ultimo_enviado()
-        self.assertIn('/my/orders/', completo)
+        self.assertIn('/mi-compra/', completo)   # con todo completo también va el enlace único
         self.vaciar()
         self.assertTrue(self.sacar(enviar=True)['enviado'])
         hibrido = self.ultimo_enviado()

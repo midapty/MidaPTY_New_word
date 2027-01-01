@@ -45,6 +45,7 @@ from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from odoo.tools import consteq
 from odoo.tools.misc import hmac
 
+from .cierre_api import ESTADOS_PARA_COBRAR
 from .enlace_pago import _con_letras, cedula_valida
 from .enlace_pago_vigencia import dia_y_hora
 from .envio_reglas import ESTADOS_ABIERTOS, iso
@@ -219,6 +220,24 @@ class CompraEnlace(models.Model):
         """La lista para la ventana: aquí el enlace sale igual, así que la entrega se dice sin instrucciones."""
         return [self.env._('Falta decir si es envío o retiro.') if codigo == 'entrega' else frase
                 for codigo, frase in faltantes]
+
+    @api.private
+    @api.model
+    def _respuesta_del_unico(self, faltantes):
+        """Lo del enlace único en la respuesta de «Enlace de pago»: sin nada que falte, «Listo» como siempre."""
+        return {'listo': not faltantes, 'faltan': self._en_corto(faltantes), 'completa_cliente': bool(faltantes),
+                'unico': True, 'enlace': None}
+
+    @api.private
+    @api.model
+    def _texto_del_enlace(self, orden, url):
+        """El mensaje que lleva el enlace único (sin saludo: lo pone quien lo manda)."""
+        numero = orden.sudo().name
+        if self.env['dcasa.enlace.pago']._faltantes(orden):
+            return self.env._('Completa aquí los datos que faltan de tu pedido %(numero)s y págalo directo, sin crear '
+                              'cuenta: %(enlace)s', numero=numero, enlace=url)
+        return self.env._('Revisa aquí tu pedido %(numero)s y págalo directo, sin crear cuenta: %(enlace)s',
+                          numero=numero, enlace=url)
 
     @api.private
     @api.model
@@ -893,22 +912,44 @@ class ZaCasoCompraCliente(models.Model):
     @api.model
     def _za_texto_de_pago(self, orden, como):
         url = self.env.context.get(CLAVE_ENLACE)
-        if como == 'web' and url:
-            return self.env._('Completa aquí los datos que faltan de tu pedido %(numero)s y págalo directo, sin crear '
-                              'cuenta: %(enlace)s', numero=orden.sudo().name, enlace=url), [url]
+        proveedor = {'tarjeta': 'tilopay', 'yappy': 'yappy'}.get(como)
+        # Tarjeta y Yappy: el mismo enlace único, si esa forma de pago está encendida (si no, el error de siempre).
+        if url and (como == 'web' or (proveedor and self._za_proveedor_en_linea(proveedor))):
+            return self.env['dcasa.compra.enlace']._texto_del_enlace(orden, url), [url]
         return super()._za_texto_de_pago(orden, como)
+
+    @api.private
+    @api.model
+    def _za_enviar_pago(self, caso_id, orden_id, como, usuario, brian_accion=None):
+        """«Cómo pagar» por el sitio, la tarjeta o Yappy: a una cotización, el enlace único (el mismo que «Enlace de
+        pago»). Un agente de IA, una venta confirmada o el interruptor apagado: como siempre."""
+        if como in ('web', 'tarjeta', 'yappy') and not self.env.context.get(CLAVE_ENLACE):
+            caso = self._za_caso_para(caso_id)
+            orden = self._za_orden_del_caso(caso, orden_id, estados=ESTADOS_PARA_COBRAR)
+            Reglas, Compra = self.env['dcasa.enlace.pago'], self.env['dcasa.compra.enlace']
+            if Compra._sirve_para(orden, usuario, Reglas._faltantes(orden)):
+                self._za_exigir_que_no_sea_ajena(caso, orden)
+                Reglas._exigir_cobrable(orden)
+                Reglas._exigir_que_se_envie(orden)
+                enlace = Compra._para(orden, usuario, caso=caso)
+                envio = super(ZaCasoCompraCliente, self.with_context(**{CLAVE_ENLACE: enlace._url()}))._za_enviar_pago(
+                    caso_id, orden_id, como, usuario, brian_accion=brian_accion)
+                if envio.get('conversacion_id'):
+                    enlace.exists().sudo().conversacion_id = envio['conversacion_id']
+                return envio
+        return super()._za_enviar_pago(caso_id, orden_id, como, usuario, brian_accion=brian_accion)
 
     @api.private
     @api.model
     def _za_enlace_que_completa(self, caso, orden, usuario, respuesta, enviar=False, confirmado=False,
                                 brian_accion=None):
-        """Faltan datos: con el interruptor, el enlace para que los complete el cliente. ``None``: como siempre."""
+        """El enlace único de una cotización (falte algo o no). ``None``: no aplica, como siempre."""
         Reglas, Compra = self.env['dcasa.enlace.pago'], self.env['dcasa.compra.enlace']
         faltantes = Reglas._faltantes(orden)
         if not Compra._sirve_para(orden, usuario, faltantes):
             return None
-        respuesta = {**respuesta, 'listo': False, 'faltan': Compra._en_corto(faltantes), 'completa_cliente': True,
-                     'enlace': None}
+        Reglas._exigir_que_se_envie(orden)   # a un lugar «Sin cobertura» no sale, tampoco este
+        respuesta = {**respuesta, **Compra._respuesta_del_unico(faltantes)}
         if confirmado:
             self.env['dcasa.envio.reglas']._confirmar_aparte(orden, usuario)
         if orden._dcasa_aparte_por_confirmar() or (enviar and not confirmado):
@@ -919,6 +960,10 @@ class ZaCasoCompraCliente(models.Model):
         enlace = Compra._para(orden, usuario, caso=caso)
         respuesta.update(enlace=enlace._url(), avance=enlace._avance())
         if not enviar:
+            caso_ = self._za_como(caso, usuario, brian_accion)
+            caso_.env['dcasa.za.evento']._anotar(
+                caso_, 'nota', caso_.env['dcasa.conversacion']._za_canal_de(usuario),
+                self.env._('Sacó el enlace de pago de %s.', orden.name), usuario, datos={'orden_id': orden.id})
             return respuesta
         envio = self.with_context(**{CLAVE_ENLACE: enlace._url()})._za_enviar_pago(
             caso.id, orden.id, 'web', usuario, brian_accion=brian_accion)
@@ -939,8 +984,8 @@ class ConversacionCompraCliente(models.Model):
         usuario, faltantes = self.env.user, Reglas._faltantes(orden)
         if not Compra._sirve_para(orden, usuario, faltantes):
             return None
-        respuesta = {**respuesta, 'listo': False, 'faltan': Compra._en_corto(faltantes), 'completa_cliente': True,
-                     'enlace': None}
+        Reglas._exigir_que_se_envie(orden)
+        respuesta = {**respuesta, **Compra._respuesta_del_unico(faltantes)}
         if confirmado:
             self.env['dcasa.envio.reglas']._confirmar_aparte(orden, usuario)
         if orden._dcasa_aparte_por_confirmar() or (enviar and not confirmado):
@@ -951,12 +996,17 @@ class ConversacionCompraCliente(models.Model):
         url = enlace._url()
         respuesta.update(enlace=url, avance=enlace._avance())
         if not enviar:
+            self._anotar_enlace(conv, orden, self.env._('Sacó el enlace de pago de %s desde Conversaciones.',
+                                                        orden.name))
             return respuesta
         texto, _esencial = self.env['dcasa.za.caso'].with_context(**{CLAVE_ENLACE: url})._za_texto_de_pago(orden, 'web')
         self.env['dcasa.envio.reglas']._tiene_el_enlace(orden)
         if self._enlace_ya_salio(conv, texto):
             return {**respuesta, 'ya_estaba': True}
         enviado = self.with_context(**RQ.con_material()).enviar_respuesta(conv.id, texto, tomar_de=tomar_de)
+        orden.sudo().message_post(body=self.env._(
+            'Enlace de pago (total) mandado por %(quien)s por %(canal)s, desde Conversaciones.',
+            quien=self.env.user.name, canal=conv.canal), subtype_xmlid='mail.mt_note')
         self._anotar_enlace(conv, orden, self.env._(
             'Le mandó el enlace para completar sus datos y pagar %s desde Conversaciones.', orden.name))
         return {**respuesta, 'enviado': bool(enviado.get('enviado')), 'programado': bool(enviado.get('programado')),
