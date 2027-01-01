@@ -23,6 +23,8 @@ import { esAcuseSuelto, esCierreDeJuan, noQuiereSeguimiento, pideUnaPersona } fr
 import { FRASES_FIJAS_CON_ICONO, contextoDelChat, marcaDe, marcaDeVendedora, promptEstable, promptParaFugas, promptSeguimiento, presentacionPorDefecto } from "../dcasa/prompt";
 import { promptEstableZona, promptParaFugasZona, promptSeguimientoZona } from "../dcasa/prompt-zona";
 import { DOMINIOS_DEL_SITIO, extraerDatos, hostsPermitidos } from "../dcasa/estricto";
+import { claveDeEnlace, conElTotalDelResumen, confirmaElResumen, enlacesOficiales, nombraUnEnlace, nombresDelNegocio, permisoDeCobro, totalesDichos, yaDijoQueSi, type PermisoDeCobro } from "../dcasa/enlaces";
+import { oraciones } from "../dcasa/texto";
 import { leerZona, saludoDeLaHora, yaSePresento, zonaComoJson, zonaGuardada, type ZonaEstado } from "../dcasa/zona";
 import { analizar, CATALOGO_SIN_CONSULTAR, detectarSerHumano, notaDeCorreccion, quitarGraves, TEXTO_FUGA, TEXTO_SIN_DATO, limpiarForma, type ContextoRevision, type Problema } from "../dcasa/salvaguardas";
 import { pinesEscritos, taparPines, textoParaElModelo, type ContextoDePin } from "../dcasa/sensibles";
@@ -2274,6 +2276,8 @@ export class MotorConversacion {
     // Modo Seguimiento de ventas: reglas y prompt propios; sin la llave `zona` de Odoo todo lo de abajo es lo de siempre.
     const zona = this.zonaDeLaConversacion();
     const registro = new RegistroDelTurno({ existenciasReales: !!zona });
+    // La puerta del cobro (2027-01-01): el enlace de pago solo se le pide a Odoo si el cliente pidió pagar o dijo que sí cuando se le ofreció.
+    let permiso: PermisoDeCobro | undefined;
     const herramientas = construirHerramientas({
       odoo: this.deps.odoo,
       defs,
@@ -2294,6 +2298,7 @@ export class MotorConversacion {
       textoDeEsteTurno: () => textoReciente,
       compartioSuUbicacion: () => envioPorUbicacion !== undefined,
       sinArchivos: op.sinArchivos,
+      permisoDeCobro: () => (permiso ??= this.permisoDeCobro(pend, ids)),
     });
     const consultasPrevias: ConsultaDelTurno[] = [];
     if (envioPorUbicacion !== undefined) {
@@ -2362,6 +2367,9 @@ export class MotorConversacion {
     for (const f of this.mensajes.ultimos(HISTORIAL_PARA_EL_MODELO)) if (f.rol !== "cliente") for (const n of cifrasDeTexto(f.texto)) historicas.add(n);
     const nombresDeHerramientas = [...defs.map((d) => d.nombre), "enviar_foto_producto"];
     const promptDeFugas = zona ? promptParaFugasZona(cfg) : promptParaFugas(cfg);
+    // La lista cerrada de los enlaces de cobro: los oficiales y, en cada revisión, los que devolvieron las herramientas de este turno.
+    const oficiales = this.enlacesOficiales(cfg);
+    const nombresDelSitio = nombresDelNegocio(cfg.nombre_publico, this.deps.urlSitio, ...DOMINIOS_DEL_SITIO);
     // Se arma de nuevo en cada revisión: el segundo intento pudo consultar herramientas que el primero no.
     const contextoDeRevision = (): ContextoRevision => ({
       preciosProducto: cfg.cobra_itbms ? registro.preciosProducto : new Set<number>(),
@@ -2381,6 +2389,11 @@ export class MotorConversacion {
       ...(zona ? {} : { paseHecho: registro.pasoAVendedora }),
       // «Aquí tienes el enlace de pago»: solo si este turno lo pidió con la herramienta (en la tienda hermana salió sin enlace).
       enlaceDePagoHecho: registro.enlaceDePago !== null,
+      // Un enlace de pago o de compra solo sale si lo devolvió una herramienta en este turno, exacto (o es uno de los oficiales).
+      enlacesPermitidos: {
+        claves: new Set([...oficiales, ...registro.enlaces, ...[claveDeEnlace(registro.enlaceDePago?.url ?? "")].filter((c): c is string => !!c)]),
+        nombres: nombresDelSitio,
+      },
       // Seguimiento de ventas: tope de descuento de Odoo, unidades que dijo la herramienta de existencias, nunca confirmar pagos ni inventar urgencia.
       ...(zona
         ? {
@@ -2419,7 +2432,11 @@ export class MotorConversacion {
     } else if (analisis.graves.length > 0) {
       // Si insistió en afirmar o negar un producto sin consultar, la oración se quita (y si no queda nada, sale «te lo confirma una vendedora»).
       avisoDelCatalogo(analisis.graves, "se quita de la respuesta", (m, e) => this.log("warn", m, e));
-      texto = quitarGraves(analisis.limpio, ctx) || TEXTO_SIN_DATO;
+      texto = quitarGraves(analisis.limpio, ctx);
+      // Se le quitó un enlace de cobro inventado y no hay uno bueno: «en ese enlace marcas tu casa» tampoco sale (no se promete ninguno).
+      if (analisis.graves.some((g) => g.tipo === "enlace_inventado") && !registro.enlaceDePago) texto = oraciones(texto).filter((o) => !nombraUnEnlace(o)).join(" ").trim();
+      // Si no quedó nada y hay un enlace de pago de verdad, va su frase (sin «te lo confirma una vendedora» delante).
+      texto ||= registro.enlaceDePago?.frase ?? TEXTO_SIN_DATO;
     }
     // Auditoría de la base de conocimiento (pedido del equipo, 2026-12-14): qué notas le llegaron al modelo en este turno. Solo el id y el
     // título de la nota (los escribió el equipo); nunca lo que preguntó el cliente ni su número.
@@ -2453,6 +2470,40 @@ export class MotorConversacion {
     }
     this.kv.poner("busqueda_floja", registro.busquedasFlojas > 0 || registro.preguntaRegistrada);
     return { ok: true, r: { texto, registro, modelo: usado.modelo, ...(analisis.notasInternas?.length ? { notasInternas: analisis.notasInternas } : {}) } };
+  }
+
+  /** Los enlaces oficiales fijos: el sitio de Juan, los dominios del negocio y los que se agregaron en Odoo, con su tienda. */
+  private enlacesOficiales(cfg: Config): Set<string> {
+    const https = (d: string) => (/^https?:\/\//i.test(d) ? d : `https://${d}`);
+    return enlacesOficiales(this.deps.urlSitio, ...[...DOMINIOS_DEL_SITIO, ...cfg.dominios_permitidos].map(https));
+  }
+
+  /**
+   * La puerta del cobro (`dcasa/enlaces.ts`): ¿el cliente pidió pagar o dijo que sí en estos mensajes? Se lee contra lo último que le dijo
+   * la tienda antes (el bot o una persona): si le ofreció el enlace o le preguntó si el resumen está correcto, un «sí» o un «dale» abren.
+   */
+  private permisoDeCobro(pend: FilaMensaje[], ids: number[]): PermisoDeCobro {
+    const dice = pend.map((f) => f.texto);
+    const desde = ids.length ? Math.min(...ids) : Infinity;
+    const antes = this.mensajes
+      .ultimos(HISTORIAL_PARA_EL_MODELO)
+      .filter((f) => f.id < desde && !ids.includes(f.id))
+      .map((f) => ({ rol: f.rol === "cliente" ? "cliente" : "tienda", texto: f.texto }));
+    const delNegocio = antes.filter((f) => f.rol !== "cliente");
+    const ultimoTotal = delNegocio.flatMap((f) => totalesDichos(f.texto)).at(-1);
+    // Lo que la tienda dijo después del último mensaje del cliente (una respuesta puede quedar en varias filas).
+    const corte = antes.map((f) => f.rol).lastIndexOf("cliente");
+    const ultimoDelBot = conElTotalDelResumen(
+      antes
+        .slice(corte + 1)
+        .map((f) => f.texto)
+        .join("\n"),
+      ultimoTotal,
+    );
+    // Un «sí» que cita otro mensaje es la respuesta a ese, no al resumen.
+    const citaOtro = pend.some((f) => !!f.contexto && /"cita"/.test(f.contexto));
+    if (!citaOtro && confirmaElResumen(dice, ultimoDelBot)) return { ok: true, por: "si" };
+    return permisoDeCobro(dice, ultimoDelBot, yaDijoQueSi(antes));
   }
 
   /**
@@ -3063,6 +3114,8 @@ export class MotorConversacion {
       ...(zona ? { zona: { descuentoMaxPct: numero === 2 ? zona.descuentoMaxPct : null, dominiosPermitidos: hostsPermitidos(this.deps.urlSitio, ...DOMINIOS_DEL_SITIO, ...cfg.dominios_permitidos), competidores: cfg.competidores } } : { paseHecho: false }),
       // El seguimiento no consulta el catálogo: no puede decir «sí lo tenemos» ni «no lo tenemos» (2026-12-14).
       catalogo: CATALOGO_SIN_CONSULTAR,
+      // Ni consulta herramientas: un enlace de pago o de compra en un seguimiento siempre es inventado (solo valen los oficiales).
+      enlacesPermitidos: { claves: this.enlacesOficiales(cfg), nombres: nombresDelNegocio(cfg.nombre_publico, this.deps.urlSitio, ...DOMINIOS_DEL_SITIO) },
     };
     const a = analizar(r.salida.texto, ctx);
     if (a.notasInternas?.length && !a.limpio) {

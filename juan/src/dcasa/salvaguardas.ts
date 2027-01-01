@@ -22,6 +22,7 @@
 // (una cifra inventada, una promesa) se le devuelve al modelo una vez para que lo redacte bien;
 // si insiste, se quita la oración. Nunca sale al cliente.
 
+import { enlacesDeCobroInventados } from "./enlaces";
 import { descuentoDentroDelTope, existenciasEstrictas, hallazgosEstrictos, type ReglasEstrictas } from "./estricto";
 import { escaparRegex, normalizar, oraciones, sinAcentos } from "./texto";
 import { corregirVoseo } from "./voseo";
@@ -46,6 +47,7 @@ export type TipoProblema =
   | "competencia"
   | "pase_sin_herramienta"
   | "enlace_sin_herramienta"
+  | "enlace_inventado"
   | "afirma_sin_consultar"
   | "niega_sin_buscar"
   | "narra_su_trabajo";
@@ -115,6 +117,12 @@ export interface ContextoRevision {
    * tienes el enlace de pago») sin traerlo. Sin la llave no se revisa.
    */
   enlaceDePagoHecho?: boolean;
+  /**
+   * La lista cerrada de los enlaces de pago y de compra (2027-01-01): las claves (`claveDeEnlace`) de los que devolvieron las herramientas
+   * en este turno y de los oficiales fijos, y los nombres del negocio (`nombresDelNegocio`, de la configuración). Un enlace de cobro que no
+   * está en la lista es `enlace_inventado`, tenga el dominio que tenga. Sin la llave (Sugerir, lo que escribe una persona) no se revisa.
+   */
+  enlacesPermitidos?: { claves: ReadonlySet<string>; nombres: readonly string[] };
   /**
    * Lo que el catálogo dijo EN ESTE TURNO (Juan con el cliente, el seguimiento). Con la llave, la guardia revisa que Juan no diga «sí lo
    * tenemos» / «sí hay» sin haber visto el producto disponible, ni «no lo tenemos» / «no lo manejamos» sin haberlo buscado a fondo (rondas del
@@ -1516,6 +1524,7 @@ export function analizar(borradorOriginal: string, ctx: ContextoRevision): Anali
   for (const p of ctx.haySinPublicar ? detectarNiegaProducto(limpio).slice(0, 1) : []) graves.push({ tipo: "niega_producto", detalle: p });
   for (const p of ctx.paseHecho === false ? detectarPaseSinHerramienta(limpio).slice(0, 1) : []) graves.push({ tipo: "pase_sin_herramienta", detalle: p });
   for (const p of ctx.enlaceDePagoHecho === false ? detectarEnlaceSinHerramienta(limpio).slice(0, 1) : []) graves.push({ tipo: "enlace_sin_herramienta", detalle: p });
+  for (const u of enlacesInventados(limpio, ctx).slice(0, 1)) graves.push({ tipo: "enlace_inventado", detalle: u.slice(0, 80) });
   for (const p of ctx.escritoAMano ? [] : detectarNarracion(limpio).slice(0, 1)) graves.push({ tipo: "narra_su_trabajo", detalle: p });
   graves.push(...faltasDelCatalogo(limpio, ctx));
 
@@ -1568,9 +1577,15 @@ function analizarOracion(o: string, ctx: ContextoRevision): { graves: Problema[]
   for (const p of ctx.haySinPublicar ? detectarNiegaProducto(o).slice(0, 1) : []) graves.push({ tipo: "niega_producto", detalle: p });
   for (const p of ctx.paseHecho === false ? detectarPaseSinHerramienta(o).slice(0, 1) : []) graves.push({ tipo: "pase_sin_herramienta", detalle: p });
   for (const p of ctx.enlaceDePagoHecho === false ? detectarEnlaceSinHerramienta(o).slice(0, 1) : []) graves.push({ tipo: "enlace_sin_herramienta", detalle: p });
+  for (const u of enlacesInventados(o, ctx).slice(0, 1)) graves.push({ tipo: "enlace_inventado", detalle: u.slice(0, 80) });
   for (const p of ctx.escritoAMano ? [] : detectarNarracion(o).slice(0, 1)) graves.push({ tipo: "narra_su_trabajo", detalle: p });
   graves.push(...faltasDelCatalogo(o, ctx));
   return { graves };
+}
+
+/** Los enlaces de cobro que no están en la lista cerrada (solo con la llave `enlacesPermitidos`). */
+function enlacesInventados(texto: string, ctx: ContextoRevision): string[] {
+  return ctx.enlacesPermitidos ? enlacesDeCobroInventados(texto, ctx.enlacesPermitidos.claves, ctx.enlacesPermitidos.nombres) : [];
 }
 
 /** Afirmar que hay sin haberlo visto disponible, o negar sin haber buscado (solo con la llave `catalogo`). Una de cada una, a lo más. */
@@ -1609,6 +1624,9 @@ export function notaDeCorreccion(graves: readonly Problema[], zona?: ReglasDeZon
     enlace_sin_herramienta:
       "decir que mandas el enlace de pago sin haberlo pedido en esta respuesta: llama a enlace_de_pago y manda su frase con el enlace; si no se puede, " +
       "haz lo que diga la herramienta",
+    enlace_inventado:
+      "un enlace de pago o de compra que no devolvió una herramienta en esta respuesta (nunca escribas uno de memoria ni lo armes tú): si el cliente " +
+      "pidió pagar, llama a enlace_de_pago y manda su frase tal cual; si no, no des ningún enlace de pago",
     afirma_sin_consultar:
       "decir que sí lo tenemos o que hay sin haberlo comprobado en esta respuesta: búscalo con buscar_productos (o ver_producto) y di que hay solo si " +
       "su disponibilidad dice «disponible» o «pocas»; si dice «agotado», dilo con honestidad y ofrécele avisarle cuando vuelva o una alternativa del catálogo",
