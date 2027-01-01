@@ -122,3 +122,18 @@
         }
     }
 }
+
+// Las tarjetas Pago / Factura / Entrega cuando quedan angostas (tres en fila junto a la columna del cliente): el nombre
+// del dato y su valor peleaban por el ancho y el valor se partía letra por letra («$ 117 / .70 / $ 58 / .85», «Con /
+// abo / no»). Ahí cada dato va con su nombre encima, como en la columna del cliente; con ancho de sobra, lado a lado
+// como siempre. Lo decide el ancho de la TARJETA, no el de la pantalla (la Actividad al lado también la angosta).
+.o_form_view.o_sale_order .dcasa_ped_tarjeta { container-type: inline-size; }
+@container (max-width: 16rem) {
+    .o_form_view.o_sale_order .dcasa_ped_lineas {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 0;
+
+        dt { font-size: .8rem; margin-top: 6px; }
+        dd { text-align: left; }
+    }
+}

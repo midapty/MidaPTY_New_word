@@ -8,6 +8,9 @@ cuenta. Vive en `addons/dcasa_zona_ataque` (`models/compra_cliente.py`, `models/
 
 - **Seguimiento de ventas** (la Zona): «🔗 Enlace de pago» y «Enviar pago» con tarjeta, Yappy o la página web.
 - **Conversaciones** (vendedoras): «🔗 Enlace de pago».
+- **La cotización** (Ventas › Cotizaciones, 2027-01-01): el botón «Enlace de pago» junto a «Enviar por WhatsApp». Abre WhatsApp
+  con el mensaje y el mismo enlace; mismas reglas y permisos que en el chat (`models/enlace_pago_pedido.py`). Una zona
+  sin tarifa se confirma desde el chat.
 - **Juan**: la herramienta `enlace_de_pago`.
 
 Siempre es el mismo enlace, **le falten datos al cliente o no**, para toda cotización que se paga en línea. Lo manda

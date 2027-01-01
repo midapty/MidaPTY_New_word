@@ -1,0 +1,131 @@
+// El panel en el celular, cómodo y legible (auditoría del 2027-01-01, medida en un teléfono de 390×844, de día y de noche).
+// Va al final (zzz_) y SOLO usa variables --dc-*. Todo vive dentro de una consulta: de celular (menos de 768 px), de foco
+// de teclado o de movimiento reducido; en la computadora, con ratón y sin esa preferencia, no cambia nada.
+// Prueba: tests/test_celular_accesible.py (mide en el navegador lo que aquí se fija).
+
+@include media-breakpoint-down(md) {
+    // --- 1. La cabecera pegada arriba ---------------------------------------------------------------------------------
+    // Al deslizar hacia arriba, Odoo deja pegada la fila de botones (.o_mobile_sticky). Desde el diseño del 2026-12-31 la
+    // cabecera es transparente, y el pedido se leía a través de «Nuevo» y del engranaje. Pegada, lleva el fondo de la
+    // página y una raya fina que la separa de lo que pasa por debajo.
+    .o_action_manager .o_control_panel.o_mobile_sticky {
+        background: var(--dc-niebla);
+        box-shadow: 0 1px 0 var(--dc-linea);
+    }
+
+    // --- 2. Los rótulos de los campos ---------------------------------------------------------------------------------
+    // Odoo los pone en gris #8F8F8F a 12,8 px en el celular (3,2 sobre blanco). Con la letra de apoyo de la marca: 6,1.
+    .o_form_view.o_xxs_form_view .o_group .o_form_label { color: var(--dc-tinta-3); }
+
+    // --- 3. Lo que se toca mide 40 px o más ---------------------------------------------------------------------------
+    // Medido antes: botones de la cabecera y de la barra de estado 35-37 px de alto; llamar, SMS y correo 6-14 de
+    // ancho; las píldoras de filtro 36; «Abrir WH/OUT…» 22.
+    .o_control_panel .btn,
+    .o_form_statusbar .o_statusbar_buttons > .btn,
+    .o_x2m_control_panel .btn {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    .o_dcasa_chip { min-height: 40px; }
+    // El selector del tamaño de los accesos del Inicio (32 px) se queda chico a propósito: es un control de apoyo y
+    // tests/test_inicio_tablero.py le pone tope de 44 px con su marco.
+    .o_dcasa_pestana_mas {
+        min-width: 40px;
+        min-height: 40px;
+    }
+    // El botón de copiar junto al nombre se queda en sus 28 px: más ancho le quita letras al nombre del cliente
+    // (tests/test_actividad.py pide 220 px para el nombre en el celular).
+    .o_form_view .o_field_phone a,
+    .o_form_view .o_field_email a {
+        min-width: 40px;
+        min-height: 40px;
+        justify-content: center;
+        margin-left: 0 !important;
+    }
+    .dcasa_ped_enlace {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+    }
+
+    // --- 4. Los botones bajo las líneas de la venta -------------------------------------------------------------------
+    // «Agregar producto», «Agregue una sección», «Agregue una nota» y «Catálogo» iban en una sola fila: el último se
+    // salía de la pantalla (su borde derecho en 399 de 390). Ahora bajan a otra fila.
+    .o_x2m_control_panel .o_cp_buttons { flex-wrap: wrap; }
+
+    // --- 5. La hoja de abajo (el menú ⋮ y «Crear») ---------------------------------------------------------------------
+    // El menú desplegable, dentro de la hoja, seguía siendo una tarjeta con su sombra y sus esquinas: una caja dentro de
+    // otra. Y los renglones medían 41 px. Una sola hoja, renglones de 48 px y aire para la franja del gesto del teléfono.
+    .o_web_client .o_bottom_sheet .o_bottom_sheet_body.dropdown-menu,
+    .o_bottom_sheet .o_bottom_sheet_body.dropdown-menu {
+        padding: 0 8px calc(12px + env(safe-area-inset-bottom, 0px));
+        border-radius: 0;
+        box-shadow: none;
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            min-height: 48px;
+            font-size: 1rem;
+        }
+    }
+
+    // --- 6. El buscador en el celular ---------------------------------------------------------------------------------
+    // «CTRL + ⏎ nueva pestaña» es un atajo de teclado: en el teléfono solo estorba y le quita sitio al nombre.
+    .o_command_palette .o_command_focus { display: none; }
+}
+
+// --- 7. El foco del teclado dentro de un menú -------------------------------------------------------------------------
+// Con las flechas, la opción elegida solo cambiaba el fondo a un gris casi blanco (1,1 contra el blanco: no se veía).
+// Cuando el foco viene del teclado, lleva además el aro azul marino por dentro. Con el ratón no cambia.
+@media screen {
+    .o_web_client .dropdown-menu .dropdown-item:focus-visible,
+    .o_web_client .dropdown-menu .dropdown-item:has(:focus-visible) {
+        outline: none;
+        box-shadow: inset 0 0 0 2px var(--dc-tinta);
+    }
+}
+
+// --- 8. Quien pide menos movimiento -----------------------------------------------------------------------------------
+// Medido con esa preferencia encendida: la lista de Ventas seguía con 64 elementos con transición. Las animaciones y las
+// transiciones del panel se resuelven al instante (siguen avisando que terminaron: nada se queda esperando).
+@media (prefers-reduced-motion: reduce) {
+    .o_web_client *,
+    .o_web_client *::before,
+    .o_web_client *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+// --- 9. «Volver» en el celular ----------------------------------------------------------------------------------------
+// Dentro de un pedido o de una ficha, Odoo pone la flecha de «volver» en la barra de arriba. Ahí quedaba azul marino
+// sobre azul marino (contraste 1,0) y debajo de la campana: ni se veía ni se podía tocar, y para salir de un pedido había
+// que usar el «atrás» del teléfono. Ahora va primera, blanca y de 44 px, en el sitio del logo (que solo lleva al Inicio,
+// y el Inicio está en la barra de abajo). En las listas y en el Inicio el logo sigue en su sitio.
+@include media-breakpoint-down(md) {
+    .o_main_navbar:has(.o_navbar_breadcrumbs .o_back_button) {
+        .o_dcasa_topbar .o_dcasa_barra_marca { display: none; }
+
+        .o_navbar_breadcrumbs .o_breadcrumb {
+            order: -1;
+            flex: 0 0 auto;
+
+            // El título del registro no cabe aquí (24 px) y ya se lee, grande, en la hoja.
+            > :not(.o_back_button) { display: none !important; }
+        }
+        .o_navbar_breadcrumbs .o_back_button {
+            min-width: 44px;
+            color: var(--dc-barra-texto);
+            font-size: 1.25rem;
+
+            &:focus-visible { outline: 2px solid var(--dc-barra-texto); outline-offset: -4px; }
+        }
+    }
+
+    // En las listas (sin flecha), el título que Odoo deja en la barra de arriba no cabe (24 px de ancho) y va azul marino
+    // sobre azul marino (1,0): es letra que nadie ve. Se retira de la barra; el título sigue en la pestaña del navegador.
+    .o_main_navbar .o_navbar_breadcrumbs .o_breadcrumb:not(:has(.o_back_button)) { display: none !important; }
+}

@@ -54,3 +54,5 @@ from . import test_productos_graficos
 from . import test_diseno_moderno
 from . import test_una_pantalla_un_lugar
 from . import test_tablero_seccion
+from . import test_accesos_diarios
+from . import test_celular_accesible

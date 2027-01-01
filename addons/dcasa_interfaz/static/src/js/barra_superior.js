@@ -3,7 +3,8 @@
  * A la derecha queda lo de siempre de Odoo (actividades, empresa, menú de la persona).
  *
  *  · Buscador: un campo que abre la paleta de Odoo ya en la búsqueda de pantallas («/»). Ctrl+K (⌘+K) la abre desde
- *    cualquier pantalla: es el atajo de Odoo y no se toca.
+ *    cualquier pantalla: es el atajo de Odoo y no se toca. Desde el 2027-01-01 esa misma búsqueda trae también las
+ *    fichas de clientes, productos y pedidos (js/buscar_en_todo.js).
  *  · «+ Crear»: Nuevo pedido, Nuevo producto, Nuevo cliente; solo los que la persona puede crear (permiso del modelo).
  *  · Campana: cuántas cosas esperan a alguien (abonos por vencer, apartados, contra entrega por confirmar, preguntas sin
  *    respuesta, descuentos por autorizar, opiniones por aprobar). Solo lectura: lo cuenta el servidor

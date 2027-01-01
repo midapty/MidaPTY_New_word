@@ -1743,6 +1743,13 @@ LISTA_BLANCA = {
         'cifras hacia adelante y escribe quién la guardó; sin sudo().',
     ('dcasa_zona_ataque', 'dcasa.za.comision.reglas', 'write'): 'Bloquea: las versiones de las cifras no se editan.',
     ('dcasa_zona_ataque', 'dcasa.za.comision.reglas', 'unlink'): 'Bloquea: las versiones de las cifras no se borran.',
+    # «Enlace de pago» en la cotización (2027-01-01, models/enlace_pago_pedido.py): el mismo enlace único del chat,
+    # desde el pedido. check_access(write) de ESA venta ANTES de nada (la vendedora, solo lo suyo); ni un agente de IA;
+    # la vendedora solo con «Enlace de pago para las vendedoras» encendido (la persona de la Zona, siempre). Las reglas
+    # de qué falta y cuándo sale son las de dcasa.enlace.pago y dcasa.compra.enlace; sudo() solo dentro de ellas.
+    ('dcasa_zona_ataque', 'sale.order', 'action_dcasa_enlace_de_pago'):
+        'Botón del pedido: check_access("write") de esa venta, persona (no agente) y el interruptor de las vendedoras '
+        'en el servidor; devuelve una dirección de WhatsApp con el enlace de pago del propio cliente.',
     ('dcasa_zona_ataque', 'sale.order', 'create'):
         OVERRIDE + ' Descarta, al crear, el código del enlace de la Zona y el canal de compra (los pone solo el '
                    'sistema, con una llave interna que por RPC nunca llega); sin sudo().',

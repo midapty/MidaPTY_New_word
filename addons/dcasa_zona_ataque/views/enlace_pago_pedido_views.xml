@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- «Enlace de pago» en el pedido (2027-01-01, models/enlace_pago_pedido.py): el enlace único de Conversaciones y de
+         la Zona, a un toque desde la cotización (antes había que ir al chat del cliente). Al lado de «Enviar por
+         WhatsApp»; se ve mientras la venta no tenga nada cobrado. -->
+    <record id="view_order_form_enlace_de_pago" model="ir.ui.view">
+        <field name="name">sale.order.form.dcasa.enlace.de.pago</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_dcasa_whatsapp']" position="after">
+                <button name="action_dcasa_enlace_de_pago" type="object" string="Enlace de pago" id="dcasa_enlace_de_pago"
+                        icon="fa-link" class="btn-secondary" groups="sales_team.group_sale_salesman"
+                        title="Abre WhatsApp con el enlace para que el cliente revise su pedido y lo pague, sin crear cuenta"
+                        invisible="state not in ('draft', 'sent') or not id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -190,3 +190,35 @@
 
 // Ajustes: sin los dibujos de las aplicaciones de Odoo en la columna de la izquierda (solo el nombre de cada sección).
 .o_base_settings_view .settings_tab .tab .icon { display: none !important; }
+
+// --- Inicio, accesos directos (el dueño, 2027-01-01: lo de todos los días a un clic y sin ruido) ---------------------------
+// Primero los de todos los días; los de revisar el negocio van después, bajo un título chico que ocupa toda la fila.
+.o_dcasa_atajos .o_dcasa_atajos_grupo {
+    grid-column: 1 / -1;
+    margin: 10px 0 0;
+    font-size: .8125rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--dc-tinta-3);
+}
+// «Ver la tienda» con su nombre donde cabe en el mismo renglón (pantallas de 1520 px o más); en las más angostas y en
+// el celular queda el dibujo, con su nombre al pasar el puntero y para el lector de pantalla. Nunca baja sola a otro
+// renglón: eso era más ruido, no menos.
+.o_dcasa_ver_tienda .o_dcasa_ver_tienda_texto { display: none; margin-left: 8px; }
+@media (min-width: 1520px) {
+    .o_dcasa_ver_tienda .o_dcasa_ver_tienda_texto { display: inline; }
+}
+// Un solo botón relleno por pantalla: el de una tarea de «Por hacer» va blanco; en la computadora, en un renglón (en el
+// celular puede partirse: ahí el texto de la tarea necesita el ancho).
+@media (min-width: 576px) {
+    .o_dcasa_tarea .o_dcasa_tarea_boton { white-space: nowrap; }
+}
+
+// --- Filtros, Agrupar por y Favoritos: el nombre entero (auditoría del 2027-01-01) ----------------------------------------
+// Se cortaban con puntos («Para crear ventas adici…», «Del Seguimiento de ven…»): el que no cabe baja a otro renglón.
+.o_web_client .o_search_bar_menu .text-truncate {
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+}

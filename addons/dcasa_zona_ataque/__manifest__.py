@@ -72,6 +72,8 @@ salida);
         'views/compra_pagina.xml',
         # El enlace de pago vence (horas en Ajustes, 8 de fábrica) y no cobra lo agotado (2026-12-22).
         'views/enlace_vigencia_views.xml',
+        # «Enlace de pago» a un toque desde la cotización (2027-01-01).
+        'views/enlace_pago_pedido_views.xml',
     ],
     'assets': {
         # La cuenta regresiva del enlace de pago en la página del pedido (views/enlace_vigencia_views.xml).
