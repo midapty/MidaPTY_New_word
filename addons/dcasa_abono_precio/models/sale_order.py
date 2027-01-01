@@ -73,8 +73,6 @@ class SaleOrder(models.Model):
 
     # --- Las marcas solo las escribe el sistema ---------------------------------------------------------------------
 
-    @api.model_create_multi
-
     @api.model
     def _dcasa_abono_medios(self, empresa=None):
         """Con qué se paga en línea HOY, para decírselo al cliente: «tarjeta o Yappy», «Yappy» o «tarjeta». Solo nombra
@@ -88,6 +86,7 @@ class SaleOrder(models.Model):
                    if codigo in activos]
         return self.env._(' o ').join(nombres) or self.env._('tarjeta o Yappy')
 
+    @api.model_create_multi
     def create(self, vals_list):
         if self.env.context.get(CLAVE_CONTEXTO) is not ESCRIBIR:
             vals_list = [{k: v for k, v in vals.items() if k not in MARCAS} for vals in vals_list]
