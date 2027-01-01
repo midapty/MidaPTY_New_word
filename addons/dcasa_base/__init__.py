@@ -87,7 +87,7 @@ PARAMETRO_ITBMS_INCLUIDO = 'dcasa_base.itbms_incluido'
 PARAMETRO_ITBMS_A_MANO = 'dcasa_base.itbms_a_mano'
 IMPUESTO_VENTA_INCLUIDO = 'ITBMS 7% incluido'
 
-# Las tres maneras de llevar el ITBMS (Ajustes › Sitio web › «ITBMS», o DCASA_COBRA_ITBMS en docker/negocio.env).
+# Las tres maneras de llevar el ITBMS (Ajustes › Tienda en línea › «ITBMS», o DCASA_COBRA_ITBMS en docker/negocio.env).
 ITBMS_NO, ITBMS_SUMADO, ITBMS_INCLUIDO = 'no', 'sumado', 'incluido'
 MODOS_ITBMS = (ITBMS_NO, ITBMS_SUMADO, ITBMS_INCLUIDO)
 

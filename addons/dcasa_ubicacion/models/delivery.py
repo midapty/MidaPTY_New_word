@@ -272,7 +272,7 @@ class SaleOrder(models.Model):
         if orden.carrier_id.dcasa_transporte:
             return False        # la empresa de transporte la escogió el cliente: no se cambia sola (models/flete.py)
         if orden._dcasa_destino_sin_entrega():
-            return False        # zona sin entrega (Ajustes › Sitio web): se queda en «Retiro en tienda»
+            return False        # zona sin entrega (Ajustes › Tienda en línea): se queda en «Retiro en tienda»
         domicilio = self.env['delivery.carrier'].sudo().search(
             [('dcasa_por_cotizar', '=', True), ('is_published', '=', True)], order='sequence, id', limit=1)
         if not domicilio or not domicilio._is_available_for_order(orden):

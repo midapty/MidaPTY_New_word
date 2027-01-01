@@ -31,7 +31,7 @@
             <!-- Beneficios reales: el sello de envío gratis (solo con umbral guardado), las formas de pago habilitadas y el
                  WhatsApp (solo si está configurado). Sin dato, la pieza no sale; sin ninguna, la tira tampoco. -->
             <t t-set="imp_sello" t-value="website._impulso_sello() if website._impulso_on('tarjetas') else ''"/>
-            <t t-set="imp_pagos" t-value="website._dcasa_metodos_pago()"/>
+            <t t-set="imp_pagos" t-value="website._dcasa_metodos_pago_a_la_vista()"/>
             <t t-set="imp_wa" t-value="website._dcasa_whatsapp_numero()"/>
             <section t-if="imp_sello or imp_pagos or imp_wa" class="o_impulso_beneficios" aria-label="Por qué comprar aquí">
                 <div class="o_impulso_contenedor">

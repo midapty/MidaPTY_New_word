@@ -1,7 +1,7 @@
 """El aviso de la hora de corte (pedido de la dueña, 2026-12-30).
 
 «Nosotros ponemos la hora a la cual ese aviso le dice al cliente que no se envía el mismo día si está tratando de
-pagar a determinada hora.» Dos ajustes del sitio (Ajustes › Sitio web › «Aviso de la hora de corte»):
+pagar a determinada hora.» Dos ajustes del sitio (Ajustes › Tienda en línea › «Aviso de la hora de corte»):
 
 * ``website.dcasa_hora_corte``: la hora, en hora de Panamá (America/Panama), con minutos. **SIN HORA DE FÁBRICA**: en
   blanco (0:00) = el aviso no sale en ninguna parte;

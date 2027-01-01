@@ -135,6 +135,42 @@ class TestNoVamosEnLaTienda(ZonasDatos, PlazoEnLaTienda, HttpCase):
         self.assertIn('no llegamos hasta Isla Contadora', pago)
         self.assertNotIn('o_payment_radio', pago)
 
+    def test_en_una_sola_pagina_lo_dice_una_vez_y_sin_contradecirse(self):
+        """Lo que vio el dueño el 2026-12-31 con Metetí: la disculpa dos veces, «te cotizamos por WhatsApp» y «por
+        cotizar» en el resumen, el aviso de Odoo y el título «Confirmar pedido» solo."""
+        self.preparar_pago()
+        self.preparar_tienda()
+        self.preparar_zonas()
+        self.env['dcasa.envio.no.vamos'].with_context(active_test=False).search([]).unlink()
+        self.env['dcasa.envio.no.vamos']._poner_los_de_la_tienda()
+        self.retiro.is_published = False
+        self.cliente.write({'state_id': self.provincias['Panamá'].id, 'city': 'Ciudad de prueba'})
+        orden = self.llenar_el_carrito()
+        ajuste = self.env['dcasa.impulso'].search([('website_id', '=', self.website.id)]) \
+            or self.env['dcasa.impulso'].create({'website_id': self.website.id})
+        ajuste.write({'activo': True, 'usar_pago_una_pagina': True, 'usar_envio_carrito': True})
+        orden._cierre_poner_entrega()          # la entrega que tenía antes de cambiar la dirección
+        self.assertTrue(orden.carrier_id)
+        self.assertFalse(orden._cierre_entrega_linea().get('sin_entrega'))
+        self.cliente.write({'state_id': self.provincias['Darién'].id, 'city': 'Metetí'})
+        self.assertTrue(orden._cierre_sin_entrega())
+        self.assertEqual(orden._cierre_entrega_linea()['texto'], 'No llegamos a esa dirección')
+        self.env.flush_all()
+        texto = self.url_open('/shop/payment').text
+        pagina = html.fromstring(texto)
+        self.assertEqual(texto.count('no llegamos hasta Darién'), 1, 'la disculpa, una sola vez')
+        self.assertNotIn('o_payment_radio', texto)
+        self.assertFalse(pagina.xpath("//button[@name='o_payment_submit_button']"), 'no hay botón de pagar')
+        self.assertFalse(pagina.xpath("//div[contains(@class, 'alert-danger')]"), 'sin el cuadro rojo que lo repetía')
+        self.assertEqual(len(pagina.xpath("//form[@id='o_delivery_form']//div[contains(@class, 'alert-warning')]")), 1)
+        self.assertFalse(pagina.xpath("//div[contains(@class, 'oe_cart')]//h4[@class='mb-3'][not(ancestor::form)]"),
+                         'sin el título de confirmar suelto')
+        fila = pagina.xpath("//tr[@name='o_order_delivery']")[0]
+        self.assertIn('o_cierre_sin_entrega', fila.get('class') or '')
+        self.assertIn('No llegamos a esa dirección', fila.text_content())
+        self.assertNotIn('cotizamos por WhatsApp', fila.text_content())
+        self.assertTrue(pagina.xpath("//div[@id='o_una_estado'][@data-sin-entrega='1']"))
+
     def test_sin_entrega_no_se_ofrece_abono_ni_se_sigue(self):
         self.preparar_pago()
         self.preparar_tienda()

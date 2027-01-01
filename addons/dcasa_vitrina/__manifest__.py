@@ -20,7 +20,7 @@ sigan siendo espejo de la tienda de referencia y lo propio de esta tienda viva a
 
 Nada inventa: ni precios, ni descuentos, ni cifras, ni promesas.
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Website/Website',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',

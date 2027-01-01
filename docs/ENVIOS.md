@@ -513,7 +513,7 @@ DHL entre otros». Código: `addons/website_dcasa/models/transportista.py` y `ad
 
 ## «Envío gratis en todo Panamá» en la tienda (2026-12-22)
 
-Decisión del dueño: el precio de cada producto ya incluye el envío. Un solo interruptor, **Ajustes › Sitio web › «Envío
+Decisión del dueño: el precio de cada producto ya incluye el envío. Un solo interruptor, **Ajustes › Tienda en línea › «Envío
 gratis en todo Panamá»** (`website.dcasa_envio_gratis`), **apagado de fábrica**: subir el código no cambia nada.
 
 - **Encendido:** el anuncio de arriba, la portada y la ficha dicen «Envío gratis en todo Panamá»; en la entrega y en el

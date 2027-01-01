@@ -261,3 +261,28 @@ class TestYappyConAbono(PasarelasComun, TransactionCase):
         orden.with_user(self.equipo).action_dcasa_confirmar_contra_entrega()
         self.assertTrue(orden._dcasa_abono_libera_al_chofer())
         self.assertTrue(Entrega._pedido_liberado_por_pago(orden, 'otro'))
+
+
+@tagged('post_install', '-at_install')
+class TestMediosQueSeNombran(PasarelasComun, TransactionCase):
+    """No se le ofrece tarjeta al cliente si no hay un proveedor de tarjeta encendido (el dueño, 2026-12-31)."""
+
+    def test_solo_nombra_lo_que_esta_encendido(self):
+        orden = self.abono_elegido()
+        self.assertEqual(orden._dcasa_abono_medios(orden.company_id), 'tarjeta o Yappy')
+        self.tilopay.state = 'disabled'
+        self.assertEqual(orden._dcasa_abono_medios(orden.company_id), 'Yappy')
+        transferencia = self.env['payment.provider'].search(
+            [('code', 'not in', ('tilopay', 'yappy')), ('state', '!=', 'disabled')], limit=1)
+        if transferencia:
+            tx = self.env['payment.transaction'].create({
+                'provider_id': transferencia.id, 'payment_method_id': transferencia.payment_method_ids[:1].id,
+                'amount': orden.dcasa_abono_monto, 'currency_id': orden.currency_id.id,
+                'partner_id': orden.partner_invoice_id.id, 'operation': 'online_redirect',
+                'sale_order_ids': [Command.set(orden.ids)]})
+            with self.assertRaisesRegex(ValidationError, 'solo con Yappy'):
+                tx._get_processing_values()
+        self.tilopay.state = 'test'
+        self.yappy.is_published = False
+        self.assertEqual(orden._dcasa_abono_medios(orden.company_id), 'tarjeta')
+

@@ -149,6 +149,12 @@ LISTA_BLANCA = {
         OVERRIDE + ' Solo agrega cómo lleva la tienda el ITBMS; res.config.settings es solo de administradores.',
     ('website_dcasa', 'res.config.settings', 'set_values'):
         OVERRIDE + ' Exige base.group_system antes del sudo que cambia el ITBMS de la tienda.',
+    ('website_dcasa', 'res.config.settings', 'create'):
+        OVERRIDE + ' Aparta los ajustes dcasa_* que escriben en el sitio y los guarda con sudo solo tras exigir '
+                   'base.group_system (_dcasa_guardar_en_el_sitio); res.config.settings es solo de administradores.',
+    ('website_dcasa', 'res.config.settings', 'write'):
+        OVERRIDE + ' Igual que create: exige base.group_system antes del sudo que escribe en el sitio, y solo toca '
+                   'los campos dcasa_* que son related a website_id.',
     ('dcasa_base', 'dcasa.permisos.vendedoras', 'action_guardar'):
         ASISTENTE + ' Además, res.users._dcasa_poner_restriccion exige Gerencia o administrador en el servidor antes '
                     'del sudo.',

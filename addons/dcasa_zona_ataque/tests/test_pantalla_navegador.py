@@ -214,10 +214,11 @@ class TestLaColaEnElNavegador(PantallaCase):
         # Pamela no tiene nada suyo: con «Míos» la lista vacía NO dice «todo al día», dice que alguien espera y ofrece verlo.
         self.navegador("""
             (await filtro('mios')).click();
+            // Si el filtro se toca antes de la primera lista, el estado vacío sale un instante antes que la cuenta de quien espera.
+            await esperar(() => texto(document.querySelector('.o_za_otros_esperan')).includes('1 cliente que no es tuyo espera respuesta.'), 'el aviso de quien espera');
             await esperar(() => document.querySelector('.o_za_vacio'), 'el estado vacío');
             const vacio = texto(document.querySelector('.o_za_vacio'));
             if (!vacio.includes('No tienes clientes tuyos ahora') || vacio.includes('todo al día')) { throw new Error('Estado vacío: ' + vacio); }
-            if (!texto(document.querySelector('.o_za_otros_esperan')).includes('1 cliente que no es tuyo espera respuesta.')) { throw new Error('Falta el aviso de quien espera'); }
             if (tarjetas().length) { throw new Error('No debía haber tarjetas'); }
             document.querySelector('.o_za_ver_todos').click();
             await esperar(() => tarjetas().length === 1, 'el cliente de Pilar con «Ver todos»');

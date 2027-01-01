@@ -223,6 +223,10 @@ class Website(models.Model):
             formas.append({'nombre': fijo or nombre, 'icono': icono, 'familia': familia.split(':')[0]})
         return formas
 
+    def _dcasa_metodos_pago_a_la_vista(self):
+        """Los nombres de las formas de pago como los lee el cliente: los del pie (Yappy una sola vez)."""
+        return [forma['nombre'] for forma in self._dcasa_metodos_pago_pie()]
+
     def _dcasa_metodos_pago(self):
         """Los nombres de los métodos de pago habilitados y publicados de la empresa del sitio (sin repetir), o ``[]``.
         Los apagados o en modo de prueba no salen: el pie solo dice lo que de verdad se puede usar."""
@@ -278,7 +282,7 @@ class Website(models.Model):
         return suma_itbms(self.env)
 
     def _dcasa_itbms_incluido(self):
-        """¿El precio que se ve ya trae el ITBMS adentro? (Ajustes › Sitio web › «ITBMS»)."""
+        """¿El precio que se ve ya trae el ITBMS adentro? (Ajustes › Tienda en línea › «ITBMS»)."""
         return modo_itbms(self.env) == ITBMS_INCLUIDO
 
     def _dcasa_mas_itbms(self, producto):

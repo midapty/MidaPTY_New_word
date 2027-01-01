@@ -27,7 +27,7 @@ Código: `addons/website_dcasa/models/pago_web.py` (la definición, el aviso, el
 
 ## Qué cambia (todo detrás de interruptores)
 
-Ajustes › Sitio web › **«Compras web sin pago»**:
+Ajustes › Tienda en línea › **«Compras web sin pago»**:
 
 | Ajuste | De fábrica | Qué hace |
 |---|---|---|
@@ -55,7 +55,7 @@ Ajustes › Sitio web › **«Compras web sin pago»**:
 
 ## Cómo se prueba a mano
 
-1. Ajustes › Sitio web › «Compras web sin pago»: «Separar» en «Sí» y horas en 0.
+1. Ajustes › Tienda en línea › «Compras web sin pago»: «Separar» en «Sí» y horas en 0.
 2. En la tienda, compra con «Pago en la tienda»: el pedido queda confirmado. En el Inicio debe subir «Web: pago pendiente» y
    no «Compraron en la web…»; Caja recibe la tarea y el Telegram; en Ventas › Hoy › «Web: pago por validar» sale el pedido.
 3. Pasa el pago de verdad (factura y «Registrar pago»): el pedido sale de «Web: pago pendiente» y entra en «Compraron en la web…».

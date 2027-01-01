@@ -28,14 +28,25 @@ class SaleOrder(models.Model):
         if metodo:
             orden._set_delivery_method(metodo)
 
+    def _cierre_sin_entrega(self):
+        """¿Con la dirección que dio, no hay quien le lleve este pedido? Lo contesta quien sabe de lugares (el envío por
+        provincia: dcasa_envio_zonas)."""
+        self.ensure_one()
+        return False
+
     def _cierre_entrega_linea(self):
         """La entrega como la lee el cliente en el carrito: ``{'nombre', 'monto', 'texto'}``, con ``texto`` en lugar del
-        monto si no hay un precio que decir. ``None`` si el interruptor está apagado o no hay nada que entregar."""
+        monto si no hay un precio que decir. ``sin_entrega``: a su dirección no se
+        llega, y la entrega que quedó puesta de antes ya no se nombra ni se dice «por cotizar». ``None`` si el
+        interruptor está apagado o no hay nada que entregar."""
         self.ensure_one()
         orden = self.sudo()
         if not orden.website_id._impulso_on('envio_carrito') or not orden._has_deliverable_products():
             return None
         metodo = orden.carrier_id
+        if orden._cierre_sin_entrega():
+            return {'nombre': self.env._('Entrega'), 'monto': 0.0, 'texto': self.env._('No llegamos a esa dirección'),
+                    'sin_entrega': True}
         if not metodo:
             return {'nombre': self.env._('Entrega'), 'monto': 0.0, 'texto': self.env._('Lo ves al poner tu dirección')}
         texto = ''

@@ -73,6 +73,19 @@ class SaleOrder(models.Model):
 
     # --- Las marcas solo las escribe el sistema ---------------------------------------------------------------------
 
+    @api.model
+    def _dcasa_abono_medios(self, empresa=None):
+        """Con qué se paga en línea HOY, para decírselo al cliente: «tarjeta o Yappy», «Yappy» o «tarjeta». Solo nombra
+        lo que está encendido y publicado (no se ofrece tarjeta sin un proveedor de tarjeta). Sin ninguno, los dos: ahí
+        la página ya dice que todavía no están listos."""
+        empresa = empresa or self.env.company
+        activos = set(self.env['payment.provider'].sudo().search([
+            ('code', 'in', CODIGOS_DE_PASARELA), ('state', '!=', 'disabled'), ('is_published', '=', True),
+            ('company_id', '=', empresa.id)]).mapped('code'))
+        nombres = [nombre for codigo, nombre in (('tilopay', self.env._('tarjeta')), ('yappy', 'Yappy'))
+                   if codigo in activos]
+        return self.env._(' o ').join(nombres) or self.env._('tarjeta o Yappy')
+
     @api.model_create_multi
     def create(self, vals_list):
         if self.env.context.get(CLAVE_CONTEXTO) is not ESCRIBIR:

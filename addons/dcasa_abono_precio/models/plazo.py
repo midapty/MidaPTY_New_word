@@ -1,6 +1,6 @@
 """El plazo de entrega y los «días hábiles para despachar» del abono son UNA sola fuente.
 
-``website_dcasa`` dice el plazo de la entrega a domicilio con el texto que la dueña escribe en Ajustes › Sitio web ›
+``website_dcasa`` dice el plazo de la entrega a domicilio con el texto que la dueña escribe en Ajustes › Tienda ›
 «Plazo
 de entrega a domicilio» (``website.dcasa_plazo_entrega``). Este módulo ya tenía su propio ajuste de «Días hábiles para
 despachar» (``dcasa_abono_precio.dias_de_despacho``). Para no decir dos veces lo mismo (ni dos cosas distintas):

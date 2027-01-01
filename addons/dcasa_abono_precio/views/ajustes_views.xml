@@ -147,13 +147,13 @@
               action="action_dcasa_abono_reglas" sequence="48"
               groups="dcasa_base.group_gerencia,base.group_system"/>
 
-    <!-- ================= Dentro de Ajustes › Sitio web: los días de despacho y el enlace a la tabla ================= -->
+    <!-- ================= Dentro de Ajustes › Tienda en línea: los días de despacho y el enlace a la tabla ================= -->
     <record id="res_config_settings_view_form_dcasa_abono" model="ir.ui.view">
         <field name="name">res.config.settings.form.dcasa.abono.precio</field>
         <field name="model">res.config.settings</field>
-        <field name="inherit_id" ref="website.res_config_settings_view_form"/>
+        <field name="inherit_id" ref="website_dcasa.res_config_settings_view_form_dcasa"/>
         <field name="arch" type="xml">
-            <xpath expr="//block[@id='website_info_settings']" position="inside">
+            <xpath expr="//block[@id='dcasa_tienda_settings']" position="inside">
                 <setting id="dcasa_abono_despacho" string="Días hábiles para despachar"
                          help="Si pones un número, la tienda dice «Tu pedido se despacha en N días hábiles» donde dice el plazo de la entrega a domicilio (entrega, pago, confirmación, correo y Mi cuenta) y en el resumen del abono (nunca el mismo día). Si además escribes el «Plazo de entrega a domicilio», ese texto gana: es una sola frase. Vacío o 0 = no se muestra ni se promete nada.">
                     <field name="dcasa_abono_dias_de_despacho"/>

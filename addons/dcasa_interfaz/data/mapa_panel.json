@@ -30,6 +30,18 @@
   ]},
   {"clave": "envios", "nombre": "Envíos", "icono": "truck", "apps": [
    {"xmlid": "dcasa_contabilidad.menu_envios_root", "icono": "truck"}
+  ], "secciones": [
+   {"xmlid": "dcasa_pago_motorizados.menu_envios_tablero", "nombre": "Tablero de envíos"},
+   {"xmlid": "dcasa_envio_zonas.menu_motorizado"},
+   {"xmlid": "dcasa_choferes.menu_envios_tablero_entregas"},
+   {"xmlid": "dcasa_envios.menu_envios_calculadora"},
+   {"xmlid": "dcasa_choferes.menu_envios_choferes"},
+   {"nombre": "Cuentas con los choferes", "hijos": [{"xmlid": "dcasa_choferes_auto.menu_envios_resumen"}, {"xmlid": "dcasa_choferes_auto.menu_envios_liquidaciones"}, {"xmlid": "dcasa_pago_motorizados.menu_pagos"}, {"xmlid": "dcasa_choferes_cuentas.menu_envios_cuenta_chofer"}, {"xmlid": "dcasa_envios.menu_envios_por_pagar"}]},
+   {"nombre": "Tarifas y lugares", "hijos": [{"xmlid": "dcasa_envio_zonas.menu_tarifas"}, {"xmlid": "dcasa_envios.menu_envios_tarifa"}, {"xmlid": "dcasa_envios.menu_envios_lugares"}, {"xmlid": "dcasa_envio_zonas.menu_no_vamos"}, {"xmlid": "dcasa_envio_zonas.menu_viaje"}, {"xmlid": "dcasa_envio_zonas.menu_mensajeria"}, {"xmlid": "dcasa_envio_zonas.menu_agencias"}]},
+   {"nombre": "Ajustes de envíos", "recoge_el_resto": true, "hijos": [{"xmlid": "dcasa_choferes.menu_envios_choferes_ajustes"}, {"xmlid": "dcasa_envios.menu_envios_por_pagar_ajustes"}, {"xmlid": "dcasa_envio_zonas.menu_modo"}, {"xmlid": "dcasa_envio_zonas.menu_partes"}]}
+  ], "en_el_tablero": [
+   "dcasa_choferes.menu_envios_entregas_choferes",
+   "dcasa_choferes_auto.menu_envios_asignar"
   ]},
   {"clave": "productos", "nombre": "Productos", "icono": "tag", "apps": [
    {"xmlid": "sale.product_menu_catalog", "icono": "tag", "nombre": "Productos"},

@@ -1,6 +1,6 @@
 """El plazo de entrega y los «días hábiles para despachar» del abono son UNA sola fuente (models/plazo.py).
 
-Regla: el texto del sitio (Ajustes › Sitio web › «Plazo de entrega a domicilio») gana; sin texto, el número de días
+Regla: el texto del sitio (Ajustes › Tienda › «Plazo de entrega a domicilio») gana; sin texto, el número de días
 hábiles arma la frase estándar; sin ninguno de los dos no se dice nada. El sistema nunca trae un día de fábrica.
 """
 from odoo.tests import TransactionCase, tagged

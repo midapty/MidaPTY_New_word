@@ -25,7 +25,7 @@ funcionaba». La tienda nunca ha tenido una venta ni se ha anunciado: no hay nad
 | Insignias | Tienda de impulso | «Oferta», «Nuevo» y «Más vendido», cada una con su dato real |
 | Combos en la portada | Tienda de impulso | Sale cuando exista un producto de tipo combo |
 | Guía de tallas | Tienda de impulso | Sale en los productos que tengan una guía escrita |
-| Decirle a Google si hay existencias | Ajustes › Sitio web | Disponible, pocas o agotado; nunca el número |
+| Decirle a Google si hay existencias | Ajustes › Tienda en línea | Disponible, pocas o agotado; nunca el número |
 | Código QR en la factura y la cotización | Ajustes › Empresas › Documentos | De uso interno: abre el documento al escanearlo |
 | Nota de entrega fácil de leer | Ajustes › Empresas › Documentos | Foto y cantidad grande para bodega |
 | Juan busca por significado | Conversaciones › Ajustes de Juan | Encuentra la nota aunque el cliente use otras palabras |

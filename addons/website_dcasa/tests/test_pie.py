@@ -122,6 +122,20 @@ class TestPie(HttpCase):
             ('Pago contra entrega', 'fa-money'), ('Transferencia bancaria', 'fa-university'),
             ('Yappy', 'fa-mobile'), ('Tarjeta de crédito', 'fa-credit-card')])
 
+    def test_la_portada_dice_las_formas_de_pago_como_el_pie(self):
+        """Recorrido del dueño (2027-01-01): la portada decía «Yappy, Yappy directo»."""
+        nombres = ['Pago contra entrega', 'Yappy', 'Yappy directo']
+        self.patch(self.env.registry['website'], '_dcasa_metodos_pago', lambda website: nombres)
+        self.assertEqual(self.website._dcasa_metodos_pago_a_la_vista(), ['Pago contra entrega', 'Yappy'])
+        self.assertNotIn('Yappy directo', self.url_open('/').text)
+
+    def test_la_pagina_de_gracias_no_trae_los_datos_de_ejemplo_de_odoo(self):
+        """Odoo la trae con «My Company», una dirección y un teléfono inventados: un cliente podría llamar ahí."""
+        texto = self.url_open('/contactus-thank-you').text
+        for falso in ('Fake Buena Vista', '555-555', 'yourcompany.example.com', 'My Company', 'Mi Empresa'):
+            self.assertNotIn(falso, texto)
+        self.assertIn('Recibimos tu mensaje', texto)
+
     def test_el_pie_no_lleva_horario_salvo_que_el_sitio_lo_pida(self):
         filas = [{'corto': 'Lun. a sáb. 9:00 a. m. a 6:00 p. m.'}]
         self.patch(self.env.registry['website'], '_dcasa_horario_tienda', lambda website: filas)
