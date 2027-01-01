@@ -11,7 +11,8 @@ Carga el catálogo del negocio en Odoo: el mismo producto para el inventario, la
   que tenía la carga anterior); un precio que falta no se inventa (el producto no se crea).
 * Existencias de la lista: entran como ajuste de inventario (con su motivo) solo al crear el producto.
 * Sin fotos: el dueño las sube a mano en Odoo; lo que no tiene foto queda en inventario sin publicar en la web.
-* Categorías (Belleza, Hogar, Salud, Otros), internas y de la tienda.
+* Categorías (Belleza, Hogar, Salud, Otros), internas y de la tienda; en la tienda, cada producto en la suya (Fajas,
+  Cuidado de la piel, Joyería…) según data/categorias_tienda.json (categorias_tienda.py).
 * En Odoo: buscar por varias palabras, lista de productos con foto y cotización por WhatsApp en un clic.
 * Disponibilidad en la ficha de la tienda («Disponible», «Quedan pocas» o «Agotado», nunca el número): la regla de
   dcasa_base/disponibilidad.py con las unidades libres de la variante elegida, la misma que dice Juan
@@ -41,7 +42,7 @@ Carga el catálogo del negocio en Odoo: el mismo producto para el inventario, la
 * Idempotente: volver a correr la carga solo crea lo que falta; no pisa lo que se cambió en Odoo (precios, fotos,
   textos, existencias).
 """,
-    'version': '19.0.2.6.1',
+    'version': '19.0.2.7.0',
     'category': 'Sales',
     'author': 'Equipo de la tienda',
     'license': 'LGPL-3',

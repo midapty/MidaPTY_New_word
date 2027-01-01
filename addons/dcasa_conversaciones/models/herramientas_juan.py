@@ -193,11 +193,16 @@ class BrianHerramientasJuan(models.AbstractModel):
 
     @api.model
     def _j_puntuados(self, consulta, candidatos):
-        """Las plantillas de ``candidatos`` que coinciden con ``consulta``, la mejor primero."""
+        """Las plantillas de ``candidatos`` que coinciden con ``consulta``, la mejor primero.
+
+        Quien pide una categoría («piel») ve primero lo de esa categoría y no lo que solo se llama así por su color: los
+        brasieres color PIEL salían antes que las cremas."""
         puntuados = []
         for plantilla, nombre, codigo, extra in candidatos:
             puntos = P.puntuar(consulta, nombre, codigo, extra)
             if puntos:
+                if P.puntuar(consulta, '', '', ' '.join(plantilla.public_categ_ids.mapped('display_name'))):
+                    puntos += 1
                 puntuados.append((-puntos, nombre, plantilla.id, plantilla))
         puntuados.sort(key=lambda t: t[:3])
         return [t[3] for t in puntuados]
