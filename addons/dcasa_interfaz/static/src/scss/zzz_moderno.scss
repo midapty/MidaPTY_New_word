@@ -44,6 +44,37 @@
 }
 .o_cp_switch_buttons .btn, .o_switch_view { border-radius: var(--dc-r-sm) !important; }
 
+// --- Menús desplegables (el dueño, 2026-12-31: «esos menús desplegables tan feos»): una tarjeta blanca con sombra suave
+// y cada opción un renglón limpio que se resalta al pasar. La regla de los botones blancos de arriba le ponía su borde a
+// los botones que Odoo mete dentro de un menú («Acciones» del pedido): ahí vuelven a ser texto.
+.o_web_client .dropdown-menu {
+    padding: 6px;
+    border: 0;
+    border-radius: var(--dc-r-md);
+    background-color: var(--dc-blanco);
+    box-shadow: var(--dc-sombra-2);
+
+    .dropdown-item {
+        border-radius: var(--dc-r-sm);
+        padding: 9px 14px;
+        color: var(--dc-tinta);
+        font-weight: 500;
+
+        &:hover, &:focus, &.focus, &.active {
+            background-color: var(--dc-niebla);
+            color: var(--dc-tinta);
+        }
+        &:focus-visible { outline: none; box-shadow: var(--dc-foco); }
+    }
+    .dropdown-divider { margin: 6px 4px; border-color: var(--dc-borde-suave); }
+}
+.o_web_client .dropdown-menu .o-dropdown-item-unstyled-button .btn {
+    all: unset;
+    display: block;
+    width: 100%;
+    cursor: pointer;
+}
+
 // --- Barra superior: el azul marino de siempre, más callada. «Crear» es el único dorado ------------------------------------
 .o_dcasa_topbar .o_dcasa_crear {
     background: var(--dc-oro);
