@@ -124,7 +124,7 @@ class Website(models.Model):
         gratis = self._dcasa_envio_gratis_activo()
         beneficios = [{'icono': 'fa-truck', 'titulo': 'Envío gratis' if gratis else 'Entrega a domicilio',
                        'texto': 'En todo Panamá' if gratis else self.dcasa_zonas_entrega or 'En Panamá'}]
-        pagos = self._dcasa_metodos_pago()
+        pagos = self._dcasa_metodos_pago_a_la_vista()
         if pagos:
             contra = next((p for p in pagos if 'contra' in p.lower()), None)
             if contra:

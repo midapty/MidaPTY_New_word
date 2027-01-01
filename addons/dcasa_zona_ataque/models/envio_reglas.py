@@ -248,7 +248,7 @@ class EnvioReglas(models.AbstractModel):
             return self.env._('%s no lleva algo de este pedido: escoge «Retira en la tienda» o el envío a domicilio.',
                               empresa[:1].upper() + empresa[1:])
         if orden.currency_id.compare_amounts(self._flete_transporte(orden), 0) <= 0:
-            return self.env._('El flete hasta %(empresa)s está en $0 en Ajustes › Sitio web: pídele a Gerencia que lo '
+            return self.env._('El flete hasta %(empresa)s está en $0 en Ajustes › Tienda: pídele a Gerencia que lo '
                               'ponga antes de escoger esta entrega.', empresa=empresa)
         return ''
 

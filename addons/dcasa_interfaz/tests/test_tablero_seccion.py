@@ -81,7 +81,7 @@ class TestTableroSeccion(TransactionCase):
         self.assertEqual(ventas['secciones'][0]['xmlid'], 'dcasa_interfaz.menu_ventas_tablero')
         self.assertIn('dcasa_base.menu_dcasa_ventas_hoy', ventas['en_el_tablero'])
         for otro in panel['grupos']:
-            if otro['clave'] != 'pedidos':
+            if otro['clave'] not in ('pedidos', 'envios'):
                 self.assertNotIn('secciones', otro, 'los demás grupos siguen con el menú de siempre')
 
     def test_gerencia_ve_cifras_pendientes_y_herramientas(self):

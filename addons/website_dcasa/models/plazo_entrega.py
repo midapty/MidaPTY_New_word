@@ -12,7 +12,7 @@ entrega.» La frase sale en cuatro lugares, SOLO si la compra es una compra de l
 
 UNA sola fuente, configurable y SIN NINGÚN DÍA DE FÁBRICA (MidaPTY no promete plazos que la dueña no haya dicho):
 
-1. el texto del sitio (``website.dcasa_plazo_entrega``, Ajustes › Sitio web › «Plazo de entrega a domicilio»), que es
+1. el texto del sitio (``website.dcasa_plazo_entrega``, Ajustes › Tienda › «Plazo de entrega a domicilio»), que es
    lo que la dueña escribe con sus palabras; si no hay,
 2. la frase de respaldo que dé otro módulo (``_dcasa_plazo_texto_de_respaldo``; hoy ``dcasa_abono_precio`` la arma con
    el ajuste «Días hábiles para despachar»: «Tu pedido se despacha en N días hábiles.»); si tampoco,

@@ -15,7 +15,7 @@ from odoo.addons.website_sale.controllers.main import WebsiteSale
 from odoo.fields import Domain
 from odoo.http import request
 
-# Ajustes › Sitio web › «Clientes que ya conocemos, sin cuenta» ('si' / 'no'; sin parámetro, 'si'). Viene de la rama
+# Ajustes › Tienda › «Clientes que ya conocemos, sin cuenta» ('si' / 'no'; sin parámetro, 'si'). Viene de la rama
 # mida/compra-invitado-dato-registrado (41217570); desde el 2026-12-19 con «Sí» la compra va a un contacto de compra
 # sin cuenta DENTRO de la ficha (dcasa_contactos, compra_sin_cuenta.py), no a una ficha aparte.
 PARAMETRO_INVITADO = 'website_dcasa.invitado_con_dato_registrado'

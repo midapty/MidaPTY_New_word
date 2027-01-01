@@ -36,7 +36,7 @@ las decide la dueña y se escriben en Sitio web › Configuración › «Abono m
   contadora el
   ITBMS del anticipo y la factura electrónica.
 """,
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.1',
     'category': 'Website/Website',
     'author': "MidaPTY",
     'license': 'LGPL-3',

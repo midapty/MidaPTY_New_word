@@ -18,4 +18,15 @@
     <!-- Y la misma pantalla en contabilidad, junto a los reportes. -->
     <menuitem id="menu_reporte_pago_choferes" name="Pago a los choferes" parent="dcasa_contabilidad.menu_reportes"
               action="accion_panel_choferes" sequence="30"/>
+
+    <!-- El tablero de entrada de Envíos (genérico: dcasa_interfaz › data/tableros.json, sección «envios»; las cifras,
+         en models/tablero_envios.py). Va primero (secuencia -1): tocar «Envíos» en la barra abre el tablero. -->
+    <record id="accion_tablero_envios" model="ir.actions.client">
+        <field name="name">Envíos</field>
+        <field name="tag">dcasa_tablero_seccion</field>
+        <field name="path">tablero-de-envios</field>
+        <field name="context">{'dcasa_seccion': 'envios'}</field>
+    </record>
+    <menuitem id="menu_envios_tablero" name="Tablero de envíos" parent="dcasa_contabilidad.menu_envios_root"
+              sequence="-1" action="accion_tablero_envios" groups="base.group_user"/>
 </odoo>

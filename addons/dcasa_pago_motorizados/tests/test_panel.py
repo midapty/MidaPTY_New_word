@@ -88,6 +88,11 @@ class TestPanelChoferes(PanelDatos, TransactionCase):
         accion = Panel.abrir_pago(self.chofer.id)
         self.assertEqual(accion['res_model'], 'dcasa.motorizado.pagar')
         self.env[accion['res_model']].with_user(self.conta).browse(accion['res_id']).action_pagar()
+        # El pago lleva la hora del reloj de verdad; «hoy», en esta prueba, es el sábado. Sin esto fallaba en enero.
+        pago = self.env['dcasa.motorizado.pago'].search([('chofer_id', '=', self.chofer.id)])
+        pago.flush_recordset()
+        self.env.cr.execute('UPDATE dcasa_motorizado_pago SET pagado_el = %s WHERE id IN %s',
+                            [datetime(2026, 12, 26, 15), tuple(pago.ids)])
         datos = self.panel('mes')
         fila = self.fila(datos)
         self.assertEqual((fila['se_debe'], fila['por_paquetes'], fila['costo']), (0, 0, 5.5))

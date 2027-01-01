@@ -10,7 +10,7 @@ from odoo.tests import HttpCase, TransactionCase, tagged
 from .common import MiCuentaComun
 
 FRASE_MAXIMO = 'máximo 1 o 2 días, según la demanda'
-# Un ejemplo de lo que la dueña escribiría en Ajustes › Sitio web (el sistema no trae ningún plazo de fábrica).
+# Un ejemplo de lo que la dueña escribiría en Ajustes › Tienda en línea (el sistema no trae ningún plazo de fábrica).
 PLAZO_DE_FABRICA = (f'Tu pedido sale en {FRASE_MAXIMO}. '
                     'Nuestro equipo de ventas te contactará para coordinar la entrega.')
 

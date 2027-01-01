@@ -67,4 +67,35 @@
             <attribute name="src">/html_editor/shape/http_routing/404.svg?c2=o-color-5</attribute>
         </xpath>
     </template>
+
+    <!-- La página de gracias del formulario de contacto: Odoo la trae con datos de ejemplo («My Company», «3575 Fake
+         Buena Vista Avenue», «+1 555-555-5556») y un cliente podría llamar a ese teléfono (recorrido del dueño,
+         2027-01-01). Se quita esa columna y el texto va de tú. El xml_id de Odoo es de la página (website.page), no de
+         su vista: por eso la vista madre se busca por su llave. -->
+    <record id="contactus_gracias_dcasa" model="ir.ui.view">
+        <field name="name">dcasa: gracias por escribirnos</field>
+        <field name="type">qweb</field>
+        <field name="key">website_dcasa.contactus_gracias_dcasa</field>
+        <field name="inherit_id" search="[('key', '=', 'website.contactus_thanks'), ('website_id', '=', False)]"/>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//div[hasclass('col-lg-4')]" position="replace"/>
+                <xpath expr="//div[hasclass('col-lg-6')]" position="attributes">
+                    <attribute name="class">col-lg-8 offset-lg-2 text-center o_dcasa_gracias_contacto</attribute>
+                </xpath>
+                <xpath expr="//h1" position="replace">
+                    <h1 class="fw-bolder">¡Gracias!</h1>
+                </xpath>
+                <xpath expr="//p[hasclass('lead')][1]" position="replace">
+                    <p class="lead mb-0">Recibimos tu mensaje.</p>
+                </xpath>
+                <xpath expr="//p[hasclass('lead')][last()]" position="replace">
+                    <p class="lead">Te escribimos en cuanto podamos.</p>
+                </xpath>
+                <xpath expr="//a[@href='/']" position="replace">
+                    <a href="/shop" class="btn btn-primary">Ver el catálogo</a>
+                </xpath>
+            </data>
+        </field>
+    </record>
 </odoo>

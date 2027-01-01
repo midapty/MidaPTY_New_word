@@ -171,6 +171,125 @@
           ]
         }
       ]
+    },
+    "envios": {
+      "titulo": "Envíos",
+      "bajada": "Cuánto se le debe a cada chofer, las entregas y las tarifas, en un solo lugar.",
+      "cifras": "envios",
+      "lista": "envios",
+      "principal": {
+        "xmlid": "dcasa_envio_zonas.menu_motorizado",
+        "titulo": "Pagar a los choferes"
+      },
+      "espera": [
+        {
+          "clave": "por_despachar",
+          "xmlid": "dcasa_choferes.menu_envios_entregas_choferes",
+          "icono": "fa-truck",
+          "tono": "aviso",
+          "uno": "entrega disponible para un chofer",
+          "varios": "entregas disponibles para un chofer",
+          "al_dia": "Entregas de los choferes"
+        },
+        {
+          "clave": "por_pagar",
+          "xmlid": "dcasa_envios.menu_envios_por_pagar",
+          "icono": "fa-money",
+          "tono": "info",
+          "uno": "envío por pagar",
+          "varios": "envíos por pagar",
+          "al_dia": "Envíos por pagar"
+        }
+      ],
+      "herramientas": [
+        {
+          "titulo": "Choferes y entregas",
+          "items": [
+            {
+              "xmlid": "dcasa_envio_zonas.menu_motorizado",
+              "titulo": "Pago a los choferes",
+              "detalle": "Lo que se le debe a cada uno y lo que cuestan los envíos",
+              "icono": "fa-money"
+            },
+            {
+              "xmlid": "dcasa_choferes.menu_envios_tablero_entregas",
+              "titulo": "Tablero de entregas",
+              "detalle": "Cómo van las entregas",
+              "icono": "fa-map-o"
+            },
+            {
+              "xmlid": "dcasa_choferes_auto.menu_envios_asignar",
+              "titulo": "Asignar entregas",
+              "detalle": "A qué chofer le toca cada una",
+              "icono": "fa-random"
+            },
+            {
+              "xmlid": "dcasa_choferes.menu_envios_choferes",
+              "titulo": "Choferes",
+              "detalle": "Agregar un chofer o cambiar sus datos",
+              "icono": "fa-id-card-o"
+            }
+          ]
+        },
+        {
+          "titulo": "Cuentas con los choferes",
+          "items": [
+            {
+              "xmlid": "dcasa_choferes_auto.menu_envios_resumen",
+              "titulo": "Resumen de los choferes",
+              "detalle": "Entregas y dinero de cada uno",
+              "icono": "fa-bar-chart"
+            },
+            {
+              "xmlid": "dcasa_choferes_auto.menu_envios_liquidaciones",
+              "titulo": "Liquidaciones",
+              "detalle": "El efectivo que entregó cada chofer",
+              "icono": "fa-handshake-o"
+            },
+            {
+              "xmlid": "dcasa_pago_motorizados.menu_pagos",
+              "titulo": "Pagos hechos",
+              "detalle": "Lo que ya se les pagó",
+              "icono": "fa-check-square-o"
+            },
+            {
+              "xmlid": "dcasa_choferes_cuentas.menu_envios_cuenta_chofer",
+              "titulo": "Cuenta por chofer",
+              "detalle": "Los movimientos de cada chofer",
+              "icono": "fa-book"
+            }
+          ]
+        },
+        {
+          "titulo": "Tarifas y lugares",
+          "items": [
+            {
+              "xmlid": "dcasa_envios.menu_envios_calculadora",
+              "titulo": "Calculadora",
+              "detalle": "Cuánto cuesta un envío",
+              "icono": "fa-calculator"
+            },
+            {
+              "xmlid": "dcasa_envio_zonas.menu_tarifas",
+              "titulo": "Tarifas por provincia",
+              "detalle": "A dónde llega el reparto y con qué tarifa",
+              "icono": "fa-map-marker"
+            },
+            {
+              "xmlid": "dcasa_envio_zonas.menu_no_vamos",
+              "titulo": "A dónde no vamos",
+              "detalle": "Lugares sin entrega",
+              "icono": "fa-ban"
+            },
+            {
+              "xmlid": "dcasa_envio_zonas.menu_mensajeria",
+              "titulo": "Envíos por mensajería",
+              "detalle": "Lo que sale con una empresa de mensajería",
+              "icono": "fa-cube"
+            }
+          ]
+        }
+      ]
     }
   }
 }

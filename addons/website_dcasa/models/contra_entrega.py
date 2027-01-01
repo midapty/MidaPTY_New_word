@@ -8,7 +8,7 @@ existencias). Nunca marca nada como pagado. Lo que se agrega aquí:
   «Pago en la tienda» (que usa el mismo modo de Odoo y aparta el pedido para pagarlo en el local).
 * **Solo se ofrece cuando aplica** (``_dcasa_contra_entrega_motivo``): entrega a domicilio (nunca «Retiro en tienda»),
   la ubicación que la tienda exige para entregar (la regla la pone ``dcasa_ubicacion``), un total mayor que cero y por
-  debajo del tope de Ajustes › Sitio web (vacío = sin tope). No basta con ocultarlo: la transacción se vuelve a
+  debajo del tope de Ajustes › Tienda en línea (vacío = sin tope). No basta con ocultarlo: la transacción se vuelve a
   revisar al crearse y al quedar pendiente (un cliente puede mandar la petición a mano o cambiar el carrito después).
 * **El pedido queda «por confirmar»**: confirmado y con las existencias apartadas, pero la entrega **no se puede
   validar** hasta que una persona del equipo pulse «Confirmar contra entrega» (quién y cuándo quedan en el pedido).
@@ -19,7 +19,7 @@ existencias). Nunca marca nada como pagado. Lo que se agrega aquí:
   entrega ya salió no se anula: se hace una devolución.
 * **No vence como apartado**: el barrido nocturno de apartados no toca estos pedidos (models/sale_order.py).
 * **Vence solo si se fija un plazo** (revisión adversarial M1): un cron nocturno anula los pedidos que siguen «por
-  confirmar» pasados N días (Ajustes › Sitio web › Pago contra entrega › «Días para confirmar»; vacío o 0 = no vence, no
+  confirmar» pasados N días (Ajustes › Tienda › Pago contra entrega › «Días para confirmar»; vacío o 0 = no vence, no
   hay valor de fábrica). Libera las existencias y deja una nota; no toca lo que ya tiene cobro, factura publicada,
   efectivo anotado o entrega hecha. **Recomendación a Tommalo: fijar un N (unos pocos días) y un tope de monto**: sin
   ellos, carritos que nadie confirma pueden acaparar existencias indefinidamente.
@@ -47,7 +47,7 @@ MARCAS = ('dcasa_contra_entrega', 'dcasa_contra_entrega_por_confirmar', 'dcasa_c
 
 
 def tope_de_contra_entrega(env):
-    """El monto máximo para pagar contra entrega (Ajustes › Sitio web), o ``0.0`` si está vacío (sin tope)."""
+    """El monto máximo para pagar contra entrega (Ajustes › Tienda en línea), o ``0.0`` si está vacío (sin tope)."""
     valor = env['ir.config_parameter'].sudo().get_param(PARAMETRO_TOPE)
     try:
         return max(float(valor), 0.0) if valor not in (None, False, '') else 0.0
@@ -439,7 +439,7 @@ class SaleOrder(models.Model):
     @api.model
     def _dcasa_cron_vencer_contra_entrega(self):
         """Cada noche: anula los pedidos contra entrega que siguen «por confirmar» pasados N días desde que se
-        confirmaron (N = Ajustes › Sitio web; vacío o 0 = no vence). Libera las existencias y deja una nota. Solo toca
+        confirmaron (N = Ajustes › Tienda; vacío o 0 = no vence). Libera las existencias y deja una nota. Solo toca
         los que siguen «por confirmar» y sin cobro, factura publicada, efectivo anotado ni entrega hecha. Devuelve
         cuántos anuló.
 

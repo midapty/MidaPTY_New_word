@@ -6,7 +6,7 @@ apartado para siempre y el equipo creía que esa venta iba a ocurrir. (El pago c
 nunca vence como apartado: models/contra_entrega.py.)
 
 * Al quedar «por cobrar» (cotización enviada o confirmada sola por la tienda) un pedido de la web recibe una fecha:
-  ``dcasa_apartado_vence`` = hoy + los días de apartado (Ajustes › Sitio web; 7 por defecto, 0 = apagado).
+  ``dcasa_apartado_vence`` = hoy + los días de apartado (Ajustes › Tienda en línea; 7 por defecto, 0 = apagado).
 * Un apartado a mano (WhatsApp, mostrador) usa los mismos días: la vendedora pulsa «Apartar» en el pedido. Un pedido
   hecho a mano SIN ese botón es una venta normal y no vence nunca.
 * Una vendedora puede mover esa fecha (extender) desde el pedido. Si ELLA confirma un pedido de la web, es una
@@ -93,7 +93,7 @@ class SaleOrder(models.Model):
         dias = self._dcasa_dias_de_apartado()
         if not dias:
             raise UserError(self.env._(
-                'Los apartados están en 0 días, así que no vencen. Cambia los días en Ajustes › Sitio web › '
+                'Los apartados están en 0 días, así que no vencen. Cambia los días en Ajustes › Tienda en línea › '
                 '«Apartados de la tienda», o escribe la fecha a mano en el pedido.'))
         hoy = fields.Date.context_today(self)
         for orden in self:

@@ -1,6 +1,6 @@
 """«Envío gratis en todo Panamá» (decisión del dueño, 2026-12-22: el precio del producto ya incluye el envío).
 
-Un solo interruptor del sitio (Ajustes › Sitio web), apagado de fábrica, para que el anuncio y el carrito nunca se
+Un solo interruptor del sitio (Ajustes › Tienda en línea), apagado de fábrica, para que el anuncio y el carrito nunca se
 contradigan. Encendido:
 
 * la entrega a domicilio cuesta $0 y dice «Gratis» (no «Por cotizar») en el paso de entrega, el resumen y Mi cuenta;

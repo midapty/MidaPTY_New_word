@@ -17,7 +17,7 @@ from odoo.tests import HttpCase, new_test_user, tagged
 from ..models import flete
 from .common import CERCA, UbicacionCase
 
-# Valores DE PRUEBA (los de verdad los escribe Gerencia en Ajustes › Sitio web; de fábrica no hay ninguno).
+# Valores DE PRUEBA (los de verdad los escribe Gerencia en Ajustes › Tienda en línea; de fábrica no hay ninguno).
 EMPRESA = 'Transportes Zeta'
 OPCION_B = f'Lo retiras en una sucursal de {EMPRESA}'
 RETIRO_B = f'Retiro en sucursal de {EMPRESA}'

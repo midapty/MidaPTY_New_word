@@ -6,7 +6,7 @@ propia del sábado, domingo y «Días sin envíos», aviso también antes de la 
 
 ## Cómo se configura
 
-*Sitio web › Configuración › Ajustes*, bloque **«Aviso de la hora de corte»** (junto a «Plazo de entrega a domicilio»):
+*Ajustes › Tienda en línea*, bloque **«Aviso de la hora de corte»** (junto a «Plazo de entrega a domicilio»):
 
 | Ajuste | Campo (`website.`) | De fábrica |
 |---|---|---|

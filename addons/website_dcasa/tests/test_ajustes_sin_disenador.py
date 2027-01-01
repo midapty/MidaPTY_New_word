@@ -50,3 +50,38 @@ class TestAjustesSinDisenador(GuardarAjustesComoElNavegador):
         sitio.invalidate_recordset()
         self.assertTrue(sitio.enabled_gmc_src)
         self.assertIn(feed, self.env.ref('base.group_user').all_implied_ids)
+
+    def test_la_duena_ve_y_guarda_el_whatsapp_de_ventas(self):
+        """2027-01-01: «WhatsApp de ventas» vivía en la sección «Sitio web» de Ajustes, que es de «Editor y diseñador»:
+        nadie lo veía y «Sitio web › Configuración › Ajustes» abría en blanco. Ahora va en «Tienda en línea»."""
+        sitio = self.env['website'].get_current_website()
+        ajustes_id = self.guardar_ajustes('ajustes_duena', {
+            'dcasa_whatsapp_number': '+507 6000-0002', 'dcasa_pie_con_horario': True,
+            'dcasa_red_instagram': 'https://www.instagram.com/tienda_de_prueba'})
+        sitio.invalidate_recordset()
+        self.assertEqual(sitio.dcasa_whatsapp_number, '+507 6000-0002')
+        self.assertTrue(sitio.dcasa_pie_con_horario)
+        self.assertEqual(sitio.social_instagram, 'https://www.instagram.com/tienda_de_prueba')
+        self.assertEqual(sitio._dcasa_whatsapp_numero(), '50760000002')
+        ajustes = self.env['res.config.settings'].browse(ajustes_id)
+        self.assertEqual(ajustes.dcasa_whatsapp_number, '+507 6000-0002', 'la pantalla lee lo guardado')
+        # Borrarlo también se guarda, y lo que no se tocó se queda.
+        self.guardar_ajustes('ajustes_duena', {'dcasa_whatsapp_number': False})
+        sitio.invalidate_recordset()
+        self.assertFalse(sitio.dcasa_whatsapp_number)
+        self.assertTrue(sitio.dcasa_pie_con_horario)
+
+    def test_el_menu_de_ajustes_del_sitio_abre_la_tienda_en_linea(self):
+        menu = self.env.ref('website.menu_website_website_settings')
+        self.assertEqual(menu.action, self.env.ref('website_dcasa.action_dcasa_tienda_ajustes'))
+        self.assertIn("'module': 'website_sale'", menu.action.context)
+        vista = self.env['res.config.settings'].with_user(self.duena).get_views([(False, 'form')])['views']['form']
+        self.assertIn('name="website_sale"', vista['arch'])
+        for campo in ('dcasa_whatsapp_number', 'dcasa_envio_gratis', 'dcasa_itbms'):
+            self.assertIn(f'name="{campo}"', vista['arch'], campo)
+
+    def test_un_numero_mal_escrito_avisa_y_no_se_guarda(self):
+        with self.assertRaises(AssertionError) as error, self.assertLogs('odoo.http', 'WARNING'):
+            self.guardar_ajustes('ajustes_duena', {'dcasa_whatsapp_number': 'llámame'})
+        self.assertIn('WhatsApp de ventas', str(error.exception))
+        self.assertFalse(self.env['website'].get_current_website().dcasa_whatsapp_number)

@@ -1,6 +1,6 @@
 """Las dos entregas de la tienda web y el flete hasta la empresa de transporte.
 
-APAGADO DE FÁBRICA. Mientras «Las dos entregas de la tienda web» (``website.dcasa_flete_activo``, Ajustes › Sitio web)
+APAGADO DE FÁBRICA. Mientras «Las dos entregas de la tienda web» (``website.dcasa_flete_activo``, Ajustes › Tienda)
 esté apagado, la tienda se comporta igual que sin este archivo: no se crea ningún método de entrega, no se frena ningún
 pago y no cambia ningún texto. Aquí no hay reglas de negocio de fábrica: el monto del flete, el nombre de la empresa de
 transporte, las zonas a las que no se entrega y la hora de corte los escribe Gerencia (de fábrica: 0, sin nombre, sin
@@ -49,7 +49,7 @@ _logger = logging.getLogger(__name__)
 
 ZONA_PANAMA = 'America/Panama'
 
-# Sin precio de fábrica: el flete lo escribe Gerencia en Ajustes › Sitio web. En 0 la opción B no sale.
+# Sin precio de fábrica: el flete lo escribe Gerencia en Ajustes › Tienda en línea. En 0 la opción B no sale.
 FLETE_DE_FABRICA = 0.0
 
 # Cómo se nombra a la empresa de transporte mientras Gerencia no escriba su nombre (``website.dcasa_flete_empresa``).
@@ -507,7 +507,7 @@ class SaleOrder(models.Model):
 
     # ------------------------------------------------------------------ cuándo
     def _dcasa_destino_sin_entrega(self):
-        """¿La dirección de entrega nombra una de las zonas a las que el sitio no entrega (Ajustes › Sitio web)? Sin
+        """¿La dirección de entrega nombra una de las zonas a las que el sitio no entrega (Ajustes › Tienda)? Sin
         zonas escritas (de fábrica) o con las dos entregas apagadas, nunca."""
         self.ensure_one()
         if not self._dcasa_flete_activo():
@@ -612,7 +612,7 @@ class SaleOrder(models.Model):
 
     def _dcasa_transporte_no_lleva(self):
         """¿El carrito lleva algo que la empresa de transporte no lleva? Cualquier producto de las categorías de la
-        tienda que dice Ajustes › Sitio web (o de sus subcategorías). Sin categorías (de fábrica), nada."""
+        tienda que dice Ajustes › Tienda en línea (o de sus subcategorías). Sin categorías (de fábrica), nada."""
         self.ensure_one()
         orden = self.sudo()
         excluidas = orden.website_id.dcasa_transporte_categ_excluidas_ids

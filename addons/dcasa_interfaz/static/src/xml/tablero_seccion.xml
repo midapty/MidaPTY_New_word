@@ -30,6 +30,26 @@
                         </t>
                     </section>
 
+                    <!-- La lista propia de la sección (en Envíos: lo que se le debe a cada chofer). -->
+                    <section t-if="d.lista" class="o_dcasa_tareas o_dcasa_seccion_lista" t-att-aria-label="d.lista.titulo">
+                        <div class="o_dcasa_seccion_lista_cabeza">
+                            <h2 t-out="d.lista.titulo"/>
+                            <button t-if="d.lista.menu_id" type="button" class="btn btn-link o_dcasa_seccion_lista_ver"
+                                    t-on-click="() => this.abrir(d.lista.menu_id)">
+                                <t t-out="d.lista.ver"/> <i class="fa fa-angle-right" aria-hidden="true"/>
+                            </button>
+                        </div>
+                        <p t-if="d.lista.nota" class="o_dcasa_seccion_lista_nota" t-out="d.lista.nota"/>
+                        <ul t-if="d.lista.filas.length" class="o_dcasa_seccion_lista_filas">
+                            <li t-foreach="d.lista.filas" t-as="f" t-key="f_index">
+                                <span class="o_dcasa_seccion_lista_nombre" t-out="f.nombre"/>
+                                <span class="o_dcasa_seccion_lista_detalle" t-out="f.detalle"/>
+                                <strong class="o_dcasa_seccion_lista_valor" t-out="dinero(f.valor)"/>
+                            </li>
+                        </ul>
+                        <p t-else="" class="o_dcasa_tareas_vacio" t-out="d.lista.vacio"/>
+                    </section>
+
                     <!-- 2. Espera por ti: solo lo que tiene algo pendiente, con cuántos hay de verdad. -->
                     <section t-if="d.espera.length" class="o_dcasa_tareas o_dcasa_seccion_espera" aria-label="Espera por ti">
                         <h2>Espera por ti</h2>

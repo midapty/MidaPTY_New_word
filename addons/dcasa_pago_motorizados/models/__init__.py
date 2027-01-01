@@ -4,3 +4,4 @@ from . import libro
 from . import corte
 from . import chofer
 from . import panel
+from . import tablero_envios

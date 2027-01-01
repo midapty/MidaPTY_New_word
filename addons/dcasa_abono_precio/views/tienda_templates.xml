@@ -25,7 +25,7 @@
                                     <span t-if="not abono.get('elegido')" class="o_dcasa_abono_insignia">Elegido</span></span>
                                 <span class="o_dcasa_abono_hoy" t-out="website_sale_order.amount_total"
                                       t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
-                                <span class="o_dcasa_abono_detalle">Pagas el total ahora, con tarjeta o con Yappy.</span>
+                                <span class="o_dcasa_abono_detalle">Pagas el total ahora.</span>
                             </span>
                         </label>
                         <label t-attf-class="o_dcasa_abono_opcion #{'o_dcasa_abono_elegida' if abono.get('elegido') else ''}">
@@ -46,7 +46,7 @@
                     <ul>
                         <li>Hoy pagas
                             <strong t-out="abono['hoy']" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
-                            con tarjeta o Yappy.</li>
+                            con <t t-out="website_sale_order._dcasa_abono_medios(website_sale_order.company_id)"/>.</li>
                         <li><t t-if="abono['saldo_antes']">Antes de que tu pedido salga</t><t t-else="">Cuando recibas tu pedido</t> pagas los
                             <strong t-out="abono['saldo']" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/>
                             que faltan (el envío y el ITBMS van en ese saldo).</li>

@@ -96,6 +96,7 @@ class TestHistorialDelAno(TransactionCase):
         cliente = self._ficha(90001)
         nueva = self.env['account.move'].create({
             'move_type': 'out_invoice', 'partner_id': cliente.id,
+            'invoice_date': '2026-12-31',  # la numeración va por año: la del historial es la de 2026
             'invoice_line_ids': [(0, 0, {'name': 'x', 'quantity': 1, 'price_unit': 1})]})
         nueva.action_post()
         self.assertEqual(nueva.name, 'INV/2026/90005', 'Sigue donde quedó la última factura cargada')

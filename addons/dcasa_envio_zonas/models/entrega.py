@@ -21,7 +21,7 @@ class DeliveryCarrier(models.Model):
 
     dcasa_zona_mensajeria = fields.Boolean(
         'Mensajería por provincia', readonly=True, copy=False,
-        help='El método de la empresa de mensajería del «Envío por provincia» (Ajustes › Sitio web).')
+        help='El método de la empresa de mensajería del «Envío por provincia» (Ajustes › Tienda en línea).')
     dcasa_zona_agencia = fields.Boolean('Retiro en la agencia de la mensajería', readonly=True, copy=False)
 
     @api.model
@@ -297,6 +297,9 @@ class SaleOrder(models.Model):
         self.ensure_one()
         return self.state in ('draft', 'sent') and self._has_deliverable_products() \
             and self._dcasa_zona_nadie_llega(self._get_delivery_methods())
+
+    def _cierre_sin_entrega(self):
+        return super()._cierre_sin_entrega() or self._dcasa_zona_sin_entrega()
 
     def _dcasa_abono_estado(self):
         estado = super()._dcasa_abono_estado()

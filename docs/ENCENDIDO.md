@@ -25,7 +25,7 @@ funcionaba». La tienda nunca ha tenido una venta ni se ha anunciado: no hay nad
 | Insignias | Tienda de impulso | «Oferta», «Nuevo» y «Más vendido», cada una con su dato real |
 | Combos en la portada | Tienda de impulso | Sale cuando exista un producto de tipo combo |
 | Guía de tallas | Tienda de impulso | Sale en los productos que tengan una guía escrita |
-| Decirle a Google si hay existencias | Ajustes › Sitio web | Disponible, pocas o agotado; nunca el número |
+| Decirle a Google si hay existencias | Ajustes › Tienda en línea | Disponible, pocas o agotado; nunca el número |
 | Código QR en la factura y la cotización | Ajustes › Empresas › Documentos | De uso interno: abre el documento al escanearlo |
 | Nota de entrega fácil de leer | Ajustes › Empresas › Documentos | Foto y cantidad grande para bodega |
 | Juan busca por significado | Conversaciones › Ajustes de Juan | Encuentra la nota aunque el cliente use otras palabras |
@@ -34,7 +34,7 @@ funcionaba». La tienda nunca ha tenido una venta ni se ha anunciado: no hay nad
 | «Mandar a Caja» y «Mandar al chofer» en Conversaciones | Ajustes del Seguimiento de ventas | Los dos botones fuera de la Zona |
 | El chofer cobra con Yappy o tarjeta en la puerta | Ajustes › Ventas | Solo con la pasarela encendida |
 | Tienda de impulso (interruptor general) | Tienda de impulso | Ya estaba encendida en producción |
-| Aviso de la hora de corte también antes de la hora | Sitio web › Configuración › Ajustes › Aviso de la hora de corte | Antes de la hora el cliente lee «si pagas después de la 1:00 p. m.…»; sin hora de corte no sale nada |
+| Aviso de la hora de corte también antes de la hora | Ajustes › Tienda en línea › Aviso de la hora de corte | Antes de la hora el cliente lee «si pagas después de la 1:00 p. m.…»; sin hora de corte no sale nada |
 
 La lista trae además las 20 piezas que la migración `19.0.1.1.0` de `dcasa_ficha_venta` ya encendió el 2026-12-23
 (portada, carrito al lado, barra del celular…): en producción solo se anotan; una base nueva nace igual.
@@ -75,7 +75,7 @@ ITBMS sumado al pagar, paquetes, oferta del día, 5 % por pagar por adelantado, 
 | Ficha para Chatman | La variable `CHATMAN_URL` |
 | Píxel y ventas de TikTok | El ID, la clave y el visto bueno del abogado |
 | Previsualizar el cuarto | Una clave de IA; pensado para muebles |
-| Aviso de la hora de corte: hora de los sábados y «Días sin envíos» | La hora del sábado (vacía = la misma de lunes a viernes) y las fechas de feriados en que no salen pedidos (vacía de fábrica: no se inventan feriados; los domingos ya cuentan). Sitio web › Configuración › Ajustes (`docs/HORA_CORTE_ENVIO.md`) |
+| Aviso de la hora de corte: hora de los sábados y «Días sin envíos» | La hora del sábado (vacía = la misma de lunes a viernes) y las fechas de feriados en que no salen pedidos (vacía de fábrica: no se inventan feriados; los domingos ya cuentan). Ajustes › Tienda en línea (`docs/HORA_CORTE_ENVIO.md`) |
 
 ## 5. Para después (lo dijo el dueño el 2026-12-31) o espera a un tercero
 

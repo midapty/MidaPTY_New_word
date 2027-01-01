@@ -688,4 +688,14 @@ tiene un plazo de 60 segundos: el hilo de tareas de la tienda es uno solo.
 | Cómo se ve una **devolución** en la lista | No decide solo si salió dinero por el mismo monto o si Caja ya cerró el pendiente. Falta verlo con una devolución real |
 | El token con o sin `Bearer` | Sin él y, si no lo entiende, con él |
 
-**Sin comprobar en real:** nada de esto ha hablado todavía con Yappy de verdad; faltan las claves y el despliegue.
+**Primera prueba real (2026-12-31, 8:43 p. m. de Panamá):** «Probar conexión» validó el botón, pero la consulta contestó que no, sin
+ningún código `YP-…`. No se sabe aún si son las claves o la forma de pedir: desde esa prueba el mensaje trae también el número HTTP.
+En Yappy Comercial las tres salen en **otro orden** que en la tabla de §6 (Código de semilla, Clave secreta, API Key) y cambiar de lugar la
+semilla y la clave es el error más común según otro sistema que usa esta misma API (<https://docs.p4software.cloud/cifrahq/yappy>), que
+confirma también la dirección de producción. El botón «Validar» de Integraciones las comprueba sin generar otras.
+
+**Lo que dice la ficha de Yappy Comercial** (Integraciones › Autenticación e Historial, leída el 2026-12-31): las cabeceras obligatorias
+son `api-key`, `secret-key`, **`client-ip` y `channel`** (y `authorization` en el historial), y `has_next_page` es obligatorio también en
+la primera página. El manual y su archivo técnico no mencionan `client-ip` ni `channel`, y en la primera prueba **no se mandaban**: puede
+ser la causa del rechazo, sin confirmar. La ficha no dice qué valores aceptan: se manda la dirección del servidor y `API`, que es un
+**supuesto**. Si Yappy contesta que no son válidos, hay que preguntárselos. La ruta está confirmada; la dirección completa no aparece.

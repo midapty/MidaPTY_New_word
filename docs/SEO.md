@@ -119,7 +119,7 @@ depende de nada del sitio.
 4. Vuelve a Search Console y toca **Verificar**. El sitio ya responde en `https://midapty.example/google1234567890abcdef.html` con
    lo que Google espera.
 
-Es el campo nativo de Odoo (`website.google_search_console`); la pantalla de Odoo donde normalmente se pega (Ajustes › Sitio web)
+Es el campo nativo de Odoo (`website.google_search_console`); la pantalla de Odoo donde normalmente se pega (Ajustes › Tienda en línea)
 es del grupo «Editor y diseñador», que aquí nadie tiene, y por eso hay esta pantalla. Si el nombre no tiene la forma
 `google` + 16 letras o números + `.html`, la pantalla no lo guarda y dice por qué.
 

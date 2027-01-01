@@ -379,5 +379,8 @@ class SaleOrder(models.Model):
             return None
         completo = orden._cierre_total_sin_premio()
         ahora = orden._cierre_total(orden._cierre_premio_bases())
-        return {'forma': orden.dcasa_forma_pago, 'completo': completo, 'ahorro': completo - ahora, 'ahora': ahora,
+        # El ahorro, sin ITBMS: la misma cifra que «Descuento por pagar ahora» y «Ahorraste» del resumen (la tienda
+        # dice sus precios sin ITBMS). Antes era la diferencia de los totales y salían dos ahorros distintos.
+        ahorro = sum(orden._cierre_premio_bases().values())
+        return {'forma': orden.dcasa_forma_pago, 'completo': completo, 'ahorro': ahorro, 'ahora': ahora,
                 'con_abono': orden._dcasa_abono_es_exigido()}

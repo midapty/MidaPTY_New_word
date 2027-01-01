@@ -3,7 +3,24 @@
 Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
-## Cada producto en su categoría de la tienda (2026-12-31; **sin publicar**)
+## Los ajustes de la tienda ya se pueden abrir (2027-01-01, rama `claude/project-thread-d5yl0d`; **sin unir ni publicar**)
+
+- **Qué pasaba:** «WhatsApp de ventas», ITBMS, plazo de entrega, envío gratis y lo demás vivían en la sección «Sitio web»
+  de Ajustes, que es del grupo «Editor y diseñador» y aquí nadie lo tiene. Nadie los veía y «Sitio web › Configuración ›
+  Ajustes» abría en blanco. Y aunque se vieran, guardarlos fallaba: escribir en el sitio es de ese mismo grupo.
+- **Arreglo:** sección propia «Tienda en línea» en Ajustes (`website_dcasa/views/res_config_settings_views.xml`); ese
+  menú abre ahí. Los ajustes `dcasa_*` que escriben en el sitio se guardan con sudo, solo para administradores
+  (`models/res_config_settings.py`). Se suman las redes (Instagram, Facebook, TikTok). `dcasa_vitrina` y
+  `dcasa_abono_precio` cuelgan del bloque nuevo.
+- **Del recorrido del dueño por la tienda (2027-01-01):** la página de gracias del formulario ya no trae los datos de
+  ejemplo de Odoo; la portada dice las formas de pago como el pie (un solo Yappy); en computadora la página le hace
+  sitio al chat abierto en tamaño normal (no tapa «Finalizar compra» ni los botones); la burbuja se aparta también del
+  botón de carrito de la lista.
+- **Ya en vivo:** el dueño escribió el número en el teléfono de la empresa (Ajustes › Empresas), que hace de WhatsApp de
+  ventas cuando el campo está vacío.
+- **Falta:** el «sí» del dueño para unir y publicar.
+
+## Cada producto en su categoría de la tienda (2026-12-31; en producción)
 
 - **Qué pasaba:** el proveedor mete en Belleza ropa, joyería y audífonos. Al pedir «cuidado de la piel», el chat mostró
   brasieres: ningún producto decía «piel», salvo los brasieres **color PIEL**.
@@ -15,6 +32,23 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Para volver atrás:** `categorias_tienda.devolver(env)`; lo de antes queda en `dcasa_catalogo.categorias_tienda_antes`.
 - **Un producto nuevo** que no está en la lista entra en la categoría del proveedor: hay que ponerle la suya.
 
+## Envíos: menú ordenado y tablero con lo que se le debe a cada chofer, etapa 3 (2026-12-31; **sin unir ni publicar**, rama `claude/project-thread-s8uwu1`)
+
+- Las etapas 1 y 2 (Ventas, Conversaciones y «Mail Marketing») ya están en `main` y en producción (subida conjunta #55).
+- **Qué pidió el dueño:** Envíos tenía unas 25 entradas sueltas; quiere «un tablero atractivo» y saber de una vez
+  cuánto se le debe a cada chofer.
+- **Cómo (solo el mapa, ningún menú de Odoo se mueve):** el grupo `envios` trae `secciones`: Tablero de envíos · Pago a
+  los choferes · Tablero de entregas · Calculadora · Choferes · carpetas «Cuentas con los choferes», «Tarifas y
+  lugares» y «Ajustes de envíos» (recoge el resto).
+- **Tablero:** sección `envios` de `tableros.json`; menú y acción en `dcasa_pago_motorizados`
+  (`menu_envios_tablero`, secuencia -1). Las cifras y la lista «Lo que se le debe a cada chofer» salen de
+  `dcasa.chofer.panel.datos('mes')` (`dcasa_pago_motorizados/models/tablero_envios.py`): los mismos números de «Pago a
+  los choferes». Quien no puede ver ese dinero no ve cifras ni lista.
+- El tablero genérico acepta ahora una **lista propia** por sección (`"lista": "<nombre>"` → `_lista_<nombre>`).
+- Guía: tarea `tablero-envios`. Pruebas: `dcasa_pago_motorizados/tests/test_tablero_envios.py`.
+- **Sigue:** Productos y Clientes, Finanzas/Tienda online/Marketing, perfiles (Bodega, Marketing) y las herramientas
+  de la Zona de ataque en la Bandeja.
+
 ## Subida conjunta del 2026-12-31 (PR 55, con el «sí» del dueño)
 
 - **Van juntos:** los PR 54 (menús de Ventas y Conversaciones), 55 (a dónde no vamos), 56 (encender lo construido), 57 (pago a los
@@ -23,6 +57,10 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Al juntar:** `no_vamos` se importa después de `chat` en `dcasa_envio_zonas`, para que el «no vamos» se mire antes del precio.
 - **Sin entrega (Metetí, islas):** el pago ya estaba frenado; ahora tampoco se ofrece el abono, «Entrega» dice «No llegamos a tu
   lugar» y «Confirmar» sale apagado hasta cambiar la dirección (`_dcasa_zona_sin_entrega`).
+- **En producción desde el 2026-12-31, 4:58 p. m. (Juan, 5:00 p. m.):** main `13264da3`, imagen probada `dcf7fb43197e`, corridas
+  53043033087 (tienda, vigilada 10 minutos) y 53044834753 (Juan). Falta ver en vivo un pago real y la consulta a Yappy.
+- **Segunda subida, el mismo día a las 7:53 p. m.:** PR 64 (categorías), main `65f4cb4b`, imagen probada `71d52ddf7e4e`, corrida 53064525440.
+  Comprobado en vivo: joyería (31), brasieres (13) y «piel».
 - **Orden:** la tienda y después Juan. Si algo sale mal, se vuelve a la imagen anterior con «Volver a la versión anterior».
 
 ## A dónde no vamos: Darién y las islas (2026-12-31; PR 55)
@@ -46,7 +84,26 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Orden al publicar:** primero la tienda, después Juan. Sale junto con «A dónde no vamos» (PR 55).
 - **Sin probar:** un pago real de punta a punta desde el chat.
 
-## Lo ya construido sale encendido (2026-12-31; en su rama, SIN unir ni publicar: espera el «sí» del dueño)
+## Cuatro fallas de la página de pago (2027-01-01; en su rama, sin unir)
+
+El dueño recorrió la tienda como cliente con todo encendido (Colón y Metetí, Darién) y anotó cinco fallas de pantalla.
+
+- **Darién decía cosas que se contradicen.** Ahora la disculpa sale una sola vez, bajo «Entrega»; se fueron el aviso de
+  Odoo («no se encontró ningún método…»), el cuadro rojo que la repetía y el título «Confirmar pedido» suelto. El resumen
+  dice «No llegamos a esa dirección» en vez de «te cotizamos por WhatsApp · por cotizar»
+  (`sale.order._cierre_sin_entrega`, que contesta `dcasa_envio_zonas`).
+- **«Pagar» encendido con Darién escrito y sin guardar:** comprobado que no cobra. Ese botón primero guarda la dirección
+  y vuelve a dibujar la página; a Darién el servidor no deja pagar (`_check_cart_is_ready_to_be_paid`). Con la dirección
+  sin entrega ya no promete «termina el pago con el botón de abajo».
+- **Ofrecía tarjeta sin tarjeta:** «Pagar todo hoy» ya no nombra medios, y el abono nombra solo lo encendido
+  (`sale.order._dcasa_abono_medios`: «Yappy», «tarjeta» o «tarjeta o Yappy»).
+- **Dos ahorros distintos:** el de «Pagar ahora» va sin ITBMS, igual que «Descuento por pagar ahora» y «Ahorraste».
+- **Sin hacer:** la oferta del día tapada en la pantalla de ingreso. No se pudo reproducir; falta la captura del dueño.
+- **Probado en local:** 290 de 291 pruebas de `dcasa_abono_precio`, `dcasa_envio_zonas` y `dcasa_cierre_venta`; la que
+  falla (`test_el_7_por_ciento_se_ve_en_su_linea…`, «7,00» por «7.00») falla igual sin este cambio en esa base local. Y
+  el recorrido en Chromium, en computadora y a 390 px.
+
+## Lo ya construido sale encendido (2026-12-31; en producción desde ese día, versión `dcf7fb43197e`, dentro de la subida conjunta del PR 55)
 
 - **Pedido del dueño:** lo que se programa no debe quedar apagado; prefiere apagarlo él. Mida nunca ha vendido.
 - **Qué es:** `DCASA_ENCENDER_LO_LISTO=1` en `docker/negocio.env`; el arranque (paso «2c5») enciende, UNA vez cada pieza, lo
@@ -61,6 +118,9 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   seguir» que se había anotado el 27-dic. **Sin probar:** el paso del arranque dentro de la imagen (lo prueba el trabajo
   «docker» del CI) y una compra de verdad con Yappy directo desde la página nueva.
 - **Ojo al publicar:** «Nuevo» saldrá en casi todo el catálogo hasta que cumpla 30 días de cargado.
+- **Comprobado en vivo (2026-12-31):** `/dcasa/salud` sana con la versión `dcf7fb43197e` y la tienda ya muestra «Nuevo» en
+  las tarjetas (una de las piezas que enciende este paso). **Sin comprobar:** el registro del arranque (no hay acceso desde
+  una sesión) y una compra de verdad con Yappy directo desde el pago en una sola página.
 
 ## El ícono de Mida en la app de los choferes (2026-12-31; **sin publicar**, espera el «sí» del dueño)
 

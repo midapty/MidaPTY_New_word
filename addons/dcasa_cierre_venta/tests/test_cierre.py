@@ -172,7 +172,9 @@ class TestPagoAdelantado(CierreComun, TransactionCase):
         estado = orden._cierre_pago_estado()
         self.assertAlmostEqual(estado['completo'], self.completo)
         self.assertAlmostEqual(estado['ahora'], orden.amount_total)
-        self.assertAlmostEqual(estado['ahorro'], 10.70)
+        # Sin ITBMS: la misma cifra que la línea del descuento y que «Ahorraste» del resumen (no dos ahorros).
+        self.assertAlmostEqual(estado['ahorro'], 10)
+        self.assertAlmostEqual(estado['ahorro'], orden._impulso_ahorro_total())
 
     def test_las_dos_cifras_son_las_que_se_cobran_al_centavo(self):
         self.producto.list_price = 14.5                 # 5 × $14.50 + 7 %: el impuesto cae en medio centavo
@@ -204,7 +206,7 @@ class TestPagoAdelantado(CierreComun, TransactionCase):
         self.assertAlmostEqual(orden.amount_total, self.completo)
         # (La pantalla de pago con solo «Pago contra entrega» se prueba en TestCierreEnLaTienda.)
         self.assertIn(self.proveedor, self.ofrecidos(orden))
-        self.assertAlmostEqual(orden._cierre_pago_estado()['ahorro'], 10.70)
+        self.assertAlmostEqual(orden._cierre_pago_estado()['ahorro'], 10)
         orden._cierre_preparar_pago()
         self.assertEqual(orden.dcasa_forma_pago, 'entrega', 'lo que escogió se respeta al recargar')
         orden._set_delivery_method(self.domicilio)

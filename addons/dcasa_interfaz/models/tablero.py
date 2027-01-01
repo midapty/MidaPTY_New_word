@@ -619,7 +619,7 @@ class DcasaTablero(models.AbstractModel):
         web = [('website_id', '!=', False), ('state', '=', 'sale'), ('delivery_status', '!=', 'full')]
         # Pedido de la dueña (2026-12-11, caso S02866): una compra de la web confirmada SIN pago recibido («Pago en la
         # tienda» que nadie ha pagado) no es una compra: sale aparte, en «Web: pago pendiente». Con el interruptor
-        # apagado (Ajustes › Sitio web › «Compras web sin pago») todo queda como antes. La definición de «pago
+        # apagado (Ajustes › Tienda en línea › «Compras web sin pago») todo queda como antes. La definición de «pago
         # recibido» es una sola y vive en ``website_dcasa`` (``dcasa_web_pago_pendiente``).
         separar = Order._dcasa_separar_web_sin_pago()
         if separar:

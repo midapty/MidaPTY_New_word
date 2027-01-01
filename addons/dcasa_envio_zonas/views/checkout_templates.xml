@@ -48,6 +48,15 @@
         </xpath>
     </template>
 
+    <!-- El aviso de arriba ya lo dice con nuestras palabras: el de Odoo («no se encontró ningún método…») lo repetía. -->
+    <template id="entrega_nadie_llega_un_aviso" inherit_id="website_sale.delivery_form" priority="20"
+              name="Envío por provincia: un solo aviso si nadie llega">
+        <xpath expr="//div[@t-else=''][hasclass('alert-warning')]" position="attributes">
+            <attribute name="t-else"/>
+            <attribute name="t-elif">not (dcasa_orden_zona and dcasa_orden_zona._dcasa_zona_nadie_llega(delivery_methods))</attribute>
+        </xpath>
+    </template>
+
     <!-- Sin nadie que llegue, «Confirmar» no lleva a ninguna parte: se ve apagado hasta que cambie la dirección (al cambiarla
          la página se vuelve a cargar). En el carrito no se toca: de ahí se llega a la dirección. -->
     <template id="boton_sin_entrega" inherit_id="website_sale.navigation_buttons"
