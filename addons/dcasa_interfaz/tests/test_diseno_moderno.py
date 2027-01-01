@@ -12,6 +12,7 @@ HOJAS_NUEVAS = (
     'dcasa_interfaz/static/src/scss/zzz_volver.scss',
     'dcasa_interfaz/static/src/scss/zzz_corredizo.scss',
     'dcasa_interfaz/static/src/scss/zzz_productos_graficos.scss',
+    'dcasa_interfaz/static/src/scss/zzz_celular_accesible.scss',
     'dcasa_pedidos/static/src/scss/zz_pedido_moderno.scss',
     'dcasa_conversaciones/static/src/scss/zz_moderno.scss',
 )

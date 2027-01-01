@@ -67,7 +67,9 @@
                     </button>
                     <button t-if="d.permisos.completo" class="btn btn-primary o_dcasa_ver_tienda" t-on-click="verTienda"
                             title="Ver la tienda" aria-label="Ver la tienda">
-                        <i class="fa fa-external-link"/>
+                        <!-- Con su nombre (2027-01-01): un dibujo solo no dice qué abre. En el celular, donde no cabe,
+                             queda el dibujo (interfaz.scss) y el nombre lo lee el lector de pantalla. -->
+                        <i class="fa fa-external-link" aria-hidden="true"/><span class="o_dcasa_ver_tienda_texto">Ver la tienda</span>
                     </button>
                 </div>
             </header>
@@ -103,7 +105,7 @@
                                     t-on-click="tarea.abrir">
                                 <span t-attf-class="o_dcasa_tarea_icono o_dcasa_insignia o_tono_{{tarea.tono}}" aria-hidden="true"><i t-attf-class="fa {{tarea.icono}}"/></span>
                                 <span class="o_dcasa_tarea_texto"><strong t-if="tarea.cuenta" t-out="tarea.cuenta"/> <t t-out="tarea.texto"/></span>
-                                <span t-if="tarea.boton" class="btn btn-primary btn-sm o_dcasa_tarea_boton" t-out="tarea.boton"/>
+                                <span t-if="tarea.boton" class="btn btn-secondary btn-sm o_dcasa_tarea_boton" t-out="tarea.boton"/>
                                 <i class="fa fa-angle-right o_dcasa_tarea_flecha" aria-hidden="true"/>
                             </button>
                         </li>
@@ -128,7 +130,12 @@
                 <!-- Accesos directos: lo que más se abre, a un clic (sin buscar en el menú de la izquierda). -->
                 <section t-if="d.atajos.length" class="o_dcasa_atajos" aria-label="Accesos directos"
                          t-att-data-modo="state.atajos">
-                    <button t-foreach="d.atajos" t-as="a" t-key="a.clave" type="button"
+                    <!-- Primero lo de todos los días (Pedidos, Clientes, Productos…); lo que se abre para revisar cómo va
+                         el negocio (Marketing, Rotación, Valor del inventario, Resumen contable) va después, bajo su
+                         título: así lo diario no se pierde entre lo demás (2027-01-01). -->
+                    <t t-foreach="atajosPorGrupo" t-as="a" t-key="a.clave">
+                    <h3 t-if="a.titulo_de_grupo" class="o_dcasa_atajos_grupo" t-out="a.titulo_de_grupo"/>
+                    <button t-else="" type="button"
                             t-attf-class="o_dcasa_atajo o_dcasa_atajo_{{a.clave}}" t-on-click="() => this.abrirAtajo(a)">
                         <span class="o_dcasa_atajo_icono">
                             <!-- Icono propio (icono_svg): el escudo con la espada de la Zona de Ataque, plano y en
@@ -149,6 +156,7 @@
                         </span>
                         <span t-if="a.cuenta" class="o_dcasa_atajo_cuenta" t-out="a.cuenta"/>
                     </button>
+                    </t>
                 </section>
 
                 <!-- «Pagos por validar» (2026-12-22): los comprobantes que esperan, para quien puede cobrar. Apagado de fábrica:

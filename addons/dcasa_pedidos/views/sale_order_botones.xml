@@ -28,7 +28,15 @@
             <xpath expr="//header/button[@name='sale.action_report_saleorder']" position="attributes">
                 <attribute name="class" add="o_dcasa_en_acciones" separator=" "/>
             </xpath>
+            <!-- «Enviar» (por correo) de una cotización nueva era un SEGUNDO botón principal junto a «Enviar por WhatsApp»
+                 (auditoría 2027-01-01: un solo principal por pantalla). Va al menú con su nombre completo, igual que
+                 el de una cotización ya enviada. -->
+            <xpath expr="//header/button[@id='quotation_send_primary']" position="attributes">
+                <attribute name="class" add="o_dcasa_en_acciones" separator=" "/>
+                <attribute name="string">Enviar por correo</attribute>
+            </xpath>
             <xpath expr="//header/button[@id='quotation_send']" position="attributes">
+                <attribute name="string">Enviar por correo</attribute>
                 <attribute name="class" add="o_dcasa_en_acciones" separator=" "/>
             </xpath>
             <xpath expr="//header/button[@name='action_unlock']" position="attributes">

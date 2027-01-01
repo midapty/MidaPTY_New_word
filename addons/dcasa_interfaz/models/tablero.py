@@ -145,8 +145,8 @@ class DcasaTablero(models.AbstractModel):
     # ------------------------------------------------------------------
 
     def _atajos(self, permisos):
-        """Los accesos grandes del Inicio, en este orden: Productos, Facturas, Conversaciones, Escáner, Marketing,
-        Rotación, Seguimiento de ventas, Valor del inventario y Resumen contable.
+        """Los accesos grandes del Inicio, en este orden: Pedidos, Clientes, Productos, Facturas, Conversaciones,
+        Escáner, Marketing, Rotación, Seguimiento de ventas, Valor del inventario y Resumen contable.
 
         Solo los que quien mira puede abrir. Conversaciones, el Seguimiento de ventas y el Resumen contable viven
         en otros
@@ -159,6 +159,19 @@ class DcasaTablero(models.AbstractModel):
         ya no tiene acceso en el Inicio (2026-12-18): lo reemplazal Seguimiento de ventas.
         """
         atajos = []
+        # Lo de todos los días va primero (pedido del dueño, 2027-01-01: accesos directos a lo que más se abre): los
+        # pedidos y los clientes, a un clic. Cada uno sale solo si la persona tiene ese mismo menú (mismo permiso, misma
+        # pantalla: no hay dos «Pedidos»).
+        visibles = self.env['ir.ui.menu']._visible_menu_ids()
+        for clave, titulo, detalle, icono, menu, accion, vista in (
+                ('pedidos', 'Pedidos', 'Todos, con sus pestañas', 'fa-shopping-bag',
+                 'sale.menu_sale_order', 'sale.action_orders', 'list'),
+                ('clientes', 'Clientes', 'Busca una ficha o crea una', 'fa-users',
+                 'contacts.res_partner_menu_contacts', 'contacts.action_contacts', None)):
+            entrada = self.env.ref(menu, raise_if_not_found=False)
+            if entrada and entrada.id in visibles and self.env.ref(accion, raise_if_not_found=False):
+                atajos.append({'clave': clave, 'titulo': titulo, 'detalle': detalle, 'icono': icono,
+                               'accion': accion, 'vista': vista})
         if permisos['catalogo'] and self.env.ref('sale.product_template_action', raise_if_not_found=False):
             atajos.append({
                 'clave': 'productos', 'titulo': 'Productos', 'detalle': 'Stock, precio y categoría',
@@ -231,6 +244,18 @@ class DcasaTablero(models.AbstractModel):
                 'icono': 'fa-line-chart', 'accion': 'dcasa_contabilidad.accion_resumen', 'vista': None})
         return atajos
 
+    # Los accesos que no son de todos los días: se abren para revisar cómo va el negocio. El Inicio los muestra aparte,
+    # bajo su título, para que lo diario no se pierda entre ellos (2027-01-01). Los demás (también los que suman otros
+    # módulos: Bodega, Pago a los choferes…) son de todos los días.
+    ATAJOS_PARA_REVISAR = ('marketing', 'rotacion', 'valor_inventario', 'resumen_contable')
+
+    def _atajos_por_grupo(self, atajos):
+        """Marca cada acceso con su ``grupo`` («dia» o «revisar»). El orden de la lista no cambia (otros módulos meten
+        el suyo en un lugar fijo): el Inicio pinta primero los de todos los días y después los de revisar."""
+        for atajo in atajos:
+            atajo['grupo'] = 'revisar' if atajo['clave'] in self.ATAJOS_PARA_REVISAR else 'dia'
+        return atajos
+
     def _ve_zona_de_ataque(self):
         """¿Sale el acceso al Seguimiento de ventas? Si el módulo está, para su persona, Gerencia y administradores;
         nunca
@@ -283,7 +308,7 @@ class DcasaTablero(models.AbstractModel):
             # La Guía («¿Qué necesitas hacer hoy?») vive en otro módulo: si no está instalado, no hay botón.
             'guia': bool(self.env.ref('dcasa_guia.accion_guia', raise_if_not_found=False)),
         }
-        datos['atajos'] = self._atajos(datos['permisos'])
+        datos['atajos'] = self._atajos_por_grupo(self._atajos(datos['permisos']))
         datos['meta'] = self._meta_del_mes(hoy)
         datos['pagos_por_validar'] = self._pagos_por_validar()
         if self._puede('sale.order'):

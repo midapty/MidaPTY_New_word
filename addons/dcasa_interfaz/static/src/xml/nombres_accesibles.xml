@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Nombres para el lector de pantalla en dos botones de solo ícono que Odoo deja sin nombre en el celular (auditoría
+         del 2027-01-01): la flecha de «volver» de la cabecera y el rayo que abre los accesos del registro (entregas,
+         facturas…). Solo atributos: ni el destino ni el dibujo cambian. Prueba: tests/test_celular_accesible.py. -->
+    <t t-inherit="web.Breadcrumbs" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('o_back_button')]" position="attributes">
+            <attribute name="aria-label">Volver</attribute>
+            <attribute name="title">Volver</attribute>
+        </xpath>
+    </t>
+    <t t-inherit="web.Form.ButtonBox" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('o_button_more')]" position="attributes">
+            <attribute name="aria-label">Accesos de este registro</attribute>
+            <attribute name="title">Accesos de este registro</attribute>
+        </xpath>
+    </t>
+</templates>

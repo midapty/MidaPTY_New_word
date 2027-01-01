@@ -109,7 +109,7 @@ class TestTablero(TransactionCase):
     def test_el_inicio_dibuja_los_atajos_y_ya_no_el_boton_catalogo(self):
         with open(file_path('dcasa_interfaz/static/src/xml/inicio.xml'), encoding='utf-8') as plantilla:
             xml = plantilla.read()
-        self.assertIn('t-foreach="d.atajos"', xml)
+        self.assertIn('t-foreach="atajosPorGrupo"', xml)   # los mismos accesos, con lo de revisar al final
         self.assertIn('this.abrirAtajo(a)', xml)
         self.assertNotIn('t-on-click="catalogo"', xml)
 

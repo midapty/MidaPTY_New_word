@@ -19,6 +19,22 @@ registry.category("web_tour.tours").add("dcasa_pedidos_lista_y_pantalla", {
         { trigger: ".dcasa_ped_resumen .dcasa_ped_tarjeta[data-tarjeta=pago] .dcasa_ped_insignia:contains('Pagado')" },
         { trigger: ".dcasa_ped_resumen .dcasa_ped_tarjeta[data-tarjeta=factura] .dcasa_ped_insignia:contains('Pagada')" },
         { trigger: ".dcasa_ped_resumen .dcasa_ped_tarjeta[data-tarjeta=entrega] .dcasa_ped_insignia:contains('Entregada')" },
+        {
+            // Los montos y los estados de las tarjetas no se parten letra por letra («$ 117 / .70 / $ 58 / .85»): cada
+            // valor cabe en su renglón (a lo sumo dos) y es el nombre del dato el que cede el ancho.
+            trigger: ".dcasa_ped_resumen .dcasa_ped_tarjeta[data-tarjeta=factura] .dcasa_ped_lineas dd",
+            run() {
+                for (const valor of document.querySelectorAll(".dcasa_ped_resumen .dcasa_ped_lineas dd")) {
+                    // Los renglones del TEXTO (no la caja: la fila se estira si el nombre del dato baja de renglón).
+                    const texto = document.createRange();
+                    texto.selectNodeContents(valor);
+                    const renglones = new Set([...texto.getClientRects()].map((r) => Math.round(r.top))).size;
+                    if (renglones > 2) {
+                        throw new Error(`Un valor de la tarjeta se parte en ${renglones} renglones: «${valor.textContent.trim()}»`);
+                    }
+                }
+            },
+        },
         // Los botones conviven con la pantalla nueva en el mismo encabezado: lo de menos uso, en el menú «Acciones».
         { trigger: ".o_form_statusbar .o_dcasa_acciones_boton", run: "click" },
         {

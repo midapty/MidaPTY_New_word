@@ -384,12 +384,13 @@ class TestInicioPorRol(VentasCommon):
     def test_atajos_de_la_vendedora(self):
         atajos = self.env['dcasa.tablero'].with_user(self.vendedora).obtener_datos()['atajos']
         claves = [a['clave'] for a in atajos]
-        self.assertEqual(claves[:2], ['productos', 'facturas'])
+        self.assertEqual(claves[:4], ['pedidos', 'clientes', 'productos', 'facturas'])
         self.assertNotIn('oportunidades', claves, 'Oportunidades ya no tiene acceso en el Inicio')
         self.assertNotIn('zona_ataque', claves, 'la Zona de Ataque es de su persona, Gerencia y administradores')
         self.assertNotIn('resumen_contable', claves)
         # Conversaciones, Bodega y Escáner viven en otros módulos (dcasa_conversaciones, dcasa_barras).
-        self.assertEqual(set(claves) - {'conversaciones', 'bodega', 'escaner'}, {'productos', 'facturas'})
+        self.assertEqual(set(claves) - {'conversaciones', 'bodega', 'escaner'},
+                         {'pedidos', 'clientes', 'productos', 'facturas'})
         facturas = next(a for a in atajos if a['clave'] == 'facturas')
         self.assertEqual(facturas['accion'], 'account.action_move_out_invoice_type')
         self.assertEqual(facturas['vista'], 'list')
@@ -402,13 +403,14 @@ class TestInicioPorRol(VentasCommon):
     def test_atajos_de_gerencia_en_el_orden_pedido(self):
         atajos = self.env['dcasa.tablero'].with_user(self.gerencia).obtener_datos()['atajos']
         claves = [a['clave'] for a in atajos]
-        esperado = ['productos', 'facturas', 'conversaciones', 'bodega', 'escaner', 'marketing', 'rotacion',
-                    'zona_ataque', 'valor_inventario', 'pago_choferes', 'resumen_contable']
+        # Pedidos y Clientes van delante (2027-01-01); el Inicio pinta después lo de revisar el negocio en su grupo.
+        esperado = ['pedidos', 'clientes', 'productos', 'facturas', 'conversaciones', 'bodega', 'escaner', 'marketing',
+                    'rotacion', 'zona_ataque', 'valor_inventario', 'pago_choferes', 'resumen_contable']
         # Conversaciones, Bodega, Escáner, Marketing, Rotación, la Zona de Ataque y el Resumen contable viven en otros
         # módulos: si falta alguno no sale. Oportunidades ya no sale para nadie (2026-12-18).
         self.assertNotIn('oportunidades', claves)
         self.assertEqual(claves, [c for c in esperado if c in claves])
-        self.assertEqual(claves[:2], ['productos', 'facturas'])
+        self.assertEqual(claves[:4], ['pedidos', 'clientes', 'productos', 'facturas'])
         if 'resumen_contable' in claves:
             self.assertEqual(claves[-1], 'resumen_contable')
             resumen = next(a for a in atajos if a['clave'] == 'resumen_contable')
@@ -431,7 +433,7 @@ class TestInicioPorRol(VentasCommon):
             claves = [a['clave'] for a in tablero.obtener_datos()['atajos']]
         self.assertNotIn('zona_ataque', claves)
         self.assertNotIn('oportunidades', claves)
-        self.assertEqual(claves[:2], ['productos', 'facturas'])
+        self.assertEqual(claves[:4], ['pedidos', 'clientes', 'productos', 'facturas'])
 
     def test_el_resumen_contable_es_solo_de_contabilidad_y_gerencia(self):
         if not self.env.ref('dcasa_contabilidad.accion_resumen', raise_if_not_found=False):
@@ -595,7 +597,7 @@ class TestInicioEnElNavegador(VentasMixin, HttpCase):
             await esperar(() => document.querySelector('.o_dcasa_inicio .o_dcasa_cifra'), 'las cifras');
             igual(textos('.o_dcasa_cifra .o_dcasa_cifra_titulo'), ['Vendido hoy', 'Mis cotizaciones'], 'cifras');
             const atajos = textos('.o_dcasa_atajo strong');
-            igual(atajos.slice(0, 2), ['Productos', 'Facturas'], 'los primeros atajos');
+            igual(atajos.slice(0, 4), ['Pedidos', 'Clientes', 'Productos', 'Facturas'], 'los primeros atajos');
             for (const fuera of ['Oportunidades', 'Zona de Ataque', 'Resumen contable']) {
                 if (atajos.includes(fuera)) { throw new Error('la vendedora no debe ver el atajo ' + fuera); }
             }
@@ -636,9 +638,10 @@ class TestInicioEnElNavegador(VentasMixin, HttpCase):
     def test_gerencia_ve_el_panel_completo_con_los_atajos_en_su_orden(self):
         self.probar('gerencia_rol', """
             await esperar(() => document.querySelector('.o_dcasa_inicio .o_dcasa_cifra'), 'las cifras');
-            const orden = ['Productos', 'Facturas', 'Conversaciones', 'Bodega', 'Escáner', 'Marketing', 'Rotación',
-                           'Seguimiento de ventas', 'Valor del inventario', 'Pago a los choferes',
-                           'Resumen contable'];
+            // Primero lo de todos los días; después, bajo su título, lo de revisar el negocio (2027-01-01).
+            const orden = ['Pedidos', 'Clientes', 'Productos', 'Facturas', 'Conversaciones', 'Bodega', 'Escáner',
+                           'Seguimiento de ventas', 'Pago a los choferes',
+                           'Marketing', 'Rotación', 'Valor del inventario', 'Resumen contable'];
             const atajos = textos('.o_dcasa_atajo strong');
             if (atajos.includes('Oportunidades')) { throw new Error('Oportunidades ya no tiene acceso en el Inicio'); }
             igual(atajos, orden.filter((t) => atajos.includes(t)), 'orden de los atajos');

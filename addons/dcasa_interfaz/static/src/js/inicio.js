@@ -246,6 +246,20 @@ export class DcasaInicio extends Component {
         this.state.tareasPermitidas = cuentas.some((c) => c !== null);
     }
 
+    /**
+     * Los accesos directos en el orden en que se pintan: los de todos los días y, si los hay de los dos, el título
+     * «Para revisar el negocio» delante de los de revisar (el servidor marca cada uno con su `grupo`).
+     */
+    get atajosPorGrupo() {
+        const atajos = this.state.datos.atajos || [];
+        const dia = atajos.filter((a) => a.grupo !== "revisar");
+        const revisar = atajos.filter((a) => a.grupo === "revisar");
+        if (!dia.length || !revisar.length) {
+            return atajos;
+        }
+        return [...dia, { clave: "_para_revisar", titulo_de_grupo: "Para revisar el negocio" }, ...revisar];
+    }
+
     /** Las filas de «Por hacer»: las tareas contadas y los avisos que ya traía el servidor (productos por agotarse…). */
     get porHacer() {
         const tareas = (this.state.tareas || []).map((t) => ({
