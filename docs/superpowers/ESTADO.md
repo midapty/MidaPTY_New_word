@@ -46,6 +46,25 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Orden al publicar:** primero la tienda, después Juan. Sale junto con «A dónde no vamos» (PR 55).
 - **Sin probar:** un pago real de punta a punta desde el chat.
 
+## Cuatro fallas de la página de pago (2027-01-01; en su rama, sin unir)
+
+El dueño recorrió la tienda como cliente con todo encendido (Colón y Metetí, Darién) y anotó cinco fallas de pantalla.
+
+- **Darién decía cosas que se contradicen.** Ahora la disculpa sale una sola vez, bajo «Entrega»; se fueron el aviso de
+  Odoo («no se encontró ningún método…»), el cuadro rojo que la repetía y el título «Confirmar pedido» suelto. El resumen
+  dice «No llegamos a esa dirección» en vez de «te cotizamos por WhatsApp · por cotizar»
+  (`sale.order._cierre_sin_entrega`, que contesta `dcasa_envio_zonas`).
+- **«Pagar» encendido con Darién escrito y sin guardar:** comprobado que no cobra. Ese botón primero guarda la dirección
+  y vuelve a dibujar la página; a Darién el servidor no deja pagar (`_check_cart_is_ready_to_be_paid`). Con la dirección
+  sin entrega ya no promete «termina el pago con el botón de abajo».
+- **Ofrecía tarjeta sin tarjeta:** «Pagar todo hoy» ya no nombra medios, y el abono nombra solo lo encendido
+  (`sale.order._dcasa_abono_medios`: «Yappy», «tarjeta» o «tarjeta o Yappy»).
+- **Dos ahorros distintos:** el de «Pagar ahora» va sin ITBMS, igual que «Descuento por pagar ahora» y «Ahorraste».
+- **Sin hacer:** la oferta del día tapada en la pantalla de ingreso. No se pudo reproducir; falta la captura del dueño.
+- **Probado en local:** 290 de 291 pruebas de `dcasa_abono_precio`, `dcasa_envio_zonas` y `dcasa_cierre_venta`; la que
+  falla (`test_el_7_por_ciento_se_ve_en_su_linea…`, «7,00» por «7.00») falla igual sin este cambio en esa base local. Y
+  el recorrido en Chromium, en computadora y a 390 px.
+
 ## Lo ya construido sale encendido (2026-12-31; en producción desde ese día, versión `dcf7fb43197e`, dentro de la subida conjunta del PR 55)
 
 - **Pedido del dueño:** lo que se programa no debe quedar apagado; prefiere apagarlo él. Mida nunca ha vendido.

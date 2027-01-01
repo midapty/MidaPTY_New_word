@@ -88,7 +88,8 @@ class AbonoPago(PaymentPortal):
         # Solo Tilopay y Yappy cobran un abono: ningún otro proveedor, aunque la petición lo mande a mano.
         proveedor = request.env['payment.provider'].sudo().browse(kwargs.get('provider_id')).exists()
         if not proveedor or proveedor.code not in CODIGOS_DE_PASARELA:
-            raise ValidationError(_('El abono se paga solo con tarjeta o Yappy.'))
+            raise ValidationError(_('El abono se paga solo con %s.',
+                                    orden_sudo._dcasa_abono_medios(orden_sudo.company_id)))
         kwargs.update({
             'partner_id': orden_sudo.partner_invoice_id.id,
             'currency_id': orden_sudo.currency_id.id,

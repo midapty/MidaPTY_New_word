@@ -298,6 +298,9 @@ class SaleOrder(models.Model):
         return self.state in ('draft', 'sent') and self._has_deliverable_products() \
             and self._dcasa_zona_nadie_llega(self._get_delivery_methods())
 
+    def _cierre_sin_entrega(self):
+        return super()._cierre_sin_entrega() or self._dcasa_zona_sin_entrega()
+
     def _dcasa_abono_estado(self):
         estado = super()._dcasa_abono_estado()
         if estado['ofrece'] and not estado['elegido'] and self._dcasa_zona_sin_entrega():

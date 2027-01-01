@@ -65,6 +65,7 @@ export class PagoEnUnaPagina extends Interaction {
             texto: nodo?.textContent.trim(),
             formulario: Boolean(nodo?.dataset.formulario),
             sinEnvio: Boolean(nodo?.dataset.sinEnvio),
+            sinEntrega: Boolean(nodo?.dataset.sinEntrega), // a esa dirección no se llega: no hay nada que cobrar
             opciones: [...this.el.querySelectorAll('input[name="o_payment_radio"]')].map((r) => this.claveDePago(r)).sort().join(),
             pago: this.claveDePago(this.el.querySelector('input[name="o_payment_radio"]:checked')),
         };
@@ -293,6 +294,11 @@ export class PagoEnUnaPagina extends Interaction {
         const error = this.el.querySelector(".oe_cart > .col-12 > .alert-danger");
         if (ahora.formulario || error) {
             (error || this.el.querySelector(`#${DIRECCION}`)).scrollIntoView({ block: "center", behavior: "smooth" });
+            return;
+        }
+        if (ahora.sinEntrega) {
+            // El porqué está bajo «Entrega»: se le enseña, sin prometerle un botón de pagar que no hay.
+            this.el.querySelector(`#${ENTREGA} .alert, #${ENTREGA}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
             return;
         }
         if (soloGuardar) {

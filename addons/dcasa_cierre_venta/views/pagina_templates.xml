@@ -46,6 +46,7 @@
                      t-att-data-entrega="website_sale_order.carrier_id.id or ''"
                      t-att-data-formulario="'1' if cierre_pagina['formulario'] else None"
                      t-att-data-sin-envio="'1' if cierre_pagina['espera'] else None"
+                     t-att-data-sin-entrega="'1' if website_sale_order._cierre_sin_entrega() else None"
                      ><span t-out="cierre_hoy" t-options="{'widget': 'monetary', 'display_currency': website_sale_order.currency_id}"/></div>
                 <section t-if="cierre_pagina['formulario']" id="o_una_direccion" aria-labelledby="o_una_t_datos"
                          t-att-class="'o_una_sin_pais' if cierre_pagina['pais_de_la_tienda'] else None">
@@ -67,6 +68,20 @@
                 <h2 class="o_una_titulo">¿Cómo quieres pagar?</h2>
                 <p class="o_una_espera"><i class="fa fa-lock" aria-hidden="true"/>Con tu dirección guardada, aquí escoges cómo pagar.</p>
             </div>
+        </xpath>
+        <!-- Sin entrega a su dirección, el porqué ya está dicho bajo «Entrega»: el cuadro rojo lo repetía. El botón de pagar
+             sigue sin salir. -->
+        <xpath expr="//div[@t-if='errors']" position="before">
+            <t t-set="cierre_ya_dicho" t-value="bool(errors and cierre_pagina and website_sale_order._cierre_sin_entrega())"/>
+            <t t-if="cierre_ya_dicho" t-set="hide_payment_button" t-value="True"/>
+        </xpath>
+        <xpath expr="//div[@t-if='errors']" position="attributes">
+            <attribute name="t-if">errors and not cierre_ya_dicho</attribute>
+        </xpath>
+        <!-- «Confirmar pedido» es el título de un pedido de $0 que sí se puede confirmar: con un aviso arriba quedaba solo. -->
+        <xpath expr="//h4[@t-else='']" position="attributes">
+            <attribute name="t-else"/>
+            <attribute name="t-elif">not errors</attribute>
         </xpath>
         <!-- La dirección y su «Editar» ya están arriba. -->
         <xpath expr="//div[@id='address_on_payment']" position="attributes">
@@ -132,16 +147,16 @@
             <t t-set="cierre_entrega" t-value="website_sale_order._cierre_entrega_linea()"/>
         </xpath>
         <xpath expr="//tr[@name='o_order_delivery']/td[1]" position="inside">
-            <small t-if="cierre_entrega and website_sale_order.carrier_id and not request.httprequest.path.startswith(('/shop/checkout', '/shop/address'))"
+            <small t-if="cierre_entrega and not cierre_entrega.get('sin_entrega') and website_sale_order.carrier_id and not request.httprequest.path.startswith(('/shop/checkout', '/shop/address'))"
                    class="d-block o_cierre_entrega_nombre" t-out="cierre_entrega['nombre']"/>
         </xpath>
         <!-- «$ 0.00 por cotizar» se lee como gratis: si se cotiza, solo se dice eso. -->
         <xpath expr="//tr[@name='o_order_delivery']" position="attributes">
-            <attribute name="t-att-class">'o_cierre_por_cotizar' if cierre_entrega and website_sale_order.carrier_id and website_sale_order.carrier_id._dcasa_sale_por_cotizar(website_sale_order) else None</attribute>
+            <attribute name="t-att-class">'o_cierre_sin_entrega' if cierre_entrega and cierre_entrega.get('sin_entrega') else 'o_cierre_por_cotizar' if cierre_entrega and website_sale_order.carrier_id and website_sale_order.carrier_id._dcasa_sale_por_cotizar(website_sale_order) else None</attribute>
         </xpath>
         <xpath expr="//span[@name='o_message_no_dm_set']" position="before">
             <span t-if="cierre_entrega and cierre_entrega['texto']" name="o_message_no_dm_set"
-                  t-att-class="'d-none' if website_sale_order.carrier_id else ''" t-out="cierre_entrega['texto']"/>
+                  t-att-class="'d-none' if website_sale_order.carrier_id and not cierre_entrega.get('sin_entrega') else ''" t-out="cierre_entrega['texto']"/>
         </xpath>
         <xpath expr="//span[@name='o_message_no_dm_set'][not(@t-out)]" position="attributes">
             <attribute name="t-if">not (cierre_entrega and cierre_entrega['texto'])</attribute>
