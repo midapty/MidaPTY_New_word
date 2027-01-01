@@ -3,6 +3,15 @@
 Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Subidas del 2027-01-01 (con el «sí» del dueño; en producción)
+
+- **12:24 a. m.:** PR 68 (consulta de pagos de Yappy), main `d067889b`, imagen `2693061ef0c0`. Falta la primera respuesta real de «Probar conexión».
+- **6:35 a. m.:** PR 70, que une el 66 (página de pago), el 67 (menú y tablero de Envíos) y el 69 (ajustes de la tienda, chat, formulario y
+  portada). main `3d6d0799`, imagen `c630ed099a0a`, corrida de pruebas 53115439612 y de producción 53132269674. Donde una sección de abajo diga
+  «sin unir ni publicar» para esos PR, manda lo de aquí.
+- **Pruebas que fallaban por la fecha o el tiempo:** pagar al chofer (el mes), numeración del historial (el año), cola vacía de la Zona y nota de
+  voz del chat (miraban antes de tiempo). Una prueba nunca da por hecho el año ni el mes en que corre.
+
 ## Los ajustes de la tienda ya se pueden abrir (2027-01-01, rama `claude/project-thread-d5yl0d`; **sin unir ni publicar**)
 
 - **Qué pasaba:** «WhatsApp de ventas», ITBMS, plazo de entrega, envío gratis y lo demás vivían en la sección «Sitio web»

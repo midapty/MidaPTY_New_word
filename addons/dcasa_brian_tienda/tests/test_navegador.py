@@ -1226,13 +1226,13 @@ class TestNotaDeVoz(NavegadorCase):
             self.assertTrue(r['apagados'])
             self.worker.voz['max_segundos'] = 60
             # Recortado: el texto queda en la caja para que el visitante lo revise y lo mande él.
-            recibidos = len(self.worker.recibidos)
             self.worker.voz.update(texto='Quiero ver lámparas', recortado=True)
             r = self.evaluar(browser, self._js(VOZ_PASO, LISTO_Y_CAJA), timeout=120)
             self.assertEqual(r['campo'], 'Quiero ver lámparas')
             self.assertTrue(r['foco'])
             self.assertEqual(r['nuevosDelCliente'], [], 'no se mandó solo')
-            self.assertEqual(len(self.worker.recibidos), recibidos)
+            # Se busca ese texto en vez de contar: el mensaje de la nota anterior puede llegar mientras se graba esta.
+            self.assertNotIn('Quiero ver lámparas', [c.get('texto') for c in self.worker.recibidos])
             self.assertIn('tomé la primera parte', r['voz']['anuncio'])
             self.worker.voz['recortado'] = False
             self.evaluar(browser, "(() => { const c = document.querySelector('#o_dcbt_texto'); c.value = ''; c.dispatchEvent(new Event('input', { bubbles: true })); return true; })()")
