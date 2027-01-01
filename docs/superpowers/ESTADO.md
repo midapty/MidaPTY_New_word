@@ -84,7 +84,26 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Orden al publicar:** primero la tienda, después Juan. Sale junto con «A dónde no vamos» (PR 55).
 - **Sin probar:** un pago real de punta a punta desde el chat.
 
-## Lo ya construido sale encendido (2026-12-31; en su rama, SIN unir ni publicar: espera el «sí» del dueño)
+## Cuatro fallas de la página de pago (2027-01-01; en su rama, sin unir)
+
+El dueño recorrió la tienda como cliente con todo encendido (Colón y Metetí, Darién) y anotó cinco fallas de pantalla.
+
+- **Darién decía cosas que se contradicen.** Ahora la disculpa sale una sola vez, bajo «Entrega»; se fueron el aviso de
+  Odoo («no se encontró ningún método…»), el cuadro rojo que la repetía y el título «Confirmar pedido» suelto. El resumen
+  dice «No llegamos a esa dirección» en vez de «te cotizamos por WhatsApp · por cotizar»
+  (`sale.order._cierre_sin_entrega`, que contesta `dcasa_envio_zonas`).
+- **«Pagar» encendido con Darién escrito y sin guardar:** comprobado que no cobra. Ese botón primero guarda la dirección
+  y vuelve a dibujar la página; a Darién el servidor no deja pagar (`_check_cart_is_ready_to_be_paid`). Con la dirección
+  sin entrega ya no promete «termina el pago con el botón de abajo».
+- **Ofrecía tarjeta sin tarjeta:** «Pagar todo hoy» ya no nombra medios, y el abono nombra solo lo encendido
+  (`sale.order._dcasa_abono_medios`: «Yappy», «tarjeta» o «tarjeta o Yappy»).
+- **Dos ahorros distintos:** el de «Pagar ahora» va sin ITBMS, igual que «Descuento por pagar ahora» y «Ahorraste».
+- **Sin hacer:** la oferta del día tapada en la pantalla de ingreso. No se pudo reproducir; falta la captura del dueño.
+- **Probado en local:** 290 de 291 pruebas de `dcasa_abono_precio`, `dcasa_envio_zonas` y `dcasa_cierre_venta`; la que
+  falla (`test_el_7_por_ciento_se_ve_en_su_linea…`, «7,00» por «7.00») falla igual sin este cambio en esa base local. Y
+  el recorrido en Chromium, en computadora y a 390 px.
+
+## Lo ya construido sale encendido (2026-12-31; en producción desde ese día, versión `dcf7fb43197e`, dentro de la subida conjunta del PR 55)
 
 - **Pedido del dueño:** lo que se programa no debe quedar apagado; prefiere apagarlo él. Mida nunca ha vendido.
 - **Qué es:** `DCASA_ENCENDER_LO_LISTO=1` en `docker/negocio.env`; el arranque (paso «2c5») enciende, UNA vez cada pieza, lo
@@ -99,6 +118,9 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   seguir» que se había anotado el 27-dic. **Sin probar:** el paso del arranque dentro de la imagen (lo prueba el trabajo
   «docker» del CI) y una compra de verdad con Yappy directo desde la página nueva.
 - **Ojo al publicar:** «Nuevo» saldrá en casi todo el catálogo hasta que cumpla 30 días de cargado.
+- **Comprobado en vivo (2026-12-31):** `/dcasa/salud` sana con la versión `dcf7fb43197e` y la tienda ya muestra «Nuevo» en
+  las tarjetas (una de las piezas que enciende este paso). **Sin comprobar:** el registro del arranque (no hay acceso desde
+  una sesión) y una compra de verdad con Yappy directo desde el pago en una sola página.
 
 ## El ícono de Mida en la app de los choferes (2026-12-31; **sin publicar**, espera el «sí» del dueño)
 

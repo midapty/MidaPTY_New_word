@@ -33,7 +33,7 @@ class PaymentProvider(models.Model):
         if fuera and report is not None:
             from odoo.addons.payment import utils as payment_utils  # noqa: PLC0415
             payment_utils.add_to_report(report, fuera, available=False, reason=self.env._(
-                'El abono se paga solo con tarjeta o Yappy.'))
+                'El abono se paga solo con %s.', orden._dcasa_abono_medios(orden.company_id)))
         return proveedores - fuera
 
 
@@ -48,7 +48,8 @@ class PaymentTransaction(models.Model):
             if (len(ordenes) == 1 and tx.operation != 'validation' and tx.provider_code not in CODIGOS_DE_PASARELA
                     and ordenes.dcasa_abono_elegido and not ordenes.dcasa_abono_recibido_el
                     and ordenes._dcasa_abono_vigente()):
-                raise ValidationError(self.env._('El abono se paga solo con tarjeta o Yappy.'))
+                raise ValidationError(self.env._('El abono se paga solo con %s.',
+                                                 ordenes._dcasa_abono_medios(ordenes.company_id)))
         return super()._get_processing_values()
 
     def _create_payment(self, **extra_create_values):
