@@ -50,7 +50,7 @@ Fecha de preparación: 2026-12-13. Base: rama `integracion/ola2` de MidaPTY.
 
 **Quién más opina.** Contadora (si le preocupa el efectivo que andan cargando los choferes).
 
-**Qué pasa en el sistema.** Ajustes › Sitio web › «Pago contra entrega»: campos «Monto máximo» y «Días para confirmar». Hay otro ajuste, «Apartados de la tienda» (días que se guarda un pedido sin cobrar).
+**Qué pasa en el sistema.** Ajustes › Tienda en línea › «Pago contra entrega»: campos «Monto máximo» y «Días para confirmar». Hay otro ajuste, «Apartados de la tienda» (días que se guarda un pedido sin cobrar).
 
 **Bloquea abrir.** Sí (se recomienda fijarlos antes de abrir abonos o contra entrega)
 

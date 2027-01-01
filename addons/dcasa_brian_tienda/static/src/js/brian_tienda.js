@@ -82,7 +82,7 @@ const VOZ_MIN_MS = 600;
 const CLAVE_VOZ_PISTA = "dcasa.brian.voz_pista";
 const RUTA = "/dcasa/brian/v1";
 /** Botones de la página que la burbuja nunca tapa (se hace a un lado mientras estén debajo). */
-const NO_TAPAR = '.o_dcasa_wa_producto, #add_to_cart, a.btn[href*="wa.me"], a.btn[href*="api.whatsapp.com/send"], a.btn[href^="/whatsapp"], [name="website_sale_main_button"], .o_vitrina_btn_agregar, .o_vitrina_btn_ver, .o_dcasa_brian_no_tapar';
+const NO_TAPAR = '.o_dcasa_wa_producto, #add_to_cart, a.btn[href*="wa.me"], a.btn[href*="api.whatsapp.com/send"], a.btn[href^="/whatsapp"], [name="website_sale_main_button"], .o_vitrina_btn_agregar, .o_wsale_product_btn_primary, .o_vitrina_btn_ver, .o_dcasa_brian_no_tapar';
 
 const TRAZO = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const ICO = {

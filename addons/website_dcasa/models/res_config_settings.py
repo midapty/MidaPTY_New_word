@@ -13,6 +13,9 @@ class ResConfigSettings(models.TransientModel):
     dcasa_hora_corte_texto = fields.Char(related='website_id.dcasa_hora_corte_texto', readonly=False)
     dcasa_envio_gratis = fields.Boolean(related='website_id.dcasa_envio_gratis', readonly=False)
     dcasa_zonas_entrega = fields.Text(related='website_id.dcasa_zonas_entrega', readonly=False)
+    dcasa_red_instagram = fields.Char('Instagram', related='website_id.social_instagram', readonly=False)
+    dcasa_red_facebook = fields.Char('Facebook', related='website_id.social_facebook', readonly=False)
+    dcasa_red_tiktok = fields.Char('TikTok', related='website_id.social_tiktok', readonly=False)
     dcasa_itbms = fields.Selection(
         [(ITBMS_NO, 'No se cobra: el cliente paga el precio que ve y no hay impuesto'),
          (ITBMS_SUMADO, 'Se suma al pagar: el 7 % va encima del precio que ve'),
@@ -55,6 +58,55 @@ class ResConfigSettings(models.TransientModel):
              'tiempo sin pago y libera el inventario. Nunca cancela una con factura, con comprobante por validar, con '
              'un pago en curso o validado, con un posible pago o con la entrega hecha. Al guardar un número, las '
              'compras que ya pasaron esas horas se cancelan en la próxima corrida.')
+
+    # --- Los ajustes de la tienda se guardan aunque nadie sea «Editor y diseñador» -------------------------------
+    # Escribir en el sitio es de ese grupo, que aquí nadie tiene (el sitio se edita por código: dcasa_interfaz). Un
+    # campo «related» a ``website_id`` se escribe como el usuario y diría «No tienes permiso para modificar registros
+    # "Sitio web"». Los ``dcasa_*`` de esta pantalla (de este módulo y de los que le suman ajustes) se apartan y se
+    # escriben con sudo; Ajustes ya es solo de administradores, y se vuelve a exigir aquí.
+
+    @api.model
+    def _dcasa_campo_del_sitio(self, nombre):
+        """El campo de ``website`` al que escribe ese ajuste ``dcasa_*``, o ``None`` si no es uno de esos."""
+        campo = self._fields.get(nombre)
+        if not campo or not nombre.startswith('dcasa_') or campo.readonly or not campo.related:
+            return None
+        partes = campo.related.split('.')
+        return partes[1] if len(partes) == 2 and partes[0] == 'website_id' else None
+
+    def _dcasa_apartar_lo_del_sitio(self, valores):
+        return {nombre: valores.pop(nombre) for nombre in list(valores) if self._dcasa_campo_del_sitio(nombre)}
+
+    def _dcasa_guardar_en_el_sitio(self, apartado):
+        if not apartado:
+            return
+        if not self.env.user.has_group('base.group_system'):
+            raise AccessError(self.env._('Solo un administrador cambia los ajustes de la tienda.'))
+        for ajustes in self:
+            sitio = ajustes.website_id.sudo()
+            cambios = {}
+            for nombre, valor in apartado.items():
+                del_sitio = self._dcasa_campo_del_sitio(nombre)
+                campo = sitio._fields[del_sitio]
+                if campo.relational or (sitio[del_sitio] or False) != (valor or False):
+                    cambios[del_sitio] = valor
+            if sitio and cambios:
+                sitio.write(cambios)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        apartados = [self._dcasa_apartar_lo_del_sitio(valores) for valores in vals_list]
+        registros = super().create(vals_list)
+        for ajustes, apartado in zip(registros, apartados, strict=True):
+            ajustes._dcasa_guardar_en_el_sitio(apartado)
+        return registros
+
+    def write(self, vals):
+        vals = dict(vals)
+        apartado = self._dcasa_apartar_lo_del_sitio(vals)
+        resultado = super().write(vals) if vals else True
+        self._dcasa_guardar_en_el_sitio(apartado)
+        return resultado
 
     @api.model
     def get_values(self):

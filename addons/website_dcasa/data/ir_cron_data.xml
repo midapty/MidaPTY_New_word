@@ -26,7 +26,7 @@
         <field name="active" eval="True"/>
     </record>
 
-    <!-- Cada hora: cancela las compras web sin pago que pasaron las horas de Ajustes › Sitio web › «Compras web sin
+    <!-- Cada hora: cancela las compras web sin pago que pasaron las horas de Ajustes › Tienda en línea › «Compras web sin
          pago». De fábrica son 0 horas = apagado: la tarea no hace nada hasta que la dueña ponga la cifra
          (models/pago_web.py). -->
     <record id="ir_cron_dcasa_cancelar_web_sin_pago" model="ir.cron">

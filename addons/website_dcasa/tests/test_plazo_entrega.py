@@ -41,7 +41,7 @@ from .test_pago_visual import CLAVE, CORREO, PagoVisualComun, PagoVisualDatos
 LOGGER = 'odoo.addons.website_dcasa.models.plazo_entrega'
 FRASE_MAXIMO = 'máximo 1 o 2 días, según la demanda'
 FRASE_EQUIPO = 'Nuestro equipo de ventas te contactará para coordinar la entrega.'
-# Un ejemplo de lo que la dueña escribiría en Ajustes › Sitio web (el sistema no trae ninguno de fábrica).
+# Un ejemplo de lo que la dueña escribiría en Ajustes › Tienda en línea (el sistema no trae ninguno de fábrica).
 PLAZO_DE_FABRICA = f'Tu pedido sale en {FRASE_MAXIMO}. {FRASE_EQUIPO}'
 SCSS = Path(__file__).resolve().parent.parent / 'static' / 'src' / 'scss' / 'plazo_entrega.scss'
 

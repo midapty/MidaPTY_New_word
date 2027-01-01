@@ -1371,7 +1371,7 @@ Código: `addons/website_dcasa/models/contra_entrega.py`.
 
 * **Cuándo se ofrece.** Solo con **entrega a domicilio** (nunca con «Retiro en tienda»), con la **ubicación** de entrega
   que la tienda ya exige (el punto en el mapa o la dirección escrita, y las indicaciones para el motorizado) y con un
-  total mayor que cero y por debajo del **tope** (*Ajustes › Sitio web › Pago contra entrega*; **vacío o 0 = sin tope**:
+  total mayor que cero y por debajo del **tope** (*Ajustes › Tienda en línea › Pago contra entrega*; **vacío o 0 = sin tope**:
   el monto lo decide Tommalo). Se enciende o se apaga como cualquier proveedor (*Sitio web › Pagos › Proveedores de
   pago › Pago contra entrega*); una actualización no lo vuelve a encender si lo apagaste.
 * **Qué pasa al elegirlo.** El pedido se confirma solo y **aparta las existencias**, pero queda **«por confirmar»** y la
@@ -1389,7 +1389,7 @@ Código: `addons/website_dcasa/models/contra_entrega.py`.
   de crédito; con efectivo anotado en el libro de la entrega, primero se corrige o se devuelve ese efectivo.
 * **No vence como apartado, pero sí puede vencer: fija un plazo.** El barrido de apartados no toca estos pedidos. Aparte,
   un cron nocturno (*Tommalo: anular pedidos contra entrega que nadie confirmó*) anula los que siguen **«por confirmar»**
-  pasados N días, con N en *Ajustes › Sitio web › Pago contra entrega › «Días para confirmar»* (**vacío o 0 = no vence**;
+  pasados N días, con N en *Ajustes › Tienda en línea › Pago contra entrega › «Días para confirmar»* (**vacío o 0 = no vence**;
   no hay valor de fábrica: lo decide Tommalo). Al anular libera las existencias y deja una nota; no toca un pedido ya
   confirmado con el cliente, ni uno con factura publicada, cobro, efectivo anotado o entrega hecha. **Recomendación:
   fija un N de pocos días y un tope de monto**: sin ellos, carritos que nadie confirma pueden acaparar existencias
@@ -1404,7 +1404,7 @@ Un «apartado» es un **pedido** de Odoo (no una factura: la factura nace al cob
 * **De la tienda web.** Con «Pago en la tienda» el pedido se confirma solo y reserva el inventario; con
   transferencia o Yappy queda como cotización enviada. (El **pago contra entrega** no es un apartado: ver la sección
   siguiente; nunca vence ni se anula solo.) En cuanto queda por cobrar recibe una fecha:
-  **hoy + 7 días** (*Ajustes › Sitio web › Apartados de la tienda*; **0 = nunca vence**).
+  **hoy + 7 días** (*Ajustes › Tienda en línea › Apartados de la tienda*; **0 = nunca vence**).
 * **A mano** (WhatsApp, mostrador). La vendedora pulsa **«Apartar»** en el pedido (enviado o confirmado) y cuenta los
   mismos días. Un pedido hecho a mano **sin** ese botón es una venta normal y no vence nunca. Si ella confirma un
   apartado a mano, la fecha se queda (la puso ella); si confirma un pedido de la web, la fecha se borra (lo tomó ella).

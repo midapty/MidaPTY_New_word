@@ -10,6 +10,9 @@ Juan (`juan/`, rama aparte; su parte está en [JUAN.md](JUAN.md) › Brian de la
   (2026-11-19, [MARCA_MIDAPTY.md](MARCA_MIDAPTY.md)), la de su web: un círculo naranja con el globo de chat en
   navy, quieto. El robot de D'CASA y sus poses se fueron con su marca. Los botones «Escríbenos por WhatsApp» de la
   página se quedan.
+- **No tapa la página (2027-01-01):** en computadora, con el chat abierto en tamaño normal, la página se angosta y le
+  hace sitio (solo CSS, desde 1100 px de ancho); ampliado sigue siendo una ventana encima. La burbuja se aparta de los
+  botones de compra (`NO_TAPAR`), también del carrito de las tarjetas de la lista.
 - **La burbuja tiene vida** (pedido del dueño, 2026-12-31): cada 7 segundos flota, saluda, brinca o late, y las tres
   primeras veces suelta un halo, hasta que el visitante abre el chat. Sin robot: es movimiento, no una imagen del
   molde. Con «reducir movimiento» del teléfono se queda quieta.

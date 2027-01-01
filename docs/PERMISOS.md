@@ -154,7 +154,7 @@ retroceder fácilmente»).
   los ven todas y **la vendedora que lo confirma se lo queda** (con el interruptor encendido o apagado); si lo confirma
   Caja o Gerencia, o la tienda sola (pago en línea), sigue sin vendedora. Ni el «Vendedor» del sitio web ni la vendedora
   de la ficha del cliente se lo ponen (antes Odoo se lo daba al administrador y las vendedoras no lo veían). El
-  «Vendedor» del sitio (*Ajustes › Sitio web*) queda vacío (la migración 19.0.1.15.0 lo vacía una vez); si un
+  «Vendedor» del sitio (*Ajustes › Tienda en línea*) queda vacío (la migración 19.0.1.15.0 lo vacía una vez); si un
   administrador lo vuelve a poner, los pedidos web van a esa persona, como en Odoo. El **vendedor del programa** (link
   `/v/CÓDIGO`, `sale.order.dcasa_vendedor_id`) es otra cosa y no cambia: el carrito lo anota, pasa a la factura y su
   comisión sigue igual. El aviso de un **apartado web por vencer** sin vendedora le llega a **Caja** (si nadie tiene

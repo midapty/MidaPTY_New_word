@@ -116,7 +116,7 @@ class Website(models.Model):
         ajuste = self._impulso()
         salida = []
         if self._dcasa_envio_gratis_activo():
-            # Ajustes › Sitio web › «Envío gratis en todo Panamá»: se anuncia aunque la tienda de impulso esté apagada.
+            # Ajustes › Tienda › «Envío gratis en todo Panamá»: se anuncia aunque la tienda de impulso esté apagada.
             salida.append({'texto': self.env._('Envío gratis en todo Panamá'), 'enlace': '/shop', 'reloj': None})
         if not (self._impulso_on('anuncios')):
             return salida

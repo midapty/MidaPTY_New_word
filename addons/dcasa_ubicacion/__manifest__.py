@@ -21,7 +21,7 @@ Pedido del dueño de la tienda (2026-11-25), con la idea de Nébula y sus fallas
 * **Avisos** (models/avisos.py): al confirmar una venta a domicilio sin la casa en el mapa, el asistente le pide el
   punto por el chat (o queda un pendiente y «📲 Pedir ubicación por WhatsApp»); el día de la entrega, «🚚 Sale hoy:
   avisarle» (venta, entrega, lista y Brian: ``pedir_ubicacion_al_cliente`` y ``avisar_que_sale_hoy``).
-* **Las dos entregas de la tienda web** (models/flete.py; apagado de fábrica, se enciende en Ajustes › Sitio web): el
+* **Las dos entregas de la tienda web** (models/flete.py; apagado de fábrica, se enciende en Ajustes › Tienda): el
   cliente escoge entre la entrega a su casa (la tabla, con la casa marcada en el mapa) y el retiro en una sucursal de
   la empresa de transporte (el flete, el nombre, las zonas sin entrega y la hora de corte los escribe Gerencia; no hay
   valores de fábrica), con textos cortos y una casilla obligatoria. El servidor no deja pagar lo que no se puede.

@@ -3,6 +3,23 @@
 Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Los ajustes de la tienda ya se pueden abrir (2027-01-01, rama `claude/project-thread-d5yl0d`; **sin unir ni publicar**)
+
+- **Qué pasaba:** «WhatsApp de ventas», ITBMS, plazo de entrega, envío gratis y lo demás vivían en la sección «Sitio web»
+  de Ajustes, que es del grupo «Editor y diseñador» y aquí nadie lo tiene. Nadie los veía y «Sitio web › Configuración ›
+  Ajustes» abría en blanco. Y aunque se vieran, guardarlos fallaba: escribir en el sitio es de ese mismo grupo.
+- **Arreglo:** sección propia «Tienda en línea» en Ajustes (`website_dcasa/views/res_config_settings_views.xml`); ese
+  menú abre ahí. Los ajustes `dcasa_*` que escriben en el sitio se guardan con sudo, solo para administradores
+  (`models/res_config_settings.py`). Se suman las redes (Instagram, Facebook, TikTok). `dcasa_vitrina` y
+  `dcasa_abono_precio` cuelgan del bloque nuevo.
+- **Del recorrido del dueño por la tienda (2027-01-01):** la página de gracias del formulario ya no trae los datos de
+  ejemplo de Odoo; la portada dice las formas de pago como el pie (un solo Yappy); en computadora la página le hace
+  sitio al chat abierto en tamaño normal (no tapa «Finalizar compra» ni los botones); la burbuja se aparta también del
+  botón de carrito de la lista.
+- **Ya en vivo:** el dueño escribió el número en el teléfono de la empresa (Ajustes › Empresas), que hace de WhatsApp de
+  ventas cuando el campo está vacío.
+- **Falta:** el «sí» del dueño para unir y publicar.
+
 ## Cada producto en su categoría de la tienda (2026-12-31; **sin publicar**)
 
 - **Qué pasaba:** el proveedor mete en Belleza ropa, joyería y audífonos. Al pedir «cuidado de la piel», el chat mostró

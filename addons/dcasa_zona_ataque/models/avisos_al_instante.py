@@ -97,7 +97,7 @@ class SaleOrderAvisosAlInstante(models.Model):
     # ------------------------------------------------------------------
 
     def _za_empresa_de_transporte(self):
-        """El nombre de la empresa de transporte del sitio (Ajustes › Sitio web), como lo lee el cliente."""
+        """El nombre de la empresa de transporte del sitio (Ajustes › Tienda en línea), como lo lee el cliente."""
         self.ensure_one()
         sitio = self.sudo().website_id
         if sitio and hasattr(sitio, '_dcasa_flete_empresa'):

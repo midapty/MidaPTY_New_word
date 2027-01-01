@@ -1,14 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Ajustes › «Tienda en línea» y Sitio web › Configuración › Ajustes.
+
+         Va en su propia sección y no dentro de «Sitio web»: esa sección de Ajustes es del grupo «Editor y diseñador»,
+         que aquí nadie tiene (docs/OPERACION.md, «El sitio se edita por código»), y por eso nadie veía el «WhatsApp de
+         ventas» ni lo demás (2027-01-01). La sección se llama `website_sale` para tomar su ícono; Odoo no trae una con
+         ese nombre. Los módulos que suman ajustes de la tienda heredan de esta vista (bloque `dcasa_tienda_settings`). -->
     <record id="res_config_settings_view_form_dcasa" model="ir.ui.view">
         <field name="name">res.config.settings.form.website.dcasa</field>
         <field name="model">res.config.settings</field>
-        <field name="inherit_id" ref="website.res_config_settings_view_form"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//block[@id='website_info_settings']" position="inside">
+            <xpath expr="//form" position="inside">
+                <app data-string="Tienda en línea" string="Tienda en línea" name="website_sale" groups="base.group_system">
+                <block title="Tienda en línea: lo que ve el cliente" id="dcasa_tienda_settings" name="dcasa_tienda_settings">
+                <field name="website_id" invisible="1"/>
                 <setting id="dcasa_whatsapp" string="WhatsApp de ventas"
                          help="Número al que llevan todos los botones «Escríbenos por WhatsApp».">
                     <field name="dcasa_whatsapp_number" placeholder="+507 6000-0002"/>
+                </setting>
+                <setting id="dcasa_redes" string="Redes sociales"
+                         help="El enlace completo de cada red (empieza con https://). Salen en el pie de la tienda; vacía = no sale.">
+                    <div class="d-flex flex-column gap-1">
+                        <div><span class="me-2">Instagram:</span><field name="dcasa_red_instagram" class="oe_inline" placeholder="https://www.instagram.com/…"/></div>
+                        <div><span class="me-2">Facebook:</span><field name="dcasa_red_facebook" class="oe_inline" placeholder="https://www.facebook.com/…"/></div>
+                        <div><span class="me-2">TikTok:</span><field name="dcasa_red_tiktok" class="oe_inline" placeholder="https://www.tiktok.com/@…"/></div>
+                    </div>
                 </setting>
                 <setting id="dcasa_pie_con_horario" string="Horario en el pie de página"
                          help="Encendido: el pie de todas las páginas dice tu horario de atención. Apagado: el horario queda solo en la página «Horario y contacto».">
@@ -57,7 +74,21 @@
                         <field name="dcasa_web_sin_pago_horas"/>
                     </div>
                 </setting>
+                </block>
+                </app>
             </xpath>
         </field>
+    </record>
+
+    <record id="action_dcasa_tienda_ajustes" model="ir.actions.act_window">
+        <field name="name">Ajustes de la tienda</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'website_sale', 'bin_size': False}</field>
+    </record>
+
+    <!-- «Sitio web › Configuración › Ajustes» abría la sección «Sitio web», que nadie ve: la pantalla salía en blanco. -->
+    <record id="website.menu_website_website_settings" model="ir.ui.menu">
+        <field name="action" ref="action_dcasa_tienda_ajustes"/>
     </record>
 </odoo>

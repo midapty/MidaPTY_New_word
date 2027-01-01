@@ -21,7 +21,7 @@ código no cambia la tienda.
   «Isla …» queda fuera por el nombre; las que se escriben sin «Isla» (Contadora, Taboga) van una por una. Juan contesta
   `no_vamos` con su frase. Archivar una regla devuelve la entrega.
 - **Días**: en la lista, después del precio (`; 3 días`). El cliente los ve junto a cada opción; vacío, no se le dice nada.
-- **Ajustes › Sitio web › «Envío por provincia»**: el interruptor, el nombre de la empresa de mensajería y los topes de abajo.
+- **Ajustes › Tienda en línea › «Envío por provincia»**: el interruptor, el nombre de la empresa de mensajería y los topes de abajo.
 - **Lo que paga el cliente** = tarifa − (lo que ya trae cada unidad × unidades del carrito), nunca menos de cero. Un
   regalo en $0 y un servicio no traen envío, un combo cuenta una vez y ninguna línea descuenta más de lo que se paga por ella.
 - **En el paso de entrega** sale el precio de cada opción, la cuenta («Envío a …: $X. Tus productos ya traen $Y para el
@@ -29,7 +29,7 @@ código no cambia la tienda.
 - **La provincia** pasa a ser obligatoria en la dirección (Odoo no trae las de Panamá: se crean al cargar la primera lista
   o al encender). Apagado, el formulario no la enseña.
 - **Sin tarifa** para la provincia: el reparto propio sigue «Por cotizar» y la mensajería no sale.
-- **La mensajería se paga antes**, de fábrica. *Ajustes › Sitio web › «La mensajería cobra al entregar»* (apagado) permite
+- **La mensajería se paga antes**, de fábrica. *Ajustes › Tienda en línea › «La mensajería cobra al entregar»* (apagado) permite
   contra entrega a domicilio. **No encenderlo hasta saber cuánto cobra la empresa por recaudar**: ese costo no se suma solo.
 - **Cargo por gestión de la mensajería**: un ajuste, en $0 de fábrica. Se suma a la tarifa de la mensajería y el cliente lo
   ve dentro del precio del envío antes de pagar. El monto lo decide el dueño: **PENDIENTE.**
@@ -46,7 +46,7 @@ Todo son ajustes y **todo sube apagado**. Lo aprobado y dónde se pone:
 
 | Regla | Dónde |
 |---|---|
-| El cliente nunca paga diferencia sobre el precio con envío incluido | *Ajustes › Sitio web*, «El cliente no paga ninguna diferencia» (encendido de fábrica dentro del envío por provincia) |
+| El cliente nunca paga diferencia sobre el precio con envío incluido | *Ajustes › Tienda en línea*, «El cliente no paga ninguna diferencia» (encendido de fábrica dentro del envío por provincia) |
 | A dónde llega el motorizado | La lista del **Reparto propio**: un lugar «Sin cobertura» o «Por confirmar» no lo ofrece |
 | La ciudad se junta: 8 paquetes o 1 día | «Se juntan paquetes para ir» en la tarifa (`; por viaje` en la lista); el mínimo y las horas, en Ajustes |
 | Donde llegan los dos, el motorizado viene marcado | Solo, cuando los dos le cuestan lo mismo al cliente |
@@ -76,7 +76,7 @@ proyecto, en `envios/`.
   precio (o gratis). Se cierra en la página de pago, al tocar «Pagar» y al crear cualquier pago (Yappy, Tilopay,
   transferencia, contra entrega, abono, enlace de pago, Mi cuenta). Tampoco se puede firmar.
 * **Un lugar sin tarifa** ya no queda «Por cotizar» en $0: no se ofrece, y se le dice que revise la dirección o escriba.
-* **«No cobrar sin envío»** (Ajustes › Sitio web) se enciende solo con el envío por provincia y se queda encendido si este
+* **«No cobrar sin envío»** (Ajustes › Tienda en línea) se enciende solo con el envío por provincia y se queda encendido si este
   se apaga: con el envío por provincia apagado, nadie puede pagar una entrega a domicilio sin precio.
 * **No toca**: lo ya confirmado (el saldo de un abono), el envío que puso una persona (`dcasa_envio_a_mano`, también en $0), el que calculó el chat y los pedidos
   que solo llevan servicios. Un producto de tipo «Servicio» no pide envío.
@@ -94,7 +94,7 @@ persona le ponga el envío.
 
 ## Para encenderlo
 
-1. *Ajustes › Sitio web*: el nombre de la empresa de mensajería y «Si fue y no pudo entregar».
+1. *Ajustes › Tienda en línea*: el nombre de la empresa de mensajería y «Si fue y no pudo entregar».
 2. **Envíos › Tarifas por provincia › Pegar una lista**: reparto propio, mensajería a domicilio y retiro en agencia.
 3. **Envíos › Envío incluido o aparte**: anotar cuánto del precio de cada producto es envío. **Sin esto el cliente paga la
    tarifa completa encima del precio.**
@@ -161,7 +161,7 @@ Las cifras **no van en este repositorio**, que es público: están en la bibliot
 listas para «Pegar una lista» (una por origen y por servicio). Lo que hay que saber antes de cargarlas:
 
 - **Hoy todo sale de Colón** (dueño, 2026-12-23), que es el origen de fábrica. Se cargan las listas de los dos orígenes y
-  *Ajustes › Sitio web › «De dónde salen los paquetes»* escoge cuál rige; la otra se queda guardada.
+  *Ajustes › Tienda en línea › «De dónde salen los paquetes»* escoge cuál rige; la otra se queda guardada.
 - Los lugares que solo dan precio desde Colón, y los retiros donde el panel no enseña una agencia propia, van «Por
   confirmar». Se pasan a «Se ofrece» al confirmarlos con Servientrega.
 - El cotizador no cotiza el recaudo, aunque el panel sí lo tiene («Valor a Recaudar» en la guía): falta saber cuánto cuesta.

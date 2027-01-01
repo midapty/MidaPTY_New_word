@@ -1,4 +1,4 @@
-"""Los ajustes del envío por provincia (Ajustes › Sitio web). Apagado de fábrica y sin cifras."""
+"""Los ajustes del envío por provincia (Ajustes › Tienda en línea). Apagado de fábrica y sin cifras."""
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 

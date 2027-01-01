@@ -5,7 +5,7 @@ vuelve a comprobar el permiso y valida (``calculo.validar_rangos``); si algo no 
 crea UNA versión nueva (``dcasa.abono.reglas``) que rige desde ahora (o desde la fecha futura que se ponga).
 
 Además: el ajuste ÚNICO de los días hábiles de despacho (``dcasa_abono_precio.dias_de_despacho``, vacío = no se promete
-nada) dentro de Ajustes › Sitio web.
+nada) dentro de Ajustes › Tienda en línea.
 """
 from odoo import api, fields, models
 from odoo.exceptions import UserError

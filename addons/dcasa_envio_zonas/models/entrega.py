@@ -21,7 +21,7 @@ class DeliveryCarrier(models.Model):
 
     dcasa_zona_mensajeria = fields.Boolean(
         'Mensajería por provincia', readonly=True, copy=False,
-        help='El método de la empresa de mensajería del «Envío por provincia» (Ajustes › Sitio web).')
+        help='El método de la empresa de mensajería del «Envío por provincia» (Ajustes › Tienda en línea).')
     dcasa_zona_agencia = fields.Boolean('Retiro en la agencia de la mensajería', readonly=True, copy=False)
 
     @api.model
