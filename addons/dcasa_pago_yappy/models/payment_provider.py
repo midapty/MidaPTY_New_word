@@ -278,8 +278,8 @@ class PaymentProvider(models.Model):
         }
 
     def _dcasa_yappy_probar_consulta(self):
-        """``(bien, frase)`` de la consulta de pagos: entra con sus claves y pide los movimientos de hoy (solo lectura).
-        Sin claves no es un fallo: es opcional y se dice cuáles faltan."""
+        """``(bien, frase)`` de la consulta de pagos: entra con sus claves y pide los movimientos de la última
+        semana (solo lectura). Sin claves no es un fallo: es opcional y se dice cuáles faltan."""
         faltan = consulta_yappy.faltantes()
         if faltan:
             return True, self.env._('Consulta de pagos: faltan en Cloudflare %s.', ', '.join(faltan))
@@ -287,15 +287,17 @@ class PaymentProvider(models.Model):
             consulta_yappy.Cliente(consulta_yappy.credenciales()).probar()
         except api_yappy.ErrorYappy as error:
             _logger.warning('Yappy: la prueba de la consulta falló (%s, %s).', error.tipo, error.codigo or '-')
-            codigo = f' ({error.codigo})' if error.codigo else ''
+            codigo = f' ({error.codigo or error.detalle})'      # el detalle lo escribimos nosotros: sin datos de Yappy
             return False, {
                 'comercio': self.env._(
                     'Consulta de pagos: NO. Yappy no aceptó esas tres claves%s. Pueden ser las claves '
                     '(compruébalas con «Validar» en Integraciones) o la forma en que se las mandamos: pásale '
                     'esta frase a quien programa.', codigo),
                 'red': self.env._('Consulta de pagos: no se pudo hablar con Yappy ahora%s.', codigo),
-            }.get(error.tipo, self.env._('Consulta de pagos: Yappy respondió algo inesperado%s.', codigo))
-        return True, self.env._('Consulta de pagos: funciona.')
+            }.get(error.tipo, self.env._(
+                'Consulta de pagos: todavía NO. Yappy respondió algo inesperado%s. Pásale esta frase a quien programa.',
+                codigo))
+        return True, self.env._('Consulta de pagos: funciona (forma %s).', consulta_yappy.numero_de_forma())
 
     # ------------------------------------------------------------------ al instalar
 

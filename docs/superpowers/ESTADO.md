@@ -3,6 +3,13 @@
 Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Consulta de pagos de Yappy: entra, pero no lee el historial (2027-01-01, rama `claude/project-thread-fkphrf`; **sin unir ni publicar**)
+
+- **En vivo (PR 68):** con `client-ip` y `channel`, Yappy aceptó las claves y abrió la sesión. El historial contestó `YP-0002`, genérico.
+- **Arreglo:** pide la última semana de 10 en 10, como los ejemplos de Yappy, y prueba en orden las 8 formas que salen de sus papeles
+  (`FORMAS` en `yappy_consulta.py`); recuerda la que sirva. «Probar conexión» dice cuál, o qué contestó a cada una.
+- **Falta:** el «sí» del dueño, publicar y un «Probar conexión». La causa no está confirmada (`docs/YAPPY.md` §17).
+
 ## Los ajustes de la tienda ya se pueden abrir (2027-01-01, rama `claude/project-thread-d5yl0d`; **sin unir ni publicar**)
 
 - **Qué pasaba:** «WhatsApp de ventas», ITBMS, plazo de entrega, envío gratis y lo demás vivían en la sección «Sitio web»

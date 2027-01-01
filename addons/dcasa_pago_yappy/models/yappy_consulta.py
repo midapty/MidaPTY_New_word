@@ -11,9 +11,9 @@ Reglas:
   token vive lo que dura una consulta. No se registran cuerpos (traen nombres y celulares de clientes).
 * Lo que no se entiende es un error, nunca un pago: ``cobro_de_la_orden`` solo dice que sí con UN movimiento que cuadre
   en todo.
-* Lo que el manual deja ambiguo (con cuál de las dos claves se firma, qué fecha manda y si el token lleva ``Bearer``) se
-  prueba en orden y SOLO cuando Yappy rechaza la entrada; con claves que no sirven se descansa un rato (``PAUSA``) para
-  no insistir. Ver ``docs/YAPPY.md`` §17.
+* Lo que el manual deja ambiguo (con cuál de las dos claves se firma, qué fecha manda y la forma de pedir la lista) se
+  prueba en orden y SOLO cuando Yappy rechaza lo anterior; si nada sirve se descansa un rato (``PAUSA``) para no
+  insistir. Ver ``docs/YAPPY.md`` §17.
 """
 import hashlib
 import hmac
@@ -60,14 +60,25 @@ COMPLETADO = 'COMPLETED'
 RECIBIDO = 'CREDIT'            # el comercio es quien recibe
 ENVIADO = 'DEBIT'              # el comercio es quien paga: puede ser una devolución
 DEL_BOTON = 'TXN-ECOM'         # «Transacciones generadas por botón de pago»; un Yappy suelto trae otro tipo
-POR_PAGINA = 100
-MAX_PAGINAS = 20
+POR_PAGINA = 10                # el de todos los ejemplos de Yappy; el máximo que acepta no lo dice
+MAX_PAGINAS = 40               # hasta 400 movimientos en los 2 o 3 días que mira; con más no decide y le queda a Caja
+DIAS_DE_PRUEBA = timedelta(days=7)      # «Probar conexión» pide una semana: los ejemplos nunca piden un solo día
 PLAZO_TOTAL = 60               # segundos para TODA la consulta: el hilo de tareas de la tienda es uno solo
 PAUSA = timedelta(hours=1)     # tras un «no» a las claves, la tarea no vuelve a intentar en este rato
 RE_TROZO = re.compile(r'[A-Za-z0-9]+', re.ASCII)
 
-# Memoria del proceso (nunca una clave): hasta cuándo descansar. Al cambiar las claves el servidor arranca de nuevo.
-_MEMORIA = {'pausa_hasta': 0.0}
+# Cómo pedir los movimientos. Los papeles de Yappy no coinciden: el ejemplo del manual para la primera página no
+# lleva ``has_next_page`` y la ficha de Yappy Comercial lo exige (su ejemplo, en ``true``); ``client-ip`` y ``channel``
+# solo salen en la ficha; y unos mandan el token solo y otros con ``Bearer``. Con YP-0002 Yappy no dice qué le molestó.
+# Por eso se prueban en orden y se recuerda la que sirva. Todas son de lectura.
+Forma = namedtuple('Forma', 'hay_mas ficha bearer')
+FORMAS = [Forma(hay_mas, ficha, bearer)
+          for hay_mas, ficha in ((None, True), (False, True), (True, True), (None, False))
+          for bearer in (False, True)]
+
+# Memoria del proceso (nunca una clave): hasta cuándo descansar y qué forma sirvió. Al cambiar las claves el servidor
+# arranca de nuevo.
+_MEMORIA = {'pausa_hasta': 0.0, 'forma': None}
 
 
 class Credenciales(namedtuple('Credenciales', 'api_key clave semilla')):
@@ -99,6 +110,15 @@ def en_pausa():
 
 def olvidar_la_pausa():
     _MEMORIA['pausa_hasta'] = 0.0
+
+
+def _descansar():
+    _MEMORIA['pausa_hasta'] = time.monotonic() + PAUSA.total_seconds()
+
+
+def numero_de_forma():
+    """El número (desde 1) de la forma de pedir que Yappy aceptó, o ``None``. Lo enseña «Probar conexión»."""
+    return FORMAS.index(_MEMORIA['forma']) + 1 if _MEMORIA['forma'] else None
 
 
 def codigo_de_sesion(api_key, fecha, llave):
@@ -202,19 +222,23 @@ class Cliente:
     def __init__(self, creds, entorno=None):
         self._creds = creds
         self._entorno = entorno or api.entorno_esperado()
-        self._autorizacion = None
+        self._token = ''
+        self._intentos = ''    # qué contestó a cada forma de pedir la lista
+        self._forma = None     # la que Yappy entendió en la primera página: vale para las siguientes
         self._http = None      # el último número HTTP que contestó Yappy
         self._ip = ip_del_servidor()
         self._dicho = []       # lo que contestó a cada intento de entrar, ya limpio: es lo que explica un «no»
         self._limite = time.monotonic() + PLAZO_TOTAL
 
-    def _post(self, ruta, cuerpo):
+    def _post(self, ruta, cuerpo, autorizacion=None, ficha=True):
         """``(rechazo, codigo, datos)``. ``rechazo``: Yappy no aceptó quiénes somos (no es que se haya caído)."""
         cabeceras = {'Content-Type': 'application/json', 'Accept': 'application/json', 'User-Agent': 'Odoo/19.0',
-                     'api-key': self._creds.api_key, 'secret-key': self._creds.clave,
-                     'client-ip': self._ip, 'channel': CANAL}
-        if self._autorizacion:
-            cabeceras['Authorization'] = self._autorizacion
+                     'api-key': self._creds.api_key, 'secret-key': self._creds.clave}
+        if ficha:
+            cabeceras.update({'client-ip': self._ip, 'channel': CANAL})
+        if autorizacion:
+            cabeceras['Authorization'] = autorizacion
+        self._http = None
         queda = self._limite - time.monotonic()
         if queda <= 0:
             raise ErrorYappy('red', 'la consulta tardó demasiado')
@@ -247,12 +271,12 @@ class Cliente:
         return False, codigo, datos if respuesta.status_code < 400 else {}
 
     def _anotar_lo_dicho(self, datos):
-        """Número HTTP, código y frase de la respuesta, sin claves ni nada largo que parezca una. Solo lo ve quien pulsa
-        «Probar conexión»."""
+        """Número HTTP, código y frase de la respuesta, sin claves ni nada largo que parezca una. Lo ve quien pulsa
+        «Probar conexión» y queda en el registro."""
         estado = datos.get('status') if isinstance(datos, dict) else None
         frase = (' '.join(str(estado.get(campo) or '') for campo in ('code', 'description'))
                  if isinstance(estado, dict) else datos.get('message') if isinstance(datos, dict) else 'no son datos')
-        frase = api.limpiar(frase, self._creds)[:120]
+        frase = api.limpiar(frase, (*self._creds, self._token))[:120]
         dicho = f'HTTP {self._http} · {frase}' if frase else f'HTTP {self._http}'
         if dicho not in self._dicho:
             self._dicho.append(dicho)
@@ -276,41 +300,72 @@ class Cliente:
                     # no es la que Yappy usa.
                     raise ErrorYappy('respuesta', f'la entrada no es la esperada (HTTP {self._http})',
                                      codigo='; '.join(self._dicho))
-        _MEMORIA['pausa_hasta'] = time.monotonic() + PAUSA.total_seconds()
+        _descansar()
         raise ErrorYappy('comercio', 'Yappy no aceptó las claves de la consulta',
                          codigo='; '.join(self._dicho))
 
     def _pagina(self, token, paginacion):
-        """Una página. Con o sin ``Bearer``: los ejemplos que funcionan lo mandan sin él y el manual lo declara con
-        él. La forma que Yappy entienda se queda para las páginas siguientes."""
-        formas = [self._autorizacion] if self._autorizacion else [token, f'Bearer {token}']
+        """Una página, pedida de la forma que Yappy entienda (``FORMAS``; primero la que sirvió la última vez). Con la
+        primera página aceptada, las siguientes van igual."""
+        self._token, self._dicho, intentos = token, [], []
+        buena = self._forma or _MEMORIA['forma']
+        formas = [self._forma] if self._forma else sorted(FORMAS, key=lambda forma: forma != buena)
+        malos, caido = False, None
         for forma in formas:
-            self._autorizacion = forma
-            rechazo, codigo, datos = self._post(RUTA_MOVIMIENTOS, {'pagination': paginacion})
-            if not rechazo and codigo in (BIEN, SIN_DATOS, PARAMETROS_MALOS):
+            cuerpo = dict(paginacion)
+            if 'token' in cuerpo:
+                cuerpo['has_next_page'] = True
+            elif forma.hay_mas is not None:
+                cuerpo['has_next_page'] = forma.hay_mas
+            try:
+                rechazo, codigo, datos = self._post(RUTA_MOVIMIENTOS, {'pagination': cuerpo}, ficha=forma.ficha,
+                                                    autorizacion=f'Bearer {token}' if forma.bearer else token)
+            except ErrorYappy as error:
+                # Sin respuesta, con «vas muy rápido» o con la forma que ya servía, el problema no es la forma.
+                if self._http in (None, 429) or forma == buena:
+                    raise
+                rechazo, codigo, datos = True, error.codigo, {}
+                caido = error if error.tipo == 'red' and caido is not False else False
+            else:
+                caido = False
+            if not rechazo and codigo in (BIEN, SIN_DATOS):
+                self._forma = _MEMORIA['forma'] = forma
                 return codigo, datos
-        self._autorizacion = None
-        if not rechazo:
-            raise ErrorYappy('respuesta', 'Yappy no contestó como dice el manual', codigo=codigo)
-        _MEMORIA['pausa_hasta'] = time.monotonic() + PAUSA.total_seconds()
-        raise ErrorYappy('comercio', 'Yappy no dejó leer los movimientos', codigo=codigo)
+            malos = malos or codigo == PARAMETROS_MALOS
+            intentos.append(f'{FORMAS.index(forma) + 1}: {self._http} {codigo or "-"}')
+            if malos and forma == buena:
+                break      # esta forma servía: lo que no le gustó es la fecha
+        if caido:
+            raise caido    # todas contestaron 5xx: está caído, no es la forma
+        self._intentos = f'historial, {", ".join(intentos)}; {"; ".join(self._dicho)}'
+        if self._forma:
+            raise ErrorYappy('respuesta', 'una página siguiente no llegó bien', codigo=self._intentos)
+        if malos:
+            return PARAMETROS_MALOS, {}      # puede ser la fecha: ``movimientos`` prueba la otra
+        raise self._ninguna_forma()
 
-    def movimientos(self, desde, limite=POR_PAGINA, paginas=MAX_PAGINAS):
+    def _ninguna_forma(self):
+        # La entrada ya salió bien: las claves sirven, aunque aquí conteste 401.
+        _MEMORIA['forma'] = None
+        _descansar()
+        return ErrorYappy('respuesta', 'Yappy no dejó leer los movimientos', codigo=self._intentos)
+
+    def movimientos(self, desde, limite=POR_PAGINA, paginas=MAX_PAGINAS, solo_la_primera=False):
         """Todos los movimientos desde el día ``desde`` (``date``) hasta hoy. Si no se pudieron leer TODOS es un error:
-        con una lista a medias no se puede decir «hay exactamente uno»."""
+        con una lista a medias no se puede decir «hay exactamente uno». ``solo_la_primera`` es para «Probar conexión»,
+        que no decide nada."""
         token = self.entrar()
         fechas = fechas_de_hoy()
         for hasta in fechas:
-            codigo, leidos = self._leer(token, desde.strftime('%Y-%m-%d'), hasta, limite, paginas)
+            codigo, leidos = self._leer(token, desde.strftime('%Y-%m-%d'), hasta, limite, paginas, solo_la_primera)
             if codigo != PARAMETROS_MALOS:
                 return leidos
-        raise ErrorYappy('respuesta', 'Yappy no aceptó la consulta', codigo=PARAMETROS_MALOS)
+        raise self._ninguna_forma()
 
-    def _leer(self, token, desde, hasta, limite, paginas):
+    def _leer(self, token, desde, hasta, limite, paginas, solo_la_primera=False):
         leidos, siguiente = {}, None
         for _vuelta in range(paginas):
-            paginacion = {'start_date': desde, 'end_date': hasta, 'limit': limite,
-                          'has_next_page': bool(siguiente)}
+            paginacion = {'start_date': desde, 'end_date': hasta, 'limit': limite}
             if siguiente:
                 paginacion['token'] = siguiente
             codigo, datos = self._pagina(token, paginacion)
@@ -331,7 +386,7 @@ class Cliente:
                 if movimiento is None:
                     raise ErrorYappy('respuesta', 'un movimiento no vino como dice el manual')
                 leidos[movimiento] = True      # el mismo movimiento repetido en dos páginas cuenta una vez
-            if not sigue:
+            if not sigue or solo_la_primera:
                 return codigo, list(leidos)
             siguiente = api._texto(pagina.get('token'))
             if not siguiente:
@@ -339,7 +394,7 @@ class Cliente:
         raise ErrorYappy('respuesta', 'hay más movimientos de los que se pudieron leer')
 
     def probar(self):
-        """«Probar conexión»: entra y pide los movimientos de hoy (solo mira que Yappy conteste bien)."""
-        self.movimientos(datetime.now(ZoneInfo(DCASA_TZ)).date())
+        """«Probar conexión»: entra y pide los movimientos de la última semana (solo mira que Yappy conteste bien)."""
+        self.movimientos(datetime.now(ZoneInfo(DCASA_TZ)).date() - DIAS_DE_PRUEBA, solo_la_primera=True)
         olvidar_la_pausa()
         return True

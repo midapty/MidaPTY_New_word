@@ -42,6 +42,8 @@ class ConsultaFalsa:
         self.paginas = [list(movimientos)]
         self.firma, self.bearer, self.falla, self.fecha_mala = SEMILLA, False, None, None
         self.pagina_rara = False
+        self.http_de_lista = {}      # {número de llamada a la lista, desde 1: HTTP de error}
+        self.forma = None      # la única (``consulta.Forma``) que entiende; ``None``: cualquiera
         self.http_de_entrada = None
         self.token = TOKEN
         self.llamadas = []
@@ -57,9 +59,9 @@ class ConsultaFalsa:
         assert timeout, 'toda llamada lleva un tiempo de espera'
         assert not allow_redirects, 'las claves no siguen a una redirección'
         assert (headers['api-key'], headers['secret-key']) == (API_KEY, CLAVE)
-        assert headers['client-ip'], 'obligatoria'
-        assert headers['channel'], 'obligatoria'
         ruta = urlsplit(url).path
+        ficha = bool(headers.get('client-ip') and headers.get('channel'))
+        assert ficha or ruta == consulta.RUTA_MOVIMIENTOS, 'obligatorias al entrar'
         self.llamadas.append((ruta, json['body']))
         if self.falla == 'red':
             raise requests.exceptions.ConnectionError('caído')
@@ -76,6 +78,9 @@ class ConsultaFalsa:
                 return self._estado('YP-0006', 400)
             return self._estado('YP-0000', body={'token': self.token, 'state': 'OPEN'})
         assert ruta == consulta.RUTA_MOVIMIENTOS, ruta
+        http = self.http_de_lista.get(self.rutas().count(ruta))
+        if http:
+            return self._estado('YP-9999', http)
         if headers.get('Authorization') != (f'Bearer {TOKEN}' if self.bearer else TOKEN):
             return self._estado('YP-0002', 401)
         pagina = json['body']['pagination']
@@ -83,7 +88,10 @@ class ConsultaFalsa:
             return self._estado('YP-0010', 400)
         if self.pagina_rara:
             return self._estado('YP-0000', body={'transactions': self.paginas[0]})
-        assert pagina['has_next_page'] is bool(pagina.get('token')), 'obligatorio, también en la primera'
+        assert not pagina.get('token') or pagina['has_next_page'] is True
+        if self.forma and (ficha != self.forma.ficha or (
+                not pagina.get('token') and pagina.get('has_next_page') is not self.forma.hay_mas)):
+            return self._estado('YP-0002', 400)
         cual = int(pagina.get('token') or 0)
         if not self.paginas[cual]:
             return self._estado('YP-0001')
@@ -97,8 +105,9 @@ class ConClaves:
     def setUp(self):
         super().setUp()
         self.addCleanup(entorno(**CLAVES).start().stop)
-        self.addCleanup(consulta.olvidar_la_pausa)
-        consulta.olvidar_la_pausa()
+        memoria = patch.dict(consulta._MEMORIA, {'pausa_hasta': 0.0, 'forma': None})
+        memoria.start()
+        self.addCleanup(memoria.stop)
 
     @contextmanager
     def yappy(self, *movimientos):
@@ -131,6 +140,69 @@ class TestClienteDeLaConsulta(ConClaves, TransactionCase):
                     leidos = self.cliente().movimientos(date(2026, 12, 30))
                     self.assertEqual([m.monto for m in leidos], [consulta.Decimal('1.02')])
 
+    def test_encuentra_la_forma_de_pedir_que_yappy_entiende_y_la_recuerda(self):
+        for forma in consulta.FORMAS:
+            with self.subTest(forma=forma), self.yappy() as falsa:
+                consulta._MEMORIA['forma'] = None
+                falsa.forma, falsa.bearer = forma, forma.bearer
+                falsa.paginas = [[movimiento('S1AAAAA', 1)], [movimiento('S2BBBBB', 2)]]
+                self.assertEqual(len(self.cliente().movimientos(date(2026, 12, 30))), 2)
+                self.assertEqual(consulta.numero_de_forma(), consulta.FORMAS.index(forma) + 1)
+                falsa.llamadas.clear()
+                self.cliente().movimientos(date(2026, 12, 30))
+                self.assertEqual(len(falsa.llamadas), 3, 'entrar y dos páginas, sin volver a tantear')
+                self.assertFalse(consulta.en_pausa())
+
+    def test_si_ninguna_forma_sirve_lo_dice_sin_culpar_a_las_claves_y_descansa(self):
+        with self.yappy() as falsa, self.assertRaises(api.ErrorYappy) as error:
+            falsa.forma = consulta.Forma('ninguna', True, False)
+            self.cliente().movimientos(date(2026, 12, 30))
+        self.assertEqual(error.exception.tipo, 'respuesta')
+        self.assertIn('historial, 1: 400 YP-0002, 2: 401 YP-0002', error.exception.codigo)
+        self.assertEqual(falsa.rutas().count(consulta.RUTA_MOVIMIENTOS), len(consulta.FORMAS))
+        self.assertNotIn(TOKEN, error.exception.codigo)
+        self.assertTrue(consulta.en_pausa())
+
+    def test_un_error_al_tantear_no_corta_la_busqueda(self):
+        with self.yappy(movimiento('S1AAAAA', 1)) as falsa:
+            falsa.http_de_lista = {1: 500, 2: 500}
+            self.assertEqual(len(self.cliente().movimientos(date(2026, 12, 30))), 1)
+            self.assertEqual(consulta.numero_de_forma(), 3)
+            for http, cuantas in ((500, len(consulta.FORMAS)), (429, 1)):
+                consulta._MEMORIA['forma'] = None
+                falsa.llamadas.clear()
+                falsa.http_de_lista = dict.fromkeys(range(1, 9), http)
+                with self.assertRaises(api.ErrorYappy) as error:
+                    self.cliente().movimientos(date(2026, 12, 30))
+                self.assertEqual((error.exception.tipo, len(falsa.llamadas) - 1), ('red', cuantas))
+                self.assertFalse(consulta.en_pausa(), 'caído no es un «no»')
+
+    def test_una_pagina_siguiente_que_falla_no_olvida_la_forma_ni_descansa(self):
+        with self.yappy() as falsa:
+            falsa.paginas = [[movimiento('S1AAAAA', 1)], [movimiento('S2BBBBB', 2)]]
+            for http in (400, 500):
+                falsa.llamadas.clear()
+                falsa.http_de_lista = {2: http}
+                with self.subTest(http=http), self.assertRaises(api.ErrorYappy):
+                    self.cliente().movimientos(date(2026, 12, 30))
+                self.assertEqual(consulta.numero_de_forma(), 1)
+                self.assertFalse(consulta.en_pausa())
+
+    def test_con_la_forma_sabida_una_fecha_mala_no_vuelve_a_tantear(self):
+        hoy = datetime.now(UTC).strftime('%Y-%m-%d')
+        with self.yappy(movimiento('S1AAAAA', 1)) as falsa, \
+                patch.object(consulta, 'fechas_de_hoy', return_value=[hoy, '2026-01-01']):
+            consulta._MEMORIA['forma'] = consulta.FORMAS[0]
+            falsa.fecha_mala = hoy
+            self.cliente().movimientos(date(2026, 1, 1))
+            self.assertEqual(falsa.rutas().count(consulta.RUTA_MOVIMIENTOS), 2)
+
+    def test_probar_solo_lee_la_primera_pagina(self):
+        with self.yappy() as falsa:
+            falsa.paginas = [[movimiento(f'S{n}AAAAA', 1)] for n in range(consulta.MAX_PAGINAS + 2)]
+            self.assertTrue(self.cliente().probar())
+            self.assertEqual(len(falsa.llamadas), 2)
+
     def test_lee_todas_las_paginas_y_una_lista_a_medias_es_un_error(self):
         with self.yappy() as falsa:
             falsa.paginas = [[movimiento('S1AAAAA', 1)], [movimiento('S1AAAAA', 1), movimiento('S2BBBBB', 2)]]
@@ -148,6 +220,10 @@ class TestClienteDeLaConsulta(ConClaves, TransactionCase):
                     datetime.now(UTC).strftime('%Y-%m-%d'), '2026-01-01']):
             falsa.fecha_mala = datetime.now(UTC).strftime('%Y-%m-%d')
             self.assertEqual(len(self.cliente().movimientos(date(2026, 1, 1))), 1)
+            with patch.object(consulta, 'fechas_de_hoy', return_value=[falsa.fecha_mala]), \
+                    self.assertRaises(api.ErrorYappy) as error:
+                self.cliente().movimientos(date(2026, 1, 1))
+        self.assertIn('400 YP-0010', error.exception.codigo)
 
     def test_claves_malas_descansan_y_no_se_insiste(self):
         with self.yappy() as falsa:
@@ -180,11 +256,11 @@ class TestClienteDeLaConsulta(ConClaves, TransactionCase):
 
     def test_lo_que_dijo_yappy_se_ve_sin_ninguna_clave(self):
         cliente = self.cliente()
-        cliente._http = 403
-        cliente._anotar_lo_dicho({'message': f'no {CLAVE} {SEMILLA} {"a" * 64}'})
+        cliente._http, cliente._token = 403, 'tokencorto'
+        cliente._anotar_lo_dicho({'message': f'no tokencorto {CLAVE} {SEMILLA} {"a" * 64}'})
         cliente._anotar_lo_dicho(None)
         self.assertEqual(cliente._dicho[1], 'HTTP 403 · no son datos')
-        for secreto in (CLAVE, SEMILLA, 'a' * 64):
+        for secreto in ('tokencorto', CLAVE, SEMILLA, 'a' * 64):
             self.assertNotIn(secreto, cliente._dicho[0])
 
     def test_lo_que_no_se_entiende_es_un_error(self):
@@ -405,6 +481,7 @@ class TestLaConsultaRecuperaElCobro(ConClaves, BaseDinero):
             with patch.object(requests, 'post', side_effect=repartir):
                 return self.proveedor.action_dcasa_yappy_probar()['params']
         self.assertIn('Consulta de pagos: funciona', probar()['message'])
+        self.assertIn('historial, 1: 400 YP-0002', probar(forma=consulta.Forma('ninguna', True, False))['message'])
         mal = probar(firma='otra')
         self.assertIn('no aceptó esas tres claves', mal['message'])
         self.assertTrue(mal['sticky'])

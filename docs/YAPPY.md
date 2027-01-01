@@ -686,7 +686,7 @@ tiene un plazo de 60 segundos: el hilo de tareas de la tienda es uno solo.
 | Con qué se firma la entrada: el manual dice la clave secreta; el ejemplo publicado cuadra con la **semilla** | Prueba la semilla y, si la rechaza, la clave |
 | Qué fecha se firma | La de UTC y, si es otra, la de Panamá |
 | Cómo se ve una **devolución** en la lista | No decide solo si salió dinero por el mismo monto o si Caja ya cerró el pendiente. Falta verlo con una devolución real |
-| El token con o sin `Bearer` | Sin él y, si no lo entiende, con él |
+| La forma de pedir el historial: `has_next_page` en la primera página (el ejemplo del manual no lo lleva; la ficha lo exige), `client-ip` y `channel`, y el token con o sin `Bearer` | Prueba las 8 combinaciones de `FORMAS`, en orden, y recuerda la que sirva hasta que el servidor arranque de nuevo |
 
 **Primera prueba real (2026-12-31, 8:43 p. m. de Panamá):** «Probar conexión» validó el botón, pero la consulta contestó que no, sin
 ningún código `YP-…`. No se sabe aún si son las claves o la forma de pedir: desde esa prueba el mensaje trae también el número HTTP.
@@ -699,3 +699,10 @@ son `api-key`, `secret-key`, **`client-ip` y `channel`** (y `authorization` en e
 la primera página. El manual y su archivo técnico no mencionan `client-ip` ni `channel`, y en la primera prueba **no se mandaban**: puede
 ser la causa del rechazo, sin confirmar. La ficha no dice qué valores aceptan: se manda la dirección del servidor y `API`, que es un
 **supuesto**. Si Yappy contesta que no son válidos, hay que preguntárselos. La ruta está confirmada; la dirección completa no aparece.
+
+**Segunda prueba real (2027-01-01, 6:39 a. m. de Panamá):** ya con `client-ip` y `channel`, **Yappy aceptó las claves y abrió la
+sesión**. Falló el segundo paso, leer el historial: `YP-0002`, su error genérico, que no dice qué dato está mal. Se pedía un solo día, de
+100 en 100 y con `has_next_page: false`; ningún ejemplo de Yappy lo pide así. Ahora «Probar conexión» pide la última semana, de 10 en 10,
+empezando por el ejemplo del manual tal cual, y si no le gusta sigue con las otras formas. Si funciona dice el número de la forma; si no,
+qué contestó a cada una (`historial, 1: 400 YP-0002, …`) y la tarea descansa 1 hora. **Cuál era la causa no se sabe todavía.** Si ninguna
+sirve, hay que preguntarle a Yappy (yappy@bgeneral.com) por los valores de `channel` y `client-ip` y por los permisos de «Historial».
