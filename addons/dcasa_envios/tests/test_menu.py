@@ -45,8 +45,13 @@ class TestMenuEnvios(TransactionCase):
                 self.assertNotIn('dcasa_envios.menu_envios_por_pagar', menus, 'pagarle al chofer es contabilidad')
                 self.assertNotIn('dcasa_envios.menu_envios_por_pagar_ajustes', menus)
                 raiz = menus['dcasa_contabilidad.menu_envios_root']
-                primero = menus['dcasa_envios.menu_envios_calculadora']
-                self.assertEqual(raiz['children'][0], primero['id'], 'Envíos abre la calculadora')
+                # Envíos abre su tablero (dcasa_pago_motorizados, 2026-12-31); sin ese módulo, la calculadora.
+                primero = menus.get('dcasa_pago_motorizados.menu_envios_tablero') or menus[
+                    'dcasa_envios.menu_envios_calculadora']
+                self.assertEqual(raiz['children'][0], primero['id'], 'Envíos abre su tablero')
+                resto = [m for m in raiz['children'] if m != primero['id']]
+                if primero is not menus['dcasa_envios.menu_envios_calculadora']:
+                    self.assertEqual(resto[0], menus['dcasa_envios.menu_envios_calculadora']['id'])
         self.assertIn('dcasa_envios.menu_envios_tarifa', self.menus_de(self.gerencia))
         self.assertIn('dcasa_envios.menu_envios_promocion', self.menus_de(self.gerencia))
         self.assertIn('dcasa_envios.menu_envios_por_pagar', self.menus_de(self.gerencia))

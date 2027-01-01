@@ -6331,6 +6331,7 @@
     "cada cuanto se le paga"
    ]
   },
+  {"id": "tablero-envios", "categoria": "facturar", "grupo": "Envíos", "titulo": "Ver cuánto se le debe a cada chofer y todo lo de Envíos (Tablero de envíos)", "logras": "Al tocar «Envíos» se abre un tablero. Arriba ves cuánto se les debe a los choferes, cuánto han costado los envíos este mes y cuántas entregas se hicieron. Debajo sale cada chofer con lo que se le debe. Al final hay un botón grande para cada herramienta: pagar a los choferes, las entregas, la calculadora y las tarifas.", "destino": {"menu": "dcasa_pago_motorizados.menu_envios_tablero"}, "pasos": [{"texto": "Toca «Envíos» en el menú de la izquierda: se abre el tablero.", "destino": {"menu": "dcasa_pago_motorizados.menu_envios_tablero"}}, {"texto": "Mira «Lo que se le debe a cada chofer». Para pagarle, toca «Ver todo y pagar»."}, {"texto": "En «Espera por ti», toca lo que tenga pendientes: abre la lista ya filtrada."}, {"texto": "Para lo demás, usa los botones de abajo: «Tablero de entregas», «Choferes», «Calculadora», «Tarifas por provincia»…"}], "nota": "El dinero de los choferes lo ven Gerencia, Caja y contabilidad. Los números son los mismos de «Pago a los choferes».", "palabras": ["tablero de envios", "envios", "deuda con el chofer", "pagar al chofer", "pago a los choferes", "motorizado", "motorizados", "cuanto cuestan los envios", "entregas", "choferes"]},
   {
    "id": "envio-pagar-al-chofer",
    "categoria": "facturar",

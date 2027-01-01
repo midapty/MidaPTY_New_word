@@ -85,19 +85,26 @@ class DcasaTableroSeccion(models.AbstractModel):
             if items:
                 herramientas.append({'titulo': grupo['titulo'], 'items': items})
 
-        cifras = []
-        metodo = getattr(self, f"_cifras_{definicion.get('cifras', '')}", None)
-        if metodo:
-            try:
-                cifras = metodo(menu_de)
-            except Exception:
-                # Una cifra que falla no deja a la persona sin sus herramientas.
-                _logger.exception('Tablero de %s: no se pudieron leer las cifras', seccion)
+        cifras = self._de_la_seccion('cifras', definicion, menu_de) or []
+        lista = self._de_la_seccion('lista', definicion, menu_de) or None
         return {
+            'lista': lista,
             'seccion': seccion, 'titulo': definicion['titulo'], 'bajada': definicion.get('bajada') or '',
             'moneda': {'simbolo': moneda.symbol, 'antes': moneda.position == 'before'},
             'principal': principal, 'cifras': cifras, 'espera': espera, 'herramientas': herramientas,
         }
+
+    def _de_la_seccion(self, que, definicion, menu_de):
+        """Las cifras de arriba (``_cifras_<nombre>``) o la lista corta propia de la sección (``_lista_<nombre>``; en
+        Envíos, lo que se le debe a cada chofer). Si falla, la persona no se queda sin sus herramientas."""
+        metodo = getattr(self, f"_{que}_{definicion.get(que, '')}", None)
+        if not metodo:
+            return None
+        try:
+            return metodo(menu_de)
+        except Exception:
+            _logger.exception('Tablero de %s: no se pudo leer «%s»', definicion.get('titulo'), que)
+            return None
 
     # ------------------------------------------------------------------
     # Conteos
