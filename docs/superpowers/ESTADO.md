@@ -3,6 +3,39 @@
 Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Dos subidas del 2027-01-01 desde la sesión fija de MidaPTY (en producción, con el «sí» del dueño)
+
+**Primera (9:00 a. m.; main `6642a39a`, imagen probada `2f49f3b0`, corrida 53135140984, Desplegar 53147124315 con
+respaldo previo; Juan publicado después, 53148785385):**
+- **Enlace único `/mi-compra`** (`docs/ENLACE_UNICO.md`; `dcasa_zona_ataque/models/compra_puerta.py`,
+  `tests/test_enlace_unico.py`): la Zona, las vendedoras y Juan mandan siempre el mismo enlace; «¿Este pedido va para esta
+  dirección?» con huella y «No, a otra»; «Esto se llena una sola vez»; puerta del servidor
+  (`_dcasa_compra_por_que_no_paga`: página, portal, `/transaction` y `payment.transaction.create`); al chat solo llega
+  «completó sus datos»; tarea «Revisar el precio del envío»; botón «Ir a pagar».
+- **Aviso de la hora de corte** (`docs/HORA_CORTE_ENVIO.md`, `website_dcasa` 19.0.1.29.0): hora del sábado, domingo sin
+  envíos, «Días sin envíos» (vacía de fábrica), aviso antes y después de la hora, retiro sin aviso y agencia con su texto.
+  Se ajusta en Ajustes › Tienda en línea.
+- **Juan** (`juan/src/dcasa/enlaces.ts`, `test/dcasa/puerta-del-cobro.test.ts`): lista cerrada de enlaces de cobro y cobro
+  solo con un «sí» o un pedido de pagar. El PR 59 (Juan manda el enlace) está en producción desde el 2026-12-31.
+- **Menús desplegables del panel** (`dcasa_interfaz/static/src/scss/zzz_moderno.scss`).
+
+**Segunda (10:40 a. m.; main `70548c77`, imagen probada `2c2a22c4`, corrida 53148787624, Desplegar 53159258820 con
+respaldo previo), auditoría de comodidad del panel:**
+- «Buscar en todo» encuentra clientes, productos y pedidos (`dcasa_interfaz/static/src/js/buscar_en_todo.js`).
+- Inicio: accesos «Pedidos» y «Clientes» primero y «Para revisar el negocio» aparte; un solo botón relleno.
+- Cotización: botón «Enlace de pago» (`dcasa_zona_ataque/models/enlace_pago_pedido.py`); «Enviar» por correo pasa a «Acciones».
+- Tarjetas Pago / Factura / Entrega legibles cuando quedan angostas.
+- Celular (`zzz_celular_accesible.scss`): «volver» visible, cabecera opaca, zonas de toque de 44 px, contraste AA.
+
+**Sin probar:** un pago real con Yappy por el enlace único (le toca al dueño).
+**Propuestas que esperan al dueño:** «Cobrar» en cada pedido por pagar y acciones dentro de las tarjetas del pedido;
+«Chats» en la barra de abajo del celular; rótulos en las herramientas de Conversaciones; que «Enviar por WhatsApp» mande el
+enlace único; avisos de «Nueva venta» y «Cobrar» solo al pulsar; 22 conteos al abrir Ventas
+(`dcasa_interfaz/static/src/js/filtros_rapidos.js`).
+**Sigue:** segunda ronda del enlace único (reintento de Yappy a los 7 minutos, dinero en revisión, portal completo sin
+sesión), consulta a Yappy YP-0002 (rama `claude/project-thread-fkphrf`, `18278be0`, sin «sí»), oferta del día tapada en
+`/mi-cuenta`, «Paga al recibir» en Colón y la burbuja de WhatsApp sobre «Usa una llave de acceso».
+
 ## Los ajustes de la tienda ya se pueden abrir (2027-01-01, rama `claude/project-thread-d5yl0d`; **sin unir ni publicar**)
 
 - **Qué pasaba:** «WhatsApp de ventas», ITBMS, plazo de entrega, envío gratis y lo demás vivían en la sección «Sitio web»
