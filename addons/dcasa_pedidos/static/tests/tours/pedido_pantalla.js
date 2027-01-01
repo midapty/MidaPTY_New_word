@@ -21,7 +21,23 @@ registry.category("web_tour.tours").add("dcasa_pedidos_lista_y_pantalla", {
         { trigger: ".dcasa_ped_resumen .dcasa_ped_tarjeta[data-tarjeta=entrega] .dcasa_ped_insignia:contains('Entregada')" },
         // Los botones conviven con la pantalla nueva en el mismo encabezado: lo de menos uso, en el menú «Acciones».
         { trigger: ".o_form_statusbar .o_dcasa_acciones_boton", run: "click" },
-        { trigger: ".o-dropdown--menu button[name=action_dcasa_duplicar]" },
+        {
+            // El menú se ve moderno: una tarjeta redondeada y cada opción un renglón limpio, no un botón con borde.
+            trigger: ".o-dropdown--menu button[name=action_dcasa_duplicar]",
+            run() {
+                const opcion = getComputedStyle(this.anchor);
+                const menu = getComputedStyle(this.anchor.closest(".o-dropdown--menu"));
+                if (opcion.borderTopWidth !== "0px" || opcion.boxShadow !== "none") {
+                    throw new Error(`La opción del menú lleva borde: ${opcion.borderTopWidth} / ${opcion.boxShadow}`);
+                }
+                if (opcion.backgroundColor !== "rgba(0, 0, 0, 0)") {
+                    throw new Error(`La opción del menú lleva fondo propio: ${opcion.backgroundColor}`);
+                }
+                if (parseFloat(menu.borderTopLeftRadius) < 8 || menu.boxShadow === "none") {
+                    throw new Error(`El menú va redondeado y con sombra: ${menu.borderTopLeftRadius} / ${menu.boxShadow}`);
+                }
+            },
+        },
         { trigger: ".o_form_statusbar .o_dcasa_acciones_boton", run: "click" },
         // La línea de tiempo trae los eventos de los cuatro documentos.
         { trigger: ".dcasa_ped_tiempo .dcasa_ped_evento[data-doc=pedido]" },

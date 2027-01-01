@@ -3,9 +3,10 @@
 
 Aquí solo se conecta lo de la Zona y las vendedoras, sin cambiar ninguna regla del enlace:
 
-* qué cuenta como envío: la entrega que ya sabe el enlace (``dcasa.enlace.pago._entrega``): ``domicilio``,
-  ``mensajeria`` y ``transporte`` (la sucursal de una agencia: el paquete igual tiene que salir de la tienda ese día)
-  llevan el aviso; ``retiro`` nunca; sin decirlo, lo que diga el método de entrega;
+* cómo sale el pedido: la entrega que ya sabe el enlace (``dcasa.enlace.pago._entrega``): ``domicilio`` y
+  ``mensajeria`` llevan el aviso de envío; ``transporte`` (la sucursal de una agencia: el paquete igual tiene que salir
+  de la tienda ese día) el de la agencia («sale hacia la agencia…», sin prometer días de entrega); ``retiro`` nunca;
+  sin decirlo, lo que diga el método de entrega;
 * el mensaje con el enlace de pago (``_za_texto_de_pago``, formas ``web``, ``tarjeta`` y ``yappy``; el mismo texto que
   mandan la Zona, las vendedoras desde Conversaciones y Brian) lleva el aviso al final, tal cual;
 * las respuestas de «Enlace de pago» y de «mandar cómo pagar» lo devuelven en ``aviso_hora_corte`` (vacío = no toca),
@@ -15,6 +16,7 @@ Aquí solo se conecta lo de la Zona y las vendedoras, sin cambiar ninguna regla 
 Un fallo del aviso devuelve ``''`` (``_dcasa_aviso_hora_corte_texto`` nunca lanza): nunca frena un enlace ni un pago.
 """
 from odoo import api, models
+from odoo.addons.website_dcasa.models.hora_corte import AGENCIA, ENVIO
 
 # Las formas de pago que llevan al cliente a pagar en línea ya (el abono es otra cosa: un texto sin enlace).
 FORMAS_CON_ENLACE = ('web', 'tarjeta', 'yappy')
@@ -23,12 +25,16 @@ FORMAS_CON_ENLACE = ('web', 'tarjeta', 'yappy')
 class SaleOrderHoraCorte(models.Model):
     _inherit = 'sale.order'
 
-    def _dcasa_corte_es_envio(self):
+    def _dcasa_corte_como(self):
         self.ensure_one()
         entrega = self.env['dcasa.enlace.pago']._entrega(self)
+        if entrega == 'retiro':
+            return ''
+        if entrega == 'transporte':
+            return AGENCIA
         if entrega:
-            return entrega != 'retiro'
-        return super()._dcasa_corte_es_envio()
+            return ENVIO
+        return super()._dcasa_corte_como()
 
 
 class EnlaceDePagoHoraCorte(models.AbstractModel):

@@ -11,6 +11,12 @@ class ResConfigSettings(models.TransientModel):
     dcasa_plazo_entrega = fields.Text(related='website_id.dcasa_plazo_entrega', readonly=False)
     dcasa_hora_corte = fields.Float(related='website_id.dcasa_hora_corte', readonly=False)
     dcasa_hora_corte_texto = fields.Char(related='website_id.dcasa_hora_corte_texto', readonly=False)
+    dcasa_hora_corte_sabado = fields.Float(related='website_id.dcasa_hora_corte_sabado', readonly=False)
+    dcasa_dias_sin_envios = fields.Text(related='website_id.dcasa_dias_sin_envios', readonly=False)
+    dcasa_hora_corte_avisar_antes = fields.Boolean(related='website_id.dcasa_hora_corte_avisar_antes', readonly=False)
+    dcasa_hora_corte_texto_antes = fields.Char(related='website_id.dcasa_hora_corte_texto_antes', readonly=False)
+    dcasa_hora_corte_texto_sin_envios = fields.Char(related='website_id.dcasa_hora_corte_texto_sin_envios',
+                                                    readonly=False)
     dcasa_envio_gratis = fields.Boolean(related='website_id.dcasa_envio_gratis', readonly=False)
     dcasa_zonas_entrega = fields.Text(related='website_id.dcasa_zonas_entrega', readonly=False)
     dcasa_red_instagram = fields.Char('Instagram', related='website_id.social_instagram', readonly=False)

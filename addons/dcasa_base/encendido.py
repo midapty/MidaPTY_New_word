@@ -56,6 +56,8 @@ PIEZAS = (
     ('combos', 'impulso', 'usar_combos', 'Combos en la portada'),
     ('guia_tallas', 'impulso', 'usar_guia_tallas', 'Guía de tallas'),
     ('seo_disponibilidad', 'sitio', 'dcasa_seo_disponibilidad', 'Decirle a Google si hay existencias'),
+    ('hora_corte_antes', 'sitio', 'dcasa_hora_corte_avisar_antes',
+     'Aviso de la hora de corte también antes de la hora'),
     ('qr_documentos', 'empresa', 'dcasa_mostrar_qr_documentos', 'Código QR en la factura y la cotización'),
     ('entrega_facil', 'empresa', 'dcasa_entrega_facil', 'Nota de entrega fácil de leer'),
     ('busqueda_semantica', 'juan', 'busqueda_semantica', 'Juan busca en el conocimiento por significado'),

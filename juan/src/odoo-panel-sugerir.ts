@@ -274,6 +274,7 @@ export const QUE_SE_QUITO: Record<TipoProblema, string> = {
   competencia: "nombrar o hablar mal de la competencia",
   pase_sin_herramienta: "decir que una persona del equipo atiende o va a escribir sin haber pasado la conversación",
   enlace_sin_herramienta: "decir que ahí va el enlace de pago sin traerlo",
+  enlace_inventado: "un enlace de pago o de compra que no salió del sistema",
   // Solo la guardia de Juan con el cliente los revisa (llave `catalogo`); aquí nunca salen, pero el mapa tiene que estar completo.
   afirma_sin_consultar: "decir que sí hay un producto sin haberlo comprobado en el catálogo",
   niega_sin_buscar: "decir que no tenemos un producto sin haberlo buscado en el catálogo",
