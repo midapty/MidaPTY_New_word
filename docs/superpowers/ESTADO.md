@@ -25,7 +25,8 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
   lugar» y «Confirmar» sale apagado hasta cambiar la dirección (`_dcasa_zona_sin_entrega`).
 - **En producción desde el 2026-12-31, 4:58 p. m. (Juan, 5:00 p. m.):** main `13264da3`, imagen probada `dcf7fb43197e`, corridas
   53043033087 (tienda, vigilada 10 minutos) y 53044834753 (Juan). Falta ver en vivo un pago real y la consulta a Yappy.
-- **Próxima subida:** PR 64 (categorías), cuando el dueño apruebe la lista.
+- **Segunda subida, el mismo día a las 7:53 p. m.:** PR 64 (categorías), main `65f4cb4b`, imagen probada `71d52ddf7e4e`, corrida 53064525440.
+  Comprobado en vivo: joyería (31), brasieres (13) y «piel».
 - **Orden:** la tienda y después Juan. Si algo sale mal, se vuelve a la imagen anterior con «Volver a la versión anterior».
 
 ## A dónde no vamos: Darién y las islas (2026-12-31; PR 55)
