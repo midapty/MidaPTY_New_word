@@ -71,6 +71,10 @@ CATEGORIA_WEB = {
     'hogar': 'website_dcasa.public_category_hogar',
     'salud': 'website_dcasa.public_category_salud',
     'otro': 'website_dcasa.public_category_otro',
+    # Solo de la tienda (``categorias_tienda.py``): la categoría interna sigue siendo la del proveedor.
+    **{clave: f'website_dcasa.public_category_{clave}' for clave in (
+        'piel', 'cabello', 'cuidado_personal', 'navidad', 'muebles', 'ropa', 'fajas', 'brasieres', 'boxers',
+        'pijamas', 'deportiva', 'joyeria', 'juguetes')},
 }
 
 
@@ -147,13 +151,14 @@ def categoria_web(env, clave):
     return env.ref(CATEGORIA_WEB[clave])
 
 
-def valores_producto_nuevo(env, nombre, precio, impuesto, clave_categoria=None, tamano=None):
+def valores_producto_nuevo(env, nombre, precio, impuesto, clave_categoria=None, tamano=None, categoria_tienda=None):
     """Lo que lleva un producto nuevo del catálogo (lo usan esta carga, el inventario anterior y la de Brian).
 
     Inventariable, sin ``allow_out_of_stock_order`` (lo agotado no se pide en la web),
     ``list_price`` = el precio que llega, con el ITBMS de venta que se suma, categoría interna y de la tienda según la
     clave de ``reglas.CATEGORIAS`` y, si trae un tamaño de ``reglas.TAMANOS``, la línea de atributo «Tamaño» (para el
-    filtro de la tienda y los combos). La publicación la decide quien llama.
+    filtro de la tienda y los combos). La publicación la decide quien llama. ``categoria_tienda``: una clave de
+    ``CATEGORIA_WEB`` más precisa que la del proveedor (``categorias_tienda.py``), solo para la tienda.
     """
     vals = {
         'name': nombre,
@@ -165,7 +170,7 @@ def valores_producto_nuevo(env, nombre, precio, impuesto, clave_categoria=None, 
     }
     if clave_categoria in CATEGORIA_INTERNA:
         vals['categ_id'] = env.ref(CATEGORIA_INTERNA[clave_categoria]).id
-        vals['public_categ_ids'] = [(6, 0, categoria_web(env, clave_categoria).ids)]
+        vals['public_categ_ids'] = [(6, 0, categoria_web(env, categoria_tienda or clave_categoria).ids)]
     if tamano in TAMANOS:
         atributo, valores = atributo_tamano(env)
         vals['attribute_line_ids'] = [(0, 0, {
@@ -278,7 +283,8 @@ def _crear_producto(env, item, atributos, impuesto, ubicacion, motivo):
     """El producto de un ``item`` del JSON, con sus variantes (código, precio exacto, presentación) y existencias."""
     variantes = item['variantes']
     base = min(v['precio'] for v in ([v for v in variantes if not v.get('archivada')] or variantes))
-    vals = valores_producto_nuevo(env, item['nombre'], base, impuesto, item.get('categoria'))
+    vals = valores_producto_nuevo(env, item['nombre'], base, impuesto, item.get('categoria'),
+                                  categoria_tienda=item.get('categoria_tienda'))
     vals.update({
         'website_sequence': item['orden'] * 10,
         'is_published': False,  # sin foto todavía: se publica desde Odoo cuando la tenga

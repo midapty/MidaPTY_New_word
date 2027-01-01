@@ -38,7 +38,8 @@ espeja es todo lo que ve una persona: eso sale del nombre del negocio y de texto
   `__Host-tienda_puerta`, `X-Tienda-Cache/Estado/Borde/Puerta*`.
 - Factura y QR: el código del flete es `FLETE` (con migración desde el nombre anterior) y el QR del documento vive
   en `/doc/<TIPO>/<REF>` (la ruta vieja `/dcasa/doc/...` responde 301). El edge trata `/doc/` igual: sin caché.
-- Catálogo vacío: la instalación no carga productos. Categorías: Belleza, Hogar, Salud y Otros (las del proveedor).
+- Catálogo vacío: la instalación no carga productos. Categorías: Belleza, Hogar, Salud y Otros (las del proveedor); en la
+  tienda, además, Ropa, Joyería, Juguetes y sus subcategorías (docs/CATALOGO.md).
 - Sin páginas de marketing de otros negocios (beneficios, historia, tips, preguntas frecuentes, testimonios).
 - Marca provisional neutra: [MARCA_MIDAPTY.md](MARCA_MIDAPTY.md). Nombre de fábrica en los datos: «Mi negocio»;
   el arranque lo reemplaza por `NEGOCIO_NOMBRE`.

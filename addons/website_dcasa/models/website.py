@@ -72,6 +72,9 @@ CATEGORIAS_PORTADA = [
     ('belleza', 'Belleza'),
     ('hogar', 'Hogar'),
     ('salud', 'Salud'),
+    ('ropa', 'Ropa'),
+    ('joyeria', 'Joyería'),
+    ('juguetes', 'Juguetes'),
     ('otro', 'Otros'),
 ]
 

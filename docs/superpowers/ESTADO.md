@@ -3,6 +3,18 @@
 Todo vive en `main`. Última actualización: **2026-12-31**. Lo del 29-nov está más abajo, en «Qué pasó el 29-nov» y «Lo que me detuvo».
 Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans/2026-11-27-plan-base-tommalo.md).
 
+## Cada producto en su categoría de la tienda (2026-12-31; **sin publicar**)
+
+- **Qué pasaba:** el proveedor mete en Belleza ropa, joyería y audífonos. Al pedir «cuidado de la piel», el chat mostró
+  brasieres: ningún producto decía «piel», salvo los brasieres **color PIEL**.
+- **Arreglo:** categorías nuevas (Ropa, Joyería y Juguetes, y debajo de Belleza, Hogar y Ropa las suyas) y la lista a mano
+  `addons/dcasa_catalogo/data/categorias_tienda.json`; la migración 19.0.2.7.0 de `dcasa_catalogo` mueve 163 de 189 productos.
+  Quien pide una categoría ve primero lo de esa categoría y no lo que coincide por color (`_j_puntuados`).
+- **No cambia:** precios, existencias, publicación, la categoría interna (inventario) ni la dirección de Belleza, Hogar,
+  Salud y Otros. Lo que alguien movió a mano no se toca.
+- **Para volver atrás:** `categorias_tienda.devolver(env)`; lo de antes queda en `dcasa_catalogo.categorias_tienda_antes`.
+- **Un producto nuevo** que no está en la lista entra en la categoría del proveedor: hay que ponerle la suya.
+
 ## Subida conjunta del 2026-12-31 (PR 55, con el «sí» del dueño)
 
 - **Van juntos:** los PR 54 (menús de Ventas y Conversaciones), 55 (a dónde no vamos), 56 (encender lo construido), 57 (pago a los
