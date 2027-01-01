@@ -24,7 +24,8 @@ from odoo.http import request
 
 _logger = logging.getLogger(__name__)
 PLANTILLA = 'dcasa_zona_ataque.compra_pagina'
-ACCIONES = {'datos': '_guardar_datos', 'entrega': '_poner_entrega', 'mal': '_esta_mal', 'pagar': '_pagar'}
+ACCIONES = {'datos': '_guardar_datos', 'entrega': '_poner_entrega', 'confirmar': '_confirmar_direccion',
+            'mal': '_esta_mal', 'pagar': '_pagar'}
 
 
 def _limite():

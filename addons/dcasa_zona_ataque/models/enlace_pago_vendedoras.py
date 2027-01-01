@@ -173,11 +173,14 @@ class DcasaConversacionEnlacePago(models.Model):
             Reglas._exigir_cobrable(orden)   # sin el envío, ¿queda algo que cobrar?
         faltan = Reglas._datos_que_faltan(orden)
         respuesta = {'orden': self._orden_para_enlace_como_dict(orden), **Reglas._respuesta(orden)}
+        # Con «El cliente puede completar sus datos», una cotización sale SIEMPRE con el enlace único (``/mi-compra``,
+        # compra_cliente.py): falte algo o no. Si no aplica (apagado o confirmada), como siempre.
+        unico = self._enlace_que_completa(conv, orden, respuesta, enviar=enviar, confirmado=confirmado is True,
+                                          tomar_de=tomar_de)
+        if unico:
+            return unico
         if faltan:
-            # Con «El cliente puede completar sus datos» (compra_cliente.py), el enlace para que los ponga él.
-            return self._enlace_que_completa(conv, orden, respuesta, enviar=enviar, confirmado=confirmado is True,
-                                             tomar_de=tomar_de) or {
-                **respuesta, 'listo': False, 'faltan': faltan, 'enlace': None}
+            return {**respuesta, 'listo': False, 'faltan': faltan, 'enlace': None}
         if confirmado is True:
             self.env['dcasa.envio.reglas']._confirmar_aparte(orden, self.env.user)
         if orden._dcasa_aparte_por_confirmar() or (enviar and confirmado is not True):

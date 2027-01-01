@@ -136,8 +136,8 @@ class BrianHerramientasJuanPago(models.AbstractModel):
     @herramienta(
         nombre=PREFIJO + 'enlace_de_pago',
         descripcion='El enlace para que el cliente pague su cotización de ESTE chat: ahí completa sus datos y su '
-                    'entrega, ve el total y paga. Úsala cuando diga que lo quiere o pregunte cómo pagar. Devuelve '
-                    'las formas de pago. No confirma pagos.',
+                    'entrega, ve el total y paga. Úsala cuando pida pagar o diga que sí a tu oferta del enlace. '
+                    'Devuelve las formas de pago. No confirma pagos.',
         parametros={'cotizacion': {'type': 'string', 'description': 'Solo si tiene más de una cotización abierta: el '
                                                                     'número de la que quiere pagar (p. ej. S00042).'}},
         nivel='construccion', categoria='ventas', grupos=GRUPOS,

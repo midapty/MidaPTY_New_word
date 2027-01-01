@@ -104,7 +104,7 @@ class TestLaPaginaDeLaCompra(CompraNavegadorCase):
     const datos = texto("#o_r_datos");
     for (const t of ["Rosa María Muestra", "e 8 123456", "rosa@gmail.com", "••••-0088"]) { if (!datos.includes(t)) { throw new Error("falta " + t + " en " + datos); } }
     if (!/Total con ITBMS ?\\$/.test(texto("#o_r_pedido"))) { throw new Error(texto("#o_r_pedido")); }
-    if (!visto("#o_pagar") || !/^Pagar \\$/.test(texto("#o_pagar"))) { throw new Error("pagar"); }
+    if (!visto("#o_pagar") || texto("#o_pagar") !== "Ir a pagar") { throw new Error("pagar"); }
     sessionStorage.clear(); location.reload();
     console.log("test successful");
 })().catch((e) => console.error(e.message || e));""", login=None)
@@ -249,3 +249,36 @@ class TestCopiarDatosEnLaZona(CapturasMixin, EnvioUbicacionNavegadorCase):
                 ['.o_za_tarjeta', 'Nayeli'], ['ver', '.o_za_ch_pago:not([disabled])'], ['.o_za_ch_pago', None],
                 ['ver', '.o_za_pago_faltan, .o_za_pago_listo']])
         self.assertTrue(caso)
+
+
+@tagged('post_install', '-at_install')
+@unittest.skipUnless(os.environ.get('DCASA_CAPTURAS_DIR'), 'solo para sacar capturas a mano')
+class TestCapturasDelEnlaceUnico(TestCapturasDeLaCompra):
+    """docs/ENLACE_UNICO.md en el celular: pide datos, pregunta la dirección, lugar sin envío y lista para pagar."""
+
+    def test_cliente(self):
+        pass
+
+    def test_cliente_con_datos_guardados(self):
+        pass
+
+    def test_equipo(self):
+        pass
+
+    def test_enlace_unico(self):
+        conv, orden = self.sembrar_vacia()
+        self.fotos(self.ruta_de(conv, orden), [['ver', '#o_paso_datos'], ['foto', 'a_pide_datos_una_sola_vez']])
+        conv, orden = self.sembrar('Marta Muestra', '50761000089')
+        conv.partner_id.sudo().write({'phone': '+507 6100-0089', 'vat': '8-234-567', 'email': 'marta.muestra@gmail.com',
+                                      'street2': 'Casa 12, portón negro'})
+        self.env['dcasa.envio.reglas'].sudo()._decidir(orden, 'domicilio', ficha=conv.partner_id, forzar=True)
+        r = self.env['dcasa.conversacion'].with_user(self.vendedora).enlace_de_pago(conv.id, orden.id)
+        self.assertIn('/mi-compra/', r['enlace'])
+        ruta = r['enlace'][len(orden.get_base_url()):]
+        self.fotos(ruta, [['ver', '#o_pregunta'], ['foto', 'b_este_pedido_va_para_esta_direccion']])
+        Orden = type(self.env['sale.order'])
+        with patch.object(Orden, '_dcasa_compra_no_vamos', lambda s: 'Isla de Muestra'):
+            self.fotos(ruta, [['ver', '#o_vetado'], ['foto', 'c_lugar_sin_envio']])
+        self.fotos(ruta, [['ver', '#o_pregunta'], ['tocar', '#o_si'], ['ver', '#o_pagar:not([disabled])'],
+                          ['foto', 'd_listo_para_pagar']])
+        self.assertFalse(orden._dcasa_compra_por_que_no_paga())
