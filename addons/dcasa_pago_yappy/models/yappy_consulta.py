@@ -189,6 +189,7 @@ class Cliente:
         self._creds = creds
         self._entorno = entorno or api.entorno_esperado()
         self._autorizacion = None
+        self._http = None      # el último número HTTP que contestó Yappy: es lo que dice por qué no dejó entrar
         self._limite = time.monotonic() + PLAZO_TOTAL
 
     def _post(self, ruta, cuerpo):
@@ -214,6 +215,7 @@ class Cliente:
             datos = respuesta.json()
         except ValueError:
             datos = None
+        self._http = respuesta.status_code
         estado = datos.get('status') if isinstance(datos, dict) else None
         codigo = str(estado.get('code') or '') if isinstance(estado, dict) else ''
         codigo = codigo if RE_CODIGO.fullmatch(codigo) else None
@@ -238,8 +240,13 @@ class Cliente:
                 token = api._texto(cuerpo.get('token'))
                 if not rechazo and token and len(token) <= 8192 and token.isascii() and token.isprintable():
                     return token
+                if not rechazo and self._http not in (200, 400):
+                    # Un 404 o un 405 no habla de las claves: la dirección o la forma de pedir no es la que espera.
+                    raise ErrorYappy('respuesta', f'la entrada no es la esperada (HTTP {self._http})',
+                                     codigo=ultimo or f'HTTP {self._http}')
         _MEMORIA['pausa_hasta'] = time.monotonic() + PAUSA.total_seconds()
-        raise ErrorYappy('comercio', 'Yappy no aceptó las claves de la consulta', codigo=ultimo)
+        raise ErrorYappy('comercio', 'Yappy no aceptó las claves de la consulta',
+                         codigo=ultimo or f'HTTP {self._http}')
 
     def _pagina(self, token, paginacion):
         """Una página. Con o sin ``Bearer``: los ejemplos que funcionan lo mandan sin él y el manual lo declara con

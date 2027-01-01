@@ -42,6 +42,7 @@ class ConsultaFalsa:
         self.paginas = [list(movimientos)]
         self.firma, self.bearer, self.falla, self.fecha_mala = SEMILLA, False, None, None
         self.pagina_rara = False
+        self.http_de_entrada = None
         self.llamadas = []
 
     def rutas(self):
@@ -64,6 +65,8 @@ class ConsultaFalsa:
         if self.falla == 'html':
             return RespuestaFalsa(200, b'<html>no es json</html>')
         if ruta == consulta.RUTA_SESION:
+            if self.http_de_entrada:
+                return RespuestaFalsa(self.http_de_entrada, {'message': 'x'})
             hoy = datetime.now(UTC).strftime('%Y-%m-%d')
             bueno = hmac.new(self.firma.encode(), f'{API_KEY}{hoy}'.encode(), hashlib.sha256).hexdigest()
             if json['body']['code'] != bueno:
@@ -149,6 +152,18 @@ class TestClienteDeLaConsulta(ConClaves, TransactionCase):
                 self.cliente().movimientos(date(2026, 12, 30))
         self.assertEqual(error.exception.tipo, 'comercio')
         self.assertTrue(consulta.en_pausa())
+
+    def test_dice_el_numero_http_y_no_culpa_a_las_claves_de_una_direccion_mala(self):
+        for http, tipo, cuantas in ((403, 'comercio', None), (401, 'comercio', None), (404, 'respuesta', 1)):
+            with self.subTest(http=http), self.yappy() as falsa:
+                consulta.olvidar_la_pausa()
+                falsa.http_de_entrada = http
+                with self.assertRaises(api.ErrorYappy) as error:
+                    self.cliente().movimientos(date(2026, 12, 30))
+                self.assertEqual((error.exception.tipo, error.exception.codigo), (tipo, f'HTTP {http}'))
+                self.assertEqual(consulta.en_pausa(), tipo == 'comercio')
+                if cuantas:
+                    self.assertEqual(len(falsa.llamadas), cuantas)
 
     def test_lo_que_no_se_entiende_es_un_error(self):
         for raro in ({'charge': {}}, 'texto', None):
