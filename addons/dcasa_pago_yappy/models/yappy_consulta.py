@@ -19,6 +19,7 @@ import hashlib
 import hmac
 import logging
 import re
+import socket
 import threading
 import time
 from collections import namedtuple
@@ -44,6 +45,8 @@ VARIABLES = (VARIABLE_API_KEY, VARIABLE_CLAVE, VARIABLE_SEMILLA)
 # que el Botón de Pago). «Probar conexión» lo confirma con las claves reales.
 HOSTS = {api.PRODUCCION: 'https://api-integration-business.yappy.cloud',
          api.PRUEBA: 'https://api-integration-business-uat.yappycloud.com'}
+# Cabecera obligatoria según la ficha de Yappy Comercial, que no dice qué valores acepta: este es un supuesto.
+CANAL = 'API'
 RUTA_SESION = '/v1/session/login'
 RUTA_MOVIMIENTOS = '/v1/movement/history'
 
@@ -161,6 +164,17 @@ def cobro_de_la_orden(movimientos, orden, monto):
     return movimiento, None
 
 
+def ip_del_servidor():
+    """La dirección desde la que sale este servidor (la que pide la cabecera ``client-ip``). No manda nada a la red:
+    conectar un socket UDP solo elige por dónde saldría."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as enchufe:
+            enchufe.connect(('192.0.2.1', 443))      # dirección reservada para documentación
+            return enchufe.getsockname()[0]
+    except OSError:
+        return '127.0.0.1'
+
+
 def _con_plazo(segundos, llamar):
     """Hace la llamada en un hilo aparte y no espera más de ``segundos``. El ``timeout`` de ``requests`` cuenta entre un
     pedazo y otro: una respuesta a goteo lo pasa siempre y dejaría colgado el único hilo de tareas."""
@@ -189,12 +203,16 @@ class Cliente:
         self._creds = creds
         self._entorno = entorno or api.entorno_esperado()
         self._autorizacion = None
+        self._http = None      # el último número HTTP que contestó Yappy
+        self._ip = ip_del_servidor()
+        self._dicho = []       # lo que contestó a cada intento de entrar, ya limpio: es lo que explica un «no»
         self._limite = time.monotonic() + PLAZO_TOTAL
 
     def _post(self, ruta, cuerpo):
         """``(rechazo, codigo, datos)``. ``rechazo``: Yappy no aceptó quiénes somos (no es que se haya caído)."""
-        cabeceras = {'Content-Type': 'application/json', 'Accept': 'application/json',
-                     'Api-Key': self._creds.api_key, 'Secret-Key': self._creds.clave}
+        cabeceras = {'Content-Type': 'application/json', 'Accept': 'application/json', 'User-Agent': 'Odoo/19.0',
+                     'api-key': self._creds.api_key, 'secret-key': self._creds.clave,
+                     'client-ip': self._ip, 'channel': CANAL}
         if self._autorizacion:
             cabeceras['Authorization'] = self._autorizacion
         queda = self._limite - time.monotonic()
@@ -214,6 +232,8 @@ class Cliente:
             datos = respuesta.json()
         except ValueError:
             datos = None
+        self._http = respuesta.status_code
+        self._anotar_lo_dicho(datos)
         estado = datos.get('status') if isinstance(datos, dict) else None
         codigo = str(estado.get('code') or '') if isinstance(estado, dict) else ''
         codigo = codigo if RE_CODIGO.fullmatch(codigo) else None
@@ -226,20 +246,39 @@ class Cliente:
             raise ErrorYappy('respuesta', f'no se entiende (HTTP {respuesta.status_code})')
         return False, codigo, datos if respuesta.status_code < 400 else {}
 
+    def _anotar_lo_dicho(self, datos):
+        """Número HTTP, código y frase de la respuesta, sin claves ni nada largo que parezca una. Solo lo ve quien pulsa
+        «Probar conexión»."""
+        estado = datos.get('status') if isinstance(datos, dict) else None
+        frase = (' '.join(str(estado.get(campo) or '') for campo in ('code', 'description'))
+                 if isinstance(estado, dict) else datos.get('message') if isinstance(datos, dict) else 'no son datos')
+        frase = api.limpiar(frase, self._creds)[:120]
+        dicho = f'HTTP {self._http} · {frase}' if frase else f'HTTP {self._http}'
+        if dicho not in self._dicho:
+            self._dicho.append(dicho)
+
     def entrar(self):
         """Abre la sesión. El manual dice que la llave de la firma es la clave secreta y el ejemplo que sí se pudo
         comprobar usa la semilla: se prueba la semilla y, SOLO si Yappy la rechaza, la clave."""
-        ultimo = None
+        self._dicho = []
         for llave in (self._creds.semilla, self._creds.clave):
             for fecha in fechas_de_hoy():
-                rechazo, ultimo, datos = self._post(
+                rechazo, codigo, datos = self._post(
                     RUTA_SESION, {'code': codigo_de_sesion(self._creds.api_key, fecha, llave)})
                 cuerpo = datos.get('body') if isinstance(datos.get('body'), dict) else {}
-                token = api._texto(cuerpo.get('token'))
+                # El ejemplo del manual trae el token como texto; su ficha técnica, dentro de otro «token».
+                token = cuerpo.get('token')
+                token = api._texto(token.get('token') if isinstance(token, dict) else token)
                 if not rechazo and token and len(token) <= 8192 and token.isascii() and token.isprintable():
                     return token
+                if not rechazo and (codigo == BIEN or self._http not in (200, 400)):
+                    # Un 404, o un «bien» sin token, no habla de las claves: la dirección o la forma de pedir o de leer
+                    # no es la que Yappy usa.
+                    raise ErrorYappy('respuesta', f'la entrada no es la esperada (HTTP {self._http})',
+                                     codigo='; '.join(self._dicho))
         _MEMORIA['pausa_hasta'] = time.monotonic() + PAUSA.total_seconds()
-        raise ErrorYappy('comercio', 'Yappy no aceptó las claves de la consulta', codigo=ultimo)
+        raise ErrorYappy('comercio', 'Yappy no aceptó las claves de la consulta',
+                         codigo='; '.join(self._dicho))
 
     def _pagina(self, token, paginacion):
         """Una página. Con o sin ``Bearer``: los ejemplos que funcionan lo mandan sin él y el manual lo declara con
@@ -270,9 +309,10 @@ class Cliente:
     def _leer(self, token, desde, hasta, limite, paginas):
         leidos, siguiente = {}, None
         for _vuelta in range(paginas):
-            paginacion = {'start_date': desde, 'end_date': hasta, 'limit': limite}
+            paginacion = {'start_date': desde, 'end_date': hasta, 'limit': limite,
+                          'has_next_page': bool(siguiente)}
             if siguiente:
-                paginacion.update(has_next_page=True, token=siguiente)
+                paginacion['token'] = siguiente
             codigo, datos = self._pagina(token, paginacion)
             if codigo == PARAMETROS_MALOS and not leidos:
                 return codigo, []

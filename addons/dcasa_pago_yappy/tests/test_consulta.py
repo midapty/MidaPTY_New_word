@@ -42,6 +42,8 @@ class ConsultaFalsa:
         self.paginas = [list(movimientos)]
         self.firma, self.bearer, self.falla, self.fecha_mala = SEMILLA, False, None, None
         self.pagina_rara = False
+        self.http_de_entrada = None
+        self.token = TOKEN
         self.llamadas = []
 
     def rutas(self):
@@ -54,7 +56,9 @@ class ConsultaFalsa:
         assert url.startswith(consulta.HOSTS[api.PRUEBA]), url
         assert timeout, 'toda llamada lleva un tiempo de espera'
         assert not allow_redirects, 'las claves no siguen a una redirección'
-        assert (headers['Api-Key'], headers['Secret-Key']) == (API_KEY, CLAVE)
+        assert (headers['api-key'], headers['secret-key']) == (API_KEY, CLAVE)
+        assert headers['client-ip'], 'obligatoria'
+        assert headers['channel'], 'obligatoria'
         ruta = urlsplit(url).path
         self.llamadas.append((ruta, json['body']))
         if self.falla == 'red':
@@ -64,11 +68,13 @@ class ConsultaFalsa:
         if self.falla == 'html':
             return RespuestaFalsa(200, b'<html>no es json</html>')
         if ruta == consulta.RUTA_SESION:
+            if self.http_de_entrada:
+                return RespuestaFalsa(self.http_de_entrada, {'message': 'x'})
             hoy = datetime.now(UTC).strftime('%Y-%m-%d')
             bueno = hmac.new(self.firma.encode(), f'{API_KEY}{hoy}'.encode(), hashlib.sha256).hexdigest()
             if json['body']['code'] != bueno:
                 return self._estado('YP-0006', 400)
-            return self._estado('YP-0000', body={'token': TOKEN, 'state': 'OPEN'})
+            return self._estado('YP-0000', body={'token': self.token, 'state': 'OPEN'})
         assert ruta == consulta.RUTA_MOVIMIENTOS, ruta
         if headers.get('Authorization') != (f'Bearer {TOKEN}' if self.bearer else TOKEN):
             return self._estado('YP-0002', 401)
@@ -77,6 +83,7 @@ class ConsultaFalsa:
             return self._estado('YP-0010', 400)
         if self.pagina_rara:
             return self._estado('YP-0000', body={'transactions': self.paginas[0]})
+        assert pagina['has_next_page'] is bool(pagina.get('token')), 'obligatorio, también en la primera'
         cual = int(pagina.get('token') or 0)
         if not self.paginas[cual]:
             return self._estado('YP-0001')
@@ -149,6 +156,36 @@ class TestClienteDeLaConsulta(ConClaves, TransactionCase):
                 self.cliente().movimientos(date(2026, 12, 30))
         self.assertEqual(error.exception.tipo, 'comercio')
         self.assertTrue(consulta.en_pausa())
+
+    def test_dice_el_numero_http_y_no_culpa_a_las_claves_de_una_direccion_mala(self):
+        for http, tipo, cuantas in ((403, 'comercio', None), (401, 'comercio', None), (404, 'respuesta', 1)):
+            with self.subTest(http=http), self.yappy() as falsa:
+                consulta.olvidar_la_pausa()
+                falsa.http_de_entrada = http
+                with self.assertRaises(api.ErrorYappy) as error:
+                    self.cliente().movimientos(date(2026, 12, 30))
+                self.assertEqual((error.exception.tipo, error.exception.codigo), (tipo, f'HTTP {http} · x'))
+                self.assertEqual(consulta.en_pausa(), tipo == 'comercio')
+                if cuantas:
+                    self.assertEqual(len(falsa.llamadas), cuantas)
+
+    def test_el_token_dentro_de_otro_token_tambien_vale(self):
+        with self.yappy(movimiento('S1AAAAA', 1)) as falsa:
+            falsa.token = {'token': TOKEN}
+            self.assertEqual(len(self.cliente().movimientos(date(2026, 12, 30))), 1)
+            falsa.token = None
+            with self.assertRaises(api.ErrorYappy) as error:
+                self.cliente().entrar()
+        self.assertEqual(error.exception.tipo, 'respuesta', 'un «bien» sin token no es culpa de las claves')
+
+    def test_lo_que_dijo_yappy_se_ve_sin_ninguna_clave(self):
+        cliente = self.cliente()
+        cliente._http = 403
+        cliente._anotar_lo_dicho({'message': f'no {CLAVE} {SEMILLA} {"a" * 64}'})
+        cliente._anotar_lo_dicho(None)
+        self.assertEqual(cliente._dicho[1], 'HTTP 403 · no son datos')
+        for secreto in (CLAVE, SEMILLA, 'a' * 64):
+            self.assertNotIn(secreto, cliente._dicho[0])
 
     def test_lo_que_no_se_entiende_es_un_error(self):
         for raro in ({'charge': {}}, 'texto', None):

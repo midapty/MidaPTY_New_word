@@ -290,8 +290,9 @@ class PaymentProvider(models.Model):
             codigo = f' ({error.codigo})' if error.codigo else ''
             return False, {
                 'comercio': self.env._(
-                    'Consulta de pagos: NO. Yappy no aceptó esas tres claves%s. Si se generaron otra vez en Yappy '
-                    'Comercial, las de antes ya no sirven.', codigo),
+                    'Consulta de pagos: NO. Yappy no aceptó esas tres claves%s. Pueden ser las claves '
+                    '(compruébalas con «Validar» en Integraciones) o la forma en que se las mandamos: pásale '
+                    'esta frase a quien programa.', codigo),
                 'red': self.env._('Consulta de pagos: no se pudo hablar con Yappy ahora%s.', codigo),
             }.get(error.tipo, self.env._('Consulta de pagos: Yappy respondió algo inesperado%s.', codigo))
         return True, self.env._('Consulta de pagos: funciona.')
