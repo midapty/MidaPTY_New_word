@@ -692,4 +692,6 @@ tiene un plazo de 60 segundos: el hilo de tareas de la tienda es uno solo.
 ningún código `YP-…`. No se sabe aún si son las claves o la forma de pedir: desde esa prueba el mensaje trae también el número HTTP.
 En Yappy Comercial las tres salen en **otro orden** que en la tabla de §6 (Código de semilla, Clave secreta, API Key) y cambiar de lugar la
 semilla y la clave es el error más común según otro sistema que usa esta misma API (<https://docs.p4software.cloud/cifrahq/yappy>), que
-confirma también la dirección de producción. El botón «Validar» de Integraciones las comprueba sin generar otras.
+confirma también la dirección de producción. El botón «Validar» de Integraciones las comprueba sin generar otras. El portal de Yappy
+Comercial (Integraciones › Autenticación › Iniciar sesión › «Header») dice las cabeceras exactas: el manual solo las muestra cerradas,
+así que falta compararlas con las que mandamos (`Api-Key`, `Secret-Key`). La ruta `/v1/session/login` sí está en el manual.
