@@ -8181,12 +8181,12 @@
    "id": "hora-corte-envio",
    "categoria": "tienda",
    "grupo": "Tienda en línea",
-   "titulo": "Poner la hora de corte del envío (el aviso de «sale al día siguiente»)",
-   "logras": "En Ajustes del sitio web, en «Aviso de la hora de corte», pones la hora desde la que le avisas al cliente que su pedido probablemente sale al día siguiente, y el texto del aviso. Sale al pagar en la tienda, en la página del enlace de pago y en el mensaje con el enlace de pago, desde esa hora hasta la medianoche.",
+   "titulo": "Poner la hora de corte del envío, los sábados y los días sin envíos",
+   "logras": "En Ajustes del sitio web, en «Aviso de la hora de corte», pones la hora desde la que el pedido ya no sale el mismo día (una de lunes a viernes y otra para los sábados), los «Días sin envíos» (feriados) y los textos del aviso: antes de la hora, después de la hora y un día sin envíos. El cliente lee el día en que sale de verdad (por ejemplo «mañana» o «el lunes» con su fecha). Sale al pagar en la tienda, en la página del enlace de pago y en el mensaje con el enlace de pago.",
    "destino": {
     "menu": "website.menu_website_website_settings"
    },
-   "nota": "De fábrica no hay hora: en blanco (0:00) el aviso no sale en ninguna parte. La hora es la de Panamá. En el texto, escribe {hora} donde va la hora y se pone sola (por ejemplo «1:00 p. m.»). Solo sale cuando el pedido se envía (a domicilio, por mensajería o a una agencia), nunca con «Retiro en tienda». Esta pantalla es del administrador.",
+   "nota": "De fábrica no hay hora: en blanco (0:00) el aviso no sale en ninguna parte. La hora es la de Panamá. El sábado en blanco usa la misma hora. Los domingos nunca hay envíos; los feriados los escribes tú en «Días sin envíos», uno por renglón, así: 04/01/2027 (de fábrica no hay ninguno). En los textos: {la_hora} = «la 1:00 p. m.», {hora} = «1:00 p. m.» y {dia} = «mañana» o el día con su fecha. Solo sale cuando el pedido se envía (a domicilio, por mensajería o a una agencia, con su propio texto), nunca con «Retiro en tienda». Si no quieres el aviso antes de la hora, apaga «Avisar también antes de la hora». Esta pantalla es del administrador.",
    "palabras": [
     "hora de corte",
     "hora limite",
@@ -8196,7 +8196,11 @@
     "aviso de envio",
     "despues de la hora",
     "tienda en linea",
-    "enlace de pago"
+    "enlace de pago",
+    "sabado",
+    "domingo",
+    "feriado",
+    "dias sin envios"
    ]
   },
   {
