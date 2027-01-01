@@ -2,6 +2,8 @@
 from datetime import date, datetime
 from unittest.mock import patch
 
+from freezegun import freeze_time
+
 from odoo.addons.dcasa_envio_zonas.tests.test_zonas_y_abono import PropuestaDatos
 from odoo.exceptions import AccessError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
@@ -87,7 +89,10 @@ class TestPanelChoferes(PanelDatos, TransactionCase):
         Panel = self.env['dcasa.chofer.panel'].with_user(self.conta)
         accion = Panel.abrir_pago(self.chofer.id)
         self.assertEqual(accion['res_model'], 'dcasa.motorizado.pagar')
-        self.env[accion['res_model']].with_user(self.conta).browse(accion['res_id']).action_pagar()
+        # El pago se hace «hoy» según el panel (SABADO): con el reloj de verdad, la prueba fallaba desde enero de 2027
+        # porque el pago caía fuera del mes del panel.
+        with freeze_time(datetime(2026, 12, 26, 15)):
+            self.env[accion['res_model']].with_user(self.conta).browse(accion['res_id']).action_pagar()
         datos = self.panel('mes')
         fila = self.fila(datos)
         self.assertEqual((fila['se_debe'], fila['por_paquetes'], fila['costo']), (0, 0, 5.5))
