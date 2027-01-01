@@ -392,7 +392,7 @@ class CompraEnlace(models.Model):
                 'correo': {'falta': 'correo' in faltan, 'valor': '' if 'correo' in faltan
                            else correo_tapado(contacto.email if otro_correo else cliente.email),
                            'edita': edita, 'solo_este_pedido': bool(otro_correo)},
-                'celular': {'valor': telefono_tapado(cliente.phone or destino.phone)},
+                'celular': {'valor': telefono_tapado(cliente.phone or (orden.partner_shipping_id or cliente).phone)},
             },
             'entrega': enlace._entrega_como_la_ve(faltan),
             'vence': dia_y_hora(enlace.vence),
@@ -727,8 +727,8 @@ class CompraEnlace(models.Model):
             return {'ok': False, 'estado': enlace._como_lo_ve(), 'errores': {
                 'entrega': {'mensaje': self.env._('Escoge cómo te lo entregamos.')}}}
         if enlace._envio_de_una_persona():
-            texto = self.env._('El cliente quiere otra dirección para %s, pero el precio del envío lo puso una persona: '
-                               'no se cambió nada. Escríbele.', orden.name)
+            texto = self.env._('El cliente quiere otra dirección para %s, pero el precio del envío lo puso una '
+                               'persona: no se cambió nada. Escríbele.', orden.name)
             enlace._avisar(texto, chat=texto, tarea=self.env._('Quiere cambiar la dirección'))
             return {'ok': False, 'estado': enlace._como_lo_ve(), 'errores': {'entrega': {'mensaje': self.env._(
                 'El precio de tu envío lo acordaste con la tienda. Ya le avisamos a quien te atiende: escríbenos por '

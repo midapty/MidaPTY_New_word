@@ -11,8 +11,8 @@ from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, tagged
 
 from .common import AHORA
-from .test_comprobante import SALUDO
 from .test_compra_cliente import CompraCase
+from .test_comprobante import SALUDO
 from .test_envio_conversaciones import CERCA
 from .test_envio_ubicacion import EntregaCase
 
@@ -188,6 +188,11 @@ class TestSeLlenaUnaSolaVez(UnicoCase):
         self.assertTrue(compra._como_lo_ve()['una_sola_vez'])
         self.completa(compra)
         self.assertFalse(compra._como_lo_ve()['una_sola_vez'])
+
+    def test_sin_celular_en_su_ficha_la_pagina_igual_abre(self):
+        compra = self.a_domicilio()
+        compra.partner_id.sudo().phone = False
+        self.assertIn('valor', compra._como_lo_ve()['datos']['celular'])
 
 
 @tagged('post_install', '-at_install')

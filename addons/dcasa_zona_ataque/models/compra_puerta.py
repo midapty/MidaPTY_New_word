@@ -1,13 +1,14 @@
 """LA puerta del enlace único (docs/ENLACE_UNICO.md): qué le falta a una cotización para pagarse, si el cliente ya dijo
 que el pedido va para esa dirección y por qué no se abre un pago. La preguntan la página de la compra
-(``compra_cliente.py``), la del pedido (``/my/orders/<id>``, también con ``payment_amount``), ``/my/orders/<id>/transaction``
-(``_dcasa_enlace_puede_abrir_pago``) y el pago que nace (``payment.transaction.create``).
+(``compra_cliente.py``), la del pedido (``/my/orders/<id>``, también con ``payment_amount``),
+``/my/orders/<id>/transaction`` (``_dcasa_enlace_puede_abrir_pago``) y el pago que nace
+(``payment.transaction.create``).
 
 * Solo para cotizaciones a las que se les sacó el enlace único y con el interruptor encendido: lo demás, como siempre.
 * **Nunca frena ni cambia un pago que ya empezó** (uno en camino, autorizado, hecho o recién abierto).
-* No repite las puertas que ya existen: la de la tabla de envío (``_dcasa_flete_bloqueo``, «Sin cobertura»), la del envío
-  que se cotiza aparte (``_dcasa_aparte_por_confirmar``), la del enlace vencido y la de lo agotado siguen en su lugar;
-  aquí solo se leen para decirle al cliente, en palabras sencillas, qué pasa.
+* No repite las puertas que ya existen: la de la tabla de envío (``_dcasa_flete_bloqueo``, «Sin cobertura»), la del
+  envío que se cotiza aparte (``_dcasa_aparte_por_confirmar``), la del enlace vencido y la de lo agotado siguen en su
+  lugar; aquí solo se leen para decirle al cliente, en palabras sencillas, qué pasa.
 * La entrega la sigue decidiendo el camino de siempre (``dcasa.envio.reglas``): aquí solo se mira.
 """
 import hashlib
