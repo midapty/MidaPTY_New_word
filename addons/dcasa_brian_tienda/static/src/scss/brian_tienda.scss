@@ -2194,3 +2194,13 @@ body.editor_enable .o_dcbt {
     // Ficha: la burbuja sube sobre la barra fija de «Agregar al carrito» (antes la tapaba: pasaba el 12-dic en la auditoría).
     body:has(#product_detail) .o_dcbt_burbuja { bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px)); }
 }
+
+// En computadora, el chat abierto en tamaño normal no tapa la página: la página le hace sitio a su lado (recorrido del
+// dueño, 2027-01-01: tapaba «Finalizar compra», los botones de la ficha y la cuarta columna de la lista). Ampliado sigue
+// siendo una ventana encima, a propósito: la persona lo abre para mirar productos y lo achica o lo cierra con un toque.
+// Solo CSS: la lógica del chat no cambia.
+@media (min-width: 1100px) {
+    html:has(.o_dcbt_panel:not([hidden]):not(.o_dcbt_ampliado)) #wrapwrap {
+        width: calc(100% - 412px);
+    }
+}

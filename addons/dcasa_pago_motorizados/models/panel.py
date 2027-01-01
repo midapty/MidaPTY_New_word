@@ -142,10 +142,10 @@ class DcasaChoferPanel(models.AbstractModel):
         if not sitio or not sitio._dcasa_zonas_rige():
             avisos.append(self.env._(
                 'El envío por provincia está apagado: mientras siga así, al entregar un pedido no se anota lo que se '
-                'le debe al chofer. Se enciende en Ajustes › Sitio web › «Envío por provincia».'))
+                'le debe al chofer. Se enciende en Ajustes › Tienda en línea › «Envío por provincia».'))
         elif not sitio.dcasa_zonas_pago_intento:
             avisos.append(self.env._(
-                'Hoy no se le paga nada al chofer cuando fue y no pudo entregar. Se cambia en Ajustes › Sitio web › '
+                'Hoy no se le paga nada al chofer cuando fue y no pudo entregar. Se cambia en Ajustes › Tienda › '
                 '«Si fue y no pudo entregar».'))
         return avisos
 

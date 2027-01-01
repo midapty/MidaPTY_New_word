@@ -163,7 +163,7 @@ class DcasaTableroPorDia(models.AbstractModel):
         """Los pedidos confirmados (``state = 'sale'``) de las empresas de quien mira, confirmados entre las 00:00 de
         ``d0`` y el fin de ``d1`` en hora de Panamá. ``corte`` (UTC sin zona): el último día solo hasta esa hora.
         Corre como quien mira (Gerencia y administradores ven todos los pedidos). Sin las compras web que siguen «Web:
-        pago pendiente» (sin pago recibido), mientras el interruptor de Ajustes › Sitio web esté encendido."""
+        pago pendiente» (sin pago recibido), mientras el interruptor de Ajustes › Tienda en línea esté encendido."""
         hasta = ('date_order', '<=', corte) if corte else ('date_order', '<', _inicio_en_utc(d1 + timedelta(days=1)))
         dominio = [('state', '=', 'sale'), ('company_id', 'in', self.env.companies.ids),
                    ('date_order', '>=', _inicio_en_utc(d0)), hasta] + self._clausula_vendedor(vendedor)

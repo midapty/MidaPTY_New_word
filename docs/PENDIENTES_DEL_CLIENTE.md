@@ -21,7 +21,7 @@ haya respuesta, la base queda con un valor seguro (o vacío) y nada se inventa. 
 ## 3. ¿Tommalo cobra ITBMS (el impuesto del 7 %)?
 - **Por qué importa:** cambia todos los precios que ve el cliente y las facturas.
 - **Decidido (2026-12-26):** sí. El precio se ve sin ITBMS («+ ITBMS») y el 7 % se suma al final, al pagar. No se vuelve a
-  preguntar. Se quita para toda la tienda en *Ajustes › Sitio web › «ITBMS (7 %)»*, y para una sola venta con «Quitar
+  preguntar. Se quita para toda la tienda en *Ajustes › Tienda en línea › «ITBMS (7 %)»*, y para una sola venta con «Quitar
   ITBMS» en la cotización (Gerencia, antes de confirmar).
 - **Queda para la contadora:** desde cuándo está inscrito para cobrarlo, y declararlo y entregarlo.
 

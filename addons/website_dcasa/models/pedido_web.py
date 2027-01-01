@@ -8,7 +8,7 @@ encendido eso los escondía de las vendedoras. Ahora:
   cliente dice otra vendedora, y también cuando la tienda lo confirma sola o llega el pago en línea).
 * **La vendedora que lo confirma se lo queda** (con el interruptor encendido o apagado). Si lo confirma Caja o
   Gerencia, sigue sin vendedora: lo ven todas y no cuenta para la meta de nadie.
-* El «Vendedor» del sitio (*Ajustes › Sitio web*) viene vacío (la migración 19.0.1.15.0 lo vacía una vez). Si un
+* El «Vendedor» del sitio (*Ajustes › Tienda en línea*) viene vacío (la migración 19.0.1.15.0 lo vacía una vez). Si un
   administrador lo vuelve a poner, los pedidos web van a esa persona, como en Odoo: es la salida si algún día se quiere.
 * El vendedor **del programa** (link ``/v/CÓDIGO``, ``sale.order.dcasa_vendedor_id`` de dcasa_socios) es otra cosa y
   no cambia: el carrito lo anota igual y su comisión sigue a la factura.

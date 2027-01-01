@@ -73,7 +73,7 @@ Meta**, y lo que se venda antes de encenderlo no se puede reportar después. El 
 
 Dos cambios de lugar respecto del diseño, para que cada quien lo vea de verdad:
 
-- Los Ajustes no van dentro de «Ajustes › Sitio web»: esa sección es del grupo «Editor y diseñador», que en D'CASA
+- Los Ajustes no van dentro de «Ajustes › Tienda en línea»: esa sección es del grupo «Editor y diseñador», que en D'CASA
   nadie tiene (ni la dueña; `dcasa_interfaz` lo retira en cada actualización). Van en su propia sección, «Meta
   (Facebook e Instagram)», que ve cualquier administrador, y en el menú Sitio web › Configuración.
 - La lista «Eventos enviados a Meta» no va en Sitio web › Configuración (solo administradores) sino en **Sitio web ›

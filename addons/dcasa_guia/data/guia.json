@@ -8106,7 +8106,7 @@
    "categoria": "vender",
    "grupo": "Hoy",
    "titulo": "Dejar comprar en la web a quien ya conocemos aunque no tenga cuenta",
-   "logras": "En Ajustes › Sitio web › «Clientes que ya conocemos, sin cuenta» decides qué pasa cuando alguien compra en la tienda en línea sin cuenta y escribe un celular, correo o RUC que ya tenemos (por ejemplo, porque escribió por WhatsApp). Con «Sí» sigue comprando: la compra va a una ficha aparte, sin enseñarle nada de la que ya existía, y el pedido lleva una nota. Con «No», como antes, se le pide entrar con su cuenta.",
+   "logras": "En Ajustes › Tienda en línea › «Clientes que ya conocemos, sin cuenta» decides qué pasa cuando alguien compra en la tienda en línea sin cuenta y escribe un celular, correo o RUC que ya tenemos (por ejemplo, porque escribió por WhatsApp). Con «Sí» sigue comprando: la compra va a una ficha aparte, sin enseñarle nada de la que ya existía, y el pedido lleva una nota. Con «No», como antes, se le pide entrar con su cuenta.",
    "destino": null,
    "nota": "Las dos fichas salen en Socios › Posibles duplicados: ahí se unen con «Revisar y unir» cuando es la misma persona.",
    "palabras": [
@@ -8122,7 +8122,7 @@
    "categoria": "vender",
    "grupo": "Hoy",
    "titulo": "Cancelar solas las compras de la web que nadie paga (horas de espera)",
-   "logras": "En Ajustes › Sitio web › «Compras web sin pago» pones cuántas horas se espera una compra de la tienda en línea sin pago antes de cancelarla y liberar el inventario. Viene en 0, que significa apagado: no se cancela nada solo. Nunca se cancela una compra con factura, comprobante por validar, un pago en curso o validado, un posible pago o una entrega hecha.",
+   "logras": "En Ajustes › Tienda en línea › «Compras web sin pago» pones cuántas horas se espera una compra de la tienda en línea sin pago antes de cancelarla y liberar el inventario. Viene en 0, que significa apagado: no se cancela nada solo. Nunca se cancela una compra con factura, comprobante por validar, un pago en curso o validado, un posible pago o una entrega hecha.",
    "destino": null,
    "nota": "Solo Gerencia decide la cifra. Al guardar un número, las compras que ya pasaron esas horas se cancelan en la próxima corrida (cada hora). En el mismo lugar se enciende o apaga el «Separar las compras web sin pago» y sus avisos.",
    "palabras": [
@@ -8138,7 +8138,7 @@
    "categoria": "vender",
    "grupo": "Hoy",
    "titulo": "Las dos entregas de la tienda web: a domicilio o retiro en la empresa de transporte",
-   "logras": "Viene apagado: mientras no lo enciendas, la tienda web entrega como siempre. Lo enciendes en Ajustes › Sitio web › «Las dos entregas de la tienda web». Encendido, el cliente escoge entre «Te lo llevamos a tu casa» y «Lo retiras en una sucursal de la empresa de transporte». A domicilio cobra el envío de la tabla de envíos y solo se paga con la casa marcada en el mapa (una dirección escrita no basta), su celular y su correo; si la tabla no da precio para esa casa, esa opción no sale y la página le dice qué hacer. La otra opción cobra el flete que tú escribas por llevar el pedido de la tienda a la empresa de transporte: esa empresa no lo lleva a la casa, el cliente lo retira en su sucursal y le paga su envío al retirar. El flete nunca reemplaza la entrega a domicilio. Con el flete en 0, esa opción no sale. «Retiro en tienda» no cambia.",
+   "logras": "Viene apagado: mientras no lo enciendas, la tienda web entrega como siempre. Lo enciendes en Ajustes › Tienda en línea › «Las dos entregas de la tienda web». Encendido, el cliente escoge entre «Te lo llevamos a tu casa» y «Lo retiras en una sucursal de la empresa de transporte». A domicilio cobra el envío de la tabla de envíos y solo se paga con la casa marcada en el mapa (una dirección escrita no basta), su celular y su correo; si la tabla no da precio para esa casa, esa opción no sale y la página le dice qué hacer. La otra opción cobra el flete que tú escribas por llevar el pedido de la tienda a la empresa de transporte: esa empresa no lo lleva a la casa, el cliente lo retira en su sucursal y le paga su envío al retirar. El flete nunca reemplaza la entrega a domicilio. Con el flete en 0, esa opción no sale. «Retiro en tienda» no cambia.",
    "destino": null,
    "nota": "Solo Gerencia decide. El sistema no trae ninguna cifra ni regla: en el mismo lugar escribes el nombre de la empresa de transporte, el flete, las zonas a las que no entregas (separadas por comas; vacío = entregas en todas), la hora de corte del despacho (0 = sin hora de corte) con sus dos frases («antes» y «después»), y las categorías que esa empresa no lleva. También están los textos cortos que lee el cliente; un texto vacío no sale. No pongas ahí lo que cobra la empresa de transporte: el cliente lo lee como tu precio. La casilla «Entiendo que … NO lo lleva a mi casa…» es obligatoria: sin marcarla no se paga. En la orden ves «Entrega» (A domicilio, Retiro en sucursal o Retiro en tienda) y cuándo marcó la casilla. Si Juan o Daniel ya le sumaron el envío, se cobra ese envío.",
    "palabras": [

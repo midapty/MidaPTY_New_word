@@ -1,6 +1,6 @@
 """Las tres maneras de llevar el ITBMS (2026-12-26): no se cobra, se suma al pagar o ya va en el precio.
 
-El precio de la lista no cambia en ninguna. Se elige en Ajustes › Sitio web y el arranque respeta lo elegido a mano; a
+El precio de la lista no cambia en ninguna. Se elige en Ajustes › Tienda y el arranque respeta lo elegido a mano; a
 una sola venta se le quita con el botón de la cotización."""
 import re
 

@@ -1835,7 +1835,7 @@ zona… ese punto exacto deberíamos poderlo convertir en la dirección o en la 
 ### Envío o retiro obligatorio (`models/entrega_obligatoria.py`; extiende lo de PR #169)
 
 - Una venta **dice cómo se entrega** con una de tres: **«Retira en la tienda»**, **«Sucursal de Ferguson»** (el método de
-  la opción B de la tienda web, `dcasa_ferguson`, con el flete de Ajustes › Sitio web; no con colchones ni a Darién) o
+  la opción B de la tienda web, `dcasa_ferguson`, con el flete de Ajustes › Tienda en línea; no con colchones ni a Darién) o
   **a domicilio con su zona, el precio del envío Y la ubicación exacta confirmada** (`_dcasa_ubic_confiable`: GPS de
   100 m o menos, pin, chat o enlace de mapa; no escrita ni buscada sin confirmar). La zona sola no basta.
 - **Interruptores** en CRM › Configuración › Zona de Ataque › Ajustes › «Envío o retiro obligatorio»:

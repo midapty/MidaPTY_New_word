@@ -23,7 +23,7 @@ class EnvioZonaTarifa(models.Model):
 
     servicio = fields.Selection(SERVICIOS, 'Quién lo lleva', required=True, default='propio')
     origen = fields.Selection([('todos', 'Cualquiera'), *ORIGENES], 'Sale de', required=True, default='todos',
-                              help='De dónde sale el paquete. Rige la del origen escogido en Ajustes › Sitio web, o la '
+                              help='De dónde sale el paquete. Rige la del origen escogido en Ajustes › Tienda, o la '
                                    'de «Cualquiera».')
     state_id = fields.Many2one('res.country.state', 'Provincia', required=True, ondelete='restrict',
                                domain="[('country_id.code', '=', 'PA')]")
