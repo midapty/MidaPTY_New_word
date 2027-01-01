@@ -5330,14 +5330,16 @@
    "categoria": "vender",
    "grupo": "Hoy",
    "titulo": "Dejar que el cliente complete sus datos y haga su pago con un solo enlace",
-   "logras": "En el Seguimiento de ventas o en Conversaciones tocas «🔗 Enlace de pago» aunque al cliente le falten datos. La ventana te dice qué falta: puedes llenarlo tú con «Completar los datos» o tocar «Enviar enlace» y que lo haga el cliente. Él lo abre sin crear cuenta, escribe su nombre, su cédula, pasaporte o RUC y su correo, dice si retira en la tienda o marca su casa en el mapa, ve el total con su envío y paga. Si se va a la mitad, lo que escribió queda guardado y la ventana te dice en qué va.",
+   "logras": "En el Seguimiento de ventas o en Conversaciones tocas «🔗 Enlace de pago», le falten datos al cliente o no: siempre sale el mismo enlace (el que dice /mi-compra), y también es el que manda Juan. Si falta algo, la ventana te dice qué: puedes llenarlo tú con «Completar los datos» o tocar «Enviar enlace» y que lo haga el cliente. Él lo abre sin crear cuenta; si le pide datos, ve «Esto se llena una sola vez». Escribe su nombre, su cédula, pasaporte o RUC y su correo, dice si retira en la tienda o marca su casa en el mapa y, antes de pagar, contesta «¿Este pedido va para esta dirección?»: con «Sí» pasa a «Ir a pagar»; con «No, a otra» marca otro lugar en el mapa, que se guarda aparte sin tocar su dirección. Si se va a la mitad, lo que escribió queda guardado y la ventana te dice en qué va. Al chat solo llega «completó sus datos»: el detalle está en la nota interna del pedido.",
    "destino": {
     "menu": "dcasa_zona_ataque.menu_za"
    },
-   "nota": "Viene apagado. Gerencia lo enciende en CRM › Configuración › Seguimiento de ventas › Ajustes, en «El cliente completa sus datos y paga». Las vendedoras lo usan solo si tienen encendido su enlace de pago. El cliente no puede cambiar un nombre ni una cédula que ya estén guardados: los ve tapados y, si están mal, toca «Está mal» y te queda una tarea. Si da otro correo u otra dirección, es solo para ese pedido. Si su cédula ya está en la ficha de otro cliente, la compra sigue y te queda una tarea para revisarlo. Si su zona no tiene tarifa, no puede pagar hasta que le pongas el envío o confirmes que se cobra sin él.",
+   "nota": "Viene encendido. Gerencia lo puede apagar en CRM › Configuración › Seguimiento de ventas › Ajustes, en «El cliente completa sus datos y paga»; apagado, vuelve el enlace de pago de antes. Las vendedoras lo usan solo si tienen encendido su enlace de pago. Mientras no confirme la dirección (o si ese lugar no tiene envío), ningún botón de pago se abre, tampoco el del portal: su página le explica qué le falta. Un pago que ya empezó nunca se frena. Si marca su casa y el envío lo habías puesto tú a mano, el precio se queda y te sale la tarea «Revisar el precio del envío». El cliente no puede cambiar un nombre ni una cédula que ya estén guardados: los ve tapados y, si están mal, toca «Está mal» y te queda una tarea. Si da otro correo u otra dirección, es solo para ese pedido. Si su cédula ya está en la ficha de otro cliente, la compra sigue y te queda una tarea para revisarlo. Si su zona no tiene tarifa, no puede pagar hasta que le pongas el envío o confirmes que se cobra sin él.",
    "palabras": [
     "que el cliente llene sus datos",
     "link para completar datos",
+    "mi-compra",
+    "confirmar la direccion del pedido",
     "el cliente escribe su cedula",
     "faltan datos del cliente",
     "formulario del cliente",
