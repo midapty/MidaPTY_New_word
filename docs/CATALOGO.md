@@ -111,6 +111,7 @@ aplicar a lo ya cargado sin volver a cargar).
 
 Categorías (mapa del origen a la tienda): Belleza → Belleza (129), Hogar → Hogar (31), Salud → Salud (13), Otro → Otros (6)
 y los 4 productos **sin categoría** → Otros (3364, 4120, 4123, 4141; la dueña los reubica).
+Eso es la categoría interna. En la **tienda**, desde 2026-12-31 manda `data/categorias_tienda.json` (`categorias_tienda.py`).
 
 ### Decisiones
 

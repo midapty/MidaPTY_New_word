@@ -2,7 +2,11 @@
 <odoo>
     <!-- Categorías de la tienda web (las que ve el cliente). Son las cuatro con que el proveedor de Tommalo clasifica
          su mercadería (Belleza, Hogar, Salud, Otro). Una categoría sin nada publicado no la ve el visitante (regla de
-         Odoo). Los nombres definitivos los decide Tommalo (docs/PENDIENTES_DEL_CLIENTE.md). -->
+         Odoo). Los nombres definitivos los decide Tommalo (docs/PENDIENTES_DEL_CLIENTE.md).
+         Debajo, las de 2026-12-31: el proveedor metía en Belleza la ropa, la joyería y hasta audífonos. Las cuatro de
+         arriba no cambian de nombre ni de dirección. Qué producto va en cuál: dcasa_catalogo/data/categorias_tienda.json.
+         Los asistentes también buscan por estas palabras: «Ropa» no dice «fajas» para que quien pide una faja no vea
+         brasieres, y «sostenes» está porque así los piden y ningún producto lo dice en su nombre. -->
     <data noupdate="1">
         <record id="public_category_belleza" model="product.public.category">
             <field name="name">Belleza</field>
@@ -19,6 +23,68 @@
         <record id="public_category_otro" model="product.public.category">
             <field name="name">Otros</field>
             <field name="sequence">90</field>
+        </record>
+        <record id="public_category_piel" model="product.public.category">
+            <field name="name">Cuidado de la piel</field>
+            <field name="parent_id" ref="public_category_belleza"/>
+            <field name="sequence">11</field>
+        </record>
+        <record id="public_category_cabello" model="product.public.category">
+            <field name="name">Cuidado del cabello</field>
+            <field name="parent_id" ref="public_category_belleza"/>
+            <field name="sequence">12</field>
+        </record>
+        <record id="public_category_cuidado_personal" model="product.public.category">
+            <field name="name">Cuidado personal</field>
+            <field name="parent_id" ref="public_category_belleza"/>
+            <field name="sequence">13</field>
+        </record>
+        <record id="public_category_navidad" model="product.public.category">
+            <field name="name">Navidad</field>
+            <field name="parent_id" ref="public_category_hogar"/>
+            <field name="sequence">21</field>
+        </record>
+        <record id="public_category_muebles" model="product.public.category">
+            <field name="name">Muebles y organizadores</field>
+            <field name="parent_id" ref="public_category_hogar"/>
+            <field name="sequence">22</field>
+        </record>
+        <record id="public_category_ropa" model="product.public.category">
+            <field name="name">Ropa</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="public_category_fajas" model="product.public.category">
+            <field name="name">Fajas</field>
+            <field name="parent_id" ref="public_category_ropa"/>
+            <field name="sequence">41</field>
+        </record>
+        <record id="public_category_brasieres" model="product.public.category">
+            <field name="name">Brasieres, sostenes y ropa interior</field>
+            <field name="parent_id" ref="public_category_ropa"/>
+            <field name="sequence">42</field>
+        </record>
+        <record id="public_category_pijamas" model="product.public.category">
+            <field name="name">Pijamas</field>
+            <field name="parent_id" ref="public_category_ropa"/>
+            <field name="sequence">43</field>
+        </record>
+        <record id="public_category_deportiva" model="product.public.category">
+            <field name="name">Ropa deportiva y conjuntos</field>
+            <field name="parent_id" ref="public_category_ropa"/>
+            <field name="sequence">44</field>
+        </record>
+        <record id="public_category_boxers" model="product.public.category">
+            <field name="name">Boxers de hombre</field>
+            <field name="parent_id" ref="public_category_ropa"/>
+            <field name="sequence">45</field>
+        </record>
+        <record id="public_category_joyeria" model="product.public.category">
+            <field name="name">Joyería</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="public_category_juguetes" model="product.public.category">
+            <field name="name">Juguetes</field>
+            <field name="sequence">60</field>
         </record>
     </data>
 </odoo>

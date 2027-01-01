@@ -24,6 +24,7 @@ Reglas de la tienda para esta carga (la persona dueña las dijo; no se cambian a
   Sin precio de venta el producto no se crea (el precio no se inventa) y queda en el resumen.
 * A las descripciones se les quitan los correos (y los enlaces ``mailto:``) y el HTML se limpia.
 * Categorías: Belleza, Hogar, Salud y Otro. Sin categoría o con una desconocida queda en Otro y se anota en el resumen.
+  En la tienda, el producto que está en ``data/categorias_tienda.json`` va a la suya (Fajas, Cuidado de la piel…).
 * Las fotos se leen de una carpeta local (``archivo``). Los iconos de la descripción no son fotos; una imagen sin
   archivo o una dirección web no se descarga: se anota como pendiente.
 * Dos opciones por variante (color y talla) son dos atributos; la combinación que el origen no trae se crea y se
@@ -41,6 +42,7 @@ import unicodedata
 from odoo.tools import html_sanitize
 
 from .catalogo import CATEGORIA_INTERNA, cargar_catalogo, xmlid_de
+from .categorias_tienda import categoria_de_tienda
 from .depuracion import depurar_descripciones
 
 _logger = logging.getLogger(__name__)
@@ -349,6 +351,8 @@ def convertir_origen(origen):
             'descripcion_html': descripcion or None, 'fotos_origen': _rutas_de_fotos(item, resumen, referencia),
             'variantes': [],
         }
+        if de_tienda := categoria_de_tienda(referencia):
+            producto['categoria_tienda'] = de_tienda
         if variable:
             _registrar_opciones(producto, referencia, nombres, variantes, atributos, resumen)
         producto['variantes'] = [_dato_de(v, nombres) for v in variantes]   # sin «existencias» ni costo, a propósito
