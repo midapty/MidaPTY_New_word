@@ -4,3 +4,4 @@ from . import test_flujo
 from . import test_ficha
 from . import test_sin_freno
 from . import test_privacidad
+from . import test_revision
