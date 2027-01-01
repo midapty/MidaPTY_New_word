@@ -3,8 +3,8 @@
 * ``/my/orders/<id>``: con el enlace vencido, una venta confirmada que llega con ``payment_amount`` tampoco ofrece
   pagar (la cotización ya no lo ofrece por ``_has_to_be_paid``). El aviso con el tiempo que queda, o con «venció», lo
   pinta la plantilla (``views/enlace_vigencia_templates.xml``).
-* ``/my/orders/<id>/transaction``: la puerta del pago. Con el enlace vencido o con algo agotado no se abre, y el
-  cliente lee por qué en palabras sencillas.
+* ``/my/orders/<id>/transaction``: la puerta del pago. Con el enlace vencido, con algo agotado o, con el enlace único,
+  mientras le falte algo (``_dcasa_compra_por_que_no_paga``) no se abre, y el cliente lee por qué en palabras sencillas.
 """
 from odoo import http
 from odoo.addons.sale.controllers.portal import CustomerPortal, PaymentPortal
@@ -26,7 +26,8 @@ class PortalPedidoEnlaceVigencia(CustomerPortal):
                           payment_amount=None, amount_selection=None, **kw):
         if payment_amount:
             orden = _orden_con_acceso(self, order_id, access_token)
-            if orden and orden._dcasa_enlace_vencido():
+            # Vencido, o una cotización del enlace único a la que le falta algo (``compra_puerta.py``).
+            if orden and (orden._dcasa_enlace_vencido() or orden._dcasa_compra_por_que_no_paga()):
                 payment_amount = None
         return super().portal_order_page(
             order_id, report_type=report_type, access_token=access_token, message=message, download=download,

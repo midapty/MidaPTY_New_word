@@ -46,6 +46,7 @@ from odoo.tools import consteq
 from odoo.tools.misc import hmac
 
 from .cierre_api import ESTADOS_PARA_COBRAR
+from .compra_puerta import AGENCIA, UNA_SOLA_VEZ
 from .enlace_pago import _con_letras, cedula_valida
 from .enlace_pago_vigencia import dia_y_hora
 from .envio_reglas import ESTADOS_ABIERTOS, iso
@@ -74,6 +75,12 @@ def nombre_tapado(nombre):
 def correo_tapado(correo):
     local, _arroba, dominio = (correo or '').partition('@')
     return f'{local[:1]}•••{local[-1:] if len(local) > 3 else ""}@{dominio}' if dominio else ''
+
+
+def referencia_tapada(texto):
+    """«Casa 24, portón negro» → «Casa 2•••»: lo justo para reconocerla."""
+    texto = ' '.join((texto or '').split())
+    return f'{texto[:6].strip()}•••' if texto else ''
 
 
 def telefono_tapado(telefono):
@@ -317,15 +324,9 @@ class CompraEnlace(models.Model):
 
     @api.private
     def _faltan(self):
-        """Los códigos de lo que falta para pagar. ``envio``: dijo que se lo lleven y todavía no hay precio."""
+        """Los códigos de lo que falta para pagar (``sale.order._dcasa_compra_faltan``, ``compra_puerta.py``)."""
         self.ensure_one()
-        orden = self.sudo().orden_id
-        Reglas = self.env['dcasa.envio.reglas'].sudo()
-        codigos = list(dict.fromkeys(c for c, _f in self.env['dcasa.enlace.pago'].sudo()._faltantes(orden)))
-        if self.sudo().entrega_tocada and Reglas._opcion(orden) == 'domicilio' and 'direccion' not in codigos \
-                and not Reglas._lineas_de_envio(orden) and not orden.dcasa_envio_aparte:
-            codigos.append('envio')
-        return codigos
+        return self.sudo().orden_id._dcasa_compra_faltan()
 
     @api.private
     def _huella_del_pedido(self):
@@ -368,17 +369,19 @@ class CompraEnlace(models.Model):
         contacto = orden.partner_invoice_id
         otro_correo = contacto.dcasa_correo_de_compra
         documento = orden.dcasa_compra_cedula or ficha.vat
-        como = self.env['dcasa.envio.reglas'].sudo()._orden_como_dict(orden)
-        destino = orden.partner_shipping_id or cliente
         aparte = orden._dcasa_aparte_por_confirmar()
         lineas = orden.order_line.filtered(lambda ln: not ln.display_type and not ln._dcasa_es_envio())
+        # La puerta del servidor (``compra_puerta.py``): la misma que la de la página del pedido y la del pago.
+        cerrada = bool(orden._dcasa_compra_por_que_no_paga())
         return {
             'situacion': situacion, 'version': enlace.version, 'huella': enlace._huella_del_pedido(),
             'faltan': faltan, 'aparte': aparte, 'edita': edita, 'pago_en_camino': en_camino,
             # Ya estaba todo cuando lo abrió: directo a pagar, como siempre.
-            'directo': bool(edita and not faltan and not aparte and not enlace.toco_algo),
-            'puede_pagar': bool(not faltan and not aparte and not en_camino
+            'directo': bool(edita and not faltan and not aparte and not cerrada and not enlace.toco_algo),
+            'puede_pagar': bool(not faltan and not aparte and not en_camino and not cerrada
                                 and situacion in ('abierto', 'confirmada', 'pago')),
+            # «Esto se llena una sola vez»: solo si le pide datos o la entrega.
+            'una_sola_vez': bool(edita and UNA_SOLA_VEZ & set(faltan)),
             'saludo': RS.primer_nombre(cliente.name),
             'datos': {
                 'nombre': {'falta': 'nombre' in faltan, 'valor': '' if 'nombre' in faltan
@@ -391,18 +394,40 @@ class CompraEnlace(models.Model):
                            'edita': edita, 'solo_este_pedido': bool(otro_correo)},
                 'celular': {'valor': telefono_tapado(cliente.phone or destino.phone)},
             },
-            'entrega': {
-                'opcion': como['opcion'], 'nombre': como['nombre'], 'precio': enlace._precio_del_envio(orden, como),
-                'donde': enlace._donde_tapado(destino) if como['opcion'] not in ('', 'retiro') else '',
-                'retiro': bool(self.env['dcasa.za.caso'].sudo()._za_metodo_retiro()),
-                'falta': bool({'entrega', 'direccion', 'envio'} & set(faltan)),
-            },
+            'entrega': enlace._entrega_como_la_ve(faltan),
             'vence': dia_y_hora(enlace.vence),
             'pedido': {
                 'numero': orden.name, 'total': dinero(orden.amount_total),
                 'itbms': bool(orden.amount_tax),
                 'lineas': [{'cantidad': f'{ln.product_uom_qty:g}', 'nombre': enlace._nombre_de_linea(ln),
                             'total': dinero(ln.price_total)} for ln in lineas]},
+        }
+
+    @api.private
+    def _entrega_como_la_ve(self, faltan):
+        """A dónde va, con lo guardado tapado. ``como``: ``domicilio``, ``agencia``, ``retiro`` o ``''``; ``huella``:
+        con lo que se confirma (si la dirección cambia mientras la mira, lo que vio ya no vale); ``vetado``: el lugar
+        al que no hacemos envíos."""
+        enlace = self.sudo()
+        orden, cliente = enlace.orden_id, enlace.partner_id
+        como = self.env['dcasa.envio.reglas'].sudo()._orden_como_dict(orden)
+        destino = orden.partner_shipping_id or cliente
+        tipo = orden._dcasa_compra_como()
+        donde = casa = ''
+        if tipo == AGENCIA:
+            envios = self.env['dcasa.envio.reglas'].sudo()._lineas_de_envio(orden)
+            donde = (envios[:1].name or '').split('\n')[0] or como['nombre']
+        elif como['opcion'] not in ('', 'retiro'):
+            donde = enlace._donde_tapado(destino)
+            casa = referencia_tapada(destino.street2 or (
+                destino.dcasa_referencia if 'dcasa_referencia' in destino._fields else ''))
+        return {
+            'opcion': como['opcion'], 'como': tipo, 'nombre': como['nombre'],
+            'precio': enlace._precio_del_envio(orden, como), 'donde': donde, 'casa': casa,
+            'retiro': bool(self.env['dcasa.za.caso'].sudo()._za_metodo_retiro()),
+            'falta': bool({'entrega', 'direccion', 'envio'} & set(faltan)),
+            'vetado': orden._dcasa_compra_no_vamos() if 'no_vamos' in faltan else '',
+            'huella': orden._dcasa_compra_huella_de_la_casa(),
         }
 
     @api.private
@@ -424,21 +449,24 @@ class CompraEnlace(models.Model):
     # ------------------------------------------------------------------
 
     @api.private
-    def _avisar(self, texto, tarea=None):
-        """Una nota en el pedido, la línea del sistema en su chat (o en el libro del caso) y, si hay que hacer algo, una
-        tarea para quien le sacó el enlace. Un aviso que falla nunca frena la compra."""
+    def _avisar(self, texto, tarea=None, chat=None):
+        """Una nota en el pedido con el detalle (``texto``) y, si hay que hacer algo, una tarea para quien le sacó el
+        enlace. ``chat``: la línea del sistema en su chat y en el libro del caso; NUNCA lleva un dato del cliente (ni
+        su nombre, ni su documento, ni su correo): ese hilo lo lee también Juan. Un aviso que falla nunca frena la
+        compra."""
         self.ensure_one()
         enlace = self.sudo()
         try:
             with self.env.cr.savepoint():
                 orden = enlace.orden_id
-                orden.message_post(body=texto, subtype_xmlid='mail.mt_note')
+                if texto:
+                    orden.message_post(body=texto, subtype_xmlid='mail.mt_note')
                 usuario = enlace.usuario_id
-                chat = enlace.conversacion_id or enlace.caso_id.conversacion_id
-                if chat:
-                    chat._notificar_panel('mensaje', chat._aviso(texto))
-                if enlace.caso_id:
-                    self.env['dcasa.za.evento']._anotar(enlace.caso_id, 'nota', 'pantalla', texto, usuario,
+                conv = enlace.conversacion_id or enlace.caso_id.conversacion_id
+                if chat and conv:
+                    conv._notificar_panel('mensaje', conv._aviso(chat))
+                if chat and enlace.caso_id:
+                    self.env['dcasa.za.evento']._anotar(enlace.caso_id, 'nota', 'pantalla', chat, usuario,
                                                         datos={'orden_id': orden.id})
                 responsable = next((u for u in (enlace.caso_id.persona_id, usuario, orden.user_id)
                                     if u and u.active and not u.share), None)
@@ -446,7 +474,7 @@ class CompraEnlace(models.Model):
                     responsable = orden._dcasa_enlace_quien_atiende()[:1]
                 if tarea and responsable:
                     orden.with_context(mail_activity_quick_update=True).activity_schedule(
-                        'mail.mail_activity_data_todo', user_id=responsable.id, summary=tarea, note=texto)
+                        'mail.mail_activity_data_todo', user_id=responsable.id, summary=tarea, note=texto or chat)
         except (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
             raise
         except Exception:   # noqa: BLE001 — el aviso es un extra
@@ -481,7 +509,7 @@ class CompraEnlace(models.Model):
         no = enlace._no_se_edita(cuerpo)
         if no:
             return no
-        errores = {}
+        errores, version = {}, enlace.version
         for campo in ('nombre', 'cedula', 'correo'):
             valor = cuerpo.get(campo)
             if isinstance(valor, str) and valor.strip():
@@ -494,6 +522,11 @@ class CompraEnlace(models.Model):
         for campo, mensaje in vacios.items():
             if campo in faltan and campo not in errores:
                 errores[campo] = {'mensaje': mensaje}
+        if enlace.version != version:
+            # Al chat, sin ningún dato: el detalle quedó en la nota del pedido.
+            enlace._avisar('', chat=self.env._('El cliente completó sus datos con el enlace de su pedido %s.',
+                                               enlace.orden_id.name) if not errores else self.env._(
+                'El cliente empezó a completar sus datos con el enlace de su pedido %s.', enlace.orden_id.name))
         return {'ok': not errores, 'errores': errores, 'estado': enlace._como_lo_ve()}
 
     @api.private
@@ -669,7 +702,8 @@ class CompraEnlace(models.Model):
     @api.private
     def _poner_entrega(self, cuerpo):
         """``opcion``: ``retiro`` (el total se pone al día) o ``mapa`` (devuelve ``ir``: el mapa de Juan, que al
-        confirmar vuelve a esta página)."""
+        confirmar vuelve a esta página). ``otra``: dijo «No, a otra»: la nueva es una dirección aparte y la suya no se
+        toca."""
         enlace = self._bajo_candado()
         no = enlace._no_se_edita(cuerpo)
         if no:
@@ -685,19 +719,21 @@ class CompraEnlace(models.Model):
                 return {'ok': False, 'estado': enlace._como_lo_ve(), 'errores': {'entrega': {'mensaje': self.env._(
                     'Por ahora no se puede escoger retiro aquí. Escríbenos por el chat y lo arreglamos.')}}}
             enlace._toco(entrega_tocada=True)
-            enlace._avisar(self.env._('El cliente escogió retirar en la tienda. Total: %(ahora)s (antes %(antes)s).',
-                                      ahora=dinero(orden.amount_total), antes=dinero(antes)))
+            texto = self.env._('El cliente escogió retirar en la tienda su pedido %(n)s. Total: %(ahora)s (antes '
+                               '%(antes)s).', n=orden.name, ahora=dinero(orden.amount_total), antes=dinero(antes))
+            enlace._avisar(texto, chat=texto)
             return {'ok': True, 'errores': {}, 'estado': enlace._como_lo_ve()}
         if opcion != 'mapa':
             return {'ok': False, 'estado': enlace._como_lo_ve(), 'errores': {
                 'entrega': {'mensaje': self.env._('Escoge cómo te lo entregamos.')}}}
         if enlace._envio_de_una_persona():
-            enlace._avisar(self.env._('El cliente quiere otra dirección, pero el precio del envío lo puso una persona: '
-                                      'no se cambió nada. Escríbele.'), tarea=self.env._('Quiere cambiar la dirección'))
+            texto = self.env._('El cliente quiere otra dirección para %s, pero el precio del envío lo puso una persona: '
+                               'no se cambió nada. Escríbele.', orden.name)
+            enlace._avisar(texto, chat=texto, tarea=self.env._('Quiere cambiar la dirección'))
             return {'ok': False, 'estado': enlace._como_lo_ve(), 'errores': {'entrega': {'mensaje': self.env._(
                 'El precio de tu envío lo acordaste con la tienda. Ya le avisamos a quien te atiende: escríbenos por '
                 'el chat para cambiar la dirección.')}}}
-        return {'ok': True, 'errores': {}, 'ir': enlace._enlace_del_mapa()}
+        return {'ok': True, 'errores': {}, 'ir': enlace._enlace_del_mapa(otra=cuerpo.get('otra') is True)}
 
     @api.private
     def _envio_de_una_persona(self):
@@ -710,9 +746,9 @@ class CompraEnlace(models.Model):
         return any(ln._dcasa_envio_ajeno() and ln.price_unit > 0 for ln in Reglas._lineas_de_envio(orden))
 
     @api.private
-    def _enlace_del_mapa(self):
+    def _enlace_del_mapa(self, otra=False):
         """La página del mapa de Juan (``/u/<secreto>``) para este pedido. Una dirección ya guardada nunca se pisa: la
-        nueva es una dirección aparte del cliente."""
+        nueva es una dirección aparte del cliente. Sin dirección (y si no pidió «otra»), se completa la que tiene."""
         enlace = self.sudo()
         orden, cliente = enlace.orden_id, enlace.partner_id
         destino = orden.partner_shipping_id or cliente
@@ -720,7 +756,7 @@ class CompraEnlace(models.Model):
         vacia = not (_con_letras(destino.street, 4) or destino.dcasa_referencia or destino.street2
                      or destino._dcasa_ubic_punto())
         propia = enlace.casa_id and enlace.casa_id.parent_id == cliente and enlace.casa_id
-        if vacia and destino.commercial_partner_id == cliente.commercial_partner_id:
+        if not otra and vacia and destino.commercial_partner_id == cliente.commercial_partner_id:
             mapa, url = Mapa._crear(destino, orden=orden, creado_por='pedido')
         elif propia and (propia == destino or not propia._dcasa_ubic_punto()):
             mapa, url = Mapa._crear(propia, orden=orden, creado_por='pedido')
@@ -733,7 +769,8 @@ class CompraEnlace(models.Model):
 
     @api.private
     def _casa_marcada(self, casa):
-        """Marcó su casa en el mapa: el pedido va ahí y el envío (y el total) se ponen al día antes de pagar."""
+        """Marcó su casa en el mapa: el pedido va ahí, el envío (y el total) se ponen al día antes de pagar y, como la
+        acaba de escoger, la dirección ya cuenta como confirmada."""
         enlace = self.sudo()
         orden = enlace.orden_id
         Reglas = self.env['dcasa.envio.reglas'].sudo()
@@ -751,18 +788,71 @@ class CompraEnlace(models.Model):
             # El mismo camino que «¿Cómo se entrega?» del equipo: su candado, sus frenos y el total al día.
             Reglas._decidir(orden, 'domicilio', ficha=casa, forzar=True)
         enlace._toco(entrega_tocada=True)
-        texto = self.env._('El cliente marcó su casa con el enlace: %(donde)s. Total: %(ahora)s (antes %(antes)s).',
+        orden._dcasa_compra_confirmar_casa()
+        texto = self.env._('El cliente marcó con el enlace a dónde va su pedido %(n)s: %(donde)s. Total: %(ahora)s '
+                           '(antes %(antes)s).', n=orden.name,
                            donde=casa._dcasa_ubic_donde() or self.env._('sin zona en la tabla'),
                            ahora=dinero(orden.amount_total), antes=dinero(antes))
-        if orden._dcasa_aparte_por_confirmar():
+        vetado = orden._dcasa_compra_no_vamos()
+        if vetado:
+            enlace._avisar(texto + ' ' + self.env._(
+                'A %s no hacemos envíos: no puede pagar así. Ya se le dijo en su página; ofrécele otra dirección o '
+                'retirarlo.', vetado), chat=texto, tarea=self.env._('Ofrecerle otra dirección o el retiro'))
+        elif orden._dcasa_aparte_por_confirmar():
             enlace._avisar(texto + ' ' + self.env._(
                 'Su zona no tiene tarifa: no puede pagar hasta que le pongas el precio del envío o confirmes que se '
-                'cobra sin él en «Enlace de pago».'), tarea=self.env._('Poner el precio del envío'))
+                'cobra sin él en «Enlace de pago».'), chat=texto, tarea=self.env._('Poner el precio del envío'))
         elif 'envio' in enlace._faltan():
             enlace._avisar(texto + ' ' + self.env._('No se pudo sumar el envío: ponlo tú para que pueda pagar.'),
-                           tarea=self.env._('Poner el precio del envío'))
+                           chat=texto, tarea=self.env._('Poner el precio del envío'))
+        elif a_mano:
+            # El precio lo puso una persona para una dirección que todavía no estaba: se queda, y alguien lo revisa.
+            enlace._avisar(texto + ' ' + self.env._(
+                'El precio del envío lo puso una persona y no cambió: revisa si está bien para ese lugar. No frena el '
+                'pago.'), chat=texto, tarea=self.env._('Revisar el precio del envío'))
         else:
-            enlace._avisar(texto)
+            enlace._avisar(texto, chat=texto)
+
+    @api.private
+    def _envio_al_dia(self):
+        """Con la dirección confirmada y sin envío sumado, el de su punto (el camino de siempre: ``Reglas._decidir``).
+        Si no se puede, no pasa nada: el equipo ya lo ve en «Enlace de pago»."""
+        orden = self.sudo().orden_id
+        Reglas = self.env['dcasa.envio.reglas'].sudo()
+        destino = orden.partner_shipping_id or orden.partner_id
+        if Reglas._opcion(orden) != 'domicilio' or Reglas._lineas_de_envio(orden) or orden.dcasa_envio_aparte \
+                or not destino._dcasa_ubic_confiable():
+            return
+        try:
+            with self.env.cr.savepoint():
+                Reglas._decidir(orden, 'domicilio', ficha=destino)
+        except UserError as error:
+            _logger.info('Compra: no se sumó el envío de %s al confirmar la dirección: %s', orden.name, error)
+
+    @api.private
+    def _confirmar_direccion(self, cuerpo):
+        """«Sí, a esta dirección». Vale solo para la que está viendo (``casa``: su huella)."""
+        enlace = self._bajo_candado()
+        orden, estado = enlace.orden_id, enlace._como_lo_ve()
+        if estado['situacion'] != 'abierto':
+            return {'ok': False, 'errores': {}, 'cerrado': True, 'estado': estado}
+        if 'confirmar' not in estado['faltan']:
+            return {'ok': 'direccion' not in estado['faltan'], 'errores': {}, 'estado': estado}
+        if cuerpo.get('casa') != estado['entrega']['huella']:
+            return {'ok': False, 'errores': {}, 'estado': estado, 'aviso': self.env._(
+                'La dirección cambió mientras la revisabas. Mírala y dinos si es ahí.')}
+        antes = orden.amount_total
+        orden._dcasa_compra_confirmar_casa()
+        enlace._envio_al_dia()
+        enlace._toco()
+        texto = self.env._('El cliente confirmó a dónde va su pedido %(n)s: %(donde)s.', n=orden.name,
+                           donde=enlace._donde_tapado(orden.partner_shipping_id or orden.partner_id) or '—')
+        tarea = self.env._('Poner el precio del envío') if orden._dcasa_aparte_por_confirmar() else None
+        enlace._avisar(texto, chat=texto, tarea=tarea)
+        respuesta = {'ok': True, 'errores': {}, 'estado': enlace._como_lo_ve()}
+        if orden.currency_id.compare_amounts(antes, orden.amount_total):
+            respuesta['aviso'] = self.env._('Con el envío a esa dirección, el total es %s.', dinero(orden.amount_total))
+        return respuesta
 
     # ------------------------------------------------------------------
     # «Esto está mal» y pagar
@@ -777,7 +867,9 @@ class CompraEnlace(models.Model):
             return
         enlace.reportes = ','.join(sorted(ya | {dato}))
         enlace._avisar(self.env._('El cliente dice que %s que tenemos guardado está mal. Pregúntale y corrígelo en su '
-                                  'ficha.', self.env._(REPORTABLES[dato])), tarea=self.env._('Dato mal: revisar'))
+                                  'ficha.', self.env._(REPORTABLES[dato])), chat=self.env._(
+                                      'El cliente dice que un dato suyo está mal: está en la nota de su pedido %s.',
+                                      enlace.orden_id.name), tarea=self.env._('Dato mal: revisar'))
 
     @api.private
     def _esta_mal(self, cuerpo):
@@ -836,8 +928,9 @@ class CompraEnlace(models.Model):
         if not enlace.a_pagar_el:
             enlace.a_pagar_el = fields.Datetime.now()
             if enlace.toco_algo:
-                enlace._avisar(self.env._('El cliente completó sus datos y pasó a pagar %s.',
-                                          dinero(orden.amount_total)))
+                texto = self.env._('El cliente pasó a pagar su pedido %(n)s: %(total)s.', n=orden.name,
+                                   total=dinero(orden.amount_total))
+                enlace._avisar(texto, chat=texto)
         self.env['dcasa.envio.reglas'].sudo()._tiene_el_enlace(orden)
         return {'ok': True, 'ir': url[len(orden.get_base_url()):]}
 

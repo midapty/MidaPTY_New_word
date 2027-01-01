@@ -61,7 +61,7 @@ class CompraCase(EnvioChatCase):
     def compra(self):
         """El enlace, como lo usa un visitante sin sesión."""
         r = self.sacar()
-        self.assertTrue(r.get('completa_cliente'), r)
+        self.assertTrue(r.get('unico'), r)   # el enlace único, falte algo o no
         registro = self.env['dcasa.compra.enlace'].sudo().search([('orden_id', '=', self.orden.id)], limit=1)
         return registro.with_user(self.env.ref('base.public_user')).sudo()
 
@@ -608,7 +608,9 @@ class TestCompraDesdeLaZona(EntregaCase):
         compra = self.env['dcasa.compra.enlace'].sudo().search([('orden_id', '=', orden.id)])
         self.assertTrue(compra._guardar_datos({'version': compra.version, 'nombre': 'Nayeli Zona Prueba'})[
             'estado']['edita'])
-        self.assertTrue(self.eventos(caso, 'nota').filtered(lambda e: 'completó su nombre' in (e.detalle or '')))
+        # Al libro del caso (y al chat) no llega el nombre: solo que empezó a completar sus datos (docs/ENLACE_UNICO.md).
+        self.assertTrue(self.eventos(caso, 'nota').filtered(lambda e: 'completar sus datos' in (e.detalle or '')))
+        self.assertFalse(self.eventos(caso, 'nota').filtered(lambda e: 'Nayeli Zona Prueba' in (e.detalle or '')))
         self.assertTrue(compra._esta_mal({'dato': 'cedula'})['ok'])
         self.assertEqual(orden.activity_ids.user_id, self.persona)
 

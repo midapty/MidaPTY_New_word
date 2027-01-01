@@ -104,7 +104,7 @@ class TestLaPaginaDeLaCompra(CompraNavegadorCase):
     const datos = texto("#o_r_datos");
     for (const t of ["Rosa María Muestra", "e 8 123456", "rosa@gmail.com", "••••-0088"]) { if (!datos.includes(t)) { throw new Error("falta " + t + " en " + datos); } }
     if (!/Total con ITBMS ?\\$/.test(texto("#o_r_pedido"))) { throw new Error(texto("#o_r_pedido")); }
-    if (!visto("#o_pagar") || !/^Pagar \\$/.test(texto("#o_pagar"))) { throw new Error("pagar"); }
+    if (!visto("#o_pagar") || texto("#o_pagar") !== "Ir a pagar") { throw new Error("pagar"); }
     sessionStorage.clear(); location.reload();
     console.log("test successful");
 })().catch((e) => console.error(e.message || e));""", login=None)

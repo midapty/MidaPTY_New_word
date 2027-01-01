@@ -8,7 +8,7 @@
   var raiz = document.getElementById("o_compra"), ruta = raiz.dataset.ruta;
   function el(id) { return document.getElementById(id); }
   if (!ruta || !el("o_compra_todo")) return;
-  var estado = null, tipo = "cedula", seguro = "", ocupado = false, otroCorreo = false, corregir = {};
+  var estado = null, tipo = "cedula", seguro = "", ocupado = false, otroCorreo = false, corregir = {}, otra = false;
   var CLAVE = "o_compra_" + ruta;
   var AYUDA_ID = {
     cedula: ["8-123-456", "Con sus guiones, tal como sale. Si eres extranjero: E-8-123456."],
@@ -139,13 +139,15 @@
       b.hidden = retiro && !e.retiro;
       b.classList.toggle("puesta", retiro ? e.opcion === "retiro" : !!e.opcion && e.opcion !== "retiro" && !e.falta);
     });
-    el("o_t_mapa").textContent = e.donde && !e.falta ? e.donde + ". Toca para marcar otra casa."
-      : "Marca tu casa en el mapa y te decimos el envío.";
+    el("o_t_mapa").textContent = otra ? "Marca en el mapa a dónde va: se guarda aparte, la tuya no cambia."
+      : e.donde && !e.falta ? e.donde + ". Toca para marcar otra casa." : "Marca tu casa en el mapa y te decimos el envío.";
     el("o_entrega_seguir").hidden = e.falta;
   }
 
   function pintarPago() {
-    var d = estado.datos, e = estado.entrega, p = estado.pedido, b = el("o_r_datos"), edita = estado.edita;
+    var d = estado.datos, e = estado.entrega, p = estado.pedido, f = estado.faltan, b = el("o_r_datos"), edita = estado.edita;
+    // «¿Este pedido va para esta dirección?»: la pregunta la pone el servidor (``confirmar``); sin el «Sí» no paga.
+    var pregunta = f.indexOf("confirmar") >= 0 && edita && !estado.pago_en_camino, soloSi = pregunta && f.length === 1;
     b.textContent = "";
     b.appendChild(nodo("h2", "", "Tus datos"));
     b.appendChild(fila("Nombre", valorDe("nombre"), "", edita ? (d.nombre.edita ? corrige("nombre") : estaMal("nombre", "El nombre")) : null));
@@ -153,10 +155,21 @@
     b.appendChild(fila("Correo", valorDe("correo"), d.correo.solo_este_pedido ? "Solo para este pedido" : "", edita
       ? suelto("Usar otro", "Usar otro correo para este pedido", function () { otroCorreo = true; el("o_correo").value = ""; ir("datos"); el("o_correo").focus(); }) : null));
     b.appendChild(fila("Celular", d.celular.valor));
+
+    el("o_vetado").hidden = !e.vetado || !edita;
+    el("o_vetado_titulo").textContent = "Por ahora no hacemos envíos a " + e.vetado;
+    el("o_vetado_retiro").hidden = !e.retiro;
+    el("o_pregunta").hidden = !pregunta;
+    el("o_p_donde").textContent = e.donde || "La dirección que nos diste";
+    el("o_p_casa").textContent = e.casa ? " · " + e.casa : "";
+
     b = el("o_r_entrega"); b.textContent = "";
+    b.hidden = pregunta || !!e.vetado;
     b.appendChild(nodo("h2", "", "Tu entrega"));
-    b.appendChild(fila(e.opcion === "retiro" ? "Retiro en la tienda" : e.nombre || "Entrega", e.donde || (e.opcion === "retiro" ? "Te esperamos en la tienda" : "Falta decirlo"), "",
-      edita ? suelto("Cambiar", "Cambiar la entrega", function () { ir("entrega"); }) : null));
+    var titulo = e.como === "retiro" ? "Retiro en la tienda" : e.como === "agencia" ? "Va a la agencia" : e.nombre || "Entrega";
+    var donde = e.como === "retiro" ? "Te esperamos en la tienda" : [e.donde || "Falta decirlo", e.casa].filter(Boolean).join(" · ");
+    b.appendChild(fila(titulo, donde, "", edita && e.como !== "agencia" ? suelto("Cambiar", "Cambiar la entrega", function () { ir("entrega"); }) : null));
+
     b = el("o_r_pedido"); b.textContent = "";
     b.appendChild(nodo("h2", "", "Pedido " + p.numero));
     p.lineas.forEach(function (l) { b.appendChild(linea(l.cantidad + " x " + l.nombre, l.total)); });
@@ -167,15 +180,19 @@
     // El aviso de la hora de corte (website_dcasa/models/hora_corte.py): llega armado, o vacío si no toca.
     if (estado.puede_pagar && estado.aviso_hora_corte) b.appendChild(nodo("p", "ayuda aviso_corte", estado.aviso_hora_corte));
     var no = el("o_no_paga"), pagar = el("o_pagar");
-    no.textContent = estado.aparte ? "El envío a tu zona te lo confirmamos nosotros. Ya le avisamos a quien te atiende: cuando te escriba, vuelve a este enlace para pagar."
+    no.textContent = e.vetado ? "" : estado.aparte ? "El envío a tu zona te lo confirmamos nosotros. Ya le avisamos a quien te atiende: cuando te escriba, vuelve a este enlace para pagar."
       : estado.situacion === "caja" ? "Ya recibimos tu comprobante y lo estamos revisando. No tienes que pagar otra vez."
         : estado.pago_en_camino ? "Tu pago está en camino: lo estamos confirmando. No tienes que pagar otra vez."
         : estado.situacion === "pago" ? "Ya empezaste a pagar: por eso aquí no se puede cambiar nada. Si necesitas cambiar algo, escríbenos."
           : !estado.edita && !estado.puede_pagar ? "Tu pedido ya está confirmado. Si te falta algo, escríbenos por el chat."
-          : estado.faltan.indexOf("envio") >= 0 ? "Todavía nos falta el costo de tu envío. Te escribimos por el chat." : "";
+          : f.indexOf("envio") >= 0 ? "Todavía nos falta el costo de tu envío. Te escribimos por el chat." : "";
     no.hidden = !no.textContent;
-    pagar.hidden = !estado.puede_pagar;
-    pagar.textContent = estado.situacion === "pago" ? "Seguir con el pago" : "Pagar " + p.total;
+    el("o_falta_si").hidden = !soloSi;
+    // Sin el «Sí» el botón se ve apagado, para que sepa qué sigue; quien de verdad no deja pagar es el servidor.
+    pagar.hidden = !estado.puede_pagar && !soloSi;
+    pagar.disabled = !estado.puede_pagar;
+    pagar.classList.toggle("contorno", !estado.puede_pagar);
+    pagar.textContent = estado.situacion === "pago" ? "Seguir con el pago" : "Ir a pagar";
   }
   function linea(a, b, clase) {
     var n = nodo("div", "linea" + (clase ? " " + clase : ""));
@@ -206,6 +223,9 @@
       return;
     }
     el("o_compra_todo").hidden = false;
+    if (paso !== "entrega") otra = false;
+    // «Esto se llena una sola vez»: solo si le pide datos o la entrega.
+    document.querySelectorAll("[data-una-vez]").forEach(function (n) { n.hidden = !estado.una_sola_vez; });
     var orden = ["datos", "entrega", "pago"];
     orden.forEach(function (p) {
       el("o_paso_" + p).hidden = p !== paso;
@@ -251,15 +271,29 @@
     });
   }
   el("o_paso_datos").addEventListener("submit", function (ev) { ev.preventDefault(); guardar(); });
+  function entregar(opcion, boton) {
+    error("entrega", "");
+    hacer("entrega", { version: estado.version, opcion: opcion, otra: otra }, boton).then(function (r) {
+      if (!r) return;
+      if (r.ir) { window.location.assign(r.ir); return; }
+      if (r.errores && r.errores.entrega) { ir("entrega"); error("entrega", r.errores.entrega.mensaje); return; }
+      if (r.ok) ir(loQueSigue()); else if (r.estado) ir(r.cerrado ? "pago" : "entrega");
+    });
+  }
   document.querySelectorAll(".elige").forEach(function (b) {
-    b.addEventListener("click", function () {
-      error("entrega", "");
-      hacer("entrega", { version: estado.version, opcion: b.dataset.opcion }, b).then(function (r) {
-        if (!r) return;
-        if (r.ir) { window.location.assign(r.ir); return; }
-        if (r.errores && r.errores.entrega) { error("entrega", r.errores.entrega.mensaje); return; }
-        if (r.ok) ir(loQueSigue()); else if (r.estado) ir(r.cerrado ? "pago" : "entrega");
-      });
+    b.addEventListener("click", function () { entregar(b.dataset.opcion, b); });
+  });
+  // «No, a otra»: el mapa, y se guarda como una dirección aparte (la suya no cambia).
+  function aOtra(boton) { otra = true; entregar("mapa", boton); }
+  el("o_no").addEventListener("click", function () { aOtra(el("o_no")); });
+  el("o_vetado_otra").addEventListener("click", function () { aOtra(el("o_vetado_otra")); });
+  el("o_vetado_retiro").addEventListener("click", function () { entregar("retiro", el("o_vetado_retiro")); });
+  el("o_si").addEventListener("click", function () {
+    hacer("confirmar", { casa: estado.entrega.huella }, el("o_si"), "⏳ Un momento…").then(function (r) {
+      if (!r || !r.estado) return;
+      ir(loQueSigue());
+      if (r.aviso) avisar(r.aviso);
+      else if (r.ok && estado.puede_pagar) el("o_pagar").scrollIntoView({ block: "nearest" });
     });
   });
   el("o_entrega_seguir").addEventListener("click", function () { ir(loQueSigue()); });

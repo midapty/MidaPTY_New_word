@@ -5,6 +5,8 @@
          static/src/compra/compra.js y llegan tapados. Variables: empresa, estado (abierto, no_sirve, tope), ruta, ayuda. -->
     <template id="compra_estilos" name="Compra: estilos">
         <style t-att-nonce="nonce"><![CDATA[
+            /* Los nombres que usa esta página, sobre la marca de la página del mapa (dcasa_ubicacion.cabeza). */
+            :root { --azul: var(--navy); --azul-osc: var(--navy); --filo: var(--linea); --tinta: var(--navy); }
             .pasos { display: flex; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
             .pasos li { flex: 1; padding-top: 8px; border-top: 4px solid var(--filo); color: var(--gris);
                         font: 700 14px/1.25 Poppins, Arial, sans-serif; }
@@ -53,7 +55,27 @@
             .nota { margin: 16px 0 0; padding: 12px 16px; border: 2px solid var(--azul); border-radius: 18px;
                     background: #fff; color: var(--navy); font-weight: 600; }
             .espera { margin: 48px 0; text-align: center; color: var(--gris); }
+            .una-vez { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 0; padding: 12px 16px;
+                       border-radius: 18px; background: var(--navy); color: #fff; }
+            .una-vez[hidden] { display: none; }
+            .una-vez .o_dcasa_icono { flex-shrink: 0; width: 28px; height: 28px; color: var(--naranja); }
+            .una-vez strong { display: block; font: 700 1.02rem/1.3 Poppins, Arial, sans-serif; }
+            .pregunta { margin: 16px 0 0; padding: 16px; border: 2px solid var(--navy); border-radius: 18px;
+                        background: #fff; }
+            .pregunta h2 { margin: 0 0 8px; color: var(--navy); font: 700 1.2rem/1.3 Poppins, Arial, sans-serif; }
+            .pregunta .dato { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; }
+            .pregunta .dato .o_dcasa_icono { flex-shrink: 0; width: 24px; height: 24px; color: var(--azul); }
+            .pregunta .boton + .boton { margin-top: 10px; }
+            .falta { margin: 12px 0 0; color: var(--gris); font-weight: 600; text-align: center; }
         ]]></style>
+    </template>
+
+    <template id="una_vez" name="Compra: esto se llena una sola vez">
+        <div class="una-vez" data-una-vez="1" role="note" hidden="hidden">
+            <t t-call="dcasa_ubicacion.icono"><t t-set="icono" t-value="'listo'"/></t>
+            <span><strong>Esto se llena una sola vez</strong>Queda guardado: en tus próximas compras no te lo volvemos a
+                pedir.</span>
+        </div>
     </template>
 
     <template id="compra_pagina" name="Compra: completar los datos y pagar">&lt;!DOCTYPE html&gt;
@@ -93,6 +115,7 @@
                 <form id="o_paso_datos" hidden="hidden" novalidate="novalidate" autocomplete="on">
                     <h1 class="titulo" id="o_compra_hola">Tus datos</h1>
                     <p class="intro">Son para tu factura y para llevarte el pedido.</p>
+                    <t t-call="dcasa_zona_ataque.una_vez"/>
                     <div class="cuadro" id="o_c_nombre">
                         <label for="o_nombre">Nombre y apellido</label>
                         <input class="campo" id="o_nombre" name="name" type="text" autocomplete="name" autocapitalize="words"
@@ -129,6 +152,7 @@
                 <!-- 2. Tu entrega -->
                 <section id="o_paso_entrega" hidden="hidden">
                     <h1 class="titulo">¿Cómo te lo entregamos?</h1>
+                    <t t-call="dcasa_zona_ataque.una_vez"/>
                     <button type="button" class="elige" data-opcion="mapa">
                         <t t-call="dcasa_ubicacion.icono"><t t-set="icono" t-value="'camion'"/></t>
                         <span><b>Llévenlo a mi casa</b><span id="o_t_mapa">Marca tu casa en el mapa y te decimos el envío.</span></span>
@@ -145,11 +169,27 @@
                 <!-- 3. Revisa y paga -->
                 <section id="o_paso_pago" hidden="hidden">
                     <h1 class="titulo">Revisa y paga</h1>
-                    <div class="bloque" id="o_r_datos"/>
+                    <!-- No hacemos envíos a ese lugar: se dice aquí mismo, con la salida (otra dirección o retirarlo). -->
+                    <div class="pregunta" id="o_vetado" role="status" hidden="hidden">
+                        <h2 id="o_vetado_titulo"/>
+                        <p class="ayuda">Lo sentimos. Si tienes otra dirección, con gusto te lo llevamos ahí.</p>
+                        <button type="button" class="boton" id="o_vetado_otra">Poner otra dirección</button>
+                        <button type="button" class="boton contorno" id="o_vetado_retiro" hidden="hidden">Lo retiro en la tienda</button>
+                    </div>
+                    <!-- Antes de pagar: ¿va para esta dirección? (a retiro o a una agencia no se pregunta). -->
+                    <div class="pregunta" id="o_pregunta" hidden="hidden">
+                        <h2>¿Este pedido va para esta dirección?</h2>
+                        <p class="dato"><t t-call="dcasa_ubicacion.icono"><t t-set="icono" t-value="'pin'"/></t>
+                            <span><span id="o_p_donde"/><span class="ayuda" id="o_p_casa"/></span></p>
+                        <button type="button" class="boton" id="o_si">Sí, a esta dirección</button>
+                        <button type="button" class="boton contorno" id="o_no">No, a otra</button>
+                    </div>
                     <div class="bloque" id="o_r_entrega"/>
                     <div class="bloque" id="o_r_pedido"/>
                     <p class="nota" id="o_no_paga" hidden="hidden"/>
-                    <button type="button" class="boton" id="o_pagar">Pagar</button>
+                    <p class="falta" id="o_falta_si" hidden="hidden">Para pagar, primero dinos si va para esa dirección.</p>
+                    <button type="button" class="boton" id="o_pagar">Ir a pagar</button>
+                    <div class="bloque" id="o_r_datos"/>
                 </section>
 
                 <p class="mini" t-if="ayuda"><a class="suelto" t-att-href="ayuda" rel="noopener noreferrer">¿Necesitas ayuda? Escríbenos</a></p>
