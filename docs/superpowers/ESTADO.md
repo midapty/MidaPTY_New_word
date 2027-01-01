@@ -206,6 +206,29 @@ Diseño y plan: [specs](specs/2026-11-27-base-tommalo-diseno.md) · [plan](plans
 - **Capturas** de cada paso en claro y oscuro: carpeta `pantalla-chofer/` de los archivos del proyecto.
 - **No se tocó:** lo del PR #60 (ícono, avisos, `push_templates.xml`) ni lo del PR #57 (fichas del panel y pago a choferes).
 
+## Lo que vino de Baby Caleb, el aviso de la hora de corte y los lugares sin cobertura (2026-12-30; **en producción desde el 2026-12-30 a las 8:50 p. m.**: main 864cc97, imagen probada 6a180e9, corrida 52858544083, Desplegar 52877304898, Desplegar Juan 52879283919)
+
+Pedido de ABRINAY en la sesión fija el 2026-12-30.
+
+- **Juan cotiza sin perder la venta** (juan/src/odoo/cliente.ts, motor/herramientas.ts, motor/conversacion.ts; Odoo: herramientas_juan_cotizacion.py con candado): `cotizar` se pide una vez más si Odoo tarda (18 s por intento), sin duplicarse; si falla dos veces, pasa a una vendedora. Un «si» o un «2» llega a `registrar_pregunta_sin_respuesta` con la pregunta que contestaba.
+- **Barriadas** (herramientas_juan_envios.py): barriada y corregimiento en cualquier orden sin lista; solo el distrito → `pedir_barriada`; si todos cuestan igual, sale el precio sin escoger.
+- **La casa antes del pago**: solo en el prompt (aquí Juan no cobra; el enlace lo saca una persona y el punto no lo frena, decisión del 2026-12-20).
+- **Aviso de la hora de corte** (website_dcasa/models/hora_corte.py, docs/HORA_CORTE_ENVIO.md): Sitio web › Configuración › Ajustes; sin hora, no sale. Sale en /shop/payment, en la página del enlace de pago, en /mi-compra y en el mensaje con el enlace.
+- **Lugares «Sin cobertura» sin enlace de pago** (dcasa_envio_zonas/models/cobro.py, dcasa_zona_ataque/models/enlace_pago.py): freno firme para ventas de la Zona, vendedoras y Brian; retiro y agencia siguen.
+- No se trajo: la lista recordada de lugares, el turno rehecho, agencia por distrito (no existen aquí).
+
+## Privacidad y Seguimiento de ventas (2026-12-31; **en producción desde el 2026-12-31 a las 10:45 p. m.**: main 1cf5abc, imagen probada c2535a0, corrida 53073286819, Desplegar 53082750112 con respaldo previo)
+
+- **La compra web sin cuenta de otra persona** (cuelga de la ficha dueña del celular) ya no se ve en /my (5 reglas en dcasa_contactos/security/portal_compra_sin_cuenta.xml), no entra en el carrito ni en el pago exprés (website_dcasa/controllers/main.py, `_dcasa_direccion_ajena`) y no sale para opinar (website_dcasa/models/resena.py). Viene de Baby Caleb y D'CASA (tema 42 de Chatman).
+- **Seguimiento de ventas:** `iniciar()` en store.js respeta `this.version`; un filtro tocado mientras abre ya no lo pisa la primera lista (D'CASA 557f1bc2).
+- **Prueba de Mermas** con el usuario en UTC: el último día del mes, de 7 p. m. a medianoche, fallaba por la hora del navegador (Baby Caleb 01a4cbf).
+- Dos trampas de la noche: otra sesión publicó dos veces (PR 55 y 64) y la imagen vieja ya no se deja subir (base_al_dia=false en staging); hay que traer main y volver a correr. Y «/dcasa_pago_yappy» en TEST_TAGS no corre nada (usar «dcasa_pago_yappy»).
+
+## Sigue (2027-01-01)
+
+- Enlace único de Baby Caleb (be139443): datos, casa, «¿va para esta dirección?», pago, aviso de la hora de corte que respeta sábados, domingos y «Días sin envíos», y la lista cerrada de enlaces para el asistente (#leccion109).
+- Los dos interruptores del enlace de pago desde las conversaciones los enciende la dueña (CRM › Configuración › Seguimiento de ventas › Ajustes).
+
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
 
 - **Qué pasaba:** con el envío por provincia apagado, «Entrega a domicilio» va por cotizar en $0 y se podía pagar con todo,
