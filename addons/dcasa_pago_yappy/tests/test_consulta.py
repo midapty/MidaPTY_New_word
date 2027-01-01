@@ -56,7 +56,9 @@ class ConsultaFalsa:
         assert url.startswith(consulta.HOSTS[api.PRUEBA]), url
         assert timeout, 'toda llamada lleva un tiempo de espera'
         assert not allow_redirects, 'las claves no siguen a una redirección'
-        assert (headers['Api-Key'], headers['Secret-Key']) == (API_KEY, CLAVE)
+        assert (headers['api-key'], headers['secret-key']) == (API_KEY, CLAVE)
+        assert headers['client-ip'], 'obligatoria'
+        assert headers['channel'], 'obligatoria'
         ruta = urlsplit(url).path
         self.llamadas.append((ruta, json['body']))
         if self.falla == 'red':
@@ -81,6 +83,7 @@ class ConsultaFalsa:
             return self._estado('YP-0010', 400)
         if self.pagina_rara:
             return self._estado('YP-0000', body={'transactions': self.paginas[0]})
+        assert pagina['has_next_page'] is bool(pagina.get('token')), 'obligatorio, también en la primera'
         cual = int(pagina.get('token') or 0)
         if not self.paginas[cual]:
             return self._estado('YP-0001')

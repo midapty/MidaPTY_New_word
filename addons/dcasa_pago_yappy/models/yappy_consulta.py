@@ -19,6 +19,7 @@ import hashlib
 import hmac
 import logging
 import re
+import socket
 import threading
 import time
 from collections import namedtuple
@@ -44,6 +45,8 @@ VARIABLES = (VARIABLE_API_KEY, VARIABLE_CLAVE, VARIABLE_SEMILLA)
 # que el Botón de Pago). «Probar conexión» lo confirma con las claves reales.
 HOSTS = {api.PRODUCCION: 'https://api-integration-business.yappy.cloud',
          api.PRUEBA: 'https://api-integration-business-uat.yappycloud.com'}
+# Cabecera obligatoria según la ficha de Yappy Comercial, que no dice qué valores acepta: este es un supuesto.
+CANAL = 'API'
 RUTA_SESION = '/v1/session/login'
 RUTA_MOVIMIENTOS = '/v1/movement/history'
 
@@ -161,6 +164,17 @@ def cobro_de_la_orden(movimientos, orden, monto):
     return movimiento, None
 
 
+def ip_del_servidor():
+    """La dirección desde la que sale este servidor (la que pide la cabecera ``client-ip``). No manda nada a la red:
+    conectar un socket UDP solo elige por dónde saldría."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as enchufe:
+            enchufe.connect(('192.0.2.1', 443))      # dirección reservada para documentación
+            return enchufe.getsockname()[0]
+    except OSError:
+        return '127.0.0.1'
+
+
 def _con_plazo(segundos, llamar):
     """Hace la llamada en un hilo aparte y no espera más de ``segundos``. El ``timeout`` de ``requests`` cuenta entre un
     pedazo y otro: una respuesta a goteo lo pasa siempre y dejaría colgado el único hilo de tareas."""
@@ -190,13 +204,15 @@ class Cliente:
         self._entorno = entorno or api.entorno_esperado()
         self._autorizacion = None
         self._http = None      # el último número HTTP que contestó Yappy
+        self._ip = ip_del_servidor()
         self._dicho = []       # lo que contestó a cada intento de entrar, ya limpio: es lo que explica un «no»
         self._limite = time.monotonic() + PLAZO_TOTAL
 
     def _post(self, ruta, cuerpo):
         """``(rechazo, codigo, datos)``. ``rechazo``: Yappy no aceptó quiénes somos (no es que se haya caído)."""
         cabeceras = {'Content-Type': 'application/json', 'Accept': 'application/json', 'User-Agent': 'Odoo/19.0',
-                     'Api-Key': self._creds.api_key, 'Secret-Key': self._creds.clave}
+                     'api-key': self._creds.api_key, 'secret-key': self._creds.clave,
+                     'client-ip': self._ip, 'channel': CANAL}
         if self._autorizacion:
             cabeceras['Authorization'] = self._autorizacion
         queda = self._limite - time.monotonic()
@@ -293,9 +309,10 @@ class Cliente:
     def _leer(self, token, desde, hasta, limite, paginas):
         leidos, siguiente = {}, None
         for _vuelta in range(paginas):
-            paginacion = {'start_date': desde, 'end_date': hasta, 'limit': limite}
+            paginacion = {'start_date': desde, 'end_date': hasta, 'limit': limite,
+                          'has_next_page': bool(siguiente)}
             if siguiente:
-                paginacion.update(has_next_page=True, token=siguiente)
+                paginacion['token'] = siguiente
             codigo, datos = self._pagina(token, paginacion)
             if codigo == PARAMETROS_MALOS and not leidos:
                 return codigo, []

@@ -692,6 +692,10 @@ tiene un plazo de 60 segundos: el hilo de tareas de la tienda es uno solo.
 ningún código `YP-…`. No se sabe aún si son las claves o la forma de pedir: desde esa prueba el mensaje trae también el número HTTP.
 En Yappy Comercial las tres salen en **otro orden** que en la tabla de §6 (Código de semilla, Clave secreta, API Key) y cambiar de lugar la
 semilla y la clave es el error más común según otro sistema que usa esta misma API (<https://docs.p4software.cloud/cifrahq/yappy>), que
-confirma también la dirección de producción. El botón «Validar» de Integraciones las comprueba sin generar otras. El portal de Yappy
-Comercial (Integraciones › Autenticación › Iniciar sesión › «Header») dice las cabeceras exactas: el manual solo las muestra cerradas,
-así que falta compararlas con las que mandamos (`Api-Key`, `Secret-Key`). La ruta `/v1/session/login` sí está en el manual.
+confirma también la dirección de producción. El botón «Validar» de Integraciones las comprueba sin generar otras.
+
+**Lo que dice la ficha de Yappy Comercial** (Integraciones › Autenticación e Historial, leída el 2026-12-31): las cabeceras obligatorias
+son `api-key`, `secret-key`, **`client-ip` y `channel`** (y `authorization` en el historial), y `has_next_page` es obligatorio también en
+la primera página. El manual y su archivo técnico no mencionan `client-ip` ni `channel`, y en la primera prueba **no se mandaban**: puede
+ser la causa del rechazo, sin confirmar. La ficha no dice qué valores aceptan: se manda la dirección del servidor y `API`, que es un
+**supuesto**. Si Yappy contesta que no son válidos, hay que preguntárselos. La ruta está confirmada; la dirección completa no aparece.
