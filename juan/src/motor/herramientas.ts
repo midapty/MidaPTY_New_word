@@ -19,6 +19,7 @@
 import { jsonSchema, tool, type ToolSet } from "ai";
 import type { DefHerramienta, OdooApi, ResultadoHerramienta } from "../odoo/cliente";
 import type { MedioSaliente } from "../canales/tipos";
+import { clavesDeEnlacesEn, type PermisoDeCobro } from "../dcasa/enlaces";
 import { extraerDatos } from "../dcasa/estricto";
 import { diceQueNoEstaAhi } from "../dcasa/intencion";
 import { extraerMontos, parseMonto, type LugarDeEnvio, type RespaldoDelCatalogo } from "../dcasa/salvaguardas";
@@ -61,6 +62,13 @@ export class RegistroDelTurno {
   pedirUbicacion = false;
   /** Lo que devolvió `enlace_de_pago` en este turno: si el modelo olvida el enlace, el Worker agrega la frase (`conEnlaceDePago`). */
   enlaceDePago: { url: string; frase: string } | null = null;
+  /**
+   * Todos los enlaces que le llegaron al modelo de una herramienta en este turno (`claveDeEnlace`): con los oficiales, la lista cerrada de
+   * los enlaces de cobro que pueden salir (`ContextoRevision.enlacesPermitidos`, 2027-01-01).
+   */
+  readonly enlaces = new Set<string>();
+  /** La puerta del cobro frenó `enlace_de_pago` en este turno (sin el sí del cliente): por qué. */
+  cobroFrenado: "ya_pago" | "no" | "falta" | null = null;
   /**
    * Las `frase_para_el_cliente` que devolvieron las herramientas en este turno: las escribió Odoo para el cliente, así que la guardia de
    * salida deja sus íconos tal cual cuando el modelo las copia (`ContextoRevision.frasesDeLaTienda`).
@@ -183,6 +191,29 @@ export function conEnlaceDePago(texto: string, reg: RegistroDelTurno): string {
   const e = reg.enlaceDePago;
   if (!e || !texto || texto.includes(e.url)) return texto;
   return `${texto}\n\n${e.frase}`;
+}
+
+/** Las herramientas que sacan un enlace de pago: solo llegan a Odoo con el sí del cliente (`OpcionesHerramientas.permisoDeCobro`). */
+export const HERRAMIENTAS_DE_COBRO: ReadonlySet<string> = new Set(["enlace_de_pago", "pagar_con_tarjeta"]);
+
+/** Lo que recibe el modelo cuando la puerta del cobro está cerrada (como un «no» de Odoo: `enviado: false`, el motivo y qué hacer). */
+const SIN_SU_SI: Record<"ya_pago" | "no" | "falta", string> = {
+  falta:
+    "El cliente todavía no pidió pagar ni dijo que sí cuando le ofreciste el enlace: no des ningún enlace de pago ni digas que lo mandas. Contéstale lo que preguntó y, si ya tiene su cotización, pregúntale: «¿Te mando el enlace para pagar?».",
+  no: "El cliente dijo que no, que lo piensa, que paga después o de otra forma, o que algo está mal: no des ningún enlace de pago. Atiéndelo en eso (si algo está mal, corrige la cotización).",
+  ya_pago:
+    "El cliente dice que ya pagó: no le des el enlace ni le pidas pagar otra vez, y no des el pago por recibido. Agradécele y llama a pasar_a_vendedora (urgencia alta) para que una persona lo revise.",
+};
+
+/** La respuesta de la puerta del cobro cerrada. No hay enlace. */
+export function cobroSinSuSi(por: "ya_pago" | "no" | "falta"): Record<string, unknown> {
+  return { enviado: false, motivo: "falta_su_si", instruccion: `${SIN_SU_SI[por]} No hay enlace: no digas que lo mandas.` };
+}
+
+/** Anota los enlaces que le llegan al modelo (la lista cerrada de la guardia) y devuelve lo mismo. */
+function conSusEnlaces<T>(valor: T, reg: RegistroDelTurno): T {
+  for (const c of clavesDeEnlacesEn(valor)) reg.enlaces.add(c);
+  return valor;
 }
 
 /** Las herramientas de envíos de Odoo: lo que devuelven respalda el costo del envío en la guardia de salida. */
@@ -420,6 +451,11 @@ export interface OpcionesHerramientas {
    * herramientas que mandan una foto o un PDF (`enviar_foto_producto`, `cotizar`, `agregar_envio`).
    */
   sinArchivos?: boolean;
+  /**
+   * La puerta del cobro (`dcasa/enlaces.ts`, `permisoDeCobro`): si dice que no, las herramientas que sacan un enlace de pago
+   * (`HERRAMIENTAS_DE_COBRO`) no llegan a Odoo y el modelo recibe qué hacer. Sin ella, pasan como siempre.
+   */
+  permisoDeCobro?: () => PermisoDeCobro;
 }
 
 /** Las herramientas cuya respuesta sale con un archivo (foto o PDF): no se ofrecen cuando la respuesta solo puede ser texto. */
@@ -576,7 +612,7 @@ function anotarNotas(resultado: unknown, reg: RegistroDelTurno): void {
  */
 export function consultaPrevia(nombre: string, resultado: unknown, reg: RegistroDelTurno, sitio: string | undefined): unknown {
   const sinRespaldo = HERRAMIENTAS_DE_ENVIO.has(nombre) ? tomarRespaldoDeEnvio(resultado, reg) : resultado;
-  return acotar(anotarConsulta(nombre, sinRespaldo, reg, sitio));
+  return conSusEnlaces(acotar(anotarConsulta(nombre, sinRespaldo, reg, sitio)), reg);
 }
 
 /**
@@ -697,7 +733,15 @@ export function construirHerramientas(op: OpcionesHerramientas): ToolSet {
         const guardado = clave ? op.cache!.obtener(clave) : undefined;
         if (guardado !== undefined) {
           registro.llamadas.push({ nombre: def.nombre, ok: true });
-          return { ok: true, resultado: acotar(anotarConsulta(def.nombre, guardado, registro, op.sitio, argumentos)) };
+          return { ok: true, resultado: conSusEnlaces(acotar(anotarConsulta(def.nombre, guardado, registro, op.sitio, argumentos)), registro) };
+        }
+
+        // La puerta del cobro: sin el sí del cliente, el enlace de pago no se le pide a Odoo (ni lo pida el modelo, ni lo pida otra vez).
+        const permiso = HERRAMIENTAS_DE_COBRO.has(def.nombre) ? op.permisoDeCobro?.() : undefined;
+        if (permiso && !permiso.ok) {
+          registro.llamadas.push({ nombre: def.nombre, ok: true });
+          registro.cobroFrenado = permiso.por;
+          return { ok: true, resultado: cobroSinSuSi(permiso.por) };
         }
 
         // Solo va una cotización por respuesta: lo que el cliente cambie después se arma en su siguiente mensaje.
@@ -745,7 +789,7 @@ export function construirHerramientas(op: OpcionesHerramientas): ToolSet {
         if (def.nombre === "agregar_envio") resultado = tomarDocumentoDeLaCotizacion(resultado, registro, true);
         if (def.nombre === "enlace_de_pago") tomarEnlaceDePago(resultado, registro);
         if (def.nombre === "enlace_de_ubicacion") resultado = tomarBotonDeUbicacion(resultado, registro, otraCasa);
-        return { ok: true, resultado: acotar(anotarConsulta(def.nombre, resultado, registro, op.sitio, argumentos)) };
+        return { ok: true, resultado: conSusEnlaces(acotar(anotarConsulta(def.nombre, resultado, registro, op.sitio, argumentos)), registro) };
       }),
     });
   }

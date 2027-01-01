@@ -454,6 +454,8 @@ const QUE_ESTUVO_MAL: Record<TipoProblema, string> = {
   competencia: "hablar de la competencia",
   pase_sin_herramienta: "decir que una persona del equipo atiende o va a escribir sin haber pasado la conversación",
   enlace_sin_herramienta: "decir que ahí va el enlace de pago sin traerlo",
+  // Solo con la llave `enlacesPermitidos` (Juan con el cliente); aquí nunca sale, pero el mapa tiene que estar completo.
+  enlace_inventado: "un enlace de pago o de compra que no devolvió una herramienta",
   // Solo la guardia de Juan con el cliente los revisa (llave `catalogo`); aquí nunca salen, pero el mapa tiene que estar completo.
   afirma_sin_consultar: "decir que sí hay un producto sin haberlo comprobado en el catálogo",
   niega_sin_buscar: "decir que no tenemos un producto sin haberlo buscado en el catálogo",
