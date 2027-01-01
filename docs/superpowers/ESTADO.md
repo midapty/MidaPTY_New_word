@@ -213,11 +213,16 @@ Pedido de ABRINAY en la sesión fija el 2026-12-30.
 - **Lugares «Sin cobertura» sin enlace de pago** (dcasa_envio_zonas/models/cobro.py, dcasa_zona_ataque/models/enlace_pago.py): freno firme para ventas de la Zona, vendedoras y Brian; retiro y agencia siguen.
 - No se trajo: la lista recordada de lugares, el turno rehecho, agencia por distrito (no existen aquí).
 
-## Sigue (2026-12-31)
+## Privacidad y Seguimiento de ventas (2026-12-31; **en producción desde el 2026-12-31 a las 10:45 p. m.**: main 1cf5abc, imagen probada c2535a0, corrida 53073286819, Desplegar 53082750112 con respaldo previo)
 
-- **Privacidad de Mi cuenta** (dcasa_contactos/security/portal_compra_sin_cuenta.xml, en la rama claude/busy-wozniak-v37trp, 90c3919): la compra web sin cuenta de otra persona ya no se ve en /my. Probado en local (la prueba falló antes del arreglo; checkout de invitado y pago con token siguen). Falta la corrida completa y publicar.
-- **Seguimiento de ventas, `iniciar()` sin `this.version`** (dcasa_zona_ataque/static/src/pantalla/js/store.js:200): traer el arreglo de D'CASA (557f1bc2) cuando esté en su principal.
-- Enlace único de Baby Caleb (datos, casa, «¿va para esta dirección?» y pago): traerlo cuando lo publiquen.
+- **La compra web sin cuenta de otra persona** (cuelga de la ficha dueña del celular) ya no se ve en /my (5 reglas en dcasa_contactos/security/portal_compra_sin_cuenta.xml), no entra en el carrito ni en el pago exprés (website_dcasa/controllers/main.py, `_dcasa_direccion_ajena`) y no sale para opinar (website_dcasa/models/resena.py). Viene de Baby Caleb y D'CASA (tema 42 de Chatman).
+- **Seguimiento de ventas:** `iniciar()` en store.js respeta `this.version`; un filtro tocado mientras abre ya no lo pisa la primera lista (D'CASA 557f1bc2).
+- **Prueba de Mermas** con el usuario en UTC: el último día del mes, de 7 p. m. a medianoche, fallaba por la hora del navegador (Baby Caleb 01a4cbf).
+- Dos trampas de la noche: otra sesión publicó dos veces (PR 55 y 64) y la imagen vieja ya no se deja subir (base_al_dia=false en staging); hay que traer main y volver a correr. Y «/dcasa_pago_yappy» en TEST_TAGS no corre nada (usar «dcasa_pago_yappy»).
+
+## Sigue (2027-01-01)
+
+- Enlace único de Baby Caleb (be139443): datos, casa, «¿va para esta dirección?», pago, aviso de la hora de corte que respeta sábados, domingos y «Días sin envíos», y la lista cerrada de enlaces para el asistente (#leccion109).
 - Los dos interruptores del enlace de pago desde las conversaciones los enciende la dueña (CRM › Configuración › Seguimiento de ventas › Ajustes).
 
 ## Nadie paga sin su envío, y retiro en agencia con casilla (2026-12-29; unido con lo de los choferes, **en producción desde el 2026-12-29 a las 9 p. m.**: Desplegar 52659229164, versión 0c1b1ddce2b8)
