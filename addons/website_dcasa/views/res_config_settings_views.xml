@@ -19,10 +19,19 @@
                     <field name="dcasa_plazo_entrega" placeholder="Escribe aquí lo que le dices al cliente sobre cuándo sale su pedido"/>
                 </setting>
                 <setting id="dcasa_hora_corte" string="Aviso de la hora de corte"
-                         help="La hora (de Panamá) desde la que le avisas al cliente que su pedido probablemente sale al día siguiente. Sale al pagar en la tienda, en la página del enlace de pago y en el mensaje con el enlace de pago, solo con envío (domicilio, mensajería o agencia), nunca con «Retiro en tienda», y desde esa hora hasta la medianoche. En blanco (0:00) = el aviso no sale. En el texto, {hora} se cambia sola por la hora (por ejemplo «1:00 p. m.»).">
+                         help="La hora (de Panamá) desde la que tu pedido ya no sale el mismo día. El aviso sale al pagar en la tienda, en la página del enlace de pago y en el mensaje con el enlace de pago, solo con envío (domicilio, mensajería o agencia), nunca con «Retiro en tienda». En blanco (0:00) = el aviso no sale ningún día. Sábado en blanco = la misma hora. Los domingos y los «Días sin envíos» el aviso dice qué día sale. En los textos: {la_hora} = «la 1:00 p. m.», {hora} = «1:00 p. m.», {dia} = «mañana» o «el lunes 4 de enero».">
                     <div class="d-flex flex-column gap-1">
-                        <div><span class="me-2">Hora:</span><field name="dcasa_hora_corte" widget="float_time" class="oe_inline"/></div>
-                        <field name="dcasa_hora_corte_texto" placeholder="Si pagas después de las {hora}, lo más probable es que tu pedido salga al día siguiente."/>
+                        <div><span class="me-2">Lunes a viernes:</span><field name="dcasa_hora_corte" widget="float_time" class="oe_inline"/></div>
+                        <div><span class="me-2">Sábados:</span><field name="dcasa_hora_corte_sabado" widget="float_time" class="oe_inline"/></div>
+                        <span>Días sin envíos (uno por renglón, así: 04/01/2027):</span>
+                        <field name="dcasa_dias_sin_envios" placeholder="04/01/2027"/>
+                        <div><field name="dcasa_hora_corte_avisar_antes" class="oe_inline"/><span class="ms-2">Avisar también antes de la hora</span></div>
+                        <span>Antes de la hora:</span>
+                        <field name="dcasa_hora_corte_texto_antes" placeholder="Si pagas después de {la_hora}, lo más probable es que tu pedido salga {dia}." invisible="not dcasa_hora_corte_avisar_antes"/>
+                        <span>Después de la hora:</span>
+                        <field name="dcasa_hora_corte_texto" placeholder="Como pagas después de {la_hora}, lo más probable es que tu pedido salga {dia}."/>
+                        <span>Un día sin envíos:</span>
+                        <field name="dcasa_hora_corte_texto_sin_envios" placeholder="Hoy no hay envíos: lo más probable es que tu pedido salga {dia}."/>
                     </div>
                 </setting>
                 <setting id="dcasa_envio_gratis" string="Envío gratis en todo Panamá"

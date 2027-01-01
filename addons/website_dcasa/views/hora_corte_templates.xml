@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- EL AVISO DE LA HORA DE CORTE (pedido de la dueña, 2026-12-30): «si pagas después de las…, tu pedido sale al día
-         siguiente». Una sola fuente, ``sale.order._dcasa_aviso_hora_corte_texto`` (models/hora_corte.py): vacío = no se
-         pinta nada (sin hora de corte, antes de la hora o con «Retiro en tienda»). Reusa el recuadro del plazo
+    <!-- EL AVISO DE LA HORA DE CORTE (pedido de la dueña, 2026-12-30; sábado, domingo y «Días sin envíos»: 2027-01-01):
+         «si pagas después de la 1:00 p. m., lo más probable es que tu pedido salga mañana / el lunes 4 de enero». Una
+         sola fuente, ``sale.order._dcasa_aviso_hora_corte_texto`` (models/hora_corte.py): vacío = no se pinta nada (sin
+         hora de corte, con «Retiro en tienda» o antes de la hora con «Avisar también antes» apagado). Reusa el recuadro del plazo
          (scss/plazo_entrega.scss: o_dcasa_hora_corte copia a o_dcasa_plazo) con su propia clase: no quita nada de Odoo. -->
     <template id="hora_corte_aviso" name="dcasa: aviso de la hora de corte">
         <!-- Parámetro: dcasa_aviso_corte (el texto ya armado). -->
@@ -11,7 +12,8 @@
             <i class="fa fa-clock-o" aria-hidden="true"/>
             <div>
                 <p class="o_dcasa_plazo_titulo">Horario de envío</p>
-                <p class="o_dcasa_plazo_texto" t-out="dcasa_aviso_corte"/>
+                <!-- «a. m.» y «p. m.» sin partirse en dos renglones en el celular. -->
+                <p class="o_dcasa_plazo_texto" t-out="dcasa_aviso_corte.replace(' a. m.', '&#160;a.&#160;m.').replace(' p. m.', '&#160;p.&#160;m.')"/>
             </div>
         </div>
     </template>
